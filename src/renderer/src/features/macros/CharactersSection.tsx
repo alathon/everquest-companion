@@ -20,6 +20,7 @@ import { CharacterPicker } from './CharacterPicker'
 import { GameBar } from './GameFileSend'
 import { CopyFromCharacter, LayoutsMenu } from './LayoutsMenu'
 import { Quiet, UndoRedo } from './macroParts'
+import { GroupsButton } from './TagGroups'
 import type { GameFilesState } from './useGameFiles'
 import { useGameWriter } from './useGameWriter'
 import type { MacroStore } from './useMacroLibrary'
@@ -165,6 +166,7 @@ function CharacterDetail({ store, game, file, files, set, spot, onSpot, placing,
                 go(page, null)
               }}
             />
+            <GroupsButton store={store} set={set} disabled={selection.on || toPlace !== null} />
             <CopyFromCharacter store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <LayoutsMenu store={store} game={game} file={file} files={files} set={set} macros={changes.macros} />
             <UndoRedo store={store} />

@@ -1,6 +1,6 @@
 // macros/MacrosView.tsx — the Macros tab (fork #11). Two sections over one library the app keeps
 // for itself: Characters (pick a character, click a button to edit it, press Send) and Library
-// (every macro: search, tag, paste in, delete).
+// (every macro: search, tag, paste in, delete); and Reference (commands, AA ids, the rules; #12).
 //
 // Every character file of the game folder gets its own buttons the first time the tab sees it,
 // made from what the game holds. Nothing reaches the game until Send
@@ -16,6 +16,7 @@ import { formatTime } from '../../lib/formatDate'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { CharactersSection, FIRST_SPOT, type Spot } from './CharactersSection'
 import { LibrarySection } from './LibrarySection'
+import { ReferenceSection } from './ReferenceSection'
 import { Quiet } from './macroParts'
 import { type MacroSection, macroSection } from './macroSection'
 import { MacroUiProvider } from './macroUi'
@@ -110,6 +111,7 @@ function Sections({ store, game, section, onSection }: SectionsProps): JSX.Eleme
   const [spot, setSpot] = useState<Spot>(FIRST_SPOT)
   /** A library macro waiting to be put on a button of a character. */
   const [placing, setPlacing] = useState<string | null>(null)
+  if (section === 'reference') return <ReferenceSection />
   if (section === 'library') {
     return (
       <LibrarySection
@@ -172,6 +174,7 @@ function MacrosView(): JSX.Element {
       >
         <Tab value="characters" label="Characters" data-testid="macros-tab-characters" />
         <Tab value="library" label="Library" data-testid="macros-tab-library" />
+        <Tab value="reference" label="Reference" data-testid="macros-tab-reference" />
       </Tabs>
       {broughtIn !== null && (
         <Alert severity="info" onClose={dismissBroughtIn} sx={{ flexShrink: 0, mb: 1.5 }} data-testid="macros-brought-in">

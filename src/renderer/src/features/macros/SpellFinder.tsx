@@ -1,13 +1,12 @@
 // macros/SpellFinder.tsx — "Find a spell" in the macro editor: type a name, pick a spell, and its
 // game id goes into the last command line used. Main searches the player's own spell file, and
-// nothing is asked until the control is opened.
+// nothing is asked until the control is opened (its button is in Finders.tsx).
 
 import { type JSX, useEffect, useState } from 'react'
 import { Button, List, ListItemButton, ListItemText, Stack } from '@mui/material'
 import { type SpellNames, memSpellIds } from '@shared/macros/memSpell'
 import type { SpellIdRow } from '@shared/macros/spellIds'
 import { SearchField } from '../../lib/SearchField'
-import { Tooltip } from '../../lib/Tooltip'
 import { Quiet } from './macroParts'
 
 const SEARCH_DELAY_MS = 150
@@ -68,13 +67,13 @@ function statusText(text: string, found: Found | null, canInsert: boolean): stri
   return canInsert ? null : 'Click a command line first.'
 }
 
-interface FinderProps {
+export interface FinderProps {
   /** A command line has been used, so a picked id has somewhere to go. */
   canInsert: boolean
   onPick: (id: number) => void
 }
 
-function FinderBody({ canInsert, onPick, onClose }: FinderProps & { onClose: () => void }): JSX.Element {
+export function SpellFinderBody({ canInsert, onPick, onClose }: FinderProps & { onClose: () => void }): JSX.Element {
   const [text, setText] = useState('')
   const found = useSpellSearch(text)
   const status = statusText(text, found, canInsert)
@@ -113,39 +112,5 @@ function FinderBody({ canInsert, onPick, onClose }: FinderProps & { onClose: () 
         ))}
       </List>
     </Stack>
-  )
-}
-
-export function SpellFinder({ canInsert, onPick }: FinderProps): JSX.Element {
-  const [open, setOpen] = useState(false)
-  if (open) {
-    return (
-      <FinderBody
-        canInsert={canInsert}
-        onPick={onPick}
-        onClose={() => {
-          setOpen(false)
-        }}
-      />
-    )
-  }
-  return (
-    <Tooltip title="Look up a spell by name and put its id in.">
-      <Button
-        size="small"
-        variant="outlined"
-        sx={{ alignSelf: 'flex-start' }}
-        // Keeps the caret where it is in the command line while the button is clicked.
-        onMouseDown={(e) => {
-          e.preventDefault()
-        }}
-        onClick={() => {
-          setOpen(true)
-        }}
-        data-testid="macro-spell-open"
-      >
-        Find a spell
-      </Button>
-    </Tooltip>
   )
 }
