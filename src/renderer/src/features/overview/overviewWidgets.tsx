@@ -25,6 +25,8 @@ import { RespawnsHereCard } from './RespawnsHereCard'
 import { MotesCard } from './MotesCard'
 import { CoinCard } from './CoinCard'
 import { BazaarSearchCard } from './BazaarSearchCard'
+import { RespawnTimersCard } from './RespawnTimersCard'
+import { LootSearchCard } from './LootSearchCard'
 import { useCurrentMob } from './useCurrentMob'
 import { useOverviewLeveling } from './useOverviewLeveling'
 import { useRecentDrops } from './useRecentDrops'
@@ -95,6 +97,10 @@ function AddedWidget({ entry, links }: { entry: OverviewAddedEntry; links: Overv
           onEditSettings={onEditSettings}
         />
       )
+    case 'timers':
+      return <RespawnTimersCard id={entry.id} settings={entry.settings} onOpenTimers={() => links.onOpenView('timers')} onEditSettings={onEditSettings} />
+    case 'loot':
+      return <LootSearchCard id={entry.id} settings={entry.settings} onOpenLoot={links.onOpenLoot} onEditSettings={onEditSettings} />
   }
 }
 

@@ -7,6 +7,8 @@ import { useState } from 'react'
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
 import { overviewEntryLabel, type OverviewAddedEntry } from '@shared/overviewLayout'
 import { BazaarSearchForm } from './BazaarSearchForm'
+import { RespawnPickForm } from './RespawnPickForm'
+import { LootSearchForm } from './LootSearchForm'
 
 interface Props {
   entry: OverviewAddedEntry
@@ -20,6 +22,10 @@ function SettingsForm({ draft, setDraft }: { draft: OverviewAddedEntry; setDraft
   switch (draft.type) {
     case 'bazaar':
       return <BazaarSearchForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
+    case 'timers':
+      return <RespawnPickForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
+    case 'loot':
+      return <LootSearchForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
   }
 }
 

@@ -123,6 +123,10 @@ function describeAdded(e: OverviewAddedEntry): string {
   switch (e.type) {
     case 'bazaar':
       return OVERVIEW_ADDABLE.bazaar.describe(e.settings)
+    case 'timers':
+      return OVERVIEW_ADDABLE.timers.describe(e.settings)
+    case 'loot':
+      return OVERVIEW_ADDABLE.loot.describe(e.settings)
   }
 }
 
@@ -173,6 +177,10 @@ function addedEntry(type: OverviewAddableType, base: { id: string; on: boolean; 
   switch (type) {
     case 'bazaar':
       return { ...base, type, settings: OVERVIEW_ADDABLE.bazaar.normalize(settings) }
+    case 'timers':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.timers.normalize(settings) }
+    case 'loot':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.loot.normalize(settings) }
   }
 }
 

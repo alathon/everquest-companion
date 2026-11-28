@@ -9,10 +9,14 @@
 // shape with its normalizer, and one component in the renderer's registry.
 
 import { bazaarSearchLabel, defaultBazaarSavedSearch, normalizeBazaarSavedSearch, type BazaarSavedSearch } from './bazaarSavedSearch'
+import { defaultRespawnSavedPick, normalizeRespawnSavedPick, respawnPickLabel, type RespawnSavedPick } from './respawnSavedPick'
+import { defaultLootSavedSearch, lootSearchLabel, normalizeLootSavedSearch, type LootSavedSearch } from './lootSavedSearch'
 
 /** Each addable type's settings. */
 export interface OverviewSettingsByType {
   bazaar: BazaarSavedSearch
+  timers: RespawnSavedPick
+  loot: LootSavedSearch
 }
 
 export type OverviewAddableType = keyof OverviewSettingsByType
@@ -43,6 +47,26 @@ export const OVERVIEW_ADDABLE: { readonly [T in OverviewAddableType]: OverviewAd
     normalize: normalizeBazaarSavedSearch,
     make: defaultBazaarSavedSearch,
     describe: bazaarSearchLabel
+  },
+  timers: {
+    label: 'Respawn timers',
+    hint: 'Clocks for the watched mobs you pick, in any zone.',
+    defaultWidth: 1,
+    minWidth: 1,
+    live: true,
+    normalize: normalizeRespawnSavedPick,
+    make: defaultRespawnSavedPick,
+    describe: respawnPickLabel
+  },
+  loot: {
+    label: 'Loot search',
+    hint: 'One item, zone or mob: how many you looted, and the newest.',
+    defaultWidth: 1,
+    minWidth: 1,
+    live: false,
+    normalize: normalizeLootSavedSearch,
+    make: defaultLootSavedSearch,
+    describe: lootSearchLabel
   }
 }
 

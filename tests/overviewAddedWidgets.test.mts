@@ -204,3 +204,22 @@ test('labels: a fixed card by its name, an added widget by its own title or its 
   assert.ok(dps)
   assert.equal(overviewEntryLabel(dps), 'Damage')
 })
+
+test('the three types: timers is live (waits out the replay), loot and bazaar are history', () => {
+  let layout = defaultOverviewLayout()
+  const t = addOverviewWidget(layout, 'timers', { mobs: ['Gynok Moltor'] }, seq(0.11))
+  layout = t.layout
+  const l = addOverviewWidget(layout, 'loot', { item: 'Bone Chips' }, seq(0.22))
+  layout = l.layout
+  const blocks = overviewBlocks(layout, true)
+  assert.ok(!blocks.some((b) => b.kind === 'card' && b.id === t.id), 'timers gives way to the placeholder')
+  assert.ok(blocks.some((b) => b.kind === 'card' && b.id === l.id), 'loot still draws')
+  const te = overviewEntry(layout, t.id ?? '')
+  const le = overviewEntry(layout, l.id ?? '')
+  assert.ok(te && isAddedEntry(te) && te.type === 'timers')
+  assert.deepEqual(te.settings.mobs, ['gynok moltor'])
+  assert.equal(te.width, 1)
+  assert.ok(le && isAddedEntry(le))
+  assert.equal(overviewEntryLabel(le), 'Loot: Bone Chips')
+  assert.deepEqual(roundTrip(layout), layout)
+})
