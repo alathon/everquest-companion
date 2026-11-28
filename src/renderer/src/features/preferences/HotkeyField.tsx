@@ -57,7 +57,7 @@ export function useHotkey(action: HotkeyAction): {
   return { answer, note, set }
 }
 
-/** The capture field, Turn off or Forget, any extra buttons, and the caption or the refusal. */
+/** The capture field, Clear hotkey or Forget, any extra buttons, and the caption or the refusal. */
 export function HotkeyField({
   action,
   label,
@@ -74,7 +74,7 @@ export function HotkeyField({
 }): JSX.Element {
   const { answer, note, set } = useHotkey(action)
   const [listening, setListening] = useState(false)
-  // A saved key that is off since start: the field reads Off, so "Turn off" would say nothing.
+  // A saved key that is off since start: the field reads Off, so "Clear hotkey" would say nothing.
   const { hotkey, savedOff } = answer
   const shown = listening ? 'Press a key with Ctrl, Alt or Win…' : (hotkey ?? 'Off')
   return (
@@ -98,7 +98,7 @@ export function HotkeyField({
         />
         {hotkey !== null && (
           <Button size="small" onClick={() => set(null)}>
-            Turn off
+            Clear hotkey
           </Button>
         )}
         {hotkey === null && savedOff !== undefined && (

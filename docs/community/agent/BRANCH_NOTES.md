@@ -3154,8 +3154,8 @@ what a later change must know. Each fix has a unit test that failed before it.
   factory file must not name `globalShortcut` in code). A saved key refused at start stays saved and
   off; `get` carries the reason (existing optional `message` field, no protocol change) until a key
   is set or turned off. The reason text is in src/shared, so the em-dash guard covers it. Not built:
-  a way to forget a refused saved key from Preferences without setting another key first ('Turn off'
-  is hidden while the key is null).
+  a way to forget a refused saved key from Preferences without setting another key first ('Clear
+  hotkey', named 'Turn off' until 2026-11-28, is hidden while the key is null).
 
 ### Loot
 
