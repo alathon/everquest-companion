@@ -13,13 +13,17 @@
 import { useDeferredValue, useMemo } from 'react'
 import { selectBazaarItems, summarizeBazaarItems, type BazaarQuery, type BazaarSnap, type BazaarSort, type BazaarSummary } from '@shared/bazaar'
 import type { BazaarControlState } from './BazaarControls'
+import type { BazaarSearchFields } from '@shared/bazaarSavedSearch'
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
+
+/** The fields that change an entry's numbers; the tab and an Overview saved search both hand them in. */
+type BazaarShapeFields = Pick<BazaarSearchFields, 'combineTiers' | 'priceTier' | 'sinceDays' | 'ignoreOutliers'>
 
 const summarySlot: Kept<ReturnType<typeof summarizeBazaarItems>> = { last: null }
 
 /** Every entry's numbers for the snapshot under the four shape switches, kept across visits. */
-export function keptBazaarItems(snap: BazaarSnap | null, ctl: BazaarControlState): ReturnType<typeof summarizeBazaarItems> {
+export function keptBazaarItems(snap: BazaarSnap | null, ctl: BazaarShapeFields): ReturnType<typeof summarizeBazaarItems> {
   const { combineTiers, priceTier, sinceDays, ignoreOutliers } = ctl
   return kept(summarySlot, [snap, combineTiers, priceTier, sinceDays, ignoreOutliers, characterEpoch()], () =>
     summarizeBazaarItems(snap, { combineTiers, priceTier, sinceDays, ignoreOutliers })

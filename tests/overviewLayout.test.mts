@@ -64,7 +64,7 @@ test('MIGRATION: a Phase 1 layout (no version, no widths) keeps its on/off and o
     ]
   }
   const layout = normalizeOverviewLayout(phase1)
-  assert.equal(layout.version, 2)
+  assert.equal(layout.version, OVERVIEW_LAYOUT_VERSION)
   assert.deepEqual(order(layout).slice(0, 5), ['coin', 'kills', 'dps', 'motes', 'dpsCurve'])
   assert.deepEqual(shownOverviewWidgets(layout), ['coin', 'kills', 'motes', 'dpsCurve'])
   assert.deepEqual(widths(layout), DEFAULT_WIDTHS)
@@ -92,7 +92,7 @@ test('version 2 reads each stored width through the clamp; junk widths read as t
   assert.equal(w.kills, 3, 'rounded to a whole column')
   assert.equal(w.target, 1)
   // A later version is read the same way (best effort, never wiped).
-  assert.equal(normalizeOverviewLayout({ version: 3, widgets: [{ id: 'motes', on: true, width: 4 }] }).widgets[0].width, 4)
+  assert.equal(normalizeOverviewLayout({ version: 9, widgets: [{ id: 'motes', on: true, width: 4 }] }).widgets[0].width, 4)
 })
 
 test('clampOverviewWidth and setOverviewWidgetWidth', () => {
@@ -244,7 +244,7 @@ test('blocks: the default page is its six cards with their widths', () => {
     { kind: 'card', id: 'drops', width: 2 },
     { kind: 'card', id: 'kills', width: 2 }
   ])
-  const none = { version: 2 as const, widgets: defaultOverviewLayout().widgets.map((w) => ({ ...w, on: false })) }
+  const none = { version: OVERVIEW_LAYOUT_VERSION, widgets: defaultOverviewLayout().widgets.map((w) => ({ ...w, on: false })) }
   assert.deepEqual(overviewBlocks(none, false), [])
 })
 
