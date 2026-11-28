@@ -118,7 +118,7 @@ const ROW_LABEL: Record<XpRowId, string> = { xp: 'xp', eta: 'next', motes: 'mote
  * The snapshot the fold reads: the newest push when it carries a new sample, else the one already
  * folded until the slow clock ticks (file header). A ref, not state: nothing re-renders for it.
  */
-function useSettledProgression(prog: ProgressionSnap, now: number): ProgressionSnap {
+export function useSettledProgression(prog: ProgressionSnap, now: number): ProgressionSnap {
   const held = useRef({ prog, at: now })
   const cur = held.current
   if (cur.prog !== prog && (cur.at !== now || !sameButLastTs(cur.prog, prog))) held.current = { prog, at: now }
@@ -127,7 +127,7 @@ function useSettledProgression(prog: ProgressionSnap, now: number): ProgressionS
 
 /** A slow local clock, so a slice that ends at the live edge keeps re-reading while nothing
  *  arrives. It asks main for nothing — the fold is over state this window already holds. */
-function useSlowClock(): number {
+export function useSlowClock(): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => {

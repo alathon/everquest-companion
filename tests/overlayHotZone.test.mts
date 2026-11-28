@@ -31,6 +31,7 @@ import assert from 'node:assert/strict'
 import {
   CHROME_STRIP_PX,
   GRIP_BAND_PX,
+  TAIL_BAND_PX,
   hotZoneStyle,
   overlayHotZones,
   overlayWantsHoverZones,
@@ -72,6 +73,8 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     skyQuests: 'chrome',
     gaps: 'chrome',
     swing: 'chrome',
+    // The stat line is all header: only the pin's corner at its right end wakes it.
+    statLine: 'tail',
     // The LIST kinds hold capture over their whole window while hovered (`onMouseEnter={onEnter}`
     // on the root) — overlayScale.tsx calls it the same trade taken at the other extreme.
     events: 'window',
@@ -112,6 +115,18 @@ test('a chrome kind publishes the header strip and the grip — never the bars',
   )
   // …while the pin's own corner is.
   assert.ok(zones.some((z) => pointInHoverZone(1920 + 360, 300 + 12, z)), 'the pin is unreachable')
+})
+
+test('the stat line publishes only the pin corner at its right end, so the line stays click-through', () => {
+  const line: ZoneRect = { x: 100, y: 900, width: 400, height: 28 }
+  assert.deepEqual(overlayHotZones('statLine', line), [
+    { x: 100 + 400 - TAIL_BAND_PX, y: 900, width: TAIL_BAND_PX, height: 28 }
+  ])
+  const zones = overlayHotZones('statLine', line)
+  assert.equal(zones.some((z) => pointInHoverZone(150, 910, z)), false, 'the stats would have taken the mouse')
+  assert.ok(zones.some((z) => pointInHoverZone(100 + 400 - 14, 910, z)), 'the pin is unreachable')
+  const [zoomed] = overlayHotZones('statLine', line, 1.5)
+  assert.equal(zoomed.width, Math.round(TAIL_BAND_PX * 1.5))
 })
 
 test('a window kind publishes its window, and a strip publishes nothing', () => {

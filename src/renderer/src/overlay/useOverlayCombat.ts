@@ -25,14 +25,20 @@ import { OVERLAY_PING_GAP_MS, pollCombat } from '../features/combat/combatPoll'
  * flight, and once a real answer is on screen a `hydrating` stand-in from a timed-out read keeps it
  * there. An overlay outlives a character switch, so its world is a count of `onCharacter` events:
  * a new character starts empty rather than showing the last one's numbers.
+ *
+ * `enabled` false polls nothing and answers null: the stat line asks only while DPS is picked.
  */
-export function useOverlayCombat(selectedId: string | undefined): CombatSnapshot | null {
+export function useOverlayCombat(selectedId: string | undefined, enabled = true): CombatSnapshot | null {
   const [world, setWorld] = useState(0)
   const [snap, setSnap] = useState<CombatSnapshot | null>(() => keptSnapshot(`overlay#${String(world)}`))
 
   useEffect(() => window.eqOverlay.onCharacter(() => setWorld((w) => w + 1)), [])
 
   useEffect(() => {
+    if (!enabled) {
+      setSnap(null)
+      return
+    }
     let alive = true
     const accept = createFeed(`overlay#${String(world)}`, (v) => {
       if (alive) setSnap(v.snap)
@@ -50,7 +56,7 @@ export function useOverlayCombat(selectedId: string | undefined): CombatSnapshot
       alive = false
       stop()
     }
-  }, [selectedId, world])
+  }, [selectedId, world, enabled])
 
   return snap
 }

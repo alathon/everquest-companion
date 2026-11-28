@@ -35,7 +35,8 @@ export const OVERLAY_KIND_LABEL: Record<OverlayKind, string> = {
   mapPins: 'Map pins',
   skyQuests: 'Sky quests',
   gaps: 'Wiki Gaps',
-  swing: 'Swing timer'
+  swing: 'Swing timer',
+  statLine: 'Stat line'
 }
 
 /**
@@ -63,6 +64,7 @@ export const OVERLAY_LABEL_ORDER: readonly OverlayKind[] = [
   'skyQuests',
   'gaps',
   'swing',
+  'statLine',
   'toast',
   'alertBanner',
   'conCard'
