@@ -16,6 +16,7 @@ import { OVERLAY_KINDS } from '@shared/types'
 import { OVERLAY_KIND_LABEL } from '@shared/overlayLabels'
 import { type OverlayReset, OverlayResetDialog, useOverlayReset } from './OverlayResetDialog'
 import PerfChip from './PerfChip'
+import LootSendChip from './LootSendChip'
 import { isDragSurfaceDoubleClick } from './titleBarDrag'
 import { formatAge } from '../lib/formatDate'
 
@@ -398,6 +399,8 @@ export interface TitleBarProps {
   onSelectCharacter: (logPath: string) => void
   /** The picker opened: re-list the logs, so one created while the app runs is offered (2026-10-19). */
   onOpenPicker?: () => void
+  /** The loot-to-the-wiki item was clicked: open its Preferences section. */
+  onOpenLootPrefs: () => void
 }
 
 export default function TitleBar({
@@ -405,7 +408,8 @@ export default function TitleBar({
   character,
   characters,
   onSelectCharacter,
-  onOpenPicker
+  onOpenPicker,
+  onOpenLootPrefs
 }: TitleBarProps): JSX.Element {
   const [maximized, setMaximized] = useState(false)
   // Per-kind overlay open-state (Task #52; kinds in Task #54/#59): reflected on the compact
@@ -472,6 +476,10 @@ export default function TitleBar({
           the user turned it on in Preferences → Performance — no placeholder, no reserved slot,
           and no cost: main creates no timer and pushes no sample while it is off. */}
       <PerfChip />
+
+      {/* Sending loot to the wiki (requirements/drop-db-submit.md, 2026-11-28): nothing unless the
+          player turned it on in Preferences → Loot to the wiki and loot is being sent. */}
+      <LootSendChip onOpen={onOpenLootPrefs} />
 
       <OverlayMenu overlayState={overlayState} />
 

@@ -6,12 +6,16 @@
  * card in Preferences → Game walks a new player through the two setup steps with sending held off,
  * and that once a sign-in has worked the steps fold into one "Signed in as" line, the three ways to
  * send are offered (Off, in the background, only when I press Send), and the reports the wiki
- * refused can be opened as a list.
+ * refused can be opened as a list. The 2026-11-28 row: the status box carries a progress bar, and the
+ * switch under it puts a small copy in the title bar that opens this card when clicked (the words
+ * and the states are pinned by the unit test; this checks the wiring).
  *
  * NOTHING HERE REACHES THE WIKI. The second launch is seeded with a state file whose sign-in has
  * "worked" and whose password is not a real ciphertext; it is in "Only when I press Send" and Send
  * now is never pressed, so the drain never runs; and every launch goes through a dead proxy (WORKFLOW.md, scratch probes), so even a stray
- * request would go nowhere. Save and sign in is never pressed: it would sign in to eqlwiki.
+ * request would go nowhere. Save and sign in is never pressed: it would sign in to eqlwiki. The third
+ * launch is in "Send in the background" but STOPPED (a blocked account), and the drain sends nothing
+ * while it is stopped; Sign in again is never pressed.
  *
  * Run: `npm run test:e2e -- drop-obs-card`
  */
@@ -57,7 +61,7 @@ function readCard(page: Page): Promise<CardText> {
 }
 
 /** A state file whose sign-in has worked, in manual mode, with two refused reports. */
-function seededState(): string {
+function seededState(over: Record<string, unknown> = {}): string {
   return JSON.stringify({
     version: 1,
     enabled: true,
@@ -75,7 +79,8 @@ function seededState(): string {
     lastError: null,
     lastSuccessAt: Date.now() - 5 * 60_000,
     stopped: null,
-    signedInAs: 'Tester'
+    signedInAs: 'Tester',
+    ...over
   })
 }
 
@@ -109,6 +114,11 @@ async function signedInPlayer(): Promise<void> {
     check('…the ways to send are live', !c.sendModesDisabled)
     check('…and manual mode shows its Send now button, sized to what is waiting', c.sendNow !== null && /^(Send [\d,]+ now|Nothing to send)$/.test(c.sendNow), String(c.sendNow))
     check('…and what went is counted', c.status.includes('3 reports sent so far'), c.status)
+    const bar = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="drop-obs-bar"]')
+      return { state: el?.getAttribute('data-state') ?? null, count: el?.querySelector('[data-testid="drop-obs-bar-count"]')?.textContent ?? '' }
+    })
+    check('…on a bar ending in sent / total, idle between Send runs', (bar.state === 'idle' || bar.state === 'done') && /^3 \/ [\d,]+ \(\d+%\)$/.test(bar.count), JSON.stringify(bar))
     await page.click('[data-testid="drop-obs-kept-toggle"]')
     await page.waitForTimeout(1500)
     const after = await readCard(page)
@@ -123,10 +133,46 @@ async function signedInPlayer(): Promise<void> {
   }
 }
 
+const chipText = (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector('[data-testid="loot-send-chip"]')?.textContent ?? null)
+
+async function titleBarItem(): Promise<void> {
+  const userData = makeUserData()
+  // Two reports still to go: the fixture's loot is all booked, so they ride in a batch in flight
+  // (the status counts it as left). Stopped, so it is never sent.
+  const inFlight = { batchId: 'eqc-b1', events: [{ id: 'eqc-10' }, { id: 'eqc-11' }] }
+  const stopped = { manual: false, inFlight, stopped: { code: 'eoz-blocked', message: 'This wiki account is blocked.' } }
+  writeFileSync(join(userData, 'wiki-observations.json'), seededState(stopped), 'utf8')
+  const launched = await launchOnFixture('e2e-overview.log', { env: DEAD_PROXY, userData })
+  try {
+    const page = await mainWindow(launched.app)
+    await openCard(page)
+    await page.waitForSelector('[data-testid="drop-obs-bar"]', { timeout: 20_000 })
+    const state = await page.getAttribute('[data-testid="drop-obs-bar"]', 'data-state')
+    check('a stopped background send shows a stopped bar', state === 'stopped', String(state))
+    check('the title-bar item is off by default', (await chipText(page)) === null)
+    await page.click('input[data-testid="drop-obs-title-bar"]')
+    await page.waitForSelector('[data-testid="loot-send-chip"]', { timeout: 10_000 })
+    check('turned on, the title bar shows how far along it is', /\d+% · stopped/.test((await chipText(page)) ?? ''), String(await chipText(page)))
+    await page.click('[data-testid="nav-overview"]')
+    await page.waitForSelector('[data-testid="drop-obs-status"]', { state: 'detached', timeout: 10_000 })
+    await page.click('[data-testid="loot-send-chip"]')
+    await page.waitForSelector('[data-testid="drop-obs-status"]', { timeout: 10_000 })
+    check('clicking it opens Loot to the wiki in Preferences', true)
+    await page.click('input[data-testid="drop-obs-title-bar"]')
+    await page.waitForSelector('[data-testid="loot-send-chip"]', { state: 'detached', timeout: 10_000 })
+    check('turned off, it leaves the title bar', (await chipText(page)) === null)
+  } finally {
+    await launched.close()
+    await removeUserData(userData)
+  }
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   await freshPlayer()
   await signedInPlayer()
+  await titleBarItem()
   reportRun()
 }
 

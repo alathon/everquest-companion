@@ -2,14 +2,27 @@
 // (shared/dropObs.ts). Pure, so tests/dropObsView.test.mts pins them; DropObsSetting.tsx draws them.
 //
 // The card is read by a player, not a developer: no wiki error codes on their own, a count of what
-// is left and roughly how long it takes, and a plain reason when something stops.
+// is left and roughly how long it takes, and a plain reason when something stops. Since 2026-11-28
+// the count and the time left sit on a progress bar (`sendBar`), and `titleChipView` is the small
+// copy the title bar may show (components/LootSendChip.tsx).
 
 import type { DropObsStatus } from '@shared/dropObs'
 import { formatAge } from '../../lib/formatDate'
 
-/** The wiki takes at most 100 reports a batch and the app sends one batch every 30 s (main/dropObs/drain.ts). */
-const PER_BATCH = 100
-const BATCH_SECONDS = 30
+/** The pace the drain keeps (main/dropObs/drain.ts): at most `perBatch` reports a batch, one batch
+ *  every `spacingMs`. Main reports it in the status; this default is the wiki's usual 100 / 30 s. */
+export interface Pace {
+  perBatch: number
+  spacingMs: number
+}
+
+const DEFAULT_PACE: Pace = { perBatch: 100, spacingMs: 30_000 }
+
+/** The status's pace, or the default where it carries none worth using. */
+export const paceOf = (st: DropObsStatus): Pace => ({
+  perBatch: st.batchEvents > 0 ? st.batchEvents : DEFAULT_PACE.perBatch,
+  spacingMs: st.batchSpacingMs > 0 ? st.batchSpacingMs : DEFAULT_PACE.spacingMs
+})
 
 export const fmtCount = (n: number): string => n.toLocaleString('en-US')
 
@@ -38,10 +51,26 @@ export function keptReason(code: string): string {
   return `refused (${code})`
 }
 
-/** `about 3 minutes` for what is left to send. */
-export function timeLeft(left: number): string {
-  const minutes = Math.ceil(Math.ceil(left / PER_BATCH) * BATCH_SECONDS / 60)
-  return minutes <= 1 ? 'about a minute' : `about ${String(minutes)} minutes`
+/** Whole minutes to send `left` reports at the drain's pace, rounded up. */
+const minutesLeft = (left: number, pace: Pace): number => Math.ceil((Math.ceil(left / pace.perBatch) * pace.spacingMs) / 60_000)
+
+/** `about 3 minutes`, `about 3 hours 6 minutes` for what is left to send. */
+export function timeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
+  const minutes = minutesLeft(left, pace)
+  if (minutes <= 1) return 'about a minute'
+  if (minutes < 60) return `about ${String(minutes)} minutes`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  const hours = `${String(h)} ${h === 1 ? 'hour' : 'hours'}`
+  return m === 0 ? `about ${hours}` : `about ${hours} ${String(m)} ${m === 1 ? 'minute' : 'minutes'}`
+}
+
+/** `3h 6m`, `45m`, `1m`: the title bar's short form of `timeLeft`. */
+export function shortTimeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
+  const minutes = Math.max(1, minutesLeft(left, pace))
+  if (minutes < 60) return `${String(minutes)}m`
+  const m = minutes % 60
+  return m === 0 ? `${String(Math.floor(minutes / 60))}h` : `${String(Math.floor(minutes / 60))}h ${String(m)}m`
 }
 
 /** `just now`, `5 minutes ago`, `3 hours ago`, `2 days ago`. */
@@ -81,7 +110,7 @@ function onView(st: DropObsStatus, left: number, sent: string | null, last: stri
     const at = new Date(st.nextAttemptAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
     return { tone: 'warn', headline: `${errorWords(st.lastError)}. Trying again at ${at}.`, detail: joined([`${fmtCount(left)} left`, sent]) }
   }
-  if (left > 0) return { tone: 'busy', headline: `Sending… ${fmtCount(left)} left, ${timeLeft(left)} to go.`, detail: joined([sent, last]) }
+  if (left > 0) return { tone: 'busy', headline: `Sending… ${fmtCount(left)} to go.`, detail: joined([sent, last]) }
   const headline = st.mode === 'manual' ? 'All sent. New loot waits here until you press Send now.' : 'All caught up. New loot is sent within a minute or so.'
   return { tone: 'done', headline, detail: joined([sent, last]) }
 }
@@ -96,4 +125,90 @@ export function progressView(st: DropObsStatus, now: number): ProgressView {
   if (st.mode === 'off') return offView(left, sent)
   if (st.mode === 'manual' && !st.sendingNow) return waitingView(left, sent, last)
   return onView(st, left, sent, last)
+}
+
+/** Where the bar stands: sending, waiting out a retry, stopped, finished, or not sending (off, or
+ *  manual between runs). */
+export type BarState = 'sending' | 'paused' | 'stopped' | 'done' | 'idle'
+
+export interface SendBar {
+  state: BarState
+  tone: ProgressTone
+  sent: number
+  left: number
+  total: number
+  /** Sent over total, 0 to 1. */
+  fraction: number
+  /** `1,800 / 38,906`, the number at the end of the bar. */
+  count: string
+  /** `5%`, floored, so 100% means every report went. */
+  percent: string
+  /** `about 3 hours 6 minutes` while reports are going (or a retry is waiting); null otherwise. */
+  timeLeft: string | null
+}
+
+function barState(st: DropObsStatus, left: number): BarState {
+  if (st.stopped !== null) return 'stopped'
+  if (left === 0) return 'done'
+  if (st.mode === 'off' || (st.mode === 'manual' && !st.sendingNow)) return 'idle'
+  return st.nextAttemptAt > 0 && st.lastError !== null ? 'paused' : 'sending'
+}
+
+const BAR_TONE: Record<BarState, ProgressTone> = { sending: 'busy', paused: 'warn', stopped: 'warn', done: 'done', idle: 'info' }
+
+/**
+ * The progress bar under the status line: what went against what went plus what is left. The
+ * same status the words come from, nothing counted again. Null while the loot cannot be read, and
+ * when nothing was ever sent and nothing is waiting (a bar of 0 / 0 says nothing).
+ */
+export function sendBar(st: DropObsStatus): SendBar | null {
+  if (st.ready === null) return null
+  const left = st.ready + st.inFlight
+  const sent = st.delivered
+  const total = sent + left
+  if (total === 0) return null
+  const state = barState(st, left)
+  const fraction = sent / total
+  return {
+    state,
+    tone: BAR_TONE[state],
+    sent,
+    left,
+    total,
+    fraction,
+    count: `${fmtCount(sent)} / ${fmtCount(total)}`,
+    percent: `${String(Math.floor(fraction * 100))}%`,
+    timeLeft: state === 'sending' || state === 'paused' ? timeLeft(left, paceOf(st)) : null
+  }
+}
+
+export interface TitleChipView {
+  tone: ProgressTone
+  fraction: number
+  /** `5% · 3h 6m`, `5% · retrying`, `5% · stopped`. */
+  text: string
+  /** The hover: the count and the time left in full. */
+  title: string
+}
+
+const CHIP_TAIL: Partial<Record<BarState, string>> = { paused: 'retrying', stopped: 'stopped' }
+
+/**
+ * The title-bar item, or null when it should not show: only while loot is being sent and some is
+ * left (in the background, or a Send now run), a retry or a stop included. Off, manual between
+ * runs and all caught up show nothing.
+ */
+export function titleChipView(st: DropObsStatus): TitleChipView | null {
+  const bar = sendBar(st)
+  if (bar === null || bar.left === 0 || st.mode === 'off') return null
+  if (st.mode === 'manual' && !st.sendingNow) return null
+  const pace = paceOf(st)
+  const tail = CHIP_TAIL[bar.state] ?? shortTimeLeft(bar.left, pace)
+  const when = bar.state === 'stopped' ? 'Sending stopped' : bar.state === 'paused' ? `Waiting to retry, ${timeLeft(bar.left, pace)} left` : `${timeLeft(bar.left, pace)} left`
+  return {
+    tone: bar.tone,
+    fraction: bar.fraction,
+    text: `${bar.percent} · ${tail}`,
+    title: `Loot to the wiki: ${bar.count} sent. ${when.charAt(0).toUpperCase()}${when.slice(1)}. Click to open the settings.`
+  }
 }
