@@ -2,11 +2,15 @@
 // component that draws it. Each widget owns its hook, so a card the player turned off subscribes
 // to nothing. The combat snapshot is the one input passed down: the page already holds it for
 // the hydration gate, and three cards describe the same fight with it.
+//
+// FIXED CARDS ARE KEYED BY ID, ADDED WIDGETS BY TYPE (plan Phase 2): an added widget is handed its
+// own entry, so each copy draws its own saved settings.
 
 import type { JSX } from 'react'
 import { Box } from '@mui/material'
 import type { CombatSnapshot } from '@shared/combat'
-import type { OverviewWidgetId } from '@shared/overviewLayout'
+import { isAddedEntry, type OverviewAddedEntry, type OverviewCardId, type OverviewWidgetEntry } from '@shared/overviewLayout'
+import type { BazaarSavedSearch } from '@shared/bazaarSavedSearch'
 import type { CombatFocus } from '../combat/combatFocus'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { View } from '../../appViews'
@@ -20,6 +24,9 @@ import { BuffsEndingCard } from './BuffsEndingCard'
 import { RespawnsHereCard } from './RespawnsHereCard'
 import { MotesCard } from './MotesCard'
 import { CoinCard } from './CoinCard'
+import { BazaarSearchCard } from './BazaarSearchCard'
+import { RespawnTimersCard } from './RespawnTimersCard'
+import { LootSearchCard } from './LootSearchCard'
 import { useCurrentMob } from './useCurrentMob'
 import { useOverviewLeveling } from './useOverviewLeveling'
 import { useRecentDrops } from './useRecentDrops'
@@ -34,6 +41,10 @@ export interface OverviewLinks {
   onOpenLeveling: () => void
   /** A plain tab switch, for the cards whose tab takes no payload (Buffs, Timers). */
   onOpenView: (v: View) => void
+  /** The Bazaar tab, opened on a saved search's filters. */
+  onOpenBazaar: (s: BazaarSavedSearch) => void
+  /** An added widget's gear: its settings dialog. */
+  onEditSettings: (id: string) => void
 }
 
 interface WidgetProps {
@@ -57,7 +68,7 @@ function KillsWidget({ links }: WidgetProps): JSX.Element {
   return <RecentKillsCard rows={useRecentKills()} onOpenLeveling={links.onOpenLeveling} onOpenMob={links.onOpenMob} />
 }
 
-const WIDGETS: Readonly<Record<OverviewWidgetId, (p: WidgetProps) => JSX.Element>> = {
+const WIDGETS: Readonly<Record<OverviewCardId, (p: WidgetProps) => JSX.Element>> = {
   dps: ({ snap, links }) => <DpsCard snap={snap} onOpenCombat={links.onOpenCombat} />,
   leveling: LevelingWidget,
   target: TargetWidget,
@@ -70,8 +81,37 @@ const WIDGETS: Readonly<Record<OverviewWidgetId, (p: WidgetProps) => JSX.Element
   coin: ({ links }) => <CoinCard onOpenLeveling={links.onOpenLeveling} />
 }
 
+/** An added widget: the component for its type, with its own entry. */
+function AddedWidget({ entry, links }: { entry: OverviewAddedEntry; links: OverviewLinks }): JSX.Element {
+  const onEditSettings = (): void => {
+    links.onEditSettings(entry.id)
+  }
+  switch (entry.type) {
+    case 'bazaar':
+      return (
+        <BazaarSearchCard
+          id={entry.id}
+          settings={entry.settings}
+          onOpenBazaar={links.onOpenBazaar}
+          onOpenLoot={links.onOpenLoot}
+          onEditSettings={onEditSettings}
+        />
+      )
+    case 'timers':
+      return <RespawnTimersCard id={entry.id} settings={entry.settings} onOpenTimers={() => links.onOpenView('timers')} onEditSettings={onEditSettings} />
+    case 'loot':
+      return <LootSearchCard id={entry.id} settings={entry.settings} onOpenLoot={links.onOpenLoot} onEditSettings={onEditSettings} />
+  }
+}
+
+function WidgetBody({ entry, snap, links }: WidgetProps & { entry: OverviewWidgetEntry }): JSX.Element {
+  if (isAddedEntry(entry)) return <AddedWidget entry={entry} links={links} />
+  const Card = WIDGETS[entry.id]
+  return <Card snap={snap} links={links} />
+}
+
 interface OverviewWidgetProps extends WidgetProps {
-  id: OverviewWidgetId
+  entry: OverviewWidgetEntry
   /** Columns it spans on screen: the stored width cut to the columns the page has. */
   span: number
   /** Edit layout's bar and drag state; null outside the mode. */
@@ -84,8 +124,8 @@ interface OverviewWidgetProps extends WidgetProps {
  * card itself takes no clicks (so a drag never opens a tab), and the drop marker shows on the
  * side the dragged card would land.
  */
-export function OverviewWidget({ id, span, edit, snap, links }: OverviewWidgetProps): JSX.Element {
-  const Card = WIDGETS[id]
+export function OverviewWidget({ entry, span, edit, snap, links }: OverviewWidgetProps): JSX.Element {
+  const id = entry.id
   const dragging = edit?.drag.drag
   const marker = dragging?.slot?.id === id ? dragging.slot.side : null
   return (
@@ -104,9 +144,9 @@ export function OverviewWidget({ id, span, edit, snap, links }: OverviewWidgetPr
         '& > [data-card] > *': { flexGrow: 1, minWidth: 0 }
       }}
     >
-      {edit && <OverviewEditBar id={id} edit={edit} />}
+      {edit && <OverviewEditBar entry={entry} edit={edit} />}
       <Box data-card sx={edit ? { pointerEvents: 'none', userSelect: 'none' } : undefined}>
-        <Card snap={snap} links={links} />
+        <WidgetBody entry={entry} snap={snap} links={links} />
       </Box>
       {marker && <DropMarker side={marker} />}
     </Box>

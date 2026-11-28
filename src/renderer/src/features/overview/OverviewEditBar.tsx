@@ -13,9 +13,10 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import {
   OVERVIEW_COLUMNS,
-  overviewWidgetLabel,
+  overviewEntryLabel,
+  overviewEntryType,
   overviewWidgetMinWidth,
-  type OverviewWidgetId,
+  type OverviewWidgetEntry,
   type OverviewWidth
 } from '@shared/overviewLayout'
 import { Tooltip } from '../../lib/Tooltip'
@@ -65,9 +66,10 @@ export interface OverviewEditProps {
 }
 
 /** The bar above a card in Edit layout. */
-export function OverviewEditBar({ id, edit }: { id: OverviewWidgetId; edit: OverviewEditProps }): JSX.Element {
-  const label = overviewWidgetLabel(id)
-  const min = overviewWidgetMinWidth(id)
+export function OverviewEditBar({ entry, edit }: { entry: OverviewWidgetEntry; edit: OverviewEditProps }): JSX.Element {
+  const id = entry.id
+  const label = overviewEntryLabel(entry)
+  const min = overviewWidgetMinWidth(overviewEntryType(entry))
   const grabbing = edit.drag.drag?.id === id
   return (
     <Stack

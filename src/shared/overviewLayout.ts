@@ -4,13 +4,28 @@
 // is a widget the player may add or remove, the existing six included; ONE layout per install
 // ("always the same for every character on that computer"), so it lives in the settings store,
 // not localStorage (a dev and a built app read different localStorage origins). 2026-11-28: the
-// cards sit on a 4-column grid, each 1 to 4 columns wide, placed by drag and drop.
+// cards sit on a 4-column grid, each 1 to 4 columns wide, placed by drag and drop; Phase 2 adds
+// widgets the player can add more than once, each with its own saved settings (overviewAddable.ts).
 //
-// THE STORED SHAPE (version 2) is every known card once, in order, with an on/off flag and a
-// width. Reading it back: unknown ids and repeats are dropped, and a card this build knows but the
-// stored list does not name (one added in a later release) is appended OFF, so an upgrade changes
-// nobody's page. Nothing stored reads as the default. A Phase 1 layout (no version, no widths)
-// keeps its on/off and order and takes the default widths.
+// THE STORED SHAPE (version 3) is a list of entries in page order. A FIXED CARD's entry is
+// `{ id, on, width }` and its id is its type: every known card is in the list once. An ADDED
+// widget's entry is `{ id, type, on, width, settings }`: its id is its own (`bazaar-k3f9`), so a
+// type can be in the list any number of times, and it is in the list only while the player keeps
+// it. Reading it back: unknown ids and types and repeats are dropped, settings go through their
+// type's normalizer, and a fixed card the stored list does not name (one added in a later release)
+// is appended OFF, so an upgrade changes nobody's page. Nothing stored reads as the default.
+//
+// MIGRATION. Version 2 (`{ version: 2, widgets: [{ id, on, width }] }`) is a version 3 layout with
+// no added widgets, and is read as it is. A Phase 1 layout (no version, no widths) keeps its on/off
+// and order and takes the default widths.
+
+import {
+  OVERVIEW_ADDABLE,
+  OVERVIEW_MAX_ADDED,
+  isOverviewAddableType,
+  type OverviewAddableType,
+  type OverviewSettingsByType
+} from './overviewAddable'
 
 /** How many columns a card spans on the full-width grid. */
 export type OverviewWidth = 1 | 2 | 3 | 4
@@ -18,7 +33,7 @@ export type OverviewWidth = 1 | 2 | 3 | 4
 /** The grid's column count when the page is wide enough for all of them. */
 export const OVERVIEW_COLUMNS = 4
 
-export const OVERVIEW_LAYOUT_VERSION = 2
+export const OVERVIEW_LAYOUT_VERSION = 3
 
 /** One card the Overview can show. `defaultOn` is the page as it was before widgets existed. */
 export interface OverviewWidgetDef {
@@ -33,6 +48,7 @@ export interface OverviewWidgetDef {
   live: boolean
 }
 
+/** The fixed cards: each in the page once, with no settings. */
 export const OVERVIEW_WIDGETS = [
   { id: 'dps', label: 'Damage', defaultOn: true, defaultWidth: 1, minWidth: 1, live: true },
   { id: 'leveling', label: 'Leveling', defaultOn: true, defaultWidth: 2, minWidth: 1, live: true },
@@ -48,48 +64,90 @@ export const OVERVIEW_WIDGETS = [
   { id: 'coin', label: 'Coin', defaultOn: false, defaultWidth: 1, minWidth: 1, live: true }
 ] as const satisfies readonly OverviewWidgetDef[]
 
-export type OverviewWidgetId = (typeof OVERVIEW_WIDGETS)[number]['id']
+/** A fixed card's id, which is also its type. */
+export type OverviewCardId = (typeof OVERVIEW_WIDGETS)[number]['id']
 
-export interface OverviewWidgetEntry {
-  id: OverviewWidgetId
+/** What draws an entry: a fixed card, or an addable widget type. */
+export type OverviewWidgetType = OverviewCardId | OverviewAddableType
+
+/** An entry's id: a fixed card's own id, or an added widget's generated one. */
+export type OverviewWidgetId = string
+
+export interface OverviewCardEntry {
+  id: OverviewCardId
   on: boolean
   width: OverviewWidth
 }
 
-/** Every known card exactly once, in the order the page draws the ones that are on. */
+/** An added widget: its own id, its type, and its type's settings. */
+export type OverviewAddedEntry = {
+  [T in OverviewAddableType]: { id: OverviewWidgetId; type: T; on: boolean; width: OverviewWidth; settings: OverviewSettingsByType[T] }
+}[OverviewAddableType]
+
+export type OverviewWidgetEntry = OverviewCardEntry | OverviewAddedEntry
+
+/** Every fixed card exactly once and the added widgets, in the order the page draws the ones that are on. */
 export interface OverviewLayout {
   version: typeof OVERVIEW_LAYOUT_VERSION
   widgets: OverviewWidgetEntry[]
 }
 
-const BY_ID = Object.fromEntries(OVERVIEW_WIDGETS.map((w) => [w.id, w])) as Readonly<Record<OverviewWidgetId, OverviewWidgetDef>>
+const BY_ID = Object.fromEntries(OVERVIEW_WIDGETS.map((w) => [w.id, w])) as Readonly<Record<OverviewCardId, OverviewWidgetDef>>
 
-export function isOverviewWidgetId(v: unknown): v is OverviewWidgetId {
+export function isOverviewCardId(v: unknown): v is OverviewCardId {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(BY_ID, v)
 }
 
-function def(id: OverviewWidgetId): OverviewWidgetDef {
-  return BY_ID[id]
+export function isAddedEntry(e: OverviewWidgetEntry): e is OverviewAddedEntry {
+  return 'type' in e
 }
 
-/** The checklist label for a card id. */
-export function overviewWidgetLabel(id: OverviewWidgetId): string {
-  return def(id).label
+/** What draws this entry. */
+export function overviewEntryType(e: OverviewWidgetEntry): OverviewWidgetType {
+  return isAddedEntry(e) ? e.type : e.id
 }
 
-export function overviewWidgetMinWidth(id: OverviewWidgetId): OverviewWidth {
-  return def(id).minWidth
+type TypeDef = Pick<OverviewWidgetDef, 'label' | 'defaultWidth' | 'minWidth' | 'live'>
+
+function def(type: OverviewWidgetType): TypeDef {
+  return isOverviewCardId(type) ? BY_ID[type] : OVERVIEW_ADDABLE[type]
+}
+
+/** The checklist label for a card or widget type. */
+export function overviewWidgetLabel(type: OverviewWidgetType): string {
+  return def(type).label
+}
+
+/** An added widget's title, from its settings. */
+function describeAdded(e: OverviewAddedEntry): string {
+  switch (e.type) {
+    case 'bazaar':
+      return OVERVIEW_ADDABLE.bazaar.describe(e.settings)
+    case 'timers':
+      return OVERVIEW_ADDABLE.timers.describe(e.settings)
+    case 'loot':
+      return OVERVIEW_ADDABLE.loot.describe(e.settings)
+  }
+}
+
+/** An entry's name on the page: a fixed card's label, an added widget's title. */
+export function overviewEntryLabel(e: OverviewWidgetEntry): string {
+  return isAddedEntry(e) ? describeAdded(e) : def(e.id).label
+}
+
+export function overviewWidgetMinWidth(type: OverviewWidgetType): OverviewWidth {
+  return def(type).minWidth
 }
 
 /** Feeds describe the past and are complete during the startup replay; every other card is live. */
-export function overviewWidgetLive(id: OverviewWidgetId): boolean {
-  return def(id).live
+export function overviewWidgetLive(type: OverviewWidgetType): boolean {
+  return def(type).live
 }
 
-/** A width for this card: a whole number of columns, at least its minimum, at most 4. Anything
- *  that is not a number of columns reads as the card's default. */
-export function clampOverviewWidth(id: OverviewWidgetId, raw: unknown): OverviewWidth {
-  const d = def(id)
+/** A width for this type: a whole number of columns, at least its minimum, at most 4. Anything
+ *  that is not a number of columns reads as the type's default. */
+export function clampOverviewWidth(type: OverviewWidgetType, raw: unknown): OverviewWidth {
+  const d = def(type)
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return d.defaultWidth
   const w = Math.round(raw)
   return Math.min(OVERVIEW_COLUMNS, Math.max(d.minWidth, w)) as OverviewWidth
@@ -103,10 +161,50 @@ export function defaultOverviewLayout(): OverviewLayout {
   }
 }
 
+/** An added widget's id: letters, digits, `-` and `_`, and never a fixed card's id. */
+const ADDED_ID = /^[A-Za-z0-9_-]{1,48}$/
+
+interface RawEntry {
+  id?: unknown
+  type?: unknown
+  on?: unknown
+  width?: unknown
+  settings?: unknown
+}
+
+/** An added entry with its settings read through its type's normalizer. */
+function addedEntry(type: OverviewAddableType, base: { id: string; on: boolean; width: OverviewWidth }, settings: unknown): OverviewAddedEntry {
+  switch (type) {
+    case 'bazaar':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.bazaar.normalize(settings) }
+    case 'timers':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.timers.normalize(settings) }
+    case 'loot':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.loot.normalize(settings) }
+  }
+}
+
+/** A stored added entry, or null when it cannot be one. */
+function readAdded(entry: RawEntry): OverviewAddedEntry | null {
+  const { id, type } = entry
+  if (!isOverviewAddableType(type) || typeof id !== 'string' || !ADDED_ID.test(id) || isOverviewCardId(id)) return null
+  return addedEntry(type, { id, on: entry.on === true, width: clampOverviewWidth(type, entry.width) }, entry.settings)
+}
+
+/** One stored entry as this build reads it, or null. An entry with a `type` that is not a fixed
+ *  card's is an added widget; anything else is read as a fixed card. */
+function readEntry(item: unknown, hasWidths: boolean): OverviewWidgetEntry | null {
+  const entry: RawEntry = typeof item === 'object' && item !== null ? item : {}
+  if (entry.type !== undefined && !isOverviewCardId(entry.type)) return readAdded(entry)
+  const id = entry.id
+  if (!isOverviewCardId(id)) return null
+  return { id, on: entry.on === true, width: clampOverviewWidth(id, hasWidths ? entry.width : undefined) }
+}
+
 /**
  * The stored entries this build can read: known ids, first mention wins, `on` only when true.
  * Version 1 (Phase 1, no `version` field) stored no widths, so every card takes its default;
- * version 2 or later reads each width through the clamp.
+ * version 2 or later reads each width through the clamp. Added widgets past the cap are dropped.
  */
 function readEntries(raw: unknown): OverviewWidgetEntry[] | null {
   if (typeof raw !== 'object' || raw === null) return null
@@ -115,12 +213,13 @@ function readEntries(raw: unknown): OverviewWidgetEntry[] | null {
   const hasWidths = typeof version === 'number' && version >= 2
   const seen = new Set<string>()
   const out: OverviewWidgetEntry[] = []
+  let added = 0
   for (const item of list as unknown[]) {
-    const entry = typeof item === 'object' && item !== null ? (item as { id?: unknown; on?: unknown; width?: unknown }) : {}
-    const id = entry.id
-    if (!isOverviewWidgetId(id) || seen.has(id)) continue
-    seen.add(id)
-    out.push({ id, on: entry.on === true, width: clampOverviewWidth(id, hasWidths ? entry.width : undefined) })
+    const e = readEntry(item, hasWidths)
+    if (e === null || seen.has(e.id)) continue
+    if (isAddedEntry(e) && ++added > OVERVIEW_MAX_ADDED) continue
+    seen.add(e.id)
+    out.push(e)
   }
   return out
 }
@@ -137,12 +236,17 @@ export function normalizeOverviewLayout(raw: unknown): OverviewLayout {
   return { version: OVERVIEW_LAYOUT_VERSION, widgets: [...entries, ...added] }
 }
 
-/** The cards the page draws, in order. */
+/** The ids the page draws, in order. */
 export function shownOverviewWidgets(layout: OverviewLayout): OverviewWidgetId[] {
   return layout.widgets.filter((w) => w.on).map((w) => w.id)
 }
 
-function withEntry(layout: OverviewLayout, id: OverviewWidgetId, patch: Partial<OverviewWidgetEntry>): OverviewLayout {
+/** The entry with this id, or undefined. */
+export function overviewEntry(layout: OverviewLayout, id: OverviewWidgetId): OverviewWidgetEntry | undefined {
+  return layout.widgets.find((w) => w.id === id)
+}
+
+function withEntry(layout: OverviewLayout, id: OverviewWidgetId, patch: { on?: boolean; width?: OverviewWidth }): OverviewLayout {
   return { version: OVERVIEW_LAYOUT_VERSION, widgets: layout.widgets.map((w) => (w.id === id ? { ...w, ...patch } : w)) }
 }
 
@@ -153,7 +257,9 @@ export function setOverviewWidgetOn(layout: OverviewLayout, id: OverviewWidgetId
 
 /** Set one card's width, through the clamp (a curve asked for 1 column gets its minimum, 2). */
 export function setOverviewWidgetWidth(layout: OverviewLayout, id: OverviewWidgetId, width: number): OverviewLayout {
-  return withEntry(layout, id, { width: clampOverviewWidth(id, width) })
+  const e = overviewEntry(layout, id)
+  if (e === undefined) return layout
+  return withEntry(layout, id, { width: clampOverviewWidth(overviewEntryType(e), width) })
 }
 
 /** Move one card a step up (-1) or down (+1) in the full list (the checklist's arrows). At
@@ -208,12 +314,76 @@ export function moveOverviewWidgetAmongShown(layout: OverviewLayout, id: Overvie
   return moveOverviewWidgetTo(layout, id, { id: neighbour, side: step < 0 ? 'before' : 'after' })
 }
 
-/** Is this the page nobody customized? (The checklist's Reset is then a no-op.) */
+// ── added widgets (Phase 2) ──────────────────────────────────────────────────────────────
+
+/** How many more widgets this layout can take. */
+export function overviewAddedRoom(layout: OverviewLayout): number {
+  return OVERVIEW_MAX_ADDED - layout.widgets.filter(isAddedEntry).length
+}
+
+/** A fresh id for a new copy of `type`, unused in this layout. `rand` is Math.random unless a test names one. */
+export function newOverviewWidgetId(layout: OverviewLayout, type: OverviewAddableType, rand: () => number = Math.random): string {
+  const used = new Set(layout.widgets.map((w) => w.id))
+  for (;;) {
+    const id = `${type}-${Math.floor(rand() * 36 ** 6).toString(36).padStart(6, '0')}`
+    if (!used.has(id)) return id
+  }
+}
+
+/**
+ * ADD A WIDGET: a new copy of `type`, on, at its default width, at the END of the page (the place a
+ * player looks for what they just added). `settings` is read through the type's normalizer; none
+ * means the type's fresh settings. At the cap the layout comes back unchanged and `id` is null.
+ */
+export function addOverviewWidget(
+  layout: OverviewLayout,
+  type: OverviewAddableType,
+  settings?: unknown,
+  rand?: () => number
+): { layout: OverviewLayout; id: string | null } {
+  if (overviewAddedRoom(layout) <= 0) return { layout, id: null }
+  const id = newOverviewWidgetId(layout, type, rand)
+  const raw = settings === undefined ? OVERVIEW_ADDABLE[type].make() : settings
+  const entry = addedEntry(type, { id, on: true, width: OVERVIEW_ADDABLE[type].defaultWidth }, raw)
+  return { layout: { version: OVERVIEW_LAYOUT_VERSION, widgets: [...layout.widgets, entry] }, id }
+}
+
+/** REMOVE an added widget and its settings. A fixed card cannot be removed, only turned off. */
+export function removeOverviewWidget(layout: OverviewLayout, id: OverviewWidgetId): OverviewLayout {
+  const e = overviewEntry(layout, id)
+  if (e === undefined || !isAddedEntry(e)) return layout
+  return { version: OVERVIEW_LAYOUT_VERSION, widgets: layout.widgets.filter((w) => w.id !== id) }
+}
+
+/** Replace an added widget's settings, through its type's normalizer. Anything else changes nothing. */
+export function setOverviewWidgetSettings(layout: OverviewLayout, id: OverviewWidgetId, settings: unknown): OverviewLayout {
+  return {
+    version: OVERVIEW_LAYOUT_VERSION,
+    widgets: layout.widgets.map((w) => (w.id === id && isAddedEntry(w) ? addedEntry(w.type, { id: w.id, on: w.on, width: w.width }, settings) : w))
+  }
+}
+
+/**
+ * RESET: the fixed cards back to the default page, and every added widget kept but turned off,
+ * after them. A saved search is the player's own work, so Reset never throws one away; removing
+ * it is its own button.
+ */
+export function resetOverviewLayout(layout: OverviewLayout): OverviewLayout {
+  const kept = layout.widgets.filter(isAddedEntry).map((w) => ({ ...w, on: false }))
+  return { version: OVERVIEW_LAYOUT_VERSION, widgets: [...defaultOverviewLayout().widgets, ...kept] }
+}
+
+/** Is this the page nobody customized: the fixed cards as they ship, and no added widget showing?
+ *  (The checklist's Reset is then a no-op.) */
 export function isDefaultOverviewLayout(layout: OverviewLayout): boolean {
   const d = defaultOverviewLayout().widgets
+  const cards = layout.widgets.filter((w) => !isAddedEntry(w))
   return (
-    layout.widgets.length === d.length &&
-    layout.widgets.every((w, i) => w.id === d[i].id && w.on === d[i].on && w.width === d[i].width)
+    cards.length === d.length &&
+    cards.every((w, i) => w.id === d[i].id && w.on === d[i].on && w.width === d[i].width) &&
+    layout.widgets.every((w) => !isAddedEntry(w) || !w.on) &&
+    // Added widgets sit after the fixed cards, where Reset puts them.
+    layout.widgets.slice(0, d.length).every((w) => !isAddedEntry(w))
   )
 }
 
@@ -287,7 +457,7 @@ export function overviewBlocks(layout: OverviewLayout, hydrating: boolean): Over
   let placed = false
   for (const w of layout.widgets) {
     if (!w.on) continue
-    if (!hydrating || !overviewWidgetLive(w.id)) {
+    if (!hydrating || !overviewWidgetLive(overviewEntryType(w))) {
       out.push({ kind: 'card', id: w.id, width: w.width })
     } else if (!placed) {
       out.push({ kind: 'hydrating' })

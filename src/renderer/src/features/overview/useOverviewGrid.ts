@@ -11,7 +11,6 @@ import {
   overviewColumnsFor,
   overviewDropChanges,
   overviewDropSlot,
-  isOverviewWidgetId,
   type OverviewCardRect,
   type OverviewDropSlot,
   type OverviewLayout,
@@ -71,7 +70,7 @@ function cardRects(grid: HTMLElement): OverviewCardRect[] {
   const out: OverviewCardRect[] = []
   for (const el of grid.querySelectorAll<HTMLElement>(':scope > [data-overview-widget]')) {
     const id = el.dataset.overviewWidget
-    if (!isOverviewWidgetId(id)) continue
+    if (id === undefined || id === '') continue
     const r = el.getBoundingClientRect()
     out.push({ id, left: r.left, top: r.top, right: r.right, bottom: r.bottom })
   }

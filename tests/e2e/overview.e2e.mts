@@ -38,7 +38,9 @@
  * the checklist, a card checked on mounts with engine data, and a second launch on the same
  * userData reads the layout back. GRID 2026-11-28: Edit layout puts a handle and a width control
  * on every card, a width changes the span, a drag and the "later" button move a card, Esc ends it,
- * and the relaunch reads the order and the widths back.
+ * and the relaunch reads the order and the widths back. PHASE 2 2026-11-28: Add a Bazaar search and
+ * a Loot search with their own settings, Pin to Overview from the Bazaar tab, Open Bazaar lands on
+ * the saved search, and the relaunch reads the three added widgets back with their settings.
  *
  * Run: `npm run test:e2e` (this spec runs second).
  */
@@ -68,7 +70,7 @@ import { stepGlanceDrill } from './drill.mjs'
 import { PULL_DAMAGE, playPull } from './gameplay.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 // The widget steps (Customize, the new cards, the relaunch), beside this file for its length.
-import { stepCustomize, stepDefaultWidgets, stepEditLayout, stepLayoutSurvivesRelaunch } from './overviewWidgetSteps.mjs'
+import { stepAddedWidgets, stepCustomize, stepDefaultWidgets, stepEditLayout, stepLayoutSurvivesRelaunch } from './overviewWidgetSteps.mjs'
 
 const GRID = '[data-testid="overview-grid"]'
 const SEGMENT_SELECT = '[data-testid="segment-select"]'
@@ -581,6 +583,8 @@ async function main(): Promise<void> {
   let page: Page | null = null
   // The order Edit layout leaves, read back by the relaunch.
   let order: string[] = []
+  // The widgets Phase 2 adds, with a word of each one's saved settings, read back by the relaunch.
+  let added: { id: string; text: string }[] = []
   try {
     page = await mainWindow(app)
     const consoleErrors: string[] = []
@@ -616,6 +620,8 @@ async function main(): Promise<void> {
     await page.waitForSelector(GRID, { timeout: 20_000 })
     await stepCustomize(page, log)
     order = await stepEditLayout(page)
+    added = await stepAddedWidgets(page)
+    order = [...order, ...added.map((a) => a.id)]
 
     // 14. No renderer console errors across the whole run.
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
@@ -627,7 +633,7 @@ async function main(): Promise<void> {
   }
 
   try {
-    await stepLayoutSurvivesRelaunch(log, userData, order)
+    await stepLayoutSurvivesRelaunch(log, userData, order, added)
   } finally {
     await log.dispose()
     await removeUserData(userData)

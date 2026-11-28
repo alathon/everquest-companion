@@ -9,12 +9,13 @@
 // items by what the wiki says they are for (shared/bazaarFacts.ts). What the parser reads is stated in
 // engine/crates/fold/src/modules/bazaar_parse.rs.
 
-import { type JSX, memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { type JSX, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import { itemTierKey } from '@shared/itemStats'
-import { findWatch, rowWatchChip, type BazaarWatchlist } from '@shared/bazaarWatch'
-import { factsAsked, factsPass, questNamesOf, type FactsFilter } from '@shared/bazaarFacts'
+import { rowWatchChip } from '@shared/bazaarWatch'
+import { factsAsked, questNamesOf, type FactsFilter } from '@shared/bazaarFacts'
 import { offersCsv, offersOf } from '@shared/bazaarCsv'
+import { DEFAULT_BAZAAR_SEARCH, DEFAULT_BAZAAR_SORT, bazaarSavedSearchOf } from '@shared/bazaarSavedSearch'
 import {
   BAZAAR_MODULE_ID,
   formatPlat,
@@ -29,7 +30,7 @@ import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useWishlist } from '../wishlist/useWishlist'
 import { ASK_COLOR, BazaarChart, OFFER_COLOR } from './BazaarChart'
 import { BazaarHoursChart } from './BazaarHoursChart'
-import BazaarControls, { DEFAULT_PRICE_TIER, type BazaarControlState, type BazaarShow } from './BazaarControls'
+import BazaarControls, { type BazaarControlState } from './BazaarControls'
 import { BazaarItemRow, BazaarPadRow, ROW_HEIGHT, SPARK_DAYS } from './BazaarItemRow'
 import { Move } from './BazaarMove'
 import BazaarQuotes from './BazaarQuotes'
@@ -41,7 +42,10 @@ import { useHeardAlerts } from './BazaarWatcher'
 import { useBazaarSummary } from './useBazaarSummary'
 import { kept, type Kept } from '../../lib/kept'
 import { useBazaarWatch } from './useBazaarWatch'
-import { useItemFacts, type ItemFacts } from './useItemFacts'
+import { useItemFacts } from './useItemFacts'
+import { bazaarNames, keepOf, keeperOf } from './bazaarKeep'
+import { clearBazaarSeed, peekBazaarSeed } from './bazaarSeed'
+import { PinToOverview } from './BazaarPin'
 
 /** The list's columns, each sortable; numbers sort biggest first on the first click. */
 const COLUMNS: { key: BazaarSortKey; label: string; right: boolean }[] = [
@@ -241,42 +245,13 @@ const PickedPanel = memo(function PickedPanel(p: Omit<DetailProps, 'onHide'> & {
   return <Detail item={p.item} endDay={p.endDay} ignoreOutliers={p.ignoreOutliers} onOpenLoot={p.onOpenLoot} onHide={() => p.setHidden(true)} />
 })
 
-/** Which items the Show picker keeps; undefined keeps all. */
-function keeperOf(show: BazaarShow, wished: ReadonlySet<string>, watch: BazaarWatchlist): ((item: string, tier: number) => boolean) | undefined {
-  if (show === 'all') return undefined
-  if (show === 'wish') return (item) => wished.has(itemTierKey(item))
-  return (item, tier) => findWatch(watch, item, tier) !== null
-}
-
-const START: BazaarControlState = {
-  text: '',
-  dir: 'all',
-  show: 'all',
-  popular: false,
-  minPrice: 0,
-  hideNoTrade: true,
-  offers: false,
-  combineTiers: false,
-  priceTier: DEFAULT_PRICE_TIER,
-  sinceDays: 0,
-  tradeskill: '',
-  quest: '',
-  ignoreOutliers: true
-}
-
-/** The Show picker's keep, and the facts filters' (Hide No Drop, Tradeskill, Quest), as one. */
-function keepOf(show: ReturnType<typeof keeperOf>, f: FactsFilter, factsOf: (name: string) => ItemFacts | undefined): ((item: string, tier: number) => boolean) | undefined {
-  if (!factsAsked(f)) return show
-  return (item, tier) => factsPass(factsOf(item), f) && (show === undefined || show(item, tier))
-}
+const START: BazaarControlState = { ...DEFAULT_BAZAAR_SEARCH, popular: false, offers: false }
 
 /** Whether any control narrows the list, so an empty one says "match" rather than "in your log yet". */
 function narrowed(ctl: BazaarControlState, facts: FactsFilter): boolean {
   return ctl.text !== '' || ctl.dir !== 'all' || ctl.show !== 'all' || ctl.minPrice > 0 || factsAsked(facts)
 }
 
-/** The distinct item names in the snapshot, kept across visits (one walk per snapshot). */
-const namesSlot: Kept<string[]> = { last: null }
 /** The Quest box's choices, kept per (names, facts reader) so opening the box twice folds once. */
 const questsSlot: Kept<string[]> = { last: null }
 
@@ -288,12 +263,17 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
   const snap = useModule<BazaarSnap>(BAZAAR_MODULE_ID)
   const wishes = useWishlist()
   const { list: watch } = useBazaarWatch()
-  const [ctl, setCtl] = useState<BazaarControlState>(START)
-  const [sort, setSort] = useState<BazaarSort>({ key: 'lastDay', desc: true })
+  // Opened from an Overview saved search: that search's fields and order (bazaarSeed.ts).
+  const [ctl, setCtl] = useState<BazaarControlState>(() => {
+    const seed = peekBazaarSeed()
+    return seed ? { ...START, ...seed.fields } : START
+  })
+  const [sort, setSort] = useState<BazaarSort>(() => peekBazaarSeed()?.sort ?? DEFAULT_BAZAAR_SORT)
+  useEffect(clearBazaarSeed, [])
   const [pick, setPick] = useState<string | null>(null)
   const [detailHidden, setDetailHidden] = useDetailHidden()
   const wished = useMemo(() => new Set(wishes.ready ? wishes.list.entries.map((e) => e.itemKey) : []), [wishes])
-  const names = kept(namesSlot, [snap], () => [...new Set((snap?.rows ?? []).map((r) => r.item))])
+  const names = bazaarNames(snap)
   const factsOf = useItemFacts(names)
   // A getter: the fold runs when the Quest box opens (BazaarControls), not on every render here.
   const quests = useCallback(() => kept(questsSlot, [names, factsOf], () => questNamesOf(names, factsOf)), [names, factsOf])
@@ -335,7 +315,13 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
         {sum.days > 0 ? `: ${sum.offers} offers over ${sum.days} days` : ''}. Prices are daily medians; a
         seller repeating an offer in a day counts once.
       </Typography>
-      <BazaarControls state={ctl} set={set} quests={quests} onExport={() => void exportCsv(sum.items, sum.lastDay)} />
+      <BazaarControls
+        state={ctl}
+        set={set}
+        quests={quests}
+        onExport={() => void exportCsv(sum.items, sum.lastDay)}
+        pin={<PinToOverview search={() => bazaarSavedSearchOf(ctl, sort)} />}
+      />
       <HeardAlerts />
       {ctl.offers && <BazaarQuotes quotes={offersOf(sum.items)} title="Every offer of the items below" withItem maxHeight={420} />}
       {snap === null ? (

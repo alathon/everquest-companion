@@ -332,7 +332,8 @@ export interface StoreShape {
    */
   uiScale?: number
   /**
-   * Which Overview cards are shown, and in what order (shared/overviewLayout.ts). One per install,
+   * Which Overview cards are shown, in what order and how wide, and the widgets the player added
+   * with their own saved settings (shared/overviewLayout.ts). One per install,
    * the same for every character (owner, 2026-11-27). Additive and optional: absent reads as the
    * page before widgets existed. Not part of the shared settings profile.
    */

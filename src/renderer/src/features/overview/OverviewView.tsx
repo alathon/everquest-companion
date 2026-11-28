@@ -7,7 +7,9 @@
 // The player picks which cards show and in what order from "Customize" on the zone strip, and
 // places them and sets their widths in "Edit layout" beside it (owner, 2026-11-28); one layout per
 // install, in the settings store (shared/overviewLayout.ts). The default is the page as it was:
-// Damage, Leveling, Target, the DPS curve, Recent drops, Recent kills.
+// Damage, Leveling, Target, the DPS curve, Recent drops, Recent kills. Phase 2: widgets the player
+// adds (Customize's Add, or Pin to Overview on a tab), any number of each, every one with its own
+// saved settings behind its gear (OverviewWidgetSettings.tsx).
 //
 // IT ROUTES, IT NEVER NAVIGATES. Every destination arrives as a callback from App.tsx, which is
 // what lets a card be added here without touching the router — each card owns its own hook and
@@ -45,11 +47,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, CircularProgress, Paper, Skeleton, Stack, Typography } from '@mui/material'
 import type { CombatSnapshot } from '@shared/combat'
 import {
+  isAddedEntry,
   moveOverviewWidgetAmongShown,
   moveOverviewWidgetTo,
   overviewBlocks,
   overviewDisplaySpan,
-  overviewWidgetLabel,
+  overviewEntry,
+  overviewEntryLabel,
+  removeOverviewWidget,
+  setOverviewWidgetSettings,
   setOverviewWidgetWidth,
   shownOverviewWidgets,
   type OverviewDropSlot,
@@ -57,6 +63,7 @@ import {
   type OverviewWidgetId,
   type OverviewWidth
 } from '@shared/overviewLayout'
+import type { BazaarSavedSearch } from '@shared/bazaarSavedSearch'
 import type { CombatFocus } from '../combat/combatFocus'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { View } from '../../appViews'
@@ -69,6 +76,8 @@ import { OverviewWidget, type OverviewLinks } from './overviewWidgets'
 import { useOverviewCombat } from './useOverviewCombat'
 import { useOverviewLayout } from './useOverviewLayout'
 import { useOverviewColumns, useOverviewDrag, type OverviewDrag } from './useOverviewGrid'
+import { OverviewWidgetSettings } from './OverviewWidgetSettings'
+import { seedBazaarSearch } from '../bazaar/bazaarSeed'
 
 export interface OverviewViewProps {
   /** DPS card → "Open in Combat": jump to an explicit scope + selection. */
@@ -176,20 +185,21 @@ function OverviewCards({ layout, hydrating, editing, columns, drag, snap, links,
   const shown = useMemo(() => (layout === null ? [] : shownOverviewWidgets(layout)), [layout])
   return (
     <>
-      {blocks.map((b) =>
-        b.kind === 'hydrating' ? (
+      {blocks.map((b) => {
+        const entry = b.kind === 'card' && layout ? overviewEntry(layout, b.id) : undefined
+        return b.kind === 'hydrating' ? (
           <OverviewHydrating key="hydrating" />
-        ) : (
+        ) : entry === undefined ? null : (
           <OverviewWidget
             key={b.id}
-            id={b.id}
+            entry={entry}
             span={overviewDisplaySpan(b.width, columns)}
             edit={editing && layout ? editPropsFor({ layout, id: b.id, width: b.width, shown }, drag, save) : null}
             snap={snap}
             links={links}
           />
         )
-      )}
+      })}
       {layout !== null && blocks.length === 0 && (
         <Box sx={{ gridColumn: '1 / -1' }}>
           <QuietNote>No cards on Overview - pick some with Customize at the top right.</QuietNote>
@@ -200,16 +210,47 @@ function OverviewCards({ layout, hydrating, editing, columns, drag, snap, links,
 }
 
 /** The card being dragged, named beside the pointer, so it is plain what is moving. */
-function DragGhost({ drag }: { drag: OverviewDrag['drag'] }): JSX.Element | null {
-  if (!drag) return null
+function DragGhost({ drag, layout }: { drag: OverviewDrag['drag']; layout: OverviewLayout | null }): JSX.Element | null {
+  const entry = drag && layout ? overviewEntry(layout, drag.id) : undefined
+  if (!drag || entry === undefined) return null
   return (
     <Paper
       elevation={6}
       data-testid="overview-drag-ghost"
       sx={{ position: 'fixed', left: drag.x + 14, top: drag.y + 10, px: 1, py: 0.25, pointerEvents: 'none', zIndex: 1300 }}
     >
-      <Typography variant="caption">{overviewWidgetLabel(drag.id)}</Typography>
+      <Typography variant="caption">{overviewEntryLabel(entry)}</Typography>
     </Paper>
+  )
+}
+
+/** The open widget's settings dialog, saved into the layout. */
+function SettingsDialog({
+  layout,
+  id,
+  save,
+  onClose
+}: {
+  layout: OverviewLayout | null
+  id: OverviewWidgetId | null
+  save: (next: OverviewLayout) => void
+  onClose: () => void
+}): JSX.Element {
+  const found = layout && id !== null ? overviewEntry(layout, id) : undefined
+  const entry = found !== undefined && isAddedEntry(found) ? found : null
+  return (
+    <OverviewWidgetSettings
+      entry={entry}
+      onClose={onClose}
+      onSave={(settings) => {
+        if (layout && entry) save(setOverviewWidgetSettings(layout, entry.id, settings))
+        onClose()
+      }}
+      onRemove={() => {
+        if (layout && entry) save(removeOverviewWidget(layout, entry.id))
+        onClose()
+      }}
+    />
   )
 }
 
@@ -224,8 +265,20 @@ export default function OverviewView({
   const snap = useOverviewCombat(world)
   const hydrating = snap?.hydrating ?? true
   const { layout, save } = useOverviewLayout()
+  const [settingsFor, setSettingsFor] = useState<OverviewWidgetId | null>(null)
   const links = useMemo<OverviewLinks>(
-    () => ({ onOpenCombat, onOpenMob, onOpenLoot, onOpenLeveling, onOpenView }),
+    () => ({
+      onOpenCombat,
+      onOpenMob,
+      onOpenLoot,
+      onOpenLeveling,
+      onOpenView,
+      onOpenBazaar: (s: BazaarSavedSearch) => {
+        seedBazaarSearch(s)
+        onOpenView('bazaar')
+      },
+      onEditSettings: setSettingsFor
+    }),
     [onOpenCombat, onOpenMob, onOpenLoot, onOpenLeveling, onOpenView]
   )
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -247,7 +300,7 @@ export default function OverviewView({
           right={
             <>
               <OverviewEditToggle editing={editing} disabled={layout === null} onToggle={toggleEditing} />
-              <OverviewCustomize layout={layout} onSave={save} />
+              <OverviewCustomize layout={layout} onSave={save} onEditSettings={setSettingsFor} />
             </>
           }
         />
@@ -285,7 +338,8 @@ export default function OverviewView({
           save={save}
         />
       </Box>
-      <DragGhost drag={drag.drag} />
+      <DragGhost drag={drag.drag} layout={layout} />
+      <SettingsDialog layout={layout} id={settingsFor} save={save} onClose={() => setSettingsFor(null)} />
     </Stack>
   )
 }

@@ -3,64 +3,27 @@
 // how far back prices count, All tiers as one with its Price at slider, Ignore outliers, whether
 // items the wiki marks No Drop or No Trade show at all, and the offers list with its CSV export.
 
-import { type JSX, useState } from 'react'
+import { type JSX, type ReactNode, useState } from 'react'
 import { Autocomplete, Box, Button, FormControlLabel, MenuItem, Slider, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
 import type { BazaarDir } from '@shared/bazaar'
 import { TRADESKILLS, tradeskillOf } from '@shared/tradeskills'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
+import {
+  BAZAAR_SHOW_LABEL as SHOW_LABEL,
+  MIN_PRICES,
+  SINCE_DAYS,
+  type BazaarSearchFields,
+  type BazaarShow
+} from '@shared/bazaarSavedSearch'
 
-export type BazaarShow = 'all' | 'wish' | 'watched'
+// The fields, the price floors and the day windows live in shared/bazaarSavedSearch.ts, so a
+// saved search (an Overview widget) stores exactly what this toolbar sets.
+export { DEFAULT_PRICE_TIER, MIN_PRICES, SINCE_DAYS, type BazaarShow } from '@shared/bazaarSavedSearch'
 
-const SHOW_LABEL: Record<BazaarShow, string> = {
-  all: 'All items',
-  wish: 'On my wish list',
-  watched: 'My watchlist'
-}
-
-/** Price floors, in platinum, labelled the way trade chat says them: anything under 1P is not worth the trip. */
-export const MIN_PRICES: { pp: number; label: string }[] = [
-  { pp: 0, label: 'All' },
-  { pp: 1, label: '1P and up' },
-  { pp: 100, label: '100P and up' },
-  { pp: 1000, label: '1K and up' },
-  { pp: 10_000, label: '10K and up' },
-  { pp: 100_000, label: '100K and up' }
-]
-
-/** How far back prices count, in days counted back from the log's newest day; 0 is every day. */
-export const SINCE_DAYS: { days: number; label: string }[] = [
-  { days: 0, label: 'All days' },
-  { days: 10, label: 'Last 10 days' },
-  { days: 15, label: 'Last 15 days' },
-  { days: 30, label: 'Last 30 days' },
-  { days: 60, label: 'Last 60 days' }
-]
-
-/** Most upgraded offers in the owner's log are +4 (the instances people run), so the slider starts there. */
-export const DEFAULT_PRICE_TIER = 4
-
-export interface BazaarControlState {
-  text: string
-  dir: BazaarDir | 'all'
-  show: BazaarShow
+export interface BazaarControlState extends BazaarSearchFields {
   popular: boolean
-  minPrice: number
-  /** Leave out items the wiki marks No Drop or No Trade: chat sometimes offers what cannot trade. */
-  hideNoTrade: boolean
   /** Show every offer as said, in a list, instead of only the per-item summary. */
   offers: boolean
-  /** One row per item, every tier read as one tier (shared/bazaarTiers.ts). */
-  combineTiers: boolean
-  /** With combineTiers, the tier every price is read at. */
-  priceTier: number
-  /** Only the last this-many days; 0 is every day. */
-  sinceDays: number
-  /** Only items an ingredient of, or made by, this tradeskill (shared/tradeskills.ts); '' is any. */
-  tradeskill: string
-  /** Only items a quest whose name contains this uses; '' is any. */
-  quest: string
-  /** Leave out a price more than four times above or below the item's usual price (shared/bazaar.ts). */
-  ignoreOutliers: boolean
 }
 
 interface Props {
@@ -265,12 +228,13 @@ function ListControls({ state, set, onExport }: Props & { onExport: () => void }
   )
 }
 
-export default function BazaarControls({ state, set, quests, onExport }: Props & { quests: QuestOptions; onExport: () => void }): JSX.Element {
+export default function BazaarControls({ state, set, quests, onExport, pin }: Props & { quests: QuestOptions; onExport: () => void; pin?: ReactNode }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
       <FilterControls state={state} set={set} quests={quests} />
       <WindowControls state={state} set={set} />
       <ListControls state={state} set={set} onExport={onExport} />
+      {pin}
     </Stack>
   )
 }
