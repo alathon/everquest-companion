@@ -1,10 +1,11 @@
 // The words the "Send my loot to the wiki" card shows (features/preferences/dropObsView.ts;
 // requirements/drop-db-submit.md, 2026-11-24 row): a count and a rough time left while sending,
 // plain reasons instead of wiki codes, and the setup stage that decides what the card asks for.
+// 2026-11-28 row: the progress bar (sent / total, time left) and the optional title-bar item.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ago, errorWords, keptReason, progressView, setupStage, timeLeft } from '../src/renderer/src/features/preferences/dropObsView'
+import { ago, errorWords, keptReason, progressView, sendBar, setupStage, shortTimeLeft, timeLeft, titleChipView } from '../src/renderer/src/features/preferences/dropObsView'
 import type { DropObsStatus } from '../src/shared/dropObs'
 
 const NOW = Date.UTC(2026, 10, 24, 15, 0, 0)
@@ -47,7 +48,7 @@ test('off: the count that turning it on would send, never a wiki code', () => {
 test('sending: what is left (the batch in flight counted) and roughly how long', () => {
   const v = progressView(st({ mode: 'background', ready: 900, inFlight: 100, delivered: 340, lastSuccessAt: NOW - 5 * 60_000 }), NOW)
   assert.equal(v.tone, 'busy')
-  assert.equal(v.headline, 'Sending… 1,000 left, about 5 minutes to go.')
+  assert.equal(v.headline, 'Sending… 1,000 to go.')
   assert.equal(v.detail, '340 reports sent so far · last sent 5 minutes ago')
 })
 
@@ -88,6 +89,66 @@ test('time left rounds up to whole minutes at 100 reports per 30 s', () => {
   assert.equal(timeLeft(5000), 'about 25 minutes')
 })
 
+test('time left past an hour reads in hours and minutes, long and short', () => {
+  // The owner's screen: 37,106 left was "about 186 minutes".
+  assert.equal(timeLeft(37_106), 'about 3 hours 6 minutes')
+  assert.equal(timeLeft(12_000), 'about 1 hour')
+  assert.equal(timeLeft(12_100), 'about 1 hour 1 minute')
+  assert.equal(shortTimeLeft(37_106), '3h 6m')
+  assert.equal(shortTimeLeft(24_000), '2h')
+  assert.equal(shortTimeLeft(5000), '25m')
+  assert.equal(shortTimeLeft(1), '1m')
+})
+
+test('bar: sent against sent plus left, the count at its end, the time left while sending', () => {
+  // The owner's numbers: 1,800 sent, 37,106 left (the batch in flight counted).
+  const b = sendBar(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800 }))
+  assert.ok(b)
+  assert.equal(b.state, 'sending')
+  assert.equal(b.tone, 'busy')
+  assert.equal(b.count, '1,800 / 38,906')
+  assert.equal(b.percent, '4%')
+  assert.equal(b.timeLeft, 'about 3 hours 6 minutes')
+  assert.ok(Math.abs(b.fraction - 1800 / 38_906) < 1e-9)
+})
+
+test('bar: the other states, and no bar when there is nothing to show', () => {
+  assert.equal(sendBar(st({ ready: null })), null)
+  assert.equal(sendBar(st({ ready: 0, delivered: 0 })), null)
+  const off = sendBar(st({ mode: 'off', ready: 50, delivered: 10 }))
+  assert.equal(off?.state, 'idle')
+  assert.equal(off?.timeLeft, null)
+  assert.equal(sendBar(st({ mode: 'manual', ready: 50 }))?.state, 'idle')
+  assert.equal(sendBar(st({ mode: 'manual', sendingNow: true, ready: 50 }))?.state, 'sending')
+  const paused = sendBar(st({ mode: 'background', ready: 50, lastError: 'eqc-network', nextAttemptAt: NOW + 60_000 }))
+  assert.equal(paused?.state, 'paused')
+  assert.equal(paused?.tone, 'warn')
+  assert.equal(paused?.timeLeft, 'about a minute')
+  const stopped = sendBar(st({ mode: 'background', ready: 50, stopped: 'Signed out.' }))
+  assert.equal(stopped?.state, 'stopped')
+  assert.equal(stopped?.timeLeft, null)
+  const done = sendBar(st({ mode: 'background', ready: 0, delivered: 40 }))
+  assert.equal(done?.state, 'done')
+  assert.equal(done?.count, '40 / 40')
+  assert.equal(done?.percent, '100%')
+})
+
+test('title-bar item: only while loot is going and some is left', () => {
+  assert.equal(titleChipView(st({ mode: 'off', ready: 50 })), null)
+  assert.equal(titleChipView(st({ mode: 'manual', ready: 50 })), null)
+  assert.equal(titleChipView(st({ mode: 'background', ready: 0, delivered: 40 })), null)
+  assert.equal(titleChipView(st({ mode: 'background', ready: null })), null)
+  const going = titleChipView(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800 }))
+  assert.equal(going?.text, '4% · 3h 6m')
+  assert.equal(going?.tone, 'busy')
+  assert.match(going?.title ?? '', /1,800 \/ 38,906 sent\. About 3 hours 6 minutes left\./)
+  assert.equal(titleChipView(st({ mode: 'manual', sendingNow: true, ready: 150, delivered: 50 }))?.text, '25% · 1m')
+  assert.equal(titleChipView(st({ mode: 'background', ready: 50, lastError: 'eqc-network', nextAttemptAt: NOW + 60_000 }))?.text, '0% · retrying')
+  const stopped = titleChipView(st({ mode: 'background', ready: 50, stopped: 'Signed out.' }))
+  assert.equal(stopped?.text, '0% · stopped')
+  assert.equal(stopped?.tone, 'warn')
+})
+
 test('ago: seconds read as just now, then minutes, hours, days', () => {
   assert.equal(ago(NOW - 30_000, NOW), 'just now')
   assert.equal(ago(NOW - 60_000, NOW), 'just now')
@@ -105,6 +166,6 @@ test('only when I press Send: between runs it says what Send now would send, and
 })
 
 test('only when I press Send: a run in progress reads like sending, and ends on the manual wording', () => {
-  assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 150 }), NOW).headline, 'Sending… 150 left, about a minute to go.')
+  assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 150 }), NOW).headline, 'Sending… 150 to go.')
   assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 0 }), NOW).headline, 'All sent. New loot waits here until you press Send now.')
 })

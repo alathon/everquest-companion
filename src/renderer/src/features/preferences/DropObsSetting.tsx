@@ -10,16 +10,19 @@
 // (owner, 2026-11-24): Off, Send in the background (a trickle as they play), or Only when I press
 // Send (a Send now button that sends what is waiting and stops). Background and Send now sign in
 // first when the saved sign-in has not worked yet. The status is asked again every few seconds while
-// the card is open, so the count runs down as batches go.
+// the card is open, so the count runs down as batches go: a bar of what went against the whole, the
+// count at its end and the time left beside it (2026-11-28), and the same status can put a small
+// copy in the title bar if the player turns that on (dropObsLive.ts, components/LootSendChip.tsx).
 //
 // The password is encrypted on this computer and never shown again. Links open the system browser
 // (main's window-open handler), like every other wiki link in the app.
 
 import { type JSX, type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Alert, Box, Button, Collapse, FormControlLabel, Link, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Collapse, FormControlLabel, LinearProgress, Link, Radio, RadioGroup, Stack, Switch, TextField, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { BOT_PASSWORDS_URL, DROP_DATABASE_URL, type DropObsMode, type DropObsReply, type DropObsStatus } from '@shared/dropObs'
-import { fmtCount, keptReason, progressView, setupStage, type ProgressTone } from './dropObsView'
+import { fmtCount, keptReason, progressView, sendBar, setupStage, type ProgressTone } from './dropObsView'
+import { publishDropObsStatus, useDropObsInTitleBar } from './dropObsLive'
 
 const POLL_MS = 5000
 const GRANT = 'Submit attributed gameplay observations'
@@ -146,6 +149,53 @@ function SignInFields(props: { st: DropObsStatus; run: Run; onDone?: () => void 
 }
 
 const TONE_FG: Record<ProgressTone, string> = { info: 'text.primary', busy: 'text.primary', done: 'success.main', warn: 'warning.main' }
+const BAR_COLOR: Record<ProgressTone, 'primary' | 'success' | 'warning' | 'inherit'> = { info: 'inherit', busy: 'primary', done: 'success', warn: 'warning' }
+
+/** Sent against sent plus left, the count at the end, and the time left under it while sending. */
+function SendProgress(props: { st: DropObsStatus }): JSX.Element | null {
+  const bar = sendBar(props.st)
+  if (bar === null) return null
+  return (
+    <Box sx={{ mt: 0.75 }} data-testid="drop-obs-bar" data-state={bar.state}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <LinearProgress
+          variant="determinate"
+          value={bar.fraction * 100}
+          color={BAR_COLOR[bar.tone]}
+          aria-label={`${bar.count} sent`}
+          sx={{ flex: 1, height: 8, borderRadius: 1, ...(bar.tone === 'info' && { color: 'text.disabled' }) }}
+        />
+        <Typography variant="caption" sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} data-testid="drop-obs-bar-count">
+          {bar.count} ({bar.percent})
+        </Typography>
+      </Stack>
+      {bar.timeLeft !== null && (
+        <Typography variant="caption" sx={{ display: 'block', fontWeight: 600 }} data-testid="drop-obs-bar-time">
+          {bar.timeLeft.charAt(0).toUpperCase()}
+          {bar.timeLeft.slice(1)} left{bar.state === 'paused' ? ' once the wiki takes them again' : ''}
+        </Typography>
+      )}
+    </Box>
+  )
+}
+
+/** The switch that puts a small copy of the bar in the title bar. Off by default. */
+function TitleBarSwitch(): JSX.Element {
+  const [on, setOn] = useDropObsInTitleBar()
+  return (
+    <Stack spacing={0.25}>
+      <FormControlLabel
+        control={<Switch size="small" checked={on} onChange={(e) => setOn(e.target.checked)} slotProps={{ input: { 'data-testid': 'drop-obs-title-bar' } as object }} />}
+        label={<Typography variant="body2">Show the sending progress in the title bar</Typography>}
+      />
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {on
+          ? 'While loot is being sent, the title bar shows how far along it is and the time left. Click it to come back here.'
+          : 'Off. Nothing is added to the title bar.'}
+      </Typography>
+    </Stack>
+  )
+}
 
 /** The live status, the Sign in again button after a stop, and the reports the wiki did not take. */
 function StatusBox(props: { st: DropObsStatus; run: Run }): JSX.Element {
@@ -157,6 +207,7 @@ function StatusBox(props: { st: DropObsStatus; run: Run }): JSX.Element {
       <Typography variant="body2" sx={{ color: TONE_FG[view.tone] }}>
         {view.headline}
       </Typography>
+      <SendProgress st={st} />
       {view.detail !== null && (
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
           {view.detail}
@@ -255,7 +306,12 @@ export function DropObsSetting(): JSX.Element {
 
   useEffect(() => {
     let live = true
-    const read = (): void => void window.eq.dropObsStatus().then((s) => live && setSt(s))
+    const read = (): void =>
+      void window.eq.dropObsStatus().then((s) => {
+        if (!live) return
+        setSt(s)
+        publishDropObsStatus(s)
+      })
     read()
     const t = setInterval(read, POLL_MS)
     return () => {
@@ -268,6 +324,7 @@ export function DropObsSetting(): JSX.Element {
     setMsg(null)
     const r = await p
     setSt(r.status)
+    publishDropObsStatus(r.status)
     setMsg({ ok: r.ok, text: r.message })
     return r
   }, [])
@@ -326,6 +383,7 @@ export function DropObsSetting(): JSX.Element {
       <ModeChoice st={st} run={run} locked={stage === 'no-sign-in'} />
 
       <StatusBox st={st} run={run} />
+      <TitleBarSwitch />
       {msg !== null && (
         <Alert severity={msg.ok ? 'success' : 'warning'} onClose={() => setMsg(null)}>
           {msg.text}
