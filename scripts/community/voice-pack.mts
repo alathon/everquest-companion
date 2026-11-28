@@ -6,9 +6,8 @@
 //
 // WHAT THE PACK IS (pinned.ts, "the voice runtime pack"): onnxruntime-node, onnxruntime-common and
 // phonemizer as `node_modules/...`, taken from THIS tree's installed node_modules (run `npm ci`
-// first so they are exactly the lockfile's), plus the five Visual C++ runtime DLLs beside the
-// binding, taken byte-exact out of Microsoft's pinned `.vsix` (downloaded once into
-// .voice-pack/cache/, sha256-checked, through the app's own downloader).
+// first so they are exactly the lockfile's). Never Microsoft's Visual C++ runtime: the app fetches
+// that from Microsoft (vcRuntime.ts; owner, 2026-11-28).
 //
 // The output is reproducible (voicePackLib.mts): the same node_modules give the same sha256, so
 // the printed sha256 can be compared with VOICE_RUNTIME_PACK in pinned.ts. When they differ (a
@@ -27,14 +26,12 @@ import {
   KOKORO_ASSETS,
   KOKORO_RELEASE_TAG,
   KOKORO_UPSTREAM_BASE,
-  VC_REDIST_PAYLOAD,
-  VC_RUNTIME_FILES,
   VOICE_RUNTIME_PACK,
   VOICE_RUNTIME_TAG,
   VOICE_RUNTIME_VERSIONS
 } from '../../src/main/speech/pinned'
 import { provisionAssets } from '../../src/main/speech/provision'
-import { collectRuntimeFiles, extractVcRuntime, packEntries, thirdPartyNotices, writeZip } from './voicePackLib.mjs'
+import { collectRuntimeFiles, packEntries, thirdPartyNotices, writeZip } from './voicePackLib.mjs'
 
 const REPO = 'kaltinril/everquest-companion'
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)))
@@ -74,16 +71,10 @@ function checkVersions(): void {
   }
 }
 
-async function buildPack(): Promise<void> {
+function buildPack(): void {
   checkVersions()
-  const cache = join(WORK, 'cache')
-  const fetched = await provisionAssets({ userData: WORK, dir: cache, assets: [VC_REDIST_PAYLOAD] })
-  if (!fetched.ok) fail(`could not fetch the VC++ payload: ${fetched.message ?? fetched.reason}`)
-  const vc = extractVcRuntime(readFileSync(join(cache, VC_REDIST_PAYLOAD.name)), VC_RUNTIME_FILES)
-  if ('error' in vc) fail(vc.error)
-
   const nodeModules = join(ROOT, 'node_modules')
-  const entries = packEntries(collectRuntimeFiles(nodeModules), vc.files, thirdPartyNotices(nodeModules))
+  const entries = packEntries(collectRuntimeFiles(nodeModules), thirdPartyNotices(nodeModules))
   const zip = writeZip(entries)
   const outDir = join(WORK, 'out')
   mkdirSync(outDir, { recursive: true })
@@ -137,4 +128,4 @@ async function fetchModel(): Promise<void> {
 }
 
 if (process.argv.includes('--model')) await fetchModel()
-else await buildPack()
+else buildPack()

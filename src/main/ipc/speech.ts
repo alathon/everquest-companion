@@ -59,7 +59,13 @@ import { logError, logInfo } from '../errorLog'
 import { createSpeechEngine } from '../speech/engine'
 import { VOICE_RUNTIME_PACK } from '../speech/pinned'
 import { kokoroInstallState, kokoroMissingBytes, listKokoroVoices, provisionKokoro } from '../speech/provision'
-import { findModulesRoot } from '../speech/runtimePack'
+import { findModulesRoot, voiceRuntimeRoot } from '../speech/runtimePack'
+import {
+  ensureVcRuntimePlacement,
+  findOnnxBindingDir,
+  onnxBindingDirIn,
+  provisionVcRuntime
+} from '../speech/vcRuntime'
 import { getVoicePrefs, setVoicePrefs } from '../store'
 import { sendToMain } from '../windows'
 import type { SpeechInstallProgress } from '../../shared/alertTypes'
@@ -123,9 +129,29 @@ function voiceRuntime(): VoiceRuntimeLocation {
   return runtimeLocation
 }
 
+/**
+ * Where `onnxruntime_binding.node` is right now: inside the unpacked voice runtime pack when
+ * packaged, the checkout's node_modules in dev. Null while the pack is not unpacked. Asked afresh
+ * each time (a few `existsSync`), because an install can unpack the pack while the app runs.
+ */
+function onnxBindingDir(): string | null {
+  const root = voiceRuntimeRoot(app.getPath('userData'), voiceRuntime())
+  return findOnnxBindingDir([onnxBindingDirIn(root)])
+}
+
 function speechEngine(): SpeechEngine {
   const existing = engine
   if (existing) return existing
+  // ONCE, BEFORE THE FIRST WORKER CAN SPAWN: re-derive the app-local Visual C++ runtime from
+  // the cache if it is missing beside the binding (JOS-274) — since 2026-11-27 that is a new
+  // voice runtime pack version unpacked into a fresh folder, where it used to be an app update
+  // replacing the install directory. No network, and a no-op on every machine that never needed
+  // it. Fire-and-forget on purpose — this is a repair for a fault that has not happened yet, and
+  // making the first `speech:say` wait on a filesystem copy to serve a CACHED wav would be the
+  // wrong trade. It sits here rather than in the engine so that file stays Electron-free.
+  void ensureVcRuntimePlacement(app.getPath('userData'), onnxBindingDir()).catch((err: unknown) => {
+    logError('main:speech', { message: 'vc runtime placement failed', err })
+  })
   engine = createSpeechEngine({
     userData: app.getPath('userData'),
     // The worker is a SECOND main-process bundle (electron.vite.config.ts emits
@@ -142,6 +168,43 @@ function speechEngine(): SpeechEngine {
 
 /** The single in-flight install, if any — a second caller joins it (see the header). */
 let installing: Promise<SpeechInstallResult> | null = null
+
+/**
+ * THE RUNTIME RIDES THE DOWNLOAD (JOS-274, owner ruling 2026-08-13: a voice that downloads is a
+ * voice that plays).
+ *
+ * It is SILENT and it runs at the END of the install, before 'done' (provision.ts `beforeDone`):
+ * the DLLs go beside the binding, and since 2026-11-27 the binding only exists once the voice
+ * runtime pack is unpacked. Every outcome is non-fatal: `provisionVcRuntime` never throws, and a
+ * failure here is logged and left behind, because the JOS-247 sentence in the Voice panel is
+ * still the honest thing to show a machine we could not repair. A freshly unpacked pack (a first
+ * install, or a new pack version) gets the files from the cache when this PC has fetched them
+ * before, without a request.
+ *
+ * Placing files is also what unlatches the engine's fault. That is the without-a-restart half of
+ * the ruling: a user whose first alert failed with ERR_DLOPEN_FAILED this session gets a live
+ * engine on their next alert rather than after a relaunch. `placed === 0` deliberately does NOT
+ * unlatch — nothing about the machine changed, and a speculative respawn of a known-dead worker
+ * is exactly the retry storm the latch exists to prevent.
+ */
+async function installVcRuntime(): Promise<void> {
+  const bindingDir = onnxBindingDir()
+  // No binding, nothing to place beside: the pack did not land (its failure is already the
+  // install's message).
+  if (bindingDir === null) return
+  const result = await provisionVcRuntime({ userData: app.getPath('userData'), bindingDir })
+  if (result.message !== undefined) {
+    logError('main:speech', { message: `vc runtime provisioning: ${result.message}` })
+    return
+  }
+  if (result.placed > 0) {
+    logInfo(
+      `[everquest-companion] Speech: installed the Microsoft Visual C++ runtime beside the ` +
+        `engine (${result.placed} files)`
+    )
+    speechEngine().retryAfterRepair()
+  }
+}
 
 /** The runtime pack this build fetches with the model: the real pin when packaged, none in dev. */
 function runtimePackToFetch(): typeof VOICE_RUNTIME_PACK | undefined {
@@ -161,6 +224,12 @@ function startInstall(): Promise<SpeechInstallResult> {
       logInfo('[everquest-companion] Speech: voice runtime pack installed')
       speechEngine().retryAfterRepair()
     },
+    beforeDone: () =>
+      installVcRuntime().catch((err: unknown) => {
+        // Belt: provisionVcRuntime is written not to reject, and the voice install must not be
+        // failed by the runtime step under any circumstances.
+        logError('main:speech', { message: 'vc runtime provisioning threw', err })
+      }),
     onProgress: (progress: SpeechInstallProgress) => sendToMain(IPC.onSpeechInstallProgress, progress)
   })
     .catch((err: unknown): SpeechInstallResult => {

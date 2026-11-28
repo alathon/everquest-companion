@@ -34,10 +34,10 @@
 //   * ATOMIC. The verified `.part` is RENAMED into place, so `<name>` either does not exist
 //     or is the complete, verified file. A torn 92 MB blob under a no-TTL cache is exactly
 //     the failure imageCache.ts's atomic write exists to prevent, one thousand times bigger.
-//   * PINNED. Every URL is a GitHub release asset under a tag on the fork, with its sha256 in
-//     pinned.ts; a tag can be moved, the digest cannot, so the only outcomes are "exactly these
-//     bytes" or "refuse and say so". (The pack script reuses this downloader for the Microsoft
-//     `.vsix` it takes the VC++ runtime from; the app no longer fetches that.)
+//   * PINNED. The model's two URLs and the voice runtime pack's are GitHub release assets under
+//     tags on the fork; the other caller of this machinery (vcRuntime.ts, JOS-274) fetches a
+//     Microsoft payload from a content-addressed URL. Every one has its sha256 in pinned.ts, so
+//     the only outcomes are "exactly these bytes" or "refuse and say so".
 //
 // TESTABILITY: `fetch`, the clock and the sleep are all injected, so
 // tests/speechEngine.test.mts drives the whole state machine — skip, fresh download, resume,
@@ -213,6 +213,12 @@ export interface ProvisionOptions {
   readonly runtimePack?: PinnedAsset
   /** Called once when this run unpacked a runtime pack: the engine may now load. */
   readonly onRuntimeInstalled?: () => void
+  /**
+   * Best-effort work after the model and the pack are in place and before the run reports
+   * 'done': the Visual C++ runtime beside the pack's binding (vcRuntime.ts, via ipc/speech.ts).
+   * It runs on every successful install, a fresh unpack or not, and can never fail the run.
+   */
+  readonly beforeDone?: () => Promise<void>
 }
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -406,11 +412,11 @@ async function alreadyVerified(dir: string, asset: PinnedAsset): Promise<boolean
  * Fetch a list of pinned assets into one directory: skip what is already verified, download the
  * rest one at a time with retries, and report the whole run as one progress stream.
  *
- * THE DIRECTORY IS A PARAMETER SO THERE IS ONLY EVER ONE DOWNLOADER (JOS-274). The pack script
- * fetches Microsoft's VC++ runtime payload through it at build time (scripts/community/
- * voice-pack.mts) rather than through a second fetcher, which would be a second place for the
- * etiquette, the digest gate and the atomic rename to be got subtly wrong. It passes no
- * `onProgress`, which is what makes its run silent.
+ * THE DIRECTORY IS A PARAMETER SO THERE IS ONLY EVER ONE DOWNLOADER (JOS-274). The VC++ runtime
+ * payload is 3 MB rather than 92 and needs none of the resumability — but a second fetcher would
+ * be a second place for the etiquette, the digest gate and the atomic rename to be got subtly
+ * wrong, and this repo has already priced that lesson elsewhere. It passes `onProgress:
+ * undefined` instead, which is what makes its run silent.
  *
  * Never throws: every failure becomes `{ok:false, reason:'engine-not-installed', message}`,
  * because a failed download is a STATE the Voice panel renders, not an exception the IPC
@@ -467,24 +473,21 @@ export function provisionKokoro(opts: ProvisionOptions): Promise<SpeechInstallRe
   const dir = kokoroDir(opts.userData)
   const models = opts.assets ?? KOKORO_ASSETS
   const pack = opts.runtimePack
-  if (pack === undefined || isVoiceRuntimeInstalled(opts.userData, pack)) {
-    return provisionAssets({ ...opts, dir, assets: models })
-  }
+  const needsPack = pack !== undefined && !isVoiceRuntimeInstalled(opts.userData, pack)
+  if (!needsPack && !opts.beforeDone) return provisionAssets({ ...opts, dir, assets: models })
   return provisionAssets({
     ...opts,
     dir,
-    assets: [...models, pack],
+    assets: needsPack ? [...models, pack] : models,
     finalize: async () => {
-      const zip = join(dir, pack.name)
-      const error = await unpackVoiceRuntime(zip, opts.userData, pack)
-      if (error !== null) return error
-      await rm(zip, { force: true }).catch(() => undefined)
-      // The pre-2026-11-27 app-local VC++ runtime cache (vcRuntime.ts, removed): the pack
-      // carries the five DLLs now, and nothing reads this folder any more.
-      await rm(join(opts.userData, 'speech', 'vcruntime'), { recursive: true, force: true }).catch(
-        () => undefined
-      )
-      opts.onRuntimeInstalled?.()
+      if (needsPack) {
+        const zip = join(dir, pack.name)
+        const error = await unpackVoiceRuntime(zip, opts.userData, pack)
+        if (error !== null) return error
+        await rm(zip, { force: true }).catch(() => undefined)
+        opts.onRuntimeInstalled?.()
+      }
+      await opts.beforeDone?.().catch(() => undefined)
       return null
     }
   })

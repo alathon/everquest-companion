@@ -1,11 +1,10 @@
 // zipRead.ts — the twenty lines of zip this app needs, and not one more.
 //
-// WHY THIS EXISTS. Two archives, both pinned by sha256: the voice runtime pack (runtimePack.ts
-// unpacks it on the player's PC), and Microsoft's Visual C++ runtime `.vsix`, which the pack
-// script reads at build time to take five DLLs out of it (scripts/community/voicePackLib.mts;
-// until 2026-11-27 the app did that itself, JOS-274). Both are plain PKZIP archives, so this is
-// a READER for a known-good archive, not a zip library: no writing, no encryption, no
-// multi-disk, no ZIP64, no streaming. (The pack script's writer produces exactly this subset.)
+// WHY THIS EXISTS. Two archives, both pinned by sha256: Microsoft's Visual C++ runtime `.vsix`
+// (JOS-274: vcRuntime.ts takes the five DLLs out of it), and the voice runtime pack
+// (runtimePack.ts unpacks it, since 2026-11-27). Both are plain PKZIP archives, so this is a
+// READER for a known-good archive, not a zip library: no writing, no encryption, no multi-disk,
+// no ZIP64, no streaming. (The pack script's writer produces exactly this subset.)
 //
 // THE SAFETY POSTURE IS "THE CALLER ALREADY VERIFIED THE BYTES". The archive this reads has
 // passed a sha256 gate against a pinned digest before it gets here, so the file is either
@@ -15,8 +14,8 @@
 // in the wild" — it can only mean the verification above was bypassed.
 //
 // NAMES ARE NEVER JOINED TO A PATH BY THIS MODULE. The classic zip vulnerability is an entry
-// named `../../windows/system32/…`. The `.vsix` reader looks entries up by their EXACT pinned
-// name; runtimePack.ts writes every entry of the pack, so it checks each name against a strict
+// named `../../windows/system32/…`. vcRuntime.ts looks entries up by their EXACT pinned name and
+// writes to a filename IT chose; runtimePack.ts writes every entry of the pack, so it checks each name against a strict
 // relative-path pattern (`isSafeEntryName`) before any name reaches `join()`.
 //
 // `voicePack.ts` next door walks a zip too (the Kokoro `.npz`), and the two do NOT share code

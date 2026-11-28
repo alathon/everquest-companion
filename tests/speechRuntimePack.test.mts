@@ -4,8 +4,8 @@
 // "this tree's node_modules" to "a packaged build loads its engine from userData":
 //
 //   1. THE PACK BUILDER (scripts/community/voicePackLib.mts) — a zip whose bytes depend only on
-//      its inputs, readable by the app's own reader, and the VC++ runtime taken byte-exact out of
-//      Microsoft's payload.
+//      its inputs, readable by the app's own reader, and never Microsoft's VC++ runtime (owner,
+//      2026-11-28: that is fetched from Microsoft, tests/speechVcRuntime.test.mts).
 //   2. THE UNPACK (src/main/speech/runtimePack.ts) — atomic, marker last, entry names checked
 //      before they touch a path, old pack versions removed.
 //   3. PROVISIONING WITH A PACK — the pack rides the model download, is unpacked before 'done',
@@ -24,11 +24,9 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { deflateRawSync } from 'node:zlib'
 import { createSpeechEngine } from '../src/main/speech/engine'
 import {
   KOKORO_ASSETS,
-  VC_REDIST_PAYLOAD,
   VC_RUNTIME_FILES,
   VOICE_RUNTIME_ENTRIES,
   VOICE_RUNTIME_PACK,
@@ -56,8 +54,8 @@ import {
   voiceRuntimeRoot
 } from '../src/main/speech/runtimePack'
 import { readZipEntries, readZipEntryBytes } from '../src/main/speech/zipRead'
-import { extractVcRuntime, packEntries, writeZip } from '../scripts/community/voicePackLib.mts'
-import type { PinnedAsset, VcRuntimeFile } from '../src/main/speech/pinned'
+import { collectRuntimeFiles, packEntries, thirdPartyNotices, writeZip } from '../scripts/community/voicePackLib.mts'
+import type { PinnedAsset } from '../src/main/speech/pinned'
 import type { PackEntry } from '../scripts/community/voicePackLib.mts'
 import type { SpeechInstallProgress } from '../src/shared/alertTypes'
 
@@ -114,76 +112,18 @@ test('the writer is reproducible: same files in any order give the same bytes', 
   assert.throws(() => writeZip([PACK_FILES[0], PACK_FILES[0]]), /duplicate/)
 })
 
-const DLL_BODIES: readonly (readonly [string, Buffer])[] = [
-  ['vcruntime140.dll', Buffer.from('vcruntime140, in spirit'.repeat(9))],
-  ['msvcp140.dll', Buffer.from('msvcp140, in spirit'.repeat(11))]
-]
-const VC_DIR = 'Contents/VC/Redist/MSVC/1.2.3/x64/Microsoft.VC143.CRT/'
-const FAKE_VC: VcRuntimeFile[] = DLL_BODIES.map(([name, body]) => ({
-  name,
-  path: `${VC_DIR}${name}`,
-  sha256: createHash('sha256').update(body).digest('hex'),
-  bytes: body.length
-}))
-const FAKE_VSIX = writeZip([
-  { name: 'manifest.json', data: Buffer.from('{"pretend":true}') },
-  ...DLL_BODIES.map(([name, body]) => ({ name: `${VC_DIR}${name}`, data: body })),
-  { name: `${VC_DIR}concrt140.dll`, data: Buffer.from('not imported by anything we load') }
-])
-
-test('the VC++ runtime comes out of the payload byte-exact, and lands beside the binding', () => {
-  const out = extractVcRuntime(FAKE_VSIX, FAKE_VC)
-  assert.ok('files' in out)
-  assert.deepEqual(out.files.map((f) => f.name), ['vcruntime140.dll', 'msvcp140.dll'])
-  assert.deepEqual(out.files[1].data, DLL_BODIES[1][1])
-  const entries = packEntries([], out.files, { name: 'THIRD_PARTY_NOTICES.txt', data: Buffer.from('n') })
-  assert.ok(entries.some((e) => e.name === `${VOICE_RUNTIME_ENTRIES.bindingDir}/msvcp140.dll`))
-})
-
-test('a per-file digest mismatch or a missing entry is refused, naming the file', () => {
-  const wrong = FAKE_VC.map((f, i) => (i === 1 ? { ...f, sha256: '0'.repeat(64) } : f))
-  const bad = extractVcRuntime(FAKE_VSIX, wrong)
-  assert.ok('error' in bad && bad.error.includes('msvcp140.dll') && bad.error.includes('sha256'))
-  const missing = extractVcRuntime(FAKE_VSIX, [{ ...FAKE_VC[0], path: `${VC_DIR}nope.dll` }])
-  assert.ok('error' in missing && missing.error.includes('nope.dll'))
-  const notZip = extractVcRuntime(Buffer.from('not a zip'), FAKE_VC)
-  assert.ok('error' in notZip)
-})
-
-test('the deflated entries Microsoft writes are read too (the reader is not only for our writer)', () => {
-  // A hand-made entry with a zero CRC, as an outside writer might leave it: sha256 is the gate.
-  const body = Buffer.from('a dll'.repeat(50))
-  const payload = deflateRawSync(body)
-  const name = Buffer.from(`${VC_DIR}vcruntime140.dll`)
-  const local = Buffer.alloc(30)
-  local.writeUInt32LE(0x0403_4b50, 0)
-  local.writeUInt16LE(8, 8)
-  local.writeUInt32LE(payload.length, 18)
-  local.writeUInt32LE(body.length, 22)
-  local.writeUInt16LE(name.length, 26)
-  const dir = Buffer.alloc(46)
-  dir.writeUInt32LE(0x0201_4b50, 0)
-  dir.writeUInt16LE(8, 10)
-  dir.writeUInt32LE(payload.length, 20)
-  dir.writeUInt32LE(body.length, 24)
-  dir.writeUInt16LE(name.length, 28)
-  const cdStart = 30 + name.length + payload.length
-  const eocd = Buffer.alloc(22)
-  eocd.writeUInt32LE(0x0605_4b50, 0)
-  eocd.writeUInt16LE(1, 8)
-  eocd.writeUInt16LE(1, 10)
-  eocd.writeUInt32LE(46 + name.length, 12)
-  eocd.writeUInt32LE(cdStart, 16)
-  const zip = Buffer.concat([local, name, payload, dir, name, eocd])
-  const file: VcRuntimeFile = {
-    name: 'vcruntime140.dll',
-    path: `${VC_DIR}vcruntime140.dll`,
-    sha256: createHash('sha256').update(body).digest('hex'),
-    bytes: body.length
-  }
-  const out = extractVcRuntime(zip, [file])
-  assert.ok('files' in out)
-  assert.deepEqual(out.files[0].data, body)
+test('the pack never carries the Visual C++ runtime: those DLLs come from Microsoft', () => {
+  // Owner, 2026-11-28: redistributing them is reserved to licensed Visual Studio users, so the
+  // fork's releases never host them; vcRuntime.ts fetches them from Microsoft on the PC that needs
+  // them. Read from this tree's real node_modules, exactly what `npm run voice:pack` packs.
+  const nodeModules = join(ROOT, 'node_modules')
+  const names = packEntries(collectRuntimeFiles(nodeModules), thirdPartyNotices(nodeModules)).map((e) => e.name)
+  assert.ok(names.includes(`${VOICE_RUNTIME_ENTRIES.bindingDir}/onnxruntime_binding.node`))
+  assert.ok(names.includes(VOICE_RUNTIME_ENTRIES.phonemizer))
+  const vcNames = new Set(VC_RUNTIME_FILES.map((f) => f.name.toLowerCase()))
+  const hosted = names.filter((n) => vcNames.has(n.split('/').at(-1)?.toLowerCase() ?? '') || /vcruntime|msvcp/i.test(n))
+  assert.deepEqual(hosted, [])
+  assert.ok(!names.some((n) => n.endsWith('dxcompiler.dll')), 'the WebGPU shader compiler stays out too')
 })
 
 // ---------------------------------------------------------------- 2. the unpack
@@ -462,16 +402,42 @@ test('the voice tags never start the creator release job (they begin with a v)',
   assert.ok(VOICE_RUNTIME_TAG.startsWith('voice-'))
 })
 
-test('the VC++ pins name exactly the measured import closure, from a content-addressed URL', () => {
-  // Five files, no more: concrt140/vccorlib140/msvcp140_2 ride in the same payload and are
-  // imported by nothing this app loads (msvcp140_atomic_wait joined with onnxruntime 1.31).
-  assert.deepEqual(VC_RUNTIME_FILES.map((f) => f.name), [
-    'vcruntime140.dll',
-    'vcruntime140_1.dll',
-    'msvcp140.dll',
-    'msvcp140_1.dll',
-    'msvcp140_atomic_wait.dll'
-  ])
-  assert.ok(VC_REDIST_PAYLOAD.url.includes(VC_REDIST_PAYLOAD.sha256))
-  assert.ok(VC_REDIST_PAYLOAD.url.startsWith('https://download.visualstudio.microsoft.com/'))
+test('the VC++ step runs after the unpack and before done, and cannot fail the install', async () => {
+  // ipc/speech.ts hands vcRuntime.ts's provisioning in as `beforeDone`: the DLLs go beside the
+  // binding, which exists only once the pack is unpacked, and 'done' (which re-reads the voice
+  // list) must find a loadable engine.
+  const root = tempRoot()
+  const order: string[] = []
+  const result = await provisionKokoro({
+    userData: root,
+    assets: [],
+    runtimePack: FAKE_PACK,
+    fetchImpl: fakeFetch([]),
+    sleep: () => Promise.resolve(),
+    onRuntimeInstalled: () => order.push('unpacked'),
+    beforeDone: () => {
+      order.push(isVoiceRuntimeInstalled(root, FAKE_PACK) ? 'vc-after-unpack' : 'vc-too-early')
+      return Promise.reject(new Error('Microsoft unreachable'))
+    },
+    onProgress: (p) => {
+      if (p.phase === 'done' || p.phase === 'failed') order.push(p.phase)
+    }
+  })
+  assert.deepEqual(result, { ok: true })
+  assert.deepEqual(order, ['unpacked', 'vc-after-unpack', 'done'])
+
+  // And on a later install with the pack already unpacked, it still runs (nothing to download).
+  const again: string[] = []
+  await provisionKokoro({
+    userData: root,
+    assets: [],
+    runtimePack: FAKE_PACK,
+    fetchImpl: fakeFetch(again),
+    sleep: () => Promise.resolve(),
+    beforeDone: () => {
+      again.push('vc')
+      return Promise.resolve()
+    }
+  })
+  assert.deepEqual(again, ['vc'])
 })

@@ -1,6 +1,9 @@
 // voicePackLib.mts — the pure half of `npm run voice:pack` (voice-pack.mts): which files go into
-// the voice runtime pack, the Visual C++ runtime taken out of Microsoft's payload, and a zip
-// writer whose output depends only on its inputs.
+// the voice runtime pack, and a zip writer whose output depends only on its inputs.
+//
+// THE PACK NEVER CARRIES MICROSOFT'S VISUAL C++ RUNTIME (owner, 2026-11-28): redistributing those
+// DLLs is reserved to licensed Visual Studio users, so the app keeps fetching them from Microsoft
+// and placing them beside the unpacked binding (src/main/speech/vcRuntime.ts, pinned.ts).
 //
 // Kept apart from the CLI so tests/speechRuntimePack.test.mts can drive it with kilobyte
 // stand-ins: no network, no node_modules walk.
@@ -12,47 +15,15 @@
 // not smaller). zlib's deflate is deterministic for a given zlib build; a Node upgrade that
 // changes zlib could change the compressed bytes, never the unpacked files.
 
-import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { crc32, deflateRawSync } from 'node:zlib'
 import { VOICE_RUNTIME_ENTRIES } from '../../src/main/speech/pinned'
-import { readZipEntries, readZipEntryBytes } from '../../src/main/speech/zipRead'
-import type { VcRuntimeFile } from '../../src/main/speech/pinned'
 
 /** One file going into the pack: its name inside the zip and its bytes. */
 export interface PackEntry {
   readonly name: string
   readonly data: Buffer
-}
-
-// ---- the Visual C++ runtime ------------------------------------------------------------------
-
-/**
- * Take the pinned DLLs out of Microsoft's `.vsix` (a zip), each checked against its own pinned
- * length and sha256. Returns the files, or the message saying which one failed.
- *
- * The per-file digest is not redundant with the payload's: the payload gate proves the ARCHIVE is
- * Microsoft's; this proves the extractor pulled the entry it meant to and inflated it correctly.
- */
-export function extractVcRuntime(
-  vsix: Buffer,
-  files: readonly VcRuntimeFile[]
-): { readonly files: PackEntry[] } | { readonly error: string } {
-  const entries = readZipEntries(vsix)
-  if (!entries) return { error: 'the VC++ payload is not a readable archive' }
-  const out: PackEntry[] = []
-  for (const file of files) {
-    const entry = entries.find((e) => e.name === file.path)
-    if (!entry) return { error: `${file.path} is not in the VC++ payload` }
-    const bytes = readZipEntryBytes(vsix, entry)
-    if (!bytes) return { error: `${file.path} could not be read out of the VC++ payload` }
-    if (bytes.length !== file.bytes) return { error: `${file.name}: got ${bytes.length} bytes, expected ${file.bytes}` }
-    const digest = createHash('sha256').update(bytes).digest('hex')
-    if (digest !== file.sha256) return { error: `${file.name}: sha256 mismatch (got ${digest})` }
-    out.push({ name: file.name, data: bytes })
-  }
-  return { files: out }
 }
 
 // ---- what goes into the pack -----------------------------------------------------------------
@@ -91,7 +62,7 @@ function entryFrom(nodeModules: string, rel: string): PackEntry {
  * The runtime files of the two packages (and onnxruntime-common, which onnxruntime-node requires),
  * read out of an installed node_modules. Only what the worker loads at run time: JS (no source
  * maps, no `.d.ts`), the package.json files Node resolves through, the win32/x64 binaries minus
- * `EXCLUDED_BINARIES`, and the license files that exist. The VC++ DLLs are added by the caller.
+ * `EXCLUDED_BINARIES`, and the license files that exist. Never the VC++ runtime (see the top).
  */
 export function collectRuntimeFiles(nodeModules: string): PackEntry[] {
   const out: PackEntry[] = []
@@ -144,9 +115,8 @@ export function thirdPartyNotices(nodeModules: string): PackEntry {
     lines.push(`${name} ${pkg.version ?? '?'} - license ${pkg.license ?? '?'} - https://www.npmjs.com/package/${name}`)
   }
   lines.push(
-    'Microsoft Visual C++ 2015-2022 x64 runtime (vcruntime140, vcruntime140_1, msvcp140, msvcp140_1,',
-    'msvcp140_atomic_wait), 14.44, from Microsoft.VC.14.44.17.14.CRT.Redist.X64.base, deployed',
-    'app-local beside onnxruntime_binding.node under the Visual Studio redistribution terms.',
+    'The Microsoft Visual C++ runtime the binding needs is not in this pack: the app fetches it from',
+    'Microsoft when the PC lacks it.',
     ''
   )
   return { name: 'THIRD_PARTY_NOTICES.txt', data: Buffer.from(lines.join('\n'), 'utf8') }
@@ -219,11 +189,7 @@ export function writeZip(entries: readonly PackEntry[]): Buffer {
   return Buffer.concat([...parts, cd, eocd])
 }
 
-/** The pack for these inputs: the runtime files, the VC++ DLLs beside the binding, the notices. */
-export function packEntries(runtime: readonly PackEntry[], vcRuntime: readonly PackEntry[], notices: PackEntry): PackEntry[] {
-  return [
-    ...runtime,
-    ...vcRuntime.map((f) => ({ name: `${VOICE_RUNTIME_ENTRIES.bindingDir}/${f.name}`, data: f.data })),
-    notices
-  ]
+/** The pack for these inputs: the runtime files and the notices. */
+export function packEntries(runtime: readonly PackEntry[], notices: PackEntry): PackEntry[] {
+  return [...runtime, notices]
 }

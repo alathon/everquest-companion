@@ -4,8 +4,9 @@
 // changing the model version is a reviewable diff and nothing else in the tree has an
 // opinion about upstream. It is the sound-pack precedent (AGENTS.md: the shipped default
 // pack self-provisions "from its pinned registry tag"), applied to a 120 MB model and, since
-// 2026-11-27, to the VOICE RUNTIME PACK: onnxruntime-node, phonemizer and the Visual C++
-// runtime they need, which no longer ship inside the installer (bottom of this file).
+// 2026-11-27, to the VOICE RUNTIME PACK: onnxruntime-node and phonemizer, which no longer ship
+// inside the installer — and, since JOS-274, to the 3 MB Microsoft Visual C++ runtime the engine
+// links against, fetched from Microsoft and never hosted by us (bottom of this file).
 //
 // ALL THREE COME FROM THE FORK'S OWN RELEASES (owner, 2026-11-27). The two Kokoro files are a
 // byte-identical MIRROR of thewh1teagle/kokoro-onnx `model-files-v1.0` (same sha256, same
@@ -192,7 +193,8 @@ export function kokoroVoicesFor(availableIds: ReadonlySet<string>): SpeechVoice[
 //     has not been repeated on 1.31 (the PE tables now list it as a delay import).
 //   * onnxruntime-common: package.json, dist/cjs/**.js.
 //   * phonemizer: package.json, LICENSE, dist/phonemizer.cjs (the build the worker requires).
-//   * the five Visual C++ runtime DLLs below, beside onnxruntime_binding.node.
+//   NOT the Visual C++ runtime: those five DLLs come from Microsoft, beside the unpacked binding,
+//   through vcRuntime.ts (the licence note at the bottom of this file; owner, 2026-11-28).
 //
 // THE PACK'S NAME CARRIES ITS VERSIONS, and so does the folder it unpacks into. A new
 // onnxruntime or phonemizer is a new pack, a new tag, a new pin here, and on the player's PC a
@@ -204,7 +206,7 @@ export const VOICE_RUNTIME_ENTRIES = {
   onnxruntime: 'node_modules/onnxruntime-node',
   /** A file: phonemizer's package.json has no `main`, only `exports`, which a path does not read. */
   phonemizer: 'node_modules/phonemizer/dist/phonemizer.cjs',
-  /** The directory the native binding (and, in the pack, the VC++ runtime) sits in. */
+  /** The directory the native binding sits in (and vcRuntime.ts places the VC++ runtime). */
   bindingDir: 'node_modules/onnxruntime-node/bin/napi-v6/win32/x64'
 } as const
 
@@ -218,20 +220,21 @@ export const VOICE_RUNTIME_TAG = `voice-runtime-ort${VOICE_RUNTIME_VERSIONS.onnx
 export const VOICE_RUNTIME_PACK: PinnedAsset = {
   name: `${VOICE_RUNTIME_TAG}-win-x64.zip`,
   url: `${FORK_RELEASES}/${VOICE_RUNTIME_TAG}/${VOICE_RUNTIME_TAG}-win-x64.zip`,
-  sha256: 'd67c31af3081039495bfaaa3f3eb45aa1971f5dc76c702ce96ac7426beedd2d9',
-  bytes: 22_385_873
+  sha256: '9eb31312f95a213c3fa78c3dbe6f2a3a57cd6516e02aa755d3b3e2d3ddc5f000',
+  bytes: 22_060_962
 }
 
 /** The whole first-time download of a packaged build: model, voices and runtime pack. */
 export const KOKORO_TOTAL_BYTES = [...KOKORO_ASSETS, VOICE_RUNTIME_PACK].reduce((n, a) => n + a.bytes, 0)
 
-// ---- the Microsoft Visual C++ x64 runtime, inside the pack -------------------------------
+// ---- the Microsoft Visual C++ x64 runtime (JOS-274) --------------------------------------
 //
-// WHY THE PACK CARRIES A C RUNTIME AT ALL. Owner ruling 2026-08-13: a voice that downloads is a
-// voice that plays. JOS-247 established (PE import tables, and the field report behind it) that
-// `onnxruntime_binding.node` and `onnxruntime.dll` link against the MSVC runtime, that Electron
-// ships none of it, and that a PC with the 2015 redist but not the 2019+ one fails to load the
-// engine with ERR_DLOPEN_FAILED.
+// WHY THE VOICE DOWNLOAD CARRIES A C RUNTIME AT ALL. Owner ruling 2026-08-13: a voice that
+// downloads is a voice that plays. JOS-247 established (PE import tables, and the field report
+// behind it) that `onnxruntime_binding.node` and `onnxruntime.dll` link against the MSVC
+// runtime, that Electron ships none of it, and that a PC with the 2015 redist but not the
+// 2019+ one fails to load the engine with ERR_DLOPEN_FAILED. JOS-247 could only SAY so. This
+// pin is how provisioning fixes it.
 //
 // THE EXACT FILE SET WAS MEASURED, NOT ASSUMED (2026-08-13 on onnxruntime-node 1.20.1, again
 // 2026-11-27 on 1.31.1; PE import tables of the shipped binaries plus the transitive closure of
@@ -246,29 +249,51 @@ export const KOKORO_TOTAL_BYTES = [...KOKORO_ASSETS, VOICE_RUNTIME_PACK].reduce(
 //   vcruntime140_1.dll       → VCRUNTIME140
 //
 // The closure is these FIVE and nothing else (everything further out is `api-ms-win-crt-*`,
-// i.e. the Universal CRT, part of Windows since Windows 10).
+// i.e. the Universal CRT, which has been part of Windows since Windows 10). The same vsix
+// carries concrt140, vccorlib140, msvcp140_2 and vcruntime140_threads; none of them is imported
+// by anything this app loads, so none of them is fetched. msvcp140_atomic_wait joined with
+// onnxruntime 1.31: onnxruntime.dll imports it statically, so without it the binding does not
+// load on a machine that relies on this placement.
 //
-// WHERE THEY GO: BESIDE THE BINDING, Microsoft's documented app-local deployment ("It's also
-// possible to directly install the Redistributable DLLs in the application local folder").
-// MEASURED (Electron 43.2, 2026-08-13, `process.report` sharedObjects): Node loads a `.node` with
-// LOAD_WITH_ALTERED_SEARCH_PATH, so files beside the binding are found BEFORE System32, and all
-// five then come from one release rather than a mixture with an older system copy.
+// WHERE THE BYTES COME FROM, AND WHY IT IS THIS AND NOT SOMETHING EASIER.
 //
-// HOW THEY GET THERE CHANGED ON 2026-11-27. From JOS-274 until then the app fetched Microsoft's
-// `.vsix` (below) on the player's PC and copied the DLLs beside the binding in the install
-// folder, only when the machine lacked them; that step (vcRuntime.ts) is gone. The pack script
-// takes the same five files, byte-exact against these sha256s, out of the same `.vsix` when it
-// BUILDS the pack, so every pack-loaded engine uses them. JOS-274 had kept Microsoft's bytes off
-// the fork's releases because Microsoft ties redistribution of these binaries to a Visual Studio
-// licence; shipping them in the pack is the owner's decision of 2026-11-27, and whoever publishes
-// a pack should hold that licence (Community included). It also ends the one-time break of the
-// 1.31 upgrade: a PC whose cached runtime had only the old four files now gets all five.
+//   * NOT `https://aka.ms/vs/17/release/vc_redist.x64.exe`. That is the link JOS-247's message
+//     effectively points a user at, and it is the one thing a hash-pinned fetcher cannot use:
+//     it is a MOVING alias that re-points at every servicing update, so a pinned digest would
+//     go stale on Microsoft's schedule and every install would start failing verification.
+//     It is also an elevating installer, which the owner ruling excludes.
+//   * NOT A COPY WE HOST. Microsoft's own words (learn.microsoft.com "Redistribute Visual C++
+//     Files"): "Distribution of the Visual C++ Runtime Redistributable package, merge modules,
+//     and individual binaries is limited to licensed Visual Studio users and is subject to
+//     Microsoft Software License Terms." Putting these DLLs in a GitHub release asset of this
+//     PUBLIC repo — where the Kokoro mirror and the voice runtime pack above live — would be
+//     exactly that distribution, and this project has no Visual Studio licence to do it under.
+//     So we ship a URL and a hash, never the bytes: the user's machine gets the runtime FROM
+//     MICROSOFT, which is what the JOS-247 message asks them to do by hand. The owner ruled so
+//     again on 2026-11-28, when onnxruntime and phonemizer moved into the voice runtime pack:
+//     the pack never carries these DLLs.
+//   * THE PAYLOAD IS A `.vsix`, WHICH IS A ZIP. Microsoft's Visual Studio release channel
+//     (`https://aka.ms/vs/17/release/channel` → the VisualStudio.vsman manifest) publishes the
+//     CRT redistributable as an ordinary PKZIP archive at a CONTENT-ADDRESSED url — the sha256
+//     is literally a path segment — with the same digest stated in the manifest. That makes it
+//     immutable by construction: the URL cannot serve different bytes without ceasing to be
+//     that URL. `zipRead.ts` takes the four files out; nothing is executed, nothing elevates,
+//     and no installer runs. (The alternative Microsoft artifact, vc_redist.x64.exe, is a WiX
+//     burn bundle whose payloads are LZX cabinets behind a PE container — not extractable in
+//     pure Node, and reachable only by RUNNING a downloaded executable.)
 //
-// THE PAYLOAD IS A `.vsix`, WHICH IS A ZIP, at a CONTENT-ADDRESSED url on Microsoft's Visual Studio
-// release channel (`https://aka.ms/vs/17/release/channel` → the VisualStudio.vsman manifest): the
-// sha256 is a path segment, so the URL cannot serve different bytes. The manifest's own `size`
-// for it says 3,236,248 and the file is 3,224,191 bytes (the served `Content-Length`, the length
-// on disk, and what the pinned sha256 is a digest OF); do not copy the manifest's number in.
+// DEPLOYMENT IS APP-LOCAL, which is Microsoft's own documented third option on that same page:
+// "It's also possible to directly install the Redistributable DLLs in the application local
+// folder." Their caveat — that local deployment makes the app responsible for servicing the
+// runtime — is priced and accepted here: this is a fallback for a machine that HAS no runtime
+// to service, the system copy still wins wherever one exists (vcRuntime.ts's search-order
+// note), and re-pinning is a one-line diff in this file. The application local folder is the
+// binding's own: inside the unpacked voice runtime pack in userData since 2026-11-27.
+//
+// EVERY NUMBER BELOW WAS MEASURED BY FETCHING IT (2026-08-13). Note that the VS manifest's own
+// `size` field for this payload says 3,236,248 and the file is 3,224,191 bytes (the served
+// `Content-Length`, and the length on disk, and what the pinned sha256 is a digest OF). The
+// manifest's number is not the payload length; do not copy it in.
 
 /** The channel manifest this payload was read out of, quoted so a reviewer can re-derive it. */
 export const VC_REDIST_MANIFEST = 'https://aka.ms/vs/17/release/channel'
@@ -303,7 +328,7 @@ export const VC_RUNTIME_FILES: readonly VcRuntimeFile[] = [
   vcFile('msvcp140_atomic_wait.dll', '640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479', 50_304)
 ]
 
-/** The archive the pack script takes those five out of (build time only; the app never fetches it). */
+/** The archive those five come out of — downloaded by the same pinned machinery as the model. */
 export const VC_REDIST_PAYLOAD: PinnedAsset = {
   name: 'Microsoft.VC.14.44.17.14.CRT.Redist.X64.base.vsix',
   url:

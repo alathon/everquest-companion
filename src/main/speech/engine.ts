@@ -29,9 +29,9 @@
 // `{ok:false}` immediately rather than re-attempting a failing spawn per alert. `{ok:false}` is
 // the fallback seam W2 already handles: the alert is spoken by the system voice, and the user
 // hears their alert. The ONE thing that unlatches it is `retryAfterRepair()` (JOS-274), called
-// after provisioning has actually unpacked a voice runtime pack (the engine's binaries and the
-// Visual C++ runtime beside them) — a change to the installation is precisely the premise the
-// latch was resting on.
+// after provisioning has actually changed the installation: laid the Visual C++ runtime down
+// beside the binding, or (since 2026-11-27) unpacked a voice runtime pack — a change to the
+// installation is precisely the premise the latch was resting on.
 //
 // …AND IT SAYS WHICH KIND OF DEAD (JOS-247). Every failure here used to answer
 // `reason:'engine-not-installed'`, which for a user whose download had FINISHED was simply
@@ -45,12 +45,13 @@
 // 2026-11-27 on 1.31.1; PE import tables of the shipped binaries): `onnxruntime_binding.node`
 // imports VCRUNTIME140.dll, VCRUNTIME140_1.dll and MSVCP140.dll, and `onnxruntime.dll` imports
 // those plus MSVCP140_1.dll and, since 1.29, MSVCP140_ATOMIC_WAIT.dll. Electron ships none
-// of them (there is no vcruntime140*.dll anywhere in electron/dist), and a machine that has the
+// of them (there is no vcruntime140*.dll anywhere in electron/dist), and neither does the voice
+// runtime pack (owner, 2026-11-28: Microsoft's DLLs are fetched from Microsoft, never hosted by
+// us), so the app is relying on the machine having the Microsoft Visual C++ x64 redistributable,
+// or on vcRuntime.ts having placed it beside the binding — and a machine that has the
 // 2015 redist but not the 2019+ one has VCRUNTIME140.dll and NOT VCRUNTIME140_1.dll, which
-// fails exactly this way. Since 2026-11-27 the voice runtime pack carries all five beside the
-// binding (pinned.ts), so a packaged build no longer depends on the machine for them; a dev
-// checkout loading from node_modules still does. That is why the log line below names it: the
-// code alone made the first report a guessing game.
+// fails exactly this way. That is why the log line below names it: the code alone made the
+// first report a guessing game.
 //
 // ELECTRON-FREE ON PURPOSE. `userData`, the worker path and where the engine's packages live
 // (`runtime`: the downloaded pack, or a checkout's node_modules) are injected, so this module can
@@ -182,11 +183,11 @@ export interface SpeechEngine {
    * Forget a latched fault so the NEXT `say()` tries the worker again (JOS-274).
    *
    * The latch exists because "a dlopen that failed once fails identically every time" — which
-   * is true right up until something CHANGES THE MACHINE, and unpacking a voice runtime pack
-   * (the binaries and the Visual C++ runtime beside them) is exactly that. This is the one
-   * legitimate caller: it is invoked only after a pack was actually unpacked, never
-   * speculatively, so the no-retry-storm property the latch buys is untouched. Returns whether
-   * there was a fault to clear.
+   * is true right up until something CHANGES THE MACHINE, and provisioning the Visual C++
+   * runtime beside the binding (or unpacking a voice runtime pack, since 2026-11-27) is exactly
+   * that. Those are the legitimate callers: they are invoked only after files were actually
+   * placed, never speculatively, so the no-retry-storm property the latch buys is untouched.
+   * Returns whether there was a fault to clear.
    */
   retryAfterRepair(): boolean
   /** Tear the worker down (app quit). Safe to call when it never started. */

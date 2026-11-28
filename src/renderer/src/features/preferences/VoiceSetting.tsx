@@ -160,9 +160,8 @@ function useKokoroInstall(): KokoroInstallState {
       setProgress(p)
       if (p.phase !== 'done') return
       setInstalls((n) => n + 1)
-      // JOS-274: the same run may have unpacked the voice runtime pack (the engine, with the
-      // Visual C++ runtime beside it), in which case a fault this session latched is about a
-      // machine that no longer exists. Main
+      // JOS-274: the same run may have laid the Visual C++ runtime down beside the engine, in
+      // which case a fault this session latched is about a machine that no longer exists. Main
       // has already unlatched its own; this is the renderer's half of the same fact.
       clearSpeechEngineFault()
     })
