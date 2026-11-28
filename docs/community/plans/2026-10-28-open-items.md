@@ -73,12 +73,17 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
   voice (Windows-voice players download nothing). The cuts:
   (1) downscale and re-encode the 32 boss portraits in resources/wiki-images at fetch time (4.9 MB;
   four full-size PNGs are 2.8 MB; Raid Targets shows them small), re-encoding the local files
-  rather than re-reading the wiki;
-  (2) electronLanguages: [en-US] (about 7.5 MB of download);
-  (3) compression: maximum (about 9 MB).
-  Estimate after voice-pack plus these: about 120 MB (0.1.57: 149.3 MB; sizes per release in
-  audits/2026-11-27-deployment-size.md). Not started: a helper was stopped at the owner's
-  shutdown on 2026-11-28.
+  rather than re-reading the wiki. Built 2026-11-28 (branch `small-fixes-1128`): JPEG, at most
+  480 px wide (twice the widest Raid Targets card), in `fetch-wiki-images.mts` through
+  `sources/portraitShrink.ts`; the 32 went from 4,928,833 to 643,309 bytes, and an unlisted
+  168,216-byte portrait left on disk since 2026-10-18 was removed. No wiki request
+  (`npm run fetch:images -- --offline`);
+  (2) electronLanguages: [en-US] (about 7.5 MB of download). Declined by the owner 2026-11-28:
+  "i don't want to remove language packs if people were using them";
+  (3) compression: maximum (about 9 MB). Declined by the owner 2026-11-28: "Maximum compression
+  will slow down extraction".
+  The earlier estimate of about 120 MB assumed all three; with (2) and (3) declined it is higher
+  (0.1.57: 149.3 MB; sizes per release in audits/2026-11-27-deployment-size.md).
 - Overview widgets (owner, 2026-11-27): Phase 1 (show/hide every card, per install, first batch
   buffs, respawns, motes, coin) and the backlog one-line custom overlay. All in
   `plans/2026-11-27-overview-widgets.md`; nothing built yet.

@@ -279,6 +279,11 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   first (its `--dry-run` still copies seeded files), then the real run. Since 2026-10-25 a missing item icon comes from the GitHub pack first, then the wiki; the pack holds
   1918 and 1920, which the wiki answers 404, so the next real run bundles them (only 2850 stays
   missing).
+- Boss portraits are shrunk by the same script, after its fetch (since 2026-11-28, owner: "Smaller
+  boss pictures is fine"): JPEG, at most 480 px wide, `scripts/sources/portraitShrink.ts` through
+  Electron's own codec (no new dependency). `--offline` sends no request at all (no data pack, no
+  wiki) and only shrinks and re-lists what is on disk; `tests/portraitShrink.test.mts` fails when
+  a PNG or full-size portrait is shipped again.
 - A top-up is not finished until those reds are cleared (BRANCHES.md, known reds).
 
 ## Plane of Sky quests (posky.json)

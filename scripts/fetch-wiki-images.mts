@@ -20,8 +20,10 @@
 //             items). Upstream is `wikiItemIconUrl(id)` on eqlwiki. These are 40×40 game
 //             icons: ~1.7 kB each.
 //   bosses  — `src/renderer/src/data/eqlegends/bosses.json`, the 29 absolute portrait URLs on
-//             wiki.project1999.com. These are real photographs of a mob model, ~92 kB each,
-//             and they are the ones a user actually looks at.
+//             wiki.project1999.com. These are real photographs of a mob model, ~92 kB each
+//             as fetched, and they are the ones a user actually looks at. Since 2026-11-28 each
+//             is shipped as a JPEG no wider than the app ever draws it at twice the pixels
+//             (`sources/portraitShrink.ts`; 32 portraits went from 4.9 MB to well under 1 MB).
 //
 // NAMES ARE THE CACHE'S OWN NAMES. Every file is written under `cacheFileName()` — the same
 // function `<userData>/image-cache/` uses — so the bundled directory and the runtime cache
@@ -55,12 +57,14 @@
 //   --limit <n>    stop after n network fetches (for a smoke run)
 //   --no-pack      skip the GitHub data pack; every missing icon goes to the wiki
 //   --pack-offline use the cached data pack without asking GitHub
+//   --offline      no request at all (no data pack, no wiki): shrink and re-list what is on disk
 
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { takeIconsFromPack } from './sources/packIcons'
+import { shrinkPortraits } from './sources/portraitShrink'
 // The cache's OWN pure helpers — names, hashes, the allowlist, the sniff. Reused rather than
 // re-derived so the bundled directory can never drift from the runtime cache it backstops.
 import {
@@ -272,6 +276,30 @@ function buildManifest(wanted: Wanted[]): Manifest {
   }
 }
 
+/**
+ * Shrink every boss portrait on disk to the size the app draws it (sources/portraitShrink.ts).
+ * After the fetch, so a portrait fetched today ships small; a no-op once they all are.
+ */
+async function shrinkBossPortraits(wanted: readonly Wanted[]): Promise<void> {
+  const paths = wanted.flatMap((w) => {
+    const path = w.kind === 'boss' ? presentFile(outDir, w.req) : null
+    return path === null ? [] : [path]
+  })
+  const report = await shrinkPortraits(paths)
+  for (const line of report.changed) console.log(`[fetch-wiki-images] shrunk ${line}`)
+  console.log(`[fetch-wiki-images] portraits: ${mb(report.before)} -> ${mb(report.after)} (${String(report.changed.length)} re-encoded)`)
+}
+
+/** Ask the wiki's GitHub data pack for the item icons not on disk yet. */
+async function takeFromPack(wanted: readonly Wanted[]): Promise<void> {
+  const ids = wanted.flatMap((w) => (w.req.kind === 'item' && !presentFile(outDir, w.req) ? [w.req.id] : []))
+  const packDir = join(root, 'scripts', 'sources', 'cache', 'eoz')
+  const taken = await takeIconsFromPack(ids, { packDir, offline: process.argv.includes('--pack-offline') }, (id, png) =>
+    writeFileSync(join(outDir, cacheFileName({ kind: 'item', id }, 'image/png')), png)
+  )
+  console.log(`[fetch-wiki-images] from the wiki's GitHub data pack: ${taken} item icon(s); the rest below go to the wiki`)
+}
+
 /** Human-sized bytes, for the run report. */
 function mb(n: number): string {
   return `${(n / 1024 / 1024).toFixed(2)} MB`
@@ -286,6 +314,7 @@ function flag(name: string): string | null {
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run')
+  const offline = process.argv.includes('--offline')
   const seed = flag('--seed')
   const limitRaw = flag('--limit')
   const limit = limitRaw === null ? Infinity : Number(limitRaw)
@@ -300,19 +329,13 @@ async function main(): Promise<void> {
     console.log(`[fetch-wiki-images] seeded ${taken} file(s) from ${seed} (already-downloaded bytes; no network)`)
   }
 
-  if (!process.argv.includes('--no-pack')) {
-    const ids = wanted.flatMap((w) => (w.req.kind === 'item' && !presentFile(outDir, w.req) ? [w.req.id] : []))
-    const packDir = join(root, 'scripts', 'sources', 'cache', 'eoz')
-    const taken = await takeIconsFromPack(ids, { packDir, offline: process.argv.includes('--pack-offline') }, (id, png) =>
-      writeFileSync(join(outDir, cacheFileName({ kind: 'item', id }, 'image/png')), png)
-    )
-    console.log(`[fetch-wiki-images] from the wiki's GitHub data pack: ${taken} item icon(s); the rest below go to the wiki`)
-  }
+  if (!offline && !process.argv.includes('--no-pack')) await takeFromPack(wanted)
 
   const missing = wanted.filter((w) => !presentFile(outDir, w.req))
   console.log(`[fetch-wiki-images] ${wanted.length - missing.length} present, ${missing.length} to fetch`)
 
-  if (!dryRun) await fetchMissing(missing, limit)
+  if (!dryRun && !offline) await fetchMissing(missing, limit)
+  if (!dryRun) await shrinkBossPortraits(wanted)
 
   const manifest = buildManifest(wanted)
   if (!dryRun) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)

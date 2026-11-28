@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T10:09:04.319Z",
+  "generatedAt": "2026-11-28T23:28:24.188Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -8,7 +8,7 @@
   ],
   "totals": {
     "files": 819,
-    "bytes": 6253948
+    "bytes": 1968424
   },
   "images": [
     {
@@ -5521,32 +5521,32 @@
       "sha256": "93c40dcf5306c01ccfe7da4572896cc53a0b4a1333f3b95a073f63537d970cd8"
     },
     {
-      "file": "url-0a6c36dc791482688d33a5d6.png",
+      "file": "url-0a6c36dc791482688d33a5d6.jpg",
       "url": "https://eqlwiki.com/images/1/11/Npc_phinigel_autropos.png",
       "kind": "boss",
-      "bytes": 977907,
-      "sha256": "5fbf72b2a97a027ee698dfdaea120134ffb867e59b52b7a9d8bd81d544f48680"
+      "bytes": 33809,
+      "sha256": "10a0ec6baf749ef33a88d85a337b3db7c32a2cc767c23b939a23bd806630cf75"
     },
     {
-      "file": "url-0ad35e3866331f446792787c.png",
+      "file": "url-0ad35e3866331f446792787c.jpg",
       "url": "https://eqlwiki.com/images/thumb/3/37/Pic.png/900px-Pic.png",
       "kind": "boss",
-      "bytes": 884084,
-      "sha256": "2b20abf2bcc73b668cfd1b9f863687e7d9325ec95df42f5b8974708c4ffa294e"
+      "bytes": 31022,
+      "sha256": "3b8d438afaec47476c3f183ea7cf1059f394f7bbcf2b2292cd35d33bd4ecb981"
     },
     {
-      "file": "url-1edc2fede2e4285994f810f9.png",
+      "file": "url-1edc2fede2e4285994f810f9.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_lady_vox.png/200px-Npc_lady_vox.png",
       "kind": "boss",
-      "bytes": 51511,
-      "sha256": "1078af8e58f9cf3b8772dc135362f46b6f48e8758be7bbf74fb648cb6b53e64a"
+      "bytes": 5378,
+      "sha256": "928d1523fa589b7a22416f0200f3e4b1eecd76deba97c1e7efe116b2a771598e"
     },
     {
-      "file": "url-213a50a730ffee0f720827a4.png",
+      "file": "url-213a50a730ffee0f720827a4.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_terror.png/200px-Npc_terror.png",
       "kind": "boss",
-      "bytes": 107769,
-      "sha256": "a9cbc17e32bfba9193da9622c5f90331729732f3474d6e698de8e8d2429c4042"
+      "bytes": 13103,
+      "sha256": "cb188ce9773a9dfbcc8e1dfd1af9452c1cf02432a6d9cad311dce39f3f7a20e4"
     },
     {
       "file": "url-2e5221e7fb1cbbb2b6511bdf.jpg",
@@ -5556,53 +5556,53 @@
       "sha256": "8e67fe8921a7fe29c7fbfba6ccf653be4ef7f01d57ca5287f86b4a5a0a58b462"
     },
     {
-      "file": "url-3539b99d4632eac5128ebf6b.png",
+      "file": "url-3539b99d4632eac5128ebf6b.jpg",
       "url": "https://wiki.project1999.com/images/Npc_gorgalosk.png",
       "kind": "boss",
-      "bytes": 35431,
-      "sha256": "e6c68bde5ae92c3b682c3bac3d5f9db0dcc445bafae783892b106f36c78b82db"
+      "bytes": 13464,
+      "sha256": "dc28802b6dc5e16fb955e9f33b8ee0e1a4d384551132f755f8073d558a486f65"
     },
     {
-      "file": "url-38b121a842eb13fa573cab50.png",
+      "file": "url-38b121a842eb13fa573cab50.jpg",
       "url": "https://wiki.project1999.com/images/Innoruuk.PNG",
       "kind": "boss",
-      "bytes": 40323,
-      "sha256": "d3bb1657cc637d9f6880669b687278631d5d26bf9d0fbe4f3f2c0d9402c3b2b9"
+      "bytes": 14100,
+      "sha256": "21c201528a712ecd9cfce23376b703e8917358187d54c53a120fe4a0bf06ab26"
     },
     {
-      "file": "url-39cd43d643d1d48b76e17796.png",
+      "file": "url-39cd43d643d1d48b76e17796.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_cazic_thule.png/200px-Npc_cazic_thule.png",
       "kind": "boss",
-      "bytes": 112799,
-      "sha256": "61f5abf830ae1b190f1f9feb544985ea92b6a7a2b711c43fe7259ecd1c1b789b"
+      "bytes": 13834,
+      "sha256": "9e07528bc5de182436c62901b5f07528d14ad153288e17d3dbfdd45cceb8a1b0"
     },
     {
-      "file": "url-4738e813040dfb56f174ac76.png",
+      "file": "url-4738e813040dfb56f174ac76.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_bazzt_zzzt.png/200px-Npc_bazzt_zzzt.png",
       "kind": "boss",
-      "bytes": 101667,
-      "sha256": "3da85070637e92648f406500237e622ead699332e576a7309b7014c4bd53a486"
+      "bytes": 11749,
+      "sha256": "9e7b3e251b73c68be3c07fe0a826e9fd8853795314652107fa5dd47262d1938a"
     },
     {
-      "file": "url-4fddb18e081439c8f015e708.png",
+      "file": "url-4fddb18e081439c8f015e708.jpg",
       "url": "https://wiki.project1999.com/images/Npc_master_yael.png",
       "kind": "boss",
-      "bytes": 80816,
-      "sha256": "fa45f2bc6d85df3665771df9d98e327a85a74ee1aece0ce0f8e31349872f2c24"
+      "bytes": 28263,
+      "sha256": "cb3a56b9a70c74b72e1be95e922ee42a60dfbc9331b68a846527834c9e569496"
     },
     {
-      "file": "url-5383f218ac2aad26a0cff1d7.png",
+      "file": "url-5383f218ac2aad26a0cff1d7.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_lord_nagafen.png/300px-Npc_lord_nagafen.png",
       "kind": "boss",
-      "bytes": 172319,
-      "sha256": "85e010fc88ea482d7343a3c27447c241abe4141cd61aabde1354a897242fe0a3"
+      "bytes": 13808,
+      "sha256": "40bee056714fa8cc3191cfa19a65cd726e0194c00fd8b229f76f86651196b549"
     },
     {
-      "file": "url-6f6b95ef1be10fa44cecb0d2.png",
+      "file": "url-6f6b95ef1be10fa44cecb0d2.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_eye_of_veeshan.png/200px-Npc_eye_of_veeshan.png",
       "kind": "boss",
-      "bytes": 49489,
-      "sha256": "4ee4117e21aeea8f8c21f27b458d16bb1229ade19c7f36faeadcb7edcdab4a66"
+      "bytes": 5795,
+      "sha256": "291dec8f62f6d03a5a15d81a1513c8f0f63162c6ba005e733d63fd927d5bbb74"
     },
     {
       "file": "url-7aa61ee0ef6375bdacb37a6c.jpg",
@@ -5612,137 +5612,137 @@
       "sha256": "5278611066fec37bd53e97704c082ba6854f5bde25a27d4a8d1661bda76d52be"
     },
     {
-      "file": "url-7d5a9da38e162cd51850a9a0.png",
+      "file": "url-7d5a9da38e162cd51850a9a0.jpg",
       "url": "https://wiki.project1999.com/images/Npc_grandmaster_r%60tal.png",
       "kind": "boss",
-      "bytes": 75950,
-      "sha256": "968fadff3bce96de139f63a54d7a604601718de9f1cab237c015199809dfc94a"
+      "bytes": 32007,
+      "sha256": "742103fff6f5822a9ebc1e7e4964753245d47ccec453a263d2b0c296eb5b9da7"
     },
     {
-      "file": "url-8b340fe1a70a3111a81ef27a.png",
+      "file": "url-8b340fe1a70a3111a81ef27a.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_overseer_of_air.png/200px-Npc_overseer_of_air.png",
       "kind": "boss",
-      "bytes": 115933,
-      "sha256": "e5395e42b51c378d7f8e9ab77059446e83e2d26ee6e5afac1c72a0bec4741f22"
+      "bytes": 13848,
+      "sha256": "70664915574262aed1e2c15d43ab344cfa36e914e057abf3ba5a8bcb241e7ca8"
     },
     {
-      "file": "url-8b6e0c818e72eb2f19ff4223.png",
+      "file": "url-8b6e0c818e72eb2f19ff4223.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_the_hand_of_veeshan.png/200px-Npc_the_hand_of_veeshan.png",
       "kind": "boss",
-      "bytes": 56189,
-      "sha256": "cd151db5d6b4ea32e617b4bdc9a59e0ae9df92d55211b9f123cca92c3dfdf2d8"
+      "bytes": 6691,
+      "sha256": "fb2ca582782228f2e2606a98c1ff183a23f35c3fe17d91c64917ad0de33bf3b8"
     },
     {
-      "file": "url-8dd9725892d4705dcc67f8cb.png",
+      "file": "url-8dd9725892d4705dcc67f8cb.jpg",
       "url": "https://eqlwiki.com/images/c/c4/Npc_magi_p%60tasa2.png",
       "kind": "boss",
-      "bytes": 125228,
-      "sha256": "21bdc23199753f18163a5d2a1dad9ff65208309d49c7643b2081aebe0d9f92cb"
+      "bytes": 13584,
+      "sha256": "f6b4dab0f3be63d02acc2612d67de7627eb83fb48dde6fbe59692a1a238878bb"
     },
     {
-      "file": "url-90a7b271fce611b9976360e9.png",
+      "file": "url-90a7b271fce611b9976360e9.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_noble_dojorn.png/200px-Npc_noble_dojorn.png",
       "kind": "boss",
-      "bytes": 133487,
-      "sha256": "37d3979852c4956c10186b38c41ede9d18290e74e1a55b4c3785de37aa755f39"
+      "bytes": 13904,
+      "sha256": "d09044812c9a5f1c8304075f81452bda6db217fbad2c72a0b5f52e253c8fa23d"
     },
     {
-      "file": "url-99fd9db716a91409de27dc26.png",
+      "file": "url-99fd9db716a91409de27dc26.jpg",
       "url": "https://wiki.project1999.com/images/Npc_coercer_t%60vala.png",
       "kind": "boss",
-      "bytes": 24168,
-      "sha256": "0606935364545823bbc7c1930717913a696a89c9264f9fe778a8bc942141dc94"
+      "bytes": 9368,
+      "sha256": "0805daacbbc90dc8e18f0400131dbf9c607df053d62672dd900a933f2890ab59"
     },
     {
-      "file": "url-9e50c1c20f902aa9232ea1e5.png",
+      "file": "url-9e50c1c20f902aa9232ea1e5.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Pos_tsl1.png/200px-Pos_tsl1.png",
       "kind": "boss",
-      "bytes": 56234,
-      "sha256": "3676703325e6506a4f10f9abc04a2f4be92ba8e28c8542704238241652da2b3f"
+      "bytes": 8378,
+      "sha256": "a21aa2920573e5d7f1497bbc7cc436289e66ee6c0a19479bfc8bef23cd595a93"
     },
     {
-      "file": "url-a03ede1bb5fbe63b413f18e7.png",
+      "file": "url-a03ede1bb5fbe63b413f18e7.jpg",
       "url": "https://eqlwiki.com/images/3/3b/Npc_master_of_spite.png",
       "kind": "boss",
-      "bytes": 449966,
-      "sha256": "58ccfc5a4d070167c8ca6177491533549a2e6e70c0c74b6479043806298797a7"
+      "bytes": 69109,
+      "sha256": "363072c439ed6ae591b2bdb69bab03e88bf4dcda3dc20883a78b8fd39d97832f"
     },
     {
-      "file": "url-a83e48bcf90618e0bd4fe903.png",
+      "file": "url-a83e48bcf90618e0bd4fe903.jpg",
       "url": "https://wiki.project1999.com/images/Npc_protector_of_sky.png",
       "kind": "boss",
-      "bytes": 60539,
-      "sha256": "c80113702c12a6f5b476db88dccaa1bf6295637f9c702610da5368e490cfa18c"
+      "bytes": 26182,
+      "sha256": "643cd49299bed8f3f2f4bbe85037c03c63e6892e925b3eaf038b2ca8b3f7e440"
     },
     {
-      "file": "url-a8bcfce50ceb32cc776cbc78.png",
+      "file": "url-a8bcfce50ceb32cc776cbc78.jpg",
       "url": "https://wiki.project1999.com/images/Npc_high_priest_mkari.png",
       "kind": "boss",
-      "bytes": 569063,
-      "sha256": "853a9042959e6a5e24093dc8dad3fd7a3a5de4456d97facd8cb91f2b91cfbf07"
+      "bytes": 74147,
+      "sha256": "ad494a5c0021248a12c538823bfed7dc0ba8d36f45aec7b064a8191180fb6386"
     },
     {
-      "file": "url-a9247de0fc35832537e1200d.png",
+      "file": "url-a9247de0fc35832537e1200d.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_fright.png/200px-Npc_fright.png",
       "kind": "boss",
-      "bytes": 106957,
-      "sha256": "9a6341a681ded80bc3b40236e276b975d07cb7ec1f660b2b8e9f4944fa0e6395"
+      "bytes": 11780,
+      "sha256": "c20c3937107ce4ee6257ae4263db19a261c261ef4157290c2cc298180b0f8adc"
     },
     {
-      "file": "url-ba9fb1db0c57ec9d77517b6b.png",
+      "file": "url-ba9fb1db0c57ec9d77517b6b.jpg",
       "url": "https://wiki.project1999.com/images/Npc_ashenbone_broodmaster.png",
       "kind": "boss",
-      "bytes": 88765,
-      "sha256": "c452f3a8c09df514fc0ea595db5d2463ad218aa884c799fb49efa326fa82c0c5"
+      "bytes": 24191,
+      "sha256": "4f0bd363405c486754bd6a5cf08e1a4ae28a2452f38f7a5e153ead5b32aaac84"
     },
     {
-      "file": "url-bb64d7ec69840d4c312a7d7d.png",
+      "file": "url-bb64d7ec69840d4c312a7d7d.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_keeper_of_souls.png/200px-Npc_keeper_of_souls.png",
       "kind": "boss",
-      "bytes": 65040,
-      "sha256": "7711b864a04fa4ab7585026d067829ecab4fa3a7b21008ade335a31b27da5cd9"
+      "bytes": 6868,
+      "sha256": "050dac0136888e1698a71c80b3a9b7cbf7cea2d67eaeac32fda5c5cd1a07281a"
     },
     {
       "file": "url-bc0ba6234d851a0fb6185560.jpg",
       "url": "https://wiki.project1999.com/images/Mistress_of_scorn.jpg",
       "kind": "boss",
-      "bytes": 74326,
-      "sha256": "879a152afcceb17bcf883e710d6f21a60fc39a7d54d6b339c464021cc19e6687"
+      "bytes": 18453,
+      "sha256": "d889e4c1d0fbbd27c7114fbaf3f9308d40effde2615504b977b12e991563b32e"
     },
     {
-      "file": "url-cfec173ecbe872060ff7909b.png",
+      "file": "url-cfec173ecbe872060ff7909b.jpg",
       "url": "https://wiki.project1999.com/images/thumb/Npc_dread.png/200px-Npc_dread.png",
       "kind": "boss",
-      "bytes": 122759,
-      "sha256": "e85a3a09de5ab4c1bf95eb1bc45e6763ce913494f21d6f33e8ac6ae533f73a3d"
+      "bytes": 14625,
+      "sha256": "a7c5b39d47230e5ceea2a693cad33a4af026a2e03ab9752b940e1f6b84cea1ba"
     },
     {
-      "file": "url-d1c95b4b96ddf4f50b8198c7.png",
+      "file": "url-d1c95b4b96ddf4f50b8198c7.jpg",
       "url": "https://wiki.project1999.com/images/Lord_Of_Ire.png",
       "kind": "boss",
-      "bytes": 17007,
-      "sha256": "dfa4b022c04c22376021c2be3f749ce709a7e0151458a3a60f2ad9f5c1005492"
+      "bytes": 2565,
+      "sha256": "4396d7d3c5e9aba445b4554f7d5699c68df16d9f393372a19424ff99609c5b0d"
     },
     {
-      "file": "url-dae7cf3865ba0966864496ad.png",
+      "file": "url-dae7cf3865ba0966864496ad.jpg",
       "url": "https://wiki.project1999.com/images/Npc_lord_of_loathing.png",
       "kind": "boss",
-      "bytes": 40749,
-      "sha256": "adea9a76941e5e9f15595111d9eff710e5d5dda35434ba43b870eff01ef34183"
+      "bytes": 15596,
+      "sha256": "42b5778e42d6c54b7a857f8a41144eab7b5f1d4105ab5c7859dc86403a695c55"
     },
     {
-      "file": "url-de9eba691b67fa9fc95af7ff.png",
+      "file": "url-de9eba691b67fa9fc95af7ff.jpg",
       "url": "https://wiki.project1999.com/images/Npc_avatar_of_abhorrence.png",
       "kind": "boss",
-      "bytes": 49957,
-      "sha256": "5bcd7b2fbb9ef5e97631db157f819c92a1d67af79e3996f35d0ad4b3dbfc13c8"
+      "bytes": 19751,
+      "sha256": "51d8dbc25760816c4193cfafa21a3e583a47a025f5d74afab5a66d189d8b38ad"
     },
     {
-      "file": "url-eec7eb83c5f4f97a3fc97d7f.png",
+      "file": "url-eec7eb83c5f4f97a3fc97d7f.jpg",
       "url": "https://wiki.project1999.com/images/Npc_a_thunder_spirit_princess.png",
       "kind": "boss",
-      "bytes": 20027,
-      "sha256": "405ff3673314fa3119b346fda014be470aa61cb28576eb6af3fa3568195f3dbc"
+      "bytes": 15563,
+      "sha256": "00c88a60496ec31cda6c710e3198a5a5abba245540ee860f13db7e0b9b6a0164"
     }
   ]
 }
