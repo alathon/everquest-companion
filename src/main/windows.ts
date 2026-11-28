@@ -27,7 +27,7 @@ import { IPC } from '../shared/ipc'
 import { installBackButton } from './appBack'
 import { E2E } from './e2e'
 import { logError, logInfo } from './errorLog'
-import { OVERLAY_MIN_SIZE, OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize } from './overlayLayout'
+import { OVERLAY_MIN_SIZE, OVERLAY_TITLE, isStripKind, opaqueStripRests, overlayDefaultSize, overlayMinHeight } from './overlayLayout'
 // WHERE AN OVERLAY IS, HOW TALL IT IS, AND WHICH OF THAT IS WRITTEN DOWN (JOS-187 + JOS-386). Its
 // own module for the reason overlaySnapDrag.ts and OVERLAY_TITLE are: this file is at the
 // 400-code-line ceiling, and a persistence policy over pure geometry was never its subject.
@@ -792,7 +792,7 @@ export function createOverlayWindow(kind: OverlayKind): void {
     // chrome can render without losing a control off an edge, so it lives beside the other
     // overlay geometry — and beside the argument for it — in overlayLayout.ts.
     minWidth: OVERLAY_MIN_SIZE.width,
-    minHeight: OVERLAY_MIN_SIZE.height,
+    minHeight: overlayMinHeight(kind),
     // THE CEILING IS THE SCREEN FOR A STRIP (JOS-406). 720x820 is a sane ceiling for a PANEL — a
     // meter dragged past it is a window nobody wanted — but a strip's window is its card times the
     // text scale, and the con card's 530 at 2.0 is 1060: the cap would silently refuse the second

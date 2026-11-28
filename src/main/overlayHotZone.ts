@@ -55,7 +55,15 @@ export interface ZoneRect {
 }
 
 /** Which sensor a kind's renderer runs, and therefore which rectangles main watches for it. */
-export type HotZoneStyle = 'chrome' | 'window' | 'none'
+export type HotZoneStyle = 'chrome' | 'window' | 'tail' | 'none'
+
+/**
+ * The stat line's sensor (owner, 2026-11-27): the pin at the right end of its one line, and
+ * nothing else. The whole window is one line, so the chrome strip would claim all of it and a
+ * pinned line would never be click-through. 8 px of row padding, the 20 px pin, the 1 px border,
+ * plus slack on the safe side (CHROME_STRIP_PX's argument).
+ */
+export const TAIL_BAND_PX = 34
 
 /**
  * The kinds whose renderer holds capture over its WHOLE window while hovered — the list-shaped
@@ -93,6 +101,7 @@ export const GRIP_BAND_PX = 23
 /** Which sensor this kind runs. */
 export function hotZoneStyle(kind: OverlayKind): HotZoneStyle {
   if (isStripKind(kind)) return 'none'
+  if (kind === 'statLine') return 'tail'
   return WHOLE_WINDOW_KINDS.includes(kind) ? 'window' : 'chrome'
 }
 
@@ -118,6 +127,10 @@ export function overlayHotZones(kind: OverlayKind, bounds: ZoneRect, zoom = 1): 
   if (style === 'none') return []
   if (style === 'window') return [{ ...bounds }]
   const scale = zoom > 0 ? zoom : 1
+  if (style === 'tail') {
+    const tailW = Math.min(Math.round(TAIL_BAND_PX * scale), bounds.width)
+    return [{ x: bounds.x + bounds.width - tailW, y: bounds.y, width: tailW, height: bounds.height }]
+  }
   const stripH = Math.min(Math.round(CHROME_STRIP_PX * scale), bounds.height)
   const zones: ZoneRect[] = [{ x: bounds.x, y: bounds.y, width: bounds.width, height: stripH }]
   const gripW = Math.min(Math.round(GRIP_BAND_PX * scale), bounds.width)

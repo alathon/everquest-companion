@@ -91,8 +91,9 @@ test('a display too short to seat the strip at its gap still opens it on screen'
 // ---- the window fits the card (JOS-386) --------------------------------------------------
 
 test('the con card is the kind whose HEIGHT is the content’s, and the meters are not', () => {
-  assert.deepEqual(FIT_HEIGHT_KINDS, ['conCard'])
+  assert.deepEqual(FIT_HEIGHT_KINDS, ['conCard', 'statLine'])
   assert.equal(fitsHeightToContent('conCard'), true)
+  assert.equal(fitsHeightToContent('statLine'), true, 'one line pinned, line and picker unpinned')
   for (const kind of ['toast', 'alertBanner', 'fight', 'events'] as const) {
     assert.equal(fitsHeightToContent(kind), false, `${kind} owns its own height`)
   }

@@ -128,6 +128,8 @@ const OVERLAY_MENU_ROWS: readonly (readonly [OverlayKind, string])[] = [
   // The Wiki Gaps overlay (owner, 2026-10-20).
   ['gaps', 'The top 10 of the Wiki Gaps tab you have showing'],
   ['swing', 'Time to your next weapon swing, from your swings'],
+  // The one-line overlay (owner, 2026-11-27).
+  ['statLine', 'One line of the stats you pick'],
   // JOS-383, and the first row here for a kind that ships ON. It is in this menu on the owner's
   // instruction (2026-08-16, the JOS-139 mirroring precedent): a window that appears by itself
   // needs its off switch within reach of the place you are already looking when you want it gone.

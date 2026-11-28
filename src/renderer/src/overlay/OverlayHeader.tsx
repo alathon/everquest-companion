@@ -149,7 +149,7 @@ function ControlsPlaceholder({ slots }: { slots: number }): JSX.Element {
  * (overlay-sync) proves the reveal by counting `<button>`s from zero, and a control that cannot be
  * pressed has no business being a button in the DOM: the placeholder is `aria-hidden` and inert.
  */
-function HeaderControls({
+export function HeaderControls({
   chrome,
   iconAccentBg,
   action

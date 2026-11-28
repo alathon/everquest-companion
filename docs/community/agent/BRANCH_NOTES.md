@@ -1463,6 +1463,27 @@ where one exists.
   `/who all` in a city writes hundreds of dev.log lines. Last listing and the list live in
   `eq.who.last` / `eq.friends` (main window localStorage).
 
+## Stat line overlay (owner, 2026-11-27; plans/2026-11-27-overview-widgets.md)
+
+- Kind `statLine`: one line of picked stats. List and picker operations `shared/statLine.ts`;
+  values `overlay/statLineCells.ts` (pure, `tests/statLine.test.mts`); data hooks
+  `overlay/useStatLineValues.ts`, each source off unless a picked stat needs it
+  (`useOverlayCombat(selectedId, enabled)`, `useOverlayModule(..., enabled)`).
+- Law: a stat reads the number its home surface already shows (meters, XP overlay rows, Overview
+  card selectors). A new stat = an id in `STAT_LINE_IDS` + labels, a value function, a hook.
+- Window: a fit-height kind (`FIT_HEIGHT_KINDS`), floor `overlayMinHeight('statLine')` = 40.
+  TRAP: Windows keeps a resizable window at least 39 px tall (measured in e2e: a fit request of 24
+  left it at 39); a floor below that has main asking for a height the window cannot wear. The
+  panel is 24 px at the top; the rest is transparent.
+- Pinned, the hot zone is `tail` (`overlayHotZone.ts` `TAIL_BAND_PX`): only the pin's corner at
+  the right end. The text size zooms the stats, never the pin, so the band stays a constant.
+- The window grows DOWN (top edge holds); the picker scrolls when the bottom of the screen cuts it,
+  and the fit asks for each child's full height (`naturalHeight`), not the capped root's.
+- Not in `METER_KINDS` (own spot top-left, 224 wide: the free column left of the meter grid on a
+  1366x728 laptop). In `MODULE_READING_OVERLAYS` and serveDeltas' `METER_OVERLAYS` (module deltas
+  and the combat ping).
+- Not exported in a settings bundle (only `bgAlpha` travels, as for the XP rows).
+
 ## Damage meters: whose scope, and what a row's DPS divides by (2026-11-17)
 
 Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.

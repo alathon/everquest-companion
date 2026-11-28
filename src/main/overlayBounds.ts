@@ -92,6 +92,7 @@ import {
   STRIP_KINDS,
   fitsHeightToContent,
   fittedOverlayHeight,
+  overlayMinHeight,
   isStripKind,
   overlayDefaultSize,
   placedOverlayBounds,
@@ -204,7 +205,7 @@ function refitOverlay(kind: OverlayKind): void {
   const b = w.getBounds()
   const workArea = workAreaFor(b)
   if (!workArea) return
-  const height = fittedOverlayHeight(want, b.y, workArea)
+  const height = fittedOverlayHeight(want, b.y, workArea, overlayMinHeight(kind))
   if (height !== b.height) applyOverlayBounds(kind, { ...b, height })
 }
 

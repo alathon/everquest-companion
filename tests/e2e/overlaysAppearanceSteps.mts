@@ -72,6 +72,7 @@ const ALL_KINDS = [
   'skyQuests',
   'gaps',
   'swing',
+  'statLine',
   'toast',
   'alertBanner',
   'conCard'

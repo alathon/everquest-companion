@@ -39,7 +39,7 @@ import { applyTimerOverlayKnobs } from '../shared/buffTimers'
 // The XP overlay's two persisted knobs (JOS-195), rebuilt in their own file (this one is at the
 // 400-code-line ceiling).
 import { applyXpOverlayKnobs } from './storeXpKnobs'
-import { applySkyQuestsKnob } from './storeSkyQuestsKnob'
+import { applySkyQuestsKnob, applyStatLineKnob } from './storeSkyQuestsKnob'
 import type { ComboCorrection } from '../shared/classCombo'
 import {
   ALERT_SOUND_MIGRATION_VERSION,
@@ -464,6 +464,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   gaps: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
   // The swing timer overlay (owner, 2026-10-29). Default off, no migration, as above.
   swing: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
+  // The one-line stat overlay (owner, 2026-11-27). Default off, no migration, as above.
+  statLine: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.
@@ -567,6 +569,7 @@ export function setOverlayConfig(kind: OverlayKind, patch: Partial<OverlayConfig
   applyTimerOverlayKnobs(kind, next)
   applyXpOverlayKnobs(kind, next)
   applySkyQuestsKnob(kind, next)
+  applyStatLineKnob(kind, next)
   const all = store.get('overlays') ?? {}
   all[kind] = next
   store.set('overlays', all)

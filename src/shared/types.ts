@@ -25,6 +25,7 @@ import type { TimerGrouping } from './buffTimers'
 // code that gives it meaning rather than in this file, which is at its factoring ceiling.
 import type { XpRowId } from './xpOverlay'
 import type { SliceId } from './timeslice'
+import type { StatLineId } from './statLine'
 
 export type { LootDisposition, ItemStatBlock }
 
@@ -79,6 +80,9 @@ export type { LootDisposition, ItemStatBlock }
  *   - 'swing' (owner, 2026-10-29): the SWING TIMER — your observed weapon swing cadence and a bar
  *                 to the next swing (shared/swingTimer.ts). A panel that docks like the meters;
  *                 default off.
+ *   - 'statLine' (owner, 2026-11-27): the ONE-LINE overlay — the stats the player picks, in their
+ *                 order, on one line (shared/statLine.ts). Its own spot; its height fits the line.
+ *                 Default off.
  * Each kind has its own independently-persisted OverlayConfig (bounds/alpha/lock/text size/drill)
  * and can be open simultaneously. IPC channels + the store are keyed by this.
  *
@@ -101,9 +105,9 @@ export type { LootDisposition, ItemStatBlock }
  * tests/overlayLayout.test.mts pins both halves.
  */
 // prettier-ignore
-export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing'
+export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine'
 // prettier-ignore
-export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'alertBanner', 'conCard']
+export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'alertBanner', 'conCard']
 
 /** True for the two HEALING overlay kinds (they render HealMeter, not OverlayMeter). */
 export function isHealOverlayKind(kind: OverlayKind): boolean {
@@ -269,6 +273,8 @@ export interface OverlayConfig {
   xpSlice?: SliceId
   /** The Sky quest overlay draws item icons (sky-quest-overlay). Absent means on. */
   skyIcons?: boolean
+  /** The one-line overlay's stats, in order (shared/statLine.ts). Absent means the default list. */
+  lineStats?: StatLineId[]
   // THE XP WINDOW'S DENOMINATOR AND ITS TIER MEMBERSHIP USED TO BE TWO MORE KEYS HERE (`xpBasis`,
   // JOS-288; `xpZoneScope`, JOS-291) AND THEY ARE GONE (JOS-332).
   //

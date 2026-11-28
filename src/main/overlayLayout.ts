@@ -83,6 +83,20 @@ const DEFAULT_SIZE: Size = { width: 380, height: 320 }
 export const OVERLAY_MIN_SIZE: Size = { width: 140, height: 90 }
 
 /**
+ * The one-line stat overlay's floor. Its panel is one line, 24 px (measured in e2e), but Windows
+ * keeps a resizable window at least 39 px tall (measured: a fit request of 24 left it at 39), and a
+ * floor under that would have main asking for a height the window cannot wear. The panel draws at
+ * the top; the rest of the window is transparent and, pinned, click-through. Every other kind keeps
+ * the shared 90.
+ */
+const STAT_LINE_MIN_HEIGHT = 40
+
+/** The shortest a kind's window may be. */
+export function overlayMinHeight(kind: OverlayKind): number {
+  return kind === 'statLine' ? STAT_LINE_MIN_HEIGHT : OVERLAY_MIN_SIZE.height
+}
+
+/**
  * THE TOAST IS NOT A METER, and its geometry says so (docs/plans/celebration-toasts.md §3).
  * It is a transparent strip at the TOP CENTRE of the screen that normally renders nothing: it
  * has no selector, no drill and no bars, so the uniform meter size and the bottom-right stack
@@ -185,6 +199,7 @@ export function overlayDefaultSize(kind: OverlayKind, workArea?: Bounds): Size {
   if (kind === 'alertBanner') return { ...BANNER_SIZE }
   if (kind === 'conCard') return { ...CON_CARD_SIZE }
   if (kind === 'swing') return { ...SWING_SIZE }
+  if (kind === 'statLine') return { ...STAT_LINE_SIZE }
   return workArea ? meterSize(workArea) : { ...DEFAULT_SIZE }
 }
 
@@ -208,7 +223,8 @@ export function overlayDefaultSize(kind: OverlayKind, workArea?: Bounds): Size {
  * if the owner ever decides its wrapped height should follow its lines too — and because a caller
  * that must not fit a meter should be able to ASK rather than remember.
  */
-export const FIT_HEIGHT_KINDS: OverlayKind[] = ['conCard']
+// The stat line too (owner, 2026-11-27): one line while pinned, the line and its picker while not.
+export const FIT_HEIGHT_KINDS: OverlayKind[] = ['conCard', 'statLine']
 
 /** Is this a kind whose window height follows what it renders? */
 export function fitsHeightToContent(kind: OverlayKind): boolean {
@@ -234,8 +250,7 @@ export function fitsHeightToContent(kind: OverlayKind): boolean {
  * own `minHeight` anyway, so a request below the floor that was NOT clamped here would leave main
  * believing the window is one height while it is another.
  */
-export function fittedOverlayHeight(requested: number, top: number, workArea: Bounds): number {
-  const floor = OVERLAY_MIN_SIZE.height
+export function fittedOverlayHeight(requested: number, top: number, workArea: Bounds, floor = OVERLAY_MIN_SIZE.height): number {
   if (!Number.isFinite(requested)) return floor
   const room = workArea.y + workArea.height - top
   const ceiling = Math.max(floor, Math.min(room, workArea.height))
@@ -276,6 +291,23 @@ function bannerBounds(workArea: Bounds): Bounds {
 
 /** The swing timer: one bar under its header, so it opens small and holds no meter slot. */
 const SWING_SIZE: Size = { width: 220, height: 96 }
+
+/** The stat line: one line of stats, so it opens short and holds no meter slot. 224 wide fits the
+ *  column left of the meter grid on a 1366x728 laptop (the swing timer's column); drag it wider. */
+const STAT_LINE_SIZE: Size = { width: 224, height: STAT_LINE_MIN_HEIGHT }
+
+/** The stat line's first-open placement: TOP-left, clear of the meter grid, and with the screen
+ *  below it, because unpinning grows the window downward to show the picker (the top edge holds). */
+function statLineBounds(workArea: Bounds): Bounds {
+  const size = { ...STAT_LINE_SIZE }
+  const x = workArea.x + MARGIN
+  const y = workArea.y + MARGIN
+  return {
+    ...size,
+    x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width)),
+    y: Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - size.height))
+  }
+}
 
 /** The swing timer's first-open placement: bottom-LEFT, clear of the meter stack, which docks
  *  bottom-right and wraps leftward. */
@@ -341,7 +373,8 @@ export function opaqueStripRests(kind: OverlayKind, builtOpaque: boolean | undef
  * would shift every meter's reserved slot out from under a user who has never opened it.
  */
 // The swing timer is left out too: a one-bar window opens at its own spot (`swingBounds`).
-export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter((k) => !isStripKind(k) && k !== 'swing')
+// So is the stat line (statLineBounds).
+export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter((k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine')
 
 // ============================================================================================
 // JOS-406 — A STRIP'S WINDOW IS ITS CARD, SO THE WINDOW SCALES WITH THE TEXT.
@@ -508,6 +541,7 @@ export function defaultOverlayBounds(kind: OverlayKind, workArea: Bounds): Bound
   if (kind === 'alertBanner') return bannerBounds(workArea)
   if (kind === 'conCard') return conCardBounds(workArea)
   if (kind === 'swing') return swingBounds(workArea)
+  if (kind === 'statLine') return statLineBounds(workArea)
   const size = overlayDefaultSize(kind, workArea)
   // No strip holds a slot in the meter stack, so none consumes an index (METER_KINDS).
   const idx = Math.max(0, METER_KINDS.indexOf(kind))
@@ -554,5 +588,6 @@ export const OVERLAY_TITLE: Partial<Record<OverlayKind, string>> = {
   mapPins: 'Map Pins Overlay',
   skyQuests: 'Sky Quest Overlay',
   gaps: 'Wiki Gaps Overlay',
-  swing: 'Swing Timer Overlay'
+  swing: 'Swing Timer Overlay',
+  statLine: 'Stat Line Overlay'
 }

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
-import { isHealOverlayKind } from '@shared/types'
+import { isHealOverlayKind, type OverlayKind } from '@shared/types'
 import { isTimerOverlayKind } from '@shared/buffTimers'
 import { installOverlayPointerExit } from './pointerExit'
 import { installOverlayFont } from './fontPick'
@@ -37,6 +37,8 @@ import { installOverlayFont } from './fontPick'
 //   'gaps'                            → the Wiki Gaps list (owner, 2026-10-20): the first ten rows
 //                                       of the Gaps tab's list, written by the main window to the
 //                                       storage both windows share (shared/gapsOverlay.ts)
+//   'statLine'                        → the one-line stat overlay (owner, 2026-11-27): the stats the
+//                                       player picks, on one line (StatLineOverlay.tsx).
 //   'swing'                           → the swing timer (owner, 2026-10-29): your observed weapon
 //                                       swing cadence and a bar to the next swing
 //   everything else                   → the damage meter (fight / zone selection lives inside)
@@ -58,21 +60,30 @@ const MapPinsOverlay = lazy(() => import('./MapPinsOverlay'))
 const SkyQuestsOverlay = lazy(() => import('./SkyQuestsOverlay'))
 const GapsOverlay = lazy(() => import('./GapsOverlay'))
 const SwingOverlay = lazy(() => import('./SwingOverlay'))
+const StatLineOverlay = lazy(() => import('./StatLineOverlay'))
 const BuffsOverlay = lazy(() => import('./BuffsOverlay'))
 const HealMeter = lazy(() => import('./HealMeter'))
 const OverlayMeter = lazy(() => import('./OverlayMeter'))
 
+// The kinds whose window is one surface with no props, looked up rather than chained: the chain of
+// ifs passed the complexity ceiling with the stat line (2026-11-28).
+const SURFACES: Partial<Record<OverlayKind, React.ComponentType>> = {
+  events: EventLogOverlay,
+  toast: ToastOverlay,
+  alertBanner: AlertBannerOverlay,
+  conCard: ConCardOverlay,
+  xp: XpOverlay,
+  respawn: RespawnOverlay,
+  mapPins: MapPinsOverlay,
+  skyQuests: SkyQuestsOverlay,
+  gaps: GapsOverlay,
+  swing: SwingOverlay,
+  statLine: StatLineOverlay
+}
+
 function Surface(): React.JSX.Element {
-  if (kind === 'events') return <EventLogOverlay />
-  if (kind === 'toast') return <ToastOverlay />
-  if (kind === 'alertBanner') return <AlertBannerOverlay />
-  if (kind === 'conCard') return <ConCardOverlay />
-  if (kind === 'xp') return <XpOverlay />
-  if (kind === 'respawn') return <RespawnOverlay />
-  if (kind === 'mapPins') return <MapPinsOverlay />
-  if (kind === 'skyQuests') return <SkyQuestsOverlay />
-  if (kind === 'gaps') return <GapsOverlay />
-  if (kind === 'swing') return <SwingOverlay />
+  const Own = SURFACES[kind]
+  if (Own) return <Own />
   if (isTimerOverlayKind(kind)) return <BuffsOverlay kind={kind} />
   if (isHealOverlayKind(kind)) return <HealMeter />
   return <OverlayMeter />
