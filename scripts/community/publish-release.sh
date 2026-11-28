@@ -69,6 +69,17 @@ else
   echo "note: $dir/win-unpacked/resources/app.asar is gone, so the asar was not re-checked"
 fi
 
+# The natural voice's downloads must already be published (docs/community/agent/VOICE_PACK.md). The
+# installer does not carry onnxruntime or phonemizer since 2026-11-27: a build whose pinned voice
+# runtime pack or Kokoro files answer 404 gives new players a failed download, and players who
+# already have the model lose the natural voice. Every pinned URL must answer with its pinned size.
+while read -r url bytes; do
+  [ -n "$url" ] || continue
+  got=$(curl -sIL --max-time 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')
+  [ "$got" = "$bytes" ] || fail "voice download $url answers ${got:-nothing}, pinned size $bytes; publish the voice releases first (VOICE_PACK.md)"
+done < <(node --import tsx -e "import('./src/main/speech/pinned.ts').then((m) => { for (const a of [...m.KOKORO_ASSETS, m.VOICE_RUNTIME_PACK]) console.log(a.url + ' ' + a.bytes) })" | tr -d '\r')
+echo "voice downloads: every pinned URL answers with its pinned size"
+
 # The tester notes are the body of the version-bump commit on main_community (until 2026-10-26 it
 # was made on test-neutering, whose history main_community carries). A fresh CI checkout has
 # origin/main_community but may have no local branch of that name.
