@@ -200,7 +200,8 @@ out all the recipies or something nefarious)". That is the sign-off for this dev
 - Output, committed: `src/main/data/tradeskillGuides.json` (types `src/shared/guideData.ts`; each
   guide carries its title, author and link) and the last good copy as fetched,
   `scripts/sources/cache/guides/` (`manifest.json`: a sha256 per file; `.gitattributes` keeps the
-  bytes). The app never fetches the guides. Nothing in the app reads the file yet.
+  bytes). The app never fetches the guides. The Tradeskills tab reads each ladder's `notes`,
+  `steps` and `alternates` (`shared/tradeskillGuide.ts`); `asides` and `unparsed` are kept, not shown.
 - When: before every release, after the wiki delta has merged (the name report reads the refreshed
   `items.json`), and whenever the owner asks. `wiki-delta.sh` does not run it.
 - Cost: 13 requests to Google, 1 s apart, about 25 s. No account, no cookie, User-Agent
@@ -238,6 +239,19 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 - A data row is a row with text. Rows are matched in order; between two matched rows, removed and
   added rows pair up as "changed", the surplus is "removed" or "added". Shares are of the last good
   copy's row count. The 400 cap: the longest cell on 2026-11-20 is 227 characters.
+- Accepted pulls, each after the diff was read:
+  - 2026-11-28: `[change] sheet/Baking: 28 rows ... 77.8%`. An honest edit by the guide's author,
+    read cell by cell: columns A to G (the ladder, its notes and alternates) are identical row for
+    row; the author added "where to obtain" notes in column I beside the existing column H mats
+    list (Baking, and new lists on Blacksmithing, Brewing, Fletching, Jewelcrafting, Pottery), and
+    on Baking split the "tradeskill recipes" list into sub-recipes for cream, dairy spoon,
+    filleting knife and pie tin (rows 30 to 45, columns H to J). Nothing removed: `filleting knife`
+    and `pie tin` became `filleting knife  (blacksmithing)` and `pie tin  (blacksmithing)` further
+    down. The 77.8% is the in-order row matcher: a row whose column I gained text counts as changed,
+    and the inserted sub-recipe rows shift every later pairing. Parsed: steps, alternates, notes and
+    unparsed identical on every tab; only `asides` grew (Baking 24 to 38, Blacksmithing 12 to 17,
+    Brewing 0 to 4, Fletching 0 to 4, Jewelcrafting 0 to 2, Pottery 28 to 30); the recipe book
+    unchanged.
 - `--accept` fetches again and lifts `change` refusals only. A new tab that names a tradeskill joins
   the data; any other new tab is kept in the last good copy and checked, nothing more.
 - Names: item and material names `items.json` does not hold (name, page, `otherNames`, folded for
@@ -252,7 +266,7 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 - Tests read `tests/fixtures/guides/`, a frozen copy of the 2026-11-20 pull (its `pubhtml.html` is
   only the page's title and tab entries). A pull never changes the fixtures.
 - Traps: a file under `scripts/sources/cache/guides/` edited by hand fails its hash (restore it from
-  git). The data file is 72 KB; at 100,000 bytes `tests/dataWeight.test.mts` wants
+  git). The data file is 75 KB (2026-11-28); at 100,000 bytes `tests/dataWeight.test.mts` wants
   `npm run gen:data-weight` committed with it.
 
 ## Expect new reds, and clear them
@@ -279,6 +293,11 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   first (its `--dry-run` still copies seeded files), then the real run. Since 2026-10-25 a missing item icon comes from the GitHub pack first, then the wiki; the pack holds
   1918 and 1920, which the wiki answers 404, so the next real run bundles them (only 2850 stays
   missing).
+- Boss portraits are shrunk by the same script, after its fetch (since 2026-11-28, owner: "Smaller
+  boss pictures is fine"): JPEG, at most 480 px wide, `scripts/sources/portraitShrink.ts` through
+  Electron's own codec (no new dependency). `--offline` sends no request at all (no data pack, no
+  wiki) and only shrinks and re-lists what is on disk; `tests/portraitShrink.test.mts` fails when
+  a PNG or full-size portrait is shipped again.
 - A top-up is not finished until those reds are cleared (BRANCHES.md, known reds).
 
 ## Plane of Sky quests (posky.json)

@@ -59,6 +59,7 @@ import { launchOnFixture } from './logFixture.mjs'
 // The branch's three clicks — a pin, a `to <Zone>` label, the row's page door — live next door;
 // this file is at the factoring ceiling (mapPinSteps.mts carries the why of each).
 import { stepConnectionLabel, stepOpenMobDoor, stepPinClick } from './mapPinSteps.mjs'
+import { stepTravelRow } from './mapTravelSteps.mjs'
 
 const NAV = '[data-testid="nav-maps"]'
 const HEADER = '[data-testid="maps-header"]'
@@ -611,6 +612,7 @@ async function main(): Promise<void> {
         await settleStable(() => canvasMetrics(page), { timeoutMs: 15_000 })
         await stepCanvas(page)
         await stepHeader(page, zone)
+        await stepTravelRow(page)
         await stepPane(page)
       }
     }

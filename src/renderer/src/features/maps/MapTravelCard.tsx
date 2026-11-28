@@ -30,8 +30,19 @@
 //
 // Owner, same night: *"make the closest port have a title for the section saying 'closest port'
 // and be collapsible so someone doesn't have to use up much space on the map page if they don't
-// want to"*. The level line stays - it is one line and the other ask - and everything under the
-// "Closest port" head folds, remembered the way the sidebar is (`useMapData.TRAVEL_OPEN_KEY`).
+// want to"*. Everything under the one-line head folds, remembered the way the sidebar is
+// (`useMapData.TRAVEL_OPEN_KEY`); folded, the head still states the band and the nearest landing.
+//
+// ── A ROW ABOVE THE MAP, ITS HEIGHT FIXED BEFORE IT KNOWS ANYTHING ───────────────────────────
+//
+// Owner, 2026-11-28, of the card floated over the map's corner since 2026-10-27: *"No it should be
+// a row/panel instead above it, they can collapse"*. The float existed because the card in the
+// column pushed the map down 71 px when it answered (JOS-205): its band, ports and zone graph each
+// arrive on their own clock and its height varied by zone. As a row (`fixed`) its height is set by
+// the fold alone: the head is one line that never wraps, the open body a box of `BODY_H` that
+// scrolls past that, and a zone with nothing known keeps the box, hidden. So the map below moves
+// only when the player folds or opens the row, never when the facts arrive. The no-map panel still
+// draws the card at its natural height, inside its own scroll box.
 //
 // ── THE BAND IS THE HEADLINE AND THE EXTREMES ARE THE HOVER ──────────────────────────────────
 //
@@ -40,7 +51,7 @@
 // what makes the band honest and a number nobody can weigh is worse than no number.
 //
 // NOTHING IS INVENTED WHEN NOTHING IS KNOWN. A zone whose map labels no seams and whose bestiary
-// states no levels draws NO card at all rather than a row of blanks.
+// states no levels draws NO card at all rather than a row of blanks (as a row: the space, hidden).
 
 import { useState, type JSX } from 'react'
 import { Box, Chip, IconButton, Link, Paper, Stack, Typography } from '@mui/material'
@@ -57,6 +68,11 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
+
+/** The row's head: one line, never wrapped, so its height is known before any fact is. */
+const HEAD_H = '1.5rem'
+/** The row's open body: about four and a half caption lines; a longer answer scrolls inside it. */
+const BODY_H = '6.5rem'
 
 /** The level band, or nothing. `n` rides the hover — see the header. */
 function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null {
@@ -336,9 +352,14 @@ function TravelHead({
   open: boolean
   onOpen: (next: boolean) => void
 }): JSX.Element {
-  const { landings, eraOnly, setEraOnly } = travel
+  const { band, landings, eraOnly, setEraOnly } = travel
   return (
-    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+    <Stack
+      direction="row"
+      spacing={0.5}
+      useFlexGap
+      sx={{ alignItems: 'center', flexWrap: 'nowrap', minWidth: 0, height: HEAD_H, overflow: 'hidden' }}
+    >
       <IconButton
         size="small"
         data-testid="map-travel-toggle"
@@ -350,7 +371,12 @@ function TravelHead({
       >
         {open ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
       </IconButton>
-      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+      {band !== null && (
+        <Box sx={{ flexShrink: 0, whiteSpace: 'nowrap', mr: 0.5 }}>
+          <LevelLine band={band} />
+        </Box>
+      )}
+      <Typography variant="caption" noWrap sx={{ color: 'text.secondary', fontWeight: 600, flexShrink: 0 }}>
         Closest port
       </Typography>
       {/* ON BY DEFAULT (owner, 2026-09-12): the pack ships every zone the client ever had, and a
@@ -366,7 +392,7 @@ function TravelHead({
         onClick={() => {
           setEraOnly(!eraOnly)
         }}
-        sx={TINY}
+        sx={{ ...TINY, flexShrink: 0 }}
       />
       {!open && landings.length > 0 && (
         <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }}>
@@ -380,21 +406,31 @@ function TravelHead({
 export default function MapTravelCard({
   travel,
   onPick,
-  onOpenItem
+  onOpenItem,
+  fixed = false
 }: {
   travel: ZoneTravel
   /** open a zone's map by stem - the view's own `pick`; absent, the zone names are plain text */
   onPick?: (zone: string) => void
   /** open an item's page - the app's `openLoot` deep link; absent, the item names are hover-only */
   onOpenItem?: OpenItem
+  /** the row above the map: its height set by the fold alone, held even while nothing is known */
+  fixed?: boolean
 }): JSX.Element | null {
   const { band, exits, landings } = travel
   const [open, setOpen] = useState(loadTravelOpen)
-  if (band === null && exits.length === 0 && landings.length === 0) return null
+  const empty = band === null && exits.length === 0 && landings.length === 0
+  if (empty && !fixed) return null
+  // Held, not shown: an empty row keeps the map where it will be once the facts arrive.
+  const hidden = empty ? { visibility: 'hidden' } : {}
   return (
-    <Paper variant="outlined" data-testid="map-travel-card" sx={{ p: 1 }}>
+    <Paper
+      variant="outlined"
+      data-testid="map-travel-card"
+      aria-hidden={empty || undefined}
+      sx={{ px: 1, py: 0.5, flexShrink: 0, minWidth: 0, ...hidden }}
+    >
       <Stack spacing={0.5}>
-        <LevelLine band={band} />
         <TravelHead
           travel={travel}
           open={open}
@@ -403,7 +439,11 @@ export default function MapTravelCard({
             saveTravelOpen(next)
           }}
         />
-        {open && <TravelBody travel={travel} onPick={onPick} onOpenItem={onOpenItem} />}
+        {open && (
+          <Box sx={fixed ? { height: BODY_H, overflow: 'auto' } : undefined} data-testid="map-travel-scroll">
+            <TravelBody travel={travel} onPick={onPick} onOpenItem={onOpenItem} />
+          </Box>
+        )}
       </Stack>
     </Paper>
   )

@@ -291,8 +291,11 @@ where one exists.
 - Open: no e2e for Closest port / era chip / advice table; Hate and Sky lock levels unruled.
 - Fixed 2026-10-27: `maps.e2e` "the map row never moves" (the row dropped 71 px when the map
   arrived). Cause: the travel card sat in the column above the row and grows as its band, ports
-  and zone graph answer. It now floats over the map's top-left (`MapBody` `TravelFloat`), and sits
-  inside the no-map panel's own scroll box. Nothing whose height arrives late goes above the row.
+  and zone graph answer. It floated over the map's top-left until 2026-11-28; since then (owner:
+  "a row/panel instead above it, they can collapse") it is a row above the map again, but with a
+  height set by the fold alone (`MapTravelCard` `fixed`: a one-line head that never wraps, a
+  fixed-height body that scrolls, an empty zone's row kept and hidden). With no map files it sits
+  in the no-map panel's own scroll box. Nothing whose height arrives late goes above the row.
 - Player marker and heading arrow (2026-10-29): two sources. The engine's `character` module keeps
   the zone's last two `Your Location is` lines as `locs` ({ns, ew, z, ts}, oldest first; any zone
   line empties them; parsed by gaps_locs.rs `loc_of`), and the typed /loc is stamped `at` when
@@ -3154,8 +3157,8 @@ what a later change must know. Each fix has a unit test that failed before it.
   factory file must not name `globalShortcut` in code). A saved key refused at start stays saved and
   off; `get` carries the reason (existing optional `message` field, no protocol change) until a key
   is set or turned off. The reason text is in src/shared, so the em-dash guard covers it. Not built:
-  a way to forget a refused saved key from Preferences without setting another key first ('Turn off'
-  is hidden while the key is null).
+  a way to forget a refused saved key from Preferences without setting another key first ('Clear
+  hotkey', named 'Turn off' until 2026-11-28, is hidden while the key is null).
 
 ### Loot
 
