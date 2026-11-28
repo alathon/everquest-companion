@@ -138,7 +138,10 @@ const chipText = (page: Page): Promise<string | null> =>
 
 async function titleBarItem(): Promise<void> {
   const userData = makeUserData()
-  const stopped = { manual: false, stopped: { code: 'eoz-blocked', message: 'This wiki account is blocked.' } }
+  // Two reports still to go: the fixture's loot is all booked, so they ride in a batch in flight
+  // (the status counts it as left). Stopped, so it is never sent.
+  const inFlight = { batchId: 'eqc-b1', events: [{ id: 'eqc-10' }, { id: 'eqc-11' }] }
+  const stopped = { manual: false, inFlight, stopped: { code: 'eoz-blocked', message: 'This wiki account is blocked.' } }
   writeFileSync(join(userData, 'wiki-observations.json'), seededState(stopped), 'utf8')
   const launched = await launchOnFixture('e2e-overview.log', { env: DEAD_PROXY, userData })
   try {
