@@ -113,6 +113,7 @@ there (same sha256 pins). Voice releases are pre-releases, never GitHub's "lates
 reads `releases/latest/download/`.
 - Installer: -51.4 MB on disk (onnxruntime-node 48.5, phonemizer 2.5, onnxruntime-common and
   adm-zip/global-agent's tree 0.4), ~-15.8 MB download share (7z -mx=7 of the removed files).
-- Pack (1.31.1 / 1.2.1): 42 files, 50.4 MB unpacked, 21.3 MB zip, carrying the five VC++ DLLs, so
-  the app's own fetch of Microsoft's `.vsix` (vcRuntime.ts) is gone.
+- Pack (1.31.1 / 1.2.1): 37 files, 49.6 MB unpacked, 21.0 MB zip. No Microsoft VC++ DLLs (owner,
+  2026-11-28: never hosted by us); the app still fetches them from Microsoft (vcRuntime.ts) and
+  places them beside the pack's binding.
 - Not yet checked in a packaged build; the two voice releases are not published.
