@@ -84,3 +84,8 @@ scripts/sources/cache/eoz/
 scripts/sandbox/results/*
 !scripts/sandbox/results/.gitkeep
 
+
+# THE VOICE RUNTIME PACK BUILD (scripts/community/voice-pack.mts, docs/community/agent/VOICE_PACK.md):
+# the downloaded VC++ payload, the built pack and the Kokoro files fetched for the mirror. Each is
+# a release asset or rebuildable from a pin; none belongs in the repo.
+.voice-pack/
