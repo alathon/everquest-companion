@@ -133,7 +133,7 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
   by purpose (the one Mobs list was reverted). Open: a `location` or `items sold` gap for a merchant
   whose page exists is derived by nothing, so such a page shows no row; Drops rows are per item and never
   folded into a mob's page work; the Gray Jr Apprentice Robe near-miss ("Fix wiki title: Gray Sr
-  Apprentice Robe") needs the owner's screen; which store fed the 2026-11-10 build the owner's Oct 6
-  Warrens kobold loot onto a Rathe Mountains kobold page (not the live log, the archive, the segments
-  or the knowledge cache) is unresolved. The owner threw away wiki edits that night because the pages
+  Apprentice Robe") needs the owner's screen; the Oct 6 Warrens kobold loot on the Rathe Mountains kobold
+  page came from the archived segment through the history merge (traced 2026-11-28, BRANCH_NOTES.md,
+  Gaps; factions, coin and kills crossed the same way and are guarded for zone-titled rows). The owner threw away wiki edits that night because the pages
   the app handed over could not be trusted: every Copy text must stand on its own before it is handed over.
