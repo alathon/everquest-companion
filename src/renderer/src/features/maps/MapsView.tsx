@@ -276,7 +276,7 @@ function MapsEmpty({
   zones: ZoneShort[]
   zone: ZoneShort | null
   error: string | null
-  /** the travel card, inside this panel's own scroll box so it never moves the row (JOS-205) */
+  /** the travel card when no row above can carry it, inside this panel's own scroll box (JOS-205) */
   travel: ReactNode
 }): JSX.Element {
   const unmapped = raw != null && raw !== '' && auto == null
@@ -351,6 +351,15 @@ function MapCredits({ data, reserve }: { data: MapData | null; reserve: boolean 
   )
 }
 
+/**
+ * Where the travel card goes: the row above the map wherever a map could be drawn (`reserve`, the
+ * same condition the toolbar's and credits' reservations use), else the no-map panel. One card,
+ * one seat; a function so the view above stays under its complexity ceiling.
+ */
+function travelSlots(reserve: boolean, card: JSX.Element): { row: ReactNode; panel: ReactNode } {
+  return reserve ? { row: card, panel: null } : { row: null, panel: card }
+}
+
 // The parts of the Map tab that do not move with the map, memoized so a pan or zoom frame does
 // not redraw them (owner, 2026-10-13). Their props are kept stable across view changes.
 const HeaderMemo = memo(MapsHeader)
@@ -421,10 +430,11 @@ function MapTab({
   // the pins use, because the bestiary spells zones that way.
   const travel = useZoneTravel(zone, zoneName, data)
   // HOW YOU GET HERE, AND WHAT FOR (owner ask 2026-09-11): about the zone itself, not about finding
-  // something in it. Never in the column above the row: it answers late and its height varies by
-  // zone, so there it pushed the map down after it drew (JOS-205). MapBody floats it over the map;
-  // the no-map panel carries it in its own scroll box. Draws nothing when nothing is known.
-  const travelCard = <TravelMemo travel={travel} onPick={pick} onOpenItem={onOpenLoot} />
+  // something in it. A foldable row above the map (owner, 2026-11-28) wherever a map could be
+  // drawn, its height fixed by the fold alone so the facts arriving late never move the map
+  // (JOS-205; MapTravelCard `fixed`). With no map files at all, the no-map panel carries the card in
+  // its own scroll box instead. Draws nothing when nothing is known.
+  const travelAt = travelSlots(reserve, <TravelMemo travel={travel} onPick={pick} onOpenItem={onOpenLoot} fixed={reserve} />)
 
   return (
     <>
@@ -457,6 +467,7 @@ function MapTab({
           onZoom={vp.zoomBy}
           onFit={vp.fit}
         />
+        {travelAt.row}
         <MapBody
           data={data}
           // Nothing is claimed before the pack listing and the first fetch have answered — a
@@ -464,7 +475,7 @@ function MapTab({
           empty={
             ready &&
             !loading && (
-              <MapsEmpty raw={raw} auto={auto} zones={zones} zone={zone} error={error} travel={travelCard} />
+              <MapsEmpty raw={raw} auto={auto} zones={zones} zone={zone} error={error} travel={travelAt.panel} />
             )
           }
           vp={vp}
@@ -481,7 +492,6 @@ function MapTab({
           zones={zones}
           onOpenMob={onOpenMob}
           onOpenLoot={onOpenLoot}
-          travel={travelCard}
         />
         {/* Reserved for the same reason and on the same condition as the toolbar's row (JOS-205). */}
         <CreditsMemo data={data} reserve={reserve} />

@@ -25,8 +25,10 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
 
 ## Waiting on the owner
 
-- Maps: the travel card (closest port, era, routes) floats over the map's top-left corner since
-  2026-10-27, so the map row no longer moves when it loads. OK there?
+- Maps: the travel card (closest port, era, routes) floated over the map's top-left corner since
+  2026-10-27. Ruled 2026-11-28: "No it should be a row/panel instead above it, they can collapse".
+  Built 2026-11-28 (branch `small-fixes-1128`): a foldable row above the map, its height fixed by
+  the fold so the map still does not move when it loads (requirements/map-improvements.md).
 - Font reader at 1.5x UI scale: up to ~0.5-1 s slower per paste than OCR alone. Owner unsure;
   default kept (wait for the font read: accuracy over half a second).
 - Upgrade maths: whether the regens qualify SV Void. Needs a screenshot of an upgraded item whose
