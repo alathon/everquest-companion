@@ -3913,5 +3913,43 @@ test that failed before the fix.
   mouse drag of Target onto Damage's left edge shows the marker and moves it first, "later" moves
   it back one, Esc removes the handles; a second launch on the same userData reads the order and
   Leveling's width back.
-- **Open:** Phase 2 (widgets with saved filters), the other ten quick wins, and the one-line custom
-  overlay in the plan's backlog.
+- **Open:** the other ten quick wins, and the one-line custom overlay in the plan's backlog.
+
+## Overview widgets, Phase 2 (2026-11-28, branch `overview-phase2`; plans/2026-11-27-overview-widgets.md)
+
+- **Added widgets** are types in `src/shared/overviewAddable.ts` (`OVERVIEW_ADDABLE`: label, hint, default and
+  minimum width, live, `normalize`, `make`, `describe`). A new type: a settings shape with its normalizer in
+  `src/shared/`, one row there, one `case` in `overviewLayout.ts`'s `describeAdded` and `addedEntry`, one in
+  `overviewWidgets.tsx`'s `AddedWidget` and one in `OverviewWidgetSettings.tsx`'s `SettingsForm`. The `switch`es
+  are exhaustive, so tsc names every place a new type must go.
+- **Stored shape v3.** Fixed card `{ id, on, width }` (id = type, once each, appended OFF when missing); added
+  widget `{ id, type, on, width, settings }`, id `/^[A-Za-z0-9_-]{1,48}$/`, never a fixed card id
+  (`newOverviewWidgetId`: `<type>-<6 base-36>`). `isAddedEntry(e)` = `'type' in e`. Law: a v2 layout is a v3 one
+  with no added widgets and reads back entry for entry (`tests/overviewAddedWidgets.test.mts`). An added entry of a
+  type this build does not know is dropped (a downgrade would lose it).
+- **Settings only through the type's normalizer**, in main at the IPC handler as before (the renderer supplies
+  the value). Every field is read on its own; junk takes the tab's own starting value.
+- **Reset keeps added widgets**, turned off, after the fixed cards (`resetOverviewLayout`);
+  `isDefaultOverviewLayout` is true for that. Remove (Customize row, or the settings dialog, which asks twice) is
+  the only way a saved widget goes.
+- **The settings dialog holds a draft** and writes on Save only: a search typed letter by letter must not write
+  the settings store per keystroke. Keyed by widget id, so a draft never carries over.
+- **Bazaar search** runs the tab's pipeline: `keptBazaarItems` (the tab's one-slot cache, now taking only the four
+  shape fields) under a per-widget `useMemo`, so two widgets of different shapes do not rebuild each other's
+  entries on every page render; `bazaarKeep.ts` (`keeperOf`, `keepOf`, `bazaarNames`) is shared with the tab.
+  The tab's fields, price floors and day windows moved to `shared/bazaarSavedSearch.ts`; `BazaarControls.tsx`
+  re-exports them and `BazaarControlState` extends `BazaarSearchFields` with the tab-only `popular` and `offers`.
+- **Open Bazaar on a saved search** = `seedBazaarSearch(s)` then the plain tab switch. The tab PEEKS the seed in its
+  `useState` initializers and clears it in a mount effect, so StrictMode's second initializer call reads the same
+  search. The tab unmounts on every switch, so the seed always lands on a fresh mount.
+- **Pin to Overview** (`BazaarPin.tsx`) uses `useOverviewLayout` from the Bazaar tab; the module-scope `held` layout
+  is shared, so Overview paints the pinned widget at once on its next mount.
+- **Respawn timers** (`respawnSavedPick.ts`): none ticked = every watched mob; rows from every zone; stale left
+  out; live (gives way to the startup placeholder). **Loot search** (`lootSavedSearch.ts`): item and mob by part of
+  the name, zone whole, all any case; destroys left out; stacks by size; not live.
+- **e2e** (`stepAddedWidgets`): Add a Bazaar search and save a search text (the title names it), Add a Loot search
+  for the motes the spec loots (count 3: engine data reaches an added widget), Pin to Overview from the Bazaar tab,
+  Open Bazaar lands on the saved search text; the relaunch reads all three back with their settings. Values are
+  unit-tested (`overviewAddedWidgets`, `bazaarSavedSearch`, `overviewSavedWidgets`).
+- **Open:** Factions narrowed to chosen ones; Pin to Overview on the Loot and Timers tabs (the plan's open
+  questions).

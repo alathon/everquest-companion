@@ -2,8 +2,10 @@
 
 Status: Phase 1 BUILT 2026-11-28 (branch `overview-widgets`): every card a widget, the Customize
 checklist, and the first batch (quick wins 1, 2, 5, 9). The 4-column grid with card widths and
-drag and drop BUILT 2026-11-28 (branch `overview-grid`). Both are merged into `main_community`. Phase 2 and the other quick wins are not
-built. Owner ask, 2026-11-27:
+drag and drop BUILT 2026-11-28 (branch `overview-grid`). Both are merged into `main_community`. Phase 2's
+first batch BUILT 2026-11-28 (branch `overview-phase2`, built, not seen on screen): widgets added any number of
+times, each with its own saved settings (Bazaar search, Respawn timers, Loot search). The other quick wins are
+not built. Owner ask, 2026-11-27:
 
 > "i think we need the overview section to get some love. we haven't really added anything we've
 > built since the original author. Perhaps we need overview to contain "widgets" from each of the
@@ -121,6 +123,53 @@ doesn't need to be that big, so it could be smaller, imagine splitting the image
   after) and the reorder are pure functions in `overviewLayout.ts`. Held near the grid's top or
   bottom edge, a drag scrolls it.
 - Customize keeps add, remove, order and Reset; Reset restores the default widths as well.
+
+## What Phase 2 built (2026-11-28, branch `overview-phase2`; built, not seen on screen)
+
+Owner, 2026-11-28: "build overview phase 2". Status: unit-tested, the overview e2e spec extended for the wiring;
+nobody has looked at it in the app yet.
+
+- **Added widgets.** A type a player can add any number of times, each copy with its own id and its own saved
+  settings. Added from Customize ("Add": one button per type; the new widget opens its settings at once) or, for
+  the Bazaar, with **Pin to Overview** on the tab (freezes the tab's current search and order into a new widget).
+  Each added widget has a gear on its header: a settings dialog with Save, Cancel and Remove (Remove asks twice).
+  Customize lists added widgets beside the fixed cards, with their gear and a Remove button.
+- **The first batch, from the Phase 2 list above** (Bazaar, Loot, Factions, Timers), three of four:
+  1. **Bazaar search** (owner's own example): the tab's whole filter set (search, direction, Show, price floor,
+     tradeskill, quest, days, All tiers as one and its tier, Ignore outliers, Hide No Drop), the list order, a
+     name and 3/5/8/12 rows. Rows: item, price now (asking with its move, else offered marked WTB). Runs the
+     tab's own pipeline, so a price matches the tab with the same filters. "Open Bazaar" opens the tab ON the
+     saved search. Default width 2.
+  2. **Respawn timers**: the watched mobs the player ticks (none ticked = every watched mob), in every zone,
+     with the zone under each name; the Timers tab's order and clock words; stale clocks left to the tab. Why:
+     "Respawns here" is the current zone only; a camp that spans zones, or a named mob watched from elsewhere,
+     had no glance. Default width 1; live (waits out the startup replay).
+  3. **Loot search**: part of an item name, a whole zone (picked from the zones the loot history names, or
+     typed), part of a mob name, any mix. Shows how many matching items were looted in the log (stacks by size,
+     destroys left out) and the newest few, each opening its Loot page. Why: covers the plan's "Loot filtered to
+     one zone" and a farmer's "how many Bone Chips". Default width 1.
+  - Factions narrowed to chosen ones: not built in this batch (next candidate).
+- **Stored shape v3** (one layout per install, as before): a fixed card stays `{ id, on, width }`; an added
+  widget is `{ id, type, on, width, settings }`, id `<type>-<6 base-36 chars>`. A v2 layout is a v3 layout with
+  no added widgets: read entry for entry, nothing lost (pinned by a test). Settings go through their type's
+  normalizer; unknown types, bad ids, repeats and an added entry wearing a fixed card's id are dropped; at most 24
+  added widgets.
+- **Reset keeps added widgets**, turned off, after the fixed cards: a saved search is the player's own work, so
+  Reset never throws one away. Remove is its own button.
+- Code: `src/shared/overviewAddable.ts` (the types), `overviewLayout.ts` (v3), `bazaarSavedSearch.ts`,
+  `respawnSavedPick.ts`, `lootSavedSearch.ts`; renderer `features/overview/{BazaarSearchCard, RespawnTimersCard,
+  LootSearchCard, *Form, OverviewWidgetSettings}.tsx`, `features/bazaar/{BazaarPin, bazaarSeed, bazaarKeep,
+  useBazaarSavedSearch}`. Tests: `overviewAddedWidgets`, `bazaarSavedSearch`, `overviewSavedWidgets`,
+  `overviewLayout`; e2e `overview.e2e.mts` (`stepAddedWidgets`, and the relaunch reads the three back).
+
+### Open questions (Phase 2), each with the default taken
+
+1. Pin to Overview on other tabs (Loot's search, the Timers tab)? Default: Bazaar only; the other two types are
+   added from Customize.
+2. Factions narrowed to chosen ones as the fourth type? Default: next batch.
+3. A widget's settings are per install like the layout, so a "wish list" or "watchlist" Bazaar search follows the
+   character you are on (those lists are per character). Default: kept that way.
+4. Reset keeps added widgets turned off rather than deleting them. Default: keep.
 
 ## Rules carried over
 
