@@ -56,11 +56,14 @@ const ROW = '.MuiAccordion-root'
 const ROW_NAME = '.MuiTypography-subtitle2'
 /** The always-visible quest star, by the label it announces itself with. */
 const STAR = '[aria-label="Favorite this quest"]'
-/** The sort picker, reached through its own label so the "Count items from" select beside it
- *  cannot be hit by accident. MUI stamps `data-value` on each option. */
-const SORT = 'div.MuiFormControl-root:has(> label:text-is("Sort")) div[role="combobox"]'
-/** The Select's own value: what the control shows, stored or default. */
-const SORT_VALUE = 'div.MuiFormControl-root:has(> label:text-is("Sort")) input'
+/** The sort picker, reached through its own testid (QuestFilterBar.tsx `posky-sort`, the handle
+ *  sky-dropdowns opens) so the "Count items from" select beside it cannot be hit by accident. It
+ *  was reached through `label:text-is("Sort")` until 2026-11-28, but MUI 9 draws a `TextField
+ *  select`'s label as a <div> (a Select has no labelable input), so that selector matched nothing
+ *  and the spec failed on every run with the app right (measured in the hidden app, 2026-11-28). MUI stamps `data-value` on each option. */
+const SORT = '[data-testid="posky-sort"] div[role="combobox"]'
+/** The Select's own value: what the control shows, stored or default (its hidden native input). */
+const SORT_VALUE = '[data-testid="posky-sort"] input'
 const FAVORITES_KEY = 'eq.questFavorites'
 const SORT_KEY = 'eq.questSort'
 
