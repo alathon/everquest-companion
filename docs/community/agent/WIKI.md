@@ -20,11 +20,31 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
     No EOZ secret, special User-Agent or bot account is needed; no bot flag to skip review.
   - `action=eqlmetadata`: read-only POST, `titles=` up to ~500 per call, returns `eraRevision`
     and revision-aware page info. A batched alternative to per-page era/revision reads.
-  - `action=eozobservations` (extension EQLClientData, live since 2026-10-24): private,
-    attributed kill/loot observations stored in the wiki's own DB tables. Needs a confirmed-email
-    account with `eoz-submit-observations`; batches of up to 100 events, 12 batches/account/hour.
-    Events carry zone, npc, item, quantity, tier, instance, source kind; never player names, log
-    lines or coordinates. No public read endpoint; it changes no page and publishes no drop rate.
+  - `action=eozobservations` (extension EQLClientData, live since 2026-10-24; 1.5.0 since
+    2026-11-21): private, attributed kill/loot observations stored in the wiki's own DB tables.
+    Needs a confirmed-email account with `eoz-submit-observations` (Bot password grant
+    `eozobservations`). Re-read 2026-11-28 (ledgered):
+    - Limits: 100 events, 262,144 bytes a batch, 4,096 an event; default **120** new batches per
+      account an hour (not 12), no lifetime quota; `operation=status` announces the live limits.
+      Errors to back off on: `eoz-rate-limit`, `eoz-capacity`.
+    - Event fields, only these: id, kind, observedAt, server, zone, zoneTitle, npc, npcTitle,
+      item, itemTitle, quantity, tier, instance, sourceKind, sourceToken, sessionToken, sequence,
+      catalogVersion, characterName (consent only, and only when status lists it in
+      `limits.optionalEventFields`). `*Title` = the canonical main-namespace page title.
+    - `kind` kill (npc, no item, quantity 1, sourceKind `kill-line`) or loot (item, quantity
+      1-1000, tier 0-10 or omitted). `sourceKind` explicit-corpse, explicit-source, recent-kill,
+      encounter-target, unknown (all but unknown need npc). `instance` normal, raid, unknown.
+    - Same ID + same payload = duplicate; same ID + changed payload = conflict (never
+      overwritten). Adding a field later conflicts on a resend of an already-sent ID.
+    - Public reads since 2026-11: `Special:DropDatabase` and GET `action=eqldrops` (read schema 2)
+      show explicit-corpse loot only, normal/raid/unknown kept apart, server and tier merged.
+      `reportShare` is a share of reported loot, not a per-kill chance; kill events feed no public
+      number yet. NPC loot lists show items from their first report and an observed % after 10
+      reports where no rate is written; a written rate always wins.
+    - Our app (2026-11-28, measured on the owner's install): one submit every 60 s, not 30 s
+      (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
+      ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"
+      assumes 30 s and reads half the real time. 31 batches, 3,100 accepted, 0 refused.
   - Monster spawn locations use the log's order Y, X, Z (the `/loc` order).
   Any of these from the app is a new network call: owner's sign-off first (RULES.md rule 15).
 - The wiki's GitHub repo: https://github.com/Maergoth/EQL-EOZ (third-party: read as data,
