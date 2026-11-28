@@ -700,6 +700,18 @@ where one exists.
   a zone-titled row's loot kept to its zone, the Seen as cell collapsed to two chips and a count
   (`SeenAsChips.tsx`; the pane lists them all), and a redirected name's Copy as its whole page, read
   nothing (a giant fire beetle sent to A giant beetle: the read had filled the beetle's page).
+- 2026-11-28: THE WARRENS KOBOLDS ON THE RATHE MOUNTAINS PAGE, traced. The owner's revision 200710 of
+  `A kobold (Rathe Mountains)` (2026-11-11 08:56 UTC, from the app's Copy) carried every item of the 33
+  Warrens `a kobold` loot lines of 2026-10-06, the four Warrens factions (Clan Kolbok -5; Heretics, High
+  Guard of Erudin, Kerra Isle), the Warrens 0-2 gold and rates over 137 kills (19 Warrens + 118 Rathe).
+  The store: the archived segment of the 2026-10-06 to 10-25 log (`companion-archive/*-20261006181034-*.segment.json`),
+  joined into the served `loot`, `kills` and `gaps` snapshots by `main/logArchive/history.ts` (the archive
+  switch on). Every one of those is keyed by NAME: loot (zone per line), kill factions (zone last seen),
+  coin and kills (no zone). The loot was guarded at 00:08 local that night (`mobLoot.ts` zone test); on
+  2026-11-28 a zone-titled row's kill factions keep to its zone (a pair left out leaves the blocks blank,
+  never `* None`), its rates use the row's own death tally (whole and one zone, else unrated), its coin is
+  left out (no block; engine keys coin by name only), and the row's served drop tally is used only when
+  the row was named in one zone. Open: coin and kills per zone need the engine to key them by zone.
 - 2026-11-11: THE COPY READ IS KEPT HALF AN HOUR (owner: "we do not want to hit the wiki so much, we
   really need to avoid this as much as possible"): `mobLookup.ts readMobPage` answers the same row's
   later clicks from memory (`READ_KEEP_MS`; an offline answer is not kept), the dialog says the read's

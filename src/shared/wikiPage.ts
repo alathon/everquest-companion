@@ -29,7 +29,7 @@ import { recipeAddText, recipeField, recipeNeed, withRecipeNotes, type GapRecipe
 import { questGiverAddText } from './gapQuestGivers'
 import { catalogSellers, logSpot, type VendorFinder, type VendorPlacing } from './gapMobPage'
 import type { LootEvent } from './types'
-import { mobLoot, type MobLootLine } from './mobLoot'
+import { killCounts, mobLoot, ownFactions, type MobLootLine } from './mobLoot'
 import { SPELL_HEAD, SPELL_TAIL, spellPageValues, type SpellPageShot } from './spellWindow'
 import { castBySentence, withCastBy } from './spellCastBy'
 import { npcImageName, withPageTitles } from './mobPageTitle'
@@ -303,46 +303,27 @@ function conLevels(row: GapRow): number[] {
   return [...new Set(levels)].sort((a, b) => a - b)
 }
 
-
-/**
- * The player's own killing blows on the row's mob (its `killed by` tally). A kill of your own prints
- * its faction lines whether or not it pays experience (owner's log, 2026-10-19: 1,657 of 4,525 own
- * kills with no experience line printed faction lines), so it proves none as a credited kill does;
- * a gray mob never credits.
- */
-function ownKills(row: GapRow, pets: readonly string[] = []): number {
-  // `pets`: the player's own pets' kills too, for the LOOT rule only: their corpses are the player's
-  // to loot. Never for factions: a pet's kill while the player is feigned moves no faction (owner,
-  // 2026-10-22: "Pets killing faction, while i'm Feign Death, don't give faction"), so a pet kill with
-  // no faction lines proves nothing; faction lines seen at any kill prove them on their own.
-  const mine = new Set(['you', ...pets.map((p) => p.toLowerCase())])
-  return (row.details.killers?.entries ?? []).filter((e) => mine.has(e.name.toLowerCase())).reduce((n, e) => n + e.n, 0)
-}
-
 /** `kills` must be a `killIndex` result, as `killsFor` asks. */
 export function mobFacts(row: GapRow, loot: readonly LootEvent[], kills: KillMap, seen: MobSightings & { zoneName?: ZoneNamer; dropGroups?: DropGroups } = {}): MobFacts {
   const zoneName = seen.zoneName ?? asPrinted
   const mine = (m: { mob: string }): boolean => same(m.mob, row.name)
-  const killed = killsFor(kills, row.name)
+  const factions = ownFactions(row, seen.killFactions ?? [])
   return {
     name: row.name,
     zones: rowZones(row, zoneName),
     levels: conLevels(row),
     loot: mobLoot(row, loot, seen.dropGroups),
-    kills: killed?.count ?? 0,
-    // Only the player's own killing blows prove "no factions". An experience-credited kill does not:
-    // a pet's kill while the player is feigned pays experience and moves no faction (owner's log,
-    // 2026-10-23: Gonekn killed Guard S`Tal, "You gain experience!", no faction line; owner: "this
-    // is dangerous to say None when it's not none"), and `X died.` never says whose kill it was.
-    credited: ownKills(row),
-    ownKills: ownKills(row, seen.ownPets),
+    ...killCounts(row, kills, seen.ownPets, factions.elsewhere),
     points: (seen.mobLocs ?? []).filter(mine).flatMap((m) => m.points),
     specials: [...new Set((seen.mobSpecials ?? []).filter(mine).flatMap((m) => m.specials))],
-    ...coinOf(seen.mobCoin, row.name),
+    // Coin is one tally per NAME with no zone (gaps_coin.rs), joined across archived logs, so a
+    // zone-titled row cannot place it: the 2026-11-10 A kobold (Rathe Mountains) page took the Warrens
+    // kobolds' 0-2 gold. Left out (no block, never "none") until the engine keys it by zone.
+    ...(row.zoneTitled === true ? {} : coinOf(seen.mobCoin, row.name)),
     quests: questFactsOf(row)?.quests ?? [],
     ...roleField(row),
     ...itemsSoldField(row),
-    factions: (seen.killFactions ?? []).filter(mine).map(({ faction, adjust, raised }) => ({ faction, ...(adjust === undefined ? {} : { adjust }), ...(raised === undefined ? {} : { raised }) }))
+    factions: factions.here.map(({ faction, adjust, raised }) => ({ faction, ...(adjust === undefined ? {} : { adjust }), ...(raised === undefined ? {} : { raised }) }))
   }
 }
 

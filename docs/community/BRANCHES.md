@@ -206,9 +206,8 @@ Failures that are not regressions, so the gate can tell a new red from an old on
   config; and engined's `ingest::kept::tests::a_kept_key_never_holds_while_the_state_moves`, a real
   bug (leveling's AA `last` stamp moved without announcing, since e06f012cf), fixed in the engine.
   The flakes in `agent/WORKFLOW.md` (Gate) still apply: re-run one alone before calling it red.
-- e2e (run before a release, not by the scoped gate): `sky-recent-sort` is red on `main_community`,
-  open since at least 2026-11-27 (the step "a fresh install opens the Sky tab sorted by most
-  recently looted" times out).
+- e2e (run before a release, not by the scoped gate): no known red since 2026-11-28 (`sky-recent-sort`
+  was a stale selector, fixed; `agent/WORKFLOW.md`, Gate, "Known e2e reds/flakes").
   `engine-boots` and `sky-cleanup` can flake under parallel load and pass alone; the runner
   retries each failed spec alone and reports it as flaky. The full list with its history is
   `agent/WORKFLOW.md`, Gate, "Known e2e reds/flakes".

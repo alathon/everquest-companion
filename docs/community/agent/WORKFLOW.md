@@ -400,7 +400,9 @@ disagree, RULES.md wins; fix this file.
   e2e trim the same day: 73 specs in 728.6 s with the game and the dev app open (BRANCH_NOTES.md,
   "Test hygiene: what e2e checks").
 - **Known e2e reds/flakes. Where it stands (2026-11-28, from the two full runs of 2026-11-27):**
-  red only `sky-recent-sort` (open, red on `main_community` too); flaky under load and green alone:
+  no red: `sky-recent-sort` was a stale spec, fixed 2026-11-28 (MUI 9 draws a `TextField select`'s
+  label as a `<div>`, so its `label:text-is("Sort")` selector found nothing; it now uses the
+  `posky-sort` testid; green alone, app unchanged). Flaky under load and green alone:
   `engine-boots`, `sky-cleanup`. Everything else in this bullet is the history of each spec.
   `respawn-timers.e2e.mts` failed one step ("never claims the mob is standing there") on plain
   upstream main from 2026-08-17; green in both 2026-11-27 runs. `maps.e2e`, `engine-boots`,

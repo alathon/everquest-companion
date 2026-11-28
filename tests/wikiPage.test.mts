@@ -232,7 +232,9 @@ test('a Gaps row picks its page by domain and takes the vendor value from a sale
 test('a mob page lists a drop group as its group line, rated by any member, and a zone-titled row keeps to its zone', () => {
   const groups = { 'Rusty Weapons': ['Rusty Long Sword', 'Rusty Mace'], 'Cloth Armor': ['Cloth Cape', 'Cloth Gloves'] }
   const zones = { entries: [{ name: 'The Rathe Mountains', n: 4 }], distinct: 1 }
-  const kobold = { domain: 'mob', name: 'a kobold', kinds: ['killed'], count: 4, first: '', last: '', details: { samples: [], zones }, zoneTitled: true } as unknown as GapRow
+  // A zone-titled row's rates are over its own death tally (titledKills), the kill index's 20 for the plain row.
+  const killers = { entries: [{ name: 'you', n: 20 }], distinct: 1 }
+  const kobold = { domain: 'mob', name: 'a kobold', kinds: ['killed'], count: 4, first: '', last: '', details: { samples: [], zones, killers }, zoneTitled: true } as unknown as GapRow
   const loot: LootEvent[] = [
     { ts: 1, item: 'Rusty Long Sword', source: 'a kobold', zone: 'The Rathe Mountains' },
     { ts: 2, item: 'Rusty Mace', source: 'a kobold', zone: 'The Rathe Mountains 2 (Adaptive)' },
@@ -249,6 +251,51 @@ test('a mob page lists a drop group as its group line, rated by any member, and 
   // The same loot on a plain row (no zone title) takes every zone, as before.
   const plain = wikiPageText({ ...kobold, zoneTitled: undefined } as unknown as GapRow, loot, kills, { dropGroups: groups })
   assert.ok(plain.includes('{{:Dusty Burlap Cape}}'), plain)
+})
+
+// Owner, 2026-11-28 (his revision 200710 of A kobold (Rathe Mountains), made from the app's Copy on
+// 2026-11-10): the page carried the archived Warrens kobolds' loot, their four factions, their 0-2 gold
+// and their 19 kills in the rates. The loot was guarded the next hour; the rest is guarded here, and the
+// row's own drop tally no longer hands back what the zone test left out.
+test("a zone-titled mob page takes no other zone's loot, factions, coin or kills", () => {
+  const zones = { entries: [{ name: 'The Rathe Mountains', n: 120 }, { name: 'The Rathe Mountains 2 (Adaptive)', n: 3 }], distinct: 2 }
+  const killers = { entries: [{ name: 'you', n: 118 }], distinct: 1 }
+  // The engine files no Warrens mention on the row (its page covers that zone), so its drop tally is Rathe's alone.
+  const drops = { entries: [{ name: 'Kobold Scalp', n: 6 }, { name: 'Kobold Talon', n: 2 }], distinct: 2 }
+  const kobold = { domain: 'mob', name: 'a kobold', kinds: ['killed'], count: 200, first: '', last: '', details: { samples: [], zones, killers, drops }, zoneTitled: true } as unknown as GapRow
+  const loot: LootEvent[] = [
+    ...Array.from({ length: 6 }, (_, i) => ({ ts: 100 + i, item: 'Kobold Scalp', source: 'a kobold', zone: 'The Rathe Mountains' })),
+    ...Array.from({ length: 7 }, (_, i) => ({ ts: 200 + i, item: 'Kobold Molar', source: 'a kobold', zone: 'The Warrens' })),
+    { ts: 300, item: 'Dusty Burlap Cape', source: 'a kobold', zone: 'The Warrens' }
+  ]
+  const kills = { 'a kobold': { count: 137, mob: 'a kobold' } } as unknown as Parameters<typeof wikiPageText>[2]
+  const killFactions = [
+    { mob: 'a kobold', faction: 'Clan Kolbok', adjust: -5, raised: false, zone: 'The Warrens' },
+    { mob: 'a kobold', faction: 'Heretics', adjust: 5, raised: true, zone: 'The Warrens' }
+  ]
+  const mobCoin = [{ mob: 'a kobold', n: 143, min: [0, 0, 0, 0], max: [0, 2, 7, 9] }]
+  const text = wikiPageText(kobold, loot, kills, { killFactions, mobCoin })
+  // Its tiers folded, the row is named in one zone: the drop tally is this page's, rated over 118, not 137.
+  assert.ok(text.includes("<li> {{:Kobold Scalp}} <span class='drare'>(Rare)</span> </li>") && text.includes('{{:Kobold Talon}}'), text)
+  assert.ok(!text.includes('Kobold Molar') && !text.includes('Dusty Burlap'), text)
+  assert.ok(!text.includes('Clan Kolbok') && !text.includes('Heretics'), text)
+  // A pair left out for its zone may be one this zone moved too: the factions stay blank, never "* None".
+  assert.ok(!text.includes('* None'), text)
+  assert.ok(!text.includes('MONEY DROPS'), text)
+  const facts = mobFacts(kobold, loot, kills, { killFactions })
+  assert.equal(facts.kills, 118)
+  assert.equal(facts.credited, 0)
+
+  // Named in a second zone of its own, the row's drop tally and death tally cannot be placed: neither is used.
+  const twoZones = { ...kobold, details: { ...kobold.details, zones: { entries: [{ name: 'The Rathe Mountains', n: 120 }, { name: 'Kithicor Forest', n: 9 }], distinct: 2 } } } as unknown as GapRow
+  const two = mobFacts(twoZones, [], kills, {})
+  assert.deepEqual(two.loot, [])
+  assert.equal(two.kills, 0)
+  assert.equal(two.ownKills, 0, 'no loot seen here is no proof of none: another zone took the kills')
+
+  // A plain row keeps every zone's factions and its coin, as before.
+  const plain = wikiPageText({ ...kobold, zoneTitled: undefined } as unknown as GapRow, loot, kills, { killFactions, mobCoin })
+  assert.ok(plain.includes('Clan Kolbok') && plain.includes('MONEY DROPS'), plain)
 })
 
 // Review E3: a mob page's MONEY DROPS, in the layout of the wiki's 406 blocks, at the end of known_loot.
