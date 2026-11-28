@@ -8,7 +8,7 @@
     "version": "1.8 (wip)",
     "lastUpdate": "11/19/26",
     "sourceUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTNj3GiLZ4nXBfLkGEB2iGkJy_WV4Mfkth5nwyg3pSfjJEiEreIsspJhIcSZAIS5hbSDwZbawzk4jEz/pubhtml",
-    "pulledAt": "2026-11-20T18:45:13.000Z",
+    "pulledAt": "2026-11-28T23:30:24.256Z",
     "overview": [
       {
         "heading": "Notes",
@@ -158,22 +158,36 @@
               "EC - Katha Firespinner @ 167.64, -368.50, Next to 3rd Inn  OR  Zasrin Blueflame @ -212, -954, 141, upstairs in Academy of Arcane Science in freeport"
             ]
           },
-          { "col": "H", "cells": ["fresh fish"] },
-          { "col": "H", "cells": ["bear meat"] },
-          { "col": "H", "cells": ["lion meat"] },
-          { "col": "H", "cells": ["mammoth meat"] },
-          { "col": "H", "cells": ["wolf meat"] },
-          { "col": "H", "cells": ["flour"] },
-          { "col": "H", "cells": ["fennel"] },
-          { "col": "H", "cells": ["spices"] },
-          { "col": "H", "cells": ["jug of sauces"] },
-          { "col": "H", "cells": ["sage leaf"] },
-          { "col": "H", "cells": ["lettuce"] },
-          { "col": "H", "cells": ["jumjum stalk"] },
+          { "col": "H", "cells": ["fresh fish", "can be purchased on the docks in any city with water.  such as efp, south qeynos, felwithe, etc"] },
+          { "col": "H", "cells": ["bear meat", "east and west commonlands are great locations for bears"] },
+          { "col": "H", "cells": ["lion meat", "north and south karana are great locations for lions"] },
+          { "col": "H", "cells": ["mammoth meat", "everfrost is the only location for mammoths"] },
+          { "col": "H", "cells": ["wolf meat", "east and west commonlands are great locations for wolves"] },
+          { "col": "H", "cells": ["flour", "any baking supplies merchant"] },
+          { "col": "H", "cells": ["fennel", "check the alchemy tab for alchemy supplies"] },
+          { "col": "H", "cells": ["spices", "any baking supplies merchant"] },
+          { "col": "H", "cells": ["jug of sauces", "any baking supplies merchant"] },
+          { "col": "H", "cells": ["sage leaf", "check the alchemy tab for alchemy supplies"] },
+          { "col": "H", "cells": ["lettuce", "gukta - Zok Grop @ -2374, 843, 1.   OR   rivervale - Daleen Leafsway @ -87, -343, -9, Druid area"] },
+          { "col": "H", "cells": ["jumjum stalk", "rivervale - Daleen Leafsway @ -87, -343, -9, Druid area"] },
           { "col": "H", "cells": ["tradeskill recipes:"] },
           { "col": "H", "cells": ["cream"] },
-          { "col": "H", "cells": ["filleting knife"] },
-          { "col": "H", "cells": ["pie tin"] }
+          { "col": "I", "cells": ["bottle of milk x2", "any baking supplies merchant"] },
+          { "col": "I", "cells": ["benzoin", "check the alchemy tab for alchemy supplies"] },
+          { "col": "I", "cells": ["dairy spoon"] },
+          { "col": "H", "cells": ["dairy spoon  (blacksmithing)"] },
+          { "col": "I", "cells": ["metal bits x2"] },
+          { "col": "I", "cells": ["flask of water"] },
+          { "col": "I", "cells": ["scalar mold", "gukta - Zok Gorble @ -1743, -59, 1   OR    Mira Sayer @ 1404, 307, 7"] },
+          { "col": "H", "cells": ["filleting knife  (blacksmithing)"] },
+          { "col": "I", "cells": ["metal bits x3"] },
+          { "col": "I", "cells": ["flask of water"] },
+          { "col": "I", "cells": ["scalar mold", "gukta - Zok Gorble @ -1743, -59, 1   OR    Mira Sayer @ 1404, 307, 7"] },
+          { "col": "H", "cells": ["pie tin  (blacksmithing)"] },
+          { "col": "I", "cells": ["metal bits"] },
+          { "col": "I", "cells": ["flask of water"] },
+          { "col": "I", "cells": ["ceramic lining"] },
+          { "col": "I", "cells": ["pie tin mold"] }
         ]
       },
       "Blacksmithing": {
@@ -319,7 +333,12 @@
           { "col": "J", "cells": ["Plains pebble", "Karana"] },
           { "col": "J", "cells": ["Jade", "Rallos Zek"] },
           { "col": "J", "cells": ["Opal", "Rodcet Nife"] },
-          { "col": "J", "cells": ["Black Sapphire", "Bertoxxulous"] }
+          { "col": "J", "cells": ["Black Sapphire", "Bertoxxulous"] },
+          { "col": "H", "cells": ["Where to obtain mats:"] },
+          { "col": "H", "cells": ["for the first 4 items, new sebilis has all of the mats"] },
+          { "col": "H", "cells": ["feir'dal fletching kit - all mats obtained in kelethin"] },
+          { "col": "H", "cells": ["fine plate mats (aside from leather padding) - all mats obtainable in freeport or qeynos"] },
+          { "col": "H", "cells": ["steel arrowheads - mats obtained in surefall glade"] }
         ]
       },
       "Brewing": {
@@ -396,6 +415,12 @@
               { "name": "Vinegar" }
             ]
           }
+        ],
+        "asides": [
+          { "col": "G", "cells": ["Where to obtain mats:"] },
+          { "col": "G", "cells": ["kiola nut - obtained on sister island in OOT  (the island with the translocator)"] },
+          { "col": "G", "cells": ["spices - any baking supplies merchant"] },
+          { "col": "G", "cells": ["other brewing mats - west freeport at the hogcaller inn"] }
         ]
       },
       "Fletching": {
@@ -558,6 +583,12 @@
               }
             ]
           }
+        ],
+        "asides": [
+          { "col": "H", "cells": ["Where to obtain mats:"] },
+          { "col": "H", "cells": ["for the first 4 items, new sebilis has all of the mats"] },
+          { "col": "H", "cells": ["mithril champion arrows - all mats obtained in kelethin"] },
+          { "col": "H", "cells": ["steel guardian arrows - all mats obtained in surefall glade"] }
         ]
       },
       "Jewelcrafting": {
@@ -590,7 +621,14 @@
           { "from": 285, "to": 287, "item": "Platinum diamond", "materials": [] },
           { "from": 288, "to": 295, "item": "Platinum blue diamond", "materials": [] }
         ],
-        "alternates": []
+        "alternates": [],
+        "asides": [
+          { "col": "H", "cells": ["Where to obtain mats:"] },
+          {
+            "col": "H",
+            "cells": ["all mats can be obtained at the jewelcrafting vendors in north freeport, or southern qeynos  (with the exception of the last 4 gems)"]
+          }
+        ]
       },
       "Pottery": {
         "notes": [],
@@ -684,7 +722,12 @@
           { "col": "J", "cells": ["Ruby", "Brell Serilis", "282"] },
           { "col": "J", "cells": ["Sapphire", "Innoruuk", "282"] },
           { "col": "J", "cells": ["Emerald", "Tunare", "282"] },
-          { "col": "J", "cells": ["Diamond", "Mithaniel Marr", "288"] }
+          { "col": "J", "cells": ["Diamond", "Mithaniel Marr", "288"] },
+          { "col": "H", "cells": ["Where to obtain mats:"] },
+          {
+            "col": "H",
+            "cells": ["all items (except the pelt/skin) can be obtained in west freeport across from the hogcaller inn in west freeport"]
+          }
         ]
       },
       "Tailoring": {
@@ -876,7 +919,7 @@
     "server": "Halas",
     "credit": "Created by Myztikal on Halas!",
     "sourceUrl": "https://drive.google.com/file/d/1VcUmqXTclXafiMxQvCr2G5HvtgRc7ew5/view",
-    "pulledAt": "2026-11-20T18:45:13.000Z",
+    "pulledAt": "2026-11-28T23:30:24.256Z",
     "tradeskills": {
       "Alchemy": {
         "recipes": [

@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-11-20T18:45:13.000Z",
+  "pulledAt": "2026-11-28T23:30:24.256Z",
   "sheet": {
     "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTNj3GiLZ4nXBfLkGEB2iGkJy_WV4Mfkth5nwyg3pSfjJEiEreIsspJhIcSZAIS5hbSDwZbawzk4jEz/pubhtml",
     "title": "EQ Legends Tradeskill Guide",
@@ -29,43 +29,43 @@
         "name": "Baking",
         "gid": "2126140250",
         "file": "sheet/Baking.csv",
-        "bytes": 1692,
-        "sha256": "514e0271e4d745d3c5009e5d67af504dab86c2ce25dae6c217b068cb98f6ab75"
+        "bytes": 2823,
+        "sha256": "b84895f2677355c2b32fa6acfa817b7dd61ba60d2291931fcd5b746a9a310155"
       },
       {
         "name": "Blacksmithing",
         "gid": "1131536115",
         "file": "sheet/Blacksmithing.csv",
-        "bytes": 2588,
-        "sha256": "960b63569cc849eeded3fcd608ee1bddcc292f59df7df8f800410debcf37e155"
+        "bytes": 2857,
+        "sha256": "e9563bb143ca0826a07f0374c25534e7e2f2677c3c419c51ca54cfd2fe98a385"
       },
       {
         "name": "Brewing",
         "gid": "554177470",
         "file": "sheet/Brewing.csv",
-        "bytes": 921,
-        "sha256": "82fa8de1da573ce378df0f8753aa433040c5df615f5513d58007fce93f286f34"
+        "bytes": 1202,
+        "sha256": "be34e33202ef6ccbeecadb4b243439b86ad63a2f1f6c74e3cb15620909df31ab"
       },
       {
         "name": "Fletching",
         "gid": "705688313",
         "file": "sheet/Fletching.csv",
-        "bytes": 2556,
-        "sha256": "6b62aa4db170e09adf1a7e4726fe4753d2a8a1795a3b0d62af0c75d3b937b85b"
+        "bytes": 2945,
+        "sha256": "3eb820c9fb192e62748712c73e1aba328375b093c414146173c6b571985a72c9"
       },
       {
         "name": "Jewelcrafting",
         "gid": "1243487254",
         "file": "sheet/Jewelcrafting.csv",
-        "bytes": 1088,
-        "sha256": "1954abe546eb9b3389362993404233c9a8600cf2e0ba3098a537cc9d556633a8"
+        "bytes": 1343,
+        "sha256": "599d0029176220b32736680a7eba212d36e79bade92ffcb05cd8d6518e466d10"
       },
       {
         "name": "Pottery",
         "gid": "1240291122",
         "file": "sheet/Pottery.csv",
-        "bytes": 1695,
-        "sha256": "2f19a6d3a9b0a7107b65b13ec0ea5f0e457e7293335b683b4ecf00025055409d"
+        "bytes": 1828,
+        "sha256": "96dbbc2f74db9422661b6907280b0c6ee38c83784e0c9ca855eaaadb569bcc30"
       },
       {
         "name": "Tailoring",
