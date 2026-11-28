@@ -103,3 +103,25 @@ voice download fails with "HTTP 404" in the Voice panel (the Windows voice keeps
 - Unpackaged runs never need a pack (`kind: 'modules'`).
 - VC++ licence: Microsoft's DLLs stay off the fork's releases (JOS-274; owner, 2026-11-28 again for
   the pack). The app fetches them from Microsoft's content-addressed URL, as before the pack.
+
+## Status / what's left (2026-11-28)
+
+Branch `voice-pack` (worktree `.claude/worktrees/voice-pack`), not merged, not pushed.
+
+- Done: the owner's ruling A (no Microsoft DLLs in the pack) is built. The pack was rebuilt
+  without them and is reproducible: `VOICE_RUNTIME_PACK` sha256
+  `9eb31312f95a213c3fa78c3dbe6f2a3a57cd6516e02aa755d3b3e2d3ddc5f000`, 22,060,962 bytes. That pin
+  is FINAL for the current node_modules (onnxruntime-node 1.31.1, phonemizer 1.2.1); re-run
+  `npm run voice:pack` after any `npm ci` that changes them. vcRuntime.ts and
+  tests/speechVcRuntime.test.mts are back, placing beside the pack's binding. Ruling B (the
+  automatic pack fetch for model-only players) is unchanged.
+- Checked on the reworked branch: typecheck, eslint on the changed files, the scoped unit tests
+  (speech*, kokoroPlayFailure, voiceAlerts, packInstall*, enginePackaging, security,
+  noChildProcess, childProcessGone, symbolicate, copyNoEmDash, communityIdentity: 214 pass, 1
+  skipped), and the local-server e2e above (fresh userData, VC++ fetched from a local copy of the
+  pinned vsix, five DLLs placed, everything mapped from the pack's binding folder, 1.57 s wav).
+- Not yet run on the reworked branch: `npm run test:e2e -- voice-alerts` (it passed on the first
+  version of the branch, before the rework). Run it before merging.
+- After merge, owner's acts: `npm run dist` in the main clone and a natural-voice check from a
+  clean userData and from one that has only the model; then publish the two voice releases (the
+  commands above). `publish-release.sh` refuses an app release until those URLs answer.
