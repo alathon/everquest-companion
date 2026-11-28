@@ -192,7 +192,11 @@ nobody has looked at it in the app yet.
 3. **First batch confirmed:** Buffs running out, Respawns here, Motes, Coin, plus the Customize
    checklist.
 
-## Backlog: a one-line custom overlay (owner, 2026-11-27; do not build yet)
+## A one-line custom overlay (owner, 2026-11-27; built 2026-11-28, not seen on screen)
+
+Owner, 2026-11-28: "build the 1-line overlay". Built on branch `one-line-overlay`; what was built
+is under "What was built" below. The ask, as recorded while it was backlog:
+
 
 > "a very very small 1 line overlay where they can just pick/chose the things they want to
 > include ... they can add like "show DPS" and a single line would appear, sort of like the XP
@@ -208,3 +212,27 @@ nobody has looked at it in the app yet.
 - Per install, matching the Overview answer, unless the owner says otherwise when it is built.
 - Open when it is picked up: one overlay or several, per-stat formatting (terse like the overlay
   meter rows), and whether it hides with the other overlays when EQ loses focus.
+
+### What was built (2026-11-28, branch `one-line-overlay`)
+
+- Overlay kind `statLine`, "Stat line" in the Overlay menu, off by default, one instance.
+- Stats (`src/shared/statLine.ts`, the one list; an Overview widget can take an id from it): DPS
+  (yours and your pets', this fight), XP (levels per hour), AA per hour, Next (time to next level,
+  the next AA at the cap), Coin (platinum per hour), Motes (all tiers per hour), Zone, Buff (the
+  next to run out, with its name), Spawn (the next respawn here, with the mob). Default: DPS, XP,
+  Next. Not offered: fragments and kills per hour (no one-value read runs for them today).
+- Values (`overlay/statLineCells.ts`): DPS is the meters' You scope; XP, AA, Next and Coin are the
+  XP overlay's own rows over its default slice (this zone this session) and the app-wide basis and
+  tier choice; Motes is `potentialRates` over that slice; Buff and Spawn are the Overview cards'
+  selectors, first row. A source is read only while a picked stat needs it.
+- Picker: unpinned, a checklist under the line; a tick adds a stat at the end, the arrows move it.
+  Saved at once in the overlay's own config (`lineStats`), so per install, like its position.
+- Window: height follows the content (`FIT_HEIGHT_KINDS`), one line pinned (a 24 px panel in a
+  40 px window; Windows keeps a resizable window at least 39 px), the line plus the picker and the
+  footer unpinned. Width is the player's. Opens 224 px wide top-left, clear of the meter grid; holds
+  no meter slot. Pinned, only the pin's corner at the right end takes the mouse (a `tail` hot
+  zone). Text size and background from the footer and Preferences, like every overlay; the
+  Bring overlays back key covers it.
+- Defaults taken on the open questions: one overlay; terse values (the XP rows' numbers without
+  their dim detail); it hides with the other overlays (it is an ordinary kind).
+- Tests: `tests/statLine.test.mts`; `tests/e2e/stat-line-overlay.e2e.mts` (wiring).
