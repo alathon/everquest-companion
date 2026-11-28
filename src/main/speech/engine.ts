@@ -8,6 +8,7 @@
 //        ├─ hash = sha256(voiceId \0 text)
 //        ├─ <userData>/speech-cache/<hash>.wav on disk?  ──yes──►  eqspeech://<hash>   (0 ms)
 //        ├─ tier not installed?                          ──yes──►  {ok:false}          (0 ms)
+//        │    (model here, runtime pack missing?  ──► ask main to fetch the pack, once)
 //        ├─ already being synthesized?                    ──yes──►  join that promise
 //        └─ else: spawn-or-reuse the worker, queue the job, await, then serve the url
 //
@@ -28,8 +29,9 @@
 // `{ok:false}` immediately rather than re-attempting a failing spawn per alert. `{ok:false}` is
 // the fallback seam W2 already handles: the alert is spoken by the system voice, and the user
 // hears their alert. The ONE thing that unlatches it is `retryAfterRepair()` (JOS-274), called
-// after provisioning has actually laid the Visual C++ runtime down beside the binding — a
-// change to the installation is precisely the premise the latch was resting on.
+// after provisioning has actually unpacked a voice runtime pack (the engine's binaries and the
+// Visual C++ runtime beside them) — a change to the installation is precisely the premise the
+// latch was resting on.
 //
 // …AND IT SAYS WHICH KIND OF DEAD (JOS-247). Every failure here used to answer
 // `reason:'engine-not-installed'`, which for a user whose download had FINISHED was simply
@@ -43,13 +45,15 @@
 // 2026-11-27 on 1.31.1; PE import tables of the shipped binaries): `onnxruntime_binding.node`
 // imports VCRUNTIME140.dll, VCRUNTIME140_1.dll and MSVCP140.dll, and `onnxruntime.dll` imports
 // those plus MSVCP140_1.dll and, since 1.29, MSVCP140_ATOMIC_WAIT.dll. Electron ships none
-// of them (there is no vcruntime140*.dll anywhere in electron/dist), so the app is relying on
-// the machine having the Microsoft Visual C++ x64 redistributable — and a machine that has the
+// of them (there is no vcruntime140*.dll anywhere in electron/dist), and a machine that has the
 // 2015 redist but not the 2019+ one has VCRUNTIME140.dll and NOT VCRUNTIME140_1.dll, which
-// fails exactly this way. That is why the log line below names it: the code alone made the
-// first report a guessing game.
+// fails exactly this way. Since 2026-11-27 the voice runtime pack carries all five beside the
+// binding (pinned.ts), so a packaged build no longer depends on the machine for them; a dev
+// checkout loading from node_modules still does. That is why the log line below names it: the
+// code alone made the first report a guessing game.
 //
-// ELECTRON-FREE ON PURPOSE. `userData` and the worker path are injected, so this module can
+// ELECTRON-FREE ON PURPOSE. `userData`, the worker path and where the engine's packages live
+// (`runtime`: the downloaded pack, or a checkout's node_modules) are injected, so this module can
 // be constructed in a test (and so that ipc/speech.ts stays the only place that knows about
 // `app`). The same rule imageCache.ts follows.
 
@@ -57,18 +61,24 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { eqSpeechUrl, speechCacheDir, speechCacheKey, speechCachePath } from './cache'
-import { isKokoroInstalled, kokoroDir } from './provision'
-import { KOKORO_ASSETS, KOKORO_DEFAULT_VOICE, kokoroVoiceLang } from './pinned'
+import { kokoroDir, kokoroInstallState } from './provision'
+import { KOKORO_ASSETS, KOKORO_DEFAULT_VOICE, VOICE_RUNTIME_PACK, kokoroVoiceLang } from './pinned'
+import { voiceRuntimeRoot } from './runtimePack'
 import type * as ort from 'onnxruntime-node'
+import type { KokoroInstallState } from './provision'
+import type { VoiceRuntimeLocation } from './runtimePack'
 import type { SpeechSayResult } from '../../shared/types'
 
 // ---- the worker's message contract (shared with worker.ts) ------------------------------
 
-/** `workerData` — the three paths the worker needs, resolved once by the parent. */
+/** `workerData` — the four paths the worker needs, resolved once by the parent. */
 export interface SpeechWorkerInit {
   readonly modelPath: string
   readonly voicesPath: string
   readonly cacheDir: string
+  /** The folder holding `node_modules/onnxruntime-node` and `node_modules/phonemizer`: the
+   *  unpacked voice runtime pack in a packaged build, the checkout in dev (runtimePack.ts). */
+  readonly runtimeRoot: string
 }
 
 /** One synthesis request. `hash` is the cache identity, computed by the parent so that both
@@ -92,7 +102,7 @@ export type SpeechWorkerReply =
 /**
  * The onnxruntime session options the worker creates its session with — a PURE function so the
  * numbers below can be pinned by a unit instead of living inside a native call nobody can see.
- * It lives here, not in worker.ts, because worker.ts loads onnxruntime at import time and a test
+ * It lives here, not in worker.ts, because worker.ts loads onnxruntime when it starts and a test
  * that dlopens a 92 MB native runtime is not a unit test.
  *
  * WHY THESE NUMBERS — THE GAME IS ON THIS BOX. onnxruntime's default intra-op pool is sized to
@@ -143,14 +153,26 @@ export interface SpeechEngineOptions {
   readonly onError?: (message: string, err: unknown) => void
   readonly onInfo?: (message: string) => void
   /**
-   * Is the tier's model on disk? Defaults to the real `isKokoroInstalled`, and is overridden
-   * ONLY by tests/speechEngine.test.mts — the same test seam, for the same reason, as
-   * `ProvisionOptions.assets` next door. The real check demands two files at their exact pinned
-   * byte lengths (92 MB and 28 MB), which a unit test cannot produce; without this seam the two
-   * reasons JOS-247 exists to tell apart could never be tested apart, because every test would
-   * stop at the install check.
+   * Where the worker loads onnxruntime-node and phonemizer from. Defaults to the real
+   * `VOICE_RUNTIME_PACK` (a packaged build); ipc/speech.ts passes `{kind:'modules'}` with the
+   * checkout root when the app is not packaged.
    */
-  readonly isInstalled?: () => boolean
+  readonly runtime?: VoiceRuntimeLocation
+  /**
+   * Called when an utterance finds the model on disk and only the runtime pack missing. Main
+   * answers by fetching the pack (once per session, ipc/speech.ts); the utterance itself answers
+   * 'engine-not-installed' at once and the renderer speaks it with a Windows voice meanwhile.
+   */
+  readonly onRuntimeMissing?: () => void
+  /**
+   * Is the tier installed? Defaults to the real `kokoroInstallState`, and is overridden ONLY by
+   * the speech tests — the same test seam, for the same reason, as `ProvisionOptions.assets`
+   * next door. The real check demands two files at their exact pinned byte lengths (92 MB and
+   * 28 MB), which a unit test cannot produce; without this seam the two reasons JOS-247 exists
+   * to tell apart could never be tested apart, because every test would stop at the install
+   * check. A boolean is read as 'ready' / 'no-model'.
+   */
+  readonly isInstalled?: () => boolean | KokoroInstallState
 }
 
 export interface SpeechEngine {
@@ -160,10 +182,11 @@ export interface SpeechEngine {
    * Forget a latched fault so the NEXT `say()` tries the worker again (JOS-274).
    *
    * The latch exists because "a dlopen that failed once fails identically every time" — which
-   * is true right up until something CHANGES THE MACHINE, and provisioning the Visual C++
-   * runtime beside the binding is exactly that. This is the one legitimate caller: it is
-   * invoked only after files were actually placed, never speculatively, so the no-retry-storm
-   * property the latch buys is untouched. Returns whether there was a fault to clear.
+   * is true right up until something CHANGES THE MACHINE, and unpacking a voice runtime pack
+   * (the binaries and the Visual C++ runtime beside them) is exactly that. This is the one
+   * legitimate caller: it is invoked only after a pack was actually unpacked, never
+   * speculatively, so the no-retry-storm property the latch buys is untouched. Returns whether
+   * there was a fault to clear.
    */
   retryAfterRepair(): boolean
   /** Tear the worker down (app quit). Safe to call when it never started. */
@@ -209,12 +232,13 @@ function workerFailureMessage(unloadable: boolean): string {
     : 'speech: the synthesis worker failed; using the system voice'
 }
 
-/** The three paths the worker needs, resolved from the one directory the model lives in. */
-function workerInit(userData: string, cacheDir: string): SpeechWorkerInit {
+/** The paths the worker needs: the model's folder, the cache, and the engine's packages. */
+function workerInit(userData: string, cacheDir: string, runtime: VoiceRuntimeLocation): SpeechWorkerInit {
   return {
     modelPath: join(kokoroDir(userData), KOKORO_ASSETS[0].name),
     voicesPath: join(kokoroDir(userData), KOKORO_ASSETS[1].name),
-    cacheDir
+    cacheDir,
+    runtimeRoot: voiceRuntimeRoot(userData, runtime)
   }
 }
 
@@ -223,7 +247,13 @@ export function createSpeechEngine(opts: SpeechEngineOptions): SpeechEngine {
   const onError = opts.onError ?? ((): void => undefined)
   const onInfo = opts.onInfo ?? ((): void => undefined)
 
-  const installed = opts.isInstalled ?? ((): boolean => isKokoroInstalled(opts.userData))
+  const runtime: VoiceRuntimeLocation = opts.runtime ?? { kind: 'pack', pack: VOICE_RUNTIME_PACK }
+  const installState = (): KokoroInstallState => {
+    if (!opts.isInstalled) return kokoroInstallState(opts.userData, runtime)
+    const answer = opts.isInstalled()
+    if (answer === true) return 'ready'
+    return answer === false ? 'no-model' : answer
+  }
 
   let worker: Worker | null = null
   /**
@@ -257,7 +287,7 @@ export function createSpeechEngine(opts: SpeechEngineOptions): SpeechEngine {
       // starts, and a worker's own `process.env` is a copy native code never sees (Node's
       // worker_threads docs), so it is set here, on main, before the thread.
       process.env.ORT_DISABLE_TELEMETRY = '1'
-      started = new Worker(opts.workerPath, { workerData: workerInit(opts.userData, cacheDir) })
+      started = new Worker(opts.workerPath, { workerData: workerInit(opts.userData, cacheDir, runtime) })
     } catch (err) {
       fault = 'engine-failed'
       onError('speech: the synthesis worker could not be started; using the system voice', err)
@@ -342,8 +372,14 @@ export function createSpeechEngine(opts: SpeechEngineOptions): SpeechEngine {
         return { ok: true, url: eqSpeechUrl(hash) }
       }
       // 2. Nothing to synthesize WITH. Checked after the cache so that an already-spoken
-      //    phrase keeps working even if the user deleted the model behind our back.
-      if (!installed()) return { ok: false, reason: 'engine-not-installed' }
+      //    phrase keeps working even if the user deleted the model behind our back. A model
+      //    with no runtime pack (downloaded before the engine left the installer) is still not
+      //    installed, and main is told so it can fetch the pack the player already said yes to.
+      const state = installState()
+      if (state !== 'ready') {
+        if (state === 'no-runtime') opts.onRuntimeMissing?.()
+        return { ok: false, reason: 'engine-not-installed' }
+      }
       // 3. Someone is already synthesizing exactly this. Join them.
       const existing = inFlight.get(hash)
       if (existing) return existing

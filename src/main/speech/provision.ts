@@ -1,11 +1,17 @@
-// provision.ts — downloading the pinned Kokoro model. USER-INITIATED, NEVER AUTOMATIC.
+// provision.ts — downloading the pinned Kokoro model and the voice runtime pack.
+// USER-INITIATED, with one follow-up that is not a new decision.
 //
-// WHEN THIS RUNS: only from `speech:install`, i.e. only when someone clicked "download" in
-// the Voice preferences. Never at startup, never on first `speech:say`, never in the e2e
-// channel (plan decision D4: "off-by-default features must not spend a stranger's
-// bandwidth", and a headless test with a temp userData would re-download 120 MB every run).
-// The `sounds` tier self-provisions at startup because it is 2 MB and the seeded alerts
-// depend on it; this is sixty times that and nothing depends on it.
+// WHEN THIS RUNS: from `speech:install`, i.e. when someone clicked "download" in the Voice
+// preferences; never in the e2e channel (plan decision D4: "off-by-default features must not
+// spend a stranger's bandwidth", and a headless test with a temp userData would re-download
+// 120 MB every run). The `sounds` tier self-provisions at startup because it is 2 MB and the
+// seeded alerts depend on it; this is sixty times that and nothing depends on it.
+//
+// THE ONE AUTOMATIC RUN (2026-11-27). Since the engine left the installer, "installed" means the
+// model, the voices AND the runtime pack (runtimePack.ts). A player who downloaded the model
+// before that has no pack, and they already said yes to the natural-voice download: when their
+// Kokoro tier is in use and only the pack is missing, ipc/speech.ts starts this same run once per
+// session without a click. Everything already verified is skipped, so it fetches the pack alone.
 //
 // WHAT "POLITE" MEANS HERE (AGENTS.md "Scraper etiquette (LAW)"), point by point:
 //   * ONE CONNECTION. Assets download strictly one at a time, with a pause between them.
@@ -28,10 +34,10 @@
 //   * ATOMIC. The verified `.part` is RENAMED into place, so `<name>` either does not exist
 //     or is the complete, verified file. A torn 92 MB blob under a no-TTL cache is exactly
 //     the failure imageCache.ts's atomic write exists to prevent, one thousand times bigger.
-//   * PINNED. The model's two URLs are immutable GitHub release assets under a tag; the third
-//     caller of this machinery (vcRuntime.ts, JOS-274) fetches a Microsoft payload from a
-//     content-addressed URL. Both shapes are in pinned.ts, and both are immutable by
-//     construction rather than by promise.
+//   * PINNED. Every URL is a GitHub release asset under a tag on the fork, with its sha256 in
+//     pinned.ts; a tag can be moved, the digest cannot, so the only outcomes are "exactly these
+//     bytes" or "refuse and say so". (The pack script reuses this downloader for the Microsoft
+//     `.vsix` it takes the VC++ runtime from; the app no longer fetches that.)
 //
 // TESTABILITY: `fetch`, the clock and the sleep are all injected, so
 // tests/speechEngine.test.mts drives the whole state machine — skip, fresh download, resume,
@@ -42,6 +48,7 @@ import { existsSync, statSync } from 'node:fs'
 import { mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { KOKORO_ASSETS, kokoroVoicesFor } from './pinned'
+import { isVoiceRuntimeInstalled, isVoiceRuntimeReady, unpackVoiceRuntime } from './runtimePack'
 import {
   isRateLimitedPackInstall,
   parseRetryAfterMs,
@@ -51,6 +58,7 @@ import {
 import { scanVoiceIds } from './voicePack'
 import type { FileHandle } from 'node:fs/promises'
 import type { PinnedAsset } from './pinned'
+import type { VoiceRuntimeLocation } from './runtimePack'
 import type { SpeechInstallProgress } from '../../shared/alertTypes'
 import type { SpeechInstallResult, SpeechVoice } from '../../shared/types'
 
@@ -84,8 +92,9 @@ export function assetPath(userData: string, asset: PinnedAsset): string {
 }
 
 /**
- * Is the tier usable right now? The CHEAP check — every asset present at exactly its pinned
- * byte length — and it is what `speech:say` and `speech:voices` consult on every call.
+ * Are the MODEL FILES on disk? The CHEAP check — every asset present at exactly its pinned
+ * byte length. Half of "is the tier usable" (`kokoroInstallState` adds the runtime), and it is
+ * what `speech:say` and `speech:voices` consult on every call.
  *
  * Deliberately NOT a hash check: verifying 120 MB costs ~0.4s of CPU and would run on every
  * utterance. The hash gate is at INSTALL time, and the atomic rename means a file under its
@@ -94,16 +103,49 @@ export function assetPath(userData: string, asset: PinnedAsset): string {
  * and the unrealistic one (silent bit rot) is caught by the engine failing to load, which
  * degrades to the system tier exactly like every other failure.
  */
-export function isKokoroInstalled(userData: string): boolean {
-  return KOKORO_ASSETS.every((asset) => {
-    const path = assetPath(userData, asset)
-    if (!existsSync(path)) return false
-    try {
-      return statSync(path).size === asset.bytes
-    } catch {
-      return false
-    }
-  })
+export function isKokoroModelInstalled(userData: string): boolean {
+  return KOKORO_ASSETS.every((asset) => isAssetPresent(kokoroDir(userData), asset))
+}
+
+/** One asset at exactly its pinned length (see `isKokoroModelInstalled` for why not a hash). */
+function isAssetPresent(dir: string, asset: PinnedAsset): boolean {
+  const path = join(dir, asset.name)
+  if (!existsSync(path)) return false
+  try {
+    return statSync(path).size === asset.bytes
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Where the tier stands: `ready` (model, voices and runtime all here), `no-model` (the player has
+ * not downloaded it), or `no-runtime` (the model is here and only the runtime pack is missing:
+ * the player who downloaded before 2026-11-27, or a run that died before the pack landed).
+ */
+export type KokoroInstallState = 'ready' | 'no-model' | 'no-runtime'
+
+export function kokoroInstallState(userData: string, runtime: VoiceRuntimeLocation): KokoroInstallState {
+  if (!isKokoroModelInstalled(userData)) return 'no-model'
+  return isVoiceRuntimeReady(userData, runtime) ? 'ready' : 'no-runtime'
+}
+
+/** Is the tier usable right now: model, voices and runtime? */
+export function isKokoroInstalled(userData: string, runtime: VoiceRuntimeLocation): boolean {
+  return kokoroInstallState(userData, runtime) === 'ready'
+}
+
+/**
+ * What `speech:install` would still fetch, in bytes: the model files not on disk at their length,
+ * plus the runtime pack when this build loads from one and it is not unpacked. The Voice panel's
+ * "Download natural voice (~N MB)" is this number, so a player who has the model and lacks only
+ * the pack is told the pack's size, not 120 MB they already have.
+ */
+export function kokoroMissingBytes(userData: string, runtime: VoiceRuntimeLocation): number {
+  const dir = kokoroDir(userData)
+  const model = KOKORO_ASSETS.filter((a) => !isAssetPresent(dir, a)).reduce((n, a) => n + a.bytes, 0)
+  const pack = runtime.kind === 'pack' && !isVoiceRuntimeInstalled(userData, runtime.pack) ? runtime.pack.bytes : 0
+  return model + pack
 }
 
 /**
@@ -118,8 +160,14 @@ export function isKokoroInstalled(userData: string): boolean {
  * The walk itself lives in `voicePack.ts scanVoiceIds` (with its own scar-tissue note) so it
  * can be unit-tested against an in-memory pack; this is only the file-handle half.
  */
-export async function listKokoroVoices(userData: string): Promise<SpeechVoice[]> {
-  if (!isKokoroInstalled(userData)) return []
+export async function listKokoroVoices(
+  userData: string,
+  runtime: VoiceRuntimeLocation
+): Promise<SpeechVoice[]> {
+  // The picker lists voices only when they can be SPOKEN: with the runtime missing the voices
+  // file is here but no voice in it can play, and the empty list is what makes the panel say
+  // "not installed" and show the download (or the automatic run's progress).
+  if (!isKokoroInstalled(userData, runtime)) return []
   const path = join(kokoroDir(userData), KOKORO_ASSETS[1].name)
   let handle: FileHandle | null = null
   try {
@@ -156,6 +204,15 @@ export interface ProvisionOptions {
    * hash to the pinned digest, and "the sha256 gate works" would go untested forever.
    */
   readonly assets?: readonly PinnedAsset[]
+  /**
+   * The voice runtime pack, for a build that loads its engine from one (a packaged build: the
+   * real `VOICE_RUNTIME_PACK`). Absent in a checkout, which loads from node_modules. When given
+   * and not yet unpacked, it is fetched after the model files through the same gate, unpacked
+   * (runtimePack.ts), and the downloaded zip deleted. Tests pass kilobyte stand-ins.
+   */
+  readonly runtimePack?: PinnedAsset
+  /** Called once when this run unpacked a runtime pack: the engine may now load. */
+  readonly onRuntimeInstalled?: () => void
 }
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -169,6 +226,12 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeou
  */
 export interface AssetRunOptions extends ProvisionOptions {
   readonly dir: string
+  /**
+   * Work to do after every asset is verified and BEFORE the terminal 'done' (the runtime unpack).
+   * Null means success; a string fails the run with that message. It runs before 'done' because
+   * the panel re-reads the voice list on 'done', and must find the finished install.
+   */
+  readonly finalize?: () => Promise<string | null>
 }
 
 /** Bookkeeping shared across one install run. */
@@ -343,11 +406,11 @@ async function alreadyVerified(dir: string, asset: PinnedAsset): Promise<boolean
  * Fetch a list of pinned assets into one directory: skip what is already verified, download the
  * rest one at a time with retries, and report the whole run as one progress stream.
  *
- * THE DIRECTORY IS A PARAMETER SO THERE IS ONLY EVER ONE DOWNLOADER (JOS-274). The VC++ runtime
- * payload is 3 MB rather than 92 and needs none of the resumability — but a second fetcher would
- * be a second place for the etiquette, the digest gate and the atomic rename to be got subtly
- * wrong, and this repo has already priced that lesson elsewhere. It passes `onProgress:
- * undefined` instead, which is what makes its run silent.
+ * THE DIRECTORY IS A PARAMETER SO THERE IS ONLY EVER ONE DOWNLOADER (JOS-274). The pack script
+ * fetches Microsoft's VC++ runtime payload through it at build time (scripts/community/
+ * voice-pack.mts) rather than through a second fetcher, which would be a second place for the
+ * etiquette, the digest gate and the atomic rename to be got subtly wrong. It passes no
+ * `onProgress`, which is what makes its run silent.
  *
  * Never throws: every failure becomes `{ok:false, reason:'engine-not-installed', message}`,
  * because a failed download is a STATE the Voice panel renders, not an exception the IPC
@@ -376,16 +439,55 @@ export async function provisionAssets(opts: AssetRunOptions): Promise<SpeechInst
     run.base += asset.bytes
   }
 
+  if (opts.finalize) {
+    emit(run, { engine: 'kokoro', phase: 'verifying', received: run.total, total: run.total })
+    let finalError: string | null
+    try {
+      finalError = await opts.finalize()
+    } catch (err) {
+      finalError = err instanceof Error ? err.message : String(err)
+    }
+    if (finalError !== null) return failed(run, finalError)
+  }
+
   emit(run, { engine: 'kokoro', phase: 'done', received: run.total, total: run.total })
   return { ok: true }
 }
 
 /**
- * Provision the Kokoro tier. Resolves with the same verdict the progress channel's terminal
- * phase carries — the two never disagree.
+ * Provision the Kokoro tier: the model files, then (for a build that loads from one) the runtime
+ * pack, which is unpacked before the run reports 'done'. Resolves with the same verdict the
+ * progress channel's terminal phase carries — the two never disagree.
+ *
+ * The pack's zip is downloaded into the model folder like any other asset (so a run that dies
+ * after it resumes from it) and deleted once unpacked; the unpacked folder's marker is what
+ * "installed" reads from then on.
  */
 export function provisionKokoro(opts: ProvisionOptions): Promise<SpeechInstallResult> {
-  return provisionAssets({ ...opts, dir: kokoroDir(opts.userData) })
+  const dir = kokoroDir(opts.userData)
+  const models = opts.assets ?? KOKORO_ASSETS
+  const pack = opts.runtimePack
+  if (pack === undefined || isVoiceRuntimeInstalled(opts.userData, pack)) {
+    return provisionAssets({ ...opts, dir, assets: models })
+  }
+  return provisionAssets({
+    ...opts,
+    dir,
+    assets: [...models, pack],
+    finalize: async () => {
+      const zip = join(dir, pack.name)
+      const error = await unpackVoiceRuntime(zip, opts.userData, pack)
+      if (error !== null) return error
+      await rm(zip, { force: true }).catch(() => undefined)
+      // The pre-2026-11-27 app-local VC++ runtime cache (vcRuntime.ts, removed): the pack
+      // carries the five DLLs now, and nothing reads this folder any more.
+      await rm(join(opts.userData, 'speech', 'vcruntime'), { recursive: true, force: true }).catch(
+        () => undefined
+      )
+      opts.onRuntimeInstalled?.()
+      return null
+    }
+  })
 }
 
 /**

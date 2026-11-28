@@ -27,6 +27,15 @@
 // module needing a compile step, it would collide with `.npmrc ignore-scripts=true`, and it
 // would need per-platform prebuilds for a feature that is off by default.
 //
+// BOTH PACKAGES ARE LOADED BY ABSOLUTE PATH FROM `init.runtimeRoot` (2026-11-27). They no longer
+// ship in the installer: a packaged build points this at the unpacked voice runtime pack in
+// userData, a checkout at its own node_modules (runtimePack.ts). Nothing here imports them by
+// name, so the bundle neither inlines them nor emits a `require('onnxruntime-node')` that would
+// look in the app's own node_modules; the only references left are TYPES, erased at build time.
+// The load happens when the thread starts, exactly where the static import used to, so a binding
+// that cannot load still kills the thread with ERR_DLOPEN_FAILED and engine.ts still reads that
+// as 'engine-unloadable'.
+//
 // SERIALIZED BY CONSTRUCTION. Jobs run one at a time through a promise chain. onnxruntime
 // would happily run two sessions concurrently and eat two cores — on a machine that is also
 // running EverQuest, which is the entire point of this app. One alert at a time is also the
@@ -38,20 +47,27 @@
 // which W2's renderer already degrades to the system voice (the fallback seam, unbroken).
 
 import { readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { parentPort, workerData } from 'node:worker_threads'
-import * as ort from 'onnxruntime-node'
-import { phonemize } from 'phonemizer'
 import { encodeWav } from './cache'
 import { kokoroSessionOptions } from './engine'
 import { normalizeEspeakPhonemes, phonemeCount, tokenizePhonemes } from './phonemes'
-import { KOKORO_MAX_TOKENS, KOKORO_SAMPLE_RATE, kokoroVoiceLang } from './pinned'
+import { KOKORO_MAX_TOKENS, KOKORO_SAMPLE_RATE, VOICE_RUNTIME_ENTRIES, kokoroVoiceLang } from './pinned'
 import { capSilence } from './silence'
 import { decodeNpyFloat32, parseVoicePack, styleVectorFor } from './voicePack'
+import type * as Ort from 'onnxruntime-node'
+import type * as Phonemizer from 'phonemizer'
 import type { SpeechWorkerInit, SpeechWorkerJob, SpeechWorkerReply } from './engine'
 
 const init = workerData as SpeechWorkerInit
 const port = parentPort
+
+/** A `require` anchored in the runtime root. Every path given to it below is absolute, so it
+ *  never searches a node_modules chain for these two packages. */
+const loadFromRuntime = createRequire(join(init.runtimeRoot, 'voice-runtime.cjs'))
+const ort = loadFromRuntime(join(init.runtimeRoot, VOICE_RUNTIME_ENTRIES.onnxruntime)) as typeof Ort
+const { phonemize } = loadFromRuntime(join(init.runtimeRoot, VOICE_RUNTIME_ENTRIES.phonemizer)) as typeof Phonemizer
 
 /** The model's input/output names, as published by the pinned int8 build: `tokens`, `style`,
  *  `speed` in; `audio` out. Read from the session rather than hardcoded — the HF mirror of
@@ -65,7 +81,7 @@ interface SessionNames {
 }
 
 interface LoadedSession {
-  session: ort.InferenceSession
+  session: Ort.InferenceSession
   names: SessionNames
 }
 
@@ -141,7 +157,7 @@ async function synthesize(job: SpeechWorkerJob): Promise<void> {
   if (phonemeCount(tokens) === 0) throw new Error('nothing to say (no phonemes)')
   const [{ session, names }, table] = await Promise.all([loadSession(), styleTableFor(job.voiceId)])
   const style = styleVectorFor(table, phonemeCount(tokens))
-  const feeds: Record<string, ort.Tensor> = {
+  const feeds: Record<string, Ort.Tensor> = {
     [names.tokens]: new ort.Tensor('int64', BigInt64Array.from(tokens, BigInt), [1, tokens.length]),
     [names.style]: new ort.Tensor('float32', style, [1, style.length]),
     // Speed stays 1.0: the cache key is (voice, text), so a rate baked into the audio would

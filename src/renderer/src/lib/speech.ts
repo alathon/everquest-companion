@@ -379,9 +379,9 @@ export function noteSpeechEngineFault(reason: SpeechUnavailableReason): void {
  * its one exception (JOS-274).
  *
  * The rule's premise is that nothing between one alert and the next changes whether a native
- * module can be loaded. Finishing a voice install now can: the same run provisions the Microsoft
- * Visual C++ runtime beside the engine, main unlatches its own fault, and the next utterance
- * really does go to Kokoro. Leaving "will not start on this PC" on screen after that would be
+ * module can be loaded. Finishing a voice install now can: the same run unpacks the voice runtime
+ * pack (the engine, with the Microsoft Visual C++ runtime beside it), main unlatches its own
+ * fault, and the next utterance really does go to Kokoro. Leaving "will not start on this PC" on screen after that would be
  * the mirror image of the bug JOS-247 fixed — a true sentence about a machine that has since
  * been repaired.
  *
