@@ -25,6 +25,8 @@ function st(over: Partial<DropObsStatus> = {}): DropObsStatus {
     stopped: null,
     nextAttemptAt: 0,
     lastSuccessAt: 0,
+    batchSpacingMs: 30_000,
+    batchEvents: 100,
     signedInAs: 'Kal',
     keptItems: [],
     ...over
@@ -98,6 +100,14 @@ test('time left past an hour reads in hours and minutes, long and short', () => 
   assert.equal(shortTimeLeft(24_000), '2h')
   assert.equal(shortTimeLeft(5000), '25m')
   assert.equal(shortTimeLeft(1), '1m')
+})
+
+test('time left follows the pace main reports: a wiki announcing 60 batches an hour doubles it', () => {
+  assert.equal(timeLeft(37_106, { perBatch: 100, spacingMs: 60_000 }), 'about 6 hours 12 minutes')
+  assert.equal(sendBar(st({ mode: 'background', ready: 37_106, batchSpacingMs: 60_000 }))?.timeLeft, 'about 6 hours 12 minutes')
+  assert.equal(titleChipView(st({ mode: 'background', ready: 37_106, batchSpacingMs: 60_000 }))?.text, '0% · 6h 12m')
+  // Smaller batches, more of them.
+  assert.equal(sendBar(st({ mode: 'background', ready: 1000, batchEvents: 50 }))?.timeLeft, 'about 10 minutes')
 })
 
 test('bar: sent against sent plus left, the count at its end, the time left while sending', () => {

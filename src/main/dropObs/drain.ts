@@ -3,8 +3,14 @@
 // receipt. Electron-free; the client, the events and the save are handed in, so the tests drive it
 // with a stubbed fetch and an in-memory state.
 //
-// PACING (the requirements file): one batch per step, and the caller steps at most every 30 s (the
-// wiki allows 120 batches an hour). After a rate-limit, capacity or network failure the next attempt
+// PACING (the requirements file): one batch per step, and one batch every 30 s: the wiki allows 120
+// batches an hour, and when its status announces a lower `hourlyBatches` the spacing widens to match
+// (`batchSpacingMs`); it never narrows below 30 s. The next attempt is due 30 s after the submit WENT
+// OUT (the client's `lastRequestAt`), and the caller's timer waits for that moment
+// (`startDrainLoop`). Until 2026-11-28 it was due 30 s after the answer CAME BACK while the caller
+// stepped on a fixed 30 s interval, so every step landed a few ms early, found nothing due and
+// waited a whole interval more: one batch a minute, half the rate (seen in the installed app's
+// wiki-requests.jsonl). After a rate-limit, capacity or network failure the next attempt
 // waits 1, 2, 4 ... minutes, capped at an hour (or the server's Retry-After, when longer). A refusal
 // that only the player can fix (not signed in, no confirmed email, blocked, no permission, the wiki's
 // storage turned off) stops sending and says why, until the player presses Sign in again.
@@ -15,11 +21,15 @@
 // their codes. A batch refused whole (`eoz-invalid-batch`, `eoz-batch-conflict`) is kept whole.
 
 import { nextBatch, type ObsEvent, type ObservationBatch } from './events'
-import { WikiRefusal, WikiUncertain, type Account, type ObsClient, type StatusReply, type SubmitReply } from './client'
+import { WikiRefusal, WikiUncertain, type Account, type ObsClient, type ObsLimits, type StatusReply, type SubmitReply } from './client'
 import type { KeptEvent, ObsState } from './state'
 
-/** At most one batch this often. */
+/** At most one batch this often: 120 an hour, the wiki's limit for one account. */
 export const BATCH_SPACING_MS = 30_000
+const HOUR_MS = 60 * 60_000
+/** The drain's timer fires this long after a batch is due, never before: a timer a hair early would
+ *  find nothing due and wait a whole poll. */
+export const TIMER_SLACK_MS = 50
 const BACKOFF_BASE_MS = 60_000
 const BACKOFF_CAP_MS = 60 * 60_000
 /** A status answer is trusted this long before it is asked again. */
@@ -77,6 +87,18 @@ export function readyEvents(state: ObsState, events: readonly ObsEvent[]): ObsEv
   return events.filter((e) => !booked.has(e.id) && !inFlight.has(e.id))
 }
 
+/** The spacing between two batches: 30 s, or wider when the wiki announces fewer than 120 an hour. */
+export function batchSpacingMs(limits: Pick<ObsLimits, 'hourlyBatches'> | null | undefined): number {
+  const hourly = limits?.hourlyBatches ?? 0
+  return hourly > 0 ? Math.max(BATCH_SPACING_MS, Math.ceil(HOUR_MS / hourly)) : BATCH_SPACING_MS
+}
+
+/** The pacing gate after a submit: one spacing after it went out. */
+const pacedFrom = (d: DrainDeps, spacing: number): number => {
+  const sentAt = d.client.lastRequestAt()
+  return (Number.isFinite(sentAt) ? sentAt : d.now()) + spacing
+}
+
 export function backoffMs(failures: number, retryAfterMs: number | null): number {
   const exp = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** Math.max(0, failures - 1))
   return Math.min(BACKOFF_CAP_MS, Math.max(exp, retryAfterMs ?? 0))
@@ -130,6 +152,7 @@ function fail(d: DrainDeps, e: unknown): DrainOutcome {
   const s = d.state
   const code = e instanceof WikiRefusal || e instanceof WikiUncertain ? e.code : 'eqc-error'
   s.lastError = code
+  const spacing = batchSpacingMs(d.cache.status?.limits)
   d.cache.status = null
   if (code in STOP_CODES) {
     s.stopped = { code, message: STOP_CODES[code] }
@@ -140,7 +163,7 @@ function fail(d: DrainDeps, e: unknown): DrainOutcome {
   if (BATCH_REFUSALS.has(code) && s.inFlight !== null) {
     for (const ev of s.inFlight.events) s.kept[ev.id] = keptOf(ev, code)
     s.inFlight = null
-    s.nextAttemptAt = d.now() + BATCH_SPACING_MS
+    s.nextAttemptAt = pacedFrom(d, spacing)
     d.save()
     return 'kept'
   }
@@ -182,10 +205,75 @@ export async function drainOnce(d: DrainDeps): Promise<DrainOutcome> {
     s.failures = 0
     s.lastError = null
     s.lastSuccessAt = d.now()
-    s.nextAttemptAt = d.now() + BATCH_SPACING_MS
+    s.nextAttemptAt = pacedFrom(d, batchSpacingMs(st.limits))
     d.save()
     return 'sent'
   } catch (e) {
     return fail(d, e)
+  }
+}
+
+/** How long the drain's timer waits after a step: until the next attempt is due (a hair after, see
+ *  TIMER_SLACK_MS), or one spacing when nothing is scheduled (idle, off, between manual runs). */
+export function nextStepDelay(state: ObsState, now: number): number {
+  const due = state.nextAttemptAt - now
+  return due > 0 ? due + TIMER_SLACK_MS : BATCH_SPACING_MS
+}
+
+export interface DrainLoop {
+  /** Run a step after `ms` (sooner than the timer would): a mode change, a Send press. */
+  kick(ms: number): void
+  stop(): void
+}
+
+export interface LoopTimers {
+  setTimeout: (fn: () => void, ms: number) => unknown
+  clearTimeout: (t: unknown) => void
+}
+
+const realTimers: LoopTimers = {
+  setTimeout: (fn, ms) => {
+    const t = setTimeout(fn, ms)
+    t.unref?.()
+    return t
+  },
+  clearTimeout: (t) => clearTimeout(t as ReturnType<typeof setTimeout>)
+}
+
+/**
+ * The drain's clock: run `step`, then wait exactly until the next attempt is due (`nextStepDelay`)
+ * and run it again. One timer at a time; a timer that fires while a step is still working does
+ * nothing, because that step schedules the next when it ends.
+ */
+export function startDrainLoop(step: () => Promise<void>, state: () => ObsState, now: () => number, timers: LoopTimers = realTimers): DrainLoop {
+  let handle: unknown = null
+  let busy = false
+  let stopped = false
+  const schedule = (ms: number): void => {
+    if (stopped) return
+    if (handle !== null) timers.clearTimeout(handle)
+    handle = timers.setTimeout(() => void run(), ms)
+  }
+  async function run(): Promise<void> {
+    handle = null
+    if (busy) return
+    busy = true
+    try {
+      await step()
+    } catch {
+      // A step books its own failures (drainOnce never throws); the clock keeps going regardless.
+    } finally {
+      busy = false
+      schedule(nextStepDelay(state(), now()))
+    }
+  }
+  schedule(nextStepDelay(state(), now()))
+  return {
+    kick: schedule,
+    stop: () => {
+      stopped = true
+      if (handle !== null) timers.clearTimeout(handle)
+      handle = null
+    }
   }
 }

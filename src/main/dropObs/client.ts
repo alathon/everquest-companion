@@ -84,6 +84,9 @@ export interface ObsClient {
   account(): Account | null
   status(): Promise<StatusReply>
   submit(batch: ObservationBatch): Promise<SubmitReply>
+  /** When the newest request left (epoch ms; -Infinity before the first). The drain paces batches
+   *  from the moment a submit went out, not from when its answer came back. */
+  lastRequestAt(): number
   /** Drop the session: cookies, token and account. */
   forget(): void
 }
@@ -256,6 +259,7 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
     account: () => who,
     status,
     submit,
+    lastRequestAt: () => lastAt,
     forget: () => {
       jar.clear()
       csrf = null

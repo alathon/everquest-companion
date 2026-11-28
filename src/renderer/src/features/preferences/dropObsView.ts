@@ -9,9 +9,20 @@
 import type { DropObsStatus } from '@shared/dropObs'
 import { formatAge } from '../../lib/formatDate'
 
-/** The wiki takes at most 100 reports a batch and the app sends one batch every 30 s (main/dropObs/drain.ts). */
-const PER_BATCH = 100
-const BATCH_SECONDS = 30
+/** The pace the drain keeps (main/dropObs/drain.ts): at most `perBatch` reports a batch, one batch
+ *  every `spacingMs`. Main reports it in the status; this default is the wiki's usual 100 / 30 s. */
+export interface Pace {
+  perBatch: number
+  spacingMs: number
+}
+
+const DEFAULT_PACE: Pace = { perBatch: 100, spacingMs: 30_000 }
+
+/** The status's pace, or the default where it carries none worth using. */
+export const paceOf = (st: DropObsStatus): Pace => ({
+  perBatch: st.batchEvents > 0 ? st.batchEvents : DEFAULT_PACE.perBatch,
+  spacingMs: st.batchSpacingMs > 0 ? st.batchSpacingMs : DEFAULT_PACE.spacingMs
+})
 
 export const fmtCount = (n: number): string => n.toLocaleString('en-US')
 
@@ -40,12 +51,12 @@ export function keptReason(code: string): string {
   return `refused (${code})`
 }
 
-/** Whole minutes to send `left` reports at one batch of 100 every 30 s, rounded up. */
-const minutesLeft = (left: number): number => Math.ceil((Math.ceil(left / PER_BATCH) * BATCH_SECONDS) / 60)
+/** Whole minutes to send `left` reports at the drain's pace, rounded up. */
+const minutesLeft = (left: number, pace: Pace): number => Math.ceil((Math.ceil(left / pace.perBatch) * pace.spacingMs) / 60_000)
 
 /** `about 3 minutes`, `about 3 hours 6 minutes` for what is left to send. */
-export function timeLeft(left: number): string {
-  const minutes = minutesLeft(left)
+export function timeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
+  const minutes = minutesLeft(left, pace)
   if (minutes <= 1) return 'about a minute'
   if (minutes < 60) return `about ${String(minutes)} minutes`
   const h = Math.floor(minutes / 60)
@@ -55,8 +66,8 @@ export function timeLeft(left: number): string {
 }
 
 /** `3h 6m`, `45m`, `1m`: the title bar's short form of `timeLeft`. */
-export function shortTimeLeft(left: number): string {
-  const minutes = Math.max(1, minutesLeft(left))
+export function shortTimeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
+  const minutes = Math.max(1, minutesLeft(left, pace))
   if (minutes < 60) return `${String(minutes)}m`
   const m = minutes % 60
   return m === 0 ? `${String(Math.floor(minutes / 60))}h` : `${String(Math.floor(minutes / 60))}h ${String(m)}m`
@@ -167,7 +178,7 @@ export function sendBar(st: DropObsStatus): SendBar | null {
     fraction,
     count: `${fmtCount(sent)} / ${fmtCount(total)}`,
     percent: `${String(Math.floor(fraction * 100))}%`,
-    timeLeft: state === 'sending' || state === 'paused' ? timeLeft(left) : null
+    timeLeft: state === 'sending' || state === 'paused' ? timeLeft(left, paceOf(st)) : null
   }
 }
 
@@ -191,8 +202,9 @@ export function titleChipView(st: DropObsStatus): TitleChipView | null {
   const bar = sendBar(st)
   if (bar === null || bar.left === 0 || st.mode === 'off') return null
   if (st.mode === 'manual' && !st.sendingNow) return null
-  const tail = CHIP_TAIL[bar.state] ?? shortTimeLeft(bar.left)
-  const when = bar.state === 'stopped' ? 'Sending stopped' : bar.state === 'paused' ? `Waiting to retry, ${timeLeft(bar.left)} left` : `${timeLeft(bar.left)} left`
+  const pace = paceOf(st)
+  const tail = CHIP_TAIL[bar.state] ?? shortTimeLeft(bar.left, pace)
+  const when = bar.state === 'stopped' ? 'Sending stopped' : bar.state === 'paused' ? `Waiting to retry, ${timeLeft(bar.left, pace)} left` : `${timeLeft(bar.left, pace)} left`
   return {
     tone: bar.tone,
     fraction: bar.fraction,

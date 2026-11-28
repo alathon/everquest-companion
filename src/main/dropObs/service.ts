@@ -24,8 +24,8 @@ import { listCharacters } from '../log/config'
 import { LOOT_MODULE } from '../../shared/lootFrame'
 import { KEPT_SHOWN, type DropObsKeptItem, type DropObsMode, type DropObsReply, type DropObsStatus } from '../../shared/dropObs'
 import { createObsClient, WikiRefusal, WikiUncertain } from './client'
-import { BATCH_SPACING_MS, drainOnce, newStatusCache, readyEvents, type DrainDeps, type DrainOutcome } from './drain'
-import { obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { batchSpacingMs, drainOnce, newStatusCache, readyEvents, startDrainLoop, type DrainDeps, type DrainLoop, type DrainOutcome } from './drain'
+import { LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
 import { loadState, saveState, type ObsState } from './state'
 
 /** Sessions that stopped on an assertion start fresh at the next launch: a lapsed session, not a fault. */
@@ -35,7 +35,7 @@ const client = createObsClient({ fetch: (url, init) => globalThis.fetch(url, ini
 const cache = newStatusCache()
 let file: string | null = null
 let state: ObsState | null = null
-let timer: ReturnType<typeof setInterval> | null = null
+let loop: DrainLoop | null = null
 let running = false
 /** Manual mode: a Send press is working through what was waiting. */
 let pushing = false
@@ -161,10 +161,12 @@ async function tick(): Promise<void> {
 
 /** Start the background drain. Called once at startup; it sends nothing while the switch is off. */
 export function startDropObsDrain(): void {
-  if (timer !== null) return
-  timer = setInterval(() => void tick(), BATCH_SPACING_MS)
-  timer.unref?.()
+  if (loop !== null) return
+  loop = startDrainLoop(tick, st, Date.now)
 }
+
+/** Step soon rather than at the next scheduled moment (a mode change, a Send press). */
+const kick = (ms: number): void => loop?.kick(ms)
 
 export async function dropObsStatus(): Promise<DropObsStatus> {
   const s = st()
@@ -183,6 +185,8 @@ export async function dropObsStatus(): Promise<DropObsStatus> {
     stopped: s.stopped?.message ?? null,
     nextAttemptAt: s.nextAttemptAt > Date.now() ? s.nextAttemptAt : 0,
     lastSuccessAt: s.lastSuccessAt,
+    batchSpacingMs: batchSpacingMs(cache.status?.limits),
+    batchEvents: Math.min(LIMITS.events, Math.max(1, cache.status?.limits.events ?? LIMITS.events)),
     signedInAs: s.signedInAs,
     keptItems: keptItems(s)
   }
@@ -254,7 +258,7 @@ export async function setDropObsMode(mode: DropObsMode): Promise<DropObsReply> {
   s.manual = mode === 'manual'
   pushing = false
   save()
-  if (mode === 'background') setTimeout(() => void tick(), 1000)
+  if (mode === 'background') kick(1000)
   return reply(true, MODE_SAID[mode])
 }
 
@@ -265,7 +269,7 @@ export async function sendDropObsNow(): Promise<DropObsReply> {
   const failed = await signInFirst(s)
   if (failed !== null) return failed
   pushing = true
-  setTimeout(() => void tick(), 500)
+  kick(500)
   return reply(true, 'Sending. It carries on while the app is open, then stops.')
 }
 
