@@ -270,8 +270,10 @@ test('…and it is a FLOOR: strictly below the size every kind opens at, on ever
   for (const [name, wa] of Object.entries(WORK_AREAS)) {
     for (const kind of OVERLAY_KINDS) {
       const open = overlayDefaultSize(kind, wa)
+      // The stat line's height is its content's and nobody drags it: it may open AT its floor.
+      const floorH = kind === 'statLine' ? overlayMinHeight(kind) - 1 : overlayMinHeight(kind)
       assert.ok(
-        open.width > OVERLAY_MIN_SIZE.width && open.height > overlayMinHeight(kind),
+        open.width > OVERLAY_MIN_SIZE.width && open.height > floorH,
         `${name}/${kind}: opens at ${open.width}x${open.height}, which is not above the floor`
       )
     }
@@ -413,9 +415,9 @@ test('the con card opens wide enough for THREE chip columns at the measured chip
   assert.equal(columns, 3, `${columns} columns — the card is wider than the chips it holds`)
 })
 
-test('the stat line opens one line tall, on-screen, above the swing timer, and holds no meter slot', () => {
+test('the stat line opens one line tall, top-left and on-screen, and holds no meter slot', () => {
   assert.ok(!METER_KINDS.includes('statLine'), 'a one-line window must not take a dock slot')
-  assert.ok(overlayMinHeight('statLine') < 30, 'the floor lets the window be one line tall')
+  assert.ok(overlayMinHeight('statLine') <= 40, 'the floor lets the window be one line tall')
   assert.equal(overlayMinHeight('fight'), OVERLAY_MIN_SIZE.height, 'every other kind keeps the shared floor')
   for (const [name, area] of Object.entries(WORK_AREAS)) {
     const b = defaultOverlayBounds('statLine', area)
@@ -423,10 +425,12 @@ test('the stat line opens one line tall, on-screen, above the swing timer, and h
     assert.ok(b.x >= area.x && b.x + b.width <= area.x + area.width, `${name}: off-screen x`)
     assert.ok(b.y >= area.y && b.y + b.height <= area.y + area.height, `${name}: off-screen y`)
     assert.ok(!overlaps(b, defaultOverlayBounds('swing', area)), `${name}: stat line overlaps the swing timer`)
+    assert.ok(b.y + b.height + 200 <= area.y + area.height, `${name}: no room below for the picker`)
     for (const k of METER_KINDS) assert.ok(!overlaps(b, defaultOverlayBounds(k, area)), `${name}: stat line overlaps ${k}`)
   }
   const area = { x: 0, y: 0, width: 1920, height: 1040 }
-  assert.equal(fittedOverlayHeight(26, 900, area, overlayMinHeight('statLine')), 26, 'a fitted line keeps its own height')
+  assert.equal(fittedOverlayHeight(24, 900, area, overlayMinHeight('statLine')), 40, 'a one-line panel gets the floor')
+  assert.equal(fittedOverlayHeight(208, 16, area, overlayMinHeight('statLine')), 208, 'the picker gets what it asks for')
 })
 
 test('the swing timer opens small, on-screen, and holds no meter slot', () => {

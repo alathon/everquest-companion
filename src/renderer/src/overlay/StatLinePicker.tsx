@@ -76,6 +76,10 @@ export function StatLinePicker({
         flexDirection: 'column',
         gap: 2,
         padding: '4px 8px',
+        // Cut short by the bottom of the screen, the list scrolls (the window grows down only).
+        minHeight: 0,
+        flexShrink: 1,
+        overflowY: 'auto',
         borderTop: '1px solid rgba(255,255,255,0.08)',
         fontSize: 10.5,
         color: 'rgba(255,255,255,0.8)'

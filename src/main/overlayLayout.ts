@@ -82,9 +82,14 @@ const DEFAULT_SIZE: Size = { width: 380, height: 320 }
  */
 export const OVERLAY_MIN_SIZE: Size = { width: 140, height: 90 }
 
-/** The one-line stat overlay's floor: one line of stats and the pin beside it (24 px). Every other
- *  kind keeps the shared 90. */
-const STAT_LINE_MIN_HEIGHT = 24
+/**
+ * The one-line stat overlay's floor. Its panel is one line, 24 px (measured in e2e), but Windows
+ * keeps a resizable window at least 39 px tall (measured: a fit request of 24 left it at 39), and a
+ * floor under that would have main asking for a height the window cannot wear. The panel draws at
+ * the top; the rest of the window is transparent and, pinned, click-through. Every other kind keeps
+ * the shared 90.
+ */
+const STAT_LINE_MIN_HEIGHT = 40
 
 /** The shortest a kind's window may be. */
 export function overlayMinHeight(kind: OverlayKind): number {
@@ -288,14 +293,15 @@ function bannerBounds(workArea: Bounds): Bounds {
 const SWING_SIZE: Size = { width: 220, height: 96 }
 
 /** The stat line: one line of stats, so it opens short and holds no meter slot. 224 wide fits the
- *  column left of the meter grid on a 1366x728 laptop, the swing timer's column; drag it wider. */
-const STAT_LINE_SIZE: Size = { width: 224, height: 30 }
+ *  column left of the meter grid on a 1366x728 laptop (the swing timer's column); drag it wider. */
+const STAT_LINE_SIZE: Size = { width: 224, height: STAT_LINE_MIN_HEIGHT }
 
-/** The stat line's first-open placement: bottom-left, just above the swing timer's spot. */
+/** The stat line's first-open placement: TOP-left, clear of the meter grid, and with the screen
+ *  below it, because unpinning grows the window downward to show the picker (the top edge holds). */
 function statLineBounds(workArea: Bounds): Bounds {
   const size = { ...STAT_LINE_SIZE }
   const x = workArea.x + MARGIN
-  const y = workArea.y + workArea.height - SWING_SIZE.height - MARGIN - GUTTER - size.height
+  const y = workArea.y + MARGIN
   return {
     ...size,
     x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width)),

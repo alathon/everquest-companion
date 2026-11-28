@@ -26,6 +26,20 @@ const ACCENT = '#b9a2f0'
 const ACCENT_BG = 'rgba(185,162,240,0.2)'
 const DIM = 'rgba(255,255,255,0.45)'
 
+/**
+ * The height the window's content wants: each child's FULL height, the picker's scrolled-off rows
+ * included. The root is capped to the window (`maxHeight: 100vh`) so a picker cut short by the
+ * bottom of the screen scrolls; measuring the root itself would then only ever ask for what it has.
+ */
+function naturalHeight(el: HTMLElement): number {
+  let h = el.offsetHeight - el.clientHeight
+  for (const c of Array.from(el.children)) {
+    const child = c as HTMLElement
+    h += child.scrollHeight + child.offsetHeight - child.clientHeight
+  }
+  return h
+}
+
 /** Ask main for the height the window's content needs (the con card's arrangement, simpler: this
  *  window has no exit animation and no empty queue to stay quiet for). */
 function useFitHeight(ref: React.RefObject<HTMLDivElement | null>): void {
@@ -33,7 +47,7 @@ function useFitHeight(ref: React.RefObject<HTMLDivElement | null>): void {
   const measure = useCallback(() => {
     const el = ref.current
     if (el === null) return
-    const want = overlayFitRequest(el.getBoundingClientRect().height, 0)
+    const want = overlayFitRequest(naturalHeight(el), 0)
     if (!fitChanged(sent.current, want)) return
     sent.current = want
     window.eqOverlay.fitHeight(want)
@@ -79,6 +93,7 @@ export default function StatLineOverlay(): JSX.Element {
       data-testid="stat-line-overlay"
       style={{
         width: '100%',
+        maxHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         fontFamily: OVERLAY_FONT,
@@ -92,7 +107,7 @@ export default function StatLineOverlay(): JSX.Element {
     >
       <div
         data-testid="stat-line-row"
-        style={{ ...dragRegion, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px 1px 8px' }}
+        style={{ ...dragRegion, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px 1px 8px', flexShrink: 0 }}
       >
         {/* The text size zooms the stats, never the pin: the hot zone at the right end is measured
             against an unzoomed control (overlayHotZone.ts TAIL_BAND_PX). */}
