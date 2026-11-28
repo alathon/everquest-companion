@@ -42,22 +42,18 @@ files:
   # thing keeping ~6 MB of them out of every installer. They are kept as a private CI artifact
   # instead; `tests/symbolicate.test.mts` pins this line so it cannot be tidied away.
   - '!**/*.{o,obj,map,ts,tsx}'
-  # onnxruntime-node ships PREBUILT binaries for every platform it supports in one npm
-  # package — 1.31.1: 308 MB on disk under bin/napi-v6 (napi-v3 until 1.20.1), of which this
-  # Windows-x64-only app can use 69 MB. Without these excludes the installer carries macOS
-  # dylibs and Linux .so files it can never load. Keep the list in sync with `win.target.arch`
-  # above; a future arm64 target needs its line back.
-  - '!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**'
-  - '!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**'
-  # dxcompiler.dll (17.2 MB, new in 1.29+) is the DirectX shader compiler for onnxruntime's
-  # WebGPU execution provider. Kokoro runs on the CPU provider (speech/engine.ts names none), and
-  # onnxruntime.dll does not import it, statically or delay-loaded: it is LoadLibrary'd only when
-  # the WebGPU provider starts. MEASURED 2026-11-27 under Electron's node: the modules mapped
-  # during four real syntheses are onnxruntime.dll, the binding, the VC++ runtime, dxgi, dxcore
-  # and winhttp; no dxcompiler, no d3d12, no DirectML, and the wavs are byte-identical with the
-  # file removed. (Electron ships its own dxcompiler.dll, Dawn's 1.9 build, in the exe's
-  # directory, so even a stray bare-name load would find one.)
-  - '!node_modules/onnxruntime-node/bin/napi-v6/win32/x64/dxcompiler.dll'
+  # THE NATURAL VOICE'S ENGINE DOES NOT SHIP (2026-11-27). onnxruntime-node (with
+  # onnxruntime-common) and phonemizer are devDependencies: electron-builder leaves devDependencies
+  # and everything only they pull in (adm-zip, global-agent and its tree) out of the app, and these
+  # lines say so again in case another package ever depends on one of them. A packaged build loads
+  # them from the VOICE RUNTIME PACK, downloaded with the Kokoro model when a player turns the
+  # natural voice on (src/main/speech/runtimePack.ts, docs/community/agent/VOICE_PACK.md); dev and
+  # the tests load them from node_modules. Their old notes (the per-platform binaries,
+  # dxcompiler.dll, DirectML.dll) moved to src/main/speech/pinned.ts and scripts/community/
+  # voicePackLib.mts, which decide what goes into the pack.
+  - '!node_modules/onnxruntime-node/**'
+  - '!node_modules/onnxruntime-common/**'
+  - '!node_modules/phonemizer/**'
   # tesseract.js (screenshot to wiki, src/main/shot/ocr.ts) ships six WASM cores, each twice (a
   # .wasm beside its loader, and again inlined as base64 in a .wasm.js), 44 MB in all. Under Node
   # 7.0.0 loads the FULL cores, `tesseract-core{-relaxedsimd,-simd,}.js`, never the -lstm ones:
@@ -80,17 +76,6 @@ files:
   # can never be read. NOT all of src/: its .cjs files are koffi's loader.
   - '!node_modules/koffi/{vendor,doc,lib}/**'
   - '!node_modules/koffi/src/**/*.{cc,hh,inc,S,asm,def,txt}'
-  # DirectML.dll (18.5 MB) is NOT excludable, and that was MEASURED, not assumed. This app
-  # never asks for the DirectML execution provider — Kokoro runs on CPU on purpose, because it
-  # is a background alert reader on a machine that is also running EverQuest — so dropping the
-  # DLL looks free. It is not: onnxruntime.dll STATICALLY imports it, so the binding fails to
-  # load at all and `speech:say` answers 'engine-not-installed' forever (verified: dist:dir
-  # with the exclusion, then a real synthesis in the packed app — zero wavs produced). It has
-  # to ship. Do not re-litigate this without repeating that experiment. (A note for whoever
-  # does: the PE tables, read 2026-11-27, list DirectML.dll as a DELAY import of onnxruntime.dll
-  # in both 1.20.1 and 1.31.1, not a static one, and a 1.31.1 CPU synthesis under Electron's node
-  # never maps it; Windows also carries its own System32\DirectML.dll. The packed-app
-  # experiment has not been repeated on 1.31.)
 
 # THE ENGINE SHIPS (JOS-473, data-server phase 3). `engine/crates/engined` is a Rust process the
 # app supervises (src/main/dataServer/engineHost.ts); `npm run build:engine` produces the RELEASE
@@ -138,13 +123,10 @@ extraResources:
 
 asarUnpack:
   - resources/**
-  # The FIRST native module in the tree (voice alerts, docs/plans/voice-alerts.md W3), and the
-  # only one that needs more than its own binary unpacked. A .node
-  # cannot be dlopen'd from inside an asar, and neither can the onnxruntime.dll it links
-  # against — and the DLL must stay in the SAME directory as the binding, so unpacking the
-  # whole bin/ dir is the only arrangement that works. electron-builder auto-unpacks *.node
-  # but NOT the sibling .dll, which is exactly the failure this line exists to prevent.
-  - node_modules/onnxruntime-node/bin/**
+  # (onnxruntime-node's bin/ was unpacked here until 2026-11-27: a .node and the onnxruntime.dll
+  # beside it cannot be loaded from inside an asar. It no longer ships; the voice runtime pack
+  # unpacks to a plain folder in userData, so the binding and its DLLs are real files there.)
+  #
   # koffi's prebuilt binding (JOS-182; since 2026-11-27 also discovery's registry reads, which
   # went through native-reg before). electron-builder auto-unpacks `*.node`, so this line is belt
   # and braces: since koffi 3 the binding is its own package, required by name, and naming the
@@ -157,16 +139,16 @@ asarUnpack:
 # time — a compile-and-execute path wired into every build, which is exactly the
 # kind of step `.npmrc`'s ignore-scripts is there to close.
 #
-# THE TREE HAS TWO NATIVE MODULES (onnxruntime-node, voice alerts W3; and koffi,
-# JOS-182's in-process Win32 surface for the presence watcher, the perf panel, the
-# screenshot font atlas and, since 2026-11-27, discovery's registry reads, which JOS-184
-# had put on a third, native-reg), and this still stays false. It is the ABI question
-# that decides, not the presence of a .node file: onnxruntime-node ships PREBUILT
-# binaries under bin/napi-v6 and koffi in @koromix/koffi-<platform>, i.e. both target
-# N-API, which is ABI-STABLE ACROSS NODE AND ELECTRON VERSIONS by definition. There is
-# nothing to rebuild — the shipped binary is the binary Electron loads. (Verified end to end: `npm run
-# dist:dir` + launching the packed app + a real synthesis, with ignore-scripts on and
-# npmRebuild off.)
+# THE APP SHIPS ONE NATIVE MODULE (koffi, JOS-182's in-process Win32 surface for the presence
+# watcher, the perf panel, the screenshot font atlas and, since 2026-11-27, discovery's registry
+# reads, which JOS-184 had put on a third, native-reg) and DOWNLOADS ANOTHER (onnxruntime-node,
+# voice alerts W3, in the voice runtime pack since 2026-11-27), and this still stays false. It is
+# the ABI question that decides, not the presence of a .node file: onnxruntime-node ships PREBUILT
+# binaries under bin/napi-v6 and koffi in @koromix/koffi-<platform>, i.e. both target N-API,
+# which is ABI-STABLE ACROSS NODE AND ELECTRON VERSIONS by definition. There is nothing to
+# rebuild — the binary in the package is the binary Electron loads. (Verified end to end, when
+# onnxruntime still shipped: `npm run dist:dir` + launching the packed app + a real synthesis,
+# with ignore-scripts on and npmRebuild off.)
 #
 # THE TWO TICKETS THAT BROUGHT THEM IN ARRIVED TOGETHER FOR ONE REASON: between them,
 # JOS-182 and JOS-184 took every child-process launch out of the shipped app.
@@ -183,7 +165,7 @@ asarUnpack:
 # onnxruntime-node's `postinstall` is likewise a non-issue under `.npmrc ignore-scripts=true`:
 # that script's ONLY job is downloading the Linux/x64 CUDA execution-provider
 # binaries, and it exits 0 immediately on any other platform. Every CPU binary,
-# Windows included, is inside the npm tarball.
+# Windows included, is inside the npm tarball, which is where the voice pack takes them from.
 #
 # A future native dependency that ships node-gyp sources instead of N-API
 # prebuilds would need this flipped back to true (or an explicit

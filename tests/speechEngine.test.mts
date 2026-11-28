@@ -1,4 +1,5 @@
-// Pure unit tests for the MAIN half of voice alerts — the Kokoro tier (voice-alerts.md W3).
+// Pure unit tests for the MAIN half of voice alerts — the Kokoro tier (voice-alerts.md W3). The
+// voice runtime pack (the engine's download, since 2026-11-27) is in tests/speechRuntimePack.test.mts.
 //
 // No Electron, no onnxruntime, no network, no fixture, so this file never skips. It pins the
 // four decisions that are invisible until they are wrong, and each one is a thing that ends
@@ -19,8 +20,8 @@
 // pinned next door in tests/speechVoicePack.test.mts.
 //
 // The inference itself is not unit-tested here: it is onnxruntime plus a 92 MB model, i.e.
-// exactly the thing a unit test cannot honestly stand in for. Its proof is the packaging
-// smoke — the packed app synthesizing a real phrase — recorded in the wave's commit.
+// exactly the thing a unit test cannot honestly stand in for. Its proof is an end-to-end run of
+// the built worker against a real unpacked pack (docs/community/agent/VOICE_PACK.md).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -37,8 +38,14 @@ import {
   speechCachePath
 } from '../src/main/speech/cache'
 import { createSpeechEngine, kokoroSessionOptions, resolveKokoroVoice } from '../src/main/speech/engine'
-import { KOKORO_ASSETS, KOKORO_DEFAULT_VOICE, KOKORO_TOTAL_BYTES } from '../src/main/speech/pinned'
-import { assetPath, isKokoroInstalled, kokoroDir, provisionKokoro } from '../src/main/speech/provision'
+import {
+  KOKORO_ASSETS,
+  KOKORO_DEFAULT_VOICE,
+  KOKORO_RELEASE_TAG,
+  KOKORO_TOTAL_BYTES,
+  VOICE_RUNTIME_PACK
+} from '../src/main/speech/pinned'
+import { assetPath, isKokoroModelInstalled, kokoroDir, provisionKokoro } from '../src/main/speech/provision'
 import type { SpeechInstallProgress } from '../src/shared/alertTypes'
 
 function tempRoot(): string {
@@ -337,17 +344,18 @@ test('a wrong-digest file already on disk is re-fetched, not trusted', async () 
   assert.deepEqual(readFileSync(assetPath(root, FAKE_ASSETS[0])), BODY_A)
 })
 
-test('isKokoroInstalled is length-only, and false while anything is missing or short', () => {
-  // The CHEAP per-utterance check, deliberately not a digest (see the function's own note).
+test('isKokoroModelInstalled is length-only, and false while anything is missing or short', () => {
+  // The CHEAP per-utterance check, deliberately not a digest (see the function's own note). The
+  // runtime half of "installed" is pinned in tests/speechRuntimePack.test.mts.
   const root = tempRoot()
-  assert.ok(!isKokoroInstalled(root))
+  assert.ok(!isKokoroModelInstalled(root))
   mkdirSync(kokoroDir(root), { recursive: true })
   writeFileSync(assetPath(root, KOKORO_ASSETS[0]), Buffer.alloc(KOKORO_ASSETS[0].bytes))
-  assert.ok(!isKokoroInstalled(root), 'one of two assets is not installed')
+  assert.ok(!isKokoroModelInstalled(root), 'one of two assets is not installed')
   writeFileSync(assetPath(root, KOKORO_ASSETS[1]), Buffer.alloc(KOKORO_ASSETS[1].bytes - 1))
-  assert.ok(!isKokoroInstalled(root), 'a truncated asset is not installed')
+  assert.ok(!isKokoroModelInstalled(root), 'a truncated asset is not installed')
   writeFileSync(assetPath(root, KOKORO_ASSETS[1]), Buffer.alloc(KOKORO_ASSETS[1].bytes))
-  assert.ok(isKokoroInstalled(root))
+  assert.ok(isKokoroModelInstalled(root))
 })
 
 test('progress carries whole-install bytes and exactly one terminal phase', async () => {
@@ -393,12 +401,19 @@ function throwingWorker(root: string, code: string | null): string {
 
 test('a tier that is NOT downloaded says exactly that, and never spawns a worker', async () => {
   const root = tempRoot()
-  const engine = createSpeechEngine({ userData: root, workerPath: join(root, 'never-read.cjs') })
+  let runtimeAsks = 0
+  const engine = createSpeechEngine({
+    userData: root,
+    workerPath: join(root, 'never-read.cjs'),
+    onRuntimeMissing: () => runtimeAsks++
+  })
   // No `isInstalled` override: the real check on an empty dir, which is the honest "not installed".
   assert.deepEqual(await engine.say('charm break', 'af_heart'), {
     ok: false,
     reason: 'engine-not-installed'
   })
+  // No model at all is the player's own choice, not a missing pack: nothing is fetched for them.
+  assert.equal(runtimeAsks, 0)
   engine.dispose()
 })
 
@@ -477,12 +492,20 @@ test('the inference session is bounded to one core — the game is on this box (
   assert.equal(options.extra, undefined)
 })
 
-test('the pinned assets are two immutable, hash-pinned https URLs', () => {
+test('the pinned assets are two immutable, hash-pinned https URLs on the fork', () => {
+  // The fork's mirror of thewh1teagle/kokoro-onnx model-files-v1.0: same bytes, same pins.
+  assert.equal(KOKORO_RELEASE_TAG, 'voice-model-v1.0')
   assert.equal(KOKORO_ASSETS.length, 2)
   for (const asset of KOKORO_ASSETS) {
-    assert.match(asset.url, /^https:\/\/github\.com\/.+\/releases\/download\/model-files-v1\.0\//)
+    assert.equal(
+      asset.url,
+      `https://github.com/kaltinril/everquest-companion/releases/download/voice-model-v1.0/${asset.name}`
+    )
     assert.match(asset.sha256, /^[0-9a-f]{64}$/)
     assert.ok(asset.bytes > 0)
   }
-  assert.equal(KOKORO_TOTAL_BYTES, KOKORO_ASSETS[0].bytes + KOKORO_ASSETS[1].bytes)
+  assert.equal(KOKORO_ASSETS[0].sha256, '6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb')
+  assert.equal(KOKORO_ASSETS[1].sha256, 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d')
+  // A packaged build's first download is the model, the voices AND the runtime pack.
+  assert.equal(KOKORO_TOTAL_BYTES, KOKORO_ASSETS[0].bytes + KOKORO_ASSETS[1].bytes + VOICE_RUNTIME_PACK.bytes)
 })

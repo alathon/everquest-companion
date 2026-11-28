@@ -106,7 +106,14 @@ Taken:
     A PC whose cached runtime has only the old four fails as 'engine-unloadable' until it is
     re-provisioned.
 
-Next (owner, 2026-11-27): phonemizer + onnxruntime move out of the installer into a voice pack
-downloaded with the model, published once on the fork's releases (and the Kokoro files mirrored
-there, same sha256 pins). Voice releases must never be GitHub's "latest": the updater reads
-`releases/latest/download/`. Fixed the same day (branch fix-reds).
+Next (owner, 2026-11-27), built the same day (branch voice-pack; procedure in
+`agent/VOICE_PACK.md`): phonemizer + onnxruntime left the installer for a voice runtime pack
+downloaded with the model, published once on the fork's releases, with the Kokoro files mirrored
+there (same sha256 pins). Voice releases are pre-releases, never GitHub's "latest": the updater
+reads `releases/latest/download/`.
+- Installer: -51.4 MB on disk (onnxruntime-node 48.5, phonemizer 2.5, onnxruntime-common and
+  adm-zip/global-agent's tree 0.4), ~-15.8 MB download share (7z -mx=7 of the removed files).
+- Pack (1.31.1 / 1.2.1): 37 files, 49.6 MB unpacked, 21.0 MB zip. No Microsoft VC++ DLLs (owner,
+  2026-11-28: never hosted by us); the app still fetches them from Microsoft (vcRuntime.ts) and
+  places them beside the pack's binding.
+- Not yet checked in a packaged build; the two voice releases are not published.

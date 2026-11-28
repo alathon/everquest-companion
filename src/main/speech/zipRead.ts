@@ -1,27 +1,27 @@
 // zipRead.ts — the twenty lines of zip this app needs, and not one more.
 //
-// WHY THIS EXISTS. JOS-274 fetches the Microsoft Visual C++ runtime from Microsoft's own
-// Visual Studio release channel, and the artifact that channel serves is a `.vsix` — which is
-// a plain PKZIP archive with a manifest inside. Four DLLs have to come out of it. That is the
-// entire requirement, so this is a READER for a known-good archive, not a zip library: no
-// writing, no encryption, no multi-disk, no ZIP64, no streaming.
+// WHY THIS EXISTS. Two archives, both pinned by sha256: Microsoft's Visual C++ runtime `.vsix`
+// (JOS-274: vcRuntime.ts takes the five DLLs out of it), and the voice runtime pack
+// (runtimePack.ts unpacks it, since 2026-11-27). Both are plain PKZIP archives, so this is a
+// READER for a known-good archive, not a zip library: no writing, no encryption, no multi-disk,
+// no ZIP64, no streaming. (The pack script's writer produces exactly this subset.)
 //
 // THE SAFETY POSTURE IS "THE CALLER ALREADY VERIFIED THE BYTES". The archive this reads has
-// passed a sha256 gate against a pinned digest before it gets here (vcRuntime.ts), so the file
-// is either exactly the archive this build was written against or it never reaches this code.
-// That is what lets the parsing below be small and strict: anything unexpected is an ERROR
-// (null / throw), never a heuristic recovery, because "unexpected" cannot mean "a slightly
-// different zip in the wild" — it can only mean the verification above was bypassed.
+// passed a sha256 gate against a pinned digest before it gets here, so the file is either
+// exactly the archive this build was written against or it never reaches this code. That is
+// what lets the parsing below be small and strict: anything unexpected is an ERROR (null /
+// throw), never a heuristic recovery, because "unexpected" cannot mean "a slightly different zip
+// in the wild" — it can only mean the verification above was bypassed.
 //
-// NAMES ARE NEVER JOINED TO A PATH BY THIS MODULE, and that is deliberate. The classic zip
-// vulnerability is an entry named `../../windows/system32/…`; the caller (vcRuntime.ts) looks
-// entries up by their EXACT pinned full name and writes to a filename IT chose, so an archive
-// entry name never reaches `join()` at all. There is nothing here to traverse with.
+// NAMES ARE NEVER JOINED TO A PATH BY THIS MODULE. The classic zip vulnerability is an entry
+// named `../../windows/system32/…`. vcRuntime.ts looks entries up by their EXACT pinned name and
+// writes to a filename IT chose; runtimePack.ts writes every entry of the pack, so it checks each name against a strict
+// relative-path pattern (`isSafeEntryName`) before any name reaches `join()`.
 //
 // `voicePack.ts` next door walks a zip too (the Kokoro `.npz`), and the two do NOT share code
 // on purpose: that one is a POSITIONAL walk of a uniform 54-entry file read through 512-byte
 // windowed reads without ever holding 28 MB, which is a different problem with a different
-// shape. This one has 3 MB in a Buffer and wants two entries out of thirty-three.
+// shape. This one holds the whole archive in a Buffer and inflates one entry at a time.
 
 import { inflateRawSync } from 'node:zlib'
 

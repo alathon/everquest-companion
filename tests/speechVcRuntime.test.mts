@@ -3,8 +3,8 @@
 // No Electron, no network, no onnxruntime, so this file never skips. What it pins is the chain
 // between "a machine cannot load the speech engine" and "it can":
 //
-//   1. WHERE THE BINDING IS — the ordered root probe, which has to be right for a dev checkout,
-//      a packaged asar and an unpacked-beside-the-asar build all at once.
+//   1. WHERE THE BINDING IS — inside the unpacked voice runtime pack (a packaged build, since
+//      2026-11-27) or the checkout's node_modules (dev).
 //   2. THE DETECTION SEAM — which of the four DLLs this machine cannot resolve. Getting this
 //      wrong in the permissive direction means a silent no-op on the exact machine the ticket
 //      exists for; in the strict direction it means downloading 3 MB onto machines that were
@@ -12,8 +12,8 @@
 //   3. THE ARCHIVE READER — the vsix is a zip and four files have to come out of it byte-exact.
 //   4. THE PROVISIONING STATE MACHINE — fetch once, digest-gate twice (payload, then each file),
 //      place atomically, and be a no-op the second time.
-//   5. THE PLACEMENT SURVIVING AN APP UPDATE — the cache is in userData and outlives the
-//      install directory, so the repair is re-derivable without a byte of network.
+//   5. THE PLACEMENT SURVIVING A NEW PACK — the cache is in userData and outlives every unpacked
+//      pack folder, so the repair is re-derivable without a byte of network.
 //   6. THE RE-PROBE — a latched engine fault is cleared by a repair and by nothing else.
 //
 // The pinned source is substituted with kilobyte stand-ins throughout (the `source` seam on
@@ -35,7 +35,7 @@ import {
   ensureVcRuntimePlacement,
   findOnnxBindingDir,
   hasVcRuntimeFiles,
-  onnxBindingRoots,
+  onnxBindingDirIn,
   provisionVcRuntime,
   systemDllDir,
   vcRuntimeCacheDir,
@@ -147,9 +147,9 @@ function fakeFetch(body: Buffer | null, log: FetchCall[]) {
   }) as unknown as typeof fetch
 }
 
-/** A directory that looks like the unpacked onnxruntime-node bin dir. */
+/** A directory that looks like the binding's folder inside an unpacked voice runtime pack. */
 function bindingDirIn(root: string): string {
-  const dir = join(root, 'app.asar.unpacked', 'node_modules', 'onnxruntime-node', 'bin')
+  const dir = onnxBindingDirIn(join(root, 'speech', 'runtime', 'voice-runtime-ortX-phY-win-x64'))
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, ONNX_BINDING_FILE), 'pretend native module')
   return dir
@@ -178,28 +178,11 @@ function runOptions(root: string, binding: string, system: string, log: FetchCal
 
 // ---------------------------------------------------------------- 1. finding the binding
 
-test('the binding roots cover dev, packaged and unpacked — unpacked FIRST', () => {
-  const roots = onnxBindingRoots({
-    appPath: join('C:', 'app', 'resources', 'app.asar'),
-    cwd: join('C:', 'checkout')
-  })
+test('the binding is looked for inside the runtime root: the unpacked pack, or a checkout', () => {
   const tail = join('node_modules', 'onnxruntime-node', 'bin', 'napi-v6', 'win32', 'x64')
-  assert.deepEqual(roots, [
-    join('C:', 'app', 'resources', 'app.asar.unpacked', tail),
-    join('C:', 'app', 'resources', 'app.asar', tail),
-    join('C:', 'checkout', tail)
-  ])
-  // A .node cannot be dlopen'd from inside an asar, so the unpacked address has to be tried
-  // before the archived one or a packaged build would place four DLLs where nothing looks.
-  assert.ok(roots[0].includes('app.asar.unpacked'))
-  // …and no duplicates: `<resources>/app.asar` + '.unpacked' already IS the resources address.
-  assert.equal(new Set(roots).size, roots.length)
-})
-
-test('a dev checkout resolves through the same list', () => {
-  const roots = onnxBindingRoots({ appPath: join('C:', 'checkout'), cwd: join('C:', 'checkout') })
-  assert.equal(roots.length, 3)
-  assert.ok(roots.every((r) => !r.includes('undefined')))
+  const pack = join('C:', 'Users', 'x', 'AppData', 'Roaming', 'app', 'speech', 'runtime', 'voice-runtime-ort1-ph1-win-x64')
+  assert.equal(onnxBindingDirIn(pack), join(pack, tail))
+  assert.equal(onnxBindingDirIn(join('C:', 'checkout')), join('C:', 'checkout', tail))
 })
 
 test('findOnnxBindingDir picks the first root that really holds the binding', () => {
@@ -419,13 +402,14 @@ test('no binding directory is reported, never silently treated as success', asyn
   assert.match(String(result.message), /binding directory was not found/)
 })
 
-// ---------------------------------------------------------------- 5. surviving an update
+// ---------------------------------------------------------------- 5. surviving a new pack
 
-test('an app update wipes the placement and the CACHE puts it back, offline', async () => {
+test('a new pack folder has no runtime beside its binding, and the CACHE puts it back, offline', async () => {
   const root = tempRoot()
   const binding = bindingDirIn(root)
   await provisionVcRuntime(runOptions(root, binding, NOWHERE, []))
-  // An update replaces the install directory wholesale. userData is untouched.
+  // A new voice runtime pack version unpacks into a fresh folder and the old one is deleted
+  // (runtimePack.ts). The cache beside them in userData is untouched.
   rmSync(binding, { recursive: true, force: true })
   const fresh = bindingDirIn(root)
   assert.equal(await ensureVcRuntimePlacement(root, fresh, FAKE_FILES), 4)

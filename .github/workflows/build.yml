@@ -65,7 +65,10 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    # `voice-*` is the fork's voice downloads (voice-model-v1.0, voice-runtime-ort<v>-ph<v>;
+    # docs/community/agent/VOICE_PACK.md). Those tags begin with a `v`, so `v*` alone would start
+    # the release job below on each one, run the whole suite, and fail at the semver guard.
+    tags: ['v*', '!voice-*']
   workflow_dispatch:
 
 # Least privilege at the top: no job gets a token scope it does not name.

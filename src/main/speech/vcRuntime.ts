@@ -14,12 +14,18 @@
 // licensed Visual Studio users — and Microsoft's own deployment documentation lists installing
 // the DLLs in "the application local folder" as a supported option. So this fetches from
 // Microsoft, verifies against a digest Microsoft published, and deploys the way Microsoft
-// documents. Nothing is executed and nothing elevates.
+// documents. Nothing is executed and nothing elevates. When onnxruntime and phonemizer moved into
+// a downloaded voice runtime pack on the fork's releases (2026-11-27), the owner ruled again
+// (2026-11-28): the pack does NOT carry these DLLs; they keep coming from Microsoft, through this
+// file, exactly as before.
 //
 // ── WHERE THE FILES GO, AND WHY THERE ────────────────────────────────────────────────────
 //
 // They go BESIDE `onnxruntime_binding.node`, in the same directory that already carries
-// `onnxruntime.dll` and `DirectML.dll`. That is not a guess about Windows' DLL search order; it
+// `onnxruntime.dll` and `DirectML.dll`. Since 2026-11-27 that directory is inside the unpacked
+// VOICE RUNTIME PACK in userData (`<userData>/speech/runtime/<pack>/node_modules/onnxruntime-node/
+// bin/napi-v6/win32/x64`, runtimePack.ts) in a packaged build, and the checkout's node_modules in
+// dev; it was the install folder's `app.asar.unpacked` before. That is not a guess about Windows' DLL search order; it
 // was MEASURED in this Electron build (43.2.0, 2026-08-13) by loading the real binding under a
 // real `app.whenReady` and reading `process.report.getReport().sharedObjects`, which names every
 // loaded module by full path. Same machine, same binding, twice:
@@ -48,11 +54,10 @@
 //   * The elevating installer (`vc_redist.x64.exe /install`). Explicitly excluded by the owner
 //     ruling, and it would put a UAC prompt in the middle of a voice download.
 //
-// THE INSTALL DIRECTORY IS WRITABLE, and that is a property of this app rather than of Windows:
-// electron-builder.yml pins `nsis.perMachine: false`, so every install lives under
-// `%LOCALAPPDATA%\Programs` and the app can write to its own folder without elevation. A build
-// that ever goes per-machine breaks this placement — placement failure is reported, not
-// swallowed, and the JOS-247 message is still there underneath.
+// THE PLACEMENT DIRECTORY IS WRITABLE: the pack is unpacked under userData, which the app always
+// owns, so no elevation is ever needed (before the pack it relied on electron-builder.yml's
+// `nsis.perMachine: false`). Placement failure is still reported, not swallowed, and the JOS-247
+// message is still there underneath.
 //
 // ── WHEN IT FETCHES ──────────────────────────────────────────────────────────────────────
 //
@@ -74,15 +79,20 @@
 // The fetch runs through `provisionAssets` — the same one connection, sha256 gate, atomic
 // rename, three attempts and 2s/4s backoff the model download uses — with no progress
 // callback, which is what makes it silent. It is BEST-EFFORT throughout: every failure here
-// returns a reason and provisioning carries on to the model, because a user who cannot reach
-// Microsoft's CDN should still get the voice pack they asked for, and the JOS-247 sentence is
-// still the honest thing to show them afterwards.
+// returns a reason and the voice install still finishes, because a user who cannot reach
+// Microsoft's CDN should still get the voice they asked for, and the JOS-247 sentence is still
+// the honest thing to show them afterwards.
+//
+// IT RUNS AT THE END OF THE VOICE INSTALL NOW, not at its start (2026-11-27): the binding it
+// places beside only exists once the voice runtime pack is unpacked. ipc/speech.ts runs it after
+// the model and the pack are in place and before the install reports done (provision.ts
+// `beforeDone`), so the Voice panel's "installed" already includes a loadable engine.
 
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { VC_REDIST_PAYLOAD, VC_RUNTIME_FILES } from './pinned'
+import { VC_REDIST_PAYLOAD, VC_RUNTIME_FILES, VOICE_RUNTIME_ENTRIES } from './pinned'
 import { provisionAssets } from './provision'
 import { readZipEntries, readZipEntryBytes } from './zipRead'
 import type { PinnedAsset, VcRuntimeFile } from './pinned'
@@ -90,18 +100,7 @@ import type { PinnedAsset, VcRuntimeFile } from './pinned'
 /** The file every candidate directory is identified by — the thing that does the importing. */
 export const ONNX_BINDING_FILE = 'onnxruntime_binding.node'
 
-/** Where the binding lives inside the package, for every shape the app is ever unpacked in. */
-const ONNX_BINDING_SUBPATH = join(
-  'node_modules',
-  'onnxruntime-node',
-  'bin',
-  // napi-v6 since onnxruntime-node 1.29 (this app: 1.31.1); napi-v3 through 1.20.1.
-  'napi-v6',
-  'win32',
-  'x64'
-)
-
-/** `<userData>/speech/vcruntime` — the verified CACHE, which survives app updates. */
+/** `<userData>/speech/vcruntime` — the verified CACHE, which survives app updates and new packs. */
 export function vcRuntimeCacheDir(userData: string): string {
   return join(userData, 'speech', 'vcruntime')
 }
@@ -126,36 +125,14 @@ export const VC_RUNTIME_SOURCE: VcRuntimeSource = {
 
 // ---- finding the binding -----------------------------------------------------------------
 
-/** The two path facts the roots are built from — `bundledImages.ts`'s inputs, same reason. */
-export interface OnnxBindingRootInputs {
-  /** `app.getAppPath()` — the project root in dev, the asar path in a packaged build. */
-  readonly appPath: string
-  /** `process.cwd()` — the project root under `npm run dev` and under the e2e harness, which
-   *  launches Electron with a bare main-script argument and `cwd` set to the checkout. */
-  readonly cwd: string
-}
-
 /**
- * Every place the onnxruntime binding could be, in probe order. Pure, so the ordering is
- * testable without a filesystem.
- *
- * THE `.unpacked` ROOT IS FIRST AND THAT IS NOT COSMETIC: a `.node` cannot be dlopen'd from
- * inside an asar, so electron-builder.yml unpacks `node_modules/onnxruntime-node/bin/**` —
- * keeping the path it had INSIDE the archive, with `.unpacked` spliced onto the archive's own
- * name. Resolving to the archived address instead would name a directory nothing can load
- * from, and we would place four DLLs where Windows will never look.
- *
- * `bundledImageRoots` next door additionally probes `process.resourcesPath`; this does not,
- * because for a path UNDER the asar that root is the same string — `<resources>/app.asar` +
- * '.unpacked' is `<resources>/app.asar.unpacked` — and a duplicate probe entry is a reader's
- * trap, not a belt.
+ * Where the onnxruntime binding sits under a runtime root: the unpacked voice runtime pack in a
+ * packaged build, the checkout in dev (runtimePack.ts `voiceRuntimeRoot`). Pure. There is one
+ * candidate now, not three: the binding no longer ships inside the install folder's asar, so the
+ * `app.asar.unpacked` / `app.asar` / cwd probe this replaced has nothing left to find.
  */
-export function onnxBindingRoots({ appPath, cwd }: OnnxBindingRootInputs): string[] {
-  return [
-    join(`${appPath}.unpacked`, ONNX_BINDING_SUBPATH),
-    join(appPath, ONNX_BINDING_SUBPATH),
-    join(cwd, ONNX_BINDING_SUBPATH)
-  ]
+export function onnxBindingDirIn(runtimeRoot: string): string {
+  return join(runtimeRoot, ...VOICE_RUNTIME_ENTRIES.bindingDir.split('/'))
 }
 
 /** The first root that actually holds the binding, or null when none does. */
@@ -295,12 +272,13 @@ export async function placeVcRuntime(
 /**
  * The no-network half, safe to call on any path that is about to load the engine.
  *
- * IT IS WHAT MAKES THE FIX SURVIVE AN APP UPDATE. The placement lives inside the install
- * directory and an update replaces that directory wholesale; the cache lives in `userData` and
- * does not. So the placement is re-derived from the cache rather than re-downloaded, and a user
- * who fixed their machine in March does not have to click download again in April. When the
- * cache is empty — which is every machine that never needed this — it is four `existsSync` and
- * a return.
+ * IT IS WHAT MAKES THE FIX SURVIVE A NEW PACK. The placement lives inside one unpacked voice
+ * runtime pack, and a new pack version (an app update that re-pins onnxruntime or phonemizer)
+ * unpacks into a fresh folder and deletes the old one; the cache lives beside them in `userData`
+ * and is never deleted. So the placement is re-derived from the cache rather than re-downloaded,
+ * and a user who fixed their machine in March does not fetch from Microsoft again in April. When
+ * the cache is empty — which is every machine that never needed this — it is five `existsSync`
+ * and a return.
  */
 export async function ensureVcRuntimePlacement(
   userData: string,

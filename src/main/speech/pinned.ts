@@ -3,9 +3,18 @@
 // This is the whole "what do we download" decision, isolated in one data file so that
 // changing the model version is a reviewable diff and nothing else in the tree has an
 // opinion about upstream. It is the sound-pack precedent (AGENTS.md: the shipped default
-// pack self-provisions "from its pinned registry tag"), applied to a 120 MB model — and,
-// since JOS-274, to the 3 MB Microsoft Visual C++ runtime the model's engine links against
-// (bottom of this file).
+// pack self-provisions "from its pinned registry tag"), applied to a 120 MB model and, since
+// 2026-11-27, to the VOICE RUNTIME PACK: onnxruntime-node and phonemizer, which no longer ship
+// inside the installer — and, since JOS-274, to the 3 MB Microsoft Visual C++ runtime the engine
+// links against, fetched from Microsoft and never hosted by us (bottom of this file).
+//
+// ALL THREE COME FROM THE FORK'S OWN RELEASES (owner, 2026-11-27). The two Kokoro files are a
+// byte-identical MIRROR of thewh1teagle/kokoro-onnx `model-files-v1.0` (same sha256, same
+// length), published under the fork's `voice-model-v1.0` tag, so a natural-voice install talks
+// to one host. Voice releases are pre-releases that are NEVER GitHub's "latest": the updater
+// reads `releases/latest/download/` (electron-builder.yml `publish`), and a voice release
+// marked latest would stop every install's updates. docs/community/agent/VOICE_PACK.md says
+// how they are built and published.
 //
 // WHY A PINNED TAG AND NOT A BRANCH/`main`. A GitHub *release asset* under an immutable tag
 // is the only upstream shape whose bytes cannot change under us. `resolve/main/...` on a
@@ -44,8 +53,15 @@ export interface PinnedAsset {
   readonly bytes: number
 }
 
-/** The upstream release these assets come from — quoted so a reviewer can find it. */
-export const KOKORO_RELEASE_TAG = 'model-files-v1.0'
+/** The fork's releases, where every voice download lives. */
+const FORK_RELEASES = 'https://github.com/kaltinril/everquest-companion/releases/download'
+
+/** The fork's tag the two Kokoro files are mirrored under. */
+export const KOKORO_RELEASE_TAG = 'voice-model-v1.0'
+
+/** Where the mirror's bytes came from (thewh1teagle/kokoro-onnx, tag `model-files-v1.0`): the pack
+ *  script's `--model` mode downloads both files from here and checks them against the pins below. */
+export const KOKORO_UPSTREAM_BASE = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0'
 
 /**
  * Kokoro-82M v1.0, int8-quantized ONNX. Apache-2.0 (the model) / MIT (kokoro-onnx, the
@@ -53,7 +69,7 @@ export const KOKORO_RELEASE_TAG = 'model-files-v1.0'
  */
 export const KOKORO_MODEL: PinnedAsset = {
   name: 'kokoro-v1.0.int8.onnx',
-  url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx',
+  url: `${FORK_RELEASES}/${KOKORO_RELEASE_TAG}/kokoro-v1.0.int8.onnx`,
   sha256: '6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb',
   bytes: 92_361_271
 }
@@ -61,16 +77,13 @@ export const KOKORO_MODEL: PinnedAsset = {
 /** The 54-voice style-vector pack (`.npz`, stored entries — see voicePack.ts). */
 export const KOKORO_VOICES_PACK: PinnedAsset = {
   name: 'voices-v1.0.bin',
-  url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin',
+  url: `${FORK_RELEASES}/${KOKORO_RELEASE_TAG}/voices-v1.0.bin`,
   sha256: 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d',
   bytes: 28_214_398
 }
 
-/** Everything the tier needs, in download order (model first — it is the long one). */
+/** The model files, in download order (model first — it is the long one). */
 export const KOKORO_ASSETS: readonly PinnedAsset[] = [KOKORO_MODEL, KOKORO_VOICES_PACK]
-
-/** Total download, for the prefs UI's "before you download this" line. */
-export const KOKORO_TOTAL_BYTES = KOKORO_ASSETS.reduce((n, a) => n + a.bytes, 0)
 
 /** Kokoro emits 24 kHz mono. Not configurable — it is a property of the trained model. */
 export const KOKORO_SAMPLE_RATE = 24_000
@@ -161,6 +174,59 @@ export function kokoroVoicesFor(availableIds: ReadonlySet<string>): SpeechVoice[
   }))
 }
 
+// ---- the voice runtime pack (2026-11-27) ------------------------------------------------
+//
+// WHY THE ENGINE IS A DOWNLOAD. onnxruntime-node (the native inference runtime, ~48 MB of
+// binaries for win32/x64) and phonemizer (espeak-ng as WASM, 1.3 MB) are needed by the natural
+// voice and by nothing else, and most players never turn it on. Until 2026-11-27 they shipped in
+// every installer; now they are one zip, built once from this tree's node_modules by
+// `scripts/community/voice-pack.mts`, published once on the fork's releases, and downloaded with
+// the model by the same click (provision.ts). A packaged build loads both from the unpacked pack
+// in `<userData>/speech/runtime/<pack name>/`; a dev checkout and the tests still load them from
+// node_modules (they stay in package.json, as devDependencies).
+//
+// WHAT IS INSIDE, as `node_modules/<package>/...` so the packages resolve each other exactly as
+// they do in a checkout (onnxruntime-node requires onnxruntime-common by name):
+//   * onnxruntime-node: package.json, dist/*.js, bin/napi-v6/win32/x64/ minus dxcompiler.dll
+//     (the WebGPU provider's shader compiler; Kokoro runs on the CPU provider, measured unneeded).
+//     DirectML.dll stays: it was measured required in a packed app on 1.20, and that experiment
+//     has not been repeated on 1.31 (the PE tables now list it as a delay import).
+//   * onnxruntime-common: package.json, dist/cjs/**.js.
+//   * phonemizer: package.json, LICENSE, dist/phonemizer.cjs (the build the worker requires).
+//   NOT the Visual C++ runtime: those five DLLs come from Microsoft, beside the unpacked binding,
+//   through vcRuntime.ts (the licence note at the bottom of this file; owner, 2026-11-28).
+//
+// THE PACK'S NAME CARRIES ITS VERSIONS, and so does the folder it unpacks into. A new
+// onnxruntime or phonemizer is a new pack, a new tag, a new pin here, and on the player's PC a
+// new folder; provisioning deletes the old ones.
+
+/** Where the worker finds the two packages inside a runtime root (a pack, or a checkout). */
+export const VOICE_RUNTIME_ENTRIES = {
+  /** A directory: Node reads its package.json `main` (dist/index.js). */
+  onnxruntime: 'node_modules/onnxruntime-node',
+  /** A file: phonemizer's package.json has no `main`, only `exports`, which a path does not read. */
+  phonemizer: 'node_modules/phonemizer/dist/phonemizer.cjs',
+  /** The directory the native binding sits in (and vcRuntime.ts places the VC++ runtime). */
+  bindingDir: 'node_modules/onnxruntime-node/bin/napi-v6/win32/x64'
+} as const
+
+/** The package versions the pack is built from; package.json pins the same ones exactly. */
+export const VOICE_RUNTIME_VERSIONS = { onnxruntime: '1.31.1', phonemizer: '1.2.1' } as const
+
+/** The release tag the pack is published under. */
+export const VOICE_RUNTIME_TAG = `voice-runtime-ort${VOICE_RUNTIME_VERSIONS.onnxruntime}-ph${VOICE_RUNTIME_VERSIONS.phonemizer}`
+
+/** The pack. Its sha256 and length are what `npm run voice:pack` printed for these inputs. */
+export const VOICE_RUNTIME_PACK: PinnedAsset = {
+  name: `${VOICE_RUNTIME_TAG}-win-x64.zip`,
+  url: `${FORK_RELEASES}/${VOICE_RUNTIME_TAG}/${VOICE_RUNTIME_TAG}-win-x64.zip`,
+  sha256: '9eb31312f95a213c3fa78c3dbe6f2a3a57cd6516e02aa755d3b3e2d3ddc5f000',
+  bytes: 22_060_962
+}
+
+/** The whole first-time download of a packaged build: model, voices and runtime pack. */
+export const KOKORO_TOTAL_BYTES = [...KOKORO_ASSETS, VOICE_RUNTIME_PACK].reduce((n, a) => n + a.bytes, 0)
+
 // ---- the Microsoft Visual C++ x64 runtime (JOS-274) --------------------------------------
 //
 // WHY THE VOICE DOWNLOAD CARRIES A C RUNTIME AT ALL. Owner ruling 2026-08-13: a voice that
@@ -199,11 +265,13 @@ export function kokoroVoicesFor(availableIds: ReadonlySet<string>): SpeechVoice[
 //   * NOT A COPY WE HOST. Microsoft's own words (learn.microsoft.com "Redistribute Visual C++
 //     Files"): "Distribution of the Visual C++ Runtime Redistributable package, merge modules,
 //     and individual binaries is limited to licensed Visual Studio users and is subject to
-//     Microsoft Software License Terms." Putting these four DLLs in a GitHub release asset of
-//     this PUBLIC repo — the Kokoro precedent above — would be exactly that distribution, and
-//     this project has no Visual Studio licence to do it under. So we ship a URL and a hash,
-//     never the bytes: the user's machine gets the runtime FROM MICROSOFT, which is what the
-//     JOS-247 message asks them to do by hand.
+//     Microsoft Software License Terms." Putting these DLLs in a GitHub release asset of this
+//     PUBLIC repo — where the Kokoro mirror and the voice runtime pack above live — would be
+//     exactly that distribution, and this project has no Visual Studio licence to do it under.
+//     So we ship a URL and a hash, never the bytes: the user's machine gets the runtime FROM
+//     MICROSOFT, which is what the JOS-247 message asks them to do by hand. The owner ruled so
+//     again on 2026-11-28, when onnxruntime and phonemizer moved into the voice runtime pack:
+//     the pack never carries these DLLs.
 //   * THE PAYLOAD IS A `.vsix`, WHICH IS A ZIP. Microsoft's Visual Studio release channel
 //     (`https://aka.ms/vs/17/release/channel` → the VisualStudio.vsman manifest) publishes the
 //     CRT redistributable as an ordinary PKZIP archive at a CONTENT-ADDRESSED url — the sha256
@@ -219,7 +287,8 @@ export function kokoroVoicesFor(availableIds: ReadonlySet<string>): SpeechVoice[
 // folder." Their caveat — that local deployment makes the app responsible for servicing the
 // runtime — is priced and accepted here: this is a fallback for a machine that HAS no runtime
 // to service, the system copy still wins wherever one exists (vcRuntime.ts's search-order
-// note), and re-pinning is a one-line diff in this file.
+// note), and re-pinning is a one-line diff in this file. The application local folder is the
+// binding's own: inside the unpacked voice runtime pack in userData since 2026-11-27.
 //
 // EVERY NUMBER BELOW WAS MEASURED BY FETCHING IT (2026-08-13). Note that the VS manifest's own
 // `size` field for this payload says 3,236,248 and the file is 3,224,191 bytes (the served
