@@ -120,6 +120,20 @@ extraResources:
     to: engine
     filter:
       - engined.exe
+  # THE LICENSES SHIP (owner, 2026-11-29: "send the license files (all of them) with the installer
+  # going forward"). FSL-1.1-MIT requires LICENSE to travel with every copy of the code or a build
+  # (licenses/LICENSING.md), and the fork's own work is MIT. They land in resources/licenses/ beside
+  # the asar, readable in the install folder. FILE matchers on purpose: they are text, not
+  # executables, so the sign transformer (the engine entry's reason for a directory) is moot, and
+  # a directory matcher on the repo root would make the asar-integrity pass walk the whole tree.
+  # tests/licensesShip.test.mts pins these three and that each source exists (a missing source is
+  # only a warning in electron-builder).
+  - from: LICENSE
+    to: licenses/LICENSE
+  - from: licenses/LICENSE-MIT
+    to: licenses/LICENSE-MIT
+  - from: licenses/LICENSING.md
+    to: licenses/LICENSING.md
 
 asarUnpack:
   - resources/**
