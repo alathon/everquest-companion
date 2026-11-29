@@ -35,7 +35,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  CURRENT_ERA,
+  currentEra,
   eraBadge,
   eraRank,
   eraVerdict,
@@ -141,7 +141,7 @@ function verdictBeforeJos298(zones: readonly string[], tag: string | undefined):
   if (byZone !== 'unknown') return byZone
   const named = tag === undefined || tag === '' ? null : (OLD_TABLE[tag.trim().toLowerCase()] ?? null)
   if (named === null) return 'unknown'
-  return eraRank(named) <= eraRank(CURRENT_ERA) ? 'in-era' : 'out-of-era'
+  return eraRank(named) <= eraRank(currentEra()) ? 'in-era' : 'out-of-era'
 }
 
 const FLIPPED = CORPUS.filter(

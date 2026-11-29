@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { eraVersion, metVersion, setMet, wasMet } from '../src/shared/metInLog'
 import { mobOutOfEra } from '../src/shared/mobEra'
 import { eraCached } from '../src/shared/planner/eraCache'
-import { CURRENT_ERA, eraVerdict, withoutOutOfEraMobs, zoneEra } from '../src/shared/planner/era'
+import { currentEra, eraVerdict, withoutOutOfEraMobs, zoneEra } from '../src/shared/planner/era'
 import { donorEra, eraHides, type EraSubject } from '../src/renderer/src/features/planner/plannerData'
 
 function clearAll(): void {
@@ -92,8 +92,8 @@ test('zoneEra: a zone the log entered is the current era, whatever the zone tabl
     assert.equal(zoneEra("Sleeper's Tomb"), 'velious')
     assert.equal(eraVerdict(["Sleeper's Tomb"]), 'out-of-era')
     setMet('zones', ["Sleeper's Tomb"])
-    assert.equal(zoneEra("Sleeper's Tomb"), CURRENT_ERA)
-    assert.equal(zoneEra("SLEEPER'S TOMB"), CURRENT_ERA, 'joined by zoneKey')
+    assert.equal(zoneEra("Sleeper's Tomb"), currentEra())
+    assert.equal(zoneEra("SLEEPER'S TOMB"), currentEra(), 'joined by zoneKey')
     assert.equal(eraVerdict(["Sleeper's Tomb"]), 'in-era')
     assert.equal(zoneEra('Kael Drakkel'), 'velious', 'only the zone the log met')
   } finally {
@@ -143,7 +143,7 @@ test('eraVersion moves only when a mob or zone key some verdict has read arrives
     assert.equal(zoneEra('Bench Hollow Nowhere'), null, 'a zone read joins the read set too')
     setMet('zones', ['Bench Hollow Nowhere'])
     assert.notEqual(eraVersion(), e2)
-    assert.equal(zoneEra('Bench Hollow Nowhere'), CURRENT_ERA)
+    assert.equal(zoneEra('Bench Hollow Nowhere'), currentEra())
   } finally {
     clearAll()
   }

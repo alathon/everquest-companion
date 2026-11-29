@@ -17,7 +17,7 @@
  *      rates, no wikitext — because it is inlined into the main bundle.
  */
 import { parsePageEraTag, templateField } from '../../src/main/itemLookupParse'
-import { CURRENT_ERA, eraBadgeOverrides } from '../../src/shared/planner/era'
+import { DATA_BUILD_ERA, eraBadgeOverrides } from '../../src/shared/planner/era'
 import { parseMobLoot, parseMobWikitext } from '../../src/main/mobLookupParse'
 import { factionNames } from './mobFaction'
 import { encodeFactionAmount, type MobFactionHit } from '../../src/shared/mobFactionAmounts'
@@ -206,5 +206,7 @@ function relatedQuestsOf(facts: ReturnType<typeof parseMobWikitext>): Pick<MobEn
  * (src/shared/metInLog.ts), so a banner the game contradicts never hides a mob the player fights.
  */
 export function mobOutOfEra(eraTag: string | undefined): boolean {
-  return eraTag !== undefined && eraBadgeOverrides(eraTag, CURRENT_ERA)
+  // DATA_BUILD_ERA, never the clock or a player's choice: the build must be deterministic. The app
+  // re-reads the banner against today's era at runtime (src/shared/mobEra.ts).
+  return eraTag !== undefined && eraBadgeOverrides(eraTag, DATA_BUILD_ERA)
 }

@@ -63,6 +63,7 @@
 
 import { zoneEntryFromCatalog } from './zones'
 import { zoneInEra } from './zoneTravel'
+import { zoneLeftOut } from './planner/era'
 import { zoneFit, type ZoneFit, type ZoneLevelBand } from './zoneLevels'
 
 /** Why you are asking. */
@@ -134,7 +135,9 @@ function huntable(zone: string, level: number, eraOnly: boolean): boolean {
   if (entry === null) return true
   if (entry.city === true) return false
   if (entry.minLevel !== undefined && level < entry.minLevel) return false
-  return !eraOnly || entry.era === undefined || zoneInEra(entry)
+  // A zone with no era claim stays (unknown is kept), unless it is side content the player unticked.
+  if (!eraOnly) return true
+  return entry.era === undefined ? !zoneLeftOut(entry.name) : zoneInEra(entry)
 }
 
 /** The caller's narrowing - evidence floor, search, fit filter - on top of what the goal admits. */

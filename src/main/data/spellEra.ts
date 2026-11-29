@@ -36,11 +36,11 @@
 //
 // A SECOND WITNESS, THE ROW'S OWN BANNER. A spell record may carry its page's era banner token
 // (`eraTag`, e.g. `Kunark`). When `shared/planner/era.ts eraBadgeOverrides` calls that banner out at
-// `CURRENT_ERA` the row is marked too — the one era rule, not a second one. It catches the pages
+// `currentEra()` the row is marked too — the one era rule, not a second one. It catches the pages
 // whose banner says `{{Kunark Era}}` while the sidecar's row says in era (Speed of the Shissar and
 // four others). A record with no `eraTag` is judged by the sidecar alone, exactly as before.
 
-import { CURRENT_ERA, eraBadgeOverrides } from '../../shared/planner/era'
+import { currentEra, eraBadgeOverrides } from '../../shared/planner/era'
 import { pageEraKey } from '../pageEraDb'
 import type { PageEraFile } from '../pageEraDb'
 import type { SpellEntry } from '../../shared/types'
@@ -66,7 +66,7 @@ function spellVerdicts(file: PageEraFile): Record<string, boolean> {
  * catalog from a scrape that never recorded it answers `false` for every row.
  */
 export function spellBannerOutOfEra(spell: SpellEntry & { readonly eraTag?: string }): boolean {
-  return eraBadgeOverrides(spell.eraTag, CURRENT_ERA)
+  return eraBadgeOverrides(spell.eraTag, currentEra())
 }
 
 /**

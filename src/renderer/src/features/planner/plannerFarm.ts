@@ -47,7 +47,7 @@ import type { EquipSlot, ExtractTier, SocketType } from '@shared/planner/types'
 // rollup under the node runner, where the `@shared` alias — a vite-only resolution — does not
 // exist. Type-only imports are erased and keep the alias.
 import { extractionCost } from '../../../../shared/planner/rules'
-import { CURRENT_ERA, ERA_LABEL, eraRank, zoneEra, type Era } from '../../../../shared/planner/era'
+import { ERA_LABEL, currentEra, eraRank, zoneEra, zoneLeftOut, type Era } from '../../../../shared/planner/era'
 import type { EraSubject } from './plannerData'
 import type { PlannerSource } from './sourceIndex'
 import type { DonorProgress } from './plannerProgress'
@@ -118,7 +118,7 @@ export interface FarmZone {
 /** A catalog zone string, placed. The one seam through which this rollup asks about eras. */
 export function farmZone(name: string): FarmZone {
   const era = zoneEra(name)
-  const outOfEra = era !== null && eraRank(era) > eraRank(CURRENT_ERA)
+  const outOfEra = zoneLeftOut(name) || (era !== null && eraRank(era) > eraRank(currentEra()))
   return { name, era, outOfEra, eraLabel: era === null ? '' : ERA_LABEL[era] }
 }
 

@@ -20,6 +20,7 @@
 
 import { gapMobKey as mobKey } from './gapMemo'
 import { zoneKey } from './zones'
+import { scopeGeneration } from './eraScope'
 
 export type MetKind = 'mobs' | 'items' | 'zones'
 
@@ -77,9 +78,12 @@ export function wasMet(kind: MetKind, name: string): boolean {
   return met[kind].has(key)
 }
 
-/** Moves whenever the evidence changes: key a memo over an item verdict, or over the raw evidence, by it. */
+/** Moves whenever the evidence changes: key a memo over an item verdict, or over the raw evidence, by it.
+ *  Also moves when the eras in play change (a release date passed, an expansion ticked or unticked:
+ *  `eraScope.ts`), since every verdict keyed on it reads them. Both parts only grow, so the sum never
+ *  repeats an earlier value. */
 export function metVersion(): number {
-  return version
+  return version + scopeGeneration()
 }
 
 /**
@@ -88,5 +92,5 @@ export function metVersion(): number {
  * Slayer's `PlanOptions.met`). A first kill of a name no verdict ever asked about leaves it still.
  */
 export function eraVersion(): number {
-  return eraEvidence
+  return eraEvidence + scopeGeneration()
 }

@@ -31,7 +31,7 @@ import { CellLink } from '../../lib/CellLink'
 import { MadeByLink } from '../../lib/tradeskillLink'
 import { DonorName, EraChip, MismatchChip, NoSlotChip, StateChip } from '../planner/PlannerChips'
 import { classesMismatch } from '../planner/plannerClasses'
-import { CURRENT_ERA_LABEL } from '../planner/plannerData'
+import { currentEraLabel } from '../planner/plannerData'
 import { campTail, campText, costText, type FarmGroup, type FarmNeed, type FarmRow, type FarmZone } from '../planner/plannerFarm'
 // The drop trio's two doors (gear/dropLinks.ts), reused verbatim: this tab is where the Gear
 // tab's wish column sends items, so its zone and camp names open the same surfaces, by the same
@@ -394,7 +394,7 @@ export function WishEraBar({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'nowrap', mb: 1 }}>
-      <Tooltip title={`Hide wishes whose only known sources are outside ${CURRENT_ERA_LABEL}.`}>
+      <Tooltip title={`Hide wishes whose only known sources are outside ${currentEraLabel()}.`}>
         <Chip
           size="small"
           label="Current era"

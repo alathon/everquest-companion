@@ -56,7 +56,7 @@ import { EQUIP_SLOTS } from '@shared/planner/types'
 import { WEAPON_PICK_LABEL } from '@shared/planner/weaponType'
 import { classDisplayName } from '@shared/spellLevels'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
-import { CURRENT_ERA_LABEL } from '../planner/plannerData'
+import { currentEraLabel } from '../planner/plannerData'
 import { SOCKET_LABEL } from '../planner/plannerGroups'
 import UpgradeSlider from './UpgradeSlider'
 import { GEAR_WEAPON_PICKS, type EffectFilter, type GearFilters } from './gearFilter'
@@ -228,7 +228,7 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
           testId="gear-era-toggle"
           on={filters.eraOnly}
           onToggle={() => setFilters({ ...filters, eraOnly: !filters.eraOnly })}
-          hint={`Hide items from outside ${CURRENT_ERA_LABEL}`}
+          hint={`Hide items from outside ${currentEraLabel()}`}
         />
       )}
 

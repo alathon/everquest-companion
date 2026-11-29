@@ -80,7 +80,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import EffectFilterBar from './EffectFilterBar'
 import { DonorLine, GroupLine, ROW_HEIGHT } from './EffectRows'
 import {
-  CURRENT_ERA_LABEL,
+  currentEraLabel,
   DEFAULT_FILTERS,
   donorEraOf,
   donorUnusable,
@@ -235,7 +235,7 @@ interface RowListProps {
 function emptyText(ready: boolean, hidden: HiddenByView, item: string | null): string {
   if (!ready) return 'Reading the item database…'
   const parts: string[] = []
-  if (hidden.era > 0) parts.push(`${String(hidden.era)} outside ${CURRENT_ERA_LABEL}`)
+  if (hidden.era > 0) parts.push(`${String(hidden.era)} outside ${currentEraLabel()}`)
   if (hidden.nonEquip > 0) parts.push(`${String(hidden.nonEquip)} with no equipment slot`)
   if (hidden.unusable > 0) parts.push(`${String(hidden.unusable)} you cannot use`)
   const head = item === null ? 'No effects match these filters' : `Nothing here can be socketed into ${item}`

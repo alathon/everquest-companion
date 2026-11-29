@@ -79,7 +79,7 @@ import type { OwnedUpgrade } from './planOwned'
 import { useRemembered } from '../gear/useAreaMemory'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel, type StatedLevel } from '../leveling/useStatedLevel'
-import { CURRENT_ERA_LABEL, useEraOnly } from '../planner/plannerData'
+import { currentEraLabel, useEraOnly } from '../planner/plannerData'
 import type { MobTarget } from '../mobs/mobTarget'
 import PlanBracketCard from './PlanBracketCard'
 import { useOwnedUpgrades, usePlanCorpora, usePlanRoute, usePlanWishes } from './planData'
@@ -259,7 +259,7 @@ function PlanHeader(props: HeaderProps): JSX.Element {
         size="small"
         label="Current era"
         data-testid="plan-era-toggle"
-        title={`Keep the route inside ${CURRENT_ERA_LABEL}`}
+        title={`Keep the route inside ${currentEraLabel()}`}
         color={eraOnly ? 'primary' : 'default'}
         variant={eraOnly ? 'filled' : 'outlined'}
         onClick={() => {

@@ -24,7 +24,7 @@
 // SCOPE, stated so a reader does not mistake it for a whole-wiki table: `refs` covers exactly the
 // corpus pages that layers 1-2 leave silent (no resolvable drop zone AND no era claim of their
 // own). That set is era-INDEPENDENT — it is defined by an absence of evidence, not by a comparison
-// against `CURRENT_ERA` — so opening Kunark does not change which pages belong in it.
+// against `currentEra()` — so opening Kunark does not change which pages belong in it.
 
 /** One non-item page's era verdict, as the wiki states it. */
 export interface PageEraEntry {
