@@ -1,6 +1,6 @@
 ---
 name: wiki-delta
-description: Refresh the committed wiki data with a delta scrape of eqlwiki (GitHub pack compare, delta, data commit, gate, merge) using scripts/community/wiki-delta.sh. Use when the owner asks for a delta scrape, a wiki refresh, a data update, or before any release (the release skill requires it).
+description: Refresh the committed wiki data with a delta scrape of eqlwiki (GitHub pack compare, pack import, delta, data commit, gate, merge) using scripts/community/wiki-delta.sh. Use when the owner asks for a delta scrape, a wiki refresh, a data update, or before any release (the release skill requires it).
 ---
 
 # The wiki delta
@@ -35,13 +35,17 @@ not rebuild it (2026-11-21: a delta's new items still read New page on Wiki Gaps
 and launch with `start_companion.ps1`, which rebuilds a stale engine. Run it in the foreground with a long timeout (or in
 the background and wait for the task), never two at once: the item and mob caches are shared.
 
-What it does, in order: `eoz-compare.mts` (GitHub, no wiki); `scrape-delta.mts --dry-run`;
+What it does, in order: `eoz-compare.mts` (GitHub, no wiki); `eoz-import.mts --dry-run`;
+`scrape-delta.mts --dry-run`;
 worktree `delta-<date>` off `main_community` with the gitignored caches junctioned in
 (`node_modules`, `cache/items`, `cache/mobs`, `cache/rendered`, `cache/eoz`); the dry run's ledger
-line carried into the branch and the main clone's tree cleared; `scrape-delta.mts
+line carried into the branch and the main clone's tree cleared; `eoz-import.mts` (the Eye of Zomm
+pack's NPC class, raid zones, category zones and loot sets, only where the pack holds the page at
+our revision or later; owner, 2026-11-28: the delta lands after it); `scrape-delta.mts
 --titles-from-compare` (reads the changed pages and the pages the compare found never listed, then
 every follow-up: redirects, respawns, factions, races, page era, posky, bosses, images, drop
-groups, the page index); `data-diff.mts` and `validate-data.mts`; one commit on the branch with
+groups, the page index); `eoz-import.mts --data-weight` again (idempotent; re-fills pages the delta
+read at the pack's own revision); `data-diff.mts` and `validate-data.mts`; one commit on the branch with
 the page counts, the wiki request counts and the data-diff summary; `eoz-compare.mts --release`;
 `known-reds.sh` on the branch; `git merge --no-ff` from the main tree; junctions deleted by
 handle, worktree and branch removed.
@@ -51,6 +55,12 @@ handle, worktree and branch removed.
 - **Dry run:** `N pages changed`, then the pages per file (items, mobs, spells, quests, no DB yet).
   Tell the owner the count before a big run (hundreds of pages is a holiday's worth; the normal
   day is under ten).
+- **New or changed pack fields** (each `eoz-import` run): `mobs.class +N ~N -N`, the same for
+  `raidZones`, `categoryZones` and `lootSets`, then the pages skipped as newer in our cache than in
+  the pack (expected: pages a delta read after the pack was built) and delta-added pages with no
+  recorded revision. The data commit carries the first run's lines. A big `-N` with no matching
+  wiki edits means the pack lost data: look before merging (DATA_REFRESH.md, the pack section;
+  the measurements behind the rules: `docs/community/audits/2026-11-28-eoz-pack-import.md`).
 - **`Extra titles`** at the end of the delta: a page the compare named that has no item or mob
   template is kept as a page, not folded (standing since 2026-10-29: Drake lava powder,
   Exaltations). It is fixed on the wiki or left; it never fails the release compare.
