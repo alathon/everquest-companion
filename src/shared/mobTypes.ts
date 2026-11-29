@@ -93,6 +93,46 @@ export interface MobEntry {
   noImage?: true
   /** the quest pages `|related_quests` links, as linked; absent when the field is empty or `* None` */
   relatedQuests?: string[]
+  // ---- From the wiki's GitHub data pack (scripts/eoz-import.mts; owner, 2026-11-28) -------------
+  // Taken only when the pack holds this page at our revision or a later one, so a delta that reads
+  // a newer edit drops them with the record until a pack that has the edit (sources/eozImport.ts).
+  /**
+   * the page's `|class`, markup off (`Warrior`, `Merchant`, `GM Cleric`, `Banker`, `Shadowknight`):
+   * the wiki's word, not folded; absent when the page states none or `?`, `Unknown`, `Need Info`
+   */
+  class?: string
+  /** the zones the wiki lists this NPC in a raid instance (Raid Encounters category, or a zone page's "Raid Instance" section), as the pack spells them */
+  raidZones?: string[]
+  /**
+   * every zone the page's categories name (the wiki's own category list, template-added ones
+   * included), present only when it names a zone `zones` lacks: "Various" mobs get their real list
+   */
+  categoryZones?: string[]
+}
+
+/**
+ * One loot set from the wiki's GitHub data pack (`lootSets`): an armour or weapon set page and the
+ * item pages it lists (`src/renderer/src/data/eqlegends/lootSets.json`, scripts/eoz-import.mts).
+ */
+export interface LootSet {
+  /** item page titles, as the set page lists them */
+  items: string[]
+  /** the pack says the list is not complete (a page that lists no pieces, only a pattern) */
+  incomplete?: true
+  /** the pieces the pack reads off a pattern or table when `items` is short; absent when the same as `items` */
+  possibleItems?: string[]
+  /** the set page's title when it is not the set's name */
+  page?: string
+  /** the set page's revision the pack read */
+  rev: number
+}
+
+export interface LootSetFile {
+  source: string
+  packVersion: string
+  packBuiltAt: string
+  /** set name -> set, sorted by name */
+  sets: Record<string, LootSet>
 }
 
 export interface MobData {

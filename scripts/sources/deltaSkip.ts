@@ -8,7 +8,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
-import type { CachedPage } from './deltaCache'
+import { DELTA_BATCH, type CachedPage } from './deltaCache'
 import type { FeedChanges } from './deltaPages'
 import { readRevIndex, recordRevs, sha1Hex, writeRevIndex, type RevIndex } from './revIndex'
 
@@ -45,6 +45,23 @@ interface ListedPage {
 }
 
 const readList = (path: string): ListedPage[] => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as ListedPage[]) : [])
+
+/**
+ * The pages a cache family holds: its list, plus, in the item cache, the pages a delta added to
+ * `batch-delta.json` (writeItemCache never adds them to `item-pages.json`). Before 2026-11-28 the
+ * item revision index recorded listed pages only, so a page the delta added had no recorded
+ * revision however often it was read again (194 such pages on 2026-11-28).
+ */
+export function listedPages(dir: string, list: string): ListedPage[] {
+  const listed = readList(join(dir, list))
+  const deltaPath = join(dir, DELTA_BATCH)
+  if (!existsSync(deltaPath)) return listed
+  const ids = new Set(listed.map((p) => p.pageid))
+  const added = (JSON.parse(readFileSync(deltaPath, 'utf8')) as CachedPage[]).filter(
+    (p): p is CachedPage & ListedPage => p.pageid !== undefined && p.title !== undefined && !ids.has(p.pageid)
+  )
+  return [...listed, ...added.map((p) => ({ pageid: p.pageid, title: p.title }))]
+}
 
 /** One cache family: where its pages and revisions live, and how to read a page's cached text. */
 interface Family {
@@ -90,7 +107,7 @@ export function cacheFamilies(itemCache: string, mobCache: string, pageCache?: s
 
 /** What the caches hold of a pageid: its listed title, recorded revision and cached text. */
 export function heldIn(families: Family[]): (pageid: number) => Held | undefined {
-  const loaded = families.map((f) => ({ f, idx: readRevIndex(f.dir), byId: new Map(readList(join(f.dir, f.list)).map((p) => [p.pageid, p.title])) }))
+  const loaded = families.map((f) => ({ f, idx: readRevIndex(f.dir), byId: new Map(listedPages(f.dir, f.list).map((p) => [p.pageid, p.title])) }))
   return (pageid) => {
     for (const { f, idx, byId } of loaded) {
       const title = byId.get(pageid)
@@ -108,7 +125,7 @@ export function heldIn(families: Family[]): (pageid: number) => Held | undefined
  */
 export function recordCacheRevs(families: Family[], read: Map<number, number>, gone: ReadonlySet<string>, now: string): void {
   for (const f of families) {
-    const listed = readList(join(f.dir, f.list))
+    const listed = listedPages(f.dir, f.list)
     const ids = new Set(listed.map((p) => p.pageid))
     const goneIds = listed.filter((p) => gone.has(p.title)).map((p) => p.pageid)
     const idx: RevIndex = readRevIndex(f.dir)

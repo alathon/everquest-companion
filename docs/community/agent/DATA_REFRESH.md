@@ -73,9 +73,9 @@ Owner, 2026-10-29: "we should scrape EVERY page, regardless of the 'template' it
 
 The wiki publishes its own parse of every NPC and item page to `Maergoth/EQL-EOZ`, branch `dataset`:
 `manifest.json` (version, `generatedAt`, the pack's `sha256` and size) and
-`eqlwiki-eye-of-zomm-data.json.gz` (~4 MB; 124 zones, ~8.7k NPCs, ~11.3k items, each with its page's
-`revisionId`; no quests, no spells, no wikitext). Third-party data: read as data, nothing from that
-repo is run.
+`eqlwiki-eye-of-zomm-data.json.gz` (~6.6 MB on 2026-11-28, schemaVersion 3: 137 zones, 9,773 NPC
+rows on 8,158 pages, 11,445 items, 279 loot sets, each row with its page's `revisionId`; no quests,
+no spells, no wikitext). Third-party data: read as data, nothing from that repo is run.
 
 - `npx tsx scripts/eoz-compare.mts` in dev pre-release, before the delta. It reads
   GitHub, never the wiki: the manifest every run, the pack only when its sha256 changed (cached in the
@@ -98,9 +98,39 @@ repo is run.
   release"; "should run when i ask"): compare, delta, compare again (nothing behind). No pack age
   stands in for the delta; the 2026-10-23 five-hour rule is withdrawn. The second compare is
   `npx tsx scripts/eoz-compare.mts --release`: it exits 1 while any item or mob page is behind.
-- Never import the pack's fields: its parse lacks otherNames, drop groups and faction amounts. Its
-  `icons` (iconId -> PNG) are the exception: item icons come from the pack first, at build time
-  and in the app (owner 2026-10-25), PNG-checked.
+- The pack IS imported, under rules (owner, 2026-11-28, replacing "never import the pack's fields"):
+  "pull in all data, it's the official wiki tool and cache, but the thing to be careful on. It has a
+  date it was created and stored. We need to make sure we don't REVERT changes to that EOZ cache, if
+  we do a delta scrape, the delta scrape should be applied AFTER the eye of zom stuff in case he
+  doesn't have those changes yet right? And yes, if we can parse the data better our rules win. Just
+  be careful we don't get WORSE data. So do some analysis on page update date vs his cached data in
+  the tool before we go 100% with it." The analysis: `../audits/2026-11-28-eoz-pack-import.md`.
+  Code: `scripts/eoz-import.mts` (I/O), `scripts/sources/eozImport.ts` (the rules).
+  - Revisions: a pack value is taken for a page only when the pack's `revisionId` is at least the
+    revision our caches record (item, mob and page indexes). A listed page with no recorded revision
+    holds the pack's (measured: none of 19,198 had a pack revision above the lowest one the indexes
+    hold). A page a delta added to `batch-delta.json` before 2026-11-28 has none recorded
+    (`deltaSkip.listedPages` records them from now on): taken only when our data is stamped before
+    the pack. A raid row a zone page lists is checked against that zone page's revision.
+  - Precedence: every field both sides state stays ours (level, zone, name, race, loc, era, classes,
+    slots, stats, drops, icon, notes: the audit found ours equal or better on each, the pack's
+    misreads named there). Only fields we lack are added: on mob records, last, `class` (markup off,
+    `?`/`Unknown`/`Need Info` dropped), `raidZones`, `categoryZones` (only where the categories name
+    a zone `zones` lacks); and `src/renderer/src/data/eqlegends/lootSets.json` (types in
+    `shared/mobTypes.ts`). Not taken, the reason in the audit: descriptions (+0.9 MB bundled; our
+    cache has the full text), aliases (3 new names), item notes, drop-source instance sections,
+    loot-source counts, zone aliases.
+  - Order: `wiki-delta.sh` runs the import before the delta, the delta lands newer edits on top (a
+    re-read page's record is replaced, pack fields and all), then the import again (idempotent: it
+    takes every pack field off and puts back what the rules allow), so a page the delta read at the
+    pack's own revision keeps them. Each run prints "New or changed pack fields" (`class +N ~N -N`
+    per field, loot sets, pages skipped as newer than the pack); the data commit carries the first
+    run's lines.
+  - `npx tsx scripts/eoz-import.mts [--dry-run] [--data-weight]` in a tree with the item and mob
+    caches (it refuses without them). Offline: the pack eoz-compare cached, no GitHub, no wiki.
+    `--data-weight` re-measures the ledger when it wrote (the delta's own re-measure ran before).
+  - The pack's `icons` (iconId -> PNG) were the first exception and still stand: item icons come
+    from the pack first, at build time and in the app (owner 2026-10-25), PNG-checked.
 - Revision indexes: `scripts/sources/cache/items/index.json` and `mobs/index.json`
   (`{ revs: { pageid: revid } }`), written by every delta for the pages it reads or proves current.
   `--seed-revs` seeds them once from the pack, only when our files are newer than the pack, marking
@@ -117,7 +147,8 @@ repo is run.
 
 Since 2026-11-08 the whole procedure below is one script, `bash scripts/community/wiki-delta.sh`
 from the main clone (the `wiki-delta` skill is its checklist): compare, dry run, work tree with the
-caches junctioned in, the delta with `--titles-from-compare`, data-diff and validate-data, the data
+caches junctioned in, the pack import, the delta with `--titles-from-compare`, the pack import
+again, data-diff and validate-data, the data
 commit with the counts, `--release` compare, `known-reds.sh` on the branch, merge from the main
 tree, clean-up (`--dry-run`, `--no-merge`, `--push`, `--all-pages`, `--extra=`). The steps stay
 here for when it stops (new reds, a stale file) and for what each one is for.
@@ -135,8 +166,9 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
    `scripts/sources/cache/rendered` (gitignored, so the run keeps their text current where they
    live; without `rendered`, posky and bosses render ~209 pages again), and
    `scripts/sources/cache/eoz` (the compare's reports). The dev app can stay up.
-3. `npx tsx scripts/scrape-delta.mts --titles-from-compare` there (`--spell-titles` the first
-   time). It folds, writes the caches back, runs the follow-ups above and re-measures the byte
+3. `npx tsx scripts/eoz-import.mts` there (the pack's fields, previous section), then
+   `npx tsx scripts/scrape-delta.mts --titles-from-compare` (`--spell-titles` the first
+   time), then `npx tsx scripts/eoz-import.mts --data-weight` again. It folds, writes the caches back, runs the follow-ups above and re-measures the byte
    ledger. `--titles-from-compare` reads the newest compare report's `toRead` titles by title, with
    the feed's own title reads (50 a request, usually no extra request), and folds them like an edit;
    `=<report.json>` names a report, `--extra=<Title|Title>` names pages by hand. It closes with one
@@ -146,7 +178,7 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
 4. `npx tsx scripts/data-diff.mts` and `npx tsx scripts/validate-data.mts`; cite the diff in the
    commits.
 5. Commit every changed file on that work branch: the data files and their committed caches
-   (items, mobs, spells, quests, classes, pageEra, respawns, posky, mobFactions, mobRaces,
+   (items, mobs, lootSets, spells, quests, classes, pageEra, respawns, posky, mobFactions, mobRaces,
    dropGroups, the spell overlay, images, `scripts/sources/cache/pages/`, `wikiPages.json`) and the run's line in
    `docs/community/wiki-usage/ledger.jsonl` (its requests and bytes, printed at the end too); cite
    the ledger counts and the data-diff in the data commit.

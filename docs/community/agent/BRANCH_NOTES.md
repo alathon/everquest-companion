@@ -1383,6 +1383,39 @@ where one exists.
 - Not read: walks over every item (planner indexes, zone ports, clickies) keep the file's own map, so no
   page is visited twice; Spells search leaves the redirect shorthand (`DT`, `Dmf`) out.
 
+## Eye of Zomm pack import (owner, 2026-11-28; requirements/scrape-delta-tool.md)
+
+The wiki's GitHub data pack is folded into our data under a revision rule. Rules and the measured
+reasons: `../audits/2026-11-28-eoz-pack-import.md`; how it runs: DATA_REFRESH.md, the pack section.
+
+- Law: a pack value is taken for a page only when the pack's `revisionId` >= ours (item, mob and page
+  revision indexes); never a revert. Fields both sides state stay ours; only fields we lack are
+  added. Code: `scripts/sources/eozImport.ts` (pure), `scripts/eoz-import.mts` (I/O).
+- Added: `MobEntry.class`, `raidZones`, `categoryZones` (last in each record, `shared/mobTypes.ts`),
+  and `src/renderer/src/data/eqlegends/lootSets.json` (`LootSet`, `LootSetFile`). 2026-11-28 run:
+  class on 7,896 mobs, raidZones 117, categoryZones 88, 279 sets; mobs.json +225 KB normalized
+  (+3.9%), gzip +18.5 KB; lootSets.json 77.5 KB, imported by nothing yet.
+- The import is idempotent (takes every pack field off, puts back what the rules allow), so
+  wiki-delta.sh runs it before the delta and again after. A delta's fold replaces a re-read record
+  wholesale, so a page read at a newer revision loses its pack fields until a pack that has the edit.
+- Trap: a parser or re-derive that rebuilds mob records from the cache drops the three pack fields;
+  run `npx tsx scripts/eoz-import.mts` after it (zero requests).
+- Trap fixed with it: the item revision index recorded only `item-pages.json` pages, so a page a
+  delta added (`batch-delta.json`, 194 on 2026-11-28) never had a revision; `deltaSkip.listedPages`
+  counts them for the index, the skip check and eoz-compare. Side effect in the compare: the pages
+  `Drake Lava Powder` and `Brownie Brain` (the pack's titles) move from `toRead` to "listed, not in
+  our data": the delta has read them; each loses the shared lower-case key to its twin page
+  (`Drake lava powder`, `Brownie brain`), so they were re-read by `--titles-from-compare` every run
+  for nothing.
+- Not wired to any screen (the owner's word comes first). Where it would help: the con card (class),
+  the Zone & loot overlay (a raid section from `raidZones`; `Various` mobs in their category zones;
+  383 mob drop entries that name a set, `Bronze Weapons`, expand through `lootSets.json`), item
+  cards (the set an item belongs to).
+- Open: Wurm Egg's page has `|lucy_img_ID = 969a` (the pack reads 969, ours none): a wiki fix for
+  the owner. Twelve pack zone aliases our `zones.ts` lacks (`sky`, `kerra`, `northro`, `Sol A`,
+  `Sol B`, `newsebilis` ...) wait for a hand review; `zones.ts` is hand-authored with map-file
+  provenance and takes nothing from the pack automatically.
+
 ## Buff durations (fork issue #4)
 
 - Every bar's length goes through one engine function, `SpellStats::estimate_for`
