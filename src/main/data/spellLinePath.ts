@@ -151,7 +151,7 @@ function sameName(a: string, b: string): boolean {
  * when the ladder carries the line under a spelling the DB does not use.
  *
  * The steps arrive in the table's own order, which the generator already sorted by level — the
- * renderer neither re-sorts nor filters them (ruling 4, `eslint.domainMunging.mjs`).
+ * renderer neither re-sorts nor filters them (ruling 4, `config/eslint/eslint.domainMunging.mjs`).
  */
 export function buildSpellLinePath(
   db: SpellDb,

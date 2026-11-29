@@ -11,11 +11,11 @@
 // want to open next. None of that fits in a popper, and stretching the card to hold it would have
 // cost the property that makes the card good.
 //
-// EVERY JOIN ARRIVES DONE (ruling 4, enforced by eslint.domainMunging.mjs). `main/data/spellLinePath.ts`
-// chose the ladder, ordered the rungs, marked the one you asked about and computed each rung's
-// combo level; `shared/spellDetail.ts` turned every claim into its sentence. Nothing below sorts,
-// filters or aggregates anything — it maps. That is also why this file adds no lint exemption: it
-// has nothing to exempt.
+// EVERY JOIN ARRIVES DONE (ruling 4, enforced by config/eslint/eslint.domainMunging.mjs).
+// `main/data/spellLinePath.ts` chose the ladder, ordered the rungs, marked the one you asked about
+// and computed each rung's combo level; `shared/spellDetail.ts` turned every claim into its
+// sentence. Nothing below sorts, filters or aggregates anything — it maps. That is also why this
+// file adds no lint exemption: it has nothing to exempt.
 //
 // THE PAGE IS ITS OWN LINK TARGET. Each rung of the ladder is a spell name, and a spell name in
 // this app is a link (lib/spellLink.tsx), so walking a line is clicking down it — each hop parking

@@ -513,7 +513,7 @@ re-derivable: byte-exact line-boundary cuts at first-line-of-day offsets). The b
     exists precisely so that this is a number somebody can act on rather than an assumption. The
     "main p95 < 50 ms concurrently" half of the original goal is NOT measured by it — see the open
     items below.
-  - ~~the renderer no-munging lint~~ **DONE** (JOS-501): `eslint.domainMunging.mjs`.
+  - ~~the renderer no-munging lint~~ **DONE** (JOS-501): `config/eslint/eslint.domainMunging.mjs`.
   - JOS-461's burst class dissolves; the GC-wave items (JOS-226 lossless combat compression,
     JOS-462 item-corpus heap) become engine-internal where they are cheap. **Still open.**
 
@@ -581,7 +581,7 @@ light, app connected with the parity probe, packaging signed). Remaining to buil
    attachment are **STILL OPEN — the one item JOS-501 did not close**; successor named at the
    bottom of this section.
 8. ~~**The no-munging lint** (ruling 4) failing builds on renderer sort/filter over domain data.~~
-   **DONE** (JOS-501, item 1): `eslint.domainMunging.mjs`, scoped to `src/renderer/**`, deciding by
+   **DONE** (JOS-501, item 1): `config/eslint/eslint.domainMunging.mjs`, scoped to `src/renderer/**`, deciding by
    the element TYPE's declaration site. It landed with **89 sites across 45 files** exempted inline,
    every one naming its cutover ticket — which makes this ledger's item 3 measurable for the first
    time: the exemption count is the size of the remaining cutover, and

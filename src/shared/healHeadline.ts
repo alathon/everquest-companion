@@ -6,7 +6,7 @@
 // come through here.
 //
 // IN SHARED, NOT THE RENDERER, because summing domain rows is aggregation, which the renderer may
-// not do (eslint.domainMunging.mjs).
+// not do (config/eslint/eslint.domainMunging.mjs).
 
 import type { HealSourceView, HealingView } from './combat'
 

@@ -18,7 +18,7 @@
 //   2. factoring     complexity / max-depth / max-lines / max-lines-per-function
 //                    / max-params. Thresholds are MEASURED, not guessed — see
 //                    the distribution table below.
-//   3. the ratchet   eslint.ratchet.mjs, a generated per-file rule-off block
+//   3. the ratchet   config/eslint/eslint.ratchet.mjs, a generated per-file rule-off block
 //                    listing exactly today's violations so `npm run lint` is
 //                    green with zero source changes. IT ONLY SHRINKS.
 //
@@ -147,7 +147,7 @@
 // ---------------------------------------------------------------------------
 // THE RATCHET CONTRACT
 // ---------------------------------------------------------------------------
-//   * eslint.ratchet.mjs is GENERATED (`npm run lint:ratchet`) and lists, per
+//   * config/eslint/eslint.ratchet.mjs is GENERATED (`npm run lint:ratchet`) and lists, per
 //     file, exactly the rules that file violates today.
 //   * IT ONLY EVER SHRINKS. A refactor wave deletes the entries it fixed and
 //     re-runs `npm run lint` (NOT `lint:ratchet`) to prove they are gone.
@@ -162,8 +162,8 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
-import { ratchet } from './eslint.ratchet.mjs'
-import { domainMungingPlugin } from './eslint.domainMunging.mjs'
+import { ratchet } from './config/eslint/eslint.ratchet.mjs'
+import { domainMungingPlugin } from './config/eslint/eslint.domainMunging.mjs'
 
 /** Files this config never looks at: build output, vendored data, binaries. */
 const IGNORES = [
@@ -199,7 +199,7 @@ const IGNORES = [
   'scripts/_*',
   // Generated/scraped datasets and the ratchet itself.
   '**/*.json',
-  'eslint.ratchet.mjs',
+  'config/eslint/eslint.ratchet.mjs',
   // THE WIRE CONTRACT'S TYPESCRIPT HALF (JOS-464), written by `npm run gen:protocol` from
   // protocol/schema and pinned byte-for-byte by tests/protocolSchema.test.mts. A file nobody
   // edits cannot carry lint debt, and the alternative — ratchet
@@ -327,8 +327,9 @@ export default tseslint.config(
   // The renderer never filters, sorts or aggregates domain data; views arrive render-ready. The
   // whole argument — what counts as domain data, why the test is on the element TYPE, why `.slice`
   // is deliberately not flagged, and why exemptions are inline-with-a-reason rather than a
-  // per-file register — lives in the header of `eslint.domainMunging.mjs`. Read it before touching
-  // any of this. Renderer only, because it is a statement about which SIDE of the boundary derives.
+  // per-file register — lives in the header of `config/eslint/eslint.domainMunging.mjs`. Read it
+  // before touching any of this. Renderer only, because it is a statement about which SIDE of the
+  // boundary derives.
   {
     files: ['src/renderer/**/*.{ts,tsx}'],
     plugins: { eqc: domainMungingPlugin },

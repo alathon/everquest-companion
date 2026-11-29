@@ -437,7 +437,7 @@ threshold. The short version:
   re-runs ESLint with the rules pinned to `max: 0` and prints the
   distribution + a threshold sweep; each threshold sits between p95 and p99
   of the real tree. Never change one without re-running it.
-- **THE RATCHET ONLY SHRINKS.** `eslint.ratchet.mjs` is a GENERATED per-file
+- **THE RATCHET ONLY SHRINKS.** `config/eslint/eslint.ratchet.mjs` is a GENERATED per-file
   rule-off block listing exactly today's violations, so lint is green with zero
   source changes. It is a debt register, not a permission slip. A wave DELETES the
   entries it fixed and re-runs `npm run lint` to prove the deletion was earned.
@@ -452,7 +452,7 @@ threshold. The short version:
   then `-- --write` in the same commit). Counting rules in
   `scripts/rustFactoring.mts`; runs in CI's engine job. The burn-down is
   JOS-525.
-- **Refactor-wave law.** `lint-worklist.md` (generated beside the ratchet)
+- **Refactor-wave law.** `config/eslint/lint-worklist.md` (generated beside the ratchet)
   partitions the inventory into five disjoint waves so agents run in
   parallel on non-overlapping files. Every wave is **BEHAVIOR-PRESERVING
   ONLY**: no fixes, no "while I was in here". Full `npm run typecheck` +
@@ -477,14 +477,14 @@ EverQuest client ──appends──► log file ──► ENGINE (engine/crates
      rendererBroker.ts (byte relay: a renderer gets its OWN connection; main never parses a frame)
    Renderers ─── useView(descriptor) ─────────┘   loading / error / reconnecting states;
                                                   NEVER re-sorts or re-filters what arrives
-                                                  (ruling 4, enforced by eslint.domainMunging.mjs)
+                                                  (ruling 4, enforced by config/eslint/eslint.domainMunging.mjs)
 ```
 
 Two boundary laws hold this up, and both FAIL THE BUILD rather than relying on memory:
 
 - **the engine's own budgets** — `engine/crates/engined/tests/budget.rs`, `npm run budget:ci` in CI
   on every push, `npm run budget:g3` at the release cut;
-- **the renderer never munges domain data** — `eslint.domainMunging.mjs`, scoped to
+- **the renderer never munges domain data** — `config/eslint/eslint.domainMunging.mjs`, scoped to
   `src/renderer/**`, exemptions inline and reasoned, count only ever shrinks
   (`tests/domainMunging.test.mts`).
 
@@ -1539,7 +1539,7 @@ the full per-lane evidence lives in docs/agents-archive.md.
   who can publish a release here can ship a silent, per-user, no-UAC update to
   every install. Azure signing closes this (`verifyUpdateCodeSignature` turns
   on for signed Windows builds); until then, tag/release access is the control.
-  See `SECURITY.md`, which states this plainly to users.
+  See `.github/SECURITY.md`, which states this plainly to users.
 ### Installer architecture
 
 - Build chain: `npm run dist` = `electron-vite build` → electron-builder

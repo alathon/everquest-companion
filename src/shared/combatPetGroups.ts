@@ -8,7 +8,8 @@
 // damage between sources, so every number a row shows is the number that source already had.
 //
 // IN SHARED, NOT THE RENDERER, because pairing and ranking is list derivation over domain rows, which
-// the renderer may not do (eslint.domainMunging.mjs). The renderer maps the finished rows to pixels.
+// the renderer may not do (config/eslint/eslint.domainMunging.mjs). The renderer maps the finished
+// rows to pixels.
 
 import type { SourceView } from './combat'
 

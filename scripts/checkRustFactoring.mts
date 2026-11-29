@@ -3,10 +3,10 @@
  *
  * The TypeScript half of this tree has had hard factoring limits since 2026-08-03 — complexity 12,
  * 400 code lines per file, 100 per function — enforced by ESLint and frozen at today's debt by
- * `eslint.ratchet.mjs`. The engine had nothing playing that role: stock clippy has no lint that can
- * express a FILE length, and every lint that comes close is allow-by-default with an in-source
- * `#[allow]` as its only escape hatch. So the gate is this script, and the debt register is
- * `engine/factoring-baseline.json`.
+ * `config/eslint/eslint.ratchet.mjs`. The engine had nothing playing that role: stock clippy has
+ * no lint that can express a FILE length, and every lint that comes close is allow-by-default with
+ * an in-source `#[allow]` as its only escape hatch. So the gate is this script, and the debt
+ * register is `engine/factoring-baseline.json`.
  *
  * SAME NUMBERS, SAME COUNTING. The bars are `eslint.config.mjs`'s FACTORING_RULES verbatim — read
  * that header for why each one is what it is. How they are counted on Rust is documented in

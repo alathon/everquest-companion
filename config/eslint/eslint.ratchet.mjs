@@ -1,5 +1,5 @@
 // ============================================================================
-// eslint.ratchet.mjs — GENERATED. Do not hand-edit to make a build green.
+// config/eslint/eslint.ratchet.mjs — GENERATED. Do not hand-edit to make a build green.
 // ============================================================================
 //
 // THE RATCHET ONLY SHRINKS.
@@ -17,7 +17,7 @@
 //     silently widens the ratchet and defeats the entire design. Regenerate only
 //     to seed it, or to re-baseline after a deliberate rule-set change.
 //   * `EQ_LINT_NO_RATCHET=1 npx eslint .` shows the true, un-suppressed state.
-//   * The worklist for the refactor waves is lint-worklist.md, generated beside
+//   * The worklist for the refactor waves is config/eslint/lint-worklist.md, generated beside
 //     this file from the same run.
 //
 // Baseline: 0 files, 0 file×rule entries, 0 suppressed violations.

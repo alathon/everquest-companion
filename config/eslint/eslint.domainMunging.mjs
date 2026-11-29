@@ -1,5 +1,5 @@
 // ============================================================================
-// eslint.domainMunging.mjs — OWNER RULING 4, AS A RULE THAT FAILS THE BUILD.
+// config/eslint/eslint.domainMunging.mjs — OWNER RULING 4, AS A RULE THAT FAILS THE BUILD.
 // ============================================================================
 //
 // Ruling 4 (docs/plans/data-server.md, 2026-08-24), verbatim:
@@ -67,12 +67,12 @@
 //
 //     // eslint-disable-next-line eqc/no-domain-munging -- JOS-NNN: <why>
 //
-// A file-level register (the shape `eslint.ratchet.mjs` uses for the factoring rules) was the
-// obvious move and is deliberately not what this is. The ratchet answers "this FILE is too big",
-// which is a fact about a file; this rule answers "this EXPRESSION re-derives served data", which
-// is a fact about one line and has a different answer on the next line down. An exemption that
-// covered a whole file would silently cover the next violation somebody added to it — which is the
-// one thing a boundary law must never do.
+// A file-level register (the shape `config/eslint/eslint.ratchet.mjs` uses for the factoring
+// rules) was the obvious move and is deliberately not what this is. The ratchet answers "this FILE
+// is too big", which is a fact about a file; this rule answers "this EXPRESSION re-derives served
+// data", which is a fact about one line and has a different answer on the next line down. An
+// exemption that covered a whole file would silently cover the next violation somebody added to it
+// — which is the one thing a boundary law must never do.
 //
 // ZERO SILENT EXEMPTIONS is enforced mechanically twice over: `reportUnusedDisableDirectives` is
 // already `error` in the flat config, so an exemption that stops being needed fails the build; and

@@ -27,12 +27,13 @@
   tools (the Restart app button, the triage tab) are absent, as in an installer.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\start_companion.ps1
+  powershell -ExecutionPolicy Bypass -File .\scripts\start_companion.ps1
 #>
 param([switch]$NoWatch, [switch]$Prod)
 
 $ErrorActionPreference = 'Stop'
-$repo = $PSScriptRoot
+# The script lives in scripts/; the repo root is one folder up, and every npm command runs there.
+$repo = Split-Path $PSScriptRoot -Parent
 Set-Location $repo
 
 function Get-NodeMajor([string]$exe) {

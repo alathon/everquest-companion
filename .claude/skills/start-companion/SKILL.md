@@ -5,11 +5,12 @@ description: Start the EQ Companion dev app from this clone for the owner to tes
 
 # Start the dev app
 
-`start_companion.ps1` at the repo root does the whole launch: finds Node 24, refuses if this
-clone's Electron is already running, installs missing `node_modules`, rebuilds the release
-engine when `engine/` sources are newer than `engined.exe`, clears `ELECTRON_RUN_AS_NODE`,
-clears the vite pre-bundle and the dev Electron caches, then runs `npm run dev`. A person runs
-it with `powershell -ExecutionPolicy Bypass -File .\start_companion.ps1`.
+`scripts/start_companion.ps1` does the whole launch, at the repo root (one folder up from the
+script) whatever folder it is started from: finds Node 24, refuses if this clone's Electron is
+already running, installs missing `node_modules`, rebuilds the release engine when `engine/`
+sources are newer than `engined.exe`, clears `ELECTRON_RUN_AS_NODE`, clears the vite pre-bundle
+and the dev Electron caches, then runs `npm run dev`. A person runs it from the repo root with
+`powershell -ExecutionPolicy Bypass -File .\scripts\start_companion.ps1`.
 
 ## The procedure
 
@@ -49,7 +50,7 @@ it with `powershell -ExecutionPolicy Bypass -File .\start_companion.ps1`.
    output to a log in the session scratchpad:
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File C:\git\everquest-companion\start_companion.ps1 *> "<scratchpad>\dev.log"
+   powershell -NoProfile -ExecutionPolicy Bypass -File C:\git\everquest-companion\scripts\start_companion.ps1 *> "<scratchpad>\dev.log"
    ```
 
 4. **Wait for the engine**, not just the window: poll the log until a line matches

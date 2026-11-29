@@ -158,8 +158,8 @@ function rowOf(id: string, tally: Tally, spanMs: number): SurfaceCommits {
  * keeps the order from flickering between two equally busy surfaces at 1 Hz).
  *
  * SORTING HERE IS NOT DOMAIN MUNGING: these rows are the renderer's measurements OF ITSELF, not
- * served rows — the distinction `eslint.domainMunging.mjs` draws by element-type declaration site,
- * and this type is declared right here.
+ * served rows — the distinction `config/eslint/eslint.domainMunging.mjs` draws by element-type
+ * declaration site, and this type is declared right here.
  */
 export function summarizeCommits(
   ring: CommitRing,
