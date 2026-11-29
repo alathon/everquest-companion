@@ -307,3 +307,16 @@ Answered by the owner on 2026-11-28 (quoted word for word).
 - Q7 (new, from item 7's defaults taken): may the base game be unticked (now locked on)? Should an
   untick beat the player's own log (now the log wins)? Should Velious be listed, disabled, before
   it has a date (now hidden)?
+  - Answers (owner, 2026-11-28, relayed):
+    - Untick the base game: "no, that makes no sense to untick the base game, but, maybe? maybe they
+      want to look at only kunark gear?" The base game stays locked on. An "only Kunark gear" filter
+      is an IDEA, not built: it needs the owner's go first.
+    - An untick against the log: "well i was thinking about it more from they are doing research, but
+      yeah, maybe have a WARNING or RED ! somewhere to indicate to them HEY, uh, this doesn't make
+      sense!" The log keeps winning; a red "!" says so when a box contradicts the log.
+    - Velious before a date: "if it hasn't been mentioned by the vendor yet maybe put it in a section
+      (unannounced?) that they can still toggle/play with. However, each page that has 'current era'
+      should be defined from this setting. Maybe that's where the red ! warning goes?" An
+      Unannounced section, off by default, that can be ticked for research; the red "!" shows beside
+      every "current era" display when the setting disagrees with the dates or the log.
+    - Building on branch `expansions-era-2`.
