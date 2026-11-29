@@ -19,6 +19,16 @@ it with `powershell -ExecutionPolicy Bypass -File .\start_companion.ps1`.
    TEST.exe` first; if it is up, do not launch and never close it: say so and ask the owner to quit
    it (tray Quit) or to say when. The settings copy in step 2 can still be done while it runs.
 
+0b. **Loot to the wiki is OFF in dev before every launch** (owner, 2026-11-28: "we need to always
+   disable the WIKI upload in dev first before I can let you run the dev app version"). Uploads
+   happen only from the installed build, so the wiki gets one correct stream. Before launching,
+   read `%APPDATA%\everquest-companion-dev\wiki-observations.json` and check that `enabled` is
+   `false`. If it is `true`, set `enabled` to `false` with the dev app closed. Change nothing else
+   in that file. Never print `passwordEnc`. If the file is missing, nothing is sent. Never copy
+   `wiki-observations.json` from prod to dev: step 2's list leaves it out on purpose. Tell the
+   owner it was checked ("Loot to the wiki is off in dev") when you say the app is up. If the dev
+   app is ever switched to "Send in the background" while it runs, stop and tell the owner.
+
 1. **Nothing is mid-merge in this clone.** `npm run dev` is `--watch`: a change under `src/main`
    relaunches Electron, so a merge or checkout here while it runs crashes the app on the owner.
    Finish merges first, or pass `-NoWatch`.
