@@ -35,6 +35,12 @@ export interface TrackedPin {
   z?: number
 }
 
+/** A spawn point as a tracked pin: its place, and its height when the page stated one (the
+ *  /waypoint copy's; a share like `60%` is the pane's business, not the track list's). */
+export function trackedPin(p: TrackedPin): TrackedPin {
+  return p.z === undefined ? { x: p.x, y: p.y } : { x: p.x, y: p.y, z: p.z }
+}
+
 /** A tracked mob or map label in one zone. `id` is the pane row's id, unique within the zone. */
 export interface TrackedPoint {
   zone: string

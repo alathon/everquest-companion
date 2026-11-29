@@ -2,34 +2,50 @@
 //
 // Every copy on the tab goes through `useWaypointCopy`: a pane row's copy button, a double-click
 // on a pin, and a double-click anywhere else on the map. The notice states the exact line on the
-// clipboard, so a user pasting it into the game knows what they are about to type.
+// clipboard, so a user pasting it into the game knows what they are about to type, and says where
+// its height came from when the spot stated none, or that it is unknown (waypoint.ts `zNote`; owner,
+// 2026-11-28: the height goes in whenever it is known, never estimated).
 
-import { useCallback, useState, type JSX } from 'react'
+import { useCallback, useRef, useState, type JSX } from 'react'
 import { Alert, Snackbar } from '@mui/material'
+import type { GapsSnap } from '@shared/gaps'
 import { copyText } from '../../lib/clipboard'
-import { waypointCommand } from './waypoint'
+import { resolveWaypoint, zNote, type CopySpot } from './waypoint'
 
 interface Copied {
   ok: boolean
   text: string
   at: number
+  /** The notice says something about the height: held longer, it is more to read. */
+  long?: boolean
 }
 
 export interface WaypointCopy {
-  /** Copy the waypoint for a map position; `what` names it in the notice. */
-  copy: (p: { x: number; y: number; z?: number }, what?: string) => void
+  /** Copy the waypoint for a map position; `what` names it in the notice. `mob` on the spot names
+   *  the mob it is a spawn point of, so the player's own /loc beside it can give the height. */
+  copy: (p: CopySpot, what?: string) => void
   notice: Copied | null
   dismiss: () => void
 }
 
-export function useWaypointCopy(): WaypointCopy {
+// `'gaps'` is GAPS_MODULE_ID, written out so the Maps chunk does not take shared/gaps.ts's values.
+const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eq.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
+
+/** `stem`: the zone on screen, read at the click (the player's /loc beside a mob is kept per zone). */
+export function useWaypointCopy(stem: string | null): WaypointCopy {
   const [notice, setNotice] = useState<Copied | null>(null)
-  const copy = useCallback((p: { x: number; y: number; z?: number }, what?: string) => {
-    const line = waypointCommand(p)
-    void copyText(line).then((ok) => {
-      const text = ok ? `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.` : 'Could not reach the clipboard.'
-      setNotice({ ok, text, at: Date.now() })
-    })
+  const zone = useRef(stem)
+  zone.current = stem
+  const copy = useCallback((p: CopySpot, what?: string) => {
+    void resolveWaypoint(p, zone.current, readMobLocs).then(({ line, pick }) =>
+      copyText(line).then((ok) => {
+        const note = zNote(pick.from)
+        const text = ok
+          ? `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.${note === null ? '' : ` ${note}`}`
+          : 'Could not reach the clipboard.'
+        setNotice({ ok, text, at: Date.now(), long: ok && note !== null })
+      })
+    )
   }, [])
   const dismiss = useCallback(() => {
     setNotice(null)
@@ -42,7 +58,7 @@ export function WaypointNotice({ notice, onClose }: { notice: Copied | null; onC
     <Snackbar
       key={notice?.at}
       open={notice != null}
-      autoHideDuration={3000}
+      autoHideDuration={notice?.long === true ? 6000 : 3000}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
     >

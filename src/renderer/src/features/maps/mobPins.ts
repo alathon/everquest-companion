@@ -64,6 +64,8 @@ const NO_WISHES: ReadonlySet<string> = new Set()
 export interface MobPin {
   x: number
   y: number
+  /** The height the page stated (`/loc`'s third number), when it stated one: the /waypoint copy's. */
+  z?: number
   /** The share the page stated for this point (`60% @ …`), when it stated one. */
   pct?: number
 }
@@ -109,7 +111,7 @@ export type MapPaneRow = MobPaneRow | LabelPaneRow
 export function mobPins(entry: MobEntry): MobPin[] {
   return (entry.loc ?? []).map((l) => {
     const p = mapFromLoc({ ns: l.ns, ew: l.ew, z: l.z ?? 0 })
-    return { x: p.x, y: p.y, ...(l.pct === undefined ? {} : { pct: l.pct }) }
+    return { x: p.x, y: p.y, ...(l.z === undefined ? {} : { z: p.z }), ...(l.pct === undefined ? {} : { pct: l.pct }) }
   })
 }
 

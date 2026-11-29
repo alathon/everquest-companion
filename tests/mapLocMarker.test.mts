@@ -239,14 +239,14 @@ test('JOS-98 a /loc typed at the NORTH exit draws above one typed at the SOUTH e
 // ---- 5. what the chip states ---------------------------------------------------------------
 
 test('formatLoc states the reading back in the game’s own words and order', () => {
-  assert.equal(formatLoc({ ns: -192.19, ew: -129.81, z: 3.26 }), '-192.19, -129.81, 3.26')
+  assert.equal(formatLoc({ ns: -192.19, ew: -129.81, z: 3.26 }), '(-192.19, -129.81, 3.26)')
   // Two decimals, like /loc itself, and no trailing zeros on a whole number.
-  assert.equal(formatLoc({ ns: 613, ew: 51, z: 0 }), '613, 51, 0')
-  assert.equal(formatLoc({ ns: 1.006, ew: -2.9999, z: 0.1 }), '1.01, -3, 0.1')
+  assert.equal(formatLoc({ ns: 613, ew: 51, z: 0 }), '(613, 51, 0)')
+  assert.equal(formatLoc({ ns: 1.006, ew: -2.9999, z: 0.1 }), '(1.01, -3, 0.1)')
   // Rounding is binary-honest and is not papered over: 1.005 is stored a hair BELOW the midpoint,
   // so it rounds down, exactly as `toFixed(2)` would. This is a display of a number the user typed
   // to two places anyway — the STORED value is untouched, which is what the round trip below pins.
-  assert.equal(formatLoc({ ns: 1.005, ew: 0, z: 0 }), '1, 0, 0')
+  assert.equal(formatLoc({ ns: 1.005, ew: 0, z: 0 }), '(1, 0, 0)')
 })
 
 test('what the chip states round-trips back through the parser', () => {

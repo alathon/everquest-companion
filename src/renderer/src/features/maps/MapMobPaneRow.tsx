@@ -15,7 +15,8 @@ import BookmarkIcon from '@mui/icons-material/Bookmark'
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
 import AlarmIcon from '@mui/icons-material/Alarm'
 import AlarmAddIcon from '@mui/icons-material/AlarmAdd'
-import { rowTarget, type MapPaneRow } from './mobPins'
+import type { MapPaneRow } from './mobPins'
+import { coordText, type CopySpot } from './waypoint'
 import { TRACK_COLOR } from './mapTrack'
 // The app's one item-name link span (dotted underline, hand only when routed) — the same node the
 // gear table, the wish list and the plan draw, so a wished drop here reads and routes like theirs.
@@ -104,7 +105,7 @@ export interface RowActions {
   timed?: boolean
   onToggleTimer?: (row: MapPaneRow) => void
   onToggleTrack: (row: MapPaneRow) => void
-  onCopy: (p: { x: number; y: number; z?: number }, what?: string) => void
+  onCopy: (p: CopySpot, what?: string) => void
 }
 
 /** Add the mob to Timers (and track it), or take it off Timers. */
@@ -123,10 +124,13 @@ function trackTip(a: RowActions): string {
   return a.tracked ? 'Stop tracking' : 'Track: ring it on the map and show it on the Map pins overlay'
 }
 
-/** Where a row's copy goes: a label's own point with its elevation, a mob's first spawn point. */
-function copyTarget(row: MapPaneRow): { x: number; y: number; z?: number } | null {
+/** Where a row's copy goes: a label's own point with its elevation, a mob's first spawn point with
+ *  the height its page stated and its name (the player's own /loc beside it can give a height). */
+function copyTarget(row: MapPaneRow): CopySpot | null {
   if (row.kind === 'label') return { x: row.point.x, y: row.point.y, z: row.point.z }
-  return rowTarget(row)
+  const first = row.pins[0]
+  if (first === undefined) return null
+  return { x: first.x, y: first.y, ...(first.z === undefined ? {} : { z: first.z }), mob: row.name }
 }
 
 /** Wraps a row's button with its actions: copy /waypoint and track (map-waypoints) when the row
@@ -152,7 +156,7 @@ export function WithRowActions({
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex' }}>{children}</Box>
       <Stack direction="row" className="row-acts" sx={{ alignItems: 'center', flexShrink: 0, opacity: 0.45, pr: 0.5 }}>
           {target != null && (
-            <Tooltip title="Copy the /waypoint command for this spot">
+            <Tooltip title={`Copy the /waypoint command for this spot ${coordText(target)}`}>
               <IconButton size="small" data-testid="maps-pane-copy" onClick={() => { actions.onCopy(target, row.name) }}>
                 <ContentCopyIcon sx={{ fontSize: 14 }} />
               </IconButton>

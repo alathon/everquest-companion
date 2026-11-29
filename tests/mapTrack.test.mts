@@ -30,12 +30,12 @@ const TRANSAN: TrackedPoint = { zone: 'oasis', id: 'Transan', kind: 'mob', name:
 
 test('a waypoint reads in /loc order: the wiki states Transan at /loc (613, 51), map (-51, -613)', () => {
   // The landmark tests/mapLocMarker.test.mts pins: the wiki's /loc and Brewall's map label agree.
-  assert.equal(waypointCommand({ x: -51, y: -613 }), '/waypoint 613, 51')
+  assert.equal(waypointCommand({ x: -51, y: -613, z: 5 }), '/waypoint 613, 51, 5')
 })
 
-test('a waypoint rounds to whole numbers and writes elevation only when it is known', () => {
-  assert.equal(waypointCommand({ x: 10.6, y: -20.4 }), '/waypoint 20, -11')
+test('a waypoint rounds to whole numbers and writes elevation whenever it is known (tests/waypointZ.test.mts)', () => {
   assert.equal(waypointCommand({ x: 10, y: 20, z: 3.7 }), '/waypoint -20, -10, 4')
+  assert.equal(waypointCommand({ x: 10.6, y: -20.4 }), '/waypoint 20, -11')
   assert.equal(waypointCommand({ x: 0.2, y: -0.3 }), '/waypoint 0, 0')
 })
 

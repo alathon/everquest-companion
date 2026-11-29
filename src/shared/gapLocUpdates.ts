@@ -97,8 +97,11 @@ export function locUpdateRows(placed: readonly Placed[] | undefined, catalog: re
   return out
 }
 
-/** `(-791, 173), (10, -21)`: the points as the page's `|location` writes them (wikiPage.ts `locationText`). */
-export const locPointsText = (points: readonly number[][]): string => points.map((p) => `(${String(p[0])}, ${String(p[1])})`).join(', ')
+/** `(-791, 173, -12), (10, -21, 3)`: the points shown to the player, height included, `?` for none (owner,
+ *  2026-11-28: coordinates shown "(x, y, z)" in brackets). Display only: the page's `|location` takes
+ *  two numbers (wikiPage.ts `locationText`). */
+export const locPointsText = (points: readonly number[][]): string =>
+  points.map((p) => `(${String(p[0])}, ${String(p[1])}, ${p.length > 2 && Number.isFinite(p[2]) ? String(p[2]) : '?'})`).join(', ')
 
 /** Why the row is an update, in the chip's words. */
 export function locUpdateWhy(u: LocUpdate): string {

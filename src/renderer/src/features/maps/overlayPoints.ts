@@ -17,6 +17,8 @@ export interface CatalogPin {
   name: string
   x: number
   y: number
+  /** The height the page stated, when it stated one (the /waypoint copy's). */
+  z?: number
 }
 
 /** This zone's named mobs with a stated position, the same rows the Maps tab pins. */
@@ -24,7 +26,9 @@ export function zoneMobPins(stem: string | null, catalog: MobEntry[]): CatalogPi
   if (stem == null) return []
   const name = ZONES.find((z) => z.short === stem)?.name
   if (name === undefined) return []
-  return mobRows(name, catalog).flatMap((r) => r.pins.map((p, i) => ({ key: `${r.id}#${String(i)}`, name: r.name, x: p.x, y: p.y })))
+  return mobRows(name, catalog).flatMap((r) =>
+    r.pins.map((p, i) => ({ key: `${r.id}#${String(i)}`, name: r.name, x: p.x, y: p.y, ...(p.z === undefined ? {} : { z: p.z }) }))
+  )
 }
 
 /** The respawn clocks the catalog can place in this zone, as the red timer pins; `here` as
