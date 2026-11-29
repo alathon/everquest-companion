@@ -1,4 +1,4 @@
-// main/ipc/zoneLoot.ts — the Zone & loot overlay's three asks (owner, 2026-11-28): one zone's pack,
+// main/ipc/zoneLoot.ts — the Zone & loot overlay's three asks (owner, 2026-11-28): one zone's pack (its rare spawns marked),
 // and the active character's wish list read and toggled from the overlay's heart. The wish list is
 // the Gear area's own document (storePlans.ts); a change made here is announced to every window,
 // so the main window's list and the overlay's hearts never disagree.
@@ -14,6 +14,9 @@ import { activeCharId } from '../session'
 import { getWishlist, setWishlist } from '../storePlans'
 import { getOverlayWindow, sendToMain } from '../windows'
 import { zoneLootPack } from '../zoneLootPack'
+import { savedDir } from '../gapsCharacters'
+import { savedRareCons } from '../rareSpawnCons'
+import { withRareSpawns } from '../../shared/zoneLootRare'
 
 /** Every key a wished item answers to: its own key and its name's, so a drop finds it either way. */
 export function wishKeysOf(list: WishList): string[] {
@@ -50,7 +53,8 @@ function toggleWish(name: string): string[] {
 }
 
 export function registerZoneLootIpc(): void {
-  ipcMain.handle(IPC.zoneLootPack, (_e, zone: unknown) => zoneLootPack(typeof zone === 'string' ? zone.slice(0, 200) : ''))
+  // The pack is the committed data's; every character's saved "rare creature" cons mark its rare spawns (shared/zoneLootRare.ts).
+  ipcMain.handle(IPC.zoneLootPack, async (_e, zone: unknown) => withRareSpawns(zoneLootPack(typeof zone === 'string' ? zone.slice(0, 200) : ''), await savedRareCons(savedDir())))
   ipcMain.handle(IPC.zoneLootWishKeys, () => wishKeysOf(getWishlist(activeCharId())))
   ipcMain.handle(IPC.zoneLootWishToggle, (_e, name: unknown) => {
     if (typeof name !== 'string' || name.trim() === '' || name.length > 200) return wishKeysOf(getWishlist(activeCharId()))

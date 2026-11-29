@@ -11,7 +11,7 @@
 // The pack is main's (main/zoneLootPack.ts); what is shown of it is shared/zoneLootView.ts; the
 // rows are zoneLootRows.tsx. MUI-free, like every file in this bundle.
 
-import { type JSX, useEffect, useRef, useState } from 'react'
+import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { resolvedClasses, type ComboSnap } from '@shared/classCombo'
 import type { KillsSnap } from '@shared/kills'
 import { EMPTY_RESPAWN_SNAP, canonRespawnKey, type RespawnSnap } from '@shared/respawn'
@@ -20,6 +20,7 @@ import type { GapsSnap } from '@shared/gaps'
 import { zoneShortName } from '@shared/zones'
 import { normalizeZoneLootConfig, toggleHidden, toggleKey, type ZoneLootConfig, type ZoneLootFold, type ZoneLootMob, type ZoneLootPack } from '@shared/zoneLoot'
 import { lootCounts } from '@shared/zoneLootStats'
+import { ringRareCons, withRareSpawns } from '@shared/zoneLootRare'
 import { filterHitsDrop, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
@@ -305,8 +306,10 @@ export default function ZoneLootOverlay(): JSX.Element {
   const [filter, setFilter] = useState('')
   const who = useOverlayModule<CharacterSnap>('character', NO_CHARACTER)
   const zone = who.zone ?? ''
-  const pack = useZonePack(zone)
   const live = useLive(cfg)
+  // Main marks the saved cons' rare spawns; this session's own "rare creature" cons join from the consider list.
+  const served = useZonePack(zone)
+  const pack = useMemo(() => withRareSpawns(served, ringRareCons(live.consider)), [served, live.consider])
   const wish = useWishKeys()
   const lens = useTierLens(live.classes, cfg.stats)
   const interact = useZoneInteract(chrome)

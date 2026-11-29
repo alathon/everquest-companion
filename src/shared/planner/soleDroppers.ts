@@ -86,6 +86,9 @@ function onlyDropper(item: SoleDropItem, index: MobIndex): { id: string; spellin
   return { id: [...ids][0] ?? '', spelling }
 }
 
+/** Gear the rule counts: slotted, not plain, not crafted, in the game. */
+const counts = (item: SoleDropItem): boolean => item.slotted && item.plain !== true && !item.crafted && !item.gone
+
 /**
  * Every spelling (`mobKey`) of every mob that is the only dropper of at least one slotted, found,
  * uncrafted item. A mob the catalog has no page for counts by the item page's spelling alone.
@@ -94,7 +97,7 @@ export function soleDroppers(items: Iterable<SoleDropItem>, mobs: readonly SoleD
   const index = indexMobs(mobs)
   const out = new Set<string>()
   for (const item of items) {
-    if (!item.slotted || item.plain === true || item.crafted || item.gone) continue
+    if (!counts(item)) continue
     const sole = onlyDropper(item, index)
     if (sole === null) continue
     const mob = index.spellings.get(sole.id)

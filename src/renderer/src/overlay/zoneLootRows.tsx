@@ -248,6 +248,11 @@ function TitleRow({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
       <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: s.inHidden ? FAINT : NAME_TONE[m.section], fontWeight: m.section === 'raid' ? 600 : 400 }}>
         {m.name}
       </span>
+      {m.rareSpawn === true && (
+        <span data-testid="zone-loot-rare" title="Your /con called it a rare creature" style={{ fontSize: '0.8em', color: SECTION_TONE.rare, whiteSpace: 'nowrap', flexShrink: 0 }}>
+          rare
+        </span>
+      )}
       {s.tag && (
         <span data-testid="zone-loot-tag" style={{ fontSize: '0.8em', color: TAG_TONE[s.tag.tone], whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: tagBold ? 600 : 400 }}>
           {s.tag.text}

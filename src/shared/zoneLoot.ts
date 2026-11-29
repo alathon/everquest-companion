@@ -67,6 +67,8 @@ export interface ZoneLootMob {
   /** The catalog's first spawn spot. */
   loc?: MobLoc
   merchant?: boolean
+  /** A con of the player's called it "a rare creature" in this zone (shared/zoneLootRare.ts): shown in Rare / Named with a "rare" tag. */
+  rareSpawn?: true
   drops: ZoneLootDrop[]
 }
 
