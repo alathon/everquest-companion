@@ -116,9 +116,9 @@ const labelOf = (hit: string): readonly [string, string, Kind] | undefined => {
 
 /**
  * A line about the window, not the item: tabs, upgrade widgets, exaltation slots, placement.
- * `Tier` is the upgrade bar's label; a mote's `Item Max Tier: 8` is the item's own.
+ * `Tier` is the upgrade bar's label (OCR may read it `lier8`); a mote's `Item Max Tier: 8` is the item's own.
  */
-const NOT_ITEM = /\b(Exaltation|O\w{0,2}amentation|Unmodified|Modified|Merge|Place\s*Item|(?<!Max\s{0,3})Tier\s*\d+|(?<!Max\s{0,3})Tier|upgraded|placeable in|Description|Container\W+(?:OPEN|CLOSED))\b/i
+const NOT_ITEM = /\b(Exaltation|O\w{0,2}amentation|Unmodified|Modified|Merge|Place\s*Item|(?<!Max\s{0,3})[Tl]ier\s*\d+|(?<!Max\s{0,3})Tier|upgraded|placeable in|Description|Container\W+(?:OPEN|CLOSED))\b/i
 
 // ---- small readers ------------------------------------------------------------------------------
 

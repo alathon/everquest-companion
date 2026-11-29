@@ -374,3 +374,40 @@ test("SIGNET RING OF LORD EVERLING (THE OWNER'S, 2026-10-24): `Focus Effect` WIT
   assert.ok(page.includes('|focus_effect = Mana Preservation III'), page)
   assert.ok(page.includes('[[Category:Focus Items]]'), page)
 })
+
+// The owner's windows of 2026-11-28 (the upgrade maths' regression pair, tests/itemUpgrade.test.mts).
+test("TALISMAN OF KEJAAR KERRATH +10 (AUGMENTED) (THE OWNER'S, 2026-11-28): THREE REGENS AND THE UPGRADE'S SV VOID; THE +0 PAGE IS THE COMMITTED ONE", async () => {
+  const s = await read('talisman-of-kejaar-kerrath-10-augmented.png', textOnly)
+  assert.equal(s.read.name, 'Talisman of Kejaar Kerrath')
+  assert.equal(s.read.tier, 10)
+  assert.deepEqual(lines(s), [
+    'Lore Equipped, No Trade<br>',
+    'Slot: NECK<br>',
+    'HP Regen: +12  Mana Regen: +12  End Regen: +12<br>',
+    'SV VOID: +10<br>',
+    'Size: TINY WT: 0.1<br>',
+    'Class: ALL<br>',
+    'Race: ALL<br>'
+  ])
+  // Taken back to +0: the regens' 2 (the page's own), the Void the upgrade's, Weight left to the player.
+  assert.ok(s.read.baseStatsblock?.includes('HP Regen: +2  Mana Regen: +2  End Regen: +2<br>'), s.read.baseStatsblock)
+  assert.ok(!s.read.baseStatsblock.includes('VOID'), s.read.baseStatsblock)
+  // The Focus Exaltation slot holds Black Alloy Medallion: Mana Preservation II is not written as the item's.
+  assert.equal(s.read.focusEffect, undefined)
+  assert.ok(s.read.checks?.some((c) => c.startsWith('Focus effect Mana Preservation II not written') && c.includes('Black Alloy Medallion')), JSON.stringify(s.read.checks))
+})
+
+test("BLOODSTAR PENDANT +8 AT 43/256 (THE OWNER'S, 2026-11-28): THE TIER BAR OCR READS `lier8 43/256` STILL GIVES THE MERGE PROGRESS; THE +0 PAGE IS THE COMMITTED ONE", async () => {
+  const s = await read('bloodstar-pendant-8.png', textOnly)
+  assert.equal(s.read.name, 'Bloodstar Pendant')
+  assert.equal(s.read.tier, 8)
+  const got = lines(s)
+  for (const want of ['Slot: NECK<br>', 'AC: 13<br>', 'SV MAGIC: +13  SV FIRE: +13  SV COLD: +13  SV DISEASE: +13  SV POISON: +13  SV VOID: +8<br>', 'Size: TINY WT: 0.1<br>', 'Class: WAR CLR PAL RNG SHD DRU MNK BRD ROG NEC WIZ MAG ENC<br>']) {
+    assert.ok(got.includes(want), `${want} in ${JSON.stringify(got)}`)
+  }
+  assert.deepEqual(s.read.unread, [])
+  assert.ok(s.read.checks?.includes('Merge progress 43/256 from the Tier bar.'), JSON.stringify(s.read.checks))
+  const base = s.read.baseStatsblock ?? ''
+  for (const want of ['AC: 5<br>', 'SV MAGIC: +5  SV FIRE: +5  SV COLD: +5  SV DISEASE: +5  SV POISON: +5<br>']) assert.ok(base.includes(want), `${want} in ${base}`)
+  assert.ok(/STR: \+9 .*INT: \+9 .*CHA: \+9/.test(base) && !base.includes('VOID'), base)
+})

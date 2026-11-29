@@ -298,27 +298,38 @@ export function scaleWeight(base: number, state: ItemUpgradeState): number {
 /**
  * The upgrade grants a synthetic `SV VOID: +full` line to any upgraded item carrying at
  * least TWO distinct fields from this set. AC, HP, MP and END count (2026-10-28: Bloodsoaked
- * Gauntlets +1 states only AC, HP, Mana and End and the game shows `SV. Void: 1`). The wiki's
- * slider also counts the three regens; no window of ours shows that yet, so they stay out.
+ * Gauntlets +1 states only AC, HP, Mana and End and the game shows `SV. Void: 1`). The three
+ * regens count (2026-11-28: Talisman of Kejaar Kerrath +10 states only HP, Mana and End Regen 12
+ * and the game shows `SV. Void: 10`; the wiki's slider, rules rev 4, says the same).
+ * TWO is the slider's number and no window contradicts it, but none settles it either: every
+ * upgraded window read so far states three or more of these, or none (Wu's Fist +10).
  */
 const VOID_TRIGGER_KEYS = new Set([
   'AC', 'HP', 'MP', 'END',
   'STR', 'STA', 'INT', 'AGI', 'DEX', 'CHA', 'WIS',
-  'SV_FIRE', 'SV_COLD', 'SV_POISON', 'SV_MAGIC', 'SV_DISEASE'
+  'SV_FIRE', 'SV_COLD', 'SV_POISON', 'SV_MAGIC', 'SV_DISEASE',
+  'HP_REGEN', 'MANA_REGEN', 'END_REGEN'
 ])
+
+/** How many fields an upgraded item needs from `VOID_TRIGGER_KEYS` to gain the synthetic SV VOID. */
+const VOID_TRIGGER_MIN = 2
+
+/** Whether these RAW stat keys (`HP Regen`, `SV MAGIC`, `AC`) earn an upgrade the synthetic SV VOID. */
+export function voidTriggered(keys: Iterable<string>): boolean {
+  const seen = new Set<string>()
+  for (const key of keys) {
+    const k = normalizeStatKey(key)
+    if (VOID_TRIGGER_KEYS.has(k)) seen.add(k)
+  }
+  return seen.size >= VOID_TRIGGER_MIN
+}
 
 /** Whether an upgraded copy of this block gains the synthetic SV VOID line. */
 export function synthesizesVoidSave(block: ItemStatBlock, state: ItemUpgradeState): boolean {
   if (normalizeUpgradeState(state).full === 0) return false
   // An item that already states SV VOID keeps its own (scaled) line; we never draw a second.
   if (block.saves.some((s) => normalizeStatKey(s.key) === 'SV_VOID')) return false
-  const seen = new Set<string>()
-  if ((block.ac ?? 0) > 0) seen.add('AC')
-  for (const st of [...block.stats, ...block.saves]) {
-    const k = normalizeStatKey(st.key)
-    if (VOID_TRIGGER_KEYS.has(k)) seen.add(k)
-  }
-  return seen.size >= 2
+  return voidTriggered([...((block.ac ?? 0) > 0 ? ['AC'] : []), ...[...block.stats, ...block.saves].map((st) => st.key)])
 }
 
 // ---- stat-value text ------------------------------------------------------------

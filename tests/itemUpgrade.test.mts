@@ -413,3 +413,32 @@ test('BLOODSOAKED +1, PYROSILK +5, WINDSTRIKER +10: NO INNER ROUNDING, AC/HP/MAN
   assert.deepEqual(w.stats.find((s) => s.key === 'Accuracy'), { key: 'Accuracy', value: '+25%' })
   assert.equal(w.dmg, 90)
 })
+
+// ---- read off the game, 2026-11-28: the owner's Talisman +10 and Bloodstar +8 windows -------------
+// tests/fixtures/shots/talisman-of-kejaar-kerrath-10-augmented.png and bloodstar-pendant-8.png. The
+// base blocks are the committed pages' statsBlock, verbatim (items.json).
+
+test('TALISMAN OF KEJAAR KERRATH +10: THE THREE REGENS ARE ITS ONLY STATS, AND THE GAME DRAWS SV VOID 10 (REGENS QUALIFY)', () => {
+  const talisman = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: NECK\n\nHP Regen: 2 Mana Regen: 2 End Regen: 2 \n\nWT: 0.1 Size: TINY\n\nClass: ALL\n\nRace: ALL')
+  // Tier 10 / 10: SV. Void 10, HP Regen 12, Mana Regen 12, End Regen 12, Weight 0.1.
+  const s = scaleStatBlock(talisman, at(10))
+  assert.deepEqual(['HP REGEN', 'MANA REGEN', 'END REGEN', 'SV VOID'].map((k) => statOf(s, k)), ['12', '12', '12', '+10'])
+  assert.equal(s.ac, undefined)
+  assert.equal(s.weight, '0.1')
+  assert.equal(synthesizesVoidSave(talisman, at(1)), true)
+  assert.equal(synthesizesVoidSave(talisman, at(0)), false)
+})
+
+test('BLOODSTAR PENDANT +8 AT 43/256: EVERY NUMBER ON THE WINDOW', () => {
+  const pendant = parseStatsBlock(
+    'Lore Equipped, No Trade\n\nSlot: NECK\n\nAC: 5\n\nSTR: +9 INT: +9 WIS: +9 CHA: +9\n\n' +
+      'SV FIRE: +5 SV DISEASE: +5 SV COLD: +5 SV MAGIC: +5 SV POISON: +5\n\nSize: TINY WT: 0.1\n\n' +
+      'Class: WAR CLR PAL RNG SHD DRU MNK BRD ROG NEC WIZ MAG ENC\n\nRace: ALL'
+  )
+  // AC 13; Strength, Intelligence, Wisdom, Charisma 17; SV Magic, Fire, Cold, Disease, Poison 13; SV. Void 8; Weight 0.1.
+  const s = scaleStatBlock(pendant, at(8, 43))
+  assert.equal(s.ac, 13)
+  assert.deepEqual(['STR', 'INT', 'WIS', 'CHA'].map((k) => statOf(s, k)), ['+17', '+17', '+17', '+17'])
+  assert.deepEqual(['SV MAGIC', 'SV FIRE', 'SV COLD', 'SV DISEASE', 'SV POISON', 'SV VOID'].map((k) => statOf(s, k)), ['+13', '+13', '+13', '+13', '+13', '+8'])
+  assert.equal(s.weight, '0.1')
+})
