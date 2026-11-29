@@ -6,12 +6,14 @@
 // Guide text is another player's: it is drawn as plain text. A merchant or a zone becomes a link
 // only when the app's own tables hold that name (tradeskillLinks.tsx). The loc stays text; a
 // merchant the Maps tab pins gets "Show on map" after its line (`MerchantMapLink`), which opens
-// the map on the mob's own pin, never on the guide's numbers.
+// the map on the mob's own pin, never on the guide's numbers. The leveling guide's "Where to obtain
+// mats:" notes for the material follow as guide tips (`GuideTipLines`, owner 2026-11-28): beside
+// the wiki's drops and forage, never in their place; the chip's title names the guide.
 
 import { Fragment, type JSX } from 'react'
 import { Box, Chip, Typography } from '@mui/material'
 import { heldCount, type BookIngredient } from '@shared/tradeskillBook'
-import { GUIDE_TIP, type GuideSource } from '@shared/tradeskillGuide'
+import { GUIDE_TIP, guideTipTitle, tipsFor, type GuideSource } from '@shared/tradeskillGuide'
 import { depotTip, haveNow } from '@shared/tradeskillHistory'
 import { lastPaid, ppText } from '@shared/tradeskillMoney'
 import { needQty } from '@shared/tradeskillPicked'
@@ -40,6 +42,31 @@ export function SourceChip({ kind }: { kind: 'log' | 'guide' }): JSX.Element {
     <Tooltip title={GUIDE_TIP}>
       <Chip component="span" size="small" variant="outlined" label="guide" sx={CHIP_SX} data-testid="tradeskill-source-guide" />
     </Tooltip>
+  )
+}
+
+/** The chip that marks a line as a player's tip from the leveling guide; its title names the guide. A span: it sits inside a Typography. */
+export function GuideTipChip(): JSX.Element {
+  return (
+    <Tooltip title={guideTipTitle()}>
+      <Chip component="span" size="small" variant="outlined" color="info" label="guide tip" sx={CHIP_SX} data-testid="tradeskill-guide-tip-chip" />
+    </Tooltip>
+  )
+}
+
+/** The leveling guide's tips for a material, by its item key, each where the guide says to go. Nothing when it names the material in no tip. */
+export function GuideTipLines({ itemKey }: { itemKey: string }): JSX.Element | null {
+  const tips = tipsFor(useFacts().guides, itemKey)
+  if (tips.length === 0) return null
+  return (
+    <>
+      {tips.map((tip, i) => (
+        <Typography key={`${String(i)}:${tip.text}`} variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-material-tip">
+          <GuideTipChip />
+          {tip.where}
+        </Typography>
+      ))}
+    </>
   )
 }
 

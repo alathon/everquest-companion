@@ -603,6 +603,10 @@ export const IPC = {
   // committed item database. Returns TradeskillBookPayload (shared/tradeskillBook.ts). Built on
   // the first ask and kept; the renderer fetches it once per window.
   tradeskillBook: 'tradeskills:book',
+  // renderer -> main: an older pull of the two community guides (shared/guideVersions.ts), read
+  // only when a player picks it. Payload: (date: string), one of the book's `guideVersions`.
+  // Returns GuidePayload (shared/tradeskillGuide.ts), or null for a date main does not hold.
+  tradeskillGuideVersion: 'tradeskills:guideVersion',
   // renderer -> main: the Macros tab (fork #11; src/main/ipc/macros.ts). The app's own macro
   // library, `<userData>/macros.json`. Returns MacroLibrary (shared/macros/types.ts); a missing
   // file is an empty library.

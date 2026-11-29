@@ -16,6 +16,7 @@ import { IPC } from '../shared/ipc'
 import type { ItemKnowledge, MobKnowledge, SpellCatalog } from '../shared/types'
 import type { ItemMarks } from '../shared/itemKnowledge'
 import type { TradeskillBookPayload } from '../shared/tradeskillBook'
+import type { GuidePayload } from '../shared/tradeskillGuide'
 import type { MobResistCell, MobResistProfile, ResistAxis } from '../shared/resistTypes'
 import type { ResistPrefs } from '../shared/resistPrefs'
 import type { LevelUnlockData } from '../shared/levelUnlocks'
@@ -69,6 +70,8 @@ export const knowledgeBridge = {
   /** The Tradeskills section's recipe book: every wiki recipe and where its materials come from.
    *  Committed data, built once in main: fetch once and keep. */
   tradeskillBook: (): Promise<TradeskillBookPayload> => ipcRenderer.invoke(IPC.tradeskillBook),
+  /** An older pull of the two community guides, by its date (one of the book's `guideVersions`); null for one main does not hold. Read only when picked. */
+  tradeskillGuideVersion: (date: string): Promise<GuidePayload | null> => ipcRenderer.invoke(IPC.tradeskillGuideVersion, date),
   /**
    * Mob knowledge (Task #63): "what does this thing drop" — your own loot history + the local
    * quest catalog first, then a cached, politely-throttled wiki lookup. Never rejects.

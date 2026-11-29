@@ -26,7 +26,9 @@ import {
   guideMaterialsFor,
   locatedSource,
   recipeDrawsGuide,
+  recipeDrawsTip,
   recipeGuideCreditText,
+  tipCreditText,
   type GuideMaterialLine
 } from '@shared/tradeskillGuide'
 import { combinesHeld, heldKnown } from '@shared/tradeskillHeld'
@@ -40,7 +42,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { EraChip } from '../planner/PlannerChips'
 import { FactsProvider, useFacts, type BenchFacts } from './benchFacts'
 import { DEPTH_INDENT, GRID_SX, NAME_INDENT, NUMBER_SX, OPEN_COL, ROW_SX, WHERE_SX, nameCell } from './materialGrid'
-import { GuideSourceLine, Have, MATERIAL_LINE, PaidLine } from './MaterialWhere'
+import { GuideSourceLine, GuideTipLines, Have, MATERIAL_LINE, PaidLine } from './MaterialWhere'
 import { CanMakeChip, StateChip } from './RecipeTable'
 import { NoticeChip, RecipeYou } from './RecipeYou'
 import { ItemLabel, MobLink, ZoneList, useDoors } from './tradeskillLinks'
@@ -111,7 +113,7 @@ export function OpenToggle({ open, name, onToggle }: { open: boolean; name: stri
 
 /**
  * Where a material comes from: the wiki's words, drops and forage, the player's last purchase,
- * and the recipe guide's merchant. `own` is the guide's line for this very recipe, when the
+ * the recipe guide's merchant, and the leveling guide's tips. `own` is the guide's line for this very recipe, when the
  * materials themselves are the guide's; otherwise the guide's merchant for the item, if it has one.
  */
 export function WhereCell({ ingredient, own }: { ingredient: BookIngredient; own?: GuideMaterialLine }): JSX.Element {
@@ -125,6 +127,7 @@ export function WhereCell({ ingredient, own }: { ingredient: BookIngredient; own
       <ForageLine ingredient={ingredient} />
       <PaidLine ingredient={ingredient} />
       {guide !== null && <GuideSourceLine source={guide} />}
+      <GuideTipLines itemKey={ingredient.key} />
     </Box>
   )
 }
@@ -316,6 +319,7 @@ function PanelFoot({ recipe }: { recipe: BookRecipe }): JSX.Element {
   const dump = held.index === null ? null : { at: held.dumpedAt }
   const have = haveSourceText(held.dumpedAt === null ? null : formatDate(held.dumpedAt), logCountsInUse(craft, dump))
   const credited = useMemo(() => recipeDrawsGuide(index, guides, recipe), [index, guides, recipe])
+  const tipped = useMemo(() => recipeDrawsTip(index, guides, recipe), [index, guides, recipe])
   return (
     <>
       {have !== '' && (
@@ -326,6 +330,11 @@ function PanelFoot({ recipe }: { recipe: BookRecipe }): JSX.Element {
       {credited && (
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.25 }} data-testid="tradeskill-guide-credit">
           {recipeGuideCreditText()}
+        </Typography>
+      )}
+      {tipped && (
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.25 }} data-testid="tradeskill-tip-credit">
+          {tipCreditText()}
         </Typography>
       )}
       <GuideDifferences recipe={recipe} />

@@ -1,15 +1,21 @@
 // tradeskills/GuidePanel.tsx — "From the guides" on a workbench: the leveling guide's route for
 // the open tradeskill (which item to make across each stretch of skill, and what goes into it),
-// its notes and its alternates, with the player's level placed on the route.
+// its notes and its alternates, with the player's level placed on the route. The guide's "Where to
+// obtain mats:" notes (shared/guideTips.ts) sit under the line they name as a guide tip, and those
+// that name no line are listed as written under the ladder, headed Guide tips (owner, 2026-11-28).
+// Above it, the Guide version picker reads an older pull of the guides instead of the newest
+// (shared/guideVersions.ts; remembered per install, and every screen of the section follows it).
 //
 // The guide is another player's work. Its text is drawn as plain text, exactly as written; a name
 // becomes the standard item link only when it is a wiki item's own name (shared/tradeskillGuide.ts
 // `wikiNameOf`). The credit line is drawn under it.
 
 import { type JSX, useMemo } from 'react'
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Box, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material'
 import type { GuideMaterial } from '@shared/guideData'
+import { GUIDE_VERSION_LABEL, GUIDE_VERSION_TIP, guideVersionText } from '@shared/guideVersions'
 import {
+  GUIDE_TIPS_HEADING,
   LEVEL_UNPLACED_TEXT,
   guideItemRecipe,
   guideMaterialTail,
@@ -20,14 +26,20 @@ import {
   noRouteText,
   placedLadder,
   wikiNameOf,
+  type GuideTip,
+  type LadderTips,
   type PlacedStep,
   type StepState
 } from '@shared/tradeskillGuide'
+import { lineTips } from '@shared/guideTips'
 import { ROUTE_STEP_TIP } from '@shared/tradeskillRoute'
 import type { Tradeskill } from '@shared/tradeskills'
+import { Tooltip } from '../../lib/Tooltip'
 import { EraChip } from '../planner/PlannerChips'
 import { FactsProvider, useFacts, type BenchFacts } from './benchFacts'
+import { GuideTipChip } from './MaterialWhere'
 import { ItemLabel } from './tradeskillLinks'
+import { useGuideVersions } from './tradeskillData'
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
 
@@ -71,8 +83,39 @@ function GuideName({ name, bold }: { name: string; bold?: boolean }): JSX.Elemen
   )
 }
 
-/** A step's materials, one per line, each sub-combine's own materials indented under it. */
-function MaterialTree({ materials }: { materials: readonly GuideMaterial[] }): JSX.Element | null {
+/** The guide's tips for one line of the ladder, each where it says to go, under the line. */
+function TipLines({ tips }: { tips: readonly GuideTip[] }): JSX.Element | null {
+  if (tips.length === 0) return null
+  return (
+    <>
+      {tips.map((tip, i) => (
+        <Typography key={`${String(i)}:${tip.text}`} variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-guide-tip">
+          <GuideTipChip />
+          {tip.where}
+        </Typography>
+      ))}
+    </>
+  )
+}
+
+/** The tips that name no line of the ladder, as the guide wrote them. */
+function LooseTips({ tips }: { tips: readonly GuideTip[] }): JSX.Element | null {
+  if (tips.length === 0) return null
+  return (
+    <Box sx={{ mt: 1.5 }} data-testid="tradeskill-guide-tips">
+      <Typography variant="subtitle2">{GUIDE_TIPS_HEADING}</Typography>
+      {tips.map((tip, i) => (
+        <Typography key={`${String(i)}:${tip.text}`} variant="body2" sx={{ py: 0.25 }} data-testid="tradeskill-guide-loose-tip">
+          <GuideTipChip />
+          {tip.text}
+        </Typography>
+      ))}
+    </Box>
+  )
+}
+
+/** A step's materials, one per line, each sub-combine's own materials indented under it, with the guide's tips for each. */
+function MaterialTree({ materials, tips }: { materials: readonly GuideMaterial[]; tips: LadderTips }): JSX.Element | null {
   if (materials.length === 0) return null
   return (
     <Box sx={{ ml: 0.5, pl: 1.5, borderLeft: 1, borderColor: 'divider' }}>
@@ -85,7 +128,8 @@ function MaterialTree({ materials }: { materials: readonly GuideMaterial[] }): J
               {guideMaterialTail(material)}
             </Typography>
           </Stack>
-          <MaterialTree materials={material.materials ?? []} />
+          <TipLines tips={lineTips(tips, material.name)} />
+          <MaterialTree materials={material.materials ?? []} tips={tips} />
         </Box>
       ))}
     </Box>
@@ -95,9 +139,10 @@ function MaterialTree({ materials }: { materials: readonly GuideMaterial[] }): J
 interface StepOpen {
   tradeskill: Tradeskill
   onOpenRecipe: (id: string) => void
+  tips: LadderTips
 }
 
-function StepRow({ placed, tradeskill, onOpenRecipe }: StepOpen & { placed: PlacedStep }): JSX.Element {
+function StepRow({ placed, tradeskill, onOpenRecipe, tips }: StepOpen & { placed: PlacedStep }): JSX.Element {
   const { step, state, range } = placed
   const { guides, index } = useFacts()
   const recipe = guideStepRecipe(index, tradeskill, wikiNameOf(guides, step.item))
@@ -126,7 +171,8 @@ function StepRow({ placed, tradeskill, onOpenRecipe }: StepOpen & { placed: Plac
             </Typography>
           )}
         </Stack>
-        <MaterialTree materials={step.materials} />
+        <TipLines tips={lineTips(tips, step.item)} />
+        <MaterialTree materials={step.materials} tips={tips} />
       </Box>
     </Box>
   )
@@ -147,17 +193,51 @@ interface StepsProps extends StepOpen {
   level: number | null
 }
 
-function Steps({ steps, markerAt, level, tradeskill, onOpenRecipe }: StepsProps): JSX.Element {
+function Steps({ steps, markerAt, level, tradeskill, onOpenRecipe, tips }: StepsProps): JSX.Element {
   return (
     <Box>
       {steps.map((placed, i) => (
         <Box key={`${placed.range}:${placed.step.item}`}>
           {level !== null && markerAt === i && <LevelMarker level={level} />}
-          <StepRow placed={placed} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} />
+          <StepRow placed={placed} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} tips={tips} />
         </Box>
       ))}
       {level !== null && markerAt === steps.length && <LevelMarker level={level} />}
     </Box>
+  )
+}
+
+const NEWEST = 'newest'
+
+/** Which pull of the guides the section reads; nothing while the app holds only the newest. */
+function GuideVersionPicker(): JSX.Element | null {
+  const { newest, older, picked, pick } = useGuideVersions()
+  if (newest === undefined || older.length === 0) return null
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }} data-testid="tradeskill-guide-version">
+      <Tooltip title={GUIDE_VERSION_TIP}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {GUIDE_VERSION_LABEL}
+        </Typography>
+      </Tooltip>
+      <TextField
+        select
+        size="small"
+        value={picked ?? NEWEST}
+        onChange={(e) => {
+          pick(e.target.value === NEWEST ? null : e.target.value)
+        }}
+        slotProps={{ htmlInput: { 'aria-label': GUIDE_VERSION_LABEL, 'data-testid': 'tradeskill-guide-version-pick' } }}
+        sx={{ minWidth: 180 }}
+      >
+        <MenuItem value={NEWEST}>{guideVersionText(newest, true)}</MenuItem>
+        {older.map((date) => (
+          <MenuItem key={date} value={date}>
+            {guideVersionText(date, false)}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Stack>
   )
 }
 
@@ -173,14 +253,18 @@ export function GuidePanel({ tradeskill, level, facts, onOpenRecipe }: GuidePane
   const ladder = useMemo(() => placedLadder(facts.guides, tradeskill, level), [facts.guides, tradeskill, level])
   if (ladder === null) {
     return (
-      <Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }} data-testid="tradeskill-guide-empty">
-        {noRouteText(tradeskill)}
-      </Typography>
+      <Box>
+        <GuideVersionPicker />
+        <Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }} data-testid="tradeskill-guide-empty">
+          {noRouteText(tradeskill)}
+        </Typography>
+      </Box>
     )
   }
   return (
     <FactsProvider value={facts}>
       <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="tradeskill-guide">
+        <GuideVersionPicker />
         <Paper variant="outlined" sx={{ p: 1.5 }}>
           <Stack spacing={0.75}>
             {ladder.notes.map((note, i) => (
@@ -194,15 +278,16 @@ export function GuidePanel({ tradeskill, level, facts, onOpenRecipe }: GuidePane
               </Typography>
             )}
           </Stack>
-          <Steps steps={ladder.steps} markerAt={ladder.markerAt} level={level} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} />
+          <Steps steps={ladder.steps} markerAt={ladder.markerAt} level={level} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} tips={ladder.tips} />
           {ladder.alternates.length > 0 && (
             <Box sx={{ mt: 1.5 }} data-testid="tradeskill-guide-alternates">
               <Typography variant="subtitle2">Alternates</Typography>
-              <Steps steps={ladder.alternates} markerAt={null} level={null} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} />
+              <Steps steps={ladder.alternates} markerAt={null} level={null} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} tips={ladder.tips} />
             </Box>
           )}
+          <LooseTips tips={ladder.tips.loose} />
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }} data-testid="tradeskill-guide-credit">
-            {levelingCreditText()}
+            {levelingCreditText(ladder.tips.byLine.size > 0 || ladder.tips.loose.length > 0)}
           </Typography>
         </Paper>
       </Box>

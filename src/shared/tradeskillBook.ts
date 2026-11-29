@@ -70,6 +70,11 @@ export interface TradeskillBookPayload {
   materials: Record<string, BookMaterial>
   /** The two community guides as data (shared/tradeskillGuide.ts); absent reads as no guide. */
   guides?: GuidePayload
+  /**
+   * The dates of the older guide pulls main can serve (shared/guideVersions.ts), newest first;
+   * `guides` is the newest. Absent reads as none.
+   */
+  guideVersions?: string[]
   /** When the wiki data the recipes come from was scraped (items.json's own `scrapedAt`, ISO 8601); absent when not stated. */
   scrapedAt?: string
 }

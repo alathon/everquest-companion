@@ -14,7 +14,7 @@
 // N of the item is tradeskillPlanGather.ts. Components only map over what these return.
 
 import { recipeFacts, recipeOrder, subRecipes, type BookIndex, type BookIngredient, type BookRecipe } from './tradeskillBook'
-import { guideMaterialsFor, type GuideIndex, type GuideMaterialLine } from './tradeskillGuide'
+import { guideMaterialsFor, tipsFor, type GuideIndex, type GuideMaterialLine } from './tradeskillGuide'
 import { soldByMerchant } from './tradeskillMaterials'
 import { returnedOnSuccess } from './tradeskillMoney'
 
@@ -257,6 +257,20 @@ export function treeRecipes(root: PlanRecipe): BookRecipe[] {
   }
   walk(root)
   return [...out.values()]
+}
+
+/**
+ * Whether any line of the tree draws a leveling guide tip: the tree then carries that guide's
+ * credit. A line draws its sources (and so its tips) when it is a wiki item left as a leaf, or a
+ * made material the plan buys (ItemPlanTree.tsx `LeafWhere`, `MadeWhere`).
+ */
+export function treeDrawsTip(deps: PlanDeps, root: PlanRecipe): boolean {
+  if (deps.guides.tips.size === 0) return false
+  return root.materials.some((node) => {
+    const drawn = node.made === null ? node.linked : node.bought
+    if (drawn && tipsFor(deps.guides, node.key).length > 0) return true
+    return node.made !== null && treeDrawsTip(deps, node.made)
+  })
 }
 
 /** Whether any line of the tree is the recipe guide's: the tree then carries the guide's credit. */

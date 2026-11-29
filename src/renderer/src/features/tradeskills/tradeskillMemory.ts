@@ -5,7 +5,8 @@
 //   restart (localStorage)    the open workbench (absent: Home), the recipe table's switches
 //                             (Hide trivial, Can make now, Missing on the wiki), whether Home's
 //                             Foraging tile is opened to what was found, which not-in-log tiles
-//                             the player folded to Home's bottom line
+//                             the player folded to Home's bottom line, the guide version picked
+//                             (`eq.tradeskills.guideVersion`: an older pull's date; absent, the newest)
 //   session (sessionStorage)  the search text, the picked recipe and the open tab (recipes, your
 //                             route, your history, the guides), for the open workbench only (and
 //                             whether a link from another tab chose that recipe)
@@ -27,6 +28,7 @@ const WIKI_GAPS_KEY = 'eq.tradeskills.wikiGaps'
 const FORAGE_OPEN_KEY = 'eq.tradeskills.forageOpen'
 const HIDDEN_TILES_KEY = 'eq.tradeskills.hiddenTiles'
 const BENCH_KEY = 'eq.tradeskills.bench'
+const GUIDE_VERSION_KEY = 'eq.tradeskills.guideVersion'
 const MAX_SEARCH = 80
 
 /** The open workbench's tradeskill, or null for Home. */
@@ -47,6 +49,14 @@ export function useCanMakeOnly(): [boolean, (next: boolean) => void] {
 /** The recipe table's "Missing on the wiki" switch. */
 export function useWikiGapsOnly(): [boolean, (next: boolean) => void] {
   return useBoolPref(WIKI_GAPS_KEY, false)
+}
+
+/**
+ * The older guide pull picked, as stored: a date, or null for the newest. Read it through
+ * shared/guideVersions.ts `asGuideVersion`, which turns a pull the app no longer keeps into the newest.
+ */
+export function useGuideVersionPick(): [string | null, (next: string | null) => void] {
+  return useRawPref(GUIDE_VERSION_KEY)
 }
 
 /** Home's Foraging tile, opened to its items, session line and AA; closed until the reader opens it. */

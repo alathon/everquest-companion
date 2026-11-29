@@ -29,6 +29,7 @@ import {
   recipeOptionText,
   searchChoices,
   treeDrawsGuide,
+  treeDrawsTip,
   treeRecipes,
   type PlanDeps,
   type PlanNode
@@ -264,6 +265,18 @@ test('a material whose recipes list nothing is a leaf, and one that can be bough
   assert.ok(gather.leaves.some((l) => l.node.name === 'Pie Tin'))
   assert.equal(gather.made.some((m) => m.node.name === 'Pie Tin'), false)
   assert.equal(skillNeeds(buying, []).needs.find((n) => n.tradeskill === 'Blacksmithing')?.trivial, 18)
+})
+
+test("the plan carries the leveling guide's credit only when a line it draws sources for has a tip", () => {
+  const tip = (name: string): { name: string; where: string; text: string } => ({ name, where: `${name} place`, text: name })
+  const deps = { ...fixtureDeps(), guides: indexGuides({ ...GUIDES, tips: { Baking: [tip('fruit'), tip('pie tin')] } }) }
+  // Fruit is a leaf with a wiki page: its sources, tip included, are drawn.
+  assert.equal(treeDrawsTip(deps, planTree(deps, root(deps, 'pie'))), true)
+  const plain = { ...fixtureDeps(), guides: indexGuides({ ...GUIDES, tips: { Baking: [tip('pie tin')] } }) }
+  // A made material shows its recipe, not its sources, unless the plan buys it.
+  assert.equal(treeDrawsTip(plain, planTree(plain, root(plain, 'pie'))), false)
+  assert.equal(treeDrawsTip(plain, planTree(plain, root(plain, 'pie'), { paid: (key) => key === 'pie tin' })), true)
+  assert.equal(treeDrawsTip(fixtureDeps(), planTree(fixtureDeps(), root(fixtureDeps(), 'pie'))), false)
 })
 
 // ---- where you stand ---------------------------------------------------------------------------
