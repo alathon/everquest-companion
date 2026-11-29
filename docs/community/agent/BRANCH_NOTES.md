@@ -711,7 +711,64 @@ where one exists.
   2026-11-28 a zone-titled row's kill factions keep to its zone (a pair left out leaves the blocks blank,
   never `* None`), its rates use the row's own death tally (whole and one zone, else unrated), its coin is
   left out (no block; engine keys coin by name only), and the row's served drop tally is used only when
-  the row was named in one zone. Open: coin and kills per zone need the engine to key them by zone.
+  the row was named in one zone. The engine now keys them by zone too (next entry).
+- 2026-11-28: COIN, KILL FACTIONS AND KILLS PER ZONE (owner ruling E: "can't we map this when it drops
+  based on the zone I'm in and the mob was killed in?"). Built on branch gaps-zone-coin; NOT SEEN ON
+  SCREEN.
+  - Engine: `gaps_coin.rs` (each mob's range per zone), `gaps_trade.rs` (each pair's kills, amounts and
+    direction per zone, `Side`), `kills.rs` (`KillInfo.zones`, counts per zone) serve `zones` beside the
+    name's whole tally, keyed by the zone line as printed (tiers apart), only when a kill had a zone. A
+    kill before the log's first zone line is in no zone.
+  - Reader: `zoneTallies.ts` folds tiers through the caller's zone test (`mobLoot.ts inTitleZone`) and
+    joins zones for the archive and All characters (`mergeGaps.ts`, `mergeKills.ts`, `kills.ts killIndex`).
+    `mobLoot.ts ownCoin` (zone-titled: its zone's range, else no block), `ownFactions` (its zone's side,
+    at that side's amount; a pair from an older state still placed by its zone last seen), `killCounts`
+    (its zone's kills only when EVERY kill of the name has a zone, since the loot it rates is placed line
+    by line; else the row's death tally as before; own-kill proofs only when the row was named in one zone).
+  - Never a guess: a tally with no zone is not this zone's; nothing placed means no block, never "none".
+  - No version bump. The fields are optional and change no old field's meaning, so `KILLS_SHAPE_VERSION`
+    stays 5 (a bump would drop every archived kill from history until a refold) and `SEGMENT_VERSION`
+    stays 1. Archived segments gain zones at the next app update: `actions.ts refreshLackingHistories`
+    refolds every sealed segment whose `producedBy.engine` is another version. A segment with no archive
+    file keeps its zone-less tallies, which zone-titled pages leave out. The recorded la2/wl40 archive
+    fixtures carry no zones and were not re-recorded (their tests compare like with like).
+  - Kill factions' `zone` (last seen) is unchanged, so the Factions tab reads as before.
+- 2026-11-28: PAGE EXISTS, A FIELD IS EMPTY, THE LOG HAS IT (owner ruling F: "let's make sure any missing
+  data points we notify the user to get/gather"). Built on branch gaps-zone-coin; NOT SEEN ON SCREEN.
+  - BUILT: `gapLocUpdates.ts`. An NPC the log placed (`mobLocs`, a `/loc` beside a hail or con) whose one
+    page has no spawn point (`MobEntry.loc` absent) is an Update page row: Merchants for a MerchantPage,
+    Mobs for a named NPC (no `a`/`an`/`the`). One page only: the only page of the name, else the one whose
+    `|zone` is the `/loc`'s zone; a page that names zones must name that one. None for a name the engine
+    already serves a Mobs or Merchants row for (that row's Copy fills location too). Chip "Add location
+    to page"; Copy reads the page and merges (MobCopyDialog; a location holding words is handed back as a
+    line to paste). The row asks for nothing more (`stillNeeded` []) and is counted in the domain total,
+    so the caption reads `N missing · M to update`. TRAP: `withDescription` sent every Merchants update
+    row to the add text (built for a trader the wiki has as a mob, "switch its template"); a location row
+    is a MerchantPage already and takes the whole draft.
+  - ALREADY ROWS: respawn time (Respawns), a faction missing or misstated (Factions), a drop missing from
+    a mob page (Drops, which also says when the item's page lacks the mob).
+  - NOT BUILT, with what each needs:
+    - Mob level. The consider ring keeps 50 mobs and one level each; con labels per name are kept only for
+      rows (`gaps_details.rs`, `gaps_stock.rs`). Needs the engine to serve con levels for known NPCs (as
+      `mobLocs`); then a named NPC's empty `level` is the same row as location. Generic mobs need a range,
+      and one con is not one.
+    - A generic mob's location (`a kobold`): its points are wherever the player met one; the rule for a
+      roamer's spawn areas is the owner's to set.
+    - An item page's dropped-by: a Drops row exists only when the MOB page lacks the item. When the mob
+      page lists it and the item page does not, `itemMobs` (main's item corpus) already holds the item
+      page's mobs; a row would need its own Copy (the `dropsfrom` line for that page) and the owner's word
+      on which tab (Drops or Items).
+    - A faction block's `* None` on a page whose `|factions` is empty: needs the player's own killing
+      blows per known mob (kills are tallied by killer only on rows), and the 2026-10-23 rule that only
+      own blows prove none.
+    - A merchant's items sold: `gaps_stock.rs` serves stock only on Merchants rows (unknown merchants).
+      Needs it served for known merchants too, and player resells filtered (the stock mixes items the
+      player sold to it; the log cannot tell them apart today, which is why a new page's list says to
+      prune). Not clean yet.
+    - "Needs a look" (the log cannot fill it, the player could): e.g. a merchant page with no spawn point
+      that the player traded with or conned but never `/loc`ed beside. Needs a row kind with no Copy (no
+      Copy text could stand on its own) and the hint "/loc beside <name>, then hail it" in its chip; a UI
+      choice for the owner.
 - 2026-11-11: THE COPY READ IS KEPT HALF AN HOUR (owner: "we do not want to hit the wiki so much, we
   really need to avoid this as much as possible"): `mobLookup.ts readMobPage` answers the same row's
   later clicks from memory (`READ_KEEP_MS`; an offline answer is not kept), the dialog says the read's
