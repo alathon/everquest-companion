@@ -4504,6 +4504,18 @@ test that failed before the fix.
   small it doesn't even matter basically :)"). No-percent lines and the Dungeon Crawl reward count
   as zero; no line-count fallback; a ding with no stated percent credits no zone and is counted in
   `levelsUnstated` ("not enough data" in the log span line).
+- **The developer's route is GENERATED** (2026-11-29, branch `guide-dev-route-v2`):
+  `node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts --parity
+  engine/target/release/parity.exe --scratch <empty dir> <archives oldest first> <live log>` (one
+  character, no alts; the `_2` archive is a duplicate, skip it). It streams the logs into pieces of
+  6,000 XP lines (15,000 overflowed the 20,000 witness cap in group play; the script warns on any
+  drop), prepends each piece's opening zone line, folds each with `parity --snapshots` (needs an
+  E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
+  the whole ding and AA history and `window` = the piece's span, so a ding at a piece's edge is
+  measured once or not at all. Rows are summed; crawls from `playerCrawls`. The `about` carries the
+  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows.
+- The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
+  coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
   interval, timed from the interval start. The engine does not keep "You gained reward experience
   from the Dungeon Crawl!"; adding it (a progression or kills-side column with ts + zone, in

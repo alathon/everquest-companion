@@ -56,6 +56,9 @@ export interface GuideLogInput {
   nextClimb?: number
   /** per climb (`climbKey`), the reincarnations its penalty counts, where the player edited it */
   climbRanks?: Readonly<Record<string, number>>
+  /** Only dings whose whole stretch lies inside this span are measured: a log read in pieces
+   *  (scripts/community/dev-route.mts) must not count a ding at a piece's edge twice. */
+  window?: { from: number; to: number }
 }
 
 /** A climb's key: the reincarnation that started it, or `pre` for the time before the first. */
@@ -394,7 +397,11 @@ function levelRows(
   let unstated = 0
   const acc = new Map<string, [string, number, GuideMode, number, number]>()
   let measured = 0
+  const win = input.window
+  const inWindow = (t0: number, t1: number): boolean =>
+    win === undefined || (t1 >= win.from && t1 <= win.to && (t0 >= win.from || t0 === -Infinity))
   for (const { t0, ding } of measuredDings(input.dings, reinc)) {
+    if (!inWindow(t0, ding.ts)) continue
     const split = splitLevel(gatherShares({ snap: input.snap, w, timed, t0, t1: ding.ts }))
     if (split === null) unstated++
     // A level earned wholly elsewhere, or with no stated percent, ranks no zone (none is invented).

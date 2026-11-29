@@ -26,7 +26,7 @@ import GuideHeatmap from './GuideHeatmap'
 import GuideRangeDetail from './GuideRangeDetail'
 import GuideTokenCard from './GuideTokenCard'
 import GuideClimbs from './GuideClimbs'
-import { DEV_ROUTE } from './devRoute'
+import { DEV_ROUTE, DEV_ROUTE_SPAN } from './devRoute'
 import { shadePick } from './guideColors'
 import { useGuidePrefs } from './useGuidePrefs'
 import { useLogGuide } from './useLogGuide'
@@ -108,7 +108,7 @@ function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Elemen
   if (!mine) {
     return (
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        From the developer&apos;s own play (Aug-Nov 2026). Levels are at base rate: the reincarnation XP penalty and
+        From the developer&apos;s own play ({DEV_ROUTE_SPAN ?? 'Aug-Nov 2026'}), worked out by the same code as My log. Levels are at base rate: the reincarnation XP penalty and
         XP-event boosts are taken out.
       </Typography>
     )

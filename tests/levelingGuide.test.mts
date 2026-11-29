@@ -235,15 +235,18 @@ test('the developer route parses whole and names no character', () => {
   assert.equal(typeof (devRouteJson as { about?: unknown }).about, 'string')
 })
 
-test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, Plane of Hate', () => {
+// Regenerated 2026-11-29 by scripts/community/dev-route.mts with the app's own code (the owner's
+// route: "+4 DC New Seb to 10", Befallen 4, Kedge Keep; the top levels now Hate then Fear).
+test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, then Hate and Fear', () => {
   const { bands } = routeBands(dev.levels, 'A')
   const at = (ding: number): string => bands.find((b) => b.from < ding && ding <= b.to)?.zone ?? ''
-  assert.deepEqual([bands[0]?.from, bands[0]?.to, bands[0]?.zone], [1, 10, 'New Sebilis Expedition 4 (Refined)'])
+  assert.deepEqual([bands[0]?.to, bands[0]?.zone], [10, 'New Sebilis Expedition 4 (Refined)'])
   let befallen = 0
   for (let d = 11; d <= 26; d++) if (at(d) === 'Befallen 4 (Refined)') befallen++
   assert.ok(befallen >= 12, `Befallen 4 holds ${String(befallen)} of 16 levels in 10-26`)
   assert.ok(bands.some((b) => b.from === 26 && b.to === 46 && b.zone === 'Kedge Keep'))
-  for (let d = 47; d <= 50; d++) assert.equal(baseZoneName(at(d)), 'The Plane of Hate', `ding ${String(d)}`)
+  for (let d = 47; d <= 50; d++) assert.ok(['The Plane of Hate', 'The Plane of Fear'].includes(baseZoneName(at(d))), `ding ${String(d)}: ${at(d)}`)
+  assert.match((devRouteJson as { about: string }).about, /computed by the app's own Leveling guide code/)
 })
 
 test('the player picks the minimums: time in zone and levels gained', () => {
