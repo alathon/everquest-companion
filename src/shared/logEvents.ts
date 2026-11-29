@@ -144,8 +144,9 @@ export interface LevelEventE extends LogEventBase {
  * first two hours — so an unmatched bonus shape blanks every experience surface, and `kills` its
  * credited/witnessed split, for the event's whole duration. The stated percentage ALREADY carries
  * the bonus: across the six level spans inside the event the bonus-line percentages still sum to
- * 98.3-101.4 between dings, exactly as the plain lines do. So it needs no multiplier and carries
- * no extra field — it is the same event. The party arm of the shape is unobserved, and matched
+ * 98.3-101.4 between dings, exactly as the plain lines do. So it is the same event; since
+ * 2026-11-28 it carries `bonus: true` so the Leveling guide can divide an XP event's boost out of
+ * exactly these lines (MEASURED.md, "XP per kill": Sep 3-7 +25%, Nov 25-30 +10%). The party arm of the shape is unobserved, and matched
  * anyway: two independent optional groups in a lane that already exists is not an invented arm.
  *
  * UNIT HONESTY (law 1): 1% at level 40 is far more raw experience than 1% at level 10, and
@@ -158,6 +159,24 @@ export interface ExpGainEvent extends LogEventBase {
   pct?: number
   /** the `party experience` shape — a group-mate's kill paid you. */
   party: boolean
+  /** the `(with a bonus)` shape: an XP event was running. Absent on a plain line. */
+  bonus?: true
+}
+
+/** `You have completed the Dungeon Crawl and earned reward loot!` — one Dungeon Crawl completed. */
+export interface CrawlDoneEvent extends LogEventBase {
+  kind: 'crawlDone'
+}
+
+/**
+ * The Dungeon Crawler's Reincarnation Token task lines: `assigned` (`You have been assigned the
+ * task ...`), `updated` (`Your task ... has been updated.`, printed at an eligible crawl's
+ * completion), `held` (`You were unable to receive the task ... because you already have a
+ * token.`). The token itself arrives as an `itemReceived` (`You have been given: ...`).
+ */
+export interface CrawlTokenEvent extends LogEventBase {
+  kind: 'crawlToken'
+  step: 'assigned' | 'updated' | 'held'
 }
 
 /** `You have gained N ability point(s)! You now have M ability point(s).` */
@@ -1469,6 +1488,8 @@ export type LogEvent =
   | TradeEvent
   | LevelEventE
   | ExpGainEvent
+  | CrawlDoneEvent
+  | CrawlTokenEvent
   | AaGainEvent
   | AaSpendEvent
   | AaPotionEvent

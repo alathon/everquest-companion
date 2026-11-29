@@ -880,3 +880,10 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   a winner: 1-10 New Sebilis Expedition 4 (Refined), 10-26 Befallen 4 (Refined) (Old Guk 21-23,
   Mistmoore 2 23-24), 26-46 Kedge Keep, 46-50 Plane of Hate. That is the route the owner reports
   playing.
+- **Re-measured in the app's own terms (2026-11-28, the whole history folded at once by the E1
+  engine, solo stated kills keyed mob + player level + zone, capped kills left out):** climb 1
+  x1.10 from 29 exact pairs, climb 3 x1.30 from 45, climb 2 no overlapping kills. Beside each, a
+  STRONGER off-step cluster: x1.257 (64 pairs) and x1.486 (73), both the step times 8/7 (1.143), so
+  part of the reference stretch paid about 14% more per kill for a reason the log does not state.
+  Count on the +10% steps; never take the clearest ratio. XP per kill is CAPPED: level 11 in
+  Befallen 4 paid exactly 9.36% for five different mobs.

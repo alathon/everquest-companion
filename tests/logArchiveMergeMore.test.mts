@@ -500,3 +500,30 @@ test('progression: the coin cap trims the joined column and moves dropped and wi
   assert.equal(m?.dropped, 1_024)
   assert.equal(m?.windowStart, 1_024)
 })
+
+test('progression: the guide columns join, kill names remapped into one table; an older fold reads as -1', () => {
+  const older = progression({ killTs: [1, 2], killZone: [-1, -1], killCredit: [0, 0], crawlTs: [5], tokenTs: [5], tokenStep: ['updated'] })
+  const newer = progression({
+    killTs: [10, 11, 12],
+    killZone: [-1, -1, -1],
+    killCredit: [0, 0, 0],
+    killName: [0, 1, 0],
+    killExpPct: [2.5, -1, 1],
+    killExpFlag: [0, -1, 4],
+    killNames: ['a ghoul', 'a skeleton'],
+    crawlTs: [20]
+  })
+  const m = mergeProgression(older, newer)
+  assert.deepEqual(m?.killName, [-1, -1, 0, 1, 0])
+  assert.deepEqual(m?.killNames, ['a ghoul', 'a skeleton'])
+  assert.deepEqual(m?.killExpFlag, [-1, -1, 0, -1, 4])
+  assert.deepEqual(m?.crawlTs, [5, 20])
+  assert.deepEqual(m?.tokenStep, ['updated'])
+  const both = mergeProgression(
+    progression({ killTs: [1], killZone: [-1], killCredit: [0], killName: [0], killExpPct: [1], killExpFlag: [0], killNames: ['a skeleton'] }),
+    newer
+  )
+  assert.deepEqual(both?.killNames, ['a skeleton', 'a ghoul'])
+  assert.deepEqual(both?.killName, [0, 1, 0, 1])
+  assert.equal(mergeProgression(progression({}), progression({}))?.killName, undefined)
+})

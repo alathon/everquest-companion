@@ -87,6 +87,7 @@ pub mod met;
 pub mod observed_spell_ranks;
 pub mod output_files;
 pub mod progression;
+pub mod progression_crawls;
 pub mod progression_ledger;
 pub mod resist;
 pub mod respawn;

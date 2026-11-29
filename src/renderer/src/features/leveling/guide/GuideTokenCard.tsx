@@ -15,6 +15,7 @@ import {
   type TokenZone
 } from '@shared/levelingGuide'
 import { isHiddenZone } from '@shared/levelingGuideZones'
+import type { PlayerCrawls } from '@shared/levelingGuideClimbs'
 
 const NUM = { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const
 
@@ -41,8 +42,15 @@ function TokenRow({ z, timed, hidden }: { z: TokenZone; timed: boolean; hidden: 
   )
 }
 
-/** Whose crawls: the player's (read from Reward Chest loot) or the developer's. */
+/** Whose crawls: the player's or the developer's. */
 const WHO = { mine: { runs: 'Your runs', who: 'You', whose: 'your' }, dev: { runs: "Developer's runs", who: 'The developer', whose: "the developer's" } }
+
+/** What the player's runs rest on, and which counted toward a token. */
+function crawlNote(c: PlayerCrawls): string {
+  if (!c.exact) return 'A run is read from its Reward Chest loot, timed from entering the zone (this part of your log was read before the engine kept completions).'
+  const counted = `${String(c.counted)} of your ${String(c.runs)} runs counted toward a token${c.held > 0 ? `, ${String(c.held)} while you already held one` : ''}${c.tokens > 0 ? `; ${String(c.tokens)} token${c.tokens === 1 ? '' : 's'} handed over` : ''}.`
+  return `Each run is a completion line, timed from entering the zone. ${counted}`
+}
 
 export default function GuideTokenCard({
   dc,
@@ -50,13 +58,15 @@ export default function GuideTokenCard({
   hidden
 }: {
   dc: readonly CrawlRow[]
-  mine: boolean
+  /** the player's crawls (My log), or null for the developer's */
+  mine: PlayerCrawls | null
   hidden: readonly string[]
 }): JSX.Element {
   const isHidden = (zone: string): boolean => isHiddenZone(zone, hidden)
   const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden)), [dc, hidden])
   const timed = dc.length > 0
-  const w = mine ? WHO.mine : WHO.dev
+  const w = mine === null ? WHO.dev : WHO.mine
+  const how = mine === null ? 'Run time is from entering the crawl to its reward line.' : crawlNote(mine)
   return (
     <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }} data-testid="guide-token-card">
       <Box>
@@ -101,13 +111,11 @@ export default function GuideTokenCard({
               zones.
             </>
           )}{' '}
-          {mine
-            ? 'A run is read from its Reward Chest loot, timed from entering the zone.'
-            : 'Run time is from entering the crawl to its reward line.'}
+          {how}
         </Typography>
       ) : (
         <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-          Your log shows no Dungeon Crawl yet (a run is read from its Reward Chest loot).
+          Your log shows no Dungeon Crawl yet.
         </Typography>
       )}
     </Paper>

@@ -365,23 +365,24 @@ mod tests {
 
         // EQ Legends prints a ` (with a bonus)` infix on ~99% of real XP lines (raid log
         // sweep 2026-09-06). It sits between `experience` and `!`; the percent, when stated,
-        // still trails. All four combinations are the same event as their plain twin.
+        // still trails. All four combinations are the same event as their plain twin, plus
+        // `"bonus":true` (an XP event; the Leveling guide divides its boost out, 2026-11-28).
         let out = parse_one(
             &p,
             "[Wed Aug 19 16:21:54 2026] You gain experience (with a bonus)! (0.092%)",
         );
         assert!(out.starts_with(r#"{"kind":"expGain","#), "{out}");
-        assert!(out.ends_with(r#""party":false,"pct":0.092}"#), "{out}");
+        assert!(out.ends_with(r#""party":false,"pct":0.092,"bonus":true}"#), "{out}");
         let out = parse_one(
             &p,
             "[Wed Aug 19 16:21:54 2026] You gain party experience (with a bonus)! (1%)",
         );
-        assert!(out.ends_with(r#""party":true,"pct":1}"#), "{out}");
+        assert!(out.ends_with(r#""party":true,"pct":1,"bonus":true}"#), "{out}");
         let out = parse_one(
             &p,
             "[Wed Aug 19 16:21:54 2026] You gain experience (with a bonus)!",
         );
-        assert!(out.ends_with(r#""party":false}"#), "{out}");
+        assert!(out.ends_with(r#""party":false,"bonus":true}"#), "{out}");
     }
 
     #[test]
@@ -391,13 +392,13 @@ mod tests {
             &p,
             "[Wed Aug 19 16:21:54 2026] You gain experience (with a bonus)! (3.118%)",
         );
-        assert!(out.ends_with(r#""party":false,"pct":3.118}"#), "{out}");
+        assert!(out.ends_with(r#""party":false,"pct":3.118,"bonus":true}"#), "{out}");
         // The two parentheticals are independent; this arm carries no sample of its own.
         let out = parse_one(
             &p,
             "[Wed Aug 19 16:21:54 2026] You gain party experience (with a bonus)! (1.5%)",
         );
-        assert!(out.ends_with(r#""party":true,"pct":1.5}"#), "{out}");
+        assert!(out.ends_with(r#""party":true,"pct":1.5,"bonus":true}"#), "{out}");
         // …and a player QUOTING the message is chat: the anchors still refuse it.
         let out = parse_one(
             &p,

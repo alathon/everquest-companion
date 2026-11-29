@@ -27,6 +27,33 @@ function climbName(c: GuideClimb): string {
   return [c.race, ...c.classes].filter((n) => n !== null && n !== '').join(', ') || 'Reincarnation'
 }
 
+/** XP per kill against the time before the first reincarnation; marked when it disagrees. */
+function MeasuredLine({ c }: { c: GuideClimb }): JSX.Element | null {
+  const m = c.measured
+  if (m === null) return null
+  if (m.factor === null || c.measuredRank === null) {
+    return (
+      <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block' }} data-testid="guide-climb-measured">
+        Measured: not enough overlapping kills ({m.matches} matches at best{m.keys > 0 ? `, ${String(m.keys)} shared mobs` : ''})
+        {m.offStep !== null && `; the kills show x${m.offStep.ratio.toFixed(3)} (${String(m.offStep.pairs)} pairs), off the +10% steps`}
+      </Typography>
+    )
+  }
+  const differs = c.measuredRank !== c.defaultRank
+  return (
+    <Typography
+      variant="caption"
+      sx={{ color: differs ? 'warning.main' : 'success.main', display: 'block' }}
+      data-testid={differs ? 'guide-climb-measured-differs' : 'guide-climb-measured'}
+    >
+      Measured {penaltyText(c.measuredRank)}: XP per kill x{m.factor.toFixed(2)} ({m.matches} matches, next best{' '}
+      {m.runnerUp}; same mob, level and zone as before your first reincarnation in the log, taken at that row&apos;s
+      penalty){differs ? '. Differs from detected.' : '.'}
+      {m.offStep !== null && ` The kills also show x${m.offStep.ratio.toFixed(3)} (${String(m.offStep.pairs)} pairs), off the +10% steps: not used.`}
+    </Typography>
+  )
+}
+
 function PenaltyCell({ c, onSet }: { c: GuideClimb; onSet: (rank: number) => void }): JSX.Element {
   const [editing, setEditing] = useState(false)
   return (
@@ -94,6 +121,7 @@ function PenaltyCell({ c, onSet }: { c: GuideClimb; onSet: (rank: number) => voi
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="guide-climb-basis">
         Detected {penaltyText(c.defaultRank)}: {c.basis}
       </Typography>
+      <MeasuredLine c={c} />
     </TableCell>
   )
 }

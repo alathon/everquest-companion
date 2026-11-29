@@ -31,6 +31,7 @@ import type { GoldRow, GuideData, GuideMode, LevelRate, LevelRow, MoteRow } from
 import { LEVEL_CAP } from './levelingGuide'
 import { pricesFromSale } from './gaps'
 import { reincarnations } from './reincarnationClimbs'
+import { xpBoosts, type XpBoosts } from './levelingGuideXp'
 
 /** A gap longer than this between two activity samples is not active time. */
 export const ACTIVE_GAP_MS = 10 * 60_000
@@ -40,15 +41,8 @@ export const MAX_LEVEL_MS = 6 * 3_600_000
 export const REINCARNATION_STEP = 0.1
 export const REINCARNATION_MAX = 4
 
-/**
- * XP events, measured on the owner's log (MEASURED.md, "XP per kill": `(with a bonus)` lines only
- * on these dates; Sep 3-7 +25%, from the evening of Nov 25 +10%). Local time. The engine keeps no
- * bonus flag, so every XP sample inside a window is divided by its factor. A new event: one row.
- */
-export const XP_EVENTS: readonly { from: number; to: number; factor: number }[] = [
-  { from: new Date(2026, 8, 3).getTime(), to: new Date(2026, 8, 8).getTime(), factor: 1.25 },
-  { from: new Date(2026, 10, 25, 20).getTime(), to: new Date(2026, 11, 1).getTime(), factor: 1.1 }
-]
+// XP events: which lines are divided, and by how much, is levelingGuideXp.ts.
+export { XP_EVENTS, xpEventFactor } from './levelingGuideXp'
 
 export interface GuideLogInput {
   snap: ProgressionSnap
@@ -82,14 +76,13 @@ export interface GuideLog {
   since: number | null
   /** dings measured into level rows */
   levelsMeasured: number
+  /** `(with a bonus)` lines outside every known XP event: left as recorded, flagged in the UI */
+  unknownBonus: { lines: number; first: number | null }
   activeHours: number
 }
 
 const HOUR = 3_600_000
 
-export function xpEventFactor(ts: number): number {
-  return XP_EVENTS.find((e) => ts >= e.from && ts < e.to)?.factor ?? 1
-}
 
 /**
  * How many reincarnations the character had made at an instant. The record may start after some:
@@ -254,7 +247,7 @@ export function levelSpans(dings: readonly LevelEvent[], reinc: readonly number[
 }
 
 /** The level at an instant, over spans in time order. */
-function levelLookup(spans: readonly LevelSpan[]): (t: number) => number | null {
+export function levelLookup(spans: readonly LevelSpan[]): (t: number) => number | null {
   const starts = spans.map((s) => s.t0)
   return (t) => {
     const s = spans[lastAtOrBefore(starts, t)]
@@ -302,6 +295,8 @@ interface Timed {
   gaps: readonly Gap[]
   /** the gaps' end times, for the binary search */
   gapTs: readonly number[]
+  /** the XP event boost to divide out of each line */
+  boost: XpBoosts
 }
 
 function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: number; t1: number }): Map<Key, Share> {
@@ -316,7 +311,7 @@ function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: nu
     s.n++
     const pct = snap.expPct[i] >= 0 ? snap.expPct[i] : 0
     s.pct += pct
-    s.pctBase += pct / xpEventFactor(ts)
+    s.pctBase += pct / o.timed.boost.factor(ts, snap.expFlag[i])
   }
   for (let i = lastAtOrBefore(gapTs, t0) + 1; i < gaps.length && gaps[i].ts <= t1; i++) {
     shareOf(m, keyOf(gaps[i].zone, gaps[i].mode)).ms += gaps[i].ms
@@ -486,14 +481,16 @@ export function guideFromLog(input: GuideLogInput): GuideLog {
   const w = whereOf(snap)
   const gaps = activeGaps(snap)
   const done = reincarnationsBefore(found)
-  const { rows: levels, measured } = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts) }, { reinc, done })
+  const boost = xpBoosts(snap)
+  const { rows: levels, measured } = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost }, { reinc, done })
   const { gold, motes } = farmRows(input, w, gaps, levelSpans(input.dings, reinc, snap))
   const first = snap.expTs[0]
   return {
     data: { levels, gold, motes, dc: [] },
     since: first === undefined ? null : Math.max(first, snap.windowStart),
     levelsMeasured: measured,
-    activeHours: gaps.reduce((a, g) => a + g.ms, 0) / HOUR
+    activeHours: gaps.reduce((a, g) => a + g.ms, 0) / HOUR,
+    unknownBonus: { lines: boost.unknown, first: boost.unknownFirst }
   }
 }
 
