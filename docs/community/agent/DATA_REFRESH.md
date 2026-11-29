@@ -201,7 +201,16 @@ out all the recipies or something nefarious)". That is the sign-off for this dev
   guide carries its title, author and link) and the last good copy as fetched,
   `scripts/sources/cache/guides/` (`manifest.json`: a sha256 per file; `.gitattributes` keeps the
   bytes). The app never fetches the guides. The Tradeskills tab reads each ladder's `notes`,
-  `steps` and `alternates` (`shared/tradeskillGuide.ts`); `asides` and `unparsed` are kept, not shown.
+  `steps` and `alternates` (`shared/tradeskillGuide.ts`), and from `asides` only the "Where to
+  obtain mats:" table, as player tips (`shared/guideTips.ts`, since 2026-11-28); the other `asides`
+  and `unparsed` are kept, not shown.
+- The older pulls (since 2026-11-28, owner: "keep the last 3 guide versions"): a pull that writes
+  first copies the data file it replaces, byte for byte, to `src/main/data/guideHistory/<its
+  pulledAt date>.json`, then deletes all but the newest 2 there (`guides/history.ts`,
+  `shared/guideVersions.ts`). The newest plus 2 older = 3 versions a player can pick in the
+  Tradeskills tab. A pull on the same date as the outgoing file, `--offline` and `--dry-run` copy
+  nothing. Seeded with `2026-11-20.json` from git history (the data file before the 2026-11-28
+  accept).
 - When: before every release, after the wiki delta has merged (the name report reads the refreshed
   `items.json`), and whenever the owner asks. `wiki-delta.sh` does not run it.
 - Cost: 13 requests to Google, 1 s apart, about 25 s. No account, no cookie, User-Agent
@@ -220,9 +229,11 @@ npx tsx scripts/community/guides-pull.mts --offline  # 0 requests: the data file
 
 - Exit 0, "Byte for byte the last good copy": nothing written, nothing to commit. The copy keeps the
   date it was fetched (`pulledAt`).
-- Exit 0, "Written": read `git diff`. Commit the two paths by name
-  (`git add scripts/sources/cache/guides src/main/data/tradeskillGuides.json`) as one data commit
-  with the script's per-tab counts in the message; `node --import tsx --test
+- Exit 0, "Written": read `git diff`. Commit the paths by name
+  (`git add scripts/sources/cache/guides src/main/data/tradeskillGuides.json src/main/data/guideHistory`;
+  the script prints "Kept the replaced pull as ..." and any "Deleted ..." line, and the folder
+  takes both the new file and the deletion) as one data commit with the script's per-tab counts
+  in the message; `node --import tsx --test
   tests/guides*.test.mts`; then merge like any data change (RULES.md rule 11).
 - Exit 1, "REFUSED": nothing was written and the last good copy is untouched. The release goes on
   with the last good copy. Give the owner the refusal lines and the diff.
@@ -267,7 +278,14 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
   only the page's title and tab entries). A pull never changes the fixtures.
 - Traps: a file under `scripts/sources/cache/guides/` edited by hand fails its hash (restore it from
   git). The data file is 75 KB (2026-11-28); at 100,000 bytes `tests/dataWeight.test.mts` wants
-  `npm run gen:data-weight` committed with it.
+  `npm run gen:data-weight` committed with it. The ledger walks `src/main/data` only, not
+  `guideHistory/`; each older pull is its own lazy chunk in main (read only when picked), so it adds
+  no startup parse. Three versions add about 25 KB gzip to the installer (measured 2026-11-28: the
+  file is 75 KB raw, 12 KB gzip; the 2026-11-20 pull is 72 KB, a 54 KB chunk built).
+- A parser change rewrites only the newest file (`--offline`); the older pulls keep their day's
+  parse. Keep the shape readable by the same code, or regenerate a history file from its own
+  snapshot in git (`git show <commit>:scripts/sources/cache/guides/...` into a scratch folder, then
+  `--offline --root <scratch checkout>`).
 
 ## Expect new reds, and clear them
 
