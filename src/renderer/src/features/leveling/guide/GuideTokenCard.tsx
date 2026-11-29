@@ -68,7 +68,7 @@ export default function GuideTokenCard({
   const w = mine === null ? WHO.dev : WHO.mine
   const how = mine === null ? 'Run time is from entering the crawl to its reward line.' : crawlNote(mine)
   return (
-    <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }} data-testid="guide-token-card">
+    <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }} data-testid="guide-token-card">
       <Box>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           Reincarnation token: {TOKEN_CRAWLS} Dungeon Crawls in these {TOKEN_CRAWL_ZONES.length} zones

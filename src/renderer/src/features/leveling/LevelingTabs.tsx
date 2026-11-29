@@ -32,7 +32,7 @@ export default function LevelingTabs(props: LevelingViewProps): JSX.Element {
     if (section !== 'stats') setSection('stats')
   }
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} sx={{ minWidth: 0 }}>
       <Tabs
         value={section}
         onChange={(_e, v: Section) => {
