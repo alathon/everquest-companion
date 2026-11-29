@@ -64,6 +64,7 @@ import { EraChip } from '../planner/PlannerChips'
 import { useFactionHelp, useFactionPick } from './routeMemory'
 import { ShoppingPanel } from './ShoppingPanel'
 import { ItemLabel, MerchantLink, ZoneList } from './tradeskillLinks'
+import { useMetVersion } from '../../lib/useMetInLog'
 
 const QUESTS = (questsJson as QuestData).quests
 
@@ -101,7 +102,13 @@ function keepRow(event: MouseEvent): void {
 
 /** The join for the open book under the era setting. Built once per book and setting: a walk of both catalogs. */
 function useTurnIns(index: BookIndex, eraOnly: boolean): QuestFactionIndex {
-  return useMemo(() => buildQuestFactionIndex(eraOnly ? inEraQuests(QUESTS) : QUESTS, bookFactionItems(index)), [index, eraOnly])
+  // `era` moves with the eras in play (a release date, Preferences > Expansions): the join follows.
+  const era = useMetVersion()
+  return useMemo(
+    () => buildQuestFactionIndex(eraOnly ? inEraQuests(QUESTS) : QUESTS, bookFactionItems(index)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `era` is the recompute key, not an input
+    [index, eraOnly, era]
+  )
 }
 
 interface Standings {

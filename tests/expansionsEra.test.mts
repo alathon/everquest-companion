@@ -20,6 +20,8 @@ import {
   type ExpansionId
 } from '../src/shared/expansions'
 import { eraDisagreements } from '../src/shared/eraWarnings'
+import { inEraQuests, questOutOfEra as sharedQuestOutOfEra } from '../src/shared/questEra'
+import type { QuestEntry } from '../src/shared/types'
 import { currentEra, setEraClock, setExpansionPrefs, TEST_DAY } from '../src/shared/eraScope'
 import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { eraVerdict, layeredVerdict, pageEra, questOutOfEra, zoneLeftOut } from '../src/shared/planner/era'
@@ -239,5 +241,26 @@ test('main rebuilds a zone loot pack when the eras in play move (the overlay ask
     assert.equal(zoneLootPack('Chardok'), open, 'kept while nothing moved')
     setExpansionPrefs({ excluded: ['kunark'] })
     assert.notEqual(zoneLootPack('Chardok'), open, 'a box moved: built again')
+  })
+})
+
+test('unticking Nektropos Castle hides the quests that start in its zones (they are bannered Classic)', () => {
+  const betrayer = { eraTag: 'Classic', startZone: 'Nektropos Castle' }
+  const fishy = { eraTag: 'Classic', startZone: 'Lake Nerius' }
+  const guk = { eraTag: 'Classic', startZone: 'Lower Guk' }
+  on(DEC_9, [], () => {
+    assert.equal(questOutOfEra(betrayer), false)
+    assert.equal(sharedQuestOutOfEra(betrayer), false)
+  })
+  on(DEC_9, ['nektropos'], () => {
+    assert.equal(questOutOfEra(betrayer), true)
+    assert.equal(sharedQuestOutOfEra(fishy), true, 'questEra.ts says the same')
+    assert.equal(questOutOfEra(guk), false)
+    assert.deepEqual(
+      inEraQuests([betrayer, guk].map((q, i) => ({ name: `q${String(i)}`, ...q }) as QuestEntry)).map((q) => q.name),
+      ['q1']
+    )
+    setMet('zones', ['Lake Nerius'])
+    assert.equal(questOutOfEra(fishy), false, 'a start zone the log entered stays in')
   })
 })
