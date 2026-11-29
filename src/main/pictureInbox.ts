@@ -6,10 +6,11 @@
 // sent back to be read again (the Unsorted pictures list), once a later reader knows it.
 
 import { app, ipcMain } from 'electron'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, watch, type FSWatcher } from 'fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, watch, type FSWatcher } from 'fs'
 import { basename, extname, join } from 'path'
 import { IPC } from '../shared/ipc'
 import { logInfo, logWarn } from './errorLog'
+import { readFileCapped } from './readCapped'
 import { sendToMain } from './windows'
 
 const PICTURE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp'])
@@ -78,8 +79,9 @@ export function registerPictureInboxIpc(): void {
   ipcMain.handle(IPC.pictureInboxRead, (_e, name: unknown) => {
     const file = own(dir, name)
     if (file === null) return null
-    const bytes = readFileSync(join(dir, file))
-    return bytes.length > MAX_INBOX_BYTES ? null : new Uint8Array(bytes)
+    // A picture over the cap is refused on its size, never read whole first.
+    const bytes = readFileCapped(join(dir, file), MAX_INBOX_BYTES)
+    return bytes === null ? null : new Uint8Array(bytes)
   })
   ipcMain.handle(IPC.pictureInboxDone, (_e, name: unknown, ok: unknown, reason: unknown) => {
     const file = own(dir, name)
