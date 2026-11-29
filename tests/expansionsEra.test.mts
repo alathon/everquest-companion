@@ -17,12 +17,15 @@ import {
   normalizeExpansionPrefs,
   toggleExpansion,
   unannouncedExpansions,
+  autoTickReleased,
+  currentEraLabelAt,
+  expansionTicked,
   type ExpansionId
 } from '../src/shared/expansions'
 import { eraDisagreements } from '../src/shared/eraWarnings'
 import { inEraQuests, questOutOfEra as sharedQuestOutOfEra } from '../src/shared/questEra'
 import type { QuestEntry } from '../src/shared/types'
-import { currentEra, setEraClock, setExpansionPrefs, TEST_DAY } from '../src/shared/eraScope'
+import { currentEra, currentEraLabel, setEraClock, setExpansionPrefs, TEST_DAY } from '../src/shared/eraScope'
 import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { eraVerdict, layeredVerdict, pageEra, questOutOfEra, zoneLeftOut } from '../src/shared/planner/era'
 import { mobOutOfEra } from '../src/shared/mobEra'
@@ -60,7 +63,7 @@ test('one registry: Kunark reuses KUNARK_LAUNCH, the base game is EQL launch, Ve
 })
 
 test('the flip is by the date: classic up to Dec 7, Kunark from Dec 8 local midnight', () => {
-  const none = { excluded: [] }
+  const none = { ticked: [], decided: [] }
   assert.equal(currentEraAt(DEC_7_LATE, none), 'classic')
   assert.equal(currentEraAt(DEC_8, none), 'kunark')
   assert.equal(currentEraAt(DEC_9, none), 'kunark')
@@ -68,10 +71,15 @@ test('the flip is by the date: classic up to Dec 7, Kunark from Dec 8 local midn
 })
 
 test('an unticked Kunark stays out after its date; the base game cannot be unticked', () => {
-  assert.equal(currentEraAt(DEC_9, { excluded: ['kunark'] }), 'classic')
-  assert.deepEqual(normalizeExpansionPrefs({ excluded: ['classic', 'kunark', 'bogus', 'kunark'] }), { excluded: ['kunark'] })
-  assert.deepEqual(normalizeExpansionPrefs(null), { excluded: [] })
-  assert.equal(expansionInPlayAt('classic', DEC_9, { excluded: ['classic' as ExpansionId] }), true)
+  const off = { ticked: [], decided: ['kunark' as ExpansionId] }
+  assert.equal(currentEraAt(DEC_9, off), 'classic')
+  assert.deepEqual(normalizeExpansionPrefs({ ticked: ['classic', 'bogus'], decided: ['classic', 'kunark', 'kunark', 'velious'] }), {
+    ticked: [],
+    decided: ['kunark']
+  })
+  assert.deepEqual(normalizeExpansionPrefs(null), { ticked: [], decided: [] })
+  assert.deepEqual(normalizeExpansionPrefs('junk'), { ticked: [], decided: [] })
+  assert.equal(expansionInPlayAt('classic', DEC_9, { ticked: [], decided: ['classic' as ExpansionId] }), true)
 })
 
 test('the unit tests stand on 2026-11-28 by default: classic', () => {
@@ -185,18 +193,15 @@ test('an unannounced release can be ticked for research; the ladder rule still h
     unannouncedExpansions().map((x) => x.id),
     ['velious']
   )
-  assert.deepEqual(normalizeExpansionPrefs({ excluded: ['velious'], included: ['velious', 'kunark'] }), {
-    excluded: [],
-    included: ['velious']
-  })
-  const on = toggleExpansion({ excluded: [] }, 'velious', true)
-  assert.deepEqual(on, { excluded: [], included: ['velious'] })
-  assert.deepEqual(toggleExpansion(on, 'velious', false), { excluded: [] })
-  assert.deepEqual(toggleExpansion({ excluded: [] }, 'kunark', false), { excluded: ['kunark'] })
-  assert.deepEqual(toggleExpansion({ excluded: [] }, 'classic', false), { excluded: [] }, 'the base game does not move')
+  const none = { ticked: [], decided: [] }
+  const on = toggleExpansion(none, 'velious', true)
+  assert.deepEqual(on, { ticked: ['velious'], decided: [] }, 'an undated box never joins `decided`')
+  assert.deepEqual(toggleExpansion(on, 'velious', false), none)
+  assert.deepEqual(toggleExpansion(none, 'kunark', false), { ticked: [], decided: ['kunark'] })
+  assert.deepEqual(toggleExpansion(none, 'classic', false), none, 'the base game does not move')
   assert.equal(currentEraAt(DEC_7_LATE, on), 'classic', 'Velious waits for Kunark')
   assert.equal(currentEraAt(DEC_9, on), 'velious')
-  assert.equal(currentEraAt(DEC_9, { excluded: ['kunark'], included: ['velious'] }), 'classic')
+  assert.equal(currentEraAt(DEC_9, { ticked: ['velious'], decided: ['kunark'] }), 'classic')
 })
 
 test('eraDisagreements: an unannounced release ticked says research only, and what it waits for', () => {
@@ -262,5 +267,72 @@ test('unticking Nektropos Castle hides the quests that start in its zones (they 
     )
     setMet('zones', ['Lake Nerius'])
     assert.equal(questOutOfEra(fishy), false, 'a start zone the log entered stays in')
+  })
+})
+
+// ---- the one automatic tick (owner, 2026-11-28: "the kunark needs to be UNTICKED until the day, and
+// then it will auto tick for them, they can then turn it off, and it will never auto tick again") ----
+
+const kunarkX = EXPANSIONS.find((x) => x.id === 'kunark')
+assert.ok(kunarkX)
+const NONE = { ticked: [], decided: [] }
+
+test('no touch: Kunark is unticked before its date, and ticked from the day (the one automatic tick)', () => {
+  assert.equal(expansionTicked(kunarkX, DEC_7_LATE, NONE), false, 'a real unticked state before the date')
+  assert.equal(autoTickReleased(NONE, DEC_7_LATE).decided.includes('kunark'), false, 'nothing to record yet')
+  assert.equal(expansionTicked(kunarkX, DEC_8, NONE), true, 'it follows the date while undecided')
+  const after = autoTickReleased(NONE, DEC_8)
+  assert.deepEqual(after.ticked.includes('kunark'), true)
+  assert.deepEqual(after.decided.includes('kunark'), true, 'main writes the tick down')
+  assert.equal(autoTickReleased(after, DEC_9), after, 'nothing more to record: the same object')
+})
+
+test('untick after the automatic tick, then a later boot: it stays off', () => {
+  const ticked = autoTickReleased(NONE, DEC_8)
+  const off = toggleExpansion(ticked, 'kunark', false)
+  const reboot = autoTickReleased(normalizeExpansionPrefs(JSON.parse(JSON.stringify(off))), new Date(2027, 0, 1))
+  assert.equal(expansionTicked(kunarkX, new Date(2027, 0, 1), reboot), false)
+  assert.equal(currentEraAt(new Date(2027, 0, 1), reboot), 'classic')
+})
+
+test('an early tick counts at once (research), warns, and survives the day', () => {
+  const early = toggleExpansion(NONE, 'kunark', true)
+  assert.equal(expansionTicked(kunarkX, DEC_7_LATE, early), true)
+  assert.equal(currentEraAt(DEC_7_LATE, early), 'kunark', 'in play from the moment it is ticked')
+  assert.match(eraDisagreements(DEC_7_LATE, early, 'kunark')[0]?.text ?? '', /Rulers of Kunark has not opened yet; ticked for research/)
+  assert.deepEqual(eraDisagreements(DEC_9, early, 'kunark'), [], 'no warning once it has opened')
+  assert.equal(expansionTicked(kunarkX, DEC_9, autoTickReleased(early, DEC_9)), true)
+})
+
+test('an early untick (or a tick then an untick) uses up the one-shot: no tick on the day', () => {
+  const off = toggleExpansion(NONE, 'kunark', false)
+  assert.equal(expansionTicked(kunarkX, DEC_9, autoTickReleased(off, DEC_9)), false)
+  const tickThenUntick = toggleExpansion(toggleExpansion(NONE, 'kunark', true), 'kunark', false)
+  assert.equal(expansionTicked(kunarkX, DEC_9, autoTickReleased(tickThenUntick, DEC_9)), false)
+})
+
+test('the first stored shape migrates without losing a choice', () => {
+  assert.deepEqual(normalizeExpansionPrefs({ excluded: ['kunark'] }), { ticked: [], decided: ['kunark'] }, 'excluded = decided, unticked')
+  assert.deepEqual(normalizeExpansionPrefs({ excluded: [], included: ['velious'] }), { ticked: ['velious'], decided: [] }, 'included = ticked')
+  assert.deepEqual(normalizeExpansionPrefs({ excluded: ['classic', 'velious', 'bogus'], included: ['kunark'] }), {
+    ticked: ['kunark'],
+    decided: []
+  })
+  // Nektropos, released and left alone in the old shape: undecided, so it reads ticked and main writes
+  // the tick down at the next boot.
+  const old = normalizeExpansionPrefs({ excluded: [] })
+  const nek = EXPANSIONS.find((x) => x.id === 'nektropos')
+  assert.ok(nek)
+  assert.equal(expansionTicked(nek, TEST_DAY, old), true)
+  assert.deepEqual(autoTickReleased(old, TEST_DAY), { ticked: ['nektropos'], decided: ['nektropos'] })
+})
+
+test('one current era label names the side content in play', () => {
+  assert.equal(currentEraLabelAt(TEST_DAY, NONE), 'Classic + Nektropos Castle')
+  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos'] }), 'Classic')
+  assert.equal(currentEraLabelAt(DEC_9, NONE), 'Rulers of Kunark + Nektropos Castle')
+  assert.equal(currentEraLabelAt(new Date(2026, 9, 1), NONE), 'Classic', 'before Nektropos opened')
+  on(DEC_9, [], () => {
+    assert.equal(currentEraLabel(), 'Rulers of Kunark + Nektropos Castle', 'the window scope says the same')
   })
 })

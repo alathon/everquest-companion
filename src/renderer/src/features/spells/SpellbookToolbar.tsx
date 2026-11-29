@@ -33,6 +33,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import SpellTierSlider, { tierLabel } from './SpellTierSlider'
 import { SpellClassOffer, SpellClassPicker } from './SpellClassFilter'
 import { EraWarning } from '../../components/EraWarning'
+import { currentEraLabel } from '@shared/eraScope'
 
 // Re-exported: it moved to the shared control and this module was its home.
 export { tierLabel }
@@ -135,7 +136,7 @@ function FilterRow({
       <Chip
         size="small"
         label="In era only"
-        title="Hide spells the wiki places outside the current era. The verdict is the wiki's, not the game's, and it is wrong about a few - so this is a filter you turn on, not a default."
+        title={`Hide spells the wiki places outside ${currentEraLabel()}. The verdict is the wiki's, not the game's, and it is wrong about a few - so this is a filter you turn on, not a default.`}
         data-testid="spellbook-era-only"
         color={inEra ? 'primary' : 'default'}
         variant={inEra ? 'filled' : 'outlined'}

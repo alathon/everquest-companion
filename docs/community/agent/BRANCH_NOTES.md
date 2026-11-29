@@ -27,8 +27,14 @@ where one exists.
 - Main's boot-time joins (spell marks, gear index layer 3) pick up a scope change on the next start
   (plan item 7, Left, says what a live rebuild needs). Overlay windows follow the prefs
   (`useExpansionPrefsFeed(window.eqOverlay)` in `overlay/main.tsx`).
-- Undated releases (Velious) are opt-in: `ExpansionPrefs.included`, ticked under Preferences >
-  Expansions > Unannounced. `toggleExpansion` moves one box; `expansionTicked` reads one.
+- Prefs are `{ ticked, decided }` (2026-11-28, third pass). A dated release nobody decided follows
+  its date (unticked before, ticked from the day); `autoTickReleased` writes the one automatic tick
+  into both lists (main: at boot and at the next release time). Any player change decides it for
+  good. Undated releases (Velious, Preferences > Expansions > Unannounced) are only ever ticked by the
+  player. `toggleExpansion` moves one box; `expansionTicked(x, now, prefs)` reads one. The old
+  `{ excluded, included }` shape is migrated by `normalizeExpansionPrefs`.
+- The current era's NAME on screen is `currentEraLabelAt` / `eraScope.currentEraLabel` ("Classic +
+  Nektropos Castle"); `currentEra()` stays the ladder value for every comparison.
 - The red "!": `components/EraWarning.tsx` over `shared/eraWarnings.ts eraDisagreements` (an
   unannounced release ticked; a released one unticked while the log has been in its zones). A new
   Current era control puts `<EraWarning />` beside it; never a second disagreement rule.

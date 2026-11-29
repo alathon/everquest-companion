@@ -26,6 +26,7 @@ import { moteGradeCap, type ZoneGoal } from '@shared/zoneAdvice'
 import type { ZoneFit } from '@shared/zoneLevels'
 import { FIT, FIT_ORDER, GOALS, GOAL_ORDER } from './zoneAdviceUi'
 import { EraWarning } from '../../components/EraWarning'
+import { currentEraLabel } from '@shared/eraScope'
 
 /** Everything the bar edits, as one object so the view holds one state and the bar one prop. */
 export interface AdviceQuery {
@@ -118,7 +119,7 @@ export default function MapZoneAdviceBar({
       <Chip
         size="small"
         label="Current era"
-        title={query.eraOnly ? 'Only zones EQ Legends has now are listed. Click to lift.' : 'Every zone the bestiary documents is listed, including ones not in the game yet. Click to limit.'}
+        title={query.eraOnly ? `Only zones in ${currentEraLabel()} are listed. Click to lift.` : `Every zone the bestiary documents is listed, including ones outside ${currentEraLabel()}. Click to limit.`}
         data-testid="zone-advice-era"
         color={query.eraOnly ? 'primary' : 'default'}
         variant={query.eraOnly ? 'filled' : 'outlined'}

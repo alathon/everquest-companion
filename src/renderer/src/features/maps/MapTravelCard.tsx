@@ -67,6 +67,7 @@ import { loadTravelOpen, saveTravelOpen } from './useMapData'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { EraWarning } from '../../components/EraWarning'
+import { currentEraLabel } from '@shared/eraScope'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -386,7 +387,7 @@ function TravelHead({
       <Chip
         size="small"
         label="Current era"
-        title={eraOnly ? 'Only zones EQ Legends has now are used as landings or walked through. Click to lift.' : 'Every zone the map pack knows is in play, including ones not in the game yet. Click to limit.'}
+        title={eraOnly ? `Only zones in ${currentEraLabel()} are used as landings or walked through. Click to lift.` : `Every zone the map pack knows is in play, including ones outside ${currentEraLabel()}. Click to limit.`}
         data-testid="map-travel-era"
         color={eraOnly ? 'primary' : 'default'}
         variant={eraOnly ? 'filled' : 'outlined'}
