@@ -3,8 +3,10 @@
 // the library (useMacroLibrary saves it); the warnings are shared/macros/validate.ts and never
 // stop an edit.
 
-import { type JSX, type ReactNode, useRef, useState } from 'react'
+import { type JSX, type ReactNode, useMemo, useRef, useState } from 'react'
 import { Box, Button, Chip, InputAdornment, Stack, TextField, Typography } from '@mui/material'
+import { type AaActivation, aaActivations, altActHint, insertAltAct } from '@shared/macros/aaActivations'
+import { type MacroCommand, insertCommand } from '@shared/macros/commands'
 import { duplicateMacro, removeMacro, restoreMacro, systemMint, updateMacro } from '@shared/macros/library'
 import { LINES, LINE_MAX, NAME_MAX } from '@shared/macros/limits'
 import { type SpellNames, insertSpellId, memSpellHint } from '@shared/macros/memSpell'
@@ -14,7 +16,8 @@ import type { Macro } from '@shared/macros/types'
 import { lineHint, validateMacro, type Warning } from '@shared/macros/validate'
 import { ColorPicker } from './MacroColor'
 import { MONO_SX } from './macroParts'
-import { SpellFinder, useSpellNames } from './SpellFinder'
+import { Finders } from './Finders'
+import { useSpellNames } from './SpellFinder'
 import { useMacroUi } from './macroUi'
 import type { MacroStore } from './useMacroLibrary'
 
@@ -149,18 +152,20 @@ interface LineFieldProps {
   onChange: (value: string) => void
   /** What the game's spell file says about the ids on screen. */
   known: SpellNames
+  /** The activated AAs, to name the one an `/alt act` line fires. */
+  aas: readonly AaActivation[]
   /** The caret or selection moved in this line. */
   onCursor: (start: number, end: number) => void
 }
 
-/** A warning first, then what a `/memspellslot` line memorizes, then what a pause does. */
-function shownHint(value: string, known: SpellNames): ReturnType<typeof lineHint> {
+/** A warning first, then what a `/memspellslot` or `/alt act` line does, then what a pause does. */
+function shownHint(value: string, known: SpellNames, aas: readonly AaActivation[]): ReturnType<typeof lineHint> {
   const hint = lineHint(value)
-  return hint.text === '' ? (memSpellHint(value, known) ?? hint) : hint
+  return hint.text === '' ? (memSpellHint(value, known) ?? altActHint(value, aas) ?? hint) : hint
 }
 
-function LineField({ index, value, onChange, known, onCursor }: LineFieldProps): JSX.Element {
-  const hint = shownHint(value, known)
+function LineField({ index, value, onChange, known, aas, onCursor }: LineFieldProps): JSX.Element {
+  const hint = shownHint(value, known, aas)
   const n = String(index + 1)
   const htmlInput = { 'aria-label': `Line ${n}`, spellCheck: false, style: MONO_SX, 'data-testid': `macro-line-${n}` }
   return (
@@ -214,15 +219,25 @@ function CommandLines({ macro, patch, warnings }: { macro: Macro; patch: Patch; 
     patch({ lines }, `line${String(index)}`)
   }
   const known = useSpellNames(rows)
-  /** The command line last used and its caret: where a found spell id goes. */
+  const aas = useMemo(() => aaActivations(), [])
+  /** The command line last used and its caret: where a found id or command goes. */
   const cursor = useRef<{ index: number; start: number; end: number } | null>(null)
   const [canInsert, setCanInsert] = useState(false)
-  const putSpellId = (id: number): void => {
+  const put = (make: (line: string, at: { start: number; end: number }) => { line: string; cursor: number }): void => {
     const at = cursor.current
     if (at === null) return
-    const made = insertSpellId(rows.at(at.index) ?? '', at, id)
+    const made = make(rows.at(at.index) ?? '', at)
     setLine(at.index, made.line)
     cursor.current = { index: at.index, start: made.cursor, end: made.cursor }
+  }
+  const putSpellId = (id: number): void => {
+    put((line, at) => insertSpellId(line, at, id))
+  }
+  const putCommand = (command: MacroCommand): void => {
+    put((line, at) => insertCommand(line, at, command))
+  }
+  const putAa = (aa: AaActivation): void => {
+    put((line, at) => insertAltAct(line, at, aa.id))
   }
   return (
     <Stack spacing={0.75}>
@@ -240,6 +255,7 @@ function CommandLines({ macro, patch, warnings }: { macro: Macro; patch: Patch; 
           index={i}
           value={value}
           known={known}
+          aas={aas}
           onChange={(next) => {
             setLine(i, next)
           }}
@@ -249,7 +265,7 @@ function CommandLines({ macro, patch, warnings }: { macro: Macro; patch: Patch; 
           }}
         />
       ))}
-      <SpellFinder canInsert={canInsert} onPick={putSpellId} />
+      <Finders canInsert={canInsert} onSpell={putSpellId} onCommand={putCommand} onAa={putAa} />
     </Stack>
   )
 }

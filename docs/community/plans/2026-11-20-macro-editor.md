@@ -227,4 +227,21 @@ to a character, log in, and see it there.
   - Known edge: a read landing while the game writes the file could look like macros removed in
     game; the next read puts them back, and a send is refused while the game runs.
   - **Not yet seen on screen.**
-
+- 2026-11-28: fork #12 built on `macro-reference` (requirements, the three rows of 2026-11-28).
+  **Not yet seen on screen.** `shared/macros/aaActivations.ts` (activated AAs from
+  `aaTable.generated.ts`, the `/alt act` hint and insert), `shared/macros/commands.ts` (the command
+  list, rules, search, insert), `ReferenceSection.tsx`, `Finders.tsx` (Find a command, a spell, an
+  AA: one open at a time), `referenceParts.tsx`; groups surfaced in `ButtonSelection.tsx` (Save as
+  group...) and `TagGroups.tsx` (Groups button, members list). `tests/macroReference.test.mts`.
+  - Measured in the game's text files (owner's install, read only): `/alt act <Ability Activation ID
+    | Name>` (eqstr_us.txt 8344), `/memspellslot <Spell Gem Slot> <Spell ID | Name>` (10009),
+    `/cast <gem>` or `<name>` (10051-2), `/doability <skillname>` matching the first skill that
+    starts so (13256-7), `/target <name> or /target group <number>` (13267), `/help <normal | emote |
+    guild>` (13125). The command list marks each row `game` (named there or in `Help/*.html`) or
+    `guide`.
+  - Not proven: the guide rows (`/pause`, `/attack`, `/sit`, `/follow`, `/autoinventory`, `/disc`,
+    `/useitem`, `%t` ...); whether an AA's id changes with its rank (the wiki has one row per AA);
+    the existing `/memspellslot` hint reads only the reporter's `N, id` form, not the game's
+    `N id` or a name.
+  - Ideas, not built: mark the AAs the player owns (the Alt. Adv. tab's ranks) in the AA list; an
+    `/alt act <name>` hint.

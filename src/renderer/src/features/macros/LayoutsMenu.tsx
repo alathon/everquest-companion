@@ -362,7 +362,7 @@ export function LayoutsMenu(props: LayoutsProps): JSX.Element {
         {item('copy', 'Copy from another character...')}
         {item('reset', 'Reset to what the game has')}
         {item('manage', 'Manage layouts...')}
-        {item('tags', 'Tag groups...')}
+        {item('tags', 'Groups...')}
         <Divider />
         <MenuItem
           data-testid="macro-layout-copy-text"

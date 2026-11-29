@@ -1,5 +1,6 @@
 // macros/ButtonSelection.tsx — picking several buttons at once on a character's page, across pages,
-// and what can be done with them: copy or move them to another loadout's empty buttons, or tag them.
+// and what can be done with them: copy or move them to another loadout's empty buttons, tag them,
+// or save them as a group to put on any character later (a group is a tag: TagGroups.tsx).
 
 import { type JSX, useCallback, useState } from 'react'
 import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItemButton, ListItemText, ListSubheader, Paper, Stack, TextField, Typography } from '@mui/material'
@@ -55,7 +56,7 @@ interface ToggleProps {
 /** "Select", on the page row. */
 export function SelectToggle({ selection, disabled, onStart }: ToggleProps): JSX.Element {
   return (
-    <Tooltip title="Pick several buttons to copy, move or tag together.">
+    <Tooltip title="Pick several buttons to copy, move, tag or save as a group together.">
       <span>
         <Button
           size="small"
@@ -185,8 +186,18 @@ function PlaceDialog({ store, file, files, set, selected, move, onDone, onClose 
   )
 }
 
-/** "Tag...": one tag put on or taken off every selected button's macro. */
-function TagDialog({ store, set, selected, onClose }: Pick<GroupProps, 'store' | 'set' | 'selected'> & { onClose: () => void }): JSX.Element {
+type TagDialogProps = Pick<GroupProps, 'store' | 'set' | 'selected'> & {
+  /** "Save as group...": the same tag, asked as a group name, and only added. */
+  group: boolean
+  onClose: () => void
+}
+
+function macrosText(n: number): string {
+  return n === 1 ? '1 macro' : `${String(n)} macros`
+}
+
+/** "Tag..." puts one tag on or takes it off every selected button's macro; "Save as group..." adds it. */
+function TagDialog({ store, set, selected, group, onClose }: TagDialogProps): JSX.Element {
   const ui = useMacroUi()
   const [typed, setTyped] = useState('')
   const tag = normalizeTag(typed)
@@ -194,24 +205,27 @@ function TagDialog({ store, set, selected, onClose }: Pick<GroupProps, 'store' |
   const have = tag === '' ? 0 : countWithTag(store.library, macroIds, tag)
   const apply = (on: boolean): void => {
     store.change((current) => tagMacros(current, { macroIds, tag, on }, Date.now()))
-    ui.notify(on ? `Tagged ${String(macroIds.length)} with ${tag}` : `Took ${tag} off ${String(have)}`)
+    if (group) ui.notify(`Saved ${macrosText(macroIds.length)} as the group ${tag}. Groups puts it on any character.`)
+    else ui.notify(on ? `Tagged ${String(macroIds.length)} with ${tag}` : `Took ${tag} off ${String(have)}`)
     onClose()
   }
+  const testid = group ? 'macro-group-save' : 'macro-group-tag'
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs" data-testid="macro-group-tag-dialog">
-      <DialogTitle>Tag {macroIds.length === 1 ? '1 macro' : `${String(macroIds.length)} macros`}</DialogTitle>
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs" data-testid={`${testid}-dialog`}>
+      <DialogTitle>{group ? `Save ${macrosText(macroIds.length)} as a group` : `Tag ${macrosText(macroIds.length)}`}</DialogTitle>
       <DialogContent>
         <Stack spacing={1}>
           <TextField
             size="small"
             autoFocus
-            label="Tag"
+            label={group ? 'Group name' : 'Tag'}
             value={typed}
             onChange={(e) => {
               setTyped(e.target.value)
             }}
+            helperText={group ? "Groups, on the page row, puts it on any character's empty buttons. The Library can filter by it too." : undefined}
             sx={{ mt: 1 }}
-            slotProps={{ htmlInput: { 'data-testid': 'macro-group-tag-name' } }}
+            slotProps={{ htmlInput: { 'data-testid': `${testid}-name` } }}
           />
           <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
             {tagList(store.library).map((t) => (
@@ -221,7 +235,7 @@ function TagDialog({ store, set, selected, onClose }: Pick<GroupProps, 'store' |
                 label={t.tag}
                 color={t.tag === tag ? 'primary' : 'default'}
                 variant={t.tag === tag ? 'filled' : 'outlined'}
-                data-testid="macro-group-tag-choice"
+                data-testid={`${testid}-choice`}
                 onClick={() => {
                   setTyped(t.tag)
                 }}
@@ -236,27 +250,29 @@ function TagDialog({ store, set, selected, onClose }: Pick<GroupProps, 'store' |
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} data-testid="macro-group-tag-cancel">
+        <Button onClick={onClose} data-testid={`${testid}-cancel`}>
           Cancel
         </Button>
-        <Button
-          disabled={have === 0}
-          data-testid="macro-group-tag-remove"
-          onClick={() => {
-            apply(false)
-          }}
-        >
-          Remove tag
-        </Button>
+        {!group && (
+          <Button
+            disabled={have === 0}
+            data-testid="macro-group-tag-remove"
+            onClick={() => {
+              apply(false)
+            }}
+          >
+            Remove tag
+          </Button>
+        )}
         <Button
           variant="contained"
           disabled={tag === '' || have === macroIds.length}
-          data-testid="macro-group-tag-add"
+          data-testid={group ? 'macro-group-save-confirm' : 'macro-group-tag-add'}
           onClick={() => {
             apply(true)
           }}
         >
-          Add tag
+          {group ? 'Save group' : 'Add tag'}
         </Button>
       </DialogActions>
     </Dialog>
@@ -268,7 +284,7 @@ interface BarProps extends GroupProps {
   selection: Selection
 }
 
-type Asking = 'copy' | 'move' | 'tag'
+type Asking = 'copy' | 'move' | 'tag' | 'save'
 
 /** The bar under the page row while selecting: the count and what to do with the buttons. */
 export function SelectionBar({ store, file, files, set, page, selection, selected }: BarProps): JSX.Element {
@@ -310,6 +326,7 @@ export function SelectionBar({ store, file, files, set, page, selection, selecte
         </Button>
         {action('copy', 'Copy to...')}
         {action('move', 'Move to...')}
+        {action('save', 'Save as group...')}
         {action('tag', 'Tag...')}
       </Stack>
       {(asking === 'copy' || asking === 'move') && (
@@ -324,7 +341,7 @@ export function SelectionBar({ store, file, files, set, page, selection, selecte
           onClose={close}
         />
       )}
-      {asking === 'tag' && <TagDialog store={store} set={set} selected={selected} onClose={close} />}
+      {(asking === 'tag' || asking === 'save') && <TagDialog store={store} set={set} selected={selected} group={asking === 'save'} onClose={close} />}
     </Paper>
   )
 }

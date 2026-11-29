@@ -213,6 +213,11 @@ function macrosOfTag(library: MacroLibrary, tag: string): Macro[] {
   return library.macros.filter((m) => m.tags.includes(tag)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
 }
 
+/** A group is every macro carrying one tag: its macros in the order they go onto buttons. */
+export function tagGroupMacros(library: MacroLibrary, rawTag: string): Macro[] {
+  return macrosOfTag(library, normalizeTag(rawTag))
+}
+
 export interface TagGroupStatus {
   /** How many library macros carry the tag. */
   total: number
