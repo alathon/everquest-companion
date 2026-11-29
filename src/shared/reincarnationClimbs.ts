@@ -208,9 +208,19 @@ export function reincarnationClimbs({ levels, spends, snap }: ReincarnationInput
 export interface Reincarnation {
   ts: number
   race: string | null
+  /** The highest rank its lines stated (race or class); null when none did (a first reincarnation). */
+  rank: number | null
 }
 
-/** Each reincarnation's time and race, newest first: the same rows, without the play time (no progression snapshot). */
+/** Each reincarnation's time, race and stated rank, newest first: the same rows, without the play
+ *  time (no progression snapshot). */
 export function reincarnations(levels: readonly LevelEvent[], spends: readonly AASpendEvent[]): Reincarnation[] {
-  return found(levels, spends).map(({ g }) => ({ ts: g.ts, race: g.lines.find((l) => l.kind === 'Race')?.name ?? null }))
+  return found(levels, spends).map(({ g }) => {
+    const ranks = g.lines.flatMap((l) => l.rank ?? [])
+    return {
+      ts: g.ts,
+      race: g.lines.find((l) => l.kind === 'Race')?.name ?? null,
+      rank: ranks.length > 0 ? Math.max(...ranks) : null
+    }
+  })
 }

@@ -179,8 +179,8 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S or
-        G after a number: that zone had only solo or only group time. A zone needs 5+ minutes in a range
-        {props.view === 'levels' ? ' and 0.5+ levels' : ''} to count.
+        G after a number: that zone had only solo or only group time. A zone ranks once it passes the
+        minimums above.
       </Typography>
     </Stack>
   )

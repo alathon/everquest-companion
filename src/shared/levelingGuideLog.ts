@@ -1,0 +1,488 @@
+// shared/levelingGuideLog.ts — the Leveling guide's rows from the player's own log (owner,
+// 2026-11-28, Part B1; requirements/leveling-zones.md). Pure. Out come the SAME row shapes as the
+// developer's route (levelingGuide.ts LevelRow / GoldRow / MoteRow), so buildGuide and routeBands
+// run unchanged over either source.
+//
+// THE METHOD is the one behind the developer's route (agent/MEASURED.md, "XP per kill"):
+//   * Active time: a gap of 10 minutes or less between two activity samples (XP lines and credited
+//     kills), in one zone interval, with no logged-out stretch inside it, is added to that zone.
+//     The developer's run also counted damage lines; the snapshot keeps none.
+//   * Solo or group per XP sample: `expFlag` bit 2 (party experience) is Group. A gap takes the
+//     mode of the latest XP sample at its end.
+//   * A ding's one level is split across zone and mode by the XP percent earned there since the
+//     previous ding; by kill count when some zone paid XP with no percent stated.
+//   * Only a ding one above the previous (or a ding to 2 after a reincarnation) is a measured level;
+//     a stretch over 6 hours is dropped as implausible.
+//
+// LEVELS ARE THE DING (Part A's design law). Gold and motes are filed at the level the player WAS
+// at: the previous ding's level while the next ding is one higher. A stretch that ends in a LOWER
+// ding (a loadout swap or a reincarnation) is split at the reincarnation, or, from the cap, at the
+// first XP line that states a percent (the cap pays none); any other such stretch is at no known
+// level and left out. Never zoneHistory's stated-level series (the Befallen-at-44 report).
+//
+// BASE RATE: a climb's levels times (1 + 0.1 x reincarnations before it), capped at x4, with each
+// XP sample inside an XP event divided by the event's boost. The penalty is assumed to apply to
+// every climb after a reincarnation; a loadout of never-reincarnated race and classes levels at
+// base (FAQ) and needs the per-climb override of Part B2.
+
+import type { ProgressionSnap } from './progressionTypes'
+import type { AASpendEvent, LevelEvent, LootEvent } from './types'
+import type { GoldRow, GuideData, GuideMode, LevelRate, LevelRow, MoteRow } from './levelingGuide'
+import { LEVEL_CAP } from './levelingGuide'
+import { pricesFromSale } from './gaps'
+import { reincarnations } from './reincarnationClimbs'
+
+/** A gap longer than this between two activity samples is not active time. */
+export const ACTIVE_GAP_MS = 10 * 60_000
+/** A level that took longer than this is dropped (a log hole, not a level). */
+export const MAX_LEVEL_MS = 6 * 3_600_000
+/** +10% XP needed per reincarnation, counted for the whole character (MEASURED.md), capped at x4. */
+export const REINCARNATION_STEP = 0.1
+export const REINCARNATION_MAX = 4
+
+/**
+ * XP events, measured on the owner's log (MEASURED.md, "XP per kill": `(with a bonus)` lines only
+ * on these dates; Sep 3-7 +25%, from the evening of Nov 25 +10%). Local time. The engine keeps no
+ * bonus flag, so every XP sample inside a window is divided by its factor. A new event: one row.
+ */
+export const XP_EVENTS: readonly { from: number; to: number; factor: number }[] = [
+  { from: new Date(2026, 8, 3).getTime(), to: new Date(2026, 8, 8).getTime(), factor: 1.25 },
+  { from: new Date(2026, 10, 25, 20).getTime(), to: new Date(2026, 11, 1).getTime(), factor: 1.1 }
+]
+
+export interface GuideLogInput {
+  snap: ProgressionSnap
+  /** LevelingSnap.levels: the ding lines, uncapped */
+  dings: readonly LevelEvent[]
+  /** LevelingSnap.aaSpends: the reincarnation lines are among them */
+  spends: readonly AASpendEvent[]
+  loot: readonly LootEvent[]
+  rate: LevelRate
+  /** Part B2's next-climb picker: base rates are divided by that climb's multiplier. */
+  nextClimb?: number
+}
+
+export interface GuideLog {
+  data: GuideData
+  /** the first instant the snapshot's XP column holds; null with no XP at all */
+  since: number | null
+  /** dings measured into level rows */
+  levelsMeasured: number
+  activeHours: number
+}
+
+const HOUR = 3_600_000
+
+export function xpEventFactor(ts: number): number {
+  return XP_EVENTS.find((e) => ts >= e.from && ts < e.to)?.factor ?? 1
+}
+
+/**
+ * How many reincarnations the character had made at an instant. The record may start after some:
+ * a reincarnation's lines state the rank reached (Warrior 3 is at least the third), so the count is
+ * the latest one's rank (or its place in the record, when larger), and before the first one in the
+ * record it is that one's rank minus one.
+ */
+export function reincarnationsBefore(found: readonly { ts: number; rank: number | null }[]): (t: number) => number {
+  const counts: number[] = []
+  for (const r of found) counts.push(Math.max(r.rank ?? 1, (counts.at(-1) ?? 0) + 1))
+  const ts = found.map((r) => r.ts)
+  return (t) => {
+    // strictly before: a ding in the reincarnation's own second is the old climb's
+    const i = lastAtOrBefore(ts, t - 1)
+    return i >= 0 ? (counts[i] ?? 0) : Math.max(0, (counts[0] ?? 1) - 1)
+  }
+}
+
+export function reincarnationMultiplier(done: number): number {
+  return Math.min(REINCARNATION_MAX, 1 + REINCARNATION_STEP * done)
+}
+
+/** Index of the last value <= t in an ascending array, or -1. */
+export function lastAtOrBefore(xs: readonly number[], t: number): number {
+  let lo = 0
+  let hi = xs.length - 1
+  let ans = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (xs[mid] <= t) {
+      ans = mid
+      lo = mid + 1
+    } else hi = mid - 1
+  }
+  return ans
+}
+
+// ---- where, how and when ----------------------------------------------------------------------
+
+/** Lookups over the snapshot: zone interval, solo or group, logged out. */
+interface Where {
+  zoneIdx: (t: number) => number
+  zone: (t: number) => string | null
+  mode: (t: number) => GuideMode
+  offlineBetween: (a: number, b: number) => boolean
+}
+
+function whereOf(snap: ProgressionSnap): Where {
+  const zoneIdx = (t: number): number => {
+    const i = lastAtOrBefore(snap.zoneStart, t)
+    if (i < 0) return -1
+    const end = snap.zoneEnd[i] || Infinity
+    return t < end ? i : -1
+  }
+  const mode = (t: number): GuideMode => {
+    const i = Math.max(0, lastAtOrBefore(snap.expTs, t))
+    return ((snap.expFlag[i] ?? 0) & 2) !== 0 ? 'G' : 'S'
+  }
+  const offlineBetween = (a: number, b: number): boolean => {
+    const i = lastAtOrBefore(snap.offlineStart, b)
+    return i >= 0 && snap.offlineEnd[i] > a
+  }
+  return {
+    zoneIdx,
+    zone: (t) => {
+      const i = zoneIdx(t)
+      return i < 0 ? null : (snap.zoneName[i] ?? null)
+    },
+    mode,
+    offlineBetween
+  }
+}
+
+/** One counted gap of active time, ending at `ts`. */
+interface Gap {
+  ts: number
+  ms: number
+  zone: string
+  mode: GuideMode
+}
+
+function activityTimes(snap: ProgressionSnap): number[] {
+  const out: number[] = []
+  let i = 0
+  let j = 0
+  while (i < snap.expTs.length || j < snap.killTs.length) {
+    const a = snap.expTs[i] ?? Infinity
+    const b = snap.killTs[j] ?? Infinity
+    if (a <= b) {
+      out.push(a)
+      i++
+    } else {
+      out.push(b)
+      j++
+    }
+  }
+  return out
+}
+
+/** Every gap of active time, in time order. */
+export function activeGaps(snap: ProgressionSnap): Gap[] {
+  const w = whereOf(snap)
+  const ts = activityTimes(snap)
+  const out: Gap[] = []
+  for (let k = 1; k < ts.length; k++) {
+    const a = ts[k - 1]
+    const b = ts[k]
+    const ms = b - a
+    if (ms <= 0 || ms > ACTIVE_GAP_MS || w.offlineBetween(a, b)) continue
+    const zi = w.zoneIdx(b)
+    if (zi < 0 || zi !== w.zoneIdx(a)) continue
+    out.push({ ts: b, ms, zone: snap.zoneName[zi] ?? '', mode: w.mode(b) })
+  }
+  return out
+}
+
+// ---- the level a player was at ----------------------------------------------------------------
+
+export interface LevelSpan {
+  t0: number
+  t1: number
+  level: number
+}
+
+/** The split of a stretch ending in a lower ding: a reincarnation in it, else from the cap the
+ *  first XP line stating a percent; null when nothing says when the level changed. */
+function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly number[]; snap: ProgressionSnap }): number | null {
+  const r = [...o.reinc].reverse().find((t) => t > o.t0 && t < o.t1)
+  if (r !== undefined) return r
+  if (o.from < LEVEL_CAP) return null
+  const { expTs, expFlag, expPct } = o.snap
+  for (let i = lastAtOrBefore(expTs, o.t0) + 1; i < expTs.length && expTs[i] < o.t1; i++) {
+    if ((expFlag[i] & 1) === 0 && expPct[i] >= 0) return expTs[i]
+  }
+  return null
+}
+
+/** The level the player was at, stretch by stretch; time at no known level is absent. */
+export function levelSpans(dings: readonly LevelEvent[], reinc: readonly number[], snap: ProgressionSnap): LevelSpan[] {
+  const d = [...dings].sort((a, b) => a.ts - b.ts)
+  const first = d[0]
+  if (first === undefined) return []
+  const before = [...reinc].reverse().find((t) => t < first.ts) ?? -Infinity
+  const out: LevelSpan[] = first.level >= 2 ? [{ t0: before, t1: first.ts, level: first.level - 1 }] : []
+  for (let i = 0; i + 1 < d.length; i++) {
+    const p = d[i]
+    const n = d[i + 1]
+    if (n.level === p.level + 1) {
+      out.push({ t0: p.ts, t1: n.ts, level: p.level })
+      continue
+    }
+    if (n.level > p.level) continue
+    const s = splitAt({ t0: p.ts, t1: n.ts, from: p.level, reinc, snap })
+    if (s === null) continue
+    out.push({ t0: p.ts, t1: s, level: p.level }, { t0: s, t1: n.ts, level: Math.max(1, n.level - 1) })
+  }
+  const last = d[d.length - 1]
+  const after = reinc.find((t) => t > last.ts)
+  if (after === undefined) out.push({ t0: last.ts, t1: Infinity, level: last.level })
+  else out.push({ t0: last.ts, t1: after, level: last.level }, { t0: after, t1: Infinity, level: 1 })
+  return out
+}
+
+/** The level at an instant, over spans in time order. */
+function levelLookup(spans: readonly LevelSpan[]): (t: number) => number | null {
+  const starts = spans.map((s) => s.t0)
+  return (t) => {
+    const s = spans[lastAtOrBefore(starts, t)]
+    return s !== undefined && t < s.t1 ? s.level : null
+  }
+}
+
+// ---- levels ----------------------------------------------------------------------------------
+
+/** What one zone and mode gathered between two dings. */
+interface Share {
+  pct: number
+  /** the percent with event boosts divided out */
+  pctBase: number
+  n: number
+  ms: number
+}
+
+type Key = string
+const keyOf = (zone: string, mode: GuideMode): Key => `${mode}|${zone}`
+const unkey = (k: Key): [string, GuideMode] => [k.slice(2), k[0] as GuideMode]
+
+function shareOf(m: Map<Key, Share>, k: Key): Share {
+  let s = m.get(k)
+  if (!s) m.set(k, (s = { pct: 0, pctBase: 0, n: 0, ms: 0 }))
+  return s
+}
+
+/** The measured stretches: [start, ding] for each ding one above the previous, or a ding to 2. */
+function measuredDings(dings: readonly LevelEvent[], reinc: readonly number[]): { t0: number; ding: LevelEvent }[] {
+  const d = [...dings].sort((a, b) => a.ts - b.ts)
+  const out: { t0: number; ding: LevelEvent }[] = []
+  for (let i = 0; i < d.length; i++) {
+    const prev = d[i - 1]
+    const r = [...reinc].reverse().find((t) => t < d[i].ts && (prev === undefined || t > prev.ts))
+    if (r !== undefined) {
+      if (d[i].level === 2) out.push({ t0: r, ding: d[i] })
+    } else if (prev && d[i].level === prev.level + 1) out.push({ t0: prev.ts, ding: d[i] })
+    else if (!prev && d[i].level === 2) out.push({ t0: -Infinity, ding: d[i] })
+  }
+  return out
+}
+
+interface Timed {
+  gaps: readonly Gap[]
+  /** the gaps' end times, for the binary search */
+  gapTs: readonly number[]
+}
+
+function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: number; t1: number }): Map<Key, Share> {
+  const { snap, w, t0, t1 } = o
+  const { gaps, gapTs } = o.timed
+  const m = new Map<Key, Share>()
+  for (let i = lastAtOrBefore(snap.expTs, t0) + 1; i < snap.expTs.length && snap.expTs[i] <= t1; i++) {
+    const ts = snap.expTs[i]
+    const zone = w.zone(ts)
+    if (zone === null) continue
+    const s = shareOf(m, keyOf(zone, (snap.expFlag[i] & 2) !== 0 ? 'G' : 'S'))
+    s.n++
+    const pct = snap.expPct[i] >= 0 ? snap.expPct[i] : 0
+    s.pct += pct
+    s.pctBase += pct / xpEventFactor(ts)
+  }
+  for (let i = lastAtOrBefore(gapTs, t0) + 1; i < gaps.length && gaps[i].ts <= t1; i++) {
+    shareOf(m, keyOf(gaps[i].zone, gaps[i].mode)).ms += gaps[i].ms
+  }
+  return m
+}
+
+/** One ding's level split over zone and mode: [key, levels as recorded, levels at base event rate, ms]. */
+function splitLevel(m: Map<Key, Share>): [Key, number, number, number][] {
+  const all = [...m.values()]
+  const n = all.reduce((a, s) => a + s.n, 0)
+  const ms = all.reduce((a, s) => a + s.ms, 0)
+  if (n === 0 || ms === 0 || ms > MAX_LEVEL_MS) return []
+  const pct = all.reduce((a, s) => a + s.pct, 0)
+  const byPct = pct > 0 && all.every((s) => s.n === 0 || s.pct > 0)
+  const out: [Key, number, number, number][] = []
+  for (const [k, s] of m) {
+    const share = byPct ? s.pct / pct : s.n / n
+    if (share <= 0) continue
+    out.push([k, share, s.pct > 0 ? (share * s.pctBase) / s.pct : share, s.ms])
+  }
+  return out
+}
+
+function levelRows(
+  input: GuideLogInput,
+  w: Where,
+  timed: Timed,
+  climbs: { reinc: readonly number[]; done: (t: number) => number }
+): { rows: LevelRow[]; measured: number } {
+  const { reinc } = climbs
+  const acc = new Map<string, [string, number, GuideMode, number, number]>()
+  let measured = 0
+  for (const { t0, ding } of measuredDings(input.dings, reinc)) {
+    const parts = splitLevel(gatherShares({ snap: input.snap, w, timed, t0, t1: ding.ts }))
+    if (parts.length === 0) continue
+    measured++
+    const factor = reincarnationMultiplier(climbs.done(ding.ts)) / (input.nextClimb ?? 1)
+    for (const [k, raw, evBase, ms] of parts) {
+      const [zone, mode] = unkey(k)
+      const lv = input.rate === 'raw' ? raw : evBase * factor
+      const rk = `${k}|${String(ding.level)}`
+      const row = acc.get(rk) ?? [zone, ding.level, mode, 0, 0]
+      row[3] += lv
+      row[4] += ms / HOUR
+      acc.set(rk, row)
+    }
+  }
+  return { rows: [...acc.values()], measured }
+}
+
+// ---- gold and motes --------------------------------------------------------------------------
+
+/** Fragments and Motes of any tier; Major Potential is what the guide counts. */
+const ANY_POTENTIAL = /(?:Fragment|Mote) of .*Potential/
+const MAJOR_POTENTIAL = 'Major Potential'
+
+/** Corpse and auto-sold coin (not a merchant sale), in copper, by the second it landed. */
+function coinBySecond(snap: ProgressionSnap): Map<number, number[]> {
+  const out = new Map<number, number[]>()
+  const ts = snap.coinTs ?? []
+  const sold = snap.coinSold ?? []
+  const copper = snap.coinCopper ?? []
+  for (let i = 0; i < ts.length; i++) {
+    if (sold[i]) continue
+    out.set(ts[i], [...(out.get(ts[i]) ?? []), copper[i] ?? 0])
+  }
+  return out
+}
+
+function soldBySecond(loot: readonly LootEvent[]): Map<number, LootEvent[]> {
+  const out = new Map<number, LootEvent[]>()
+  for (const ev of loot) if (ev.disposition === 'sold') out.set(ev.ts, [...(out.get(ev.ts) ?? []), ev])
+  return out
+}
+
+const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? 0
+
+/** What an item sold for on loot (copper, one item), from an auto-sold loot and its coin in one
+ *  second. Only an unambiguous second counts: one auto-sold item and one coin line. */
+export function instantSales(snap: ProgressionSnap, loot: readonly LootEvent[]): Map<string, number> {
+  const coins = coinBySecond(snap)
+  const seen = new Map<string, number[]>()
+  for (const [ts, evs] of soldBySecond(loot)) {
+    const c = coins.get(ts)
+    const ev = evs[0]
+    if (evs.length !== 1 || c?.length !== 1 || ev === undefined) continue
+    const k = ev.item.toLowerCase()
+    seen.set(k, [...(seen.get(k) ?? []), (c[0] ?? 0) / (ev.count ?? 1)])
+  }
+  return new Map([...seen].map(([k, xs]) => [k, median(xs)]))
+}
+
+/** Loot the player kept (bags, hoard, depot): not auto-sold, destroyed, combined or a currency, not
+ *  from a Reward Chest, not a Fragment or Mote. */
+function keptLoot(ev: LootEvent): boolean {
+  if (ev.disposition !== undefined && ev.disposition !== 'hoard' && ev.disposition !== 'depot') return false
+  return ev.source !== 'Reward Chest' && !ANY_POTENTIAL.test(ev.item)
+}
+
+type GoldCells = [string, number, GuideMode, number, number, number]
+
+/** Gold rows keyed by mode, level and zone; `at` files a moment where the player was. */
+class GoldBook {
+  readonly rows = new Map<string, GoldCells>()
+  constructor(
+    readonly w: Where,
+    readonly levelAt: (t: number) => number | null
+  ) {}
+  cell(zone: string, level: number, mode: GuideMode): GoldCells {
+    const k = `${mode}|${String(level)}|${zone}`
+    let row = this.rows.get(k)
+    if (!row) this.rows.set(k, (row = [zone, level, mode, 0, 0, 0]))
+    return row
+  }
+  at(ts: number): GoldCells | null {
+    const zone = this.w.zone(ts)
+    const level = this.levelAt(ts)
+    return zone === null || level === null ? null : this.cell(zone, level, this.w.mode(ts))
+  }
+}
+
+function addMote(motes: Map<string, MoteRow>, book: GoldBook, ev: LootEvent): void {
+  const zone = book.w.zone(ev.ts)
+  const level = book.levelAt(ev.ts)
+  if (zone === null || level === null) return
+  const k = `${String(level)}|${zone}`
+  const m = motes.get(k)
+  motes.set(k, [zone, level, (m?.[2] ?? 0) + (ev.count ?? 1)])
+}
+
+/** Kept loot at what a best-standing vendor pays; an item with no instant sale on record is left out. */
+function addKept(book: GoldBook, sales: Map<string, number>, ev: LootEvent): void {
+  const value = pricesFromSale(sales.get(ev.item.toLowerCase()) ?? 0)?.vendorValue
+  const row = value === undefined ? null : book.at(ev.ts)
+  if (row && value !== undefined) row[5] += (value * (ev.count ?? 1)) / 1000
+}
+
+function farmRows(input: GuideLogInput, w: Where, gaps: readonly Gap[], spans: readonly LevelSpan[]): { gold: GoldRow[]; motes: MoteRow[] } {
+  const { snap, loot } = input
+  const book = new GoldBook(w, levelLookup(spans))
+  for (const g of gaps) {
+    const level = book.at(g.ts)?.[1]
+    if (level !== undefined) book.cell(g.zone, level, g.mode)[3] += g.ms / HOUR
+  }
+  for (const [ts, copper] of coinBySecond(snap)) {
+    const row = book.at(ts)
+    if (row) row[4] += copper.reduce((a, c) => a + c, 0) / 1000
+  }
+  const sales = instantSales(snap, loot)
+  const motes = new Map<string, MoteRow>()
+  for (const ev of loot) {
+    if (ev.item.includes(MAJOR_POTENTIAL)) addMote(motes, book, ev)
+    else if (keptLoot(ev)) addKept(book, sales, ev)
+  }
+  return { gold: [...book.rows.values()], motes: [...motes.values()] }
+}
+
+// ---- the whole --------------------------------------------------------------------------------
+
+/** The player's rows in the developer route's shapes, plus what the log covers. */
+export function guideFromLog(input: GuideLogInput): GuideLog {
+  const { snap } = input
+  const found = reincarnations(input.dings, input.spends).sort((a, b) => a.ts - b.ts)
+  const reinc = found.map((r) => r.ts)
+  const w = whereOf(snap)
+  const gaps = activeGaps(snap)
+  const done = reincarnationsBefore(found)
+  const { rows: levels, measured } = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts) }, { reinc, done })
+  const { gold, motes } = farmRows(input, w, gaps, levelSpans(input.dings, reinc, snap))
+  const first = snap.expTs[0]
+  return {
+    data: { levels, gold, motes, dc: [] },
+    since: first === undefined ? null : Math.max(first, snap.windowStart),
+    levelsMeasured: measured,
+    activeHours: gaps.reduce((a, g) => a + g.ms, 0) / HOUR
+  }
+}
+
+/** The log has something to rank: a measured level or some active time. */
+export function guideLogHasData(log: GuideLog): boolean {
+  return log.data.levels.length > 0 || log.data.gold.some((g) => g[3] > 0)
+}

@@ -2,15 +2,18 @@
 // "Leveling guide" (owner, 2026-11-28; requirements/leveling-zones.md). Where to level, farm gold
 // and farm Major Potential, by level range.
 //
-// TODAY IT SHOWS THE DEVELOPER'S ROUTE ONLY (`devRoute.ts`): final rates, nothing about the
-// developer. The player's own numbers from their log are the next part; until then the box is on
-// by default. Every number and ranking is shared/levelingGuide.ts's; this file owns the settings.
+// TWO SOURCES, ONE SET OF VIEWS (Part B1): the player's own log (`useLogGuide`) or the developer's
+// route (`devRoute.ts`, final rates only). Both are the same row shapes, so every view below runs
+// over either. "Auto" is the log when it has something to rank, else the developer's. Every number
+// and ranking is shared/levelingGuide.ts's; this file owns the settings.
 
 import { useMemo, type JSX } from 'react'
-import { Checkbox, FormControlLabel, Paper, Stack, Typography } from '@mui/material'
-import { buildGuide, pickColumn, type CrawlRow, type GuidePrefs } from '@shared/levelingGuide'
+import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
+import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
+import GuideFilters from './GuideFilters'
 import GuideRoute from './GuideRoute'
 import GuideHeatmap from './GuideHeatmap'
 import GuideRangeDetail from './GuideRangeDetail'
@@ -18,8 +21,8 @@ import GuideTokenCard from './GuideTokenCard'
 import { DEV_ROUTE } from './devRoute'
 import { shadePick } from './guideColors'
 import { useGuidePrefs } from './useGuidePrefs'
-
-const NO_CRAWLS: readonly CrawlRow[] = []
+import { useLogGuide } from './useLogGuide'
+import { formatDate } from '../../../lib/formatDate'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -27,9 +30,14 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
   potential: 'Fragments and Motes of Major Potential looted per hour of active killing, from corpses and Reward Chests.'
 }
 
-function DevRouteTables({ prefs, set }: { prefs: GuidePrefs; set: (patch: Partial<GuidePrefs>) => void }): JSX.Element {
-  const { view, pick, by, kept } = prefs
-  const table = useMemo(() => buildGuide(DEV_ROUTE, { view, pick, by, kept }), [view, pick, by, kept])
+type SetPrefs = (patch: Partial<GuidePrefs>) => void
+
+function GuideTables({ data, prefs, set, mine }: { data: GuideData; prefs: GuidePrefs; set: SetPrefs; mine: boolean }): JSX.Element {
+  const { view, pick, by, kept, minMinutes, minLevels } = prefs
+  const table = useMemo(
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels }),
+    [data, view, pick, by, kept, minMinutes, minLevels]
+  )
   const col = pickColumn(table, prefs.col)
   const subtitle =
     view === 'gold' && kept ? `${SUBTITLE.gold.slice(0, -1)}, and loot kept valued at a best-faction vendor.` : SUBTITLE[view]
@@ -48,42 +56,67 @@ function DevRouteTables({ prefs, set }: { prefs: GuidePrefs; set: (patch: Partia
         </Typography>
       </Stack>
       <GuideControls prefs={prefs} set={set} />
-      {view === 'levels' && <GuideRoute rows={DEV_ROUTE.levels} pick={pick} />}
+      <GuideFilters prefs={prefs} set={set} mine={mine} />
+      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} />}
       <GuideHeatmap table={table} view={view} pick={shadePick(view, pick)} sel={col} onSelect={select} />
       {col !== null && <GuideRangeDetail table={table} view={view} col={col} />}
     </Paper>
   )
 }
 
+function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Element {
+  if (!mine) {
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        From the developer&apos;s own play (Aug-Nov 2026). Levels are at base rate: the reincarnation XP penalty and
+        XP-event boosts are taken out.
+      </Typography>
+    )
+  }
+  return (
+    <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
+      {log.since === null
+        ? 'Your log has no experience lines yet.'
+        : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours. The app keeps a capped history, so older play drops off.`}
+    </Typography>
+  )
+}
+
 export default function LevelingGuide(): JSX.Element {
   const [prefs, set] = useGuidePrefs()
+  const log = useLogGuide(prefs.rate)
+  const hasLog = guideLogHasData(log)
+  const mine = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
   return (
     <Stack spacing={2} data-testid="leveling-guide">
       <GuideTips />
-      <Paper variant="outlined" sx={{ p: 1.5 }}>
-        <FormControlLabel
-          control={
-            <Checkbox
-              size="small"
-              checked={prefs.dev}
-              onChange={(e) => {
-                set({ dev: e.target.checked })
-              }}
-              data-testid="guide-dev-route"
-            />
-          }
-          label="Show the developer's route"
-        />
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          From the developer&apos;s own play (Aug-Nov 2026). Levels are at base rate: the reincarnation XP penalty and
-          XP-event boosts are taken out.
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'text.disabled', mt: 0.5 }}>
-          Your own numbers from your log: coming next.
-        </Typography>
+      <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }}>
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          color="primary"
+          value={mine ? 'log' : 'dev'}
+          onChange={(_e, next: 'log' | 'dev' | null) => {
+            if (next !== null) set({ source: next })
+          }}
+          sx={{ justifySelf: 'start' }}
+        >
+          <ToggleButton value="log" sx={{ py: 0.25 }} data-testid="guide-source-log">
+            My log
+          </ToggleButton>
+          <ToggleButton value="dev" sx={{ py: 0.25 }} data-testid="guide-source-dev">
+            Developer&apos;s route
+          </ToggleButton>
+        </ToggleButtonGroup>
+        <SourceNote mine={mine} log={log} />
+        {mine && !hasLog && (
+          <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+            Nothing to rank yet: play a while with the log on, or look at the developer&apos;s route.
+          </Typography>
+        )}
       </Paper>
-      {prefs.dev && <DevRouteTables prefs={prefs} set={set} />}
-      <GuideTokenCard dc={prefs.dev ? DEV_ROUTE.dc : NO_CRAWLS} />
+      <GuideTables data={mine ? log.data : DEV_ROUTE} prefs={prefs} set={set} mine={mine} />
+      <GuideTokenCard dc={DEV_ROUTE.dc} />
     </Stack>
   )
 }
