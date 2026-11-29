@@ -126,11 +126,22 @@ the same until launch and changes over by itself.
        Both need the post-launch delta.
      - Main's boot-time joins (`main/data/spellEra.ts` spell marks, `main/planner/eraDerive.ts` gear
        index layer 3) read `currentEra()` when built: a tick/untick or the midnight flip reaches them
-       on the next app start. Rebuild them on a scope change if that matters.
-     - Overlay windows (separate preload) do not receive the prefs; they follow the date only. The
-       zone loot pack is built in main, so it follows the prefs.
-     - Quests carry no zone in the era rule, so unticking Nektropos does not hide Nektropos quests
-       (their banner is Classic).
+       on the next app start. NOT done on `expansions-era-2` (too large for the slice). It needs:
+       (1) spells: the join runs inside the cached spell DB load (`spellDb.ts` ~l.957 and
+       `levelUnlocks.ts` ~l.454, the same catalog the engine sidecar is written from), so either
+       re-run the load on a scope change (and re-push every renderer cache of the catalog), or split
+       the mark into a build-era mark plus a runtime lift read by the renderer's spell surfaces (the
+       `mobOutOfEra` pattern; the sidecar's wiki verdict cannot be lifted without the banner);
+       (2) gear: `gearIndex.ts`/`effectIndex.ts` cache layer 3 and ship it to the renderer, so they
+       need an invalidate on `eraVersion()` and a push so the Gear/Exaltations tabs refetch. Only
+       layer 3's `quest` edge reads the era (`eraDerive.ts unopened`).
+     - DONE on `expansions-era-2`: overlays follow the boxes (each overlay feeds its era scope from
+       main's push; the Zone & loot overlay re-asks its pack; main rebuilds packs on `eraVersion()`).
+       Left: an overlay re-asks at the midnight flip only on its next zone line (no push then).
+     - DONE on `expansions-era-2`: unticking Nektropos Castle hides the quests that start in its zones
+       (`QuestEntry.startZone`; 8 of 9 Nektropos quests; "Unfortunate news" states no zone and stays).
+       The faction quest indexes and the tradeskill turn-in join now recompute on `metVersion()`
+       (before, they froze at first use and would have missed the Dec 8 flip).
      - e2e runs on the real clock: from 2026-12-08 an e2e spec that assumes classic may change.
      - Epics: `Epics`/`EpicQuests` map to kunark in `TAG_ERA`, so they come into era with Kunark
        (the FAQ says epics ship at launch). The quests are reworked, so their old wiki text may be
@@ -319,4 +330,12 @@ Answered by the owner on 2026-11-28 (quoted word for word).
       should be defined from this setting. Maybe that's where the red ! warning goes?" An
       Unannounced section, off by default, that can be ticked for research; the red "!" shows beside
       every "current era" display when the setting disagrees with the dates or the log.
-    - Building on branch `expansions-era-2`.
+    - Built on branch `expansions-era-2` (not merged, not seen on screen): Preferences >
+      Expansions > Unannounced (Velious, off by default, tickable; it still counts only once every
+      earlier step is in); the red "!" (`components/EraWarning.tsx`, over the one shared
+      `shared/eraWarnings.ts eraDisagreements`) beside a row and beside every Current era control
+      (Gear, BIS sheet, Exaltations, Plan, Maps travel and zone advice, Tradeskills, Wish list,
+      Spellbook) when a ticked unannounced release or an unticked release the log has been in
+      disagrees. Defaults taken: the "!" on the in-page rules text of the Exaltations explainer was
+      left out (that text takes a string; the same screen's era chip carries it); the Zone & loot
+      overlay's "Out of era (N)" chip has no "!" (it counts, it does not name the era).

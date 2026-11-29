@@ -24,8 +24,18 @@ where one exists.
   sets prefs restores `setExpansionPrefs({ excluded: [] })`. e2e and the app read the real clock.
 - A wiki page the app writes is bannered with the page's own era (`era.ts pageEra(zones)`, the zone
   TABLE's earliest era, never the log), not the player's.
-- Main's boot-time joins (spell marks, gear index layer 3) pick up a scope change on the next start;
-  overlay windows get the date, not the prefs.
+- Main's boot-time joins (spell marks, gear index layer 3) pick up a scope change on the next start
+  (plan item 7, Left, says what a live rebuild needs). Overlay windows follow the prefs
+  (`useExpansionPrefsFeed(window.eqOverlay)` in `overlay/main.tsx`).
+- Undated releases (Velious) are opt-in: `ExpansionPrefs.included`, ticked under Preferences >
+  Expansions > Unannounced. `toggleExpansion` moves one box; `expansionTicked` reads one.
+- The red "!": `components/EraWarning.tsx` over `shared/eraWarnings.ts eraDisagreements` (an
+  unannounced release ticked; a released one unticked while the log has been in its zones). A new
+  Current era control puts `<EraWarning />` beside it; never a second disagreement rule.
+- A module-level cache over an era answer must key on `metVersion()`/`eraVersion()`: the faction
+  quest indexes froze at first use until 2026-11-28.
+- A quest also leaves the era when its `startZone` is side content the player unticked
+  (`era.ts questStartLeftOut`).
 
 ## Gear: the progression plan and the Gear tab (was gear-progression-plan, gear-tab-improvements)
 
