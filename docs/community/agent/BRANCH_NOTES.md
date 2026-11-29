@@ -4438,5 +4438,24 @@ test that failed before the fix.
   - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
     --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
     34 ms on 5.3k XP samples.
-- Part B2 (not built): hide-zone eye and alias search, wishlist filter, merge zone versions, climbs
-  table with per-climb penalty override, next-climb picker, token card from the player's crawls.
+- **Zone filters (B2, branch `leveling-guide-b2`):** `src/shared/levelingGuideZones.ts`
+  `filterGuideData` runs on the ROWS before `buildGuide` / `routeBands`, so heatmap, route and
+  ranked list always agree. Hidden = the exact printed name or its base (`baseZoneName`: a base
+  hides every difficulty version; DC " - Group" names are their own base). `resolveZoneText`: fold
+  match on printed and base names first, then `zoneEntryFor` / `zoneEntryFromCatalog` (aliases,
+  catalog names) matched by map stem; a base name wins. Merge = rename rows to the base name (both
+  aggregators sum by zone). Wishlist: `useWishlist` entries -> `sourcesFor(itemKey)` (mob catalog;
+  the item page's own drop list is not read) -> `wishZoneIndex` keyed by map stem.
+- **Climbs and next climb (B2):** `src/shared/levelingGuideClimbs.ts`. Climb key =
+  `climbKey(reincarnation ts)` or `pre`; `GuidePrefs.climbRanks` holds only edits that differ from
+  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over
+  `reincarnationsBefore`. Next climb: rank = total reincarnations when the race or a class shows in
+  a reincarnation, else 0; `rate: 'next'` divides base by its multiplier (only 'next' does).
+  Race and class names come from `AA_EFFECT_DEFS` keys.
+- **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
+  interval, timed from the interval start. The engine does not keep "You gained reward experience
+  from the Dungeon Crawl!"; adding it (a progression or kills-side column with ts + zone, in
+  `eqlog` parse + the fold + protocol) would make the count exact. Checked 2026-11-28 on the
+  owner's current log: 58 of 59 completions found, times as measured (Kedge 19.4 min).
+- `tokenZones(dc, hidden)`: a hidden zone is listed but never in the fastest five; crawl names
+  match with " - Solo/Group" stripped too.

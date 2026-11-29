@@ -14,7 +14,8 @@ import {
 
 const RATE_LABEL: Record<LevelRate, string> = {
   base: 'base rate (reincarnation penalty and XP events removed)',
-  raw: 'as recorded'
+  raw: 'as recorded',
+  next: 'my next climb (its reincarnation penalty)'
 }
 
 function Pick<T extends string | number>(props: {

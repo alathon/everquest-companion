@@ -58,8 +58,22 @@ export interface GuideLogInput {
   spends: readonly AASpendEvent[]
   loot: readonly LootEvent[]
   rate: LevelRate
-  /** Part B2's next-climb picker: base rates are divided by that climb's multiplier. */
+  /** rate 'next': base rates are divided by the next climb's multiplier (`nextClimbMultiplier`) */
   nextClimb?: number
+  /** per climb (`climbKey`), the reincarnations its penalty counts, where the player edited it */
+  climbRanks?: Readonly<Record<string, number>>
+}
+
+/** A climb's key: the reincarnation that started it, or `pre` for the time before the first. */
+export const PRE_CLIMB = 'pre'
+export function climbKey(reincTs: number | null): string {
+  return reincTs === null ? PRE_CLIMB : String(reincTs)
+}
+
+/** The climb a moment belongs to: the latest reincarnation before it. */
+export function climbAt(reinc: readonly number[], t: number): string {
+  const i = lastAtOrBefore(reinc, t - 1)
+  return climbKey(i < 0 ? null : (reinc[i] ?? null))
 }
 
 export interface GuideLog {
@@ -340,7 +354,8 @@ function levelRows(
     const parts = splitLevel(gatherShares({ snap: input.snap, w, timed, t0, t1: ding.ts }))
     if (parts.length === 0) continue
     measured++
-    const factor = reincarnationMultiplier(climbs.done(ding.ts)) / (input.nextClimb ?? 1)
+    const rank = input.climbRanks?.[climbAt(reinc, ding.ts)] ?? climbs.done(ding.ts)
+    const factor = reincarnationMultiplier(rank) / (input.rate === 'next' ? (input.nextClimb ?? 1) : 1)
     for (const [k, raw, evBase, ms] of parts) {
       const [zone, mode] = unkey(k)
       const lv = input.rate === 'raw' ? raw : evBase * factor

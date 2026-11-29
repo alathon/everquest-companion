@@ -190,8 +190,25 @@ test('formatting and stored settings', () => {
   assert.deepEqual(sanitizeGuidePrefs('junk'), DEFAULT_GUIDE_PREFS)
   assert.deepEqual(
     sanitizeGuidePrefs({ view: 'gold', pick: 'G', by: 3, kept: false, source: 'dev', rate: 'raw', minMinutes: 0, minLevels: 2, col: '10-13' }),
-    { view: 'gold', pick: 'G', by: 3, kept: false, source: 'dev', rate: 'raw', minMinutes: 0, minLevels: 2, col: '10-13' }
+    {
+      ...DEFAULT_GUIDE_PREFS,
+      ...{ view: 'gold', pick: 'G', by: 3, kept: false, source: 'dev', rate: 'raw', minMinutes: 0, minLevels: 2, col: '10-13' }
+    }
   )
+  const b2 = sanitizeGuidePrefs({
+    hidden: ['Befallen', 7, ''],
+    wishOnly: true,
+    merge: 'yes',
+    climbRanks: { pre: 2, x: 31, y: 1.5, z: 0 },
+    next: { race: 'Iksar', classes: ['Warrior', 3] },
+    rate: 'next'
+  })
+  assert.deepEqual(b2.hidden, ['Befallen'])
+  assert.equal(b2.wishOnly, true)
+  assert.equal(b2.merge, false)
+  assert.deepEqual(b2.climbRanks, { pre: 2, z: 0 })
+  assert.deepEqual(b2.next, { race: 'Iksar', classes: ['Warrior', '', ''] })
+  assert.equal(b2.rate, 'next')
   assert.equal(sanitizeGuidePrefs({ minMinutes: 7 }).minMinutes, 5)
   assert.equal(sanitizeGuidePrefs({ dev: false }).source, 'auto')
   assert.equal(sanitizeGuidePrefs({ by: 4 }).by, 5)
