@@ -12,6 +12,7 @@ import type { ConsiderRow, LootEvent, MobEntry, TurnInEvent } from '../src/share
 import {
   DEFAULT_ZONE_LOOT_CONFIG,
   applyZoneLootKnobs,
+  migrateZoneLootBlob,
   normalizeZoneLootConfig,
   toggleHidden,
   type ZoneLootConfig,
@@ -36,6 +37,7 @@ import {
   REVEAL_MS,
   clockText,
   findZoneMob,
+  flatTag,
   hiddenReason,
   interactionMap,
   lastConTs,
@@ -244,7 +246,8 @@ test('the view: current era only by default, the chip reveals it, sections in or
 test('the filter matches mob or drop names; chips narrow; Hidden is its own list', () => {
   assert.deepEqual(zoneLootView(PACK, cfg(), 'cloak').sections.flatMap((s) => s.rows.map((m) => m.key)), ['lord nagafen', 'king tranix'])
   assert.deepEqual(zoneLootView(PACK, cfg({ raidOnly: true }), '').sections.map((s) => s.id), ['raid'])
-  assert.ok(!zoneLootView(PACK, cfg({ hideTrash: true }), '').sections.some((s) => s.id === 'trash'))
+  assert.ok(!zoneLootView(PACK, cfg({ showTrash: false }), '').sections.some((s) => s.id === 'trash'), 'Trash off takes the section away')
+  assert.equal(hiddenReason(byKey('lava beetle'), cfg({ showTrash: false }), ''), 'trash off')
   const hid = zoneLootView(PACK, cfg({ hidden: ['lava beetle'] }), '')
   assert.deepEqual(hid.hidden.map((m) => m.key), ['lava beetle'])
   assert.ok(!hid.sections.some((s) => s.rows.some((m) => m.key === 'lava beetle')))
@@ -432,4 +435,63 @@ test('the config keeps the sort safe; a kill lights its row only briefly', () =>
   assert.deepEqual([n.sort, n.levelAsc], ['interaction', true])
   const bad = normalizeZoneLootConfig({ sort: 'loot', levelAsc: 'yes' })
   assert.deepEqual([bad.sort, bad.levelAsc], ['level', false], 'an unknown value takes the default')
+})
+
+// ---- Categories off: one flat list (owner, 2026-11-28) -----------------------------------------
+
+test('Categories off: one flat list of every shown row, in the chosen sort, the kinds kept as tags', () => {
+  const sectioned = zoneLootView(PACK, cfg({ sort: 'name' }), '')
+  const flat = zoneLootView(PACK, cfg({ sort: 'name', categories: false }), '')
+  assert.deepEqual(flat.sections.map((s) => s.id), ['all'], 'one list, no section headers')
+  const rows = flat.sections[0].rows
+  assert.equal(flat.shown, sectioned.shown, 'the same rows, only not grouped')
+  assert.deepEqual(new Set(rows.map((m) => m.key)), new Set(sectioned.sections.flatMap((s) => s.rows.map((m) => m.key))))
+  assert.deepEqual(rows.map((m) => m.key), [...rows.map((m) => m.key)].sort((a, b) => a.localeCompare(b)), 'Name sorts across the kinds')
+  assert.ok(new Set(rows.map((m) => m.section)).size > 1, 'raid, rare, PH and trash rows stand mixed')
+  const byLevel = zoneLootView(PACK, cfg({ categories: false }), '').sections[0].rows.map((m) => m.hi ?? -1)
+  assert.deepEqual(byLevel, [...byLevel].sort((a, b) => b - a), 'Level sorts the whole list, highest first')
+  assert.deepEqual(rows.map((m) => flatTag(m)).filter((t) => t !== null).sort(), rows.filter((m) => m.section !== 'trash').map((m) => (m.section === 'ph' ? 'PH' : m.section)).sort())
+  assert.equal(flatTag(byKey('lava beetle')), null, 'trash carries no tag')
+})
+
+test('Categories off: the chips, the filter and out of era still narrow it; Hidden stays its own fold', () => {
+  const flat = cfg({ categories: false })
+  assert.ok(zoneLootView(PACK, cfg({ categories: false, raidOnly: true }), '').sections[0].rows.every((m) => m.section === 'raid'))
+  assert.ok(!zoneLootView(PACK, cfg({ categories: false, showTrash: false }), '').sections[0].rows.some((m) => m.section === 'trash'))
+  assert.deepEqual(zoneLootView(PACK, flat, 'cloak').sections[0].rows.map((m) => m.key).sort(), ['king tranix', 'lord nagafen'])
+  assert.ok(!zoneLootView(PACK, flat, '').sections[0].rows.some((m) => m.outOfEra))
+  assert.equal(zoneLootView(PACK, cfg({ categories: false, showOoe: true }), '').sections[0].rows.at(-1)?.key, 'ancient drake', 'out of era sinks last')
+  const hid = zoneLootView(PACK, cfg({ categories: false, hidden: ['lava beetle'] }), '')
+  assert.deepEqual(hid.hidden.map((m) => m.key), ['lava beetle'], 'a hidden mob stays in the Hidden fold')
+  assert.ok(!hid.sections[0].rows.some((m) => m.key === 'lava beetle'), '…and out of the flat list')
+  const r = revealFor(byKey('lava beetle'), cfg({ categories: false, hidden: ['lava beetle'] }), '', 0)
+  const revealed = zoneLootView(PACK, cfg({ categories: false, hidden: ['lava beetle'] }), '', { reveal: r })
+  assert.ok(revealed.sections[0].rows.some((m) => m.key === 'lava beetle'), 'a reveal shows it in the flat list at its sorted place')
+  assert.deepEqual(zoneLootView(PACK, cfg({ categories: false }), 'no such thing').sections, [], 'nothing shown: no empty header')
+})
+
+// ---- the config migration: Hide trash became Trash, Categories is new (owner, 2026-11-28) --------
+
+test('the migration: a stored Hide trash flips into Trash, so nobody sees a change; Categories starts on', () => {
+  assert.equal(normalizeZoneLootConfig({ hideTrash: true }).showTrash, false, 'trash hidden stays hidden')
+  assert.equal(normalizeZoneLootConfig({ hideTrash: false }).showTrash, true, 'trash shown stays shown')
+  assert.equal(normalizeZoneLootConfig({}).showTrash, true, 'the default keeps the old default: trash shown')
+  assert.equal(normalizeZoneLootConfig({ hideTrash: true, showTrash: true }).showTrash, true, 'a blob already migrated keeps its own word')
+  assert.equal(normalizeZoneLootConfig({ hideTrash: 'yes' }).showTrash, true, 'a non-boolean takes the default')
+  assert.equal('hideTrash' in normalizeZoneLootConfig({ hideTrash: true }), false, 'the old key is not written back')
+  assert.equal(normalizeZoneLootConfig({}).categories, true, 'Categories absent reads as on: the sections as before')
+  assert.equal(normalizeZoneLootConfig({ categories: false }).categories, false)
+  assert.deepEqual(migrateZoneLootBlob({ hideTrash: true, raidOnly: true, hidden: ['x'] }), { showTrash: false, raidOnly: true, hidden: ['x'], categories: true })
+  const old = { hidden: ['a'], pins: [], closed: ['hidden'], raidOnly: true, hideTrash: true, showOoe: false, showDrops: false, rareOnly: true, stats: false, tierMax: 3, sort: 'name', levelAsc: true }
+  const n = normalizeZoneLootConfig(old)
+  assert.deepEqual(
+    { ...n },
+    { hidden: ['a'], pins: [], closed: ['hidden'], raidOnly: true, showTrash: false, showOoe: false, showDrops: false, rareOnly: true, stats: false, categories: true, tierMax: 3, sort: 'name', levelAsc: true },
+    'every other setting comes through untouched'
+  )
+  const stored = { open: true, locked: false, bgAlpha: 1, bounds: undefined, drill: null, zoneLoot: old as unknown as ZoneLootConfig }
+  applyZoneLootKnobs('zoneLoot', stored)
+  assert.deepEqual(stored.zoneLoot, n, "main's write stores the migrated shape")
+  assert.deepEqual(normalizeZoneLootConfig(undefined).closed, ['hidden'])
+  assert.deepEqual(normalizeZoneLootConfig({ closed: ['all', 'hidden'] }).closed, ['all', 'hidden'], 'the flat list folds and is saved like a section')
 })

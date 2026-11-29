@@ -4,11 +4,14 @@
  * WIRING ONLY. Sections, placeholders, groups, the tier filter, the reveal and the hidden list are
  * pinned over their pure functions in tests/zoneLoot.test.mts. This proves what only the real app
  * can: the Overlay menu's bridge opens a `?kind=zoneLoot` window, the log's zone reaches it and
- * main's pack fills it, a chip, the sort and the eye round-trip through main's store, a /con and a
+ * main's pack fills it, the chip pill fits the default width on one line, a pill section, Categories
+ * off (one flat list, Hidden still its own fold), the sort and the eye round-trip through main's
+ * store, a /con and a
  * kill appended to the log light their rows without scrolling or opening anything (owner,
  * 2026-11-28: no jump on any interaction), the kill and a hail reach the Interaction sort, Watch reaches the
  * Timers tab's watch list, the heart reaches the Wish list, and pinning hides the tools. The sort
- * ORDER is pinned over `sortZoneMobs` and `interactionMap` in tests/zoneLoot.test.mts.
+ * ORDER is pinned over `sortZoneMobs` and `interactionMap`, the flat list and the Hide trash → Trash
+ * migration over `zoneLootView` and `normalizeZoneLootConfig`, in tests/zoneLoot.test.mts.
  *
  * Run: `npm run test:e2e -- zone-loot-overlay` (or node --import tsx this file).
  */
@@ -27,7 +30,7 @@ interface Bridge {
   getRespawn: () => Promise<{ watches: { key: string }[] }>
 }
 interface OverlayBridge {
-  getConfig: () => Promise<{ zoneLoot?: { hideTrash?: boolean; hidden?: string[]; sort?: string; levelAsc?: boolean } }>
+  getConfig: () => Promise<{ zoneLoot?: { showTrash?: boolean; categories?: boolean; hidden?: string[]; sort?: string; levelAsc?: boolean } }>
   getWishKeys: () => Promise<string[]>
 }
 
@@ -53,12 +56,66 @@ async function stepOpen(page: Page, app: Parameters<typeof overlayWindow>[0]): P
   return overlay
 }
 
+/** The pill's six sections at the default width: their tops, the pill's right edge and the tools row's inner width. */
+const pillGeometry = (p: Page): Promise<{ tops: number[]; right: number; inner: number; width: number; win: number; joined: boolean }> =>
+  p.$eval('[data-testid="zone-loot-pill"]', (pill) => {
+    const segs = ['raidOnly', 'rareOnly', 'showTrash', 'showDrops', 'categories', 'stats'].map((k) => pill.querySelector(`[data-testid="zone-loot-chip-${k}"]`))
+    const tools = pill.parentElement as HTMLElement
+    const cs = getComputedStyle(tools)
+    const left = segs[0]?.getBoundingClientRect().left ?? 0
+    const right = segs[5]?.getBoundingClientRect().right ?? 0
+    return {
+      tops: segs.map((b) => Math.round(b?.getBoundingClientRect().top ?? -1)),
+      right,
+      inner: tools.getBoundingClientRect().right - parseFloat(cs.paddingRight),
+      width: Math.round(right - left),
+      win: window.innerWidth,
+      // The two halves drawn as one pill: the second half's left corners square.
+      joined: getComputedStyle(pill.querySelector('.zl-pill-b') as Element).borderTopLeftRadius === '0px'
+    }
+  })
+
+async function stepPill(overlay: Page): Promise<void> {
+  const g = await pillGeometry(overlay)
+  check(
+    'the chip pill fits the default width as one joined pill on one line (no wrap, nothing cut)',
+    g.win <= 340 && g.joined && new Set(g.tops).size === 1 && !g.tops.includes(-1) && g.right <= g.inner + 0.5,
+    `window ${String(g.win)}px, pill ${String(g.width)}px, joined ${String(g.joined)}, tops ${g.tops.join(',')}`
+  )
+  check('Trash starts pressed: trash shown, as before the pill', (await attr(overlay, '[data-testid="zone-loot-chip-showTrash"]', 'aria-pressed')) === 'true')
+  // A narrow tools row (the container query, which needs a real layout): the second half wraps as its own rounded pill.
+  const narrow = await overlay.$eval('.zl-tools', async (tools) => {
+    const el = tools as HTMLElement
+    el.style.width = '200px'
+    await new Promise((r) => requestAnimationFrame(() => r(null)))
+    // No named helper in here: tsx would wrap it in a `__name` call the page does not have.
+    const [trash, drops] = ['showTrash', 'showDrops'].map((k) => tools.querySelector(`[data-testid="zone-loot-chip-${k}"]`)?.getBoundingClientRect().top ?? -1)
+    const b = tools.querySelector('.zl-pill-b')
+    const w = ['.zl-tools', '.zl-chips', '.zl-pill-a', '.zl-pill-b'].map((q) => Math.round(tools.parentElement?.querySelector(q)?.getBoundingClientRect().width ?? -1)).join('/')
+    const out = { wrapped: drops > trash, radius: b ? getComputedStyle(b).borderTopLeftRadius : '', w, trash, drops }
+    el.style.width = ''
+    return out
+  })
+  check('narrower, the pill wraps to a second rounded pill (no smaller text)', narrow.wrapped && narrow.radius === '4px', JSON.stringify(narrow))
+}
+
+async function stepCategories(overlay: Page): Promise<void> {
+  await overlay.click('[data-testid="zone-loot-chip-categories"]')
+  const flat = await settle(() => sections(overlay), (s) => s[0] === 'all', { timeoutMs: 10_000 })
+  check('Categories off draws one flat list, the Hidden fold still apart', flat.join(',') === 'all,hidden', flat.join(','))
+  check('…the rows carry their kind as a tag', (await countOf(overlay, `${MOB} [data-testid="zone-loot-kind"]`)) > 0)
+  check('…and Categories is saved in main', (await config(overlay)).zoneLoot?.categories === false)
+  await overlay.click('[data-testid="zone-loot-chip-categories"]')
+  const back = await settle(() => sections(overlay), (s) => s[0] === 'raid', { timeoutMs: 10_000 })
+  check('Categories on brings the sections back', back[0] === 'raid' && back.includes('trash'), back.join(','))
+}
+
 async function stepControls(overlay: Page): Promise<void> {
-  await overlay.click('[data-testid="zone-loot-chip-hideTrash"]')
+  await overlay.click('[data-testid="zone-loot-chip-showTrash"]')
   const noTrash = await settle(() => sections(overlay), (s) => !s.includes('trash'), { timeoutMs: 10_000 })
-  check('Hide trash takes the Trash section away', !noTrash.includes('trash'), noTrash.join(','))
-  check('…and the chip is saved in main', (await config(overlay)).zoneLoot?.hideTrash === true)
-  await overlay.click('[data-testid="zone-loot-chip-hideTrash"]')
+  check('Trash off takes the Trash section away', !noTrash.includes('trash'), noTrash.join(','))
+  check('…and the pill section is saved in main', (await config(overlay)).zoneLoot?.showTrash === false)
+  await overlay.click('[data-testid="zone-loot-chip-showTrash"]')
   await overlay.fill('[data-testid="zone-loot-filter"]', 'cloak of flames')
   const filtered = await settle(() => mobKeys(overlay), (k) => k.length > 0 && !k.includes('kobold guardian'), { timeoutMs: 10_000 })
   check('the filter narrows the list to mobs dropping the item', filtered.includes('lord nagafen'), filtered.join(','))
@@ -68,6 +125,7 @@ async function stepControls(overlay: Page): Promise<void> {
   const hidden = await settle(() => sections(overlay), (s) => s.includes('hidden'), { timeoutMs: 10_000 })
   check('the eye moves a mob under Hidden', hidden.includes('hidden') && victim !== '', victim)
   check('…and the hidden list is saved in main', ((await config(overlay)).zoneLoot?.hidden ?? []).includes(victim))
+  await stepCategories(overlay)
 }
 
 async function stepSort(overlay: Page): Promise<void> {
@@ -152,6 +210,7 @@ async function main(): Promise<void> {
       overlay.on('console', (m) => {
         if (m.type() === 'error') consoleErrors.push(`zone loot: ${m.text()}`)
       })
+      await stepPill(overlay)
       await stepControls(overlay)
       await stepSort(overlay)
       await stepEvents(overlay, log)

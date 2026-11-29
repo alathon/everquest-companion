@@ -1699,6 +1699,25 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   once the pointer is outside, so while the 2 s leave timer runs the reason is taken again each
   time (bounded to those 2 s, at the watch's 200 ms cadence). The leave timer starts only after
   the pointer has entered once in this mode. No Ctrl+click.
+- THE PILL AND CATEGORIES (branch `zone-loot-chips`, owner 2026-11-28) — built, not seen on screen.
+  The chips are one pill `[ Raid | Rare | Trash | Drops | Categories | Stats ]` (`ZoneLootTools.tsx`),
+  config keys `raidOnly`, `rareOnly`, `showTrash`, `showDrops`, `categories`, `stats` (testids
+  `zone-loot-chip-<key>`). The pill is two halves (`.zl-pill-a`, `.zl-pill-b`) joined by a `<style>`
+  block: a `@container zl-tools (max-width: 240px)` rule rounds each half, so a narrow row shows two
+  pills and never smaller text; at the default 330 px window the row is 312 px inside and the pill
+  234 px (measured 2026-11-28, the e2e checks one line). A wider overlay font still wraps the second
+  half (separate flex items), only with square inner corners. The sort switch uses the same
+  `Segment` button and `.zl-pill` box. "Out of era (N)" is a one-section pill after it.
+  - Categories off: `zoneLootView` returns one list `all` ("All mobs", foldable, `closed` may hold
+    `all`) in the chosen sort; out of era sinks last; Hidden stays its own fold and hidden mobs stay
+    out of the flat list. Rows carry `flatTag` (`raid` / `rare` / `PH`, trash none) as a boxed
+    tag; the row's state tag then never says PH, and a /con-rare mob says "rare" once.
+  - MIGRATION: `hideTrash` became `showTrash` (inverse). `migrateZoneLootBlob` (inside
+    `normalizeZoneLootConfig`, so on every renderer read and main's every write) maps a stored
+    `hideTrash` when `showTrash` is absent and drops it; `categories` absent = true. No store schema
+    step (the blob is per kind, re-normalized both ways, as `topN` was retired). Keep the
+    `hideTrash` read: a store not written since the upgrade still carries it. `HiddenReason`
+    `'hide trash'` is now `'trash off'`.
 - Not done / open: the mockup's level-colour estimate stands in where no /con has landed; the
   overlay does not read the player's own /loc heights for the quiet line (the waypoint copy does,
   through `resolveWaypoint`).
