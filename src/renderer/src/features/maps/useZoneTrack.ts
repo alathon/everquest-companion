@@ -9,14 +9,14 @@ import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useRespawnSnap, useSetRespawnPrefs, useUnwatch } from '../timers/useRespawn'
 import { mobKey } from '../../../../shared/mobKey'
 import { watchedPoints, withPendingWatches, withWatched } from './watchTrack'
-import { isTracked, toggleTracked, trackedIn, withExtent, type TrackedPoint } from './mapTrack'
+import { isTracked, toggleTracked, trackedIn, trackedPin, withExtent, type TrackedPoint } from './mapTrack'
 import { useMapTrack } from './useMapTrack'
 
 /** A pane row as a track entry: its name and every position it has, in map coordinates. */
 export function pointFromRow(zone: string, row: MapPaneRow): TrackedPoint {
   if (row.kind === 'label')
     return { zone, id: row.id, kind: 'label', name: row.name, pins: [{ x: row.point.x, y: row.point.y, z: row.point.z }] }
-  return { zone, id: row.id, kind: 'mob', name: row.name, pins: row.pins.map((p) => ({ x: p.x, y: p.y })) }
+  return { zone, id: row.id, kind: 'mob', name: row.name, pins: row.pins.map(trackedPin) }
 }
 
 export interface ZoneTrack {
