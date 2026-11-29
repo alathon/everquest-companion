@@ -18,7 +18,7 @@ import { type JSX, useCallback, useEffect, useState } from 'react'
 import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material'
 import HistoryEduIcon from '@mui/icons-material/HistoryEdu'
 import {
-  currentEraAt,
+  currentEraLabelAt,
   expansionReleased,
   expansionTicked,
   listedExpansions,
@@ -28,7 +28,6 @@ import {
   type ExpansionId,
   type ExpansionPrefs
 } from '@shared/expansions'
-import { ERA_LABEL } from '@shared/planner/era'
 import { eraNow } from '@shared/eraScope'
 import { EraWarning } from '../../components/EraWarning'
 import type { PrefSection } from './PreferencesView'
@@ -63,12 +62,15 @@ function dateText(d: Date): string {
   })
 }
 
-function caption(x: Expansion, now: Date): string {
+function caption(x: Expansion, now: Date, prefs: ExpansionPrefs): string {
   if (x.released === null)
     return 'No release date yet. Tick it to look at it as if it were in the current era (research only).'
   const when = dateText(x.released)
   const zones = x.zones === undefined ? '' : ` (${x.zones.join(', ')})`
-  if (!expansionReleased(x, now)) return `Opens ${when}${zones}. It joins the current era that day unless unticked.`
+  if (!expansionReleased(x, now))
+    return prefs.decided.includes(x.id)
+      ? `Opens ${when}${zones}. You set this box, so it stays as you left it on the day.`
+      : `Opens ${when}${zones}. Ticked for you that day; untick it any time.`
   if (x.locked === true) return `Released ${when}. Always included.`
   return `Released ${when}${zones}.`
 }
@@ -82,7 +84,7 @@ function ExpansionRow({
   prefs: ExpansionPrefs
   onToggle: (id: ExpansionId, on: boolean) => void
 }): JSX.Element {
-  const checked = expansionTicked(x, prefs)
+  const checked = expansionTicked(x, eraNow(), prefs)
   return (
     <Stack spacing={0} data-testid={`pref-expansion-${x.id}`}>
       <Stack direction="row" sx={{ alignItems: 'center' }}>
@@ -100,7 +102,7 @@ function ExpansionRow({
         <EraWarning only={x.id} prefs={prefs} />
       </Stack>
       <Typography variant="caption" sx={{ color: 'text.secondary', pl: 4 }}>
-        {caption(x, eraNow())}
+        {caption(x, eraNow(), prefs)}
       </Typography>
     </Stack>
   )
@@ -126,7 +128,7 @@ export function ExpansionsSetting(): JSX.Element | null {
         <ExpansionRow key={x.id} x={x} prefs={prefs} onToggle={toggle} />
       ))}
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {`Current era today: ${ERA_LABEL[currentEraAt(eraNow(), prefs)]}.`}
+        {`Current era today: ${currentEraLabelAt(eraNow(), prefs)}.`}
         <EraWarning prefs={prefs} />
       </Typography>
     </Stack>

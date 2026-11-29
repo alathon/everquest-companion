@@ -8,8 +8,9 @@
 // "current era" display (`renderer/src/components/EraWarning.tsx`), so the two never differ.
 //
 // Two kinds:
-//   * `unannounced`: an undated release is ticked. Research only; and it counts only once every
-//     earlier ladder step is in (the ladder rule), which the text says when it is not.
+//   * `unannounced`: a release that has not opened is ticked: an undated one, or a dated one ticked
+//     early (2026-11-28). Research only; and it counts only once every earlier ladder step is in (the
+//     ladder rule), which the text says when it is not.
 //   * `log`: a released release is unticked, but the player's own log has been in one of its zones.
 //     Those zones (and what was met there) stay in era anyway.
 //
@@ -24,6 +25,7 @@ import {
   earlierLadderSteps,
   expansionInPlayAt,
   expansionReleased,
+  expansionTicked,
   type Expansion,
   type ExpansionId,
   type ExpansionPrefs
@@ -47,9 +49,12 @@ function metZonesOf(x: Expansion): string[] {
   return expansionZones(x).filter((z) => wasMet('zones', z))
 }
 
-function unannouncedText(x: Expansion, now: Date, prefs: ExpansionPrefs): string {
+function researchText(x: Expansion, now: Date, prefs: ExpansionPrefs): string {
   const missing = earlierLadderSteps(x.id).filter((s) => !expansionInPlayAt(s.id, now, prefs))
-  const base = `${x.label} has no release date yet; it is ticked for research only.`
+  const base =
+    x.released === null
+      ? `${x.label} has no release date yet; it is ticked for research only.`
+      : `${x.label} has not opened yet; ticked for research.`
   if (missing.length === 0) return base
   return `${base} It does not count until ${missing.map((s) => s.label).join(' and ')} ${missing.length > 1 ? 'are' : 'is'} in.`
 }
@@ -69,16 +74,14 @@ export function eraDisagreements(
   const out: EraDisagreement[] = []
   for (const x of EXPANSIONS) {
     if (only !== undefined && x.id !== only) continue
-    if (x.released === null) {
-      if ((prefs.included ?? []).includes(x.id))
-        out.push({
-          id: x.id,
-          kind: 'unannounced',
-          text: unannouncedText(x, now, prefs)
-        })
+    if (x.locked === true) continue
+    const ticked = expansionTicked(x, now, prefs)
+    const released = expansionReleased(x, now)
+    if (ticked && !released) {
+      out.push({ id: x.id, kind: 'unannounced', text: researchText(x, now, prefs) })
       continue
     }
-    if (x.locked === true || !expansionReleased(x, now) || !prefs.excluded.includes(x.id)) continue
+    if (ticked || !released) continue
     const met = metZonesOf(x)
     if (met.length > 0) out.push({ id: x.id, kind: 'log', text: logText(x, met) })
   }

@@ -15,6 +15,7 @@
 import {
   DEFAULT_EXPANSION_PREFS,
   currentEraAt,
+  currentEraLabelAt,
   expansionInPlayAt,
   nextReleaseAfter,
   normalizeExpansionPrefs,
@@ -90,6 +91,12 @@ function answer(): { era: Era; from: number; until: number } {
  *  every "what does the server ship" question reads. */
 export function currentEra(): Era {
   return answer().era
+}
+
+/** What the current era is called on screen today ("Classic + Nektropos Castle"): one label for the
+ *  Expansions card and every Current era control. */
+export function currentEraLabel(): string {
+  return currentEraLabelAt(clock(), prefs)
 }
 
 /** Is this release (ladder step or side content) in play today for this player? */

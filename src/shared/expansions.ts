@@ -28,6 +28,8 @@ export interface Expansion {
   id: ExpansionId
   /** How Preferences names it. */
   label: string
+  /** How the current era label names it, when shorter than `label` (the base game: "Classic"). */
+  shortLabel?: string
   /** Local midnight of the day it opened, or null when the game has not dated it. */
   released: Date | null
   /** The ladder step this release opens, when it is one (header). */
@@ -54,6 +56,7 @@ export const EXPANSIONS: readonly Expansion[] = [
   {
     id: 'classic',
     label: 'Base game (Classic)',
+    shortLabel: 'Classic',
     released: EQL_LAUNCH,
     era: 'classic',
     locked: true
@@ -74,15 +77,28 @@ export const EXPANSIONS: readonly Expansion[] = [
   { id: 'velious', label: 'Scars of Velious', released: null, era: 'velious' }
 ]
 
-/** What the player chose: the dated releases they unticked, and the unannounced ones they ticked.
- *  Absent = none of either (every released one counts, no unannounced one does). */
+/**
+ * What the player chose (owner, 2026-11-28, after testing: "No, the kunark needs to be UNTICKED until
+ * the day, and then it will auto tick for them, they can then turn it off, and it will never auto
+ * tick again").
+ *
+ * `ticked`: the boxes that are ticked, for every release that is DECIDED, and for the undated ones.
+ * `decided`: the dated releases whose box no longer follows the date, because the app's one
+ * automatic tick on release day has fired, or because the player moved the box. An UNDECIDED dated
+ * release is unticked before its date and ticked from it; a decided one is whatever `ticked` says,
+ * for good. Main records the automatic tick (`autoTickReleased`) at boot and when the clock crosses a
+ * release date, so the settings file shows it happened.
+ *
+ * ANY manual change before the date (a tick or an untick) decides the release: the player made the
+ * choice, so the app will not tick it on the day (default taken 2026-11-28, in the Kunark plan).
+ * Undated (Unannounced) releases are never ticked by the app; locked ones are always ticked.
+ */
 export interface ExpansionPrefs {
-  excluded: ExpansionId[]
-  /** Unannounced (undated) releases ticked for research. Absent = none. */
-  included?: ExpansionId[]
+  ticked: ExpansionId[]
+  decided: ExpansionId[]
 }
 
-export const DEFAULT_EXPANSION_PREFS: ExpansionPrefs = { excluded: [] }
+export const DEFAULT_EXPANSION_PREFS: ExpansionPrefs = { ticked: [], decided: [] }
 
 const BY_ID = new Map<string, Expansion>(EXPANSIONS.map((x) => [x.id, x]))
 
@@ -96,20 +112,36 @@ function ids(list: unknown, keep: (x: Expansion) => boolean): ExpansionId[] {
   return [...new Set(ok)]
 }
 
-/** Read through on every load and every write: unknown ids dropped, a locked release never unticked,
- *  only an undated release ticked in, no repeats. `included` is left out when empty. */
+/** A release the player can move (not locked). */
+const movable = (x: Expansion): boolean => x.locked !== true
+/** A release the app may tick once by its date (dated and movable). */
+const autoTickable = (x: Expansion): boolean => x.locked !== true && x.released !== null
+
+/**
+ * Read through on every load and every write: unknown ids dropped, locked releases never stored, no
+ * repeats. Defensive, and it MIGRATES the first shape (`{ excluded, included }`, 2026-11-28) without
+ * losing a choice: an id in `excluded` is decided and unticked, an id in `included` is ticked. A
+ * released release the old shape left alone is undecided, so it follows its date (ticked) and main
+ * records its automatic tick at the next boot.
+ */
 export function normalizeExpansionPrefs(raw: unknown): ExpansionPrefs {
-  const r = raw as { excluded?: unknown; included?: unknown } | null | undefined
-  const excluded = ids(r?.excluded, (x) => x.locked !== true && x.released !== null)
-  const included = ids(r?.included, (x) => x.released === null)
-  return included.length > 0 ? { excluded, included } : { excluded }
+  const r = (typeof raw === 'object' && raw !== null ? raw : {}) as {
+    ticked?: unknown
+    decided?: unknown
+    excluded?: unknown
+    included?: unknown
+  }
+  const excluded = ids(r.excluded, autoTickable)
+  const ticked = [...new Set([...ids(r.ticked, movable), ...ids(r.included, movable)])].filter((id) => !excluded.includes(id))
+  const decided = [...new Set([...ids(r.decided, autoTickable), ...excluded])]
+  return { ticked, decided }
 }
 
 /** Same choice? (Order does not matter.) */
 export function sameExpansionPrefs(a: ExpansionPrefs, b: ExpansionPrefs): boolean {
   const same = (x: readonly string[], y: readonly string[]): boolean =>
     x.length === y.length && x.every((v) => y.includes(v))
-  return same(a.excluded, b.excluded) && same(a.included ?? [], b.included ?? [])
+  return same(a.ticked, b.ticked) && same(a.decided, b.decided)
 }
 
 export function expansionById(id: ExpansionId): Expansion | undefined {
@@ -121,18 +153,26 @@ export function expansionReleased(x: Expansion, now: Date): boolean {
   return x.released !== null && now.getTime() >= x.released.getTime()
 }
 
-/** Is this release chosen, read on its own: a dated one released and not unticked (a locked one cannot
- *  be), an unannounced one ticked. For a ladder step, `currentEraAt` also needs every earlier step. */
-export function expansionInPlayAt(id: ExpansionId, now: Date, prefs: ExpansionPrefs): boolean {
-  const x = BY_ID.get(id)
-  if (x === undefined) return false
-  if (x.released === null) return (prefs.included ?? []).includes(id)
-  if (!expansionReleased(x, now)) return false
-  return x.locked === true || !prefs.excluded.includes(id)
+/**
+ * Is the box ticked at `now`? Locked: always. Undated: only when ticked. Dated and decided: what the
+ * player (or the one automatic tick) left. Dated and undecided: its date (unticked before, ticked
+ * from the day).
+ */
+export function expansionTicked(x: Expansion, now: Date, prefs: ExpansionPrefs): boolean {
+  if (x.locked === true) return true
+  if (x.released === null || prefs.decided.includes(x.id)) return prefs.ticked.includes(x.id)
+  return expansionReleased(x, now)
 }
 
-/** The latest ladder era in play: the ladder walked in order, stopping at the first step that is
- *  unreleased or unticked. Classic at the least (the base game is locked and EQL launched). */
+/** Is this release in play, read on its own: its box is ticked (an early tick counts, for research).
+ *  For a ladder step, `currentEraAt` also needs every earlier step. */
+export function expansionInPlayAt(id: ExpansionId, now: Date, prefs: ExpansionPrefs): boolean {
+  const x = BY_ID.get(id)
+  return x !== undefined && expansionTicked(x, now, prefs)
+}
+
+/** The latest ladder era in play: the ladder walked in order, stopping at the first step that is not
+ *  ticked. Classic at the least (the base game is locked). */
 export function currentEraAt(now: Date, prefs: ExpansionPrefs): Era {
   let era: Era = 'classic'
   for (const x of EXPANSIONS) {
@@ -154,31 +194,38 @@ export function unannouncedExpansions(): Expansion[] {
   return EXPANSIONS.filter((x) => x.released === null)
 }
 
-/** Is the box ticked? A dated release unless unticked (a locked one always), an undated one only when
- *  ticked in. */
-export function expansionTicked(x: Expansion, prefs: ExpansionPrefs): boolean {
-  if (x.released === null) return (prefs.included ?? []).includes(x.id)
-  return x.locked === true || !prefs.excluded.includes(x.id)
-}
-
-/** The choice after one box moves: an undated release goes in or out of `included`, a dated one out
- *  of or into `excluded`. A locked release does not move. Normalized. */
+/** The choice after the player moves one box: ticked or not, and a dated release decided for good.
+ *  A locked release does not move. Normalized. */
 export function toggleExpansion(prefs: ExpansionPrefs, id: ExpansionId, on: boolean): ExpansionPrefs {
   const x = BY_ID.get(id)
   if (x === undefined || x.locked === true) return normalizeExpansionPrefs(prefs)
-  const without = (l: readonly ExpansionId[] | undefined): ExpansionId[] => (l ?? []).filter((e) => e !== id)
-  if (x.released === null) {
-    const included = without(prefs.included)
-    return normalizeExpansionPrefs({
-      ...prefs,
-      included: on ? [...included, id] : included
-    })
-  }
-  const excluded = without(prefs.excluded)
+  const ticked = prefs.ticked.filter((e) => e !== id)
   return normalizeExpansionPrefs({
-    ...prefs,
-    excluded: on ? excluded : [...excluded, id]
+    ticked: on ? [...ticked, id] : ticked,
+    decided: x.released === null ? prefs.decided : [...prefs.decided, id]
   })
+}
+
+/**
+ * THE ONE AUTOMATIC TICK: every undecided dated release that has opened by `now` becomes decided and
+ * ticked. Returns the same object when there is nothing to record, so a caller can tell. The
+ * effective boxes do not change (an undecided released release already reads ticked); this only
+ * writes down that the tick happened, so a later untick sticks.
+ */
+export function autoTickReleased(prefs: ExpansionPrefs, now: Date): ExpansionPrefs {
+  const due = EXPANSIONS.filter((x) => autoTickable(x) && !prefs.decided.includes(x.id) && expansionReleased(x, now))
+  if (due.length === 0) return prefs
+  const add = due.map((x) => x.id)
+  return normalizeExpansionPrefs({ ticked: [...prefs.ticked, ...add], decided: [...prefs.decided, ...add] })
+}
+
+/** What the current era is called on screen: the ladder step's name plus the side content in play,
+ *  e.g. "Classic + Nektropos Castle", "Rulers of Kunark + Nektropos Castle". Display only. */
+export function currentEraLabelAt(now: Date, prefs: ExpansionPrefs): string {
+  const era = currentEraAt(now, prefs)
+  const step = EXPANSIONS.find((x) => x.era === era)
+  const side = EXPANSIONS.filter((x) => x.era === undefined && expansionTicked(x, now, prefs))
+  return [step?.shortLabel ?? step?.label ?? era, ...side.map((x) => x.shortLabel ?? x.label)].join(' + ')
 }
 
 /** The ladder steps before this one, in order (empty for side content and for classic). */
