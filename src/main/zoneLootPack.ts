@@ -8,6 +8,7 @@ import dropGroupsJson from '../renderer/src/data/eqlegends/dropGroups.json'
 import respawnsJson from './data/respawns.json'
 import type { DropGroups } from '../shared/gapDrops'
 import { mobOutOfEra } from '../shared/mobEra'
+import { eraVersion } from '../shared/metInLog'
 import { raidFactsOf } from '../shared/planner/itemSupply'
 import type { RaidTarget } from '../shared/types'
 import type { ZoneLootPack } from '../shared/zoneLoot'
@@ -43,9 +44,17 @@ function sources(): ZoneLootSources {
 
 const KEPT = 4
 const packs = new Map<string, ZoneLootPack>()
+/** The `eraVersion()` the packs were built at: a box in Preferences > Expansions or a release date
+ *  passing moves it (`shared/eraScope.ts`), and every pack's out-of-era marks with it. */
+let packsAt = -1
 
 /** The pack for the zone the log names; an empty pack for a blank zone. */
 export function zoneLootPack(zoneRaw: string): ZoneLootPack {
+  const at = eraVersion()
+  if (at !== packsAt) {
+    packs.clear()
+    packsAt = at
+  }
   const hit = packs.get(zoneRaw)
   if (hit) return hit
   const pack = buildZoneLootPack(zoneRaw, zoneCatalogMobs(zoneRaw, mobCatalog()), sources())

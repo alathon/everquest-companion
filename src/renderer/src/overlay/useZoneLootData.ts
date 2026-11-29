@@ -7,10 +7,14 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { EMPTY_ZONE_LOOT_PACK, type ZoneLootPack } from '@shared/zoneLoot'
 import { tierLens, type TierLens } from '@shared/zoneLootStats'
 import { BIS_KEY, activeSetup, readBisPrefs } from '../features/gear/bisPrefs'
+import { useMetVersion } from '../lib/useMetInLog'
 
-/** The zone's pack, asked again on every zone line; empty before the log names a zone. */
+/** The zone's pack, asked again on every zone line and when the eras in play move (a box in
+ *  Preferences > Expansions, or a release date passing: `useMetVersion`); empty before the log names
+ *  a zone. */
 export function useZonePack(zone: string): ZoneLootPack {
   const [pack, setPack] = useState<ZoneLootPack>(EMPTY_ZONE_LOOT_PACK)
+  const era = useMetVersion()
   useEffect(() => {
     if (zone === '') {
       setPack(EMPTY_ZONE_LOOT_PACK)
@@ -26,7 +30,7 @@ export function useZonePack(zone: string): ZoneLootPack {
     return () => {
       alive = false
     }
-  }, [zone])
+  }, [zone, era])
   return pack
 }
 

@@ -557,8 +557,18 @@ export function eraBadgeOverrides(tag: string | undefined, era: Era): boolean {
  * of the evidence. An ABSENT tag is `false` (law 1), so a catalog that never read banners behaves as
  * it always did. NOT FOR MOBS — a mob's verdict is `shared/mobEra.ts mobOutOfEra`.
  */
-export function questOutOfEra(quest: { readonly eraTag?: string }): boolean {
-  return eraBadgeOverrides(quest.eraTag, currentEra())
+export function questOutOfEra(quest: { readonly eraTag?: string; readonly startZone?: string }): boolean {
+  return eraBadgeOverrides(quest.eraTag, currentEra()) || questStartLeftOut(quest)
+}
+
+/**
+ * Does the quest start in side content the player unticked (Preferences > Expansions: Nektropos
+ * Castle's quests start in Lake Nerius or Nektropos Castle, `QuestEntry.startZone`)? Side content
+ * has no ladder era, so its quests carry `{{Classic Era}}` and the banner alone cannot drop them.
+ * A start zone the player's log entered stays in (`zoneLeftOut`). (2026-11-28)
+ */
+export function questStartLeftOut(quest: { readonly startZone?: string }): boolean {
+  return quest.startZone !== undefined && quest.startZone !== '' && zoneLeftOut(quest.startZone)
 }
 
 /**

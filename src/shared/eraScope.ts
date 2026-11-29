@@ -18,6 +18,7 @@ import {
   expansionInPlayAt,
   nextReleaseAfter,
   normalizeExpansionPrefs,
+  sameExpansionPrefs,
   type ExpansionId,
   type ExpansionPrefs
 } from './expansions'
@@ -57,7 +58,7 @@ function invalidate(): void {
 /** The player's stored choice (normalized here, so a malformed push cannot break a verdict). */
 export function setExpansionPrefs(next: unknown): void {
   const n = normalizeExpansionPrefs(next)
-  if (n.excluded.length === prefs.excluded.length && n.excluded.every((id) => prefs.excluded.includes(id))) return
+  if (sameExpansionPrefs(n, prefs)) return
   prefs = n
   invalidate()
 }

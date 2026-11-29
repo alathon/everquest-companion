@@ -66,6 +66,7 @@ import { loadTravelOpen, saveTravelOpen } from './useMapData'
 // app-wide), and `KnownItemTooltip` is the same card every other item name in the app opens.
 import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { EraWarning } from '../../components/EraWarning'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -394,6 +395,7 @@ function TravelHead({
         }}
         sx={{ ...TINY, flexShrink: 0 }}
       />
+      <EraWarning />
       {!open && landings.length > 0 && (
         <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }}>
           {`${landings[0].zoneName}${landings.length > 1 ? ` and ${String(landings.length - 1)} more` : ''}`}

@@ -51,6 +51,7 @@ import { collectWishNeeds, indexGear, wishFulfilled, type WishIndices } from './
 import { plannedWishes } from './wishSeed'
 import { wishFromHit } from './wishSearch'
 import { useWishlist } from './useWishlist'
+import { EraWarning } from '../../components/EraWarning'
 
 /** The empty state. It names what the tab is FOR, not what it is missing. */
 function NoWishes({ searching }: { searching: boolean }): JSX.Element {
@@ -287,6 +288,7 @@ export default function WishlistView({ onOpenLoot, onOpenMob, onOpenMapZone }: W
         {!nothing && view.groups.length === 0 && view.outstanding > 0 && (
           <Typography variant="body2" data-testid="wishlist-all-out-of-era" sx={{ color: 'text.secondary', p: 2 }}>
             Every wish still to find is out of {currentEraLabel()}.
+            <EraWarning />
           </Typography>
         )}
       </Box>
