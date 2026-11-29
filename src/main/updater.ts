@@ -166,6 +166,7 @@ import {
   type UpdateStep
 } from './updateLog'
 import { getUpdateChannel, getUpdateLastCheckedAt, setUpdateLastCheckedAt } from './store'
+import { clearInstalledPendingUpdate, updaterCacheDir } from './updateCacheCleanup'
 import {
   getAutoUpdateOff,
   getUpdateStagedVersion,
@@ -297,6 +298,21 @@ function rearmApplyOnQuit(): void {
 }
 
 /** Launch: read the remembered build back, and drop it once this build is that version or newer. */
+/**
+ * After a SUCCESSFUL update only: drop the second installer copy in the updater's `pending` folder
+ * (updateCacheCleanup.ts has the rule and why it is safe). Runs before any check is scheduled.
+ */
+function clearInstalledPending(currentVersion: string): void {
+  const cacheDir = updaterCacheDir(process.resourcesPath)
+  if (!cacheDir) return
+  const result = clearInstalledPendingUpdate(cacheDir, currentVersion)
+  if (result.action === 'cleared') {
+    logInfo(`${UPDATER_LOG_PREFIX} removed the installed ${result.version} installer from ${cacheDir}\\pending`)
+  } else if (result.action === 'kept') {
+    logInfo(`${UPDATER_LOG_PREFIX} kept ${cacheDir}\\pending: ${result.why}`)
+  }
+}
+
 function restoreStaged(currentVersion: string): void {
   stagedVersion = getUpdateStagedVersion()
   if (!isNewerVersion(stagedVersion, currentVersion)) rememberStaged(undefined)
@@ -651,6 +667,7 @@ export function initUpdater(
 
   const currentVersion = app.getVersion()
   restoreStaged(currentVersion)
+  clearInstalledPending(currentVersion)
 
   /** Record + broadcast a status. `checkedAt` rides along on every push once known. */
   const push = (status: UpdateStatus): void => {
