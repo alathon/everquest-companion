@@ -4,6 +4,7 @@ import { isHealOverlayKind, type OverlayKind } from '@shared/types'
 import { isTimerOverlayKind } from '@shared/buffTimers'
 import { installOverlayPointerExit } from './pointerExit'
 import { installOverlayFont } from './fontPick'
+import { useExpansionPrefsFeed } from '../lib/useMetInLog'
 
 // The overlay renders in its OWN transparent BrowserWindow (Task #52). It is a
 // standalone React root — deliberately NOT wrapped in the app's MUI ThemeProvider
@@ -86,6 +87,8 @@ const SURFACES: Partial<Record<OverlayKind, React.ComponentType>> = {
 }
 
 function Surface(): React.JSX.Element {
+  // Preferences > Expansions reaches this overlay's era verdicts too, not only the date.
+  useExpansionPrefsFeed(window.eqOverlay)
   const Own = SURFACES[kind]
   if (Own) return <Own />
   if (isTimerOverlayKind(kind)) return <BuffsOverlay kind={kind} />

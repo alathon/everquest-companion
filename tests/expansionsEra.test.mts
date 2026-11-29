@@ -231,3 +231,13 @@ test('eraDisagreements: an unticked release the log has been in is flagged; one 
     assert.deepEqual(eraDisagreements(), [], 'not released yet: the untick agrees with the date')
   })
 })
+
+test('main rebuilds a zone loot pack when the eras in play move (the overlay asks again)', async () => {
+  const { zoneLootPack } = await import('../src/main/zoneLootPack')
+  on(DEC_9, [], () => {
+    const open = zoneLootPack('Chardok')
+    assert.equal(zoneLootPack('Chardok'), open, 'kept while nothing moved')
+    setExpansionPrefs({ excluded: ['kunark'] })
+    assert.notEqual(zoneLootPack('Chardok'), open, 'a box moved: built again')
+  })
+})

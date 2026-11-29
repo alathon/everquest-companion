@@ -19,6 +19,7 @@ import { lootFrameBridge } from './lootFrame'
 import { zoneLootBridge } from './zoneLoot'
 import type { OverlayTextSizePrefs } from '../shared/overlayTextScale'
 import type { OverlayBgAlphaPrefs } from '../shared/overlayBgAlpha'
+import type { ExpansionPrefs } from '../shared/expansions'
 import type { ScopeSelection } from '../shared/scopeSelection'
 import type { BuffAllowPrefs } from '../shared/buffAllow'
 import type { ToastPayload } from '../shared/toast'
@@ -182,6 +183,14 @@ const overlayApi = {
     const listener = (_e: unknown, p: OverlayBgAlphaPrefs): void => cb(p)
     ipcRenderer.on(IPC.onOverlayBgAlpha, listener)
     return () => ipcRenderer.removeListener(IPC.onOverlayBgAlpha, listener)
+  },
+  /** Preferences > Expansions (shared/expansions.ts): an overlay's era verdicts follow the boxes as
+   *  the main window's do (`lib/useMetInLog.ts useExpansionPrefsFeed`). */
+  getExpansionPrefs: (): Promise<ExpansionPrefs> => ipcRenderer.invoke(IPC.expansionsGet),
+  onExpansionPrefs: (cb: (p: ExpansionPrefs) => void): (() => void) => {
+    const listener = (_e: unknown, p: ExpansionPrefs): void => cb(p)
+    ipcRenderer.on(IPC.onExpansions, listener)
+    return () => ipcRenderer.removeListener(IPC.onExpansions, listener)
   },
   /** Subscribe to config changes pushed from main; ignores pushes for the other kind. */
   onConfig: (cb: (c: OverlayConfig) => void): (() => void) => {
