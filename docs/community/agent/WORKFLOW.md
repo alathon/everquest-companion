@@ -87,6 +87,10 @@ disagree, RULES.md wins; fix this file.
 - **The dev app is not launched while the installed build is running** (owner, 2026-11-17: "you
   can't run dev when its up"). Check for `EQ Legends Companion TEST.exe` before a launch; if it is
   up, ask the owner to quit it, never close it yourself (`start-companion` skill, step 0).
+- **Loot to the wiki is off in the dev app before every launch** (owner, 2026-11-28: "we need to
+  always disable the WIKI upload in dev first before I can let you run the dev app version").
+  Uploads come only from the installed build. Check `enabled: false` in the dev userData's
+  `wiki-observations.json`, and never copy that file from prod (`start-companion` skill, step 0b).
 - Never stop, kill or close the user's processes (game, the installed app, the dev app they are
   using) without asking. If a build target is locked, build to a fresh output dir
   (`npx electron-builder --win --dir -c.directories.output=release/dev`) and say where it is.
