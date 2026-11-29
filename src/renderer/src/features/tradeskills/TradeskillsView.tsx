@@ -24,7 +24,7 @@ import type { View } from '../../appViews'
 import { noteBack, takeReturn } from '../../lib/navReturn'
 import { Tooltip } from '../../lib/Tooltip'
 import type { TradeskillFocus } from '../../lib/tradeskillLink'
-import { CURRENT_ERA_LABEL, useEraOnly } from '../planner/plannerData'
+import { currentEraLabel, useEraOnly } from '../planner/plannerData'
 import { Planner, PlannerHomePanel, isPlanReturn, type PlanReturn } from './Planner'
 import { usePlanMemory, usePlannerOpen } from './plannerMemory'
 import { TradeskillsHome } from './TradeskillsHome'
@@ -45,7 +45,7 @@ function EraBar({ eraOnly, setEraOnly, hidden }: { eraOnly: boolean; setEraOnly:
           {hidden} out of era, hidden
         </Typography>
       )}
-      <Tooltip title={`Hide recipes the wiki places outside ${CURRENT_ERA_LABEL}.`}>
+      <Tooltip title={`Hide recipes the wiki places outside ${currentEraLabel()}.`}>
         <Chip
           size="small"
           label="Current era"

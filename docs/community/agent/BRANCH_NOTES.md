@@ -7,6 +7,26 @@ branches are retired and all of this code is on `main_community`. Each heading n
 branch it came from, which is also the name of its BRANCHES.md row and of its requirements file
 where one exists.
 
+## Era: the current era and Preferences > Expansions (2026-11-28; requirements/expansions-era.md)
+
+- No `CURRENT_ERA` constant any more. `currentEra()` (`shared/eraScope.ts`, re-exported by
+  `planner/era.ts`) = the latest ladder era (classic, kunark, velious) released by today's date and
+  not unticked in Preferences > Expansions. Release dates live once, in `shared/expansions.ts`
+  (Kunark's is `KUNARK_LAUNCH`, the level cap's date). Nektropos Castle is side content: unticked,
+  its three zones are out (`era.ts zoneLeftOut`), it never moves the ladder.
+- Anything that caches an era verdict keys on `metVersion()`/`eraVersion()`: both move with the
+  scope (prefs change, clock crossing a release date). A new cache must key on one of them.
+- Scripts never read the clock or a preference: the data build bakes mob `outOfEra` against
+  `DATA_BUILD_ERA` ('classic'); `mobOutOfEra` lifts a flagged row at runtime when its own banner no
+  longer overrules `currentEra()` (never flags an unflagged row).
+- Unit tests stand on `TEST_DAY` (2026-11-28) under node's test runner, so they read classic. A
+  test about the flip calls `setEraClock(() => day)` and restores with `setEraClock(null)`; one that
+  sets prefs restores `setExpansionPrefs({ excluded: [] })`. e2e and the app read the real clock.
+- A wiki page the app writes is bannered with the page's own era (`era.ts pageEra(zones)`, the zone
+  TABLE's earliest era, never the log), not the player's.
+- Main's boot-time joins (spell marks, gear index layer 3) pick up a scope change on the next start;
+  overlay windows get the date, not the prefs.
+
 ## Gear: the progression plan and the Gear tab (was gear-progression-plan, gear-tab-improvements)
 
 - **Survivability dial:** dps focuses read a "Glass cannon <-> Wooden sword" slider

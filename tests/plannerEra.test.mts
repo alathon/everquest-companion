@@ -8,8 +8,8 @@
 //   1. THE VERDICT IS RIGHT ON REAL DATA. Sleeper's Tomb reads out-of-era; Upper Guk reads
 //      in-era; junk reads unknown; and the whole assertion runs against the REAL committed
 //      catalog, not a fixture (the plannerSourceIndex precedent).
-//   2. THE ORDERING IS THE SEMANTIC, not today's constant. `CURRENT_ERA` is one line that flips
-//      when Kunark launches, so the tests exercise `eraVerdictAt` at each era instead of hard-
+//   2. THE ORDERING IS THE SEMANTIC, not today's constant. `currentEra()` follows the release dates
+//      (Kunark on 2026-12-08), so the tests exercise `eraVerdictAt` at each era instead of hard-
 //      coding "kunark is out" — the day the flip happens this file must stay green unchanged.
 //   3. THE LAYERING (added 2026-08-04 with the page-top `{{X Era}}` banner). The banner is
 //      consulted where nothing resolved, and — since JOS-298 — its OUT claim overrules a zone
@@ -31,7 +31,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  CURRENT_ERA,
+  currentEra,
   ERA_ORDER,
   eraBadge,
   eraBadgeOverrides,
@@ -161,7 +161,7 @@ test('one reachable zone wins: a mixed drop list is in-era, not out', () => {
   assert.equal(eraVerdict(['Various', 'Lower Guk']), 'in-era')
 })
 
-// ---- the ordering, which is what CURRENT_ERA means -------------------------------------------
+// ---- the ordering, which is what currentEra() means -------------------------------------------
 
 test('ERA_ORDER is release order, and eraRank agrees with it', () => {
   // 'luclin' is here because 25 item PAGES are banner-tagged `{{Luclin Era}}` and `eraFromTag`
@@ -172,19 +172,19 @@ test('ERA_ORDER is release order, and eraRank agrees with it', () => {
   assert.ok(eraRank('classic') < eraRank('kunark'))
   assert.ok(eraRank('kunark') < eraRank('velious'))
   assert.ok(eraRank('velious') < eraRank('luclin'))
-  assert.ok(ERA_ORDER.includes(CURRENT_ERA), 'CURRENT_ERA must be one of the ranked eras')
+  assert.ok(ERA_ORDER.includes(currentEra()), 'currentEra() must be one of the ranked eras')
 })
 
-test('the verdict is a comparison against CURRENT_ERA, not a hardcoded era list', () => {
+test('the verdict is a comparison against currentEra(), not a hardcoded era list', () => {
   const chardok = ['Chardok'] // Kunark
   const guk = ['Lower Guk'] // classic
   const sleeper = ["Sleeper's Tomb"] // Velious
 
   // TODAY the server is classic, so Kunark loot is out of reach...
-  assert.equal(CURRENT_ERA, 'classic', 'EQL ships classic today (R6); flip this line WITH era.ts')
+  assert.equal(currentEra(), 'classic', 'the unit tests stand on 2026-11-28 (eraScope TEST_DAY): classic; the Dec 8 flip is pinned in tests/expansionsEra.test.mts')
   assert.equal(eraVerdict(chardok), 'out-of-era')
 
-  // ...and the day Kunark launches, flipping CURRENT_ERA is the whole change: classic AND kunark
+  // ...and the day Kunark launches, the date flipping currentEra() is the whole change: classic AND kunark
   // become in-era together, Velious stays out. Asserted through eraVerdictAt so this test does
   // not have to be rewritten on that day.
   const expected: Record<Era, [string, string, string]> = {
@@ -200,9 +200,9 @@ test('the verdict is a comparison against CURRENT_ERA, not a hardcoded era list'
     assert.equal(eraVerdictAt(sleeper, era), s, `Sleeper's Tomb @ ${era}`)
   }
 
-  // eraVerdict is exactly eraVerdictAt(CURRENT_ERA) — no second opinion.
+  // eraVerdict is exactly eraVerdictAt(currentEra()) — no second opinion.
   for (const zones of [guk, chardok, sleeper, ['Various'], []]) {
-    assert.equal(eraVerdict(zones), eraVerdictAt(zones, CURRENT_ERA))
+    assert.equal(eraVerdict(zones), eraVerdictAt(zones, currentEra()))
   }
 })
 
@@ -325,7 +325,7 @@ test('the OUT badge overrules zones; the IN badge never does; and the flip still
     assert.equal(eraBadgeOverrides('Unknown', era), true, `Unknown @ ${era}`)
   }
   // OUT + names an expansion → overrules only until that expansion ships. This is the clause that
-  // keeps CURRENT_ERA the single line that moves.
+  // keeps currentEra() the single value that moves.
   assert.equal(eraBadgeOverrides('Kunark', 'classic'), true)
   assert.equal(eraBadgeOverrides('Kunark', 'kunark'), false)
   assert.equal(eraBadgeOverrides('Epics', 'classic'), true)
@@ -381,7 +381,7 @@ test('THE RAGEBRINGER PIN: an epic weapon nobody drops must read out-of-era on a
   assert.equal(layeredVerdict(["Sleeper's Tomb"], 'Epics'), 'out-of-era')
 
   // …and it is still the ordinary rank comparison, not a special case: the day Kunark ships, the
-  // whole chain becomes farmable by flipping CURRENT_ERA — the badge stops overruling the zone
+  // whole chain becomes farmable when currentEra() reaches Kunark — the badge stops overruling the zone
   // the moment the expansion it names is open.
   assert.equal(layeredVerdictAt([], 'Epics', 'kunark'), 'in-era')
   assert.equal(layeredVerdictAt(['Najena'], 'Epics', 'kunark'), 'in-era')
@@ -441,7 +441,7 @@ test('layeredVerdict: an OUT badge beats the zone, an IN badge never does, silen
   }
 })
 
-test('the tag layer moves with CURRENT_ERA too — it is the same rank comparison', () => {
+test('the tag layer moves with currentEra() too — it is the same rank comparison', () => {
   // Asserted through the `At` form so the day Kunark launches this file stays green unchanged.
   const expected: Record<Era, [string, string]> = {
     classic: ['in-era', 'out-of-era'],
@@ -461,9 +461,9 @@ test('the tag layer moves with CURRENT_ERA too — it is the same rank compariso
     const luclin = era === 'luclin' ? 'in-era' : 'out-of-era'
     assert.equal(layeredVerdictAt(['Lower Guk'], 'Luclin', era), luclin, `Guk/Luclin @ ${era}`)
   }
-  // And the shipped wrapper is exactly the CURRENT_ERA case — no second opinion.
+  // And the shipped wrapper is exactly the currentEra() case — no second opinion.
   for (const tag of ['Classic', 'Velious', 'Unknown', undefined]) {
-    assert.equal(layeredVerdict([], tag), layeredVerdictAt([], tag, CURRENT_ERA), String(tag))
+    assert.equal(layeredVerdict([], tag), layeredVerdictAt([], tag, currentEra()), String(tag))
   }
 })
 
@@ -573,7 +573,7 @@ test('mobOutOfEra: true exactly when the record carries outOfEra; a raw out-of-e
   assert.equal(mobOutOfEra({ name: 'a plain rat' }), false)
   // `a cave bat`: bannered Velious, lives in a classic zone, and the data build left it in era.
   const caveBat: { name: string; eraTag: string; outOfEra?: true } = { name: 'a cave bat', eraTag: 'Velious' }
-  assert.equal(eraBadgeOverrides(caveBat.eraTag, CURRENT_ERA), true, 'the banner alone WOULD call it out')
+  assert.equal(eraBadgeOverrides(caveBat.eraTag, currentEra()), true, 'the banner alone WOULD call it out')
   assert.equal(mobOutOfEra(caveBat), false)
 })
 
@@ -601,6 +601,6 @@ test('questOutOfEra: an out badge for an unshipped era (or a revamp) calls the q
   assert.equal(questOutOfEra({ eraTag: '' }), false)
   assert.equal(questOutOfEra({}), false)
   for (const tag of ['Classic', 'Kunark', 'Velious', 'FearHateRevamp', 'HoleVP', 'Epics', 'Sky']) {
-    assert.equal(questOutOfEra({ eraTag: tag }), eraBadgeOverrides(tag, CURRENT_ERA), tag)
+    assert.equal(questOutOfEra({ eraTag: tag }), eraBadgeOverrides(tag, currentEra()), tag)
   }
 })

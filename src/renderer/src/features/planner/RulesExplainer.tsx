@@ -15,7 +15,7 @@
 // you dismissed stays away.
 //
 // EVERY NUMBER IS READ, NOT WRITTEN. `extractionTier` gives the four unlock tiers, `extractionCost`
-// gives the merge arithmetic, `SOCKET_TYPES` gives how many sockets there are, `CURRENT_ERA_LABEL`
+// gives the merge arithmetic, `SOCKET_TYPES` gives how many sockets there are, `currentEraLabel()`
 // gives which expansion the filter is scoped to. Nothing here restates a constant — the whole
 // point of shared/planner/rules.ts is that "+4 costs 15" has exactly one home, and a teaching card
 // that quoted it by hand would be the first thing to go stale when the wiki corrects itself.
@@ -30,7 +30,7 @@ import { Alert, AlertTitle, Box, Stack, Typography } from '@mui/material'
 import { SOCKET_TYPES, type SocketType } from '@shared/planner/types'
 import { extractionCost, extractionTier } from '@shared/planner/rules'
 import { useBoolPref } from '../combat/useCombatPrefs'
-import { CURRENT_ERA_LABEL } from './plannerData'
+import { currentEraLabel } from './plannerData'
 import { SOCKET_LABEL } from './plannerGroups'
 
 const KEY = 'eq.planner.explainer'
@@ -94,7 +94,7 @@ export default function RulesExplainer({ onDismiss }: { onDismiss: () => void })
         </Rule>
         <Rule title="What it costs is merges, not money">{costLine()}</Rule>
         <Rule title="What you are being shown">
-          {`The browser is scoped to ${CURRENT_ERA_LABEL} by default, because planning around gear from an expansion this server has not opened is a wish list. Turn that off any time; anything nothing can place stays visible and says so.`}
+          {`The browser is scoped to ${currentEraLabel()} by default, because planning around gear from an expansion this server has not opened is a wish list. Turn that off any time; anything nothing can place stays visible and says so.`}
         </Rule>
       </Stack>
     </Alert>

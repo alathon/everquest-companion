@@ -1,0 +1,9 @@
+# collections: what was asked for
+
+A Collections view for the Kunark-era Collections system. Newest at the bottom. Nothing listed
+here is removed or narrowed without the owner's word (RULES.md, rule 19). Plan:
+`plans/2026-11-28-kunark-readiness.md`, item 16.
+
+| Date | Asked by | The ask | Status |
+| --- | --- | --- | --- |
+| 2026-11-28 | owner | "i think it should be more likle a fancy gui showing the collections they have maybe in lists and when they click it shows the items in the collection they can hover over them to see, and it indicate things like "in bank" or "in bag" or wearing or on pet or "in collection" so they know if they havve it or not and if they forgot to put it into the collection or not." | not started: waits on how the game exposes collections after 2026-12-08 (`/outputfile`, the log, or neither). |

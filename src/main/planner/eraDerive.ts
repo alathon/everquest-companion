@@ -108,7 +108,7 @@
 //     badged out. Rare, and kept because a combine whose product is out-of-era content is not a
 //     combine this server runs. 0 pages in today's corpus; it costs nothing and it is the shape a
 //     rescrape could produce.
-//  3. `quest` — a related quest whose START ZONE is an expansion later than `CURRENT_ERA`. This is
+//  3. `quest` — a related quest whose START ZONE is an expansion later than `currentEra()`. This is
 //     the Scaled Mystic Breastplate case, and it is the one edge that is NOT the wiki's own pill: we
 //     read `startZone` out of the committed quest catalog and put it through the same `zones.ts`
 //     table layer 1 uses. It agrees with the wiki where we can check it (Scaled Mystic Armor Quests
@@ -211,7 +211,7 @@ import { pageEraKey, type PageEraFile } from '../pageEraDb'
 import { itemBaseName } from '../../shared/itemStats'
 import { runSteps, type Steps } from '../yieldingSteps'
 import {
-  CURRENT_ERA,
+  currentEra,
   eraBadge,
   eraRank,
   eraVerdict,
@@ -356,7 +356,7 @@ function badgedOut(entry: ItemDbEntry | undefined): entry is ItemDbEntry & { era
 
 /** Is this expansion one the server has not opened? `null` (nothing resolved) is never a yes. */
 function unopened(era: Era | null): boolean {
-  return era !== null && eraRank(era) > eraRank(CURRENT_ERA)
+  return era !== null && eraRank(era) > eraRank(currentEra())
 }
 
 /**

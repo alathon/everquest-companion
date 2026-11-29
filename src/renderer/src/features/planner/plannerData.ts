@@ -18,8 +18,8 @@ import type { EquipSlot, PlannerDonor, SocketType } from '@shared/planner/types'
 // RELATIVE value import (the mobSearch house law): the era join is reached under the node
 // runner through `plannerFarm`, where the vite-only `@shared` alias does not resolve.
 import {
-  CURRENT_ERA,
   ERA_LABEL,
+  currentEra,
   eraBadgeOverrides,
   eraFromTag,
   eraRank,
@@ -62,7 +62,7 @@ export interface DonorFilters {
  * keeps four parameters (the measured `max-params` ceiling).
  */
 export interface DonorView {
-  /** hide donors whose only known sources are outside `CURRENT_ERA`. Default ON. */
+  /** hide donors whose only known sources are outside `currentEra()`. Default ON. */
   eraOnly: boolean
   /** show donors with NO equipment slot — the R2 escape hatch. Default OFF. */
   nonEquip: boolean
@@ -239,8 +239,11 @@ export type EraSubject = Pick<PlannerDonor, 'key'> &
 // Release order AND the display spellings come from era.ts (`eraRank`, `ERA_LABEL`) — the planner
 // never re-states which expansion came first, nor how one is spelled.
 
-/** The era the app is currently scoped to, spelled for a tooltip. */
-export const CURRENT_ERA_LABEL = ERA_LABEL[CURRENT_ERA]
+/** The era the app is currently scoped to, spelled for a tooltip. A function: the era follows the
+ *  release dates and Preferences > Expansions (`shared/eraScope.ts`), so it is read at render. */
+export function currentEraLabel(): string {
+  return ERA_LABEL[currentEra()]
+}
 
 // Built on demand and kept for the window's life: every input is immutable committed data. The
 // identity is the EVIDENCE, not just the key — the same key reaches this function with a corpus
@@ -251,7 +254,9 @@ const ERA_CACHE = new Map<string, DonorEra>()
 let cacheMetVersion = -1
 
 /** An item the player's own log looted is in era for them, whatever any wiki layer says. */
-const LOOTED: DonorEra = { verdict: 'in-era', era: CURRENT_ERA, by: 'log' }
+function looted(): DonorEra {
+  return { verdict: 'in-era', era: currentEra(), by: 'log' }
+}
 
 /** The LATEST expansion any of these zones claims, or null when none of them resolves. */
 function latestZoneEra(zones: readonly string[]): Era | null {
@@ -310,7 +315,7 @@ function eraCacheKey(subject: EraSubject): string {
 function statedEra(subject: EraSubject, zones: readonly string[]): DonorEra {
   const fromZone = latestZoneEra(zones)
   const fromTag = subject.eraTag === undefined ? null : eraFromTag(subject.eraTag)
-  const overruled = eraBadgeOverrides(subject.eraTag, CURRENT_ERA)
+  const overruled = eraBadgeOverrides(subject.eraTag, currentEra())
   const era = overruled ? fromTag : (fromZone ?? fromTag)
   return {
     verdict: layeredVerdict(zones, subject.eraTag),
@@ -327,7 +332,7 @@ export function donorEra(subject: EraSubject): DonorEra {
   // THE LOG OUTRANKS EVERY LAYER BELOW (owner ruling, 2026-10-17): "I've seen it drop, so it can't
   // be out of era". One check here, so every surface that asks this function — gear, planner, wish
   // list, loot detail, a mob's drop list — honours it. The key is already the item DB's own fold.
-  if (wasMet('items', subject.key)) return LOOTED
+  if (wasMet('items', subject.key)) return looted()
   const id = eraCacheKey(subject)
   const hit = ERA_CACHE.get(id)
   if (hit) return hit

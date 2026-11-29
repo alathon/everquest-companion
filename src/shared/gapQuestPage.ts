@@ -15,7 +15,7 @@
 //   live comparison, walkthrough included, is gapQuestMerge.ts (owner, 2026-10-23: "implement the
 //   diff idea").
 
-import { CURRENT_ERA } from './planner/era'
+import { pageEra } from './planner/era'
 import { wikiZoneLink } from './gapWikiZone'
 import { roleLine, roleOf } from './gapRoles'
 import { npcImageName } from './mobPageTitle'
@@ -220,11 +220,13 @@ export const zoneCategory = (zone: string, c: QuestPageContext): string => `[[Ca
 
 /** The page the wiki has no copy of yet, from the log (and the journal's level, when read). */
 export function questDraftPage(name: string, log: QuestLog, c: QuestPageContext = {}): string {
-  const era = `{{${CURRENT_ERA.charAt(0).toUpperCase()}${CURRENT_ERA.slice(1)} Era}}`
   const giver = giverOf(log)
   const picture = giver === undefined ? [] : [`[[File:${npcImageName(giver)}|thumb|${giver}]]`]
   const walk = walkLines(questWalkBlocks(name, log, c))
   const home = homeZone(log)
+  // The page's own era, from the zone it starts in, never the player's current era (2026-11-28).
+  const pe = pageEra(home === undefined ? [] : [home])
+  const era = `{{${pe.charAt(0).toUpperCase()}${pe.slice(1)} Era}}`
   // The class category is the editor's to pick: the log never states which classes may take it.
   // A chain whose same hand-in the log saw again is one the wiki files as repeatable (its category of that
   // name); a task assigned again may only have been dropped and taken up, so it says nothing.

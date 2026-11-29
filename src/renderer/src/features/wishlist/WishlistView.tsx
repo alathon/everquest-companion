@@ -42,7 +42,7 @@ import { requestItemMarks, useItemMarksReader } from '../../lib/itemMarks'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useFollowingClasses, useGearIndex } from '../gear/gearData'
 import { useRememberedSearch } from '../gear/useAreaMemory'
-import { CURRENT_ERA_LABEL, eraHides, indexDonors, useDonors, useEraOnly } from '../planner/plannerData'
+import { currentEraLabel, eraHides, indexDonors, useDonors, useEraOnly } from '../planner/plannerData'
 import { groupNeeds, type FarmNeed } from '../planner/plannerFarm'
 import { usePlannerProgress } from '../planner/plannerProgress'
 import WishAdd from './WishAdd'
@@ -286,7 +286,7 @@ export default function WishlistView({ onOpenLoot, onOpenMob, onOpenMapZone }: W
             list read as "you want nothing" (the JOS-67 lesson, in its smallest form). */}
         {!nothing && view.groups.length === 0 && view.outstanding > 0 && (
           <Typography variant="body2" data-testid="wishlist-all-out-of-era" sx={{ color: 'text.secondary', p: 2 }}>
-            Every wish still to find is out of {CURRENT_ERA_LABEL}.
+            Every wish still to find is out of {currentEraLabel()}.
           </Typography>
         )}
       </Box>

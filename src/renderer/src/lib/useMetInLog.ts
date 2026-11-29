@@ -23,6 +23,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 // RELATIVE value imports (the mobSearch house law): the era join reaches this under the node runner.
 import { metVersion, setMet, type MetKind } from '../../../shared/metInLog'
+import { setExpansionPrefs } from '../../../shared/eraScope'
+import type { ExpansionPrefs } from '../../../shared/expansions'
 import { MET_MODULE, type MetSnap } from '../../../shared/metNames'
 import { useModule } from './useModule'
 
@@ -75,8 +77,36 @@ export function useMetInLog(): void {
   }, [feed, met])
 }
 
+/**
+ * Preferences > Expansions reaches this window's era verdicts (`shared/eraScope.ts`): read once,
+ * then main's push on every change. `metVersion` moves with the scope, so the same listeners that
+ * redraw on new log evidence redraw on a ticked or unticked expansion. Main applies the choice to
+ * its own verdicts itself (`main/storeExpansions.ts`).
+ */
+export function useExpansionPrefsFeed(): void {
+  useEffect(() => {
+    const eq = window.eq as Partial<typeof window.eq> | undefined
+    if (eq?.getExpansionPrefs === undefined || eq.onExpansionPrefs === undefined) return undefined
+    let live = true
+    const apply = (p: ExpansionPrefs): void => {
+      const before = metVersion()
+      setExpansionPrefs(p)
+      if (metVersion() !== before) for (const l of [...listeners]) l()
+    }
+    void eq.getExpansionPrefs().then((p) => {
+      if (live) apply(p)
+    })
+    const off = eq.onExpansionPrefs(apply)
+    return () => {
+      live = false
+      off()
+    }
+  }, [])
+}
+
 /** The root's mount point for the feed: renders nothing, so its updates re-render nothing else. */
 export function MetInLogFeed(): null {
   useMetInLog()
+  useExpansionPrefsFeed()
   return null
 }

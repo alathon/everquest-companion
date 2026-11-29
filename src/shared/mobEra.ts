@@ -13,12 +13,23 @@
 //
 // A MOB WITHOUT THE FLAG IS IN ERA. Absent says nothing about its era, and silence is not "out"
 // (law 1). Pure, relative imports: the node test runner loads it.
+//
+// SINCE 2026-11-28 A FLAGGED ROW'S BANNER IS RE-READ AT RUNTIME. The data build flags against the
+// fixed `DATA_BUILD_ERA` (classic), so every `{{Kunark Era}}` mob is flagged. When the row carries its
+// banner and that banner no longer overrules today's era (`eraBadgeOverrides` at `currentEra()`:
+// Kunark from 2026-12-08 unless the player unticked it), the flag is lifted, with no rescrape. ONE
+// DIRECTION ONLY: the banner never flags a row the build left in (the rule above still holds).
 
 import { wasMet } from './metInLog'
+import { currentEra, eraBadgeOverrides } from './planner/era'
 import type { MobEntry } from './mobTypes'
 
-/** True exactly when the data build put this mob out of era and the player's log never met it. */
-export function mobOutOfEra(mob: Pick<MobEntry, 'outOfEra' | 'name'> & { readonly page?: string }): boolean {
+/** True exactly when the data build flagged this mob, its banner still overrules today's era, and the
+ *  player's log never met it. */
+export function mobOutOfEra(
+  mob: Pick<MobEntry, 'outOfEra' | 'name'> & { readonly page?: string; readonly eraTag?: string }
+): boolean {
   if (mob.outOfEra !== true) return false
+  if (mob.eraTag !== undefined && !eraBadgeOverrides(mob.eraTag, currentEra())) return false
   return !wasMet('mobs', mob.name) && !(mob.page !== undefined && wasMet('mobs', mob.page))
 }

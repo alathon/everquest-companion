@@ -14,7 +14,7 @@
 // game's to show and the player's to type, so `statsblock` opens with the blueprint's last lines,
 // empty, to type into (STATS_SKELETON; owner, 2026-10-20).
 
-import { CURRENT_ERA } from './planner/era'
+import { pageEra } from './planner/era'
 import type { KillMap } from './kills'
 import { killsFor } from './kills'
 import { derivedPrices, factionMob, factionOf, npcOnlySpell, type ClientSpellFacts, type GapDomain, type GapRow, type GapTally, type MobCoin } from './gaps'
@@ -57,9 +57,16 @@ export { STATS_SKELETON, wikiCoin, type ItemPageShot } from './itemPageShot'
 
 // ---- the parts ---------------------------------------------------------------------------------
 
-/** `{{Classic Era}}`: the era the game is in, which is the era anything the player met is in. */
-export function eraBanner(era: string = CURRENT_ERA): string {
+/** `{{Classic Era}}`: the PAGE's own era (owner, 2026-11-28: after Kunark opens, a classic page must
+ *  not be stamped Kunark): the earliest era the page's zones state (`planner/era.ts pageEra`), or the
+ *  current era when none does. */
+export function eraBanner(era: string = pageEra([])): string {
   return `{{${era.charAt(0).toUpperCase()}${era.slice(1)} Era}}`
+}
+
+/** The banner for a page about these zones. */
+export function eraBannerFor(zones: readonly string[]): string {
+  return eraBanner(pageEra(zones))
 }
 
 export const wikiLink = (page: string): string => `[[${page}]]`
@@ -107,8 +114,8 @@ export function categoryLines(names: readonly string[]): string {
 }
 
 /** The page: the banner, the template, then the categories when there are any. */
-function page(template: string, cats: readonly string[]): string {
-  return [eraBanner(), template, ...(cats.length > 0 ? ['', categoryLines(cats)] : [])].join('\n') + '\n'
+function page(template: string, cats: readonly string[], zones: readonly string[] = []): string {
+  return [eraBannerFor(zones), template, ...(cats.length > 0 ? ['', categoryLines(cats)] : [])].join('\n') + '\n'
 }
 
 // ---- what the log saw ---------------------------------------------------------------------------
@@ -402,7 +409,8 @@ export function itemPage(f: ItemFacts, shot: ItemPageShot = {}): string {
   if (foragedIn.length > 0) fields.push(['foraged', bullets(foragedIn.map(wikiZoneLink))])
   // The blueprint's groups: classes, slots, skill, kinds, zones (itemCategories.ts).
   const groups = itemCategoryGroups(baseStatsblock(shot), categoryFacts(f, shot, [...byZone.keys(), ...foragedIn]))
-  return pageGroups(templateBlock('Itempage', withQuestFields(fields, f)), groups)
+  const zones = [...byZone.keys(), ...foragedIn, ...f.soldBy.map((v) => v.zone)]
+  return pageGroups(templateBlock('Itempage', withQuestFields(fields, f)), groups, zones)
 }
 
 /** What the categories read: the window's focus, how it came, where, and how it is gathered (a zone in both, once). */
@@ -417,8 +425,8 @@ function categoryFacts(f: ItemFacts, shot: ItemPageShot, zones: readonly string[
 }
 
 /** The page with its categories in groups, a blank line between, as the Werewolf page writes them. */
-function pageGroups(template: string, groups: readonly (readonly string[])[]): string {
-  return [eraBanner(), template, ...groups.flatMap((g) => ['', categoryLines(g)])].join('\n') + '\n'
+function pageGroups(template: string, groups: readonly (readonly string[])[], zones: readonly string[]): string {
+  return [eraBannerFor(zones), template, ...groups.flatMap((g) => ['', categoryLines(g)])].join('\n') + '\n'
 }
 
 // ---- NPC and merchant pages: the blueprints' full layout ------------------------------------------
@@ -545,7 +553,7 @@ export function mobPage(facts: MobFacts, commonLoot: ReadonlySet<string> = new S
   const loot = f.loot.length === 0 && f.ownKills >= LOOT_NONE_KILLS ? '* None' : lootList(f.loot.filter((l) => !isCommon(l)), f.kills)
   const own = [loot, f.coin === undefined ? '' : moneyBlock(f.coin)].filter((s) => s !== '').join('\n')
   const shared = lootList(f.loot.filter(isCommon), f.kills)
-  return page(layoutBlock('Namedmobpage', NPC_LAYOUT, { ...npcValues(f), description: f.description ?? '', known_loot: own, common_loot: shared }), f.zones)
+  return page(layoutBlock('Namedmobpage', NPC_LAYOUT, { ...npcValues(f), description: f.description ?? '', known_loot: own, common_loot: shared }), f.zones, f.zones)
 }
 
 /** The files' facts and the spell window's as Spell Page Blueprint fields (shared/spellWindow.ts), in its order. */
@@ -582,7 +590,7 @@ export function spellPage(f: SpellFacts): string {
 /** A trader the wiki lacks as a merchant, in the Merchant Page Blueprint's layout; `items_sold` from its quotes
  *  (gapItemsSold.ts; owner reversed 2026-10-18's open field on 2026-10-23, resells may appear to prune). */
 export function merchantPage(f: NpcFacts): string {
-  return pageOrAdd(f, { ...npcValues(f), class: '[[Merchant]]', description: f.description ?? '', items_sold: itemsSoldBlock(f.itemsSold ?? []) }, (v) => page(layoutBlock('MerchantPage', MERCHANT_LAYOUT, v), f.zones))
+  return pageOrAdd(f, { ...npcValues(f), class: '[[Merchant]]', description: f.description ?? '', items_sold: itemsSoldBlock(f.itemsSold ?? []) }, (v) => page(layoutBlock('MerchantPage', MERCHANT_LAYOUT, v), f.zones, f.zones))
 }
 
 /** What the tab knows beside the row and the ledgers: the wiki's zone spellings and its mobs. */

@@ -1010,6 +1010,15 @@ export const IPC = {
   // Arg: Partial<ResistPrefs>. A malformed value leaves the pref alone. Returns ResistPrefs.
   resistPrefsSet: 'resist:prefs:set',
 
+  // ---- which expansions count as the current era (shared/expansions.ts, 2026-11-28) -----------
+  // renderer -> main: read / patch the player's unticked releases. Returns ExpansionPrefs,
+  // re-validated through the shared normalizer.
+  expansionsGet: 'expansions:get',
+  expansionsSet: 'expansions:set',
+  // main -> every window: the choice changed. Payload ExpansionPrefs. Each window hands it to
+  // `shared/eraScope.ts`, so every era verdict in that window follows it.
+  onExpansions: 'expansions:changed',
+
   // ---- main window text size (JOS-123 — shared/uiScale.ts) ------------------------------
   //
   // The main window's zoom factor: the Preferences control a player asked for after reporting

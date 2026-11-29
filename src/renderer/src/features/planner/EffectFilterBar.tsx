@@ -35,7 +35,7 @@ import { type JSX, useState } from 'react'
 import { Box, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { EQUIP_SLOTS, type EquipSlot, type SocketType } from '@shared/planner/types'
 import ItemFilterPicker from './ItemFilterPicker'
-import { CURRENT_ERA_LABEL, type DonorFilters, type OwnedMode } from './plannerData'
+import { currentEraLabel, type DonorFilters, type OwnedMode } from './plannerData'
 import { AXIS_LABEL, SOCKET_LABEL, axesFor, type GroupAxis } from './plannerGroups'
 import type { ItemFocus } from './plannerPreset'
 
@@ -413,7 +413,7 @@ function ViewToggles({
         testId="planner-era-toggle"
         on={eraOnly}
         onToggle={() => setEraOnly(!eraOnly)}
-        hint={`Hide donors from outside ${CURRENT_ERA_LABEL}`}
+        hint={`Hide donors from outside ${currentEraLabel()}`}
       />
       <ToggleChip
         label="Non-equippable"

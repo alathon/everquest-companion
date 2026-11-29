@@ -95,6 +95,7 @@ import { ClassComboSetting } from '../profiles/ClassComboPanel'
 import { UpdateSetting, VersionSetting, useUpdateStatus } from './UpdateSetting'
 import type { UpdateStatus } from '@shared/types'
 import { dropObsSection, gameSection, logArchiveSection } from './GameSections'
+import { expansionsSection } from './ExpansionsSetting'
 import { SectionRail } from './PrefsRail'
 // Combat: whose damage the meters show (JOS-115) + where the pet's sits. Its own file with its own
 // descriptor, same ceiling and same answer as PerfSetting and GraphicsSetting.
@@ -292,6 +293,8 @@ function buildSections({ version, status, onWhatsNew, onSection }: SectionInputs
     gameSection(),
     logArchiveSection(),
     dropObsSection(),
+    // Which releases count as the current era (./ExpansionsSetting.tsx, 2026-11-28).
+    expansionsSection(),
     // DISPLAY. Appearance leads it, the first row under the game group (JOS-123): a person who
     // opens Preferences because they can barely read the app has to find this one.
     appearanceSection(),

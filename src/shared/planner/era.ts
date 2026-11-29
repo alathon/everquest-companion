@@ -88,6 +88,8 @@
 import { ZONES, zoneKey, type ZoneEntry, type ZoneEra } from '../zones'
 import { eraVersion, wasMet } from '../metInLog'
 import { mobOutOfEra } from '../mobEra'
+import { currentEra, expansionInPlay } from '../eraScope'
+import { EXPANSIONS, type Expansion } from '../expansions'
 
 /** What the mob era predicate reads off a row (`shared/mobEra.ts mobOutOfEra`). */
 type MobEraRow = Parameters<typeof mobOutOfEra>[0]
@@ -113,16 +115,24 @@ export type Era = ZoneEra | 'luclin'
 export const ERA_ORDER: readonly Era[] = ['classic', 'kunark', 'velious', 'luclin']
 
 /**
- * What EQ Legends currently ships. TODAY IT IS CLASSIC — level 50, Fear/Hate/Sky, no Kunark
- * landmass (docs/plans/exaltation-planner.md R6).
- *
- * WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE. Everything downstream — the out-of-era chips, the
- * farm rollup's filtering, the browser's default hide — is derived from the comparison against
- * this constant, so there is exactly one edit and no second opinion to forget. The tests pin the
- * ordering semantics against `eraVerdictAt` rather than against today's value, so flipping it
- * does not require rewriting them.
+ * What EQ Legends ships for THIS player today: `currentEra()` (`shared/eraScope.ts`). Until
+ * 2026-11-28 this was a constant flipped by hand ("WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE"); it
+ * now follows the release dates in `shared/expansions.ts` (Kunark from 2026-12-08, local midnight,
+ * the same `KUNARK_LAUNCH` the level cap reads) and the player's Preferences > Expansions choices.
+ * Everything downstream still compares against one value, so there is still no second opinion.
+ * The tests pin the ordering semantics against `eraVerdictAt`, and the date flip against an
+ * injected clock (`setEraClock`).
  */
-export const CURRENT_ERA: Era = 'classic'
+export { currentEra, expansionInPlay } from '../eraScope'
+
+/**
+ * THE ERA THE DATA BUILD BAKES AGAINST. Scripts must not read the wall clock or a player's choice,
+ * so `scripts/sources/mobPage.ts` stamps `MobEntry.outOfEra` against this fixed value. At runtime the
+ * mob verdict re-reads the row's own banner against `currentEra()` (`shared/mobEra.ts`), so the
+ * baked flag is only the fallback for a row that carries no `eraTag` (none in the 2026-11-28 data:
+ * all 2,951 flagged rows carry one, and the runtime rule at classic reproduces every flag).
+ */
+export const DATA_BUILD_ERA: Era = 'classic'
 
 /**
  * The ONE display spelling of each era. Lives beside the ordering rather than in whichever UI file
@@ -188,7 +198,7 @@ export function zoneEra(zoneName: string): Era | null {
   const hit = held.get(zoneName)
   if (hit !== undefined) return hit
   const key = zoneKey(zoneName)
-  const era = key === '' ? null : wasMet('zones', zoneName) ? CURRENT_ERA : (index().get(key)?.era ?? null)
+  const era = key === '' ? null : wasMet('zones', zoneName) ? currentEra() : (index().get(key)?.era ?? null)
   held.set(zoneName, era)
   return era
 }
@@ -276,6 +286,10 @@ export function eraVerdictAt(zoneNames: readonly string[], era: Era): EraVerdict
   const ceiling = eraRank(era)
   let resolvedAny = false
   for (const name of zoneNames) {
+    if (zoneLeftOut(name)) {
+      resolvedAny = true
+      continue
+    }
     const found = zoneEra(name)
     if (found === null) continue
     resolvedAny = true
@@ -284,9 +298,78 @@ export function eraVerdictAt(zoneNames: readonly string[], era: Era): EraVerdict
   return resolvedAny ? 'out-of-era' : 'unknown'
 }
 
+// ---- side content the player left out (Preferences > Expansions) ------------------------------
+//
+// Nektropos Castle is not a ladder step, so no rank comparison can drop it: its three zones carry no
+// era (`zones.ts`). When the player unticks it, those zones count as RESOLVED and out of era, so a
+// donor that drops only there reads `out-of-era` and one that also drops in Lower Guk stays in.
+// The log still outranks it (owner ruling 2026-10-17): a zone the player entered stays in.
+
+let SIDE: Map<string, Expansion> | null = null
+
+function sideZones(): Map<string, Expansion> {
+  if (SIDE) return SIDE
+  const m = new Map<string, Expansion>()
+  for (const x of EXPANSIONS) for (const z of x.zones ?? []) m.set(zoneKey(z), x)
+  for (const entry of ZONES) {
+    const x = m.get(zoneKey(entry.name))
+    if (x) for (const a of [...(entry.aliases ?? []), ...(entry.mobCatalogNames ?? [])]) m.set(zoneKey(a), x)
+  }
+  SIDE = m
+  return m
+}
+
+/** The side-content release a zone string belongs to (Nektropos Castle's three zones), if any. */
+export function sideExpansionOf(zoneName: string): Expansion | undefined {
+  return sideZones().get(zoneKey(zoneName))
+}
+
+/** Is this zone side content the player unticked, and never entered? */
+export function zoneLeftOut(zoneName: string): boolean {
+  const held = leftAnswers()
+  const hit = held.get(zoneName)
+  if (hit !== undefined) return hit
+  const x = sideExpansionOf(zoneName)
+  const out = x !== undefined && !expansionInPlay(x.id) && !wasMet('zones', zoneName)
+  held.set(zoneName, out)
+  return out
+}
+
+/** `zoneLeftOut` per zone string, kept while `eraVersion()` stands (it moves on a prefs change and on
+ *  a release date as well as on log evidence), the way `zoneEra` keeps its answers. */
+let LEFT = new Map<string, boolean>()
+let LEFT_AT = -1
+
+function leftAnswers(): Map<string, boolean> {
+  const now = eraVersion()
+  if (now !== LEFT_AT) {
+    LEFT = new Map()
+    LEFT_AT = now
+  }
+  return LEFT
+}
+
+/**
+ * THE ERA A PAGE THE APP WRITES SHOULD BE BANNERED WITH: the page's own era, never the player's.
+ * The earliest era the ZONE TABLE gives any of its zones (not `zoneEra`, which answers "in era for
+ * this player" from the log), side content by its release's banner era (Nektropos pages are
+ * `{{Classic Era}}`). With no zone that states one (a spell page, an unknown zone) it is
+ * `currentEra()`, the old behaviour, and the editor checks it.
+ */
+export function pageEra(zoneNames: readonly string[]): Era {
+  let best: Era | null = null
+  for (const name of zoneNames) {
+    const key = zoneKey(name)
+    if (key === '') continue
+    const era = index().get(key)?.era ?? sideExpansionOf(name)?.bannerEra ?? null
+    if (era !== null && (best === null || eraRank(era) < eraRank(best))) best = era
+  }
+  return best ?? currentEra()
+}
+
 /** `eraVerdictAt` against what the server actually ships today. The call sites use this one. */
 export function eraVerdict(zoneNames: readonly string[]): EraVerdict {
-  return eraVerdictAt(zoneNames, CURRENT_ERA)
+  return eraVerdictAt(zoneNames, currentEra())
 }
 
 // ---- layer 2: the page's own era banner -------------------------------------------------------
@@ -456,7 +539,7 @@ export function eraBadge(tag: string): EraBadge {
  * `layeredVerdictAt`), exported because the chip has to name the same witness the verdict used.
  *
  * `true` only for an `out` badge, and then only while the expansion the token names (if it names
- * one at all) has not shipped. That second clause is what keeps `CURRENT_ERA` the single line that
+ * one at all) has not shipped. That second clause is what keeps `currentEra()` the single value that
  * moves: a `{{Kunark Era}}` page stops being overridden the day the server opens Kunark, exactly
  * as the rank comparison always handled it, while the tokens that name no expansion —
  * `FearHateRevamp`, `HoleVP`, `WarrensFearHateRevamp`, `Unknown` — have only the register to speak
@@ -470,12 +553,12 @@ export function eraBadgeOverrides(tag: string | undefined, era: Era): boolean {
 
 /**
  * IS THIS QUEST OUT OF ERA? Its page banner, read by the one rule: `eraBadgeOverrides` at
- * `CURRENT_ERA`. A quest has no drop zones to weigh against the banner, so the banner is the whole
+ * `currentEra()`. A quest has no drop zones to weigh against the banner, so the banner is the whole
  * of the evidence. An ABSENT tag is `false` (law 1), so a catalog that never read banners behaves as
  * it always did. NOT FOR MOBS — a mob's verdict is `shared/mobEra.ts mobOutOfEra`.
  */
 export function questOutOfEra(quest: { readonly eraTag?: string }): boolean {
-  return eraBadgeOverrides(quest.eraTag, CURRENT_ERA)
+  return eraBadgeOverrides(quest.eraTag, currentEra())
 }
 
 /**
@@ -537,5 +620,5 @@ export function layeredVerdictAt(
 
 /** `layeredVerdictAt` against what the server actually ships today. The call sites use this one. */
 export function layeredVerdict(zoneNames: readonly string[], tag: string | undefined): EraVerdict {
-  return layeredVerdictAt(zoneNames, tag, CURRENT_ERA)
+  return layeredVerdictAt(zoneNames, tag, currentEra())
 }

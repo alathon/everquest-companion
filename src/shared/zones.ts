@@ -44,6 +44,7 @@
 // This module is PURE: no Node, no Electron, no renderer. Both main and the renderer import it.
 
 import { memoFold } from './gapMemo'
+import { KUNARK_LAUNCH } from './planner/statCaps'
 import type { ZoneShort } from './maps'
 
 /**
@@ -103,6 +104,13 @@ export interface ZoneEntry {
    * at 46, so a second plane that turns out to be locked belongs here too, not in a string rule.
    */
   minLevel?: number
+  /**
+   * THE LAST DAY THE ZONE EXISTED, for a zone EQ Legends took out (local midnight; the zone is gone
+   * from this date on). The row stays so old logs still resolve; routing stops going through it
+   * (`zoneTravel.ts zoneInEra`). Firiona Vie: replaced by Tomar's Terrorfields at Kunark's launch
+   * (Kunark readiness plan, item 10).
+   */
+  goneFrom?: Date
 }
 
 // ---- the fold ------------------------------------------------------------------------------
@@ -414,7 +422,8 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'droga', name: 'Temple of Droga', era: 'kunark' },
   { short: 'emeraldjungle', name: 'The Emerald Jungle', era: 'kunark' }, // in default set
   { short: 'fieldofbone', name: 'The Field of Bone', era: 'kunark' }, // in default set
-  { short: 'firiona', name: 'Firiona Vie', city: true, era: 'kunark' }, // in default set
+  // Gone in EQL's Kunark (Tomar's Terrorfields replaces it); kept for old logs and the map.
+  { short: 'firiona', name: 'Firiona Vie', city: true, era: 'kunark', goneFrom: KUNARK_LAUNCH }, // in default set
   { short: 'frontiermtns', name: 'Frontier Mountains', era: 'kunark' },
   { short: 'kaesora', name: 'Kaesora', era: 'kunark' },
   { short: 'karnor', name: "Karnor's Castle", era: 'kunark' },

@@ -19,6 +19,7 @@ import type { TradeskillBookPayload } from '../shared/tradeskillBook'
 import type { GuidePayload } from '../shared/tradeskillGuide'
 import type { MobResistCell, MobResistProfile, ResistAxis } from '../shared/resistTypes'
 import type { ResistPrefs } from '../shared/resistPrefs'
+import type { ExpansionPrefs } from '../shared/expansions'
 import type { LevelUnlockData } from '../shared/levelUnlocks'
 // The rich spell card's record (JOS-293) — one definition for main's join, this bridge and the card.
 import type { SpellDetail } from '../shared/spellDetail'
@@ -97,6 +98,15 @@ export const knowledgeBridge = {
    * grow one without a second schema shape.
    */
   getResistPrefs: (): Promise<ResistPrefs> => ipcRenderer.invoke(IPC.resistPrefsGet),
+  /** Preferences > Expansions (shared/expansions.ts): the releases unticked from the current era. */
+  getExpansionPrefs: (): Promise<ExpansionPrefs> => ipcRenderer.invoke(IPC.expansionsGet),
+  setExpansionPrefs: (next: ExpansionPrefs): Promise<ExpansionPrefs> => ipcRenderer.invoke(IPC.expansionsSet, next),
+  /** main's push when the choice changed (any window). Returns the unsubscribe. */
+  onExpansionPrefs: (cb: (p: ExpansionPrefs) => void): (() => void) => {
+    const listener = (_e: unknown, p: ExpansionPrefs): void => cb(p)
+    ipcRenderer.on(IPC.onExpansions, listener)
+    return () => ipcRenderer.removeListener(IPC.onExpansions, listener)
+  },
   /** Merge-patch it. Returns what was actually stored, after the shared normalizer had its say. */
   setResistPrefs: (patch: Partial<ResistPrefs>): Promise<ResistPrefs> =>
     ipcRenderer.invoke(IPC.resistPrefsSet, patch),
