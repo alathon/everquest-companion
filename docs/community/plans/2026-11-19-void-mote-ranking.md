@@ -33,6 +33,13 @@ From the committed wiki cache (`scripts/sources/cache/pages/`: Mote Guide 59130,
   1 (+1), Lesser 2 (+2), Potential 4 (+3), Major 5 (+4), Greater 6 (+5), Superior 7 (+6), Grand 8
   (+7), Ascendant 9 (+8), Infinite 10 (+9). Two of a grade condense into one of the next; the page
   says the construct takes up to Grand ("Needs Confirmed"), so Infinite may not be reachable that way.
+- Each mote and fragment page states its numbers in `statsblock` (the item cache, `scripts/sources/cache/items`,
+  as of 2026-11-28; the game window prints the same lines). `Item Max Tier` is the tier the item reaches,
+  one above the `(+N)` above. Motes: Item Upgrade 1, 1, 2, 4, 5, 6, 7, 8, 9, 10 and Spell Upgrade 1, 1, 4,
+  8, 16, 32, 64, 128, 256, 512 (Infinitesimal to Infinite): the table above holds.
+- A Fragment of <grade> Potential is a separate, larger item with the same max tiers: Item Upgrade 2, 3,
+  4, 6, 8, 11, 16, 22, 32, 45 and Spell Upgrade 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024. Not in the
+  ranking yet. Settled 2026-11-28 from the cache; no mote window was needed.
 - Void-Touched Potential: one full tier whatever the banked progress; at most 3 a week from solo
   and group raids together; the week resets Tuesday about 8 AM PT; only 3 can be held.
 - Loot rolls the zone's difficulty or higher: D4 drops +4.
