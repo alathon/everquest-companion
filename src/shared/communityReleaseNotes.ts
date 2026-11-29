@@ -130,6 +130,9 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
         "items": [
           {
             "text": "The natural voice's engine is no longer in the installer. It downloads (21 MB) when you turn the natural voice on, and on its own if you already use it. Windows-voice players download nothing."
+          },
+          {
+            "text": "After an update installs, the app deletes the leftover copy of the installer (about 150 MB)."
           }
         ]
       },
