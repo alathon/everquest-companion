@@ -205,6 +205,28 @@ only).
 - The hours are an index now, not a forecast: at a twentieth share a raid boss's +9 reads 4,180
   hours. The tab's order is what they are for.
 
+## Fragments of Potential, measured (2026-11-28; build waits on the owner)
+
+Owner, 2026-11-28: count fragments only if the data shows they matter ("generally people do D0 for
+leveling or D4 for Major motes").
+
+- Source: the Dungeon Crawl's Reward Chest (`You have completed the Dungeon Crawl and earned reward
+  loot!`, then `You looted N Fragment of <grade> Potential from Reward Chest and stored it in your
+  currency`). Loot lines carry a count. Corpses give few.
+- Condense 2 to 1 at Constructed Potential, as motes do (`You offered 40 Fragment of Infinitesimal
+  Potential to Constructed Potential.`).
+- Drywrought's live log, Nov 20 to 28: 46.7 active hours (gaps up to 5 minutes), 5,513 kills, 62
+  crawls completed (D4 New Sebilis by the owner's guild line). Fragments: Infinitesimal 107, Minor 1,
+  Major 145 (133 from chests, about 2 a crawl), Greater 4, Grand 1, Ascendant 1. Motes: Infinitesimal
+  154, Minor 38, Lesser 22, Potential 24, Major 77, Greater 2, Superior 1.
+- Item experience an hour usable at each tier, condensed upward as above (fragments / motes / the
+  plan's motes-only baseline): +4 28.1 / 12.1 / 18.6, +5 20.0 / 7.4 / 12.5, +6 14.8 / 4.4 / 7.8,
+  +7 10.6 / 2.5 / 4.55, +8 7.9 / 1.4 / 2.6, +9 5.5 / 0.8 / 1.45. Spell points an hour: 126 / 39.
+- Reading: for a player who runs crawls, fragments are 2 to 4 times the motes, the most at high
+  tiers. A player who does not run crawls gets corpse fragments only (about 3 item experience an
+  hour), which is negligible. One player, 9 days, crawls mixed with other play.
+- Open for the owner: count fragments only for players who run crawls (a setting, or detected from
+  the log's crawl completions), and with these rates?
 ## Known gaps
 
 - Drop rates are a proxy. A boss's listed item drops more often than its list size says (Innoruuk:
