@@ -1675,6 +1675,30 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   overlay does not read the player's own /loc heights for the quiet line (the waypoint copy does,
   through `resolveWaypoint`).
 
+## Overlay on/off list: groups, and the copy in Preferences (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen
+
+Branch `overlay-groups`.
+
+- Groups: `shared/overlayCategories.ts` `OVERLAY_KIND_CATEGORY`, keyed by the whole `OverlayKind`
+  union (a new kind does not compile without a group; `tests/overlayCategories.test.mts` checks it
+  again at run time and that every placeable kind has a menu row). Order and headers:
+  `OVERLAY_CATEGORY_ORDER`, `OVERLAY_CATEGORY_LABEL` (Combat, Timers & buffs, World & loot,
+  Progress & info). `toast` and `alertBanner` carry a group but have no row (they appear by
+  themselves). `groupByCategory` keeps the rows' own order inside a group.
+- One list, two surfaces: `components/OverlayToggleList.tsx` holds `OVERLAY_MENU_ROWS` (the
+  descriptions; names stay in `overlayLabels.ts`), the row, and the headers. The title bar's Menu
+  takes `overlayToggleItems(...)` as a FLAT array (a MUI Menu warns on a Fragment child);
+  Preferences > Overlays > Show overlays (`features/preferences/OverlayListSetting.tsx`, first item
+  of the section) wraps it in a `MenuList`.
+- Test ids: the menu keeps `overlay-menu-<kind>` / `overlay-menu-reset-<kind>`; the Preferences copy
+  is `pref-overlay-list-<kind>` / `pref-overlay-list-reset-<kind>`, so both on screen never share an
+  id. Headers: `<prefix>-group-<category>`.
+- Preferences copy: open state from `useOverlayOpenAll` (`OverlaysAppearanceSetting.tsx`, seeded
+  from the prefs snapshot, kept by main's push); its own `OverlayResetDialog`. Search: the item's
+  keywords hold every row's overlay name.
+- Headers do not fold (a dropdown that hides toggles was not asked for); their text style is the
+  rail's `GROUP_HEADING_TEXT_SX`.
+
 ## Damage meters: whose scope, and what a row's DPS divides by (2026-11-17)
 
 Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.

@@ -105,6 +105,8 @@ import { OverlayAutoHideSetting } from './OverlayAutoHideSetting'
 import { OverlaySnapSetting } from './OverlaySnapSetting'
 import { overlayRecoverItem } from './OverlayRecoverSetting'
 import { overlayFontItem } from './OverlayFontSetting'
+// Every overlay's on/off switch, grouped as in the title bar's Overlay menu (owner, 2026-11-28).
+import { overlayListItem } from './OverlayListSetting'
 // The release hold this card is behind (JOS-359). Imported for the FLAG, not for geometry.
 import { SNAP_RELEASE_HOLD } from '@shared/overlaySnap'
 import { ToastSetting } from './ToastSetting'
@@ -229,6 +231,7 @@ function overlaysSection(): PrefSection {
     label: 'Overlays',
     icon: <LayersIcon fontSize="small" />,
     items: [
+      overlayListItem,
       {
         id: 'overlay-autohide',
         label: 'Hide overlays automatically',
