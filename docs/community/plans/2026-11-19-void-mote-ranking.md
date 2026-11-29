@@ -205,10 +205,14 @@ only).
 - The hours are an index now, not a forecast: at a twentieth share a raid boss's +9 reads 4,180
   hours. The tab's order is what they are for.
 
-## Fragments of Potential, measured (2026-11-28; build waits on the owner)
+## Fragments of Potential, measured (2026-11-28; declined 2026-11-29, not built)
 
 Owner, 2026-11-28: count fragments only if the data shows they matter ("generally people do D0 for
 leveling or D4 for Major motes").
+
+DECLINED (owner, 2026-11-29, after the numbers below): "unless you're doing a D0-D3, you won't get
+many potentials lower than a Major.... so i don't see why we'd be recommending this." The Void
+motes ranking does not count fragments; the measurements stay here for reference.
 
 - Source: the Dungeon Crawl's Reward Chest (`You have completed the Dungeon Crawl and earned reward
   loot!`, then `You looted N Fragment of <grade> Potential from Reward Chest and stored it in your
