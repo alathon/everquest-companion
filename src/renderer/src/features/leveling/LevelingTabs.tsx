@@ -17,6 +17,11 @@ type Section = 'stats' | 'guide'
 
 let lastSection: Section = 'stats'
 
+/** The next Leveling open lands on Guide (Maps' "Moved to Leveling > Guide" link, owner 2026-11-28). */
+export function openGuideNext(): void {
+  lastSection = 'guide'
+}
+
 export default function LevelingTabs(props: LevelingViewProps): JSX.Element {
   const nonce = props.focusNonce ?? 0
   const [section, setSection] = useState<Section>(() => ((props.focusLevel ?? null) !== null ? 'stats' : lastSection))
