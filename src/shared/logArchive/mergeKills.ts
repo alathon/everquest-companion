@@ -9,7 +9,7 @@
 // adding a v4 archive's runs to a v5 log would put three worlds under one key. Null tells the
 // caller to leave that segment out of this module.
 
-import { addTierRun, killTotals, type KillInfo, type KillMap, type KillsSnap } from '../kills'
+import { addTierRun, killTotals, withKillZones, type KillInfo, type KillMap, type KillsSnap } from '../kills'
 
 export function isKillsSnap(x: unknown): x is KillsSnap {
   if (x === null || typeof x !== 'object') return false
@@ -20,7 +20,7 @@ export function isKillsSnap(x: unknown): x is KillsSnap {
 function copyInfo(info: KillInfo): KillInfo {
   const tiers: KillInfo['tiers'] = {}
   for (const [tier, run] of Object.entries(info.tiers)) tiers[Number(tier)] = { ...run }
-  return { ...info, tiers }
+  return { ...info, tiers, ...(info.zones === undefined ? {} : { zones: { ...info.zones } }) }
 }
 
 /** `older` then `newer`, or null when either is not a kills snapshot of the same shape version. */
@@ -35,7 +35,8 @@ export function mergeKills(older: unknown, newer: unknown): KillsSnap | null {
       continue
     }
     for (const [tier, run] of Object.entries(info.tiers)) addTierRun(prev.tiers, Number(tier), run)
-    Object.assign(prev, killTotals(prev.tiers))
+    // Each zone's kills add too; a side with none (an archive from before they were kept) adds none.
+    Object.assign(prev, killTotals(prev.tiers), withKillZones(prev, info))
   }
   return { v: newer.v, mobs }
 }

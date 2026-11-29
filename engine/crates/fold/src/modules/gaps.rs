@@ -399,7 +399,7 @@ impl GapsModule {
     /// `gaps_coin.rs`).
     fn kill_factions_of(&mut self, ev: &Event) -> bool {
         let Self { zone, kill_factions, kill_coin, .. } = self;
-        ev.str("name").is_some_and(|mob| kill_factions.death(ev, mob, zone.as_deref()) | kill_coin.death(mob, ev.ts()))
+        ev.str("name").is_some_and(|mob| kill_factions.death(ev, mob, zone.as_deref()) | kill_coin.death(mob, ev.ts(), zone.as_deref()))
     }
 
     /// The death rule from the module header: a player-shaped name that dies to a mob is a player

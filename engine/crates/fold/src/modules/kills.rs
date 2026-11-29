@@ -69,6 +69,11 @@ pub struct KillInfo {
     credited: i64,
     display: String,
     tiers: JsMap<KillTierRun>,
+    /// Kills per zone the player stood in, as the zone line printed it (tiers apart; owner,
+    /// 2026-11-28: a page titled with its zone rates its loot over that zone's kills). A kill before
+    /// the log's first zone line is in no zone. Served only when a kill had one (`shared/kills.ts`).
+    #[serde(skip_serializing_if = "JsMap::is_empty")]
+    zones: JsMap<i64>,
 }
 
 #[derive(Default)]
@@ -147,6 +152,17 @@ impl KillsModule {
             None => false,
         }
     }
+
+    /// Count the kill just recorded under `key` in the zone the player stands in; a kill before
+    /// the first zone line is in none.
+    fn count_in_zone(&mut self, key: &str) {
+        let Some(zone) = self.zone.as_deref().filter(|z| !z.is_empty()) else {
+            return;
+        };
+        if let Some(info) = self.kills.get_mut(key) {
+            *info.zones.get_or_insert_with(zone, || 0) += 1;
+        }
+    }
 }
 
 /// `shared/kills.ts killTotals` — the five scalars, folded from the per-tier runs.
@@ -197,6 +213,7 @@ fn record_kill(
                 credited: 0,
                 display: display.to_string(),
                 tiers: JsMap::new(),
+                zones: JsMap::new(),
             },
         );
     }
@@ -306,6 +323,7 @@ impl EqModule for KillsModule {
         let key = id_key(name);
         let first = !self.kills.contains_key(&key);
         record_kill(&mut self.kills, &key, name, tier, ev.ts(), credited);
+        self.count_in_zone(&key);
         self.hand_to_met(&key, first.then_some(name));
         self.announce.changed(self.seq);
     }
@@ -427,6 +445,32 @@ mod tests {
         ]);
         let keys: Vec<&String> = mobs.as_object().expect("mobs").keys().collect();
         assert_eq!(keys, ["gobekn"], "{mobs}");
+    }
+
+    /// Owner, 2026-11-28: one name killed in two zones keeps each zone's count, tiers apart as the
+    /// zone line printed them; a kill before the first zone line counts in no zone.
+    #[test]
+    fn each_kill_counts_in_the_zone_it_was_made_in() {
+        let mobs = fold(&[
+            r#"{"kind":"death","seq":1,"ts":1000,"raw":"d","name":"a kobold","bySelf":true}"#,
+            r#"{"kind":"zone","seq":2,"ts":2000,"raw":"z","zone":"The Warrens"}"#,
+            r#"{"kind":"death","seq":3,"ts":3000,"raw":"d","name":"a kobold","bySelf":true}"#,
+            r#"{"kind":"zone","seq":4,"ts":4000,"raw":"z","zone":"The Rathe Mountains"}"#,
+            r#"{"kind":"death","seq":5,"ts":5000,"raw":"d","name":"A kobold","bySelf":true}"#,
+            r#"{"kind":"death","seq":6,"ts":6000,"raw":"d","name":"a kobold","bySelf":true}"#,
+            r#"{"kind":"death","seq":7,"ts":7000,"raw":"d","name":"a gnoll","bySelf":true}"#,
+        ]);
+        assert_eq!(mobs["a kobold"]["count"], 4);
+        assert_eq!(
+            mobs["a kobold"]["zones"],
+            json!({ "The Warrens": 1, "The Rathe Mountains": 2 })
+        );
+        let early =
+            fold(&[r#"{"kind":"death","seq":1,"ts":1000,"raw":"d","name":"a rat","bySelf":true}"#]);
+        assert!(
+            early["a rat"].get("zones").is_none(),
+            "no zone yet: none is served"
+        );
     }
 
     /// No catalog here: `Gobekn` slain by `Terror` is refused by the pet set alone.

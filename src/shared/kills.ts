@@ -18,6 +18,7 @@
 // the combo interval, which is revisable, is still joined at read time and never stamped.
 
 import { mobKey } from './mobKey'
+import { joinKillZones } from './zoneTallies'
 
 /**
  * How far BACK a kill line may reach for the experience line that credits it. The measured gap
@@ -152,6 +153,14 @@ export interface KillInfo {
    * scalar above is a fold of this map.
    */
   tiers: Record<number, KillTierRun>
+  /**
+   * Kills per zone the player stood in, as the zone line printed it (tiers apart; kills.rs, owner
+   * 2026-11-28: a page titled with its zone rates its loot over that zone's kills). Absent when no
+   * kill had a zone, and on a record from before it was kept: its sum can be below `count`, and a
+   * kill in no zone is in none (zoneTallies.ts `killsInZone`). Adds no meaning to any field above, so
+   * KILLS_SHAPE_VERSION did not move for it.
+   */
+  zones?: Record<string, number>
 }
 
 /** Kill info keyed by CANONICAL (lowercase) mob name; see KillInfo.display. */
@@ -317,9 +326,15 @@ export function killIndex(kills: KillMap): KillMap {
       continue
     }
     for (const [tier, run] of Object.entries(info.tiers)) addTierRun(prev.tiers, Number(tier), run)
-    Object.assign(prev, killTotals(prev.tiers))
+    Object.assign(prev, killTotals(prev.tiers), withKillZones(prev, info))
   }
   return out
+}
+
+/** The two records' per-zone kills added, as fields to assign; none when neither has any. */
+export function withKillZones(a: KillInfo, b: KillInfo): { zones?: Record<string, number> } {
+  const zones = joinKillZones(a.zones, b.zones)
+  return zones === undefined ? {} : { zones }
 }
 
 /**

@@ -24,6 +24,7 @@ import { zoneBaseName, zoneKey } from './zones'
 import { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl } from './gapUrls'
 import { logSaysText, pageSaysText } from './gapFactionWords'
 import type { AaFix } from './gapAas'
+import type { ZoneCoin } from './zoneTallies'
 
 export { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl, logSaysText, pageSaysText }
 
@@ -397,6 +398,8 @@ export interface MobCoin {
   n: number
   min: number[]
   max: number[]
+  /** The same per zone the paying kills were in (owner, 2026-11-28; zoneTallies.ts); absent when none had a zone. */
+  zones?: ZoneCoin[]
 }
 
 /** The lists in display order, with the words the tab and the copy text use for them. */

@@ -6,13 +6,14 @@
 // factions and its kill count (the rates' denominator) to its zone (2026-11-28: revision 200710 of
 // that page carried the archived Warrens kobolds' factions, coin and kills). Pure; wikiPage.ts rates the lines.
 
-import { foldZoneTally, type GapRow } from './gaps'
+import { foldZoneTally, type GapRow, type MobCoin } from './gaps'
 import { groupOfItem, type DropGroups } from './gapDrops'
 import { itemBaseName } from './itemStats'
 import { mobSourceOf } from './rewardChest'
 import type { LootEvent } from './types'
 import { killsFor, type KillMap } from './kills'
 import { zoneBaseName } from './zones'
+import { coinInZone, factionInZone, killsInZone, type ZoneFaction, type ZoneTest } from './zoneTallies'
 
 /** One `|known_loot` line's facts: the item or group, and the corpses it dropped from. */
 export interface MobLootLine {
@@ -129,19 +130,68 @@ export function titledKills(row: GapRow): number {
   return killers.entries.reduce((n, e) => n + e.n, 0)
 }
 
+/** A kill-faction pair as the engine serves it (gapFactions.ts `KillFaction`), as far as a page reads it. */
+interface FactionPair {
+  mob: string
+  faction: string
+  n?: number
+  zone?: string
+  adjust?: number
+  raised?: boolean
+  zones?: readonly ZoneFaction[]
+}
+
+/** A faction bullet's facts (wikiPage.ts `FactionSeen`). */
+interface FactionOnPage {
+  faction: string
+  adjust?: number
+  raised?: boolean
+}
+
+const onPage = (faction: string, s: { adjust?: number; raised?: boolean }): FactionOnPage => ({ faction, ...(s.adjust === undefined ? {} : { adjust: s.adjust }), ...(s.raised === undefined ? {} : { raised: s.raised }) })
+
+/**
+ * A zone-titled row's side of one pair: the kills in its zone (zoneTallies.ts `factionInZone`, tiers
+ * folded), the amount and direction those kills stated. A pair from before the engine kept zones
+ * (an archived segment not yet folded again) is placed by the zone it was last seen in, as before
+ * 2026-11-28's per-zone tally. `whole`: every kill of the pair is this zone's.
+ */
+function pairHere(p: FactionPair, placed: ZoneTest): { seen?: FactionOnPage; whole: boolean } {
+  if (p.zones === undefined) return placed(p.zone) ? { seen: onPage(p.faction, p), whole: true } : { whole: false }
+  const side = factionInZone(p, placed)
+  return { ...(side === undefined ? {} : { seen: onPage(p.faction, side) }), whole: (side?.n ?? 0) >= (p.n ?? 0) }
+}
+
 /**
  * The kill-faction pairs of the row's mob that belong on its page. The engine keeps one pair per
- * (mob, faction) with the zone it was last seen in, and the archive joins the same way, so a name
- * killed in two zones carries both zones' factions. A row whose page is titled with its zone takes
- * only the pairs last seen there (owner, 2026-11-28: every Copy text must stand on its own; the
- * archived Warrens kobolds' Clan Kolbok, Heretics, High Guard of Erudin and Kerra Isle are no Rathe
- * Mountains kobold's). `elsewhere`: a pair of this name was left out for its zone.
+ * (mob, faction), and the archive joins the same way, so a name killed in two zones carries both
+ * zones' factions. A row whose page is titled with its zone takes only what its zone's kills moved,
+ * with the amount they stated (owner, 2026-11-28: every Copy text must stand on its own; the archived
+ * Warrens kobolds' Clan Kolbok, Heretics, High Guard of Erudin and Kerra Isle are no Rathe Mountains
+ * kobold's; "can't we map this ... based on the zone I'm in": gaps_trade.rs keeps each pair per zone).
+ * `elsewhere`: some kill that moved a pair of this name is not placed in the zone.
  */
-export function ownFactions<T extends { mob: string; zone?: string }>(row: GapRow, all: readonly T[]): { here: T[]; elsewhere: boolean } {
-  const placed = inTitleZone(row)
+export function ownFactions(row: GapRow, all: readonly FactionPair[]): { here: FactionOnPage[]; elsewhere: boolean } {
   const named = all.filter((m) => same(m.mob, row.name))
-  const here = named.filter((m) => placed(m.zone))
-  return { here, elsewhere: here.length < named.length }
+  if (row.zoneTitled !== true) return { here: named.map((p) => onPage(p.faction, p)), elsewhere: false }
+  const placed = inTitleZone(row)
+  const sides = named.map((p) => pairHere(p, placed))
+  return { here: sides.flatMap((s) => (s.seen === undefined ? [] : [s.seen])), elsewhere: sides.some((s) => !s.whole) }
+}
+
+/**
+ * The mob's corpse coin for its page, when a paying kill can be placed there. A plain row takes the
+ * name's whole range. A zone-titled row takes its zone's own range (gaps_coin.rs `zones`, tiers folded),
+ * and nothing when no paying kill there had a zone: a coin entry from before the engine kept zones, or
+ * only another zone's, is left out (no block, never "none"; the 2026-11-10 A kobold (Rathe Mountains)
+ * page took the archived Warrens kobolds' 0-2 gold).
+ */
+export function ownCoin(row: GapRow, all: readonly MobCoin[] | undefined): { coin?: MobCoin } {
+  const hit = all?.find((c) => same(c.mob, row.name))
+  if (hit === undefined || hit.n === 0) return {}
+  if (row.zoneTitled !== true) return { coin: hit }
+  const here = coinInZone(hit, inTitleZone(row))
+  return here === undefined || here.n === 0 ? {} : { coin: here }
 }
 
 /**
@@ -164,12 +214,22 @@ function ownKills(row: GapRow, pets: readonly string[] = []): number {
  * factions". An experience-credited kill does not: a pet's kill while the player is feigned pays
  * experience and moves no faction (owner's log, 2026-10-23: Gonekn killed Guard S`Tal, "You gain
  * experience!", no faction line; owner: "this is dangerous to say None when it's not none"), and
- * `X died.` never says whose kill it was. A zone-titled row counts only what it can place
- * (`titledKills`): a faction pair left out for its zone may be one this zone's kills moved too, and a
- * row named in several zones cannot say its kills were this zone's, so neither "none" is proven.
+ * `X died.` never says whose kill it was.
+ *
+ * A zone-titled row rates its loot over its zone's own kills (kills.rs `zones`, tiers folded) when
+ * every kill of the name is placed (zoneTallies.ts `killsInZone`), else over its own death tally
+ * (`titledKills`). Its own-kill proofs count only when the row was named in its zone alone
+ * (`titledKills` > 0): the `killed by` tally is per name, and a row named in several zones cannot say
+ * its own blows were this zone's. A faction pair with a kill not placed here may be one this zone's
+ * kills moved too, so neither "none" is proven then.
  */
 export function killCounts(row: GapRow, kills: KillMap, pets: readonly string[] | undefined, factionsElsewhere: boolean): { kills: number; credited: number; ownKills: number } {
-  const titled = row.zoneTitled === true
-  const placed = titled ? titledKills(row) : (killsFor(kills, row.name)?.count ?? 0)
-  return { kills: placed, credited: factionsElsewhere ? 0 : ownKills(row), ownKills: titled && placed === 0 ? 0 : ownKills(row, pets) }
+  const record = killsFor(kills, row.name)
+  if (row.zoneTitled !== true) return { kills: record?.count ?? 0, credited: factionsElsewhere ? 0 : ownKills(row), ownKills: ownKills(row, pets) }
+  const inOne = titledKills(row) > 0
+  return {
+    kills: killsInZone(record, inTitleZone(row)) ?? titledKills(row),
+    credited: factionsElsewhere || !inOne ? 0 : ownKills(row),
+    ownKills: inOne ? ownKills(row, pets) : 0
+  }
 }
