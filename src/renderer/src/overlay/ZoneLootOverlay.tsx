@@ -2,26 +2,28 @@
 // "and then, build it", the mockup's revision 7; docs/community/requirements/zone-loot-overlay.md).
 //
 // Sections Raid, Rare / Named, Placeholders and Trash, each foldable, then Hidden at the bottom
-// (folded, counted). Current era only until the Out of era chip. A /con or a kill jumps to its mob,
-// opens it and lights it in its con colour; a mob hidden by a filter or the Hidden list shows for
-// 10 s with a countdown. Watch is the Timers tab's own watch list, so the clock runs in the Respawn
+// (folded, counted), each in the player's sort (Name, Level, Last killed). Current era only until
+// the Out of era chip. A /con lights its mob's row in its con colour, a kill tags its row and
+// lights it briefly; neither scrolls, opens or moves anything (owner, 2026-11-28). A mob hidden by
+// a filter or the Hidden list shows for 10 s with a countdown, in its own section. Watch is the Timers tab's own watch list, so the clock runs in the Respawn
 // overlay, the Timers tab and the Overview widget: no timer here. The heart is the Gear area's Wish
 // list. Pinned it is click-through; the interact hotkey hands it the mouse (useZoneInteract.ts).
 //
 // The pack is main's (main/zoneLootPack.ts); what is shown of it is shared/zoneLootView.ts; the
 // rows are zoneLootRows.tsx. MUI-free, like every file in this bundle.
 
-import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
+import { type JSX, useEffect, useMemo, useState } from 'react'
 import { resolvedClasses, type ComboSnap } from '@shared/classCombo'
 import type { KillsSnap } from '@shared/kills'
 import { EMPTY_RESPAWN_SNAP, canonRespawnKey, type RespawnSnap } from '@shared/respawn'
-import type { CharacterSnap, ConsiderSnap, LootSnap } from '@shared/types'
+import type { CraftingSnap } from '@shared/crafting'
+import type { CharacterSnap, ConsiderSnap, LootSnap, TurnInSnap } from '@shared/types'
 import type { GapsSnap } from '@shared/gaps'
 import { zoneShortName } from '@shared/zones'
 import { normalizeZoneLootConfig, toggleHidden, toggleKey, type ZoneLootConfig, type ZoneLootFold, type ZoneLootMob, type ZoneLootPack } from '@shared/zoneLoot'
 import { lootCounts } from '@shared/zoneLootStats'
 import { ringRareCons, withRareSpawns } from '@shared/zoneLootRare'
-import { filterHitsDrop, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
+import { filterHitsDrop, interactionMap, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
 import { mapFromLoc } from '../features/maps/mapGeometry'
@@ -46,6 +48,8 @@ const NO_KILLS: KillsSnap = { v: 0, mobs: {} }
 const NO_CONS: ConsiderSnap = []
 const NO_LOOT: LootSnap = []
 const NO_COMBO: ComboSnap = { intervals: [], current: null, ready: false }
+const NO_TRADES: TurnInSnap = []
+const NO_CRAFTING: Partial<CraftingSnap> = {}
 
 const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eqOverlay.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
 
@@ -106,19 +110,30 @@ function useLive(cfg: ZoneLootConfig): {
   counts: ReadonlyMap<string, number>
   watched: ReadonlySet<string>
   classes: ReturnType<typeof resolvedClasses>
+  /** Each mob key's newest con, kill or trade, for the Interaction sort (empty under the others). */
+  seen: ReadonlyMap<string, number>
 } {
   const kills = useOverlayModule<KillsSnap>('kills', NO_KILLS)
   const consider = useOverlayModule<ConsiderSnap>('consider', NO_CONS)
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT)
   const respawn = useOverlayModule<RespawnSnap>('respawn', EMPTY_RESPAWN_SNAP)
   const combo = useOverlayModule<ComboSnap>('combo', NO_COMBO, cfg.stats)
+  // Trades and merchant lines are read only while the Interaction sort needs them.
+  const byInteraction = cfg.sort === 'interaction'
+  const trades = useOverlayModule<TurnInSnap>('turnins', NO_TRADES, byInteraction)
+  const crafting = useOverlayModule<Partial<CraftingSnap>>('crafting', NO_CRAFTING, byInteraction)
+  const seen = useMemo(
+    () => (byInteraction ? interactionMap({ kills: kills.mobs, cons: consider, trades, bought: crafting.bought, sold: crafting.sold }) : new Map<string, number>()),
+    [byInteraction, kills.mobs, consider, trades, crafting]
+  )
   return {
     kills,
     killMap: kills === NO_KILLS ? null : kills.mobs,
     consider: consider === NO_CONS ? null : consider,
     counts: lootCounts(loot),
     watched: new Set(respawn.prefs.watches.map((w) => w.key)),
-    classes: combo.current ? resolvedClasses(combo.current) : []
+    classes: combo.current ? resolvedClasses(combo.current) : [],
+    seen
   }
 }
 
@@ -246,14 +261,6 @@ function Note({ text }: { text: string }): JSX.Element {
   )
 }
 
-/** Scroll a jumped-to row into view. */
-function useJumpScroll(pane: React.RefObject<HTMLDivElement | null>, jump: ZoneLootList['jump']): void {
-  useEffect(() => {
-    if (!jump) return
-    pane.current?.querySelector(`[data-k="${CSS.escape(jump.key)}"]`)?.scrollIntoView({ block: 'nearest' })
-  }, [pane, jump])
-}
-
 /** The row context: the list's state and handlers every row reads. */
 function rowCtx({
   filter,
@@ -313,16 +320,12 @@ export default function ZoneLootOverlay(): JSX.Element {
   const wish = useWishKeys()
   const lens = useTierLens(live.classes, cfg.stats)
   const interact = useZoneInteract(chrome)
-  const list = useZoneLootList(zone, cfg, filter, (m) => {
-    if (cfg.closed.includes(m.section)) write({ closed: cfg.closed.filter((f) => f !== m.section) })
-  })
+  const list = useZoneLootList(zone, cfg, filter)
   useZoneLootEvents(pack, live.consider, live.killMap, list.onEvent)
   const now = useSecondsClock(list.reveal !== null || Object.keys(list.killedAt).length > 0)
   useEffect(() => list.tick(now), [now]) // eslint-disable-line react-hooks/exhaustive-deps -- the tick reads this render's list
-  const paneRef = useRef<HTMLDivElement>(null)
-  useJumpScroll(paneRef, list.jump)
 
-  const view = zoneLootView(pack, cfg, filter, list.reveal)
+  const view = zoneLootView(pack, cfg, filter, { reveal: list.reveal, seen: live.seen })
   const env: RowEnv = { cfg, write, list, filter, now, zone, myLevel: levelOf(who), live }
   const ctx = rowCtx({ filter, cfg, lens, live, wish, list })
 
@@ -332,11 +335,9 @@ export default function ZoneLootOverlay(): JSX.Element {
       {interact.interact && <InteractBanner />}
       <EventStrip line={list.line} />
       {(!locked || interact.interact) && <ZoneLootTools cfg={cfg} write={write} filter={filter} onFilter={setFilter} outOfEra={view.outOfEra} noDrag={noDrag} />}
-      <div ref={paneRef} style={{ display: 'contents' }}>
-        <OverlayContent textScale={textScale} testId="zone-loot-list" locked={locked && !interact.interact} capture={capture}>
-          <ListBody view={view} env={env} ctx={ctx} pack={pack} />
-        </OverlayContent>
-      </div>
+      <OverlayContent textScale={textScale} testId="zone-loot-list" locked={locked && !interact.interact} capture={capture}>
+        <ListBody view={view} env={env} ctx={ctx} pack={pack} />
+      </OverlayContent>
       {list.note !== null && <Note text={list.note} />}
       {!locked && <BgFooter accent={ACCENT} bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>

@@ -4,10 +4,11 @@
 
 import type { ConColor } from './conColor'
 import { conColorOf } from './conColor'
+import type { BoughtRow, SoldRow } from './crafting'
 import type { KillMap } from './kills'
 import { mobKey } from './planner/itemSupply'
-import type { ConsiderRow } from './types'
-import { ZONE_LOOT_SECTIONS, type ZoneLootConfig, type ZoneLootMob, type ZoneLootPack, type ZoneLootSection } from './zoneLoot'
+import type { ConsiderRow, TurnInEvent } from './types'
+import { ZONE_LOOT_SECTIONS, type ZoneLootConfig, type ZoneLootMob, type ZoneLootPack, type ZoneLootSection, type ZoneLootSort } from './zoneLoot'
 
 /** How long a hidden mob the log just named stays shown (owner: "for 10 s with a countdown"). */
 export const REVEAL_MS = 10_000
@@ -43,6 +44,13 @@ export function hiddenReason(m: ZoneLootMob, cfg: ZoneLootConfig, q: string): Hi
   return null
 }
 
+/**
+ * How long a kill lights its row. NO EVENT JUMPS (owner, 2026-11-28: "the thing jumping to the mob I
+ * kill in the list is annoying"; then no jump on any interaction): a /con or a kill never scrolls
+ * the list, opens a row or unfolds a section; it lights the row, and a kill tags it.
+ */
+export const KILL_LIGHT_MS = 3000
+
 /** Seconds left on a reveal, whole and rounded up; 0 when it is over or there is none. */
 export function revealLeft(reveal: ZoneLootReveal | null, now: number): number {
   return reveal ? Math.max(0, Math.ceil((reveal.until - now) / 1000)) : 0
@@ -69,20 +77,82 @@ export interface ZoneLootView {
   outOfEra: number
 }
 
-/** Out of era last, then named first, highest level first, then name. */
-function byRank(a: ZoneLootMob, b: ZoneLootMob): number {
-  if (a.outOfEra !== b.outOfEra) return a.outOfEra ? 1 : -1
-  const ha = a.hi ?? -1
-  const hb = b.hi ?? -1
-  if (ha !== hb) return hb - ha
-  return a.name.localeCompare(b.name)
+/**
+ * What the log shows the player doing with a mob, from the modules that keep it: `consider` (each
+ * mob's newest con; the ring keeps 50 mobs), `kills` (each mob's newest kill), `turnins` (each
+ * completed trade window with an NPC) and `crafting`'s bought and sold rows (a merchant bought
+ * from or sold to; each item row keeps its newest line's merchant and time). A hail is in no
+ * module today, so it does not count yet.
+ */
+export interface ZoneLootInteractions {
+  kills: KillMap
+  cons: readonly ConsiderRow[] | null
+  trades?: readonly TurnInEvent[]
+  bought?: readonly BoughtRow[]
+  sold?: readonly SoldRow[]
 }
 
-/** The sections and the Hidden list after the chips, the filter, the pins and a running reveal. */
-export function zoneLootView(pack: ZoneLootPack, cfg: ZoneLootConfig, q: string, reveal: ZoneLootReveal | null): ZoneLootView {
+/** Each mob key's newest interaction (log time, ms), under its folded name. */
+export function interactionMap(src: ZoneLootInteractions): Map<string, number> {
+  const out = new Map<string, number>()
+  const put = (name: string, ts: number): void => {
+    const k = mobKey(name)
+    if (k !== '' && ts > (out.get(k) ?? 0)) out.set(k, ts)
+  }
+  for (const [k, info] of Object.entries(src.kills)) {
+    put(k, info.lastTs)
+    if (info.display) put(info.display, info.lastTs)
+  }
+  for (const r of src.cons ?? []) put(r.mob, r.ts)
+  for (const t of src.trades ?? []) put(t.npc, t.ts)
+  for (const r of [...(src.bought ?? []), ...(src.sold ?? [])]) put(r.merchant, r.ts)
+  return out
+}
+
+/** A mob's newest interaction under its key or any of its other names; 0 when none. */
+function lastInteractionOf(m: ZoneLootMob, seen: ReadonlyMap<string, number>): number {
+  return Math.max(seen.get(m.key) ?? 0, ...m.aliases.map((a) => seen.get(a) ?? 0))
+}
+
+/** Name order on the mob key: article and case folded, so "a fire giant" files under F. */
+const byName = (a: ZoneLootMob, b: ZoneLootMob): number => a.key.localeCompare(b.key) || a.name.localeCompare(b.name)
+
+/**
+ * THE SORT INSIDE A SECTION (owner, 2026-11-28: "sort the lists by name, level or killed and the
+ * user chooses"; then Interaction in place of killed). Out of era always sinks last (the dimmed
+ * rows). Level is the top of the range, highest first unless `levelAsc`; a mob with no level sits
+ * after those with one either way. Interaction is the newest con, kill or trade first (any zone,
+ * `interactionMap`), mobs with none after, by name. Ties fall to name.
+ */
+export function sortZoneMobs(mobs: readonly ZoneLootMob[], sort: ZoneLootSort, levelAsc: boolean, seen: ReadonlyMap<string, number>): ZoneLootMob[] {
+  const keyed = mobs.map((m) => ({ m, k: sort === 'interaction' ? lastInteractionOf(m, seen) : 0 }))
+  keyed.sort((x, y) => {
+    const a = x.m
+    const b = y.m
+    if (a.outOfEra !== b.outOfEra) return a.outOfEra ? 1 : -1
+    if (sort === 'interaction' && x.k !== y.k) return y.k - x.k
+    if (sort === 'level' && a.hi !== b.hi) {
+      if (a.hi === null || b.hi === null) return a.hi === null ? 1 : -1
+      return levelAsc ? a.hi - b.hi : b.hi - a.hi
+    }
+    return byName(a, b)
+  })
+  return keyed.map((x) => x.m)
+}
+
+/** What the log is doing to the list right now: a running reveal, and each mob's newest interaction. */
+export interface ZoneLootLive {
+  reveal: ZoneLootReveal | null
+  /** `interactionMap`: the Interaction sort reads it. */
+  seen?: ReadonlyMap<string, number>
+}
+
+/** The sections and the Hidden list after the chips, the filter, the pins and a running reveal, each in the config's sort. */
+export function zoneLootView(pack: ZoneLootPack, cfg: ZoneLootConfig, q: string, live: ZoneLootLive = { reveal: null }): ZoneLootView {
+  const { reveal, seen = new Map<string, number>() } = live
   const revealed = (m: ZoneLootMob): boolean => reveal?.key === m.key
   const shows = (m: ZoneLootMob): boolean => cfg.pins.includes(m.key) || revealed(m) || hiddenReason(m, cfg, q) === null
-  const sorted = [...pack.mobs].sort(byRank)
+  const sorted = sortZoneMobs(pack.mobs, cfg.sort, cfg.levelAsc, seen)
   const sections = ZONE_LOOT_SECTIONS.map((id) => ({
     id,
     rows: sorted.filter((m) => m.section === id && (!cfg.hidden.includes(m.key) || revealed(m)) && shows(m))

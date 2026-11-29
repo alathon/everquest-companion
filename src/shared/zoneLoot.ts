@@ -80,6 +80,10 @@ export interface ZoneLootPack {
 
 export const EMPTY_ZONE_LOOT_PACK: ZoneLootPack = { zone: '', mobs: [] }
 
+/** How the rows inside each section are ordered (owner, 2026-11-28): by name, level, or the newest interaction (a con, kill, trade). */
+export const ZONE_LOOT_SORTS = ['name', 'level', 'interaction'] as const
+export type ZoneLootSort = (typeof ZONE_LOOT_SORTS)[number]
+
 /** The S..F letters the stat slider spans. */
 export const ZONE_LOOT_TIERS = ['S', 'A', 'B', 'C', 'D', 'F'] as const
 
@@ -98,6 +102,10 @@ export interface ZoneLootConfig {
   stats: boolean
   /** The worst tier the stats show: 0 = S only .. 5 = down to F. */
   tierMax: number
+  /** The order inside each section; the section order never changes. */
+  sort: ZoneLootSort
+  /** Level sort lowest first; off (the default) is highest first. */
+  levelAsc: boolean
 }
 
 export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
@@ -111,7 +119,10 @@ export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
   rareOnly: false,
   // On, as the approved mockup opens.
   stats: true,
-  tierMax: 1
+  tierMax: 1,
+  // Level, highest first: the order the overlay had before the sort choice.
+  sort: 'level',
+  levelAsc: false
 }
 
 /** A list of mob keys, made safe: strings only, each once, at most 500. */
@@ -140,7 +151,9 @@ export function normalizeZoneLootConfig(raw: unknown): ZoneLootConfig {
     showDrops: flag('showDrops', d.showDrops),
     rareOnly: flag('rareOnly', d.rareOnly),
     stats: flag('stats', d.stats),
-    tierMax: Math.max(0, Math.min(ZONE_LOOT_TIERS.length - 1, tier))
+    tierMax: Math.max(0, Math.min(ZONE_LOOT_TIERS.length - 1, tier)),
+    sort: ZONE_LOOT_SORTS.find((v) => v === o.sort) ?? d.sort,
+    levelAsc: flag('levelAsc', d.levelAsc)
   }
 }
 
