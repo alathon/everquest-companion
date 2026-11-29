@@ -73,6 +73,8 @@ import type { Timeslice } from '@shared/timeslice'
 import { effectiveRange, ledgerSpan, sliceLedger, type LedgerSpan } from '@shared/lootSlice'
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
+import { lootSearchFromTab } from '@shared/lootSavedSearch'
+import { PinToOverview } from '../overview/PinToOverview'
 
 // THE SLICE CUT OUTLIVES THE VIEW (lib/kept.ts; shared/lootSlice.ts has the argument). The range
 // is resolved against `progression`, whose `lastTs` moves every second lines arrive, so under
@@ -361,6 +363,20 @@ function engineLedger(p: {
   )
 }
 
+/** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
+ *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
+function LootPin({ query, zoneName }: { query: string; zoneName: string | null }): JSX.Element {
+  return (
+    <PinToOverview
+      type="loot"
+      settings={() => lootSearchFromTab({ query, zoneName })}
+      hint="Add this search and the slice's zone as a Loot search widget on Overview."
+      testId="loot-pin-overview"
+      plainTitle
+    />
+  )
+}
+
 export default function LootView(props: LootViewProps = {}): JSX.Element {
   // ONE subscription to the loot module: the inventory reconcile already owns it, so the merged
   // view reads its history from there rather than holding a second copy of the full loot
@@ -457,6 +473,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
+        pin={<LootPin query={query} zoneName={slice.zoneName} />}
       />
 
       <LootSummary

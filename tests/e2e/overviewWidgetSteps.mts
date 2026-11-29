@@ -245,3 +245,43 @@ export async function stepAddedWidgets(page: Page): Promise<{ id: string; text: 
     { id: pid, text: 'rapier' }
   ]
 }
+
+// ── The second batch (2026-11-28): Pin to Overview on Loot and Timers, the Factions type ───────
+
+/**
+ * Pin to Overview on the Loot tab (its search) and on the Timers tab (All zones), and a Factions
+ * widget added from Customize: each lands on the page as its own added widget. Wiring only; the
+ * settings each pin makes are unit-tested (overviewFactionsAndPins). Returns the added widgets.
+ */
+export async function stepPinsAndFactions(page: Page): Promise<{ id: string; text: string }[]> {
+  const loot0 = await addedIds(page, 'loot')
+  await page.click('[data-testid="nav-loot"]', { timeout: 15_000 })
+  await page.getByLabel('Search looted item').fill('Mote of Minor', { timeout: 15_000 })
+  await page.click('[data-testid="loot-pin-overview"]', { timeout: 15_000 })
+  await page.click('[data-testid="nav-overview"]', { timeout: 15_000 })
+  const loot = await settle(() => addedIds(page, 'loot'), (ids) => ids.length === loot0.length + 1, { timeoutMs: 15_000 })
+  const lid = loot.find((id) => !loot0.includes(id)) ?? ''
+  const lootTitle = await settle(() => textOf(page, `[data-testid="overview-widget-${lid}"]`), (t) => /mote of minor/i.test(t), { timeoutMs: 10_000 })
+  check('Pin to Overview on the Loot tab adds a Loot search with the tab\'s search', /mote of minor/i.test(lootTitle), lootTitle.slice(0, 80) || 'absent')
+
+  await page.click('[data-testid="nav-timers"]', { timeout: 15_000 })
+  await page.click('[data-testid="respawn-scope-all"]', { timeout: 15_000 })
+  await page.click('[data-testid="timers-pin-overview"]', { timeout: 15_000 })
+  await page.click('[data-testid="nav-overview"]', { timeout: 15_000 })
+  const timers = await settle(() => addedIds(page, 'timers'), (ids) => ids.length === 1, { timeoutMs: 15_000 })
+  check('Pin to Overview on the Timers tab adds a Respawn timers widget', timers.length === 1, timers.join(' · ') || 'none')
+
+  await page.click('[data-testid="overview-customize"]', { timeout: 15_000 })
+  await page.click('[data-testid="overview-add-factions"]', { timeout: 15_000 })
+  await page.waitForSelector('[data-testid="overview-factions-form"]', { timeout: 10_000 })
+  await typeInto(page, '[data-testid="overview-factions-form"] input', 'My factions')
+  await page.click('[data-testid="overview-widget-save"]', { timeout: 15_000 })
+  const factions = await settle(() => addedIds(page, 'factions'), (ids) => ids.length === 1, { timeoutMs: 10_000 })
+  check('Customize\'s Add puts a Factions widget on the page', factions.length === 1, factions.join(' · ') || 'none')
+  const fid = factions.at(0) ?? ''
+  return [
+    { id: lid, text: 'mote of minor' },
+    { id: timers.at(0) ?? '', text: 'respawn timers' },
+    { id: fid, text: 'my factions' }
+  ]
+}

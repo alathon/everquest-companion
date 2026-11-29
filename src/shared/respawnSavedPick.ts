@@ -41,6 +41,19 @@ export function normalizeRespawnSavedPick(raw: unknown): RespawnSavedPick {
   return { title: typeof r.title === 'string' ? r.title.slice(0, MAX_TITLE) : '', mobs, rows }
 }
 
+/**
+ * The Timers tab's current view as a new widget's settings ("Pin to Overview", owner 2026-11-28).
+ * All zones pins every watched mob. This zone pins the mobs whose clocks run here, titled
+ * "Respawns: <zone>"; with none running here there is nothing to pin (null), since an empty pick would follow
+ * every watched mob instead.
+ */
+export function respawnPickFromTab(tab: { scope: 'zone' | 'all'; rows: readonly { key: string }[]; zoneTitle: string }): RespawnSavedPick | null {
+  if (tab.scope === 'all') return defaultRespawnSavedPick()
+  const mobs = [...new Set(tab.rows.map((r) => r.key))]
+  if (mobs.length === 0) return null
+  return normalizeRespawnSavedPick({ ...defaultRespawnSavedPick(), title: `Respawns: ${tab.zoneTitle}`, mobs })
+}
+
 /** The widget's name: the player's own, else "Respawn timers" with how many mobs it follows. */
 export function respawnPickLabel(s: RespawnSavedPick): string {
   if (s.title.trim() !== '') return s.title.trim()

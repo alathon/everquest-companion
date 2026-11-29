@@ -9,6 +9,7 @@ import { overviewEntryLabel, type OverviewAddedEntry } from '@shared/overviewLay
 import { BazaarSearchForm } from './BazaarSearchForm'
 import { RespawnPickForm } from './RespawnPickForm'
 import { LootSearchForm } from './LootSearchForm'
+import { FactionPickForm } from './FactionPickForm'
 
 interface Props {
   entry: OverviewAddedEntry
@@ -26,6 +27,8 @@ function SettingsForm({ draft, setDraft }: { draft: OverviewAddedEntry; setDraft
       return <RespawnPickForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
     case 'loot':
       return <LootSearchForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
+    case 'factions':
+      return <FactionPickForm value={draft.settings} onChange={(settings) => setDraft({ ...draft, settings })} />
   }
 }
 

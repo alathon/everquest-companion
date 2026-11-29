@@ -11,12 +11,14 @@
 import { bazaarSearchLabel, defaultBazaarSavedSearch, normalizeBazaarSavedSearch, type BazaarSavedSearch } from './bazaarSavedSearch'
 import { defaultRespawnSavedPick, normalizeRespawnSavedPick, respawnPickLabel, type RespawnSavedPick } from './respawnSavedPick'
 import { defaultLootSavedSearch, lootSearchLabel, normalizeLootSavedSearch, type LootSavedSearch } from './lootSavedSearch'
+import { defaultFactionSavedPick, factionPickLabel, normalizeFactionSavedPick, type FactionSavedPick } from './factionSavedPick'
 
 /** Each addable type's settings. */
 export interface OverviewSettingsByType {
   bazaar: BazaarSavedSearch
   timers: RespawnSavedPick
   loot: LootSavedSearch
+  factions: FactionSavedPick
 }
 
 export type OverviewAddableType = keyof OverviewSettingsByType
@@ -67,6 +69,16 @@ export const OVERVIEW_ADDABLE: { readonly [T in OverviewAddableType]: OverviewAd
     normalize: normalizeLootSavedSearch,
     make: defaultLootSavedSearch,
     describe: lootSearchLabel
+  },
+  factions: {
+    label: 'Factions',
+    hint: 'Standing with the factions you pick, live from the Factions tab.',
+    defaultWidth: 1,
+    minWidth: 1,
+    live: false,
+    normalize: normalizeFactionSavedPick,
+    make: defaultFactionSavedPick,
+    describe: factionPickLabel
   }
 }
 

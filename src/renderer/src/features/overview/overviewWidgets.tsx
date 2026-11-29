@@ -27,6 +27,7 @@ import { CoinCard } from './CoinCard'
 import { BazaarSearchCard } from './BazaarSearchCard'
 import { RespawnTimersCard } from './RespawnTimersCard'
 import { LootSearchCard } from './LootSearchCard'
+import { FactionsPickCard } from './FactionsPickCard'
 import { useCurrentMob } from './useCurrentMob'
 import { useOverviewLeveling } from './useOverviewLeveling'
 import { useRecentDrops } from './useRecentDrops'
@@ -101,6 +102,8 @@ function AddedWidget({ entry, links }: { entry: OverviewAddedEntry; links: Overv
       return <RespawnTimersCard id={entry.id} settings={entry.settings} onOpenTimers={() => links.onOpenView('timers')} onEditSettings={onEditSettings} />
     case 'loot':
       return <LootSearchCard id={entry.id} settings={entry.settings} onOpenLoot={links.onOpenLoot} onEditSettings={onEditSettings} />
+    case 'factions':
+      return <FactionsPickCard id={entry.id} settings={entry.settings} onOpenFactions={() => links.onOpenView('factions')} onEditSettings={onEditSettings} />
   }
 }
 
