@@ -9,12 +9,15 @@ export const GROUP_COLOR = '#338ced'
 /** Text on a solid winner fill. */
 export const INK_ON_FILL = '#0b0d11'
 
-/** The S / G mark after a number, in the Solo / Group switch's own colours (owner, 2026-11-28:
- *  "shouldn't G be blue on this page also?"). On a solid gold winner fill the light gold and blue
- *  wash out, so the winner gets darker steps of the same two hues. */
-export function modeMarkColor(mode: 'S' | 'G', onFill: boolean): string {
-  if (mode === 'S') return onFill ? '#5c3d06' : SOLO_COLOR
-  return onFill ? '#0e3d7e' : GROUP_COLOR
+/**
+ * The S / G mark after a number as a small badge: white letter on the Solo / Group switch's hue
+ * (owner, 2026-11-28: "shouldn't G be blue on this page also?"; 2026-11-29: "nope still
+ * yellow/orange", a 10px dark letter on the gold winner fill read as a speck). Solo is a darker
+ * gold than the fill so the badge still reads on it, and every badge has a thin dark border.
+ */
+export const MODE_BADGE: Record<'S' | 'G', { bg: string; fg: string }> = {
+  S: { bg: '#8a6514', fg: '#ffffff' },
+  G: { bg: GROUP_COLOR, fg: '#ffffff' }
 }
 
 const SHADE_RGB: Record<GuidePick, string> = { A: '217,178,95', S: '196,149,47', G: '51,140,237' }

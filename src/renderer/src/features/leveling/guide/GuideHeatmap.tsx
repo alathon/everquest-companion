@@ -15,7 +15,7 @@ import {
   type GuideTable,
   type GuideView
 } from '@shared/levelingGuide'
-import { bestFill, bestGlow, cellShade, INK_ON_FILL, modeMarkColor } from './guideColors'
+import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE } from './guideColors'
 import GuideZoneHead, { ZONE_SX } from './GuideZoneHead'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
@@ -90,7 +90,24 @@ function HeatCell({ cell, best, view, pick, onSelect }: CellProps): JSX.Element 
       {isBest && <span aria-label="best">{'★ '}</span>}
       {formatGuideRate(view, cell.rate)}
       {cell.only !== null && (
-        <Box component="span" sx={{ fontSize: 10, fontWeight: 700, ml: 0.4, color: modeMarkColor(cell.only, isBest) }}>
+        <Box
+          component="span"
+          data-testid={`guide-mode-badge-${cell.only}`}
+          sx={{
+            display: 'inline-block',
+            ml: 0.5,
+            px: '3px',
+            py: '1px',
+            borderRadius: '4px',
+            border: '1px solid rgba(0,0,0,.55)',
+            fontSize: 10.5,
+            fontWeight: 800,
+            lineHeight: 1.1,
+            verticalAlign: 'middle',
+            bgcolor: MODE_BADGE[cell.only].bg,
+            color: MODE_BADGE[cell.only].fg
+          }}
+        >
           {cell.only}
         </Box>
       )}
@@ -159,8 +176,8 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
       </Box>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
-        D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S (gold) or
-        G (blue) after a number: that zone had only solo or only group time, in the Solo / Group switch's colours. A zone ranks once it passes the
+        D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
+        badge: only solo or only group time (gold = solo, blue = group, as in the switch). A zone ranks once it passes the
         minimums above.
       </Typography>
     </Stack>
