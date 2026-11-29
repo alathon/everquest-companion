@@ -63,6 +63,7 @@ import { GEAR_WEAPON_PICKS, type EffectFilter, type GearFilters } from './gearFi
 import { gearZoneLabel, zoneOptionsWith } from './gearZones'
 import type { GearControl } from './gearPrefs'
 import type { GearClasses } from './gearData'
+import { EraWarning } from '../../components/EraWarning'
 
 /** The effect select's options, in the donor vocabulary plus the two a socket cannot express. */
 const EFFECT_OPTIONS: { value: EffectFilter; label: string }[] = [
@@ -231,6 +232,7 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
           hint={`Hide items from outside ${currentEraLabel()}`}
         />
       )}
+      {visible.has('era') && <EraWarning />}
 
       {/* THE OWNER'S CHECKBOX (JOS-285). It belongs on the WHICH ITEMS row, beside era and class:
           all three ask who a row is, none of them asks what it reads. The hint states both

@@ -41,6 +41,7 @@ import type { MobTarget } from '../mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
 import type { ClassAbbr } from '@shared/classCombo'
 import { WantedFor } from './WishReason'
+import { EraWarning } from '../../components/EraWarning'
 
 const KIND_HINT: Record<FarmGroup['kind'], string> = {
   zone: 'Wishes whose best-known camp is in this zone.',
@@ -405,6 +406,7 @@ export function WishEraBar({
           sx={{ flexShrink: 0 }}
         />
       </Tooltip>
+      <EraWarning />
       {/* A filter that can hide a row the user JUST added must say so out loud — the JOS-67 lesson,
           and the reason the add control does not apply this filter at all (wishSearch.ts). */}
       {hidden > 0 && (

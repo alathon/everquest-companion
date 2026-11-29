@@ -32,6 +32,7 @@ import { Workbench, type BenchReturn } from './Workbench'
 import { useBookIndex } from './tradeskillData'
 import { DoorsProvider, type TradeskillDoors } from './tradeskillLinks'
 import { rememberLinkedPick, useOpenTradeskill } from './tradeskillMemory'
+import { EraWarning } from '../../components/EraWarning'
 
 /** The doors the app's router hands the section; the section adds its own (the planner's). */
 export type RouterDoors = Omit<TradeskillDoors, 'onPlanRecipe'>
@@ -57,6 +58,7 @@ function EraBar({ eraOnly, setEraOnly, hidden }: { eraOnly: boolean; setEraOnly:
           }}
         />
       </Tooltip>
+      <EraWarning />
     </Stack>
   )
 }

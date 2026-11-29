@@ -25,6 +25,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { moteGradeCap, type ZoneGoal } from '@shared/zoneAdvice'
 import type { ZoneFit } from '@shared/zoneLevels'
 import { FIT, FIT_ORDER, GOALS, GOAL_ORDER } from './zoneAdviceUi'
+import { EraWarning } from '../../components/EraWarning'
 
 /** Everything the bar edits, as one object so the view holds one state and the bar one prop. */
 export interface AdviceQuery {
@@ -126,6 +127,7 @@ export default function MapZoneAdviceBar({
         }}
         sx={TINY}
       />
+      <EraWarning />
       {Number.isFinite(level) && level > 0 && query.goal !== 'wish' && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>
           {`motes cap at grade ${String(moteGradeCap(level))}`}

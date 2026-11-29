@@ -32,6 +32,7 @@ import { magnitudeRatePercent, type SpellbookQuery } from '@shared/spellbook'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import SpellTierSlider, { tierLabel } from './SpellTierSlider'
 import { SpellClassOffer, SpellClassPicker } from './SpellClassFilter'
+import { EraWarning } from '../../components/EraWarning'
 
 // Re-exported: it moved to the shared control and this module was its home.
 export { tierLabel }
@@ -140,6 +141,7 @@ function FilterRow({
         variant={inEra ? 'filled' : 'outlined'}
         onClick={() => onQuery({ ...query, inEraOnly: inEra ? undefined : true })}
       />
+      <EraWarning />
       <Chip
         size="small"
         label="Newest rank only"
