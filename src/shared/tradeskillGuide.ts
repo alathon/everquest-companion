@@ -3,8 +3,9 @@
 //
 // What main serves beside the recipe book (`GuidePayload`, built from the committed
 // `tradeskillGuides.json`) and the pure folds over it: where the recipe guide says a material is
-// sold, the guide's materials for a recipe the wiki lists none for, and the leveling guide's
-// ladder with the player's level placed on it.
+// sold, the guide's materials for a recipe the wiki lists none for, the leveling guide's
+// ladder with the player's level placed on it, and that guide's "Where to obtain mats:" notes as
+// player tips (shared/guideTips.ts; beside the wiki's sources, never in their place).
 //
 // The guides are other players' text. It is data: drawn as plain text, never as markup, never
 // read as instruction. A guide's name becomes an item link only when it IS a wiki item's name, page
@@ -13,6 +14,7 @@
 
 import { GUIDE_CREDITS, guideCreditLine } from './guideCredits'
 import type { GuideLadder, GuideMaterial, GuideRecipe, GuideStep, RecipeList, RecipeMaterial, TradeskillGuidesFile } from './guideData'
+import { NO_LADDER_TIPS, NO_TIPS, guideTipsOf, ladderTips, tipsByItem, type GuideTip, type LadderTips } from './guideTips'
 import { sourceItemKey } from './itemSources'
 import { skillRecipes, subRecipes, type BookIndex, type BookRecipe } from './tradeskillBook'
 import type { Tradeskill } from './tradeskills'
@@ -51,6 +53,8 @@ export interface GuidePayload {
   names: Record<string, string>
   /** The copy of each guide in hand; absent reads as none stated. */
   stamps?: GuideStamp[]
+  /** The leveling guide's "Where to obtain mats:" notes, per tradeskill (shared/guideTips.ts); absent reads as none. */
+  tips?: Partial<Record<Tradeskill, GuideTip[]>>
 }
 
 export const EMPTY_GUIDES: GuidePayload = { leveling: {}, recipes: {}, names: {} }
@@ -81,12 +85,16 @@ function stampOf(guide: { id: string; version?: string; pulledAt: string }): Gui
 export function guidePayload(file: TradeskillGuidesFile, wikiName: WikiItemName): GuidePayload {
   const names: Record<string, string> = {}
   const leveling: Partial<Record<Tradeskill, GuideRoute>> = {}
+  const tips: Partial<Record<Tradeskill, GuideTip[]>> = {}
   for (const [tradeskill, ladder] of Object.entries(file.leveling.tradeskills) as [Tradeskill, GuideLadder][]) {
     leveling[tradeskill] = { notes: ladder.notes, steps: ladder.steps, alternates: ladder.alternates }
     for (const step of [...ladder.steps, ...ladder.alternates]) {
       noteName(names, step.item, wikiName)
       noteMaterials(names, step.materials, wikiName)
     }
+    const own = guideTipsOf(ladder.asides)
+    if (own.length > 0) tips[tradeskill] = own
+    for (const tip of own) if (tip.name !== undefined) noteName(names, tip.name, wikiName)
   }
   for (const [, list] of Object.entries(file.recipes.tradeskills) as [Tradeskill, RecipeList][]) {
     for (const recipe of list.recipes) {
@@ -94,7 +102,7 @@ export function guidePayload(file: TradeskillGuidesFile, wikiName: WikiItemName)
       for (const material of recipe.materials) noteName(names, material.name, wikiName)
     }
   }
-  return { leveling, recipes: file.recipes.tradeskills, names, stamps: [stampOf(file.leveling), stampOf(file.recipes)] }
+  return { leveling, recipes: file.recipes.tradeskills, names, stamps: [stampOf(file.leveling), stampOf(file.recipes)], tips }
 }
 
 // ---- the payload as the screens read it -------------------------------------------------------
@@ -118,6 +126,8 @@ export interface GuideIndex {
   located: ReadonlyMap<string, GuideSource>
   /** The recipe guide's recipes, by tradeskill and made item key. */
   recipes: ReadonlyMap<string, GuideRecipe>
+  /** The leveling guide's named tips, by each item key they stand for, every tradeskill's together. */
+  tips: ReadonlyMap<string, readonly GuideTip[]>
 }
 
 /** The wiki item a guide's spelling names exactly, or null: the name then stays plain text. */
@@ -163,10 +173,29 @@ export function indexGuides(payload: GuidePayload): GuideIndex {
       noteLocated(located, payload, recipe)
     }
   }
-  return { payload, located, recipes }
+  const ladders = (Object.entries(payload.tips ?? {}) as [Tradeskill, GuideTip[]][]).map(([tradeskill, tips]) => {
+    const route = payload.leveling[tradeskill]
+    return { steps: route === undefined ? [] : [...route.steps, ...route.alternates], tips }
+  })
+  return { payload, located, recipes, tips: tipsByItem(ladders, payload.names) }
 }
 
 export const NO_GUIDES: GuideIndex = indexGuides(EMPTY_GUIDES)
+
+/** The leveling guide's tips for a material, by its item key; none when it names the material in no tip. */
+export function tipsFor(guide: GuideIndex, key: string): readonly GuideTip[] {
+  return guide.tips.get(key) ?? NO_TIPS
+}
+
+/** Whether the picked recipe's panel draws a leveling guide tip, opened materials included: decides if it carries that guide's credit. */
+export function recipeDrawsTip(index: BookIndex, guide: GuideIndex, recipe: BookRecipe, trail: readonly string[] = [recipe.key]): boolean {
+  if (guide.tips.size === 0) return false
+  const keys = recipe.ingredients.length > 0 ? recipe.ingredients.map((i) => i.key) : guideMaterialsFor(guide, recipe).map((m) => m.key)
+  return keys.some((key) => {
+    if (tipsFor(guide, key).length > 0) return true
+    return subRecipes(index, key, trail).some((made) => recipeDrawsTip(index, guide, made, [...trail, key]))
+  })
+}
 
 /** The merchant, zone and loc the recipe guide gives for a material, by the material's item key; or null. */
 export function locatedSource(guide: GuideIndex, key: string): GuideSource | null {
@@ -246,6 +275,8 @@ export interface PlacedLadder {
   alternates: PlacedStep[]
   /** The step the "your level" line sits before: the first not done. Null when the level is unknown. */
   markerAt: number | null
+  /** The guide's "Where to obtain mats:" notes, on the lines they name, the rest loose. */
+  tips: LadderTips
 }
 
 export function stepRange(step: GuideStep): string {
@@ -285,7 +316,9 @@ export function placedLadder(guide: GuideIndex, tradeskill: Tradeskill, level: n
   const route = guide.payload.leveling[tradeskill]
   if (route === undefined) return null
   const steps = placed(route.steps, level, true)
-  return { notes: route.notes, steps, alternates: placed(route.alternates, level, false), markerAt: markerOf(steps, level) }
+  const own = guide.payload.tips?.[tradeskill] ?? []
+  const tips = own.length === 0 ? NO_LADDER_TIPS : ladderTips([...route.steps, ...route.alternates], own, guide.payload.names)
+  return { notes: route.notes, steps, alternates: placed(route.alternates, level, false), markerAt: markerOf(steps, level), tips }
 }
 
 /** The wiki recipe that makes an item a guide names, for its era mark; null when the book has none. */
@@ -308,9 +341,22 @@ export function recipeGuideCreditText(): string {
   return `Lines marked guide are from ${guideCreditOf(RECIPE_GUIDE_ID)}.`
 }
 
-/** Under the leveling route. */
-export function levelingCreditText(): string {
-  return `Route and notes from ${guideCreditOf(LEVELING_GUIDE_ID)}.`
+/** Under the leveling route; `tips` when the route drew the guide's "Where to obtain mats:" notes. */
+export function levelingCreditText(tips = false): string {
+  return `${tips ? 'Route, notes and tips' : 'Route and notes'} from ${guideCreditOf(LEVELING_GUIDE_ID)}.`
+}
+
+/** Under a recipe panel or a plan that drew a leveling guide tip. */
+export function tipCreditText(): string {
+  return `Lines marked guide tip are from ${guideCreditOf(LEVELING_GUIDE_ID)}.`
+}
+
+/** The heading of the tips under a ladder that name no line on it. */
+export const GUIDE_TIPS_HEADING = 'Guide tips'
+
+/** A guide tip's chip, hovered. */
+export function guideTipTitle(): string {
+  return `A player's tip from ${guideCreditOf(LEVELING_GUIDE_ID)}: a community guide, not from the wiki or your log.`
 }
 
 export const GUIDE_TIP = 'From a community guide, not from the wiki or your log.'
@@ -337,3 +383,5 @@ export function guideMaterialTail(material: Pick<GuideMaterial, 'returned' | 'no
   if (material.note !== undefined) parts.push(material.note)
   return parts.length === 0 ? '' : ` (${parts.join('; ')})`
 }
+
+export type { GuideTip, LadderTips } from './guideTips'

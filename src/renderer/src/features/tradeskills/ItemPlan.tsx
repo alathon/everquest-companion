@@ -10,10 +10,10 @@
 import { type JSX, useMemo } from 'react'
 import { Box, Chip, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material'
 import { recipeFacts, type BookRecipe } from '@shared/tradeskillBook'
-import { recipeGuideCreditText } from '@shared/tradeskillGuide'
+import { recipeGuideCreditText, tipCreditText } from '@shared/tradeskillGuide'
 import { haveSourceText, logCountsInUse } from '@shared/tradeskillHistory'
 import { lastPaid } from '@shared/tradeskillMoney'
-import { planTree, recipeCountText, recipeOptionText, treeDrawsGuide, type PlanDeps } from '@shared/tradeskillPlan'
+import { planTree, recipeCountText, recipeOptionText, treeDrawsGuide, treeDrawsTip, type PlanDeps } from '@shared/tradeskillPlan'
 import { PLAN_CAN_MAKE_LABEL, gatherFor, gatherHeld, planCanMakeTip, planHave, planPrice } from '@shared/tradeskillPlanGather'
 import { skillNeeds, skillRoutes, skillsAllMet } from '@shared/tradeskillPlanLevels'
 import { withCount, withExpanded, withRecipe, type PlanMemory } from '@shared/tradeskillPlanMemory'
@@ -59,7 +59,7 @@ function RecipePicker(props: { deps: PlanDeps; recipes: readonly BookRecipe[]; r
 }
 
 /** Under the plan: where Have comes from, and the recipe guide's credit when the tree drew from it. */
-function PlanFoot({ facts, credited }: { facts: BenchFacts; credited: boolean }): JSX.Element {
+function PlanFoot({ facts, credited, tipped }: { facts: BenchFacts; credited: boolean; tipped: boolean }): JSX.Element {
   const { held, craft } = facts
   const dump = held.index === null ? null : { at: held.dumpedAt }
   const have = haveSourceText(held.dumpedAt === null ? null : formatDate(held.dumpedAt), logCountsInUse(craft, dump))
@@ -74,6 +74,11 @@ function PlanFoot({ facts, credited }: { facts: BenchFacts; credited: boolean })
       {credited && (
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-plan-guide-credit">
           {recipeGuideCreditText()}
+        </Typography>
+      )}
+      {tipped && (
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-plan-tip-credit">
+          {tipCreditText()}
         </Typography>
       )}
     </Box>
@@ -102,6 +107,7 @@ export function ItemPlan({ recipe, recipes, deps, facts, levels, plan, setPlan, 
     return gatherFor(tree, { count: plan.count, have, price: planPrice(craft) })
   }, [tree, plan.count, held.index, held.dumpedAt, craft])
   const credited = useMemo(() => treeDrawsGuide(deps, tree), [deps, tree])
+  const tipped = useMemo(() => treeDrawsTip(deps, tree), [deps, tree])
   // Nothing short and nothing to route: the standing is one line in the head, and the tree has the width.
   const clear = levels.served && routes.length === 0 && skillsAllMet(skills)
   return (
@@ -154,7 +160,7 @@ export function ItemPlan({ recipe, recipes, deps, facts, levels, plan, setPlan, 
             setPlan(withCount(plan, raw))
           }}
         />
-        <PlanFoot facts={facts} credited={credited} />
+        <PlanFoot facts={facts} credited={credited} tipped={tipped} />
       </Stack>
     </FactsProvider>
   )

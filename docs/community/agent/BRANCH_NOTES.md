@@ -2945,6 +2945,32 @@ only: no engine, parser, protocol, network or dependency change.
   side-table cell into a `note`: read the data diff after a pull.
 - The data file is never edited by hand: `guides-pull.mts --offline` rewrites it from the last good
   copy, and `tests/guidesPull.test.mts` compares the two.
+- Guide tips (2026-11-28, branch `tradeskill-notes`; built, not seen on screen). The leveling
+  guide's "Where to obtain mats:" side table (`asides`) is read by `shared/guideTips.ts` into
+  `GuidePayload.tips` (per tradeskill) and `GuideIndex.tips` (by item key). Shown beside the wiki's
+  sources, never in their place (WIKI FIRST): under the ladder line it names (GuidePanel), in a
+  material's Where cell after drops and forage (`MaterialWhere.GuideTipLines`, used by RecipePanel
+  and the planner tree), the rest under "Guide tips". Credits: "Route, notes and tips from ...",
+  "Lines marked guide tip are from ..." (`recipeDrawsTip`, `treeDrawsTip`).
+  - Law: matched by name only (item key, a slash list's names, the wiki name, `<x> of <name>`).
+    Nothing looser: `scalar mold` (tip) and `scaler mold` (ladder) are the guide's two spellings
+    and stay two. A tip files under a slash line's whole name, never under its other names.
+  - Trap: the table is found by its heading text and ends at a one-cell line ending in `:`; after
+    that only two-cell rows count (Baking's sub-recipes). A guide that renames the heading drops
+    every tip silently: `tests/guideTips.test.mts` pins the six tradeskills that have one.
+- Guide versions (2026-11-28, branch `tradeskill-notes`; built, not seen on screen). The newest
+  pull is `tradeskillGuides.json`; the older ones are `src/main/data/guideHistory/<pulledAt
+  date>.json`, at most 2 (`shared/guideVersions.ts` `GUIDE_VERSIONS_KEPT = 3`). The pull script
+  copies the outgoing data file there on a write and prunes (`guides/history.ts`); a same-date pull
+  or `--offline` copies nothing. Main lists the folder with `import.meta.glob` (typed narrowly in
+  `src/main/importGlob.d.ts`), one lazy chunk per file, read only on `tradeskills:guideVersion`.
+  The renderer's `useGuides()` follows the pick (`eq.tradeskills.guideVersion`, localStorage);
+  a pick no longer kept reads as the newest. The picker is on the guides tab only.
+  - Trap: `ipc/tradeskills.ts` cannot be imported by a node test (`import.meta.glob` exists only
+    in the bundle); its logic is in the pure modules, and the e2e spec drives the IPC.
+  - Trap: an older pull keeps the parser output of its day. A parser change rewrites the newest
+    (`--offline`) but not the history; the shape must stay readable by the same code
+    (`tests/guideVersions.test.mts` checks the ids and tradeskill maps).
 
 ## Bug hunt 2026-11-19: the rules its fixes left in force
 

@@ -24,20 +24,21 @@ globalThis.fetch = () => Promise.reject(new Error('a guide test reached for the 
 interface Work {
   snapshotDir: string
   dataPath: string
+  historyDir: string
 }
 
 const made: string[] = []
 function work(): Work {
   const root = mkdtempSync(join(tmpdir(), 'guides-pull-'))
   made.push(root)
-  return { snapshotDir: join(root, 'cache'), dataPath: join(root, 'tradeskillGuides.json') }
+  return { snapshotDir: join(root, 'cache'), dataPath: join(root, 'tradeskillGuides.json'), historyDir: join(root, 'guideHistory') }
 }
 test.after(() => {
   for (const dir of made) rmSync(dir, { recursive: true, force: true })
 })
 
 const pull = (files: Files, w: Work, o: { accept?: boolean; dryRun?: boolean; now?: string } = {}): Promise<PullResult> =>
-  runPull({ source: memorySource(files), snapshotDir: w.snapshotDir, dataPath: w.dataPath, accept: o.accept ?? false, dryRun: o.dryRun ?? false, now: o.now ?? '2026-11-21T00:00:00.000Z' })
+  runPull({ source: memorySource(files), snapshotDir: w.snapshotDir, dataPath: w.dataPath, historyDir: w.historyDir, accept: o.accept ?? false, dryRun: o.dryRun ?? false, now: o.now ?? '2026-11-21T00:00:00.000Z' })
 
 /** A folder whose last good copy is the fixture. */
 async function seeded(): Promise<Work> {
@@ -144,6 +145,27 @@ test('a small honest edit is taken, and the diff names the row that changed', as
   assert.deepEqual([r.ok, r.written, r.changed], [true, true, true])
   assert.deepEqual(r.report, ['sheet/Brewing: 0 added, 0 removed, 1 changed (40 rows before, 40 now)', '  ~ C: kiola nut', '    => C: kiola nut x2'])
   assert.deepEqual(dataOf(w).leveling.tradeskills.Brewing?.steps[0].materials[0], { name: 'kiola nut', qty: 2 })
+})
+
+test('a pull that writes keeps the data file it replaced under its pull date, and only the last two such (owner, 2026-11-28)', async () => {
+  const w = await seeded()
+  assert.equal(existsSync(w.historyDir), false, 'the first pull replaces nothing')
+  const first = readFileSync(w.dataPath, 'utf8')
+  const edit = (n: number): Files => brewing((t) => t.replace(',,kiola nut,', `,,kiola nut x${String(n)},`))
+  const r = await pull(edit(2), w, { now: '2026-11-21T00:00:00.000Z' })
+  assert.equal(r.archived, join(w.historyDir, '2026-11-20.json'))
+  assert.equal(readFileSync(join(w.historyDir, '2026-11-20.json'), 'utf8'), first, 'byte for byte')
+  // The same day again: one file per date, the newer pull replaces the older and nothing is kept.
+  const sameDay = await pull(edit(3), w, { now: '2026-11-21T08:00:00.000Z' })
+  assert.deepEqual([sameDay.written, sameDay.archived], [true, undefined])
+  // An identical pull and a dry run keep nothing (a refused pull writes nothing at all).
+  assert.equal((await pull(edit(3), w, { now: '2026-11-22T00:00:00.000Z' })).archived, undefined, 'identical')
+  assert.equal((await pull(edit(4), w, { now: '2026-11-22T00:00:00.000Z', dryRun: true })).archived, undefined, 'dry run')
+  await pull(edit(4), w, { now: '2026-11-22T00:00:00.000Z' })
+  const last = await pull(edit(5), w, { now: '2026-11-23T00:00:00.000Z' })
+  assert.deepEqual(readdirSync(w.historyDir).sort(), ['2026-11-21.json', '2026-11-22.json'])
+  assert.deepEqual(last.pruned, [join(w.historyDir, '2026-11-20.json')])
+  assert.equal(dataOf(w).leveling.pulledAt, '2026-11-23T00:00:00.000Z')
 })
 
 // ---- never taken: the response is not what was asked for ------------------------------------------------

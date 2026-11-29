@@ -1,7 +1,9 @@
 // tradeskills/tradeskillData.ts — what the Tradeskills section reads: the recipe book (one fetch
 // per window: it is committed data), its index under the era setting, the two community guides
 // that ride on the same payload, the player's levels, the player's own combines and merchant
-// prices (the engine's `crafting` module), and what the inventory dump holds.
+// prices (the engine's `crafting` module), and what the inventory dump holds. The guides are the
+// newest pull unless the player picked an older one (shared/guideVersions.ts); an older pull is
+// asked of main only when picked, once per window.
 //
 // No fold lives here: order, filter and the marks are shared/tradeskillBook.ts; the joins are
 // shared/tradeskillHistory.ts, tradeskillMoney.ts and tradeskillGuide.ts.
@@ -17,12 +19,14 @@ import {
   type BookIndex,
   type TradeskillBookPayload
 } from '@shared/tradeskillBook'
-import { NO_GUIDES, indexGuides, type GuideIndex } from '@shared/tradeskillGuide'
+import { asGuideVersion, pulledDate } from '@shared/guideVersions'
+import { NO_GUIDES, indexGuides, type GuideIndex, type GuidePayload } from '@shared/tradeskillGuide'
 import { indexCrafting, type CraftBook } from '@shared/tradeskillHistory'
 import { moneyBook, type MoneyBook } from '@shared/tradeskillMoney'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useModule } from '../../lib/useModule'
 import { eraHides } from '../planner/plannerData'
+import { useGuideVersionPick } from './tradeskillMemory'
 
 let asked: Promise<TradeskillBookPayload> | null = null
 let got: TradeskillBookPayload | null = null
@@ -78,10 +82,77 @@ export function useBookScrapedAt(): string | undefined {
   return useTradeskillBook()?.scrapedAt
 }
 
-/** The two community guides as the screens read them; empty until the book has loaded. */
+const olderAsked = new Map<string, Promise<GuidePayload | null>>()
+const olderGot = new Map<string, GuidePayload | null>()
+
+function fetchOlder(date: string): Promise<GuidePayload | null> {
+  let asked = olderAsked.get(date)
+  if (asked === undefined) {
+    asked = window.eq.tradeskillGuideVersion(date).then(
+      (payload) => {
+        olderGot.set(date, payload)
+        return payload
+      },
+      () => {
+        olderAsked.delete(date)
+        return null
+      }
+    )
+    olderAsked.set(date, asked)
+  }
+  return asked
+}
+
+/** An older pull of the guides, or null for none picked, while it loads, or when main has none for the date. */
+function useOlderGuides(date: string | null): GuidePayload | null {
+  const [got, setGot] = useState<{ date: string; payload: GuidePayload | null } | null>(null)
+  useEffect(() => {
+    if (date === null || olderGot.has(date)) return
+    let alive = true
+    void fetchOlder(date).then((payload) => {
+      if (alive) setGot({ date, payload })
+    })
+    return () => {
+      alive = false
+    }
+  }, [date])
+  if (date === null) return null
+  return olderGot.get(date) ?? (got?.date === date ? got.payload : null)
+}
+
+export interface GuideVersions {
+  /** The newest pull's date; undefined until the book has loaded. */
+  newest: string | undefined
+  /** The older pulls' dates, newest first. */
+  older: readonly string[]
+  /** The older pull read, or null for the newest. */
+  picked: string | null
+  pick: (date: string | null) => void
+}
+
+const NO_DATES: readonly string[] = []
+
+/** Which pulls of the guides the app holds, and which the player reads (remembered per install). */
+export function useGuideVersions(): GuideVersions {
+  const book = useTradeskillBook()
+  const [raw, setRaw] = useGuideVersionPick()
+  const older = book?.guideVersions ?? NO_DATES
+  const stamp = book?.guides?.stamps?.[0]
+  return {
+    newest: stamp === undefined ? undefined : pulledDate(stamp.pulledAt),
+    older,
+    picked: asGuideVersion(raw, older),
+    pick: setRaw
+  }
+}
+
+/** The two community guides as the screens read them, the pull the player picked; empty until the book has loaded. */
 export function useGuides(): GuideIndex {
   const book = useTradeskillBook()
-  return useMemo(() => (book?.guides === undefined ? NO_GUIDES : indexGuides(book.guides)), [book])
+  const { picked } = useGuideVersions()
+  const older = useOlderGuides(picked)
+  const payload = older ?? book?.guides
+  return useMemo(() => (payload === undefined ? NO_GUIDES : indexGuides(payload)), [payload])
 }
 
 export interface CraftState {

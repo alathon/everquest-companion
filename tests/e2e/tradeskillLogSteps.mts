@@ -146,6 +146,36 @@ export async function stepGuides(page: Page, level: number): Promise<void> {
   await stepGuideRowOpens(page)
 }
 
+/**
+ * Blacksmithing's guide tab: the leveling guide's "Where to obtain mats:" notes under the lines
+ * they name and the rest under Guide tips, then the Guide version picker reads an older pull (asked
+ * of main only then: its own chunk in the built bundle) and goes back to the newest.
+ */
+async function stepGuideTipsAndVersion(page: Page): Promise<void> {
+  const tips = await settle(() => countOf(page, sel('tradeskill-guide-tip')), (n) => n > 0, { timeoutMs: 15_000 })
+  check("the guide's where-to-obtain notes sit under the ladder lines they name", tips > 0)
+  const loose = await textOf(page, sel('tradeskill-guide-tips'))
+  check('…the rest are listed as written under Guide tips', /guide tips/i.test(loose) && /new sebilis/i.test(loose), loose.slice(0, 200))
+  check('…credited to the leveling guide', /route, notes and tips from/i.test(await textOf(page, sel('tradeskill-guide-credit'))))
+  const combo = `${sel('tradeskill-guide-version')} [role="combobox"]`
+  check('the guides tab has a Guide version picker', (await countOf(page, combo)) === 1)
+  if ((await countOf(page, combo)) !== 1) return
+  await page.click(combo)
+  const older = await page.evaluate(() => document.querySelector<HTMLElement>('li[role="option"]:not([data-value="newest"])')?.dataset.value ?? '')
+  check('…offering an older pull', /^\d{4}-\d{2}-\d{2}$/.test(older), older)
+  if (older === '') return
+  await page.click(`li[role="option"][data-value="${older}"]`)
+  const shown = await settle(() => textOf(page, combo), (t) => t === older, { timeoutMs: 10_000 })
+  check('…picking it reads it, remembered for the install', shown === older && (await page.evaluate(() => localStorage.getItem('eq.tradeskills.guideVersion'))) === older, shown)
+  const served = await page.evaluate((date) => window.eq.tradeskillGuideVersion(date).then((p) => p?.stamps?.[0]?.pulledAt ?? ''), older)
+  check('…main serves that pull, read from its own file', served.startsWith(older), served)
+  check('…and the route is still drawn', (await settle(() => countOf(page, sel('tradeskill-guide-step')), (n) => n > 0, { timeoutMs: 10_000 })) > 0)
+  await page.click(combo)
+  await page.click('li[role="option"][data-value="newest"]')
+  const back = await settle(() => countOf(page, sel('tradeskill-guide-tip')), (n) => n > 0, { timeoutMs: 10_000 })
+  check('…and the newest is one pick away', back > 0 && (await page.evaluate(() => localStorage.getItem('eq.tradeskills.guideVersion'))) === null)
+}
+
 /** Opens a tradeskill's workbench from Home. */
 async function openBench(page: Page, tradeskill: string): Promise<void> {
   await page.click(sel('tradeskill-home'))
@@ -165,6 +195,7 @@ async function stepGuideRowOpens(page: Page): Promise<void> {
   await page.click(TAB('guides'))
   const rows = await settle(() => countOf(page, row), (n) => n > 0, { timeoutMs: 15_000 })
   check('the guide has a step joined to a wiki recipe', rows > 0)
+  await stepGuideTipsAndVersion(page)
   if (rows > 0) {
     const item = await textOf(page, `${row} ${sel('planner-donor-name')}`)
     await page.click(`${row} ${sel('planner-donor-name')}`)

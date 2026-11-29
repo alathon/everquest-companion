@@ -32,8 +32,11 @@ import {
   noRouteText,
   placedLadder,
   recipeDrawsGuide,
+  recipeDrawsTip,
   recipeGuideCreditText,
   stepRange,
+  tipCreditText,
+  tipsFor,
   wikiNameOf,
   type GuideIndex
 } from '../src/shared/tradeskillGuide'
@@ -290,6 +293,54 @@ test('each guide is credited by the line its credit states, wherever its data is
   assert.equal(guideCreditOf('no such guide'), '')
   assert.ok(recipeGuideCreditText().includes(guideCreditOf(RECIPE_GUIDE_ID)))
   assert.ok(levelingCreditText().includes(guideCreditOf(LEVELING_GUIDE_ID)))
+})
+
+// ---- the leveling guide's tips (owner, 2026-11-28) ----------------------------------------------
+
+/** The fixture with a "Where to obtain mats:" table beside the Jewelcrafting ladder. */
+function tippedGuides(): GuideIndex {
+  const file = fixtureFile()
+  const ladder = file.leveling.tradeskills.Jewelcrafting!
+  ladder.asides = [
+    { col: 'H', cells: ['a side table'] },
+    { col: 'H', cells: ['Where to obtain mats:'] },
+    { col: 'H', cells: ['enchanted gold bar', 'the jewelcrafting vendors in north freeport'] },
+    { col: 'H', cells: ['malachite - southern qeynos'] },
+    { col: 'H', cells: ['all mats can be obtained in north freeport'] }
+  ]
+  return indexGuides(guidePayload(file, (name) => WIKI[name.trim().toLowerCase()]))
+}
+
+test('the payload carries the tips per tradeskill, and a tradeskill with no tips table has none', () => {
+  assert.deepEqual(fixtureGuides().payload.tips, {})
+  assert.equal(fixtureGuides().tips.size, 0)
+  const guides = tippedGuides()
+  assert.deepEqual(guides.payload.tips?.Jewelcrafting?.map((t) => t.name ?? null), ['enchanted gold bar', 'malachite', null])
+})
+
+test('the ladder places a tip on the line it names, by the wiki name, and keeps the rest loose', () => {
+  const ladder = placedLadder(tippedGuides(), 'Jewelcrafting', null)
+  assert.ok(ladder)
+  // The step material is "Enchanted gold bar"; the tip writes it lower case.
+  assert.deepEqual(ladder.tips.byLine.get('enchanted gold bar')?.map((t) => t.where), ['the jewelcrafting vendors in north freeport'])
+  // No ladder line takes malachite: the tip is drawn as written under the ladder, with the free text.
+  assert.deepEqual(ladder.tips.loose.map((t) => t.text), ['malachite - southern qeynos', 'all mats can be obtained in north freeport'])
+  assert.deepEqual(placedLadder(fixtureGuides(), 'Jewelcrafting', null)?.tips, { byLine: new Map(), loose: [] })
+})
+
+test("a material's Where cell reads the tips by item key, and a recipe panel that draws one carries the leveling guide's credit", () => {
+  const guides = tippedGuides()
+  const index = fixtureBook()
+  assert.deepEqual(tipsFor(guides, 'malachite').map((t) => t.where), ['southern qeynos'])
+  assert.deepEqual(tipsFor(guides, 'ruby'), [])
+  assert.equal(recipeDrawsTip(index, guides, byId(index, 'golden ruby ring#0')), true)
+  // Ruby Crown takes a Ruby Setting, whose own recipe takes Malachite, which a tip names.
+  assert.equal(recipeDrawsTip(index, guides, byId(index, 'ruby crown#0')), true)
+  assert.equal(recipeDrawsTip(index, guides, byId(index, 'wooden bowl#0')), false)
+  assert.equal(recipeDrawsTip(index, fixtureGuides(), byId(index, 'golden ruby ring#0')), false)
+  assert.ok(tipCreditText().includes(guideCreditOf(LEVELING_GUIDE_ID)))
+  assert.equal(levelingCreditText(true), `Route, notes and tips from ${guideCreditOf(LEVELING_GUIDE_ID)}.`)
+  assert.equal(levelingCreditText(), `Route and notes from ${guideCreditOf(LEVELING_GUIDE_ID)}.`)
 })
 
 test('an item a guide names carries the era mark of the wiki recipe that makes it', () => {

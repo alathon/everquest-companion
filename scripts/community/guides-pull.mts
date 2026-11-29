@@ -4,7 +4,8 @@
 // something nefarious"). Developer side only: the app never fetches the guides, it reads
 // src/main/data/tradeskillGuides.json. Procedure: docs/community/agent/DATA_REFRESH.md.
 //
-//   npx tsx scripts/community/guides-pull.mts              pull, check, show the diff, write
+//   npx tsx scripts/community/guides-pull.mts              pull, check, show the diff, write; the
+//                                                          replaced data file is kept in guideHistory/
 //   npx tsx scripts/community/guides-pull.mts --dry-run    the same, writing nothing
 //   npx tsx scripts/community/guides-pull.mts --accept     take a pull the "changed too much" rules
 //                                                          refused, after reading its diff. Never lifts
@@ -22,6 +23,7 @@
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { TradeskillGuidesFile } from '../../src/shared/guideData'
+import { GUIDE_HISTORY_DIR, GUIDE_VERSIONS_KEPT } from '../../src/shared/guideVersions'
 import { rederive, runPull, type PullResult } from './guides/pull'
 import { MAX_CELL_CHARS, MAX_ROW_CHANGE, MAX_ROW_LOSS, MAX_TOTAL_LOSS, printable, type Refusal } from './guides/rules'
 import { readSnapshot } from './guides/snapshot'
@@ -102,6 +104,8 @@ function printResult(r: PullResult, a: Args, lastPulledAt: string | undefined): 
   }
   if (r.identical) console.log('\nByte for byte the last good copy: nothing to write, nothing to commit.')
   else console.log(a.dryRun ? '\nDry run: the pull passes; nothing was written.' : `\nWritten: ${DATA_FILE} and ${SNAPSHOT_DIR}/. Review with git diff, then commit both.`)
+  if (r.archived !== undefined) console.log(`Kept the replaced pull as ${r.archived} (the app keeps the last ${String(GUIDE_VERSIONS_KEPT)}); commit it with them.`)
+  for (const path of r.pruned) console.log(`Deleted ${path}: past the last ${String(GUIDE_VERSIONS_KEPT)} pulls; commit the deletion.`)
 }
 
 async function main(): Promise<void> {
@@ -124,6 +128,7 @@ async function main(): Promise<void> {
     source: a.from === undefined ? networkSource() : folderSource(a.from),
     snapshotDir,
     dataPath,
+    historyDir: join(a.root, GUIDE_HISTORY_DIR),
     itemsPath: join(a.root, ITEMS_FILE),
     accept: a.accept,
     dryRun: a.dryRun,

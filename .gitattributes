@@ -20,3 +20,5 @@ src/main/data/spells.json text eol=lf
 scripts/sources/cache/guides/** -text
 tests/fixtures/guides/** -text
 src/main/data/tradeskillGuides.json text eol=lf
+# The older pulls the app keeps (shared/guideVersions.ts) are byte copies of that LF data file.
+src/main/data/guideHistory/** text eol=lf

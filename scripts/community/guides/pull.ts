@@ -6,6 +6,7 @@ import type { GuideMaterial, TradeskillGuidesFile } from '../../../src/shared/gu
 import { parsePull, type Parsed, type RawPull } from './build'
 import { changeRefusals, dataRows, diffRows, formatDiff } from './rowDiff'
 import { MAX_TOTAL_LOSS, type Refusal } from './rules'
+import { archiveOutgoing, pruneHistory } from './history'
 import { manifestOf, readSnapshot, writeData, writeSnapshot, type Manifest } from './snapshot'
 import { collect, type GuideSource } from './source'
 
@@ -15,6 +16,8 @@ export interface PullOptions {
   snapshotDir: string
   /** src/main/data/tradeskillGuides.json. */
   dataPath: string
+  /** src/main/data/guideHistory: where the outgoing data file is kept when a pull replaces it; left out, nothing is kept. */
+  historyDir?: string
   /** src/main/data/items.json, for the name report; left out, no names are checked. */
   itemsPath?: string
   /** The owner has read the diff: take a pull the "changed too much" rules refused. */
@@ -43,6 +46,10 @@ export interface PullResult {
   changed: boolean
   unknown: UnknownNames
   parsed: Parsed
+  /** The older pull kept from the data file this pull replaced. */
+  archived?: string
+  /** Older pulls deleted as past the limit. */
+  pruned: string[]
 }
 
 // ---- against the last good copy -----------------------------------------------------------------------
@@ -131,6 +138,15 @@ function sameBytes(last: Manifest, raw: RawPull): boolean {
   return raw.ods !== undefined && JSON.stringify(manifestOf(raw, last.pulledAt)) === JSON.stringify(last)
 }
 
+/** Writes a pull that passed: the outgoing data file kept first, then the bytes, manifest and data, then the oldest kept pull past the limit dropped. */
+function writePull(o: PullOptions, raw: RawPull, parsed: Parsed): Pick<PullResult, 'archived' | 'pruned'> {
+  const archived = o.historyDir === undefined ? undefined : archiveOutgoing(o.dataPath, o.historyDir, o.now)
+  writeSnapshot(o.snapshotDir, raw, o.now)
+  writeData(o.dataPath, parsed.file)
+  const pruned = o.historyDir === undefined ? [] : pruneHistory(o.historyDir)
+  return { ...(archived === undefined ? {} : { archived }), pruned }
+}
+
 /**
  * Fetch both guides, check them, compare with the last good copy and, when nothing refuses the
  * pull, write the bytes, their manifest and the data file. A refused pull writes nothing, and so
@@ -149,11 +165,8 @@ export async function runPull(o: PullOptions): Promise<PullResult> {
   const known = o.itemsPath !== undefined && existsSync(o.itemsPath) ? knownItemNames(o.itemsPath) : undefined
   const unknown = known === undefined ? { leveling: [], recipes: [] } : unknownNames(parsed.file, known)
   const written = ok && !identical && !o.dryRun
-  if (written) {
-    writeSnapshot(o.snapshotDir, raw, o.now)
-    writeData(o.dataPath, parsed.file)
-  }
-  return { ok, written, identical, refusals, accepted: o.accept ? against.refusals : [], report: against.report, changed: against.changed, unknown, parsed }
+  const kept = written ? writePull(o, raw, parsed) : { pruned: [] }
+  return { ok, written, identical, refusals, accepted: o.accept ? against.refusals : [], report: against.report, changed: against.changed, unknown, parsed, ...kept }
 }
 
 /** The data file again from the last good copy's bytes, with no request: after a parser change. */
