@@ -357,6 +357,13 @@ wiki.project1999.com refused the fetch (403).
   void mote arrived with the Innoruuk kill in `The Plane of Hate - Group`).
 - **Con colours** (`src/shared/conColor.ts`) were measured by pairing each con with the HIGHEST
   "Welcome to level" so far (multiclass; the last ding is noise).
+- **"a rare creature" on a con** (2026-11-28, owner's logs 2026-08-12 to 2026-11-28, 11,901 cons):
+  `<mob> - a rare creature - <faction> -- <difficulty> (Lvl: N)` marks a RARE SPAWN, from the first day.
+  Steady per mob (3 of 180 marked mob/zone pairs had an unmarked con, all in August). Never on a boss,
+  a raid mob or a city or quest NPC (Lord Nagafen 9 cons, Cazic-Thule 19, Coercer T`vala 23, Sulgar,
+  Zahal the Vile, every guard): its absence says nothing of named. Often on `a`/`an` names (A Spectral
+  Handmaiden, a ghoul sage). One name can be both (`a death beetle`: plain in Unrest, marked in
+  Nagafen's Lair). Code: `shared/planner/namedVerdict.ts`.
 - **Faction:** the log prints numeric receipts (`has been adjusted by N`) and cap lines
   (`could not possibly get any better/worse`), no classic better/worse wording.
   `/outputfile faction` (singular) writes `<Char>_<server>-<CLASS>-Factions.txt` in the install
