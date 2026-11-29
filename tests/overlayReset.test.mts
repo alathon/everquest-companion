@@ -64,6 +64,11 @@ test('a reset button only asks: the reset runs from the popup Reset button and n
   assert.match(src, /confirm: \(\) => \{\s+if \(pending != null\) void runReset\(pending\)/)
   const bar = readFileSync(new URL('../src/renderer/src/components/TitleBar.tsx', import.meta.url), 'utf8')
   assert.doesNotMatch(bar, /runReset|resetOverlays\(/, 'the menu rows never reset directly')
+  // The rows and the Reset all row are shared with Preferences and the sidebar's Overlays page.
+  for (const rel of ['components/OverlayToggleList.tsx', 'features/overlays/OverlaysView.tsx']) {
+    const rows = readFileSync(new URL(`../src/renderer/src/${rel}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(rows, /runReset|resetOverlays\(/, `${rel} never resets directly`)
+  }
 })
 
 test('a reset tells the app window the per-overlay sizes and alphas, pane open or not', () => {

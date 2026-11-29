@@ -29,6 +29,8 @@ import LockOpenIcon from '@mui/icons-material/LockOpen'
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive'
 import TimerIcon from '@mui/icons-material/Timer'
 import TerminalIcon from '@mui/icons-material/Terminal'
+// The title bar's Overlay button wears this icon; the Overlays row wears the same one.
+import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import PetsIcon from '@mui/icons-material/Pets'
 import MapIcon from '@mui/icons-material/Map'
@@ -211,6 +213,8 @@ const GROUPS: NavGroup[] = [
       { view: 'alerts', icon: <NotificationsActiveIcon /> },
       // MACROS sits under Alerts: the other thing you set up here for the game to use.
       { view: 'macros', icon: <TerminalIcon /> },
+      // A second way to the overlays besides the title bar's menu (owner, 2026-11-28).
+      { view: 'overlays', icon: <PictureInPictureAltIcon /> },
       // Respawn clocks (JOS-194): a list of things counting down, like Buffs, but it is the tab
       // where you SET them, so it sits with the app's other configuration rather than the data.
       { view: 'timers', icon: <TimerIcon /> }

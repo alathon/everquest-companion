@@ -29,6 +29,10 @@ export type View =
   // MACROS (fork #11, 2026-11-20): the app's own macro library, sets, and what each character's
   // game file holds. Proof of concept: the game's files are read, never written.
   | 'macros'
+  // OVERLAYS (owner, 2026-11-28: "I don't see the overlay as a tab/page in the sidebar under config
+  // as a 2ndary location?"): a second home for the overlay on/off list and the overlay settings
+  // already in the title bar's menu and in Preferences, drawn from the same components.
+  | 'overlays'
   | 'loot'
   // BAZAAR (2026-10-06): what trade chat asked and offered per item, per day.
   | 'bazaar'
@@ -119,6 +123,7 @@ export const VIEW_LABELS: Record<View, string> = {
   aa: 'Alt. Adv.',
   tradeskills: 'Tradeskills',
   macros: 'Macros',
+  overlays: 'Overlays',
   loot: 'Loot',
   bazaar: 'Bazaar',
   // "Wiki Gaps" (owner, 2026-10-19): what the tab lists is what the WIKI lacks. Label only; the view id stays `gaps`.
@@ -179,6 +184,7 @@ const KNOWN_VIEWS: View[] = [
   'aa',
   'tradeskills',
   'macros',
+  'overlays',
   'loot',
   'bazaar',
   'gaps',

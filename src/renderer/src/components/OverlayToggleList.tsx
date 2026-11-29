@@ -1,14 +1,16 @@
 // OverlayToggleList.tsx — the overlay on/off rows under their group headers (owner, 2026-11-28:
 // "group them into categories with headers", and the same list as a Preferences entry, "but also
-// leave it from the drop down title bar area"). ONE list for both surfaces, so they cannot drift:
-// the title bar's Overlay menu takes `overlayToggleItems` as its children, and Preferences →
-// Overlays → Show overlays draws `OverlayToggleList`. The groups come from
-// shared/overlayCategories.ts.
+// leave it from the drop down title bar area"). ONE list for every surface, so they cannot drift:
+// the title bar's Overlay menu takes `overlayToggleItems` and `overlayActionItems` as its
+// children, Preferences → Overlays → Show overlays draws `OverlayToggleList`, and the sidebar's
+// Config → Overlays page (owner, 2026-11-28) draws the rows and the actions both. The groups come
+// from shared/overlayCategories.ts.
 
-import type { JSX } from 'react'
-import { Checkbox, IconButton, ListItemText, ListSubheader, MenuItem, MenuList } from '@mui/material'
+import { type JSX, useEffect, useState } from 'react'
+import { Checkbox, Divider, IconButton, ListItemText, ListSubheader, MenuItem, MenuList } from '@mui/material'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import type { OverlayKind } from '@shared/types'
+import type { CloseToTrayPrefs } from '@shared/closeToTray'
 // The ONE kind-label map (JOS-405). This menu's wording is what it says, because this menu is
 // where a user meets the window in the first place.
 import { OVERLAY_KIND_LABEL } from '@shared/overlayLabels'
@@ -79,6 +81,11 @@ export interface OverlayToggleProps {
   testid: string
 }
 
+/** Rows sit a little in from their group header (owner, 2026-11-28: "as usual, indent under
+ *  categories please a little"): the item's own 16px gutter plus 12px. Headers and the action rows
+ *  below the groups keep the plain gutter. */
+const GROUP_ROW_SX = { pl: '28px' }
+
 /** One overlay's row: its checkbox toggles the window, its reset button (right) resets just it. */
 function OverlayRow({
   kind,
@@ -93,7 +100,7 @@ function OverlayRow({
 }): JSX.Element {
   const name = OVERLAY_KIND_LABEL[kind]
   return (
-    <MenuItem dense data-testid={`${props.testid}-${kind}`} onClick={() => { props.onToggle(kind) }}>
+    <MenuItem dense data-testid={`${props.testid}-${kind}`} sx={GROUP_ROW_SX} onClick={() => { props.onToggle(kind) }}>
       <Checkbox size="small" edge="start" checked={open} tabIndex={-1} disableRipple />
       <ListItemText primary={name} secondary={secondary} />
       <IconButton
@@ -142,4 +149,96 @@ export function OverlayToggleList(props: OverlayToggleProps): JSX.Element {
       {overlayToggleItems(props)}
     </MenuList>
   )
+}
+
+/**
+ * The close-to-tray preference as a list sees it: read once at mount, then kept current by main's
+ * push - which fires for the Preferences switch, the tray icon's checkbox, the popover's buttons,
+ * AND this row's own write (main echoes the renderer's set back to it, so the switch in Preferences
+ * and this checkbox move together without either knowing the other exists). `null` until the first
+ * read answers, so the row can render nothing it does not know (the JOS-340 law, in menu form).
+ * Called by the PARENT of the list (the title bar's menu button, the Overlays page), not inside a
+ * menu row, so the read has landed before a menu that mounts its rows on open is opened.
+ */
+export function useCloseToTrayMirror(): [CloseToTrayPrefs | null, (patch: Partial<CloseToTrayPrefs>) => void] {
+  const [prefs, setPrefs] = useState<CloseToTrayPrefs | null>(null)
+  useEffect(() => {
+    let alive = true
+    void window.eq.getCloseToTray().then((p) => {
+      if (alive) setPrefs(p)
+    })
+    const off = window.eq.onCloseToTray(setPrefs)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+  const update = (patch: Partial<CloseToTrayPrefs>): void => {
+    void window.eq.setCloseToTray(patch).then(setPrefs)
+  }
+  return [prefs, update]
+}
+
+/** What the action rows under the list need. `testid` is the same prefix the rows take. */
+export interface OverlayActionProps {
+  tray: CloseToTrayPrefs | null
+  setTray: (patch: Partial<CloseToTrayPrefs>) => void
+  reset: OverlayReset
+  testid: string
+}
+
+/**
+ * The rows under the groups, flat for the same reason as `overlayToggleItems`: keep running in the
+ * tray, bring overlays to front, reset all. Shared by the title bar's menu and the Overlays page.
+ */
+export function overlayActionItems(p: OverlayActionProps): JSX.Element[] {
+  return [
+    <Divider key="actions-divider-tray" />,
+    // THE THIRD MIRROR of "what the X does" (JOS-139; owner, 2026-08-16: "add a mirror to this
+    // preference in the overlay dropdown menu"). It sits with the overlays because it is the
+    // overlays' promise: closing the window keeps them running. Same store, same value as the
+    // Preferences switch and the tray icon's checkbox - main pushes every change to all of them,
+    // so none of them can be a stale answer. Disabled only until the first read lands.
+    <MenuItem
+      key="close-to-tray"
+      dense
+      data-testid={`${p.testid}-close-to-tray`}
+      disabled={p.tray === null}
+      onClick={() => {
+        if (p.tray) p.setTray({ enabled: !p.tray.enabled })
+      }}
+    >
+      <Checkbox size="small" edge="start" checked={p.tray?.enabled === true} tabIndex={-1} disableRipple />
+      <ListItemText
+        primary="Keep running in the tray when the window closes"
+        secondary="Overlays stay up; the tray icon brings the window back"
+      />
+    </MenuItem>,
+    <Divider key="actions-divider-raise" />,
+    // After a screenshot tool the game can come back above the overlays (owner, 2026-10-18): one
+    // click raises them all.
+    <MenuItem
+      key="raise"
+      dense
+      data-testid={`${p.testid}-raise`}
+      onClick={() => {
+        void window.eq.raiseOverlays()
+      }}
+    >
+      <ListItemText primary="Bring overlays to front" secondary="For overlays hidden behind the game after a screenshot or alt-tab" />
+    </MenuItem>,
+    <MenuItem
+      key="reset-all"
+      dense
+      data-testid={`${p.testid}-reset`}
+      onClick={() => {
+        p.reset.ask('all')
+      }}
+    >
+      <ListItemText
+        primary="Reset all overlay positions"
+        secondary="Default place, size, lock and transparency; open ones stay open"
+      />
+    </MenuItem>
+  ]
 }

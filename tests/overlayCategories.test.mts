@@ -47,7 +47,7 @@ test('a group with nothing in it is left out', () => {
   assert.deepEqual(groups.map((g) => [g.category, g.items]), [['combat', ['fight']], ['info', ['xp']]])
 })
 
-test('the menu and Preferences draw one grouped list, and the menu lists every placeable kind', () => {
+test('the menu, Preferences and the Overlays page draw one grouped list, and the menu lists every placeable kind', () => {
   const list = src('../src/renderer/src/components/OverlayToggleList.tsx')
   assert.match(list, /groupByCategory\(OVERLAY_MENU_ROWS/, 'the rows are grouped by the shared map')
   // Every kind but the two that appear by themselves has a row, so each one is under a header.
@@ -59,6 +59,8 @@ test('the menu and Preferences draw one grouped list, and the menu lists every p
   assert.match(bar, /overlayToggleItems\(\{[^}]*testid: 'overlay-menu'/, 'the title bar menu draws the shared rows')
   const prefs = src('../src/renderer/src/features/preferences/OverlayListSetting.tsx')
   assert.match(prefs, /<OverlayToggleList /, 'Preferences draws the same list')
+  const page = src('../src/renderer/src/features/overlays/OverlaysView.tsx')
+  assert.match(page, /overlayToggleItems\(\{/, "the sidebar's Overlays page draws the same rows")
   const view = src('../src/renderer/src/features/preferences/PreferencesView.tsx')
   assert.match(view, /items: \[\s*overlayListItem,/, 'the list leads Preferences → Overlays')
 })
