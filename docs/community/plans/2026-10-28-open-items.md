@@ -69,6 +69,43 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
 
 ## Candidate work (owner to pick; the ones ruled above are queued)
 
+- **Armor set tracking. Document only, do not build yet** (owner, 2026-11-28: "the game is going to
+  allow people to track armor sets for achievements or something (see the announcements for eql) so
+  we should build out (not now in documents) a section for set tracking so users can go get set
+  items to complete their sets").
+  - Data we already have: `src/renderer/src/data/eqlegends/lootSets.json`, 279 wiki sets (274
+    complete), taken from the Eye of Zomm pack on 2026-11-28. Each set lists its pieces, every
+    piece is in items.json, and 383 mob drop entries name a set (for example "Bronze Weapons")
+    rather than a piece.
+  - The idea:
+    - A Sets section listing each set with the pieces the character has (inventory dump, bank,
+      worn) and the ones still missing.
+    - For each missing piece, where it drops (mob and zone) and whether it is in era.
+    - A "go get" view grouped by zone.
+    - Tie-in with the Zone & loot overlay: a set name in a drop list expands into its pieces, and
+      pieces you still need are marked.
+  - Wait for the game's own set-tracking announcement to see its shape (achievements?) before
+    designing the screen.
+- **Kill reports to the wiki, as an option the player ticks** (owner, 2026-11-28: "check the api
+  docs, if it's a valid thing to send, and he can ingest the data, i say why not send it as an
+  option (users can checkmark the data they want to include in their wiki feeds)").
+  - Checked against the API docs 2026-11-28 (WIKI.md): `eozobservations` accepts `kind: kill`
+    (npc, no item, quantity 1, sourceKind `kill-line`), and the wiki stores them.
+  - Nothing public reads kills yet. Today's drop database shows corpse loot only, as a share of
+    reported loot.
+  - Build:
+    - Preferences > Loot to the wiki gets checkboxes for what to send: Loot (on, today's
+      behaviour) and Kills (off by default).
+    - The engine needs a per-kill row with time, zone and mob; `kills.rs` keeps counts only today.
+    - The ID scheme must keep loot IDs unchanged.
+    - Same pacing and receipts as loot.
+  - Also worth adding at the same time: the `zoneTitle` / `npcTitle` / `itemTitle` fields, before
+    more loot is sent. Adding fields later turns a resend into a conflict.
+- **Lettered item icon IDs** (found 2026-11-28): Wurm Egg's page uses `|lucy_img_ID = 969a`, and
+  the wiki really has a separate `Item_969a.png` (it shows on the page). It is not a typo: the
+  wiki added a variant icon. It is the only lettered ID in the cache. Our parser takes only digits,
+  so Wurm Egg has no icon. Accept `<digits><letters>` and load `Item_<id>.png` as written.
+
 - 0.1.59 installer cuts (owner, 2026-11-28: "get 0.1.58 out there and we can surprise them with a
   reduction in 0.1.59"). Queued with voice-pack (branch voice-pack, session everquest-companion-c4,
   what is left in agent/VOICE_PACK.md). The owner's voice-pack answers: A no, the VC++ runtime
