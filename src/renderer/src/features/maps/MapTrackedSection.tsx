@@ -11,6 +11,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { TRACK_COLOR, type TrackedPoint } from './mapTrack'
 import type { ZoneTrack } from './useZoneTrack'
 import type { RowActions } from './MapMobPaneRow'
+import { coordText } from './waypoint'
 import { Tooltip } from '../../lib/Tooltip'
 
 export function MapTrackedSection({
@@ -69,8 +70,8 @@ function TrackedRow({
         />
       </ListItemButton>
       <Stack direction="row" sx={{ alignItems: 'center', flexShrink: 0, pr: 0.5 }}>
-        <Tooltip title="Copy the /waypoint command for this spot">
-          <IconButton size="small" data-testid="maps-tracked-copy" onClick={() => { onCopy(first, point.name) }}>
+        <Tooltip title={`Copy the /waypoint command for this spot ${coordText(first)}`}>
+          <IconButton size="small" data-testid="maps-tracked-copy" onClick={() => { onCopy({ ...first, ...(point.kind === 'mob' ? { mob: point.name } : {}) }, point.name) }}>
             <ContentCopyIcon sx={{ fontSize: 14 }} />
           </IconButton>
         </Tooltip>

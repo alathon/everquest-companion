@@ -27,11 +27,12 @@ import { FOOTER_ROW } from './overlayScale'
 import { markZones, type MarkZoneInput, timerLabelLengths } from './markZones'
 import { labelRows } from '../features/maps/mobPins'
 import { useOverlayModule } from './useOverlayModule'
-import { TRACK_COLOR, overlayExtent, trackedIn, viewFit, type ExtentFit, type TrackedPin, type TrackedPoint } from '../features/maps/mapTrack'
+import { TRACK_COLOR, overlayExtent, trackedIn, viewFit, type ExtentFit, type TrackedPoint } from '../features/maps/mapTrack'
 import { useMapTrack } from '../features/maps/useMapTrack'
 import { withWatched } from '../features/maps/watchTrack'
-import { waypointCommand } from '../features/maps/waypoint'
-import { MapPinsField } from './MapPinsField'
+import { resolveWaypoint, zNote, type CopySpot } from '../features/maps/waypoint'
+import type { GapsSnap } from '@shared/gaps'
+import { MapPinsField, type CopyPin } from './MapPinsField'
 import { LayerChips, usePinLayers, usePinsBg, usePinsFollow, type PinLayers } from './mapPinsLayers'
 import { useGameMapShown, useHiddenMouse } from './useGameMapFollow'
 import { useMobPlaces, useOverlayMapData, useSlayerOverlay } from './useMapPinsData'
@@ -154,18 +155,29 @@ function useZoneMarks(zone: string | null, layers: PinLayers) {
   return { data, loading, tracked, mobs, timers, ext, areas, slayerChip }
 }
 
-function useCopy(): { copied: string | null; onCopy: (name: string, pin: TrackedPin) => void } {
+// `'gaps'` is GAPS_MODULE_ID, written out so the overlay does not take shared/gaps.ts's values.
+const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eqOverlay.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
+
+/** Copy a mark's /waypoint with the best height known (waypoint.ts `pickZ`), and say where it came from. */
+function useCopy(stem: string | null): { copied: string | null; onCopy: CopyPin } {
   const [copied, setCopied] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const onCopy = (name: string, pin: TrackedPin): void => {
-    const line = waypointCommand(pin)
-    void window.eqOverlay.writeClipboard(line).then((ok) => {
-      setCopied(ok ? `${name}: ${line} copied` : 'Could not reach the clipboard.')
-      if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => {
-        setCopied(null)
-      }, COPIED_MS)
-    })
+  const zone = useRef(stem)
+  zone.current = stem
+  const onCopy = (name: string, pin: CopySpot): void => {
+    void resolveWaypoint(pin, zone.current, readMobLocs).then(({ line, pick }) =>
+      window.eqOverlay.writeClipboard(line).then((ok) => {
+        const note = zNote(pick.from)
+        setCopied(ok ? `${name}: ${line} copied${note === null ? '' : `. ${note}`}` : 'Could not reach the clipboard.')
+        if (timer.current) clearTimeout(timer.current)
+        timer.current = setTimeout(
+          () => {
+            setCopied(null)
+          },
+          note === null ? COPIED_MS : COPIED_MS * 2
+        )
+      })
+    )
   }
   return { copied, onCopy }
 }
@@ -331,7 +343,7 @@ export default function MapPinsOverlay(): JSX.Element {
   const { data, loading, tracked, mobs, timers, ext, areas, slayerChip } = useZoneMarks(zone, layers)
   const crawl = useOverlayCrawl(zone)
   const nowMs = useClock(layers.timers && timers.length > 0)
-  const { copied, onCopy } = useCopy()
+  const { copied, onCopy } = useCopy(zone)
   const hostRef = useRef<HTMLDivElement>(null)
   const zoom = useOverlayView({ zone, ext, size: { w, h }, enabled: !locked, hostRef })
   const fit = useMemo(() => (ext == null ? null : viewFit(ext, w, h, zoom.view)), [ext, w, h, zoom.view])

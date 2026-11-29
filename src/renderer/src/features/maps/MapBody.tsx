@@ -269,7 +269,7 @@ function MapSurface({
           wishes={pane.wishes}
           onMark={pane.mark}
           onCopy={(pin, name) => {
-            copy(pin, name)
+            copy({ x: pin.x, y: pin.y, ...(pin.z === undefined ? {} : { z: pin.z }), mob: name }, name)
           }}
           tracked={pane.tracked}
           onToggleTrack={pane.toggleTrack}
@@ -350,7 +350,8 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
   // zone's catalog for the length of a fetch. Subscribed here rather than in MapsView so the
   // view above stays ignorant of the respawn module.
   const timers = useTimerPins(data?.zone ?? null)
-  const waypoint = useWaypointCopy()
+  // The zone on screen: a mob's height can come from the player's /loc beside it there (waypoint.ts).
+  const waypoint = useWaypointCopy(data?.zone ?? null)
   const { setOpen } = pane
   const closePane = useCallback(() => {
     setOpen(false)

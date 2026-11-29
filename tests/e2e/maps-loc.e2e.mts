@@ -274,7 +274,7 @@ async function stepStated(page: Page, zone: string, anchor: Anchor): Promise<voi
   // the full precision, and the assertion below is what pins that difference as deliberate.
   check(
     '…and states the reading that was typed, to the two places /loc prints',
-    chip.startsWith(twoDp(-anchor.y)),
+    chip.replace(/^\(/, '').startsWith(twoDp(-anchor.y)),
     `${chip} vs ns ${twoDp(-anchor.y)}`
   )
 

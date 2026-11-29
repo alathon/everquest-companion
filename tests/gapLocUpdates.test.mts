@@ -63,7 +63,7 @@ test('the row is an update that says why, asks for nothing more, and its Copy fi
   assert.equal(chip.label, 'Add location to page')
   assert.ok(chip.href?.includes('Scribe_Noglleg') && chip.href.includes('action=edit'), chip.href)
   assert.deepEqual(updateWhy(row), [chip.why])
-  assert.ok(chip.why.includes('(-2054, 1941), (-2056, 1985)') && chip.why.includes('The Rathe Mountains'), chip.why)
+  assert.ok(chip.why.includes('(-2054, 1941, 2), (-2056, 1985, 2)') && chip.why.includes('The Rathe Mountains'), chip.why)
   assert.deepEqual(stillNeeded(row, [], {}), [])
   const mobLocs = [{ mob: 'Scribe Noglleg', points: [[-2054, 1941, 2], [-2056, 1985, 2]] }]
   const draft = wikiPageText(row, [], {}, { mobLocs })

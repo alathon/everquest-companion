@@ -40,16 +40,18 @@ import { PinHoverCard, onActivateKey } from './mapPinChrome'
 import { mobPortraitUrl } from './mobArt'
 import type { MobPin, MobPaneRow, PlacedPin } from './mobPins'
 import type { MapViewport } from './useMapViewport'
+import { coordText } from './waypoint'
 
 /** Pin body size in CSS pixels. Does not scale with zoom, for the same reason label text doesn't. */
 const PIN_PX = 9
 
-/** Name, level and spawn share exactly as the page states them, plus any wish-list drops. */
+/** Name, level, the spot in the /waypoint's order (`?` for a height the page did not state) and
+ *  spawn share exactly as the page states them, plus any wish-list drops. */
 function pinText(row: MobPaneRow, pin: MobPin, wished?: readonly string[]): string {
   const level = row.level === undefined ? '' : ` (${row.level})`
   const share = pin.pct === undefined ? '' : ` - ${String(pin.pct)}% of spawns`
   const wish = wished == null || wished.length === 0 ? '' : ` - drops ${wished.join(', ')} (wish list)`
-  return `${row.name}${level}${share}${wish}`
+  return `${row.name}${level} at ${coordText(pin)}${share}${wish}`
 }
 
 export interface MapMobPinsProps {

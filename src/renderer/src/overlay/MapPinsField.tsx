@@ -13,10 +13,11 @@ import { mobKey } from '@shared/mobKey'
 import { AreaCircle } from '../features/maps/AreaCircle'
 import { MapCanvas } from '../features/maps/MapCanvas'
 import { DEFAULT_LAYERS, viewRect } from '../features/maps/mapGeometry'
-import { TRACK_COLOR, placeInExtent, type ExtentFit, type TrackedPin, type TrackedPoint, type ZoneExtent } from '../features/maps/mapTrack'
+import { TRACK_COLOR, placeInExtent, type ExtentFit, type TrackedPoint, type ZoneExtent } from '../features/maps/mapTrack'
 import { labelRows } from '../features/maps/mobPins'
 import { justDue, type TimerPin } from '../features/maps/respawnPins'
 import type { CatalogPin } from '../features/maps/overlayPoints'
+import type { CopySpot } from '../features/maps/waypoint'
 import type { PinLayers } from './mapPinsLayers'
 import { TIMER_SIZE, TRACKED_SIZE, labelFlips, timerLabel } from './markZones'
 
@@ -27,7 +28,8 @@ const TIMER_COLOR = '#ef5350'
 /** The Maps tab's area tone: the app theme's info colour (MUI dark `info.main`). */
 const AREA_COLOR = '#29b6f6'
 
-export type CopyPin = (name: string, pin: TrackedPin) => void
+/** Copy a mark's /waypoint; `mob` on the spot names the mob it is a spawn point of (waypoint.ts). */
+export type CopyPin = (name: string, pin: CopySpot) => void
 
 interface MarkProps {
   at: { px: number; py: number }
@@ -219,7 +221,7 @@ function PoiMarks(props: MapPinsFieldProps): JSX.Element {
           shape="dot"
           faint
           onClick={() => {
-            onCopy(m.name, { x: m.x, y: m.y })
+            onCopy(m.name, { x: m.x, y: m.y, ...(m.z === undefined ? {} : { z: m.z }), mob: m.name })
           }}
         />
       ))}
@@ -243,7 +245,7 @@ function TimerMarks({ ext, fit, w, timers, nowMs, onCopy }: MapPinsFieldProps): 
             shape="diamond"
             pulse={justDue(t, nowMs)}
             onClick={() => {
-              onCopy(t.display, { x: pin.x, y: pin.y })
+              onCopy(t.display, { x: pin.x, y: pin.y, ...(pin.z === undefined ? {} : { z: pin.z }), mob: t.display })
             }}
           />
         ))
@@ -270,7 +272,7 @@ function TrackedMarks({ ext, fit, w, tracked, timers, layers, onCopy }: MapPinsF
             size={TRACKED_SIZE}
             shape="dot"
             onClick={() => {
-              onCopy(p.name, pin)
+              onCopy(p.name, { ...pin, ...(p.kind === 'mob' ? { mob: p.name } : {}) })
             }}
           />
         ))

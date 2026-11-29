@@ -87,7 +87,8 @@ test('parseMobLocations yields NOTHING for the 1,470 pages that state only prose
 test('mobPins converts /loc to map coordinates through mapFromLoc — mapX = -ew, mapY = -ns', () => {
   // The pinned worked example (mapGeometry.ts): /loc (155, -411, 15) is written `P 411, -155, 15`.
   const entry: MobEntry = { page: 'p', name: 'n', loc: [{ ns: 155, ew: -411, z: 15 }] }
-  assert.deepEqual(mobPins(entry), [{ x: 411, y: -155 }])
+  // The stated height rides along, un-negated, for the /waypoint copy (owner, 2026-11-28).
+  assert.deepEqual(mobPins(entry), [{ x: 411, y: -155, z: 15 }])
 })
 
 test('mobPins carries the stated spawn share and drops nothing when several are stated', () => {

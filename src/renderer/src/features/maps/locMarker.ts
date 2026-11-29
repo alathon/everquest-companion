@@ -98,7 +98,8 @@ const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/
  * the user back to the same paste with nothing to change.
  */
 export function parseLoc(text: string): LocParse {
-  const body = text.trim().replace(TIMESTAMP, '').replace(PREFIX, '').replace(/\.$/, '').trim()
+  // Brackets round the numbers are how the app shows a spot (`formatLoc`), so a copy of one pastes back.
+  const body = text.trim().replace(TIMESTAMP, '').replace(PREFIX, '').replace(/\.$/, '').trim().replace(/^\((.*)\)$/, '$1').trim()
   if (body === '') return { ok: false, reason: `Nothing to place. ${EXAMPLE}` }
   const tokens = body.split(/[\s,]+/).filter((t) => t !== '')
   const bad = tokens.find((t) => !NUMBER.test(t))
@@ -117,9 +118,10 @@ function short(n: number): string {
   return String(Math.round(n * 100) / 100)
 }
 
-/** The marker's position back in the game's own words — what the chip states and the tooltip repeats. */
+/** The marker's position back in the game's own order, in brackets (owner, 2026-11-28: coordinates
+ *  shown "(x, y, z)" so it is obvious what they are) — what the chip states and the tooltip repeats. */
 export function formatLoc(loc: EqLoc): string {
-  return `${short(loc.ns)}, ${short(loc.ew)}, ${short(loc.z)}`
+  return `(${short(loc.ns)}, ${short(loc.ew)}, ${short(loc.z)})`
 }
 
 function readLoc(value: unknown): PlacedLoc | null {

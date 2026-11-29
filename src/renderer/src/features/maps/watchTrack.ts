@@ -9,7 +9,7 @@
 import type { MobEntry } from '@shared/types'
 import type { RespawnWatchPref } from '@shared/respawn'
 import { mobKey } from '../../../../shared/mobKey'
-import type { TrackedPoint } from './mapTrack'
+import { trackedPin, type TrackedPoint } from './mapTrack'
 import { mobPins } from './mobPins'
 import { timerZone } from './respawnPins'
 
@@ -24,7 +24,7 @@ export function watchedPoints(stem: string | null, watches: readonly RespawnWatc
     const entry = zone.byKey.get(w.key) ?? zone.byKey.get(mobKey(w.display))
     // A page naming several zones cannot place its numbers on this map (mobPins.ts).
     if (entry === undefined || (entry.zones?.length ?? 0) > 1 || seen.has(entry.page)) continue
-    const pins = mobPins(entry).map((p) => ({ x: p.x, y: p.y }))
+    const pins = mobPins(entry).map(trackedPin)
     if (pins.length === 0) continue
     seen.add(entry.page)
     out.push({ zone: stem, id: entry.page, kind: 'mob', name: entry.name, pins, auto: true })
