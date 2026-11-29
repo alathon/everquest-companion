@@ -31,8 +31,11 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
   the fold so the map still does not move when it loads (requirements/map-improvements.md).
 - Font reader at 1.5x UI scale: up to ~0.5-1 s slower per paste than OCR alone. Owner unsure;
   default kept (wait for the font read: accuracy over half a second).
-- Upgrade maths: whether the regens qualify SV Void. Needs a screenshot of an upgraded item whose
-  only stats are regens. Weight at whole tiers was settled 2026-10-28; no Windstriker needed.
+- Upgrade maths: whether the regens qualify SV Void. Settled 2026-11-28 by the owner's Talisman of
+  Kejaar Kerrath +10 window (its only stats are three regens, and it shows SV. Void 10): they do
+  (requirements/gear-tab-improvements.md, the row of that day). Weight at whole tiers was settled
+  2026-10-28; no Windstriker needed. Still open, no window yet: whether ONE qualifying stat is
+  enough (the slider says two).
 - Wiki edits for the owner (found by our checks, not suggested by the app): Enynti
   `| respawn_time = 8:50`, restore Sulgar, Clockwork Merchant `|name`. The app suggests missing
   pages and drops, not wrong values on a page that exists; a "wiki says X, your log says Y"
@@ -109,7 +112,7 @@ Status on 2026-11-28 (docs review; the sections below are left as written):
     their maths is not taken as fact, a disagreement is settled by our own data. Done 2026-10-28
     (branch fix-upgrade-math): three rules fixed on game windows (requirements/gear-tab-improvements.md).
     Open: weight at whole tiers (needs a +0 Windstriker or another weight reading) and whether the
-    regens qualify Void.
+    regens qualify Void. Both settled since: weight 2026-10-28, the regens 2026-11-28 (they qualify).
   - Linux build (AppImage/.deb for Wine/Proton players): owner asked if it can be done. Assessed
     2026-10-28: moderate, mostly packaging. The engine builds as-is (one `cfg(unix)` read in
     `eqlog/src/tail.rs`), the engine name is already per-platform (`ENGINE_BIN_NAME`), and the

@@ -133,12 +133,33 @@ function fitDist(pat: string, txt: string): number {
   return Math.min(...prev)
 }
 
+/**
+ * The owner's windows of 2026-11-28, transcribed by eye the same way. Left out: the Modified /
+ * Unmodified box's item name, which sits on the box's own art and is no text the font can match.
+ */
+const LATER: Record<string, string[][]> = {
+  'talisman-of-kejaar-kerrath-10-augmented.png': [
+    ['Talisman of Kejaar Kerrath +10'], ['Lore Equipped, No Trade'], ['Class: ALL'], ['Race: ALL'], ['Neck'],
+    ['Tier: 10 / 10'], ['This item cannot be upgraded.'], ['Size: TINY'], ['Weight: 0.1'],
+    ['SV. Void: 10', 'HP Regen: 12'], ['Mana Regen: 12'], ['End Regen: 12'], ['Modified'],
+    ['Ornamentation: empty'], ['Focus Exaltation: Black Alloy Medallion (Exaltation)'], ['Click Exaltation: empty'],
+    ['Worn Exaltation: empty'], ['Proc Exaltation: empty'], ['Focus Effect: Mana Preservation II']
+  ],
+  'bloodstar-pendant-8.png': [
+    ['Bloodstar Pendant +8'], ['Lore Equipped, No Trade'], ['Class: WAR CLR PAL RNG SHD DRU MNK BRD ROG'], ['NEC WIZ MAG ENC'], ['Race: ALL'], ['Neck'],
+    ['Tier 8', '43 / 256'], ['This item can be upgraded.'], ['Size: TINY', 'AC: 13'], ['Weight: 0.1'],
+    ['Strength: 17', 'SV. Magic: 13'], ['Intelligence: 17', 'SV. Fire: 13'], ['Wisdom: 17', 'SV. Cold: 13'], ['Charisma: 17', 'SV. Disease: 13'],
+    ['SV. Poison: 13'], ['SV. Void: 8'], ['Unmodified'],
+    ['Focus Exaltation: empty'], ['Click Exaltation: empty'], ['Worn Exaltation: empty'], ['Proc Exaltation: empty']
+  ]
+}
+
 /** Characters wrong against the transcription: each cell's cheapest edit into any line read. */
 function wrong(file: string, lines: readonly string[]): { wrong: number; total: number } {
   const read = lines.map((l) => l.replace(/\s+/g, ' ').trim())
   let w = 0
   let total = 0
-  for (const c of TRUTH[file].flat()) {
+  for (const c of (TRUTH[file] ?? LATER[file]).flat()) {
     w += Math.min(c.length, ...read.map((l) => fitDist(c, l)))
     total += c.length
   }
@@ -192,6 +213,19 @@ test('THE PROOF OF CONCEPT HOLDS: THE FONT READER READS 0 WRONG OF 1,903 CHARACT
   assert.ok(sum.merged <= 5 && sum.ocr >= 30, JSON.stringify(sum))
 })
 
+test('THE OWNER’S TALISMAN +10 AND BLOODSTAR +8 (2026-11-28): THE FONT READER READS THEM WITH 0 WRONG; FONT+OCR FIXES OCR’S `Wisdom: SI`', { skip: NO_GDI }, async (t) => {
+  for (const file of Object.keys(LATER)) {
+    const r = readFont(readPng(join(SHOTS, file)), atlas!)
+    assert.equal(r.scale, 1, file)
+    const f = wrong(file, rowLines(r.cells))
+    const m = wrong(file, (await read(file, true)).lines)
+    const o = wrong(file, (await read(file, false)).lines)
+    t.diagnostic(`${file}: font ${String(f.wrong)}, font+OCR ${String(m.wrong)}, OCR ${String(o.wrong)} of ${String(f.total)}`)
+    assert.equal(f.wrong, 0, `${file}: ${JSON.stringify(rowLines(r.cells))}`)
+    assert.ok(m.wrong <= o.wrong, `${file}: font+OCR ${String(m.wrong)}, OCR ${String(o.wrong)}`)
+  }
+})
+
 // Wu's Fist was listed here as a window at UI scale 0.91 that the font fits nowhere. It is at 1x: its
 // widest cell misled the calibration, and with the next widest leading it reads exactly (2026-11-17).
 test('WU’S FIST READS AT 1x ONCE ITS WIDEST CELL NO LONGER DECIDES ALONE', { skip: NO_GDI }, () => {
@@ -209,7 +243,7 @@ test('A UI SCALE THE FONT DOES NOT FIT (THE MUMMY WINDOWS AT 1.24-1.30): NO CELL
 })
 
 /** Where the font reader changes the reading, and how; every other item fixture reads the same. */
-const CHANGED: Record<string, (ocr: ItemShot, font: ItemShot) => void> = {
+const CHANGED: Record<string, (ocr: ItemShot, font: ItemShot) => 'whole' | undefined> = {
   // OCR lost the space: `BlackLizard Scale`.
   'black-lizard-scale.png': (o, f) => {
     assert.equal(o.read.name, 'BlackLizard Scale')
@@ -219,6 +253,21 @@ const CHANGED: Record<string, (ocr: ItemShot, font: ItemShot) => void> = {
   'windstriker-ground.png': (o, f) => {
     assert.ok(o.read.checks?.some((c) => c.startsWith('DMG read as 920')))
     assert.ok(!f.read.checks?.some((c) => c.startsWith('DMG read as')), JSON.stringify(f.read.checks))
+  },
+  // OCR read `Wisdom: SI` (+51, which no +0 value gives at +8); the font reads 17, and the base 9.
+  // The rest of the two pages is the same once that one number is set right.
+  'bloodstar-pendant-8.png': (o, f) => {
+    assert.ok(o.read.statsblock.includes('WIS: +51'), o.read.statsblock)
+    assert.equal(f.read.statsblock, o.read.statsblock.replace('WIS: +51', 'WIS: +17'))
+    assert.equal(f.read.baseStatsblock, o.read.baseStatsblock?.replace('WIS: ?', 'WIS: +9'))
+    assert.deepEqual([f.read.name, f.read.lore, f.read.unread], [o.read.name, o.read.lore, o.read.unread])
+    assert.ok(f.read.baseStatsblock?.includes('STR: +9  WIS: +9  INT: +9  CHA: +9<br>'), f.read.baseStatsblock)
+    assert.deepEqual(f.read.checks, [
+      `This window is +8: its numbers are the upgraded item's, not the page's. "Use the +0 stats" takes back all but WT: 0.1, left as ? for you to fill.`,
+      'Merge progress 43/256 from the Tier bar.',
+      'WT 0.1 at +8: any of 0.1, 0.2, 0.3 at +0 gives it, so it is left as ? for you to fill.'
+    ])
+    return 'whole'
   },
   // OCR read `Altunable` and the flag check repaired it; the font reads Attunable.
   'earring-of-experimentation.png': (o, f) => {
@@ -232,7 +281,8 @@ const ITEM_FIXTURES = [
   'shrubbery-lore.png', 'sickly-maidens-hair-lore.png', 'petamorph-wand-werewolf-lore.png', 'petamorph-wand-werewolf.png', 'petamorph-wand-werewolf-lore-large.png',
   'earring-of-experimentation.png', 'earring-of-experimentation-lore.png', 'earring-of-experimentation-lore-wide.png', 'peerless-sapphire-lore.png',
   'peerless-sapphire-lore-cropped.png', 'wus-fist-of-mastery-10-augmented.png', 'petamorph-wand-mummy.png', 'petamorph-wand-mummy-lore.png',
-  'signet-ring-of-lord-everling.png', 'lizardman-mystic-scale.png', 'plea-to-freeport.png', 'plea-to-freeport-lore.png', 'solusek-petition.png', 'solusek-petition-lore.png'
+  'signet-ring-of-lord-everling.png', 'lizardman-mystic-scale.png', 'plea-to-freeport.png', 'plea-to-freeport-lore.png', 'solusek-petition.png', 'solusek-petition-lore.png',
+  'talisman-of-kejaar-kerrath-10-augmented.png', 'bloodstar-pendant-8.png'
 ]
 
 for (const file of ITEM_FIXTURES) {
@@ -241,8 +291,7 @@ for (const file of ITEM_FIXTURES) {
     const f = await read(file, true)
     const page = (s: ItemShot): unknown => ({ name: s.read.name, lore: s.read.lore, statsblock: s.read.statsblock, base: s.read.baseStatsblock, unread: s.read.unread, checks: s.read.checks })
     if (CHANGED[file] === undefined) assert.deepEqual(page(f), page(o))
-    else {
-      CHANGED[file](o, f)
+    else if (CHANGED[file](o, f) !== 'whole') {
       assert.deepEqual({ ...(page(f) as object), name: undefined, checks: undefined }, { ...(page(o) as object), name: undefined, checks: undefined })
     }
   })

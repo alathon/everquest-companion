@@ -343,6 +343,13 @@ const num = (s: string): number | undefined => {
 }
 
 /**
+ * THE GAME WINDOW'S DOTTED SAVE (`SV. Fire: +2`, `SV.Cold: +7`): some pages copy the window's own
+ * label. With no key for it the line fell through to a FLAG and the save was lost (New Sebilisian
+ * Bindings, owner report 2026-11-28; six committed pages). Read as the plain `SV FIRE` key.
+ */
+const SV_DOT = /\bSV\.\s*(?=[A-Za-z])/gi
+
+/**
  * Parse an EQ item stat block (wikitext `|statsblock` OR scraped page text) into the
  * fields the item window draws. Never throws; unknown text survives in `extras`.
  */
@@ -350,7 +357,7 @@ export function parseStatsBlock(raw: string): ItemStatBlock {
   const out: ItemStatBlock = { flags: [], stats: [], saves: [], effects: [], exaltationSlots: [], extras: [] }
   const lines = stripWikiMarkup(raw)
     .split('\n')
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+    .map((l) => l.replace(/[ \t]+/g, ' ').replace(SV_DOT, 'SV ').trim())
     .filter(Boolean)
 
   for (const line of lines) {

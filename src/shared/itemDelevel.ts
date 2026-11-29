@@ -17,7 +17,7 @@
 //   THE PROOF. The +0 block is scaled forward again (`scaleStatBlock`) at the state found and must give
 //   the window's numbers back; a number that does not is left to the player too.
 
-import { normalizeStatKey, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
+import { scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
 import { ITEM_MAX_TIER } from './itemStats'
 import { roundTripMisses } from './itemDelevelCheck'
 
@@ -85,10 +85,9 @@ const readsOf = (line: string): Read[] =>
     return rule === undefined ? [] : [{ key: m[1], num: m[2], pct: m[3], rule, tenths: upgradeStatClass(m[1]) === 'weight' }]
   })
 
-/** Whether the block earns the upgrade's synthetic SV VOID (two of the attributes and saves). */
+/** Whether the block earns the upgrade's synthetic SV VOID: the forward rule's own test (itemUpgrade.ts `voidTriggered`). */
 function earnsVoid(lines: readonly string[]): boolean {
-  const keys = new Set(lines.flatMap((l) => [...l.matchAll(PAIR)].map((m) => normalizeStatKey(m[1]))))
-  return ['STR', 'STA', 'INT', 'AGI', 'DEX', 'CHA', 'WIS', 'SV_FIRE', 'SV_COLD', 'SV_POISON', 'SV_MAGIC', 'SV_DISEASE'].filter((k) => keys.has(k)).length >= 2
+  return voidTriggered(lines.flatMap((l) => [...l.matchAll(PAIR)].map((m) => m[1])))
 }
 
 const ACCURACY = /(^|\s+)Accuracy: \+?([\d.]+)%/
@@ -182,8 +181,11 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   return { block: proven, exact: out.inexact.length === 0 && missed.length === 0, inexact: [...out.inexact, ...missed], notes }
 }
 
-/** The Tier bar beside Merge Item: `Tier 5  16/32` (OCR: `Tier5 16/32`, `Tier0 0/1`); at the cap `Tier: 10/10`. */
-const TIER_BAR = /\bTier\W{0,2}\s*(\d{1,2})\s+(\d{1,4})\s*\/\s*(\d{1,4})\b/i
+/**
+ * The Tier bar beside Merge Item: `Tier 5  16/32` (OCR: `Tier5 16/32`, `Tier0 0/1`, `lier8 43/256` from
+ * Bloodstar Pendant +8, 2026-11-28); at the cap `Tier: 10/10`. Its numbers must still fit the name's tier.
+ */
+const TIER_BAR = /\b[Tl]ier\W{0,2}\s*(\d{1,2})\s+(\d{1,4})\s*\/\s*(\d{1,4})\b/i
 
 /**
  * The merge progress the window's Tier bar shows, when its numbers hold together: its tier the name's,
