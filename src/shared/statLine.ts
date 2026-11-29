@@ -7,7 +7,7 @@
 // Kept generic on purpose: an Overview widget that wants a one-value read can take an id from here.
 
 /** Every stat the line can show, in the picker's order. */
-export const STAT_LINE_IDS = ['dps', 'xp', 'aa', 'eta', 'coin', 'motes', 'zone', 'buff', 'respawn'] as const
+export const STAT_LINE_IDS = ['dps', 'xp', 'aa', 'eta', 'coin', 'kills', 'motes', 'frags', 'zone', 'buff', 'respawn'] as const
 export type StatLineId = (typeof STAT_LINE_IDS)[number]
 
 /** What the line prints before each value: short, because the whole window is one line. */
@@ -17,7 +17,9 @@ export const STAT_LINE_SHORT: Readonly<Record<StatLineId, string>> = {
   aa: 'AA',
   eta: 'Next',
   coin: 'Coin',
+  kills: 'Kills',
   motes: 'Motes',
+  frags: 'Frags',
   zone: 'Zone',
   buff: 'Buff',
   respawn: 'Spawn'
@@ -30,7 +32,9 @@ export const STAT_LINE_LABEL: Readonly<Record<StatLineId, string>> = {
   aa: 'AA per hour',
   eta: 'Time to next level',
   coin: 'Platinum per hour',
+  kills: 'Kills per hour',
   motes: 'Motes per hour',
+  frags: 'Fragments of Potential per hour',
   zone: 'Current zone',
   buff: 'Next buff to run out',
   respawn: 'Next respawn here'

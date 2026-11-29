@@ -25,10 +25,9 @@ import { useOverlayCombat } from './useOverlayCombat'
 import { useSettledProgression, useSlowClock } from './XpOverlay'
 import { xpOverlayView } from './xpRows'
 import {
-  STAT_NONE,
   buffValue,
   dpsValue,
-  motesValue,
+  paceValues,
   respawnValue,
   xpValues,
   zoneValue,
@@ -43,19 +42,22 @@ const NO_EXTRA: readonly number[] = []
 const EMPTY_BUFFS: BuffsSnap = { active: [], stats: {} }
 const EMPTY_TIMERS: BuffTimersSnap = { holds: [], ends: [] }
 /** The stats read off the progression record. */
-const PROGRESS_IDS: readonly StatLineId[] = ['xp', 'aa', 'eta', 'coin', 'motes']
+const PROGRESS_IDS: readonly StatLineId[] = ['xp', 'aa', 'eta', 'coin', 'kills', 'motes', 'frags']
+/** The per-hour counts over the slice (`paceValues`). */
+const PACE_IDS: readonly StatLineId[] = ['kills', 'motes', 'frags']
 /** The XP overlay rows the line reads (its 'xp' row carries both the level and the AA pace). */
 const XP_ROWS: XpRowId[] = ['xp', 'eta', 'coin']
 
 /**
- * XP, AA, time to level, coin and motes: the XP overlay's own rows over the XP overlay's default
- * slice (this zone this session), on the app-wide basis and tier choice. The zone rides along: it
- * is the character module, which this hook reads anyway for the level.
+ * XP, AA, time to level and coin: the XP overlay's own rows; kills, motes and fragments per hour:
+ * counts over the same slice. All over the XP overlay's default slice (this zone this session), on
+ * the app-wide basis and tier choice. The zone rides along: it is the character module, which this
+ * hook reads anyway for the level.
  */
 function useProgressValues(ids: readonly StatLineId[]): Values {
   const progOn = PROGRESS_IDS.some((id) => ids.includes(id))
-  const lootOn = ids.includes('coin') || ids.includes('motes')
-  const motesOn = ids.includes('motes')
+  const lootOn = ids.includes('coin') || ids.includes('motes') || ids.includes('frags')
+  const paceOn = PACE_IDS.some((id) => ids.includes(id))
   const now = useSlowClock()
   const prog = useSettledProgression(useOverlayModule<ProgressionSnap>('progression', EMPTY_PROGRESSION, progOn), now)
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT, lootOn)
@@ -69,9 +71,9 @@ function useProgressValues(ids: readonly StatLineId[]): Values {
     const zone = zoneValue(who.zone)
     if (!progOn) return { zone }
     const view = xpOverlayView({ snap: attributeSales(prog, loot), loot, slice, visible: XP_ROWS, level: who.level, basis })
-    const motes = motesOn ? motesValue({ snap: prog, loot, slice, basis }) : STAT_NONE
-    return { zone, ...xpValues(view), motes }
-  }, [progOn, motesOn, prog, loot, slice, who.zone, who.level, basis])
+    const pace = paceOn ? paceValues({ snap: prog, loot, slice, basis }) : {}
+    return { zone, ...xpValues(view), ...pace }
+  }, [progOn, paceOn, prog, loot, slice, who.zone, who.level, basis])
 }
 
 /** Your DPS in the fight the meters show; no combat poll unless DPS is picked. */
