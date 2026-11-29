@@ -317,6 +317,9 @@ for (const step of ['journal', 'moved', 'backed-up', 'sealed']) {
     const held = moving !== undefined ? readFileSync(join(f.dir, moving), 'utf8') : ''
     const gz = readdirSync(f.dir).some((x) => x.endsWith('.log.gz'))
     assert.ok(live === LOG_TEXT || held === LOG_TEXT || gz, 'the lines are in the live log, the moved file, or a verified archive')
+    // The journal is written beside and renamed over: whatever is on disk parses, and no temp is left.
+    if (existsSync(join(f.dir, JOURNAL))) assert.notEqual(readJournal(f.dir), null, 'the journal on disk parses')
+    assert.deepEqual(readdirSync(f.dir).filter((x) => x.endsWith('.tmp')), [], 'no journal temp file is left')
 
     const done = await recoverRotation(f.dir, rotateDeps())
     if (step === 'journal') {
@@ -339,6 +342,41 @@ test('recovery: a process that died after the journal but before the move left t
   writeFileSync(join(f.dir, JOURNAL), JSON.stringify(j))
   assert.match((await recoverRotation(f.dir, rotateDeps())) ?? '', /nothing had changed/)
   assert.equal(readJournal(f.dir), null)
+  assert.equal(readFileSync(f.logPath, 'utf8'), LOG_TEXT)
+})
+
+test('rotate: a whole rotation leaves no journal temp file behind', async () => {
+  const f = fixture()
+  const r = await rotateLog(f.logPath, f.dir, await captured(f.logPath), rotateDeps())
+  assert.ok(r.ok, r.ok ? '' : r.reason)
+  assert.deepEqual(readdirSync(f.dir).filter((x) => x.startsWith(JOURNAL)), [])
+})
+
+test('recovery: a kill while the "moved" journal was written still finishes the moved log, and the torn temp goes', async () => {
+  // What such a kill leaves since the journal is written beside: the "moving" journal whole, the
+  // log already at <id>.moving, and a torn temp file beside the journal.
+  const f = fixture()
+  const s = await captured(f.logPath)
+  const crashing = rotateDeps({
+    crashAfter: (at) => {
+      if (at === 'moved') throw new Error('simulated crash')
+    }
+  })
+  await rotateLog(f.logPath, f.dir, s, crashing).catch(() => null)
+  const j = readJournal(f.dir)
+  assert.ok(j !== null)
+  writeFileSync(join(f.dir, JOURNAL), JSON.stringify({ ...j, step: 'moving' }))
+  writeFileSync(join(f.dir, `${JOURNAL}.tmp`), '{"v":1,"logPath":"C:')
+  assert.match((await recoverRotation(f.dir, rotateDeps())) ?? '', /finished/)
+  assert.equal(archiveBytes(f.dir).toString(), LOG_TEXT)
+  assert.deepEqual(readdirSync(f.dir).filter((x) => x.startsWith(JOURNAL) || x.endsWith('.moving')), [])
+})
+
+test('recovery: a torn journal temp with no journal is removed and changes nothing', async () => {
+  const f = fixture()
+  writeFileSync(join(f.dir, `${JOURNAL}.tmp`), '{"v":1,')
+  assert.equal(await recoverRotation(f.dir, rotateDeps()), null)
+  assert.deepEqual(readdirSync(f.dir), [])
   assert.equal(readFileSync(f.logPath, 'utf8'), LOG_TEXT)
 })
 

@@ -77,8 +77,18 @@ export interface RotateDeps {
 
 export type RotateResult = { ok: true; segment: Segment } | { ok: false; reason: string; logTouched: boolean }
 
+/** Where a journal is written before it is renamed over the last one. */
+const JOURNAL_TMP = `${JOURNAL}.tmp`
+
+// Beside the journal, then renamed over it (as userSounds.ts writes its manifest): a kill mid-write
+// leaves the previous journal whole, never a torn one. A torn `moved` journal read as no journal,
+// and the log the step before had renamed to `<id>.moving` was then left there with nothing to
+// finish or put it back. A temp file such a kill leaves is never needed: the journal it would
+// have replaced names a state the recovery handles, and the recovery removes it.
 function writeJournal(dir: string, j: Journal): void {
-  writeFileSync(join(dir, JOURNAL), JSON.stringify(j))
+  const tmp = join(dir, JOURNAL_TMP)
+  writeFileSync(tmp, JSON.stringify(j))
+  renameSync(tmp, join(dir, JOURNAL))
 }
 
 export function readJournal(dir: string): Journal | null {
@@ -92,6 +102,7 @@ export function readJournal(dir: string): Journal | null {
 
 function clearJournal(dir: string): void {
   rmSync(join(dir, JOURNAL), { force: true })
+  rmSync(join(dir, JOURNAL_TMP), { force: true })
 }
 
 /** Create an empty file at `path` unless one is there. Never truncates what the game made. */
@@ -197,6 +208,7 @@ export async function rotateLog(logPath: string, dir: string, captured: Segment,
  * no journal.
  */
 export async function recoverRotation(dir: string, deps: RotateDeps): Promise<string | null> {
+  rmSync(join(dir, JOURNAL_TMP), { force: true })
   const j = readJournal(dir)
   if (j === null) return null
   if (j.step === 'moving' && !existsSync(j.movedPath)) {
