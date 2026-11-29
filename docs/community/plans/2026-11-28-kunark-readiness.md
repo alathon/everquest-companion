@@ -1,7 +1,9 @@
 # Rulers of Kunark readiness (plan, 2026-11-28)
 
-Status: plan only, nothing built. Asked by the owner on 2026-11-28: what to fix, add, remove,
-enhance or change because of the game changes since October and the Kunark expansion.
+Status: plan, with item 7 (era flip by date, Preferences > Expansions) and item 10 (Firiona Vie)
+built on branch `expansions-era` (2026-11-28, not merged, not seen on screen). The owner's answers
+to Q1-Q6 are under "Questions for the owner". Asked by the owner on 2026-11-28: what to fix, add,
+remove, enhance or change because of the game changes since October and the Kunark expansion.
 
 - Sources, word for word and per page: [2026-11-28-kunark/sources.md](2026-11-28-kunark/sources.md)
   (owner's pastes, rulers-of-kunark, Artes, Producer's Letter, Nektropos news, patch notes 10-13
@@ -11,6 +13,8 @@ enhance or change because of the game changes since October and the Kunark expan
 
 ## Dates
 
+- 2026-07-28 EQ Legends launch, the base game (pre-order beta 2026-07-01 to 07-21; massivelyop.com
+  2026-07-30 and eqlwiki Patch_Notes). `EQL_LAUNCH`, `src/shared/expansions.ts`.
 - 2026-10-22 Nektropos Castle, Lake Nerius, Ayr'Haeth (Half Dark Elf), race levels.
 - 2026-11-10 reincarnation early access (Premium/Deluxe), Fragment Motes, DDD 2-tick blocker,
   disciplines upgradable with motes.
@@ -24,7 +28,8 @@ enhance or change because of the game changes since October and the Kunark expan
   midnight). It drives only `maxCharacterLevel()` (BIS sheet clamp 50/55) and the reincarnation
   raise (+10/+11, `src/shared/reincarnationCap.ts:39`).
 - An era line: `CURRENT_ERA = 'classic'` `src/shared/planner/era.ts:125`, flipped by hand
-  ("WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE"). It does not follow the date.
+  ("WHEN KUNARK LAUNCHES, FLIP THIS ONE LINE"). It does not follow the date. Replaced on branch
+  `expansions-era` by `currentEra()` (item 7).
 - Everything else is fixed at 50 / +10 / one pet. Those are what break on Dec 8.
 
 ## P0: wrong already, fix now (pre-Kunark patches)
@@ -72,21 +77,64 @@ the same until launch and changes over by itself.
    - the tier bands `'lvl 36-50'` / `'lvl 51+'` in `src/shared/planner/tierWeights.ts:140`
    - `moteGradeCap = min(10, floor(level/5))` `src/shared/zoneAdvice.ts:241`: is grade 11 a
      thing at 55? Unknown; leave it clamped until the log shows one.
-7. **Change: the era flip follows the date** (owner to decide; Q1).
-   - `CURRENT_ERA` is set from `KUNARK_LAUNCH`, not by hand.
-   - `PAGE_ERA` (`era.ts:394`) is updated when the wiki moves `kunark`/`chardok` to in.
-   - `TAG_ERA` gets rows for any new banner token (e.g. "Rulers of Kunark"). An unknown token
-     falls to **out** (`era.ts:450`), so without a row those pages stay hidden.
-   - Mob `outOfEra` is baked at data build (`scripts/sources/mobPage.ts:201`). It needs a
-     re-derive or delta after the flip, or it must become a runtime check.
-   - **Fix the wiki banner the app writes.** `src/shared/gapQuestPage.ts:223` and
-     `src/shared/wikiPage.ts:61` stamp `{{<CURRENT_ERA> Era}}`. After the flip a classic quest
-     page would be stamped Kunark. Use the page's own era.
-   - Epics: the `Epics`/`EpicQuests` tags map to kunark (`era.ts:306,343`), so they come into era
-     at the flip. The FAQ says epics ship at launch, so that is correct. The quests are
-     reworked, so their old wiki text may be stale.
-   - The test pin `tests/plannerEra.test.mts:184` (`CURRENT_ERA === 'classic'`) becomes
-     date-aware.
+7. **Change: the era flip follows the date.** BUILT on branch `expansions-era` (2026-11-28; the
+   owner's Q1 answer, word for word in `requirements/expansions-era.md`). Not merged, not seen on
+   screen.
+   - Built:
+     - One registry, `src/shared/expansions.ts`: Base game (Classic, `EQL_LAUNCH` 2026-07-28),
+       Nektropos Castle (2026-10-22; Lake Nerius, Nektropos Castle, Nektropos Undercrofts), Rulers of
+       Kunark (`KUNARK_LAUNCH`, the same constant the level cap reads: one date), Scars of Velious
+       (no date, so never in play and not listed).
+     - `CURRENT_ERA` is gone. `currentEra()` (`src/shared/eraScope.ts`, re-exported by `era.ts`) is
+       the latest ladder era (classic -> kunark -> velious) that is released and not unticked. Still
+       ONE ordered value, so every rank comparison is unchanged. Unticking a ladder step also leaves
+       out the later ones.
+     - Nektropos Castle is side content, not a ladder step: unticked, its zones count as resolved and
+       out of era (`era.ts zoneLeftOut`, read by `eraVerdictAt`, `plannerFarm`, `zoneAdvice`,
+       `zoneTravel`). Ticked, nothing changes (its zones still state no era).
+     - `metVersion()`/`eraVersion()` move with the scope (a prefs change, or the clock crossing a
+       release date), so every era cache and memo recomputes; a running app flips at midnight.
+     - Preferences > Expansions (GAME group, after Loot to the wiki): a checkbox per dated release,
+       "Include in current era", with its date. Stored in settings (`expansions`, no migration),
+       applied in main at boot (`main/storeExpansions.ts`) and pushed to every window
+       (`IPC.onExpansions`); the main window feeds it from `MetInLogFeed` (`lib/useMetInLog.ts`).
+     - Mob `outOfEra` stays baked at data build, now against the fixed `DATA_BUILD_ERA = 'classic'`
+       (scripts never read the clock or a preference). At runtime `mobOutOfEra` lifts the flag when
+       the row's own banner no longer overrules `currentEra()`. One direction only: the banner never
+       flags a row the build left in. Measured 2026-11-28: all 2,951 flagged mobs carry `eraTag`, and
+       the banner rule at classic reproduces every flag (0 of 8,164 differ).
+     - Wiki banners the app writes use the page's own era: `pageEra(zones)` in `era.ts`, the
+       earliest era the ZONE TABLE gives the page's zones (side content by its banner era, Classic),
+       never the log; no zone (a spell page) falls back to `currentEra()`. Item pages read drop,
+       forage and vendor zones; mob and merchant pages their zones; quest drafts the start zone.
+     - Unit tests stand on 2026-11-28 by default (`TEST_DAY`, only under node's test runner and not
+       in Electron; the `wikiLedger.ts` precedent), so the suite does not turn red by itself on
+       Dec 8. The flip, an unticked expansion, Nektropos, routing and banners are pinned in
+       `tests/expansionsEra.test.mts`; the old pin in `tests/plannerEra.test.mts` reads
+       `currentEra()`.
+   - Defaults taken (owner to confirm):
+     - The base game cannot be unticked (checkbox shown, disabled, on).
+     - Velious is not listed (no release date).
+     - The log still outranks an untick (owner ruling 2026-10-17): a zone, mob or item the player's
+       own log met stays in era even when its expansion is unticked.
+     - The ladder stays one ordered value: a later step cannot be in while an earlier one is out.
+   - Left:
+     - `TAG_ERA` (`era.ts`) needs a row for any new banner token the wiki adds (e.g. "Rulers of
+       Kunark"): an unknown token names no era and falls to **out** for good. `PAGE_ERA` still says
+       `kunark`/`chardok` out; that does not hide Kunark pages after the flip (`eraBadgeOverrides`
+       lets a token whose named era is in play through), but mirror the wiki when it moves them.
+       Both need the post-launch delta.
+     - Main's boot-time joins (`main/data/spellEra.ts` spell marks, `main/planner/eraDerive.ts` gear
+       index layer 3) read `currentEra()` when built: a tick/untick or the midnight flip reaches them
+       on the next app start. Rebuild them on a scope change if that matters.
+     - Overlay windows (separate preload) do not receive the prefs; they follow the date only. The
+       zone loot pack is built in main, so it follows the prefs.
+     - Quests carry no zone in the era rule, so unticking Nektropos does not hide Nektropos quests
+       (their banner is Classic).
+     - e2e runs on the real clock: from 2026-12-08 an e2e spec that assumes classic may change.
+     - Epics: `Epics`/`EpicQuests` map to kunark in `TAG_ERA`, so they come into era with Kunark
+       (the FAQ says epics ship at launch). The quests are reworked, so their old wiki text may be
+       stale.
 8. **Change: the Dungeon Crawler's token zone list follows the date.** Needed only if item 13 is
    built.
 9. **Change: +11 on items, date-switched.**
@@ -104,8 +152,10 @@ the same until launch and changes over by itself.
      "+10" text is in `voidMotePrefs.ts`.
    - `itemUpgrade.ts:280` weight formula stays non-negative at +11 (goes negative from +12;
      clamped).
-10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). Keep the zone row
-    for old logs, and stop routing through it after the flip (`src/shared/zoneTravel.ts:55`).
+10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). BUILT on branch
+    `expansions-era`: the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
+    (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's
+    Terrorfields has no zone row yet (item 22: short name from the log or the map files).
 11. **Release before Dec 8** so players have the switches (owner's word only, RULES 10).
 
 ## P2: new features worth adding (owner picks; Q2-Q4)
@@ -142,8 +192,12 @@ the same until launch and changes over by itself.
       the party's highest).
     - Revisit `MOTE_RULES`/`SUPPLY` in `voidMotes.ts`/`itemSupply.ts` and the ranking plan
       (`2026-11-19-void-mote-ranking.md`). Zone advice could favour higher-con mobs for fragments.
-16. **Add (maybe): a Collections checklist**, like `src/shared/outputs/achievementBook.ts`. Only
-    if `/outputfile` or the log exposes collection pages. Wait for the game.
+16. **Add: a Collections view** (the owner's Q4 answer; the request word for word in
+    `requirements/collections.md`). Lists of collections; click one to see its items; hover an item
+    for the item card; each item marked In collection / Wearing / In bag / In bank / On pet /
+    Missing, so a player sees what they own but forgot to slot. The owned-where marks can reuse
+    `/outputfile inventory` (the BIS and Gaps "owned" checks). Waits on how the game exposes
+    collections after 2026-12-08 (`/outputfile`, the log, or neither).
 
 ## P3: needs the owner's log after Dec 8 first (don't guess the text)
 
@@ -189,7 +243,9 @@ the same until launch and changes over by itself.
     - Chardok and Karnor's Castle are now raids. Tomar's Terrorfields is new.
     - Missing today: Veksar, Chardok B, `oldkaesoraa` (`zones.ts:464`).
     - Lake Nerius, Nektropos and New Sebilis have no era, so routing never goes through them
-      (`zoneTravel.ts:55`). Decide whether to give them one.
+      (`zoneTravel.ts:55`). Decide whether to give them one. (Nektropos Castle's three zones now
+      belong to the Nektropos Castle release in `shared/expansions.ts`; that only decides whether
+      an unticked release puts them out, and gives them no era.)
     - Short names come from the log's zone lines and the game's map files, not guesses.
 23. **Add: the Kunark raid roster.**
     - `scripts/scrape-bosses.ts:48` is "Classic-only". Add Karnor's Castle (Lady-Regent
@@ -217,14 +273,37 @@ the same until launch and changes over by itself.
 
 ## Questions for the owner
 
+Answered by the owner on 2026-11-28 (quoted word for word).
+
 - Q1. Flip the era by the date (Dec 8 local midnight) in a build shipped before launch, or by
   hand in a release after launch?
+  - Answer: "Lets flip it automatically on Dec 8, but put a section somewhere in prefernces where
+    they can have checkbox to include expansions like base, nektroplos castle, kunark, etc with the
+    dates they were released. So they can turn them off themselves to not include them in the
+    current era". Built on branch `expansions-era` (item 7, with item 10).
 - Q2. Build the reincarnation token tracker (DC 5-of-8 and VTP 3-per-week)? Overview card,
   Leveling panel, or both?
+  - Answer: "hmm, part of the leveling guide that one other agent is working on i suspect". The
+    token tracker (item 13) goes with the leveling guide work, not this plan.
 - Q3. Bazaar tab after the Auction House: keep, rename, or rework once we see the AH's log lines?
+  - Answer: "we'll need to rework it, it may become obsolete, but we can investigate at that time".
+    The Bazaar is reworked after launch, once the Auction House log lines are seen (item 20).
 - Q4. A Collections checklist if the game exposes the pages?
+  - Answer: "i think it should be more likle a fancy gui showing the collections they have maybe in
+    lists and when they click it shows the items in the collection they can hover over them to see,
+    and it indicate things like "in bank" or "in bag" or wearing or on pet or "in collection" so they
+    know if they havve it or not and if they forgot to put it into the collection or not." Item 16
+    now says so; the request is in `requirements/collections.md`.
 - Q5. After Dec 8, can the owner capture log samples of: 2-3 pets (summon, command one, buff,
   zone), an Arte activation, a +11 item and spell link, an AH sale/purchase/parcel, an
   auto-collected loot, a Kunark crawl completion?
+  - Answer: "yes ill be doing all that when it goes live". The owner captures the samples after
+    Dec 8 (P3 waits on them).
 - Q6. Should the app also read those new outputs for players (the token task, AH sales,
   collections), not only use them as test data?
+  - Answer: "we won't know until it goes live unforutentely unless you have found information
+    leaked online somewhere". A search on 2026-11-28 found nothing leaked about Auction House,
+    Collections, Artes or multi-pet log text. Revisit at launch.
+- Q7 (new, from item 7's defaults taken): may the base game be unticked (now locked on)? Should an
+  untick beat the player's own log (now the log wins)? Should Velious be listed, disabled, before
+  it has a date (now hidden)?
