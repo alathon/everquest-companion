@@ -14,10 +14,11 @@ import {
   type CrawlRow,
   type TokenZone
 } from '@shared/levelingGuide'
+import { isHiddenZone } from '@shared/levelingGuideZones'
 
 const NUM = { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const
 
-function TokenRow({ z, timed }: { z: TokenZone; timed: boolean }): JSX.Element {
+function TokenRow({ z, timed, hidden }: { z: TokenZone; timed: boolean; hidden: boolean }): JSX.Element {
   const tier = z.fastest !== null && z.fastest.version !== z.zone ? zoneKind(z.fastest.version) : null
   return (
     <TableRow data-testid="guide-token-zone" sx={z.pick ? { '& td': { color: 'primary.main', fontWeight: 600 } } : undefined}>
@@ -33,16 +34,29 @@ function TokenRow({ z, timed }: { z: TokenZone; timed: boolean }): JSX.Element {
         <>
           <TableCell sx={NUM}>{z.runs || '-'}</TableCell>
           <TableCell sx={NUM}>{z.fastest ? `${String(Math.round(z.fastest.minutes))} min` : 'not run'}</TableCell>
-          <TableCell>{z.pick ? '★' : ''}</TableCell>
+          <TableCell>{z.pick ? '★' : hidden ? 'hidden' : ''}</TableCell>
         </>
       )}
     </TableRow>
   )
 }
 
-export default function GuideTokenCard({ dc }: { dc: readonly CrawlRow[] }): JSX.Element {
-  const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc), [dc])
+/** Whose crawls: the player's (read from Reward Chest loot) or the developer's. */
+const WHO = { mine: { runs: 'Your runs', who: 'You', whose: 'your' }, dev: { runs: "Developer's runs", who: 'The developer', whose: "the developer's" } }
+
+export default function GuideTokenCard({
+  dc,
+  mine,
+  hidden
+}: {
+  dc: readonly CrawlRow[]
+  mine: boolean
+  hidden: readonly string[]
+}): JSX.Element {
+  const isHidden = (zone: string): boolean => isHiddenZone(zone, hidden)
+  const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden)), [dc, hidden])
   const timed = dc.length > 0
+  const w = mine ? WHO.mine : WHO.dev
   return (
     <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }} data-testid="guide-token-card">
       <Box>
@@ -63,7 +77,7 @@ export default function GuideTokenCard({ dc }: { dc: readonly CrawlRow[] }): JSX
               <TableCell>Zone</TableCell>
               {timed && (
                 <>
-                  <TableCell sx={NUM}>Developer&apos;s runs</TableCell>
+                  <TableCell sx={NUM}>{w.runs}</TableCell>
                   <TableCell sx={NUM}>Fastest average</TableCell>
                   <TableCell>Fastest {TOKEN_CRAWLS}</TableCell>
                 </>
@@ -72,21 +86,28 @@ export default function GuideTokenCard({ dc }: { dc: readonly CrawlRow[] }): JSX
           </TableHead>
           <TableBody>
             {zones.map((z) => (
-              <TokenRow key={z.zone} z={z} timed={timed} />
+              <TokenRow key={z.zone} z={z} timed={timed} hidden={isHidden(z.zone)} />
             ))}
           </TableBody>
         </Table>
       </Box>
-      {timed && (
+      {timed ? (
         <Typography variant="body2">
           {hoursPerToken === null ? (
-            `The developer ran ${String(zonesRun)} of these zones; a token needs ${String(TOKEN_CRAWLS)}.`
+            `${w.who} ran ${String(zonesRun)} of these zones; a token needs ${String(TOKEN_CRAWLS)}.`
           ) : (
             <>
-              <Box component="b">About {formatGuideHours(hoursPerToken)} per token</Box> from the developer&apos;s fastest{' '}
-              {TOKEN_CRAWLS} zones. Run time is from entering the crawl to its reward line.
+              <Box component="b">About {formatGuideHours(hoursPerToken)} per token</Box> from {w.whose} fastest {TOKEN_CRAWLS}{' '}
+              zones.
             </>
-          )}
+          )}{' '}
+          {mine
+            ? 'A run is read from its Reward Chest loot, timed from entering the zone.'
+            : 'Run time is from entering the crawl to its reward line.'}
+        </Typography>
+      ) : (
+        <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+          Your log shows no Dungeon Crawl yet (a run is read from its Reward Chest loot).
         </Typography>
       )}
     </Paper>

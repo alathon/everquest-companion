@@ -4,24 +4,33 @@
 //
 // TWO SOURCES, ONE SET OF VIEWS (Part B1): the player's own log (`useLogGuide`) or the developer's
 // route (`devRoute.ts`, final rates only). Both are the same row shapes, so every view below runs
-// over either. "Auto" is the log when it has something to rank, else the developer's. Every number
-// and ranking is shared/levelingGuide.ts's; this file owns the settings.
+// over either. "Auto" is the log when it has something to rank, else the developer's.
+//
+// THE ZONE FILTERS (Part B2) work on the rows before any view: hidden zones, the wishlist filter
+// and merged versions (shared/levelingGuideZones.ts), so the heatmap, the route and the ranked list
+// agree. Every number and ranking is shared code; this file owns the settings.
 
 import { useMemo, type JSX } from 'react'
 import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
+import { filterGuideData, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
+import type { Reincarnated } from '@shared/levelingGuideClimbs'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
 import GuideFilters from './GuideFilters'
+import GuideZoneBar from './GuideZoneBar'
+import GuideNextClimb from './GuideNextClimb'
 import GuideRoute from './GuideRoute'
 import GuideHeatmap from './GuideHeatmap'
 import GuideRangeDetail from './GuideRangeDetail'
 import GuideTokenCard from './GuideTokenCard'
+import GuideClimbs from './GuideClimbs'
 import { DEV_ROUTE } from './devRoute'
 import { shadePick } from './guideColors'
 import { useGuidePrefs } from './useGuidePrefs'
 import { useLogGuide } from './useLogGuide'
+import { useGuideWishes } from './useGuideWishes'
 import { formatDate } from '../../../lib/formatDate'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
@@ -32,8 +41,20 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
 
 type SetPrefs = (patch: Partial<GuidePrefs>) => void
 
-function GuideTables({ data, prefs, set, mine }: { data: GuideData; prefs: GuidePrefs; set: SetPrefs; mine: boolean }): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels } = prefs
+interface TablesProps {
+  /** the source's rows, unfiltered */
+  source: GuideData
+  prefs: GuidePrefs
+  set: SetPrefs
+  mine: boolean
+  wishes: WishIndex
+  reincarnated: Reincarnated
+}
+
+function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
+  const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge } = prefs
+  const names = useMemo(() => guideZoneNames(source), [source])
+  const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
   const table = useMemo(
     () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels }),
     [data, view, pick, by, kept, minMinutes, minLevels]
@@ -41,9 +62,6 @@ function GuideTables({ data, prefs, set, mine }: { data: GuideData; prefs: Guide
   const col = pickColumn(table, prefs.col)
   const subtitle =
     view === 'gold' && kept ? `${SUBTITLE.gold.slice(0, -1)}, and loot kept valued at a best-faction vendor.` : SUBTITLE[view]
-  const select = (next: string): void => {
-    set({ col: next })
-  }
   return (
     <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 2, minWidth: 0 }} data-testid="guide-tables">
       <Stack spacing={0.25}>
@@ -57,8 +75,23 @@ function GuideTables({ data, prefs, set, mine }: { data: GuideData; prefs: Guide
       </Stack>
       <GuideControls prefs={prefs} set={set} />
       <GuideFilters prefs={prefs} set={set} mine={mine} />
+      {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
+      <GuideZoneBar names={names} prefs={prefs} set={set} />
       {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} />}
-      <GuideHeatmap table={table} view={view} pick={shadePick(view, pick)} sel={col} onSelect={select} />
+      <GuideHeatmap
+        table={table}
+        view={view}
+        pick={shadePick(view, pick)}
+        sel={col}
+        onSelect={(next) => {
+          set({ col: next })
+        }}
+        merged={merge}
+        wishesFor={(zone) => wishesFor(zone, wishes)}
+        onHide={(zone) => {
+          if (!hidden.includes(zone)) set({ hidden: [...hidden, zone] })
+        }}
+      />
       {col !== null && <GuideRangeDetail table={table} view={view} col={col} />}
     </Paper>
   )
@@ -84,8 +117,9 @@ function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Elemen
 
 export default function LevelingGuide(): JSX.Element {
   const [prefs, set] = useGuidePrefs()
-  const log = useLogGuide(prefs.rate)
-  const hasLog = guideLogHasData(log)
+  const own = useLogGuide(prefs)
+  const wishes = useGuideWishes()
+  const hasLog = guideLogHasData(own.log)
   const mine = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
   return (
     <Stack spacing={2} data-testid="leveling-guide">
@@ -108,15 +142,23 @@ export default function LevelingGuide(): JSX.Element {
             Developer&apos;s route
           </ToggleButton>
         </ToggleButtonGroup>
-        <SourceNote mine={mine} log={log} />
+        <SourceNote mine={mine} log={own.log} />
         {mine && !hasLog && (
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
             Nothing to rank yet: play a while with the log on, or look at the developer&apos;s route.
           </Typography>
         )}
       </Paper>
-      <GuideTables data={mine ? log.data : DEV_ROUTE} prefs={prefs} set={set} mine={mine} />
-      <GuideTokenCard dc={DEV_ROUTE.dc} />
+      <GuideTables
+        source={mine ? own.log.data : DEV_ROUTE}
+        prefs={prefs}
+        set={set}
+        mine={mine}
+        wishes={wishes}
+        reincarnated={own.reincarnated}
+      />
+      <GuideTokenCard dc={mine ? own.crawls : DEV_ROUTE.dc} mine={mine} hidden={prefs.hidden} />
+      {mine && <GuideClimbs climbs={own.climbs} ranks={prefs.climbRanks} set={set} />}
     </Stack>
   )
 }

@@ -235,3 +235,17 @@ test('reincarnations before an instant: the stated rank counts ones older than t
   assert.equal(reincarnationsBefore([])(5), 0)
   assert.equal(reincarnationsBefore([{ ts: 10, rank: null }])(5), 0)
 })
+
+test('a climb penalty edit replaces the rule for that climb; the next-climb rate divides by its multiplier', () => {
+  const spends: AASpendEvent[] = [
+    { ts: T0 - 10 * MIN, ability: 'Race Reincarnation: Iksar', cost: 0 },
+    { ts: T0 - 10 * MIN, ability: 'Class Reincarnation: Warrior 2', cost: 0, rank: 2 }
+  ]
+  const snap = snapOf({ samples: every2(2, 60, 2), zones: [['A', -100, 200]] })
+  const dings = [ding(-5, 2), ding(0, 3), ding(60, 4)]
+  const lv = (p: Partial<GuideLogInput>): number => guideFromLog(input({ snap, dings, spends, ...p })).data.levels.find((r) => r[1] === 4)?.[3] ?? 0
+  assert.ok(Math.abs(lv({}) - 1.2) < 1e-9) // rank 2 stated: x1.2
+  assert.ok(Math.abs(lv({ climbRanks: { [String(T0 - 10 * MIN)]: 0 } }) - 1) < 1e-9)
+  assert.ok(Math.abs(lv({ rate: 'next', nextClimb: 1.2 }) - 1) < 1e-9)
+  assert.ok(Math.abs(lv({ rate: 'base', nextClimb: 1.2 }) - 1.2) < 1e-9) // only 'next' divides
+})

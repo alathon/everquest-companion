@@ -10,30 +10,17 @@ import {
   formatGuideHours,
   formatGuideRate,
   guideUnit,
-  zoneKind,
   type GuideCell,
   type GuidePick,
   type GuideTable,
   type GuideView
 } from '@shared/levelingGuide'
 import { bestFill, bestGlow, cellShade, INK_ON_FILL } from './guideColors'
+import GuideZoneHead, { ZONE_SX } from './GuideZoneHead'
+import type { WishDrop } from '@shared/levelingGuideZones'
 
 export const colLabel = (col: string): string => (col === AT_CAP ? 'At 50' : col)
 
-const ZONE_SX = {
-  position: 'sticky',
-  left: 0,
-  zIndex: 3,
-  bgcolor: 'background.paper',
-  border: 0,
-  py: 0.5,
-  px: 1,
-  whiteSpace: 'nowrap',
-  minWidth: 190,
-  maxWidth: 300,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis'
-} as const
 
 interface HeatProps {
   table: GuideTable
@@ -42,6 +29,10 @@ interface HeatProps {
   pick: GuidePick
   sel: string | null
   onSelect: (col: string) => void
+  /** versions merged: no difficulty tags */
+  merged: boolean
+  wishesFor: (zone: string) => readonly WishDrop[]
+  onHide: (zone: string) => void
 }
 
 function cellTitle(c: GuideCell, view: GuideView): string {
@@ -107,22 +98,6 @@ function HeatCell({ cell, best, view, pick, onSelect }: CellProps): JSX.Element 
   )
 }
 
-function ZoneHead({ zone, winner }: { zone: string; winner: boolean }): JSX.Element {
-  return (
-    <TableCell component="th" scope="row" sx={ZONE_SX} title={zone}>
-      <Box
-        component="span"
-        sx={{ fontSize: 10, fontWeight: 700, color: 'text.secondary', border: 1, borderColor: 'divider', borderRadius: 0.5, px: 0.5, mr: 0.75 }}
-      >
-        {zoneKind(zone)}
-      </Box>
-      <Box component="span" sx={winner ? { color: 'primary.main', fontWeight: 700 } : { fontWeight: 500 }}>
-        {zone}
-      </Box>
-    </TableCell>
-  )
-}
-
 export default function GuideHeatmap(props: HeatProps): JSX.Element {
   const { table, sel, onSelect } = props
   const byKey = useMemo(() => new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c])), [table])
@@ -160,7 +135,13 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
           <TableBody>
             {table.zones.map((zone) => (
               <TableRow key={zone}>
-                <ZoneHead zone={zone} winner={table.winners.has(zone)} />
+                <GuideZoneHead
+                  zone={zone}
+                  winner={table.winners.has(zone)}
+                  merged={props.merged}
+                  wishes={props.wishesFor(zone)}
+                  onHide={props.onHide}
+                />
                 {table.columns.map((col) => (
                   <HeatCell
                     key={col}

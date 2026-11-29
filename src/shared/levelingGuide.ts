@@ -425,19 +425,26 @@ export interface TokenZone {
   pick: boolean
 }
 
-export function tokenZones(dc: readonly CrawlRow[]): { zones: TokenZone[]; zonesRun: number; hoursPerToken: number | null } {
+/** A crawl zone's name without its difficulty and its Solo / Group instance mark. */
+const crawlBase = (zone: string): string => baseZoneName(zone).replace(/ - (?:Solo|Group)$/, '')
+
+/** The eight zones with the runs; a `hidden` zone is listed but never one of the fastest five. */
+export function tokenZones(
+  dc: readonly CrawlRow[],
+  hidden: (zone: string) => boolean = () => false
+): { zones: TokenZone[]; zonesRun: number; hoursPerToken: number | null } {
   const rows = TOKEN_CRAWL_ZONES.map((zone): TokenZone => {
     let fastest: TokenZone['fastest'] = null
     let runs = 0
     for (const [version, r, minutes] of dc) {
-      if (baseZoneName(version) !== zone || r < 1) continue
+      if (crawlBase(version) !== zone || r < 1) continue
       runs += r
       if (!fastest || minutes < fastest.minutes) fastest = { version, minutes }
     }
     return { zone, runs, fastest, pick: false }
   })
   const run = rows.filter((r) => r.fastest).sort((a, b) => (a.fastest?.minutes ?? 0) - (b.fastest?.minutes ?? 0))
-  const five = run.slice(0, TOKEN_CRAWLS)
+  const five = run.filter((r) => !hidden(r.zone)).slice(0, TOKEN_CRAWLS)
   for (const r of five) r.pick = true
   const minutes = five.reduce((sum, r) => sum + (r.fastest?.minutes ?? 0), 0)
   return {
@@ -468,8 +475,16 @@ export function formatGuideHours(hours: number): string {
 export type GuideSource = 'auto' | 'log' | 'dev'
 export const GUIDE_SOURCES: readonly GuideSource[] = ['auto', 'log', 'dev']
 /** Levels/hr at base rate (reincarnation penalty and XP events divided out) or as recorded. */
-export type LevelRate = 'base' | 'raw'
-export const LEVEL_RATES: readonly LevelRate[] = ['base', 'raw']
+/** Levels/hr at base rate (reincarnation penalty and XP events divided out), as recorded, or as the
+ *  player's next climb would level (base / that climb's penalty). */
+export type LevelRate = 'base' | 'raw' | 'next'
+export const LEVEL_RATES: readonly LevelRate[] = ['base', 'raw', 'next']
+
+/** The next climb's race and three classes, as the reincarnation lines name them. */
+export interface NextClimb {
+  race: string
+  classes: [string, string, string]
+}
 
 export interface GuidePrefs {
   view: GuideView
@@ -481,6 +496,13 @@ export interface GuidePrefs {
   minMinutes: number
   minLevels: number
   col: string | null
+  /** zones hidden: a printed name, or a base name for all its versions */
+  hidden: string[]
+  wishOnly: boolean
+  merge: boolean
+  /** per climb (`climbKey`), the reincarnations its penalty counts: an edit of the default */
+  climbRanks: Record<string, number>
+  next: NextClimb
 }
 
 export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
@@ -492,7 +514,32 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   rate: 'base',
   minMinutes: 5,
   minLevels: MIN_LEVELS,
-  col: null
+  col: null,
+  hidden: [],
+  wishOnly: false,
+  merge: false,
+  climbRanks: {},
+  next: { race: '', classes: ['', '', ''] }
+}
+
+/** Reincarnations a penalty may count: +300% is the cap. */
+export const MAX_CLIMB_RANK = 30
+
+const str = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 80) : '')
+
+function readRanks(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (v === null || typeof v !== 'object') return out
+  for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= MAX_CLIMB_RANK) out[k.slice(0, 32)] = n
+  }
+  return out
+}
+
+function readNext(v: unknown): NextClimb {
+  const o = (v !== null && typeof v === 'object' ? v : {}) as Record<string, unknown>
+  const c = Array.isArray(o.classes) ? (o.classes as unknown[]) : []
+  return { race: str(o.race), classes: [str(c[0]), str(c[1]), str(c[2])] }
 }
 
 function oneOf<T>(v: unknown, list: readonly T[], dflt: T): T {
@@ -512,6 +559,11 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     rate: oneOf(o.rate, LEVEL_RATES, d.rate),
     minMinutes: oneOf(o.minMinutes, MIN_MINUTES_CHOICES, d.minMinutes),
     minLevels: oneOf(o.minLevels, MIN_LEVELS_CHOICES, d.minLevels),
-    col: typeof o.col === 'string' ? o.col : null
+    col: typeof o.col === 'string' ? o.col : null,
+    hidden: Array.isArray(o.hidden) ? (o.hidden as unknown[]).map(str).filter((z) => z !== '').slice(0, 200) : [],
+    wishOnly: o.wishOnly === true,
+    merge: o.merge === true,
+    climbRanks: readRanks(o.climbRanks),
+    next: readNext(o.next)
   }
 }
