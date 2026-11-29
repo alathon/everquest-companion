@@ -59,7 +59,7 @@ async function stepOpen(page: Page, app: Parameters<typeof overlayWindow>[0]): P
 /** The pill's six sections at the default width: their tops, the pill's right edge and the tools row's inner width. */
 const pillGeometry = (p: Page): Promise<{ tops: number[]; right: number; inner: number; width: number; win: number; joined: boolean }> =>
   p.$eval('[data-testid="zone-loot-pill"]', (pill) => {
-    const segs = ['raidOnly', 'rareOnly', 'showTrash', 'showDrops', 'categories', 'stats'].map((k) => pill.querySelector(`[data-testid="zone-loot-chip-${k}"]`))
+    const segs = ['showRaid', 'showRare', 'showTrash', 'showDrops', 'categories', 'stats'].map((k) => pill.querySelector(`[data-testid="zone-loot-chip-${k}"]`))
     const tools = pill.parentElement as HTMLElement
     const cs = getComputedStyle(tools)
     const left = segs[0]?.getBoundingClientRect().left ?? 0

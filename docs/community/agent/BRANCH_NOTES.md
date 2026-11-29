@@ -1738,8 +1738,11 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   the pointer has entered once in this mode. No Ctrl+click.
 - THE PILL AND CATEGORIES (branch `zone-loot-chips`, owner 2026-11-28) — built, not seen on screen.
   The chips are one pill `[ Raid | Rare | Trash | Drops | Categories | Stats ]` (`ZoneLootTools.tsx`),
-  config keys `raidOnly`, `rareOnly`, `showTrash`, `showDrops`, `categories`, `stats` (testids
-  `zone-loot-chip-<key>`). The pill is two halves (`.zl-pill-a`, `.zl-pill-b`) joined by a `<style>`
+  config keys `showRaid`, `showRare`, `showTrash`, `showDrops`, `categories`, `stats` (testids
+  `zone-loot-chip-<key>`). Raid, Rare and Trash are inclusive, each pressed = its section shown, all
+  on by default (owner, 2026-11-28, after seeing it: "enabled means show raid or show rare"). They
+  replaced `raidOnly` and `rareOnly`; the old Rare only (magic drops only) filter is gone, and
+  `migrateZoneLootBlob` drops both old keys. The pill is two halves (`.zl-pill-a`, `.zl-pill-b`) joined by a `<style>`
   block: a `@container zl-tools (max-width: 240px)` rule rounds each half, so a narrow row shows two
   pills and never smaller text; at the default 330 px window the row is 312 px inside and the pill
   234 px (measured 2026-11-28, the e2e checks one line). A wider overlay font still wraps the second

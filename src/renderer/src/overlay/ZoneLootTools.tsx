@@ -36,12 +36,12 @@ const PILL_CSS = `
 }
 `
 
-type PillKey = 'raidOnly' | 'rareOnly' | 'showTrash' | 'showDrops' | 'categories' | 'stats'
+type PillKey = 'showRaid' | 'showRare' | 'showTrash' | 'showDrops' | 'categories' | 'stats'
 
 /** The pill's sections, in order: the list's filters, then how it is drawn. */
 const PILL_A: readonly { key: PillKey; label: string; aria: string }[] = [
-  { key: 'raidOnly', label: 'Raid', aria: 'Raid only: show only raid targets' },
-  { key: 'rareOnly', label: 'Rare', aria: 'Rare only: show only rare drops' },
+  { key: 'showRaid', label: 'Raid', aria: 'Show raid targets' },
+  { key: 'showRare', label: 'Rare', aria: 'Show rare and named mobs' },
   { key: 'showTrash', label: 'Trash', aria: 'Show trash mobs' }
 ]
 const PILL_B: readonly { key: PillKey; label: string; aria: string }[] = [

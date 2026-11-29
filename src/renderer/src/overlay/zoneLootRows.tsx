@@ -1,7 +1,7 @@
 // zoneLootRows — the Zone & loot overlay's list (owner, mockup revision 7): a section header, a mob
 // row indented under it, its drops indented further. A mob's title row is its name, one short tag,
 // its level in its con colour, then eye, pin, map marker and clock. Open, it says one quiet line and
-// lists its drops: name, slot word, "rare" (when Rare only is off), stats (when Stats is on), the
+// lists its drops: name, slot word, "rare" on a magic item, stats (when Stats is on), the
 // times you looted it, and the heart. With Categories off the rows stand in one flat list, and a
 // raid, rare or placeholder row carries its kind as a small tag (owner, 2026-11-28). MUI-free.
 
@@ -27,7 +27,6 @@ export type RowTag = { text: string; tone: keyof typeof TAG_TONE } | null
 export interface RowCtx {
   q: string
   showDrops: boolean
-  rareOnly: boolean
   lens: TierLens | null
   tierMax: number
   counts: ReadonlyMap<string, number>
@@ -117,7 +116,7 @@ function DropRow({ d, ctx, inGroup }: { d: ZoneLootDrop; ctx: RowCtx; inGroup: b
   const hit = ctx.q.trim() !== '' && d.name.toLowerCase().includes(ctx.q.trim().toLowerCase())
   const n = ctx.counts.get(d.key) ?? 0
   const on = ctx.wished.has(d.key)
-  const detail = [inGroup || d.slot === undefined ? '' : d.slot.split(' ')[0].toLowerCase(), d.magic && !ctx.rareOnly ? 'rare' : '']
+  const detail = [inGroup || d.slot === undefined ? '' : d.slot.split(' ')[0].toLowerCase(), d.magic ? 'rare' : '']
     .filter((w) => w !== '')
     .join(' · ')
   return (
@@ -172,8 +171,8 @@ function GroupRow({ g, gk, ctx }: { g: ZoneLootGroup; gk: string; ctx: RowCtx })
 
 /** The closed row's preview: up to three drops (rare ones bold), "+N", then the group names. */
 function Preview({ m, ctx }: { m: ZoneLootMob; ctx: RowCtx }): JSX.Element | null {
-  const { singles, groups } = splitDrops(m.drops, ctx.rareOnly)
-  if (singles.length === 0 && groups.length === 0) return ctx.rareOnly && m.drops.length > 0 ? <div style={PREVIEW}>no rare drops</div> : null
+  const { singles, groups } = splitDrops(m.drops)
+  if (singles.length === 0 && groups.length === 0) return null
   const more = singles.length - 3
   return (
     <div style={PREVIEW}>
@@ -191,7 +190,7 @@ function Preview({ m, ctx }: { m: ZoneLootMob; ctx: RowCtx }): JSX.Element | nul
 const PREVIEW: React.CSSProperties = { padding: '0 8px 4px 42px', fontSize: '0.86em', color: DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: -2 }
 
 function Detail({ m, s, ctx }: { m: ZoneLootMob; s: MobRowState; ctx: RowCtx }): JSX.Element {
-  const { singles, groups } = splitDrops(m.drops, ctx.rareOnly)
+  const { singles, groups } = splitDrops(m.drops)
   const quiet: React.CSSProperties = { fontSize: '0.84em', color: FAINT, lineHeight: 1.4 }
   return (
     <div style={{ padding: '2px 8px 7px 42px', display: 'grid', gap: 3 }}>
