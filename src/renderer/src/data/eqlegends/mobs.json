@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-28T10:07:38.614Z",
+  "scrapedAt": "2026-11-29T03:32:09.555Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -197278,7 +197278,7 @@
       "page": "Mojo the Tainted",
       "eraTag": "Classic",
       "name": "Mojo the Tainted",
-      "level": "30",
+      "level": "30-35",
       "zones": [
         "Ocean of Tears"
       ],
@@ -197287,6 +197287,10 @@
           "ns": -1188,
           "ew": -8716,
           "z": 52
+        },
+        {
+          "ns": -793,
+          "ew": -8402
         }
       ],
       "image": "npc_name.png",

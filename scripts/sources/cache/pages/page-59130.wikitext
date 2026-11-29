@@ -210,9 +210,9 @@ Motes of Potential are new items added to Everquest Legends.  These are used to 
 * Because they bypass the points normally required, they are most valuable when used for higher-tier upgrades.
 * '''Only three Void-Touched Potential can be held at a time.'''
 
-== Condensing Motes ==
+== Condensing Motes and Fragments ==
 
-Motes can be combined by giving them to a [[Constructed Potential]] found in cities around Norrath. Two motes of the same tier will be combined into one mote of the next tier up. The Construct will accept up to [[Mote of Grand Potential]] to condense into a [[Mote of Ascendant Potential]] ('''Needs Confirmed'''). You can give the Construct a stack of 100 motes and it will condense all of them and give you back 50 of the next tier up.
+Motes and Fragments can be combined by giving them to a [[Constructed Potential]] found in cities around Norrath. Two motes or fragments of the same tier will be combined into one mote or fragment of the next tier up. The Construct will accept up to [[Mote of Grand Potential]] or [[Fragment of Grand Potential]] to condense into a [[Mote of Ascendant Potential]] or [[Fragment of Ascendant Potential]] ('''Needs Confirmed'''). You can give the Construct a stack of 100 motes or fragments and it will condense all of them and give you back 50 of the next tier up.
 
 === '''WARNING''' === 
 It is generally a bad idea to condense most motes into higher motes. Most motes don't double in value. Increasing two Motes of Superior Potential (7 exp) only gives one Mote of Grand Potential (8 exp).  The two exceptions are motes of minor and lesser potential. Condensing these motes results in a mote with double experience.
