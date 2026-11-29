@@ -9,7 +9,7 @@
 // it is empty (gapPageMerge.ts): the draft holds the level and nothing else (and the location, on a
 // row that is the location row too).
 //
-// NAMED OR GENERIC. A named NPC (`namedNpc`; or a con called it a rare creature) is one
+// NAMED OR GENERIC. A named NPC (`namedNpc`; or a con called it a rare creature, `namedOrRareNpc`) is one
 // creature: one con states its level. A generic mob's page states its kind's range, and one con is one
 // of them: its row needs GENERIC_MIN_CONS cons in that zone, says the range is the player's cons, and
 // never carries a location (a generic mob's points are wherever the player met one).
@@ -23,7 +23,7 @@ import type { GapDomain, GapRow } from './gaps'
 import { pagesByMob } from './gapMobPage'
 import { gapMobKey } from './gapMemo'
 import { zoneKey } from './zones'
-import { locUpdateRows, namedNpc, pageFor, type NpcPage } from './gapLocUpdates'
+import { locUpdateRows, namedOrRareNpc, pageFor, type NpcPage } from './gapLocUpdates'
 import type { MobCon } from './zoneTallies'
 import type { DropsFromUpdate } from './gapDropsFromUpdates'
 
@@ -119,8 +119,8 @@ function consByPage(cons: readonly MobCon[], pages: ReadonlyMap<string, readonly
   return out
 }
 
-/** Named by its name, or a con called it a rare creature (the game's own word for a named spawn). */
-const isNamed = (c: ZoneCons): boolean => namedNpc(c.mob) || c.rare
+/** Named by its name, or a con in that zone called it a rare creature (`namedOrRareNpc`, the one Gaps test). */
+const isNamed = (c: ZoneCons): boolean => namedOrRareNpc(c.mob, c.zone, [c])
 
 /** The level the page lacks, from the cons; undefined when the page states one or a generic mob has too few cons. */
 function levelOf(p: PageCons): LevelUpdate | undefined {
@@ -168,7 +168,7 @@ function withLevels(locs: readonly GapRow[], byPage: ReadonlyMap<string, PageCon
 export function npcPageRows(placed: readonly Placed[] | undefined, cons: readonly MobCon[] | undefined, catalog: readonly NpcPage[], has: (domain: GapDomain, name: string) => boolean): GapRow[] {
   const pages = pagesByMob(catalog)
   const byPage = consByPage(cons ?? [], pages)
-  const locs = withLevels(locUpdateRows(placed, catalog, has), byPage, pages)
+  const locs = withLevels(locUpdateRows(placed, catalog, has, cons), byPage, pages)
   const taken = new Set(locs.flatMap((r) => (r.locUpdate === undefined ? [] : [r.locUpdate.page])))
   const isPlaced = new Set((placed ?? []).filter((p) => p.points.length > 0).map((p) => gapMobKey(p.mob)))
   const out = [...locs]

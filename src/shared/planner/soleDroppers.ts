@@ -7,6 +7,11 @@
 // The traps, each closed by a filter measured on the committed catalogs (requirements row,
 // gear-tab-improvements.md):
 // - junk a thin wiki lists on one page (meat, pelts, a note): only an item with a SLOT counts;
+// - plain gear a thin wiki lists on one page (`young goblin`'s Small Wooden Shield, a quest giver's
+//   mundane hand-out): an item with no Magic Item flag and no stat, save or effect counts for nothing.
+//   Measured 2026-11-28 on the committed catalogs: 397 spellings to 355; the isNamed answer moves for
+//   young goblin, aqua goblin tidal lord, mortuary fungus, orc taskmaster, orc weaponsmith (the rest
+//   are named by the name rule anyway: the quest NPCs Aglthin Dasmore, Jibble Blexnik, Snitch ...);
 // - a combine's output and an item the wiki says does not exist: skipped;
 // - a mob the catalog spells (name or page title) with `a`/`an`: the game names a placeholder that way, and a thin loot
 //   list there is the common case (`a spectre`, `an alligator`), so the name decides;
@@ -25,6 +30,8 @@ export interface SoleDropItem {
   /** the in-game name (the page title when the page states none) */
   name: string
   slotted: boolean
+  /** plain gear: not a Magic Item, no stat, save or effect (Small Wooden Shield); counts for nothing */
+  plain?: boolean
   crafted: boolean
   /** the wiki says the item does not exist in the game */
   gone: boolean
@@ -87,7 +94,7 @@ export function soleDroppers(items: Iterable<SoleDropItem>, mobs: readonly SoleD
   const index = indexMobs(mobs)
   const out = new Set<string>()
   for (const item of items) {
-    if (!item.slotted || item.crafted || item.gone) continue
+    if (!item.slotted || item.plain === true || item.crafted || item.gone) continue
     const sole = onlyDropper(item, index)
     if (sole === null) continue
     const mob = index.spellings.get(sole.id)
