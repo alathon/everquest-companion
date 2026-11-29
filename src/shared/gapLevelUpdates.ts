@@ -23,7 +23,7 @@ import type { GapDomain, GapRow } from './gaps'
 import { pagesByMob } from './gapMobPage'
 import { gapMobKey } from './gapMemo'
 import { zoneKey } from './zones'
-import { locPointsText, locUpdateRows, namedNpc, pageFor, type NpcPage } from './gapLocUpdates'
+import { locUpdateRows, namedNpc, pageFor, type NpcPage } from './gapLocUpdates'
 import type { MobCon } from './zoneTallies'
 import type { DropsFromUpdate } from './gapDropsFromUpdates'
 
@@ -55,6 +55,9 @@ interface Placed {
   zone: string
   points: number[][]
 }
+
+/** The page's template with only `level` and `location` filled (wikiPage.ts writes `|location` from the points: two numbers each). */
+export type FieldBlock = (level: string, points: readonly number[][]) => string
 
 /** `23` or `23-25`, as the wiki writes a range (unspaced, four times in five). */
 export const levelText = (u: Pick<LevelUpdate, 'min' | 'max'>): string => (u.min === u.max ? String(u.min) : `${String(u.min)}-${String(u.max)}`)
@@ -215,16 +218,16 @@ export function lookHintWhy(h: LookHint, name: string): string {
  * The draft a level row's Copy merges into the live page: the template with the level, and the
  * location when the row is the location row too. Nothing else, so the merge touches nothing else.
  */
-export function levelDraft(row: Pick<GapRow, 'levelUpdate' | 'locUpdate'>, block: (values: Readonly<Record<string, string>>) => string): string {
+export function levelDraft(row: Pick<GapRow, 'levelUpdate' | 'locUpdate'>, block: FieldBlock): string {
   const u = row.levelUpdate
-  return block({ ...(u === undefined ? {} : { level: levelText(u) }), ...(row.locUpdate === undefined ? {} : { location: locPointsText(row.locUpdate.points) }) })
+  return block(u === undefined ? '' : levelText(u), row.locUpdate?.points ?? [])
 }
 
 /**
  * A level row's Copy: only its level (and location, on the location row too), so the page merge
  * fills nothing else; a look row's words, having nothing to paste. Undefined for any other row.
  */
-export function pageFieldDraft(row: Pick<GapRow, 'name' | 'levelUpdate' | 'locUpdate' | 'lookHint'>, block: (values: Readonly<Record<string, string>>) => string): string | undefined {
+export function pageFieldDraft(row: Pick<GapRow, 'name' | 'levelUpdate' | 'locUpdate' | 'lookHint'>, block: FieldBlock): string | undefined {
   if (row.levelUpdate !== undefined) return levelDraft(row, block)
   return row.lookHint === undefined ? undefined : `${lookHintWhy(row.lookHint, row.name)}\n`
 }

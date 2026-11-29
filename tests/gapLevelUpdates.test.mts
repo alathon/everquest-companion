@@ -74,6 +74,8 @@ test('THE LOOK ASKS: NO SPAWN POINT AND NO /LOC IS A ROW WITH NO COPY; A LOCATIO
   const both = npcPageRows([at('Scribe Noglleg', 'The Rathe Mountains')], [con('Scribe Noglleg', 'The Rathe Mountains', 40)], catalog, () => false)
   assert.deepEqual(shape(both), [['merchant', 'Scribe Noglleg', '40-40', 'loc', '-', '']])
   assert.equal(gapActions(both[0], 'unchecked')[0].label, 'Add location and level to page')
+  const draft = wikiPageText(both[0], [], {})
+  assert.ok(draft.includes('| level             = 40') && draft.includes('| location          = (-2054, 1941)\n'), `the page takes two numbers a point: ${draft}`)
   // Placed and never conned: the location row asks for a con.
   const asks = npcPageRows([at('Scribe Noglleg', 'The Rathe Mountains')], [], catalog, () => false)
   assert.deepEqual(shape(asks), [['merchant', 'Scribe Noglleg', '-', 'loc', '-', 'level (/con Scribe Noglleg)']])

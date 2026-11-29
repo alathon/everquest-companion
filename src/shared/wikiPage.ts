@@ -46,7 +46,7 @@ import { respawnFieldLine, withRespawnField } from './gapRespawns'
 import { itemsSoldBlock, itemsSoldField, type SoldSeen } from './gapItemsSold'
 import { aaFixText } from './gapAas'
 import { pageOrAdd, withDescription, withoutStated, type MerchantExtras, type PageStated } from './gapMerchantDescription'
-import { pageFieldDraft, pageFieldNeeds } from './gapLevelUpdates'
+import { pageFieldDraft, pageFieldNeeds, type FieldBlock } from './gapLevelUpdates'
 import { dropsFromText, zoneBlocks } from './gapDropsFromUpdates'
 
 /** A log zone name as the wiki spells it (shared/gapWikiZone.ts); as printed when none is given. */
@@ -450,6 +450,12 @@ export { npcImageName }
 /** `/loc` points as the wiki writes `|location`: `(-791, 173), (10, -21)`. */
 const locationText = (points: readonly number[][]): string => points.map((p) => `(${String(p[0])}, ${String(p[1])})`).join(', ')
 
+/** A level row's draft (gapLevelUpdates.ts): the template with only `level` and `location`, so the page merge fills nothing else. */
+const levelBlock =
+  (template: string): FieldBlock =>
+  (level, points) =>
+    layoutBlock(template, ['level', 'location'], { level, location: locationText(points) })
+
 /** A faction a kill raised: by its amount's sign, else a capped line's word. */
 const raises = (f: FactionSeen): boolean | undefined => (f.adjust !== undefined && f.adjust !== 0 ? f.adjust > 0 : f.raised)
 
@@ -640,8 +646,8 @@ const PAGE_OF: Record<GapDomain, (row: GapRow, c: PageContext) => string> = {
   // A known NPC's page lacking a quest it gives: only the related_quests lines to add (gapQuestGivers.ts).
   // A mob its target line calls a merchant takes the merchant layout before any trade (owner, 2026-10-22);
   // a new mob page takes its fight estimates in its blank fields (shared/gapFight.ts).
-  mob: (row, c) => pageFieldDraft(row, (v) => layoutBlock('Namedmobpage', ['level', 'location'], v)) ?? (row.questGaps ? questGiverAddText(row.questGaps) : roleOf(row) === 'Merchant' ? merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c)) : withRespawnField(withFightFields(mobPage(withDescription(mobFacts(row, c.loot, c.kills, { ...c.seen, zoneName: c.zoneName, dropGroups: c.dropGroups }), row, c), c.commonLoot), row), row)),
-  merchant: (row, c) => pageFieldDraft(row, (v) => layoutBlock('MerchantPage', ['level', 'location'], v)) ?? (row.questGaps ? questGiverAddText(row.questGaps) : merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c))),
+  mob: (row, c) => pageFieldDraft(row, levelBlock('Namedmobpage')) ?? (row.questGaps ? questGiverAddText(row.questGaps) : roleOf(row) === 'Merchant' ? merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c)) : withRespawnField(withFightFields(mobPage(withDescription(mobFacts(row, c.loot, c.kills, { ...c.seen, zoneName: c.zoneName, dropGroups: c.dropGroups }), row, c), c.commonLoot), row), row)),
+  merchant: (row, c) => pageFieldDraft(row, levelBlock('MerchantPage')) ?? (row.questGaps ? questGiverAddText(row.questGaps) : merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c))),
   spell: (row, c) => spellPage({ name: row.name, npcOnly: npcOnlySpell(row, c.isMob), client: c.spellFacts?.[row.name], shot: c.spellShots?.[row.name], castBy: castBySentence(row, c.isMob) }),
   faction: (row) => `${factionLine({ faction: factionOf(row), adjust: row.adjust, raised: row.raised })}\n`,
   image: (row) => `| ${'imagefilename'.padEnd(17)} = ${row.image ?? ''}\n`,
