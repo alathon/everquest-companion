@@ -3,6 +3,7 @@
 // The e2e side (tests/e2e/zone-loot-overlay.e2e.mts) checks only the wiring.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import type { HailRow } from '../src/shared/hails'
 import type { ItemStatBlock } from '../src/shared/itemStats'
 import type { KillInfo, KillMap } from '../src/shared/kills'
 import type { TierBoard } from '../src/shared/planner/tierChips'
@@ -388,6 +389,28 @@ test('sort by interaction: the newest con, kill or trade first, the rest after b
   assert.equal(sold.get('cinder'), 900, 'a sale to a merchant counts')
   const twice = interactionMap({ kills: { 'a fire giant': kill('a fire giant', 10), 'fire giant': kill('Fire giant', 40) }, cons: null })
   assert.equal(twice.get('fire giant'), 40, 'two records of one mob: the newer wins')
+})
+
+const hailed = (name: string, ts: number): HailRow => ({ key: name.toLowerCase(), name, ts })
+
+test('sort by interaction: a hail counts like a con, under any name of the mob', () => {
+  const seen = interactionMap({
+    kills: { 'a lava beetle': kill('a lava beetle', 500) },
+    cons: [con('Zordak Ragefire', 700)],
+    hails: [hailed('Gabbie Mardoddle', 900), hailed('Cinder the Flame', 600), hailed('A lava beetle', 100)]
+  })
+  assert.equal(seen.get('gabbie mardoddle'), 900)
+  assert.equal(seen.get('lava beetle'), 500, 'an older hail does not undo a newer kill')
+  assert.deepEqual(order('interaction', false, seen), ['gabbie mardoddle', 'zordak ragefire', 'cinder', 'lava beetle', 'burning nymph', 'fire giant', 'ancient drake'])
+})
+
+test('sort by interaction: each merchant keeps its own newest trade, though an item row names only the newest', () => {
+  const bought = [{ item: 'Water Flask', qty: 2, copper: 10, lastQty: 1, lastCopper: 5, merchant: 'Gabbie Mardoddle', ts: 800 }]
+  const without = interactionMap({ kills: {}, cons: null, bought })
+  assert.equal(without.get('cinder'), undefined, 'the item row lost the older merchant')
+  const seen = interactionMap({ kills: {}, cons: null, bought, merchants: [{ merchant: 'Cinder', ts: 400 }, { merchant: 'Gabbie Mardoddle', ts: 800 }] })
+  assert.equal(seen.get('cinder'), 400)
+  assert.deepEqual(order('interaction', false, seen).slice(0, 2), ['gabbie mardoddle', 'cinder'])
 })
 
 test('the sort applies inside each section; the section order and a reveal stay in place', () => {

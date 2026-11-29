@@ -49,6 +49,15 @@ pub struct SoldRow {
     pub ts: i64,
 }
 
+/// One merchant's newest buy or sell line. An item row keeps only its newest merchant, so a
+/// merchant traded with earlier would lose its time there; the Zone & loot overlay's Interaction
+/// sort reads this instead.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct MerchantRow {
+    pub merchant: String,
+    pub ts: i64,
+}
+
 /// One item's depot stock, as the newest draw stated it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -85,6 +94,7 @@ pub struct Money {
     bought: Rows<BoughtRow>,
     sold: Rows<SoldRow>,
     depot: Rows<DepotRow>,
+    merchants: Rows<MerchantRow>,
 }
 
 impl Money {
@@ -92,6 +102,7 @@ impl Money {
         self.bought.clear();
         self.sold.clear();
         self.depot.clear();
+        self.merchants.clear();
     }
 
     pub fn is_empty(&self) -> bool {
@@ -112,6 +123,7 @@ impl Money {
         row.merchant = merchant.to_string();
         row.zone = zone.map(str::to_string);
         row.ts = ev.ts();
+        self.traded(merchant, ev.ts());
         true
     }
 
@@ -132,7 +144,12 @@ impl Money {
         row.last_copper = copper;
         row.merchant = merchant.to_string();
         row.ts = ev.ts();
+        self.traded(merchant, ev.ts());
         true
+    }
+
+    fn traded(&mut self, merchant: &str, ts: i64) {
+        self.merchants.entry(merchant, || MerchantRow { merchant: merchant.to_string(), ts }).ts = ts;
     }
 
     /// A depot draw: the item's stock is what the line says is left.
@@ -152,5 +169,9 @@ impl Money {
 
     pub fn depot_rows(&self) -> &[DepotRow] {
         self.depot.list()
+    }
+
+    pub fn merchant_rows(&self) -> &[MerchantRow] {
+        self.merchants.list()
     }
 }

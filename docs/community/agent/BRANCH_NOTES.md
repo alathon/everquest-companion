@@ -1667,18 +1667,25 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   `interaction`, default `level`) and `levelAsc` (default false = highest first), inside each
   section; the section order is fixed and out of era always sinks last. Name sorts on the mob key
   (article folded). Level on `hi`, no level after either way. Interaction on `interactionMap`:
-  newest of `consider` row `ts` (a 50-mob ring), `kills` `lastTs`, `turnins` `ts` per `npc`, and
-  `crafting` `bought`/`sold` rows' `ts` per `merchant` (each item row keeps only its newest line's
-  merchant, so an item later traded with another merchant takes that time with it). `turnins` and
-  `crafting` are subscribed only while the sort is Interaction. Keys fold with `mobKey`, aliases
-  count. The reveal goes through the same sorted list, so a revealed mob sits at its sorted place.
-- HAILS ARE NOT AN INTERACTION YET: no module keeps a per-mob hail time. `gaps` parses `You say,
-  'Hail, X'` (`gaps_players.rs hail_of`) but files only mobs with no wiki page, and `met` keeps
-  names without times. To add: a small engine module (say `hails`: `mob_key` to `{ display, ts,
-  zone }`, fed by `hail_of` on unparsed lines, cleared on a rebirth as `met` is), registered in
-  `modules/mod.rs` and `shared/logArchive/modules.ts`, then one more source in `interactionMap`.
-  An engine input: cargo tests of `fold`. Merchant quote and appraisal lines (`merchant_of`
-  `quoted`/`appraised`) are not counted either; only completed buys and sells are.
+  newest of `consider` row `ts` (a 50-mob ring), `kills` `lastTs`, `hails` row `ts`, `turnins`
+  `ts` per `npc`, and `crafting` `merchants` row `ts` (each merchant's newest buy or sell). The
+  `bought`/`sold` rows' `merchant` still count, for an engine or archive from before `merchants`
+  (each item row keeps only its newest line's merchant). `hails`, `turnins` and `crafting` are
+  subscribed only while the sort is Interaction. Keys fold with `mobKey`, aliases count. The reveal
+  goes through the same sorted list, so a revealed mob sits at its sorted place.
+- HAILS (`hails.rs`, `shared/hails.ts`, branch `hails-module`): `[{ key, name, ts, zone? }]`,
+  oldest hail first, one row per `mob_key`, fed by `gaps_players.rs hail_of` on unparsed lines; a
+  re-hail moves the row to the end. Bounded at `HAILS_CAP` 1,000 names (the least recently hailed
+  drops; same constant in both files). A known player (the `Players` list `gaps` keeps: chat,
+  group join, `/who`) is never filed, and a row is withdrawn when its name later shows as a player.
+  An unknown one-word name (`Grapok`) is filed: it may be an NPC. A rebirth clears rows and players;
+  the zone stamp survives it. Registered after `met`, before `eventFeed`; captured in archive
+  segments, merged by `mergeHails.ts` (the newer side's row per key, then the cap).
+- MERCHANTS (`crafting_money.rs MerchantRow`, `crafting` `merchants`): each merchant's newest buy or
+  sell `ts`, so an older merchant keeps its time when an item row moves to another. Optional in TS
+  (absent from an engine or archive before 2026-11-28); `mergeCrafting.ts` keeps the later time
+  per merchant and adds no field when neither side has one. Merchant quote and appraisal lines
+  (`merchant_of` `quoted`/`appraised`) are still not counted; only completed buys and sells are.
 - Reveal: `REVEAL_MS` 10 s, one at a time, the newest event's; eye or pin ends it.
 - Watch: `respawn:watch` with `canonRespawnKey(name)` (the Timers tab's channel, now also on the
   overlay bridge); watched state is the respawn snapshot's `prefs.watches`.

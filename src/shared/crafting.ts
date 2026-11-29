@@ -115,6 +115,12 @@ export interface SoldRow {
   ts: number
 }
 
+/** One merchant's newest buy or sell line (an item row names only its newest merchant). */
+export interface MerchantRow {
+  merchant: string
+  ts: number
+}
+
 /** An item's depot stock as its newest `Consumed ... (leaving N)` line stated it. */
 export interface DepotRow {
   item: string
@@ -167,6 +173,8 @@ export interface CraftingSnap {
   bought: BoughtRow[]
   sold: SoldRow[]
   depot: DepotRow[]
+  /** Absent from an engine or an archive older than 2026-11-28. */
+  merchants?: MerchantRow[]
   /** Absent when the log has no fishing line, and from an engine or an archive older than 2026-11-20. */
   fishing?: FishingSnap
   /** Absent when the log has no forage line, and from an engine or an archive older than 2026-11-20. */
