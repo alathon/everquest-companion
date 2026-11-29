@@ -11,6 +11,7 @@ import {
   guideClimbs,
   nextClimbMultiplier,
   nextClimbRank,
+  ordinal,
   penaltyText,
   reincarnatedSoFar
 } from '../src/shared/levelingGuideClimbs'
@@ -123,4 +124,34 @@ test('crawls: the first Reward Chest loot in a zone stay is one run, timed from 
   const { zones } = tokenZones(dc, (z) => z === 'Kedge Keep')
   assert.equal(zones.find((z) => z.zone === 'Kedge Keep')?.pick, false) // hidden: never one of the five
   assert.equal(zones.find((z) => z.zone === 'The Plane of Hate')?.pick, true)
+})
+
+test('the detected penalty says what it rests on; reached 50 is the climb first ding to 50', () => {
+  const lv = [ding(5, 50), ding(10, 40), ding(20, 41), ding(110, 2), ding(120, 3), ding(200, 50), ding(250, 50), ding(310, 2)]
+  const rows = guideClimbs({ levels: lv, spends, snap: snapOf() }, {})
+  assert.deepEqual(
+    rows.map((r) => [r.key, r.defaultRank, r.reachedTs]),
+    [
+      [String(at(300)), 3, null],
+      [String(at(100)), 2, at(200)],
+      ['pre', 1, at(5)]
+    ]
+  )
+  assert.equal(rows[0]?.basis, '3rd reincarnation (its lines state rank 3); Half Elf, Warrior reincarnated before this climb')
+  assert.equal(rows[1]?.basis, '2nd reincarnation (its lines state rank 2); Iksar, Warrior reincarnated before this climb')
+  assert.equal(rows[2]?.basis, "1 reincarnation before the log's first one, from the rank its lines state (2)")
+  const first = guideClimbs({ levels: [ding(10, 20), ding(110, 2)], spends: [{ ts: at(100), ability: 'Race Reincarnation: Iksar', cost: 0 }, { ts: at(100), ability: 'Class Reincarnation: Monk', cost: 0 }], snap: snapOf() }, {})
+  assert.deepEqual(
+    first.map((r) => [r.defaultRank, r.basis]),
+    [
+      [1, '1st reincarnation; Iksar, Monk reincarnated before this climb'],
+      [0, "no reincarnation before the log's first one"]
+    ]
+  )
+  const none = guideClimbs({ levels: [ding(10, 20)], spends: [], snap: snapOf() }, {})
+  assert.deepEqual(
+    none.map((r) => [r.key, r.defaultRank, r.basis, r.reachedTs]),
+    [['pre', 0, 'no reincarnation in the log', null]]
+  )
+  assert.deepEqual([ordinal(1), ordinal(2), ordinal(3), ordinal(4), ordinal(11), ordinal(22)], ['1st', '2nd', '3rd', '4th', '11th', '22nd'])
 })

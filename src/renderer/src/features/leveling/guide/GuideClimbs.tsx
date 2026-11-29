@@ -1,11 +1,16 @@
 // leveling/guide/GuideClimbs.tsx — the player's climbs and the XP penalty each one paid (owner,
-// 2026-11-28). The default is the measured rule; an edit is remembered per climb and feeds the base
-// rate (shared/levelingGuideClimbs.ts).
+// 2026-11-28). The penalty is DETECTED from the log's reincarnation lines (shared/
+// levelingGuideClimbs.ts) and shown as text with what it rests on; the pencil (hover: "Override")
+// opens a picker, an override is drawn apart and "Use detected" removes it (owner: "we should be
+// able to detect it"). Only overrides that differ from the detected value are stored; they feed the
+// base rate. "Reached 50" is the climb's first ding to 50.
 
-import type { JSX } from 'react'
-import { Box, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { useState, type JSX } from 'react'
+import { Box, Button, Chip, IconButton, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import EditIcon from '@mui/icons-material/Edit'
 import { MAX_CLIMB_RANK, type GuidePrefs } from '@shared/levelingGuide'
 import { penaltyText, type GuideClimb } from '@shared/levelingGuideClimbs'
+import { Tooltip } from '../../../lib/Tooltip'
 import { formatDate } from '../../../lib/formatDate'
 
 const RANKS = Array.from({ length: MAX_CLIMB_RANK + 1 }, (_v, i) => i)
@@ -20,6 +25,77 @@ const STATUS: Record<GuideClimb['status'], string> = {
 function climbName(c: GuideClimb): string {
   if (c.ts === null) return 'Before your first reincarnation in the log'
   return [c.race, ...c.classes].filter((n) => n !== null && n !== '').join(', ') || 'Reincarnation'
+}
+
+function PenaltyCell({ c, onSet }: { c: GuideClimb; onSet: (rank: number) => void }): JSX.Element {
+  const [editing, setEditing] = useState(false)
+  return (
+    <TableCell sx={{ minWidth: 260 }} data-testid="guide-climb-penalty">
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+        {editing ? (
+          <Select
+            size="small"
+            autoFocus
+            defaultOpen
+            value={c.rank}
+            onChange={(e) => {
+              onSet(e.target.value)
+              setEditing(false)
+            }}
+            onClose={() => {
+              setEditing(false)
+            }}
+            inputProps={{ 'aria-label': `Override the XP penalty for ${climbName(c)}` }}
+            data-testid="guide-climb-picker"
+          >
+            {RANKS.map((r) => (
+              <MenuItem key={r} value={r}>
+                {penaltyText(r)}
+                {r === c.defaultRank ? ' (detected)' : ''}
+              </MenuItem>
+            ))}
+          </Select>
+        ) : (
+          <Typography
+            component="span"
+            variant="body2"
+            sx={c.edited ? { color: 'primary.main', fontStyle: 'italic', fontWeight: 600 } : { fontWeight: 600 }}
+            data-testid="guide-climb-value"
+          >
+            {penaltyText(c.rank)}
+          </Typography>
+        )}
+        {c.edited && <Chip size="small" variant="outlined" color="primary" label="overridden" sx={{ height: 18, fontSize: 11 }} />}
+        <Tooltip title="Override">
+          <IconButton
+            size="small"
+            aria-label={`Override the XP penalty for ${climbName(c)}`}
+            onClick={() => {
+              setEditing(true)
+            }}
+            data-testid="guide-climb-edit"
+          >
+            <EditIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+        {c.edited && (
+          <Button
+            size="small"
+            onClick={() => {
+              onSet(c.defaultRank)
+            }}
+            sx={{ minWidth: 0, py: 0, fontSize: 12 }}
+            data-testid="guide-climb-reset"
+          >
+            Use detected ({penaltyText(c.defaultRank)})
+          </Button>
+        )}
+      </Box>
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="guide-climb-basis">
+        Detected {penaltyText(c.defaultRank)}: {c.basis}
+      </Typography>
+    </TableCell>
+  )
 }
 
 export default function GuideClimbs({
@@ -43,8 +119,8 @@ export default function GuideClimbs({
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           +10% XP needed for each reincarnation, counted for the whole character, capped at +300%, when the race or a
-          class you level with has been reincarnated. The log does not say which loadout a climb used, so each starts
-          at your full count; set a climb to +0% if its race and classes were never reincarnated. Base rate uses these.
+          class you level with has been reincarnated. Each penalty is detected from your log&apos;s reincarnation lines.
+          Override one if that climb used a race and classes that were never reincarnated (+0%). Base rate uses these.
         </Typography>
       </Box>
       {climbs.length === 0 ? (
@@ -58,6 +134,7 @@ export default function GuideClimbs({
               <TableRow>
                 <TableCell>Climb</TableCell>
                 <TableCell>Started</TableCell>
+                <TableCell>Reached 50</TableCell>
                 <TableCell>Level</TableCell>
                 <TableCell>XP penalty</TableCell>
               </TableRow>
@@ -66,32 +143,19 @@ export default function GuideClimbs({
               {climbs.map((c) => (
                 <TableRow key={c.key} data-testid="guide-climb">
                   <TableCell>{climbName(c)}</TableCell>
-                  <TableCell>{c.ts === null ? '-' : formatDate(c.ts)}</TableCell>
-                  <TableCell>
-                    {c.level} ({STATUS[c.status]})
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>{c.ts === null ? '-' : formatDate(c.ts)}</TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }} data-testid="guide-climb-reached">
+                    {c.reachedTs === null ? '-' : formatDate(c.reachedTs)}
                   </TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                    <Select
-                      size="small"
-                      value={c.rank}
-                      onChange={(e) => {
-                        edit(c, e.target.value)
-                      }}
-                      inputProps={{ 'aria-label': `XP penalty for ${climbName(c)}` }}
-                      data-testid="guide-climb-penalty"
-                    >
-                      {RANKS.map((r) => (
-                        <MenuItem key={r} value={r}>
-                          {penaltyText(r)}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {c.edited && (
-                      <Typography component="span" variant="caption" sx={{ ml: 1, color: 'warning.main' }}>
-                        edited (rule: {penaltyText(c.defaultRank)})
-                      </Typography>
-                    )}
+                    {c.level} ({STATUS[c.status]})
                   </TableCell>
+                  <PenaltyCell
+                    c={c}
+                    onSet={(rank) => {
+                      edit(c, rank)
+                    }}
+                  />
                 </TableRow>
               ))}
             </TableBody>

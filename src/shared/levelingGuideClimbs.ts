@@ -10,7 +10,7 @@
 import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { CrawlRow, NextClimb } from './levelingGuide'
-import { MAX_CLIMB_RANK } from './levelingGuide'
+import { LEVEL_CAP, MAX_CLIMB_RANK } from './levelingGuide'
 import { climbKey, lastAtOrBefore, PRE_CLIMB, reincarnationMultiplier, reincarnationsBefore } from './levelingGuideLog'
 import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincarnationClimbs'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
@@ -34,10 +34,15 @@ export interface GuideClimb {
   status: ClimbStatus | 'before'
   /** the level last dinged in it */
   level: number
-  /** the reincarnations its penalty counts: the edit, else the measured rule */
+  /** its first ding to 50; for the time before the first reincarnation, the last 50 ding in it */
+  reachedTs: number | null
+  /** the reincarnations its penalty counts: the override, else the detected count */
   rank: number
-  /** the measured rule's count */
+  /** the detected count (`detectClimbRank`) */
   defaultRank: number
+  /** what the detected count rests on, in words */
+  basis: string
+  /** the player overrode the detected count */
   edited: boolean
 }
 
@@ -47,6 +52,39 @@ export interface ClimbInput {
   snap: ProgressionSnap
 }
 
+const ORD = ['th', 'st', 'nd', 'rd']
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13
+  return `${String(n)}${teen ? 'th' : (ORD[n % 10] ?? 'th')}`
+}
+
+/**
+ * THE DETECTED PENALTY, from the log's reincarnation lines only. A climb's loadout is the race and
+ * three classes its own reincarnation lines name, so they were reincarnated by definition, and the
+ * measured rule (whole-character count when the race or any class was reincarnated) gives 10% x
+ * the reincarnations done by then. The count reads the stated ranks (B1's `reincarnationsBefore`),
+ * so reincarnations older than the log still count.
+ *
+ * Not measured per climb: the rule itself was measured from XP per kill (MEASURED.md, "XP per
+ * kill": x1.10 after one reincarnation, x1.30 after three, same mob at the same level), but the
+ * snapshot keeps mob names only for its last 50 kills (`recentKills`), so the app cannot repeat
+ * that measurement for each climb. A loadout swap the log does not show is the player's override.
+ */
+function detectedBasis(i: number, rank: number | null, done: number, names: readonly string[]): string {
+  const stated = rank !== null && rank > i + 1 ? ` (its lines state rank ${String(rank)})` : ''
+  const who = names.length > 0 ? `; ${names.join(', ')} reincarnated before this climb` : ''
+  return `${ordinal(done)} reincarnation${stated}${who}`
+}
+
+function beforeBasis(done: number, firstRank: number | null | undefined): string {
+  if (firstRank === undefined) return 'no reincarnation in the log'
+  if (done === 0) return "no reincarnation before the log's first one"
+  return `${String(done)} reincarnation${done === 1 ? '' : 's'} before the log's first one, from the rank its lines state (${String(firstRank)})`
+}
+
+const lastFifty = (dings: readonly LevelEvent[]): number | null =>
+  dings.reduce<number | null>((t, d) => (d.level >= LEVEL_CAP && (t === null || d.ts > t) ? d.ts : t), null)
+
 /** One row per reincarnation climb, newest first, then the time before the first one. */
 export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, number>>): GuideClimb[] {
   const found = reincarnations(input.levels, input.spends).sort((a, b) => a.ts - b.ts)
@@ -55,14 +93,30 @@ export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, nu
     const edit = edits[o.key]
     return { ...o, rank: edit ?? o.defaultRank, edited: edit !== undefined && edit !== o.defaultRank }
   }
-  const out = reincarnationClimbs(input).map((c) =>
-    row({ key: climbKey(c.ts), ts: c.ts, race: c.race, classes: c.classes, status: c.status, level: c.level, defaultRank: done(c.ts + 1) })
-  )
+  const out = reincarnationClimbs(input).map((c) => {
+    const i = found.findIndex((r) => r.ts === c.ts)
+    const n = done(c.ts + 1)
+    const names = [c.race ?? '', ...c.classes].filter((x) => x !== '')
+    return row({
+      key: climbKey(c.ts),
+      ts: c.ts,
+      race: c.race,
+      classes: c.classes,
+      status: c.status,
+      level: c.level,
+      reachedTs: c.reachedTs,
+      defaultRank: n,
+      basis: detectedBasis(i, found[i]?.rank ?? null, n, names)
+    })
+  })
   const first = found[0]
   const before = input.levels.filter((d) => first === undefined || d.ts < first.ts)
   if (before.length > 0) {
     const level = before.reduce((a, d) => (d.ts > a.ts ? d : a)).level
-    out.push(row({ key: PRE_CLIMB, ts: null, race: null, classes: [], status: 'before', level, defaultRank: done(first?.ts ?? Infinity) }))
+    const n = done(first?.ts ?? Infinity)
+    out.push(
+      row({ key: PRE_CLIMB, ts: null, race: null, classes: [], status: 'before', level, reachedTs: lastFifty(before), defaultRank: n, basis: beforeBasis(n, first?.rank) })
+    )
   }
   return out
 }

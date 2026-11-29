@@ -4452,6 +4452,13 @@ test that failed before the fix.
   `reincarnationsBefore`. Next climb: rank = total reincarnations when the race or a class shows in
   a reincarnation, else 0; `rate: 'next'` divides base by its multiplier (only 'next' does).
   Race and class names come from `AA_EFFECT_DEFS` keys.
+- **Climb penalty is DETECTED (branch `guide-climbs-detect`, owner 2026-11-28):** `GuideClimb.defaultRank`
+  = reincarnations done at the climb's start from the stated ranks (`reincarnationsBefore`), since
+  the climb's own race and classes were reincarnated by definition; the before row = the log's
+  first reincarnation's rank minus one, else 0. `basis` carries the words the table prints. Not
+  re-measured per climb from XP per kill: the snapshot keeps mob names for its last 50 kills only.
+  The table shows it as text; the pencil ("Override") opens the picker; "Use detected" deletes the
+  stored override. `reachedTs` = `reincarnationClimbs`' first 50 ding; the before row, its last.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
   interval, timed from the interval start. The engine does not keep "You gained reward experience
   from the Dungeon Crawl!"; adding it (a progression or kills-side column with ts + zone, in
