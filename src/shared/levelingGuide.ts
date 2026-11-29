@@ -402,7 +402,9 @@ export function routeBands(rows: readonly LevelRow[], pick: GuidePick): { bands:
 /**
  * The zones whose Dungeon Crawls count toward a Dungeon Crawler's Reincarnation Token. CHANGES AT
  * RULERS OF KUNARK (Dec 8, 2026), when the list moves to Kunark dungeons (plans/2026-11-28-kunark-
- * readiness.md). Patch notes: "5 Dungeon Crawls in any of the following zones"; the FAQ: "5 of 8".
+ * readiness.md). The 5 crawls are 5 DIFFERENT zones (owner ruling 2026-11-28, MEASURED.md "XP per
+ * kill"): the FAQ says "5 of 8"; the patch notes' "5 Dungeon Crawls in any of the following zones"
+ * is looser wording. So the fastest token is the sum of the 5 fastest zones, never 5 x one zone.
  */
 export const TOKEN_CRAWL_ZONES: readonly string[] = [
   'Permafrost Keep',

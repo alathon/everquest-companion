@@ -66,8 +66,8 @@ export default function GuideTokenCard({
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Until Rulers of Kunark (Dec 8), a Dungeon Crawler&apos;s Reincarnation Token takes {TOKEN_CRAWLS} crawls in
           these zones. No weekly limit, but you must use the token you hold before the next one starts. New Sebilis does
-          not count. Whether the same zone twice counts is unconfirmed: the patch notes say &quot;5 Dungeon Crawls in any
-          of the following zones&quot;, the FAQ says &quot;5 of 8&quot;.
+          not count. They must be {TOKEN_CRAWLS} different zones: running the same zone again does not count toward the
+          token (the FAQ: &quot;5 of 8&quot;, and players report having to fill in other zones).
         </Typography>
       </Box>
       <Box sx={{ overflowX: 'auto' }}>

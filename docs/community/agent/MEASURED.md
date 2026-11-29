@@ -858,8 +858,17 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   `You were unable to receive the task for a new Dungeon Crawlers Reincarnation Token because you
   already have a token.` at each completion. The owner's token (2026-11-19) came from 5 different
   zones: Old Guk, Permafrost, Nagafen's Lair, Kedge, then Old Paineel. Four New Sebilis
-  Expedition crawls (2026-11-25) logged no update: not eligible. Whether a repeat zone counts is
-  untested (patch notes 11-17: "5 Dungeon Crawls in any of the following zones"; FAQ: "5 of 8").
+  Expedition crawls (2026-11-25) logged no update: not eligible.
+- **The token takes 5 DIFFERENT eligible zones; a repeat zone does not count** (owner ruling
+  2026-11-28). Sources: the official Rulers of Kunark FAQ, "Complete 5 of 8 of: Permafrost, Lower
+  Guk, SolB, Kedge, Hole, Hate, Fear, Nektropos"; players in General on the owner's log, 2026-11-28:
+  "doing kedge means you have to backfill to get your dungeon reincarnte token", "kedge 40-45, then
+  do a nagafen's lair DC for the reincarnation credit", "forget hole for tokens, nagafen's lair,
+  perma, kedge, fear, hate"; 2026-11-23: "I'll do it [Kedge] once so I can have my token". The
+  patch notes 11-17 ("5 Dungeon Crawls in any of the following zones") and the news write-ups
+  ("any combination of eligible zones", MMORPG.com; Massively OP) are looser and never say a zone
+  may repeat. Not yet seen first hand: a repeat crawl while the task is active should print no
+  `has been updated` line, and the Quest Journal task should list the zones.
   Run time, zone line to completion: Nagafen's 14 min, Permafrost 17, Kedge 20, Old Guk 33,
   Fear D4 44, Hate 52, Old Paineel 54, Nektropos D4 258.
 - **Leveling rate per zone (method behind the Leveling-zones mockup):** active time = gaps of 10
