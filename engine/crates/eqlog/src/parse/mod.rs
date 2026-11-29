@@ -246,6 +246,7 @@ impl Parser {
             || world::classify_exp(&self.world, c, out)
             || world::classify_aa(&self.world, c, out)
             || world::classify_aa_potion(c, out)
+            || world::classify_crawl(c, out)
             || casts::classify_aa_activate(&self.casts, c, out)
             || casts::classify_stance(&self.casts, c, out)
             || casts::classify_spell_gems(&self.casts, c, out)

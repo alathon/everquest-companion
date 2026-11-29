@@ -51,8 +51,36 @@ type Columns = Record<Column, (number | string)[]>
  * so this file builds with or without that branch and an archive made before it reads as none. */
 const OPTIONAL_GROUPS: readonly { cols: readonly string[]; cap: number }[] = [
   { cols: ['coinTs', 'coinCopper', 'coinSold'], cap: 20_000 },
-  { cols: ['deathTs', 'deathKiller'], cap: 4_000 }
+  { cols: ['deathTs', 'deathKiller'], cap: 4_000 },
+  { cols: ['crawlTs'], cap: 4_000 },
+  { cols: ['tokenTs', 'tokenStep'], cap: 4_000 }
 ]
+
+/**
+ * The kill columns the Leveling guide added (2026-11-28), aligned with `killTs`: `killName` indexes
+ * `killNames`, so the live side's indexes are remapped into the merged table (the archive's names
+ * first, the live side's new ones after). A side folded before them reads as -1 per kill. Cut at
+ * the front by however many kills the kill group's cap took (`kept` is what it left).
+ */
+function killExtras(older: ProgressionSnap, newer: ProgressionSnap, kept: number): Partial<ProgressionSnap> {
+  if (older.killName === undefined && newer.killName === undefined) return {}
+  const killNames = [...(older.killNames ?? [])]
+  const at = new Map(killNames.map((n, i) => [n, i]))
+  const remap = (newer.killNames ?? []).map((n) => {
+    const i = at.get(n) ?? killNames.push(n) - 1
+    at.set(n, i)
+    return i
+  })
+  const side = (s: ProgressionSnap, c: 'killName' | 'killExpPct' | 'killExpFlag'): number[] => s[c] ?? s.killTs.map(() => -1)
+  const names = [...side(older, 'killName'), ...side(newer, 'killName').map((i) => (i >= 0 ? (remap[i] ?? -1) : -1))]
+  const cut = Math.max(0, names.length - kept)
+  return {
+    killName: names.slice(cut),
+    killExpPct: [...side(older, 'killExpPct'), ...side(newer, 'killExpPct')].slice(cut),
+    killExpFlag: [...side(older, 'killExpFlag'), ...side(newer, 'killExpFlag')].slice(cut),
+    killNames
+  }
+}
 
 const arrayOr = (v: unknown): unknown[] => (Array.isArray(v) ? (v as unknown[]) : [])
 
@@ -132,6 +160,7 @@ export function mergeProgression(older: unknown, newer: unknown): ProgressionSna
   return {
     ...(cols as unknown as Omit<ProgressionSnap, 'recentKills' | 'lastTs' | 'windowStart' | 'dropped'>),
     ...extra.cols,
+    ...killExtras(older, newer, cols.killTs.length),
     recentKills: [...older.recentKills.map((k) => ({ ...k })), ...live].slice(-RECENT_KILL_CAP),
     lastTs: Math.max(older.lastTs, newer.lastTs),
     windowStart: Math.max(older.windowStart, newer.windowStart, cut.window, extra.window),

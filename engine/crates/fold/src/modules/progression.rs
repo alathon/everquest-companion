@@ -37,6 +37,7 @@
 //! reads it, so every published field comes off the live columns. `dropped` and `windowStart` are
 //! published and are kept in full.
 
+use super::progression_crawls::Crawls;
 use super::progression_ledger::Ledger;
 use crate::event::{Event, Kind};
 use crate::jsfn::starts_with_you_word;
@@ -45,7 +46,7 @@ use eqlog::names::id_key;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// Drop-oldest caps — a retention FLOOR, not a hard length (see `TRIM_BATCH`). At these caps the
 /// columnar payload is ~124k numbers plus ~4k short strings, covering roughly 24 days of heavy
@@ -104,6 +105,13 @@ struct PendingExp {
     ts: i64,
     pct: Option<f64>,
     party: bool,
+    bonus: bool,
+}
+
+/// `expFlag` bits: `1` no percentage stated, `2` party experience, `4` an XP event's `(with a
+/// bonus)` line (owner, 2026-11-28). The first two keep their meaning.
+fn exp_flag(pct: Option<f64>, party: bool, bonus: bool) -> i64 {
+    i64::from(pct.is_none()) | if party { 2 } else { 0 } | if bonus { 4 } else { 0 }
 }
 
 /// `ProgressionSnap` — the published columns, index-aligned in groups.
@@ -116,6 +124,18 @@ struct Snap {
     kill_ts: Vec<i64>,
     kill_zone: Vec<i64>,
     kill_credit: Vec<i64>,
+    /// Index into `killNames`: every credited kill's mob, so the app can measure XP per kill by
+    /// mob, level and zone (MEASURED.md, "XP per kill"). A name table, not a string column.
+    kill_name: Vec<i64>,
+    /// The joined experience line's stated percent, or -1 (no line, or one that stated none).
+    kill_exp_pct: Vec<f64>,
+    /// The joined line's `expFlag` bits, or -1 when no experience line was joined.
+    kill_exp_flag: Vec<i64>,
+    /// Every distinct credited-kill name, in first-seen order. Never trimmed: it is bounded by the
+    /// game's mob names, and a trim would renumber every `killName`.
+    kill_names: Vec<String>,
+    #[serde(skip)]
+    kill_name_at: HashMap<String, i64>,
     witness_ts: Vec<i64>,
     recent_kills: Vec<ProgressionKill>,
     loot_ts: Vec<i64>,
@@ -131,6 +151,8 @@ struct Snap {
     aa_gain_amount: Vec<i64>,
     #[serde(flatten)]
     ledger: Ledger,
+    #[serde(flatten)]
+    crawls: Crawls,
     last_ts: i64,
     window_start: i64,
     dropped: i64,
@@ -244,16 +266,16 @@ impl ProgressionModule {
         }
     }
 
-    fn push_exp(&mut self, ts: i64, pct: Option<f64>, party: bool) {
+    fn push_exp(&mut self, ts: i64, pct: Option<f64>, party: bool, bonus: bool) {
         // A line that stated no pct is stored as -1 plus flag bit 1 — never 0.
-        let flag = i64::from(pct.is_none()) | if party { 2 } else { 0 };
+        let flag = exp_flag(pct, party, bonus);
         self.s.exp_ts.push(ts);
         self.s.exp_pct.push(pct.unwrap_or(-1.0));
         self.s.exp_flag.push(flag);
         // Offer it to the kill line that follows. An unclaimed older line is simply replaced: two
         // experience lines with no kill between them means the first one's kill never printed, and
         // a stale line handed to a later kill is a fabricated attribution.
-        self.pending_exp = Some(PendingExp { ts, pct, party });
+        self.pending_exp = Some(PendingExp { ts, pct, party, bonus });
         self.trim();
         self.columns_moved();
     }
@@ -298,9 +320,24 @@ impl ProgressionModule {
         self.s.kill_ts.push(ts);
         self.s.kill_zone.push(zone);
         self.s.kill_credit.push(credit);
+        let at = self.name_index(name);
+        self.s.kill_name.push(at);
+        self.s.kill_exp_pct.push(exp.and_then(|e| e.pct).unwrap_or(-1.0));
+        self.s.kill_exp_flag.push(exp.map_or(-1, |e| exp_flag(e.pct, e.party, e.bonus)));
         self.push_kill_row(ts, credit, name, exp);
         self.trim();
         self.columns_moved();
+    }
+
+    /// The name's row in `killNames`, added on first sight.
+    fn name_index(&mut self, name: &str) -> i64 {
+        if let Some(&i) = self.s.kill_name_at.get(name) {
+            return i;
+        }
+        let i = self.s.kill_names.len() as i64;
+        self.s.kill_names.push(name.to_string());
+        self.s.kill_name_at.insert(name.to_string(), i);
+        i
     }
 
     fn push_kill_row(&mut self, ts: i64, credit: i64, name: &str, exp: Option<PendingExp>) {
@@ -313,7 +350,7 @@ impl ProgressionModule {
             exp_pct: None,
         };
         if let Some(e) = exp {
-            row.exp_flag = Some(i64::from(e.pct.is_none()) | if e.party { 2 } else { 0 });
+            row.exp_flag = Some(exp_flag(e.pct, e.party, e.bonus));
             row.exp_pct = e.pct;
         }
         self.s.recent_kills.push(row);
@@ -395,6 +432,9 @@ impl ProgressionModule {
             self.s.kill_ts.drain(0..n);
             self.s.kill_zone.drain(0..n);
             self.s.kill_credit.drain(0..n);
+            self.s.kill_name.drain(0..n);
+            self.s.kill_exp_pct.drain(0..n);
+            self.s.kill_exp_flag.drain(0..n);
             self.dropped_by.kill += n as i64;
             self.s.dropped += n as i64;
         }
@@ -433,6 +473,7 @@ impl ProgressionModule {
             self.s.dropped += n as i64;
         }
         self.s.dropped += self.s.ledger.trim();
+        self.s.dropped += self.s.crawls.trim();
         self.recompute_window();
     }
 
@@ -459,7 +500,8 @@ impl ProgressionModule {
                 }
             }
         }
-        self.s.window_start = w.max(self.s.ledger.floor().unwrap_or(0));
+        let ledger = self.s.ledger.floor().unwrap_or(0);
+        self.s.window_start = w.max(ledger).max(self.s.crawls.floor().unwrap_or(0));
     }
 
     fn clear(&mut self) {
@@ -472,12 +514,13 @@ impl ProgressionModule {
     }
 
     fn fold(&mut self, ev: &Event) {
-        if self.s.ledger.fold(ev) {
+        // Both see every event (their kinds are disjoint today; `|` keeps it so if they ever meet).
+        if self.s.ledger.fold(ev) | self.s.crawls.fold(ev) {
             self.trim();
             self.columns_moved();
         }
         match ev.kind_of() {
-            Kind::ExpGain => self.push_exp(ev.ts(), ev.f64("pct"), ev.bool("party")),
+            Kind::ExpGain => self.push_exp(ev.ts(), ev.f64("pct"), ev.bool("party"), ev.bool("bonus")),
             Kind::Death => self.on_death(ev),
             Kind::Zone => self.on_zone(ev.ts(), ev.str("zone").unwrap_or_default()),
             Kind::OfflineGap => self.push_offline(

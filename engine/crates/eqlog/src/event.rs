@@ -62,6 +62,8 @@ pub enum Kind {
     ClassUnlock,
     Coin,
     Consider,
+    CrawlDone,
+    CrawlToken,
     Damage,
     Death,
     ExpGain,
@@ -141,6 +143,8 @@ impl Kind {
             Kind::ClassUnlock => "classUnlock",
             Kind::Coin => "coin",
             Kind::Consider => "consider",
+            Kind::CrawlDone => "crawlDone",
+            Kind::CrawlToken => "crawlToken",
             Kind::Damage => "damage",
             Kind::Death => "death",
             Kind::ExpGain => "expGain",
@@ -219,6 +223,8 @@ impl Kind {
             "classUnlock" => Kind::ClassUnlock,
             "coin" => Kind::Coin,
             "consider" => Kind::Consider,
+            "crawlDone" => Kind::CrawlDone,
+            "crawlToken" => Kind::CrawlToken,
             "damage" => Kind::Damage,
             "death" => Kind::Death,
             "expGain" => Kind::ExpGain,
@@ -269,7 +275,7 @@ impl Kind {
 
     /// Every kind this build knows, for the round-trip test. `Other` is deliberately absent: it is
     /// the answer to an unknown string, not a kind anything writes.
-    pub const ALL: [Kind; 65] = [
+    pub const ALL: [Kind; 67] = [
         Kind::AaActivate,
         Kind::AaGain,
         Kind::AaList,
@@ -292,6 +298,8 @@ impl Kind {
         Kind::ClassUnlock,
         Kind::Coin,
         Kind::Consider,
+        Kind::CrawlDone,
+        Kind::CrawlToken,
         Kind::Damage,
         Kind::Death,
         Kind::ExpGain,
@@ -350,6 +358,7 @@ pub enum Key {
     Amount,
     Attacker,
     AutoAttack,
+    Bonus,
     By,
     BySelf,
     Camped,
@@ -415,6 +424,7 @@ pub enum Key {
     Source,
     Spell,
     Stance,
+    Step,
     Strike,
     Subject,
     Sung,
@@ -441,6 +451,7 @@ impl Key {
             Key::Amount => "amount",
             Key::Attacker => "attacker",
             Key::AutoAttack => "autoAttack",
+            Key::Bonus => "bonus",
             Key::By => "by",
             Key::BySelf => "bySelf",
             Key::Camped => "camped",
@@ -506,6 +517,7 @@ impl Key {
             Key::Source => "source",
             Key::Spell => "spell",
             Key::Stance => "stance",
+            Key::Step => "step",
             Key::Strike => "strike",
             Key::Subject => "subject",
             Key::Sung => "sung",
@@ -534,6 +546,7 @@ impl Key {
             "amount" => Key::Amount,
             "attacker" => Key::Attacker,
             "autoAttack" => Key::AutoAttack,
+            "bonus" => Key::Bonus,
             "by" => Key::By,
             "bySelf" => Key::BySelf,
             "camped" => Key::Camped,
@@ -599,6 +612,7 @@ impl Key {
             "source" => Key::Source,
             "spell" => Key::Spell,
             "stance" => Key::Stance,
+            "step" => Key::Step,
             "strike" => Key::Strike,
             "subject" => Key::Subject,
             "sung" => Key::Sung,
@@ -617,12 +631,13 @@ impl Key {
     }
 
     /// Every key, for the round-trip test.
-    pub const ALL: [Key; 83] = [
+    pub const ALL: [Key; 85] = [
         Key::Ability,
         Key::Action,
         Key::Amount,
         Key::Attacker,
         Key::AutoAttack,
+        Key::Bonus,
         Key::By,
         Key::BySelf,
         Key::Camped,
@@ -688,6 +703,7 @@ impl Key {
         Key::Source,
         Key::Spell,
         Key::Stance,
+        Key::Step,
         Key::Strike,
         Key::Subject,
         Key::Sung,

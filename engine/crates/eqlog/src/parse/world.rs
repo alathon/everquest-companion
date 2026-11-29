@@ -13,6 +13,19 @@ use super::Ctx;
 
 const YOU_DIED: &str = "You died.";
 const AA_POTION_LANDING: &str = "You are filled with the spirit of alternate adventure.";
+/// One Dungeon Crawl completed. Printed once per completion, in the same second as `You gained
+/// reward experience from the Dungeon Crawl!` (61 of each on the owner's log, 2026-11-28).
+const CRAWL_DONE: &str = "You have completed the Dungeon Crawl and earned reward loot!";
+/// The reincarnation token's task lines (agent/MEASURED.md, "XP per kill"). The fifth crawl's
+/// `You have been given: Dungeon Crawlers Reincarnation Token` is an `itemReceived` already.
+const CRAWL_TOKEN_STEPS: [(&str, &str); 3] = [
+    ("Your task 'Dungeon Crawler's Reincarnation Token' has been updated.", "updated"),
+    ("You have been assigned the task 'Dungeon Crawler's Reincarnation Token'.", "assigned"),
+    (
+        "You were unable to receive the task for a new Dungeon Crawlers Reincarnation Token because you already have a token.",
+        "held",
+    ),
+];
 
 pub struct WorldRes {
     loot: Regex,
@@ -446,6 +459,29 @@ pub fn classify_exp(r: &WorldRes, c: &Ctx, out: &mut Ev) -> bool {
     if let Some(pct) = m.get(2) {
         out.f(Key::Pct, pct.as_str().parse().unwrap_or(f64::NAN));
     }
+    // The bonus shape is an XP EVENT (MEASURED.md, "XP per kill": Sep 3-7 +25%, Nov 25-30 +10%),
+    // kept so a rate can divide the boost out of exactly these lines. Read off the text, not a
+    // group, so `party`/`pct` keep their indices; written only when present, so every plain
+    // experience line reads exactly as it did.
+    if c.text.contains(" (with a bonus)!") {
+        out.b(Key::Bonus, true);
+    }
+    true
+}
+
+/// A Dungeon Crawl completion, and the reincarnation token's task lines (`step`).
+pub fn classify_crawl(c: &Ctx, out: &mut Ev) -> bool {
+    if c.text == CRAWL_DONE {
+        out.begin(Kind::CrawlDone);
+        out.envelope(c.seq, c.ts, c.raw);
+        return true;
+    }
+    let Some((_, step)) = CRAWL_TOKEN_STEPS.iter().find(|(line, _)| c.text == *line) else {
+        return false;
+    };
+    out.begin(Kind::CrawlToken);
+    out.envelope(c.seq, c.ts, c.raw);
+    out.s(Key::Step, step);
     true
 }
 

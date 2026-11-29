@@ -64,7 +64,8 @@ export interface ProgressionSnap {
   expTs: number[]
   /** stated level-bar percent, or -1 when the line printed none (see expFlag bit 1). */
   expPct: number[]
-  /** bitfield: 1 = no percentage stated, 2 = party experience. */
+  /** bitfield: 1 = no percentage stated, 2 = party experience, 4 = an XP event's `(with a bonus)`
+   *  line (since 2026-11-28; an older fold never sets it). */
   expFlag: number[]
 
   // --- credited kills (yours + bound pet); third-party kills are NOT here ---
@@ -132,6 +133,22 @@ export interface ProgressionSnap {
   levelValue: number[]
   aaGainTs: number[]
   aaGainAmount: number[]
+
+  // --- the Leveling guide's exact inputs (2026-11-28). Optional: an archive folded before them,
+  // and a test literal, read as none. ---
+  /** index into `killNames` per credited kill, aligned with `killTs`; -1 when unknown */
+  killName?: number[]
+  /** the joined experience line's stated percent per credited kill, or -1 (none joined or stated) */
+  killExpPct?: number[]
+  /** the joined line's `expFlag` bits per credited kill, or -1 when no experience line was joined */
+  killExpFlag?: number[]
+  /** every distinct credited-kill name, first seen first; never trimmed */
+  killNames?: string[]
+  /** each `You have completed the Dungeon Crawl and earned reward loot!` */
+  crawlTs?: number[]
+  /** the reincarnation token's task lines, and `given` for the token itself, by second */
+  tokenTs?: number[]
+  tokenStep?: string[]
 
   // --- coin received and your deaths, capped like the columns above. Optional so a snapshot
   // built without them (a test literal, the delta reducer) reads as none. ---
