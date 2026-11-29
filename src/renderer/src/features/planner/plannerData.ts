@@ -35,6 +35,7 @@ import { benefitsClasses, unusableReasons, type UnusableReason } from '../../../
 import { classesMismatch } from './plannerClasses'
 import { defaultAxis, isAxisFor, type GroupAxis } from './plannerGroups'
 import { sourcesFor } from './sourceIndex'
+import { currentEraLabel as sharedCurrentEraLabel } from '../../../../shared/eraScope'
 
 /** A donor row with its search haystack precomputed. `searchKey` is never displayed. */
 export interface DonorRow extends PlannerDonor {
@@ -239,10 +240,11 @@ export type EraSubject = Pick<PlannerDonor, 'key'> &
 // Release order AND the display spellings come from era.ts (`eraRank`, `ERA_LABEL`) — the planner
 // never re-states which expansion came first, nor how one is spelled.
 
-/** The era the app is currently scoped to, spelled for a tooltip. A function: the era follows the
- *  release dates and Preferences > Expansions (`shared/eraScope.ts`), so it is read at render. */
+/** The era the app is currently scoped to, spelled for a tooltip: the ONE shared label (`shared/
+ *  eraScope.ts currentEraLabel`, e.g. "Classic + Nektropos Castle"), so every Current era control and
+ *  Preferences > Expansions say the same thing. Read at render: it follows the dates and the boxes. */
 export function currentEraLabel(): string {
-  return ERA_LABEL[currentEra()]
+  return sharedCurrentEraLabel()
 }
 
 // Built on demand and kept for the window's life: every input is immutable committed data. The
