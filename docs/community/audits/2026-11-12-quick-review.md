@@ -19,26 +19,31 @@ each finding read against the code before it was fixed. Not reviewed: `store.ts`
 - `tests/symbolicate.test.mts`: threw `ENOENT` when a dev launch left `out/renderer` with no
   `assets`; it skips now, so `known-reds.sh` passes in the main clone again.
 
+## Fixed (2026-11-29, branch quick-fixes-1129)
+
+Numbers in brackets are the ranks they had in the list below.
+
+- (2) `rotate.ts writeJournal`: the journal is written to `rotation-journal.json.tmp` and renamed
+  over, so a kill mid-write leaves the last journal whole; recovery removes a leftover temp.
+- (6) `pictureInbox.ts`: `readCapped.ts readFileCapped` checks the size before the read (and the
+  length after it); unit tested.
+- (9) `HealMeter.tsx`: the memo is gone; the selector rows are built each render, as
+  `OverlayMeter.tsx` builds its own.
+
 ## Open, not fixed (ranked)
 
 1. `respawnWatchList.ts respawnWithSharedName`: switching "shared name" on for a mob whose watch
    went away re-watches it without taking its kept typed number back and without the
    `RESPAWN_MAX_WATCHES` check (`respawnWithWatch` does both). The comment says the kept list is
    untouched on purpose; owner's call.
-2. `logArchive/rotate.ts:159`: the second journal write (`step: 'moved'`) truncates the journal in
-   place just after the log was renamed away; a kill inside it strands the log at `<id>.moving`.
-   `recoverRotation` already treats `moving` with an existing `movedPath` as moved, so the write
-   can go, or become tmp plus rename.
 3. `lootRates.ts windowItemRows` / `windowLootTotals`: the whole loot history is scanned for a
    window that is usually its tail. The list is oldest first (`zoneHistory.ts firstLootAt` already
    binary-searches it); start at a lower bound on `t0`. Unmeasured.
 4. `XpOverlay.tsx`: `attributeSales(prog, loot)` runs in the view memo even with the coin row off.
 5. `progressionStats.ts buildRows`, `intersectSpans`, `subtractSpans`: O(segments x spans) over
    inputs that are ascending and disjoint; a two-pointer merge. Bites on `All` and `Zone` slices.
-6. `pictureInbox.ts:81`: the whole file is read before the 40 MB cap is applied; `statSync` first.
 7. `gapImages.ts pagesMet`: a name with exactly one imageless page skips the zone check, so a
    single zone-titled page can be offered in another zone. Not checked against the data.
 8. `gaps_locs.rs target`: a /loc joins the first cluster within range, not the nearest.
-9. `HealMeter.tsx`: `now` in a `useMemo` dependency list, so the memo never hits.
 10. `useOverlayModule.ts`: a re-hydrate on a character change does not invalidate an in-flight
     fetch, and an empty answer keeps the previous character's state. Low confidence.
