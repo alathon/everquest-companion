@@ -433,8 +433,8 @@ screenshots are being gathered)
 - `itemWindow.ts` keeps them as `line` labels, written as the window prints them; before, `Tier` in
   NOT_ITEM dropped the Max Tier line and the two Upgrade lines were unread. `Tier` alone (the upgrade
   bar) is still dropped.
-- No wiki page had these lines on 2026-11-26 (the 17 fragment and mote pages in `items.json` stop at
-  No Trade, Size, Class, Race): the layout is the window's, not a wiki convention. Open for the owner.
-- The numbers disagree with the mote table in `plans/2026-11-19-void-mote-ranking.md` (Grand 8
-  points, works to +7; the fragment says 22 and tier 8). A fragment may not be a mote; check a mote's
-  window before changing that table.
+- The wiki's pages carry the same three lines in the same place (all 10 Mote and 10 Fragment of
+  <grade> Potential pages, item cache of 2026-11-28; `items.json` has them since that day's refresh).
+  The layout matches the reader's; no page edit needed.
+- Motes and fragments differ: Mote of Grand Potential 8 / 8 / 128, Fragment 22 / 8 / 256. The
+  void-mote plan's table holds (`plans/2026-11-19-void-mote-ranking.md`, Game facts).
