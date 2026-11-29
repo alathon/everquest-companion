@@ -92,6 +92,16 @@ test('levels: rate is levels over hours, the winner per range, zones by first ra
   assert.equal(solo.best.get('1-5')?.rate, 2) // 1 level in 0.5 h solo
   const ranked = rankColumn(t, '1-5', 'levels').map((c) => c.zone)
   assert.deepEqual(ranked, ['Fast', 'Slow'])
+  // Best only: each range keeps its winner alone, in the table and the ranked list
+  const path = buildGuide(data, { view: 'levels', pick: 'A', by: 5, kept: true, bestOnly: true })
+  assert.deepEqual(path.zones, ['Fast', 'Late'])
+  assert.ok(path.shown.every((c) => path.best.get(c.col) === c))
+  assert.deepEqual(
+    rankColumn(path, '1-5', 'levels').map((c) => c.zone),
+    ['Fast']
+  )
+  assert.equal(sanitizeGuidePrefs({ bestOnly: true }).bestOnly, true)
+  assert.equal(sanitizeGuidePrefs({}).bestOnly, false)
 })
 
 test('levels: under 0.5 levels does not rank', () => {

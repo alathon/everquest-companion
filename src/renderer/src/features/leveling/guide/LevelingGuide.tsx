@@ -52,12 +52,12 @@ interface TablesProps {
 }
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge } = prefs
+  const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge, bestOnly } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
   const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels }),
-    [data, view, pick, by, kept, minMinutes, minLevels]
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, bestOnly }),
+    [data, view, pick, by, kept, minMinutes, minLevels, bestOnly]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =
