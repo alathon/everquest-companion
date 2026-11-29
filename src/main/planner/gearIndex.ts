@@ -514,7 +514,7 @@ export function* gearIndexSteps(
   sources: SourceIndex = committedSources()
 ): Steps<GearIndexPayload> {
   const derivations = yield* eraDerivationSteps(file)
-  return yield* gearRowSteps(file, derivations, { research, spells, sources, supply: committedSupplyContext(sources) })
+  return yield* gearRowSteps(file, derivations, { research, spells, sources, supply: committedSupplyContext(sources, file) })
 }
 
 /**
@@ -526,7 +526,7 @@ export function* gearIndexStepsOn(
   derivations: ReadonlyMap<string, EraDerivation>
 ): Steps<GearIndexPayload> {
   const sources = committedSources()
-  const deps: BuildDeps = { research: ITEMS_RESEARCH, spells: committedSpellFacts(), sources, supply: committedSupplyContext(sources) }
+  const deps: BuildDeps = { research: ITEMS_RESEARCH, spells: committedSpellFacts(), sources, supply: committedSupplyContext(sources, file) }
   return yield* gearRowSteps(file, derivations, deps)
 }
 

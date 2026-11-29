@@ -99,3 +99,10 @@ test('a source mob flagged outOfEra carries the flag; an unflagged one (even ban
   const bat = sources.find((s) => s.mobPage === 'Cave Bat')
   assert.ok(bat && !('outOfEra' in bat), 'absent, never false')
 })
+
+test('AN ITEM PAGE THAT NAMES THE CATALOG ROW BY ITS PAGE TITLE IS THAT ROW, NOT A SECOND MOB', () => {
+  // The catalog writes `reclusive ghoul magi` on the page `Reclusive ghoul magus`; Savant's Cap's own page writes the title.
+  const magus: ItemSource = { mob: 'reclusive ghoul magi', mobPage: 'Reclusive ghoul magus', levelText: '23', zones: ['The Estate of Unrest'] }
+  const merged = mergeItemSources([magus], [{ mob: 'reclusive ghoul magus', zone: 'The Estate of Unrest' }])
+  assert.deepEqual(merged, [magus])
+})

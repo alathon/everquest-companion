@@ -100,7 +100,8 @@ export function mergeItemSources(
   wiki: readonly ItemDropSource[] | undefined
 ): ItemSource[] {
   const out = [...catalogSources]
-  const seen = new Set(catalogSources.map((s) => s.mob.trim().toLowerCase()))
+  // The page title too: an item page names `reclusive ghoul magus`, the page the catalog row `reclusive ghoul magi` sits on.
+  const seen = new Set(catalogSources.flatMap((s) => [s.mob, s.mobPage ?? ''].map((n) => n.trim().toLowerCase())))
   for (const w of wiki ?? []) {
     const id = w.mob.trim().toLowerCase()
     if (id === '' || seen.has(id)) continue
