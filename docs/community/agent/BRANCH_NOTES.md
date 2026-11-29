@@ -1600,6 +1600,52 @@ where one exists.
   and the combat ping).
 - Not exported in a settings bundle (only `bgAlpha` travels, as for the XP rows).
 
+## Zone & loot overlay (owner, 2026-11-28; requirements/zone-loot-overlay.md) — built, not seen on screen
+
+Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision 7).
+
+- Kind `zoneLoot`, off by default, Overlay menu "Zone & loot". Own spot top-right (330 wide, at
+  most half the work area tall), not in `METER_KINDS`. In `MODULE_READING_OVERLAYS` (it reads
+  `character`, `kills`, `consider`, `loot`, `respawn`, `combo`). Hot zone `chrome`.
+- Data: main builds one zone's pack on ask (`zoneLoot:pack`, `main/zoneLootPack.ts`, last 4 zones
+  kept) from mobs.json, items.json, respawns.json, bosses.json, dropGroups.json; no wiki. The pure
+  builder is `shared/zoneLootBuild.ts`. Its zone join `zoneCatalogMobs` REPEATS the Mobs tab's
+  `mobsInZone` predicate (renderer `features/mobs/mobZone.ts`) because main cannot import
+  renderer code; change both together.
+- Sections: Raid = roster (`raidFactsOf`) or wiki respawn >= 1 day; Rare = `isNamed` as it
+  stands (another branch may change it; this overlay follows); Placeholder = a common mob at the
+  same whole-unit catalog spot as a rare or raid mob (`placeholderPairs`), never simulated;
+  Trash = the rest. One row per `mobKey`; a page named "a / b" shows "a".
+- Rare only = magic gear (`isMagicItem`): no drop rates are committed. A real rate in the data
+  would replace it there.
+- Stats: `tieredStats` over the Best in Slot board in force (`eq.gear.tiers` via `activeSetup`,
+  re-read on a `storage` event) and the combo module's resolved classes; INT/WIS count as Mana
+  only for `MANA_STAT` of the class. No classes resolved: the board's no-class default.
+- Groups: a drop naming a dropGroups.json group opens into its members; an item in a group is
+  filed under it; else the guess (gems list, spell-research names, recipe reagent, quest part).
+  Some catalog drops name a group dropGroups.json lacks ("Classic High Tier Treasures" in
+  Nagafen's Lair): shown as a single "missing" item; a data gap, not a code one.
+- Events: con = a `consider` row whose `ts` moved; kill = a `kills` entry whose `lastTs` moved.
+  The first real snapshot is the baseline (the empty constant passed to `useOverlayModule` is
+  compared by identity), so opening the overlay or a character switch replays nothing. Kill
+  countdowns run from the moment the overlay saw the kill (wall clock), reset per zone.
+- Reveal: `REVEAL_MS` 10 s, one at a time, the newest event's; eye or pin ends it.
+- Watch: `respawn:watch` with `canonRespawnKey(name)` (the Timers tab's channel, now also on the
+  overlay bridge); watched state is the respawn snapshot's `prefs.watches`.
+- Wish list: the heart goes through main (`zoneLoot:wishToggle`, `main/ipc/zoneLoot.ts`, key
+  `wornKey`); main sends `wishlist:changed` to the main window (`useWishlist` re-reads) and the
+  main window's own `wishlist:set` tells the overlay. The overlay matches a drop by
+  `sourceItemKey` against every entry's key and its name's key.
+- Interact mode (`useZoneInteract.ts`): hotkey action `zoneInteract` (store key
+  `zoneInteractHotkey`, off until set) makes main send `zoneLoot:interact` to the window. The mode
+  holds the chrome's `'window'` capture reason. TRAP: main's leave watch releases every reason
+  once the pointer is outside, so while the 2 s leave timer runs the reason is taken again each
+  time (bounded to those 2 s, at the watch's 200 ms cadence). The leave timer starts only after
+  the pointer has entered once in this mode. No Ctrl+click.
+- Not done / open: the mockup's level-colour estimate stands in where no /con has landed; the
+  overlay does not read the player's own /loc heights for the quiet line (the waypoint copy does,
+  through `resolveWaypoint`).
+
 ## Damage meters: whose scope, and what a row's DPS divides by (2026-11-17)
 
 Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
