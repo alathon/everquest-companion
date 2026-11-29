@@ -314,6 +314,8 @@ pub const WIRING_ORDER: &[&str] = &[
     // The names the log met and the roster's kill records, small, so no window watches `loot` and
     // `kills` for them (`met.rs`). After `kills`, whose decision it drains.
     "met",
+    // Each mob hailed and when, for the Zone & loot overlay's Interaction sort (`hails.rs`).
+    "hails",
     "eventFeed",
 ];
 
@@ -927,6 +929,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::gaps::GapsModule::for_log(con_marks.clone(), &character)));
     r.register(Box::new(modules::gaps_samples::KillFactionSamplesModule::new()));
     r.register(Box::new(modules::met::MetModule::new(met)));
+    r.register(Box::new(modules::hails::HailsModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(con_marks)));
     r
 }

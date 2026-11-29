@@ -15,6 +15,7 @@ import { mergeCombo } from './mergeCombo'
 import { mergeConsider } from './mergeConsider'
 import { mergeCrafting } from './mergeCrafting'
 import { mergeGaps } from './mergeGaps'
+import { mergeHails } from './mergeHails'
 import { mergeItemTiers } from './mergeItemTiers'
 import { mergeKills } from './mergeKills'
 import { mergeLeveling } from './mergeLeveling'
@@ -50,6 +51,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   combo: mergeCombo,
   // Rebuilt per segment from the modules it captured (history.ts): a segment holds no `met`.
   met: mergeMet,
+  hails: mergeHails,
   // No history of its own, only the present: zone and level carry across a rotation (carryOver.ts).
   character: carryOverRule('character')
 }

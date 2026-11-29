@@ -75,6 +75,8 @@ pub mod gaps_samples;
 pub mod gaps_specials;
 pub mod gaps_suggest;
 pub mod gaps_trade;
+/// `hails`: each mob the player hailed and when, for the Zone & loot overlay's Interaction sort.
+pub mod hails;
 pub mod item_tiers;
 pub mod kills;
 pub mod leveling;
