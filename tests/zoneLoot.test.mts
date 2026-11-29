@@ -7,7 +7,7 @@ import type { ItemStatBlock } from '../src/shared/itemStats'
 import type { KillInfo, KillMap } from '../src/shared/kills'
 import type { TierBoard } from '../src/shared/planner/tierChips'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
-import type { ConsiderRow, LootEvent, MobEntry } from '../src/shared/types'
+import type { ConsiderRow, LootEvent, MobEntry, TurnInEvent } from '../src/shared/types'
 import {
   DEFAULT_ZONE_LOOT_CONFIG,
   applyZoneLootKnobs,
@@ -31,10 +31,12 @@ import {
 } from '../src/shared/zoneLootBuild'
 import { groupLooted, groupPreview, lootCounts, splitDrops, statChip, tierLens, tieredStats } from '../src/shared/zoneLootStats'
 import {
+  KILL_LIGHT_MS,
   REVEAL_MS,
   clockText,
   findZoneMob,
   hiddenReason,
+  interactionMap,
   lastConTs,
   levelConColor,
   liveReveal,
@@ -45,6 +47,7 @@ import {
   revealLeft,
   shortRespawn,
   slainTag,
+  sortZoneMobs,
   zoneLootView
 } from '../src/shared/zoneLootView'
 
@@ -228,23 +231,23 @@ test('tieredStats keeps the slider span, best tier first, each with its letter',
 // ---- what is shown: sections, era, filter, hidden, pins --------------------------------------
 
 test('the view: current era only by default, the chip reveals it, sections in order', () => {
-  const v = zoneLootView(PACK, cfg(), '', null)
+  const v = zoneLootView(PACK, cfg(), '')
   assert.deepEqual(v.sections.map((s) => s.id), ['raid', 'rare', 'ph', 'trash'])
   assert.equal(v.outOfEra, 1)
   assert.ok(!v.sections.some((s) => s.rows.some((m) => m.outOfEra)))
-  const withOoe = zoneLootView(PACK, cfg({ showOoe: true }), '', null)
+  const withOoe = zoneLootView(PACK, cfg({ showOoe: true }), '')
   assert.equal(withOoe.shown, v.shown + 1)
   assert.equal(withOoe.sections.find((s) => s.id === 'trash')?.rows.at(-1)?.key, 'ancient drake', 'out of era sinks last')
 })
 
 test('the filter matches mob or drop names; chips narrow; Hidden is its own list', () => {
-  assert.deepEqual(zoneLootView(PACK, cfg(), 'cloak', null).sections.flatMap((s) => s.rows.map((m) => m.key)), ['lord nagafen', 'king tranix'])
-  assert.deepEqual(zoneLootView(PACK, cfg({ raidOnly: true }), '', null).sections.map((s) => s.id), ['raid'])
-  assert.ok(!zoneLootView(PACK, cfg({ hideTrash: true }), '', null).sections.some((s) => s.id === 'trash'))
-  const hid = zoneLootView(PACK, cfg({ hidden: ['lava beetle'] }), '', null)
+  assert.deepEqual(zoneLootView(PACK, cfg(), 'cloak').sections.flatMap((s) => s.rows.map((m) => m.key)), ['lord nagafen', 'king tranix'])
+  assert.deepEqual(zoneLootView(PACK, cfg({ raidOnly: true }), '').sections.map((s) => s.id), ['raid'])
+  assert.ok(!zoneLootView(PACK, cfg({ hideTrash: true }), '').sections.some((s) => s.id === 'trash'))
+  const hid = zoneLootView(PACK, cfg({ hidden: ['lava beetle'] }), '')
   assert.deepEqual(hid.hidden.map((m) => m.key), ['lava beetle'])
   assert.ok(!hid.sections.some((s) => s.rows.some((m) => m.key === 'lava beetle')))
-  const pinned = zoneLootView(PACK, cfg({ pins: ['lava beetle'] }), 'cloak', null)
+  const pinned = zoneLootView(PACK, cfg({ pins: ['lava beetle'] }), 'cloak')
   assert.ok(pinned.sections.some((s) => s.rows.some((m) => m.key === 'lava beetle')), 'a pin shows through the filter')
   assert.equal(hiddenReason(byKey('lava beetle'), cfg(), 'cloak'), 'filter')
 })
@@ -279,7 +282,7 @@ test('a /con on a hidden mob reveals it for 10 s with a countdown; a pin or a sh
   assert.equal(liveReveal(r, now + REVEAL_MS), null, 'over at ten seconds')
   assert.equal(revealFor(byKey('lava beetle'), cfg(), '', now), null, 'already shown')
   assert.equal(revealFor(byKey('lava beetle'), { ...hidden, pins: ['lava beetle'] }, '', now), null, 'pinned')
-  const v = zoneLootView(PACK, hidden, '', r)
+  const v = zoneLootView(PACK, hidden, '', { reveal: r })
   assert.ok(v.sections.find((s) => s.id === 'trash')?.rows.some((m) => m.key === 'lava beetle'), 'shown in its own section')
   assert.equal(v.hidden.length, 0)
   assert.ok(revealFor(byKey('ancient drake'), cfg(), '', now), 'out of era is hidden too')
@@ -328,4 +331,82 @@ test('short tags and the quiet line', () => {
 test('a pack for an unknown zone is empty, not everything', () => {
   const empty: ZoneLootPack = buildZoneLootPack('Nowhere', zoneCatalogMobs('Nowhere', CATALOG), SOURCES)
   assert.deepEqual(empty.mobs, [])
+})
+
+// ---- the sort inside each section (owner, 2026-11-28: Name, Level, Interaction) -----------------
+
+const row = (name: string, hi: number | null, p: Partial<ZoneLootMob> = {}): ZoneLootMob => ({
+  key: name.toLowerCase().replace(/^(?:an?|the) /, ''),
+  name,
+  aliases: [],
+  level: hi === null ? '' : String(hi),
+  lo: hi,
+  hi,
+  section: 'trash',
+  outOfEra: false,
+  drops: [],
+  ...p
+})
+const ROWS: ZoneLootMob[] = [
+  row('a fire giant', 44),
+  row('Zordak Ragefire', 52),
+  row('an ancient drake', 60, { outOfEra: true }),
+  row('a burning nymph', null),
+  row('Cinder', 30, { aliases: ['cinder the flame'] }),
+  row('a lava beetle', 30),
+  row('Gabbie Mardoddle', 20)
+]
+const order = (sort: ZoneLootConfig['sort'], levelAsc = false, seen: ReadonlyMap<string, number> = new Map()): string[] =>
+  sortZoneMobs(ROWS, sort, levelAsc, seen).map((m) => m.key)
+
+test('sort by level: the top of the range, highest first by default; no level after; out of era last', () => {
+  assert.equal(DEFAULT_ZONE_LOOT_CONFIG.sort, 'level')
+  assert.equal(DEFAULT_ZONE_LOOT_CONFIG.levelAsc, false, 'highest first, the order the overlay opened in before')
+  assert.deepEqual(order('level'), ['zordak ragefire', 'fire giant', 'cinder', 'lava beetle', 'gabbie mardoddle', 'burning nymph', 'ancient drake'], 'ties by name')
+  assert.deepEqual(order('level', true), ['gabbie mardoddle', 'cinder', 'lava beetle', 'fire giant', 'zordak ragefire', 'burning nymph', 'ancient drake'], 'lowest first keeps no-level and out of era last')
+})
+
+test('sort by name: article and case folded, out of era still last', () => {
+  assert.deepEqual(order('name'), ['burning nymph', 'cinder', 'fire giant', 'gabbie mardoddle', 'lava beetle', 'zordak ragefire', 'ancient drake'])
+})
+
+const traded = (npc: string, ts: number): TurnInEvent => ({ ts, npc, items: ['Bone Chips'] })
+
+test('sort by interaction: the newest con, kill or trade first, the rest after by name; another name counts', () => {
+  const seen = interactionMap({
+    kills: { 'a lava beetle': kill('a lava beetle', 500), 'zordak ragefire': kill('Zordak Ragefire', 100), 'an ancient drake': kill('an ancient drake', 9999) },
+    cons: [con('Zordak Ragefire', 700), con('Cinder the Flame', 300)],
+    trades: [traded('Gabbie Mardoddle', 800)],
+    bought: [{ item: 'Water Flask', qty: 1, copper: 5, lastQty: 1, lastCopper: 5, merchant: 'a fire giant', ts: 50 }],
+    sold: []
+  })
+  assert.equal(seen.get('lava beetle'), 500, 'keyed by the folded mob key')
+  assert.equal(seen.get('zordak ragefire'), 700, 'a con after the kill is the newer interaction')
+  assert.deepEqual(order('interaction', false, seen), ['gabbie mardoddle', 'zordak ragefire', 'lava beetle', 'cinder', 'fire giant', 'burning nymph', 'ancient drake'])
+  assert.deepEqual(order('interaction', true, seen), order('interaction', false, seen), 'the level direction does not touch it')
+  const sold = interactionMap({ kills: {}, cons: null, sold: [{ item: 'Rat Ears', lines: 1, copper: 2, lastCopper: 2, merchant: 'Cinder', ts: 900 }] })
+  assert.equal(sold.get('cinder'), 900, 'a sale to a merchant counts')
+  const twice = interactionMap({ kills: { 'a fire giant': kill('a fire giant', 10), 'fire giant': kill('Fire giant', 40) }, cons: null })
+  assert.equal(twice.get('fire giant'), 40, 'two records of one mob: the newer wins')
+})
+
+test('the sort applies inside each section; the section order and a reveal stay in place', () => {
+  const byName = zoneLootView(PACK, cfg({ sort: 'name' }), '')
+  assert.deepEqual(byName.sections.map((s) => s.id), ['raid', 'rare', 'ph', 'trash'])
+  assert.deepEqual(byName.sections.find((s) => s.id === 'trash')?.rows.map((m) => m.key), ['greater kobold', 'lava beetle', 'sonic bat'])
+  const lowFirst = zoneLootView(PACK, cfg({ levelAsc: true }), '')
+  assert.deepEqual(lowFirst.sections.find((s) => s.id === 'trash')?.rows.map((m) => m.key), ['sonic bat', 'lava beetle', 'greater kobold'])
+  const seen = interactionMap({ kills: { 'a sonic bat': kill('a sonic bat', 50) }, cons: null })
+  const hidden = cfg({ sort: 'interaction', hidden: ['lava beetle'] })
+  const r = revealFor(byKey('lava beetle'), hidden, '', 0)
+  const trash = zoneLootView(PACK, hidden, '', { reveal: r, seen }).sections.find((s) => s.id === 'trash')?.rows.map((m) => m.key)
+  assert.deepEqual(trash, ['sonic bat', 'greater kobold', 'lava beetle'], 'the revealed mob sits at its sorted place in its own section')
+})
+
+test('the config keeps the sort safe; a kill lights its row only briefly', () => {
+  assert.ok(KILL_LIGHT_MS > 0 && KILL_LIGHT_MS < REVEAL_MS)
+  const n = normalizeZoneLootConfig({ sort: 'interaction', levelAsc: true })
+  assert.deepEqual([n.sort, n.levelAsc], ['interaction', true])
+  const bad = normalizeZoneLootConfig({ sort: 'loot', levelAsc: 'yes' })
+  assert.deepEqual([bad.sort, bad.levelAsc], ['level', false], 'an unknown value takes the default')
 })

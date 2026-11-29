@@ -4,9 +4,11 @@
  * WIRING ONLY. Sections, placeholders, groups, the tier filter, the reveal and the hidden list are
  * pinned over their pure functions in tests/zoneLoot.test.mts. This proves what only the real app
  * can: the Overlay menu's bridge opens a `?kind=zoneLoot` window, the log's zone reaches it and
- * main's pack fills it, a chip and the eye round-trip through main's store, a /con and a kill
- * appended to the log light their rows, Watch reaches the Timers tab's watch list, the heart
- * reaches the Wish list, and pinning hides the tools.
+ * main's pack fills it, a chip, the sort and the eye round-trip through main's store, a /con and a
+ * kill appended to the log light their rows without scrolling or opening anything (owner,
+ * 2026-11-28: no jump on any interaction), the kill reaches the Interaction sort, Watch reaches the
+ * Timers tab's watch list, the heart reaches the Wish list, and pinning hides the tools. The sort
+ * ORDER is pinned over `sortZoneMobs` and `interactionMap` in tests/zoneLoot.test.mts.
  *
  * Run: `npm run test:e2e -- zone-loot-overlay` (or node --import tsx this file).
  */
@@ -16,6 +18,7 @@ import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 
 const OVERLAY = '[data-testid="zone-loot-overlay"]'
+const LIST = '[data-testid="zone-loot-list"]'
 const MOB = '[data-testid="zone-loot-mob"]'
 const SECTION = '[data-testid="zone-loot-section"]'
 
@@ -24,7 +27,7 @@ interface Bridge {
   getRespawn: () => Promise<{ watches: { key: string }[] }>
 }
 interface OverlayBridge {
-  getConfig: () => Promise<{ zoneLoot?: { hideTrash?: boolean; hidden?: string[] } }>
+  getConfig: () => Promise<{ zoneLoot?: { hideTrash?: boolean; hidden?: string[]; sort?: string; levelAsc?: boolean } }>
   getWishKeys: () => Promise<string[]>
 }
 
@@ -32,6 +35,10 @@ const sections = (p: Page): Promise<string[]> => p.$$eval(SECTION, (els) => els.
 const mobKeys = (p: Page): Promise<string[]> => p.$$eval(MOB, (els) => els.map((e) => e.getAttribute('data-k') ?? '')).catch(() => [])
 const attr = (p: Page, sel: string, name: string): Promise<string> => p.$eval(sel, (el, n) => el.getAttribute(n) ?? '', name).catch(() => '')
 const config = (p: Page): ReturnType<OverlayBridge['getConfig']> => p.evaluate(() => (window as unknown as { eqOverlay: OverlayBridge }).eqOverlay.getConfig())
+const scrollTop = (p: Page): Promise<number> => p.$eval(LIST, (el) => el.scrollTop).catch(() => -1)
+/** Whether a mob's row is the first row of its section. */
+const firstInSection = (p: Page, key: string): Promise<boolean> =>
+  p.$eval(`${MOB}[data-k="${key}"]`, (el) => el.parentElement?.querySelector('[data-testid="zone-loot-mob"]') === el).catch(() => false)
 
 async function stepOpen(page: Page, app: Parameters<typeof overlayWindow>[0]): Promise<Page | null> {
   await page.evaluate(() => (window as unknown as { eq: Bridge }).eq.toggleOverlay('zoneLoot'))
@@ -63,11 +70,30 @@ async function stepControls(overlay: Page): Promise<void> {
   check('…and the hidden list is saved in main', ((await config(overlay)).zoneLoot?.hidden ?? []).includes(victim))
 }
 
+async function stepSort(overlay: Page): Promise<void> {
+  const before = await mobKeys(overlay)
+  await overlay.click('[data-testid="zone-loot-sort-name"]')
+  const byName = await settle(() => mobKeys(overlay), (k) => k.join() !== before.join(), { timeoutMs: 10_000 })
+  check('picking Name reorders the list', byName.join() !== before.join())
+  check('…and the sort is saved in main', (await config(overlay)).zoneLoot?.sort === 'name')
+  await overlay.click('[data-testid="zone-loot-sort-level"]')
+  await overlay.click('[data-testid="zone-loot-sort-level"]')
+  const flipped = await settle(() => config(overlay).then((c) => c.zoneLoot), (z) => z?.levelAsc === true, { timeoutMs: 10_000 })
+  check('Lvl again flips the level direction, saved', flipped?.sort === 'level' && flipped.levelAsc === true, JSON.stringify(flipped))
+  await overlay.click('[data-testid="zone-loot-sort-level"]')
+  await overlay.click('[data-testid="zone-loot-sort-interaction"]')
+  const pressed = await settle(() => attr(overlay, '[data-testid="zone-loot-sort-interaction"]', 'aria-pressed'), (v) => v === 'true', { timeoutMs: 10_000 })
+  check('Interaction can be picked', pressed === 'true' && (await config(overlay)).zoneLoot?.sort === 'interaction')
+}
+
 async function stepEvents(overlay: Page, log: FixtureLog): Promise<void> {
+  await overlay.$eval(LIST, (el) => {
+    el.scrollTop = 0
+  })
   log.append('King Tranix scowls at you, ready to attack -- looks kind of dangerous. (Lvl: 48)')
   const lit = await settle(() => attr(overlay, `${MOB}[data-k="king tranix"]`, 'data-hit'), (h) => h !== '', { timeoutMs: 20_000 })
   check('a /con appended to the log lights its row in its con colour', lit === 'lightBlue', lit)
-  check('…and opens it', (await countOf(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-meta"]`)) === 1)
+  check('…and neither opens it nor scrolls the list', (await countOf(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-meta"]`)) === 0 && (await scrollTop(overlay)) === 0)
   log.append('You have slain a fire giant warrior!')
   const tag = await settle(
     () => overlay.$eval(`${MOB}[data-k="fire giant warrior"] [data-testid="zone-loot-tag"]`, (el) => el.textContent ?? '').catch(() => ''),
@@ -75,6 +101,9 @@ async function stepEvents(overlay: Page, log: FixtureLog): Promise<void> {
     { timeoutMs: 20_000 }
   )
   check('a kill marks its row slain or counts its respawn down', tag === 'slain' || tag.startsWith('back in'), tag)
+  check('…and neither opens it nor scrolls the list', (await countOf(overlay, `${MOB}[data-k="fire giant warrior"] [data-testid="zone-loot-meta"]`)) === 0 && (await scrollTop(overlay)) === 0)
+  const first = await settle(() => firstInSection(overlay, 'fire giant warrior'), (f) => f, { timeoutMs: 10_000 })
+  check('the kill reaches the Interaction sort: the mob leads its section', first)
 }
 
 async function stepWatchAndWish(page: Page, overlay: Page): Promise<void> {
@@ -85,6 +114,10 @@ async function stepWatchAndWish(page: Page, overlay: Page): Promise<void> {
     { timeoutMs: 10_000 }
   )
   check("Watch adds the mob to the Timers tab's watch list", watches.includes('king tranix'), watches.join(','))
+  // No event opens a row any more: the player's click does.
+  await overlay.click(`${MOB}[data-k="king tranix"] [aria-expanded]`)
+  const opened = await settle(() => countOf(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-meta"]`), (n) => n === 1, { timeoutMs: 10_000 })
+  check('a click on the title row opens it', opened === 1)
   const heart = `${MOB}[data-k="king tranix"] [data-testid="zone-loot-drop"] button[data-act="wish"]`
   const item = await attr(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-drop"]`, 'data-item')
   await overlay.click(heart)
@@ -116,6 +149,7 @@ async function main(): Promise<void> {
         if (m.type() === 'error') consoleErrors.push(`zone loot: ${m.text()}`)
       })
       await stepControls(overlay)
+      await stepSort(overlay)
       await stepEvents(overlay, log)
       await stepWatchAndWish(page, overlay)
       await stepPin(overlay)

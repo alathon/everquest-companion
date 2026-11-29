@@ -1658,6 +1658,27 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   The first real snapshot is the baseline (the empty constant passed to `useOverlayModule` is
   compared by identity), so opening the overlay or a character switch replays nothing. Kill
   countdowns run from the moment the overlay saw the kill (wall clock), reset per zone.
+- NO EVENT JUMPS (owner, 2026-11-28, after trying it: no jump on any interaction). A con or a kill
+  never scrolls the list, opens a row or unfolds a section; there is no setting. A con lights its
+  row in its con colour until the next event; a kill tags its row and lights it `KILL_LIGHT_MS`
+  (3 s, `hit.until`, cleared by the list's 1 Hz tick). Do not bring back `scrollIntoView` or an
+  open-on-event.
+- Sort (`sortZoneMobs`, `shared/zoneLootView.ts`): config `sort` (`name` | `level` |
+  `interaction`, default `level`) and `levelAsc` (default false = highest first), inside each
+  section; the section order is fixed and out of era always sinks last. Name sorts on the mob key
+  (article folded). Level on `hi`, no level after either way. Interaction on `interactionMap`:
+  newest of `consider` row `ts` (a 50-mob ring), `kills` `lastTs`, `turnins` `ts` per `npc`, and
+  `crafting` `bought`/`sold` rows' `ts` per `merchant` (each item row keeps only its newest line's
+  merchant, so an item later traded with another merchant takes that time with it). `turnins` and
+  `crafting` are subscribed only while the sort is Interaction. Keys fold with `mobKey`, aliases
+  count. The reveal goes through the same sorted list, so a revealed mob sits at its sorted place.
+- HAILS ARE NOT AN INTERACTION YET: no module keeps a per-mob hail time. `gaps` parses `You say,
+  'Hail, X'` (`gaps_players.rs hail_of`) but files only mobs with no wiki page, and `met` keeps
+  names without times. To add: a small engine module (say `hails`: `mob_key` to `{ display, ts,
+  zone }`, fed by `hail_of` on unparsed lines, cleared on a rebirth as `met` is), registered in
+  `modules/mod.rs` and `shared/logArchive/modules.ts`, then one more source in `interactionMap`.
+  An engine input: cargo tests of `fold`. Merchant quote and appraisal lines (`merchant_of`
+  `quoted`/`appraised`) are not counted either; only completed buys and sells are.
 - Reveal: `REVEAL_MS` 10 s, one at a time, the newest event's; eye or pin ends it.
 - Watch: `respawn:watch` with `canonRespawnKey(name)` (the Timers tab's channel, now also on the
   overlay bridge); watched state is the respawn snapshot's `prefs.watches`.
