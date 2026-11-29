@@ -1,4 +1,4 @@
-// reincarnationClimbs.ts — how long each re-level back to 50 took in actual play (owner, 2026-11-22;
+// reincarnationClimbs.ts — how long each re-level back to the cap took in actual play (owner, 2026-11-22;
 // docs/community/requirements/reincarnation-leveling.md). Pure: the Leveling tab's two snapshots in,
 // one row per reincarnation out, newest first.
 //
@@ -14,16 +14,19 @@
 //      catches a re-log whose earlier line is gone from the record. With no ding yet there is nothing
 //      against it, and a reincarnation made a minute ago must show.
 //
-// WHERE A CLIMB ENDS: the first level-50 ding after it. Not a rising run: a loadout swap can drop the
-// level mid-climb (the owner's first climb dings 44, 42, 43, 45, 44, 45).
+// WHERE A CLIMB ENDS: the first ding at the level cap OF THAT DING'S DAY after it (50, then 55 from
+// Rulers of Kunark, 2026-12-08 local midnight: `statCaps.maxCharacterLevel`). The ding's own time, not
+// today's, so a climb finished at 50 in November stays finished after the cap moves (Kunark plan
+// item 6). Not a rising run: a loadout swap can drop the level mid-climb (the owner's first climb
+// dings 44, 42, 43, 45, 44, 45).
 //
-// THE TIME IS `rangeStats`, over [reincarnation, reached 50], so "active" is the one definition the
+// THE TIME IS `rangeStats`, over [reincarnation, reached the cap], so "active" is the one definition the
 // rest of the tab uses. A range the snapshot cannot fully answer gets no numbers at all: an idle gap
 // measured across trimmed columns would print a wrong time as if it were complete.
 
 import type { AASpendEvent, LevelEvent } from './types'
 import type { ProgressionSnap } from './progressionTypes'
-import { LEVEL_CAP } from './planner/planHorizon'
+import { maxCharacterLevel } from './planner/statCaps'
 import { rangeStats, wallMs } from './progressionStats'
 import { TAIL_MS } from './timeslice'
 
@@ -54,11 +57,14 @@ export interface ReincarnationClimb {
   classes: string[]
   /** The highest class rank the lines stated; null when they stated none (a first reincarnation). */
   rank: number | null
-  /** `unfinished`: another reincarnation followed with no level-50 ding in the record. */
+  /** `unfinished`: another reincarnation followed with no ding at the cap in the record. */
   status: ClimbStatus
   reachedTs: number | null
   /** The level the climb last dinged; 1 before its first ding. */
   level: number
+  /** The cap the climb ends at: the one on its reaching ding's day, or for a climb that has not reached
+   *  it, on the day of the next reincarnation (unfinished) or the log's latest line (climbing). */
+  target: number
   /** Null when the record cannot state it: see `partial`, or an `unfinished` climb. */
   play: ClimbPlay | null
   /** The progression history does not fully cover this climb, so no time is claimed for it. */
@@ -116,13 +122,18 @@ function advancing(groups: readonly Group[]): Group[] {
   })
 }
 
-/** The dings after `ts` and before `until`, cut at the first level-50 one, which they include. */
+/** The level cap on the day of `ts` (local, as the log's own stamps are). */
+function capAt(ts: number): number {
+  return maxCharacterLevel(new Date(ts))
+}
+
+/** The dings after `ts` and before `until`, cut at the first one at its day's cap, which they include. */
 function climbDings(levels: readonly LevelEvent[], ts: number, until: number): LevelEvent[] {
   const out: LevelEvent[] = []
   for (const d of levels) {
     if (d.ts <= ts || d.ts >= until) continue
     out.push(d)
-    if (d.level >= LEVEL_CAP) break
+    if (d.level >= capAt(d.ts)) break
   }
   return out
 }
@@ -152,8 +163,9 @@ function playOf(o: { snap: ProgressionSnap; ts: number; end: number; dings: read
 
 function toClimb(g: Group, dings: readonly LevelEvent[], until: number, snap: ProgressionSnap): ReincarnationClimb {
   const last = dings[dings.length - 1] ?? null
-  const reached = last && last.level >= LEVEL_CAP ? last : null
+  const reached = last && last.level >= capAt(last.ts) ? last : null
   const status = statusOf(reached, until)
+  const target = capAt(reached ? reached.ts : until === Infinity ? Math.max(g.ts, snap.lastTs) : until)
   const classes = g.lines.filter((l) => l.kind === 'Class')
   const ranks = classes.flatMap((l) => l.rank ?? [])
   const read =
@@ -168,6 +180,7 @@ function toClimb(g: Group, dings: readonly LevelEvent[], until: number, snap: Pr
     status,
     reachedTs: reached ? reached.ts : null,
     level: last ? last.level : 1,
+    target,
     ...read
   }
 }

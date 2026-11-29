@@ -30,7 +30,7 @@ use super::gaps_details::{stamp_of, Details};
 use super::gaps_keys::{aa_known, item_gap_key, loose_key, spell_gap_key, spell_known, spell_via_redirect, ItemIndex};
 use super::gaps_names::{no_mob, no_spell, MobNames};
 use super::gaps_offers::{offer_of, Offer, Standings};
-use super::gaps_players::{caught_of, hail_of, speaker_of, Players};
+use super::gaps_players::{caught_of, hail_of, player_level_cap, speaker_of, Players};
 use super::gaps_specials::MobSpecials;
 use super::gaps_suggest::{item_candidates, spell_candidates, suggest, Candidate, Suggest};
 use super::gaps_cons::MobCons;
@@ -377,8 +377,9 @@ impl GapsModule {
         if !is_player_shaped_name(name) {
             return self.mob(Some(name), kind, ev);
         }
-        // A con above any player's level is an NPC outright (gaps_players.rs, PLAYER_LEVEL_CAP).
-        if !hail && self.who.conned_at(name, ev.int("level")) {
+        // A con above any player's level on the line's own day is an NPC outright (gaps_players.rs,
+        // `player_level_cap`: 50, then 55 from Rulers of Kunark).
+        if !hail && self.who.conned_at(name, ev.int("level"), player_level_cap(ev.raw())) {
             self.players.remove(&mob_key(name));
         } else if self.who.is_player(name) {
             return false;

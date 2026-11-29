@@ -11,17 +11,37 @@
 //!     (players move; an NPC stands where it was). A name that later turns out to be a player
 //!     withdraws its row.
 //!   * BEYOND THE CAP: a con stating a level above any player's (`(Lvl: 70)` in a level-50 era) is
-//!     an NPC at once, and stays one: no later line makes it a player (owner, 2026-10-19).
+//!     an NPC at once, and stays one: no later line makes it a player (owner, 2026-10-19). The cap
+//!     is the one in force on the con line's own date ([`player_level_cap`]): 50, then 55 from
+//!     Rulers of Kunark, so a player conning 51-55 after launch is not filed an NPC for good.
 
+use super::gaps_details::stamp_of;
 use std::collections::{HashMap, HashSet};
 
 /// The hail and its answer are a few seconds apart.
 pub const ANSWER_MS: i64 = 10_000;
 /// Seen again in the same zone this much later: it stands there, so it is an NPC.
 const REVISIT_MS: i64 = 10 * 60_000;
-/// The highest level a player can reach in the era the server is in. Raised as expansions open
-/// levels (Kunark 60, Velious 60, Luclin 60, ...); a con above it can only be an NPC.
+/// The highest level a player can reach before Rulers of Kunark; a con above it can only be an NPC.
 pub const PLAYER_LEVEL_CAP: i64 = 50;
+/// The cap from Rulers of Kunark on (Legends opens Kunark at 55, not the original game's 60).
+pub const KUNARK_PLAYER_LEVEL_CAP: i64 = 55;
+/// The LOCAL day Rulers of Kunark opens, as `stamp_of` prints a line's date: the same day as
+/// `KUNARK_LAUNCH` in `src/shared/planner/statCaps.ts` (2026-12-08, local midnight). Change both
+/// together. The log's stamps are the player's own wall clock, so comparing the stamp's date is
+/// local midnight with no zone to resolve.
+pub const KUNARK_LAUNCH_DAY: &str = "2026-12-08";
+
+/// The player level cap on the day `raw` (a log line, `[Tue Dec 08 00:00:01 2026] ...`) was written:
+/// 50 before `KUNARK_LAUNCH_DAY`, 55 from it. A line with no readable stamp gets the Kunark cap: a
+/// con above the cap is an NPC FOR GOOD, so the doubtful case errs toward "may be a player" (the
+/// hail answer and the revisit still catch an NPC).
+pub fn player_level_cap(raw: &str) -> i64 {
+    match stamp_of(raw) {
+        Some(stamp) if stamp.as_str() < KUNARK_LAUNCH_DAY => PLAYER_LEVEL_CAP,
+        _ => KUNARK_PLAYER_LEVEL_CAP,
+    }
+}
 
 /// The clauses only a player's line opens with: `X tells you, '`, `X tells the guild, '`,
 /// `X tells General:1, '`, `X says out of character, '`, `X shouts, '`, `X auctions, '`.
@@ -96,7 +116,8 @@ pub struct Players {
     sightings: HashMap<String, Vec<(String, i64)>>,
     /// Lower-cased candidates the log has shown to be NPCs.
     npcs: HashSet<String>,
-    /// Lower-cased names conned above `PLAYER_LEVEL_CAP`: NPCs no chat line can undo.
+    /// Lower-cased names conned above the cap of their day (`player_level_cap`): NPCs no chat line
+    /// can undo.
     beyond_cap: HashSet<String>,
 }
 
@@ -152,9 +173,10 @@ impl Players {
         !self.npcs.contains(&key)
     }
 
-    /// A con's level: above the cap, the name is an NPC for good (true when it is).
-    pub fn conned_at(&mut self, name: &str, level: Option<i64>) -> bool {
-        if !level.is_some_and(|l| l > PLAYER_LEVEL_CAP) {
+    /// A con's level against `cap`, the player cap on the con's day (`player_level_cap`): above it,
+    /// the name is an NPC for good (true when it is).
+    pub fn conned_at(&mut self, name: &str, level: Option<i64>, cap: i64) -> bool {
+        if !level.is_some_and(|l| l > cap) {
             return false;
         }
         let key = name.to_lowercase();
@@ -188,7 +210,10 @@ impl Players {
 
 #[cfg(test)]
 mod tests {
-    use super::{chatter, hail_of, joined_or_listed, Players};
+    use super::{
+        chatter, hail_of, joined_or_listed, player_level_cap, Players, KUNARK_PLAYER_LEVEL_CAP,
+        PLAYER_LEVEL_CAP,
+    };
 
     #[test]
     fn chat_joins_and_who_rows_name_players_and_a_say_does_not() {
@@ -243,13 +268,44 @@ mod tests {
     fn a_con_above_the_player_cap_is_an_npc_at_once_and_for_good() {
         let mut p = Players::default();
         // `Bordag regards you indifferently -- ... (Lvl: 70)`, the owner's line of 2026-10-18.
-        assert!(p.conned_at("Bordag", Some(70)));
+        assert!(p.conned_at("Bordag", Some(70), PLAYER_LEVEL_CAP));
         assert!(!p.candidate("Bordag", Some("Oggok"), 0, false), "never may be a player");
         assert_eq!(p.line("Bordag tells you, 'hi'", 1_000), None, "no chat line undoes it");
         assert!(p.is_npc("Bordag") && !p.is_player("Bordag"));
         // At the cap or below, or with no level stated, a con proves nothing.
-        assert!(!p.conned_at("Rognok", Some(50)));
-        assert!(!p.conned_at("Rognok", None));
+        assert!(!p.conned_at("Rognok", Some(50), PLAYER_LEVEL_CAP));
+        assert!(!p.conned_at("Rognok", None, PLAYER_LEVEL_CAP));
         assert!(p.candidate("Rognok", Some("Oggok"), 0, false));
+    }
+
+    #[test]
+    fn the_cap_is_50_before_kunark_and_55_from_its_local_midnight() {
+        let before = "[Mon Dec 07 23:59:59 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        let launch = "[Tue Dec 08 00:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        let later = "[Fri Jan 15 20:00:00 2027] Kamas regards you as an ally -- (Lvl: 55)";
+        assert_eq!(player_level_cap(before), 50);
+        assert_eq!(player_level_cap("[Sat Nov 28 12:00:00 2026] x"), 50);
+        assert_eq!(player_level_cap(launch), 55);
+        assert_eq!(player_level_cap(later), 55);
+        // No readable stamp: the Kunark cap, so a doubtful line never makes an NPC for good.
+        assert_eq!(player_level_cap("Kamas regards you as an ally"), KUNARK_PLAYER_LEVEL_CAP);
+    }
+
+    #[test]
+    fn a_con_at_51_to_55_is_an_npc_before_kunark_and_may_be_a_player_after() {
+        let mut p = Players::default();
+        let before = "[Mon Dec 07 22:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        assert!(p.conned_at("Kamas", Some(53), player_level_cap(before)), "53 is beyond a level-50 era");
+        assert!(p.is_npc("Kamas"));
+        let mut p = Players::default();
+        let after = "[Tue Dec 08 09:00:00 2026] Kamas regards you as an ally -- (Lvl: 53)";
+        assert!(!p.conned_at("Kamas", Some(53), player_level_cap(after)), "53 is a player level from Dec 8");
+        assert!(p.candidate("Kamas", Some("Oggok"), 0, false), "still may be a player");
+        assert_eq!(p.line("Kamas tells you, 'hi'", 1_000), Some("Kamas".to_string()));
+        assert!(p.is_player("Kamas"));
+        // Above 55 is still an NPC at once after launch.
+        let at = "[Tue Dec 08 09:00:00 2026] Bordag regards you indifferently -- (Lvl: 70)";
+        assert!(p.conned_at("Bordag", Some(70), player_level_cap(at)));
+        assert!(p.conned_at("Rognok", Some(56), KUNARK_PLAYER_LEVEL_CAP));
     }
 }

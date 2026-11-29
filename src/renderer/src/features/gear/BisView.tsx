@@ -14,7 +14,7 @@ import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import { scaleGearRow } from '@shared/planner/gearScale'
-import { attributeCaps, itemHasteRoom, maxCharacterLevel, type StatCaps } from '@shared/planner/statCaps'
+import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
 import { activeChips, type TierChip, type TierSetup } from '@shared/planner/tierChips'
 import { GUIDE_CREDIT } from '@shared/planner/tierDefaults'
 import type { TierModel } from '@shared/planner/tierWeights'
@@ -37,7 +37,7 @@ import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
 import { useBisPrefs, useTierModel } from './useBisData'
 import { EraWarning } from '../../components/EraWarning'
-import { currentEraLabel } from '@shared/eraScope'
+import { currentEraLabel, levelCapNow } from '@shared/eraScope'
 
 export interface BisViewProps {
   onOpenLoot?: (item: string) => void
@@ -99,7 +99,7 @@ function LevelInput({ level, onSet }: { level: number; onSet: (level: number) =>
       onChange={(e) => onChange(e.target.value)}
       onBlur={() => setText(String(level))}
       sx={{ width: 90 }}
-      slotProps={{ htmlInput: { min: 1, max: maxCharacterLevel(), 'data-testid': 'bis-level' } }}
+      slotProps={{ htmlInput: { min: 1, max: levelCapNow(), 'data-testid': 'bis-level' } }}
     />
   )
 }

@@ -1,15 +1,19 @@
-// REINCARNATIONS — how long each re-level back to 50 took in actual play (owner, 2026-11-22;
+// REINCARNATIONS — how long each re-level back to the cap took in actual play (owner, 2026-11-22;
 // docs/community/requirements/reincarnation-leveling.md). The whole derivation is
 // `shared/reincarnationClimbs.ts`; this file only words its rows.
 //
 // It reads no scope: a climb is a fixed stretch of the character's history, so the tab's timeslice
 // and a chart drag leave it alone. A character with no reincarnation gets no panel at all.
+//
+// THE CAP IN THE WORDS is today's (`levelCapNow`: 50, 55 from Rulers of Kunark) in the caption and
+// header, and each row's own (`target`) in its cell, so a climb that ended at 50 before Kunark says so.
 
 import { type JSX, memo, useMemo } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import type { AASpendEvent, LevelEvent, ProgressionSnap } from '@shared/types'
 import { fmtDuration } from '@shared/durationText'
 import { reincarnationClimbs, type ReincarnationClimb } from '@shared/reincarnationClimbs'
+import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../lib/Tooltip'
 import { formatDate } from '../../lib/formatDate'
 import { ACTIVE_TIME_TITLE, ELAPSED_TIME_TITLE, NONE } from './rangeStatsRows'
@@ -19,17 +23,17 @@ const HEAD_SX = { ...CELL_SX, fontWeight: 700, whiteSpace: 'nowrap', color: 'tex
 const NUM_SX = { ...CELL_SX, whiteSpace: 'nowrap' } as const
 
 const CLIMBING_TITLE = "Still climbing, so time and kills run to the log's latest line."
-const UNFINISHED_TITLE = 'The log shows no level-50 ding before the next reincarnation.'
+const unfinishedTitle = (cap: number): string => `The log shows no level-${String(cap)} ding before the next reincarnation.`
 const PARTIAL_TITLE = "Older history was trimmed, so this climb's play time cannot be stated."
 
-/** The Reached 50 cell: a date, or what stands in for one. */
+/** The Reached-the-cap cell: a date, or what stands in for one. */
 function ReachedCell({ row }: { row: ReincarnationClimb }): JSX.Element {
   if (row.reachedTs !== null) return <>{formatDate(row.reachedTs)}</>
   const climbing = row.status === 'climbing'
   return (
-    <Tooltip title={climbing ? CLIMBING_TITLE : UNFINISHED_TITLE}>
+    <Tooltip title={climbing ? CLIMBING_TITLE : unfinishedTitle(row.target)}>
       <Box component="span" sx={{ color: climbing ? 'primary.main' : 'text.secondary' }}>
-        {climbing ? `in progress · level ${String(row.level)}` : 'no level 50'}
+        {climbing ? `in progress · level ${String(row.level)}` : `no level ${String(row.target)}`}
       </Box>
     </Tooltip>
   )
@@ -97,11 +101,13 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
 }): JSX.Element | null {
   const rows = useMemo(() => reincarnationClimbs({ levels, spends, snap }), [levels, spends, snap])
   if (rows.length === 0) return null
+  const cap = levelCapNow()
+  const earlier = rows.some((r) => r.target !== cap) ? ` (a climb from before the cap moved ends at ${String(Math.min(...rows.map((r) => r.target)))})` : ''
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="reincarnation-panel">
       <Typography variant="subtitle2">Reincarnations</Typography>
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} gutterBottom>
-        each climb back to 50, from the reincarnation to the first level-50 ding
+        {`each climb back to ${String(cap)}, from the reincarnation to the first level-${String(cap)} ding${earlier}`}
       </Typography>
       <Box sx={{ overflowX: 'auto' }}>
         <Table size="small">
@@ -109,7 +115,7 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
             <TableRow>
               <TableCell sx={HEAD_SX}>Reincarnation</TableCell>
               <TableCell sx={HEAD_SX}>Started</TableCell>
-              <TableCell sx={HEAD_SX}>Reached 50</TableCell>
+              <TableCell sx={HEAD_SX}>{`Reached ${String(cap)}`}</TableCell>
               <TableCell align="right" sx={HEAD_SX} title={ACTIVE_TIME_TITLE}>
                 Active
               </TableCell>

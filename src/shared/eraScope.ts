@@ -24,6 +24,7 @@ import {
   type ExpansionPrefs
 } from './expansions'
 import type { Era } from './planner/era'
+import { maxCharacterLevel } from './planner/statCaps'
 
 /**
  * THE DAY THE UNIT TESTS STAND ON unless they set one. Under node's test runner (it sets
@@ -97,6 +98,16 @@ export function currentEra(): Era {
  *  Expansions card and every Current era control. */
 export function currentEraLabel(): string {
   return currentEraLabelAt(clock(), prefs)
+}
+
+/**
+ * THE LEVEL CAP TODAY: 50, then 55 from Rulers of Kunark (`statCaps.ts KUNARK_LAUNCH`, local midnight).
+ * Read at use time, never held in a module constant, so a running app flips at midnight; on the
+ * app's clock, so the unit tests stand on `TEST_DAY` (50) unless they set a day. It follows the date,
+ * not the Expansions boxes: the server's cap does not move because a player unticked Kunark.
+ */
+export function levelCapNow(): number {
+  return maxCharacterLevel(clock())
 }
 
 /** Is this release (ladder step or side content) in play today for this player? */

@@ -2,7 +2,10 @@
 //
 // Split out of `progressionPlan.ts` when the level cap took that file past this tree's 400-line
 // ceiling. The seam is the one the cap drew: that file decides what goes IN a bracket, and this one
-// decides which brackets there are. Pure, no imports.
+// decides which brackets there are. Pure but for today's level cap, read off the app's clock
+// (`eraScope.levelCapNow`).
+
+import { levelCapNow } from '../eraScope'
 
 /** A bracket's bounds, before it has any content. */
 export interface Bracket {
@@ -14,17 +17,18 @@ export interface Bracket {
 
 /** Plan §8: "a first guess", and the fold takes it as an input so tuning it is a constant. */
 const DEFAULT_BRACKET_SIZE = 6
-/**
+/*
  * THE LEVEL CAP, and the route ends at it (owner, 2026-09-26, reading a level-37 route that ran to
  * 73-78: *"why the heck is the gear recommended tab showing things above level 50???"*).
  *
  * The route used to have no cap, on the argument that the server's is in no data this repo holds.
  * That is true and it was still the wrong call, twice over. A bracket past the cap is advice for a
  * level nobody can be, and its difficulty is judged AT that level: Plane of Sky read `safe` in a
- * 67-72 bracket. The number is the owner's statement, and `resistFormula.ts` already states the
- * same one. It is an input with this default, so the day the server raises it is a one-line change.
+ * 67-72 bracket. It is an input; the default is today's cap (`levelCapNow`: 50, then 55 from Rulers
+ * of Kunark, 2026-12-08), read per call in `bracketsFrom` so a running app moves at midnight (Kunark
+ * plan item 6). It was the constant `LEVEL_CAP = 50` until then.
  */
-export const LEVEL_CAP = 50
+
 /**
  * THE LAST BRACKET HOLDS FOUR BRACKETS' WORTH. What a display cap cut used to surface in a later
  * bracket (`progressionPlan.ts bracketOf`); at the cap there is no later bracket, and the cap is where a character
@@ -52,7 +56,7 @@ export function bracketsFrom(inputs: HorizonInputs): Bracket[] {
   const size = Math.max(1, Math.floor(inputs.bracketSize ?? DEFAULT_BRACKET_SIZE))
   const start = Math.max(1, Math.floor(inputs.level))
   // A character already past the stated cap is their own cap: one bracket, at their level.
-  const cap = Math.max(start, Math.floor(inputs.levelCap ?? LEVEL_CAP))
+  const cap = Math.max(start, Math.floor(inputs.levelCap ?? levelCapNow()))
   const out: Bracket[] = []
   for (let from = start; from <= cap; from += size) {
     const to = Math.min(from + size - 1, cap)
