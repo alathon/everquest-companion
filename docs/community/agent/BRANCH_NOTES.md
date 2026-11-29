@@ -4383,14 +4383,40 @@ test that failed before the fix.
 - **Design law: the developer's route is final rates only** (`src/renderer/src/data/levelingDevRoute.json`,
   its `about` documents the columns): no character names, no dates per row, no log lines. Regenerate
   the whole file; never hand-edit rows. Levels are base rate (reincarnation penalty and XP events out).
-- Fixed thresholds (the mockup's defaults, not player-picked yet): a heatmap cell needs 5+ min (and
-  0.5+ levels in Levels); a route level's winner 10+ min and 0.5+ levels; a one-level route band
-  folds unless 15%+ faster than the neighbour zone there; a level with no winner keeps the zone
-  before it (so the last band runs to 50).
+- Thresholds: a heatmap cell needs the player's "Time in zone" and, in Levels, "Levels gained"
+  (defaults 5+ min and 0.5+; "any" still needs 18 s, `ANY_HOURS`). Fixed for the route strip: a
+  level's winner 10+ min and 0.5+ levels; a one-level band folds unless 15%+ faster than the
+  neighbour zone there; a level with no winner keeps the zone before it (the last band runs to 50).
 - Major Potential/hr = motes over the gold rows' hours for that zone and range (solo + group).
 - `TOKEN_CRAWL_ZONES` changes at Rulers of Kunark (Dec 8, 2026); so does `LEVEL_CAP` (55).
-- Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`), shared by both
-  placements. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.
+- Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`; source, rate,
+  minimums, view...), shared by both placements. The old `dev` field reads as `source: 'auto'`. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.
 - `MapZoneHistory.tsx` is unmounted but kept (owner has not ruled; requirements/zone-history.md, last row).
-- Next part (not built): the player's own numbers from the log (party bit, per-climb penalty, XP
-  event table, kept-loot pricing, wishlist filter, hide and alias search, merge versions, climbs).
+- **The player's own rows (B1, branch `leveling-guide-b1`):** `src/shared/levelingGuideLog.ts`
+  `guideFromLog` builds LevelRow / GoldRow / MoteRow from the RAW progression snapshot (not
+  `useCreditedProgression`: it blanks `coinSold`), LevelingSnap dings and aaSpends, and the loot
+  history (`guide/useLogGuide.ts`). Source switch "My log" | "Developer's route"; auto = the log
+  when `guideLogHasData`.
+  - Active time = gaps <= 10 min between XP samples and credited kills, same zone interval, no
+    offline interval overlapping; a gap takes the mode of the latest XP sample (expFlag bit 2 = G).
+  - A ding is measured only one above the previous ding, or a ding to 2 after a reincarnation;
+    split by XP percent per zone and mode (kill count when a zone paid XP with no percent); over
+    6 h dropped.
+  - Farm level = the previous ding while the next is one higher. A stretch ending in a LOWER ding
+    is split at a reincarnation in it, or from the cap at the first XP sample stating a percent;
+    any other is left out (no time at a guessed level).
+  - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
+    older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
+    Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
+    only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
+    cancelled, so base equalled as-recorded; the stated rank gives x1.3.
+  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot priced from the
+    player's own instant sales: an auto-sold loot and exactly one '' coin entry in the same second,
+    median per item, vendor via `gaps.ts` `pricesFromSale`. Fragments/Motes, Reward Chest and
+    currency excluded from kept value. Major Potential = item name containing "Major Potential".
+  - `nextClimb` input is B2's hook (base rates divided by that climb's multiplier).
+  - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
+    --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
+    34 ms on 5.3k XP samples.
+- Part B2 (not built): hide-zone eye and alias search, wishlist filter, merge zone versions, climbs
+  table with per-climb penalty override, next-climb picker, token card from the player's crawls.
