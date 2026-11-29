@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-29T03:32:09.555Z",
+  "scrapedAt": "2026-11-29T09:27:29.454Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -62109,7 +62109,9 @@
       "commonDrops": [
         "Zombie Skin",
         "Grave Mold",
-        "Amanita Phalloide"
+        "Amanita Phalloide",
+        "Bronze Knuckles",
+        "Bronze Mace"
       ],
       "noImage": true
     },
@@ -267489,7 +267491,8 @@
       ],
       "drops": [
         "Withered Leather Boots",
-        "Withered Leather Gorget"
+        "Withered Leather Gorget",
+        "Dulled Silver Paineel Earring"
       ],
       "loc": [
         {
@@ -267498,8 +267501,7 @@
           "pct": 50
         }
       ],
-      "image": "npc_ulrik_the_devout.png",
-      "class": "Shadow Knight"
+      "image": "npc_ulrik_the_devout.png"
     },
     {
       "page": "Ulth the Enraged",
