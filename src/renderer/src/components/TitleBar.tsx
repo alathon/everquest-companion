@@ -1,5 +1,5 @@
 import { type JSX, useEffect, useRef, useState } from 'react'
-import { Box, Checkbox, Chip, Divider, IconButton, ListItemText, ListSubheader, Menu, MenuItem, Select, Typography } from '@mui/material'
+import { Box, Checkbox, Chip, Divider, ListItemText, ListSubheader, Menu, MenuItem, Select, Typography } from '@mui/material'
 import CircleIcon from '@mui/icons-material/Circle'
 import MinimizeIcon from '@mui/icons-material/Remove'
 import CropSquareIcon from '@mui/icons-material/CropSquare'
@@ -7,14 +7,12 @@ import FilterNoneIcon from '@mui/icons-material/FilterNone'
 import CloseIcon from '@mui/icons-material/Close'
 import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import type { CharacterRef, OverlayKind } from '@shared/types'
 import type { CloseToTrayPrefs } from '@shared/closeToTray'
 import { OVERLAY_KINDS } from '@shared/types'
-// The ONE kind-label map (JOS-405). This menu's wording is what it says, because this menu is
-// where a user meets the window in the first place.
-import { OVERLAY_KIND_LABEL } from '@shared/overlayLabels'
-import { type OverlayReset, OverlayResetDialog, useOverlayReset } from './OverlayResetDialog'
+// The on/off rows under their group headers, shared with Preferences (owner, 2026-11-28).
+import { overlayToggleItems } from './OverlayToggleList'
+import { OverlayResetDialog, useOverlayReset } from './OverlayResetDialog'
 import PerfChip from './PerfChip'
 import LootSendChip from './LootSendChip'
 import { isDragSurfaceDoubleClick } from './titleBarDrag'
@@ -82,64 +80,6 @@ function CaptionButton({
 }
 
 /**
- * THE MENU, as a table: `[kind, primary, secondary]` in display order.
- *
- * It was nine hand-written `<MenuItem>`s differing only in those three strings, which is how it
- * crossed the 100-line function cap when JOS-194 added the ninth. The rows below carry the history
- * each one used to carry inline:
- *
- *   fight / overall            Task #52, two kinds in Task #54 — the damage meters.
- *   heal-fight / heal-overall  Task #59 — siblings of the damage pair, same per-kind machinery
- *                              (persisted config, position, lock, drill) and the same fight vs
- *                              zone-session selection semantics.
- *   events                     Task #59 — a NON-meter kind on the same per-kind machinery.
- *   buffs / debuffs            JOS-89, split in two by JOS-119. TWO rows because they are two
- *                              windows, separately enabled and separately placed, so "what is on
- *                              me" and "what is on them" can live in different corners.
- *   xp                         JOS-195 — the progress read.
- *   respawn                    JOS-194 — the respawn clocks, and the window this feature is
- *                              actually read in: the Timers tab is where you choose what to clock.
- *
- *   conCard                    JOS-383 — the card that appears when you `/con` a creature.
- *   gaps                       owner, 2026-10-20 — the Wiki Gaps tab's top ten.
- *
- * Every kind from `buffs` through `respawn` ships DEFAULT OFF and this menu is the ONLY way to meet
- * it; `conCard` is the exception in both directions — it ships ON, so this row is how you turn it
- * OFF without going through Preferences. The 'toast' kind is deliberately absent: it is a notifier,
- * not a window a user places.
- */
-// THE NAMES COME FROM shared/overlayLabels.ts (JOS-405); only the DESCRIPTIONS live here. There
-// used to be two label maps in this repo — this menu and shareMerge.ts — and they disagreed about
-// two windows, so an imported settings bundle offered to change something whose name appeared
-// nowhere in the menu you open to find it. The descriptions stay because they are this menu's own
-// job: a row here has to say what the window is FOR, and nowhere else needs that sentence.
-const OVERLAY_MENU_ROWS: readonly (readonly [OverlayKind, string])[] = [
-  ['fight', 'Current fight + fight selector'],
-  ['overall', 'Zone total + zone selector'],
-  ['heal-fight', 'Healing + absorption, current fight'],
-  ['heal-overall', 'Healing + absorption, zone total'],
-  ['events', 'Alerts, notable loot, quest completions'],
-  ['buffs', 'Buffs you have running, with timers'],
-  ['debuffs', 'Debuffs and mez you are holding, per target'],
-  ['xp', 'XP per hour, next level, motes per hour'],
-  ['respawn', 'Countdowns started by your own kills'],
-  ['mapPins', 'Tracked map points over the game map'],
-  ['skyQuests', 'Starred Plane of Sky quests and the items they need'],
-  // The Wiki Gaps overlay (owner, 2026-10-20).
-  ['gaps', 'The top 10 of the Wiki Gaps tab you have showing'],
-  ['swing', 'Time to your next weapon swing, from your swings'],
-  // The one-line overlay (owner, 2026-11-27).
-  ['statLine', 'One line of the stats you pick'],
-  // The Zone & loot overlay (owner, 2026-11-28).
-  ['zoneLoot', "This zone's mobs and what they drop"],
-  // JOS-383, and the first row here for a kind that ships ON. It is in this menu on the owner's
-  // instruction (2026-08-16, the JOS-139 mirroring precedent): a window that appears by itself
-  // needs its off switch within reach of the place you are already looking when you want it gone.
-  // The 'toast' kind stays absent for its own stated reason — nobody places a celebration strip.
-  ['conCard', 'Resists, drops and level when you con']
-]
-
-/**
  * The close-to-tray preference as this bar sees it: read once at mount, then kept current by main's
  * push - which fires for the Preferences switch, the tray icon's checkbox, the popover's buttons,
  * AND this row's own write (main echoes the renderer's set back to it, so the switch in Preferences
@@ -163,45 +103,6 @@ function useCloseToTrayMirror(): [CloseToTrayPrefs | null, (patch: Partial<Close
     void window.eq.setCloseToTray(patch).then(setPrefs)
   }
   return [prefs, update]
-}
-
-/** One overlay's row: its checkbox toggles the window, its reset button (right) resets just it. */
-export function OverlayRow({
-  kind,
-  secondary,
-  open,
-  onToggle,
-  reset
-}: {
-  kind: OverlayKind
-  secondary: string
-  open: boolean
-  onToggle: (kind: OverlayKind) => void
-  reset: OverlayReset
-}): JSX.Element {
-  return (
-    <MenuItem dense data-testid={`overlay-menu-${kind}`} onClick={() => { onToggle(kind) }}>
-      <Checkbox size="small" edge="start" checked={open} tabIndex={-1} disableRipple />
-      <ListItemText
-        primary={OVERLAY_KIND_LABEL[kind]}
-        secondary={secondary}
-      />
-      <IconButton
-        size="small"
-        edge="end"
-        aria-label={`Reset ${OVERLAY_KIND_LABEL[kind]}`}
-        title={`Reset ${OVERLAY_KIND_LABEL[kind]} to its default place and look`}
-        data-testid={`overlay-menu-reset-${kind}`}
-        sx={{ ml: 1, opacity: 0.6, '&:hover': { opacity: 1 } }}
-        onClick={(e) => {
-          e.stopPropagation()
-          reset.ask(kind)
-        }}
-      >
-        <RestartAltIcon fontSize="small" />
-      </IconButton>
-    </MenuItem>
-  )
 }
 
 /** After a screenshot tool the game can come back above the overlays (owner, 2026-10-18): one click raises them all. */
@@ -286,9 +187,7 @@ function OverlayMenu({ overlayState }: { overlayState: Record<OverlayKind, boole
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        {OVERLAY_MENU_ROWS.map(([kind, secondary]) => (
-          <OverlayRow key={kind} kind={kind} secondary={secondary} open={overlayState[kind]} onToggle={toggle} reset={reset} />
-        ))}
+        {overlayToggleItems({ overlayState, onToggle: toggle, reset, testid: 'overlay-menu' })}
         <Divider />
         {/* THE THIRD MIRROR of "what the X does" (JOS-139; owner, 2026-08-16: "add a mirror to this
             preference in the overlay dropdown menu"). It sits in THIS menu because it is the

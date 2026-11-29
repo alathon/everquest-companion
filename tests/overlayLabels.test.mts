@@ -60,7 +60,9 @@ test('an import preview names an overlay the way the Overlay menu does', () => {
 test('the Overlay menu reads the map instead of carrying a second one', () => {
   // The regression is one literal typed back into a menu row, and it would be invisible until
   // somebody read a share preview beside the menu — which is how the last one survived.
-  const bar = src('../src/renderer/src/components/TitleBar.tsx')
+  // The rows live in OverlayToggleList.tsx since the menu was grouped (2026-11-28), shared with
+  // Preferences → Overlays → Show overlays.
+  const bar = src('../src/renderer/src/components/OverlayToggleList.tsx')
   assert.match(bar, /OVERLAY_KIND_LABEL\[kind\]/, 'the rows render the shared name')
   assert.match(bar, /import \{ OVERLAY_KIND_LABEL \} from '@shared\/overlayLabels'/)
   // Its DESCRIPTIONS stay local on purpose — a row here has to say what the window is FOR, and

@@ -189,7 +189,7 @@ function useKindAlphas(): [Record<OverlayKind, number>, (kind: OverlayKind, next
  * and con-card cards already share) and kept current by main's per-kind push, because a window can
  * be opened from the title bar's Overlay menu while this pane is on screen.
  */
-function useOverlayOpen(): Record<OverlayKind, boolean> {
+export function useOverlayOpenAll(): Record<OverlayKind, boolean> {
   const [open, setOpen] = useState<Record<OverlayKind, boolean>>(usePrefsSeed().overlayOpen)
 
   useEffect(() => {
@@ -418,7 +418,7 @@ function PerOverlayRows({
 export function OverlaysAppearanceSetting(): JSX.Element {
   const size = useOverlayTextSize()
   const alpha = useOverlayBgAlpha()
-  const open = useOverlayOpen()
+  const open = useOverlayOpenAll()
   const independent = overlayIndependent({ text: size.prefs.independent, bg: alpha.prefs.independent })
   // THE SHARED STEPPERS' VERSION OF THE `closed` TAG (JOS-408 confusion audit). Every row that
   // governs a closed window says so; the two SHARED steppers govern all twelve at once, so the
