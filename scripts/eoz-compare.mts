@@ -1,6 +1,7 @@
 // eoz-compare.mts — our item and mob data against the wiki's GitHub data pack, before a delta in dev
 // pre-release (owner, 2026-10-23). Reads GitHub, never the wiki: the manifest (~300 bytes) each run,
-// the ~4 MB pack only when the manifest's sha256 changed. Never writes our data files.
+// the ~6 MB pack only when the manifest's sha256 changed. Never writes our data files: the pack's
+// fields are folded in by scripts/eoz-import.mts (owner, 2026-11-28), under the revision rule.
 //
 //   npx tsx scripts/eoz-compare.mts               compare and report
 //   npx tsx scripts/eoz-compare.mts --release     the release check, run after the delta (owner,
@@ -21,6 +22,7 @@ import { gunzipSync } from 'zlib'
 import { comparePack, packRevisions, releaseDecision, wikiTitle, type CompareReport, type FamilyReport, type OurFamily, type OurFields, type Pack } from './sources/eozCompare'
 import { readRevIndex, seedRevs, writeRevIndex } from './sources/revIndex'
 import { readRedirectCache } from './sources/mobRedirects'
+import { listedPages } from './sources/deltaSkip'
 import { refreshEozPack, type EozManifest } from '../src/main/eozPack'
 
 const UA = 'everquest-companion eoz-compare (+https://github.com/kaltinril/everquest-companion)'
@@ -59,8 +61,8 @@ interface MobFile { scrapedAt: string; mobs: { page: string; level?: string; zon
 
 function family(dir: string, list: string, ours: { stamp: string; pages: Map<string, OurFields> }): OurFamily {
   const { stamp, pages } = ours
-  const listPath = join(dir, list)
-  const listed = (existsSync(listPath) ? readJson(listPath) : []) as { pageid: number; title: string }[]
+  // The list plus the pages a delta added to the item cache (batch-delta.json), which item-pages.json never names.
+  const listed = existsSync(dir) ? listedPages(dir, list) : []
   return { stamp, pages, pageids: new Map(listed.map((p) => [wikiTitle(p.title), p.pageid])), revs: readRevIndex(dir).revs }
 }
 
