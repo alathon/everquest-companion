@@ -225,7 +225,7 @@ function snapItems(): PrefItem[] {
  * factory for the same reason `voiceSection` is one — `buildSections` sits against the
  * 100-code-line ceiling — and, like that one, it depends on none of buildSections' inputs.
  */
-function overlaysSection(): PrefSection {
+export function overlaysSection(): PrefSection {
   return {
     id: 'overlays',
     label: 'Overlays',

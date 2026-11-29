@@ -1,7 +1,6 @@
 import type { JSX } from 'react'
 import {
   Box,
-  Chip,
   Collapse,
   Divider,
   Drawer,
@@ -29,6 +28,8 @@ import LockOpenIcon from '@mui/icons-material/LockOpen'
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive'
 import TimerIcon from '@mui/icons-material/Timer'
 import TerminalIcon from '@mui/icons-material/Terminal'
+// The title bar's Overlay button wears this icon; the Overlays row wears the same one.
+import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import PetsIcon from '@mui/icons-material/Pets'
 import MapIcon from '@mui/icons-material/Map'
@@ -99,21 +100,8 @@ interface NavRow {
   label?: string
 }
 
-/* State, not process: this tab is newer than the rest, and the chip says exactly how much.
- * "beta" replaced "in dev" for the release-hardening pass (owner directive 2026-08-13): Timers,
- * Buffs and Exaltations graduated with no chip at all, and Gear — the youngest tab — wears the
- * one remaining caveat. Since JOS-324 that row is the whole gear AREA, and the chip stays on it:
- * two of the four tabs behind it are younger than the chip was, and one of them is a placeholder.
- * A chip comes OFF by deleting the badge from its row, never by softening the word. */
-const BETA = (
-  <Chip
-    size="small"
-    label="beta"
-    variant="outlined"
-    sx={{ height: 18, fontSize: 10, color: 'text.secondary', '& .MuiChip-label': { px: 0.75 } }}
-  />
-)
-
+/* NO "beta" CHIP ANY MORE (owner, 2026-11-28: "everything's beta lol"). Gear and Spells wore the
+ * last two; the `badge` slot stays for a row with live state to state (the AA row's count). */
 /** A heading over a run of rows. `id` is the testid suffix (`nav-group-<id>`) and the tail of the
  *  fold's storage key, stable while the heading copy is free to change. */
 interface NavGroup {
@@ -171,12 +159,11 @@ const GROUPS: NavGroup[] = [
       { view: 'mobs', icon: <PetsIcon /> },
       // THE GEAR AREA follows Mobs: what drops it, and then what should I wear, farm for and want.
       // It reads the same committed corpus and links back into the Loot drill-down. The row keeps
-      // Gear's icon, Gear's testid (`nav-gear`) and Gear's beta chip; the tabs behind it are named
+      // Gear's icon and Gear's testid (`nav-gear`); the tabs behind it are named
       // by `VIEW_LABELS`, the one place any of this app's tabs is named.
       {
         view: 'gear',
         icon: <CheckroomIcon />,
-        badge: BETA,
         area: GEAR_AREA_VIEWS,
         opens: loadGearTab
       },
@@ -195,7 +182,6 @@ const GROUPS: NavGroup[] = [
       {
         view: 'spells',
         icon: <AutoStoriesIcon />,
-        badge: BETA,
         label: SPELL_AREA_LABEL,
         area: SPELL_AREA_VIEWS,
         opens: loadSpellTab
@@ -211,6 +197,8 @@ const GROUPS: NavGroup[] = [
       { view: 'alerts', icon: <NotificationsActiveIcon /> },
       // MACROS sits under Alerts: the other thing you set up here for the game to use.
       { view: 'macros', icon: <TerminalIcon /> },
+      // A second way to the overlays besides the title bar's menu (owner, 2026-11-28).
+      { view: 'overlays', icon: <PictureInPictureAltIcon /> },
       // Respawn clocks (JOS-194): a list of things counting down, like Buffs, but it is the tab
       // where you SET them, so it sits with the app's other configuration rather than the data.
       { view: 'timers', icon: <TimerIcon /> }
@@ -336,10 +324,14 @@ export default function NavDrawer({
           position: 'relative',
           height: '100%',
           borderTop: 'none',
+          overflowY: 'auto',
           ...navVars(menu)
         }
       }}
     >
+      {/* The paper scrolls, and only when the menu does not fit (owner, 2026-11-28: "always allow a
+          scrollbar but only if it needs it"). MUI's paper already does this; it is stated here so
+          a restyle cannot take it away. The bottom block scrolls with the rows, as it always has. */}
       <List>
         <NavRowButton row={OVERVIEW} view={view} onSelect={onSelect} />
         {GROUPS.map((group) => (

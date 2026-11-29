@@ -50,6 +50,7 @@ import AlertsView from './features/alerts/AlertsView'
 import BuffsView from './features/buffs/BuffsView'
 import TimersView from './features/timers/TimersView'
 import PreferencesView from './features/preferences/PreferencesView'
+import OverlaysView from './features/overlays/OverlaysView'
 // TWO FACTS THE PREFERENCES SNAPSHOT CANNOT LEARN FROM A CARD: what the X does (JOS-139 — the tray
 // menu carries the same checkbox) and WHICH OVERLAYS ARE OPEN (JOS-408 — the title bar's Overlay
 // menu opens them, and the Appearance rows tag a closed one). Both are recorded HERE, at the root.
@@ -243,6 +244,8 @@ function ViewContent({
   if (view === 'preferences') {
     return <PreferencesView key={prefs.section ?? 'prefs'} section={prefs.section} />
   }
+  // OVERLAYS (owner, 2026-11-28) also renders with zero characters: like Preferences it is settings.
+  if (view === 'overlays') return <OverlaysView onOpenPrefs={openSection} />
   if (!hasCharacters) return <NoLogsEmptyState onOpenPreferences={onOpenPreferences} />
   // EVERY SPELL NAME BELOW THIS LINE IS A LINK (JOS-508) — one provider rather than a prop threaded
   // through AlertsView, BuffsView and LevelingView to the five places a name is drawn.

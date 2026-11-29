@@ -38,7 +38,7 @@ import { recordPref, usePrefsSeed } from './prefsHydration'
 // the card they landed on.
 import { OverlaysAppearanceSetting } from './OverlaysAppearanceSetting'
 import { navMenuItem } from './NavMenuSetting'
-import type { PrefSection } from './PreferencesView'
+import type { PrefItem, PrefSection } from './PreferencesView'
 
 /**
  * The stored scale, SEEDED from the pane's hydration snapshot and written back on every press. The
@@ -92,6 +92,18 @@ const ALPHA_WORDS =
   'transparency transparent opacity opaque see-through solid background bg dim darker lighter faded'
 
 /**
+ * ONE CARD for the overlays' size, their transparency, and the switch that decides whether either
+ * is shared — because they pertain to the same twelve windows (owner, 2026-08-17). Exported for the
+ * sidebar's Overlays page, which draws this same card (owner, 2026-11-28).
+ */
+export const overlaysAppearanceItem: PrefItem = {
+  id: 'overlays-appearance',
+  label: 'Overlays',
+  keywords: `${SIZE_WORDS} ${ALPHA_WORDS} ${OVERLAY_WORDS}`,
+  content: <OverlaysAppearanceSetting />
+}
+
+/**
  * THE SECTION IS CALLED APPEARANCE (owner, 2026-08-17), and the `textsize` id is deliberately
  * unchanged: it is what the rail's testid, the deep link and every existing e2e step address it by,
  * and renaming an id to match a label is how a working route breaks for a cosmetic reason.
@@ -112,14 +124,7 @@ export function appearanceSection(): PrefSection {
         content: <TextSizeSetting />
       },
       navMenuItem(SIZE_WORDS),
-      // ONE CARD for the overlays' size, their transparency, and the switch that decides whether
-      // either is shared — because they pertain to the same twelve windows (owner, 2026-08-17).
-      {
-        id: 'overlays-appearance',
-        label: 'Overlays',
-        keywords: `${SIZE_WORDS} ${ALPHA_WORDS} ${OVERLAY_WORDS}`,
-        content: <OverlaysAppearanceSetting />
-      }
+      overlaysAppearanceItem
     ]
   }
 }

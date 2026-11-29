@@ -1,5 +1,5 @@
 import { type JSX, useEffect, useRef, useState } from 'react'
-import { Box, Checkbox, Chip, Divider, ListItemText, ListSubheader, Menu, MenuItem, Select, Typography } from '@mui/material'
+import { Box, Chip, ListSubheader, Menu, MenuItem, Select, Typography } from '@mui/material'
 import CircleIcon from '@mui/icons-material/Circle'
 import MinimizeIcon from '@mui/icons-material/Remove'
 import CropSquareIcon from '@mui/icons-material/CropSquare'
@@ -8,10 +8,10 @@ import CloseIcon from '@mui/icons-material/Close'
 import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import type { CharacterRef, OverlayKind } from '@shared/types'
-import type { CloseToTrayPrefs } from '@shared/closeToTray'
 import { OVERLAY_KINDS } from '@shared/types'
-// The on/off rows under their group headers, shared with Preferences (owner, 2026-11-28).
-import { overlayToggleItems } from './OverlayToggleList'
+// The on/off rows under their group headers and the action rows below them, shared with
+// Preferences and the sidebar's Overlays page (owner, 2026-11-28).
+import { overlayActionItems, overlayToggleItems, useCloseToTrayMirror } from './OverlayToggleList'
 import { OverlayResetDialog, useOverlayReset } from './OverlayResetDialog'
 import PerfChip from './PerfChip'
 import LootSendChip from './LootSendChip'
@@ -76,47 +76,6 @@ function CaptionButton({
     >
       {children}
     </Box>
-  )
-}
-
-/**
- * The close-to-tray preference as this bar sees it: read once at mount, then kept current by main's
- * push - which fires for the Preferences switch, the tray icon's checkbox, the popover's buttons,
- * AND this row's own write (main echoes the renderer's set back to it, so the switch in Preferences
- * and this checkbox move together without either knowing the other exists). `null` until the first
- * read answers, so the row can render nothing it does not know (the JOS-340 law, in menu form).
- */
-function useCloseToTrayMirror(): [CloseToTrayPrefs | null, (patch: Partial<CloseToTrayPrefs>) => void] {
-  const [prefs, setPrefs] = useState<CloseToTrayPrefs | null>(null)
-  useEffect(() => {
-    let alive = true
-    void window.eq.getCloseToTray().then((p) => {
-      if (alive) setPrefs(p)
-    })
-    const off = window.eq.onCloseToTray(setPrefs)
-    return () => {
-      alive = false
-      off()
-    }
-  }, [])
-  const update = (patch: Partial<CloseToTrayPrefs>): void => {
-    void window.eq.setCloseToTray(patch).then(setPrefs)
-  }
-  return [prefs, update]
-}
-
-/** After a screenshot tool the game can come back above the overlays (owner, 2026-10-18): one click raises them all. */
-function RaiseOverlaysItem(): JSX.Element {
-  return (
-    <MenuItem
-      dense
-      data-testid="overlay-menu-raise"
-      onClick={() => {
-        void window.eq.raiseOverlays()
-      }}
-    >
-      <ListItemText primary="Bring overlays to front" secondary="For overlays hidden behind the game after a screenshot or alt-tab" />
-    </MenuItem>
   )
 }
 
@@ -188,41 +147,7 @@ function OverlayMenu({ overlayState }: { overlayState: Record<OverlayKind, boole
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         {overlayToggleItems({ overlayState, onToggle: toggle, reset, testid: 'overlay-menu' })}
-        <Divider />
-        {/* THE THIRD MIRROR of "what the X does" (JOS-139; owner, 2026-08-16: "add a mirror to this
-            preference in the overlay dropdown menu"). It sits in THIS menu because it is the
-            overlays' promise: closing the window keeps them running. Same store, same value as the
-            Preferences switch and the tray icon's checkbox - main pushes every change to all three,
-            so none of them can be a stale answer. Disabled only until the first read lands, which
-            is before anyone can open this menu. */}
-        <MenuItem
-          dense
-          data-testid="overlay-menu-close-to-tray"
-          disabled={tray === null}
-          onClick={() => {
-            if (tray) setTray({ enabled: !tray.enabled })
-          }}
-        >
-          <Checkbox size="small" edge="start" checked={tray?.enabled === true} tabIndex={-1} disableRipple />
-          <ListItemText
-            primary="Keep running in the tray when the window closes"
-            secondary="Overlays stay up; the tray icon brings the window back"
-          />
-        </MenuItem>
-        <Divider />
-        <RaiseOverlaysItem />
-        <MenuItem
-          dense
-          data-testid="overlay-menu-reset"
-          onClick={() => {
-            reset.ask('all')
-          }}
-        >
-          <ListItemText
-            primary="Reset all overlay positions"
-            secondary="Default place, size, lock and transparency; open ones stay open"
-          />
-        </MenuItem>
+        {overlayActionItems({ tray, setTray, reset, testid: 'overlay-menu' })}
       </Menu>
       <OverlayResetDialog reset={reset} />
     </Box>
