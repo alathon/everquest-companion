@@ -11,12 +11,14 @@
 // that a quest is out (166 of 900 catalog pages state no banner, most of them classic newbie
 // quests), and hiding them would cost the player real work the wiki merely forgot to label.
 
-import { currentEra, eraBadgeOverrides, type Era } from './planner/era'
+import { currentEra, eraBadgeOverrides, questStartLeftOut, type Era } from './planner/era'
 import type { QuestEntry } from './types'
 
 /** True when the quest page's banner places it outside `era` (default: what the server ships). */
-export function questOutOfEra(quest: Pick<QuestEntry, 'eraTag'>, era: Era = currentEra()): boolean {
-  return eraBadgeOverrides(quest.eraTag, era)
+export function questOutOfEra(quest: Pick<QuestEntry, 'eraTag' | 'startZone'>, era: Era = currentEra()): boolean {
+  // The banner at `era`, and side content the player unticked by the quest's start zone
+  // (`planner/era.ts questStartLeftOut`: Nektropos Castle's quests are bannered Classic).
+  return eraBadgeOverrides(quest.eraTag, era) || questStartLeftOut(quest)
 }
 
 /** The quests a player on `era` can actually do — the catalog minus the out-of-era banners. */

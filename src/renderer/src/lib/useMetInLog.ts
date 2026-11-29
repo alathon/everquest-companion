@@ -77,15 +77,23 @@ export function useMetInLog(): void {
   }, [feed, met])
 }
 
+/** The two members a window's bridge needs for the feed: the main window's `window.eq` and every
+ *  overlay's `window.eqOverlay` both carry them. */
+export interface ExpansionPrefsBridge {
+  getExpansionPrefs?: () => Promise<ExpansionPrefs>
+  onExpansionPrefs?: (cb: (p: ExpansionPrefs) => void) => () => void
+}
+
 /**
  * Preferences > Expansions reaches this window's era verdicts (`shared/eraScope.ts`): read once,
  * then main's push on every change. `metVersion` moves with the scope, so the same listeners that
  * redraw on new log evidence redraw on a ticked or unticked expansion. Main applies the choice to
- * its own verdicts itself (`main/storeExpansions.ts`).
+ * its own verdicts itself (`main/storeExpansions.ts`). The main window passes nothing (`window.eq`);
+ * an overlay passes `window.eqOverlay` (`overlay/main.tsx`).
  */
-export function useExpansionPrefsFeed(): void {
+export function useExpansionPrefsFeed(bridge?: ExpansionPrefsBridge): void {
   useEffect(() => {
-    const eq = window.eq as Partial<typeof window.eq> | undefined
+    const eq: ExpansionPrefsBridge | undefined = bridge ?? window.eq
     if (eq?.getExpansionPrefs === undefined || eq.onExpansionPrefs === undefined) return undefined
     let live = true
     const apply = (p: ExpansionPrefs): void => {
@@ -101,7 +109,7 @@ export function useExpansionPrefsFeed(): void {
       live = false
       off()
     }
-  }, [])
+  }, [bridge])
 }
 
 /** The root's mount point for the feed: renders nothing, so its updates re-render nothing else. */

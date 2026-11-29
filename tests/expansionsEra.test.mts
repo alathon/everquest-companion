@@ -15,8 +15,13 @@ import {
   expansionInPlayAt,
   listedExpansions,
   normalizeExpansionPrefs,
+  toggleExpansion,
+  unannouncedExpansions,
   type ExpansionId
 } from '../src/shared/expansions'
+import { eraDisagreements } from '../src/shared/eraWarnings'
+import { inEraQuests, questOutOfEra as sharedQuestOutOfEra } from '../src/shared/questEra'
+import type { QuestEntry } from '../src/shared/types'
 import { currentEra, setEraClock, setExpansionPrefs, TEST_DAY } from '../src/shared/eraScope'
 import { KUNARK_LAUNCH } from '../src/shared/planner/statCaps'
 import { eraVerdict, layeredVerdict, pageEra, questOutOfEra, zoneLeftOut } from '../src/shared/planner/era'
@@ -170,5 +175,92 @@ test('a page the app writes is bannered with its own era, not the player current
     assert.equal(eraBannerFor([]), '{{Kunark Era}}', 'no zone: the current era (the old behaviour)')
     setMet('zones', ['Chardok'])
     assert.equal(eraBannerFor(['Chardok']), '{{Kunark Era}}', 'the log does not move a page era')
+  })
+})
+
+// ---- Unannounced releases and the red "!" (owner, 2026-11-28, Q7) -------------------------------
+
+test('an unannounced release can be ticked for research; the ladder rule still holds', () => {
+  assert.deepEqual(
+    unannouncedExpansions().map((x) => x.id),
+    ['velious']
+  )
+  assert.deepEqual(normalizeExpansionPrefs({ excluded: ['velious'], included: ['velious', 'kunark'] }), {
+    excluded: [],
+    included: ['velious']
+  })
+  const on = toggleExpansion({ excluded: [] }, 'velious', true)
+  assert.deepEqual(on, { excluded: [], included: ['velious'] })
+  assert.deepEqual(toggleExpansion(on, 'velious', false), { excluded: [] })
+  assert.deepEqual(toggleExpansion({ excluded: [] }, 'kunark', false), { excluded: ['kunark'] })
+  assert.deepEqual(toggleExpansion({ excluded: [] }, 'classic', false), { excluded: [] }, 'the base game does not move')
+  assert.equal(currentEraAt(DEC_7_LATE, on), 'classic', 'Velious waits for Kunark')
+  assert.equal(currentEraAt(DEC_9, on), 'velious')
+  assert.equal(currentEraAt(DEC_9, { excluded: ['kunark'], included: ['velious'] }), 'classic')
+})
+
+test('eraDisagreements: an unannounced release ticked says research only, and what it waits for', () => {
+  on(DEC_7_LATE, [], () => {
+    assert.deepEqual(eraDisagreements(), [], 'agrees: nothing to say')
+    setExpansionPrefs({ excluded: [], included: ['velious'] })
+    const [d] = eraDisagreements()
+    assert.equal(d?.kind, 'unannounced')
+    assert.match(d?.text ?? '', /Scars of Velious has no release date yet/)
+    assert.match(d?.text ?? '', /does not count until Rulers of Kunark is in/)
+  })
+  on(DEC_9, [], () => {
+    setExpansionPrefs({ excluded: [], included: ['velious'] })
+    assert.doesNotMatch(eraDisagreements()[0]?.text ?? '', /does not count/)
+  })
+})
+
+test('eraDisagreements: an unticked release the log has been in is flagged; one it has not is not', () => {
+  on(DEC_9, ['kunark'], () => {
+    assert.deepEqual(eraDisagreements(), [], 'unticked and never visited: agrees')
+    setMet('zones', ['Chardok'])
+    const list = eraDisagreements()
+    assert.equal(list.length, 1)
+    assert.equal(list[0]?.kind, 'log')
+    assert.match(list[0]?.text ?? '', /Rulers of Kunark is unticked, but your log has been in Chardok/)
+    assert.deepEqual(eraDisagreements(undefined, undefined, 'nektropos'), [], 'only one release asked')
+  })
+  on(DEC_9, ['nektropos'], () => {
+    setMet('zones', ['Lake Nerius', 'Nektropos Castle'])
+    assert.match(eraDisagreements()[0]?.text ?? '', /Nektropos Castle is unticked, but your log has been in Lake Nerius and 1 more/)
+  })
+  on(DEC_7_LATE, ['kunark'], () => {
+    setMet('zones', ['Chardok'])
+    assert.deepEqual(eraDisagreements(), [], 'not released yet: the untick agrees with the date')
+  })
+})
+
+test('main rebuilds a zone loot pack when the eras in play move (the overlay asks again)', async () => {
+  const { zoneLootPack } = await import('../src/main/zoneLootPack')
+  on(DEC_9, [], () => {
+    const open = zoneLootPack('Chardok')
+    assert.equal(zoneLootPack('Chardok'), open, 'kept while nothing moved')
+    setExpansionPrefs({ excluded: ['kunark'] })
+    assert.notEqual(zoneLootPack('Chardok'), open, 'a box moved: built again')
+  })
+})
+
+test('unticking Nektropos Castle hides the quests that start in its zones (they are bannered Classic)', () => {
+  const betrayer = { eraTag: 'Classic', startZone: 'Nektropos Castle' }
+  const fishy = { eraTag: 'Classic', startZone: 'Lake Nerius' }
+  const guk = { eraTag: 'Classic', startZone: 'Lower Guk' }
+  on(DEC_9, [], () => {
+    assert.equal(questOutOfEra(betrayer), false)
+    assert.equal(sharedQuestOutOfEra(betrayer), false)
+  })
+  on(DEC_9, ['nektropos'], () => {
+    assert.equal(questOutOfEra(betrayer), true)
+    assert.equal(sharedQuestOutOfEra(fishy), true, 'questEra.ts says the same')
+    assert.equal(questOutOfEra(guk), false)
+    assert.deepEqual(
+      inEraQuests([betrayer, guk].map((q, i) => ({ name: `q${String(i)}`, ...q }) as QuestEntry)).map((q) => q.name),
+      ['q1']
+    )
+    setMet('zones', ['Lake Nerius'])
+    assert.equal(questOutOfEra(fishy), false, 'a start zone the log entered stays in')
   })
 })

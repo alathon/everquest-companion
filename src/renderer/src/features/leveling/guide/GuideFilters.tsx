@@ -1,9 +1,10 @@
-// leveling/guide/GuideFilters.tsx — the player's minimums for the heatmap (owner, 2026-11-28: time
+// leveling/guide/GuideFilters.tsx — "Best only" (only each range's fastest zone), the player's
+// minimums for the heatmap (owner, 2026-11-28: time
 // in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor) and, over the
 // player's own log, how levels/hr are shown: base rate or as recorded.
 
 import type { JSX } from 'react'
-import { MenuItem, Stack, TextField } from '@mui/material'
+import { FormControlLabel, MenuItem, Stack, Switch, TextField, Tooltip } from '@mui/material'
 import {
   LEVEL_RATES,
   MIN_LEVELS_CHOICES,
@@ -61,6 +62,24 @@ export default function GuideFilters({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      {/* The path alone (owner, 2026-11-28: "hide worse or hide not as good ... so i can focus on the
+          leveling path only"): each range keeps only its fastest zone, by the view's own rate. */}
+      <Tooltip title="Hide every zone that is not the fastest in its level range">
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={prefs.bestOnly}
+              onChange={(e) => {
+                set({ bestOnly: e.target.checked })
+              }}
+              slotProps={{ input: { 'aria-label': 'Best only' } }}
+              data-testid="guide-best-only"
+            />
+          }
+          label="Best only"
+        />
+      </Tooltip>
       <Pick
         label="Time in zone"
         value={prefs.minMinutes}

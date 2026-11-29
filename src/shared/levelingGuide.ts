@@ -157,6 +157,9 @@ export interface GuideOptions {
   minHours?: number
   /** Levels: a cell's minimum levels gained to rank; default MIN_LEVELS */
   minLevels?: number
+  /** keep only each range's fastest zone: the path alone (owner, 2026-11-28: "hide not as good ...
+   *  so i can focus on the leveling path only") */
+  bestOnly?: boolean
 }
 
 export interface GuideTable {
@@ -170,6 +173,8 @@ export interface GuideTable {
   zones: string[]
   /** zones that win at least one column */
   winners: Set<string>
+  /** only the winners are shown (`GuideOptions.bestOnly`) */
+  bestOnly: boolean
 }
 
 const side = (): GuideSide => ({ amount: 0, hours: 0 })
@@ -232,23 +237,29 @@ function toCell(e: Acc, o: GuideOptions): GuideCell {
 export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   const columns = guideColumns(o.view, o.by)
   const cells = [...accumulate(data, o).values()].map((e) => toCell(e, o))
-  const shown = cells.filter((c) => c.ranked)
+  const ranked = cells.filter((c) => c.ranked)
   const best = new Map<string, GuideCell>()
-  for (const c of shown) {
+  for (const c of ranked) {
     const b = best.get(c.col)
     if (!b || c.rate > b.rate) best.set(c.col, c)
   }
+  const bestOnly = o.bestOnly === true
+  const shown = bestOnly ? ranked.filter((c) => best.get(c.col) === c) : ranked
   const first = new Map<string, number>()
   for (const c of shown) {
     const i = columns.indexOf(c.col)
     first.set(c.zone, Math.min(first.get(c.zone) ?? i, i))
   }
   const zones = [...first.keys()].sort((a, b) => (first.get(a) ?? 0) - (first.get(b) ?? 0) || a.localeCompare(b))
-  return { columns, cells, shown, best, zones, winners: new Set([...best.values()].map((c) => c.zone)) }
+  return { columns, cells, shown, best, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
 }
 
 /** One column's zones, fastest first. Levels and Gold rank by the better of solo and group. */
 export function rankColumn(table: GuideTable, col: string, view: GuideView): GuideCell[] {
+  if (table.bestOnly) {
+    const b = table.best.get(col)
+    return b ? [b] : []
+  }
   if (view === 'potential') return table.shown.filter((c) => c.col === col).sort((a, b) => b.rate - a.rate)
   const top = (c: GuideCell): number => Math.max(c.soloRate ?? 0, c.groupRate ?? 0)
   return table.cells
@@ -505,6 +516,8 @@ export interface GuidePrefs {
   /** per climb (`climbKey`), the reincarnations its penalty counts: an edit of the default */
   climbRanks: Record<string, number>
   next: NextClimb
+  /** show only each range's fastest zone */
+  bestOnly: boolean
 }
 
 export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
@@ -521,7 +534,8 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   wishOnly: false,
   merge: false,
   climbRanks: {},
-  next: { race: '', classes: ['', '', ''] }
+  next: { race: '', classes: ['', '', ''] },
+  bestOnly: false
 }
 
 /** Reincarnations a penalty may count: +300% is the cap. */
@@ -566,6 +580,7 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     wishOnly: o.wishOnly === true,
     merge: o.merge === true,
     climbRanks: readRanks(o.climbRanks),
-    next: readNext(o.next)
+    next: readNext(o.next),
+    bestOnly: o.bestOnly === true
   }
 }

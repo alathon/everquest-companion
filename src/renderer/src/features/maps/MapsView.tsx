@@ -502,12 +502,15 @@ function MapTab({
 export default function MapsView({
   nav,
   onOpenMob,
-  onOpenLoot
+  onOpenLoot,
+  onOpenLeveling
 }: {
   /** The app's Back contract. An origin is parked only by `openMapAt`; see MapBack.tsx. */
   nav: NavBack
   onOpenMob: (t: MobTarget) => void
   onOpenLoot: (name: string) => void
+  /** the Leveling tab, bare (the "Moved to Leveling > Guide" link) */
+  onOpenLeveling: () => void
 }): JSX.Element {
   // WHERE YOU ARE. The character module owns the raw display zone off the `zone` log event; it
   // is undefined until the log prints one, and that absence is a state this view renders.
@@ -521,7 +524,7 @@ export default function MapsView({
           the top section be inside the map subtab and not above the tab names?"* - it names the
           zone on the map, so it is the map's). The advice list is the other tab. `MapsTabs` owns
           the tab so this view stays under its complexity ceiling. */}
-      <MapsTabs onPick={sel.pick}>
+      <MapsTabs onPick={sel.pick} onOpenLeveling={onOpenLeveling}>
         <MapTab raw={raw} sel={sel} onOpenMob={onOpenMob} onOpenLoot={onOpenLoot} />
       </MapsTabs>
     </Stack>

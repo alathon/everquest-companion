@@ -36,6 +36,7 @@ import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
 import { useBisPrefs, useTierModel } from './useBisData'
+import { EraWarning } from '../../components/EraWarning'
 
 export interface BisViewProps {
   onOpenLoot?: (item: string) => void
@@ -132,6 +133,7 @@ function Controls({ prefs, setPrefs, classes, setup }: { prefs: BisPrefs; setPre
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
         <Chip size="small" label="Current era" data-testid="bis-era" color={prefs.era ? 'primary' : 'default'} variant={prefs.era ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, era: !prefs.era })} />
+        <EraWarning />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
       </Stack>
       {prefs.preset === 'classes' && prefs.list === null && (

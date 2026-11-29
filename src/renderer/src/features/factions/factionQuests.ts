@@ -33,6 +33,7 @@ import type { QuestData, QuestEntry, QuestFactionHit, QuestRepeatStep } from '@s
 import { factionNameKey } from '../../../../shared/outputs/factions'
 import type { Era } from '../../../../shared/planner/era'
 import { inEraQuests } from '../../../../shared/questEra'
+import { metVersion } from '../../../../shared/metInLog'
 import questsJson from '../../data/eqlegends/quests.json'
 
 /** ONE QUEST as the factions tab draws it — this file's own shape, projected from the catalog. */
@@ -255,10 +256,16 @@ export function buildFactionWorkIndex(quests: readonly QuestEntry[], era?: Era):
 }
 
 let cached: Map<string, FactionWork> | null = null
+let cachedAt = -1
 
-/** The committed catalog's index, memoized — the bundle cannot change while the app runs. */
+/** The committed catalog's index, memoized. The bundle cannot change while the app runs, but the
+ *  eras in play can (a release date, Preferences > Expansions), and `metVersion()` moves with them. */
 export function factionWorkIndex(): Map<string, FactionWork> {
-  cached ??= buildFactionWorkIndex((questsJson as QuestData).quests)
+  const at = metVersion()
+  if (cached === null || cachedAt !== at) {
+    cached = buildFactionWorkIndex((questsJson as QuestData).quests)
+    cachedAt = at
+  }
   return cached
 }
 
@@ -271,6 +278,7 @@ export function raisedKeysOf(quests: readonly QuestEntry[], era?: Era): Set<stri
 }
 
 let raisedCached: Set<string> | null = null
+let raisedAt = -1
 
 /**
  * Factions some quest on record raises. A loss on a faction NOT in here is one no quest can win
@@ -278,6 +286,10 @@ let raisedCached: Set<string> | null = null
  * its hover, the strongest hint the catalog has that a faction is safe to let fall.
  */
 export function raisedFactionKeys(): ReadonlySet<string> {
-  raisedCached ??= raisedKeysOf((questsJson as QuestData).quests)
+  const at = metVersion()
+  if (raisedCached === null || raisedAt !== at) {
+    raisedCached = raisedKeysOf((questsJson as QuestData).quests)
+    raisedAt = at
+  }
   return raisedCached
 }

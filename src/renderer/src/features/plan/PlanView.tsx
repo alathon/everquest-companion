@@ -84,6 +84,7 @@ import type { MobTarget } from '../mobs/mobTarget'
 import PlanBracketCard from './PlanBracketCard'
 import { useOwnedUpgrades, usePlanCorpora, usePlanRoute, usePlanWishes } from './planData'
 import { ROLE_LABEL, planBlurb } from './planBlurb'
+import { EraWarning } from '../../components/EraWarning'
 
 /** …and the two reaches, whose words are the gate they open (`progressionPlan` SOLO/GROUP_GATE). */
 const REACH_LABEL: Record<PlanReach, string> = {
@@ -267,6 +268,7 @@ function PlanHeader(props: HeaderProps): JSX.Element {
         }}
         sx={{ flexShrink: 0 }}
       />
+      <EraWarning />
 
       <LevelChip stated={stated} />
     </Stack>

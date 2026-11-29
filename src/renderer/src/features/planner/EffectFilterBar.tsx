@@ -38,6 +38,7 @@ import ItemFilterPicker from './ItemFilterPicker'
 import { currentEraLabel, type DonorFilters, type OwnedMode } from './plannerData'
 import { AXIS_LABEL, SOCKET_LABEL, axesFor, type GroupAxis } from './plannerGroups'
 import type { ItemFocus } from './plannerPreset'
+import { EraWarning } from '../../components/EraWarning'
 
 /** The socket tabs, in the order the planner leads with (proc first — see DEFAULT_FILTERS). */
 const SOCKETS: SocketType[] = ['proc', 'worn', 'focus', 'click']
@@ -415,6 +416,7 @@ function ViewToggles({
         onToggle={() => setEraOnly(!eraOnly)}
         hint={`Hide donors from outside ${currentEraLabel()}`}
       />
+      <EraWarning />
       <ToggleChip
         label="Non-equippable"
         testId="planner-nonequip-toggle"
