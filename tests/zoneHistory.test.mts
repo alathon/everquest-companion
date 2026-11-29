@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { LootEvent } from '../src/shared/types'
 import {
+  HISTORY_SORT_KEYS,
   MIN_ACTIVE_MS,
   levelSpans,
   rankHistory,
@@ -113,6 +114,43 @@ test('the Leveling zone table gains AA, coin and mote rates, and sorts on any of
   assert.deepEqual(zoneStatRows(zones, 'coinPerHour', 'active', extras).map((r) => r.zone), ['The Feerrott', 'Befallen'])
   assert.deepEqual(zoneStatRows(zones, 'kills', 'active', extras).map((r) => r.zone), ['Befallen', 'The Feerrott'])
   assert.deepEqual(zoneStatRows(zones, 'deaths', 'active', extras).map((r) => r.zone), ['The Feerrott', 'Befallen'])
+})
+
+// Kunark readiness P0 #1 (2026-11-29): Fragments of Potential are their own goal and column, by
+// stack size as the XP overlay counts them, and never added to the motes.
+const FRAG_LOOT: LootEvent[] = [
+  ...LOOT,
+  { ts: T0 + 30 * MIN, item: 'Fragment of Major Potential', zone: 'Befallen', count: 3 },
+  { ts: T0 + 90 * MIN, item: 'Fragment of Infinitesimal Potential', zone: 'Befallen' },
+  { ts: T0 + 165 * MIN, item: 'Fragment of Minor Potential', zone: 'The Feerrott', count: 2 }
+].sort((a, b) => a.ts - b.ts) // the loot history is oldest first
+
+test('fragments: their own rate per zone, stacks summed, the motes untouched', () => {
+  const rows = byZone(zoneHistory({ snap: snap(), loot: FRAG_LOOT, level: 21 }))
+  const b = rows.Befallen
+  assert.equal(b.fragments, 4, 'a stack of three and one')
+  assert.equal(b.fragmentsPerHour, 2, 'four fragments in two hours')
+  assert.equal(b.motes, 2, 'fragments are never motes')
+  assert.equal(b.motesPerHour, 1)
+  const f = byZone(zoneHistory({ snap: snap(), loot: FRAG_LOOT, level: 30 }))['The Feerrott']
+  assert.equal(f.fragmentsPerHour, 2)
+  const all = zoneHistory({ snap: snap(), loot: FRAG_LOOT, level: 25, spread: 10 })
+  assert.deepEqual(rankHistory(all, 'fragments').map((r) => r.zone), ['Befallen', 'The Feerrott'])
+  assert.ok(HISTORY_SORT_KEYS.includes('fragments'), 'a remembered fragments sort survives the sanitizer')
+})
+
+test('fragments: the Leveling zone table gains a Frags/hr column', async () => {
+  const { zoneExtras } = await import('../src/shared/zoneHistory')
+  const { rangeStats } = await import('../src/shared/progressionStats')
+  const { zoneStatRows } = await import('../src/renderer/src/features/leveling/rangeStatsRows')
+  const s = snap()
+  const range = { t0: T0, t1: T0 + 3 * HOUR }
+  const extras = zoneExtras(s, FRAG_LOOT, range)
+  assert.equal(extras.get('befallen')?.fragments, 4)
+  assert.equal(extras.get('befallen')?.motes, 2)
+  const rows = zoneStatRows(rangeStats({ snap: s, range }).zones, 'frags', 'active', extras)
+  assert.equal(rows.find((r) => r.zone === 'Befallen')?.fragsPerHour, '2.00')
+  assert.equal(rows.find((r) => r.zone === 'Befallen')?.motesPerHour, '1.00')
 })
 
 test('the plain columns sort too: zone by name, time and deaths most first', () => {

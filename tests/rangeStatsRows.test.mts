@@ -515,10 +515,10 @@ test('a per-hour column sorts on the hour it shows, elapsed or active (review, 2
     assert.deepEqual(zoneStatRows(zones, sort, 'active').map((r) => r.zone), ['B', 'A'], `${sort} active`)
   }
   const extras = new Map([
-    ['a', { zone: 'A', aaPoints: 10, motes: 10, peak: { levels: 0, aa: 0, coin: 0, motes: 0, kills: 0 } }],
-    ['b', { zone: 'B', aaPoints: 12, motes: 12, peak: { levels: 0, aa: 0, coin: 0, motes: 0, kills: 0 } }]
+    ['a', { zone: 'A', aaPoints: 10, motes: 10, fragments: 10, peak: { levels: 0, aa: 0, coin: 0, motes: 0, fragments: 0, kills: 0 } }],
+    ['b', { zone: 'B', aaPoints: 12, motes: 12, fragments: 12, peak: { levels: 0, aa: 0, coin: 0, motes: 0, fragments: 0, kills: 0 } }]
   ])
-  for (const sort of ['aa', 'motes'] as const) {
+  for (const sort of ['aa', 'motes', 'frags'] as const) {
     assert.deepEqual(zoneStatRows(zones, sort, 'elapsed', extras).map((r) => r.zone), ['A', 'B'], `${sort} elapsed`)
     assert.deepEqual(zoneStatRows(zones, sort, 'active', extras).map((r) => r.zone), ['B', 'A'], `${sort} active`)
   }

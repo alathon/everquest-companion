@@ -68,6 +68,8 @@ const COLUMNS: readonly { sort: HistorySort; head: string; cell: Cell }[] = [
   { sort: 'aa', head: 'AA/hr', cell: (r, best) => fixed(best ? r.peak.aa : r.aaPerHour, 2) },
   { sort: 'coin', head: 'pp/hr', cell: (r, best) => fixed((best ? r.peak.coin : r.coinPerHour) / 1000, 1) },
   { sort: 'motes', head: 'Motes/hr', cell: (r, best) => fixed(best ? r.peak.motes : r.motesPerHour, 2) },
+  // Fragments of Potential (Kunark readiness P0 #1, 2026-11-29): a column of its own, never added to the motes.
+  { sort: 'fragments', head: 'Frags/hr', cell: (r, best) => fixed(best ? r.peak.fragments : r.fragmentsPerHour, 2) },
   { sort: 'kills', head: 'Kills/hr', cell: (r, best) => fixed(best ? r.peak.kills : r.killsPerHour, 0) },
   { sort: 'deaths', head: 'Deaths', cell: (r) => String(r.deaths) }
 ]

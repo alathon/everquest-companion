@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { dropGaps } from '../src/shared/gapDrops'
+import { anyMobDrop, dropGaps } from '../src/shared/gapDrops'
 import { gapActions } from '../src/shared/gaps'
 import { gapJob } from '../src/shared/gapJob'
 import { groupGaps } from '../src/shared/gapGroups'
@@ -101,6 +101,25 @@ test('a server-wide drop - looted from 10+ mobs, tied by the wiki to at most 2 -
   assert.deepEqual(names(itemMobs), ['Fire Opal'])
   // Before main answers, nothing is left out.
   assert.deepEqual(names().sort(), ['Fire Opal', 'Shiny Pebble'])
+})
+
+test('motes and fragments drop from anything: no Drops row names one, in any casing (Kunark readiness P0 #1, 2026-11-29)', () => {
+  const rows = dropGaps(
+    [
+      loot('Mote of Major Potential', 'a gnoll'),
+      loot('Fragment of Major Potential', 'a gnoll', 3),
+      loot('fragment of infinitesimal potential', 'a gnoll'),
+      loot('Hide Mask', 'a gnoll')
+    ],
+    catalog,
+    groups
+  )
+  assert.deepEqual(rows.map((r) => r.name), ['Hide Mask (a gnoll)'])
+  assert.equal(anyMobDrop('  Fragment of Potential '), true)
+  assert.equal(anyMobDrop('Mote of Lesser Potential'), true)
+  // Only the Potential family: another "Fragment of" item is an ordinary drop.
+  assert.equal(anyMobDrop('Fragment of a Broken Sword'), false)
+  assert.equal(anyMobDrop('Hide Mask'), false)
 })
 
 test('grouped, a mob heading holds its drop rows, so one copy gives every line its page lacks', () => {

@@ -187,6 +187,34 @@ test('motes: no loot is a zero, never a rate over nothing; no zone line means no
   assert.equal(noZone.zone, null)
 })
 
+// Kunark readiness P0 #1 (2026-11-29): Fragments of Potential beside the motes, never added to them.
+test('motes: fragments are their own half, by tier, per hour and in this zone, never added to the motes', () => {
+  const loot: LootEvent[] = [
+    ...LOOT,
+    { ts: T0 - 30 * MIN, item: 'Fragment of Major Potential', zone: 'Befallen', count: 3 },
+    { ts: T0 - 5 * MIN, item: 'Fragment of Infinitesimal Potential', zone: 'Lake Rathetear' }
+  ]
+  const view = motesCard({ ...ARGS, loot })
+  assert.equal(view.session.count, 4, 'the motes are unchanged')
+  assert.deepEqual(view.tiers.map((t) => [t.tier, t.drops]), [['Minor', 3], ['Major', 1]])
+  assert.equal(view.fragments.session.count, 4)
+  assert.ok(near(view.fragments.session.perHour, 4), String(view.fragments.session.perHour))
+  assert.deepEqual(view.fragments.tiers.map((t) => [t.tier, t.item, t.drops]), [
+    ['Major', 'Fragment of Major Potential', 3],
+    ['Infinitesimal', 'Fragment of Infinitesimal Potential', 1]
+  ])
+  assert.equal(view.fragments.zone?.name, 'Lake Rathetear')
+  assert.equal(view.fragments.zone?.count, 1)
+  assert.equal(view.zone?.count, 2, 'the motes on the zone line are unchanged')
+})
+
+test('motes: no fragments is a zero half; no zone line means no zone half for fragments either', () => {
+  const view = motesCard(ARGS)
+  assert.deepEqual([view.fragments.session.count, view.fragments.tiers.length, view.fragments.zone?.count], [0, 0, 0])
+  const noZone = motesCard({ ...ARGS, prog: { ...progression(), zoneStart: [], zoneEnd: [], zoneName: [] } })
+  assert.equal(noZone.fragments.zone, null)
+})
+
 test('coin: copper this session and per hour, and in this zone this session', () => {
   const view = coinCard(ARGS)
   assert.equal(view.session.count, 2500)

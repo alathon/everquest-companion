@@ -259,6 +259,9 @@ function ZoneRow({ row }: { row: ZoneStatRow }): JSX.Element {
         {row.motesPerHour}
       </TableCell>
       <TableCell align="right" sx={CELL_SX}>
+        {row.fragsPerHour}
+      </TableCell>
+      <TableCell align="right" sx={CELL_SX}>
         {row.deaths}
       </TableCell>
     </TableRow>
@@ -342,6 +345,9 @@ function ZoneTable({ stats, basis }: { stats: RangeStats; basis: RateBasis }): J
             </TableCell>
             <TableCell align="right" sx={HEAD_SX} title={`Motes looted per hour of ${basis} time here.`}>
               {head('motes', 'Motes/hr')}
+            </TableCell>
+            <TableCell align="right" sx={HEAD_SX} title={`Fragments of Potential looted per hour of ${basis} time here.`}>
+              {head('frags', 'Frags/hr')}
             </TableCell>
             <TableCell align="right" sx={HEAD_SX}>
               {head('deaths', 'Deaths')}

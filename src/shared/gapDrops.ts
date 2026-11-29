@@ -27,6 +27,7 @@ import { gapMobKey as mobKey, memoFold, perObject } from './gapMemo'
 import { itemBaseName } from './itemStats'
 import type { LootEvent } from './types'
 import { mobSourceOf } from './rewardChest'
+import { isMoteOrFragment } from './xpOverlay'
 
 // SPEED (perf audit, 2026-10-20: each Gaps visit 400–500 ms): every index below that reads only the
 // catalog or the groups is built once per object (gapMemo.ts `perObject`), and the two folds are
@@ -47,10 +48,11 @@ const bareItemKey = memoFold((name: string): string => sourceItemKey(name).repla
 
 /**
  * An item that drops from any mob (owner, 2026-10-24: "all MOTES should not be counted as loot, they can
- * drop from anything"): every `Mote of <tier> Potential`. No mob page lists one (1 of ~8,000 cached pages
+ * drop from anything"): every `Mote of <tier> Potential`, and since 2026-11-10 every `Fragment of <tier>
+ * Potential` (Kunark readiness P0 #1, 2026-11-29). No mob page lists one (1 of ~8,000 cached pages
  * does), so a mob page never gets its line and no Drops row names it, however few mobs it came from.
  */
-export const anyMobDrop = (item: string): boolean => /^mote of /i.test(item.trim())
+export const anyMobDrop = (item: string): boolean => isMoteOrFragment(item)
 
 const GLOBAL_MOBS = 10
 const GLOBAL_TIES = 2

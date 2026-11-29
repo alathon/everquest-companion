@@ -42,6 +42,14 @@ remove, enhance or change because of the game changes since October and the Kuna
    - the mote loot alert `^Mote of `, `src/shared/alertGroups.ts:706` (add `^Fragment of `, or
      a second alert)
    - the Gaps "drops from anything" list, `src/shared/gapDrops.ts:54`
+
+   BUILT on branch `kunark-fragments` (2026-11-29), not seen on screen. One shared test,
+   `xpOverlay.ts` `isFragment` / new `isMoteOrFragment`; fragments are never added to motes. The
+   Motes card lists fragment tiers as "Major frag" with a Fragments line and "(+N frag)" on the
+   zone line; zone history has a fragments goal and a Frags/hr column (Leveling > Stats, and the
+   unmounted Maps table); the "Mote dropped" alert's one def also matches `Fragment of <tier>
+   Potential`, and trigger migration step 3 widens a stored def the app wrote; Gaps `anyMobDrop`
+   leaves fragments out. Open: zone history counts a mote stack as one (fragments by stack size).
 2. **Fix: the race list.** 11-17 took Drakkin off the game's race lists and added Half Dark Elf.
    - `RACE_CODES` `src/shared/itemVocab.ts:30` lacks it. Take its code from `eqstr_us.txt`
      (measure it, don't guess).

@@ -39,13 +39,18 @@
 // wrote. The literals below are BYTES PAST BUILDS WROTE, which is fixed history: pinning them is
 // what keeps step 1 the step that shipped, not an edit of it.
 //
+// STEP 3 IS A DIFFERENT DEF (Kunark readiness P0 #1, 2026-11-29): the mote group's
+// `group:motes:looted`, widened from `/^Mote of /` to also match `Fragment of <tier> Potential`, so
+// a player who added the group before fragments existed hears them with the sound and cooldown
+// they already chose. Each step now names the def id it rewrites.
+//
 // WHAT IT WILL NOT DO. Each step matches its input trigger EXACTLY, deep-equal. A user who
 // edited the def — narrowed it, widened it, turned it into a composite, pointed it at another
 // effect — has stated an intent, and no step touches that def at all. Everything the user chose
 // about the def they did keep (sound, volume, cooldownMs, name, note, speech, enabled) is
 // preserved verbatim; only the trigger and the cooldown SCOPE ever move.
 
-import { POISON_SLOW_ALERT_ID } from '../../shared/alertGroups'
+import { MOTE_ALERT_ID, POISON_SLOW_ALERT_ID } from '../../shared/alertGroups'
 import type { AlertDef, AlertTrigger } from '../../shared/types'
 
 /**
@@ -53,7 +58,7 @@ import type { AlertDef, AlertTrigger } from '../../shared/types'
  * ALERT_SOUND_MIGRATION_VERSION: the two migrations answer different questions and a user can
  * legitimately have had one and not the other. Always equal to the last step's `version`.
  */
-export const ALERT_TRIGGER_MIGRATION_VERSION = 2
+export const ALERT_TRIGGER_MIGRATION_VERSION = 3
 
 /**
  * The trigger the rogue-slow def shipped with before 2026-08-04 — and, after the revert, the
@@ -76,10 +81,27 @@ const BOTH_SLOWS_TRIGGER: AlertTrigger = {
   where: { effect: '/^(slow|spellSlow)$/' }
 }
 
-/** One appended rewrite of the shipped rogue-slow def. */
+/** The mote def's trigger as every build before 2026-11-29 wrote it. Step 3's input, verbatim. */
+const MOTES_ONLY_TRIGGER: AlertTrigger = {
+  type: 'event',
+  kind: 'loot',
+  where: { item: '/^Mote of /' }
+}
+
+/** Step 3's output, frozen: motes and Fragments of Potential (alertGroups.ts MOTE_OR_FRAGMENT_ITEM
+ *  on 2026-11-29, written out so a later edit of the shipped def cannot rewrite this step). */
+const MOTES_AND_FRAGMENTS_TRIGGER: AlertTrigger = {
+  type: 'event',
+  kind: 'loot',
+  where: { item: '/^(?:Mote of |Fragment of (?:.* )?Potential$)/' }
+}
+
+/** One appended rewrite of a shipped def. */
 interface TriggerMigrationStep {
   /** the stamp a store must be BELOW for this step to run. Never renumbered. */
   version: number
+  /** the one def id this step may rewrite */
+  id: string
   /** the def as this step leaves it, or null when this step has nothing to say about it. */
   rewrite: (def: AlertDef) => AlertDef | null
 }
@@ -92,6 +114,7 @@ const STEPS: readonly TriggerMigrationStep[] = [
     // 1 (2026-08-04, commit 57ae911): the original def → both slow effects, cooldown scoped
     // per mob. The scope is the half that survived; the widening is undone by step 2.
     version: 1,
+    id: POISON_SLOW_ALERT_ID,
     rewrite: (def) =>
       sameTrigger(def.trigger, SLOW_ONLY_TRIGGER)
         ? { ...def, trigger: BOTH_SLOWS_TRIGGER, cooldownScope: 'target' }
@@ -102,8 +125,17 @@ const STEPS: readonly TriggerMigrationStep[] = [
     // `cooldownScope` is deliberately NOT touched — a def that reached here through step 1
     // already carries 'target', and a user who took it off since said something by doing so.
     version: 2,
+    id: POISON_SLOW_ALERT_ID,
     rewrite: (def) =>
       sameTrigger(def.trigger, BOTH_SLOWS_TRIGGER) ? { ...def, trigger: SLOW_ONLY_TRIGGER } : null
+  },
+  {
+    // 3 (2026-11-29, Kunark readiness P0 #1): the mote def → motes and Fragments of Potential.
+    // Only the trigger moves; the sound, cooldown and name stay the player's.
+    version: 3,
+    id: MOTE_ALERT_ID,
+    rewrite: (def) =>
+      sameTrigger(def.trigger, MOTES_ONLY_TRIGGER) ? { ...def, trigger: MOTES_AND_FRAGMENTS_TRIGGER } : null
   }
 ]
 
@@ -121,7 +153,8 @@ function sameTrigger(a: AlertTrigger, b: AlertTrigger): boolean {
 }
 
 /**
- * Run the steps NEWER than `from` over the stored rogue-slow def. `from` is the store's
+ * Run the steps NEWER than `from` over the stored defs each step names (the rogue-slow def, the
+ * mote def). `from` is the store's
  * `alertTriggerMigration` stamp (absent ⇒ 0, every store written before the chain existed).
  *
  * `changed` counts defs whose SHAPE actually moved, compared start to finish rather than step
@@ -143,9 +176,10 @@ export function migrateAlertTriggers(
   if (steps.length === 0) return { alerts, changed: 0 }
   let changed = 0
   const next = alerts.map((a) => {
-    if (a.id !== POISON_SLOW_ALERT_ID) return a
+    const mine = steps.filter((s) => s.id === a.id)
+    if (mine.length === 0) return a
     let def = a
-    for (const step of steps) def = step.rewrite(def) ?? def
+    for (const step of mine) def = step.rewrite(def) ?? def
     // No step claimed it — the overwhelmingly common case, and the one where `a.trigger` may be
     // a raw or composite shape `sameTrigger` deliberately refuses to compare.
     if (def === a) return a

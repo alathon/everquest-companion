@@ -45,6 +45,15 @@ export const GROUP_PACK_ID = 'alan-rickman'
 export const POISON_SLOW_GROUP_ID = 'poisonSlow'
 export const POISON_SLOW_ALERT_ID = 'alert:poison-slow-landed'
 
+/** The mote group's one def id, named for the trigger migration that widened it (step 3). */
+export const MOTE_ALERT_ID = 'group:motes:looted'
+
+/**
+ * The mote def's item matcher: every `Mote of …`, and every `Fragment of <tier> Potential`
+ * (Kunark readiness P0 #1, 2026-11-29). Until then it was `/^Mote of /` alone.
+ */
+export const MOTE_OR_FRAGMENT_ITEM = '/^(?:Mote of |Fragment of (?:.* )?Potential$)/'
+
 /**
  * Alan Rickman lines used by the groups (derived soundIds; see defaultPacks.ts header).
  * The spoken line each one is, so a future edit keeps the INTENT rather than the id.
@@ -122,6 +131,7 @@ export interface AlertGroupDefSpec {
    * trigger covered both slow Strikes; the owner narrowed it back to one emote, so the second
    * quote went with the second effect. The field stays because the shape it describes — one
    * def, two verified sentences — is still the honest way to write such a def if one lands.
+   * (The mote def carries one since 2026-11-29: the fragment loot line.)
    */
   line2?: string
   /** occurrences of `line2` in the reference log — required whenever `line2` is present. */
@@ -665,7 +675,7 @@ export const ALERT_GROUPS: AlertGroup[] = [
     // actually gated on — and it arrives inside an ordinary loot line with nothing to mark it.
     id: 'motes',
     title: 'Mote dropped',
-    subtitle: 'An upgrade mote just went into your bags.',
+    subtitle: 'An upgrade mote or fragment just went into your bags.',
     verified: true,
     defs: [
       {
@@ -701,17 +711,31 @@ export const ALERT_GROUPS: AlertGroup[] = [
         //
         // COOLDOWN 4s: motes drop one per corpse and no two share a second anywhere in the
         // reference log, so this is a bound on a bag-clearing burst, not on normal play.
-        id: 'group:motes:looted',
+        //
+        // FRAGMENTS OF POTENTIAL RIDE THE SAME DEF (Kunark readiness P0 #1, 2026-11-29). The
+        // 2026-11-10 patch added `Fragment of <tier> Potential`, the motes' ranks as a smaller
+        // item, and the XP overlay and the Stat line already count them. Widening THIS def rather
+        // than adding a second keeps the player's sound, volume and cooldown: a store that holds
+        // the old trigger byte for byte is carried onto this one by step 3 of
+        // main/data/alertDefMigrations.ts, and a def the player edited is left alone. The
+        // fragment half is anchored at both ends (`xpOverlay.isFragment`'s shape): the catalog's
+        // only `Fragment of` items are the ten Potential tiers, and a Kunark quest piece called
+        // "Fragment of …" must not speak. `line2` is from the owner's live log
+        // (eqlog_Drywrought_oggok.txt, 2026-11-10 to 11-29: 90 fragment loot lines, every one
+        // the currency shape below), not the reference log, which predates fragments.
+        id: MOTE_ALERT_ID,
         name: 'Mote dropped',
-        trigger: { type: 'event', kind: 'loot', where: { item: '/^Mote of /' } },
+        trigger: { type: 'event', kind: 'loot', where: { item: MOTE_OR_FRAGMENT_ITEM } },
         soundId: SOUND.moteLooted,
         cooldownMs: 4000,
         line: "--You have looted a Mote of Infinitesimal Potential from a zol ghoul knight's corpse.--",
         observed: 285,
+        line2: "You looted a Fragment of Major Potential from a spite golem's corpse and stored it in your currency",
+        observed2: 90,
         note:
           'Every tier of Mote of Potential, from Infinitesimal to Ascendant - the currency the ' +
-          'Item Upgrade System runs on. All tiers share one sound: nothing in the game or the ' +
-          'catalog states which tier outranks which.'
+          'Item Upgrade System runs on - and every Fragment of Potential. All tiers share one ' +
+          'sound: nothing in the game or the catalog states which tier outranks which.'
       }
     ]
   },

@@ -69,10 +69,11 @@ export type ZoneSort =
   | 'coinPeak'
   | 'aa'
   | 'motes'
+  | 'frags'
   | 'deaths'
 
 /** Every column of the per-zone table, for the remembered sort's sanitizer. */
-export const ZONE_SORT_KEYS: readonly ZoneSort[] = ['levels', 'time', 'zone', 'levelsTotal', 'kills', 'killsPerHour', 'coin', 'coinPerHour', 'coinPeak', 'aa', 'motes', 'deaths']
+export const ZONE_SORT_KEYS: readonly ZoneSort[] = ['levels', 'time', 'zone', 'levelsTotal', 'kills', 'killsPerHour', 'coin', 'coinPerHour', 'coinPeak', 'aa', 'motes', 'frags', 'deaths']
 
 /** A column's first click: the zone name reads A→Z; every number reads most-first. */
 export function zoneSortNatural(sort: ZoneSort): SortDir {
@@ -123,6 +124,8 @@ export interface ZoneStatRow {
   aaPerHour: string
   coinPerHour: string
   motesPerHour: string
+  /** Fragments of Potential per hour, the same way; never added to the motes (Kunark readiness P0 #1). */
+  fragsPerHour: string
   /** the best fifteen minutes' coin here, as pp/hr (shared/zoneHistory.ts `PEAK_WINDOW_MS`) */
   coinPeak: string
 }
@@ -201,6 +204,7 @@ const SORT_VALUE: Partial<Record<ZoneSort, (c: SortCtx) => number>> = {
   coinPeak: ({ e }) => (e !== undefined && e.peak.coin > 0 ? e.peak.coin : -1),
   aa: ({ e, read }) => perShown(e?.aaPoints ?? 0, read),
   motes: ({ e, read }) => perShown(e?.motes ?? 0, read),
+  frags: ({ e, read }) => perShown(e?.fragments ?? 0, read),
   deaths: ({ z }) => z.deaths
 }
 
@@ -274,11 +278,12 @@ function extraRates(
   z: ZoneRangeRow,
   read: BasisRead,
   extra: ZoneExtra | undefined
-): Pick<ZoneStatRow, 'aaPerHour' | 'coinPerHour' | 'motesPerHour' | 'coinPeak'> {
+): Pick<ZoneStatRow, 'aaPerHour' | 'coinPerHour' | 'motesPerHour' | 'fragsPerHour' | 'coinPeak'> {
   return {
     aaPerHour: perRowHour(extra?.aaPoints ?? 0, read, (v) => v.toFixed(2)),
     coinPerHour: perRowHour(z.coinCopper / 1000, read, (v) => v.toFixed(1)),
     motesPerHour: perRowHour(extra?.motes ?? 0, read, (v) => v.toFixed(2)),
+    fragsPerHour: perRowHour(extra?.fragments ?? 0, read, (v) => v.toFixed(2)),
     coinPeak: extra === undefined || extra.peak.coin <= 0 ? NONE : (extra.peak.coin / 1000).toFixed(1)
   }
 }

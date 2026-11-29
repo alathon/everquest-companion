@@ -126,6 +126,20 @@ export function isFragment(item: string): boolean {
   return item.startsWith(FRAGMENT_PREFIX) && item.endsWith(MOTE_SUFFIX)
 }
 
+/**
+ * Is this item a mote or a fragment, in any casing and with stray spaces (Kunark readiness P0 #1,
+ * 2026-11-29)? For the places that ask "is it the Potential family at all": the Gaps tab's
+ * drops-from-anything rule, whose item names may arrive case-folded. The rows that COUNT keep the
+ * two apart with `isMote` and `isFragment`: they are two items.
+ */
+export function isMoteOrFragment(item: string): boolean {
+  const name = item.trim().toLowerCase()
+  return (
+    name.startsWith(MOTE_PREFIX.toLowerCase()) ||
+    (name.startsWith(FRAGMENT_PREFIX.toLowerCase()) && name.endsWith(MOTE_SUFFIX.toLowerCase()))
+  )
+}
+
 /** The tier word of a fragment: `Fragment of Major Potential` → `Major`. */
 export function fragmentTier(item: string): string {
   return isFragment(item) ? tierWord(item, FRAGMENT_PREFIX) : item

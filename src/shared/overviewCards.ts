@@ -5,7 +5,7 @@
 // Overview cannot disagree with the same number on its tab:
 //   Buffs running out  `buildTimerRows` → the buffs surface → the allow-list (the Buffs overlay's)
 //   Respawns here      the `respawn` module, `orderRespawnRows`, `respawnClockLabel` (Timers' words)
-//   Motes              `potentialRates` over the session slice (the XP overlay's mote rows)
+//   Motes              `potentialRates` over the session slice (the XP overlay's mote and fragment rows)
 //   Coin               `rangeStats` coin over the session slice, sales credited (the XP overlay's)
 //
 // No React, no clock read: the caller hands in `nowMs`. VALUE imports are relative, so the node
@@ -20,7 +20,7 @@ import type { LootEvent } from './types'
 import { resolveSlice, type RecordBounds, type Timeslice } from './timeslice'
 import { rangeStats } from './progressionStats'
 import { basisRead, pickRate, type RateBasis } from './rateBasis'
-import { potentialRates } from './xpOverlay'
+import { potentialRates, type MoteRateRow } from './xpOverlay'
 import { attributeSales } from './coinAttribution'
 
 /** How many rows a glance card lists. Its tab holds the rest. */
@@ -140,7 +140,8 @@ export interface CountRate {
   perHour: number | null
 }
 
-export interface MotesCard {
+/** One item family's half of the card: motes, or fragments. */
+export interface PotentialHalf {
   session: CountRate
   /** By tier, most looted first (the loot ledger's own order; nothing here ranks tiers). */
   tiers: MoteTierRow[]
@@ -148,9 +149,25 @@ export interface MotesCard {
   zone: (CountRate & { name: string }) | null
 }
 
-function moteCount(args: SessionArgs, slice: Timeslice): { rate: CountRate; tiers: MoteTierRow[] } {
+/**
+ * The motes half at the top level, as the card always had it, and FRAGMENTS OF POTENTIAL beside it
+ * (Kunark readiness P0 #1, 2026-11-29): the same ranks, a separate item, never added to the mote
+ * counts (the XP overlay's rule, `xpRows.ts`).
+ */
+export interface MotesCard extends PotentialHalf {
+  fragments: PotentialHalf
+}
+
+interface Counted {
+  rate: CountRate
+  tiers: MoteTierRow[]
+}
+
+const toTier = (m: MoteRateRow): MoteTierRow => ({ tier: m.tier, item: m.item, drops: m.drops })
+
+function potentialCount(args: SessionArgs, slice: Timeslice): { motes: Counted; fragments: Counted } {
   const stats = statsOf(args.prog, slice)
-  const { motes } = potentialRates({
+  const { motes, fragments } = potentialRates({
     events: args.loot,
     t0: slice.range.t0,
     t1: slice.range.t1,
@@ -158,22 +175,33 @@ function moteCount(args: SessionArgs, slice: Timeslice): { rate: CountRate; tier
     zoneKey: slice.zoneKey,
     zoneExactKey: slice.zoneExactKey
   })
-  const count = motes.reduce((n, m) => n + m.drops, 0)
   const read = basisRead(args.basis, stats)
   const hours = read.ms / 3_600_000
-  const perHour = read.measurable && hours > 0 ? count / hours : null
-  return { rate: { count, perHour }, tiers: motes.map((m) => ({ tier: m.tier, item: m.item, drops: m.drops })) }
+  const counted = (rows: readonly MoteRateRow[]): Counted => {
+    const count = rows.reduce((n, m) => n + m.drops, 0)
+    const perHour = read.measurable && hours > 0 ? count / hours : null
+    return { rate: { count, perHour }, tiers: rows.map(toTier) }
+  }
+  return { motes: counted(motes), fragments: counted(fragments) }
 }
 
-/** Motes looted this session, by tier and per hour, and how many of them in this zone. */
-export function motesCard(args: SessionArgs): MotesCard {
-  const { session, zone } = sessionSlices(args)
-  const all = moteCount(args, session)
-  const here = zone === null ? null : moteCount(args, zone)
+function halfOf(all: Counted, here: Counted | null, zoneName: string | null): PotentialHalf {
   return {
     session: all.rate,
     tiers: all.tiers,
-    zone: here === null || zone === null ? null : { ...here.rate, name: zone.zoneName ?? '' }
+    zone: here === null || zoneName === null ? null : { ...here.rate, name: zoneName }
+  }
+}
+
+/** Motes and fragments looted this session, by tier and per hour, and how many of them in this zone. */
+export function motesCard(args: SessionArgs): MotesCard {
+  const { session, zone } = sessionSlices(args)
+  const all = potentialCount(args, session)
+  const here = zone === null ? null : potentialCount(args, zone)
+  const name = zone === null ? null : (zone.zoneName ?? '')
+  return {
+    ...halfOf(all.motes, here?.motes ?? null, name),
+    fragments: halfOf(all.fragments, here?.fragments ?? null, name)
   }
 }
 

@@ -13,14 +13,16 @@
 // out), which is the honest hour for "how fast did this camp pay". A zone with less active time
 // than `MIN_ACTIVE_MS` in reach is listed but not ranked: a ten-minute visit is an anecdote.
 //
-// AA and motes are filed into the zone the log had you in at the instant they landed; levels,
-// kills, coin and deaths come from `rangeStats`' own zone rows, so they agree with the Leveling tab.
+// AA, motes and fragments are filed into the zone the log had you in at the instant they landed;
+// levels, kills, coin and deaths come from `rangeStats`' own zone rows, so they agree with the
+// Leveling tab. FRAGMENTS OF POTENTIAL (in the game since 2026-11-10; Kunark readiness P0 #1,
+// 2026-11-29) are their own goal and column, never added to the motes: the XP overlay's rule.
 
 import type { ZoneShort } from './maps'
 import type { ProgressionSnap } from './progressionTypes'
 import { rangeStats } from './progressionStats'
 import type { LootEvent } from './types'
-import { isMote } from './xpOverlay'
+import { isFragment, isMote } from './xpOverlay'
 import { zoneIdKey } from './zoneScope'
 import { zoneShortName } from './zones'
 import type { ColumnSort, SortDir } from './tableSort'
@@ -128,6 +130,7 @@ interface Totals {
   deaths: number
   aaPoints: number
   motes: number
+  fragments: number
   peak: PeakRates
 }
 
@@ -145,7 +148,8 @@ function totalsFor(map: Map<string, Totals>, zone: string): Totals {
       deaths: 0,
       aaPoints: 0,
       motes: 0,
-      peak: { levels: 0, aa: 0, coin: 0, motes: 0, kills: 0 }
+      fragments: 0,
+      peak: { levels: 0, aa: 0, coin: 0, motes: 0, fragments: 0, kills: 0 }
     }
     map.set(key, t)
   }
@@ -198,6 +202,7 @@ function addSpan(map: Map<string, Totals>, snap: ProgressionSnap, loot: readonly
     const t = map.get(key) ?? totalsFor(map, extra.zone)
     t.aaPoints += extra.aaPoints
     t.motes += extra.motes
+    t.fragments += extra.fragments
     // A window across a ding is cut in two; the best of the stretches stands for the zone.
     for (const g of GOAL_KEYS) t.peak[g] = Math.max(t.peak[g], extra.peak[g])
   }
@@ -207,7 +212,7 @@ function addSpan(map: Map<string, Totals>, snap: ProgressionSnap, loot: readonly
  *  that paid; fifteen minutes of hill giants after an evening of bandits). */
 export const PEAK_WINDOW_MS = 15 * 60_000
 
-/** Each goal's best stretch, per hour: levels, AA points, copper, motes, kills. */
+/** Each goal's best stretch, per hour: levels, AA points, copper, motes, fragments, kills. */
 export type PeakRates = Record<HistoryGoal, number>
 
 /** Fewer kills than this and it is not a stretch of farming (owner, 2026-10-13: one mob is not a
@@ -275,15 +280,17 @@ export function peakPerHour(ts: readonly number[], values: readonly number[], ki
   return best
 }
 
-/** AA points and motes per zone, by `zoneIdKey`, and every goal's best stretch there. */
+/** AA points, motes and fragments per zone, by `zoneIdKey`, and every goal's best stretch there. */
 export interface ZoneExtra {
   zone: string
   aaPoints: number
   motes: number
+  /** Fragments of Potential, stack sizes summed (`You looted 4 Fragment of …`), as the XP overlay counts them */
+  fragments: number
   peak: PeakRates
 }
 
-const GOAL_KEYS: readonly HistoryGoal[] = ['levels', 'aa', 'coin', 'motes', 'kills']
+const GOAL_KEYS: readonly HistoryGoal[] = ['levels', 'aa', 'coin', 'motes', 'fragments', 'kills']
 
 /** One zone's dated amounts per goal, ascending, which the peaks are slid over. */
 type Series = Record<HistoryGoal, { ts: number[]; v: number[] }>
@@ -321,6 +328,7 @@ function zoneSeries(
   for (let i = firstLootAt(loot, range.t0); i < loot.length && loot[i].ts < range.t1; i++) {
     const ev = loot[i]
     if (isMote(ev.item)) add('motes', ev.ts, 1, ev.zone ?? zoneAt(snap, ev.ts))
+    else if (isFragment(ev.item)) add('fragments', ev.ts, ev.count ?? 1, ev.zone ?? zoneAt(snap, ev.ts))
   }
   return out
 }
@@ -328,7 +336,7 @@ function zoneSeries(
 const total = (v: readonly number[]): number => v.reduce((a, b) => a + b, 0)
 
 /**
- * The AA points and motes that landed in [t0, t1), and each goal's best stretch, filed by
+ * The AA points, motes and fragments that landed in [t0, t1), and each goal's best stretch, filed by
  * `zoneIdKey` into the zone the log had you in: the same key `rangeStats` rows are grouped by,
  * so the Leveling table joins them exactly.
  */
@@ -342,7 +350,7 @@ export function zoneExtras(
     const peak = Object.fromEntries(
       GOAL_KEYS.map((g) => [g, peakPerHour(series[g].ts, series[g].v, series.kills.ts)])
     ) as unknown as PeakRates
-    out.set(key, { zone, aaPoints: total(series.aa.v), motes: series.motes.v.length, peak })
+    out.set(key, { zone, aaPoints: total(series.aa.v), motes: series.motes.v.length, fragments: total(series.fragments.v), peak })
   }
   return out
 }
@@ -363,8 +371,10 @@ export interface ZoneHistoryRow {
   /** copper per hour */
   coinPerHour: number
   motesPerHour: number
+  fragmentsPerHour: number
   killsPerHour: number
   motes: number
+  fragments: number
   deaths: number
   /** each goal's best `PEAK_WINDOW_MS` stretch, per hour (copper for coin) */
   peak: PeakRates
@@ -383,8 +393,10 @@ function toRow(key: string, t: Totals): ZoneHistoryRow {
     aaPerHour: per(t.aaPoints),
     coinPerHour: per(t.coinCopper),
     motesPerHour: per(t.motes),
+    fragmentsPerHour: per(t.fragments),
     killsPerHour: per(t.kills),
     motes: t.motes,
+    fragments: t.fragments,
     deaths: t.deaths,
     peak: t.peak
   }
@@ -412,7 +424,7 @@ export function zoneHistory(args: ZoneHistoryArgs): ZoneHistoryRow[] {
 }
 
 /** What the ranking is for. */
-export type HistoryGoal = 'levels' | 'aa' | 'coin' | 'motes' | 'kills'
+export type HistoryGoal = 'levels' | 'aa' | 'coin' | 'motes' | 'fragments' | 'kills'
 
 /** The rate a goal ranks on, the average or the best stretch; null sorts last. */
 export function goalRate(row: ZoneHistoryRow, goal: HistoryGoal, best = false): number | null {
@@ -426,6 +438,8 @@ export function goalRate(row: ZoneHistoryRow, goal: HistoryGoal, best = false): 
       return row.coinPerHour
     case 'motes':
       return row.motesPerHour
+    case 'fragments':
+      return row.fragmentsPerHour
     case 'kills':
       return row.killsPerHour
   }
@@ -437,7 +451,7 @@ export type HistorySort = HistoryGoal | 'zone' | 'time' | 'deaths'
 const isGoal = (s: HistorySort): s is HistoryGoal => s !== 'zone' && s !== 'time' && s !== 'deaths'
 
 /** Every column the table sorts by, for the remembered sort's sanitizer. */
-export const HISTORY_SORT_KEYS: readonly HistorySort[] = ['levels', 'aa', 'coin', 'motes', 'kills', 'zone', 'time', 'deaths']
+export const HISTORY_SORT_KEYS: readonly HistorySort[] = ['levels', 'aa', 'coin', 'motes', 'fragments', 'kills', 'zone', 'time', 'deaths']
 
 /** A column's first click: the zone name A→Z, every number most-first. */
 export function historySortNatural(sort: HistorySort): SortDir {
