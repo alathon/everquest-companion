@@ -590,9 +590,12 @@ where one exists.
   over (MEASURED.md). A new nav row costs one row height, and an overflowing drawer grows further
   by itself: its scrollbar narrows the text column and a long row wraps (the old two-line Send
   feedback row went from 42px to 57px; since 2026-11-20 that row is one line, "Open GitHub issue").
-  `stepNavMenu` in `tests/e2e/text-size.e2e.mts` checks the open menu against
-  the drawer on a fresh install: when a new tab makes it fail, lower the default or shorten a row,
-  do not delete the check.
+  Since 2026-11-28 a scrollbar is allowed, only when needed (owner: "always allow a scrollbar but
+  only if it needs it"; the Overlays row took the menu 24px over). `stepNavReach` in
+  `tests/e2e/text-size.e2e.mts` checks the open menu on a fresh install at the default window: it
+  fits or the paper's overflow is `auto`, the first and last rows each scroll fully into view, and
+  no row wraps beside the scrollbar. When a new tab makes the wrap check fail, shorten the row's
+  label; do not delete the check.
 - Rows use `minHeight`, never `height`: a label that wraps grows its row. `tests/navMenu.test.mts`
   holds the fit rule: the shortest row must hold the largest text's line (x1.3) and icon (x1.5). A
   new stop on either ladder must keep it.
@@ -1757,9 +1760,13 @@ Branch `overlays-sidebar`.
 - Pins: `tests/overlaysPage.test.mts`; wiring `tests/e2e/overlays-page.e2e.mts` (nav row opens it,
   a row opens and closes a real XP window, the embedded blocks mount, the indent in a real layout,
   the title bar menu's rows, the Combat link).
-- OPEN: the new row makes `text-size.e2e.mts` "the open menu fits the default window" red (drawer
-  820, menu 844, 2026-11-28). The Sidebar groups TRAP below: lower the default row height or
-  shorten a row. Waits on the owner (the default look of the menu).
+- The new row took the open menu past the default window (drawer 820, menu 844). Owner's ruling
+  (2026-11-28): "always allow a scrollbar but only if it needs it". The drawer paper scrolls
+  (`overflowY: 'auto'`, stated in NavDrawer's sx), the default row height is unchanged, and the
+  bottom block (Open GitHub issue, Preferences, version) scrolls with the rows as before. See the
+  Sidebar groups TRAP for the check that replaced "fits, with no scrollbar".
+- Same day, same branch: the "beta" chips on the Gear and Spells rows are gone (owner:
+  "everything's beta lol"); the `BETA` chip is deleted. The `badge` slot stays (the AA row).
 
 ## Damage meters: whose scope, and what a row's DPS divides by (2026-11-17)
 
