@@ -6,14 +6,15 @@
 import { useMemo } from 'react'
 import type { LevelingSnap, ProgressionSnap } from '@shared/types'
 import { guideFromLog, type GuideLog } from '@shared/levelingGuideLog'
-import type { CrawlRow, GuidePrefs } from '@shared/levelingGuide'
+import type { GuidePrefs } from '@shared/levelingGuide'
 import {
   climbEdits,
-  crawlsFromLog,
+  playerCrawls,
   guideClimbs,
   nextClimbMultiplier,
   reincarnatedSoFar,
   type GuideClimb,
+  type PlayerCrawls,
   type Reincarnated
 } from '@shared/levelingGuideClimbs'
 import { useModule } from '../../../lib/useModule'
@@ -27,7 +28,7 @@ export interface LogGuide {
   reincarnated: Reincarnated
   /** the next climb's multiplier (1 = base rate) */
   nextMultiplier: number
-  crawls: CrawlRow[]
+  crawls: PlayerCrawls
 }
 
 export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next'>): LogGuide {
@@ -44,6 +45,6 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
     () => guideFromLog({ snap, dings: levels, spends, loot, rate, nextClimb: nextMultiplier, climbRanks: climbEdits(climbs) }),
     [snap, levels, spends, loot, rate, nextMultiplier, climbs]
   )
-  const crawls = useMemo(() => crawlsFromLog(snap, loot), [snap, loot])
+  const crawls = useMemo(() => playerCrawls(snap, loot), [snap, loot])
   return { log, climbs, reincarnated, nextMultiplier, crawls }
 }

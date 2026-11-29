@@ -106,12 +106,21 @@ function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Elemen
       </Typography>
     )
   }
+  const { unknownBonus } = log
   return (
-    <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
-      {log.since === null
-        ? 'Your log has no experience lines yet.'
-        : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours. The app keeps a capped history, so older play drops off.`}
-    </Typography>
+    <>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
+        {log.since === null
+          ? 'Your log has no experience lines yet.'
+          : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours. The app keeps a capped history, so older play drops off.`}
+      </Typography>
+      {unknownBonus.lines > 0 && (
+        <Typography variant="body2" sx={{ color: 'warning.main' }} data-testid="guide-unknown-event">
+          Unknown XP event, not divided out: {unknownBonus.lines} experience lines carry a bonus outside every event the app
+          knows{unknownBonus.first === null ? '' : ` (first ${formatDate(unknownBonus.first)})`}, so their levels/hr include it.
+        </Typography>
+      )}
+    </>
   )
 }
 
@@ -157,7 +166,7 @@ export default function LevelingGuide(): JSX.Element {
         wishes={wishes}
         reincarnated={own.reincarnated}
       />
-      <GuideTokenCard dc={mine ? own.crawls : DEV_ROUTE.dc} mine={mine} hidden={prefs.hidden} />
+      <GuideTokenCard dc={mine ? own.crawls.rows : DEV_ROUTE.dc} mine={mine ? own.crawls : null} hidden={prefs.hidden} />
       {mine && <GuideClimbs climbs={own.climbs} ranks={prefs.climbRanks} set={set} />}
     </Stack>
   )
