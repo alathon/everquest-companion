@@ -28,6 +28,126 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.59",
+    "date": "2026-11-29",
+    "title": "a leveling guide, a Zone & loot overlay, expansions you choose, and a smaller download",
+    "groups": [
+      {
+        "heading": "Leveling guide (Leveling > Guide)",
+        "items": [
+          {
+            "text": "Where to farm: levels, gold or Major Potential per hour by zone and level range, from your own log or the developer's route, solo or group (a blue G marks group-only time, a gold S solo)."
+          },
+          {
+            "text": "The fastest route level by level, Best only to see just that path, hide zones, wishlist-drop filter and merged zone versions."
+          },
+          {
+            "text": "Your climbs: the reincarnation XP penalty each one paid, detected from your log (Override to change it), and the date each reached 50."
+          },
+          {
+            "text": "The reincarnation token card: 5 Dungeon Crawls in 5 different zones, counted from your log."
+          },
+          {
+            "text": "Maps > Leveling guide moved here (the old tab goes in a later version)."
+          }
+        ]
+      },
+      {
+        "heading": "Zone & loot overlay (new)",
+        "items": [
+          {
+            "text": "The mobs of your zone in Raid, Rare / Named, Placeholder and Trash, with their drops, levels, respawn timers and where they spawn. Raid, Rare and Trash each show or hide their section."
+          },
+          {
+            "text": "Sort by name, level or your last interaction (con, hail, kill, trade); nothing jumps."
+          },
+          {
+            "text": "Pin, hide, add a timer, copy the /way for a spot, add a drop to your wish list."
+          },
+          {
+            "text": "A mob you con as \"a rare creature\" joins Rare / Named."
+          }
+        ]
+      },
+      {
+        "heading": "Expansions (Preferences > Expansions)",
+        "items": [
+          {
+            "text": "Pick which releases count as your current era; every Current era view follows it. Rulers of Kunark ticks itself on December 8 (untick it and it stays off). A red ! warns when a choice disagrees with the dates or your log."
+          }
+        ]
+      },
+      {
+        "heading": "Overlays and Overview",
+        "items": [
+          {
+            "text": "A one-line stat overlay you fill yourself (kills, fragments and more per hour)."
+          },
+          {
+            "text": "The overlay list is grouped by kind, in the title bar menu and in a new Config > Overlays page."
+          },
+          {
+            "text": "Overview: pin a loot search or a timer, a Factions card, respawn and Bazaar search cards."
+          }
+        ]
+      },
+      {
+        "heading": "Macros",
+        "items": [
+          {
+            "text": "Save buttons as a group and put a group on a character's buttons."
+          },
+          {
+            "text": "A Reference section (commands, AA activation IDs, macro rules), and Find a command / Find an AA in the editor. /alt act <id> was checked in game."
+          }
+        ]
+      },
+      {
+        "heading": "Smaller",
+        "items": [
+          {
+            "text": "Loot to the wiki: a progress bar, an optional title-bar item, and a batch every 30 seconds."
+          },
+          {
+            "text": "Wiki Gaps: coin, kills and factions kept per zone; rows for a missing level, dropped-by or location; a sole dropper counts as named."
+          },
+          {
+            "text": "Upgrade maths: regens count toward Void."
+          },
+          {
+            "text": "Tradeskills: the guides' where-to-get notes as tips, and the last 3 guide versions."
+          },
+          {
+            "text": "Copied /way commands include Z only when it is known."
+          },
+          {
+            "text": "Maps travel card folds; \"Clear hotkey\"; boss pictures are much smaller."
+          }
+        ]
+      },
+      {
+        "heading": "Smaller download",
+        "items": [
+          {
+            "text": "The natural voice's engine is no longer in the installer. It downloads (21 MB) when you turn the natural voice on, and on its own if you already use it. Windows-voice players download nothing."
+          },
+          {
+            "text": "After an update installs, the app deletes the leftover copy of the installer (about 150 MB)."
+          }
+        ]
+      },
+      {
+        "heading": "Data",
+        "items": [
+          {
+            "text": "Wiki pages refreshed to today, and the Eye of Zomm pack's fields imported (classes, raid and category zones, 279 loot sets)."
+          }
+        ]
+      }
+    ],
+    "knownIssues": "The leveling guide's numbers from your log cover only the app's kept history, and older climbs show \"not enough overlapping kills\" until old log segments are read again. Spell marks and the gear index follow an Expansions change only after a restart. Best in slot does not weigh worn effects, procs or focus effects yet. When you join a group, only the person whose invite you accepted is known at once."
+  },
+  {
     "version": "0.1.58",
     "date": "2026-11-28",
     "title": "your own Overview, a cursor overlay on/off key, and a bug hunt",

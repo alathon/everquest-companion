@@ -3,7 +3,7 @@
  * out and back.
  *
  * What it holds, on a fixture log given a Jewelry Making level and an inventory dump:
- *   - the nav row sits under Research, and the open menu still fits the default window;
+ *   - the nav row sits under Research, and the open menu fits the window or scrolls (owner, 2026-11-28);
  *   - Home shows the log's level on the Jewelcrafting tile;
  *   - a tile opens its workbench, whose table scrolls to the recipe marked next, the one Home's
  *     tile named; the panel lists its materials, and item names are the app's standard item link;
@@ -87,12 +87,18 @@ async function stepNav(page: Page): Promise<void> {
       afterMaps: ids.indexOf('nav-tradeskills') === ids.indexOf('nav-maps') + 1,
       label: document.querySelector<HTMLElement>('[data-testid="nav-tradeskills"]')?.innerText.trim() ?? '',
       // `rows` is the height the menu's own blocks take: what is left of the drawer is the room for one more row.
-      fit: paper === null ? null : { drawer: paper.clientHeight, menu: paper.scrollHeight, rows: [...paper.children].reduce((sum, c) => sum + (c as HTMLElement).offsetHeight, 0) }
+      fit: paper === null ? null : { drawer: paper.clientHeight, menu: paper.scrollHeight, overflowY: getComputedStyle(paper).overflowY }
     }
   })
   check('…under Research, right after Maps', placed.afterMaps)
   check('…named Tradeskills', placed.label === 'Tradeskills', placed.label)
-  check('…and the open menu still fits the default window, with no scrollbar', placed.fit !== null && placed.fit.menu <= placed.fit.drawer, JSON.stringify(placed.fit))
+  // Owner, 2026-11-28: "always allow a scrollbar but only if it needs it". The menu may outgrow the
+  // default window (it did when Config > Overlays joined); then the drawer scrolls, and only then.
+  check(
+    '…and the open menu fits the window or scrolls (a scrollbar only when it is needed)',
+    placed.fit !== null && (placed.fit.menu <= placed.fit.drawer || placed.fit.overflowY === 'auto'),
+    JSON.stringify(placed.fit)
+  )
   note(`left menu: ${JSON.stringify(placed.fit)}`)
 }
 

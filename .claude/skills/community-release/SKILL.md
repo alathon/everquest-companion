@@ -32,7 +32,10 @@ ids did not"). Never tidy them.
    pages the compare found our scrape never listed; the first run after 2026-10-29 adds `--all-pages`;
    `docs/community/agent/DATA_REFRESH.md`; the
    data committed on a work branch off `main_community`, gated and merged), then `npx tsx scripts/eoz-compare.mts
-   --release` (exits 1 while anything is behind). No pack age stands in for the delta. A release ships the wiki as it stands today,
+   --release` (exits 1 while anything is behind). No pack age stands in for the delta.
+   **Once a day is enough** (owner, 2026-11-29: "we don't need to scrape the wiki and all that twice
+   in one day"): when a delta (`Delta scrape <date>` on `main_community`) already ran the same day,
+   the release skips this step and the guides pull. A release ships the wiki as it stands today,
    owner's and testers' edits included.
 3. **The two tradeskill guides, after the delta has merged** (owner, 2026-11-20: "as part of the
    delta refresh we do from the wiki every time we release can we do a fresh pull from the google
