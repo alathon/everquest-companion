@@ -199,6 +199,8 @@ export interface SupplyContext {
   camp: (source: ItemSource) => CampFacts
   raid: RaidFacts
   rewards: (itemKey: string) => readonly RewardRoad[]
+  /** mobs that alone drop some piece of gear, by `mobKey`: named whatever their name (`isNamed`) */
+  soleDroppers?: ReadonlySet<string>
 }
 
 // ---- one road -----------------------------------------------------------------------------------
@@ -245,9 +247,14 @@ function distinctMobs(sources: readonly ItemSource[]): ItemSource[] {
  * `Di\`zok elite guard`; owner report 2026-11-28): the wiki has no named flag to say otherwise (its
  * `Category:Named Mobs` holds 30 pages, `a beggar` among them). A king or chieftain stays named: one
  * spawn, as its zone's pages describe it.
+ *
+ * FIRST, the drops (owner, 2026-11-28: "if it drops something that ONLY drops from it, it's a named
+ * almost guaranteed"): a mob in `soleDroppers` (`./soleDroppers.ts`) is named whatever its case or a
+ * leading `The`; an `a`/`an` name never is.
  */
-export function isNamed(mob: string): boolean {
+export function isNamed(mob: string, soleDroppers?: ReadonlySet<string>): boolean {
   const name = mob.trim().replace(/\s*\([^)]*\)$/, '')
+  if (soleDroppers?.has(mobKey(name)) === true && !/^an? /i.test(name)) return true
   if (!/^[A-Z]/.test(name) || /^(?:An?|The) /.test(name)) return false
   const [first = '', ...rest] = name.split(/\s+/)
   if (rest.length === 0 || /['`]s$/.test(first)) return true
@@ -327,7 +334,7 @@ function raidWeek(itemKey: string, mob: string, loot: number, chance: number): W
 function mobClassOf(source: ItemSource, facts: CampFacts, ctx: SupplyContext): { raid: boolean; inRaidZone: boolean; cls: MobClass } {
   const raid = ctx.raid.mobs.has(mobKey(source.mob)) || (facts.respawn ?? 0) >= SUPPLY.raidRespawn
   const inRaidZone = source.zones.length > 0 && source.zones.every((z) => ctx.raid.zones.has(zoneKey(z)))
-  return { raid, inRaidZone, cls: raid ? 'raid' : isNamed(source.mob) ? 'named' : 'common' }
+  return { raid, inRaidZone, cls: raid ? 'raid' : isNamed(source.mob, ctx.soleDroppers) ? 'named' : 'common' }
 }
 
 /** One mob that drops the thing (`itemKey`): how many it yields a week of play. */

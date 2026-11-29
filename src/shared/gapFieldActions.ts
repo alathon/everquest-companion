@@ -10,6 +10,8 @@ import { iconWhy } from './gapIcons'
 import { recipeWhy } from './gapRecipe'
 import { AA_PAGE, aaFixWhy } from './gapAas'
 import { locUpdateWhy } from './gapLocUpdates'
+import { levelAlsoWhy, levelUpdateWhy, lookForText, lookHintWhy } from './gapLevelUpdates'
+import { dropsFromWhy } from './gapDropsFromUpdates'
 
 /** An image row's chip: upload the file; the page's imagefilename line added, or fixed when it names another file. */
 function imageAction(row: GapRow, file = row.image ?? ''): GapAction {
@@ -30,6 +32,15 @@ export function fieldAction(row: GapRow): GapAction | undefined {
   if (row.iconUpdate !== undefined) return { kind: 'addToWiki', label: 'Add icon to item page', why: iconWhy(row.name), href: wikiEditUrl(row.iconUpdate.page) }
   if (row.recipeUpdate !== undefined) return { kind: 'addToWiki', label: 'Add recipe to item page', why: recipeWhy(row.name), href: wikiEditUrl(row.recipeUpdate.page) }
   // An NPC page with no spawn point, and the log's /loc beside it (gapLocUpdates.ts).
-  if (row.locUpdate !== undefined) return { kind: 'addToWiki', label: 'Add location to page', why: locUpdateWhy(row.locUpdate), href: wikiEditUrl(row.locUpdate.page) }
+  if (row.locUpdate !== undefined && row.levelUpdate !== undefined) {
+    return { kind: 'addToWiki', label: 'Add location and level to page', why: `${locUpdateWhy(row.locUpdate)} ${levelAlsoWhy(row.levelUpdate)}`, href: wikiEditUrl(row.locUpdate.page) }
+  }
+  if (row.locUpdate !== undefined) return { kind: 'addToWiki', label: 'Add location to page', why: locUpdateWhy(row.locUpdate) + lookForText(row), href: wikiEditUrl(row.locUpdate.page) }
+  // An NPC page with no level, and the player's /con of it (gapLevelUpdates.ts).
+  if (row.levelUpdate !== undefined) return { kind: 'addToWiki', label: 'Add level to page', why: levelUpdateWhy(row.levelUpdate, row), href: wikiEditUrl(row.levelUpdate.page) }
+  // Nothing to paste yet: what to gather in game (gapLevelUpdates.ts).
+  if (row.lookHint !== undefined) return { kind: 'checkWiki', label: 'Needs a look', why: lookHintWhy(row.lookHint, row.name) }
+  // An item page that names no mob under dropsfrom, and the player's loot of it (gapDropsFromUpdates.ts).
+  if (row.dropsFromUpdate !== undefined) return { kind: 'addToWiki', label: 'Add dropped-by to page', why: dropsFromWhy(row), href: wikiEditUrl(row.dropsFromUpdate.page) }
   return FIELD_ACTION[row.domain]?.(row)
 }

@@ -114,3 +114,33 @@ export function killsInZone(info: { count: number; zones?: Readonly<Record<strin
   if (entries.reduce((n, [, k]) => n + k, 0) < info.count) return undefined
   return entries.filter(([zone]) => inZone(zone)).reduce((n, [, k]) => n + k, 0)
 }
+
+/**
+ * One mob's con levels in one zone (gaps_cons.rs, owner 2026-11-28: "if I con something we should
+ * store details about its level range"): the least and most level, how many cons, and whether a con
+ * called it a rare creature. The zone as the zone line printed it; '' before the log's first one.
+ */
+export interface MobCon {
+  mob: string
+  zone: string
+  min: number
+  max: number
+  n: number
+  rare?: true
+}
+
+/** Both sides' con levels, one entry per case-folded (mob, zone): the range widened, the cons added, rare if either says so. */
+export function joinMobCons(a: readonly MobCon[] | undefined, b: readonly MobCon[] | undefined): MobCon[] {
+  const out = new Map<string, MobCon>()
+  for (const c of [...(a ?? []), ...(b ?? [])]) {
+    const key = `${c.mob.toLowerCase()}|${zoneKeyOf(c.zone)}`
+    const had = out.get(key)
+    if (had === undefined) {
+      out.set(key, { ...c })
+      continue
+    }
+    const rare = had.rare === true || c.rare === true
+    out.set(key, { mob: had.mob, zone: had.zone, min: Math.min(had.min, c.min), max: Math.max(had.max, c.max), n: had.n + c.n, ...(rare ? { rare: true as const } : {}) })
+  }
+  return [...out.values()]
+}

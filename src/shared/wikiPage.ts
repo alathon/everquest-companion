@@ -46,6 +46,8 @@ import { respawnFieldLine, withRespawnField } from './gapRespawns'
 import { itemsSoldBlock, itemsSoldField, type SoldSeen } from './gapItemsSold'
 import { aaFixText } from './gapAas'
 import { pageOrAdd, withDescription, withoutStated, type MerchantExtras, type PageStated } from './gapMerchantDescription'
+import { pageFieldDraft, pageFieldNeeds, type FieldBlock } from './gapLevelUpdates'
+import { dropsFromText, zoneBlocks } from './gapDropsFromUpdates'
 
 /** A log zone name as the wiki spells it (shared/gapWikiZone.ts); as printed when none is given. */
 export type ZoneNamer = (raw: string) => string
@@ -61,17 +63,6 @@ export function eraBanner(era: string = CURRENT_ERA): string {
 }
 
 export const wikiLink = (page: string): string => `[[${page}]]`
-
-/** `dropsfrom`: `[[Zone]]`, a blank line and its mobs, per zone, zones and mobs A to Z. */
-export function zoneBlocks(byZone: ReadonlyMap<string, readonly string[]>): string {
-  const zones = [...byZone].sort((a, b) => a[0].localeCompare(b[0]))
-  const blocks = zones.map(([zone, mobs]) => {
-    const list = [...new Set(mobs)].filter((m) => m !== '').sort((a, b) => a.localeCompare(b)).map((m) => `* ${wikiLink(m)}`).join('\n')
-    // A zone with no mob (a Reward Chest payout) stands alone, as the wiki's own zone-only blocks do (Tasty Candy).
-    return zone === '' ? list : list === '' ? wikiZoneLink(zone) : `${wikiZoneLink(zone)}\n\n${list}`
-  })
-  return `\n\n${blocks.join('\n\n')}\n`
-}
 
 /** A field's bulleted list, a blank line first, as the wiki's own `|foraged` and `|playercrafted` are. */
 function bullets(lines: readonly string[]): string {
@@ -459,6 +450,12 @@ export { npcImageName }
 /** `/loc` points as the wiki writes `|location`: `(-791, 173), (10, -21)`. */
 const locationText = (points: readonly number[][]): string => points.map((p) => `(${String(p[0])}, ${String(p[1])})`).join(', ')
 
+/** A level row's draft (gapLevelUpdates.ts): the template with only `level` and `location`, so the page merge fills nothing else. */
+const levelBlock =
+  (template: string): FieldBlock =>
+  (level, points) =>
+    layoutBlock(template, ['level', 'location'], { level, location: locationText(points) })
+
 /** A faction a kill raised: by its amount's sign, else a capped line's word. */
 const raises = (f: FactionSeen): boolean | undefined => (f.adjust !== undefined && f.adjust !== 0 ? f.adjust > 0 : f.raised)
 
@@ -649,8 +646,8 @@ const PAGE_OF: Record<GapDomain, (row: GapRow, c: PageContext) => string> = {
   // A known NPC's page lacking a quest it gives: only the related_quests lines to add (gapQuestGivers.ts).
   // A mob its target line calls a merchant takes the merchant layout before any trade (owner, 2026-10-22);
   // a new mob page takes its fight estimates in its blank fields (shared/gapFight.ts).
-  mob: (row, c) => (row.questGaps ? questGiverAddText(row.questGaps) : roleOf(row) === 'Merchant' ? merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c)) : withRespawnField(withFightFields(mobPage(withDescription(mobFacts(row, c.loot, c.kills, { ...c.seen, zoneName: c.zoneName, dropGroups: c.dropGroups }), row, c), c.commonLoot), row), row)),
-  merchant: (row, c) => (row.questGaps ? questGiverAddText(row.questGaps) : merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c))),
+  mob: (row, c) => pageFieldDraft(row, levelBlock('Namedmobpage')) ?? (row.questGaps ? questGiverAddText(row.questGaps) : roleOf(row) === 'Merchant' ? merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c)) : withRespawnField(withFightFields(mobPage(withDescription(mobFacts(row, c.loot, c.kills, { ...c.seen, zoneName: c.zoneName, dropGroups: c.dropGroups }), row, c), c.commonLoot), row), row)),
+  merchant: (row, c) => pageFieldDraft(row, levelBlock('MerchantPage')) ?? (row.questGaps ? questGiverAddText(row.questGaps) : merchantPage(withDescription(mobFacts(row, [], c.kills, { ...c.seen, zoneName: c.zoneName }), row, c))),
   spell: (row, c) => spellPage({ name: row.name, npcOnly: npcOnlySpell(row, c.isMob), client: c.spellFacts?.[row.name], shot: c.spellShots?.[row.name], castBy: castBySentence(row, c.isMob) }),
   faction: (row) => `${factionLine({ faction: factionOf(row), adjust: row.adjust, raised: row.raised })}\n`,
   image: (row) => `| ${'imagefilename'.padEnd(17)} = ${row.image ?? ''}\n`,
@@ -665,6 +662,8 @@ const PAGE_OF: Record<GapDomain, (row: GapRow, c: PageContext) => string> = {
   // A drop: its group's link (`[[Rusty Weapons]]`), else the item; each with the rate seen, a
   // group's being the corpses that dropped any member (the row's count) over the mob's kills.
   drop: (row, c) => {
+    // An item page that names no mob: its dropsfrom from the player's own loot lines (gapDropsFromUpdates.ts).
+    if (row.dropsFromUpdate !== undefined) return dropsFromText(dropsSeen(row.name, c.loot, c.zoneName), c.mobPage)
     const kills = killsFor(c.kills, factionMob(row))?.count ?? 0
     return `${row.replaces ? replaceLine(row, kills) : (row.details.drops ? groupLine : lootLine)(factionOf(row), row.count, kills)}\n`
   }
@@ -713,7 +712,10 @@ export function stillNeeded(row: GapRow, loot: readonly LootEvent[], kills: Kill
   // A redirect row asks for a check in game, nothing to collect (gapRedirects.ts); a known NPC's
   // quest gaps are the lines to add, nothing more (gapQuestGivers.ts).
   // An NPC page's missing location is the row's whole job, and the log has it (gapLocUpdates.ts).
-  if (row.viaRedirect !== undefined || row.questGaps !== undefined || row.locUpdate !== undefined) return []
+  // A level row, a location row and a look row ask only what their page still lacks (gapLevelUpdates.ts).
+  const asks = pageFieldNeeds(row)
+  if (asks !== undefined) return asks
+  if (row.viaRedirect !== undefined || row.questGaps !== undefined) return []
   const fixed = NEEDED_OF[row.domain]
   if (fixed !== undefined) return fixed(row, seen)
   const f = mobFacts(row, row.domain === 'mob' ? loot : [], kills, seen)

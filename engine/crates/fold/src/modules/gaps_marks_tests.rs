@@ -247,3 +247,21 @@ fn a_pet_shaped_name_is_a_mob_in_the_tutorial_and_a_mobs_pet_elsewhere() {
     let rows = p.mob_rows();
     assert!(rows.contains_key("a dar ghoul knight") && !rows.contains_key("a dar ghoul knight pet"), "{rows:?}");
 }
+
+/// Owner, 2026-11-28: "if I con something we should store details about its level range". Every con
+/// is kept per (mob, zone), a known page's NPC as much as a missing one, served as `mobCons`.
+#[test]
+fn every_con_keeps_its_level_per_zone_known_mob_or_not() {
+    let mut p = Pair::new();
+    p.con(1, "a froglok", 22);
+    p.con(2, "a froglok", 25);
+    p.send(3, json!({ "kind": "consider", "mob": "The Great Zultor", "level": 40, "faction": "dubiously", "rare": true }));
+    let cons = p.gaps.snapshot()["state"]["mobCons"].clone();
+    assert_eq!(
+        cons,
+        json!([
+            { "mob": "The Great Zultor", "zone": "Lake Nerius", "min": 40, "max": 40, "n": 1, "rare": true },
+            { "mob": "a froglok", "zone": "Lake Nerius", "min": 22, "max": 25, "n": 2 }
+        ])
+    );
+}

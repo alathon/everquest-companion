@@ -22,7 +22,8 @@ import { memoLast } from './gapMemo'
 import { respawnGaps, withLearnedRespawn } from './gapRespawns'
 import type { MobEntry } from './mobTypes'
 import { learnedOf, type LearnedEvidence } from './respawnLearn'
-import { locUpdateRows } from './gapLocUpdates'
+import { npcPageRows } from './gapLevelUpdates'
+import { dropsFromRows } from './gapDropsFromUpdates'
 
 /** What the player did, as the modules serve it: loot lines, the kills ledger, /cons, and the item pages' mobs from main. */
 export interface GapsMet {
@@ -68,7 +69,7 @@ interface Domains {
   images?: GapRow[]
   learned: readonly LearnedEvidence[]
   respawns?: GapRow[]
-  /** NPC pages with no spawn point that the log's /loc can fill (gapLocUpdates.ts), on Merchants and Mobs. */
+  /** NPC pages with no spawn point or level that the log's /loc or /con can fill, or asks for (gapLocUpdates.ts, gapLevelUpdates.ts), on Merchants and Mobs. */
   locs?: GapRow[]
 }
 
@@ -86,7 +87,7 @@ function domainsOf({ engine, met, wiki, only }: Inputs, m: DomainMemos): Domains
   return {
     ...(wants('faction') ? { factions: m.factions([engine.killFactions, wiki.catalog, met.kills], () => factionGaps(engine.killFactions ?? [], wiki.catalog, met.kills)) } : {}),
     ...(wants('drop')
-      ? { drops: m.drops([met.loot, wiki.catalog, wiki.groups, met.itemMobs, wiki.aliases], () => dropGaps(met.loot, wiki.catalog, wiki.groups, { itemMobs: met.itemMobs, aliases: wiki.aliases })) }
+      ? { drops: m.drops([met.loot, wiki.catalog, wiki.groups, met.itemMobs, wiki.aliases], () => [...dropGaps(met.loot, wiki.catalog, wiki.groups, { itemMobs: met.itemMobs, aliases: wiki.aliases }), ...dropsFromRows(met.loot, met.itemMobs, wiki.groups)]) }
       : {}),
     foraged: m.forage([engine, met.itemForage, wiki.catalog], () => withForageRows(engine, met.itemForage, wiki.catalog)),
     ...(wants('image') ? { images: m.images([met.kills, met.loot, met.cons, wiki.catalog], () => imageGaps(met.kills, met.loot, wiki.catalog, met.cons)) } : {}),
@@ -96,10 +97,10 @@ function domainsOf({ engine, met, wiki, only }: Inputs, m: DomainMemos): Domains
   }
 }
 
-/** The location rows, none for a name the engine already serves a Mobs or Merchants row for. */
+/** The NPC page rows (location, level, the look asks), none for a name the engine already serves a Mobs or Merchants row for. */
 function locRows(engine: GapsSnap, catalog: readonly MobEntry[]): GapRow[] {
   const served = new Set(engine.rows.filter((r) => r.domain === 'mob' || r.domain === 'merchant').map((r) => `${r.domain}|${r.name.toLowerCase()}`))
-  return locUpdateRows(engine.mobLocs, catalog, (domain, name) => served.has(`${domain}|${name.toLowerCase()}`))
+  return npcPageRows(engine.mobLocs, engine.mobCons, catalog, (domain, name) => served.has(`${domain}|${name.toLowerCase()}`))
 }
 
 /** The totals as the chain counted them: each joined domain's count added in its turn, the forage step's recount of items in its place. */

@@ -24,8 +24,9 @@ import { zoneBaseName, zoneKey } from './zones'
 import { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl } from './gapUrls'
 import { logSaysText, pageSaysText } from './gapFactionWords'
 import type { AaFix } from './gapAas'
-import type { ZoneCoin } from './zoneTallies'
+import type { MobCon, ZoneCoin } from './zoneTallies'
 import type { LocUpdate } from './gapLocUpdates'
+import type { PageFieldRow } from './gapLevelUpdates'
 
 export { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl, logSaysText, pageSaysText }
 
@@ -312,7 +313,7 @@ export interface GapSuggest {
 }
 
 /** One unknown name, as the engine serves it. */
-export interface GapRow {
+export interface GapRow extends PageFieldRow {
   domain: GapDomain
   /** As the log spelled it; a spell with its rank stripped. */
   name: string
@@ -391,6 +392,8 @@ export interface GapsSnap {
   mobSpecials?: { mob: string; specials: string[] }[]
   /** What each mob's corpse paid at the player's kills: how many paid, each coin's least and most (gaps_coin.rs). */
   mobCoin?: MobCoin[]
+  /** Every conned mob's least and most level per zone, with its con count (gaps_cons.rs; zoneTallies.ts `MobCon`). */
+  mobCons?: MobCon[]
   /** The player's own pets by name (gaps.rs `own_pets`): a kill by one is the player's. */
   ownPets?: string[]
 }
@@ -563,8 +566,8 @@ export interface GapAction {
   warn?: true
 }
 
-/** A row about a mob's page (a missing faction, drop or image): its domain is one of these. An image row is the mob itself. */
-export const onMobPage = (row: GapRow): boolean => row.domain === 'faction' || row.domain === 'drop' || row.domain === 'image'
+/** A row about a mob's page (a missing faction, drop or image): its domain is one of these. An image row is the mob itself. An item page's dropsfrom row is not. */
+export const onMobPage = (row: GapRow): boolean => (row.domain === 'faction' || row.domain === 'drop' || row.domain === 'image') && row.dropsFromUpdate === undefined
 
 /** A faction, drop or image row's mob: the page the missing faction, drop or image goes on. */
 export const factionMob = (row: GapRow): string => row.details.sources?.entries[0]?.name ?? ''

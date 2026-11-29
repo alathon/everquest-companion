@@ -11,13 +11,39 @@ import questsJson from '../../renderer/src/data/eqlegends/quests.json'
 import respawnsJson from '../data/respawns.json'
 import type { SourceIndex } from '../../shared/itemSources'
 import type { SupplyContext } from '../../shared/planner/itemSupply'
+import { soleDroppers, type SoleDropItem } from '../../shared/planner/soleDroppers'
 import { supplyContextOf, type SupplyData } from '../../shared/planner/supplyContext'
+import type { ItemDbFile } from '../itemsDb'
 
-let COMMITTED: { sources: SourceIndex; ctx: SupplyContext } | null = null
+let COMMITTED: { sources: SourceIndex; items: ItemDbFile | undefined; ctx: SupplyContext } | null = null
 
-/** The committed files' lookups, for the source index the build is using. */
-export function committedSupplyContext(sources: SourceIndex): SupplyContext {
-  if (COMMITTED?.sources === sources) return COMMITTED.ctx
+/** One item page as the sole-dropper rule reads it. */
+function soleDropItem(entry: ItemDbFile['items'][string]): SoleDropItem {
+  return {
+    name: entry.name ?? entry.page,
+    slotted: (entry.stats?.slot ?? '').trim() !== '',
+    crafted: entry.playerCrafted === true,
+    gone: entry.doesNotExist === true,
+    dropsFrom: entry.dropsFrom ?? []
+  }
+}
+
+/** Each page once: a page with an `|itemname` alias sits under two keys. */
+function* itemPages(items: ItemDbFile): Generator<SoleDropItem> {
+  const seen = new Set<string>()
+  for (const entry of Object.values(items.items)) {
+    if (seen.has(entry.page)) continue
+    seen.add(entry.page)
+    yield soleDropItem(entry)
+  }
+}
+
+/**
+ * The committed files' lookups, for the source index the build is using; with the item file, the
+ * mobs that alone drop some piece of gear (`soleDroppers`) too.
+ */
+export function committedSupplyContext(sources: SourceIndex, items?: ItemDbFile): SupplyContext {
+  if (COMMITTED?.sources === sources && COMMITTED.items === items) return COMMITTED.ctx
   // Read through `unknown`: each JSON's inferred type changes with the data.
   const data: SupplyData = {
     mobs: (mobsJson as unknown as { mobs: SupplyData['mobs'] }).mobs,
@@ -27,6 +53,8 @@ export function committedSupplyContext(sources: SourceIndex): SupplyContext {
     sky: (poskyJson as unknown as { quests: SupplyData['sky'] }).quests,
     groups: (dropGroupsJson as unknown as { groups: SupplyData['groups'] }).groups
   }
-  COMMITTED = { sources, ctx: supplyContextOf(data, sources) }
+  const ctx = supplyContextOf(data, sources)
+  if (items !== undefined) ctx.soleDroppers = soleDroppers(itemPages(items), data.mobs)
+  COMMITTED = { sources, items, ctx }
   return COMMITTED.ctx
 }

@@ -93,11 +93,19 @@ function pageExists(row: GapRow): boolean {
   return existingEditor(row, readGapVerdict(row.domain, row.name)) !== undefined
 }
 
-/** The Copy button's words and tip for a row. */
-function copyWords(row: GapRow): { label: string; tip: string } {
+/** An item page row's Copy words: one field of a page that exists (forage, icon, recipe, dropsfrom); else undefined. */
+function itemFieldCopyWords(row: GapRow): { label: string; tip: string } | undefined {
   if (row.forageUpdate !== undefined) return { label: 'Copy wiki page', tip: forageButtons(row.forageUpdate).copyTip }
   if (row.iconUpdate !== undefined) return { label: 'Copy icon line', tip: iconButtons(row.iconUpdate).copyTip }
   if (row.recipeUpdate !== undefined) return { label: 'Copy recipe', tip: `The recipe, ready to replace |playercrafted on ${row.recipeUpdate.page}.` }
+  if (row.dropsFromUpdate !== undefined) return { label: 'Copy dropsfrom', tip: `Where you looted it, as the dropsfrom field of ${row.dropsFromUpdate.page}.` }
+  return undefined
+}
+
+/** The Copy button's words and tip for a row. */
+function copyWords(row: GapRow): { label: string; tip: string } {
+  const field = itemFieldCopyWords(row)
+  if (field !== undefined) return field
   if (row.suggest !== undefined && (row.domain === 'item' || row.domain === 'spell' || row.domain === 'zone')) {
     return { label: 'Copy redirect', tip: `A redirect from the game's spelling to ${row.suggest.page}, so both spellings reach one page.` }
   }
@@ -162,7 +170,7 @@ function CopyPageButton({ text, row, compact }: { text: () => string; row: GapRo
   // item and it does the lookup"). A redirect (either kind: the page is known) or forage row copies only.
   const copy = (): void => {
     void copyText(text()).then(setCopied)
-    if (row.suggest === undefined && row.viaRedirect === undefined && row.forageUpdate === undefined && row.iconUpdate === undefined && row.recipeUpdate === undefined) void lookupOnCopy(row.domain, row.name)
+    if (row.suggest === undefined && row.viaRedirect === undefined && row.forageUpdate === undefined && row.iconUpdate === undefined && row.recipeUpdate === undefined && row.dropsFromUpdate === undefined) void lookupOnCopy(row.domain, row.name)
   }
   const onClick = row.domain === 'quest' ? openRead : readsMobPage(row) ? openMobRead : copy
   return (
@@ -200,6 +208,11 @@ function fieldPageEditor(row: GapRow): { target: string; create: string; existin
   if (row.recipeUpdate !== undefined) return { target: row.recipeUpdate.page, create: 'Edit item page', existing: true }
   // An NPC page with no spawn point (gapLocUpdates.ts): its page, which Copy reads and fills.
   if (row.locUpdate !== undefined) return { target: row.locUpdate.page, create: 'Edit page', existing: true }
+  // An NPC page with no level, or one the player should look at again (gapLevelUpdates.ts).
+  if (row.levelUpdate !== undefined) return { target: row.levelUpdate.page, create: 'Edit page', existing: true }
+  if (row.lookHint !== undefined) return { target: row.lookHint.page, create: 'Edit page', existing: true }
+  // An item page that names no mob under dropsfrom (gapDropsFromUpdates.ts).
+  if (row.dropsFromUpdate !== undefined) return { target: row.dropsFromUpdate.page, create: 'Edit item page', existing: true }
   return undefined
 }
 
@@ -293,7 +306,8 @@ export default memo(function GapRowButtons({
 }): JSX.Element {
   const buttons = (
     <>
-      <CopyPageButton key={row.name} text={() => applyEditText(pageText(row), row)} row={shownRow(row)} compact={compact} />
+      {/* A look row has nothing to paste yet (gapLevelUpdates.ts). */}
+      {row.lookHint === undefined && <CopyPageButton key={row.name} text={() => applyEditText(pageText(row), row)} row={shownRow(row)} compact={compact} />}
       <WikiLinks row={shownRow(row)} compact={compact} />
       <ForcedRowButtons row={row} compact={compact} Action={ActionButton} />
       <EditRowButton row={row} compact={compact} Action={ActionButton} />

@@ -14,10 +14,10 @@ const UPDATE_DOMAINS: ReadonlySet<GapDomain> = new Set<GapDomain>(['faction', 'd
 
 /**
  * A forage update, a page with no icon id or no materials, a known NPC's quest gaps, a name known only
- * through a redirect, or an NPC page with no spawn point (gapLocUpdates.ts): the page exists.
+ * through a redirect, an NPC page with no spawn point or level (gapLocUpdates.ts, gapLevelUpdates.ts): the page exists.
  */
 const onExistingPage = (row: GapRow): boolean =>
-  [row.forageUpdate, row.iconUpdate, row.recipeUpdate, row.questGaps, row.viaRedirect, row.locUpdate].some((x) => x !== undefined)
+  [row.forageUpdate, row.iconUpdate, row.recipeUpdate, row.questGaps, row.viaRedirect, row.locUpdate, row.levelUpdate, row.lookHint].some((x) => x !== undefined)
 
 /**
  * A row's job. A faction row whose mob the data has no page for stays an update: its chip asks to

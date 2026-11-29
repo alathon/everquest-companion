@@ -33,6 +33,7 @@ use super::gaps_offers::{offer_of, Offer, Standings};
 use super::gaps_players::{caught_of, hail_of, speaker_of, Players};
 use super::gaps_specials::MobSpecials;
 use super::gaps_suggest::{item_candidates, spell_candidates, suggest, Candidate, Suggest};
+use super::gaps_cons::MobCons;
 use super::gaps_locs::MobLocs;
 use super::gaps_trade::{merchant_of, KillFactions};
 use crate::event::{Event, Kind};
@@ -162,6 +163,8 @@ pub struct GapsModule {
     kill_coin: KillCoin,
     /// Where a con or hail beside a `/loc` placed each mob (`gaps_locs.rs`).
     mob_locs: MobLocs,
+    /// Every conned mob's least and most level per zone (`gaps_cons.rs`).
+    mob_cons: MobCons,
     /// Who chats (a player) and which hailed or conned one-word names are NPCs (`gaps_players.rs`).
     who: Players,
     /// What each mob was seen to do, Rampage or Flurry, and its fight numbers (`gaps_specials.rs`).
@@ -195,6 +198,7 @@ impl GapsModule {
         self.kill_factions.clear();
         self.kill_coin.clear();
         self.mob_locs.clear();
+        self.mob_cons.clear();
         self.who.clear();
         self.specials.clear();
         self.standings.clear();
@@ -596,7 +600,7 @@ impl EqModule for GapsModule {
         let kill_factions = self.kill_factions.serve();
         let mob_locs = self.mob_locs.serve();
         let mob_specials = self.specials.serve();
-        json!({ "seq": self.seq, "state": { "rows": rows, "totals": totals, "seen": seen, "killFactions": kill_factions, "mobLocs": mob_locs, "mobSpecials": mob_specials, "mobCoin": self.kill_coin.serve(), "ownPets": self.own_pets, "talks": self.quest_log.served_talks(), "questThreads": self.quest_log.served_threads(), "character": self.quest_log.player() } })
+        json!({ "seq": self.seq, "state": { "rows": rows, "totals": totals, "seen": seen, "killFactions": kill_factions, "mobLocs": mob_locs, "mobSpecials": mob_specials, "mobCoin": self.kill_coin.serve(), "mobCons": self.mob_cons.serve(), "ownPets": self.own_pets, "talks": self.quest_log.served_talks(), "questThreads": self.quest_log.served_threads(), "character": self.quest_log.player() } })
     }
 
     fn install_knowledge(&mut self, k: &Arc<dyn Knowledge>) {

@@ -74,6 +74,7 @@ where one exists.
   - Not modelled: spells (a mote lifts a spell rank too), banked progress, a piece about to be
     replaced, the player's own loot history, D0-D3 raid kills. Open questions for the owner are at
     the end of the plan.
+  - Named first by the drops: the only dropper of a piece of gear (`soleDroppers.ts`, 2026-11-28).
   - Named or common is read from the NAME (`itemSupply.ts isNamed`, 2026-11-28): no article and a
     capital, except a capitalised zone or race word before lowercase words only (`Solusek kobold
     shaman`: common). A `the`/`of` title, a possessive and a king/queen/chieftain stay named. The
@@ -83,7 +84,10 @@ where one exists.
   attributes, the five saves and the three regens (regens since 2026-11-28: Talisman of Kejaar
   Kerrath +10, three regens only, shows Void 10). The window reader's take-back (`itemDelevel.ts
   earnsVoid`) calls the same test; never keep a second list. Open: whether ONE trigger is enough
-  (1,534 slotted pages state exactly one; no window of one yet). Regression windows:
+  (1,534 slotted pages state exactly one; no window of one yet). Owned single-trigger items to read in game
+  (2026-11-25/26 dumps): Verishe Mal Greataxe +5 (END), Basalt Carapace +5 (AC), Glowing Stone Band +2
+  (AC) on Drywrought; Polished Bone Hoop +4 (Mana), Efreeti Scimitar +3 (Mana) on Malkil. TRAP: Scalp
+  of the Ghoul Lord's page writes `Charisma: +4`, parsed as a flag, so it reads as AC alone. Regression windows:
   `tests/itemUpgrade.test.mts` (Bloodsoaked, Pyrosilk, Windstriker, Talisman, Bloodstar).
 - **Skill mod column** (owner, 2026-11-20; `shared/planner/skillMod.ts`, tests in
   `tests/gearSkillMod.test.mts`). `parseSkillMods(flags)` reads `Skill Mod: <skill> <N>% (<cap> Max)`
@@ -773,6 +777,41 @@ where one exists.
       blows per known mob (kills are tallied by killer only on rows), and the 2026-10-23 rule that only
       own blows prove none.
     - A merchant's items sold: `gaps_stock.rs` serves stock only on Merchants rows (unknown merchants).
+- 2026-11-28: CON LEVELS FOR EVERY MOB, AND THE ROWS THEY MAKE (owner: "if I con something we should store
+  details about its level range"). Branch `named-and-levels`; built, not seen on screen.
+  - ENGINE: `gaps_cons.rs` `MobCons`, fed from `gaps_marks.rs considered` (a con of a known player is
+    skipped). Per (mob, zone as printed): min, max, n, rare (the con line's "- a rare creature -").
+    `CONS_CAP` 4,096 pairs, the least recently conned evicted. Served as `mobCons` in the gaps state;
+    `mergeGaps.ts` joins it (`zoneTallies.ts joinMobCons`, case-folded mob and zone).
+  - `gapLevelUpdates.ts npcPageRows` replaces `locUpdateRows` in `gapDerive.ts`: the location rows,
+    each given its page's level (`levelUpdate`) or a "level (/con X)" ask (`lookFor`); then a level row
+    per conned page whose `|level` has no digit; then a "Needs a look" row (`lookHint`, no Copy) for a
+    named NPC's or merchant's page with no spawn point, conned in that zone, never placed. A page two
+    zones' cons point at is left out. `stillNeeded` returns `lookFor` for these rows.
+  - THE COPY: `pageFieldDraft` builds a template with only `level` (and `location`), so MobCopyDialog's
+    merge fills nothing else. A location-only row keeps its full draft, as before.
+  - NAMED: `namedNpc` = no article and `isNamed` (planner) true, or a rare con. TRAP: the game writes some
+    common mobs with no article (`Orc centurion`, `Ice boned skeleton`); the article test alone made them
+    named. The location rows use `namedNpc` too.
+  - TIERS: an Adaptive tier is left out of a level (owner's cons, 2026-11-28: its range overlapped the
+    untiered range 17 of 28 times; Refined 163/185, Awakened 34/39, Fused 23/27).
+  - DROPPED-BY (`gapDropsFromUpdates.ts`): a Drops row (`dropsFromUpdate`, `onMobPage` false, so it files
+    by zone, not under a mob) for a looted item whose own page names no mob (`itemMobs` gives []). Copy is
+    `|dropsfrom` via `zoneBlocks` (moved here from wikiPage.ts). TRAP: an item page whose `dropsfrom` holds
+    prose parses as [] too; the chip says to add the lines under any words there. Drop-group members are
+    left out (22 of the owner's 40 such items: Rusty Dagger, Cloth Shirt).
+  - Estimated (owner's ten log files, the dev app's saved state of 2026-11-28 01:11): 11 named level rows,
+    3 generic, 36 look rows, about 20 dropped-by rows.
+  - NOT BUILT: a merchant traded with (not conned) as the look row's evidence: the renderer has no list
+    of the known merchants a player traded with (`gaps_stock.rs` serves stock on unknown merchants' rows).
+- 2026-11-28: SOLE DROPPERS ARE NAMED (owner: "if it drops something that ONLY drops from it, it's a named
+  almost guaranteed"). Branch `named-and-levels`; built, not seen on screen. `planner/soleDroppers.ts`,
+  computed once per item file in `gearSupply.ts committedSupplyContext(sources, items)`, read by
+  `isNamed(mob, ctx.soleDroppers)` in the supply estimate only. Filters: a slotted item, not crafted, not
+  `doesNotExist`; the mob's catalog name or page title has no `a`/`an`; not every row of its page out of
+  era. One mob = one page (name, page title, redirects, the item page's spelling). 81 spellings (69 pages)
+  move to named. `mergeItemSources` now treats a catalog row's page title as its name, so the magus
+  (`reclusive ghoul magi` on `Reclusive ghoul magus`) is one dropper, not two.
       Needs it served for known merchants too, and player resells filtered (the stock mixes items the
       player sold to it; the log cannot tell them apart today, which is why a new page's list says to
       prune). Not clean yet.
