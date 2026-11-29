@@ -26,6 +26,7 @@ import type { TimerGrouping } from './buffTimers'
 import type { XpRowId } from './xpOverlay'
 import type { SliceId } from './timeslice'
 import type { StatLineId } from './statLine'
+import type { ZoneLootConfig } from './zoneLoot'
 
 export type { LootDisposition, ItemStatBlock }
 
@@ -83,6 +84,8 @@ export type { LootDisposition, ItemStatBlock }
  *   - 'statLine' (owner, 2026-11-27): the ONE-LINE overlay — the stats the player picks, in their
  *                 order, on one line (shared/statLine.ts). Its own spot; its height fits the line.
  *                 Default off.
+ *   - 'zoneLoot' (owner, 2026-11-28): the ZONE & LOOT overlay — the current zone's mobs in
+ *                 sections, and their drops (shared/zoneLoot.ts). Its own spot; default off.
  * Each kind has its own independently-persisted OverlayConfig (bounds/alpha/lock/text size/drill)
  * and can be open simultaneously. IPC channels + the store are keyed by this.
  *
@@ -105,9 +108,9 @@ export type { LootDisposition, ItemStatBlock }
  * tests/overlayLayout.test.mts pins both halves.
  */
 // prettier-ignore
-export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine'
+export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot'
 // prettier-ignore
-export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'alertBanner', 'conCard']
+export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'alertBanner', 'conCard']
 
 /** True for the two HEALING overlay kinds (they render HealMeter, not OverlayMeter). */
 export function isHealOverlayKind(kind: OverlayKind): boolean {
@@ -275,6 +278,8 @@ export interface OverlayConfig {
   skyIcons?: boolean
   /** The one-line overlay's stats, in order (shared/statLine.ts). Absent means the default list. */
   lineStats?: StatLineId[]
+  /** The Zone & loot overlay's chips, folds, hidden and pinned mobs (shared/zoneLoot.ts). */
+  zoneLoot?: ZoneLootConfig
   // THE XP WINDOW'S DENOMINATOR AND ITS TIER MEMBERSHIP USED TO BE TWO MORE KEYS HERE (`xpBasis`,
   // JOS-288; `xpZoneScope`, JOS-291) AND THEY ARE GONE (JOS-332).
   //

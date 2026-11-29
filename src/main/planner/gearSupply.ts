@@ -45,6 +45,15 @@ function* itemPages(items: ItemDbFile): Generator<SoleDropItem> {
   }
 }
 
+let SOLE: { items: ItemDbFile; set: Set<string> } | null = null
+
+/** The mobs that alone drop some piece of gear, over the committed item file (the Zone & loot overlay reads it too). */
+export function committedSoleDroppers(items: ItemDbFile): Set<string> {
+  if (SOLE?.items === items) return SOLE.set
+  SOLE = { items, set: soleDroppers(itemPages(items), (mobsJson as unknown as { mobs: SupplyData['mobs'] }).mobs) }
+  return SOLE.set
+}
+
 /**
  * The committed files' lookups, for the source index the build is using; with the item file, the
  * mobs that alone drop some piece of gear (`soleDroppers`) too.
@@ -61,7 +70,7 @@ export function committedSupplyContext(sources: SourceIndex, items?: ItemDbFile)
     groups: (dropGroupsJson as unknown as { groups: SupplyData['groups'] }).groups
   }
   const ctx = supplyContextOf(data, sources)
-  if (items !== undefined) ctx.soleDroppers = soleDroppers(itemPages(items), data.mobs)
+  if (items !== undefined) ctx.soleDroppers = committedSoleDroppers(items)
   COMMITTED = { sources, items, ctx }
   return COMMITTED.ctx
 }

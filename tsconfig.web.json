@@ -66,6 +66,8 @@
     "src/preload/dropObs.ts",
     // …and `lootFrame.ts` (the loot ledger as what a window lacks), likewise.
     "src/preload/lootFrame.ts",
+    // …and `zoneLoot.ts` (the Zone & loot overlay's slice of the overlay bridge), likewise.
+    "src/preload/zoneLoot.ts",
     // …and `gapsCharacters.ts` (the Gaps tab's All characters), likewise.
     "src/preload/gapsCharacters.ts",
     // …and `macros.ts` (the Macros tab's library and game-file reads, fork #11), likewise.

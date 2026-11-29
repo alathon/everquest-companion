@@ -16,6 +16,7 @@ import type {
 import { OVERLAY_KINDS } from '../shared/types'
 import { mapsBridge } from './maps'
 import { lootFrameBridge } from './lootFrame'
+import { zoneLootBridge } from './zoneLoot'
 import type { OverlayTextSizePrefs } from '../shared/overlayTextScale'
 import type { OverlayBgAlphaPrefs } from '../shared/overlayBgAlpha'
 import type { ScopeSelection } from '../shared/scopeSelection'
@@ -442,6 +443,9 @@ const overlayApi = {
     ipcRenderer.on(IPC.onLogReadReport, listener)
     return () => ipcRenderer.removeListener(IPC.onLogReadReport, listener)
   },
+
+  /** The Zone & loot overlay's calls (preload/zoneLoot.ts). */
+  ...zoneLootBridge,
 
   /** Close this overlay from its own close button (interactive mode only). */
   close: (): void => ipcRenderer.send(IPC.overlayClose, KIND)

@@ -31,6 +31,7 @@ import { registerFactionsIpc } from './factions'
 import { registerGraphicsIpc } from './graphics'
 import { registerKnowledgeIpc } from './knowledge'
 import { registerMapsIpc } from './maps'
+import { registerZoneLootIpc } from './zoneLoot'
 import { registerOutputsIpc } from './outputs'
 import { registerPerfIpc } from './perf'
 import { registerPlannerIpc } from './planner'
@@ -109,6 +110,7 @@ export function registerIpc(): void {
   // Gated on the review-gate door inside the register (ipc/achievements.ts).
   registerAchievementsIpc()
   registerMapsIpc()
+  registerZoneLootIpc()
   registerPresenceIpc()
   registerWindowIpc()
   registerToastIpc()
