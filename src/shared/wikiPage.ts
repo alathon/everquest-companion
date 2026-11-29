@@ -712,7 +712,8 @@ const NEEDED_OF: Partial<Record<GapDomain, (row: GapRow, seen: PageExtras) => st
 export function stillNeeded(row: GapRow, loot: readonly LootEvent[], kills: KillMap, seen: MobSightings & PageExtras & MerchantExtras = {}): string[] {
   // A redirect row asks for a check in game, nothing to collect (gapRedirects.ts); a known NPC's
   // quest gaps are the lines to add, nothing more (gapQuestGivers.ts).
-  if (row.viaRedirect !== undefined || row.questGaps !== undefined) return []
+  // An NPC page's missing location is the row's whole job, and the log has it (gapLocUpdates.ts).
+  if (row.viaRedirect !== undefined || row.questGaps !== undefined || row.locUpdate !== undefined) return []
   const fixed = NEEDED_OF[row.domain]
   if (fixed !== undefined) return fixed(row, seen)
   const f = mobFacts(row, row.domain === 'mob' ? loot : [], kills, seen)

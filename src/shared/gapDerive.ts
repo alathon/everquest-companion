@@ -22,6 +22,7 @@ import { memoLast } from './gapMemo'
 import { respawnGaps, withLearnedRespawn } from './gapRespawns'
 import type { MobEntry } from './mobTypes'
 import { learnedOf, type LearnedEvidence } from './respawnLearn'
+import { locUpdateRows } from './gapLocUpdates'
 
 /** What the player did, as the modules serve it: loot lines, the kills ledger, /cons, and the item pages' mobs from main. */
 export interface GapsMet {
@@ -53,9 +54,10 @@ interface DomainMemos {
   images: Memo<GapRow[]>
   learned: Memo<LearnedEvidence[]>
   respawns: Memo<GapRow[]>
+  locs: Memo<GapRow[]>
 }
 
-const domainMemos = (): DomainMemos => ({ factions: memoLast(), drops: memoLast(), forage: memoLast(), images: memoLast(), learned: memoLast(), respawns: memoLast() })
+const domainMemos = (): DomainMemos => ({ factions: memoLast(), drops: memoLast(), forage: memoLast(), images: memoLast(), learned: memoLast(), respawns: memoLast(), locs: memoLast() })
 
 /** Each domain's rows, taken from its memo while that domain's inputs are the same objects. */
 interface Domains {
@@ -66,6 +68,8 @@ interface Domains {
   images?: GapRow[]
   learned: readonly LearnedEvidence[]
   respawns?: GapRow[]
+  /** NPC pages with no spawn point that the log's /loc can fill (gapLocUpdates.ts), on Merchants and Mobs. */
+  locs?: GapRow[]
 }
 
 /** The derivation's inputs, bundled (four positional arguments is the ceiling). */
@@ -87,8 +91,15 @@ function domainsOf({ engine, met, wiki, only }: Inputs, m: DomainMemos): Domains
     foraged: m.forage([engine, met.itemForage, wiki.catalog], () => withForageRows(engine, met.itemForage, wiki.catalog)),
     ...(wants('image') ? { images: m.images([met.kills, met.loot, met.cons, wiki.catalog], () => imageGaps(met.kills, met.loot, wiki.catalog, met.cons)) } : {}),
     learned,
-    ...(wants('respawn') && learned.length > 0 ? { respawns: m.respawns([learned, wiki.catalog], () => respawnGaps(learned, wiki.catalog)) } : {})
+    ...(wants('respawn') && learned.length > 0 ? { respawns: m.respawns([learned, wiki.catalog], () => respawnGaps(learned, wiki.catalog)) } : {}),
+    ...(wants('merchant') || wants('mob') ? { locs: m.locs([engine, wiki.catalog], () => locRows(engine, wiki.catalog)) } : {})
   }
+}
+
+/** The location rows, none for a name the engine already serves a Mobs or Merchants row for. */
+function locRows(engine: GapsSnap, catalog: readonly MobEntry[]): GapRow[] {
+  const served = new Set(engine.rows.filter((r) => r.domain === 'mob' || r.domain === 'merchant').map((r) => `${r.domain}|${r.name.toLowerCase()}`))
+  return locUpdateRows(engine.mobLocs, catalog, (domain, name) => served.has(`${domain}|${name.toLowerCase()}`))
 }
 
 /** The totals as the chain counted them: each joined domain's count added in its turn, the forage step's recount of items in its place. */
@@ -97,13 +108,15 @@ function totalsOf(engine: GapsSnap, d: Domains, foraged: boolean): Record<string
   if (foraged) totals = { ...withoutProof(totals), item: d.foraged.totals.item }
   if (d.images !== undefined) totals = { ...totals, image: d.images.length }
   if (d.respawns !== undefined) totals = { ...totals, respawn: d.respawns.length }
+  // A location row is an update beside the engine's new-page rows: counted in, so `N missing` stays N.
+  for (const r of d.locs ?? []) totals = { ...totals, [r.domain]: (totals[r.domain] ?? 0) + 1 }
   return totals
 }
 
 /** The rows in the chain's order: the engine's (less its proof rows), factions, drops, the forage updates, images; the Mobs rows given their learned respawn when it joins, then the Respawns rows. */
 function rowsOf(engine: GapsSnap, d: Domains, foraged: boolean, givesRespawn: boolean): GapRow[] {
   const kept = foraged ? engine.rows.filter((r) => !isProof(r)).length : engine.rows.length
-  const joined = [...d.foraged.rows.slice(0, kept), ...(d.factions ?? []), ...(d.drops ?? []), ...d.foraged.rows.slice(kept), ...(d.images ?? [])]
+  const joined = [...d.foraged.rows.slice(0, kept), ...(d.factions ?? []), ...(d.drops ?? []), ...d.foraged.rows.slice(kept), ...(d.images ?? []), ...(d.locs ?? [])]
   return givesRespawn ? [...joined.map((r) => withLearnedRespawn(r, d.learned)), ...(d.respawns ?? [])] : joined
 }
 
@@ -115,7 +128,7 @@ function assemble({ engine, only }: Inputs, d: Domains): GapsSnap {
   const wants = (x: GapDomain): boolean => only === undefined || only === x
   const foraged = d.foraged !== engine
   const givesRespawn = d.learned.length > 0 && (wants('respawn') || wants('mob'))
-  if (d.factions === undefined && d.drops === undefined && !foraged && d.images === undefined && !givesRespawn) return engine
+  if (d.factions === undefined && d.drops === undefined && !foraged && d.images === undefined && !givesRespawn && (d.locs ?? []).length === 0) return engine
   return { ...engine, rows: rowsOf(engine, d, foraged, givesRespawn), totals: totalsOf(engine, d, foraged), ...(foraged ? { seen: d.foraged.seen } : {}) }
 }
 

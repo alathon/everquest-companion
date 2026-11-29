@@ -13,14 +13,20 @@ export type GapShow = 'all' | GapJob | 'ready'
 const UPDATE_DOMAINS: ReadonlySet<GapDomain> = new Set<GapDomain>(['faction', 'drop', 'image', 'respawn', 'notice', 'aa'])
 
 /**
+ * A forage update, a page with no icon id or no materials, a known NPC's quest gaps, a name known only
+ * through a redirect, or an NPC page with no spawn point (gapLocUpdates.ts): the page exists.
+ */
+const onExistingPage = (row: GapRow): boolean =>
+  [row.forageUpdate, row.iconUpdate, row.recipeUpdate, row.questGaps, row.viaRedirect, row.locUpdate].some((x) => x !== undefined)
+
+/**
  * A row's job. A faction row whose mob the data has no page for stays an update: its chip asks to
  * check the page, and the mob's own row, if the wiki lacks it, is the new page. A trader the catalog
  * has as a mob (`ctx.isMob`) has a page that only lacks the merchant layout. An Items row standing
  * for a known item's page that lacks a forage zone or the category (shared/gapForage.ts) is an update.
  */
 export function gapJob(row: GapRow, ctx: GapActionContext = {}): GapJob {
-  // A forage update, a page with no icon id, a known NPC's quest gaps, or a name known only through a redirect: the page exists.
-  if (UPDATE_DOMAINS.has(row.domain) || row.forageUpdate !== undefined || row.iconUpdate !== undefined || row.recipeUpdate !== undefined || row.questGaps !== undefined || row.viaRedirect !== undefined) return 'update'
+  if (UPDATE_DOMAINS.has(row.domain) || onExistingPage(row)) return 'update'
   if (row.domain === 'merchant' && ctx.isMob?.(row.name) === true) return 'update'
   // A quest the wiki has a page for: the job is to fill what the page lacks (`page`, the catalog's).
   if (row.domain === 'quest') return row.page === undefined ? 'new' : 'update'

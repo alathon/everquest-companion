@@ -187,8 +187,8 @@ function ownPageEditor(row: GapRow): { target: string; create: string; existing:
   return undefined
 }
 
-/** The page the editor opens and its button's words: a page that exists, or a new one. */
-function editorOf(row: GapRow): { target: string; create: string; existing: boolean; view?: boolean } {
+/** A row that is one field of a page that exists, named on the row: that page and its button's words; else undefined. */
+function fieldPageEditor(row: GapRow): { target: string; create: string; existing: boolean } | undefined {
   if (row.forageUpdate !== undefined) {
     const f = forageButtons(row.forageUpdate)
     return { target: f.page, create: f.edit, existing: true }
@@ -198,6 +198,15 @@ function editorOf(row: GapRow): { target: string; create: string; existing: bool
     return { target: i.page, create: i.edit, existing: true }
   }
   if (row.recipeUpdate !== undefined) return { target: row.recipeUpdate.page, create: 'Edit item page', existing: true }
+  // An NPC page with no spawn point (gapLocUpdates.ts): its page, which Copy reads and fills.
+  if (row.locUpdate !== undefined) return { target: row.locUpdate.page, create: 'Edit page', existing: true }
+  return undefined
+}
+
+/** The page the editor opens and its button's words: a page that exists, or a new one. */
+function editorOf(row: GapRow): { target: string; create: string; existing: boolean; view?: boolean } {
+  const field = fieldPageEditor(row)
+  if (field !== undefined) return field
   // A notice row's page exists: it is edited, the notice off (owner, 2026-10-22).
   if (row.domain === 'notice') return { target: row.page ?? row.name, create: 'Edit page', existing: true }
   // A known NPC's page exists: its related_quests gain the quests it gives (gapQuestGivers.ts).

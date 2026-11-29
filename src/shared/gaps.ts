@@ -25,6 +25,7 @@ import { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl } from './gapU
 import { logSaysText, pageSaysText } from './gapFactionWords'
 import type { AaFix } from './gapAas'
 import type { ZoneCoin } from './zoneTallies'
+import type { LocUpdate } from './gapLocUpdates'
 
 export { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl, logSaysText, pageSaysText }
 
@@ -372,6 +373,8 @@ export interface GapRow {
   respawn?: RespawnFact
   /** An AAs row: what the AA page says, what it should say, the evidence, and its row as wikitext (gapAas.ts). */
   aaFix?: AaFix
+  /** A Merchants or Mobs row for an NPC page that states no spawn point, with the log's `/loc` points (gapLocUpdates.ts). */
+  locUpdate?: LocUpdate
 }
 
 export interface GapsSnap {
