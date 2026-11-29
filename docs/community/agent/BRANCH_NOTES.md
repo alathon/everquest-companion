@@ -4459,6 +4459,24 @@ test that failed before the fix.
   re-measured per climb from XP per kill: the snapshot keeps mob names for its last 50 kills only.
   The table shows it as text; the pencil ("Override") opens the picker; "Use detected" deletes the
   stored override. `reachedTs` = `reincarnationClimbs`' first 50 ding; the before row, its last.
+- **Engine columns for the Guide (E1, branch `guide-engine-exact`):** progression adds `crawlTs`
+  (`crawlDone`, `You have completed the Dungeon Crawl and earned reward loot!`), `tokenTs`/`tokenStep`
+  (`crawlToken` step assigned/updated/held, plus `given` from the token's `itemReceived`;
+  `progression_crawls.rs`, caps 4,000), `expFlag` bit 4 (`bonus` on `expGain`, read off the text so
+  `party`/`pct` keep their groups), and per credited kill `killName` (index into the never-trimmed
+  `killNames`), `killExpPct` and `killExpFlag` (-1 = no line joined). All optional in TS;
+  `mergeProgression` remaps `killName` into one table and fills -1 for an older side.
+- **The Guide over them (E2):** `playerCrawls` (completion lines; a task line within 2 s = counted /
+  held; no `crawlTs` = the Reward Chest proxy below). `levelingGuideXp.ts` `xpBoosts`: a bonus line
+  is divided by its event's size; a plain line only inside an event window with no bonus line (an
+  old fold); a bonus line outside every event is counted and flagged. `levelingGuideMeasure.ts`:
+  solo stated kills keyed mob|level|zone, capped kills dropped (same percent from two mobs at one
+  level), pairs reference/climb scaled by the reference row's multiplier, counted on the +10% steps
+  within 0.0015; winner >= 10 pairs and >= 3x the next step; a stronger off-step ratio is shown,
+  never used. TRAP: the owner's log shows an extra x8/7 in part of the reference (x1.257 beside
+  x1.10, x1.486 beside x1.30), so "the clearest ratio" picks the wrong answer; count on the steps.
+  Archived segments folded before E1 carry no per-kill columns: the measurement and the exact token
+  count cover only what the new engine read.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
   interval, timed from the interval start. The engine does not keep "You gained reward experience
   from the Dungeon Crawl!"; adding it (a progression or kills-side column with ts + zone, in
