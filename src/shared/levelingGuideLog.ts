@@ -76,6 +76,8 @@ export interface GuideLog {
   since: number | null
   /** dings measured into level rows */
   levelsMeasured: number
+  /** dings where no experience line stated a percent: not enough data, no zone credited */
+  levelsUnstated: number
   /** `(with a bonus)` lines outside every known XP event: left as recorded, flagged in the UI */
   unknownBonus: { lines: number; first: number | null }
   activeHours: number
@@ -164,7 +166,35 @@ interface Gap {
   mode: GuideMode
 }
 
-function activityTimes(snap: ProgressionSnap): number[] {
+/** An XP line was earned where the player stood when a kill they saw (theirs, a bound pet's, or a
+ *  `slain by` line of somebody else's) landed in the same zone stay within this of it. */
+export const OWN_XP_WINDOW_MS = 30_000
+
+/**
+ * Which XP lines the player earned where they stood. PARTY XP ARRIVES ACROSS ZONES (owner's log,
+ * 2026-11-21: 71 no-percent party lines in two minutes while the player banked in the New Sebilis
+ * hub and killed nothing, the group fighting elsewhere), so the zone the player is in says nothing
+ * about where a line was earned. Only kills in the player's own zone place XP there: a line with
+ * a kill in the same zone stay within `OWN_XP_WINDOW_MS` counts for that zone. The player's credited
+ * kills, and the witnessed `slain by` lines too: in a group the killing blow is often a group-mate's
+ * (owner's ding 46 to 47: a fifth of Hate's stated percent came with no blow of the player's), and
+ * a group fighting in another zone prints no slain line here. The rest was earned elsewhere: it is
+ * in the ding's stated total but credited to no zone, and adds no active time.
+ */
+export function ownXp(snap: ProgressionSnap): boolean[] {
+  const w = whereOf(snap)
+  const nearIn = (col: readonly number[], ts: number, zi: number): boolean => {
+    const k = lastAtOrBefore(col, ts)
+    return [k, k + 1].some((j) => j >= 0 && j < col.length && Math.abs((col[j] ?? 0) - ts) <= OWN_XP_WINDOW_MS && w.zoneIdx(col[j] ?? 0) === zi)
+  }
+  return snap.expTs.map((ts) => {
+    const zi = w.zoneIdx(ts)
+    return zi >= 0 && (nearIn(snap.killTs, ts, zi) || nearIn(snap.witnessTs, ts, zi))
+  })
+}
+
+/** The player's own activity in time order: credited kills, and the XP lines that are their own. */
+function activityTimes(snap: ProgressionSnap, own: readonly boolean[]): number[] {
   const out: number[] = []
   let i = 0
   let j = 0
@@ -172,7 +202,7 @@ function activityTimes(snap: ProgressionSnap): number[] {
     const a = snap.expTs[i] ?? Infinity
     const b = snap.killTs[j] ?? Infinity
     if (a <= b) {
-      out.push(a)
+      if (own[i]) out.push(a)
       i++
     } else {
       out.push(b)
@@ -182,10 +212,10 @@ function activityTimes(snap: ProgressionSnap): number[] {
   return out
 }
 
-/** Every gap of active time, in time order. */
-export function activeGaps(snap: ProgressionSnap): Gap[] {
+/** Every gap of active time, in time order: both ends the player's own activity in one zone stay. */
+export function activeGaps(snap: ProgressionSnap, own: readonly boolean[] = ownXp(snap)): Gap[] {
   const w = whereOf(snap)
-  const ts = activityTimes(snap)
+  const ts = activityTimes(snap, own)
   const out: Gap[] = []
   for (let k = 1; k < ts.length; k++) {
     const a = ts[k - 1]
@@ -297,6 +327,8 @@ interface Timed {
   gapTs: readonly number[]
   /** the XP event boost to divide out of each line */
   boost: XpBoosts
+  /** per XP line, earned where the player stood (`ownXp`) */
+  own: readonly boolean[]
 }
 
 function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: number; t1: number }): Map<Key, Share> {
@@ -307,7 +339,8 @@ function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: nu
     const ts = snap.expTs[i]
     const zone = w.zone(ts)
     if (zone === null) continue
-    const s = shareOf(m, keyOf(zone, (snap.expFlag[i] & 2) !== 0 ? 'G' : 'S'))
+    // Earned elsewhere: part of the level, credited to no zone (`ELSEWHERE`, skipped by levelRows).
+    const s = shareOf(m, o.timed.own[i] ? keyOf(zone, (snap.expFlag[i] & 2) !== 0 ? 'G' : 'S') : ELSEWHERE)
     s.n++
     const pct = snap.expPct[i] >= 0 ? snap.expPct[i] : 0
     s.pct += pct
@@ -319,34 +352,53 @@ function gatherShares(o: { snap: ProgressionSnap; w: Where; timed: Timed; t0: nu
   return m
 }
 
-/** One ding's level split over zone and mode: [key, levels as recorded, levels at base event rate, ms]. */
-function splitLevel(m: Map<Key, Share>): [Key, number, number, number][] {
+type Part = [Key, number, number, number]
+
+/**
+ * One ding's level split over zone and mode: [key, levels as recorded, levels at base event rate,
+ * ms]; `null` when no line in the ding stated a percent (not enough data: no zone gets a guess).
+ *
+ * ONLY STATED PERCENTS SPLIT A LEVEL (owner ruling, 2026-11-28: "nah if it doesn't show, it's so
+ * small it doesn't even matter basically :)"). A line that prints no percent counts as zero, the
+ * Dungeon Crawl reward line included: share = the key's stated % / the ding's stated %. The old
+ * line-count fallback gave the New Sebilis hub 0.30 of the owner's ding 46 to 47 for 45 no-percent
+ * party lines (Hate 41.41% and Old Paineel 22.98% stated) and made it the 45-50 winner. Stated
+ * percents earned elsewhere (`ELSEWHERE`) stay in the denominator and are dropped by levelRows.
+ */
+function splitLevel(m: Map<Key, Share>): Part[] | null {
   const all = [...m.values()]
-  const n = all.reduce((a, s) => a + s.n, 0)
+  const stated = all.reduce((a, s) => a + s.pct, 0)
+  if (stated <= 0) return null
   const ms = all.reduce((a, s) => a + s.ms, 0)
-  if (n === 0 || ms === 0 || ms > MAX_LEVEL_MS) return []
-  const pct = all.reduce((a, s) => a + s.pct, 0)
-  const byPct = pct > 0 && all.every((s) => s.n === 0 || s.pct > 0)
-  const out: [Key, number, number, number][] = []
+  if (ms === 0 || ms > MAX_LEVEL_MS) return []
+  const out: Part[] = []
   for (const [k, s] of m) {
-    const share = byPct ? s.pct / pct : s.n / n
-    if (share <= 0) continue
-    out.push([k, share, s.pct > 0 ? (share * s.pctBase) / s.pct : share, s.ms])
+    if (s.pct <= 0) continue
+    const share = s.pct / stated
+    out.push([k, share, (share * s.pctBase) / s.pct, s.ms])
   }
   return out
 }
+
+/** The share of a level earned away from the player's own kills: in the split, never a row. */
+const ELSEWHERE: Key = 'E|'
+
 
 function levelRows(
   input: GuideLogInput,
   w: Where,
   timed: Timed,
   climbs: { reinc: readonly number[]; done: (t: number) => number }
-): { rows: LevelRow[]; measured: number } {
+): { rows: LevelRow[]; measured: number; unstated: number } {
   const { reinc } = climbs
+  let unstated = 0
   const acc = new Map<string, [string, number, GuideMode, number, number]>()
   let measured = 0
   for (const { t0, ding } of measuredDings(input.dings, reinc)) {
-    const parts = splitLevel(gatherShares({ snap: input.snap, w, timed, t0, t1: ding.ts }))
+    const split = splitLevel(gatherShares({ snap: input.snap, w, timed, t0, t1: ding.ts }))
+    if (split === null) unstated++
+    // A level earned wholly elsewhere, or with no stated percent, ranks no zone (none is invented).
+    const parts = (split ?? []).filter((p) => p[0] !== ELSEWHERE)
     if (parts.length === 0) continue
     measured++
     const rank = input.climbRanks?.[climbAt(reinc, ding.ts)] ?? climbs.done(ding.ts)
@@ -361,7 +413,7 @@ function levelRows(
       acc.set(rk, row)
     }
   }
-  return { rows: [...acc.values()], measured }
+  return { rows: [...acc.values()], measured, unstated }
 }
 
 // ---- gold and motes --------------------------------------------------------------------------
@@ -479,16 +531,18 @@ export function guideFromLog(input: GuideLogInput): GuideLog {
   const found = reincarnations(input.dings, input.spends).sort((a, b) => a.ts - b.ts)
   const reinc = found.map((r) => r.ts)
   const w = whereOf(snap)
-  const gaps = activeGaps(snap)
+  const own = ownXp(snap)
+  const gaps = activeGaps(snap, own)
   const done = reincarnationsBefore(found)
   const boost = xpBoosts(snap)
-  const { rows: levels, measured } = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost }, { reinc, done })
+  const { rows: levels, measured, unstated } = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost, own }, { reinc, done })
   const { gold, motes } = farmRows(input, w, gaps, levelSpans(input.dings, reinc, snap))
   const first = snap.expTs[0]
   return {
     data: { levels, gold, motes, dc: [] },
     since: first === undefined ? null : Math.max(first, snap.windowStart),
     levelsMeasured: measured,
+    levelsUnstated: unstated,
     activeHours: gaps.reduce((a, g) => a + g.ms, 0) / HOUR,
     unknownBonus: { lines: boost.unknown, first: boost.unknownFirst }
   }

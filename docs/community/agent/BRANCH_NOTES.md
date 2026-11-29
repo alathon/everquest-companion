@@ -4493,6 +4493,17 @@ test that failed before the fix.
   x1.10, x1.486 beside x1.30), so "the clearest ratio" picks the wrong answer; count on the steps.
   Archived segments folded before E1 carry no per-kill columns: the measurement and the exact token
   count cover only what the new engine read.
+- **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
+  elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
+  no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
+  XP there: `ownXp` = a credited or witnessed kill in the same zone stay within 30 s
+  (`OWN_XP_WINDOW_MS`; witnessed too, since a group-mate often lands the blow). Other lines are
+  `ELSEWHERE`: in the ding's stated total, credited to no zone, no active time (`activeGaps` uses
+  only credited kills and own XP lines).
+- **Only stated percents split a level** (owner ruling, 2026-11-28: "nah if it doesn't show, it's so
+  small it doesn't even matter basically :)"). No-percent lines and the Dungeon Crawl reward count
+  as zero; no line-count fallback; a ding with no stated percent credits no zone and is counted in
+  `levelsUnstated` ("not enough data" in the log span line).
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
   interval, timed from the interval start. The engine does not keep "You gained reward experience
   from the Dungeon Crawl!"; adding it (a progression or kills-side column with ts + zone, in
