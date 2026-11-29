@@ -20,7 +20,7 @@ export interface ZoneLootReveal {
   until: number
 }
 
-export type HiddenReason = 'hidden' | 'out of era' | 'raid only' | 'trash off' | 'filter'
+export type HiddenReason = 'hidden' | 'out of era' | 'raid off' | 'rare off' | 'trash off' | 'filter'
 
 /** The filter matches a mob's name or any of its drops' names. Blank matches all. */
 export function matchesFilter(m: ZoneLootMob, q: string): boolean {
@@ -39,7 +39,8 @@ export function filterHitsDrop(m: ZoneLootMob, q: string): boolean {
 export function hiddenReason(m: ZoneLootMob, cfg: ZoneLootConfig, q: string): HiddenReason | null {
   if (cfg.hidden.includes(m.key)) return 'hidden'
   if (!cfg.showOoe && m.outOfEra) return 'out of era'
-  if (cfg.raidOnly && m.section !== 'raid') return 'raid only'
+  if (!cfg.showRaid && m.section === 'raid') return 'raid off'
+  if (!cfg.showRare && m.section === 'rare') return 'rare off'
   if (!cfg.showTrash && m.section === 'trash') return 'trash off'
   if (!matchesFilter(m, q)) return 'filter'
   return null

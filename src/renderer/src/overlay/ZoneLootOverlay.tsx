@@ -100,7 +100,6 @@ function emptyText(zone: string, pack: ZoneLootPack, cfg: ZoneLootConfig, filter
   if (zone === '') return 'Waiting for a zone line in your log.'
   if (pack.zone !== zone) return `Reading ${zone}…`
   if (pack.mobs.length === 0) return `The mob data lists no one in ${zone}.`
-  if (cfg.raidOnly) return 'No raid targets match.'
   return filter.trim() === '' ? 'Every mob here is hidden or out of era.' : `Nothing in ${zone} matches "${filter}".`
 }
 
@@ -288,7 +287,6 @@ function rowCtx({
   return {
     q: filter,
     showDrops: cfg.showDrops,
-    rareOnly: cfg.rareOnly,
     lens,
     tierMax: cfg.tierMax,
     counts: live.counts,

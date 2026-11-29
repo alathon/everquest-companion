@@ -16,14 +16,13 @@ export interface ZoneLootGroup {
 }
 
 /**
- * A row's drops as singles and groups. Rare only keeps magic items. A group of one is a single, so
+ * A row's drops as singles and groups. A group of one is a single, so
  * a header never hides one line. Magic items lead the singles.
  */
-export function splitDrops(drops: readonly ZoneLootDrop[], rareOnly: boolean): { singles: ZoneLootDrop[]; groups: ZoneLootGroup[] } {
+export function splitDrops(drops: readonly ZoneLootDrop[]): { singles: ZoneLootDrop[]; groups: ZoneLootGroup[] } {
   const singles: ZoneLootDrop[] = []
   const groups = new Map<string, ZoneLootGroup>()
   for (const d of drops) {
-    if (rareOnly && !d.magic) continue
     if (d.group === undefined) {
       singles.push(d)
       continue

@@ -176,15 +176,12 @@ test('a named wiki group opens into its members; guessed groups carry the guess 
 
 const drop = (name: string, p: Partial<ZoneLootDrop> = {}): ZoneLootDrop => ({ name, key: name.toLowerCase(), stats: [], magic: false, ...p })
 
-test('splitDrops: a group of one is a single, magic leads, Rare only keeps magic', () => {
+test('splitDrops: a group of one is a single, magic leads', () => {
   const drops = [drop('Pebble'), drop('Ring', { magic: true }), drop('Bronze Helm', { group: 'Bronze Armor' }), drop('Bronze Mask', { group: 'Bronze Armor' }), drop('Jade', { group: 'Gems', guess: true })]
-  const all = splitDrops(drops, false)
+  const all = splitDrops(drops)
   assert.deepEqual(all.singles.map((d) => d.name), ['Ring', 'Pebble', 'Jade'])
   assert.deepEqual(all.groups.map((g) => [g.name, g.items.length, g.guess]), [['Bronze Armor', 2, false]])
   assert.equal(groupPreview(all.groups[0]), 'Helm, Mask', 'the shared word comes off')
-  const rare = splitDrops(drops, true)
-  assert.deepEqual(rare.singles.map((d) => d.name), ['Ring'])
-  assert.equal(rare.groups.length, 0)
 })
 
 test('looted counts come from the loot log by item key, coin left out', () => {
@@ -198,7 +195,7 @@ test('looted counts come from the loot log by item key, coin left out', () => {
   assert.equal(counts.get('bronze helm'), 3)
   assert.equal(counts.get('bronze mask'), 1)
   assert.equal(counts.has('platinum'), false)
-  const g = splitDrops([drop('Bronze Helm', { group: 'B' }), drop('Bronze Mask', { group: 'B' })], false).groups[0]
+  const g = splitDrops([drop('Bronze Helm', { group: 'B' }), drop('Bronze Mask', { group: 'B' })]).groups[0]
   assert.equal(groupLooted(g, counts), 4)
 })
 
@@ -245,7 +242,12 @@ test('the view: current era only by default, the chip reveals it, sections in or
 
 test('the filter matches mob or drop names; chips narrow; Hidden is its own list', () => {
   assert.deepEqual(zoneLootView(PACK, cfg(), 'cloak').sections.flatMap((s) => s.rows.map((m) => m.key)), ['lord nagafen', 'king tranix'])
-  assert.deepEqual(zoneLootView(PACK, cfg({ raidOnly: true }), '').sections.map((s) => s.id), ['raid'])
+  const ids = (c: Partial<ZoneLootConfig>): string[] => zoneLootView(PACK, cfg(c), '').sections.map((s) => s.id)
+  assert.ok(ids({}).includes('raid') && ids({}).includes('rare'), 'Raid and Rare start on: both sections shown')
+  assert.ok(!ids({ showRaid: false }).includes('raid'), 'Raid off takes the section away')
+  assert.ok(!ids({ showRare: false }).includes('rare'), 'Rare off takes the section away')
+  assert.deepEqual(ids({ showRare: false, showTrash: false }).filter((s) => s !== 'ph'), ['raid'], 'Raid alone left on: the raid targets')
+  assert.equal(hiddenReason(byKey('lord nagafen'), cfg({ showRaid: false }), ''), 'raid off')
   assert.ok(!zoneLootView(PACK, cfg({ showTrash: false }), '').sections.some((s) => s.id === 'trash'), 'Trash off takes the section away')
   assert.equal(hiddenReason(byKey('lava beetle'), cfg({ showTrash: false }), ''), 'trash off')
   const hid = zoneLootView(PACK, cfg({ hidden: ['lava beetle'] }), '')
@@ -456,7 +458,8 @@ test('Categories off: one flat list of every shown row, in the chosen sort, the 
 
 test('Categories off: the chips, the filter and out of era still narrow it; Hidden stays its own fold', () => {
   const flat = cfg({ categories: false })
-  assert.ok(zoneLootView(PACK, cfg({ categories: false, raidOnly: true }), '').sections[0].rows.every((m) => m.section === 'raid'))
+  assert.ok(!zoneLootView(PACK, cfg({ categories: false, showRaid: false }), '').sections[0].rows.some((m) => m.section === 'raid'))
+  assert.ok(!zoneLootView(PACK, cfg({ categories: false, showRare: false }), '').sections[0].rows.some((m) => m.section === 'rare'))
   assert.ok(!zoneLootView(PACK, cfg({ categories: false, showTrash: false }), '').sections[0].rows.some((m) => m.section === 'trash'))
   assert.deepEqual(zoneLootView(PACK, flat, 'cloak').sections[0].rows.map((m) => m.key).sort(), ['king tranix', 'lord nagafen'])
   assert.ok(!zoneLootView(PACK, flat, '').sections[0].rows.some((m) => m.outOfEra))
@@ -481,12 +484,14 @@ test('the migration: a stored Hide trash flips into Trash, so nobody sees a chan
   assert.equal('hideTrash' in normalizeZoneLootConfig({ hideTrash: true }), false, 'the old key is not written back')
   assert.equal(normalizeZoneLootConfig({}).categories, true, 'Categories absent reads as on: the sections as before')
   assert.equal(normalizeZoneLootConfig({ categories: false }).categories, false)
-  assert.deepEqual(migrateZoneLootBlob({ hideTrash: true, raidOnly: true, hidden: ['x'] }), { showTrash: false, raidOnly: true, hidden: ['x'], categories: true })
+  assert.deepEqual(migrateZoneLootBlob({ hideTrash: true, raidOnly: true, hidden: ['x'] }), { showTrash: false, hidden: ['x'], categories: true })
+  const inc = normalizeZoneLootConfig({ raidOnly: true, rareOnly: true })
+  assert.deepEqual([inc.showRaid, inc.showRare, 'raidOnly' in inc, 'rareOnly' in inc], [true, true, false, false], 'the old Raid only and Rare only come back as everything shown')
   const old = { hidden: ['a'], pins: [], closed: ['hidden'], raidOnly: true, hideTrash: true, showOoe: false, showDrops: false, rareOnly: true, stats: false, tierMax: 3, sort: 'name', levelAsc: true }
   const n = normalizeZoneLootConfig(old)
   assert.deepEqual(
     { ...n },
-    { hidden: ['a'], pins: [], closed: ['hidden'], raidOnly: true, showTrash: false, showOoe: false, showDrops: false, rareOnly: true, stats: false, categories: true, tierMax: 3, sort: 'name', levelAsc: true },
+    { hidden: ['a'], pins: [], closed: ['hidden'], showRaid: true, showRare: true, showTrash: false, showOoe: false, showDrops: false, stats: false, categories: true, tierMax: 3, sort: 'name', levelAsc: true },
     'every other setting comes through untouched'
   )
   const stored = { open: true, locked: false, bgAlpha: 1, bounds: undefined, drill: null, zoneLoot: old as unknown as ZoneLootConfig }

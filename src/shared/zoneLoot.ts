@@ -100,12 +100,14 @@ export interface ZoneLootConfig {
   pins: string[]
   /** Folded section headers. Hidden starts folded. */
   closed: ZoneLootFold[]
-  raidOnly: boolean
+  /** Raid targets shown (the pill's Raid, pressed = shown). Replaced `raidOnly` on 2026-11-28: `migrateZoneLootBlob`. */
+  showRaid: boolean
+  /** Rare / Named mobs shown (the pill's Rare, pressed = shown). Replaced `rareOnly` (rare drops only) on 2026-11-28. */
+  showRare: boolean
   /** Trash mobs shown (the pill's Trash, pressed = shown). Replaced `hideTrash`, its inverse, on 2026-11-28: `migrateZoneLootBlob`. */
   showTrash: boolean
   showOoe: boolean
   showDrops: boolean
-  rareOnly: boolean
   stats: boolean
   /** The mobs in their sections (on), or one flat list in the chosen sort (off). Hidden stays its own fold either way. */
   categories: boolean
@@ -121,12 +123,13 @@ export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
   hidden: [],
   pins: [],
   closed: ['hidden'],
-  raidOnly: false,
+  // Raid, Rare and Trash are inclusive, all shown (owner, 2026-11-28: "enabled means show raid or show rare").
+  showRaid: true,
+  showRare: true,
   // Trash shown: what `hideTrash: false` meant before the pill.
   showTrash: true,
   showOoe: false,
   showDrops: true,
-  rareOnly: false,
   // On, as the approved mockup opens.
   stats: true,
   // The sections, as the overlay opened before the toggle.
@@ -155,6 +158,10 @@ const FOLDS: readonly ZoneLootFold[] = [...ZONE_LOOT_SECTIONS, 'all', 'hidden']
  *     `hideTrash: true` reads as `showTrash: false`, `false` as `true`; a blob that already has
  *     `showTrash` keeps it, and `hideTrash` is dropped either way.
  *   - `categories` is new: absent reads as on, the sections the overlay always had.
+ *   - `raidOnly` and `rareOnly` became `showRaid` and `showRare` (owner, 2026-11-28: "I feel like
+ *     this should be inclusive ... enabled means show raid or show rare"). The three list segments
+ *     now each show their own section. The old keys are dropped and the new ones start on, so a
+ *     stored Raid only or Rare only (rare drops only) comes back as everything shown.
  *
  * NO STORE SCHEMA STEP. The overlay's blob is per kind and re-normalized on every read (the overlay)
  * and every write (main's `applyZoneLootKnobs`), so the first write after an upgrade stores the new
@@ -165,6 +172,8 @@ export function migrateZoneLootBlob(o: Readonly<Record<string, unknown>>): Recor
   const out: Record<string, unknown> = { ...o }
   if (typeof out.showTrash !== 'boolean' && typeof o.hideTrash === 'boolean') out.showTrash = !o.hideTrash
   delete out.hideTrash
+  delete out.raidOnly
+  delete out.rareOnly
   if (typeof out.categories !== 'boolean') out.categories = DEFAULT_ZONE_LOOT_CONFIG.categories
   return out
 }
@@ -179,11 +188,11 @@ export function normalizeZoneLootConfig(raw: unknown): ZoneLootConfig {
     hidden: keyList(o.hidden),
     pins: keyList(o.pins),
     closed: Array.isArray(o.closed) ? FOLDS.filter((f) => (o.closed as unknown[]).includes(f)) : [...d.closed],
-    raidOnly: flag('raidOnly', d.raidOnly),
+    showRaid: flag('showRaid', d.showRaid),
+    showRare: flag('showRare', d.showRare),
     showTrash: flag('showTrash', d.showTrash),
     showOoe: flag('showOoe', d.showOoe),
     showDrops: flag('showDrops', d.showDrops),
-    rareOnly: flag('rareOnly', d.rareOnly),
     stats: flag('stats', d.stats),
     categories: flag('categories', d.categories),
     tierMax: Math.max(0, Math.min(ZONE_LOOT_TIERS.length - 1, tier)),
