@@ -11,6 +11,7 @@ import {
   guideLogHasData,
   instantSales,
   levelSpans,
+  ownXp,
   reincarnationMultiplier,
   reincarnationsBefore,
   xpEventFactor,
@@ -248,4 +249,87 @@ test('a climb penalty edit replaces the rule for that climb; the next-climb rate
   assert.ok(Math.abs(lv({ climbRanks: { [String(T0 - 10 * MIN)]: 0 } }) - 1) < 1e-9)
   assert.ok(Math.abs(lv({ rate: 'next', nextClimb: 1.2 }) - 1) < 1e-9)
   assert.ok(Math.abs(lv({ rate: 'base', nextClimb: 1.2 }) - 1.2) < 1e-9) // only 'next' divides
+})
+
+test('party XP earned elsewhere: a hub burst with no kill of the player gives the hub nothing', () => {
+  // Owner's log, 2026-11-21: zone into the New Sebilis hub, bank and sell, then 71 "You gain party
+  // experience!" lines with no percent in two minutes, no kill: the group fought elsewhere.
+  const hub: Sample[] = Array.from({ length: 71 }, (_v, i) => ({ t: 46 + i * 0.025, party: true, kill: false }))
+  const snap = snapOf({
+    samples: [...every2(2, 30, 2), ...hub],
+    zones: [
+      ['Kedge Keep', -100, 40],
+      ['New Sebilis Expedition', 40, 200]
+    ],
+    coin: [[44, 1200, 'Rusty Dagger']] // the vendor sale in the hub
+  })
+  assert.deepEqual(
+    ownXp(snap).slice(-3),
+    [false, false, false]
+  )
+  const log = guideFromLog(input({ snap, dings: [ding(0, 46), ding(50, 47)] }))
+  assert.ok(log.data.levels.every((r) => r[0] !== 'New Sebilis Expedition'))
+  assert.ok(log.data.gold.every((r) => r[0] !== 'New Sebilis Expedition' || r[3] === 0))
+  assert.ok(log.data.levels.some((r) => r[0] === 'Kedge Keep'))
+  assert.ok(activeGaps(snap).every((g) => g.zone === 'Kedge Keep'))
+  // A level earned wholly elsewhere ranks no zone.
+  const away = snapOf({ samples: hub, zones: [['New Sebilis Expedition', 40, 200]] })
+  const none = guideFromLog(input({ snap: away, dings: [ding(0, 46), ding(50, 47)] }))
+  assert.deepEqual(none.data.levels, [])
+  assert.equal(none.levelsMeasured, 0)
+})
+
+test('own XP: a credited kill in the same zone stay within 30 s makes the line the player\'s', () => {
+  const snap = snapOf({
+    samples: [{ t: 0, pct: 1, kill: false }, { t: 0.4, kill: true }, { t: 5, pct: 1, kill: false }, { t: 20, pct: 1, kill: false }, { t: 20.6, kill: true }],
+    zones: [
+      ['A', -1, 10],
+      ['B', 10, 30]
+    ]
+  })
+  // 0: a kill 24 s later in A; 5: none within 30 s; 20 (B): the kill 36 s later is outside the window.
+  assert.deepEqual(ownXp(snap).slice(0, 4), [true, true, false, false])
+})
+
+test('only stated percents split a level: no-percent lines and the crawl reward count as zero', () => {
+  // The owner's ding 46 to 47 (2026-11-21/22): Hate 56 lines 41.41% stated, Old Paineel 31 lines
+  // 22.98% and a Dungeon Crawl reward (no amount printed), the New Sebilis hub 45 no-percent party
+  // lines with no kill, South Kaladim 17 no-percent lines.
+  const spread = (from: number, n: number, total: number, kill = true): Sample[] =>
+    Array.from({ length: n }, (_v, i) => ({ t: from + i * 0.5, pct: total / n, kill }))
+  const noPct = (from: number, n: number, kill: boolean, party: boolean): Sample[] =>
+    Array.from({ length: n }, (_v, i) => ({ t: from + i * 0.04, party, kill }))
+  const base = snapOf({
+    samples: [...spread(2, 56, 41.41), ...spread(102, 31, 22.98), ...noPct(150, 45, false, true), ...noPct(202, 17, true, false)],
+    zones: [
+      ['The Plane of Hate', -10, 100],
+      ['The Ruins of Old Paineel', 100, 140],
+      ['New Sebilis Expedition', 140, 200],
+      ['South Kaladim', 200, 300]
+    ]
+  })
+  const snap: ProgressionSnap = { ...base, crawlTs: [T0 + 120 * MIN] }
+  const log = guideFromLog(input({ snap, dings: [ding(0, 46), ding(250, 47)], rate: 'raw' }))
+  const share = (zone: string): number => log.data.levels.filter((r) => r[0] === zone).reduce((a, r) => a + r[3], 0)
+  assert.equal(share('New Sebilis Expedition'), 0)
+  assert.equal(share('South Kaladim'), 0)
+  // Owner ruling 2026-11-28: "if it doesn't show, it's so small it doesn't even matter".
+  assert.ok(Math.abs(share('The Plane of Hate') - 41.41 / 64.39) < 1e-6)
+  assert.ok(Math.abs(share('The Ruins of Old Paineel') - 22.98 / 64.39) < 1e-6)
+  // The hub, where the player only banked and sold, adds no active time either.
+  assert.ok(log.data.gold.every((r) => r[0] !== 'New Sebilis Expedition' || r[3] === 0))
+})
+
+test('a ding with no stated percent at all credits no zone: counted as not enough data', () => {
+  const snap = snapOf({
+    samples: [...Array.from({ length: 6 }, (_v, i) => ({ t: 2 + i * 2 })), ...Array.from({ length: 30 }, (_v, i) => ({ t: 50 + i * 0.05, party: true, kill: false }))],
+    zones: [
+      ['A', -10, 40],
+      ['Hub', 40, 100]
+    ]
+  })
+  const log = guideFromLog(input({ snap, dings: [ding(0, 46), ding(60, 47)], rate: 'raw' }))
+  assert.deepEqual(log.data.levels, [])
+  assert.equal(log.levelsUnstated, 1)
+  assert.equal(log.levelsMeasured, 0)
 })
