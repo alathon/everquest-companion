@@ -64,7 +64,7 @@ import { recordPref, usePrefsSeed } from './prefsHydration'
 /** What each tier is, in one line. The size lives on the download button, where it is actionable. */
 const ENGINE_LABELS: Record<SpeechEngine, string> = {
   system: 'Windows voices (built in)',
-  kokoro: 'Natural voice (downloaded)'
+  kokoro: 'Natural voice (download)'
 }
 
 /** The sentence the ▶ preview speaks. Fixed on purpose: it is an ALERT-shaped utterance. */
