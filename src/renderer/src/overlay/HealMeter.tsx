@@ -1,4 +1,4 @@
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useState } from 'react'
 import type { OverlayKind } from '@shared/types'
 import type { CombatSnapshot, SegmentView } from '@shared/combat'
 import { formatAge, formatTime } from '../lib/formatDate'
@@ -132,7 +132,6 @@ export default function HealMeter(): JSX.Element {
   const snap = useOverlayCombat(selection === LIVE ? undefined : selection)
   const { locked, bgAlpha, textScale, drill, hovering, patch, setDrill, toggleLock, capture, dragRegion, noDrag } =
     useOverlayChrome()
-  const now = Date.now()
   // WHOSE healing (docs/plans/group-model.md §2) — the app-wide preference, same key as every
   // other meter since JOS-115 (Preferences > Combat writes it; this window only reads). The
   // healing model already had the ally lane, so this is purely a filter over healers.
@@ -142,12 +141,10 @@ export default function HealMeter(): JSX.Element {
   const { seg, hydrating, live, headerName } = healView(snap, isFight)
   // Why there is nothing to draw, or why the numbers held have stopped moving (fork #9).
   const head = overlayTitle(useLogReadReport(), hydrating, headerName)
-  const selectRows = useMemo(
-    () => healSelectRows(snap, isFight, now),
-    // Same deps as before the extraction: the two lists the rows are built from, plus the
-    // clock that ages them.
-    [snap, isFight, now]
-  )
+  // Built on every render, as OverlayMeter builds its own (`meterView`). The ages read the clock,
+  // so a memo keyed on it never hit (quick review 2026-11-12, item 9), and one keyed on the
+  // snapshot alone would hold a stale age through a hover or drill render. A few rows of strings.
+  const selectRows = healSelectRows(snap, isFight, Date.now())
 
   /** A drill is per-segment: picking a different fight / zone session undrills. On the change
    *  handler, NOT an effect — an effect fires on mount (twice under StrictMode) and would clear
