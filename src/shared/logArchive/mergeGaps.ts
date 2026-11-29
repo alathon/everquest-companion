@@ -9,6 +9,7 @@
 // must build without it.
 
 import { isRewardChest } from '../rewardChest'
+import { joinCoin, joinCoinZones, joinFactionZones, type ZoneCoin, type ZoneFaction } from '../zoneTallies'
 import { dialogueOf, mergeDialogue, type Dialogue } from '../gapDialogue'
 
 interface Tally {
@@ -91,6 +92,8 @@ interface KillFaction {
   raised?: boolean
   /** every amount a line stated with how often, most stated first; absent on a state from before it was served */
   adjusts?: [number, number][]
+  /** the same per zone the kills were in (owner, 2026-11-28); absent on a state from before it was served */
+  zones?: ZoneFaction[]
   /** the proof: the last kills' raw lines, oldest first, each the faction line then the death line */
   samples?: string[]
 }
@@ -113,6 +116,8 @@ interface MobCoin {
   n: number
   min: number[]
   max: number[]
+  /** the same per zone the kills were in (owner, 2026-11-28); absent on a state from before it was served */
+  zones?: ZoneCoin[]
 }
 
 interface Snap {
@@ -382,7 +387,9 @@ function joinKillFaction(had: KillFaction, p: KillFaction): KillFaction {
   const samples = [...(had.samples ?? []), ...(p.samples ?? [])].slice(-KILL_FACTION_SAMPLES)
   const adjusts = joinAdjusts(had, p)
   const stated = adjusts.length > 0 ? { adjusts, adjust: adjusts[0][0], raised: adjusts[0][0] > 0 } : { raised: p.raised ?? had.raised }
-  return { ...had, n: had.n + p.n, zone: p.zone || had.zone, ...stated, ...(samples.length > 0 ? { samples } : {}) }
+  // Each zone's side joins the same way (zoneTallies.ts); a side with none (an older state) adds none.
+  const zones = joinFactionZones(had.zones, p.zones)
+  return { ...had, n: had.n + p.n, zone: p.zone || had.zone, ...stated, ...(samples.length > 0 ? { samples } : {}), ...(zones === undefined ? {} : { zones }) }
 }
 
 /** Both sides' kill-faction pairs, one per case-folded (mob, faction) (`joinKillFaction`). */
@@ -406,7 +413,10 @@ function mergeMobSpecials(older: Snap, newer: Snap): MobSpecial[] {
   return [...out.values()]
 }
 
-/** Both sides' corpse coin, one entry per case-folded mob: the paying kills added, each coin's least and most widened. */
+/** A coin entry with its zones, when either side had any. */
+const withZones = (c: MobCoin, zones: ZoneCoin[] | undefined): MobCoin => (zones === undefined ? c : { ...c, zones })
+
+/** Both sides' corpse coin, one entry per case-folded mob: the paying kills added, each coin's least and most widened, each zone's the same. */
 function mergeMobCoin(older: Snap, newer: Snap): MobCoin[] {
   const out = new Map<string, MobCoin>()
   for (const m of [...(older.mobCoin ?? []), ...(newer.mobCoin ?? [])]) {
@@ -415,7 +425,7 @@ function mergeMobCoin(older: Snap, newer: Snap): MobCoin[] {
       m.mob.toLowerCase(),
       had === undefined
         ? { ...m, min: [...m.min], max: [...m.max] }
-        : { mob: had.mob, n: had.n + m.n, min: had.min.map((v, i) => Math.min(v, m.min[i] ?? v)), max: had.max.map((v, i) => Math.max(v, m.max[i] ?? v)) }
+        : withZones(joinCoin({ mob: had.mob, n: had.n, min: had.min, max: had.max }, m), joinCoinZones(had.zones, m.zones))
     )
   }
   return [...out.values()]

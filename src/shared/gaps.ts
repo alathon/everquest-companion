@@ -24,6 +24,8 @@ import { zoneBaseName, zoneKey } from './zones'
 import { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl } from './gapUrls'
 import { logSaysText, pageSaysText } from './gapFactionWords'
 import type { AaFix } from './gapAas'
+import type { ZoneCoin } from './zoneTallies'
+import type { LocUpdate } from './gapLocUpdates'
 
 export { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl, logSaysText, pageSaysText }
 
@@ -371,6 +373,8 @@ export interface GapRow {
   respawn?: RespawnFact
   /** An AAs row: what the AA page says, what it should say, the evidence, and its row as wikitext (gapAas.ts). */
   aaFix?: AaFix
+  /** A Merchants or Mobs row for an NPC page that states no spawn point, with the log's `/loc` points (gapLocUpdates.ts). */
+  locUpdate?: LocUpdate
 }
 
 export interface GapsSnap {
@@ -397,6 +401,8 @@ export interface MobCoin {
   n: number
   min: number[]
   max: number[]
+  /** The same per zone the paying kills were in (owner, 2026-11-28; zoneTallies.ts); absent when none had a zone. */
+  zones?: ZoneCoin[]
 }
 
 /** The lists in display order, with the words the tab and the copy text use for them. */

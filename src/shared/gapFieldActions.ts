@@ -9,6 +9,7 @@ import { wikiEditUrl, wikiUploadUrl } from './gapUrls'
 import { iconWhy } from './gapIcons'
 import { recipeWhy } from './gapRecipe'
 import { AA_PAGE, aaFixWhy } from './gapAas'
+import { locUpdateWhy } from './gapLocUpdates'
 
 /** An image row's chip: upload the file; the page's imagefilename line added, or fixed when it names another file. */
 function imageAction(row: GapRow, file = row.image ?? ''): GapAction {
@@ -28,5 +29,7 @@ export function fieldAction(row: GapRow): GapAction | undefined {
   // An item page that states no icon id: the one field of an ITEM page this file words (gapIcons.ts).
   if (row.iconUpdate !== undefined) return { kind: 'addToWiki', label: 'Add icon to item page', why: iconWhy(row.name), href: wikiEditUrl(row.iconUpdate.page) }
   if (row.recipeUpdate !== undefined) return { kind: 'addToWiki', label: 'Add recipe to item page', why: recipeWhy(row.name), href: wikiEditUrl(row.recipeUpdate.page) }
+  // An NPC page with no spawn point, and the log's /loc beside it (gapLocUpdates.ts).
+  if (row.locUpdate !== undefined) return { kind: 'addToWiki', label: 'Add location to page', why: locUpdateWhy(row.locUpdate), href: wikiEditUrl(row.locUpdate.page) }
   return FIELD_ACTION[row.domain]?.(row)
 }

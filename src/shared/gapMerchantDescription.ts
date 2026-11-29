@@ -231,7 +231,9 @@ export function merchantDescription(row: GapRow, extras: MerchantExtras): Mercha
  * a page the wiki has (an Update row), what that page states (wikiPage.ts `merchantPage`).
  */
 export function withDescription<F extends object>(f: F, row: GapRow, extras: MerchantExtras): F & { description?: string; stated?: PageStated } {
-  if (gapJob(row, { isMob: extras.isMob }) === 'update') return { ...f, stated: extras.pageStates?.(row.name) ?? { level: false, location: false, image: false } }
+  // A location row (gapLocUpdates.ts) is a MerchantPage already, and its Copy merges a whole draft into
+  // the live page (MobCopyDialog): the add text, which switches a template, is not its.
+  if (gapJob(row, { isMob: extras.isMob }) === 'update' && row.locUpdate === undefined) return { ...f, stated: extras.pageStates?.(row.name) ?? { level: false, location: false, image: false } }
   const d = merchantDescription(row, extras)
   // A guildmaster's nameplate names its class when no target line did (gapRoles.ts `roleClass`).
   const subtitle = extras.nameplate?.(row.name)

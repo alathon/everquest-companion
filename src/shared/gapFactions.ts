@@ -17,6 +17,7 @@ import { spanStamps, widen, type Span } from './gapTimes'
 import { pagesByMob, pickPage } from './gapMobPage'
 import { gapMobKey as mobKey, memoFold, perObject } from './gapMemo'
 import type { MobEntry } from './mobTypes'
+import type { ZoneFaction } from './zoneTallies'
 import { decodeFactionAmount } from './mobFactionAmounts'
 
 /** A catalog record as this reads it; `otherNames` and `factions` are absent on a branch without them. */
@@ -37,6 +38,8 @@ export interface KillFaction {
   raised?: boolean
   /** every stated amount with its count, `adjust` first: what a join of two logs weighs (mergeGaps.ts) */
   adjusts?: [number, number][]
+  /** the same per zone the kills were in (owner, 2026-11-28; zoneTallies.ts); absent when none had a zone */
+  zones?: ZoneFaction[]
   /**
    * The proof (owner, 2026-10-20: "how do I know it has Grobb Merchants?"): the last kills' raw log
    * lines, oldest first, each kill its faction line then its death line, stamps kept. Absent when none,

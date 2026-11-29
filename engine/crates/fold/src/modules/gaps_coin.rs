@@ -14,6 +14,13 @@
 //! NEVER "none". The game prints nothing for a kill that paid nothing and nothing for an empty
 //! corpse, and some mobs pay rarely (a basilisk 2 kills in 103, both genuine), so no run of coinless
 //! kills proves a mob drops no money. Only coin seen is served.
+//!
+//! PER ZONE TOO (owner, 2026-11-28: "can't we map this when it drops based on the zone I'm in and the
+//! mob was killed in?"). One name can be two mobs: `a kobold` in the Rathe Mountains and in the
+//! Warrens pay differently, and a page titled with its zone (`A kobold (Rathe Mountains)`) may state
+//! only its own zone's coin. So each mob's range is also kept per zone the player stood in at the
+//! kill, as the zone line printed it (tiers apart; the reader folds them), and served as `zones`. A
+//! kill before the log's first zone line has no zone: it is in the name's range alone.
 
 use crate::event::Event;
 use crate::message_overlay::message_text_of;
@@ -41,12 +48,38 @@ pub fn corpse_coins(text: &str) -> Option<Coins> {
     any.then_some(out)
 }
 
-/// One mob's coin: how many kills paid, and each denomination's least and most.
-struct Range {
-    mob: String,
+/// How many kills paid, and each denomination's least and most.
+#[derive(Clone, Copy)]
+struct Tally {
     n: u32,
     min: Coins,
     max: Coins,
+}
+
+impl Tally {
+    /// No kill yet: the first `add` sets the range to its coins.
+    fn of(coins: Coins) -> Self {
+        Self { n: 0, min: coins, max: coins }
+    }
+
+    fn add(&mut self, coins: Coins) {
+        self.n += 1;
+        for ((lo, hi), c) in self.min.iter_mut().zip(self.max.iter_mut()).zip(coins) {
+            *lo = (*lo).min(c);
+            *hi = (*hi).max(c);
+        }
+    }
+
+    fn served(&self) -> Value {
+        json!({ "n": self.n, "min": self.min, "max": self.max })
+    }
+}
+
+/// One mob's coin over every kill, and per zone the kill was in (first seen first).
+struct Range {
+    mob: String,
+    all: Tally,
+    zones: Vec<(String, Tally)>,
 }
 
 #[derive(Default)]
@@ -72,8 +105,8 @@ impl KillCoin {
         }
     }
 
-    /// A death claims the oldest coin line held within the window. True when one was recorded.
-    pub fn death(&mut self, mob: &str, ts: i64) -> bool {
+    /// A death in `zone` claims the oldest coin line held within the window. True when one was recorded.
+    pub fn death(&mut self, mob: &str, ts: i64, zone: Option<&str>) -> bool {
         self.pending.retain(|(_, at)| ts - at <= KILL_COIN_MS);
         if self.pending.is_empty() {
             return false;
@@ -81,23 +114,41 @@ impl KillCoin {
         let (coins, _) = self.pending.remove(0);
         let range = self.mobs.entry(mob.to_lowercase()).or_insert_with(|| Range {
             mob: mob.to_string(),
-            n: 0,
-            min: coins,
-            max: coins,
+            all: Tally::of(coins),
+            zones: Vec::new(),
         });
-        range.n += 1;
-        for ((lo, hi), c) in range.min.iter_mut().zip(range.max.iter_mut()).zip(coins) {
-            *lo = (*lo).min(c);
-            *hi = (*hi).max(c);
+        range.all.add(coins);
+        if let Some(zone) = zone.filter(|z| !z.is_empty()) {
+            match range.zones.iter_mut().find(|(z, _)| z == zone) {
+                Some((_, t)) => t.add(coins),
+                None => {
+                    let mut t = Tally::of(coins);
+                    t.add(coins);
+                    range.zones.push((zone.to_string(), t));
+                }
+            }
         }
         true
     }
 
-    /// `[{mob, n, min: [p, g, s, c], max: [p, g, s, c]}]`, by mob.
+    /// `[{mob, n, min: [p, g, s, c], max: [p, g, s, c], zones?: [{zone, n, min, max}]}]`, by mob;
+    /// `zones` only when a paying kill had a zone.
     pub fn serve(&self) -> Value {
         let mut ranges: Vec<&Range> = self.mobs.values().collect();
         ranges.sort_by(|a, b| a.mob.cmp(&b.mob));
-        let rows = ranges.iter().map(|r| json!({ "mob": r.mob, "n": r.n, "min": r.min, "max": r.max }));
+        let rows = ranges.iter().map(|r| {
+            let mut row = r.all.served();
+            row["mob"] = json!(r.mob);
+            if !r.zones.is_empty() {
+                let zones = r.zones.iter().map(|(z, t)| {
+                    let mut one = t.served();
+                    one["zone"] = json!(z);
+                    one
+                });
+                row["zones"] = Value::Array(zones.collect());
+            }
+            row
+        });
         Value::Array(rows.collect())
     }
 }
@@ -134,14 +185,43 @@ mod tests {
         let mut k = KillCoin::default();
         k.line(&coin("You receive 9 copper from the corpse.", 1_000));
         k.line(&coin("You receive 4 silver and 1 copper from the corpse.", 1_000));
-        assert!(k.death("a rabid kobold", 1_000));
-        assert!(k.death("A rabid kobold", 1_000), "the second corpse takes the second line");
-        assert!(!k.death("a rabid kobold", 2_000), "no line left: nothing recorded");
+        assert!(k.death("a rabid kobold", 1_000, None));
+        assert!(k.death("A rabid kobold", 1_000, None), "the second corpse takes the second line");
+        assert!(!k.death("a rabid kobold", 2_000, None), "no line left: nothing recorded");
         k.line(&coin("You receive 1 gold from the corpse.", 6_000));
-        assert!(!k.death("a rabid kobold", 60_000), "a line a minute old is no kill's");
+        assert!(!k.death("a rabid kobold", 60_000, None), "a line a minute old is no kill's");
         let served = k.serve();
         assert_eq!(served[0]["n"], 2);
         assert_eq!(served[0]["min"], serde_json::json!([0, 0, 0, 1]));
         assert_eq!(served[0]["max"], serde_json::json!([0, 0, 4, 9]));
+        assert!(served[0].get("zones").is_none(), "no kill had a zone: none is served");
+    }
+
+    /// Owner, 2026-11-28: the Warrens kobolds' gold is no Rathe Mountains kobold's. One name, two
+    /// zones: the name's range spans both, each zone keeps its own (tiers apart, as printed), and a
+    /// kill with no zone is in the name's range alone.
+    #[test]
+    fn each_zone_keeps_its_own_range_beside_the_names() {
+        let mut k = KillCoin::default();
+        let mut kill = |text: &str, ts: i64, zone: Option<&str>| {
+            k.line(&coin(text, ts));
+            assert!(k.death("a kobold", ts, zone));
+        };
+        kill("You receive 2 gold from the corpse.", 1_000, Some("The Warrens"));
+        kill("You receive 7 copper from the corpse.", 10_000, Some("The Rathe Mountains"));
+        kill("You receive 3 silver and 1 copper from the corpse.", 20_000, Some("The Rathe Mountains 2 (Adaptive)"));
+        kill("You receive 9 copper from the corpse.", 30_000, Some("The Rathe Mountains"));
+        kill("You receive 5 gold from the corpse.", 40_000, None);
+        let served = k.serve();
+        assert_eq!(served[0]["n"], 5);
+        assert_eq!(served[0]["max"], serde_json::json!([0, 5, 3, 9]));
+        assert_eq!(
+            served[0]["zones"],
+            serde_json::json!([
+                { "zone": "The Warrens", "n": 1, "min": [0, 2, 0, 0], "max": [0, 2, 0, 0] },
+                { "zone": "The Rathe Mountains", "n": 2, "min": [0, 0, 0, 7], "max": [0, 0, 0, 9] },
+                { "zone": "The Rathe Mountains 2 (Adaptive)", "n": 1, "min": [0, 0, 3, 1], "max": [0, 0, 3, 1] }
+            ])
+        );
     }
 }

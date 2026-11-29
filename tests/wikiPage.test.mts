@@ -298,6 +298,76 @@ test("a zone-titled mob page takes no other zone's loot, factions, coin or kills
   assert.ok(plain.includes('Clan Kolbok') && plain.includes('MONEY DROPS'), plain)
 })
 
+// Owner, 2026-11-28: "can't we map this when it drops based on the zone I'm in and the mob was killed
+// in?". The engine now keeps coin, kill factions and kills per zone (gaps_coin.rs, gaps_trade.rs,
+// kills.rs `zones`), so the same A kobold (Rathe Mountains) page gets its MONEY DROPS back from the Rathe
+// kills alone (tiers folded), its factions at the amount the Rathe kills stated, and its rates over the
+// Rathe kills; the Warrens kobolds' 0-2 gold, Clan Kolbok and 19 kills stay off it.
+test('a zone-titled mob page takes its own zone\'s coin, factions and kills from the per-zone tallies', () => {
+  const zones = { entries: [{ name: 'The Rathe Mountains', n: 120 }, { name: 'The Rathe Mountains 2 (Adaptive)', n: 3 }], distinct: 2 }
+  // The death tally says 100; the per-zone kill count (118) wins once every kill of the name is placed.
+  const killers = { entries: [{ name: 'you', n: 100 }], distinct: 1 }
+  const kobold = { domain: 'mob', name: 'a kobold', kinds: ['killed'], count: 200, first: '', last: '', details: { samples: [], zones, killers }, zoneTitled: true } as unknown as GapRow
+  const tiers = {}
+  const kills = killIndex({ 'a kobold': { count: 137, bestTier: -1, firstTs: 1, lastTs: 2, credited: 0, display: 'a kobold', tiers, zones: { 'The Warrens': 19, 'The Rathe Mountains': 115, 'The Rathe Mountains 2 (Adaptive)': 3 } } } as KillMap)
+  const mobCoin = [
+    {
+      mob: 'a kobold',
+      n: 123,
+      min: [0, 0, 0, 0],
+      max: [0, 2, 7, 9],
+      zones: [
+        { zone: 'The Warrens', n: 20, min: [0, 0, 0, 0], max: [0, 2, 7, 9] },
+        { zone: 'The Rathe Mountains', n: 100, min: [0, 0, 0, 3], max: [0, 0, 5, 8] },
+        { zone: 'The Rathe Mountains 2 (Adaptive)', n: 3, min: [0, 0, 1, 1], max: [0, 0, 6, 9] }
+      ]
+    }
+  ]
+  const killFactions = [
+    { mob: 'a kobold', faction: 'Clan Kolbok', n: 19, adjust: -5, raised: false, zone: 'The Warrens', zones: [{ zone: 'The Warrens', n: 19, adjust: -5, raised: false }] },
+    // The name's amount over both zones is the Warrens' 5; the Rathe kills stated 3.
+    {
+      mob: 'a kobold',
+      faction: 'Heretics',
+      n: 29,
+      adjust: 5,
+      raised: true,
+      zone: 'The Rathe Mountains',
+      zones: [
+        { zone: 'The Warrens', n: 19, adjust: 5, raised: true },
+        { zone: 'The Rathe Mountains', n: 10, adjust: 3, raised: true }
+      ]
+    }
+  ]
+  const loot: LootEvent[] = Array.from({ length: 6 }, (_, i) => ({ ts: 100 + i, item: 'Kobold Scalp', source: 'a kobold', zone: 'The Rathe Mountains' }))
+  const text = wikiPageText(kobold, loot, kills, { killFactions, mobCoin })
+  assert.ok(text.includes('{{:Kobold Scalp}}'), text)
+  // Rathe and its tier, folded: copper 1-9, silver 0-6, no gold.
+  assert.ok(text.includes('<p><b>MONEY DROPS</b></p>'), text)
+  assert.ok(text.includes('<li> 0 - 0 <span style="color:gold"><b>Golds</b></span></li>'), text)
+  assert.ok(text.includes('<li> 0 - 6 <span style="color:silver"><b>Silvers</b></span></li>'), text)
+  assert.ok(text.includes('<li> 1 - 9 <span style="color:#CD7F32"><b>Coppers</b></span></li>'), text)
+  assert.ok(text.includes("Heretics]] <span class='oppfac'>(3)</span>"), text)
+  assert.ok(!text.includes('Clan Kolbok') && !text.includes('(5)'), text)
+  // Clan Kolbok's kills are elsewhere: this zone's blanks may hide a faction, so no "* None".
+  assert.ok(!text.includes('* None'), text)
+  const facts = mobFacts(kobold, [], kills, { killFactions, mobCoin })
+  assert.equal(facts.kills, 118)
+  assert.equal(facts.credited, 0)
+
+  // A record with a kill in no zone (an archived segment from before zones were kept) cannot say which
+  // kills were Rathe's: the death tally stands in. A coin entry with no zones is left out, never "none".
+  const partly = killIndex({ 'a kobold': { count: 137, bestTier: -1, firstTs: 1, lastTs: 2, credited: 0, display: 'a kobold', tiers, zones: { 'The Rathe Mountains': 118 } } } as KillMap)
+  assert.equal(mobFacts(kobold, [], partly, {}).kills, 100)
+  const old = wikiPageText(kobold, [], partly, { mobCoin: [{ mob: 'a kobold', n: 123, min: [0, 0, 0, 0], max: [0, 2, 7, 9] }] })
+  assert.ok(!old.includes('MONEY DROPS') && !old.includes('NO MONEY'), old)
+  // Only another zone's coin: still no block.
+  const warrensOnly = [{ ...mobCoin[0], zones: [mobCoin[0].zones[0]] }]
+  assert.ok(!wikiPageText(kobold, [], kills, { mobCoin: warrensOnly }).includes('MONEY DROPS'))
+  // A plain row keeps the name's whole range.
+  assert.ok(wikiPageText({ ...kobold, zoneTitled: undefined } as unknown as GapRow, [], kills, { mobCoin }).includes('<li> 0 - 2 <span style="color:gold"><b>Golds</b></span></li>'))
+})
+
 // Review E3: a mob page's MONEY DROPS, in the layout of the wiki's 406 blocks, at the end of known_loot.
 test('a mob page ends known_loot with MONEY DROPS, each coin least to most over the kills that paid; none seen writes none', () => {
   const coin = { mob: 'A rabid kobold', n: 2, min: [0, 0, 0, 1], max: [0, 2, 4, 9] }

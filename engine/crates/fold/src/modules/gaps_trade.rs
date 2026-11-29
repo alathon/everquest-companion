@@ -55,12 +55,10 @@ pub(super) fn faction_of(text: &str) -> Option<FactionLine<'_>> {
     Some((f, None, Some(way.starts_with("better"))))
 }
 
-/// One (mob, faction) pair the log showed, how often, and the zone last seen in.
-struct Pair {
-    mob: String,
-    faction: String,
+/// What some kills showed of one (mob, faction): how many, the amounts stated, the direction.
+#[derive(Default)]
+struct Side {
     n: u32,
-    zone: String,
     /// Every amount a line stated, with how often: the page writes the most stated one, not a
     /// one-off cap-clipped hit (`Gem Choppers` 5 x369, 4 x1).
     adjusts: HashMap<i64, u32>,
@@ -68,13 +66,45 @@ struct Pair {
     raised: Option<bool>,
 }
 
-impl Pair {
+impl Side {
+    fn add(&mut self, adjust: Option<i64>, raised: Option<bool>) {
+        self.n += 1;
+        if let Some(a) = adjust {
+            *self.adjusts.entry(a).or_default() += 1;
+        }
+        self.raised = raised.or(self.raised);
+    }
+
     /// Every stated amount with its count, the most stated first; a tie goes to the larger hit.
     fn stated(&self) -> Vec<(i64, u32)> {
         let mut all: Vec<(i64, u32)> = self.adjusts.iter().map(|(a, n)| (*a, *n)).collect();
         all.sort_by_key(|(a, n)| (Reverse(*n), Reverse(a.abs()), Reverse(*a)));
         all
     }
+
+    /// `n`, and `adjust`, `raised`, `adjusts` as far as a line stated them, onto `row`.
+    fn serve_into(&self, row: &mut Value) {
+        row["n"] = json!(self.n);
+        let stated = self.stated();
+        if let Some((a, _)) = stated.first() {
+            row["adjust"] = json!(a);
+            row["raised"] = json!(*a > 0);
+            row["adjusts"] = json!(stated);
+        } else if let Some(r) = self.raised {
+            row["raised"] = json!(r);
+        }
+    }
+}
+
+/// One (mob, faction) pair the log showed: over every kill, the zone last seen in, and per zone
+/// the kill was in (owner, 2026-11-28: one name in two zones is two mobs, and a page titled with
+/// its zone takes only its own zone's factions; tiers apart, as printed, first seen first).
+struct Pair {
+    mob: String,
+    faction: String,
+    zone: String,
+    all: Side,
+    zones: Vec<(String, Side)>,
 }
 
 #[derive(Default)]
@@ -109,40 +139,47 @@ impl KillFactions {
             let pair = self.pairs.entry(key).or_insert_with(|| Pair {
                 mob: mob.to_string(),
                 faction,
-                n: 0,
                 zone: String::new(),
-                adjusts: HashMap::new(),
-                raised: None,
+                all: Side::default(),
+                zones: Vec::new(),
             });
-            pair.n += 1;
+            pair.all.add(adjust, raised);
             pair.zone = zone.unwrap_or_default().to_string();
-            if let Some(a) = adjust {
-                *pair.adjusts.entry(a).or_default() += 1;
+            if !pair.zone.is_empty() {
+                match pair.zones.iter_mut().find(|(z, _)| *z == pair.zone) {
+                    Some((_, side)) => side.add(adjust, raised),
+                    None => {
+                        let mut side = Side::default();
+                        side.add(adjust, raised);
+                        pair.zones.push((pair.zone.clone(), side));
+                    }
+                }
             }
-            pair.raised = raised.or(pair.raised);
             any = true;
         }
         any
     }
 
-    /// `[{mob, faction, n, zone, adjust?, raised?, adjusts?}]`, by mob then faction. `adjusts` is
-    /// every stated amount with its count (`[[amount, count]]`, `adjust` first): the join of two logs
-    /// (`mergeGaps.ts joinKillFaction`) adds them, so a one-off clipped hit in one log cannot outvote
-    /// the other log's kills. No proof lines: they were
+    /// `[{mob, faction, n, zone, adjust?, raised?, adjusts?, zones?}]`, by mob then faction. `adjusts`
+    /// is every stated amount with its count (`[[amount, count]]`, `adjust` first): the join of two
+    /// logs (`mergeGaps.ts joinKillFaction`) adds them, so a one-off clipped hit in one log cannot
+    /// outvote the other log's kills. `zones` is the same per zone the kills were in (`[{zone, n,
+    /// adjust?, raised?, adjusts?}]`), served only when a kill had a zone. No proof lines: they were
     /// most of a Gaps fetch (perf review, 2026-10-20: 458 of 951 KB on the owner's October log), and
     /// only an open faction row or a Copy reads them, from `killFactionSamples` (`gaps_samples.rs`).
     pub fn serve(&self) -> Value {
         let mut pairs: Vec<&Pair> = self.pairs.values().collect();
         pairs.sort_by(|a, b| a.mob.cmp(&b.mob).then_with(|| a.faction.cmp(&b.faction)));
         let rows = pairs.iter().map(|p| {
-            let mut row = json!({ "mob": p.mob, "faction": p.faction, "n": p.n, "zone": p.zone });
-            let stated = p.stated();
-            if let Some((a, _)) = stated.first() {
-                row["adjust"] = json!(a);
-                row["raised"] = json!(*a > 0);
-                row["adjusts"] = json!(stated);
-            } else if let Some(r) = p.raised {
-                row["raised"] = json!(r);
+            let mut row = json!({ "mob": p.mob, "faction": p.faction, "zone": p.zone });
+            p.all.serve_into(&mut row);
+            if !p.zones.is_empty() {
+                let zones = p.zones.iter().map(|(z, side)| {
+                    let mut one = json!({ "zone": z });
+                    side.serve_into(&mut one);
+                    one
+                });
+                row["zones"] = Value::Array(zones.collect());
             }
             row
         });
@@ -269,5 +306,32 @@ mod tests {
         assert!(served[0].get("adjusts").is_none(), "a capped line states none");
         assert_eq!(served[1]["adjust"], -5);
         assert_eq!(served[1]["adjusts"], serde_json::json!([[-5, 1], [-4, 1]]));
+        assert!(served[0].get("zones").is_none(), "no kill had a zone: none is served");
+    }
+
+    /// Owner, 2026-11-28: the Warrens kobolds' Clan Kolbok is no Rathe Mountains kobold's. A pair
+    /// keeps each zone's kills apart beside its whole count and its zone last seen.
+    #[test]
+    fn each_zone_keeps_its_own_kills_amounts_and_direction() {
+        let mut k = KillFactions::default();
+        let mut kill = |text: &str, ts: i64, zone: Option<&str>| {
+            k.line(&line(&format!("Your faction standing with Clan Kolbok {text}"), ts));
+            k.death(&death("You have slain a kobold!", ts), "a kobold", zone);
+        };
+        kill("has been adjusted by -5.", 1_000, Some("The Warrens"));
+        kill("has been adjusted by -5.", 10_000, Some("The Warrens"));
+        kill("could not possibly get any worse.", 20_000, Some("The Rathe Mountains"));
+        kill("has been adjusted by -3.", 30_000, None);
+        let served = k.serve();
+        assert_eq!(served[0]["n"], 4);
+        assert_eq!(served[0]["zone"], "", "the last kill had no zone");
+        assert_eq!(served[0]["adjusts"], serde_json::json!([[-5, 2], [-3, 1]]));
+        assert_eq!(
+            served[0]["zones"],
+            serde_json::json!([
+                { "zone": "The Warrens", "n": 2, "adjust": -5, "raised": false, "adjusts": [[-5, 2]] },
+                { "zone": "The Rathe Mountains", "n": 1, "raised": false }
+            ])
+        );
     }
 }

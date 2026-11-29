@@ -29,7 +29,8 @@ import { recipeAddText, recipeField, recipeNeed, withRecipeNotes, type GapRecipe
 import { questGiverAddText } from './gapQuestGivers'
 import { catalogSellers, logSpot, type VendorFinder, type VendorPlacing } from './gapMobPage'
 import type { LootEvent } from './types'
-import { killCounts, mobLoot, ownFactions, type MobLootLine } from './mobLoot'
+import type { ZoneFaction } from './zoneTallies'
+import { killCounts, mobLoot, ownCoin, ownFactions, type MobLootLine } from './mobLoot'
 import { SPELL_HEAD, SPELL_TAIL, spellPageValues, type SpellPageShot } from './spellWindow'
 import { castBySentence, withCastBy } from './spellCastBy'
 import { npcImageName, withPageTitles } from './mobPageTitle'
@@ -193,7 +194,8 @@ export interface MobFacts {
 
 /** What the log saw of mobs beyond the rows: each kill's factions and each mob's `/loc` points. */
 export interface MobSightings {
-  killFactions?: readonly ({ mob: string } & FactionSeen)[]
+  /** Each pair's kills per zone too (`zones`, gaps_trade.rs): a zone-titled page reads its own zone's. */
+  killFactions?: readonly ({ mob: string; n?: number; zone?: string; zones?: readonly ZoneFaction[] } & FactionSeen)[]
   mobLocs?: readonly { mob: string; points: number[][] }[]
   mobSpecials?: readonly { mob: string; specials: readonly string[] }[]
   mobCoin?: readonly MobCoin[]
@@ -316,14 +318,12 @@ export function mobFacts(row: GapRow, loot: readonly LootEvent[], kills: KillMap
     ...killCounts(row, kills, seen.ownPets, factions.elsewhere),
     points: (seen.mobLocs ?? []).filter(mine).flatMap((m) => m.points),
     specials: [...new Set((seen.mobSpecials ?? []).filter(mine).flatMap((m) => m.specials))],
-    // Coin is one tally per NAME with no zone (gaps_coin.rs), joined across archived logs, so a
-    // zone-titled row cannot place it: the 2026-11-10 A kobold (Rathe Mountains) page took the Warrens
-    // kobolds' 0-2 gold. Left out (no block, never "none") until the engine keys it by zone.
-    ...(row.zoneTitled === true ? {} : coinOf(seen.mobCoin, row.name)),
+    // A zone-titled row's coin is its zone's own (gaps_coin.rs `zones`), else left out (mobLoot.ts `ownCoin`).
+    ...ownCoin(row, seen.mobCoin),
     quests: questFactsOf(row)?.quests ?? [],
     ...roleField(row),
     ...itemsSoldField(row),
-    factions: factions.here.map(({ faction, adjust, raised }) => ({ faction, ...(adjust === undefined ? {} : { adjust }), ...(raised === undefined ? {} : { raised }) }))
+    factions: factions.here
   }
 }
 
@@ -510,12 +510,6 @@ function npcValues(f: NpcFacts): Record<string, string> {
 /** Loot lines in the wiki's list, a group's as `[[Group]]`; '' for none. */
 const lootList = (loot: MobFacts['loot'], kills: number): string =>
   loot.length === 0 ? '' : `<ul>\n${loot.map((l) => (l.group === true ? groupLine(l.item, l.drops, kills) : lootLine(l.item, l.drops, kills))).join('\n')}\n</ul>`
-
-/** The mob's coin, when its kills paid any. */
-function coinOf(all: readonly MobCoin[] | undefined, mob: string): { coin?: MobCoin } {
-  const hit = all?.find((c) => same(c.mob, mob))
-  return hit === undefined || hit.n === 0 ? {} : { coin: hit }
-}
 
 /** The page's coins, in its order, with the colour each line's span carries. */
 const COINS: readonly (readonly [string, string])[] = [
@@ -718,7 +712,8 @@ const NEEDED_OF: Partial<Record<GapDomain, (row: GapRow, seen: PageExtras) => st
 export function stillNeeded(row: GapRow, loot: readonly LootEvent[], kills: KillMap, seen: MobSightings & PageExtras & MerchantExtras = {}): string[] {
   // A redirect row asks for a check in game, nothing to collect (gapRedirects.ts); a known NPC's
   // quest gaps are the lines to add, nothing more (gapQuestGivers.ts).
-  if (row.viaRedirect !== undefined || row.questGaps !== undefined) return []
+  // An NPC page's missing location is the row's whole job, and the log has it (gapLocUpdates.ts).
+  if (row.viaRedirect !== undefined || row.questGaps !== undefined || row.locUpdate !== undefined) return []
   const fixed = NEEDED_OF[row.domain]
   if (fixed !== undefined) return fixed(row, seen)
   const f = mobFacts(row, row.domain === 'mob' ? loot : [], kills, seen)
