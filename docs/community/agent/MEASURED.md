@@ -175,6 +175,10 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   Mana and End qualify the synthetic SV Void (Bloodsoaked shows Void 1 with only those). A RANGE bow
   gains Accuracy (Windstriker +10: +25%, its page states none). Weight at a whole tier is exact
   decimal arithmetic (Windstriker +10 reads 0.4 from 4.0; the double artifact said 0.5).
+- **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
+  Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
+  Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the
+  rules give it. Whether one qualifying stat is enough is not measured (the slider says two).
 - **Penalties past -10 shrink 10% of |base| per tier**, reaching 0 at +10:
   `-10 <= base < 0` -> `min(0, base + full)`; `base < -10` ->
   `min(0, base + round(|base| * effective / 10))`. Stonemelder's Band DEX/AGI -35 reads 0 at +10.

@@ -74,6 +74,17 @@ where one exists.
   - Not modelled: spells (a mote lifts a spell rank too), banked progress, a piece about to be
     replaced, the player's own loot history, D0-D3 raid kills. Open questions for the owner are at
     the end of the plan.
+  - Named or common is read from the NAME (`itemSupply.ts isNamed`, 2026-11-28): no article and a
+    capital, except a capitalised zone or race word before lowercase words only (`Solusek kobold
+    shaman`: common). A `the`/`of` title, a possessive and a king/queen/chieftain stay named. The
+    wiki has no usable named flag (`Category:Named Mobs`: 30 pages, `a beggar` among them).
+- **Upgrade maths, the synthetic SV Void** (`itemUpgrade.ts voidTriggered`, read off the game):
+  an upgraded item gains `SV VOID +tier` with two or more of AC, HP, Mana, End, the seven
+  attributes, the five saves and the three regens (regens since 2026-11-28: Talisman of Kejaar
+  Kerrath +10, three regens only, shows Void 10). The window reader's take-back (`itemDelevel.ts
+  earnsVoid`) calls the same test; never keep a second list. Open: whether ONE trigger is enough
+  (1,534 slotted pages state exactly one; no window of one yet). Regression windows:
+  `tests/itemUpgrade.test.mts` (Bloodsoaked, Pyrosilk, Windstriker, Talisman, Bloodstar).
 - **Skill mod column** (owner, 2026-11-20; `shared/planner/skillMod.ts`, tests in
   `tests/gearSkillMod.test.mts`). `parseSkillMods(flags)` reads `Skill Mod: <skill> <N>% (<cap> Max)`
   wherever it sits in a flag entry, for any skill name. Main's `gearIndex.pageRow` puts the answer
@@ -1114,6 +1125,8 @@ where one exists.
   watch of the app's own (`eqc-shot-channels`) keeps the latest `Channels:` line; IPC `shotChannels`.
   `/echo` does not exist in the game; `/tell <self>` logs no text.
 - Nameplate check (`shot/nameplate.ts`): the picture as it stands, then near-white, then bright text.
+- The Tier bar may OCR as `lier8 43/256` (Bloodstar Pendant +8): `TIER_BAR` and `NOT_ITEM` take
+  `[Tl]ier`. The font reader decodes the bar's dim text but does not trust it, so OCR's reading wins.
 - Spell rank read against the row's name (`rankAfter`); `Resist: X -N` writes X.
 - A filled exaltation slot keeps its kind of effect off the page (no catalog at read time).
 - Review fixes (2026-10-21): the Class line = line start plus a colon or a code, a window needs
