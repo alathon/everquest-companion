@@ -333,3 +333,16 @@ test('a ding with no stated percent at all credits no zone: counted as not enoug
   assert.equal(log.levelsUnstated, 1)
   assert.equal(log.levelsMeasured, 0)
 })
+
+test('a window measures only the dings whose whole stretch lies inside it (a log read in pieces)', () => {
+  const snap = snapOf({ samples: [...every2(2, 58, 2), ...every2(62, 118, 2)], zones: [['A', -10, 200]] })
+  const dings = [ding(0, 10), ding(60, 11), ding(120, 12)]
+  const whole = guideFromLog(input({ snap, dings }))
+  assert.equal(whole.levelsMeasured, 2)
+  const piece = guideFromLog(input({ snap, dings, window: { from: T0 + 30 * MIN, to: T0 + 200 * MIN } }))
+  assert.equal(piece.levelsMeasured, 1) // the ding to 11 began before the piece
+  assert.deepEqual(
+    piece.data.levels.map((r) => r[1]),
+    [12]
+  )
+})
