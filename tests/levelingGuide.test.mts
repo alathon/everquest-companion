@@ -1,0 +1,222 @@
+// levelingGuide.test.mts — the Leveling guide's pure logic (src/shared/levelingGuide.ts): ding-
+// labeled ranges, zone kinds, the table and its winners, the fastest route, the token picks, and
+// the bundled developer route (src/renderer/src/data/levelingDevRoute.json).
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  AT_CAP,
+  baseZoneName,
+  buildGuide,
+  farmRange,
+  formatGuideHours,
+  formatGuideRate,
+  guideColumns,
+  levelRanges,
+  parseGuideData,
+  pickColumn,
+  rangeOf,
+  rankColumn,
+  routeBands,
+  sanitizeGuidePrefs,
+  DEFAULT_GUIDE_PREFS,
+  TOKEN_CRAWL_ZONES,
+  tokenZones,
+  zoneKind,
+  type GuideData,
+  type LevelRow
+} from '../src/shared/levelingGuide'
+import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
+
+const empty: GuideData = { levels: [], gold: [], motes: [], dc: [] }
+
+test('a range "a-b" holds dings a+1..b; by 3 ends at 48-50', () => {
+  assert.equal(rangeOf(2, 5), '1-5')
+  assert.equal(rangeOf(5, 5), '1-5')
+  assert.equal(rangeOf(6, 5), '5-10')
+  assert.equal(rangeOf(50, 5), '45-50')
+  assert.equal(rangeOf(2, 1), '1-2')
+  assert.equal(rangeOf(48, 3), '45-48')
+  assert.equal(rangeOf(49, 3), '48-50')
+  assert.equal(rangeOf(50, 3), '48-50')
+  assert.deepEqual(levelRanges(3).slice(-2), ['45-48', '48-50'])
+  assert.equal(levelRanges(1).length, 49)
+  assert.equal(levelRanges(5).length, 10)
+})
+
+test('gold and motes rows carry the level the player was at; 50 is its own column', () => {
+  assert.equal(farmRange(10, 5), '10-15') // at 10, working toward ding 11
+  assert.equal(farmRange(9, 5), '5-10')
+  assert.equal(farmRange(49, 5), '45-50')
+  assert.equal(farmRange(50, 5), AT_CAP)
+  assert.deepEqual(guideColumns('levels', 5).includes(AT_CAP), false)
+  assert.deepEqual(guideColumns('gold', 5).at(-1), AT_CAP)
+  assert.deepEqual(guideColumns('potential', 5).at(-1), AT_CAP)
+})
+
+test('zone kinds and base names follow the game\'s printed names', () => {
+  assert.equal(zoneKind('Befallen'), 'D0')
+  assert.equal(zoneKind('Befallen 4 (Refined)'), 'D4')
+  assert.equal(zoneKind('Kerra Isle 1 (Awakened)'), 'D1')
+  assert.equal(zoneKind('The Plane of Hate - Group'), 'DC')
+  assert.equal(zoneKind('The Plane of Fear - Solo 4 (Refined)'), 'DC')
+  assert.equal(baseZoneName('The Plane of Hate 4 (Refined)'), 'The Plane of Hate')
+  assert.equal(baseZoneName('Kedge Keep'), 'Kedge Keep')
+})
+
+test('parseGuideData drops malformed rows and missing lists', () => {
+  const d = parseGuideData({ levels: [['A', 5, 'S', 1, 1], ['B', 5, 'X', 1, 1], 'junk'], gold: null })
+  assert.equal(d.levels.length, 1)
+  assert.deepEqual(d.gold, [])
+  assert.deepEqual(parseGuideData(null), empty)
+})
+
+test('levels: rate is levels over hours, the winner per range, zones by first range', () => {
+  const data: GuideData = {
+    ...empty,
+    levels: [
+      ['Slow', 3, 'S', 1, 1],
+      ['Fast', 3, 'S', 1, 0.5],
+      ['Fast', 4, 'G', 1, 0.5],
+      ['Late', 12, 'S', 2, 1],
+      ['Brief', 3, 'S', 1, 0.05] // 3 minutes: under the 5-minute floor
+    ]
+  }
+  const t = buildGuide(data, { view: 'levels', pick: 'A', by: 5, kept: true })
+  assert.equal(t.best.get('1-5')?.zone, 'Fast')
+  assert.equal(t.best.get('1-5')?.rate, 2)
+  assert.equal(t.best.get('1-5')?.only, null)
+  assert.deepEqual(t.zones, ['Fast', 'Slow', 'Late'])
+  assert.ok(t.winners.has('Late') && !t.winners.has('Slow'))
+  const solo = buildGuide(data, { view: 'levels', pick: 'S', by: 5, kept: true })
+  assert.equal(solo.best.get('1-5')?.rate, 2) // 1 level in 0.5 h solo
+  const ranked = rankColumn(t, '1-5', 'levels').map((c) => c.zone)
+  assert.deepEqual(ranked, ['Fast', 'Slow'])
+})
+
+test('levels: under 0.5 levels does not rank', () => {
+  const t = buildGuide({ ...empty, levels: [['Z', 3, 'S', 0.4, 0.2]] }, { view: 'levels', pick: 'A', by: 5, kept: true })
+  assert.equal(t.shown.length, 0)
+})
+
+test('gold counts kept loot only when asked; potential is motes over gold-row hours', () => {
+  const data: GuideData = {
+    ...empty,
+    gold: [
+      ['Z', 10, 'S', 1, 100, 50],
+      ['Z', 10, 'G', 1, 100, 0],
+      ['Y', 50, 'S', 2, 400, 0]
+    ],
+    motes: [
+      ['Z', 10, 6],
+      ['Nowhere', 10, 9]
+    ]
+  }
+  const kept = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: true })
+  assert.equal(kept.best.get('10-15')?.rate, 125)
+  assert.equal(kept.best.get(AT_CAP)?.zone, 'Y')
+  const coin = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: false })
+  assert.equal(coin.best.get('10-15')?.rate, 100)
+  const pot = buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true })
+  assert.equal(pot.best.get('10-15')?.rate, 3) // 6 motes over 2 h, solo and group
+  assert.equal(pot.shown.length, 1)
+})
+
+test('pickColumn keeps a stored range that exists, else the first with a winner', () => {
+  const t = buildGuide({ ...empty, levels: [['Z', 12, 'S', 2, 1]] }, { view: 'levels', pick: 'A', by: 5, kept: true })
+  assert.equal(pickColumn(t, '1-5'), '1-5')
+  assert.equal(pickColumn(t, 'nope'), '10-15')
+  assert.equal(pickColumn(t, null), '10-15')
+})
+
+/** One row per ding from..to for a zone at a rate, 20 minutes each. */
+function climb(zone: string, from: number, to: number, rate: number): LevelRow[] {
+  const out: LevelRow[] = []
+  for (let d = from; d <= to; d++) out.push([zone, d, 'S', rate / 3, 1 / 3])
+  return out
+}
+
+test('route: a one-level blip under 15% faster folds into the zone around it; the last zone runs to the cap', () => {
+  const rows = [...climb('A', 2, 10, 5), ['B', 6, 'S', 1.8, 1 / 3] as LevelRow]
+  const { bands, folded } = routeBands(rows, 'A')
+  assert.equal(folded, 1)
+  assert.deepEqual(
+    bands.map((b) => [b.from, b.to, b.zone]),
+    [[1, 50, 'A']]
+  )
+})
+
+test('route: a one-level band 15%+ faster stays; levels with no winner keep the previous zone', () => {
+  const rows = [...climb('A', 2, 10, 5), ['B', 6, 'S', 2, 1 / 3] as LevelRow, ...climb('C', 13, 15, 5)]
+  const { bands } = routeBands(rows, 'A')
+  assert.deepEqual(
+    bands.map((b) => [b.from, b.to, b.zone]),
+    [
+      [1, 5, 'A'],
+      [5, 6, 'B'],
+      [6, 12, 'A'],
+      [12, 50, 'C'] // no data after 15: stays in C
+    ]
+  )
+})
+
+test('token: fastest version per zone, the fastest five starred, hours per token', () => {
+  const { zones, hoursPerToken } = tokenZones([
+    ['Kedge Keep', 2, 20],
+    ['Kedge Keep 4 (Refined)', 1, 40],
+    ['Permafrost Keep', 1, 10],
+    ["Nagafen's Lair", 1, 15],
+    ['The Plane of Hate 4 (Refined)', 1, 60],
+    ['The Plane of Fear', 1, 30],
+    ['The Ruins of Old Guk', 1, 90],
+    ['New Sebilis Expedition 4 (Refined)', 30, 5]
+  ])
+  assert.equal(zones.length, TOKEN_CRAWL_ZONES.length)
+  assert.deepEqual(
+    zones.filter((z) => z.pick).map((z) => z.zone),
+    ['Permafrost Keep', "Nagafen's Lair", 'Kedge Keep', 'The Plane of Fear', 'The Plane of Hate']
+  )
+  assert.equal(zones.find((z) => z.zone === 'Kedge Keep')?.runs, 3)
+  assert.equal(hoursPerToken, (10 + 15 + 20 + 30 + 60) / 60)
+  assert.equal(tokenZones([['Kedge Keep', 1, 20]]).hoursPerToken, null)
+})
+
+test('formatting and stored settings', () => {
+  assert.equal(formatGuideRate('gold', 2851.1), '2,851')
+  assert.equal(formatGuideRate('gold', 4.25), '4.3')
+  assert.equal(formatGuideRate('levels', 9.87), '9.9')
+  assert.equal(formatGuideHours(0.5), '30 min')
+  assert.equal(formatGuideHours(2.135), '2.1 h')
+  assert.deepEqual(sanitizeGuidePrefs('junk'), DEFAULT_GUIDE_PREFS)
+  assert.deepEqual(sanitizeGuidePrefs({ view: 'gold', pick: 'G', by: 3, kept: false, dev: false, col: '10-13' }), {
+    view: 'gold',
+    pick: 'G',
+    by: 3,
+    kept: false,
+    dev: false,
+    col: '10-13'
+  })
+  assert.equal(sanitizeGuidePrefs({ by: 4 }).by, 5)
+})
+
+// ---- the bundled developer route --------------------------------------------------------------
+
+const dev = parseGuideData(devRouteJson)
+
+test('the developer route parses whole and names no character', () => {
+  const raw = devRouteJson as unknown as Record<string, unknown[]>
+  for (const k of ['levels', 'gold', 'motes', 'dc'] as const) assert.equal(dev[k].length, raw[k]?.length, k)
+  assert.ok(dev.levels.length > 100 && dev.gold.length > 100)
+  assert.equal(typeof (devRouteJson as { about?: unknown }).about, 'string')
+})
+
+test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, Plane of Hate', () => {
+  const { bands } = routeBands(dev.levels, 'A')
+  const at = (ding: number): string => bands.find((b) => b.from < ding && ding <= b.to)?.zone ?? ''
+  assert.deepEqual([bands[0]?.from, bands[0]?.to, bands[0]?.zone], [1, 10, 'New Sebilis Expedition 4 (Refined)'])
+  let befallen = 0
+  for (let d = 11; d <= 26; d++) if (at(d) === 'Befallen 4 (Refined)') befallen++
+  assert.ok(befallen >= 12, `Befallen 4 holds ${String(befallen)} of 16 levels in 10-26`)
+  assert.ok(bands.some((b) => b.from === 26 && b.to === 46 && b.zone === 'Kedge Keep'))
+  for (let d = 47; d <= 50; d++) assert.equal(baseZoneName(at(d)), 'The Plane of Hate', `ding ${String(d)}`)
+})

@@ -4369,3 +4369,28 @@ test that failed before the fix.
     live. Not on by default (owner: "they don't have to enable them").
   - Tests `tests/overviewFactionsAndPins.test.mts`; e2e `stepPinsAndFactions` (Loot pin, Timers pin on All
     zones, Add a Factions widget; the relaunch reads all three back).
+
+## Leveling guide (2026-11-28, branch `leveling-guide`; requirements/leveling-zones.md)
+
+- **Where:** Leveling > Guide (`features/leveling/LevelingTabs.tsx` owns the Stats | Guide state,
+  like `maps/MapsTabs`; `LevelingView` is untouched) and the Maps tab "Leveling guide" (same
+  component, its own scroller). Logic: `src/shared/levelingGuide.ts` (no imports; tests
+  `tests/levelingGuide.test.mts`). UI: `features/leveling/guide/`.
+- **Design law: ranges are labeled by the DING.** A levels row carries the ding; gold and motes rows
+  the level the player was at (range = ding of level + 1); "a-b" holds dings a+1..b; "50" is time at
+  the cap. Never zoneHistory's stated-level series (it files a climb restarted at 11 under its
+  loadout's highest level: the Befallen-at-44 report).
+- **Design law: the developer's route is final rates only** (`src/renderer/src/data/levelingDevRoute.json`,
+  its `about` documents the columns): no character names, no dates per row, no log lines. Regenerate
+  the whole file; never hand-edit rows. Levels are base rate (reincarnation penalty and XP events out).
+- Fixed thresholds (the mockup's defaults, not player-picked yet): a heatmap cell needs 5+ min (and
+  0.5+ levels in Levels); a route level's winner 10+ min and 0.5+ levels; a one-level route band
+  folds unless 15%+ faster than the neighbour zone there; a level with no winner keeps the zone
+  before it (so the last band runs to 50).
+- Major Potential/hr = motes over the gold rows' hours for that zone and range (solo + group).
+- `TOKEN_CRAWL_ZONES` changes at Rulers of Kunark (Dec 8, 2026); so does `LEVEL_CAP` (55).
+- Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`), shared by both
+  placements. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.
+- `MapZoneHistory.tsx` is unmounted but kept (owner has not ruled; requirements/zone-history.md, last row).
+- Next part (not built): the player's own numbers from the log (party bit, per-climb penalty, XP
+  event table, kept-loot pricing, wishlist filter, hide and alias search, merge versions, climbs).

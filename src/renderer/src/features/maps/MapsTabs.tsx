@@ -14,13 +14,19 @@
 // PICKING A ZONE FROM THE ADVICE LIST OPENS THE MAP TAB, because that is what the click means -
 // "show me this zone" - and leaving the reader on the list with the map hidden behind it would
 // make the click look like it did nothing.
+//
+// THE THIRD TAB IS THE LEVELING GUIDE (owner, 2026-11-28: the Maps page "also displays the Guide
+// ... or links to the leveling guide"). It replaced "Your best zones" (MapZoneHistory), which files
+// a restarted climb under its loadout's highest level and so recommended Befallen at 44.
+// MapZoneHistory.tsx is kept, unmounted, until the owner rules on it; shared/zoneHistory.ts still
+// feeds the Leveling Stats range table (zoneExtras).
 
 import { useState, type JSX, type ReactNode } from 'react'
-import { Tab, Tabs } from '@mui/material'
+import { Box, Tab, Tabs } from '@mui/material'
 import MapZoneAdvice from './MapZoneAdvice'
-import MapZoneHistory from './MapZoneHistory'
+import LevelingGuide from '../leveling/guide/LevelingGuide'
 
-type MapsTab = 'map' | 'advice' | 'history'
+type MapsTab = 'map' | 'advice' | 'guide'
 
 export default function MapsTabs({
   onPick,
@@ -43,15 +49,13 @@ export default function MapsTabs({
       >
         <Tab value="map" label="Map" data-testid="maps-tab-map" />
         <Tab value="advice" label="Where to level" data-testid="maps-tab-advice" />
-        <Tab value="history" label="Your best zones" data-testid="maps-tab-history" />
+        <Tab value="guide" label="Leveling guide" data-testid="maps-tab-guide" />
       </Tabs>
-      {tab === 'history' ? (
-        <MapZoneHistory
-          onPick={(zone) => {
-            onPick(zone)
-            setTab('map')
-          }}
-        />
+      {tab === 'guide' ? (
+        // Its own scroller, like the advice list: this view is one viewport tall for the map.
+        <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto' }} data-testid="maps-guide">
+          <LevelingGuide />
+        </Box>
       ) : tab === 'advice' ? (
         <MapZoneAdvice
           onPick={(zone) => {

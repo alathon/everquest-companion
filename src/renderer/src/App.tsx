@@ -27,7 +27,7 @@ import { useAppRouting, usePrefsRouting, type AppRouting, type PrefsRouting } fr
 import { useBackFallback } from './appBack'
 import PoskyView from './features/posky/PoskyView'
 import LootView from './features/loot/LootView'
-import LevelingView from './features/leveling/LevelingView'
+import LevelingTabs from './features/leveling/LevelingTabs'
 import { SkillsTab } from './features/skills/SkillsView'
 import { AaTab } from './features/aa/AaView'
 import { TradeskillsTab } from './features/tradeskills/TradeskillsView'
@@ -136,7 +136,7 @@ function PlainView({
       {/* Leveling stays MOUNTED across a deep link like Loot and Mobs: the level a toast asked
           for arrives through the nonce, not through a remount. */}
       {view === 'leveling' && (
-        <LevelingView
+        <LevelingTabs
           key={viewKey}
           focusLevel={routing.levelFocus}
           focusNonce={routing.levelNonce}
