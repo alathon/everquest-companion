@@ -9,7 +9,7 @@ import type { HailRow } from './hails'
 import type { KillMap } from './kills'
 import { mobKey } from './planner/itemSupply'
 import type { ConsiderRow, TurnInEvent } from './types'
-import { ZONE_LOOT_SECTIONS, type ZoneLootConfig, type ZoneLootMob, type ZoneLootPack, type ZoneLootSection, type ZoneLootSort } from './zoneLoot'
+import { ZONE_LOOT_SECTIONS, type ZoneLootConfig, type ZoneLootListId, type ZoneLootMob, type ZoneLootPack, type ZoneLootSort } from './zoneLoot'
 
 /** How long a hidden mob the log just named stays shown (owner: "for 10 s with a countdown"). */
 export const REVEAL_MS = 10_000
@@ -20,7 +20,7 @@ export interface ZoneLootReveal {
   until: number
 }
 
-export type HiddenReason = 'hidden' | 'out of era' | 'raid only' | 'hide trash' | 'filter'
+export type HiddenReason = 'hidden' | 'out of era' | 'raid only' | 'trash off' | 'filter'
 
 /** The filter matches a mob's name or any of its drops' names. Blank matches all. */
 export function matchesFilter(m: ZoneLootMob, q: string): boolean {
@@ -40,7 +40,7 @@ export function hiddenReason(m: ZoneLootMob, cfg: ZoneLootConfig, q: string): Hi
   if (cfg.hidden.includes(m.key)) return 'hidden'
   if (!cfg.showOoe && m.outOfEra) return 'out of era'
   if (cfg.raidOnly && m.section !== 'raid') return 'raid only'
-  if (cfg.hideTrash && m.section === 'trash') return 'hide trash'
+  if (!cfg.showTrash && m.section === 'trash') return 'trash off'
   if (!matchesFilter(m, q)) return 'filter'
   return null
 }
@@ -69,10 +69,11 @@ export function liveReveal(reveal: ZoneLootReveal | null, now: number): ZoneLoot
 }
 
 export interface ZoneLootView {
-  sections: { id: ZoneLootSection; rows: ZoneLootMob[] }[]
+  /** The four sections in order, or with Categories off the one flat list `all`; an empty one is left out. */
+  sections: { id: ZoneLootListId; rows: ZoneLootMob[] }[]
   /** The Hidden list, at the very bottom. */
   hidden: ZoneLootMob[]
-  /** Rows shown across the four sections. */
+  /** Rows shown across the sections (or in the flat list). */
   shown: number
   /** How many of the zone's mobs are out of era (the chip's count). */
   outOfEra: number
@@ -151,22 +152,38 @@ export interface ZoneLootLive {
   seen?: ReadonlyMap<string, number>
 }
 
-/** The sections and the Hidden list after the chips, the filter, the pins and a running reveal, each in the config's sort. */
+/**
+ * The sections and the Hidden list after the chips, the filter, the pins and a running reveal, each
+ * in the config's sort. CATEGORIES OFF (owner, 2026-11-28: "if they don't want, it will just lump it
+ * all together in a single category"): the same rows as one list `all` in the same sort, so a
+ * section no longer groups them; each row keeps its kind as a tag (`flatTag`). A mob on the Hidden
+ * list stays out of the flat list too: the Hidden fold at the bottom stays.
+ */
 export function zoneLootView(pack: ZoneLootPack, cfg: ZoneLootConfig, q: string, live: ZoneLootLive = { reveal: null }): ZoneLootView {
   const { reveal, seen = new Map<string, number>() } = live
   const revealed = (m: ZoneLootMob): boolean => reveal?.key === m.key
-  const shows = (m: ZoneLootMob): boolean => cfg.pins.includes(m.key) || revealed(m) || hiddenReason(m, cfg, q) === null
+  const shows = (m: ZoneLootMob): boolean => (!cfg.hidden.includes(m.key) || revealed(m)) && (cfg.pins.includes(m.key) || revealed(m) || hiddenReason(m, cfg, q) === null)
   const sorted = sortZoneMobs(pack.mobs, cfg.sort, cfg.levelAsc, seen)
-  const sections = ZONE_LOOT_SECTIONS.map((id) => ({
-    id,
-    rows: sorted.filter((m) => m.section === id && (!cfg.hidden.includes(m.key) || revealed(m)) && shows(m))
-  })).filter((s) => s.rows.length > 0)
+  const lists: ZoneLootListId[] = cfg.categories ? [...ZONE_LOOT_SECTIONS] : ['all']
+  const sections = lists
+    .map((id) => ({ id, rows: sorted.filter((m) => (id === 'all' || m.section === id) && shows(m)) }))
+    .filter((s) => s.rows.length > 0)
   return {
     sections,
     hidden: sorted.filter((m) => cfg.hidden.includes(m.key) && !revealed(m)),
     shown: sections.reduce((n, s) => n + s.rows.length, 0),
     outOfEra: pack.mobs.filter((m) => m.outOfEra).length
   }
+}
+
+/**
+ * The kind a row carries as a small tag in the flat list, where no section header says it (owner,
+ * 2026-11-28: rows keep their tags, "rare, PH, raid can show as a small tag"). Trash carries none.
+ */
+export function flatTag(m: ZoneLootMob): 'raid' | 'rare' | 'PH' | null {
+  if (m.section === 'raid') return 'raid'
+  if (m.section === 'rare') return 'rare'
+  return m.section === 'ph' ? 'PH' : null
 }
 
 /** The mob a log line names: its key or one of its other names. */

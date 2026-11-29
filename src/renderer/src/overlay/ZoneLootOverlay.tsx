@@ -2,7 +2,8 @@
 // "and then, build it", the mockup's revision 7; docs/community/requirements/zone-loot-overlay.md).
 //
 // Sections Raid, Rare / Named, Placeholders and Trash, each foldable, then Hidden at the bottom
-// (folded, counted), each in the player's sort (Name, Level, Last killed). Current era only until
+// (folded, counted), each in the player's sort (Name, Level, Interaction); with Categories off one
+// flat list in that sort, each row tagged with its kind, Hidden still apart. Current era only until
 // the Out of era chip. A /con lights its mob's row in its con colour, a kill tags its row and
 // lights it briefly; neither scrolls, opens or moves anything (owner, 2026-11-28). A mob hidden by
 // a filter or the Hidden list shows for 10 s with a countdown, in its own section. Watch is the Timers tab's own watch list, so the clock runs in the Respawn
@@ -24,7 +25,7 @@ import { zoneShortName } from '@shared/zones'
 import { normalizeZoneLootConfig, toggleHidden, toggleKey, type ZoneLootConfig, type ZoneLootFold, type ZoneLootMob, type ZoneLootPack } from '@shared/zoneLoot'
 import { lootCounts } from '@shared/zoneLootStats'
 import { ringRareCons, withRareSpawns } from '@shared/zoneLootRare'
-import { filterHitsDrop, interactionMap, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
+import { filterHitsDrop, flatTag, interactionMap, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
 import { mapFromLoc } from '../features/maps/mapGeometry'
@@ -55,15 +56,15 @@ const NO_HAILS: HailsSnap = []
 
 const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eqOverlay.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
 
-/** The one short tag a title row carries: a reveal's countdown, a kill, PH, then the respawn. */
-function rowTag(m: ZoneLootMob, list: ZoneLootList, now: number, revealed: boolean): RowTag {
+/** The one short tag a title row carries: a reveal's countdown, a kill, PH, then the respawn. In the flat list PH is the row's kind tag instead. */
+function rowTag(m: ZoneLootMob, list: ZoneLootList, now: number, { revealed, flat }: { revealed: boolean; flat: boolean }): RowTag {
   if (revealed) return { text: `${String(revealLeft(list.reveal, now))}s`, tone: 'reveal' }
   const killed = list.killedAt[m.key]
   if (killed !== undefined) {
     const t = slainTag(m, killed, now)
     return { text: t.text, tone: t.back ? 'back' : 'slain' }
   }
-  if (m.section === 'ph') return { text: 'PH', tone: 'ph' }
+  if (m.section === 'ph' && !flat) return { text: 'PH', tone: 'ph' }
   if (m.respawnSec !== undefined) return { text: shortRespawn(m.respawnSec), tone: 'plain' }
   if (m.section === 'rare' && m.loc?.pct !== undefined && m.loc.pct < 100) return { text: `${String(m.loc.pct)}%`, tone: 'plain' }
   return null
@@ -185,7 +186,8 @@ function rowState(m: ZoneLootMob, inHidden: boolean, env: RowEnv): MobRowState {
     inHidden,
     pinned: cfg.pins.includes(m.key),
     watched,
-    tag: rowTag(m, list, now, revealed),
+    tag: rowTag(m, list, now, { revealed, flat: !cfg.categories }),
+    kind: cfg.categories ? null : flatTag(m),
     levelColor: levelConColor(env.myLevel, m.hi),
     meta: metaLine(m, killCount(live.kills.mobs, m), spotOf(m)),
     onCopy: m.loc ? () => copyWaypoint(m, env) : null,

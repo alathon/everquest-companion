@@ -12,14 +12,20 @@ import type { MobLoc, OverlayConfig, OverlayKind } from './types'
 /** The four sections a zone's mobs fall in, in screen order. Hidden is drawn after them. */
 export const ZONE_LOOT_SECTIONS = ['raid', 'rare', 'ph', 'trash'] as const
 export type ZoneLootSection = (typeof ZONE_LOOT_SECTIONS)[number]
-/** A section header the player can fold: the four, and the Hidden list at the bottom. */
-export type ZoneLootFold = ZoneLootSection | 'hidden'
+/**
+ * A list the overlay draws under a header: the four sections, or, with Categories off, the one flat
+ * list `all` (owner, 2026-11-28: "it will just lump it all together in a single category").
+ */
+export type ZoneLootListId = ZoneLootSection | 'all'
+/** A header the player can fold: the four sections, the flat list, and the Hidden list at the bottom. */
+export type ZoneLootFold = ZoneLootListId | 'hidden'
 
 export const ZONE_LOOT_SECTION_LABEL: Readonly<Record<ZoneLootFold, string>> = {
   raid: 'Raid',
   rare: 'Rare / Named',
   ph: 'Placeholders',
   trash: 'Trash',
+  all: 'All mobs',
   hidden: 'Hidden'
 }
 
@@ -95,11 +101,14 @@ export interface ZoneLootConfig {
   /** Folded section headers. Hidden starts folded. */
   closed: ZoneLootFold[]
   raidOnly: boolean
-  hideTrash: boolean
+  /** Trash mobs shown (the pill's Trash, pressed = shown). Replaced `hideTrash`, its inverse, on 2026-11-28: `migrateZoneLootBlob`. */
+  showTrash: boolean
   showOoe: boolean
   showDrops: boolean
   rareOnly: boolean
   stats: boolean
+  /** The mobs in their sections (on), or one flat list in the chosen sort (off). Hidden stays its own fold either way. */
+  categories: boolean
   /** The worst tier the stats show: 0 = S only .. 5 = down to F. */
   tierMax: number
   /** The order inside each section; the section order never changes. */
@@ -113,12 +122,15 @@ export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
   pins: [],
   closed: ['hidden'],
   raidOnly: false,
-  hideTrash: false,
+  // Trash shown: what `hideTrash: false` meant before the pill.
+  showTrash: true,
   showOoe: false,
   showDrops: true,
   rareOnly: false,
   // On, as the approved mockup opens.
   stats: true,
+  // The sections, as the overlay opened before the toggle.
+  categories: true,
   tierMax: 1,
   // Level, highest first: the order the overlay had before the sort choice.
   sort: 'level',
@@ -133,11 +145,33 @@ function keyList(raw: unknown): string[] {
   return out.slice(0, 500)
 }
 
-const FOLDS: readonly ZoneLootFold[] = [...ZONE_LOOT_SECTIONS, 'hidden']
+const FOLDS: readonly ZoneLootFold[] = [...ZONE_LOOT_SECTIONS, 'all', 'hidden']
 
-/** A stored blob, read back as a config: an unknown or missing field takes the default. */
+/**
+ * THE CONFIG MIGRATION (owner, 2026-11-28: the chips became one pill, `[ Raid | Rare | Trash | Drops
+ * | Categories | Stats ]`). Two changes to the stored blob, both made here so nobody's setting flips:
+ *
+ *   - `hideTrash` became `showTrash`, its inverse (the Trash segment pressed = trash shown). A stored
+ *     `hideTrash: true` reads as `showTrash: false`, `false` as `true`; a blob that already has
+ *     `showTrash` keeps it, and `hideTrash` is dropped either way.
+ *   - `categories` is new: absent reads as on, the sections the overlay always had.
+ *
+ * NO STORE SCHEMA STEP. The overlay's blob is per kind and re-normalized on every read (the overlay)
+ * and every write (main's `applyZoneLootKnobs`), so the first write after an upgrade stores the new
+ * shape; the retired `topN` is retired the same way (store.ts `getOverlayConfig`). Keep the
+ * `hideTrash` read: a store that was never written since still carries it.
+ */
+export function migrateZoneLootBlob(o: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...o }
+  if (typeof out.showTrash !== 'boolean' && typeof o.hideTrash === 'boolean') out.showTrash = !o.hideTrash
+  delete out.hideTrash
+  if (typeof out.categories !== 'boolean') out.categories = DEFAULT_ZONE_LOOT_CONFIG.categories
+  return out
+}
+
+/** A stored blob, read back as a config: an unknown or missing field takes the default, an old shape is migrated first. */
 export function normalizeZoneLootConfig(raw: unknown): ZoneLootConfig {
-  const o = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const o = migrateZoneLootBlob(typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {})
   const d = DEFAULT_ZONE_LOOT_CONFIG
   const flag = (k: keyof ZoneLootConfig, def: boolean): boolean => (typeof o[k] === 'boolean' ? o[k] : def)
   const tier = typeof o.tierMax === 'number' && Number.isFinite(o.tierMax) ? Math.round(o.tierMax) : d.tierMax
@@ -146,11 +180,12 @@ export function normalizeZoneLootConfig(raw: unknown): ZoneLootConfig {
     pins: keyList(o.pins),
     closed: Array.isArray(o.closed) ? FOLDS.filter((f) => (o.closed as unknown[]).includes(f)) : [...d.closed],
     raidOnly: flag('raidOnly', d.raidOnly),
-    hideTrash: flag('hideTrash', d.hideTrash),
+    showTrash: flag('showTrash', d.showTrash),
     showOoe: flag('showOoe', d.showOoe),
     showDrops: flag('showDrops', d.showDrops),
     rareOnly: flag('rareOnly', d.rareOnly),
     stats: flag('stats', d.stats),
+    categories: flag('categories', d.categories),
     tierMax: Math.max(0, Math.min(ZONE_LOOT_TIERS.length - 1, tier)),
     sort: ZONE_LOOT_SORTS.find((v) => v === o.sort) ?? d.sort,
     levelAsc: flag('levelAsc', d.levelAsc)

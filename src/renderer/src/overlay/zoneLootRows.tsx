@@ -2,7 +2,8 @@
 // row indented under it, its drops indented further. A mob's title row is its name, one short tag,
 // its level in its con colour, then eye, pin, map marker and clock. Open, it says one quiet line and
 // lists its drops: name, slot word, "rare" (when Rare only is off), stats (when Stats is on), the
-// times you looted it, and the heart. MUI-free.
+// times you looted it, and the heart. With Categories off the rows stand in one flat list, and a
+// raid, rare or placeholder row carries its kind as a small tag (owner, 2026-11-28). MUI-free.
 
 import type { JSX } from 'react'
 import { CON_COLOR_HEX, type ConColor } from '@shared/conColor'
@@ -13,7 +14,9 @@ import { ICONS, IconSlot, RowIcon } from './zoneLootIcons'
 const TEXT = '#f2f2f2'
 const DIM = 'rgba(255,255,255,0.55)'
 const FAINT = 'rgba(255,255,255,0.38)'
-const SECTION_TONE: Readonly<Record<ZoneLootFold, string>> = { raid: '#e8b45f', rare: '#c3aef5', ph: '#8ec5ff', trash: FAINT, hidden: FAINT }
+const SECTION_TONE: Readonly<Record<ZoneLootFold, string>> = { raid: '#e8b45f', rare: '#c3aef5', ph: '#8ec5ff', trash: FAINT, all: DIM, hidden: FAINT }
+const KIND_TONE = { raid: SECTION_TONE.raid, rare: SECTION_TONE.rare, PH: SECTION_TONE.ph } as const
+const KIND_ARIA = { raid: 'raid target', rare: 'rare or named', PH: 'placeholder' } as const
 const NAME_TONE: Readonly<Record<string, string>> = { raid: '#e8b45f', rare: '#e3dafb', ph: '#cfe4ff', trash: DIM }
 const TIER_TONE: Readonly<Record<string, string>> = { S: '#ff7a7a', A: '#ffb36b', B: '#f2d14b', C: '#7fd18b', D: '#8ec5ff', F: '#9aa0a6' }
 const TAG_TONE = { plain: FAINT, ph: '#8ec5ff', slain: '#ffb38a', back: '#e8b45f', reveal: '#f2d14b' } as const
@@ -42,6 +45,8 @@ export interface MobRowState {
   pinned: boolean
   watched: boolean
   tag: RowTag
+  /** The row's kind as a small tag, in the flat list only (`flatTag`); null under the sections. */
+  kind: 'raid' | 'rare' | 'PH' | null
   levelColor: ConColor | null
   meta: string
   /** The waypoint copy, or null for a mob with no spawn spot. */
@@ -228,6 +233,32 @@ function Icons({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
   )
 }
 
+/**
+ * The row's kind words: in the flat list a small box (raid, rare or PH, in its section's colour);
+ * a mob a /con called "a rare creature" says "rare" once, in the box when the flat list draws one.
+ */
+function KindTags({ kind, rareSpawn }: { kind: MobRowState['kind']; rareSpawn: boolean }): JSX.Element {
+  const rareAria = 'rare: your /con called it a rare creature'
+  return (
+    <>
+      {kind !== null && (
+        <span
+          data-testid="zone-loot-kind"
+          aria-label={rareSpawn && kind === 'rare' ? rareAria : KIND_ARIA[kind]}
+          style={{ fontSize: '0.74em', lineHeight: 1.2, padding: '0 3px', borderRadius: 3, border: `1px solid ${KIND_TONE[kind]}73`, color: KIND_TONE[kind], whiteSpace: 'nowrap', flexShrink: 0 }}
+        >
+          {kind}
+        </span>
+      )}
+      {rareSpawn && kind !== 'rare' && (
+        <span data-testid="zone-loot-rare" aria-label={rareAria} style={{ fontSize: '0.8em', color: SECTION_TONE.rare, whiteSpace: 'nowrap', flexShrink: 0 }}>
+          rare
+        </span>
+      )}
+    </>
+  )
+}
+
 function TitleRow({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
   const tagBold = s.tag?.tone === 'ph' || s.tag?.tone === 'back'
   return (
@@ -248,11 +279,7 @@ function TitleRow({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
       <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: s.inHidden ? FAINT : NAME_TONE[m.section], fontWeight: m.section === 'raid' ? 600 : 400 }}>
         {m.name}
       </span>
-      {m.rareSpawn === true && (
-        <span data-testid="zone-loot-rare" aria-label="rare: your /con called it a rare creature" style={{ fontSize: '0.8em', color: SECTION_TONE.rare, whiteSpace: 'nowrap', flexShrink: 0 }}>
-          rare
-        </span>
-      )}
+      <KindTags kind={s.kind} rareSpawn={m.rareSpawn === true} />
       {s.tag && (
         <span data-testid="zone-loot-tag" style={{ fontSize: '0.8em', color: TAG_TONE[s.tag.tone], whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: tagBold ? 600 : 400 }}>
           {s.tag.text}
