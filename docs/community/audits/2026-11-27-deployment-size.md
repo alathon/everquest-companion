@@ -46,7 +46,9 @@ Dev tools (eslint, typescript, vite, electron-builder, playwright) ship 0 MB.
 - `electronLanguages: [en-US]`: -48.3 MB disk, ~-7.5 MB download. App never reads the locale; spellcheck off.
 - `compression: maximum`: whole build 7z 140.9 -> 131.5 MB (`-mx=9 -md=64m`), same pack time.
 - Updater cache keeps `installer.exe` AND `pending/<installer>` of the installed version: 2 x 149 MB per
-  player (measured on the owner's PC). Clearing `pending` once installed is updater code: owner's call.
+  player (measured on the owner's PC). DONE 2026-11-29 (owner: "only if the install was successful"):
+  `src/main/updateCacheCleanup.ts` removes `pending` at launch when the staged build is the running
+  version or older; `installer.exe` (the next differential download's base) stays.
 - phonemizer ships `dist/phonemizer.js` beside the `.cjs` the CJS bundle requires: -1.3 MB.
   `tesseract.js/docs`: -0.4 MB.
 - Engine has no `[profile.release]` (no LTO, default codegen-units); not measured.
