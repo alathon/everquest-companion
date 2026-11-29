@@ -600,8 +600,9 @@ where one exists.
   like the folds: no IPC, no store field, no hydration-gate entry, not in the settings export. An
   absent key is the default, so the defaults are what every install without a pick draws.
 - The Preferences card is `navMenuItem(SIZE_WORDS)` in `appearanceSection`, a factory call on
-  purpose: `tests/uiScale.test.mts` counts the section's inline object literals (2) and pins the
-  call beside them. An inline third item fails that count.
+  purpose: `tests/uiScale.test.mts` counts the section's inline object literals (1 since
+  2026-11-28, when the overlays card became the named `overlaysAppearanceItem` for the sidebar's
+  Overlays page) and pins the two named items beside them. An inline second item fails that count.
 - `PrefStepper` has a third kind, `spacing` ("Shorter rows for" / "Taller rows for");
   `tests/overlayIndependent.test.mts` pins the other four names.
 - The window zoom (In-app text size) multiplies these px values; at 90% with 28px rows a row is
@@ -1726,6 +1727,39 @@ Branch `overlay-groups`.
   keywords hold every row's overlay name.
 - Headers do not fold (a dropdown that hides toggles was not asked for); their text style is the
   rail's `GROUP_HEADING_TEXT_SX`.
+- Since 2026-11-28 (branch `overlays-sidebar`) there is a third surface, the sidebar's Overlays page
+  (next section). Rows sit 12px in from their header (`GROUP_ROW_SX`, `pl: '28px'` = the 16px
+  gutter + 12px; owner: "as usual, indent under categories please a little"); headers and the
+  action rows keep the plain gutter.
+
+## Sidebar Overlays page (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen
+
+Branch `overlays-sidebar`.
+
+- View `overlays` (appViews.ts: union, `VIEW_LABELS` "Overlays", `KNOWN_VIEWS`), nav row in
+  Config between Macros and Timers with `PictureInPictureAltIcon` (the title bar's Overlay button
+  icon), testid `nav-overlays`. App draws it ABOVE the no-characters gate, like Preferences: it is
+  settings, and a machine with no log can still turn overlays off.
+- Page: `features/overlays/OverlaysView.tsx`, three `PrefSectionBlock`s inside one `PrefsGate`:
+  "On and off" (the shared rows plus `overlayActionItems`, testid prefix `overlays-page-list`),
+  "Appearance" (`overlaysAppearanceItem`, exported from `TextSizeSetting.tsx` and listed by
+  `appearanceSection`), "Behaviour" (`overlaysSection()` from `PreferencesView.tsx` minus
+  `overlayListItem`). A card added to Preferences > Overlays appears on the page by itself. A link
+  opens Preferences > Combat (meter scope, pet layout).
+- Why embed, not a settings link per row: the overlays' settings are not per row. Per-overlay size
+  and transparency are ONE card with a row per window, the rest apply to all overlays; a link per
+  row would send every row to the same two cards. Embedding draws the Preferences cards themselves
+  (one store, one warm snapshot), so nothing is duplicated.
+- The action rows (tray mirror, Bring overlays to front, Reset all) moved from `TitleBar.tsx` to
+  `overlayActionItems` in `OverlayToggleList.tsx`; the menu keeps `overlay-menu-close-to-tray`,
+  `-raise`, `-reset`. `useCloseToTrayMirror` is called by the PARENT (the menu button, the page),
+  never inside a row, so the read lands before a menu that mounts rows on open is opened.
+- Pins: `tests/overlaysPage.test.mts`; wiring `tests/e2e/overlays-page.e2e.mts` (nav row opens it,
+  a row opens and closes a real XP window, the embedded blocks mount, the indent in a real layout,
+  the title bar menu's rows, the Combat link).
+- OPEN: the new row makes `text-size.e2e.mts` "the open menu fits the default window" red (drawer
+  820, menu 844, 2026-11-28). The Sidebar groups TRAP below: lower the default row height or
+  shorten a row. Waits on the owner (the default look of the menu).
 
 ## Damage meters: whose scope, and what a row's DPS divides by (2026-11-17)
 
