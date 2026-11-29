@@ -73,6 +73,7 @@ const ALL_KINDS = [
   'gaps',
   'swing',
   'statLine',
+  'zoneLoot',
   'toast',
   'alertBanner',
   'conCard'

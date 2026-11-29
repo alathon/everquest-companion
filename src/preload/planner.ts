@@ -93,6 +93,12 @@ export const plannerApi = {
    *  item key, the two kinds, the closed socket allowlist — and silently drops what does not fit.
    *  Whole-document, because the list and the two facts about it must move together. */
   setWishlist: (list: WishList): Promise<void> => ipcRenderer.invoke(IPC.wishlistSet, list),
+  /** The wish list changed in another window (the Zone & loot overlay's heart). */
+  onWishlistChanged: (cb: () => void): (() => void) => {
+    const listener = (): void => cb()
+    ipcRenderer.on(IPC.onWishlistChanged, listener)
+    return () => ipcRenderer.removeListener(IPC.onWishlistChanged, listener)
+  },
 
   /** The Bazaar watchlist (shared/bazaarWatch.ts), app-wide; the set returns what was stored. */
   getBazaarWatch: (): Promise<BazaarWatchlist> => ipcRenderer.invoke(IPC.bazaarWatchGet),

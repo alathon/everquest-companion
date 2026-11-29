@@ -200,6 +200,7 @@ export function overlayDefaultSize(kind: OverlayKind, workArea?: Bounds): Size {
   if (kind === 'conCard') return { ...CON_CARD_SIZE }
   if (kind === 'swing') return { ...SWING_SIZE }
   if (kind === 'statLine') return { ...STAT_LINE_SIZE }
+  if (kind === 'zoneLoot') return workArea ? zoneLootSize(workArea) : { ...ZONE_LOOT_SIZE }
   return workArea ? meterSize(workArea) : { ...DEFAULT_SIZE }
 }
 
@@ -309,6 +310,25 @@ function statLineBounds(workArea: Bounds): Bounds {
   }
 }
 
+/** The Zone & loot list (owner, 2026-11-28): a tall narrow list, the mockup's 330x560. */
+const ZONE_LOOT_SIZE: Size = { width: 330, height: 560 }
+
+/** Its size on a work area: never taller than half the screen, so it clears the meter stack below it. */
+function zoneLootSize(workArea: Bounds): Size {
+  return { width: ZONE_LOOT_SIZE.width, height: Math.max(220, Math.min(ZONE_LOOT_SIZE.height, Math.floor(workArea.height / 2) - MARGIN)) }
+}
+
+/** Its first-open placement: top-right, above the meter stack that docks bottom-right. */
+function zoneLootBounds(workArea: Bounds): Bounds {
+  const size = zoneLootSize(workArea)
+  const x = workArea.x + workArea.width - size.width - MARGIN
+  return {
+    ...size,
+    x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width)),
+    y: Math.max(workArea.y, Math.min(workArea.y + MARGIN, workArea.y + workArea.height - size.height))
+  }
+}
+
 /** The swing timer's first-open placement: bottom-LEFT, clear of the meter stack, which docks
  *  bottom-right and wraps leftward. */
 function swingBounds(workArea: Bounds): Bounds {
@@ -373,8 +393,8 @@ export function opaqueStripRests(kind: OverlayKind, builtOpaque: boolean | undef
  * would shift every meter's reserved slot out from under a user who has never opened it.
  */
 // The swing timer is left out too: a one-bar window opens at its own spot (`swingBounds`).
-// So is the stat line (statLineBounds).
-export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter((k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine')
+// So is the stat line (statLineBounds), and the Zone & loot list (zoneLootBounds).
+export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter((k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine' && k !== 'zoneLoot')
 
 // ============================================================================================
 // JOS-406 — A STRIP'S WINDOW IS ITS CARD, SO THE WINDOW SCALES WITH THE TEXT.
@@ -542,6 +562,7 @@ export function defaultOverlayBounds(kind: OverlayKind, workArea: Bounds): Bound
   if (kind === 'conCard') return conCardBounds(workArea)
   if (kind === 'swing') return swingBounds(workArea)
   if (kind === 'statLine') return statLineBounds(workArea)
+  if (kind === 'zoneLoot') return zoneLootBounds(workArea)
   const size = overlayDefaultSize(kind, workArea)
   // No strip holds a slot in the meter stack, so none consumes an index (METER_KINDS).
   const idx = Math.max(0, METER_KINDS.indexOf(kind))
@@ -589,5 +610,6 @@ export const OVERLAY_TITLE: Partial<Record<OverlayKind, string>> = {
   skyQuests: 'Sky Quest Overlay',
   gaps: 'Wiki Gaps Overlay',
   swing: 'Swing Timer Overlay',
-  statLine: 'Stat Line Overlay'
+  statLine: 'Stat Line Overlay',
+  zoneLoot: 'Zone and Loot Overlay'
 }

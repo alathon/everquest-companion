@@ -1249,6 +1249,20 @@ export const IPC = {
   // renderer(main app) -> main, FIRE-AND-FORGET: the player closed that notice. No payload.
   settingsRecoverySeen: 'settingsRecovery:seen',
 
+  // ---- the Zone & loot overlay (owner, 2026-11-28; src/main/ipc/zoneLoot.ts) ----
+  // overlay -> main: one zone's mobs, sections and drops (shared/zoneLoot.ts ZoneLootPack), local
+  // data only. Payload: (zone: string).
+  zoneLootPack: 'zoneLoot:pack',
+  // overlay -> main: the active character's wish list as item keys. No payload. string[].
+  zoneLootWishKeys: 'zoneLoot:wishKeys',
+  // overlay -> main: put an item on the active character's wish list or take it off; resolves to
+  // the keys after. Payload: (name: string).
+  zoneLootWishToggle: 'zoneLoot:wishToggle',
+  // main -> every window: the active character's wish list changed outside that window. No payload.
+  onWishlistChanged: 'wishlist:changed',
+  // main -> the Zone & loot overlay: its interact hotkey was pressed. No payload.
+  onZoneLootInteract: 'zoneLoot:interact',
+
   // ---- error harness (renderer -> main, fire-and-forget) ----
   // window.onerror / onunhandledrejection / React ErrorBoundary report here so
   // renderer crashes land in errors.log + dev stdout and never leave a blank window.

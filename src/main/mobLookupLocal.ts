@@ -62,6 +62,11 @@ export function localMobEntry(name: string): MobEntry | null {
   return mobByName().get(mobKey(name)) ?? null
 }
 
+/** The whole committed catalog (the Zone & loot overlay's zone join, main/zoneLootPack.ts). */
+export function mobCatalog(): readonly MobEntry[] {
+  return mobData.mobs ?? []
+}
+
 /** How many mobs the committed catalog holds (diagnostic / startup log). */
 export const MOB_CATALOG_SIZE = mobData.mobs?.length ?? 0
 

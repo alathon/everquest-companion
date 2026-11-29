@@ -154,6 +154,13 @@ function watch(): void {
     emit({ list: EMPTY_WISHLIST, ready: false })
     load()
   })
+  // The Zone & loot overlay's heart wrote the list (main/ipc/zoneLoot.ts): read it again.
+  window.eq.onWishlistChanged(() => {
+    const mine = generation
+    void window.eq.getWishlist().then((loaded) => {
+      if (mine === generation) emit({ list: loaded, ready: true })
+    })
+  })
 }
 
 function subscribe(listener: () => void): () => void {

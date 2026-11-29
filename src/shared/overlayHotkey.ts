@@ -1,5 +1,6 @@
 // overlayHotkey.ts — the app's system-wide keys: "Bring overlays back" (overlay polish; owner,
-// 2026-10-29) and "Cursor overlay on/off" (owner, 2026-11-27). One owner per action, one store key
+// 2026-10-29), "Cursor overlay on/off" (owner, 2026-11-27) and the Zone & loot overlay's interact
+// mode (owner, 2026-11-28). One owner per action, one store key
 // per action (main/hotkeys.ts), and no two actions on one key.
 // A registered system-wide key (Electron globalShortcut, Windows RegisterHotKey), never a keyboard
 // hook. Off until the player sets one, so no default takes a key from the game; Ctrl, Alt or Win is
@@ -7,13 +8,14 @@
 // screenshot-capture hotkey used (2026-10-21).
 
 /** The things a hotkey can do. The order is the Hotkeys section's row order. */
-export const HOTKEY_ACTIONS = ['recover', 'cursorToggle'] as const
+export const HOTKEY_ACTIONS = ['recover', 'cursorToggle', 'zoneInteract'] as const
 export type HotkeyAction = (typeof HOTKEY_ACTIONS)[number]
 
 /** Each action's name, as the Hotkeys rows and a clash refusal say it. */
 export const HOTKEY_LABELS: Readonly<Record<HotkeyAction, string>> = {
   recover: 'Bring overlays back',
-  cursorToggle: 'Cursor overlay on/off'
+  cursorToggle: 'Cursor overlay on/off',
+  zoneInteract: 'Zone & loot overlay: interact'
 }
 
 export function isHotkeyAction(v: unknown): v is HotkeyAction {
