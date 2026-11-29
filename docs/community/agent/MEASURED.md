@@ -831,3 +831,40 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - 4 Capt. Orlin's Spiced Ale to Palatos Kynarn is one hand-in: +5 Craftkeepers, +5 High Council of Erudin, -1 Heretics; High Guard of Erudin was already at max (the wiki states +5). At 52 copper an ale, 2 gold 8 copper a hand-in.
 - A stack counts: one trade of 100 ales printed 25 replies. 1,704 ales made 426 hand-ins. Craftkeepers reached max at 17:20:22 and High Council at 17:21:46, nearly all of it in about 8 minutes; 1,804 ales bought for about 94 platinum.
 - The game prints no receive line for this quest's items: Beacon Mount, Ak`Anon's Portrait. Only the NPC's words hint at them (`Here is the portrait ...`). The log also never lists what went into a combine, so a Copy page cannot state a recipe's materials from it.
+
+## XP per kill: the reincarnation penalty and event boosts (2026-11-28, the owner's log, Aug 12 to Nov 28)
+
+- **Method: exact value pairs, not medians.** Key a solo `You gain experience! (N%)` line to the
+  `You have slain <mob>!` in the same second, then group by mob name + player level (+ zone). One
+  mob name spans several mob levels, so medians mislead (they gave x1.18 where the pairs give
+  x1.10). Count how often `before / after` lands within 0.0015 of a candidate factor; the true
+  factor gets dozens to hundreds of hits, the others single digits.
+- **Reincarnation: +10% XP needed per reincarnation, counted for the whole character.** After
+  reincarnation 1 (2026-11-12): x1.10, 126 exact pairs (next factor 7). After reincarnation 3,
+  with the event boost below divided out: x1.30, 141 exact pairs (next 9). Not +10% per race and
+  class: that would be +40% per reincarnation. Reincarnation 2 is not measurable (3 solo kills
+  with a percent; that climb was grouped). The rule's other halves (base rate for a race and
+  classes never reincarnated, the cap at +300%, AAs exempt) are the FAQ's, not measured.
+- **The four climbs of Nov 25 to 27 paid one rate** (66 to 72 exact pairs at x1.00 between each
+  pair of them), so no loadout swap that week reached base rate.
+- **`(with a bonus)` marks an XP event:** `You gain experience (with a bonus)! (N%)` appears only
+  on 2026-09-03..07 and from the evening of 2026-11-25. Sep 3-7 was +25% (86 exact pairs against
+  no-bonus kills); Nov 25-28 +10% (99), matching the announced "10% XP boost" for Nov 26-30. A
+  rate compared across climbs must divide both out (event boost, then reincarnation penalty).
+- **Dungeon Crawler's Reincarnation Token in the log:** `You have been assigned the task
+  'Dungeon Crawler's Reincarnation Token'.`, then per eligible crawl two `Your task 'Dungeon
+  Crawler's Reincarnation Token' has been updated.` lines at the completion second, and `You have
+  been given: Dungeon Crawlers Reincarnation Token` (no apostrophe) on the 5th. Holding one prints
+  `You were unable to receive the task for a new Dungeon Crawlers Reincarnation Token because you
+  already have a token.` at each completion. The owner's token (2026-11-19) came from 5 different
+  zones: Old Guk, Permafrost, Nagafen's Lair, Kedge, then Old Paineel. Four New Sebilis
+  Expedition crawls (2026-11-25) logged no update: not eligible. Whether a repeat zone counts is
+  untested (patch notes 11-17: "5 Dungeon Crawls in any of the following zones"; FAQ: "5 of 8").
+  Run time, zone line to completion: Nagafen's 14 min, Permafrost 17, Kedge 20, Old Guk 33,
+  Fear D4 44, Hate 52, Old Paineel 54, Nektropos D4 258.
+- **Leveling rate per zone (method behind the Leveling-zones mockup):** active time = gaps of 10
+  minutes or less between combat lines; each ding's level is split across zones by the XP percent
+  earned in each. The owner's fastest zone per level, at base rate, merged where neighbours share
+  a winner: 1-10 New Sebilis Expedition 4 (Refined), 10-26 Befallen 4 (Refined) (Old Guk 21-23,
+  Mistmoore 2 23-24), 26-46 Kedge Keep, 46-50 Plane of Hate. That is the route the owner reports
+  playing.
