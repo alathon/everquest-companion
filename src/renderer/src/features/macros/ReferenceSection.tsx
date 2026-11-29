@@ -110,7 +110,7 @@ function Aas(): JSX.Element {
       </Stack>
       <Quiet>
         A macro line /alt act followed by the id uses the AA. The game also takes the AA&apos;s name in place of the id. Ids are from the wiki&apos;s
-        AA page, the same text the AA window shows. AAs that share a reuse timer number share one cooldown.
+        AA page; the game&apos;s AA window does not show them. AAs that share a reuse timer number share one cooldown.
       </Quiet>
       {rows.length === 0 && <Quiet testid="macro-ref-aa-none">No activated AA matches.</Quiet>}
       <AaRows

@@ -63,7 +63,7 @@ const RAW_COMMANDS: readonly (Omit<MacroCommand, 'insert'> & { insert?: string }
   { group: 'spells', source: 'guide', command: '/melody', syntax: '/melody <gem> [gem ...]', does: 'Bards: sings the songs in these gems one after another.' },
   { group: 'spells', source: 'guide', command: '/stopsong', syntax: '/stopsong', does: 'Bards: stops the song.' },
   // Skills and AAs
-  { group: 'abilities', source: 'game', command: '/alt act', syntax: '/alt act <Ability Activation ID | name>', does: 'Uses an activated AA by its id or its name. The id is in the AA window\'s description; "Find an AA" in the editor puts it in.', example: '/alt act 47' },
+  { group: 'abilities', source: 'game', command: '/alt act', syntax: '/alt act <Ability Activation ID | name>', does: 'Uses an activated AA by its id or its name. The game\'s AA window does not show the id; "Find an AA" in the editor puts it in.', example: '/alt act 47' },
   { group: 'abilities', source: 'game', command: '/doability', syntax: '/doability <skill name>', does: 'Uses a skill; the first one whose name starts with what you type. Guides also show a number for the Actions window\'s ability buttons.', example: '/doability Kick' },
   { group: 'abilities', source: 'game', command: '/autoskill', syntax: '/autoskill <skill name> <on|off>', does: 'Uses a combat skill by itself whenever it is ready.', example: '/autoskill Kick on' },
   // Pet
@@ -160,7 +160,7 @@ export const MACRO_RULES: readonly MacroRule[] = [
   { text: '/pause N, /command runs the command first, then waits N tenths of a second (10 is about a second). The pause stops near 70 seconds.', example: '/pause 30, /cast 1', source: 'guide' },
   { text: 'A macro does not wait for a spell to finish. Pause for the cast time before the next cast.', example: '/pause 35, /cast 1', source: 'guide' },
   { text: '%t in a line becomes your target\'s name when the line runs.', example: '/gsay Pulling %t, get ready', source: 'guide' },
-  { text: '/alt act takes an AA\'s Activation ID (in its description in the AA window) or its name. The id is shorter.', example: '/alt act 47', source: 'game' },
+  { text: '/alt act takes an AA\'s Activation ID or its name. The id is shorter; the game\'s AA window does not show it, so the app lists it.', example: '/alt act 47', source: 'game' },
   { text: '/memspellslot takes a spell id or its name; /cast takes a gem number or a spell name.', example: '/memspellslot 1, 201', source: 'game' },
   { text: 'A hotbar button remembers a macro\'s slot (page and button), not its name: move a macro and the hotbar fires what lands in the old slot.', source: 'measured' },
   { text: 'Type /help normal in game for every command the game knows.', source: 'game' }

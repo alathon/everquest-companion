@@ -3,7 +3,9 @@
 //
 // The game's own usage text (eqstr_us.txt, read 2026-11-28): "Usage: /alt act <Ability Activation ID
 // | Name>. Activates an AA by ID (found in its description in the AA window) or by name." So the id
-// is not the only way, but it is short and does not break when a name has an odd character.
+// is not the only way, but it is short and does not break when a name has an odd character. The
+// owner, in game (2026-11-28): EQL's AA window does not show the id, whatever that text says, so
+// the wiki's table is where a player finds it.
 
 import { AA_TABLE, type AaSection, type AaTableRow } from '../aaTable.generated'
 import { type LineHint } from './validate'
