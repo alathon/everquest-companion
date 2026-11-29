@@ -1,0 +1,102 @@
+// leveling/guide/GuideFilters.tsx — the player's minimums for the heatmap (owner, 2026-11-28: time
+// in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor) and, over the
+// player's own log, how levels/hr are shown: base rate or as recorded.
+
+import type { JSX } from 'react'
+import { MenuItem, Stack, TextField } from '@mui/material'
+import {
+  LEVEL_RATES,
+  MIN_LEVELS_CHOICES,
+  MIN_MINUTES_CHOICES,
+  type GuidePrefs,
+  type LevelRate
+} from '@shared/levelingGuide'
+
+const RATE_LABEL: Record<LevelRate, string> = {
+  base: 'base rate (reincarnation penalty and XP events removed)',
+  raw: 'as recorded'
+}
+
+function Pick<T extends string | number>(props: {
+  label: string
+  value: T
+  choices: readonly T[]
+  text: (v: T) => string
+  onPick: (v: T) => void
+  testId: string
+  width: number
+}): JSX.Element {
+  return (
+    <TextField
+      select
+      size="small"
+      label={props.label}
+      value={props.value}
+      onChange={(e) => {
+        const v = props.choices.find((c) => String(c) === e.target.value)
+        if (v !== undefined) props.onPick(v)
+      }}
+      sx={{ width: props.width }}
+      slotProps={{ htmlInput: { 'data-testid': props.testId } }}
+    >
+      {props.choices.map((c) => (
+        <MenuItem key={String(c)} value={c}>
+          {props.text(c)}
+        </MenuItem>
+      ))}
+    </TextField>
+  )
+}
+
+export default function GuideFilters({
+  prefs,
+  set,
+  mine
+}: {
+  prefs: GuidePrefs
+  set: (patch: Partial<GuidePrefs>) => void
+  /** the player's own log is shown (the developer's route is already at base rate) */
+  mine: boolean
+}): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <Pick
+        label="Time in zone"
+        value={prefs.minMinutes}
+        choices={MIN_MINUTES_CHOICES}
+        text={(m) => (m === 0 ? 'any' : `${String(m)}+ min`)}
+        onPick={(m) => {
+          set({ minMinutes: m })
+        }}
+        testId="guide-min-minutes"
+        width={130}
+      />
+      {prefs.view === 'levels' && (
+        <Pick
+          label="Levels gained"
+          value={prefs.minLevels}
+          choices={MIN_LEVELS_CHOICES}
+          text={(l) => (l === 0 ? 'any' : `${String(l)}+`)}
+          onPick={(l) => {
+            set({ minLevels: l })
+          }}
+          testId="guide-min-levels"
+          width={130}
+        />
+      )}
+      {mine && prefs.view === 'levels' && (
+        <Pick
+          label="Show levels/hr as"
+          value={prefs.rate}
+          choices={LEVEL_RATES}
+          text={(r) => RATE_LABEL[r]}
+          onPick={(r) => {
+            set({ rate: r })
+          }}
+          testId="guide-rate"
+          width={360}
+        />
+      )}
+    </Stack>
+  )
+}

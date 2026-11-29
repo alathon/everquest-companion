@@ -114,10 +114,15 @@ export function guideColumns(view: GuideView, by: GroupBy): string[] {
 
 // ---- the table ------------------------------------------------------------------------------------
 
-/** A zone needs this much time in a cell to rank (the mockup's default "Time in zone: 5+ min"). */
+/** A zone needs this much time in a cell to rank (default of the player's "Time in zone: 5+ min"). */
 export const MIN_HOURS = 5 / 60
-/** ...and, in Levels, this many levels gained there (the mockup's default "0.5+"). */
+/** ...and, in Levels, this many levels gained there (default of "Levels gained: 0.5+"). */
 export const MIN_LEVELS = 0.5
+/** "any" time still needs this much (18 s): a rate over no time is not a rate. */
+export const ANY_HOURS = 0.005
+/** The player's choices (owner, 2026-11-28: "no fixed 15-minute floor: some zones take less"). */
+export const MIN_MINUTES_CHOICES: readonly number[] = [0, 5, 10, 15]
+export const MIN_LEVELS_CHOICES: readonly number[] = [0, 0.5, 1, 2, 3]
 
 export interface GuideSide {
   amount: number
@@ -148,6 +153,10 @@ export interface GuideOptions {
   by: GroupBy
   /** Gold counts kept loot at a best-faction vendor's price */
   kept: boolean
+  /** a cell's minimum active hours to rank; default MIN_HOURS */
+  minHours?: number
+  /** Levels: a cell's minimum levels gained to rank; default MIN_LEVELS */
+  minLevels?: number
 }
 
 export interface GuideTable {
@@ -196,13 +205,14 @@ function accumulate(data: GuideData, o: GuideOptions): Map<string, Acc> {
   return m
 }
 
-function passes(s: GuideSide, view: GuideView): boolean {
-  return s.hours >= MIN_HOURS && s.amount > 0 && (view !== 'levels' || s.amount >= MIN_LEVELS)
+function passes(s: GuideSide, o: GuideOptions): boolean {
+  const minLevels = o.view === 'levels' ? (o.minLevels ?? MIN_LEVELS) : 0
+  return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= minLevels
 }
 
 function toCell(e: Acc, o: GuideOptions): GuideCell {
-  const soloRate = o.view !== 'potential' && passes(e.solo, o.view) ? e.solo.amount / e.solo.hours : null
-  const groupRate = o.view !== 'potential' && passes(e.group, o.view) ? e.group.amount / e.group.hours : null
+  const soloRate = o.view !== 'potential' && passes(e.solo, o) ? e.solo.amount / e.solo.hours : null
+  const groupRate = o.view !== 'potential' && passes(e.group, o) ? e.group.amount / e.group.hours : null
   const both = { amount: e.solo.amount + e.group.amount, hours: e.solo.hours + e.group.hours }
   const picked = o.view === 'potential' ? { amount: e.motes, hours: both.hours } : o.pick === 'A' ? both : o.pick === 'S' ? e.solo : e.group
   const only = o.pick !== 'A' || o.view === 'potential' ? null : e.solo.hours <= 0 ? 'G' : e.group.hours <= 0 ? 'S' : null
@@ -211,7 +221,7 @@ function toCell(e: Acc, o: GuideOptions): GuideCell {
     amount: picked.amount,
     hours: picked.hours,
     rate: picked.hours > 0 ? picked.amount / picked.hours : 0,
-    ranked: passes(picked, o.view),
+    ranked: passes(picked, o),
     soloRate,
     groupRate,
     only
@@ -454,17 +464,36 @@ export function formatGuideHours(hours: number): string {
 
 // ---- remembered settings --------------------------------------------------------------------------
 
+/** Whose numbers: the player's log, the developer's route, or the log when it has data. */
+export type GuideSource = 'auto' | 'log' | 'dev'
+export const GUIDE_SOURCES: readonly GuideSource[] = ['auto', 'log', 'dev']
+/** Levels/hr at base rate (reincarnation penalty and XP events divided out) or as recorded. */
+export type LevelRate = 'base' | 'raw'
+export const LEVEL_RATES: readonly LevelRate[] = ['base', 'raw']
+
 export interface GuidePrefs {
   view: GuideView
   pick: GuidePick
   by: GroupBy
   kept: boolean
-  /** show the developer's route (on while the player's own numbers are not built) */
-  dev: boolean
+  source: GuideSource
+  rate: LevelRate
+  minMinutes: number
+  minLevels: number
   col: string | null
 }
 
-export const DEFAULT_GUIDE_PREFS: GuidePrefs = { view: 'levels', pick: 'A', by: 5, kept: true, dev: true, col: null }
+export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
+  view: 'levels',
+  pick: 'A',
+  by: 5,
+  kept: true,
+  source: 'auto',
+  rate: 'base',
+  minMinutes: 5,
+  minLevels: MIN_LEVELS,
+  col: null
+}
 
 function oneOf<T>(v: unknown, list: readonly T[], dflt: T): T {
   return list.includes(v as T) ? (v as T) : dflt
@@ -479,7 +508,10 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     pick: oneOf(o.pick, GUIDE_PICKS, d.pick),
     by: oneOf(o.by, GROUP_BYS, d.by),
     kept: typeof o.kept === 'boolean' ? o.kept : d.kept,
-    dev: typeof o.dev === 'boolean' ? o.dev : d.dev,
+    source: oneOf(o.source, GUIDE_SOURCES, d.source),
+    rate: oneOf(o.rate, LEVEL_RATES, d.rate),
+    minMinutes: oneOf(o.minMinutes, MIN_MINUTES_CHOICES, d.minMinutes),
+    minLevels: oneOf(o.minLevels, MIN_LEVELS_CHOICES, d.minLevels),
     col: typeof o.col === 'string' ? o.col : null
   }
 }

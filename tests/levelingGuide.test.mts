@@ -188,14 +188,12 @@ test('formatting and stored settings', () => {
   assert.equal(formatGuideHours(0.5), '30 min')
   assert.equal(formatGuideHours(2.135), '2.1 h')
   assert.deepEqual(sanitizeGuidePrefs('junk'), DEFAULT_GUIDE_PREFS)
-  assert.deepEqual(sanitizeGuidePrefs({ view: 'gold', pick: 'G', by: 3, kept: false, dev: false, col: '10-13' }), {
-    view: 'gold',
-    pick: 'G',
-    by: 3,
-    kept: false,
-    dev: false,
-    col: '10-13'
-  })
+  assert.deepEqual(
+    sanitizeGuidePrefs({ view: 'gold', pick: 'G', by: 3, kept: false, source: 'dev', rate: 'raw', minMinutes: 0, minLevels: 2, col: '10-13' }),
+    { view: 'gold', pick: 'G', by: 3, kept: false, source: 'dev', rate: 'raw', minMinutes: 0, minLevels: 2, col: '10-13' }
+  )
+  assert.equal(sanitizeGuidePrefs({ minMinutes: 7 }).minMinutes, 5)
+  assert.equal(sanitizeGuidePrefs({ dev: false }).source, 'auto')
   assert.equal(sanitizeGuidePrefs({ by: 4 }).by, 5)
 })
 
@@ -219,4 +217,14 @@ test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, P
   assert.ok(befallen >= 12, `Befallen 4 holds ${String(befallen)} of 16 levels in 10-26`)
   assert.ok(bands.some((b) => b.from === 26 && b.to === 46 && b.zone === 'Kedge Keep'))
   for (let d = 47; d <= 50; d++) assert.equal(baseZoneName(at(d)), 'The Plane of Hate', `ding ${String(d)}`)
+})
+
+test('the player picks the minimums: time in zone and levels gained', () => {
+  const data: GuideData = { ...empty, levels: [['Brief', 3, 'S', 1, 0.05], ['Thin', 3, 'S', 0.3, 0.5]] }
+  const strict = buildGuide(data, { view: 'levels', pick: 'A', by: 5, kept: true })
+  assert.equal(strict.shown.length, 0)
+  const loose = buildGuide(data, { view: 'levels', pick: 'A', by: 5, kept: true, minHours: 0, minLevels: 0 })
+  assert.deepEqual(loose.shown.map((c) => c.zone).sort(), ['Brief', 'Thin'])
+  const anyTime = buildGuide({ ...empty, levels: [['Blink', 3, 'S', 1, 0.001]] }, { view: 'levels', pick: 'A', by: 5, kept: true, minHours: 0, minLevels: 0 })
+  assert.equal(anyTime.shown.length, 0) // under 18 s is no rate
 })

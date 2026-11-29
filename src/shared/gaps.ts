@@ -500,8 +500,10 @@ export interface DerivedPrices {
  * 3,214c → 4,286c, 4,500c). The sale read is the row's most frequent sale amount; `null` when the
  * row has no sale, or only free ones.
  */
-export function derivedPrices(details: GapDetails): DerivedPrices | null {
-  const sale = parseCoin(details.sales?.entries[0]?.name ?? '')
+export const derivedPrices = (details: GapDetails): DerivedPrices | null => pricesFromSale(parseCoin(details.sales?.entries[0]?.name ?? ''))
+
+/** `derivedPrices` from one instant sale in copper (the Leveling guide prices kept loot with it). */
+export function pricesFromSale(sale: number): DerivedPrices | null {
   if (sale <= 0) return null
   const base = Math.round(sale * 1.4)
   return { sale, base, vendorValue: Math.round(base / 1.05) }
