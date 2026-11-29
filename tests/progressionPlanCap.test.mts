@@ -1,4 +1,4 @@
-// THE ROUTE ENDS AT THE LEVEL CAP (src/shared/planner/planHorizon.ts `LEVEL_CAP`).
+// THE ROUTE ENDS AT THE LEVEL CAP (src/shared/planner/planHorizon.ts, today's cap from `eraScope.levelCapNow`).
 //
 // The owner read a level-37 route that ran to 73-78 (2026-09-26). Its own file because
 // `progressionPlan.test.mts` is at its line budget; the fixtures are the smallest that can state
@@ -9,7 +9,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { ConBand } from '../src/shared/conBands'
 import type { GearRow } from '../src/shared/planner/gear'
-import { LEVEL_CAP, bracketsFrom } from '../src/shared/planner/planHorizon'
+import { bracketsFrom } from '../src/shared/planner/planHorizon'
+import { levelCapNow, setEraClock } from '../src/shared/eraScope'
 import {
   buildProgressionPlan,
   type PlanBracket,
@@ -76,7 +77,7 @@ const GHOUL_DROPS = Array.from({ length: 40 }, (_, i) => ring(i, 'a frenzied gho
 const SKY_DROP = ring(99, 'a spiroc lord', 'Plane of Sky')
 
 test('no bracket opens past the cap, and the last one ends on it', () => {
-  assert.equal(LEVEL_CAP, 50)
+  assert.equal(levelCapNow(), 50, 'the unit tests stand on 2026-11-28 (eraScope TEST_DAY)')
   const route = buildProgressionPlan(inputs(), corpora([...GHOUL_DROPS, SKY_DROP]))
   // THE OWNER'S SCREEN: level 37, six at a time. It ran 37-42 ... 73-78.
   assert.deepEqual(bounds(route), ['37-42', '43-48', '49-50'])
@@ -119,4 +120,27 @@ test('the cap is an input, so the day the server raises it is one number', () =>
   // A level above the stated cap is its own cap rather than an empty route.
   const beyond = buildProgressionPlan(inputs({ level: 52 }), corpora(GHOUL_DROPS))
   assert.deepEqual(bounds(beyond), ['52-52'])
+})
+
+test('the cap follows the date: 55 from Rulers of Kunark (2026-12-08 local midnight), read per call', () => {
+  const at = (day: Date, fn: () => void): void => {
+    setEraClock(() => new Date(day.getTime()))
+    try {
+      fn()
+    } finally {
+      setEraClock(null)
+    }
+  }
+  at(new Date(2026, 11, 7, 23, 59, 59), () => {
+    assert.equal(levelCapNow(), 50)
+    assert.deepEqual(bounds(buildProgressionPlan(inputs(), corpora(GHOUL_DROPS))), ['37-42', '43-48', '49-50'])
+  })
+  at(new Date(2026, 11, 8), () => {
+    assert.equal(levelCapNow(), 55)
+    assert.deepEqual(bounds(buildProgressionPlan(inputs(), corpora(GHOUL_DROPS))), ['37-42', '43-48', '49-54', '55-55'])
+    const end = bracketsFrom({ level: 1 }).at(-1)
+    assert.equal(end?.to, 55)
+    assert.equal(end?.last, true)
+  })
+  assert.equal(levelCapNow(), 50, 'the clock is put back')
 })

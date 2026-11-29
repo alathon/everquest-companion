@@ -193,3 +193,24 @@ test('a climb the next reincarnation overtook with no 50 on record is unfinished
   assert.equal(rows[1].partial, false)
   assert.equal(rows[0].status, 'climbing')
 })
+
+test('from Rulers of Kunark a climb ends at 55; one that reached 50 before the cap moved stays reached (Kunark plan item 6)', () => {
+  const before = Date.parse('2026-11-20T18:00:00')
+  const old = climb(before)
+  const kunark = new Date(2026, 11, 8).getTime()
+  const after = kunark + 2 * HOUR
+  const fresh = climb(after, 55)
+  const levels = [...old, ...fresh]
+  const [now, then] = reincarnationClimbs({ levels, spends: [...first(before), ...ranked(after, 2)], snap: snapWith(levels) })
+  assert.equal(then.status, 'reached')
+  assert.equal(then.reachedTs, old[old.length - 1].ts, 'its level-50 ding was at the cap of its day')
+  assert.equal(then.target, 50)
+  assert.equal(now.status, 'reached')
+  assert.equal(now.level, 55, 'the 50 ding after launch does not end it')
+  assert.equal(now.reachedTs, fresh[fresh.length - 1].ts)
+  assert.equal(now.target, 55)
+  // Still climbing after launch: at 50 it is not done, and its target is 55.
+  const part = climb(after, 50)
+  const [climbing] = reincarnationClimbs({ levels: part, spends: first(after), snap: snapWith(part) })
+  assert.deepEqual([climbing.status, climbing.level, climbing.target], ['climbing', 50, 55])
+})

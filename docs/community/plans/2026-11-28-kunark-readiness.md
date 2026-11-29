@@ -85,6 +85,22 @@ the same until launch and changes over by itself.
    - the tier bands `'lvl 36-50'` / `'lvl 51+'` in `src/shared/planner/tierWeights.ts:140`
    - `moteGradeCap = min(10, floor(level/5))` `src/shared/zoneAdvice.ts:241`: is grade 11 a
      thing at 55? Unknown; leave it clamped until the log shows one.
+   - BUILT on branch `kunark-level-cap` (2026-11-29), not merged, not seen on screen:
+     - `eraScope.levelCapNow()`: `maxCharacterLevel()` on the app's clock (tests stand on
+       `TEST_DAY`), read at each use so a running app flips at midnight. `planHorizon` lost
+       `LEVEL_CAP`; `SUPPLY.levelCap` is a getter; BiS `DEFAULT_LEVEL`/`DEFAULT_BIS_PREFS` became
+       `defaultBisPrefs(now)`; `clampLevel`/`typedLevel` and the Level box's max read the same clock;
+       both assumed caster levels (`spellLoadout.ts`, `SpellLoadoutView.tsx`) read it.
+     - Reincarnation climbs end at the cap of each ding's own day (a November climb to 50 stays
+       reached); rows carry `target`; the panel's caption, `Reached N` header and cells read it.
+     - Engine: `player_level_cap(raw)` in `gaps_players.rs` compares the con line's own stamp date
+       with `KUNARK_LAUNCH_DAY` ("2026-12-08", local wall clock); no readable stamp gets 55. No
+       other engine player cap found.
+     - Left as they are: the tier bands `lvl 36-50`/`lvl 51+` (buckets of an item's drop level for
+       the stat-budget model, not the player cap; moving them would reshuffle every BiS score on the
+       day); `moteGradeCap`.
+     - Not in this item's list, still at 50: `levelingGuide.ts LEVEL_CAP` (the leveling guide's
+       range text, climbs and "Reached 50" in `GuideClimbs.tsx`, `levelingGuideLog.ts`).
 7. **Change: the era flip follows the date.** BUILT on branch `expansions-era` (2026-11-28; the
    owner's Q1 answer, word for word in `requirements/expansions-era.md`). Not merged, not seen on
    screen.

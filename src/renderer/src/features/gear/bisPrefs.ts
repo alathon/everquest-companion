@@ -23,6 +23,7 @@ import {
   type TierStep
 } from '../../../../shared/planner/tierChips'
 import { ATTRIBUTE_HARD_CAP, maxCharacterLevel } from '../../../../shared/planner/statCaps'
+import { eraNow } from '../../../../shared/eraScope'
 import { TIER_PRESETS, defaultBoard, type TierPreset } from '../../../../shared/planner/tierDefaults'
 
 export const BIS_KEY = 'eq.gear.tiers'
@@ -53,9 +54,14 @@ export interface BisPrefs {
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
 export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
 
-export const DEFAULT_LEVEL = 50
-
-export const DEFAULT_BIS_PREFS: BisPrefs = { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: DEFAULT_LEVEL, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0 }
+/**
+ * The board as a new player gets it, on `now` (the app's clock). The level is the cap that day: 50,
+ * 55 from Rulers of Kunark (owner, 2026-11-25: *"Characters should be level 50 at most"*; Kunark plan
+ * item 6). A function, not a constant, so a running app's default moves at midnight.
+ */
+export function defaultBisPrefs(now: Date = eraNow()): BisPrefs {
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0 }
+}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -81,8 +87,8 @@ function sanitizeCaps(raw: unknown): Partial<Record<TierChip, number>> {
 }
 
 /** 1 to the level cap on `now` (50, 55 from Rulers of Kunark); a stored level above it comes down. */
-export function clampLevel(n: number, now: Date = new Date()): number {
-  return Number.isFinite(n) ? Math.min(maxCharacterLevel(now), Math.max(1, Math.round(n))) : DEFAULT_LEVEL
+export function clampLevel(n: number, now: Date = eraNow()): number {
+  return Number.isFinite(n) ? Math.min(maxCharacterLevel(now), Math.max(1, Math.round(n))) : maxCharacterLevel(now)
 }
 
 /**
@@ -90,7 +96,7 @@ export function clampLevel(n: number, now: Date = new Date()): number {
  * box is empty (or not a number), so clearing it to retype keeps the stored level and does not put a 1
  * under the digits typed next (audit 2026-11-27 gear-4).
  */
-export function typedLevel(text: string, now: Date = new Date()): number | undefined {
+export function typedLevel(text: string, now: Date = eraNow()): number | undefined {
   const n = Number(text)
   return text.trim() === '' || !Number.isFinite(n) ? undefined : clampLevel(n, now)
 }
@@ -102,8 +108,9 @@ export function clampSpellHaste(n: number): number {
 
 /** Whatever the store held, as a usable choice: every field checked, anything odd its default. */
 export function sanitizeBisPrefs(raw: unknown): BisPrefs {
-  if (!isRecord(raw)) return DEFAULT_BIS_PREFS
-  const preset = TIER_PRESETS.find((p) => p === raw.preset) ?? DEFAULT_BIS_PREFS.preset
+  const defaults = defaultBisPrefs()
+  if (!isRecord(raw)) return defaults
+  const preset = TIER_PRESETS.find((p) => p === raw.preset) ?? defaults.preset
   const step = TIER_STEPS.find((s) => s === raw.step) ?? DEFAULT_STEP
   return {
     preset,
@@ -111,7 +118,7 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     step,
     split: raw.split === true,
     caps: sanitizeCaps(raw.caps),
-    level: typeof raw.level === 'number' ? clampLevel(raw.level) : DEFAULT_LEVEL,
+    level: typeof raw.level === 'number' ? clampLevel(raw.level) : defaults.level,
     era: raw.era !== false,
     owned: raw.owned === true,
     list: typeof raw.list === 'string' && raw.list.trim() !== '' ? raw.list : null,
@@ -243,7 +250,7 @@ export function readBisPrefs(): BisPrefs {
     const raw = localStorage.getItem(BIS_KEY)
     return sanitizeBisPrefs(raw === null || raw === '' ? null : JSON.parse(raw))
   } catch {
-    return DEFAULT_BIS_PREFS
+    return defaultBisPrefs()
   }
 }
 

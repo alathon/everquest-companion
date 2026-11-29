@@ -172,7 +172,7 @@ export interface PlanInputs {
   survivability?: number
   /** plan §8 calls 6 a first guess, so it is an input and not a constant. Default 6. */
   bracketSize?: number
-  /** the highest level a character can be - see `LEVEL_CAP`, which is the default */
+  /** the highest level a character can be - today's cap (`eraScope.levelCapNow`) is the default */
   levelCap?: number
 }
 
@@ -877,7 +877,7 @@ function isQuiet(bracket: PlanBracket): boolean {
  * 50-55, …), each carrying where to grind and what to go and get while you are there.
  *
  * THE HORIZON IS THE LEVEL CAP, OR THE DATA RUNNING OUT, whichever comes first. The route never
- * opens a bracket past `LEVEL_CAP` and its last bracket ends ON the cap; below that it stops after
+ * opens a bracket past the cap (`eraScope.levelCapNow`) and its last bracket ends ON it; below that it stops after
  * `QUIET_BRACKETS` consecutive brackets that carry neither an exp zone nor a target — that is the
  * corpus saying it has run out of things to state. The cap is also what keeps a corpus that never
  * goes quiet from looping. Trailing silent brackets are trimmed before

@@ -54,6 +54,7 @@ import { bestSpellsAt, defaultSorts } from '@shared/bestSpells'
 import { utilitySet, type UtilitySet } from '@shared/spellUtilitySet'
 import { observedRankRow } from '@shared/spellRanks'
 import { effectiveSpellRank } from '@shared/spellScale'
+import { levelCapNow } from '@shared/eraScope'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { useModule } from '../../lib/useModule'
@@ -71,15 +72,16 @@ import LoadoutParty from './LoadoutParty'
 const GEMS = 8
 
 /**
- * The level the magnitudes are read at when the log has not named one.
+ * The level the magnitudes are read at when the log has not named one: the level cap today (50, 55
+ * from Rulers of Kunark; `eraScope.levelCapNow`), read at each render rather than held in a constant.
  *
- * A level-scaling formula needs a caster level to produce a number, and 50 is the cap this server's
- * catalog tops out at - so an unknown level reads a buff at its strongest rather than at its
+ * A level-scaling formula needs a caster level to produce a number, and the cap is the highest level
+ * the server allows - so an unknown level reads a buff at its strongest rather than at its
  * weakest. That errs toward showing a spell at its best, which for a "what should I keep up"
  * recommendation is the direction that misleads least: it never talks a player OUT of a buff on the
  * strength of a figure the app guessed low.
  */
-const ASSUMED_LEVEL = 50
+const assumedLevel = levelCapNow
 
 /**
  * THE BUFF HEADER, AND THE SENTENCE THAT DECIDES WHETHER THIS TAB IS HONEST.
@@ -270,8 +272,8 @@ export default function SpellLoadoutView(): JSX.Element {
   const who = useModule<CharacterSnap>('character')
   // `LevelStatement` is the level plus WHICH line stated it and when; the magnitudes want the
   // number. Absent until the log has seen a level-up or your own `/who` row, which is the ordinary
-  // state of a fresh log - see `ASSUMED_LEVEL`.
-  const level = who?.level?.level ?? ASSUMED_LEVEL
+  // state of a fresh log - see `assumedLevel`.
+  const level = who?.level?.level ?? assumedLevel()
   // THE RANK YOU ACTUALLY HAVE, off the log (JOS-446), lifted to whatever the slider asks for -
   // `max(observed, simulated)`, which is the Leveling tab's own rule so the two cannot disagree.
   const ranks = useObservedSpellRanks()

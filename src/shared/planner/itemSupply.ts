@@ -15,6 +15,7 @@ import { sourceItemKey, type ItemSource } from '../itemSources'
 import type { RaidTarget } from '../types'
 import { statedLevel } from './zoneLevels'
 import { namedOrRare, namedVerdict, type ConRow } from './namedVerdict'
+import { levelCapNow } from '../eraScope'
 
 // ---- the raid roster ----------------------------------------------------------------------------
 
@@ -106,8 +107,13 @@ export const SUPPLY = {
   /** a quest part or a quest with no listed source: how many an hour is assumed */
   partsPerHour: 2,
   craftedPerHour: 4,
-  /** the player level cap: a mob above it is harder by `levelStep` a level */
-  levelCap: 50,
+  /**
+   * the player level cap: a mob above it is harder by `levelStep` a level. Today's cap, read at each
+   * use (50, then 55 from Rulers of Kunark; `eraScope.levelCapNow`), so a running app moves at midnight.
+   */
+  get levelCap(): number {
+    return levelCapNow()
+  },
   /** how much slower a hard mob is farmed: divisors on its road */
   hard: { raid: 2, group: 1.5, levelStep: 0.2, mechanics: 2 }
 } as const
@@ -291,8 +297,9 @@ function hardness(source: ItemSource, cls: MobClass, inRaidZone: boolean): { by:
   }
   // A raid target's level, or a raid zone's, is part of being one: it is not counted twice.
   const level = why.length > 0 ? null : statedLevel(source.levelText)
-  if (level !== null && level > SUPPLY.levelCap) {
-    by *= 1 + (level - SUPPLY.levelCap) * SUPPLY.hard.levelStep
+  const cap = SUPPLY.levelCap
+  if (level !== null && level > cap) {
+    by *= 1 + (level - cap) * SUPPLY.hard.levelStep
     why.push('level')
   }
   if (MECHANIC_MOBS.has(mobKey(source.mob))) {

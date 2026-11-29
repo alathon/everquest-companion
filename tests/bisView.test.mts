@@ -8,9 +8,9 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { CHIP_KEYS, boardToText, uniformBoard, type TierChip } from '../src/shared/planner/tierChips'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
-import { CAPPED_ATTRIBUTES, DEFAULT_BIS_PREFS, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
+import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
 import { budgetText, chipHint, chipValueText, compareRows, hasteNote, loadoutTotals, ownedCopies, sourceText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
-import { maxCharacterLevel } from '../src/shared/planner/statCaps'
+import { levelCapNow } from '../src/shared/eraScope'
 import { sortValue } from '../src/renderer/src/features/gear/gearFilter'
 import type { GearOwnershipMap } from '../src/renderer/src/features/gear/gearOwnership'
 
@@ -24,24 +24,27 @@ function row(name: string, over: Partial<GearRow> = {}): GearRow {
 }
 
 test('stored prefs: anything odd reads as its default; a board must name every chip', () => {
-  assert.deepEqual(sanitizeBisPrefs(null), DEFAULT_BIS_PREFS)
-  assert.deepEqual(sanitizeBisPrefs('nonsense'), DEFAULT_BIS_PREFS)
+  assert.deepEqual(sanitizeBisPrefs(null), defaultBisPrefs())
+  assert.deepEqual(sanitizeBisPrefs('nonsense'), defaultBisPrefs())
   const p = sanitizeBisPrefs({ preset: 'ranged', step: 25, split: true, level: 99, caps: { DEX: 510, RATIO_1H: 3, HP: 'x' }, era: false, owned: true, board: { AC: 'S' } })
   assert.equal(p.preset, 'ranged')
   assert.equal(p.step, 25)
   assert.equal(p.split, true)
-  assert.equal(p.level, maxCharacterLevel(), 'clamped to the level cap')
+  assert.equal(p.level, levelCapNow(), 'clamped to the level cap')
   assert.deepEqual(p.caps, { DEX: 510 }, 'no cap on a ratio, none that is not a number')
   assert.equal(p.board, null, 'a partial board is not a board')
   assert.equal(p.era, false)
   assert.equal(p.owned, true)
   assert.equal(sanitizeBisPrefs({ step: 3 }).step, 4)
   assert.equal(clampLevel(Number.NaN), 50)
-  assert.equal(DEFAULT_BIS_PREFS.level, 50, 'characters are level 50 at most (owner, 2026-11-25)')
+  assert.equal(defaultBisPrefs().level, 50, 'characters are level 50 at most (owner, 2026-11-25)')
   assert.equal(clampLevel(60, new Date(2026, 11, 7, 23, 59)), 50, 'a stored 60 comes down to 50 before Kunark')
   assert.equal(clampLevel(60, new Date(2026, 11, 8)), 55, 'and to 55 from its local launch day')
   assert.equal(clampLevel(53, new Date(2026, 11, 8)), 53)
-  assert.equal(sanitizeBisPrefs({ level: 60 }).level, maxCharacterLevel(), 'clamped on load')
+  assert.equal(sanitizeBisPrefs({ level: 60 }).level, levelCapNow(), 'clamped on load')
+  assert.equal(defaultBisPrefs(new Date(2026, 11, 7, 23, 59)).level, 50, 'a new board is at the cap: 50 before Kunark')
+  assert.equal(defaultBisPrefs(new Date(2026, 11, 8)).level, 55, 'and 55 from its local launch day')
+  assert.equal(clampLevel(Number.NaN, new Date(2026, 11, 8)), 55, 'no number reads as the cap that day')
 })
 
 test('the Level box: emptied to retype, it keeps the stored level instead of putting 1 under the typing (audit 2026-11-27 gear-4)', () => {
@@ -58,29 +61,29 @@ test('the Level box: emptied to retype, it keeps the stored level instead of put
 })
 
 test('the board in force follows the classes until the player edits it', () => {
-  assert.equal(activeSetup(DEFAULT_BIS_PREFS, ['RNG']).board.DEX, 'S')
-  assert.equal(activeSetup(DEFAULT_BIS_PREFS, ['WAR']).board.MANA, 'Off')
-  const own = { ...DEFAULT_BIS_PREFS, board: uniformBoard('C') }
+  assert.equal(activeSetup(defaultBisPrefs(), ['RNG']).board.DEX, 'S')
+  assert.equal(activeSetup(defaultBisPrefs(), ['WAR']).board.MANA, 'Off')
+  const own = { ...defaultBisPrefs(), board: uniformBoard('C') }
   assert.equal(activeSetup(own, ['WAR']).board.MANA, 'C', 'an edited board is the player\'s')
 })
 
 test('split resists: the five take the RESISTS lane, joined RESISTS takes the best of the five', () => {
   const board = { ...uniformBoard('F'), RESISTS: 'B' as const }
-  const split = withSplit({ ...DEFAULT_BIS_PREFS, board })
+  const split = withSplit({ ...defaultBisPrefs(), board })
   assert.equal(split.split, true)
   assert.equal(split.board?.SV_FIRE, 'B')
   const joined = withSplit({ ...split, board: { ...uniformBoard('F'), SV_COLD: 'A', SV_FIRE: 'D' } })
   assert.equal(joined.board?.RESISTS, 'A')
-  assert.equal(withSplit(DEFAULT_BIS_PREFS).board, null, 'a default board stays a default')
+  assert.equal(withSplit(defaultBisPrefs()).board, null, 'a default board stays a default')
 })
 
 test('a pasted board is laid over the board in force; a foreign line is refused', () => {
   const line = boardToText({ board: defaultBoard('ranged', []), step: 2, split: false, caps: { DEX: 300 } })
-  const next = withPasted(DEFAULT_BIS_PREFS, ['WAR'], line)
+  const next = withPasted(defaultBisPrefs(), ['WAR'], line)
   assert.equal(next?.board?.DEX, 'S')
   assert.equal(next?.step, 2)
   assert.deepEqual(next?.caps, { DEX: 300 })
-  assert.equal(withPasted(DEFAULT_BIS_PREFS, [], 'hello'), undefined)
+  assert.equal(withPasted(defaultBisPrefs(), [], 'hello'), undefined)
 })
 
 test('words: values, reasons with STA/WIS/INT shown inside, hints, budget, source', () => {
@@ -126,12 +129,12 @@ test('totals: summed, haste the best one, the best lane first, a reached cap mar
 })
 
 test('spell haste: 0 by default, stored whole between 0 and 100 (owner, 2026-11-25)', () => {
-  assert.equal(DEFAULT_BIS_PREFS.spellHaste, 0)
+  assert.equal(defaultBisPrefs().spellHaste, 0)
   assert.equal(sanitizeBisPrefs({ spellHaste: 30.4 }).spellHaste, 30)
   assert.equal(sanitizeBisPrefs({ spellHaste: -5 }).spellHaste, 0)
   assert.equal(sanitizeBisPrefs({ spellHaste: 140 }).spellHaste, 100)
   assert.equal(sanitizeBisPrefs({ spellHaste: 'x' }).spellHaste, 0)
-  const back = sanitizeBisPrefs(JSON.parse(JSON.stringify({ ...DEFAULT_BIS_PREFS, spellHaste: 45 })))
+  const back = sanitizeBisPrefs(JSON.parse(JSON.stringify({ ...defaultBisPrefs(), spellHaste: 45 })))
   assert.equal(back.spellHaste, 45, 'round-trips through the store')
 })
 
@@ -147,7 +150,7 @@ test('the Gear tab BEST column reads the board when one is handed in, and the Ig
 })
 
 test('Clear tiers drops every stat to Unassigned and clears the caps (owner R1)', () => {
-  const cleared = withCleared({ ...DEFAULT_BIS_PREFS, caps: { DEX: 300 } })
+  const cleared = withCleared({ ...defaultBisPrefs(), caps: { DEX: 300 } })
   assert.ok(CHIP_KEYS.every((c) => cleared.board?.[c] === 'Off'))
   assert.deepEqual(cleared.caps, {})
 })
@@ -163,7 +166,7 @@ test('named tier lists: saved resolved, same name replaced, sorted, sanitized, l
   const back = sanitizeSaved(JSON.parse(JSON.stringify(list)))
   assert.deepEqual(back, list)
   assert.deepEqual(sanitizeSaved([{ name: 'x', board: { AC: 'S' } }, 'junk', { board: list[0].board }]), [], 'partial boards and nameless entries are dropped')
-  const loaded = withLoadedBoard(DEFAULT_BIS_PREFS, list[1])
+  const loaded = withLoadedBoard(defaultBisPrefs(), list[1])
   assert.equal(loaded.step, 25)
   assert.equal(loaded.split, true)
   assert.equal(loaded.board?.DEX, 'S')
@@ -189,13 +192,13 @@ test('the haste note says why haste counted less: it does not stack', () => {
   assert.match(hasteNote(41, 5, 36) ?? '', /only 5% counts/)
 })
 test("targets are the board's caps: set several, clear one, tanking resists, the stat cap kept (owner)", () => {
-  const setup = activeSetup(DEFAULT_BIS_PREFS, ['WAR'])
-  const p = withCaps({ ...DEFAULT_BIS_PREFS, caps: { DEX: 300 } }, setup, { ...tankResistTargets(false), STR: 510, DEX: undefined, RATIO_1H: 2 })
+  const setup = activeSetup(defaultBisPrefs(), ['WAR'])
+  const p = withCaps({ ...defaultBisPrefs(), caps: { DEX: 300 } }, setup, { ...tankResistTargets(false), STR: 510, DEX: undefined, RATIO_1H: 2 })
   assert.deepEqual(p.caps, { RESISTS: 200, STR: 510 }, 'DEX cleared, no target on a ratio')
   assert.notEqual(p.board, null, "the board becomes the player's own, as a single cap does")
   assert.deepEqual(Object.keys(tankResistTargets(true)).sort(), ['SV_COLD', 'SV_DISEASE', 'SV_FIRE', 'SV_MAGIC', 'SV_POISON'])
   assert.ok(!CAPPED_ATTRIBUTES.includes('STA'), 'STA lives inside HP')
-  assert.equal(DEFAULT_BIS_PREFS.targets, false, 'off by default')
+  assert.equal(defaultBisPrefs().targets, false, 'off by default')
   assert.equal(sanitizeBisPrefs({ targets: true, statCap: 540.4 }).statCap, 540)
   assert.equal(sanitizeBisPrefs({ statCap: -3 }).statCap, LEGENDS_STAT_CAP)
   const rows = totalsRows({ STR: 400 }, { STR: 520 }, { ...setup, caps: { STR: 510, RESISTS: 200 } })

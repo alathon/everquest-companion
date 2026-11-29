@@ -11,6 +11,7 @@ import type { MobEntry } from '../src/shared/mobTypes'
 import type { GearRow } from '../src/shared/planner/gear'
 import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
 import { SUPPLY, itemSupply, mobKey, raidFactsOf, type ItemSupply } from '../src/shared/planner/itemSupply'
+import { setEraClock } from '../src/shared/eraScope'
 import { procSeatSwings } from '../src/shared/planner/rules'
 import { supplyContextOf } from '../src/shared/planner/supplyContext'
 import type { EquipSlot, PlanSlotId } from '../src/shared/planner/types'
@@ -182,6 +183,18 @@ test('itemSupply: a mob far over the level cap, and one with a hand-listed mecha
   assert.deepEqual(s.hard, ['level', 'mechanics'])
   // 1 in 5 over 80 kills a week at +4 is 256; level 65 divides by 4 and the mechanic by 2.
   assert.equal(s.perWeek, 32)
+})
+
+test('itemSupply: the level cap follows the date, so from Rulers of Kunark a level 65 mob is 10 over 55, not 15 over 50', () => {
+  assert.equal(SUPPLY.levelCap, 50, 'the unit tests stand on 2026-11-28 (eraScope TEST_DAY)')
+  setEraClock(() => new Date(2026, 11, 8))
+  try {
+    assert.equal(SUPPLY.levelCap, 55)
+    // 256 a week, level 65 now divides by 3 and the mechanic by 2.
+    assert.equal(supplyOf("Blood's Unity").perWeek, 42.667)
+  } finally {
+    setEraClock(null)
+  }
 })
 
 test('itemSupply: a quest reward is as fast as its slowest part, and each copy is +0', () => {

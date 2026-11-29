@@ -51,6 +51,7 @@ import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type Sp
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { foldSpellsByName } from './spellFold'
 import { statAtRank } from './spellScale'
+import { levelCapNow } from './eraScope'
 import {
   conflictComponents,
   spellsConflict,
@@ -287,10 +288,13 @@ export interface CandidateQuery {
 }
 
 /**
- * The level a magnitude is read at when the caller states none. 50 is this server's cap, and the
- * same choice `SpellLoadoutView.ASSUMED_LEVEL` makes for the same reason.
+ * The level a magnitude is read at when the caller states none: this server's cap today (50, 55
+ * from Rulers of Kunark; `eraScope.levelCapNow`), read at each call, and the same choice
+ * `SpellLoadoutView` makes for the same reason.
  */
-const ASSUMED_CASTER_LEVEL = 50
+function assumedCasterLevel(): number {
+  return levelCapNow()
+}
 
 /** Three minutes - long enough to outlive a fight, short enough to keep every real buff. */
 export const DEFAULT_MIN_BUFF_MS = 180_000
@@ -455,7 +459,7 @@ export function loadoutCandidates(
     const at = s.at.filter((p) => classes.includes(p.cls) && (level === undefined || p.level <= level))
     if (at.length === 0) continue
     // The catalog's own grants, plus the per-tick regens and the proc it states in other words.
-    const grants = grantsOf(s, level ?? ASSUMED_CASTER_LEVEL, query.tierOf?.(s.name) ?? 0)
+    const grants = grantsOf(s, level ?? assumedCasterLevel(), query.tierOf?.(s.name) ?? 0)
     const score = scoreGrants(grants, weights)
     // A buff worth nothing under the weights in force is not a recommendation. It is still a real
     // spell and the Spellbook still lists it; this tab is about a SET worth keeping up.
