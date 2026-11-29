@@ -120,7 +120,9 @@ impl GapsModule {
         self.stock.conned(mob, ev.int("level"), ev.str("faction"));
         let zone = self.zone.clone();
         let placed = self.mob_locs.target(mob, ev.ts(), zone.as_deref());
-        let filed = placed | self.met(mob, false, ev);
+        // A player's con is no mob's level (gaps_players.rs).
+        let leveled = !self.who.is_player(mob) && self.mob_cons.con(mob, ev.int("level"), ev.bool("rare"), zone.as_deref());
+        let filed = placed | leveled | self.met(mob, false, ev);
         self.con_marks.set(Some((ev.seq(), self.con_marks_of(mob))));
         filed
     }

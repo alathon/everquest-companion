@@ -233,7 +233,7 @@ export function merchantDescription(row: GapRow, extras: MerchantExtras): Mercha
 export function withDescription<F extends object>(f: F, row: GapRow, extras: MerchantExtras): F & { description?: string; stated?: PageStated } {
   // A location row (gapLocUpdates.ts) is a MerchantPage already, and its Copy merges a whole draft into
   // the live page (MobCopyDialog): the add text, which switches a template, is not its.
-  if (gapJob(row, { isMob: extras.isMob }) === 'update' && row.locUpdate === undefined) return { ...f, stated: extras.pageStates?.(row.name) ?? { level: false, location: false, image: false } }
+  if (gapJob(row, { isMob: extras.isMob }) === 'update' && row.locUpdate === undefined && row.levelUpdate === undefined && row.lookHint === undefined) return { ...f, stated: extras.pageStates?.(row.name) ?? { level: false, location: false, image: false } }
   const d = merchantDescription(row, extras)
   // A guildmaster's nameplate names its class when no target line did (gapRoles.ts `roleClass`).
   const subtitle = extras.nameplate?.(row.name)

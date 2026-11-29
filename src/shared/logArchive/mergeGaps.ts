@@ -9,7 +9,7 @@
 // must build without it.
 
 import { isRewardChest } from '../rewardChest'
-import { joinCoin, joinCoinZones, joinFactionZones, type ZoneCoin, type ZoneFaction } from '../zoneTallies'
+import { joinCoin, joinCoinZones, joinFactionZones, joinMobCons, type MobCon, type ZoneCoin, type ZoneFaction } from '../zoneTallies'
 import { dialogueOf, mergeDialogue, type Dialogue } from '../gapDialogue'
 
 interface Tally {
@@ -130,6 +130,8 @@ interface Snap {
   mobSpecials?: MobSpecial[]
   /** What each mob's corpse paid at the player's kills: how many paid, each coin's least and most. */
   mobCoin?: MobCoin[]
+  /** Every conned mob's least and most level per zone (gaps_cons.rs, 2026-11-28); absent on a state from before it was served. */
+  mobCons?: MobCon[]
   /** The player's own pets by name (gaps.rs `own_pets`): a kill by one is the player's (owner, 2026-10-22). */
   ownPets?: string[]
 }
@@ -472,5 +474,5 @@ export function mergeGaps(older: unknown, newer: unknown, join: GapsJoin = 'oneC
     out.set(k, had === undefined ? { ...r } : mergeRow(had, r, join))
   }
   const { rows, counted } = served(out.values())
-  return { rows, ...perDomain(older, newer, counted), killFactions: mergeKillFactions(older, newer), mobLocs: mergeMobLocs(older, newer), mobSpecials: mergeMobSpecials(older, newer), mobCoin: mergeMobCoin(older, newer), ownPets: [...new Set([...(older.ownPets ?? []), ...(newer.ownPets ?? [])])].sort() }
+  return { rows, ...perDomain(older, newer, counted), killFactions: mergeKillFactions(older, newer), mobLocs: mergeMobLocs(older, newer), mobSpecials: mergeMobSpecials(older, newer), mobCoin: mergeMobCoin(older, newer), mobCons: joinMobCons(older.mobCons, newer.mobCons), ownPets: [...new Set([...(older.ownPets ?? []), ...(newer.ownPets ?? [])])].sort() }
 }

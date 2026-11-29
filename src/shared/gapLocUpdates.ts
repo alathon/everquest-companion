@@ -7,7 +7,7 @@
 //
 // NEVER A GUESS. The row is made only when exactly one page can be the NPC: the only page of the name,
 // else the one whose `|zone` is the zone of the `/loc`; and that page's `|zone`, when it states one,
-// names that zone. A Mobs row is for a NAMED NPC only (no `a`, `an`, `the`): a named NPC stands where
+// names that zone. A Mobs row is for a NAMED NPC only (`namedNpc`): a named NPC stands where
 // it stands, while `a kobold`'s points are wherever the player met one, and its page lists spawn areas
 // the log cannot vouch for. A name that already has a Mobs or Merchants row (a quest giver's missing
 // quests, a trader the wiki lists as a mob) is left alone: one row per name, and that row's Copy fills
@@ -17,6 +17,7 @@ import type { GapDomain, GapRow } from './gaps'
 import { pagesByMob } from './gapMobPage'
 import { gapMobKey } from './gapMemo'
 import { zoneKey } from './zones'
+import { isNamed } from './planner/itemSupply'
 
 /** An NPC page with no spawn point, and the `/loc` points the log has for it. */
 export interface LocUpdate {
@@ -36,19 +37,26 @@ interface Placed {
 }
 
 /** The catalog fields this reads (`MobEntry`). */
-interface NpcPage {
+export interface NpcPage {
   name: string
   page: string
   otherNames?: string[]
   zones?: string[]
   loc?: readonly unknown[]
   merchant?: true
+  /** The page's `|level` as stated (gapLevelUpdates.ts). */
+  level?: string
 }
 
-const ARTICLE_LED = /^(a|an|the)\s/i
+/**
+ * A named NPC, by its name (planner/itemSupply.ts `isNamed`): no `a`, `an` or `the`, and not a
+ * capitalised word before lowercase mob words. The game writes some common mobs with no article
+ * (`Orc centurion`, `Ice boned skeleton` in the owner's /con lines), so the article alone is not enough.
+ */
+export const namedNpc = (name: string): boolean => !/^(a|an|the)\s/i.test(name.trim()) && isNamed(name)
 
 /** The one page that can be this NPC met in `zone`, or none when that cannot be told. */
-function pageFor<P extends NpcPage>(pages: readonly P[] | undefined, zone: string): P | undefined {
+export function pageFor<P extends NpcPage>(pages: readonly P[] | undefined, zone: string): P | undefined {
   if (pages === undefined || pages.length === 0) return undefined
   const here = zoneKey(zone)
   const names = (p: P): boolean => here !== '' && (p.zones ?? []).some((z) => zoneKey(z) === here)
@@ -78,7 +86,7 @@ function locRow(domain: GapDomain, m: Placed, page: string): GapRow {
 function pageWithoutLoc(m: Placed, pages: ReadonlyMap<string, readonly NpcPage[]>): NpcPage | undefined {
   const page = pageFor(pages.get(gapMobKey(m.mob)), m.zone)
   if (page === undefined || (page.loc?.length ?? 0) > 0) return undefined
-  return page.merchant === true || !ARTICLE_LED.test(m.mob) ? page : undefined
+  return page.merchant === true || namedNpc(m.mob) ? page : undefined
 }
 
 /**
