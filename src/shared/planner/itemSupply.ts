@@ -14,6 +14,7 @@
 import { sourceItemKey, type ItemSource } from '../itemSources'
 import type { RaidTarget } from '../types'
 import { statedLevel } from './zoneLevels'
+import { namedOrRare, namedVerdict, type ConRow } from './namedVerdict'
 
 // ---- the raid roster ----------------------------------------------------------------------------
 
@@ -201,6 +202,8 @@ export interface SupplyContext {
   rewards: (itemKey: string) => readonly RewardRoad[]
   /** mobs that alone drop some piece of gear, by `mobKey`: named whatever their name (`isNamed`) */
   soleDroppers?: ReadonlySet<string>
+  /** the player's cons (`zoneTallies.ts MobCon`): a con that said "a rare creature" makes a rare spawn, priced as named (`namedVerdict.ts`) */
+  cons?: readonly ConRow[]
 }
 
 // ---- one road -----------------------------------------------------------------------------------
@@ -251,6 +254,8 @@ function distinctMobs(sources: readonly ItemSource[]): ItemSource[] {
  * FIRST, the drops (owner, 2026-11-28: "if it drops something that ONLY drops from it, it's a named
  * almost guaranteed"): a mob in `soleDroppers` (`./soleDroppers.ts`) is named whatever its case or a
  * leading `The`; an `a`/`an` name never is.
+ *
+ * The data alone. With the player's cons (a rare spawn) and the reason: `./namedVerdict.ts namedVerdict`.
  */
 export function isNamed(mob: string, soleDroppers?: ReadonlySet<string>): boolean {
   const name = mob.trim().replace(/\s*\([^)]*\)$/, '')
@@ -330,11 +335,12 @@ function raidWeek(itemKey: string, mob: string, loot: number, chance: number): W
   return week
 }
 
-/** What kind of mob this is: a raid target (by the roster or a day-long respawn), named or common, and whether it stands in a raid zone. */
+/** What kind of mob this is: a raid target (by the roster or a day-long respawn), named (or a rare spawn by the player's cons) or common, and whether it stands in a raid zone. */
 function mobClassOf(source: ItemSource, facts: CampFacts, ctx: SupplyContext): { raid: boolean; inRaidZone: boolean; cls: MobClass } {
   const raid = ctx.raid.mobs.has(mobKey(source.mob)) || (facts.respawn ?? 0) >= SUPPLY.raidRespawn
   const inRaidZone = source.zones.length > 0 && source.zones.every((z) => ctx.raid.zones.has(zoneKey(z)))
-  return { raid, inRaidZone, cls: raid ? 'raid' : isNamed(source.mob, ctx.soleDroppers) ? 'named' : 'common' }
+  const named = !raid && namedOrRare(namedVerdict(source.mob, { zone: source.zones, soleDroppers: ctx.soleDroppers, cons: ctx.cons }))
+  return { raid, inRaidZone, cls: raid ? 'raid' : named ? 'named' : 'common' }
 }
 
 /** One mob that drops the thing (`itemKey`): how many it yields a week of play. */

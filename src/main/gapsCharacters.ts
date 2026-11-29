@@ -70,7 +70,8 @@ const SAVE_EVERY_MS = 10 * 60 * 1000
 /** The most a switch or a quit waits for the save of the character being left. */
 const LEAVING_SAVE_MS = 2000
 
-function savedDir(): string {
+/** Where each character's Gaps inputs are saved (the Zone & loot overlay's rare cons read them too: rareSpawnCons.ts). */
+export function savedDir(): string {
   return join(app.getPath('userData'), 'gaps-characters')
 }
 

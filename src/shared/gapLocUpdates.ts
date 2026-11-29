@@ -18,6 +18,7 @@ import { pagesByMob } from './gapMobPage'
 import { gapMobKey } from './gapMemo'
 import { zoneKey } from './zones'
 import { isNamed } from './planner/itemSupply'
+import { rareSpawn, type ConRow } from './planner/namedVerdict'
 
 /** An NPC page with no spawn point, and the `/loc` points the log has for it. */
 export interface LocUpdate {
@@ -55,6 +56,14 @@ export interface NpcPage {
  */
 export const namedNpc = (name: string): boolean => !/^(a|an|the)\s/i.test(name.trim()) && isNamed(name)
 
+/**
+ * The Gaps tab's named test, one for every row: a named NPC by its name (`namedNpc`), or a rare spawn
+ * by the player's own cons in that zone (`namedVerdict.ts rareSpawn`: "- a rare creature -" on a con; the game's
+ * word for a rare spawn, which an `a`/`an` name can be). A con without the marker changes nothing.
+ */
+export const namedOrRareNpc = (name: string, zone: string, cons: readonly ConRow[] | undefined): boolean =>
+  namedNpc(name) || rareSpawn(name, cons, zone).rare === true
+
 /** The one page that can be this NPC met in `zone`, or none when that cannot be told. */
 export function pageFor<P extends NpcPage>(pages: readonly P[] | undefined, zone: string): P | undefined {
   if (pages === undefined || pages.length === 0) return undefined
@@ -82,24 +91,24 @@ function locRow(domain: GapDomain, m: Placed, page: string): GapRow {
   }
 }
 
-/** The page a placed NPC's row is for: its one page, stating no spawn point, a named NPC's unless a merchant's. */
-function pageWithoutLoc(m: Placed, pages: ReadonlyMap<string, readonly NpcPage[]>): NpcPage | undefined {
+/** The page a placed NPC's row is for: its one page, stating no spawn point, a named NPC's or a rare spawn's unless a merchant's. */
+function pageWithoutLoc(m: Placed, pages: ReadonlyMap<string, readonly NpcPage[]>, cons: readonly ConRow[] | undefined): NpcPage | undefined {
   const page = pageFor(pages.get(gapMobKey(m.mob)), m.zone)
   if (page === undefined || (page.loc?.length ?? 0) > 0) return undefined
-  return page.merchant === true || namedNpc(m.mob) ? page : undefined
+  return page.merchant === true || namedOrRareNpc(m.mob, m.zone, cons) ? page : undefined
 }
 
 /**
  * The location rows: each NPC the log placed whose one page states no spawn point. `has` says whether
  * the snapshot already holds a row of that domain and name.
  */
-export function locUpdateRows(placed: readonly Placed[] | undefined, catalog: readonly NpcPage[], has: (domain: GapDomain, name: string) => boolean): GapRow[] {
+export function locUpdateRows(placed: readonly Placed[] | undefined, catalog: readonly NpcPage[], has: (domain: GapDomain, name: string) => boolean, cons?: readonly ConRow[]): GapRow[] {
   if (placed === undefined || placed.length === 0) return []
   const pages = pagesByMob(catalog)
   const out: GapRow[] = []
   for (const m of placed) {
     if (m.points.length === 0 || has('mob', m.mob) || has('merchant', m.mob)) continue
-    const page = pageWithoutLoc(m, pages)
+    const page = pageWithoutLoc(m, pages, cons)
     if (page !== undefined) out.push(locRow(page.merchant === true ? 'merchant' : 'mob', m, page.page))
   }
   return out

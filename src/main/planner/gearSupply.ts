@@ -17,11 +17,18 @@ import type { ItemDbFile } from '../itemsDb'
 
 let COMMITTED: { sources: SourceIndex; items: ItemDbFile | undefined; ctx: SupplyContext } | null = null
 
+/** Not a Magic Item and no stat, save or effect: plain gear (`soleDroppers.ts`). No stat block is not plain: nothing is known. */
+function plainGear(stats: ItemDbFile['items'][string]['stats']): boolean {
+  if (stats === undefined) return false
+  return !stats.flags.includes('Magic Item') && stats.stats.length === 0 && stats.saves.length === 0 && stats.effects.length === 0
+}
+
 /** One item page as the sole-dropper rule reads it. */
 function soleDropItem(entry: ItemDbFile['items'][string]): SoleDropItem {
   return {
     name: entry.name ?? entry.page,
     slotted: (entry.stats?.slot ?? '').trim() !== '',
+    plain: plainGear(entry.stats),
     crafted: entry.playerCrafted === true,
     gone: entry.doesNotExist === true,
     dropsFrom: entry.dropsFrom ?? []

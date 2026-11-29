@@ -804,6 +804,33 @@ where one exists.
     3 generic, 36 look rows, about 20 dropped-by rows.
   - NOT BUILT: a merchant traded with (not conned) as the look row's evidence: the renderer has no list
     of the known merchants a player traded with (`gaps_stock.rs` serves stock on unknown merchants' rows).
+- 2026-11-28: NAMED AND RARE SPAWN ARE TWO ATTRIBUTES (owner: "named will also say Rare Creature in cons
+  btw"). Branch `named-con-evidence`; built, not seen on screen.
+  - THE API, for every caller (the Zone & loot overlay adopts it on rebase): `shared/planner/namedVerdict.ts`
+    `namedVerdict(mob, { zone?, soleDroppers?, cons? })` -> `{ named, namedReason: 'sole-dropper' | 'name' |
+    'common-name' | 'no-name', rare: true | false | 'unknown', rareCons }`. `named` is `isNamed` (data only,
+    unchanged, still exported for data-only callers); `rare` is the cons only. `zone` is a string or a
+    catalog row's zones; cons count only there (`zones.ts zoneKey`, tiers and `- Group` folded); no zone,
+    every con of the name. `rareSpawn(mob, cons, zone)` is the rare half alone; `namedOrRare(v)` is the
+    "one spawn with a named's loot" test. `cons` is `MobCon[]` (`zoneTallies.ts`; any `{mob, zone, n,
+    rare?}`), indexed once per array (WeakMap).
+  - LAW: a con WITHOUT the marker never makes a mob not named. Measured (requirements row): the game never
+    marks a boss, a raid mob or a city or quest NPC. `rare: false` means only "not a rare spawn".
+  - One name can be two mobs (`a death beetle`: plain in Unrest, marked in Nagafen's Lair): ask with a zone.
+  - WIRED: supply estimate (`itemSupply.ts mobClassOf`: named or rare -> 'named' class; `SupplyContext.cons`);
+    Gaps (`gapLocUpdates.ts namedOrRareNpc` in the level rows and now the location rows too, cons in the
+    row's zone); the Zone & loot overlay (`shared/zoneLootRare.ts withRareSpawns`: a marked mob in this zone
+    goes to Rare / Named with a `rare` tag; Raid stays Raid; a placeholder conned rare loses its PH).
+  - THE OVERLAY'S FEEDS: main's `zoneLoot:pack` joins every character's saved Gaps snapshot's marked cons
+    (`main/rareSpawnCons.ts savedRareCons(gapsCharacters.savedDir())`, re-parsed per file only when its
+    mtime moves) so no 2 MB engine Gaps fetch runs per zone line; the overlay adds the live consider
+    list's marked rows (`ringRareCons`). Saved files from before `mobCons` was served hold none: the next
+    save (ten minutes, or a switch) fills it. Archive segments made before 2026-11-28 hold no `mobCons`.
+  - NOT BUILT: main's gear index (`gearSupply.ts committedSupplyContext`) is committed data only and kept for
+    the process, so the Gear tab's supply does not see the player's cons yet. Needs: `ctx.cons` from
+    `savedRareCons` at the build and a rebuild when it changes (the memo is the Promise in `ipc/planner.ts`).
+  - DATA: `soleDroppers.ts` skips plain gear (`SoleDropItem.plain`: no Magic Item flag, no stat, save or
+    effect; `gearSupply.ts plainGear`). 397 spellings to 355.
 - 2026-11-28: SOLE DROPPERS ARE NAMED (owner: "if it drops something that ONLY drops from it, it's a named
   almost guaranteed"). Branch `named-and-levels`; built, not seen on screen. `planner/soleDroppers.ts`,
   computed once per item file in `gearSupply.ts committedSupplyContext(sources, items)`, read by
@@ -1613,7 +1640,9 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   `mobsInZone` predicate (renderer `features/mobs/mobZone.ts`) because main cannot import
   renderer code; change both together.
 - Sections: Raid = roster (`raidFactsOf`) or wiki respawn >= 1 day; Rare = `isNamed` as it
-  stands (another branch may change it; this overlay follows); Placeholder = a common mob at the
+  stands, plus every mob a con of the player's called "a rare creature" in this zone, tagged `rare`
+  (`shared/zoneLootRare.ts`, branch `named-con-evidence`; the Gaps notes' "NAMED AND RARE SPAWN");
+  Placeholder = a common mob at the
   same whole-unit catalog spot as a rare or raid mob (`placeholderPairs`), never simulated;
   Trash = the rest. One row per `mobKey`; a page named "a / b" shows "a".
 - Rare only = magic gear (`isMagicItem`): no drop rates are committed. A real rate in the data
