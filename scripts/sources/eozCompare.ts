@@ -2,11 +2,12 @@
 // branch `dataset`; owner, 2026-10-25: the delta and this compare run before every release; no pack age
 // stands in for the delta). Pure: scripts/eoz-compare.mts does I/O.
 //
-// THE PACK IS NEVER IMPORTED. Its rows are the wiki's own parse and lack fields ours carries
-// (otherNames, drop groups, faction amounts); it is read only to say, per page, whether our copy is
-// behind (`revisionId` against the revision our cache index recorded), what we lack, and where its
-// parse and ours disagree on the same revision (our parser's bugs, or theirs). Quests and spells are
-// not in the pack: the report says so.
+// THIS COMPARE IMPORTS NOTHING. It says, per page, whether our copy is behind (`revisionId` against
+// the revision our cache index recorded), what we lack, and where its parse and ours disagree on the
+// same revision (our parser's bugs, or theirs). Quests and spells are not in the pack: the report says
+// so. Since 2026-11-28 (owner: "pull in all data ... make sure we don't REVERT changes") the fields we
+// lack are folded in by scripts/eoz-import.mts (sources/eozImport.ts), only where the pack's
+// revision is at least ours; every field both sides state stays ours.
 
 import { zoneShortName, zoneShortNameFromCatalog } from '../../src/shared/zones'
 
@@ -104,7 +105,7 @@ function levelDiff(title: string, ours: OurFields, row: PackNpc): FieldDiff[] {
 }
 
 /** One place under two spellings: the app's zone table folds both (`Burning Woods` = `Burning Wood`). */
-function sameZone(a: string, b: string): boolean {
+export function sameZone(a: string, b: string): boolean {
   if (norm(a) === norm(b)) return true
   const short = (z: string): string | null => zoneShortName(z) ?? zoneShortNameFromCatalog(z)
   const s = short(a)

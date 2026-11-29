@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The wiki delta, end to end, as docs/community/agent/DATA_REFRESH.md "Delta procedure" has it run
 # by hand: the GitHub pack compare, the delta's dry run, a work tree with the caches junctioned in,
-# the delta itself, data-diff and validate-data, one data commit with the counts, the release-mode
+# the pack import (Eye of Zomm fields, under the revision rule; owner, 2026-11-28: the delta is applied
+# AFTER it), the delta itself, the pack import again (idempotent: re-fills pages the delta read at the
+# pack's own revision), data-diff and validate-data, one data commit with the counts, the release-mode
 # compare, then (unless told not to) the unit gate, the merge into main_community from the main
 # tree, and the clean-up of junctions, worktree and branch. Owner's word to run it is the trigger
 # (RULES.md rule 15): every run reads the wiki.
@@ -66,6 +68,9 @@ run() { "$@" 2>&1 | tee -a "$log"; return "${PIPESTATUS[0]}"; }
 say "GitHub pack compare"
 run npx tsx scripts/eoz-compare.mts || die "eoz-compare failed"
 
+say "pack import dry run (what the Eye of Zomm pack would add; nothing written)"
+run npx tsx scripts/eoz-import.mts --dry-run || die "pack import dry run failed"
+
 say "delta dry run (reads the wiki's recent changes)"
 run npx tsx scripts/scrape-delta.mts --dry-run $allpages || die "dry run failed"
 if [ "$dry" = 1 ]; then
@@ -102,10 +107,14 @@ cleanup_tree() {
   git worktree remove --force "$wt" >/dev/null 2>&1 || true
 }
 
-# --- 4. the delta, 5. diff and validate (in the work tree) ---------------------------------------
+# --- 4. the pack import, the delta on top, the import again; 5. diff and validate (in the work tree)
 cd "$wt"
+say "pack import (before the delta)"
+run npx tsx scripts/eoz-import.mts || { cleanup_tree; die "the pack import failed; branch $branch kept for a look"; }
 say "delta --titles-from-compare $allpages $extra"
 run npx tsx scripts/scrape-delta.mts --titles-from-compare $allpages $extra || { cleanup_tree; die "the delta failed; branch $branch kept for a look"; }
+say "pack import (after the delta)"
+run npx tsx scripts/eoz-import.mts --data-weight || { cleanup_tree; die "the pack import after the delta failed; branch $branch kept for a look"; }
 say "data-diff"
 run npx tsx scripts/data-diff.mts || die "data-diff failed"
 say "validate-data"
@@ -125,10 +134,15 @@ else
   pages=$(grep -E '^\s+[0-9]+ pages changed' "$log" | tail -1 | sed -E 's/^\s+//' || true)
   wiki=$(grep -E '^Wiki requests this run' "$log" | sed -E 's/^Wiki requests this run: //' | paste -sd ';' - || true)
   diffsum=$(awk '/^== data-diff/{f=1;next} /^== validate-data/{f=0} f && /^src\//' "$log" || true)
+  # The first import's report: what the pack added before the delta (the second only re-fills).
+  packsum=$(awk '/^== pack import \(before/{f=1;next} /^== /{f=0} f && /^  (mobs\.|lootSets|now:|NPC pages|loot-set pages)/' "$log" | sed -E 's/   e\.g\..*//' || true)
   git commit -q -F - <<EOF
 Delta scrape $date_tag: ${pages:-see log}
 
 Wiki requests (ledger): ${wiki:-see ledger.jsonl}
+
+New or changed pack fields (eoz-import, before the delta):
+${packsum:-none}
 
 data-diff:
 ${diffsum:-unchanged}
