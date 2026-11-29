@@ -15,6 +15,7 @@ import type { TelemetryPrefs } from '../shared/telemetry'
 import type { PerfHudPrefs } from '../shared/perf'
 import type { ProcessPriorityPrefs } from '../shared/processPriority'
 import type { ResistPrefs } from '../shared/resistPrefs'
+import type { ExpansionPrefs } from '../shared/expansions'
 import type { GraphicsPrefs } from '../shared/graphicsPrefs'
 import type { BuffTrustPrefs } from '../shared/buffTrust'
 import type { BuffAllowPrefs } from '../shared/buffAllow'
@@ -254,6 +255,11 @@ export interface StoreShape {
    * store says which one it holds.
    */
   resists?: ResistPrefs
+  /**
+   * The releases the player unticked in Preferences > Expansions (shared/expansions.ts). Additive
+   * and optional: absent means none, which is the default, so no migration.
+   */
+  expansions?: ExpansionPrefs
   /**
    * Graphics compatibility (schema migrations 9→10 and 10→11; JOS-40, JOS-31). Both switches
    * default to 'auto' — see shared/graphicsPrefs.ts for why a compatibility switch that ships ON

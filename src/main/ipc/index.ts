@@ -19,6 +19,7 @@ import { registerBuffAllowIpc } from './buffAllow'
 import { registerBuffTrustIpc } from './buffTrust'
 import { registerBazaarWatchIpc } from './bazaarWatch'
 import { registerResistIpc } from './resist'
+import { registerExpansionsIpc } from './expansions'
 import { registerLogArchiveIpc } from './logArchive'
 import { registerDropObsIpc } from './dropObs'
 import { registerRespawnIpc } from './respawn'
@@ -125,6 +126,7 @@ export function registerIpc(): void {
   registerRespawnIpc()
   registerBazaarWatchIpc()
   registerResistIpc()
+  registerExpansionsIpc()
   registerLogArchiveIpc()
   registerDropObsIpc()
   registerUiScaleIpc()

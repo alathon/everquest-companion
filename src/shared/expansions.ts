@@ -107,12 +107,6 @@ export function currentEraAt(now: Date, prefs: ExpansionPrefs): Era {
   return era
 }
 
-/** The side-content release a zone belongs to, by its `zones.ts` name, if any. */
-export function sideExpansionOfZone(zoneName: string, fold: (s: string) => string): Expansion | undefined {
-  const key = fold(zoneName)
-  return EXPANSIONS.find((x) => x.zones?.some((z) => fold(z) === key))
-}
-
 /** The releases Preferences lists: every dated one, released or still to come (Kunark before Dec 8). */
 export function listedExpansions(): Expansion[] {
   return EXPANSIONS.filter((x) => x.released !== null)
