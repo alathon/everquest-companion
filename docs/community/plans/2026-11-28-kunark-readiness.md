@@ -343,8 +343,18 @@ Answered by the owner on 2026-11-28 (quoted word for word).
 
 - Owner, after testing Preferences > Expansions (2026-11-28, relayed): "No, the kunark needs to be
   UNTICKED until the day, and then it will auto tick for them, they can then turn it off, and it will
-  never auto tick again". Building on branch `expansions-era-3`: unticked before the date, ticked once
-  by the app on the day (stored per release), never again once unticked. Default taken: any manual
-  change before the date (tick or untick) uses up the one-shot. The owner also read the card's
-  "Current era today: Classic" (with Nektropos Castle ticked) as wrong: one shared label names the
-  side content in play too.
+  never auto tick again". Built on branch `expansions-era-3` (not merged, not seen on screen):
+  - Prefs are `{ ticked, decided }` (`shared/expansions.ts`). An undecided dated release follows its
+    date (unticked before, ticked from the day); a decided one keeps its box. Main records the one
+    automatic tick (`autoTickReleased`, into `decided` and `ticked`) at boot and by a timer at the next
+    release time (`main/ipc/expansions.ts`), and pushes it to every window.
+  - The first stored shape migrates: `excluded` = decided and unticked, `included` = ticked.
+  - An early tick counts at once (research) and shows the "!" ("has not opened yet; ticked for
+    research").
+  - Default taken: any manual change before the date (tick or untick) uses up the one-shot; the
+    caption then says the box stays as the player left it.
+  - The owner read the card's "Current era today: Classic" (with Nektropos Castle ticked) as wrong:
+    one shared label (`currentEraLabelAt`, `eraScope.currentEraLabel`) names the ladder step and the
+    side content in play ("Classic + Nektropos Castle"), on the card footer and in every Current era
+    control's tooltip. Default taken: the chips keep the words "Current era" (toolbar room); the label
+    is in their tooltip.
