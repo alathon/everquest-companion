@@ -312,6 +312,20 @@ test('a line of several stats yields one row per `Key: value`, whichever keys it
   assert.deepEqual(parseStatsBlock('HP Regen: 6  <br>').extras, [])
 })
 
+test('THE WINDOW’S DOTTED SAVE (`SV. Fire: +2`, `SV.Cold: +7`) IS A SAVE, NOT A FLAG (2026-11-28)', () => {
+  // New Sebilisian Bindings' page, verbatim (items.json statsBlock): the save was stored as a flag.
+  const bindings = parseStatsBlock('LORE ITEM NO DROP\n\nSlot: WRIST\n\nAC: 2\n\nEnd Regen: 2\n\nSV. Fire: +2\n\nWT: 0.5 Size: SMALL\n\nClass: WAR SHD MNK SHM NEC BST\n\nRace: ALL')
+  assert.deepEqual(bindings.flags, ['Lore Item', 'No Drop'])
+  assert.deepEqual(bindings.saves, [{ key: 'SV FIRE', value: '+2' }])
+  // The five other pages of the corpus that write it: no space after the dot, several on a line, a Void.
+  assert.deepEqual(
+    parseStatsBlock('SV.Cold: +7 SV.Disease: +5 SV.Poison: +5').saves.map((s) => `${s.key}=${s.value}`),
+    ['SV COLD=+7', 'SV DISEASE=+5', 'SV POISON=+5']
+  )
+  assert.deepEqual(parseStatsBlock('SV. Void: 1').saves, [{ key: 'SV VOID', value: '1' }])
+  assert.deepEqual(parseStatsBlock('SV. Void: 1').flags, [])
+})
+
 test('item tier: read from the +N name only — a base name is UNKNOWN, not tier 0', () => {
   assert.equal(itemTierFromName('Cloak of Flames +4'), 4)
   assert.equal(itemTierFromName('Brutish Breastplate +5'), 5)
