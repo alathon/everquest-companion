@@ -321,7 +321,8 @@ Answered by the owner on 2026-11-28 (quoted word for word).
   - Answers (owner, 2026-11-28, relayed):
     - Untick the base game: "no, that makes no sense to untick the base game, but, maybe? maybe they
       want to look at only kunark gear?" The base game stays locked on. An "only Kunark gear" filter
-      is an IDEA, not built: it needs the owner's go first.
+      is DECLINED (owner, 2026-11-28, relayed): "no everything uses Current Era, and the user defines
+      Current era with those checkboxes". Every view reads the current era; the boxes define it.
     - An untick against the log: "well i was thinking about it more from they are doing research, but
       yeah, maybe have a WARNING or RED ! somewhere to indicate to them HEY, uh, this doesn't make
       sense!" The log keeps winning; a red "!" says so when a box contradicts the log.
