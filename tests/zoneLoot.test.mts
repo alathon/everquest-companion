@@ -110,9 +110,11 @@ test('sections: the roster or a day-long respawn is Raid, isNamed is Rare, a sha
   assert.deepEqual(byKey('solusek kobold shaman').phFor, ['King Tranix'])
   assert.equal(byKey('sonic bat').section, 'trash', 'two common mobs at one spot are nothing to each other')
   assert.equal(byKey('lava beetle').section, 'trash')
-  assert.equal(sectionOf({ key: 'lady vox', name: 'Lady Vox' }, SOURCES.raidMobs, false), 'raid', 'the roster')
-  assert.equal(sectionOf({ key: 'x', name: 'a thing', respawnSec: RAID_RESPAWN_SEC }, new Set(), false), 'raid')
-  assert.equal(sectionOf({ key: 'x', name: 'a thing', respawnSec: RAID_RESPAWN_SEC - 1 }, new Set(), true), 'ph')
+  assert.equal(sectionOf({ key: 'lady vox', name: 'Lady Vox' }, SOURCES, false), 'raid', 'the roster')
+  assert.equal(sectionOf({ key: 'x', name: 'a thing', respawnSec: RAID_RESPAWN_SEC }, { raidMobs: new Set() }, false), 'raid')
+  assert.equal(sectionOf({ key: 'x', name: 'a thing', respawnSec: RAID_RESPAWN_SEC - 1 }, { raidMobs: new Set() }, true), 'ph')
+  assert.equal(sectionOf({ key: 'magus rokyl', name: 'magus rokyl' }, { raidMobs: new Set() }, false), 'trash')
+  assert.equal(sectionOf({ key: 'magus rokyl', name: 'magus rokyl' }, { raidMobs: new Set(), soleDroppers: new Set(['magus rokyl']) }, false), 'rare', 'isNamed with the sole droppers: the only dropper of gear is named')
 })
 
 test('placeholder pairs come from shared catalog spots only, rounded to whole units', () => {

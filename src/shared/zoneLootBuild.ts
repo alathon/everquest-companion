@@ -31,6 +31,8 @@ export interface ZoneLootSources {
   raidMobs: ReadonlySet<string>
   groups: DropGroups
   outOfEra: (m: MobEntry) => boolean
+  /** The mobs that alone drop some piece of gear: named whatever their name's shape (`isNamed`). */
+  soleDroppers?: ReadonlySet<string>
 }
 
 /** A respawn this long or longer is a raid target's, roster or not. */
@@ -170,9 +172,13 @@ export function placeholderPairs(mobs: readonly { key: string; name: string; loc
 }
 
 /** Raid, then rare, then placeholder, then trash. */
-export function sectionOf(m: { key: string; name: string; respawnSec?: number }, raidMobs: ReadonlySet<string>, ph: boolean): ZoneLootSection {
-  if (raidMobs.has(m.key) || (m.respawnSec ?? 0) >= RAID_RESPAWN_SEC) return 'raid'
-  if (isNamed(m.name)) return 'rare'
+export function sectionOf(
+  m: { key: string; name: string; respawnSec?: number },
+  src: Pick<ZoneLootSources, 'raidMobs' | 'soleDroppers'>,
+  ph: boolean
+): ZoneLootSection {
+  if (src.raidMobs.has(m.key) || (m.respawnSec ?? 0) >= RAID_RESPAWN_SEC) return 'raid'
+  if (isNamed(m.name, src.soleDroppers)) return 'rare'
   return ph ? 'ph' : 'trash'
 }
 
@@ -195,7 +201,7 @@ export function buildZoneLootPack(zoneRaw: string, zoneMobs: readonly MobEntry[]
     const key = mobKey(m.name.split(' / ')[0])
     const r = src.respawn(m.name)
     const respawnSec = r?.seconds !== undefined && r.seconds > 0 ? r.seconds : undefined
-    const rare = src.raidMobs.has(key) || (respawnSec ?? 0) >= RAID_RESPAWN_SEC || isNamed(m.name)
+    const rare = sectionOf({ key, name: m.name, respawnSec }, src, false) !== 'trash'
     return { m, key, name: m.name, r, respawnSec, rare, locs: m.loc ?? [] }
   })
   const ph = placeholderPairs(base)
@@ -209,7 +215,7 @@ export function buildZoneLootPack(zoneRaw: string, zoneMobs: readonly MobEntry[]
       aliases: [...also, ...(m.otherNames ?? [])].map(mobKey).filter((a) => a !== key),
       level: (m.level ?? '').replace(/\s+/g, ''),
       ...levelEnds(m.level),
-      section: sectionOf({ key, name: m.name, respawnSec }, src.raidMobs, phFor !== undefined),
+      section: sectionOf({ key, name: m.name, respawnSec }, src, phFor !== undefined),
       outOfEra: src.outOfEra(m),
       drops: dropsOf(m, src, byItem)
     }

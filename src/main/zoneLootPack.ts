@@ -12,8 +12,10 @@ import { raidFactsOf } from '../shared/planner/itemSupply'
 import type { RaidTarget } from '../shared/types'
 import type { ZoneLootPack } from '../shared/zoneLoot'
 import { buildZoneLootPack, zoneCatalogMobs, type ZoneLootItemFacts, type ZoneLootSources } from '../shared/zoneLootBuild'
+import itemsJson from './data/items.json'
 import { itemDb } from './itemLookup'
-import { itemKey, knowledgeFromDb } from './itemsDb'
+import { itemKey, knowledgeFromDb, type ItemDbFile } from './itemsDb'
+import { committedSoleDroppers } from './planner/gearSupply'
 import { mobCatalog } from './mobLookupLocal'
 
 let SOURCES: ZoneLootSources | null = null
@@ -33,7 +35,8 @@ function sources(): ZoneLootSources {
     respawn: (name) => respawns.get(name.trim().toLowerCase()) ?? null,
     raidMobs: raidFactsOf((bossesJson as unknown as { targets: RaidTarget[] }).targets).mobs,
     groups: (dropGroupsJson as unknown as { groups: DropGroups }).groups,
-    outOfEra: mobOutOfEra
+    outOfEra: mobOutOfEra,
+    soleDroppers: committedSoleDroppers(itemsJson as unknown as ItemDbFile)
   }
   return SOURCES
 }
