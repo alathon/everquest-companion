@@ -814,6 +814,9 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   `[36 WAR/MNK/SHM] Drywrought (Half Elf) <Neon Knights> ZONE: ...`. It says nothing of which loadout
   is on. The live log can be short after an archive: search `Logs/companion-archive/*.log.gz` too.
 - Not measured: whether the game picks up an outside edit of `[Socials]` at login.
+- `/alt act <id>` fires the AA by the wiki's Ability Activation ID (owner, 2026-11-28): 331 Origin,
+  4 Quick Buff and 47 Cannibalization fired; 80 Innate Camouflage, not trained, gave "you don't have
+  this AA". An id the game does not know gives "not a valid id". EQL's AA window does not show the id.
 
 ## Pet owner guesses (2026-11-21, the owner's 3 sealed archives, 2026-08-12 to 2026-11-20)
 

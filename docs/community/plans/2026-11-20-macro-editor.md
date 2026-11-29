@@ -239,6 +239,8 @@ to a character, log in, and see it there.
     starts so (13256-7), `/target <name> or /target group <number>` (13267), `/help <normal | emote |
     guild>` (13125). The command list marks each row `game` (named there or in `Help/*.html`) or
     `guide`.
+  - Checked in game (owner, 2026-11-28, after the merge): `/alt act 331`, `4` and `47` fire their
+    AA; an untrained AA (80) answers "you don't have this AA". The owner skipped the guide-row checks.
   - Not proven: the guide rows (`/pause`, `/attack`, `/sit`, `/follow`, `/autoinventory`, `/disc`,
     `/useitem`, `%t` ...); whether an AA's id changes with its rank (the wiki has one row per AA);
     the existing `/memspellslot` hint reads only the reporter's `N, id` form, not the game's

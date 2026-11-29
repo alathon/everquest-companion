@@ -160,7 +160,7 @@ export const MACRO_RULES: readonly MacroRule[] = [
   { text: '/pause N, /command runs the command first, then waits N tenths of a second (10 is about a second). The pause stops near 70 seconds.', example: '/pause 30, /cast 1', source: 'guide' },
   { text: 'A macro does not wait for a spell to finish. Pause for the cast time before the next cast.', example: '/pause 35, /cast 1', source: 'guide' },
   { text: '%t in a line becomes your target\'s name when the line runs.', example: '/gsay Pulling %t, get ready', source: 'guide' },
-  { text: '/alt act takes an AA\'s Activation ID or its name. The id is shorter; the game\'s AA window does not show it, so the app lists it.', example: '/alt act 47', source: 'game' },
+  { text: '/alt act takes an AA\'s Activation ID or its name. The id is shorter; the game\'s AA window does not show it, so the app lists it.', example: '/alt act 47', source: 'measured' },
   { text: '/memspellslot takes a spell id or its name; /cast takes a gem number or a spell name.', example: '/memspellslot 1, 201', source: 'game' },
   { text: 'A hotbar button remembers a macro\'s slot (page and button), not its name: move a macro and the hotbar fires what lands in the old slot.', source: 'measured' },
   { text: 'Type /help normal in game for every command the game knows.', source: 'game' }
