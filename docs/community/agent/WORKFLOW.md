@@ -254,7 +254,7 @@ disagree, RULES.md wins; fix this file.
   clone may rebuild while the tree runs); the stamp is written last. `npm run build:engine` and the
   e2e build stamp what they build, and write no stamp when an input changed after cargo started.
   Not in the proof, because one PC shares them: `%USERPROFILE%\.cargo\config.toml`, `RUSTFLAGS`.
-  The main clone is a donor only once `npm run build:engine` (or `start_companion.ps1`'s rebuild)
+  The main clone is a donor only once `npm run build:engine` (or `scripts/start_companion.ps1`'s rebuild)
   has run there on this code; until then a worktree logs "no readable stamp" and builds. Measured
   2026-11-27 (`engine-boots` alone, 16 cores, BelowNormal, warm sccache): a fresh tree that copies
   37 s wall (the copy and checks 0.4 s; 28 MB of `engine/target`); a fresh tree that builds 75 s
@@ -696,7 +696,7 @@ disagree, RULES.md wins; fix this file.
   click; still launch a probe with `NODE_USE_ENV_PROXY=1` and `HTTPS_PROXY=http://127.0.0.1:9`, so
   a Copy clicked in a probe sends the wiki nothing either.
 
-- **`start_companion.ps1 -NoWatch` still hot-reloads the renderer.** It runs `npm start`, which is
+- **`scripts/start_companion.ps1 -NoWatch` still hot-reloads the renderer.** It runs `npm start`, which is
   `electron-vite dev`: only main stops relaunching. A merge or checkout in the main clone while the
   owner uses that window swaps the screens under them (2026-10-20). Do the work in worktrees and
   merge into `main_community` only when the owner is not using the dev app, or after telling them.

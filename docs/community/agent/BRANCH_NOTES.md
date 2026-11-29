@@ -4236,7 +4236,7 @@ test that failed before the fix.
   build writes no stamp when an input's mtime is after cargo started. Do not add a shortcut that
   trusts mtimes or the commit id: a dirty tree or a by-hand `cargo build` defeats both.
 - **The main clone becomes a donor through `npm run build:engine`** (which now stamps), or
-  `start_companion.ps1`'s rebuild. Until it has run there once on the current engine code, worktrees
+  `scripts/start_companion.ps1`'s rebuild. Until it has run there once on the current engine code, worktrees
   log "no readable stamp" and build as before.
 - **Gate:** `bash scripts/community/engine-changed.sh` prints yes or no from the diff against
   `main_community` (plus uncommitted and untracked files) against

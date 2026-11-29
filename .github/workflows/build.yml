@@ -118,9 +118,9 @@ jobs:
 
       # ESLint: type-aware correctness + the FACTORING limits (complexity,
       # nesting, file/function length, parameter count). Green today because
-      # eslint.ratchet.mjs suppresses the existing violations per file — that
+      # config/eslint/eslint.ratchet.mjs suppresses the existing violations per file — that
       # file ONLY SHRINKS, so this step failing means new debt, not old debt.
-      # See eslint.config.mjs and lint-worklist.md.
+      # See eslint.config.mjs and config/eslint/lint-worklist.md.
       - name: Lint
         run: npm run lint
 

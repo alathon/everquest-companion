@@ -29,7 +29,7 @@ what makes it safe to hand to strangers:
 - **It is not code-signed.** Windows SmartScreen says "Windows protected your PC" on first run;
   the player clicks **More info**, then **Run anyway**. The release notes say so.
 
-The licences permit this (see LICENSING.md): the fork's own work is MIT, and the original code's
+The licences permit this (see [licenses/LICENSING.md](../../licenses/LICENSING.md)): the fork's own work is MIT, and the original code's
 FSL-1.1-MIT allows redistribution for any purpose other than a competing commercial product.
 
 ## The name changed; the ids did not

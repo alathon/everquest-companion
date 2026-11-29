@@ -168,10 +168,10 @@ export interface UnlockSpell {
    * say nothing about, which is a different claim from one that grants nothing (law 1).
    *
    * WHY IT IS PARSED HERE AND NOT AT THE FAR END. The renderer is forbidden from munging domain
-   * text (ruling 4, enforced by eslint.domainMunging.mjs), and this is the same seam `metrics`
-   * already uses: main reads `spells.json`'s effect strings, and the NUMBERS cross the wire while
-   * the strings stay behind. A second parser in the renderer would be a second opinion about what
-   * `Increase Attack Speed by 47%` means.
+   * text (ruling 4, enforced by config/eslint/eslint.domainMunging.mjs), and this is the same seam
+   * `metrics` already uses: main reads `spells.json`'s effect strings, and the NUMBERS cross the
+   * wire while the strings stay behind. A second parser in the renderer would be a second opinion
+   * about what `Increase Attack Speed by 47%` means.
    *
    * READ AT THE ROW'S OWN LEVEL, the same level `metrics` is read at — the lowest any class gains
    * it — so a ramp is evaluated where the row is about. `grantsLevel` states which level that was,

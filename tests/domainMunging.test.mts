@@ -2,10 +2,10 @@
 // THE NO-MUNGING LAW'S OWN AUDIT (owner ruling 4, JOS-501).
 // ============================================================================
 //
-// `eslint.domainMunging.mjs` is a lint rule and therefore already runs on every build — what it
-// CANNOT check about itself is the thing this file checks: that its two hand-written registries
-// still describe the tree they claim to describe, and that the exemptions it granted are the
-// exemptions somebody argued for.
+// `config/eslint/eslint.domainMunging.mjs` is a lint rule and therefore already runs on every
+// build — what it CANNOT check about itself is the thing this file checks: that its two
+// hand-written registries still describe the tree they claim to describe, and that the exemptions
+// it granted are the exemptions somebody argued for.
 //
 // A lint rule's blind spot is silent by construction. If a carve-out names a file that has been
 // renamed, the carve-out simply stops matching and the rule quietly starts (or stops) firing on a
@@ -29,7 +29,7 @@ import {
   MUNGERS,
   NOT_DOMAIN_MODULES,
   NOT_DOMAIN_TYPES
-} from '../eslint.domainMunging.mjs'
+} from '../config/eslint/eslint.domainMunging.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 

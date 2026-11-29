@@ -13,10 +13,10 @@
 //     the thing that makes it computable.
 //
 // EVERY ARRAY OPERATION IS IN `shared/engineLaunch.ts`, NOT HERE, and that is not only tidiness:
-// the no-munging rule (`eslint.domainMunging.mjs`) reads element TYPES declared under `src/shared/`
-// wherever a renderer file touches them, and a hook that sliced its own sample array would be
-// carrying an exemption for arithmetic that has nothing to do with domain data. `FoldRing` is
-// opaque; this file pushes into it and asks it for a readout.
+// the no-munging rule (`config/eslint/eslint.domainMunging.mjs`) reads element TYPES declared under
+// `src/shared/` wherever a renderer file touches them, and a hook that sliced its own sample array
+// would be carrying an exemption for arithmetic that has nothing to do with domain data. `FoldRing`
+// is opaque; this file pushes into it and asks it for a readout.
 //
 // The shared import is RELATIVE, like `enginePerfHud.ts`'s and `useView.ts`'s, so a unit suite that
 // resolves no `@shared/*` alias can import whatever imports this.

@@ -313,9 +313,9 @@ export interface SpellDetail {
    *
    * IT ARRIVES GROUPED BECAUSE RULING 4 SAYS IT MUST, and the rule caught the first cut of this:
    * the section drew a flat list and filtered it four times for its four headings, which is exactly
-   * the client-side munging `eslint.domainMunging.mjs` fails the build on. Grouping in main is also
-   * the better answer - "which socket is this in" is a fact about the donor row, and deciding it at
-   * the far end would put a second opinion about socket order in a component.
+   * the client-side munging `config/eslint/eslint.domainMunging.mjs` fails the build on. Grouping
+   * in main is also the better answer - "which socket is this in" is a fact about the donor row,
+   * and deciding it at the far end would put a second opinion about socket order in a component.
    *
    * Empty (rather than absent) when the corpus carries no item for this spell, which is the common
    * case: ~1,500 effect-bearing items against ~1,900 spells, and the two sets overlap only partly.

@@ -24,10 +24,11 @@
 // ============================================================================
 // WHY IT LIVES IN shared/ AND NOT IN THE VIEW
 // ============================================================================
-// Ruling 4 (eslint.domainMunging.mjs): the renderer never filters or sorts domain collections. The
-// sanctioned shape is a PURE FOLD in `src/shared` that the view calls once - which is exactly what
-// `bestSpellsSearch.ts` is and why this file is its neighbour rather than a hook. Nothing below
-// touches React, and `tests/spellbook.test.mts` drives it over the committed corpus with no app.
+// Ruling 4 (config/eslint/eslint.domainMunging.mjs): the renderer never filters or sorts domain
+// collections. The sanctioned shape is a PURE FOLD in `src/shared` that the view calls once - which
+// is exactly what `bestSpellsSearch.ts` is and why this file is its neighbour rather than a hook.
+// Nothing below touches React, and `tests/spellbook.test.mts` drives it over the committed corpus
+// with no app.
 //
 // ============================================================================
 // THE CORPUS IS THE UNLOCK FOLD'S, DELIBERATELY
