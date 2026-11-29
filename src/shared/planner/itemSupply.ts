@@ -238,10 +238,26 @@ function distinctMobs(sources: readonly ItemSource[]): ItemSource[] {
   })
 }
 
-/** A proper name with no article: the catalog writes a named mob that way (`Cauldronbubble`). */
-function isNamed(mob: string): boolean {
-  return /^[A-Z]/.test(mob.trim()) && !/^(?:An?|The) /.test(mob.trim())
+/**
+ * A proper name with no article: the catalog writes a named mob that way (`Cauldronbubble`, `Lord
+ * Nagafen`, `Ail the Elder`, `Abomination of Ro`). A capitalised zone or race word before lowercase
+ * mob words is a common mob's name that lost its article (`Solusek kobold shaman`, `Iksar exile`,
+ * `Di\`zok elite guard`; owner report 2026-11-28): the wiki has no named flag to say otherwise (its
+ * `Category:Named Mobs` holds 30 pages, `a beggar` among them). A king or chieftain stays named: one
+ * spawn, as its zone's pages describe it.
+ */
+export function isNamed(mob: string): boolean {
+  const name = mob.trim().replace(/\s*\([^)]*\)$/, '')
+  if (!/^[A-Z]/.test(name) || /^(?:An?|The) /.test(name)) return false
+  const [first = '', ...rest] = name.split(/\s+/)
+  if (rest.length === 0 || /['`]s$/.test(first)) return true
+  const commonShape = rest.every((w) => /^[a-z]/.test(w) && !TITLE_JOINS.has(w))
+  return !commonShape || ONE_SPAWN_RANKS.has(rest[rest.length - 1])
 }
+/** The joins of a title name (`Basil the skinner`, `Lich of Miragul`): with one, lowercase words are still a title. */
+const TITLE_JOINS = new Set(['the', 'of'])
+/** The last word of a single-spawn leader the catalog writes in the common shape (`Solusek kobold king`, `Kerran chieftain`). */
+const ONE_SPAWN_RANKS = new Set(['king', 'queen', 'chieftain'])
 
 /** Kills an hour at an ordinary camp: its standing spawns over its respawn, or a fresh instance. */
 function campKillsPerHour(respawn: number, up: number): number {
