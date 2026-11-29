@@ -6,7 +6,7 @@
  * can: the Overlay menu's bridge opens a `?kind=zoneLoot` window, the log's zone reaches it and
  * main's pack fills it, a chip, the sort and the eye round-trip through main's store, a /con and a
  * kill appended to the log light their rows without scrolling or opening anything (owner,
- * 2026-11-28: no jump on any interaction), the kill reaches the Interaction sort, Watch reaches the
+ * 2026-11-28: no jump on any interaction), the kill and a hail reach the Interaction sort, Watch reaches the
  * Timers tab's watch list, the heart reaches the Wish list, and pinning hides the tools. The sort
  * ORDER is pinned over `sortZoneMobs` and `interactionMap` in tests/zoneLoot.test.mts.
  *
@@ -104,6 +104,10 @@ async function stepEvents(overlay: Page, log: FixtureLog): Promise<void> {
   check('…and neither opens it nor scrolls the list', (await countOf(overlay, `${MOB}[data-k="fire giant warrior"] [data-testid="zone-loot-meta"]`)) === 0 && (await scrollTop(overlay)) === 0)
   const first = await settle(() => firstInSection(overlay, 'fire giant warrior'), (f) => f, { timeoutMs: 10_000 })
   check('the kill reaches the Interaction sort: the mob leads its section', first)
+  // A second later, so the hail is newer than the kill even when the two share a section.
+  log.appendAt(new Date(Date.now() + 1500), "You say, 'Hail, kobold priest'")
+  const hailed = await settle(() => firstInSection(overlay, 'kobold priest'), (f) => f, { timeoutMs: 20_000 })
+  check('a hail reaches the Interaction sort through the hails module: the mob leads its section', hailed)
 }
 
 async function stepWatchAndWish(page: Page, overlay: Page): Promise<void> {

@@ -4,7 +4,8 @@
 
 import type { ConColor } from './conColor'
 import { conColorOf } from './conColor'
-import type { BoughtRow, SoldRow } from './crafting'
+import type { BoughtRow, MerchantRow, SoldRow } from './crafting'
+import type { HailRow } from './hails'
 import type { KillMap } from './kills'
 import { mobKey } from './planner/itemSupply'
 import type { ConsiderRow, TurnInEvent } from './types'
@@ -79,17 +80,19 @@ export interface ZoneLootView {
 
 /**
  * What the log shows the player doing with a mob, from the modules that keep it: `consider` (each
- * mob's newest con; the ring keeps 50 mobs), `kills` (each mob's newest kill), `turnins` (each
- * completed trade window with an NPC) and `crafting`'s bought and sold rows (a merchant bought
- * from or sold to; each item row keeps its newest line's merchant and time). A hail is in no
- * module today, so it does not count yet.
+ * mob's newest con; the ring keeps 50 mobs), `kills` (each mob's newest kill), `hails` (each
+ * mob's newest hail; the newest 1,000 names), `turnins` (each completed trade window with an NPC)
+ * and `crafting`'s merchant rows (each merchant's newest buy or sell). The bought and sold rows
+ * count too, for an engine older than the merchant rows: each keeps only its item's newest merchant.
  */
 export interface ZoneLootInteractions {
   kills: KillMap
   cons: readonly ConsiderRow[] | null
+  hails?: readonly HailRow[]
   trades?: readonly TurnInEvent[]
   bought?: readonly BoughtRow[]
   sold?: readonly SoldRow[]
+  merchants?: readonly MerchantRow[]
 }
 
 /** Each mob key's newest interaction (log time, ms), under its folded name. */
@@ -104,8 +107,9 @@ export function interactionMap(src: ZoneLootInteractions): Map<string, number> {
     if (info.display) put(info.display, info.lastTs)
   }
   for (const r of src.cons ?? []) put(r.mob, r.ts)
+  for (const h of src.hails ?? []) put(h.name, h.ts)
   for (const t of src.trades ?? []) put(t.npc, t.ts)
-  for (const r of [...(src.bought ?? []), ...(src.sold ?? [])]) put(r.merchant, r.ts)
+  for (const r of [...(src.bought ?? []), ...(src.sold ?? []), ...(src.merchants ?? [])]) put(r.merchant, r.ts)
   return out
 }
 
@@ -121,7 +125,7 @@ const byName = (a: ZoneLootMob, b: ZoneLootMob): number => a.key.localeCompare(b
  * THE SORT INSIDE A SECTION (owner, 2026-11-28: "sort the lists by name, level or killed and the
  * user chooses"; then Interaction in place of killed). Out of era always sinks last (the dimmed
  * rows). Level is the top of the range, highest first unless `levelAsc`; a mob with no level sits
- * after those with one either way. Interaction is the newest con, kill or trade first (any zone,
+ * after those with one either way. Interaction is the newest con, hail, kill or trade first (any zone,
  * `interactionMap`), mobs with none after, by name. Ties fall to name.
  */
 export function sortZoneMobs(mobs: readonly ZoneLootMob[], sort: ZoneLootSort, levelAsc: boolean, seen: ReadonlyMap<string, number>): ZoneLootMob[] {

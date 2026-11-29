@@ -19,6 +19,7 @@ import { EMPTY_RESPAWN_SNAP, canonRespawnKey, type RespawnSnap } from '@shared/r
 import type { CraftingSnap } from '@shared/crafting'
 import type { CharacterSnap, ConsiderSnap, LootSnap, TurnInSnap } from '@shared/types'
 import type { GapsSnap } from '@shared/gaps'
+import { HAILS_MODULE, type HailsSnap } from '@shared/hails'
 import { zoneShortName } from '@shared/zones'
 import { normalizeZoneLootConfig, toggleHidden, toggleKey, type ZoneLootConfig, type ZoneLootFold, type ZoneLootMob, type ZoneLootPack } from '@shared/zoneLoot'
 import { lootCounts } from '@shared/zoneLootStats'
@@ -50,6 +51,7 @@ const NO_LOOT: LootSnap = []
 const NO_COMBO: ComboSnap = { intervals: [], current: null, ready: false }
 const NO_TRADES: TurnInSnap = []
 const NO_CRAFTING: Partial<CraftingSnap> = {}
+const NO_HAILS: HailsSnap = []
 
 const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eqOverlay.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
 
@@ -110,7 +112,7 @@ function useLive(cfg: ZoneLootConfig): {
   counts: ReadonlyMap<string, number>
   watched: ReadonlySet<string>
   classes: ReturnType<typeof resolvedClasses>
-  /** Each mob key's newest con, kill or trade, for the Interaction sort (empty under the others). */
+  /** Each mob key's newest con, hail, kill or trade, for the Interaction sort (empty under the others). */
   seen: ReadonlyMap<string, number>
 } {
   const kills = useOverlayModule<KillsSnap>('kills', NO_KILLS)
@@ -118,13 +120,17 @@ function useLive(cfg: ZoneLootConfig): {
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT)
   const respawn = useOverlayModule<RespawnSnap>('respawn', EMPTY_RESPAWN_SNAP)
   const combo = useOverlayModule<ComboSnap>('combo', NO_COMBO, cfg.stats)
-  // Trades and merchant lines are read only while the Interaction sort needs them.
+  // Hails, trades and merchant lines are read only while the Interaction sort needs them.
   const byInteraction = cfg.sort === 'interaction'
+  const hails = useOverlayModule<HailsSnap>(HAILS_MODULE, NO_HAILS, byInteraction)
   const trades = useOverlayModule<TurnInSnap>('turnins', NO_TRADES, byInteraction)
   const crafting = useOverlayModule<Partial<CraftingSnap>>('crafting', NO_CRAFTING, byInteraction)
   const seen = useMemo(
-    () => (byInteraction ? interactionMap({ kills: kills.mobs, cons: consider, trades, bought: crafting.bought, sold: crafting.sold }) : new Map<string, number>()),
-    [byInteraction, kills.mobs, consider, trades, crafting]
+    () =>
+      byInteraction
+        ? interactionMap({ kills: kills.mobs, cons: consider, hails, trades, bought: crafting.bought, sold: crafting.sold, merchants: crafting.merchants })
+        : new Map<string, number>(),
+    [byInteraction, kills.mobs, consider, hails, trades, crafting]
   )
   return {
     kills,
