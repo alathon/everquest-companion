@@ -107,7 +107,8 @@ export const DEFAULT_ZONE_LOOT_CONFIG: ZoneLootConfig = {
   showOoe: false,
   showDrops: true,
   rareOnly: false,
-  stats: false,
+  // On, as the approved mockup opens.
+  stats: true,
   tierMax: 1
 }
 

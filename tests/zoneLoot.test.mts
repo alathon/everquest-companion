@@ -259,7 +259,7 @@ test('the hidden list: hiding drops the pin, un-hiding brings the mob back; the 
   assert.deepEqual(n.pins, [])
   assert.deepEqual(n.closed, ['raid'])
   assert.equal(n.tierMax, 5)
-  assert.equal(n.stats, false)
+  assert.equal(n.stats, true, 'a non-boolean takes the default: Stats on, as the mockup opens')
   assert.deepEqual(normalizeZoneLootConfig(undefined).closed, ['hidden'], 'Hidden starts folded')
   const other = { open: false, locked: false, bgAlpha: 1, bounds: undefined, drill: null, zoneLoot: n }
   applyZoneLootKnobs('fight', other)
