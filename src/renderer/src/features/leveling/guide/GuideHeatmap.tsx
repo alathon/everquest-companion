@@ -15,7 +15,7 @@ import {
   type GuideTable,
   type GuideView
 } from '@shared/levelingGuide'
-import { bestFill, bestGlow, cellShade, INK_ON_FILL } from './guideColors'
+import { bestFill, bestGlow, cellShade, INK_ON_FILL, modeMarkColor } from './guideColors'
 import GuideZoneHead, { ZONE_SX } from './GuideZoneHead'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
@@ -90,7 +90,7 @@ function HeatCell({ cell, best, view, pick, onSelect }: CellProps): JSX.Element 
       {isBest && <span aria-label="best">{'★ '}</span>}
       {formatGuideRate(view, cell.rate)}
       {cell.only !== null && (
-        <Box component="span" sx={{ fontSize: 10, opacity: 0.75, ml: 0.4 }}>
+        <Box component="span" sx={{ fontSize: 10, fontWeight: 700, ml: 0.4, color: modeMarkColor(cell.only, isBest) }}>
           {cell.only}
         </Box>
       )}
@@ -159,8 +159,8 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
       </Box>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
-        D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S or
-        G after a number: that zone had only solo or only group time. A zone ranks once it passes the
+        D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S (gold) or
+        G (blue) after a number: that zone had only solo or only group time, in the Solo / Group switch's colours. A zone ranks once it passes the
         minimums above.
       </Typography>
     </Stack>
