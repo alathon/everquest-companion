@@ -170,7 +170,7 @@ function GroupRow({ g, gk, ctx }: { g: ZoneLootGroup; gk: string; ctx: RowCtx })
 }
 
 /** The closed row's preview: up to three drops (rare ones bold), "+N", then the group names. */
-function Preview({ m, ctx }: { m: ZoneLootMob; ctx: RowCtx }): JSX.Element | null {
+function Preview({ m }: { m: ZoneLootMob }): JSX.Element | null {
   const { singles, groups } = splitDrops(m.drops)
   if (singles.length === 0 && groups.length === 0) return null
   const more = singles.length - 3
@@ -305,7 +305,7 @@ export function MobRow({ m, s, ctx }: { m: ZoneLootMob; s: MobRowState; ctx: Row
       }}
     >
       <TitleRow m={m} s={s} />
-      {!s.open && ctx.showDrops && m.drops.length > 0 && <Preview m={m} ctx={ctx} />}
+      {!s.open && ctx.showDrops && m.drops.length > 0 && <Preview m={m} />}
       {s.open && <Detail m={m} s={s} ctx={ctx} />}
     </div>
   )
