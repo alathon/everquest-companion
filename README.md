@@ -1,10 +1,15 @@
 # EQ Legends Companion: Community Edition
 
-[![Latest release](https://img.shields.io/github/v/release/kaltinril/everquest-companion?include_prereleases&label=release&color=d4a017)](https://github.com/kaltinril/everquest-companion/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/kaltinril/everquest-companion?label=release&color=d4a017)](https://github.com/kaltinril/everquest-companion/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/kaltinril/everquest-companion/total?color=2ea44f)](https://github.com/kaltinril/everquest-companion/releases)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 [![License: MIT and FSL-1.1-MIT](https://img.shields.io/badge/license-MIT%20%2B%20FSL--1.1--MIT-lightgrey)](LICENSING.md)
 [![Open issues](https://img.shields.io/github/issues/kaltinril/everquest-companion)](https://github.com/kaltinril/everquest-companion/issues)
+
+<p align="center">
+  <a href="https://github.com/kaltinril/everquest-companion/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD%20FOR%20WINDOWS-latest%20release-2ea44f?style=for-the-badge&labelColor=1a7f37"></a>
+</p>
+<p align="center">On the release page, under <b>Assets</b>, click the file ending in <code>Setup-&lt;version&gt;.exe</code>.</p>
 
 A Windows desktop companion for **EverQuest Legends**. It reads the log file the game already
 writes and turns it into live, useful views: a DPS meter, floating overlays, quest, loot and gear
