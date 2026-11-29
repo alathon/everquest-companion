@@ -41,6 +41,15 @@ export function normalizeLootSavedSearch(raw: unknown): LootSavedSearch {
   return { title: textOf(r.title, MAX_TITLE), item: textOf(r.item, MAX_TEXT), zone: textOf(r.zone, MAX_TEXT), mob: textOf(r.mob, MAX_TEXT), rows }
 }
 
+/**
+ * The Loot tab's current filters as a new widget's settings ("Pin to Overview", owner 2026-11-28):
+ * its search box as the item, and the zone its slice is cut to (null: any zone). The slice's time
+ * range has no field here, so the widget counts the whole log, as every Loot search does.
+ */
+export function lootSearchFromTab(tab: { query: string; zoneName: string | null }): LootSavedSearch {
+  return normalizeLootSavedSearch({ ...defaultLootSavedSearch(), item: tab.query.trim(), zone: (tab.zoneName ?? '').trim() })
+}
+
 /** The widget's name: the player's own, else the words of the search ("Loot: bone chips in Crushbone"). */
 export function lootSearchLabel(s: LootSavedSearch): string {
   if (s.title.trim() !== '') return s.title.trim()

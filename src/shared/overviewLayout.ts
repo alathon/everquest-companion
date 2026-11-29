@@ -127,6 +127,8 @@ function describeAdded(e: OverviewAddedEntry): string {
       return OVERVIEW_ADDABLE.timers.describe(e.settings)
     case 'loot':
       return OVERVIEW_ADDABLE.loot.describe(e.settings)
+    case 'factions':
+      return OVERVIEW_ADDABLE.factions.describe(e.settings)
   }
 }
 
@@ -181,6 +183,8 @@ function addedEntry(type: OverviewAddableType, base: { id: string; on: boolean; 
       return { ...base, type, settings: OVERVIEW_ADDABLE.timers.normalize(settings) }
     case 'loot':
       return { ...base, type, settings: OVERVIEW_ADDABLE.loot.normalize(settings) }
+    case 'factions':
+      return { ...base, type, settings: OVERVIEW_ADDABLE.factions.normalize(settings) }
   }
 }
 

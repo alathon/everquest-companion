@@ -106,6 +106,8 @@ import {
   type RespawnRow
 } from '@shared/respawn'
 import { respawnClearPlan } from '@shared/respawnWatchList'
+import { defaultRespawnSavedPick, respawnPickFromTab } from '@shared/respawnSavedPick'
+import { PinToOverview } from '../overview/PinToOverview'
 import { respawnZoneTitle } from '@shared/respawnTiers'
 import type { ZoneShort } from '@shared/maps'
 import type { MobTarget } from '../mobs/mobTarget'
@@ -131,6 +133,20 @@ import {
 
 /** Which zone the page is showing. Component state: a view mode, not a preference. */
 type Scope = 'zone' | 'all'
+
+/** "Pin to Overview": the clocks the scope switch shows, as a Respawn timers widget. */
+function TimersPin({ scope, rows, zoneName }: { scope: Scope; rows: readonly RespawnRow[]; zoneName: string }): JSX.Element {
+  const pick = respawnPickFromTab({ scope, rows, zoneTitle: zoneName })
+  return (
+    <PinToOverview
+      type="timers"
+      settings={() => pick ?? defaultRespawnSavedPick()}
+      hint="Add the clocks shown here as a Respawn timers widget on Overview."
+      blocked={pick === null ? 'No clocks running in this zone to pin.' : null}
+      testId="timers-pin-overview"
+    />
+  )
+}
 
 /**
  * ONE RECENTLY-KILLED ENTRY. `memo` because this list is the one on the page that a keystroke
@@ -495,6 +511,7 @@ export default function TimersView({
           onClear={unwatchMany}
         />
         <RespawnAlertControl />
+        <TimersPin scope={scope} rows={scoped} zoneName={zoneName} />
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} sx={{ alignItems: 'flex-start' }}>

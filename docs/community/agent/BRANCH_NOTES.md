@@ -1471,6 +1471,13 @@ where one exists.
   (`useOverlayCombat(selectedId, enabled)`, `useOverlayModule(..., enabled)`).
 - Law: a stat reads the number its home surface already shows (meters, XP overlay rows, Overview
   card selectors). A new stat = an id in `STAT_LINE_IDS` + labels, a value function, a hook.
+- Kills and Frags (2026-11-28, branch `overview-batch2`; built, not seen on screen): `paceValues`
+  gives kills, motes and frags from one `rangeStats` read over the XP overlay's slice. Kills =
+  `pickRate(read, killsPerHourActive, killsPerHourWall)` (credited kills, the Leveling tab's
+  kills/hr); Frags = every tier of `potentialRates().fragments` (Fragment of <tier> Potential),
+  never added to Motes. Loot is read only while Coin, Motes or Frags is picked.
+- Backlog (owner, 2026-11-28): the picker outside the game, "potentially" later; it stays on the
+  overlay for now.
 - Window: a fit-height kind (`FIT_HEIGHT_KINDS`), floor `overlayMinHeight('statLine')` = 40.
   TRAP: Windows keeps a resizable window at least 39 px tall (measured in e2e: a fit request of 24
   left it at 39); a floor below that has main asking for a height the window cannot wear. The
@@ -3987,5 +3994,20 @@ test that failed before the fix.
   for the motes the spec loots (count 3: engine data reaches an added widget), Pin to Overview from the Bazaar tab,
   Open Bazaar lands on the saved search text; the relaunch reads all three back with their settings. Values are
   unit-tested (`overviewAddedWidgets`, `bazaarSavedSearch`, `overviewSavedWidgets`).
-- **Open:** Factions narrowed to chosen ones; Pin to Overview on the Loot and Timers tabs (the plan's open
-  questions).
+- **Second batch (2026-11-28, branch `overview-batch2`; built, not seen on screen).** Pin to Overview on Loot
+  and Timers, and the `factions` type:
+  - One pin button, `features/overview/PinToOverview.tsx` (`type`, `settings()` read at the press, `hint`,
+    `blocked` reason disables it, `plainTitle`). `bazaar/BazaarPin.tsx` wraps it. A tab's filters become settings
+    through a pure function beside the type: `lootSearchFromTab` (search box = item, the slice's `zoneName` =
+    zone; the slice's time range is not carried), `respawnPickFromTab` (All zones = every watched mob; This
+    zone = the keys of the clocks here, titled `Respawns: <zone>`; none here = null, the button disabled,
+    because an empty pick means every mob).
+  - TRAP: the Loot toolbar mounts no tooltip popper (LootView header, JOS-127): its pin uses `plainTitle` (a
+    native `title`). `LootView` sits at the 110-line function ceiling; the pin is its own `LootPin` component.
+  - `factions` (`shared/factionSavedPick.ts`): settings `{ title, factions }` (join keys via `factionNameKey`,
+    max 40, in tick order). Rows are the Factions tab's live `useFactionData()` rows (the card and the form each
+    call it; it asks main for the log evidence like the tab). None picked = a note, never every faction (unlike
+    timers). A pick the file lacks is counted, and stays in the picker under its key so it can be unticked. Not
+    live. Not on by default (owner: "they don't have to enable them").
+  - Tests `tests/overviewFactionsAndPins.test.mts`; e2e `stepPinsAndFactions` (Loot pin, Timers pin on All
+    zones, Add a Factions widget; the relaunch reads all three back).

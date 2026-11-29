@@ -22,7 +22,8 @@ import {
   STAT_NONE,
   buffValue,
   dpsValue,
-  motesValue,
+  paceValues,
+  perHourValue,
   respawnValue,
   statLineCells,
   xpValues,
@@ -154,10 +155,40 @@ test('XP, AA, time to level and coin are the XP overlay\'s own rows', () => {
 test('motes are every tier per hour, over the same slice and hour', () => {
   const snap = farming()
   const slice = resolveSlice({ snap, bounds: { lo: T0 - HOUR, hi: T0 }, id: 'zoneSession' })
-  const v = motesValue({ snap, loot: LOOT, slice, basis: 'elapsed' })
-  assert.deepEqual(v, { value: '3.00', unit: '/hr', detail: '' })
+  const v = paceValues({ snap, loot: LOOT, slice, basis: 'elapsed' })
+  assert.deepEqual(v.motes, { value: '3.00', unit: '/hr', detail: '' })
   const empty = resolveSlice({ snap: { ...snap, lastTs: 0 }, bounds: null, id: 'all' })
-  assert.deepEqual(motesValue({ snap, loot: LOOT, slice: empty, basis: 'elapsed' }), STAT_NONE)
+  assert.deepEqual(paceValues({ snap, loot: LOOT, slice: empty, basis: 'elapsed' }).motes, STAT_NONE)
+})
+
+test('fragments are every Fragment of Potential tier per hour, never added to the motes', () => {
+  const snap = farming()
+  const slice = resolveSlice({ snap, bounds: { lo: T0 - HOUR, hi: T0 }, id: 'zoneSession' })
+  const loot: LootEvent[] = [
+    ...LOOT,
+    { ts: T0 - 30 * MIN, item: 'Fragment of Grand Potential', zone: 'Befallen' },
+    { ts: T0 - 15 * MIN, item: 'Fragment of Minor Potential', zone: 'Befallen', count: 3 }
+  ]
+  const v = paceValues({ snap, loot, slice, basis: 'elapsed' })
+  assert.deepEqual(v.frags, { value: '4.00', unit: '/hr', detail: '' })
+  assert.equal(v.motes.value, '3.00', 'the motes count is unchanged by the fragments')
+  assert.equal(paceValues({ snap, loot: LOOT, slice, basis: 'elapsed' }).frags.value, '0.00', 'none looted is a measured 0')
+  const empty = resolveSlice({ snap: { ...snap, lastTs: 0 }, bounds: null, id: 'all' })
+  assert.deepEqual(paceValues({ snap, loot, slice: empty, basis: 'elapsed' }).frags, STAT_NONE)
+})
+
+test('kills per hour are the credited kills of the same slice, the Leveling tab\'s kills/hr', () => {
+  const snap = farming()
+  const slice = resolveSlice({ snap, bounds: { lo: T0 - HOUR, hi: T0 }, id: 'zoneSession' })
+  // 59 kills, one a minute, over the hour in Befallen.
+  assert.deepEqual(paceValues({ snap, loot: LOOT, slice, basis: 'elapsed' }).kills, { value: '59.0', unit: '/hr', detail: '' })
+  const empty = resolveSlice({ snap: { ...snap, lastTs: 0 }, bounds: null, id: 'all' })
+  assert.deepEqual(paceValues({ snap, loot: LOOT, slice: empty, basis: 'elapsed' }).kills, STAT_NONE)
+})
+
+test('a count per hour needs a measurable span', () => {
+  assert.deepEqual(perHourValue(6, { basis: 'elapsed', word: 'elapsed', ms: 2 * HOUR, measurable: true }), { value: '3.00', unit: '/hr', detail: '' })
+  assert.deepEqual(perHourValue(6, { basis: 'elapsed', word: 'elapsed', ms: 0, measurable: false }), STAT_NONE)
 })
 
 test('zone, buff and respawn read the first row their home surface already orders', () => {

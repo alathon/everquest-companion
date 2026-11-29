@@ -13,7 +13,7 @@
 // across it and ate the click. The rule travelled with the code: labels and accessible names say
 // what a popper used to, and `tests/tooltipCursor.test.mts` pins the absence structurally.
 
-import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
+import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Alert,
   Box,
@@ -160,6 +160,8 @@ export interface LootToolbarProps {
   countSource: CountSource
   setCountSource: (s: CountSource) => void
   onReload: () => void
+  /** "Pin to Overview": the search as a Loot search widget. */
+  pin?: ReactNode
 }
 
 // The filter bar: search, the two view switches, the opt-in
@@ -176,7 +178,8 @@ export function LootToolbar({
   onToggleInventoryOnly,
   countSource,
   setCountSource,
-  onReload
+  onReload,
+  pin
 }: LootToolbarProps): JSX.Element {
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
@@ -216,6 +219,7 @@ export function LootToolbar({
           onClick={onToggleInventoryOnly}
         />
       )}
+      {pin}
       <Box sx={{ flexGrow: 1 }} />
       {/* Still NO tooltip (JOS-127): this select is one of the controls the removed poppers were
           covering, so JOS-128 says what the options do IN THE OPTIONS instead of in a hover card

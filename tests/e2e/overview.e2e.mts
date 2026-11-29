@@ -70,7 +70,14 @@ import { stepGlanceDrill } from './drill.mjs'
 import { PULL_DAMAGE, playPull } from './gameplay.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 // The widget steps (Customize, the new cards, the relaunch), beside this file for its length.
-import { stepAddedWidgets, stepCustomize, stepDefaultWidgets, stepEditLayout, stepLayoutSurvivesRelaunch } from './overviewWidgetSteps.mjs'
+import {
+  stepAddedWidgets,
+  stepCustomize,
+  stepDefaultWidgets,
+  stepEditLayout,
+  stepLayoutSurvivesRelaunch,
+  stepPinsAndFactions
+} from './overviewWidgetSteps.mjs'
 
 const GRID = '[data-testid="overview-grid"]'
 const SEGMENT_SELECT = '[data-testid="segment-select"]'
@@ -621,6 +628,7 @@ async function main(): Promise<void> {
     await stepCustomize(page, log)
     order = await stepEditLayout(page)
     added = await stepAddedWidgets(page)
+    added = [...added, ...(await stepPinsAndFactions(page))]
     order = [...order, ...added.map((a) => a.id)]
 
     // 14. No renderer console errors across the whole run.

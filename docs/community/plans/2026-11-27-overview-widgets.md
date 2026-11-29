@@ -4,8 +4,10 @@ Status: Phase 1 BUILT 2026-11-28 (branch `overview-widgets`): every card a widge
 checklist, and the first batch (quick wins 1, 2, 5, 9). The 4-column grid with card widths and
 drag and drop BUILT 2026-11-28 (branch `overview-grid`). Both are merged into `main_community`. Phase 2's
 first batch BUILT 2026-11-28 (branch `overview-phase2`, built, not seen on screen): widgets added any number of
-times, each with its own saved settings (Bazaar search, Respawn timers, Loot search). The other quick wins are
-not built. Owner ask, 2026-11-27:
+times, each with its own saved settings (Bazaar search, Respawn timers, Loot search). The second batch BUILT
+2026-11-28 (branch `overview-batch2`, built, not seen on screen): Pin to Overview on the Loot and Timers tabs, a
+Factions widget type, and kills and fragments per hour on the Stat line. The other quick wins are not built.
+Owner ask, 2026-11-27:
 
 > "i think we need the overview section to get some love. we haven't really added anything we've
 > built since the original author. Perhaps we need overview to contain "widgets" from each of the
@@ -148,7 +150,7 @@ nobody has looked at it in the app yet.
      typed), part of a mob name, any mix. Shows how many matching items were looted in the log (stacks by size,
      destroys left out) and the newest few, each opening its Loot page. Why: covers the plan's "Loot filtered to
      one zone" and a farmer's "how many Bone Chips". Default width 1.
-  - Factions narrowed to chosen ones: not built in this batch (next candidate).
+  - Factions narrowed to chosen ones: built in the second batch (below).
 - **Stored shape v3** (one layout per install, as before): a fixed card stays `{ id, on, width }`; an added
   widget is `{ id, type, on, width, settings }`, id `<type>-<6 base-36 chars>`. A v2 layout is a v3 layout with
   no added widgets: read entry for entry, nothing lost (pinned by a test). Settings go through their type's
@@ -164,12 +166,56 @@ nobody has looked at it in the app yet.
 
 ### Open questions (Phase 2), each with the default taken
 
-1. Pin to Overview on other tabs (Loot's search, the Timers tab)? Default: Bazaar only; the other two types are
-   added from Customize.
-2. Factions narrowed to chosen ones as the fourth type? Default: next batch.
+1. Pin to Overview on other tabs (Loot's search, the Timers tab)? Owner, 2026-11-28: yes, both. Built (below).
+2. Factions narrowed to chosen ones as the fourth type? Owner, 2026-11-28: yes, "they don't have to enable
+   them". Built (below).
 3. A widget's settings are per install like the layout, so a "wish list" or "watchlist" Bazaar search follows the
    character you are on (those lists are per character). Default: kept that way.
 4. Reset keeps added widgets turned off rather than deleting them. Default: keep.
+
+## The second batch (2026-11-28, branch `overview-batch2`; built, not seen on screen)
+
+The owner's answers of 2026-11-28 to the open questions above. Unit-tested
+(`tests/overviewFactionsAndPins.test.mts`); the overview e2e spec extended for the wiring.
+
+- **Pin to Overview on the Loot tab.** Pins the search box as the item and the zone the tab's slice is cut to
+  (none: any zone) as a new Loot search (`lootSearchFromTab`). The slice's time range has no field in a Loot
+  search, so the widget counts the whole log, as every Loot search does; the "Only Plane of Sky items" switch is
+  not carried either. A slice zone is matched as the log spells it, so a slice of "every tier" pins the one
+  zone name. The button's hint is a native title: the Loot toolbar mounts no tooltip popper (JOS-127).
+- **Pin to Overview on the Timers tab.** Pins what the scope switch shows (`respawnPickFromTab`): All zones pins
+  every watched mob (an empty pick); This zone pins the mobs whose clocks run here, titled "Respawns: <zone>".
+  With no clock running here the button is disabled (an empty pick would follow every mob instead).
+- One button for all three tabs: `features/overview/PinToOverview.tsx` (type, settings at the press, hint, a
+  disabled reason); the Bazaar's `BazaarPin.tsx` is a thin wrapper over it.
+- **Factions widget** (`factions`, the fourth addable type; `shared/factionSavedPick.ts`): the factions the player
+  ticks, in the order ticked, each with its live standing (the Factions tab's rows: the dump plus the log's
+  receipts since), its consider word in its colour, a bar, and the distance to its cap. Settings: a name and the
+  picked factions (join keys, at most 40), picked from this character's faction file with a find box; ticked ones
+  stay listed whatever the search, even one the file no longer holds. None picked shows a note, never every
+  faction. A picked faction the file lacks (another character's) is counted under the rows. History (not live),
+  one column. Added from Customize only; nobody has one until they add it.
+
+## Stat line: kills and fragments per hour (2026-11-28, branch `overview-batch2`; built, not seen on screen)
+
+Owner, 2026-11-28: "not sure where or what but sure calculate it".
+
+- **Kills** (`kills`, "Kills per hour"): the slice's credited kills (yours and a bound pet's; kills you only
+  witnessed do not count) per hour, the Leveling tab's own kills/hr (`rangeStats` `killsPerHourActive` /
+  `killsPerHourWall`, picked by the app-wide basis).
+- **Frags** (`frags`, "Fragments of Potential per hour"): "fragments" in this app is the Fragment of <tier>
+  Potential items (owner, 2026-11-12: the motes' ranks, a separate item; the XP overlay already lists them under
+  the motes, `potentialRates().fragments`). The line shows every tier together, per hour, never added to the
+  motes.
+- Both over the same slice and basis as XP, Coin and Motes (the XP overlay's default slice, this zone this
+  session). One pure function computes kills, motes and fragments from one `rangeStats` read
+  (`statLineCells.ts` `paceValues`, tests in `tests/statLine.test.mts`).
+
+## Backlog
+
+- **Stat line picker outside the game** (owner, 2026-11-28: configuring it outside the game "potentially"
+  later). The picker stays on the overlay for now (unpinned, under the line). When picked up: the same
+  `lineStats` list from a Preferences or Overlay-menu page, since it is per install in the overlay's config.
 
 ## Rules carried over
 
@@ -220,7 +266,7 @@ is under "What was built" below. The ask, as recorded while it was backlog:
   (yours and your pets', this fight), XP (levels per hour), AA per hour, Next (time to next level,
   the next AA at the cap), Coin (platinum per hour), Motes (all tiers per hour), Zone, Buff (the
   next to run out, with its name), Spawn (the next respawn here, with the mob). Default: DPS, XP,
-  Next. Not offered: fragments and kills per hour (no one-value read runs for them today).
+  Next. Kills and fragments per hour were added 2026-11-28 (section "Stat line: kills and fragments per hour").
 - Values (`overlay/statLineCells.ts`): DPS is the meters' You scope; XP, AA, Next and Coin are the
   XP overlay's own rows over its default slice (this zone this session) and the app-wide basis and
   tier choice; Motes is `potentialRates` over that slice; Buff and Spawn are the Overview cards'
