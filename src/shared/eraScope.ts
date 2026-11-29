@@ -29,13 +29,17 @@ import type { Era } from './planner/era'
  * hand-flipped constant was replaced, so the hundreds of tests written against a classic server do
  * not all turn red by themselves on 2026-12-08. A test about the flip sets its own day
  * (`setEraClock`). The app (main and renderer) never has the variable, so it always reads the real
- * clock. `globalThis` rather than `process`: the renderer has no `process`.
+ * clock. `globalThis` rather than `process`: the renderer has no `process`. The same variable keeps
+ * the wiki ledger out of tests (`scripts/sources/wikiLedger.ts`).
  */
 export const TEST_DAY = new Date(2026, 10, 28)
 
 function defaultClock(): () => Date {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-  return env?.NODE_TEST_CONTEXT !== undefined ? () => new Date(TEST_DAY.getTime()) : () => new Date()
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined>; versions?: Record<string, string | undefined> } }).process
+  // Electron is excluded: e2e launches the app from a node:test process, so its main process inherits
+  // the variable while its renderer (no `process`) reads the real clock. Both read the real one.
+  const pinned = proc?.env?.NODE_TEST_CONTEXT !== undefined && proc.versions?.electron === undefined
+  return pinned ? () => new Date(TEST_DAY.getTime()) : () => new Date()
 }
 
 let prefs: ExpansionPrefs = DEFAULT_EXPANSION_PREFS
