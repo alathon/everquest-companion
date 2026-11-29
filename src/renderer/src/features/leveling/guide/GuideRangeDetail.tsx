@@ -1,0 +1,88 @@
+// leveling/guide/GuideRangeDetail.tsx — the picked range's zones, fastest first: a solo and a group
+// bar each in Levels and Gold, one bar in Major Potential. Ranking is `rankColumn`'s.
+
+import { useMemo, type JSX } from 'react'
+import { Box, Stack, Typography } from '@mui/material'
+import {
+  AT_CAP,
+  formatGuideHours,
+  formatGuideRate,
+  guideUnit,
+  rankColumn,
+  type GuideSide,
+  type GuideTable,
+  type GuideView
+} from '@shared/levelingGuide'
+import { GROUP_COLOR, SOLO_COLOR } from './guideColors'
+
+function Bar(props: { rate: number; top: number; color: string; text: string; amount: string }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+      <Box sx={{ flex: '1 1 auto', maxWidth: '60%', minWidth: 40 }}>
+        <Box
+          sx={{ height: 12, borderRadius: '0 4px 4px 0', minWidth: 2, bgcolor: props.color, width: `${(props.rate / props.top * 100).toFixed(1)}%` }}
+        />
+      </Box>
+      <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+        <Box component="b" sx={{ color: 'text.primary' }}>
+          {props.text}
+        </Box>{' '}
+        {props.amount}
+      </Typography>
+    </Stack>
+  )
+}
+
+const amountOf = (view: GuideView, s: GuideSide): string =>
+  `${view === 'levels' ? `${s.amount.toFixed(1)} lv` : `${Math.round(s.amount).toLocaleString('en-US')} pp`} in ${formatGuideHours(s.hours)}`
+
+export default function GuideRangeDetail({
+  table,
+  view,
+  col
+}: {
+  table: GuideTable
+  view: GuideView
+  col: string
+}): JSX.Element {
+  const list = useMemo(() => rankColumn(table, col, view), [table, col, view])
+  const top = Math.max(1e-9, ...list.map((c) => (view === 'potential' ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))))
+  const unit = guideUnit(view)
+  const rng = col === AT_CAP ? 'At level 50' : `Levels ${col}`
+  return (
+    <Stack spacing={1} data-testid="guide-detail">
+      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+        {view === 'potential' ? `${rng}: Major Potential per hour` : `${rng}: solo against group`}
+      </Typography>
+      {list.length === 0 ? (
+        <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+          No zone in this range has enough time to rank.
+        </Typography>
+      ) : (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 280px) 1fr', gap: '8px 12px', alignItems: 'center' }}>
+          {list.map((c) => (
+            <Box key={c.zone} sx={{ display: 'contents' }} data-testid="guide-detail-row">
+              <Typography variant="body2" sx={{ textAlign: 'right', overflowWrap: 'anywhere' }}>
+                {c.zone}
+              </Typography>
+              <Stack spacing={0.4} sx={{ minWidth: 0 }}>
+                {view === 'potential' ? (
+                  <Bar rate={c.rate} top={top} color="#d9b25f" text={`${formatGuideRate(view, c.rate)} ${unit}`} amount={`${String(c.motes)} in ${formatGuideHours(c.hours)}`} />
+                ) : (
+                  <>
+                    {c.soloRate !== null && (
+                      <Bar rate={c.soloRate} top={top} color={SOLO_COLOR} text={`${formatGuideRate(view, c.soloRate)} ${unit} solo`} amount={amountOf(view, c.solo)} />
+                    )}
+                    {c.groupRate !== null && (
+                      <Bar rate={c.groupRate} top={top} color={GROUP_COLOR} text={`${formatGuideRate(view, c.groupRate)} ${unit} group`} amount={amountOf(view, c.group)} />
+                    )}
+                  </>
+                )}
+              </Stack>
+            </Box>
+          ))}
+        </Box>
+      )}
+    </Stack>
+  )
+}

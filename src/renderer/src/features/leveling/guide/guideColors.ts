@@ -1,0 +1,33 @@
+// leveling/guide/guideColors.ts — the guide's colours, from the approved mockup (2026-11-28).
+// Solo is a darker gold, group the app's blue; the heatmap shades each cell against the range's
+// best, and the winner gets a solid fill (owner: the winner must stand out "more drastic").
+
+import type { GuidePick, GuideView } from '@shared/levelingGuide'
+
+export const SOLO_COLOR = '#c4952f'
+export const GROUP_COLOR = '#338ced'
+/** Text on a solid winner fill. */
+export const INK_ON_FILL = '#0b0d11'
+
+const SHADE_RGB: Record<GuidePick, string> = { A: '217,178,95', S: '196,149,47', G: '51,140,237' }
+const BEST_RGB: Record<GuidePick, string> = { A: '240,200,103', S: '224,171,58', G: '79,159,245' }
+
+/** Potential has no solo/group split: it always shades in the All gold. */
+export function shadePick(view: GuideView, pick: GuidePick): GuidePick {
+  return view === 'potential' ? 'A' : pick
+}
+
+/** A non-winning cell: faint at 0, stronger toward the range's best rate. */
+export function cellShade(pick: GuidePick, share: number): string {
+  const t = Math.max(0, Math.min(1, share))
+  return `rgba(${SHADE_RGB[pick]},${(0.08 + 0.34 * t).toFixed(3)})`
+}
+
+export function bestFill(pick: GuidePick): string {
+  return `rgb(${BEST_RGB[pick]})`
+}
+
+/** A light ring plus a glow in the winner's own colour. */
+export function bestGlow(pick: GuidePick): string {
+  return `0 0 0 2px #e9e6df, 0 0 16px 2px rgba(${BEST_RGB[pick]},.6)`
+}
