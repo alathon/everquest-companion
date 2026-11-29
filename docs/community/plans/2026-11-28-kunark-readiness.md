@@ -340,3 +340,11 @@ Answered by the owner on 2026-11-28 (quoted word for word).
       disagrees. Defaults taken: the "!" on the in-page rules text of the Exaltations explainer was
       left out (that text takes a string; the same screen's era chip carries it); the Zone & loot
       overlay's "Out of era (N)" chip has no "!" (it counts, it does not name the era).
+
+- Owner, after testing Preferences > Expansions (2026-11-28, relayed): "No, the kunark needs to be
+  UNTICKED until the day, and then it will auto tick for them, they can then turn it off, and it will
+  never auto tick again". Building on branch `expansions-era-3`: unticked before the date, ticked once
+  by the app on the day (stored per release), never again once unticked. Default taken: any manual
+  change before the date (tick or untick) uses up the one-shot. The owner also read the card's
+  "Current era today: Classic" (with Nektropos Castle ticked) as wrong: one shared label names the
+  side content in play too.
