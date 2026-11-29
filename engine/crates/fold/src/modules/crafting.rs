@@ -361,6 +361,7 @@ impl EqModule for CraftingModule {
             "bought": self.money.bought_rows(),
             "sold": self.money.sold_rows(),
             "depot": self.money.depot_rows(),
+            "merchants": self.money.merchant_rows(),
         });
         if let Some(older) = self.spans.older() {
             state["olderSpans"] = json!(older);

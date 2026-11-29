@@ -2,6 +2,7 @@
 //
 // Counts add. The session columns are the newer log's alone: an older log's session is over.
 // A last price, a merchant, a depot count and an item's tradeskill take the newer log's word.
+// `merchants` keeps each merchant's later time of the two.
 //
 // The engine counts a log's first line for a tradeskill as a raise, having nothing to compare it
 // with. When that line states the level the older log ended on, it was a repeat: the raise is
@@ -28,6 +29,7 @@ import {
   type FishingCounts,
   type ForageCounts,
   type GatheredRow,
+  type MerchantRow,
   type OlderCraftSpans,
   type SoldRow
 } from '../crafting'
@@ -41,7 +43,8 @@ function isCraftingSnap(x: unknown): x is CraftingSnap {
   if (x === null || typeof x !== 'object') return false
   const o = x as Record<string, unknown>
   const items = ['items', 'bought', 'sold', 'depot'].every((k) => named(o[k], 'item'))
-  return items && named(o.levels, 'skill') && Array.isArray(o.spans)
+  const merchants = o.merchants === undefined || named(o.merchants, 'merchant')
+  return items && merchants && named(o.levels, 'skill') && Array.isArray(o.spans)
 }
 
 /** Drops the keys left undefined, so a joined row has no more keys than the engine writes. */
@@ -103,6 +106,12 @@ const BOUGHT: Join<BoughtRow> = {
 const SOLD: Join<SoldRow> = {
   key: (r) => r.item,
   both: (o, n) => ({ ...n, lines: o.lines + n.lines, copper: o.copper + n.copper })
+}
+
+/** Each merchant's newest trade, whichever log it is in. */
+const MERCHANTS: Join<MerchantRow> = {
+  key: (r) => r.merchant,
+  both: (o, n) => ({ merchant: n.merchant, ts: Math.max(o.ts, n.ts) })
 }
 
 const GATHERED: Join<GatheredRow> = {
@@ -245,6 +254,7 @@ export function mergeCrafting(older: unknown, newer: unknown): CraftingSnap | nu
     sold: joinRows(older.sold, live.sold, SOLD),
     depot: joinRows(older.depot, live.depot, { key: (r) => r.item, both: (_o, n) => n })
   }
+  if (older.merchants !== undefined || live.merchants !== undefined) out.merchants = joinRows(older.merchants ?? [], live.merchants ?? [], MERCHANTS)
   if (joined.olderSpans === undefined) delete out.olderSpans
   else out.olderSpans = joined.olderSpans
   const fishing = joinGathered(FISHING_COUNTS, older.fishing, live.fishing)

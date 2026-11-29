@@ -258,6 +258,19 @@ test('a log with no fishing or forage of its own leaves the other log its counts
   assert.equal((mergeModule('crafting', [fished], fished).state as CraftingSnap).fishing?.casts, 6)
 })
 
+test('each merchant keeps its later trade of the two logs; an archive from before the rows has none', () => {
+  const older = { ...ARCHIVED, merchants: [{ merchant: 'Jeweler Anvo', ts: 950 }, { merchant: 'Jeweler Bex', ts: 10 }] }
+  const newer = { ...LIVE, merchants: [{ merchant: 'Jeweler Bex', ts: DAY + 600 }] }
+  assert.deepEqual(merged(older, newer).merchants, [
+    { merchant: 'Jeweler Anvo', ts: 950 },
+    { merchant: 'Jeweler Bex', ts: DAY + 600 }
+  ])
+  assert.deepEqual(merged(ARCHIVED, newer).merchants, [{ merchant: 'Jeweler Bex', ts: DAY + 600 }])
+  assert.equal('merchants' in merged(ARCHIVED, LIVE), false, 'neither log has the rows: none are made up')
+  assert.equal(mergeModule('crafting', [ARCHIVED], newer).used, 1, 'the empty template passes the shape test')
+  assert.equal(mergeCrafting({ ...older, merchants: [{ ts: 1 }] }, LIVE), null)
+})
+
 test('a state of another shape is not joined', () => {
   assert.equal(mergeCrafting({ rows: [] }, LIVE), null)
   assert.equal(mergeCrafting(ARCHIVED, null), null)
