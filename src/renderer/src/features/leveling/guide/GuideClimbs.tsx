@@ -140,7 +140,7 @@ export default function GuideClimbs({
     set({ climbRanks: rank === c.defaultRank ? rest : { ...rest, [c.key]: rank } })
   }
   return (
-    <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }} data-testid="guide-climbs">
+    <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }} data-testid="guide-climbs">
       <Box>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           Your climbs and the XP penalty each one paid

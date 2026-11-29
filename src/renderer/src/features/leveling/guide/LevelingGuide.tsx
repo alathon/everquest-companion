@@ -63,7 +63,14 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
   const subtitle =
     view === 'gold' && kept ? `${SUBTITLE.gold.slice(0, -1)}, and loot kept valued at a best-faction vendor.` : SUBTITLE[view]
   return (
-    <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 2, minWidth: 0 }} data-testid="guide-tables">
+    // `minmax(0, 1fr)`: a bare grid column sizes to its widest child, so the 49-column heatmap (1 level
+    // at a time) stretched the panel past the app's clipped edge and its own scroller never engaged
+    // (owner, 2026-11-28: "scroll bar is missing ... 1 level at a time").
+    <Paper
+      variant="outlined"
+      sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2, minWidth: 0 }}
+      data-testid="guide-tables"
+    >
       <Stack spacing={0.25}>
         <Typography variant="h6" component="h2" sx={{ fontSize: 18 }}>
           Where to farm
@@ -131,9 +138,9 @@ export default function LevelingGuide(): JSX.Element {
   const hasLog = guideLogHasData(own.log)
   const mine = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
   return (
-    <Stack spacing={2} data-testid="leveling-guide">
+    <Stack spacing={2} sx={{ minWidth: 0 }} data-testid="leveling-guide">
       <GuideTips />
-      <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gap: 1 }}>
+      <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }}>
         <ToggleButtonGroup
           size="small"
           exclusive
