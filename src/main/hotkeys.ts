@@ -10,15 +10,25 @@ import { logInfo } from './errorLog'
 import { toggleCursorOverlay } from './ipc/presence'
 import { recoverOverlays } from './overlayRecover'
 import { settingsStore } from './store'
+import { getOverlayWindow } from './windows'
 
 /** Where each action's key is saved, and what a press does. */
-const ACTIONS: Record<HotkeyAction, { storeKey: 'overlayRecoverHotkey' | 'cursorToggleHotkey'; run: () => void }> = {
+const ACTIONS: Record<HotkeyAction, { storeKey: 'overlayRecoverHotkey' | 'cursorToggleHotkey' | 'zoneInteractHotkey'; run: () => void }> = {
   recover: { storeKey: 'overlayRecoverHotkey', run: recoverOverlays },
   cursorToggle: {
     storeKey: 'cursorToggleHotkey',
     run: () => {
       const on = toggleCursorOverlay()
       logInfo('[everquest-companion]', `cursor overlay hotkey: turned ${on ? 'on' : 'off'}`)
+    }
+  },
+  // The Zone & loot overlay toggles its own interact mode on the press (owner, 2026-11-28); a
+  // closed overlay ignores it.
+  zoneInteract: {
+    storeKey: 'zoneInteractHotkey',
+    run: () => {
+      const w = getOverlayWindow('zoneLoot')
+      if (w && !w.isDestroyed()) w.webContents.send(IPC.onZoneLootInteract)
     }
   }
 }
@@ -38,7 +48,7 @@ function portsFor(action: HotkeyAction): HotkeyPorts {
   }
 }
 
-const board = makeHotkeyBoard({ recover: portsFor('recover'), cursorToggle: portsFor('cursorToggle') })
+const board = makeHotkeyBoard({ recover: portsFor('recover'), cursorToggle: portsFor('cursorToggle'), zoneInteract: portsFor('zoneInteract') })
 
 export function registerHotkeysIpc(): void {
   // The keys the player set last time, taken again at start. A key now held elsewhere stays off and

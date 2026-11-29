@@ -1,0 +1,185 @@
+// shared/zoneLootView.ts — what the Zone & loot overlay shows of its pack, and when (owner,
+// 2026-11-28). PURE: the sections after the chips and the filter, the 10-second reveal of a mob the
+// log named while it was hidden, the con and kill events read off the modules, and the short tags.
+
+import type { ConColor } from './conColor'
+import { conColorOf } from './conColor'
+import type { KillMap } from './kills'
+import { mobKey } from './planner/itemSupply'
+import type { ConsiderRow } from './types'
+import { ZONE_LOOT_SECTIONS, type ZoneLootConfig, type ZoneLootMob, type ZoneLootPack, type ZoneLootSection } from './zoneLoot'
+
+/** How long a hidden mob the log just named stays shown (owner: "for 10 s with a countdown"). */
+export const REVEAL_MS = 10_000
+
+/** A hidden mob shown for a while because the log named it. */
+export interface ZoneLootReveal {
+  key: string
+  until: number
+}
+
+export type HiddenReason = 'hidden' | 'out of era' | 'raid only' | 'hide trash' | 'filter'
+
+/** The filter matches a mob's name or any of its drops' names. Blank matches all. */
+export function matchesFilter(m: ZoneLootMob, q: string): boolean {
+  const f = q.trim().toLowerCase()
+  if (f === '') return true
+  return m.name.toLowerCase().includes(f) || m.drops.some((d) => d.name.toLowerCase().includes(f))
+}
+
+/** A drop the filter names, so its row opens to show it. */
+export function filterHitsDrop(m: ZoneLootMob, q: string): boolean {
+  const f = q.trim().toLowerCase()
+  return f !== '' && m.drops.some((d) => d.name.toLowerCase().includes(f))
+}
+
+/** Why a mob is not drawn in its section, or null when it is. Pins and reveals are the caller's. */
+export function hiddenReason(m: ZoneLootMob, cfg: ZoneLootConfig, q: string): HiddenReason | null {
+  if (cfg.hidden.includes(m.key)) return 'hidden'
+  if (!cfg.showOoe && m.outOfEra) return 'out of era'
+  if (cfg.raidOnly && m.section !== 'raid') return 'raid only'
+  if (cfg.hideTrash && m.section === 'trash') return 'hide trash'
+  if (!matchesFilter(m, q)) return 'filter'
+  return null
+}
+
+/** Seconds left on a reveal, whole and rounded up; 0 when it is over or there is none. */
+export function revealLeft(reveal: ZoneLootReveal | null, now: number): number {
+  return reveal ? Math.max(0, Math.ceil((reveal.until - now) / 1000)) : 0
+}
+
+/** The reveal a /con or a kill starts: only for a mob that is hidden and not pinned. */
+export function revealFor(m: ZoneLootMob, cfg: ZoneLootConfig, q: string, now: number): ZoneLootReveal | null {
+  if (cfg.pins.includes(m.key) || hiddenReason(m, cfg, q) === null) return null
+  return { key: m.key, until: now + REVEAL_MS }
+}
+
+/** A reveal still running at `now`, else null. */
+export function liveReveal(reveal: ZoneLootReveal | null, now: number): ZoneLootReveal | null {
+  return reveal && reveal.until > now ? reveal : null
+}
+
+export interface ZoneLootView {
+  sections: { id: ZoneLootSection; rows: ZoneLootMob[] }[]
+  /** The Hidden list, at the very bottom. */
+  hidden: ZoneLootMob[]
+  /** Rows shown across the four sections. */
+  shown: number
+  /** How many of the zone's mobs are out of era (the chip's count). */
+  outOfEra: number
+}
+
+/** Out of era last, then named first, highest level first, then name. */
+function byRank(a: ZoneLootMob, b: ZoneLootMob): number {
+  if (a.outOfEra !== b.outOfEra) return a.outOfEra ? 1 : -1
+  const ha = a.hi ?? -1
+  const hb = b.hi ?? -1
+  if (ha !== hb) return hb - ha
+  return a.name.localeCompare(b.name)
+}
+
+/** The sections and the Hidden list after the chips, the filter, the pins and a running reveal. */
+export function zoneLootView(pack: ZoneLootPack, cfg: ZoneLootConfig, q: string, reveal: ZoneLootReveal | null): ZoneLootView {
+  const revealed = (m: ZoneLootMob): boolean => reveal?.key === m.key
+  const shows = (m: ZoneLootMob): boolean => cfg.pins.includes(m.key) || revealed(m) || hiddenReason(m, cfg, q) === null
+  const sorted = [...pack.mobs].sort(byRank)
+  const sections = ZONE_LOOT_SECTIONS.map((id) => ({
+    id,
+    rows: sorted.filter((m) => m.section === id && (!cfg.hidden.includes(m.key) || revealed(m)) && shows(m))
+  })).filter((s) => s.rows.length > 0)
+  return {
+    sections,
+    hidden: sorted.filter((m) => cfg.hidden.includes(m.key) && !revealed(m)),
+    shown: sections.reduce((n, s) => n + s.rows.length, 0),
+    outOfEra: pack.mobs.filter((m) => m.outOfEra).length
+  }
+}
+
+/** The mob a log line names: its key or one of its other names. */
+export function findZoneMob(pack: ZoneLootPack, name: string): ZoneLootMob | null {
+  const k = mobKey(name)
+  return pack.mobs.find((m) => m.key === k || m.aliases.includes(k)) ?? null
+}
+
+/** The con the module just took: the row whose time moved past the last one seen. */
+export function newestCon(rows: readonly ConsiderRow[], since: number): { mob: string; color: ConColor | null; level?: number; ts: number } | null {
+  let best: ConsiderRow | null = null
+  for (const r of rows) if (r.ts > since && (!best || r.ts > best.ts)) best = r
+  if (!best) return null
+  return { mob: best.mob, color: conColorOf(best.difficulty) ?? null, ...(best.level === undefined ? {} : { level: best.level }), ts: best.ts }
+}
+
+/** The newest con time in the module, so the first snapshot is a baseline and not an event. */
+export function lastConTs(rows: readonly ConsiderRow[]): number {
+  return rows.reduce((t, r) => Math.max(t, r.ts), 0)
+}
+
+/** The kills since the last snapshot: each mob whose last kill moved, newest last. */
+export function newKills(prev: KillMap | null, next: KillMap): { name: string; ts: number }[] {
+  if (prev === null) return []
+  const out: { name: string; ts: number }[] = []
+  for (const [k, info] of Object.entries(next)) {
+    const was = prev[k] as (typeof info) | undefined
+    if (info.lastTs > (was?.lastTs ?? 0)) out.push({ name: info.display || k, ts: info.lastTs })
+  }
+  return out.sort((a, b) => a.ts - b.ts)
+}
+
+/** How many times the log saw this mob die, any zone. */
+export function killCount(kills: KillMap, m: ZoneLootMob): number {
+  const hit = Object.entries(kills).find(([k, info]) => mobKey(k) === m.key || mobKey(info.display) === m.key)
+  return hit?.[1].count ?? 0
+}
+
+/** "8h", "45m": a respawn as one short tag. */
+export function shortRespawn(sec: number): string {
+  if (sec >= 3600) return `${String(+(sec / 3600).toFixed(1))}h`
+  return `${String(Math.max(1, Math.round(sec / 60)))}m`
+}
+
+/** "7:59:12", "4:05": a countdown. */
+export function clockText(sec: number): string {
+  const s = Math.max(0, Math.round(sec))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return h > 0 ? `${String(h)}:${pad(m)}:${pad(s % 60)}` : `${String(m)}:${pad(s % 60)}`
+}
+
+/** A killed mob's tag: "back in 7:59:12" while its known respawn runs, "slain" otherwise. */
+export function slainTag(m: ZoneLootMob, killedAt: number, now: number): { text: string; back: boolean } {
+  if (m.respawnSec === undefined) return { text: 'slain', back: false }
+  const left = m.respawnSec - (now - killedAt) / 1000
+  return left > 0 ? { text: `back in ${clockText(left)}`, back: true } : { text: 'may be up', back: true }
+}
+
+/**
+ * THE LEVEL'S COLOUR IS AN ESTIMATE from your level and the mob's top level, on the con bands the
+ * mockup drew; a /con's own colour wins on the row it lights. Null when either level is unknown.
+ */
+export function levelConColor(myLevel: number | null, mobLevel: number | null): ConColor | null {
+  if (myLevel === null || mobLevel === null) return null
+  const d = mobLevel - myLevel
+  if (d >= 4) return 'red'
+  if (d >= 1) return 'yellow'
+  if (d === 0) return 'white'
+  if (d >= -5) return 'blue'
+  if (d >= -10) return 'lightBlue'
+  if (d >= -15) return 'green'
+  return 'gray'
+}
+
+/**
+ * The open row's quiet line: "(-1552, -385, ?) · 10% here · ×5 killed". `spot` is the Maps tab's
+ * own bracketed form (features/maps/waypoint.ts `coordText`, "?" for a height the data lacks).
+ */
+export function metaLine(m: ZoneLootMob, kills: number, spot: string | null): string {
+  const parts: string[] = []
+  if (spot !== null) parts.push(spot)
+  if (m.loc?.pct !== undefined && m.loc.pct < 100) parts.push(`${String(m.loc.pct)}% here`)
+  if (m.phFor && m.phFor.length > 0) parts.push(`PH for ${m.phFor.join(', ')}`)
+  if (m.respawnSec === undefined && m.respawnText) parts.push(m.respawnText.replace(/\[\[|\]\]/g, '').replace(/\s*\(.*$/, '').toLowerCase())
+  if (m.outOfEra) parts.push(`${m.era ?? 'other'} era`)
+  parts.push(`×${String(kills)} killed`)
+  return parts.join(' · ')
+}

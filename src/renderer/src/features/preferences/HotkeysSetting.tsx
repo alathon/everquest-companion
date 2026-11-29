@@ -25,6 +25,18 @@ function CursorToggleSetting(): JSX.Element {
   )
 }
 
+/** The Zone & loot overlay's interact row (owner, 2026-11-28). */
+function ZoneInteractSetting(): JSX.Element {
+  return (
+    <HotkeyField
+      action="zoneInteract"
+      label="Zone & loot overlay: interact hotkey"
+      caption="Lets you click a pinned Zone & loot overlay; press again to pin it. Try Ctrl+Shift+Z."
+      testid="pref-hotkey-zoneInteract"
+    />
+  )
+}
+
 export function hotkeysSection(): PrefSection {
   return {
     id: 'hotkeys',
@@ -42,6 +54,12 @@ export function hotkeysSection(): PrefSection {
         label: HOTKEY_LABELS.cursorToggle,
         keywords: 'hotkey shortcut key keyboard toggle on off cursor mouse pointer overlay ring crosshair trail',
         content: <CursorToggleSetting />
+      },
+      {
+        id: 'hotkey-zone-interact',
+        label: HOTKEY_LABELS.zoneInteract,
+        keywords: 'hotkey shortcut key keyboard zone loot overlay interact click pinned locked',
+        content: <ZoneInteractSetting />
       }
     ]
   }

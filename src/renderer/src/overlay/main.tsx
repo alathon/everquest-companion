@@ -39,6 +39,8 @@ import { installOverlayFont } from './fontPick'
 //                                       storage both windows share (shared/gapsOverlay.ts)
 //   'statLine'                        → the one-line stat overlay (owner, 2026-11-27): the stats the
 //                                       player picks, on one line (StatLineOverlay.tsx).
+//   'zoneLoot'                        → the Zone & loot overlay (owner, 2026-11-28): the zone's mobs
+//                                       in sections and their drops (ZoneLootOverlay.tsx).
 //   'swing'                           → the swing timer (owner, 2026-10-29): your observed weapon
 //                                       swing cadence and a bar to the next swing
 //   everything else                   → the damage meter (fight / zone selection lives inside)
@@ -61,6 +63,7 @@ const SkyQuestsOverlay = lazy(() => import('./SkyQuestsOverlay'))
 const GapsOverlay = lazy(() => import('./GapsOverlay'))
 const SwingOverlay = lazy(() => import('./SwingOverlay'))
 const StatLineOverlay = lazy(() => import('./StatLineOverlay'))
+const ZoneLootOverlay = lazy(() => import('./ZoneLootOverlay'))
 const BuffsOverlay = lazy(() => import('./BuffsOverlay'))
 const HealMeter = lazy(() => import('./HealMeter'))
 const OverlayMeter = lazy(() => import('./OverlayMeter'))
@@ -78,7 +81,8 @@ const SURFACES: Partial<Record<OverlayKind, React.ComponentType>> = {
   skyQuests: SkyQuestsOverlay,
   gaps: GapsOverlay,
   swing: SwingOverlay,
-  statLine: StatLineOverlay
+  statLine: StatLineOverlay,
+  zoneLoot: ZoneLootOverlay
 }
 
 function Surface(): React.JSX.Element {

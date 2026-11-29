@@ -40,6 +40,7 @@ import { applyTimerOverlayKnobs } from '../shared/buffTimers'
 // 400-code-line ceiling).
 import { applyXpOverlayKnobs } from './storeXpKnobs'
 import { applySkyQuestsKnob, applyStatLineKnob } from './storeSkyQuestsKnob'
+import { applyZoneLootKnobs } from '../shared/zoneLoot'
 import type { ComboCorrection } from '../shared/classCombo'
 import {
   ALERT_SOUND_MIGRATION_VERSION,
@@ -466,6 +467,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   swing: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
   // The one-line stat overlay (owner, 2026-11-27). Default off, no migration, as above.
   statLine: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
+  // The Zone & loot overlay (owner, 2026-11-28). Default off, no migration, as above.
+  zoneLoot: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.
@@ -570,6 +573,7 @@ export function setOverlayConfig(kind: OverlayKind, patch: Partial<OverlayConfig
   applyXpOverlayKnobs(kind, next)
   applySkyQuestsKnob(kind, next)
   applyStatLineKnob(kind, next)
+  applyZoneLootKnobs(kind, next)
   const all = store.get('overlays') ?? {}
   all[kind] = next
   store.set('overlays', all)

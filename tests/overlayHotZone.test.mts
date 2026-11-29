@@ -75,6 +75,8 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     swing: 'chrome',
     // The stat line is all header: only the pin's corner at its right end wakes it.
     statLine: 'tail',
+    // The Zone & loot list: the header strip wakes it; its interact hotkey gives it the rest.
+    zoneLoot: 'chrome',
     // The LIST kinds hold capture over their whole window while hovered (`onMouseEnter={onEnter}`
     // on the root) — overlayScale.tsx calls it the same trade taken at the other extreme.
     events: 'window',

@@ -1,0 +1,133 @@
+/**
+ * Headless Electron spec for the ZONE & LOOT OVERLAY (owner, 2026-11-28).
+ *
+ * WIRING ONLY. Sections, placeholders, groups, the tier filter, the reveal and the hidden list are
+ * pinned over their pure functions in tests/zoneLoot.test.mts. This proves what only the real app
+ * can: the Overlay menu's bridge opens a `?kind=zoneLoot` window, the log's zone reaches it and
+ * main's pack fills it, a chip and the eye round-trip through main's store, a /con and a kill
+ * appended to the log light their rows, Watch reaches the Timers tab's watch list, the heart
+ * reaches the Wish list, and pinning hides the tools.
+ *
+ * Run: `npm run test:e2e -- zone-loot-overlay` (or node --import tsx this file).
+ */
+import type { Page } from 'playwright-core'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { mainWindow, overlayWindow } from './appWindow.mjs'
+import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+
+const OVERLAY = '[data-testid="zone-loot-overlay"]'
+const MOB = '[data-testid="zone-loot-mob"]'
+const SECTION = '[data-testid="zone-loot-section"]'
+
+interface Bridge {
+  toggleOverlay: (k: string) => Promise<boolean>
+  getRespawn: () => Promise<{ watches: { key: string }[] }>
+}
+interface OverlayBridge {
+  getConfig: () => Promise<{ zoneLoot?: { hideTrash?: boolean; hidden?: string[] } }>
+  getWishKeys: () => Promise<string[]>
+}
+
+const sections = (p: Page): Promise<string[]> => p.$$eval(SECTION, (els) => els.map((e) => e.getAttribute('data-section') ?? '')).catch(() => [])
+const mobKeys = (p: Page): Promise<string[]> => p.$$eval(MOB, (els) => els.map((e) => e.getAttribute('data-k') ?? '')).catch(() => [])
+const attr = (p: Page, sel: string, name: string): Promise<string> => p.$eval(sel, (el, n) => el.getAttribute(n) ?? '', name).catch(() => '')
+const config = (p: Page): ReturnType<OverlayBridge['getConfig']> => p.evaluate(() => (window as unknown as { eqOverlay: OverlayBridge }).eqOverlay.getConfig())
+
+async function stepOpen(page: Page, app: Parameters<typeof overlayWindow>[0]): Promise<Page | null> {
+  await page.evaluate(() => (window as unknown as { eq: Bridge }).eq.toggleOverlay('zoneLoot'))
+  const overlay = await overlayWindow(app, 'zoneLoot')
+  check('the Overlay menu opens a ?kind=zoneLoot window', overlay !== null)
+  if (!overlay) return null
+  check('the window draws the overlay', (await settle(() => countOf(overlay, OVERLAY), (n) => n === 1, { timeoutMs: 20_000 })) === 1)
+  const rows = await settle(() => mobKeys(overlay), (k) => k.includes('lord nagafen'), { timeoutMs: 30_000 })
+  check("log and engine data reach it: the log's zone is Nagafen's Lair and its mobs are listed", rows.includes('lord nagafen'), `${String(rows.length)} rows`)
+  const secs = await sections(overlay)
+  check('the sections are drawn in order, Raid first', secs[0] === 'raid' && secs.includes('trash'), secs.join(','))
+  return overlay
+}
+
+async function stepControls(overlay: Page): Promise<void> {
+  await overlay.click('[data-testid="zone-loot-chip-hideTrash"]')
+  const noTrash = await settle(() => sections(overlay), (s) => !s.includes('trash'), { timeoutMs: 10_000 })
+  check('Hide trash takes the Trash section away', !noTrash.includes('trash'), noTrash.join(','))
+  check('…and the chip is saved in main', (await config(overlay)).zoneLoot?.hideTrash === true)
+  await overlay.click('[data-testid="zone-loot-chip-hideTrash"]')
+  await overlay.fill('[data-testid="zone-loot-filter"]', 'cloak of flames')
+  const filtered = await settle(() => mobKeys(overlay), (k) => k.length > 0 && !k.includes('kobold guardian'), { timeoutMs: 10_000 })
+  check('the filter narrows the list to mobs dropping the item', filtered.includes('lord nagafen'), filtered.join(','))
+  await overlay.fill('[data-testid="zone-loot-filter"]', '')
+  const victim = (await mobKeys(overlay)).find((k) => k.includes('beetle')) ?? ''
+  await overlay.click(`${MOB}[data-k="${victim}"] button[data-act="hide"]`)
+  const hidden = await settle(() => sections(overlay), (s) => s.includes('hidden'), { timeoutMs: 10_000 })
+  check('the eye moves a mob under Hidden', hidden.includes('hidden') && victim !== '', victim)
+  check('…and the hidden list is saved in main', ((await config(overlay)).zoneLoot?.hidden ?? []).includes(victim))
+}
+
+async function stepEvents(overlay: Page, log: FixtureLog): Promise<void> {
+  log.append('King Tranix scowls at you, ready to attack -- looks kind of dangerous. (Lvl: 48)')
+  const lit = await settle(() => attr(overlay, `${MOB}[data-k="king tranix"]`, 'data-hit'), (h) => h !== '', { timeoutMs: 20_000 })
+  check('a /con appended to the log lights its row in its con colour', lit === 'lightBlue', lit)
+  check('…and opens it', (await countOf(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-meta"]`)) === 1)
+  log.append('You have slain a fire giant warrior!')
+  const tag = await settle(
+    () => overlay.$eval(`${MOB}[data-k="fire giant warrior"] [data-testid="zone-loot-tag"]`, (el) => el.textContent ?? '').catch(() => ''),
+    (t) => t === 'slain' || t.startsWith('back in'),
+    { timeoutMs: 20_000 }
+  )
+  check('a kill marks its row slain or counts its respawn down', tag === 'slain' || tag.startsWith('back in'), tag)
+}
+
+async function stepWatchAndWish(page: Page, overlay: Page): Promise<void> {
+  await overlay.click(`${MOB}[data-k="king tranix"] button[data-act="watch"]`)
+  const watches = await settle(
+    () => page.evaluate(() => (window as unknown as { eq: Bridge }).eq.getRespawn()).then((p) => p.watches.map((w) => w.key)),
+    (k) => k.includes('king tranix'),
+    { timeoutMs: 10_000 }
+  )
+  check("Watch adds the mob to the Timers tab's watch list", watches.includes('king tranix'), watches.join(','))
+  const heart = `${MOB}[data-k="king tranix"] [data-testid="zone-loot-drop"] button[data-act="wish"]`
+  const item = await attr(overlay, `${MOB}[data-k="king tranix"] [data-testid="zone-loot-drop"]`, 'data-item')
+  await overlay.click(heart)
+  const wished = await settle(() => overlay.evaluate(() => (window as unknown as { eqOverlay: OverlayBridge }).eqOverlay.getWishKeys()), (k) => k.includes(item), { timeoutMs: 10_000 })
+  check('the heart puts the drop on the Wish list', item !== '' && wished.includes(item), item)
+  const pressed = await settle(() => attr(overlay, heart, 'aria-pressed'), (v) => v === 'true', { timeoutMs: 10_000 })
+  check('…and the heart shows it', pressed === 'true', pressed)
+}
+
+async function stepPin(overlay: Page): Promise<void> {
+  await overlay.click('button[aria-label^="Lock"]')
+  const gone = await settle(() => countOf(overlay, '[data-testid="zone-loot-filter"]'), (n) => n === 0, { timeoutMs: 10_000 })
+  check('pinned, the filter and chips go (the list is click-through)', gone === 0)
+  check('…and the list still shows', (await countOf(overlay, MOB)) > 0)
+}
+
+async function main(): Promise<void> {
+  buildIfStale()
+  const { app, close, log } = await launchOnFixture('e2e-leveling.log')
+  const page = await mainWindow(app)
+  const consoleErrors: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error') consoleErrors.push(m.text())
+  })
+  try {
+    const overlay = await stepOpen(page, app)
+    if (overlay) {
+      overlay.on('console', (m) => {
+        if (m.type() === 'error') consoleErrors.push(`zone loot: ${m.text()}`)
+      })
+      await stepControls(overlay)
+      await stepEvents(overlay, log)
+      await stepWatchAndWish(page, overlay)
+      await stepPin(overlay)
+    }
+    check('no renderer console errors in either window', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
+  } catch (err) {
+    check('the spec ran to completion', false, String(err))
+  } finally {
+    if (failures.length > 0) await dumpArtifacts(page, 'zone-loot-overlay')
+    await close()
+  }
+  reportRun()
+}
+
+void main()
