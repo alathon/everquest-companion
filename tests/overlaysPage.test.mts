@@ -82,3 +82,10 @@ test('rows sit a little in from their group header; headers and actions stay flu
   const actions = LIST.slice(LIST.indexOf('export function overlayActionItems'))
   assert.doesNotMatch(actions, /GROUP_ROW_SX|\bpl:/, 'the action rows keep theirs')
 })
+
+test('the drawer scrolls only when it must, and no row wears a beta chip', () => {
+  // "always allow a scrollbar but only if it needs it"; "everything's beta lol" (owner, 2026-11-28).
+  const paper = NAV.slice(NAV.indexOf("'& .MuiDrawer-paper'"), NAV.indexOf('...navVars(menu)'))
+  assert.match(paper, /overflowY: 'auto'/)
+  assert.doesNotMatch(NAV, /label="beta"|\bBETA\b|<Chip\b/)
+})

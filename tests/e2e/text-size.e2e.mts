@@ -225,6 +225,42 @@ function navMisfits(page: Page, rowPx: number): Promise<string[]> {
 }
 
 /**
+ * The drawer at the default window: either the menu fits, or the paper scrolls (overflow-y auto,
+ * so the scrollbar is there only when needed) and the first and last rows each come fully into
+ * view, with no row wrapped by the narrower column. Leaves the paper scrolled back to the top.
+ */
+async function stepNavReach(page: Page): Promise<void> {
+  const r = await page.evaluate(() => {
+    const paper = document.querySelector<HTMLElement>('.MuiDrawer-paper')
+    if (paper === null) return null
+    const out = {
+      drawer: paper.clientHeight,
+      menu: paper.scrollHeight,
+      overflowY: getComputedStyle(paper).overflowY,
+      top: false,
+      bottom: false
+    }
+    // No named helper in an evaluate body: tsx's keepNames wraps it in `__name()`, which throws here.
+    for (const [id, end] of [['nav-preferences', paper.scrollHeight], ['nav-overview', 0]] as const) {
+      paper.scrollTop = end
+      const row = paper.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+      const a = row?.getBoundingClientRect()
+      const b = paper.getBoundingClientRect()
+      const inView = a !== undefined && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5
+      if (id === 'nav-preferences') out.bottom = inView
+      else out.top = inView
+    }
+    return out
+  })
+  const fits = r !== null && r.menu <= r.drawer
+  const scrolls = r !== null && r.overflowY === 'auto'
+  check('…and at that height the open menu fits the default window, or scrolls only because it must', fits || scrolls, JSON.stringify(r))
+  check('…with every row reachable: the first and the last come fully into view', r !== null && r.top && r.bottom, JSON.stringify(r))
+  const misfit = await navMisfits(page, NAV_ROW_DEFAULT)
+  check('…and no row wraps or overflows beside the scrollbar', misfit.length === 0, misfit.join(', '))
+}
+
+/**
  * THE LEFT MENU'S OWN TEXT SIZE AND ROW HEIGHT (fork #10). The claim is a DRAWN height: the pixel
  * figures behind the ladders were computed from MUI's sources, and only a rendered row proves the
  * sx rules outrank MUI's own. It leaves both values at their defaults for the steps after it.
@@ -239,13 +275,10 @@ async function stepNavMenu(page: Page): Promise<void> {
   check(`a fresh install draws a menu row ${navPx(NAV_ROW_DEFAULT)} tall`, near(NAV_ROW_DEFAULT)(fresh), `${String(fresh)}px`)
   const shown = await textOf(page, navSel('pref-nav-row-value'))
   check('…and the Left menu card prints it', shown === navPx(NAV_ROW_DEFAULT), shown || 'nothing printed')
-  // The shipped menu, every group open, fits the default window. Measured here because a new tab
-  // adds a row: the day one does not fit, this says so (32px rows ran 21px over with Skills).
-  const fit = await page.evaluate(() => {
-    const paper = document.querySelector<HTMLElement>('.MuiDrawer-paper')
-    return paper === null ? null : { drawer: paper.clientHeight, menu: paper.scrollHeight }
-  })
-  check('…and at that height the open menu fits the default window, with no scrollbar', fit !== null && fit.menu <= fit.drawer, JSON.stringify(fit))
+  // The shipped menu, every group open, at the default window: it fits, or it scrolls and every row
+  // can still be reached (owner, 2026-11-28: "always allow a scrollbar but only if it needs it").
+  // Until that day the check was "fits, with no scrollbar"; the Overlays row took it 24px over.
+  await stepNavReach(page)
 
   // Which button greys at which stop is `navStepEnds`, pinned in tests/navMenu.test.mts; what only
   // a window shows is the DRAWN row height and the fit.
