@@ -23,10 +23,12 @@ const split: GuideData = {
   ]
 }
 
-test('potential follows Solo / Group / All: each side is its motes over its own hours', () => {
+test('potential follows Solo / Group / Either: each side is its motes over its own hours', () => {
   const pot = (pick: 'S' | 'G' | 'A', minDrops?: number) => buildGuide(split, { view: 'potential', pick, by: 5, kept: true, minDrops })
   const z = (pick: 'S' | 'G' | 'A', minDrops?: number) => pot(pick, minDrops).cells.find((c) => c.zone === 'Z')
-  assert.equal(z('A')?.rate, 2) // 6 motes over 3 h
+  // Either: the better side that ranks, never pooled: solo 4/hr (group's 2 motes are under 3+)
+  assert.equal(z('A')?.rate, 4)
+  assert.equal(z('A')?.side, 'S')
   assert.equal(z('A')?.motes, 6)
   assert.equal(z('S')?.rate, 4) // 4 over 1 h solo
   assert.equal(z('S')?.soloRate, 4)
@@ -43,9 +45,10 @@ test('potential: the winner and the S / G badge follow the pick', () => {
   assert.equal(pot('G').best.get('10-15')?.zone, 'Y')
   assert.equal(pot('A').best.get('10-15')?.zone, 'Y') // 5/hr against 2/hr
   // the S / G badge in All, as in Levels and Gold: Y had only group time
-  assert.equal(pot('A').best.get('10-15')?.only, 'G')
-  assert.equal(pot('A').cells.find((c) => c.zone === 'Z')?.only, null)
-  assert.equal(pot('G').best.get('10-15')?.only, null)
+  // the S / G badge under Either names the side shown, on every ranked cell
+  assert.equal(pot('A').best.get('10-15')?.side, 'G')
+  assert.equal(pot('A').cells.find((c) => c.zone === 'Z')?.side, 'S')
+  assert.equal(pot('G').best.get('10-15')?.side, null)
 })
 
 test('potential: the ranked list carries solo and group rates, by the better of the two; unsplit rows rank under All only', () => {

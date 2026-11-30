@@ -7,7 +7,7 @@
 // any spelling `zones.ts` knows for it (aliases, the mob catalog's names); the fold is the mockup's
 // (lowercase, a leading "the " dropped, everything but letters and digits removed).
 
-import type { GoldRow, GuideData, LevelRow, MoteRow } from './levelingGuide'
+import type { FarmVisitRow, GoldRow, GuideData, LevelRow, LevelVisitRow, MoteRow } from './levelingGuide'
 import { baseZoneName, zoneKind } from './levelingGuide'
 import { mobKey } from './planner/itemSupply'
 import type { RaidTarget } from './types'
@@ -186,6 +186,15 @@ export function filterGuideData(data: GuideData, f: GuideZoneFilter): GuideData 
     levels: data.levels.filter((r) => keep(r[0])).map((r): LevelRow => [name(r[0]), r[1], r[2], r[3], r[4]]),
     gold: data.gold.filter((r) => keep(r[0])).map((r): GoldRow => [name(r[0]), r[1], r[2], r[3], r[4], r[5]]),
     motes: data.motes.filter((r) => keep(r[0])).map(([zone, ...rest]): MoteRow => [name(zone), ...rest]),
-    dc: data.dc
+    dc: data.dc,
+    // the same rows visit by visit (My log); merged versions keep their visits apart by start
+    ...(data.visits === undefined
+      ? {}
+      : {
+          visits: {
+            levels: data.visits.levels.filter((r) => keep(r[0])).map(([zone, ...rest]): LevelVisitRow => [name(zone), ...rest]),
+            farm: data.visits.farm.filter((r) => keep(r[0])).map(([zone, ...rest]): FarmVisitRow => [name(zone), ...rest])
+          }
+        })
   }
 }
