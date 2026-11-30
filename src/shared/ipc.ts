@@ -173,6 +173,9 @@ export const IPC = {
   spellsStackViews: 'spells:stackViews',
   // The macro editor's spell lookup: real ids from the player's spells_us.txt (src/main/spellIds.ts).
   spellIdLookup: 'spells:idLookup',
+  // renderer -> main: the game's saved spell sets, every character file's [SpellLoadouts] section
+  // with names for the spell ids (fork #13, P0). Reads only; no argument. Returns SpellSetFiles.
+  spellSetFiles: 'spells:setFiles',
   // renderer -> main: where the client's spell table stands (read, missing, unreadable, or another
   // language's file), for the Spells tab's notice (shared/spellTableNotice.ts). No argument.
   spellsTableReport: 'spells:tableReport',

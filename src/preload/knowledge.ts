@@ -51,6 +51,8 @@ export const knowledgeBridge = {
   /** The macro editor's spell lookup: game spell ids by name, and names by id. Never rejects. */
   spellIdLookup: (ask: import('../shared/macros/spellIds').SpellIdAsk): Promise<import('../shared/macros/spellIds').SpellIdReply> =>
     ipcRenderer.invoke(IPC.spellIdLookup, ask),
+  /** The game's saved spell sets, per character file, read only (fork #13). Never rejects. */
+  spellSetFiles: (): Promise<import('../shared/spellSetsFile').SpellSetFiles> => ipcRenderer.invoke(IPC.spellSetFiles),
   /**
    * "What's new at this level" (docs/plans/levelup-whats-new.md): every (class, level) unlock the
    * committed DBs state — spells from spells.json, skills/discs/innates from classes.json.

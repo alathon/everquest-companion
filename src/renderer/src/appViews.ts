@@ -96,6 +96,8 @@ export type View =
   | 'spells'
   | 'spellUpgrades'
   | 'spellLoadout'
+  // The newest spell of every line at your level (fork #13, 2026-11-29): a reference, not a set.
+  | 'spellLines'
 
 export const VIEW_KEY = 'eq.view'
 export const DEFAULT_VIEW: View = 'overview'
@@ -161,7 +163,8 @@ export const VIEW_LABELS: Record<View, string> = {
   // both be right.
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
-  spellLoadout: 'Loadout'
+  spellLoadout: 'Loadout',
+  spellLines: 'Lines'
 }
 
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */
@@ -202,7 +205,8 @@ const KNOWN_VIEWS: View[] = [
   // THE SPELLS AREA. `SPELL_AREA_VIEWS` below derives its roster from THIS list.
   'spells',
   'spellUpgrades',
-  'spellLoadout'
+  'spellLoadout',
+  'spellLines'
 ]
 
 export function loadView(): View {
@@ -324,7 +328,7 @@ export const DEFAULT_SPELL_TAB: View = 'spells'
  * exactly when the build can draw the view behind it.
  */
 export const SPELL_AREA_VIEWS: readonly View[] = (
-  ['spells', 'spellUpgrades', 'spellLoadout'] as const
+  ['spells', 'spellUpgrades', 'spellLoadout', 'spellLines'] as const
 ).filter((v) => (KNOWN_VIEWS as readonly View[]).includes(v))
 
 /** Is this view drawn inside the Spells area? (=> the nav row reads selected, the tab bar is up.) */

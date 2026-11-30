@@ -39,6 +39,7 @@ import { registerPlannerIpc } from './planner'
 // After planner.ts on purpose: it reads the item index and the era memo that module already loads.
 import { registerTradeskillsIpc } from './tradeskills'
 import { registerMacrosIpc } from './macros'
+import { registerSpellSetFilesIpc } from './spellSetFiles'
 import { registerPresenceIpc } from './presence'
 import { registerReleaseNotesIpc } from './releaseNotes'
 import { registerRosterIpc } from './roster'
@@ -108,6 +109,7 @@ export function registerIpc(): void {
   registerPlannerIpc()
   registerTradeskillsIpc()
   registerMacrosIpc()
+  registerSpellSetFilesIpc()
   // Gated on the review-gate door inside the register (ipc/achievements.ts).
   registerAchievementsIpc()
   registerMapsIpc()

@@ -1,0 +1,101 @@
+# Spell sets and the newest spell of each line (fork #13)
+
+Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the bottom.
+
+## What the game stores (measured on the owner's install, 2026-11-29, files read only)
+
+- Spell sets live in the same per-loadout character file as macros:
+  `<Character>_<server>_LO<n>.ini` in the game folder, section `[SpellLoadouts]`. Not the `UI_`
+  file. Files were copied to a scratch folder and read there; nothing in the game folder was
+  written, moved or held open.
+- Keys, measured on four files that hold the section (20 and 27 sets):
+  - `SpellLoadout<N>.inuse=1|0` for N = 1 to 60, all written first, in N order. 60 slots, so the
+    game's limit is taken to be 60 sets (inferred: the message table says "You have reached the
+    limit of %1 spell sets" with no number; no file was seen at the limit).
+  - Then, for each slot with `inuse=1`: `SpellLoadout<N>.name=<text>` and
+    `SpellLoadout<N>.slot1=` to `slot14=`. Fourteen gems always written; an empty gem is `-1`.
+  - A slot with `inuse=0` writes no name and no gems.
+- A gem holds the spell's ID from the player's `spells_us.txt` (field 0), not a name: `158` is
+  Stamina, `170` Alacrity, `74067` Slugs Healing (EQL's own ids run from about 74000). The app
+  already reads that file (`src/main/spellIds.ts`, the macro editor's lookup).
+- The used slots are in name order, case folded (`BuffSet`, `Damage`, `EnchBuffs`, `LORD`,
+  `Ranger`, `RESET: Damage`, `RESET:buffs`, `ResistBuffs`, `WBM: All`, ...). So the game re-sorts
+  on save, and a set's number is not stable: saving a new set moves every set after it down one.
+  This matters for `/memspellset <index>` and for any write-back.
+- Names keep spaces, colons and case (`WCM: BUFF`, `RESET:buffs`). No length limit found in the
+  UI files or the message table.
+- Lines end CRLF; the file reads as Latin-1 like `[Socials]` (`src/main/ipc/macros.ts`).
+- Two characters' files (Kaltinril, Prettyboygeorge) hold the same 20 sets: the game's Copy UI
+  Settings window has a "Loadouts" box (`EQUI_LayoutCopyWindow.xml`), probably these sets (not
+  proven: it could mean class loadouts).
+- Game text (`eqstr_us.txt`): "Load spell set", "Save spell set", "Delete spell set", "Enter
+  spell set name:", "Spell set %1 saved.", "Spell set %1 loaded.", "Spell set %1 deleted.",
+  "No such spell set exists. Usage: /memspellset < index | partial name >".
+- **The game already has a guard against saving over a set:** Options, Automations tab, "Save
+  Set": "Toggle whether you want to receive a confirmation window when saving over an existing
+  spell set, hot button set, or extended target set" (`EQUI_OptionsWindow.xml`,
+  `OGP_SaveSetConfirmCheckbox`; `SaveSetConfirm=1` in the owner's `eqclient.ini`). Worth telling
+  the reporter; not tried in game by us.
+- The log already names sets: "Spell set X saved / loaded / deleted." The app folds these into
+  `SpellSetsSnap` (`src/shared/spellSets.ts`, JOS-391), names and observed spells only.
+- When the game writes the file: on 2026-11-28 the owner's last "saved" line was 22:35:22 and the
+  file was written at 22:40:31, mid-fight, with no camp or zone near it. So the write is not at the
+  save line itself; when it is, is unknown. The 2026-11-20 macro test found the file rewritten
+  within seconds of a macro save.
+
+## What already exists in the app
+
+- Spellbook tab, "Newest rank only" chip: hides rungs a later on-screen rung replaces
+  (`spellbook.ts`, `newestOnly`).
+- Loadout tab: buff set, combat set, heal set, and the Utility pane (`spellUtilitySet.ts`): the top
+  castable rung of every line, for the categories the other panes do not cover.
+- The shipped ladders: `src/main/data/spellLines.json` (per class, ordered members), carried onto
+  every `UnlockSpell` as `line` and `replaces`.
+- Spell drill page: one spell's whole ladder and when the combo gets each rung.
+
+## Phases
+
+- **P0, read only (no game write):**
+  - Built 2026-11-29: the Spells area's **Lines** tab. For the classes picked (the Loadout tab's
+    picker and pin) and a level (the log's, or typed; capped at `levelCapNow()`, 55 from Kunark),
+    the newest castable rung of every line, by job (Buffs, Heals, Damage, Debuffs, Crowd control,
+    Pets, Other), each with the next rung and its level. Classes merge: a rung one class has
+    outgrown is hidden for all (a reincarnated character is one bar). Out-of-era successors hide
+    nothing. A chip hides one-off spells. `src/shared/spellLineRef.ts`, tests in
+    `tests/spellLineRef.test.mts`.
+  - Built 2026-11-29: the Lines tab's second pane, **Saved spell sets**. Every character file's
+    `[SpellLoadouts]` read fresh (`src/main/ipc/spellSetFiles.ts`, channel `spells:setFiles`,
+    the macro editor's file picker), ids named from the player's `spells_us.txt`, the player's own
+    character first, a file picker, "Copy as text", and the pairs of sets that hold the same
+    spells (gem order ignored) or are one or two spells apart (`similarSets`; sets under three
+    spells skipped). Parser and rules: `src/shared/spellSetsFile.ts`, tests
+    `tests/spellSetsFile.test.mts` on a fixture written from the format above. On the owner's
+    Drywrought file it finds "WSHDSHM: buff" and "WSHDSHM: Combat" identical.
+  - Next: an app-side backup of a file's sets (dated copy in userData, never the game folder).
+- **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
+  buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
+  are older rungs: Healing -> Greater Healing").
+- **P2, write sets back:** waits on an owner ruling and the in-game tests below, like the macro
+  editor's P2. The macro editor's rules carry over as written: refuse while the game runs, back up
+  before the first write (original and last copies), show the diff, one-click restore. A write
+  must keep slots 1 to 60, the `inuse` lines first, and the name order the game uses.
+
+## In-game tests (owner)
+
+1. With the game and LaunchPad closed, change one gem id in a copy of a set by hand (after a
+   backup), log in: does the set show the change? (Decides P2.)
+2. While logged in, save a set, then look at the file's time: written at once, or later?
+3. Does Copy UI Settings, "Loadouts", copy spell sets?
+4. How many gems does a character really have at a level (the file always writes 14)?
+5. Save a 61st set: what number does the limit message say?
+6. `/memspellset <index>`: is the index the file's slot number (name order)?
+
+## Open questions (owner)
+
+- P2 at all? It writes the game's file; the macro editor's ruling covered `[Socials]` only.
+- Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
+
+## Status
+
+- 2026-11-29: measured; P0 Lines tab and the Saved spell sets pane built on branch
+  `spell-lines-ref`, not yet seen on screen.

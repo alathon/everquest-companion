@@ -101,7 +101,7 @@ export interface UtilityQuery {
   includeOutOfEra?: boolean
 }
 
-function castableVia(s: UnlockSpell, cls: ClassAbbr, level: number): boolean {
+export function castableVia(s: UnlockSpell, cls: ClassAbbr, level: number): boolean {
   return s.at.some((p) => p.cls === cls && p.level <= level)
 }
 
@@ -116,7 +116,7 @@ function castableVia(s: UnlockSpell, cls: ClassAbbr, level: number): boolean {
  * Clay beside Enchant Gold. The line's own name settles it: a row is not its line's top rung while
  * the same class casts a higher rung of that line.
  */
-function supersededKeys(
+export function supersededKeys(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number
