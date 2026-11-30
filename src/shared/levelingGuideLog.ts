@@ -30,6 +30,7 @@ import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { GoldRow, GuideData, GuideMode, LevelRate, LevelRow, MoteRow } from './levelingGuide'
 import { pricesFromSale } from './gaps'
+import { coinBySecond, instantSales } from './levelingGuideCoin'
 import { reincarnations } from './reincarnationClimbs'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
 import { maxCharacterLevel } from './planner/statCaps'
@@ -45,6 +46,7 @@ export const REINCARNATION_MAX = 4
 
 // XP events: which lines are divided, and by how much, is levelingGuideXp.ts.
 export { XP_EVENTS, xpEventFactor } from './levelingGuideXp'
+export { instantSales } from './levelingGuideCoin'
 
 export interface GuideLogInput {
   snap: ProgressionSnap
@@ -287,6 +289,41 @@ function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly numb
   return at.length === 0 ? null : Math.max(...at)
 }
 
+/**
+ * THE SILENT SWAP UP before a reincarnation: a reincarnation needs a level-50 loadout, so play after
+ * a lower last ding (owner's log: 20 on Nov 7, then Hate 4 on Nov 8 and 11 before the Nov 12
+ * reincarnation; 36 on Nov 23, then Permafrost Caverns - Group on Nov 24) was at the cap from the
+ * swap on. A swap prints nothing (the trap at `splitAt`), so the swap is taken at the EARLIEST of:
+ *   1. the first experience line with no stated percent (the cap's shape: a lower loadout states one);
+ *   2. the first login after the ding (a swap made at character select);
+ *   3. the line where the stated percents since the ding pass 100 (the lower loadout would have dinged).
+ * None of them, and the stretch stays at the ding's level (it earned XP that fits it). Null at or
+ * above the day's cap.
+ */
+function swapUpAt(o: { t0: number; t1: number; level: number; snap: ProgressionSnap }): number | null {
+  if (o.level >= maxCharacterLevel(new Date(o.t0))) return null
+  const { expTs, expFlag, expPct, offlineEnd } = o.snap
+  const at: number[] = []
+  let sum = 0
+  for (let i = lastAtOrBefore(expTs, o.t0) + 1; i < expTs.length && expTs[i] < o.t1; i++) {
+    const stated = (expFlag[i] & 1) === 0 && expPct[i] >= 0
+    sum += stated ? expPct[i] : 0
+    if (!stated || sum > 100) {
+      at.push(expTs[i])
+      break
+    }
+  }
+  const k = lastAtOrBefore(offlineEnd, o.t0) + 1
+  if (k < offlineEnd.length && offlineEnd[k] < o.t1) at.push(offlineEnd[k])
+  return at.length === 0 ? null : Math.min(...at)
+}
+
+/** The stretch from a ding at `level` to the reincarnation at `t1`: at the cap from a swap up on. */
+function toReincarnation(t0: number, t1: number, level: number, snap: ProgressionSnap): LevelSpan[] {
+  const s = swapUpAt({ t0, t1, level, snap })
+  return s === null ? [{ t0, t1, level }] : [{ t0, t1: s, level }, { t0: s, t1, level: maxCharacterLevel(new Date(t0)) }]
+}
+
 /** The level the player was at, stretch by stretch; time at no known level is absent. */
 export function levelSpans(dings: readonly LevelEvent[], reinc: readonly number[], snap: ProgressionSnap): LevelSpan[] {
   const d = [...dings].sort((a, b) => a.ts - b.ts)
@@ -304,12 +341,13 @@ export function levelSpans(dings: readonly LevelEvent[], reinc: readonly number[
     if (n.level > p.level) continue
     const s = splitAt({ t0: p.ts, t1: n.ts, from: p.level, reinc, snap })
     if (s === null) continue
-    out.push({ t0: p.ts, t1: s, level: p.level }, { t0: s, t1: n.ts, level: Math.max(1, n.level - 1) })
+    const head = reinc.includes(s) ? toReincarnation(p.ts, s, p.level, snap) : [{ t0: p.ts, t1: s, level: p.level }]
+    out.push(...head, { t0: s, t1: n.ts, level: Math.max(1, n.level - 1) })
   }
   const last = d[d.length - 1]
   const after = reinc.find((t) => t > last.ts)
   if (after === undefined) out.push({ t0: last.ts, t1: Infinity, level: last.level })
-  else out.push({ t0: last.ts, t1: after, level: last.level }, { t0: after, t1: Infinity, level: 1 })
+  else out.push(...toReincarnation(last.ts, after, last.level, snap), { t0: after, t1: Infinity, level: 1 })
   return out
 }
 
@@ -462,42 +500,6 @@ function levelRows(
 /** Fragments and Motes of any tier; Major Potential is what the guide counts. */
 const ANY_POTENTIAL = /(?:Fragment|Mote) of .*Potential/
 const MAJOR_POTENTIAL = 'Major Potential'
-
-/** Corpse and auto-sold coin (not a merchant sale), in copper, by the second it landed. */
-function coinBySecond(snap: ProgressionSnap): Map<number, number[]> {
-  const out = new Map<number, number[]>()
-  const ts = snap.coinTs ?? []
-  const sold = snap.coinSold ?? []
-  const copper = snap.coinCopper ?? []
-  for (let i = 0; i < ts.length; i++) {
-    if (sold[i]) continue
-    out.set(ts[i], [...(out.get(ts[i]) ?? []), copper[i] ?? 0])
-  }
-  return out
-}
-
-function soldBySecond(loot: readonly LootEvent[]): Map<number, LootEvent[]> {
-  const out = new Map<number, LootEvent[]>()
-  for (const ev of loot) if (ev.disposition === 'sold') out.set(ev.ts, [...(out.get(ev.ts) ?? []), ev])
-  return out
-}
-
-const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? 0
-
-/** What an item sold for on loot (copper, one item), from an auto-sold loot and its coin in one
- *  second. Only an unambiguous second counts: one auto-sold item and one coin line. */
-export function instantSales(snap: ProgressionSnap, loot: readonly LootEvent[]): Map<string, number> {
-  const coins = coinBySecond(snap)
-  const seen = new Map<string, number[]>()
-  for (const [ts, evs] of soldBySecond(loot)) {
-    const c = coins.get(ts)
-    const ev = evs[0]
-    if (evs.length !== 1 || c?.length !== 1 || ev === undefined) continue
-    const k = ev.item.toLowerCase()
-    seen.set(k, [...(seen.get(k) ?? []), (c[0] ?? 0) / (ev.count ?? 1)])
-  }
-  return new Map([...seen].map(([k, xs]) => [k, median(xs)]))
-}
 
 /** Loot the player kept (bags, hoard, depot): not auto-sold, destroyed, combined or a currency, not
  *  from a Reward Chest, not a Fragment or Mote. */

@@ -4448,6 +4448,11 @@ test that failed before the fix.
     time at a guessed level). TRAP (2026-11-29, owner's Nov 22 Hate 4 night): the cap CAN state a
     percent (`(0.943%)` party lines at 50) and a loadout swap prints nothing, so "first stated
     percent" split a minute after the 50 ding and filed 3.6 h and 45 motes at level 28.
+  - The swap UP is the mirror (branch `guide-archive`, `swapUpAt`): only the stretch from the last ding
+    before a REINCARNATION (which needs a level-50 loadout) is split, at the earliest of the first
+    no-percent experience line, the first login after the ding, and stated percents passing 100. TRAP:
+    "no XP earned" alone is not the cap's shape: the owner's Nov 11 Hate 4 at 50 states 2.2% a kill
+    (37.5% in 17 lines) and Nov 24 Permafrost Caverns - Group 0.64% a party line.
   - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
     older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
