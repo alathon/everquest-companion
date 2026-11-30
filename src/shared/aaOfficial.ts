@@ -66,6 +66,8 @@ const notes = (date: string, page: string): AaSource => ({ by: 'notes', date, wh
 /** Daybreak's notes as the wiki's Patch Notes page copies them (no everquestlegends.com page seen). */
 const wikiCopy = (date: string): AaSource => ({ by: 'notes', date, where: 'https://eqlwiki.com/Patch_Notes' })
 const GAME: AaSource = { by: 'game', date: '2026-11-25', where: "the game's AA window and /alternateadv list" }
+/** The owner's `/alt list` of 2026-11-29 15:29:39 (docs/community/agent/MEASURED.md). */
+const ALT_LIST_1129: AaSource = { by: 'game', date: '2026-11-29', where: "the game's /alternateadv list" }
 
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
@@ -115,6 +117,8 @@ const ENTRIES: readonly AaCorrection[] = [
   ...classHotkeys(AA_TABLE),
   { name: 'Special AAs header', source: GAME, tip: "The game's AA window: the hotkeys share ability timer 90, refresh 2 minutes.", gapsOnly: true, header: { says: 'HK Share CoolDown on 90sec timer', should: 'the hotkeys share ability timer 90; each refreshes in 2 minutes (seen on Warrior, Monk, Shaman)', line: '! Name !! Ranks I !! Rank II !! Rank III !! Description !! HK (shared ability timer 90, refresh 2:00)' } },
   { name: 'Race Reincarnation: Drakkin', source: GAME, tip: 'The game lists Race Reincarnation: Drakkin with three ranks; the wiki lacks it.', add: specialRace('Drakkin') },
+  // The wiki has this row (as Class Reincarnation, renamed above); the game's text matches it word for word.
+  { name: 'Class Reincarnation: Half Dark Elf', source: ALT_LIST_1129, tip: "The game's /alt list (#26148) gives the wiki's description word for word.", confirms: true },
   { name: 'Race Reincarnation: Race 18', source: GAME, tip: 'The game lists Race 18, a placeholder name, with no description yet.', add: specialRace('Race 18'), gapsOnly: true }
 ]
 
