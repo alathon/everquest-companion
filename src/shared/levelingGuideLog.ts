@@ -33,6 +33,7 @@ import { pricesFromSale } from './gaps'
 import { reincarnations } from './reincarnationClimbs'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
 import { maxCharacterLevel } from './planner/statCaps'
+import { floorOf } from './progressionFloors'
 
 /** A gap longer than this between two activity samples is not active time. */
 export const ACTIVE_GAP_MS = 10 * 60_000
@@ -580,7 +581,7 @@ export function guideFromLog(input: GuideLogInput): GuideLog {
   const first = snap.expTs[0]
   return {
     data: { levels, gold, motes, dc: [] },
-    since: first === undefined ? null : Math.max(first, snap.windowStart),
+    since: first === undefined ? null : Math.max(first, floorOf(snap, 'exp')),
     levelsMeasured: measured,
     levelsUnstated: unstated,
     activeHours: gaps.reduce((a, g) => a + g.ms, 0) / HOUR,

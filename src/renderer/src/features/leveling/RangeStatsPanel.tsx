@@ -399,9 +399,9 @@ function HeaderRow({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps)
           above them. Absent for the window, which the timescale bar already names. */}
       {scope === 'selection' && <Chip size="small" variant="outlined" label="selection" sx={CHIP_SX} />}
       {stats.clipped && (
-        // State, not process (UI conventions): the analytics store is capped drop-oldest,
-        // so a range reaching below `windowStart` is measured over a PARTIAL record and
-        // every count under it would silently under-report. Say so rather than round down.
+        // State, not process (UI conventions): a range reaching below the kill, experience, zone or
+        // loot floor (progressionFloors.ts) is measured over a PARTIAL record and every count under
+        // it would silently under-report. Say so rather than round down.
         <Chip
           size="small"
           variant="outlined"
@@ -409,6 +409,10 @@ function HeaderRow({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps)
           label="range starts before the analytics window"
           sx={CHIP_SX}
         />
+      )}
+      {!stats.clipped && stats.coinClipped && (
+        // The coin column has its own cap (progressionFloors.ts): only the coin numbers are partial.
+        <Chip size="small" variant="outlined" color="warning" label="coin starts after this range begins" sx={CHIP_SX} />
       )}
       {/* There is nothing to clear about a window — the timescale bar is how you change that,
           and a dead X beside it would be a control that does nothing. */}

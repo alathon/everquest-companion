@@ -17,11 +17,14 @@
 //     Only when the live side has dropped nothing: then -1 can mean nothing else.
 //   * `dropped` and `windowStart` are each side's own (a side the engine cut keeps its floor; a live
 //     side cut after the archive leaves a hole, and its floor is the later one): nothing is cut here.
+//     `floors` states each column group's own (progressionFloors.ts), so a reader of experience is
+//     not held to the coin column's floor.
 //
 // The level and AA columns are uncapped, as in the fold. The named recent-kills ring keeps its last
 // `RECENT_KILL_CAP` by count.
 
 import type { ProgressionSnap } from '../types'
+import { joinedFloors } from '../progressionFloors'
 
 /** `progression.rs` RECENT_KILL_CAP. */
 const RECENT_KILL_CAP = 50
@@ -122,6 +125,12 @@ function joined(older: ProgressionSnap, newer: ProgressionSnap, carried: number)
   return out
 }
 
+/** The join's per-group floors, absent while nothing is cut. */
+function floorsOf(older: ProgressionSnap, newer: ProgressionSnap): Pick<ProgressionSnap, 'floors'> {
+  const floors = joinedFloors(older, newer)
+  return floors === undefined ? {} : { floors }
+}
+
 /** `older` then `newer`, or null when either is not a progression snapshot. */
 export function mergeProgression(older: unknown, newer: unknown): ProgressionSnap | null {
   if (!isProgressionSnap(older) || !isProgressionSnap(newer)) return null
@@ -137,6 +146,7 @@ export function mergeProgression(older: unknown, newer: unknown): ProgressionSna
     recentKills: [...older.recentKills.map((k) => ({ ...k })), ...live].slice(-RECENT_KILL_CAP),
     lastTs: Math.max(older.lastTs, newer.lastTs),
     windowStart: Math.max(older.windowStart, newer.windowStart),
+    ...floorsOf(older, newer),
     dropped: older.dropped + newer.dropped
   }
 }

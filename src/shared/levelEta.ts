@@ -43,6 +43,7 @@
 import type { ProgressionSnap } from './progressionTypes'
 import type { RangeStats } from './progressionStats'
 import { dingStatement, type LevelStatement } from './currentLevel'
+import { floorOf } from './progressionFloors'
 
 const MS_PER_HOUR = 3_600_000
 
@@ -175,7 +176,8 @@ function anchorBlocked(
 ): EtaBlocked | null {
   const dinged = snap.levelValue[snap.levelValue.length - 1]
   if (level?.source === 'who' && level.ts > dingTs && level.level !== dinged) return 'swapped'
-  if (snap.windowStart > 0 && dingTs < snap.windowStart) return 'clipped'
+  const floor = floorOf(snap, 'exp')
+  if (floor > 0 && dingTs < floor) return 'clipped'
   return null
 }
 

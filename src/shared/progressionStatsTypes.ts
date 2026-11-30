@@ -202,8 +202,11 @@ export interface RangeStats {
   zones: ZoneRangeRow[]
   combos: ComboInterval[]
 
-  /** true when t0 < snapshot.windowStart — the panel must say the range is clipped. */
+  /** true when t0 is below the floor of the kill, experience, zone or loot columns
+   *  (`progressionFloors.ts`) — the panel must say the range is clipped. */
   clipped: boolean
+  /** true when t0 is below the coin column's own floor: the coin numbers alone are partial. */
+  coinClipped: boolean
 }
 
 export interface RangeStatsArgs {
