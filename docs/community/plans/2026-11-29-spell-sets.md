@@ -147,7 +147,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     Lines tab's classes scribe), clear, move up or down. Sets that hold the same spells or are one
     or two apart are listed with "Delete <second>". "N of 60 sets".
   - "Send to game file": disabled with no change or with a problem (60 limit; empty name; `=`, line
-    break, control or non-Latin-1 character; over 64 characters; two sets with one name, case
+    break, control or non-Latin-1 character; a new or changed name over 15 characters; two sets with one name, case
     folded). One confirm over the review (deleted, renamed, gem N: old -> new, new sets).
   - The send (main/spellSetSend.ts), stopping at the first that fails: a character file of the
     folder's own listing; the game not running (the macro editor's scan; "cannot tell" refuses);
@@ -165,8 +165,13 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     untouched) and `tests/spellSetsEdit.test.mts` (edits, review, problems, send and restore in a
     temp folder).
   - Defaults taken (owner questions below): restore puts back the sets only, not the whole file;
-    slots keep their numbers while the order allows (a delete leaves a gap), else 1..n; name limit
-    64 (not measured); the name fold is lower case by character code (the game's fold of
+    slots 1..n in name order on every send (2026-11-30, owner: "I think it doesn't leave gaps?";
+    measured: the owner's 4 files with sets, 95 sets, never had a gap after 39 in-game saves; no
+    delete logged); name limit 15 (2026-11-30, owner: "use my longest today": "WSHDSHM: Combat";
+    no longer name tried in game; a name the game already wrote is never refused); a set filled
+    from a suggestion is named `<codes>:<Buff|Heal|DPS>` (`SH/EN:Buff`, `SH:Buff 2` when taken;
+    codes in `shared/classShortCodes.ts`); Saved spell sets has one line on the game's Options >
+    Automations > "Save Set"; the name fold is lower case by character code (the game's fold of
     `[ \ ] ^ _` and accented letters not measured); the gem picker uses the Lines tab's classes, not
     the character file's (no file names its classes); a set with all gems empty can be sent; a
     "fill" puts the suggestion first and empties the rest.
@@ -204,13 +209,14 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 ## Open questions (owner)
 
 - P2 at all? Answered 2026-11-30: "get issue 13 done"; built as beta (P2 above).
-- P2 defaults, each to confirm: restore the sets only (default) or the whole file like the macro
-  editor? Keep slot numbers on delete (default, a gap) or renumber 1..n? Name limit 64 (guess)?
-  Gem picker by the Lines tab's classes (default) or every class?
+- P2 defaults: answered 2026-11-30. Restore the sets only ("Whatever you think is best"); no gaps,
+  1..n; name limit the owner's longest (15); gem picker by the Lines tab's classes ("a spell set
+  is usually for a specific grouping").
 - P2 in-game tests owed: (a) with the game and launcher closed, rename a set, change a gem and
   delete a set in the editor, Send, start the game, load the changed set: are the gems right and
-  the deleted set gone? (b) A set with a gap in slot numbers (delete one in the editor, send):
-  does the game list every set and re-save cleanly? (c) Restore a copy, start the game, load a
+  the deleted set gone? (b) Delete a set in the middle (the sets after it move up a slot),
+  send: does the game list every set and re-save cleanly? (e) A name longer than 15 characters
+  saved in game: does it keep it whole? (raises the editor's limit) (c) Restore a copy, start the game, load a
   restored set. (d) Save a set in game after a send: does the game keep the editor's other sets?
 - Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
 - P1's three questions, settled by the agent on the owner's word (2026-11-29: "use your best
@@ -230,6 +236,11 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     Phantom Leather to buff; overturns the spellbook test that pinned Bear Form as `hot`). A flat
     Increase Hitpoints beside an Increase Max HP of the same number is the buff's fill, not a heal
     (`maxHpFillLines`: Temperance, Blessing of Temperance, Harnessing of Spirit).
+    2026-11-30 (owner: "Regens that last less than a minute by default feel more like temp heals
+    than buffs ... use your idea"): the rider needs a buff that lasts. A tiny flat regen is a rider
+    only when its base duration is a minute (10 ticks) or more, or permanent; under a minute it is a
+    heal over time (`spellMetrics.isRegenRider`, wiki and client paths). Moves no catalog spell today
+    (the three last 36m, 2h24m, permanent); pinned in `spellLinesOddities.test.mts`.
   - Movement split: not a defect for SHM, DRU, RNG: the Shrew spells are 30% plus Ultravision,
     a different buff from Spirit of Wolf / Bih`Li. BST's merged line said Shrew replaces SoW: split
     in the generator (`CORRECTIONS`, `bst-shrew`).

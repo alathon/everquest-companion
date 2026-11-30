@@ -158,12 +158,16 @@ async function writeChecked(job: WriteJob, deps: SpellSetWriteDeps): Promise<Spe
 }
 
 async function send(req: SpellSetSendRequest, deps: SpellSetWriteDeps): Promise<SpellSetWriteResult> {
-  const problems = spellSetProblems(req.sets)
-  if (problems.length > 0) return refuse('unsavable', { problems })
+  if (spellSetProblems(req.sets).some((p) => p.kind !== 'too-long')) {
+    return refuse('unsavable', { problems: spellSetProblems(req.sets) })
+  }
   const before = await guarded(req.folder, req.file, req.expect, deps)
   if (!Buffer.isBuffer(before)) return before
   // latin1 both ways: every byte the section does not hold comes back as it was.
   const text = before.toString('latin1')
+  // A name the game itself wrote is never too long (`spellSetProblems`): checked against the file now.
+  const problems = spellSetProblems(req.sets, parseSpellSets(text).map((s) => s.name))
+  if (problems.length > 0) return refuse('unsavable', { problems })
   const next = Buffer.from(replaceSpellLoadouts(text, req.sets), 'latin1')
   const wanted = spellSetsAfterWrite(req.sets)
   const check = (after: string): boolean => setsReadBack(after, wanted) && sameOutsideSpellLoadouts(text, after)

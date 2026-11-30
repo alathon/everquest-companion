@@ -56,13 +56,17 @@ const GAPS: SetRow[] = [
 
 const asWritten = (text: string): SpellSetToWrite[] => parseSpellSets(text)
 
-test('no edits: the section comes back byte for byte (the plan fixture and one with gaps in slot numbers)', () => {
-  for (const sets of [PLAIN, GAPS]) {
-    const text = file(sets)
-    const out = replaceSpellLoadouts(text, asWritten(text))
-    assert.equal(spellLoadoutsSection(out), spellLoadoutsSection(text))
-    assert.equal(out, text)
-  }
+test('no edits: the section comes back byte for byte (the plan fixture, slots 1..n as the game writes them)', () => {
+  const text = file(PLAIN)
+  const out = replaceSpellLoadouts(text, asWritten(text))
+  assert.equal(spellLoadoutsSection(out), spellLoadoutsSection(text))
+  assert.equal(out, text)
+})
+
+test('a file with gaps in its slot numbers is written back as 1..n, as the game writes its own files', () => {
+  const text = file(GAPS)
+  const out = replaceSpellLoadouts(text, asWritten(text))
+  assert.equal(out, file(GAPS.map(([, name, ids], i): SetRow => [i + 1, name, ids])))
 })
 
 test('the game name order is case folded by character code', () => {
@@ -86,12 +90,17 @@ test('a rename re-sorts the sets, and the slots are numbered 1..n again', () => 
   assert.deepEqual(back[3].gems.slice(0, 3), [1, 2, null])
 })
 
-test('delete keeps the other slots; a new set is put in name order', () => {
+test('a delete leaves no gap (the sets after it move up one); a new set is put in name order', () => {
   const text = file(PLAIN)
   const deleted = asWritten(text).filter((s) => s.name !== 'Damage')
   const afterDelete = replaceSpellLoadouts(text, deleted)
-  assert.ok(afterDelete.includes('SpellLoadout2.inuse=0\r\n'))
-  assert.deepEqual(parseSpellSets(afterDelete).map((s) => s.name), ['BuffSet', 'EnchBuffs', 'LORD', 'RESET: Damage', 'RESET:buffs', 'ResistBuffs', 'WBM: All'])
+  assert.ok(afterDelete.includes('SpellLoadout2.inuse=1\r\n'))
+  assert.ok(afterDelete.includes('SpellLoadout7.inuse=1\r\nSpellLoadout8.inuse=0\r\n'))
+  assert.deepEqual(
+    parseSpellSets(afterDelete).map((s) => [s.slot, s.name]),
+    ['BuffSet', 'EnchBuffs', 'LORD', 'RESET: Damage', 'RESET:buffs', 'ResistBuffs', 'WBM: All'].map((n, i) => [i + 1, n])
+  )
+  assert.deepEqual(parseSpellSets(afterDelete)[1].gems.slice(0, 2), [61, null])
   const added = [...asWritten(text), { name: 'Heals', gems: [12, null, 13] }]
   const back = parseSpellSets(replaceSpellLoadouts(text, added))
   assert.deepEqual(back.find((s) => s.name === 'Heals'), { slot: 4, name: 'Heals', gems: gems14([12, -1, 13]).map((g) => (g < 0 ? null : g)) })

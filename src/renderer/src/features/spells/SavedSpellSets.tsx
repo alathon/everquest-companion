@@ -216,6 +216,9 @@ export default function SavedSpellSets(): JSX.Element {
         The app keeps its own dated copies in its own folder, and changes the file only when you send
         an edit or restore a copy. The game keeps up to 60 sets.
       </Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }} data-testid="spell-sets-save-confirm">
+        {'The game itself can ask before you save over a set: Options > Automations > "Save Set".'}
+      </Typography>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
         <TextField
           select

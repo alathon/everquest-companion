@@ -533,11 +533,11 @@ where one exists.
 - Spell set editor (fork #13, P2, beta; branch `spell-set-editor`):
   - Writer `shared/spellSetsWrite.ts` (pure): `replaceSpellLoadouts` (all 60 `inuse` lines, then
     each used slot's name and 14 gems, used slots in `gameNameOrder`: lower-cased, by char code, not
-    `localeCompare`), `copySpellLoadouts` (a copy's section line for line, for restore). A set keeps
-    its file slot while every set has one and slots rise with name order (a gap file round-trips);
-    else slots 1..n. Lines in the section that are not set keys are kept ahead of the keys.
+    `localeCompare`), `copySpellLoadouts` (a copy's section line for line, for restore). Slots are always
+    1..n (2026-11-30: the game's own files never have gaps; a gap file is written back 1..n). Lines in the section that are not set keys are kept ahead of the keys.
   - Working copy `shared/spellSetsEdit.ts` (pure): keys `slot:<N>` (from the file) and `new:<K>`;
-    `spellSetProblems` (60 limit, empty, `=`/control/past Latin-1, over 64 chars (a guess),
+    `spellSetProblems` (60 limit, empty, `=`/control/past Latin-1, over `SPELL_SET_NAME_MAX` = 15, TRAP: the owner's longest name, not the game's limit; a name the
+    file already holds is never refused (`gameNames`, checked in main against the file read),
     duplicates case folded, bad gems); `diffWorkingCopy` for the review; refusal texts.
   - Disk `main/spellSetSend.ts` (no Electron): send and restore. Order: character file of the
     folder's listing, problems, game running (`isGameRunningNow`, rejects = refuse), sha256 vs the
@@ -553,6 +553,10 @@ where one exists.
   - Tests: `spellSetsWrite.test.mts` (round trip on the plan's fixture and a gap fixture, edits,
     60, CRLF/LF, no section, restore), `spellSetsEdit.test.mts` (edits, review, problems, send and
     restore in a temp folder).
+- Regen rider by duration (fork #13, branch `spell-regen-rule`): `spellMetrics` floors a flat
+  per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
+  (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.
+  Census 2026-11-30: 0 spells moved.
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 

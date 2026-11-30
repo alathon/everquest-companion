@@ -7,7 +7,10 @@
 //
 // Pure: every edit returns a new list. Tests: tests/spellSetsEdit.test.mts.
 
+import type { ClassAbbr } from './classCombo'
+import { classShortCode } from './classShortCodes'
 import { SPELL_SET_GEMS, SPELL_SET_SLOTS, type SavedSpellSet, type SpellSetFile } from './spellSetsFile'
+import type { SuggestKind } from './spellSetSuggest'
 import type { SpellSetToWrite } from './spellSetsWrite'
 
 /** One set in the working copy. `key` is stable across edits; `slot` is the file slot it came from. */
@@ -20,10 +23,13 @@ export interface SpellSetDraft {
 }
 
 /**
- * Longest name the editor lets through. NOT MEASURED: no limit was found in the game's UI files or
- * its message table; 64 is a guess kept on the safe side (a longer name is refused, not cut).
+ * Longest name the editor lets through: 15, the longest set name in the owner's own character files
+ * on 2026-11-30 ("WSHDSHM: Combat"; 95 sets in four files, none longer; owner: "use my longest
+ * today as I think there was a very short limit"). The game's real limit is not known: no number was
+ * found in its UI files or message table, and a longer name has not been tried in game. A longer
+ * name is refused, not cut. (The game's macro names stop at 15 too, macros/limits.ts.)
  */
-export const SPELL_SET_NAME_MAX = 64
+export const SPELL_SET_NAME_MAX = 15
 
 function padGems(gems: readonly (number | null)[]): (number | null)[] {
   const out: (number | null)[] = []
@@ -44,14 +50,36 @@ export function newDraftKey(sets: readonly SpellSetDraft[]): string {
   return `new:${String(n)}`
 }
 
-/** `wanted`, or `wanted (2)`, `(3)`... when a set already has that name (case folded). */
-export function freeSetName(sets: readonly SpellSetDraft[], wanted: string): string {
+/**
+ * `wanted`, or `wanted (2)`, `(3)`... when a set already has that name (case folded); `plain` numbers
+ * it `wanted 2`. A numbered name past SPELL_SET_NAME_MAX has its base cut to fit the number.
+ */
+export function freeSetName(sets: readonly SpellSetDraft[], wanted: string, plain = false): string {
   const taken = new Set(sets.map((s) => s.name.trim().toLowerCase()))
   const base = wanted.trim() === '' ? 'New set' : wanted.trim()
   if (!taken.has(base.toLowerCase())) return base
+  const numbered = (n: number): string => {
+    const tail = plain ? ` ${String(n)}` : ` (${String(n)})`
+    return base.slice(0, Math.max(1, SPELL_SET_NAME_MAX - tail.length)).trimEnd() + tail
+  }
   let n = 2
-  while (taken.has(`${base} (${String(n)})`.toLowerCase())) n++
-  return `${base} (${String(n)})`
+  while (taken.has(numbered(n).toLowerCase())) n++
+  return numbered(n)
+}
+
+/** The word a suggested set's kind gives its default name. */
+const KIND_WORDS: Readonly<Record<SuggestKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'DPS' }
+
+/**
+ * The default name of a set filled from the Suggested set: the classes' two-letter codes, a colon,
+ * the kind (`SH:Buff`, `SH/EN:Heal`, `WZ:DPS`; owner, 2026-11-30). Taken in the file: `SH:Buff 2`.
+ * Three classes and a number still fit SPELL_SET_NAME_MAX. The player can rename it.
+ */
+export function suggestedSetName(sets: readonly SpellSetDraft[], classes: readonly ClassAbbr[], kind: SuggestKind): string {
+  const codes = [...new Set(classes.map(classShortCode))]
+  const word = KIND_WORDS[kind]
+  const full = codes.length === 0 ? word : `${codes.join('/')}:${word}`
+  return freeSetName(sets, full.length <= SPELL_SET_NAME_MAX ? full : `${codes.join('')}:${word}`.slice(0, SPELL_SET_NAME_MAX), true)
 }
 
 function update(sets: readonly SpellSetDraft[], key: string, change: (s: SpellSetDraft) => SpellSetDraft): SpellSetDraft[] {
@@ -111,24 +139,32 @@ function badCharacter(name: string): boolean {
   return false
 }
 
-function nameProblem(name: string): SpellSetProblemKind | null {
+function nameProblem(name: string, gameNames: ReadonlySet<string>): SpellSetProblemKind | null {
   const n = name.trim()
   if (n === '') return 'empty-name'
   if (badCharacter(n)) return 'bad-character'
-  return n.length > SPELL_SET_NAME_MAX ? 'too-long' : null
+  return n.length > SPELL_SET_NAME_MAX && !gameNames.has(n) ? 'too-long' : null
 }
 
 function gemsOk(gems: readonly (number | null)[]): boolean {
   return gems.length <= SPELL_SET_GEMS && gems.every((g) => g === null || (Number.isInteger(g) && g > 0))
 }
 
-/** Everything that blocks a send: the 60-set limit, names, duplicates (case folded), gem values. */
-export function spellSetProblems(sets: readonly { name: string; gems: readonly (number | null)[] }[]): SpellSetProblem[] {
+/**
+ * Everything that blocks a send: the 60-set limit, names, duplicates (case folded), gem values.
+ * `gameNames` are the names the file holds now: the game wrote them, so one longer than
+ * SPELL_SET_NAME_MAX (a guess from the owner's files) is kept as it is, never refused.
+ */
+export function spellSetProblems(
+  sets: readonly { name: string; gems: readonly (number | null)[] }[],
+  gameNames: readonly string[] = []
+): SpellSetProblem[] {
   const out: SpellSetProblem[] = []
   if (sets.length > SPELL_SET_SLOTS) out.push({ kind: 'too-many', name: '' })
+  const known = new Set(gameNames.map((n) => n.trim()))
   const seen = new Set<string>()
   for (const s of sets) {
-    const kind = nameProblem(s.name)
+    const kind = nameProblem(s.name, known)
     if (kind !== null) out.push({ kind, name: s.name })
     const fold = s.name.trim().toLowerCase()
     if (kind === null && seen.has(fold)) out.push({ kind: 'duplicate', name: s.name })

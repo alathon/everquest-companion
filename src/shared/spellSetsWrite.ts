@@ -2,16 +2,17 @@
 //
 // The format, measured 2026-11-29 (docs/community/plans/2026-11-29-spell-sets.md): every
 // `SpellLoadout<N>.inuse=` line for N = 1..60 first, in N order; then for each used slot, in slot
-// order, `.name=` and `.slot1=`..`.slot14=` (spell id, `-1` empty). Used slots are in the game's name
-// order, case folded (it re-sorts on save). Everything outside the section comes back character for
-// character, in the file's own line ending; lines inside it that are not a set key are kept.
+// order, `.name=` and `.slot1=`..`.slot14=` (spell id, `-1` empty). Used slots are 1..n, no gap, in
+// the game's name order, case folded (it re-sorts and renumbers on save). Everything outside the
+// section comes back character for character, in the file's own line ending; lines inside it that
+// are not a set key are kept.
 //
 // Pure: the caller does the disk work (main/spellSetSend.ts). Tests: tests/spellSetsWrite.test.mts.
 
 import { lineEnding } from './macros/socialsWrite'
 import { SPELL_SET_GEMS, SPELL_SET_SLOTS, parseSpellSets, type SavedSpellSet } from './spellSetsFile'
 
-/** One set to write. `slot` is the file's slot it came from, kept when the order allows. */
+/** One set to write. `slot` is the file's slot it came from; the writer numbers the sets 1..n anyway. */
 export interface SpellSetToWrite {
   name: string
   gems: readonly (number | null)[]
@@ -41,21 +42,16 @@ function padGems(gems: readonly (number | null)[]): (number | null)[] {
 }
 
 /**
- * The sets as the file will hold them: in the game's name order, each with its slot. A set keeps
- * the slot it came from while every set has one and the slots rise with the name order (so a file
- * with gaps in its slot numbers writes back as it was); otherwise the slots are 1..n.
- * Throws past 60 sets: the caller checks `spellSetProblems` first.
+ * The sets as the file will hold them: in the game's name order, slots 1..n with no gap. That is
+ * what the game writes: on 2026-11-30 every `[SpellLoadouts]` in the owner's four character files
+ * with sets (20 to 28 sets, 95 in all) had its used slots 1..n and its names in this order, after
+ * 39 in-game saves. So a delete or a rename renumbers the sets after it, as a save in game does.
+ * A set's own `slot` is not kept. Throws past 60 sets: the caller checks `spellSetProblems` first.
  */
 export function planSpellSetSlots(sets: readonly SpellSetToWrite[]): SavedSpellSet[] {
   if (sets.length > SPELL_SET_SLOTS) throw new RangeError(`more than ${String(SPELL_SET_SLOTS)} spell sets`)
   const ordered = [...sets].sort((a, b) => gameNameOrder(a.name, b.name))
-  const keep = ordered.every((s, i) => {
-    const slot = s.slot
-    if (slot === undefined || !Number.isInteger(slot) || slot < 1 || slot > SPELL_SET_SLOTS) return false
-    const before = i === 0 ? 0 : (ordered[i - 1].slot ?? SPELL_SET_SLOTS)
-    return slot > before
-  })
-  return ordered.map((s, i) => ({ slot: keep ? (s.slot ?? i + 1) : i + 1, name: s.name, gems: padGems(s.gems) }))
+  return ordered.map((s, i) => ({ slot: i + 1, name: s.name, gems: padGems(s.gems) }))
 }
 
 /** The section's keys for the sets: every `inuse` line, then each used slot's name and gems. */

@@ -636,23 +636,51 @@ function withMana(spell: SpellMetricsInput, client?: ClientHpFacts): SpellMetric
  *     Conversion, Modulation (HP for mana) and the necromancer Lich / Dark Pact family's per-tick
  *     cost. All 16 such lines are on `targetType: 'Self'` beneficial spells; no Self spell damages
  *     anything else.
- *   * A ONE-POINT REGEN RIDER (an increase of 1 per tick, flat) is not a heal spell: Form of the
- *     Bear, Illusion: Troll, Phantom Leather, the three that state one. The client reader's
- *     `MIN_CLIENT_HP_MAGNITUDE` floor, on the healing side of the wiki path only: the flat 1-per-tick
- *     DECREASES are real (if tiny) DoTs.
+ *   * A ONE-POINT REGEN RIDER (an increase of 1 per tick, flat) ON A BUFF THAT LASTS is not a heal
+ *     spell: Form of the Bear, Illusion: Troll, Phantom Leather, the three that state one. The
+ *     client reader's `MIN_CLIENT_HP_MAGNITUDE` floor, on the healing side of the wiki path only:
+ *     the flat 1-per-tick DECREASES are real (if tiny) DoTs. "Lasts" is `isRegenRider`'s minute.
  *
  * A max-HP buff's fill is the fourth, decided by its neighbour line (`maxHpFillLines`).
  */
-function countsAsFigure(read: HpLine, targetType: string | undefined): boolean {
+function countsAsFigure(read: HpLine, targetType: string | undefined, durationTicks: number): boolean {
   if (read.direction === 'up') {
     if (targetType === 'Lifetap') return false
-    return !(read.perTick && read.flat === true && read.amount < MIN_CLIENT_HP_MAGNITUDE)
+    return !(read.flat === true && isRegenRider(read.amount, read.perTick, durationTicks))
   }
   return targetType !== 'Self'
 }
 
+/**
+ * A tiny regen lasting at least this many ticks (one minute) is a buff's rider; a shorter one is a
+ * heal over time (owner, 2026-11-30: "Regens that last less than a minute by default feel more like
+ * temp heals than buffs").
+ */
+const RIDER_MIN_TICKS = 10
+
+/**
+ * IS THIS PER-TICK INCREASE A BUFF'S RIDER RATHER THAN A HEAL? Below `MIN_CLIENT_HP_MAGNITUDE` a
+ * tick, and on a spell whose BASE duration (the page's or the client's, never a focus-extended one)
+ * is a minute or more. A known length under a minute is a short heal over time, counted like any
+ * other. No known length (0: permanent, or unstated) is a rider: a rate with no end is a buff, and
+ * `foldLine` totals nothing over it anyway. Bigger regens never reach here.
+ */
+function isRegenRider(amount: number, perTick: boolean, durationTicks: number): boolean {
+  if (!perTick || amount >= MIN_CLIENT_HP_MAGNITUDE) return false
+  return durationTicks <= 0 || durationTicks >= RIDER_MIN_TICKS
+}
+
+/** A tiny per-tick increase that `isRegenRider` keeps as a heal: one with a known length under a minute. */
+function isShortRegen(amount: number, direction: HpLine['direction'], perTick: boolean, ticks: number): boolean {
+  return direction === 'up' && perTick && amount > 0 && !isRegenRider(amount, perTick, ticks)
+}
+
 /** The wiki's hitpoint lines read at `level` that count (`countsAsFigure`, no fill), and whether any was stated. */
-function countedLines(spell: SpellMetricsInput, level: number): { counted: HpLine[]; stated: boolean } {
+function countedLines(
+  spell: SpellMetricsInput,
+  level: number,
+  durationTicks: number
+): { counted: HpLine[]; stated: boolean } {
   const effects = spell.effects ?? []
   const fills = maxHpFillLines(effects)
   const counted: HpLine[] = []
@@ -661,7 +689,7 @@ function countedLines(spell: SpellMetricsInput, level: number): { counted: HpLin
     const read = parseHpLine(raw, level)
     if (!read) continue
     stated = true
-    if (countsAsFigure(read, spell.targetType) && !fills.has(raw)) counted.push(read)
+    if (countsAsFigure(read, spell.targetType, durationTicks) && !fills.has(raw)) counted.push(read)
   }
   return { counted, stated }
 }
@@ -686,7 +714,7 @@ export function spellMetricsAt(
   const durationTicks = ticksOf(spell.durationMs)
   const dmg: Side = { total: 0, overTime: false }
   const heal: Side = { total: 0, overTime: false }
-  const { counted, stated } = countedLines(spell, level)
+  const { counted, stated } = countedLines(spell, level, durationTicks)
   let curved = false
   for (const read of counted) {
     const line = withClientCurve(read, level, client)
@@ -776,7 +804,7 @@ function clientMetricsAt(
   const heal: Side = { total: 0, overTime: false }
   let unknownFormula = false
   for (const slot of slots) {
-    const line = clientLine(slot, level, lifetap)
+    const line = clientLine(slot, level, lifetap, ticks)
     // A Self spell's decrease is the caster's own cost (`countsAsFigure`), on this path too.
     if (!line || (line.direction === 'down' && spell.targetType === 'Self')) continue
     if (line.formulaUnknown) unknownFormula = true
@@ -800,17 +828,21 @@ function clientMetricsAt(
 function clientLine(
   slot: ClientHpSlot,
   level: number,
-  lifetap: boolean
+  lifetap: boolean,
+  ticks: number
 ): (HpLine & { formulaUnknown: boolean }) | null {
   const read = clientHpMagnitudeAt(slot, level)
+  const direction: HpLine['direction'] = lifetap || slot.base < 0 ? 'down' : 'up'
   // A ONE-POINT RIDER IS NOT A DAMAGE OR HEALING SPELL - the same floor `MIN_DEBUFF_MAGNITUDE`
   // draws for resist riders. Measured against the owner's client file: exactly two of the
   // fifteen wiki-less spells fall under it - Rage of Zomm (a pet summon with a 1 hp rider,
   // "dmg 1 - dps 0") and Illusion: Iksar (the racial 1 hp/tick regen over 36 minutes) - and
   // nothing else in the catalog moves. A slot under a formula this reader does not evaluate is
-  // exempt: its base IS a floor and is already flagged as one (Soul Bond, calc 4005).
-  if (read.amount < MIN_CLIENT_HP_MAGNITUDE && !read.formulaUnknown) return null
-  const direction: HpLine['direction'] = lifetap || slot.base < 0 ? 'down' : 'up'
+  // exempt: its base IS a floor and is already flagged as one (Soul Bond, calc 4005). A regen
+  // under a minute is exempt too: a short heal over time (`isRegenRider`, the wiki path's rule).
+  if (read.amount < MIN_CLIENT_HP_MAGNITUDE && !read.formulaUnknown && !isShortRegen(read.amount, direction, slot.perTick, ticks)) {
+    return null
+  }
   return {
     amount: read.amount,
     direction,

@@ -4,13 +4,14 @@
 // `suggestSpellSet` call as SuggestedSpellSet.tsx and the overlay's feed) put into a new set or over
 // an existing one's gems. The suggestion names spells; their ids come from the player's own
 // spells_us.txt (`exact` in the macro editor's lookup). Mounted only while open: the ranking runs then.
+// A new set is named from the classes and the kind (`SH:Buff`, spellSetsEdit.ts suggestedSetName).
 
 import { type JSX, useMemo, useState } from 'react'
 import { Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import { levelCapNow } from '@shared/eraScope'
-import { addSet, fillSet, suggestedIds } from '@shared/spellSetsEdit'
+import { addSet, fillSet, suggestedIds, suggestedSetName } from '@shared/spellSetsEdit'
 import { SUGGEST_KINDS, knownSpells, suggestSpellSet, suggestStackNames, type SuggestKind } from '@shared/spellSetSuggest'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
@@ -57,7 +58,7 @@ export default function SpellSetFill({ editor, classes, onClose }: { editor: Spe
         if (id !== undefined) learned[String(id)] = n
       }
       editor.learn(learned)
-      editor.edit((s) => (target === NEW ? addSet(s, `Suggested ${set.label} L${String(level)}`, ids) : fillSet(s, target, ids)))
+      editor.edit((s) => (target === NEW ? addSet(s, suggestedSetName(s, classes, set.kind), ids) : fillSet(s, target, ids)))
       setSaid(
         missing.length === 0
           ? `${String(ids.length)} spells put in.`
