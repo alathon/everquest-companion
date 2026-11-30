@@ -54,6 +54,7 @@ const SIDE_WORD = { S: 'solo', G: 'group' } as const
 /** What a Best visit or Typical number rests on, in words; '' for Every visit. */
 export function noteWords(n: VisitNote | null | undefined): string {
   if (!n) return ''
+  if (n.pooled === true) return `no single visit was long enough, so every visit (${String(n.used)}) pooled`
   if (n.mode === 'best') return `best visit${n.start === null ? '' : ` ${formatDate(n.start, { month: 'short', day: 'numeric' })}`}, of ${String(n.of)}`
   return `typical of ${String(n.used)} ${n.used === 1 ? 'visit' : 'visits'}${n.dropped > 0 ? `, ${String(n.dropped)} left out as unusual` : ''}`
 }

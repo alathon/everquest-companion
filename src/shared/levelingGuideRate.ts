@@ -17,8 +17,10 @@
 //     route's only number: it keeps no visits).
 // Each is per side: solo and group are never pooled (owner, 2026-11-29: "solo and group need to be
 // split that's not fair"); the Either pick shows the better side.
-// A visit qualifies with 20+ active minutes and, in Major Potential, 3+ looted, or the player's
-// "Time in zone" / "Potential looted" when higher.
+// A visit qualifies when it passes the player's own "Time in zone" and, in Major Potential,
+// "Potential looted" picks, nothing stricter (owner, 2026-11-29: "why would best have a 20 min rule
+// that contradicts the drop down selection"). A cell where no visit passes falls back to every visit
+// pooled, so it never vanishes where Every visit shows it.
 
 import type { GuideMode, GuidePick, GuideSide, GuideView, LevelRow } from './levelingGuide'
 
@@ -42,10 +44,6 @@ export const RATE_MODES: readonly RateMode[] = ['best', 'typical', 'all']
 export type SinceDays = 0 | 90 | 30 | 7
 export const SINCE_CHOICES: readonly SinceDays[] = [0, 90, 30, 7]
 
-/** A visit needs this much active time to count for Best or Typical. */
-export const VISIT_MIN_HOURS = 20 / 60
-/** ...and, in Major Potential, this many looted. */
-export const VISIT_MIN_DROPS = 3
 /** Typical drops outliers only from this many visits up. */
 export const TYPICAL_MIN_VISITS = 4
 /** The fence: rates outside [Q1 - k IQR, Q3 + k IQR] are outliers. */
@@ -62,6 +60,9 @@ export interface VisitNote {
   dropped: number
   /** qualifying visits in the cell */
   of: number
+  /** no single visit was long enough: every visit pooled instead (owner, 2026-11-29: "i did a lot of
+   *  D4 new seb 1-10 and it's not showing up anymore?") */
+  pooled?: boolean
 }
 
 /** One visit's amount and active hours on one side of a cell. */
@@ -79,10 +80,14 @@ export interface VisitFloor {
   minDrops?: number
 }
 
-/** A visit counts for Best and Typical: 20+ min, 3+ Major Potential, or the player's higher picks. */
+/**
+ * A visit counts for Best and Typical when it passes the player's own "Time in zone" and, in Major
+ * Potential, "Potential looted" picks, nothing stricter (owner, 2026-11-29: "why would best have a 20
+ * min rule that contradicts the drop down selection").
+ */
 export function visitQualifies(s: Pick<VisitSide, 'amount' | 'hours'>, f: VisitFloor): boolean {
-  if (s.hours < Math.max(VISIT_MIN_HOURS, f.minHours ?? 0) || s.amount <= 0) return false
-  return f.view !== 'potential' || s.amount >= Math.max(VISIT_MIN_DROPS, f.minDrops ?? 0)
+  if (s.hours <= 0 || s.hours < (f.minHours ?? 0) || s.amount <= 0) return false
+  return f.view !== 'potential' || s.amount >= (f.minDrops ?? 0)
 }
 
 /** The q-quantile of ascending values, linearly interpolated (the spreadsheet's QUARTILE.INC). */
@@ -108,7 +113,19 @@ export function iqrKeep(rates: readonly number[]): boolean[] {
 /** One side of a cell under Best or Typical, from its visits; null when none qualifies. */
 export function chooseVisits(visits: readonly VisitSide[], mode: 'best' | 'typical', f: VisitFloor): GuideSide | null {
   const ok = visits.filter((v) => visitQualifies(v, f))
-  if (ok.length === 0) return null
+  if (ok.length === 0) {
+    // No single visit reaches the floor (a fast low level cut by "Group levels by 1" is minutes
+    // long): the cell falls back to every visit pooled, so it never vanishes where Every visit
+    // shows it (owner, 2026-11-29: "i did a lot of D4 new seb 1-10 and it's not showing up
+    // anymore?"). The pooled number still has to pass the player's minimums (sidesOf).
+    const all = visits.filter((v) => v.hours > 0)
+    if (all.length === 0) return null
+    return {
+      amount: all.reduce((a, v) => a + v.amount, 0),
+      hours: all.reduce((a, v) => a + v.hours, 0),
+      note: { mode, start: null, used: all.length, dropped: 0, of: 0, pooled: true }
+    }
+  }
   if (mode === 'best') {
     // the fastest; a tie keeps the earlier visit
     const best = ok.reduce((a, v) => (v.amount / v.hours > a.amount / a.hours ? v : a))
@@ -173,9 +190,8 @@ export function sideVisits(m: VisitPieces, mode: GuideMode): VisitSide[] {
 /**
  * The fastest route's rows under Best or Typical: per zone, ding and side, that side's chosen visits
  * as one row (both sides under Either; the route takes the better). Under Every visit, or with no
- * visits (the Developer's route), the level rows unchanged. A ding takes minutes at low levels, so a
- * level whose visits are all under the 20-minute floor has no row and the route keeps the zone
- * before it there.
+ * visits (the Developer's route), the level rows unchanged. A level whose visits are all under the
+ * player's "Time in zone" has no row and the route keeps the zone before it there.
  */
 export function routeRows(
   levels: readonly LevelRow[],
