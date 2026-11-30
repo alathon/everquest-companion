@@ -70,7 +70,7 @@ export default function GuideRoute({
   pick: GuidePick
   alternates: boolean
   rateMode: RateMode
-  /** the player's "Time in zone", hours: a Best or Typical visit needs it when over 20 minutes */
+  /** the player's "Time in zone", hours: a Best or Typical visit must pass it */
   minHours: number
 }): JSX.Element {
   const rows = useMemo(() => routeRows(data.levels, data.visits?.levels, { pick, mode: rateMode, minHours }), [data, pick, rateMode, minHours])

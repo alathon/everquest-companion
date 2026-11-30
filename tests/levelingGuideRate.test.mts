@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildGuide, DEFAULT_GUIDE_PREFS, rankColumn, routeBands, sanitizeGuidePrefs, type GuideData, type GuideOptions } from '../src/shared/levelingGuide'
-import { iqrKeep, routeRows, sinceFrom, VISIT_MIN_HOURS } from '../src/shared/levelingGuideRate'
+import { iqrKeep, routeRows, sinceFrom } from '../src/shared/levelingGuideRate'
 import { guideFromLog } from '../src/shared/levelingGuideLog'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { LevelEvent, LootEvent } from '../src/shared/types'
@@ -76,19 +76,22 @@ const threeVisits: GuideData = {
   }
 }
 
-test('Best visit: the fastest single visit of 20+ active minutes; Every visit pools them all', () => {
-  assert.equal(VISIT_MIN_HOURS, 20 / 60)
-  const c = buildGuide(threeVisits, lv({ rateMode: 'best' })).best.get('45-50')
-  assert.equal(c?.rate, 2) // the 30-minute visit; the 15-minute one is under the floor
-  assert.equal(c?.hours, 0.5)
-  assert.deepEqual(c?.note, { mode: 'best', start: 2000, used: 1, dropped: 0, of: 2 })
+test('Best visit: the fastest single visit passing the "Time in zone" pick, no fixed floor; Every visit pools them all', () => {
+  // owner, 2026-11-29: "why would best have a 20 min rule that contradicts the drop down selection"
+  const c = buildGuide(threeVisits, lv({ rateMode: 'best', minHours: 0 })).best.get('45-50')
+  assert.equal(c?.rate, 4) // the 15-minute visit counts: only the player's pick is a floor
+  assert.equal(c?.hours, 0.25)
+  assert.deepEqual(c?.note, { mode: 'best', start: 3000, used: 1, dropped: 0, of: 3 })
+  // with "Time in zone" 20+ min the 15-minute visit is out
+  const c20 = buildGuide(threeVisits, lv({ rateMode: 'best', minHours: 20 / 60 })).best.get('45-50')
+  assert.deepEqual([c20?.rate, c20?.note?.start], [2, 2000])
   const all = buildGuide(threeVisits, lv({ rateMode: 'all' })).best.get('45-50')
   assert.equal(all?.rate, 3 / 1.75)
   assert.equal(all?.note, null)
   // the default (no rateMode) is the pooled number, unchanged
   assert.equal(buildGuide(threeVisits, lv()).best.get('45-50')?.rate, 3 / 1.75)
   // the ranked list's bar carries the visit too
-  assert.equal(rankColumn(buildGuide(threeVisits, lv({ rateMode: 'best' })), '45-50', 'levels')[0]?.solo.note?.start, 2000)
+  assert.equal(rankColumn(buildGuide(threeVisits, lv({ rateMode: 'best', minHours: 0 })), '45-50', 'levels')[0]?.solo.note?.start, 3000)
 })
 
 test('Best visit in Major Potential needs 3+ looted in the visit, or the "Potential looted" pick when higher', () => {
@@ -108,7 +111,9 @@ test('Best visit in Major Potential needs 3+ looted in the visit, or the "Potent
   const pot = (minDrops?: number) => buildGuide(data, { view: 'potential', pick: 'G', by: 5, kept: true, rateMode: 'best', minDrops }).best.get('50')
   assert.deepEqual([pot()?.rate, pot()?.note?.start], [4, 2])
   assert.deepEqual([pot(5)?.rate, pot(5)?.note?.start], [3, 3]) // only the 6-mote visit has 5+
-  assert.equal(pot(10)?.rate, undefined) // 12 pooled pass 10+, but no visit has 10
+  // no visit has 10: the cell falls back to every visit pooled (12 in 3.5 h) rather than vanishing
+  // (owner, 2026-11-29: "i did a lot of D4 new seb 1-10 and it's not showing up anymore?")
+  assert.deepEqual([pot(10)?.rate, pot(10)?.note?.pooled], [12 / 3.5, true])
 })
 
 test('Typical: the visits time-weighted, outliers dropped by 1.5 x IQR from 4 visits up', () => {
@@ -159,9 +164,10 @@ test('the Developer route has no visits: Best and Typical show its pooled rows',
 
 test('the route follows Best visit: per ding, the fastest qualifying visit', () => {
   const rows = routeRows(threeVisits.levels, threeVisits.visits?.levels, { pick: 'S', mode: 'best' })
-  assert.deepEqual(rows, [['Z', 46, 'S', 1, 0.5]])
+  assert.deepEqual(rows, [['Z', 46, 'S', 1, 0.25]]) // no fixed floor: the 15-minute visit is fastest
+  assert.deepEqual(routeRows(threeVisits.levels, threeVisits.visits?.levels, { pick: 'S', mode: 'best', minHours: 20 / 60 }), [['Z', 46, 'S', 1, 0.5]])
   const either = routeRows(threeVisits.levels, threeVisits.visits?.levels, { pick: 'A', mode: 'best' })
-  assert.deepEqual(either, [['Z', 46, 'S', 1, 0.5]]) // a side with no visit has no row
+  assert.deepEqual(either, [['Z', 46, 'S', 1, 0.25]]) // a side with no visit has no row
 })
 
 test('Rate and Since are remembered: Best visit and every day by default', () => {
@@ -254,8 +260,7 @@ test("a ding's level is split over visits by the same stated percents: a zone's 
   assert.ok(Math.abs(visits.reduce((a, r) => a + r[3], 0) - (row?.[3] ?? 0)) < 1e-9)
   assert.ok(Math.abs(visits.reduce((a, r) => a + r[4], 0) - (row?.[4] ?? 0)) < 1e-9)
   assert.ok(Math.abs((visits[0]?.[3] ?? 0) - 19 / 57) < 1e-9) // 19 of the ding's 57 stated lines
-  const best = buildGuide(log.data, lv({ rateMode: 'best', minLevels: 0 })).best.get('20-25')
-  assert.equal(best?.zone, 'A')
+  const best = buildGuide(log.data, lv({ rateMode: 'best', minLevels: 0 })).cells.find((c) => c.zone === 'A' && c.col === '20-25')
   assert.ok(Math.abs((best?.rate ?? 0) - 19 / 57 / 0.6) < 1e-9) // the first stay: 0.556 lv/hr against 0.542
 })
 
