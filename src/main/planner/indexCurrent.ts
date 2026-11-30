@@ -15,7 +15,8 @@
 //
 // NOTHING ELSE MOVED. `ipc/planner.ts` keeps every handler and its gear memo; this file holds the
 // donor/item index and the spell inversion over it, both built on FIRST USE - so a launch where
-// nobody opens the Exaltation board or a spell page pays for neither.
+// nobody opens the Exaltation board or a spell page pays for neither - and again after the era
+// scope moves (below).
 
 import itemsJson from '../data/items.json'
 import type { ItemDbFile } from '../itemsDb'
@@ -24,10 +25,17 @@ import { buildSpellItemIndex, type SpellItemIndex } from './spellItemIndex'
 import { buildEraDerivations, eraDerivationSteps } from './eraDerive'
 import type { EraDerivation } from '../../shared/planner/era'
 import type { Steps } from '../yieldingSteps'
+import { eraVersion } from '../../shared/metInLog'
+import { versionedMemo } from '../../shared/versionedMemo'
 
-let index: PlannerIndex | null = null
-let bySpell: SpellItemIndex | null = null
-let derivations: ReadonlyMap<string, EraDerivation> | null = null
+// KEYED ON `eraVersion()` (2026-11-29). Layer 3's `quest` edge reads `currentEra()` (`eraDerive.ts
+// unopened`), so a box in Preferences > Expansions or the Dec 8 midnight flip moves the answer. Main
+// feeds no log evidence, so in main the version moves only with the era scope. Both indexes spread
+// the derivations, so all three rebuild together; the renderer refetches on the same push
+// (`IPC.onExpansions` moves its own era scope: `gearData.ts`, `plannerData.ts`).
+const index = versionedMemo<PlannerIndex>(eraVersion)
+const bySpell = versionedMemo<SpellItemIndex>(eraVersion)
+const derivations = versionedMemo<ReadonlyMap<string, EraDerivation>>(eraVersion)
 
 /**
  * LAYER 3 OF THE ERA JOIN FOR THE COMMITTED CORPUS, built once and handed to BOTH indexes.
@@ -38,8 +46,7 @@ let derivations: ReadonlyMap<string, EraDerivation> | null = null
  * two things that can drift.
  */
 export function eraDerivations(): ReadonlyMap<string, EraDerivation> {
-  derivations ??= buildEraDerivations(itemsJson as unknown as ItemDbFile)
-  return derivations
+  return derivations.get(() => buildEraDerivations(itemsJson as unknown as ItemDbFile))
 }
 
 /**
@@ -47,16 +54,17 @@ export function eraDerivations(): ReadonlyMap<string, EraDerivation> {
  * between pages, and whichever of the two asks first fills the memo for the other.
  */
 export function* eraDerivationsSteps(): Steps<ReadonlyMap<string, EraDerivation>> {
-  if (derivations !== null) return derivations
+  const hit = derivations.peek()
+  if (hit !== undefined) return hit
+  const at = eraVersion()
   const built = yield* eraDerivationSteps(itemsJson as unknown as ItemDbFile)
-  derivations ??= built
-  return derivations
+  // The scope moved during the walk: hand this build back without keeping it; the next ask rebuilds.
+  return eraVersion() === at ? derivations.get(() => built) : built
 }
 
 /** The donor + item indices, built on first use. */
 export function plannerIndex(): PlannerIndex {
-  index ??= buildPlannerIndex(itemsJson as unknown as ItemDbFile, undefined, undefined, eraDerivations())
-  return index
+  return index.get(() => buildPlannerIndex(itemsJson as unknown as ItemDbFile, undefined, undefined, eraDerivations()))
 }
 
 /**
@@ -68,6 +76,5 @@ export function plannerIndex(): PlannerIndex {
  * path of a board that does not want it.
  */
 export function spellItemIndex(): SpellItemIndex {
-  bySpell ??= buildSpellItemIndex(plannerIndex().donors)
-  return bySpell
+  return bySpell.get(() => buildSpellItemIndex(plannerIndex().donors))
 }

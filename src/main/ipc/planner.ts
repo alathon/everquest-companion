@@ -44,8 +44,11 @@ import { currentWornFocus } from '../planner/wornFocusCurrent'
 // page became a SECOND handler that needs the donor rows - which is the duplicate 8.6 MB walk the
 // gear memo's own comment below warns about. See planner/indexCurrent.ts.
 import { eraDerivationsSteps, plannerIndex } from '../planner/indexCurrent'
+import { eraVersion } from '../../shared/metInLog'
+import { versionedMemo } from '../../shared/versionedMemo'
 
-let gear: Promise<GearIndexPayload> | null = null
+/** Keyed on `eraVersion()` like layer 3 under it (`indexCurrent.ts`): a moved era scope rebuilds. */
+const gear = versionedMemo<Promise<GearIndexPayload>>(eraVersion)
 
 /**
  * The GEAR candidate index (JOS-283), memoized the same way and for the same reason. It lives in
@@ -66,14 +69,13 @@ function* committedGearSteps(): Steps<GearIndexPayload> {
 }
 
 function gearIndex(): Promise<GearIndexPayload> {
-  if (gear === null) {
+  return gear.get(() => {
     const building = runStepsSliced(committedGearSteps())
-    gear = building
     building.catch(() => {
-      if (gear === building) gear = null
+      gear.forget(building)
     })
-  }
-  return gear
+    return building
+  })
 }
 
 /**
@@ -127,8 +129,9 @@ function gearOwnership(): OwnershipPayload {
 }
 
 export function registerPlannerIpc(): void {
-  // Every effect the corpus states, one row per (item, effect). The renderer fetches this once
-  // and keeps it — it is derived from committed bytes and cannot change while the app runs.
+  // Every effect the corpus states, one row per (item, effect). The renderer fetches this once per
+  // era scope: committed bytes, but layer 3's era evidence follows Preferences > Expansions and the
+  // release dates (`indexCurrent.ts`).
   ipcMain.handle(IPC.plannerDonors, () => plannerIndex().donors)
 
   // Every equippable item, described in numbers (JOS-283). One versioned payload, fetched once —

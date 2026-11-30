@@ -156,6 +156,12 @@ export function mountHook<T>(hook: () => T): HookHost<T> {
     useLayoutEffect: useEffectLike(true),
     useInsertionEffect: useEffectLike(true),
     useDebugValue: (): void => undefined,
+    // A store read (`useMetVersion`): the snapshot on every render, the subscription as an effect
+    // that marks the host dirty. Added 2026-11-29 for the era-scoped fetches.
+    useSyncExternalStore: <S,>(subscribe: (onChange: () => void) => () => void, getSnapshot: () => S): S => {
+      useEffectLike(false)(() => subscribe(() => { dirty = true }), [subscribe])
+      return getSnapshot()
+    },
     useContext: (): never => {
       throw new Error('hookHost: useContext is out of scope — see the header')
     }

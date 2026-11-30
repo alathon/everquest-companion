@@ -37,6 +37,8 @@ import type { CharacterSnap } from '@shared/characterTypes'
 import { usePlannerInventory } from '../planner/plannerInventory'
 import { outputUpdatedMillis } from '../../lib/outputFreshness'
 import { useMetVersion } from '../../lib/useMetInLog'
+import { scopeGeneration } from '@shared/eraScope'
+import { versionedMemo } from '@shared/versionedMemo'
 import { equippedIndex, type EquippedIndex } from './gearCompare'
 // ONE era verdict for the whole app: the exaltation browser's, reached through the same three
 // witnesses (mob catalog ∪ the page's own drop list ∪ the era banner). A `GearRow` carries `key`,
@@ -127,8 +129,11 @@ export interface GearIndexState {
 
 const EMPTY: GearIndexState = { rows: [], zones: [], ready: false, scrapedAt: null, stats: null, refused: false }
 
+/** The last index that landed, painted at once by a mount (and kept on screen while a refetch runs). */
 let CACHE: GearIndexState | null = null
-let INFLIGHT: Promise<GearIndexState> | null = null
+/** One fetch per era scope (2026-11-29): main's layer 3 follows Preferences > Expansions and the
+ *  release dates (`main/planner/indexCurrent.ts`), and main's push moves this window's scope too. */
+const INDEX = versionedMemo<Promise<GearIndexState>>(scopeGeneration)
 
 async function fetchIndex(): Promise<GearIndexState> {
   const payload = await window.eq.gearIndex()
@@ -146,24 +151,26 @@ async function fetchIndex(): Promise<GearIndexState> {
   return CACHE
 }
 
-/** The whole index, fetched at most once per window. */
+/** The whole index, fetched at most once per window and era scope. */
 export function useGearIndex(): GearIndexState {
   const [state, setState] = useState<GearIndexState>(() => CACHE ?? EMPTY)
+  // Re-renders when the era scope moves; the memo below refetches only then (not on log evidence).
+  const met = useMetVersion()
 
   useEffect(() => {
-    if (CACHE !== null) return
     let alive = true
-    INFLIGHT ??= fetchIndex()
-    void INFLIGHT.then((next) => {
+    const asked = INDEX.get(fetchIndex)
+    void asked.then((next) => {
       if (alive) setState(next)
     }).catch(() => {
       /* main never rejects; an empty index renders the honest empty state */
+      INDEX.forget(asked)
       if (alive) setState({ ...EMPTY, ready: true })
     })
     return () => {
       alive = false
     }
-  }, [])
+  }, [met])
 
   // Warm the mob-catalog inversion AFTER mount, not on the render path: the first row to ask the
   // era join for a source would otherwise pay the whole ~33k-link build inside a paint (the

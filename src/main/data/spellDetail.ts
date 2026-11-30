@@ -20,6 +20,7 @@ import { spellMetricsAt, type SpellMetrics } from '../../shared/spellMetrics'
 import { parseSpellClassLevels, parseSpellRank, spellLineKey } from '../../shared/spellLines'
 import type { SpellResistTable } from '../../shared/resistTypes'
 import type { SpellEntry } from '../../shared/types'
+import { spellOutOfEra } from '../../shared/spellEra'
 import { clientHpFor } from './clientSpellHp'
 import { rainWaves } from './rainSpells'
 import { aeHits, aeMaxTargets } from '../../shared/aoeSpells'
@@ -305,7 +306,8 @@ function statedFields(e: SpellEntry): Partial<SpellDetail> {
   // The era verdict is DERIVED rather than scraped (`spellEra.ts` joins it at load), but it obeys
   // the same rule as every line above it: copied across only when it is a positive claim, so the
   // card has nothing to interpret and cannot print "in era" over a page nobody has classified.
-  if (e.outOfEra === true) out.outOfEra = true
+  // Read at today's era (`spellOutOfEra` lifts the build-era mark; the card is built per hover).
+  if (spellOutOfEra(e)) out.outOfEra = true
   return out
 }
 

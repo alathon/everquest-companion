@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { mountHook } from './hookHost.mjs'
 import { useDonors } from '../src/renderer/src/features/planner/plannerData'
 import type { PlannerDonor } from '../src/shared/planner/types'
+import { setEraClock } from '../src/shared/eraScope'
 
 const DONOR = { key: 'item_1', name: 'Rusty Sword', effect: 'Burst of Flame' } as PlannerDonor
 
@@ -42,4 +43,32 @@ test('a donor read that failed is asked again by the next mount', async () => {
     ['Rusty Sword']
   )
   second.unmount()
+})
+
+test('a moved era scope asks again: the donors carry layer 3, which follows the scope (2026-11-29)', async () => {
+  let calls = 0
+  const plannerDonors = (): Promise<PlannerDonor[]> => {
+    calls += 1
+    return Promise.resolve([DONOR])
+  }
+  ;(globalThis as { window?: unknown }).window = { eq: { plannerDonors } }
+  const mountOnce = async (): Promise<void> => {
+    const h = mountHook(useDonors)
+    await settle()
+    h.render()
+    assert.equal(h.value.donors.length, 1)
+    h.unmount()
+  }
+  // A new scope first, so the previous test's answer is not the one kept.
+  setEraClock(() => new Date(2026, 11, 7, 12))
+  try {
+    await mountOnce()
+    await mountOnce()
+    assert.equal(calls, 1, 'one ask per scope')
+    setEraClock(() => new Date(2026, 11, 8, 12))
+    await mountOnce()
+    assert.equal(calls, 2, 'the Dec 8 flip asked again')
+  } finally {
+    setEraClock(null)
+  }
 })
