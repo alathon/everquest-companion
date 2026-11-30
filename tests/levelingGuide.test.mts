@@ -21,12 +21,11 @@ import {
   routeBands,
   sanitizeGuidePrefs,
   DEFAULT_GUIDE_PREFS,
-  TOKEN_CRAWL_ZONES,
-  tokenZones,
   zoneKind,
   type GuideData,
   type LevelRow
 } from '../src/shared/levelingGuide'
+import { TOKEN_CRAWL_ZONES, tokenZones } from '../src/shared/levelingGuideToken'
 import { setEraClock } from '../src/shared/eraScope'
 import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
 

@@ -1,6 +1,6 @@
 // shared/levelingGuide.ts — the Leveling guide's pure logic (owner, 2026-11-28;
-// docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells, a route and the
-// Dungeon Crawl token picks out. Its one import is the cap, which FOLLOWS THE DATE (owner,
+// docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells and a route out; the
+// Dungeon Crawl token is levelingGuideToken.ts. Its one import is the cap, which FOLLOWS THE DATE (owner,
 // 2026-11-29: "sure we can follow the date"): 50, then 55 from Rulers of Kunark, read at each call.
 //
 // LEVELS ARE LABELED BY THE DING. A levels row carries the level dinged; a gold or motes row the
@@ -412,65 +412,6 @@ export function routeBands(rows: readonly LevelRow[], pick: GuidePick): { bands:
     bands.push({ from: sp.s - 1, to: sp.e, zone: sp.zone, rate: h > 0 ? lv / h : null, hours: h })
   }
   return { bands, folded }
-}
-
-// ---- Dungeon Crawl reincarnation token ------------------------------------------------------------
-
-/**
- * The zones whose Dungeon Crawls count toward a Dungeon Crawler's Reincarnation Token. CHANGES AT
- * RULERS OF KUNARK (Dec 8, 2026), when the list moves to Kunark dungeons (plans/2026-11-28-kunark-
- * readiness.md). The 5 crawls are 5 DIFFERENT zones (owner ruling 2026-11-28, MEASURED.md "XP per
- * kill"): the FAQ says "5 of 8"; the patch notes' "5 Dungeon Crawls in any of the following zones"
- * is looser wording. So the fastest token is the sum of the 5 fastest zones, never 5 x one zone.
- */
-export const TOKEN_CRAWL_ZONES: readonly string[] = [
-  'Permafrost Keep',
-  'The Ruins of Old Guk',
-  "Nagafen's Lair",
-  'Kedge Keep',
-  'The Ruins of Old Paineel',
-  'The Plane of Hate',
-  'The Plane of Fear',
-  'Nektropos Castle'
-]
-export const TOKEN_CRAWLS = 5
-
-export interface TokenZone {
-  zone: string
-  runs: number
-  /** the fastest version run (D0 or a tier), by average minutes per run */
-  fastest: { version: string; minutes: number } | null
-  /** one of the fastest five */
-  pick: boolean
-}
-
-/** A crawl zone's name without its difficulty and its Solo / Group instance mark. */
-const crawlBase = (zone: string): string => baseZoneName(zone).replace(/ - (?:Solo|Group)$/, '')
-
-/** The eight zones with the runs; a `hidden` zone is listed but never one of the fastest five. */
-export function tokenZones(
-  dc: readonly CrawlRow[],
-  hidden: (zone: string) => boolean = () => false
-): { zones: TokenZone[]; zonesRun: number; hoursPerToken: number | null } {
-  const rows = TOKEN_CRAWL_ZONES.map((zone): TokenZone => {
-    let fastest: TokenZone['fastest'] = null
-    let runs = 0
-    for (const [version, r, minutes] of dc) {
-      if (crawlBase(version) !== zone || r < 1) continue
-      runs += r
-      if (!fastest || minutes < fastest.minutes) fastest = { version, minutes }
-    }
-    return { zone, runs, fastest, pick: false }
-  })
-  const run = rows.filter((r) => r.fastest).sort((a, b) => (a.fastest?.minutes ?? 0) - (b.fastest?.minutes ?? 0))
-  const five = run.filter((r) => !hidden(r.zone)).slice(0, TOKEN_CRAWLS)
-  for (const r of five) r.pick = true
-  const minutes = five.reduce((sum, r) => sum + (r.fastest?.minutes ?? 0), 0)
-  return {
-    zones: [...run, ...rows.filter((r) => !r.fastest)],
-    zonesRun: run.length,
-    hoursPerToken: five.length === TOKEN_CRAWLS ? minutes / 60 : null
-  }
 }
 
 // ---- words and numbers ----------------------------------------------------------------------------

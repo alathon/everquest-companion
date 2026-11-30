@@ -5,15 +5,8 @@
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import {
-  formatGuideHours,
-  TOKEN_CRAWLS,
-  TOKEN_CRAWL_ZONES,
-  tokenZones,
-  zoneKind,
-  type CrawlRow,
-  type TokenZone
-} from '@shared/levelingGuide'
+import { formatGuideHours, zoneKind, type CrawlRow } from '@shared/levelingGuide'
+import { TOKEN_CRAWLS, TOKEN_CRAWL_ZONES, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
 import { isHiddenZone } from '@shared/levelingGuideZones'
 import type { PlayerCrawls } from '@shared/levelingGuideClimbs'
 
