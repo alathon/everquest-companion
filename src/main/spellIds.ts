@@ -3,7 +3,7 @@
 // 38 MB read is off-thread and the scan yields, so the thread tailing the log is not held up.
 
 import { readFile, stat } from 'node:fs/promises'
-import { type IndexedSpell, type SpellIdReply, readSpellIdAsk, readSpellRows, searchSpells } from '../shared/macros/spellIds'
+import { type IndexedSpell, type SpellIdReply, idsForNames, readSpellIdAsk, readSpellRows, searchSpells } from '../shared/macros/spellIds'
 import { spellTablePath } from './resist/spellTable'
 
 const LINES_A_TURN = 2000
@@ -56,7 +56,9 @@ export async function spellIdLookup(raw: unknown): Promise<SpellIdReply> {
       const name = names.get(id)
       if (name !== undefined) found[String(id)] = name
     }
-    return { available: true, rows: searchSpells(rows, ask.text), names: found }
+    const reply: SpellIdReply = { available: true, rows: searchSpells(rows, ask.text, undefined, ask.classes), names: found }
+    if (ask.exact !== undefined) reply.idsByName = idsForNames(rows, ask.exact, ask.classes)
+    return reply
   } catch {
     return { available: false, rows: [], names: {} }
   }

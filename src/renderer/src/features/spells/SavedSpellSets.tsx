@@ -1,20 +1,23 @@
-// spells/SavedSpellSets.tsx - THE GAME'S SAVED SPELL SETS, READ ONLY (fork #13, P0).
+// spells/SavedSpellSets.tsx - THE GAME'S SAVED SPELL SETS (fork #13, P0; the editor P2, beta).
 //
 // "I have way too many spell sets saved, and often I save over important spell sets by accident"
 // (fork #13). This pane lists a character file's sets as the game stores them (`[SpellLoadouts]`,
 // measured 2026-11-29), the spells by name, and the sets that hold the same spells or nearly.
-// It writes nothing to the game: the file is read fresh each time the pane opens. The app's own
-// dated copies of the file (SpellSetBackups.tsx) can be listed and one drawn here instead.
+// The file is read fresh each time the pane opens. The app's own dated copies of the file
+// (SpellSetBackups.tsx) can be listed, one drawn here instead, or its sets put back. "Edit sets"
+// opens the editor (SpellSetEditor.tsx, beta): the only other way this pane writes to the game.
 //
 // The parsing and the likeness rule are src/shared/spellSetsFile.ts (node-tested); this maps.
 
-import { type JSX, useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
+import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { copyNameLabel, diffSets, type SpellSetBackupView } from '@shared/spellSetBackups'
-import { similarSets, spellSetRows, type SavedSpellSet, type SpellSetFile, type SpellSetFiles } from '@shared/spellSetsFile'
+import { similarSets, spellSetRows, type SavedSpellSet, type SpellSetFile, type SpellSetFiles, type SpellSetRow } from '@shared/spellSetsFile'
 import { useModule } from '../../lib/useModule'
+import { useLoadoutClasses } from './LoadoutClasses'
 import SpellSetBackups from './SpellSetBackups'
+import SpellSetEditor from './SpellSetEditor'
 
 /** The likeness pairs as one line each, closest first. */
 function Likeness({ pairs }: { pairs: ReturnType<typeof similarSets> }): JSX.Element | null {
@@ -64,16 +67,18 @@ function Copies({
   file,
   copy,
   setCopy,
-  namesAvailable
+  namesAvailable,
+  onRestored
 }: {
   file: SpellSetFile
   copy: SpellSetBackupView | null
   setCopy: (view: SpellSetBackupView | null) => void
   namesAvailable: boolean
+  onRestored: (said: string) => void
 }): JSX.Element {
   return (
     <>
-      <SpellSetBackups file={file.file} viewing={copy?.name ?? null} onView={setCopy} />
+      <SpellSetBackups file={file.file} stamp={file.stamp ?? ''} viewing={copy?.name ?? null} onView={setCopy} onRestored={onRestored} />
       {copy !== null && <CopyBanner view={copy} now={file.sets} onBack={() => setCopy(null)} />}
       {!namesAvailable && (
         <Alert severity="warning" sx={{ mb: 1 }}>
@@ -104,10 +109,51 @@ function useShownSets(file: SpellSetFile | undefined, reply: SpellSetFiles | nul
   return { copy, setCopy, rows, pairs }
 }
 
-export default function SavedSpellSets(): JSX.Element {
+/** The sets as the pane lists them: name, spell count, the spells. */
+function SetList({ rows }: { rows: readonly SpellSetRow[] }): JSX.Element {
+  return (
+    <Stack spacing={0.75}>
+      {rows.map((r) => (
+        <Box key={r.slot} data-testid="spell-sets-set" data-set={r.name}>
+          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+            {r.name}
+            <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
+              {`${String(r.spells.length)} spells`}
+            </Typography>
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            {r.spells.length === 0 ? 'no spells' : r.spells.join(', ')}
+          </Typography>
+        </Box>
+      ))}
+    </Stack>
+  )
+}
+
+/** What the last send or restore said. */
+function Written({ said, onClose }: { said: string | null; onClose: () => void }): JSX.Element | null {
+  if (said === null) return null
+  return (
+    <Alert severity="success" sx={{ mb: 1 }} onClose={onClose} data-testid="spell-sets-written">
+      {said}
+    </Alert>
+  )
+}
+
+/** The player's own character first, until another file is picked. */
+function shownFile(files: readonly SpellSetFile[], picked: string | null, me: string | undefined): SpellSetFile | undefined {
+  return files.find((f) => f.file === picked) ?? files.find((f) => f.character.toLowerCase() === me) ?? files.at(0)
+}
+
+/** A new read of the file (after a write) starts the editor over from it. */
+function editorKey(file: SpellSetFile): string {
+  return `${file.file}|${file.stamp ?? ''}`
+}
+
+/** The game folder's sets, read when the pane opens and again after a write. */
+function useSetFiles(): { reply: SpellSetFiles | null; reload: () => void } {
   const [reply, setReply] = useState<SpellSetFiles | null>(null)
-  const [picked, setPicked] = useState<string | null>(null)
-  const me = useModule<CharacterSnap>('character')?.character?.name?.toLowerCase()
+  const [reads, setReads] = useState(0)
   useEffect(() => {
     let live = true
     void window.eq.spellSetFiles().then((r) => {
@@ -116,11 +162,28 @@ export default function SavedSpellSets(): JSX.Element {
     return () => {
       live = false
     }
-  }, [])
+  }, [reads])
+  const reload = useCallback(() => setReads((n) => n + 1), [])
+  return { reply, reload }
+}
+
+export default function SavedSpellSets(): JSX.Element {
+  const { reply, reload } = useSetFiles()
+  const [picked, setPicked] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [said, setSaid] = useState<string | null>(null)
+  const classes = useLoadoutClasses().combo.resolved
+  const me = useModule<CharacterSnap>('character')?.character?.name?.toLowerCase()
+  const written = useCallback(
+    (text: string) => {
+      setEditing(false)
+      setSaid(text)
+      reload()
+    },
+    [reload]
+  )
   const files = reply?.files ?? []
-  // The player's own character first, until another file is picked.
-  const file =
-    files.find((f) => f.file === picked) ?? files.find((f) => f.character.toLowerCase() === me) ?? files.at(0)
+  const file = shownFile(files, picked, me)
   const { copy, setCopy, rows, pairs } = useShownSets(file, reply)
   if (reply === null) return <Typography variant="body2">Reading the game folder...</Typography>
   if (file === undefined) {
@@ -133,12 +196,25 @@ export default function SavedSpellSets(): JSX.Element {
     )
   }
   const text = rows.map((r) => `${r.name}: ${r.spells.join(', ')}`).join('\n')
+  if (editing) {
+    return (
+      <SpellSetEditor
+        key={editorKey(file)}
+        file={file}
+        files={files}
+        names={reply.names}
+        classes={classes}
+        onClose={() => setEditing(false)}
+        onSent={written}
+      />
+    )
+  }
   return (
     <Box data-testid="spell-sets-view">
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
         The spell sets the game has saved for this character, read from its file in the game folder.
-        The app only reads this file and never changes it; it keeps its own dated copies in its own folder.
-        The game keeps up to 60 sets.
+        The app keeps its own dated copies in its own folder, and changes the file only when you send
+        an edit or restore a copy. The game keeps up to 60 sets.
       </Typography>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
         <TextField
@@ -159,24 +235,24 @@ export default function SavedSpellSets(): JSX.Element {
         <Button size="small" data-testid="spell-sets-copy" onClick={() => void navigator.clipboard.writeText(text)}>
           Copy as text
         </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          disabled={copy !== null}
+          data-testid="spell-sets-edit"
+          onClick={() => {
+            setSaid(null)
+            setEditing(true)
+          }}
+        >
+          Edit sets
+        </Button>
+        <Chip size="small" color="warning" variant="outlined" label="beta" />
       </Stack>
-      <Copies file={file} copy={copy} setCopy={setCopy} namesAvailable={copy?.namesAvailable ?? reply.namesAvailable} />
+      <Written said={said} onClose={() => setSaid(null)} />
+      <Copies file={file} copy={copy} setCopy={setCopy} namesAvailable={copy?.namesAvailable ?? reply.namesAvailable} onRestored={written} />
       <Likeness pairs={pairs} />
-      <Stack spacing={0.75}>
-        {rows.map((r) => (
-          <Box key={r.slot} data-testid="spell-sets-set" data-set={r.name}>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {r.name}
-              <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
-                {`${String(r.spells.length)} spells`}
-              </Typography>
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {r.spells.length === 0 ? 'no spells' : r.spells.join(', ')}
-            </Typography>
-          </Box>
-        ))}
-      </Stack>
+      <SetList rows={rows} />
     </Box>
   )
 }

@@ -13,6 +13,7 @@ import { backUpSpellSets } from '../src/main/spellSetBackups'
 import {
   addSet,
   changeText,
+  copySources,
   deleteSets,
   diffWorkingCopy,
   draftsOf,
@@ -23,6 +24,7 @@ import {
   setGem,
   setsToWrite,
   spellSetProblems,
+  suggestedIds,
   writeResultText
 } from '../src/shared/spellSetsEdit'
 import { parseSpellSets, SPELL_SET_SLOTS } from '../src/shared/spellSetsFile'
@@ -190,4 +192,15 @@ test('restore: a copy puts its sets back, other sections as they are now, after 
   assert.deepEqual(again, { ok: false, reason: 'already-same' })
   const missing = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: `${INI}.companion-last-2026-01-01_000000.bak`, expect }, deps(f))
   assert.deepEqual(missing, { ok: false, reason: 'no-backup' })
+})
+
+test('copy sources: the other files first, then this file; suggested names become ids in order', () => {
+  const sets = parseSpellSets(START)
+  const mine = { file: INI, character: 'Drywrought', server: 'oggok', loadout: 1, mtimeMs: 0, sets }
+  const other = { file: 'Kaltinril_oggok_LO1.ini', character: 'Kaltinril', server: 'oggok', loadout: 1, mtimeMs: 0, sets: sets.slice(0, 1) }
+  assert.deepEqual(
+    copySources([mine, other], INI).map((c) => c.label),
+    ['Kaltinril (loadout 1): Buffs', 'This file: Buffs', 'This file: Heals']
+  )
+  assert.deepEqual(suggestedIds(['Stamina', 'Unknown', 'Alacrity'], { Stamina: 158, Alacrity: 170 }), { ids: [158, 170], missing: ['Unknown'] })
 })

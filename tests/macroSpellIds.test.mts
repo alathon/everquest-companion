@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { insertSpellId, memSpellHint, memSpellIds, memSpellOf } from '../src/shared/macros/memSpell'
-import { parseSpellLine, readSpellIdAsk, readSpellRows, searchSpells } from '../src/shared/macros/spellIds'
+import { idsForNames, parseSpellLine, readSpellIdAsk, readSpellRows, searchSpells } from '../src/shared/macros/spellIds'
 
 /** A row of the file: id, name, filler to field 36, the sixteen class levels, then more columns. */
 function row(id: number, name: string, levels: Record<number, number> = {}): string {
@@ -57,6 +57,21 @@ test('what the renderer asks is bounded', () => {
   assert.deepEqual(readSpellIdAsk({ text: 5, ids: [1, 'x', 2.5] }), { text: '', ids: [1] })
   assert.equal(readSpellIdAsk({ text: 'x'.repeat(100), ids: [] }).text.length, 64)
   assert.equal(readSpellIdAsk({ text: '', ids: Array.from({ length: 50 }, (_, i) => i) }).ids.length, 20)
+  assert.deepEqual(readSpellIdAsk({ text: '', ids: [], classes: ['WIZ', 'TOOLONG', 3], exact: ['Complete Heal'] }), {
+    text: '',
+    ids: [],
+    classes: ['WIZ'],
+    exact: ['Complete Heal']
+  })
+})
+
+test('the spell set editor: search for the player classes only, and ids for exact names', () => {
+  assert.deepEqual(searchSpells(index, 'scorching arrow', 30, ['WIZ']).map((r) => r.id), [4002])
+  assert.deepEqual(searchSpells(index, 'scorching arrow', 30, []).map((r) => r.id), [4001, 4002])
+  assert.deepEqual(idsForNames(index, ["aanya's quickening", 'Scorching Arrow II', 'Nothing'], ['RNG']), {
+    "aanya's quickening": 6000,
+    'Scorching Arrow II': 4002
+  })
 })
 
 test('the /memspellslot line is read in the reporter form only', () => {

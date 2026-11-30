@@ -3,7 +3,8 @@
 // "often I save over important spell sets by accident" (fork #13). The app keeps dated copies of
 // the file in its own folder (never the game folder): one each time the pane reads a file whose
 // sets changed, and one on "Back up sets". This lists the picked file's copies and opens one; the
-// Saved spell sets pane then draws that copy's sets. Nothing is written back to the game.
+// Saved spell sets pane then draws that copy's sets. "Restore this copy" (SpellSetRestore.tsx, beta)
+// puts a copy's sets back into the game file.
 //
 // The rules are src/shared/spellSetBackups.ts (node-tested); main is main/spellSetBackups.ts.
 
@@ -15,6 +16,7 @@ import {
   type SpellSetBackupResult,
   type SpellSetBackupView
 } from '@shared/spellSetBackups'
+import SpellSetRestore from './SpellSetRestore'
 
 /** What "Back up sets" did, in words. */
 function resultText(r: SpellSetBackupResult): string {
@@ -35,13 +37,18 @@ function resultText(r: SpellSetBackupResult): string {
 
 export default function SpellSetBackups({
   file,
+  stamp,
   viewing,
-  onView
+  onView,
+  onRestored
 }: {
   file: string
+  /** The game file's stamp as the pane read it: a restore is refused when the file changed since. */
+  stamp: string
   /** The copy the pane is showing, or null for the game file. */
   viewing: string | null
   onView: (view: SpellSetBackupView | null) => void
+  onRestored: (said: string) => void
 }): JSX.Element {
   const [list, setList] = useState<SpellSetBackupList | null>(null)
   const [open, setOpen] = useState(false)
@@ -112,6 +119,9 @@ export default function SpellSetBackups({
               <Button size="small" disabled={b.setCount === null || b.name === viewing} onClick={() => view(b.name)}>
                 {b.name === viewing ? 'Showing' : 'View'}
               </Button>
+              {b.setCount !== null && (
+                <SpellSetRestore file={file} copy={b.name} label={backupLabel(b)} stamp={stamp} onRestored={onRestored} />
+              )}
             </Stack>
           ))}
         </Stack>

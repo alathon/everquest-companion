@@ -22,6 +22,10 @@ export interface SpellIdAsk {
   text: string
   /** Ids to name, for the hint under a `/memspellslot` line. */
   ids: number[]
+  /** Only spells one of these classes can scribe (the spell set editor's picker); absent: all. */
+  classes?: string[]
+  /** Exact names to find ids for (the spell set editor's "fill from Suggested set"). */
+  exact?: string[]
 }
 
 export interface SpellIdReply {
@@ -30,6 +34,8 @@ export interface SpellIdReply {
   rows: SpellIdRow[]
   /** Id to name, for the asked ids a class can scribe. */
   names: Record<string, string>
+  /** Name as asked to id, for `exact`; a name the file does not hold is absent. */
+  idsByName?: Record<string, number>
 }
 
 const F_CLASS_FIRST = 36
@@ -96,20 +102,54 @@ function rank(row: IndexedSpell, folded: string): number {
   return row.fold.startsWith(folded) ? 1 : 2
 }
 
+/** True when one of `classes` (codes, "CLR") can scribe the row; no classes given: every row. */
+export function scribedBy(row: SpellIdRow, classes: readonly string[] | undefined): boolean {
+  if (classes === undefined || classes.length === 0) return true
+  return row.classes.split(', ').some((c) => classes.includes(c.slice(0, 3)))
+}
+
 /** The spells whose name holds every word, or whose id is the text: closest first, then by name and id. */
-export function searchSpells(index: readonly IndexedSpell[], text: string, limit: number = SPELL_RESULTS): SpellIdRow[] {
+export function searchSpells(
+  index: readonly IndexedSpell[],
+  text: string,
+  limit: number = SPELL_RESULTS,
+  classes?: readonly string[]
+): SpellIdRow[] {
   const folded = foldName(text).trim()
   const words = folded.split(/\s+/).filter((w) => w !== '')
   if (words.length === 0) return []
-  const hits = index.filter((r) => String(r.id) === folded || words.every((w) => r.fold.includes(w)))
+  const hits = index.filter((r) => scribedBy(r, classes) && (String(r.id) === folded || words.every((w) => r.fold.includes(w))))
   hits.sort((a, b) => rank(a, folded) - rank(b, folded) || a.fold.localeCompare(b.fold) || a.id - b.id)
   return hits.slice(0, limit).map(({ id, name, classes }) => ({ id, name, classes }))
+}
+
+/** The id for each exact name (apostrophes and case folded); a row one of `classes` scribes first. */
+export function idsForNames(index: readonly IndexedSpell[], names: readonly string[], classes?: readonly string[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const name of names) {
+    const fold = foldName(name)
+    const rows = index.filter((r) => r.fold === fold)
+    const row = rows.find((r) => scribedBy(r, classes)) ?? rows.at(0)
+    if (row !== undefined) out[name] = row.id
+  }
+  return out
+}
+
+/** Strings from the renderer, bounded in count and length; null when absent. */
+function readStrings(raw: unknown, max: number, length: number): string[] | null {
+  if (!Array.isArray(raw)) return null
+  return raw.filter((s): s is string => typeof s === 'string' && s.length <= length).slice(0, max)
 }
 
 /** What the renderer sent, bounded; anything else asks for nothing. */
 export function readSpellIdAsk(raw: unknown): SpellIdAsk {
   if (typeof raw !== 'object' || raw === null) return { text: '', ids: [] }
-  const { text, ids } = raw as { text?: unknown; ids?: unknown }
+  const { text, ids, classes, exact } = raw as { text?: unknown; ids?: unknown; classes?: unknown; exact?: unknown }
   const wanted = Array.isArray(ids) ? ids.filter((n): n is number => Number.isInteger(n)) : []
-  return { text: typeof text === 'string' ? text.slice(0, MAX_TEXT) : '', ids: wanted.slice(0, MAX_IDS) }
+  const ask: SpellIdAsk = { text: typeof text === 'string' ? text.slice(0, MAX_TEXT) : '', ids: wanted.slice(0, MAX_IDS) }
+  const codes = readStrings(classes, CLASS_CODES.length, 3)
+  if (codes !== null) ask.classes = codes
+  const names = readStrings(exact, MAX_IDS, MAX_TEXT)
+  if (names !== null) ask.exact = names
+  return ask
 }

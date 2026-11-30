@@ -7,7 +7,7 @@
 //
 // Pure: every edit returns a new list. Tests: tests/spellSetsEdit.test.mts.
 
-import { SPELL_SET_GEMS, SPELL_SET_SLOTS, type SavedSpellSet } from './spellSetsFile'
+import { SPELL_SET_GEMS, SPELL_SET_SLOTS, type SavedSpellSet, type SpellSetFile } from './spellSetsFile'
 import type { SpellSetToWrite } from './spellSetsWrite'
 
 /** One set in the working copy. `key` is stable across edits; `slot` is the file slot it came from. */
@@ -275,4 +275,36 @@ export function writeResultText(r: SpellSetWriteResult): string {
     default:
       return `Nothing was written (${r.reason}).`
   }
+}
+
+/** A set from any character file the editor can copy in. */
+export interface SpellSetCopySource {
+  key: string
+  label: string
+  set: SavedSpellSet
+}
+
+/** Every file's sets to copy from: the other files first, then this file's own (to duplicate one). */
+export function copySources(files: readonly SpellSetFile[], current: string): SpellSetCopySource[] {
+  const others = files.filter((f) => f.file !== current)
+  const own = files.filter((f) => f.file === current)
+  return [...others, ...own].flatMap((f) =>
+    f.sets.map((s) => ({
+      key: `${f.file}|${String(s.slot)}`,
+      label: f.file === current ? `This file: ${s.name}` : `${f.character} (loadout ${String(f.loadout)}): ${s.name}`,
+      set: s
+    }))
+  )
+}
+
+/** The suggested gems as spell ids, in order; names the spell file does not hold are left out and listed. */
+export function suggestedIds(names: readonly string[], idsByName: Readonly<Record<string, number>>): { ids: number[]; missing: string[] } {
+  const ids: number[] = []
+  const missing: string[] = []
+  for (const n of names) {
+    const id = idsByName[n]
+    if (id === undefined) missing.push(n)
+    else ids.push(id)
+  }
+  return { ids, missing }
 }
