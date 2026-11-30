@@ -12,6 +12,7 @@ import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { BisCell, BisSheet } from '@shared/planner/bisSheet'
+import type { ObtainNote } from '@shared/planner/bisObtainable'
 import { isLoreRow } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
@@ -41,8 +42,8 @@ export interface BisCellsProps {
   plus: number
   /** item haste that can still count (`itemHasteRoom`), for the hover's worn score */
   hasteRoom?: number
-  /** with Obtainable on: no source of this item states a level, so it was kept unjudged (`planner/bisObtainable`) */
-  levelUnknown?: (row: GearRow) => boolean
+  /** with Obtainable on: why a kept item was not judged by level, a recipe makes it or nothing states one (`planner/bisObtainable`) */
+  obtainNote?: (row: GearRow) => ObtainNote | null
   onOpenLoot?: (item: string) => void
 }
 
@@ -60,14 +61,18 @@ interface CardTag {
   title?: string
 }
 
-const LEVEL_UNKNOWN_TAG: CardTag = { label: 'level unknown', color: 'default', title: 'Obtainable: no mob, zone or quest that gives this states a level (crafted, sold or unwitnessed), so it is kept.' }
-
-/** With Obtainable on, an item kept because nothing states its level says so; one held or worn needs no excuse. */
-function levelTags(row: GearRow, kept: { worn: boolean; held: boolean }, levelUnknown: ((row: GearRow) => boolean) | undefined): CardTag[] {
-  return !kept.worn && !kept.held && levelUnknown?.(row) === true ? [LEVEL_UNKNOWN_TAG] : []
+const OBTAIN_TAGS: Record<ObtainNote, CardTag> = {
+  unknown: { label: 'level unknown', color: 'default', title: 'Obtainable: no mob, zone or quest that gives this states a level (sold, unwitnessed, or a quest whose items state none), so it is kept.' },
+  crafted: { label: 'crafted', color: 'default', title: 'Obtainable: a tradeskill recipe makes this, so it is kept whatever its drops say (the item or its materials can be bought).' }
 }
 
-function Tags({ cell, owned, worn, levelUnknown }: { cell: BisCell; owned: ReadonlyMap<string, number>; worn: boolean; levelUnknown?: (row: GearRow) => boolean }): JSX.Element | null {
+/** With Obtainable on, an item kept without a level verdict says why; one held or worn needs no excuse. */
+function levelTags(row: GearRow, kept: { worn: boolean; held: boolean }, obtainNote: ((row: GearRow) => ObtainNote | null) | undefined): CardTag[] {
+  const note = kept.worn || kept.held ? null : (obtainNote?.(row) ?? null)
+  return note === null ? [] : [OBTAIN_TAGS[note]]
+}
+
+function Tags({ cell, owned, worn, obtainNote }: { cell: BisCell; owned: ReadonlyMap<string, number>; worn: boolean; obtainNote?: (row: GearRow) => ObtainNote | null }): JSX.Element | null {
   const row = cell.pick?.row
   if (row === undefined) return null
   const kind = weaponKindOf(row.skill)
@@ -79,7 +84,7 @@ function Tags({ cell, owned, worn, levelUnknown }: { cell: BisCell; owned: Reado
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
-  tags.push(...levelTags(row, { worn, held }, levelUnknown))
+  tags.push(...levelTags(row, { worn, held }, obtainNote))
   if (tags.length === 0) return null
   return (
     <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
@@ -193,7 +198,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   return (
     <>
       <ItemLine row={pick.row} props={props} />
-      <Tags cell={cell} owned={props.owned} worn={pickWorn} levelUnknown={props.levelUnknown} />
+      <Tags cell={cell} owned={props.owned} worn={pickWorn} obtainNote={props.obtainNote} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
       {cell.arrowForBow === true && (

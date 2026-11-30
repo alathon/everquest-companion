@@ -106,8 +106,9 @@ export function zoneProfiles(eraOnly = true): ReadonlyMap<string, ZoneLevels> {
 
 // ---- the quest lane (fork, 2026-09-05) --------------------------------------------------------
 // REWARD → QUEST, folded once from the two quest corpora: `quests.json` (904 pages: rewards,
-// startZone, giver, minLevel) and `posky.json` (the Plane of Sky test chains — Sandals of
-// Alacrity, Dagas, Ton Po's Eye Patch and the rest of the 841 rows no drop witness reaches).
+// startZone, giver, minLevel, requiredItems) and `posky.json` (the Plane of Sky test chains — Sandals
+// of Alacrity, Dagas, Ton Po's Eye Patch and the rest of the 841 rows no drop witness reaches; its
+// `items` are each test's required items).
 // Keys are `ownershipKey`, the same fold `GearRow.key` is filed under, so the pool's lookup is one
 // `Map.get`. A reward named by several quests keeps every source; the fold's `targetOf` takes the
 // first that qualifies.
@@ -120,11 +121,14 @@ interface QuestPage {
   giver?: string
   minLevel?: number
   rewards?: { name?: string }[]
+  requiredItems?: string[]
 }
 interface PoskyPage {
   name?: string
   giver?: string
   reward?: string
+  /** the items the test asks for, its rune included, with who drops each and where */
+  items?: { name?: string; who?: string[]; where?: string }[]
 }
 
 function addQuestSource(out: Map<string, QuestSource[]>, reward: string | undefined, source: QuestSource): void {
@@ -141,7 +145,8 @@ function foldQuestPages(out: Map<string, QuestSource[]>): void {
       quest: q.name ?? '',
       zone: q.startZone ?? '',
       giver: q.giver ?? '',
-      ...(q.minLevel === undefined ? {} : { minLevel: q.minLevel })
+      ...(q.minLevel === undefined ? {} : { minLevel: q.minLevel }),
+      ...(q.requiredItems === undefined || q.requiredItems.length === 0 ? {} : { requiredItems: q.requiredItems })
     }
     if (source.quest === '') continue
     for (const r of q.rewards ?? []) addQuestSource(out, r.name, source)
@@ -151,7 +156,8 @@ function foldQuestPages(out: Map<string, QuestSource[]>): void {
 function foldPoskyPages(out: Map<string, QuestSource[]>): void {
   for (const p of (poskyJson as { quests: PoskyPage[] }).quests) {
     if (p.name === undefined) continue
-    addQuestSource(out, p.reward, { quest: p.name, zone: 'Plane of Sky', giver: p.giver ?? '' })
+    const requiredItems = (p.items ?? []).flatMap((i) => (i.name === undefined || i.name === '' ? [] : [i.name]))
+    addQuestSource(out, p.reward, { quest: p.name, zone: 'Plane of Sky', giver: p.giver ?? '', ...(requiredItems.length === 0 ? {} : { requiredItems }) })
   }
 }
 
@@ -164,6 +170,31 @@ export function questSourcesOf(key: string): readonly QuestSource[] {
     QUEST_SOURCES = out
   }
   return QUEST_SOURCES.get(key) ?? []
+}
+
+let POSKY_ITEMS: ReadonlyMap<string, { who: string[]; where: string }> | null = null
+
+/** Every Plane of Sky test item by its key: who drops it and where, the first test naming it. */
+function foldPoskyItems(): Map<string, { who: string[]; where: string }> {
+  const out = new Map<string, { who: string[]; where: string }>()
+  for (const i of (poskyJson as { quests: PoskyPage[] }).quests.flatMap((p) => p.items ?? [])) {
+    const key = i.name === undefined ? '' : ownershipKey(i.name)
+    if (key !== '' && !out.has(key)) out.set(key, { who: i.who ?? [], where: i.where ?? '' })
+  }
+  return out
+}
+
+/**
+ * A Plane of Sky test item's own witness (`posky.json`: who drops it, which island), as drop columns:
+ * each mob's catalog level (`mobLevelOf`, era-read), the island as the zone. The Best in slot sheet's
+ * Obtainable reads it for a test's level when the mob catalog lists nothing for the item (the runes:
+ * "random drop — any Plane of Sky mob"). Undefined when no test names the item.
+ */
+export function poskyItemDrops(name: string, eraOnly = true): { dropLevels: string[]; dropZones: string[] } | undefined {
+  POSKY_ITEMS ??= foldPoskyItems()
+  const seen = POSKY_ITEMS.get(ownershipKey(name))
+  if (seen === undefined) return undefined
+  return { dropLevels: seen.who.map((m) => String(mobLevelOf(m, eraOnly) ?? '')), dropZones: seen.where === '' ? [] : [seen.where] }
 }
 
 /**

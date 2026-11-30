@@ -38,13 +38,15 @@ import UpgradeSlider from './UpgradeSlider'
 import { useBisPrefs, useObtainableGate, useTierModel } from './useBisData'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel, levelCapNow } from '@shared/eraScope'
-import { OBTAINABLE_MARGIN } from '@shared/planner/bisObtainable'
+import { OBTAINABLE_MARGIN_MAX, clampObtainableMargin, reachText, type ObtainableReach } from '@shared/planner/bisObtainable'
 import type { ProgressionSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel } from '../leveling/useStatedLevel'
 
-const OBTAINABLE_TITLE = `Only items with a source at most ${String(OBTAINABLE_MARGIN)} levels above the Level box: the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's. Items no source states a level for are kept and marked. Worn and owned items always count.`
+const OBTAINABLE_TITLE =
+  "Only items with a source within reach: the Level box or your highest level so far, whichever is higher, plus the levels beside the box. A source is the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's minimum level, else the highest level of the items the quest asks for. Crafted items, items no source states a level for, and worn or owned items always count; at the level cap everything does."
+const MARGIN_TITLE = `Levels above your reach a source may sit and still count (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
 
 export interface BisViewProps {
   onOpenLoot?: (item: string) => void
@@ -113,10 +115,11 @@ function LevelInput({ level, onSet }: { level: number; onSet: (level: number) =>
 
 /**
  * Obtainable, beside the Level box (owner, 2026-11-29: *"someone who's never been higher than level 10,
- * doesn't care about best in slot level 50 items"*), and "Use my level" when the log has stated one
- * that differs from the box: a click, never a silent overwrite of the stored level.
+ * doesn't care about best in slot level 50 items"*), its margin box and the reach in use (*"Once
+ * they've hit 50 the first time, it should always include gear up to that level"*), and "Use my level"
+ * when the log has stated one that differs from the box: a click, never a silent overwrite.
  */
-function ObtainableControls({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
+function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; reach: ObtainableReach }): JSX.Element {
   const prog = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
   const stated = useStatedLevel(prog)
   const mine = stated.level === null ? undefined : clampLevel(stated.level)
@@ -131,11 +134,28 @@ function ObtainableControls({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p
         title={OBTAINABLE_TITLE}
         sx={{ mr: 0 }}
       />
+      {prefs.obtainable && (
+        <>
+          <TextField
+            size="small"
+            type="number"
+            label="+ levels"
+            title={MARGIN_TITLE}
+            value={prefs.obtainableMargin}
+            onChange={(e) => setPrefs({ ...prefs, obtainableMargin: clampObtainableMargin(Number(e.target.value)) })}
+            sx={{ width: 80 }}
+            slotProps={{ htmlInput: { min: 0, max: OBTAINABLE_MARGIN_MAX, 'data-testid': 'bis-obtainable-margin' } }}
+          />
+          <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-obtainable-reach">
+            {reachText(reach, prefs.obtainableMargin)}
+          </Typography>
+        </>
+      )}
     </>
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup }): JSX.Element {
+function Controls({ prefs, setPrefs, classes, setup, reach }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach }): JSX.Element {
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="bis-controls">
@@ -154,7 +174,7 @@ function Controls({ prefs, setPrefs, classes, setup }: { prefs: BisPrefs; setPre
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
         <Chip size="small" variant="outlined" label="Reset board" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })} />
         <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
-        <ObtainableControls prefs={prefs} setPrefs={setPrefs} />
+        <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
         <TextField
           size="small"
           type="number"
@@ -192,8 +212,8 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model
   const setup = useMemo(() => activeSetup(prefs, classes), [prefs, classes])
   const owned = useMemo(() => ownedCopies(ownership.map), [ownership.map])
   // Current era here is the Recommended tab's rule: only a positive in-era (`eraUnconfirmed`); a held copy passes anyway (`bisAdmits`).
-  // Obtainable (owner, 2026-11-29): a source within reach of the Level box, or no stated level at all (`planner/bisObtainable`).
-  const obtain = useObtainableGate(prefs.obtainable, prefs.level, prefs.era)
+  // Obtainable (owner, 2026-11-29): a source within reach (the Level box or the highest level ever, plus the margin), crafted, or no stated level at all (`planner/bisObtainable`).
+  const obtain = useObtainableGate(rows, { on: prefs.obtainable, level: prefs.level, margin: prefs.obtainableMargin, eraOnly: prefs.era })
   const admit = useMemo(() => {
     const era = prefs.era ? (r: GearRow) => !eraUnconfirmed(r) : () => true
     const reach = obtain.admit
@@ -208,7 +228,7 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row?.key), [built, worn])
   const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, defaultChipCaps(statCaps)), [sheet, worn, model, setup, hasteRoom, statCaps])
-  return { setup, owned, admit, worn, sheet, totals, hasteRoom, levelUnknown: obtain.levelUnknown }
+  return { setup, owned, admit, worn, sheet, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
 }
 
 export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element {
@@ -222,7 +242,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
-  const { setup, owned, admit, worn, sheet, totals, hasteRoom, levelUnknown } = useBisSheet(rows, prefs, { classes: classes.classes, model, state: plus, statCaps })
+  const { setup, owned, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, model, state: plus, statCaps })
   const stated = useStated(rows, model, classes.classes, { admit, held: owned })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -237,7 +257,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   return (
     <Box data-testid="bis-view" sx={{ display: 'flex', flexDirection: 'column', gap: 1, height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }}>
       <OutputKindLine kind="inventory" quiet testId="bis-dump-line" />
-      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} />
+      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
         <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" />
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Every item, worn ones too, is scored at this tier, so the comparison is like for like.</Typography>
@@ -263,7 +283,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
             {`${String(sheet.filled)} of ${String(sheet.cells.length)} slots filled · board total ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
           </Typography>
-          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} levelUnknown={levelUnknown} onOpenLoot={onOpenLoot} />
+          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot. A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>

@@ -7,10 +7,27 @@ import type { ClassAbbr } from '@shared/classCombo'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { buildTierModel, type TierModel } from '@shared/planner/tierWeights'
-import { obtainableAdmit, obtainableAt, type LevelLookups } from '@shared/planner/bisObtainable'
+import {
+  catalogDrops,
+  highestLevelReached,
+  judgedLevel,
+  obtainableAdmit,
+  obtainableAt,
+  obtainableReach,
+  type LevelLookups,
+  type ObtainableDrops,
+  type ObtainNote,
+  type ObtainableReach
+} from '@shared/planner/bisObtainable'
+import { levelCapNow } from '@shared/eraScope'
+import { ownershipKey } from '@shared/planner/ownership'
 import { zoneLevelKey } from '@shared/planner/zoneLevels'
-import { questSourcesOf, zoneProfiles } from '../plan/planData'
-import { activeSetup, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
+import { reincarnations } from '@shared/reincarnationClimbs'
+import type { CharacterSnap, LevelingSnap } from '@shared/types'
+import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
+import { useModule } from '../../lib/useModule'
+import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
+import { activeSetup, clampLevel, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
 
 /** The tab's choices, stored at `eq.gear.tiers` on every change. */
@@ -36,29 +53,84 @@ export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAb
   )
 }
 
-/** The Obtainable filter's gate (undefined while it is off) and the card's "level unknown" question. */
+/** The Obtainable filter's gate (undefined while it is off), the card's note, and the reach in use. */
 export interface ObtainableGate {
   admit: ((row: GearRow) => boolean) | undefined
-  levelUnknown: (row: GearRow) => boolean
+  note: (row: GearRow) => ObtainNote | null
+  reach: ObtainableReach
+}
+
+/** The Obtainable choices the gate reads. */
+export interface ObtainableAsk {
+  on: boolean
+  /** the Level box */
+  level: number
+  margin: number
+  eraOnly: boolean
+}
+
+const NO_LEVELS: LevelingSnap['levels'] = []
+const NO_SPENDS: LevelingSnap['aaSpends'] = []
+
+/**
+ * THE HIGHEST LEVEL THE CHARACTER EVER REACHED (owner, 2026-11-29: *"Once they've hit 50 the first
+ * time, it should always include gear up to that level"*), from the log of the character it reads:
+ * the `leveling` snapshot's dings (uncapped, joined across archived logs), the cap on the day of each
+ * reincarnation it shows, and the level the `character` module last stated. Null before any.
+ */
+export function usePeakLevel(): number | null {
+  const snap = useModule<LevelingSnap>('leveling')
+  const stated = useModule<CharacterSnap>('character')?.level?.level ?? null
+  const levels = snap?.levels ?? NO_LEVELS
+  const spends = snap?.aaSpends ?? NO_SPENDS
+  const reborn = useMemo(() => reincarnations(levels, spends).map((r) => r.ts), [levels, spends])
+  return useMemo(() => {
+    const peak = highestLevelReached({ dings: levels, reincarnations: reborn, stated })
+    return peak === null ? null : clampLevel(peak)
+  }, [levels, reborn, stated])
+}
+
+/**
+ * A required item's drops, for a quest whose level its items decide: the gear row's own (both
+ * witnesses merged) when it is gear that names a dropper, else the mob catalog's (out-of-era mobs left out under the era
+ * chip), else a Plane of Sky test's own witness for it (`poskyItemDrops`).
+ */
+function itemDropsLookup(rows: readonly GearRow[], eraOnly: boolean): (name: string) => ObtainableDrops | undefined {
+  const byKey = new Map(rows.map((r) => [r.key, r]))
+  return (name) => {
+    const row = byKey.get(ownershipKey(name))
+    if (row !== undefined && (row.dropLevels?.length ?? 0) > 0) return row
+    return catalogDrops(sourcesFor(sourceItemKey(name)), eraOnly) ?? poskyItemDrops(name, eraOnly)
+  }
 }
 
 /**
  * THE OBTAINABLE CHECKBOX (owner, 2026-11-29; `planner/bisObtainable`): the stand-in levels come from
  * the Recommended tab's own catalog folds (zone profiles, the quest fold), the zones read with the
- * era chip as the route reads them.
+ * era chip as the route reads them; the reach is the Level box or the highest level ever reached,
+ * whichever is higher, plus the margin the player set; at the level cap every source counts.
  */
-export function useObtainableGate(on: boolean, level: number, eraOnly: boolean): ObtainableGate {
+export function useObtainableGate(rows: readonly GearRow[], ask: ObtainableAsk): ObtainableGate {
+  const { on, level, margin, eraOnly } = ask
+  const peak = usePeakLevel()
   const lookups = useMemo<LevelLookups>(() => {
     const profiles = zoneProfiles(eraOnly)
-    return { zoneLow: (zone) => profiles.get(zoneLevelKey(zone))?.low, quests: questSourcesOf }
-  }, [eraOnly])
-  return useMemo(
-    () => ({
-      admit: on ? obtainableAdmit(level, lookups) : undefined,
-      levelUnknown: (row: GearRow) => on && obtainableAt(row, level, lookups) === 'unknown'
-    }),
-    [on, level, lookups]
-  )
+    return { zoneLow: (zone) => profiles.get(zoneLevelKey(zone))?.low, quests: questSourcesOf, itemDrops: itemDropsLookup(rows, eraOnly) }
+  }, [eraOnly, rows])
+  const reach = useMemo(() => obtainableReach(level, peak, levelCapNow()), [level, peak])
+  return useMemo(() => {
+    const judged = judgedLevel(reach)
+    const verdict = (row: GearRow): ReturnType<typeof obtainableAt> => obtainableAt(row, judged, lookups, margin)
+    return {
+      admit: on && !reach.atCap ? obtainableAdmit(judged, lookups, margin) : undefined,
+      note: (row: GearRow) => {
+        if (!on || reach.atCap) return null
+        const v = verdict(row)
+        return v === 'unknown' || v === 'crafted' ? v : null
+      },
+      reach
+    }
+  }, [on, reach, lookups, margin])
 }
 
 /** What the Gear tab's BEST column scores by: the board in force and its model. */

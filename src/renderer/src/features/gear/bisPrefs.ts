@@ -25,6 +25,7 @@ import {
 import { ATTRIBUTE_HARD_CAP, maxCharacterLevel } from '../../../../shared/planner/statCaps'
 import { eraNow } from '../../../../shared/eraScope'
 import { TIER_PRESETS, defaultBoard, type TierPreset } from '../../../../shared/planner/tierDefaults'
+import { OBTAINABLE_MARGIN, clampObtainableMargin } from '../../../../shared/planner/bisObtainable'
 
 export const BIS_KEY = 'eq.gear.tiers'
 
@@ -55,6 +56,12 @@ export interface BisPrefs {
    * slot level 50 items"*). Off by default; a store written before it reads as off.
    */
   obtainable: boolean
+  /**
+   * How many levels above the reach level (the Level box, or the highest level the character ever
+   * reached) a source may sit and still count, 0 to 10 (owner, 2026-11-29: *"3-10 levels above is
+   * obtainable while leveling the first time"*). A store written before it reads the default.
+   */
+  obtainableMargin: number
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -66,7 +73,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * item 6). A function, not a constant, so a running app's default moves at midnight.
  */
 export function defaultBisPrefs(now: Date = eraNow()): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -131,7 +138,8 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     targets: raw.targets === true,
     statCap: typeof raw.statCap === 'number' && Number.isFinite(raw.statCap) && raw.statCap > 0 ? Math.round(raw.statCap) : LEGENDS_STAT_CAP,
     spellHaste: typeof raw.spellHaste === 'number' ? clampSpellHaste(raw.spellHaste) : 0,
-    obtainable: raw.obtainable === true
+    obtainable: raw.obtainable === true,
+    obtainableMargin: clampObtainableMargin(raw.obtainableMargin)
   }
 }
 

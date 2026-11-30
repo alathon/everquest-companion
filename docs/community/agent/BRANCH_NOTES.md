@@ -227,6 +227,17 @@ where one exists.
     - The caps pass runs only when a cap binds (`capsBind`); its total now carries the damage-first
       weight (before: negative totals whenever a cap was set).
     - Totals are gear only (no base stats), so 510 binds only on heavy gear or high upgrade tiers.
+  - OBTAINABLE (owner, 2026-11-29, `planner/bisObtainable.ts`, rules in its header): reach =
+    max(Level box, `highestLevelReached`) + `BisPrefs.obtainableMargin` (0 to 10, default
+    `OBTAINABLE_MARGIN` 5). Highest ever = top ding in the `leveling` snapshot (uncapped, archives
+    joined), the `character` module's stated level, and the cap on each reincarnation's day
+    (`useBisData.usePeakLevel`); it is the current log's character only (no per-character store).
+    A reach AT the cap hides nothing (`judgedLevel`), so a capped character keeps Vox and the Plane
+    of Sky tests. Quest level: `minLevel`, else the max of its required items' mob/zone levels
+    (`quests.json requiredItems`, `posky.json items`; one deep), else unknown (kept). The start zone
+    is no longer read. Crafted (`GearRow.playerCrafted`, the item page's `craftedBy`) is always kept.
+    Required items resolve gear row, then mob catalog (`catalogDrops`), then the Sky test's own
+    who/where (`planData.poskyItemDrops`).
 ## Alt. Advancement tab (owner, 2026-11-25; requirements/alt-advancement.md)
 
 - View `aa`, Stats/Data row after Skills. `features/aa/AaView.tsx`, `AaRows.tsx`, `useAaRanks.ts`;

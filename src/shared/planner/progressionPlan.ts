@@ -408,6 +408,8 @@ export interface QuestSource {
   zone: string
   giver: string
   minLevel?: number
+  /** the items the quest asks for, when the page lists them (the Best in slot sheet's Obtainable reads them) */
+  requiredItems?: readonly string[]
 }
 
 /**
