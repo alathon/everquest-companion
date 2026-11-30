@@ -84,9 +84,26 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 1. With the game and LaunchPad closed, change one gem id in a copy of a set by hand (after a
    backup), log in: does the set show the change? (Decides P2.)
+   **Done 2026-11-29 (owner in game, the edit made by the agent on the owner's word: "why don't you
+   change TestSet now live while i'm in the game and lets see").** `Drywrought_oggok_LO1.ini`,
+   `SpellLoadout11` ("TestSet": Stamina 158 in gem 1, Alacrity 170 in gem 14), original backed up
+   outside the game folder first. Results:
+   - Edited while logged in (Stamina to gem 2), then another set loaded and TestSet again: gem 1.
+     The game does not re-read the file live.
+   - Camp to character select and back: the gems on entering are the ones last memorized, not a
+     set, so a set must be LOADED to test. After a camp, another set then TestSet loaded: the old
+     value. A camp does not re-read the file.
+   - Full quit and a fresh start of the game, then another set and TestSet: Stamina in gem 2. **The
+     game reads the file at startup.**
+   - Second edit (gem 2 to gem 3) while running, then a camp and TestSet loaded: gem 2. Confirms a
+     full quit is needed (owner: "a full quit is required for that feature").
+   - The game never wrote the file over the edits: no rewrite on load, camp or quit (the file's
+     time stayed at each edit). It writes the file when a set is SAVED.
+   So a write-back (P2) works only with the game fully closed (the macro editor's rule), and must
+   still expect the game to write its own copy over the file on the next in-game save.
 2. While logged in, save a set, then look at the file's time: written at once, or later?
 3. Does Copy UI Settings, "Loadouts", copy spell sets?
-4. How many gems does a character really have at a level (the file always writes 14)?
+4. How many gems does a character really have at a level (the file always writes 14)? **At 50: 14** (owner's screenshot, 2026-11-29: Alacrity in gem 14). Lower levels unmeasured.
 5. Save a 61st set: what number does the limit message say?
 6. `/memspellset <index>`: is the index the file's slot number (name order)?
 
