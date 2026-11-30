@@ -27,7 +27,7 @@ import {
   effectiveLevel,
   excelRound,
   excelRoundUp,
-  ITEM_UPGRADE_STATE_COUNT,
+  itemUpgradeStateCount,
   normalizeStatKey,
   normalizeUpgradeState,
   percentLabel,
@@ -106,7 +106,8 @@ test('a state normalizes: integer tier 0..10, fraction inside 2^full, zero at bo
       seen.add(`${n.full}/${n.fraction}`)
     }
   }
-  assert.equal(seen.size, ITEM_UPGRADE_STATE_COUNT)
+  assert.equal(seen.size, itemUpgradeStateCount())
+  assert.equal(itemUpgradeStateCount(), 1024) // on TEST_DAY, before Kunark
 })
 
 test('the rounding helpers are Excel ROUND/ROUNDUP, not Math.round/Math.ceil', () => {

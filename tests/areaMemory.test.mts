@@ -36,7 +36,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { CLASS_ABBRS, MAX_COMBO_SLOTS } from '../src/shared/classCombo'
 import { ITEM_UPGRADE_BASE, normalizeUpgradeState } from '../src/shared/itemUpgrade'
-import { ITEM_MAX_TIER } from '../src/shared/itemStats'
+import { itemMaxTierNow } from '../src/shared/eraScope'
 import { SURVIVABILITY_DEFAULT } from '../src/shared/planner/progressionPlan'
 import { EQUIP_SLOTS } from '../src/shared/planner/types'
 import { WEAPON_PICKS } from '../src/shared/planner/weaponType'
@@ -384,7 +384,7 @@ test('a stored plus-state comes back as a REACHABLE state, whatever the store sa
 
   // Past the cap in both directions. `full` clamps to the tier range; `fraction` clamps to that
   // tier's own denominator, which is 2^full - 1 and is why a fixed bound would be wrong.
-  assert.deepEqual(sanitizeUpgrade({ full: 99, fraction: 5 }), { full: ITEM_MAX_TIER, fraction: 0 })
+  assert.deepEqual(sanitizeUpgrade({ full: 99, fraction: 5 }), { full: itemMaxTierNow(), fraction: 0 })
   assert.deepEqual(sanitizeUpgrade({ full: -4, fraction: 9 }), ITEM_UPGRADE_BASE)
   assert.deepEqual(sanitizeUpgrade({ full: 3, fraction: 900 }), { full: 3, fraction: 2 ** 3 - 1 })
   assert.deepEqual(sanitizeUpgrade({ full: 3, fraction: -9 }), { full: 3, fraction: 0 })
@@ -399,7 +399,7 @@ test('a stored plus-state comes back as a REACHABLE state, whatever the store sa
 test('…and the sanitizer is `normalizeUpgradeState` rather than a second opinion about tiers', () => {
   // Asserted as an IDENTITY over the whole reachable range plus its edges, so this file can never
   // drift from the one function that owns the rule (tests/itemUpgrade.test.mts pins THAT).
-  for (let full = 0; full <= ITEM_MAX_TIER; full++) {
+  for (let full = 0; full <= itemMaxTierNow(); full++) {
     for (const fraction of [0, 1, 2 ** full - 1, 2 ** full, 5000]) {
       assert.deepEqual(
         sanitizeUpgrade({ full, fraction }),

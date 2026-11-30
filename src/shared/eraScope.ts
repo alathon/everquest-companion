@@ -24,7 +24,7 @@ import {
   type ExpansionPrefs
 } from './expansions'
 import type { Era } from './planner/era'
-import { maxCharacterLevel } from './planner/statCaps'
+import { maxCharacterLevel, maxItemTier } from './planner/statCaps'
 
 /**
  * THE DAY THE UNIT TESTS STAND ON unless they set one. Under node's test runner (it sets
@@ -108,6 +108,15 @@ export function currentEraLabel(): string {
  */
 export function levelCapNow(): number {
   return maxCharacterLevel(clock())
+}
+
+/**
+ * THE ITEM TIER CAP TODAY: +10, then +11 from Rulers of Kunark (`statCaps.ts maxItemTier`). Read at
+ * use, on the app's clock, like `levelCapNow` (tests stand on `TEST_DAY`: +10). Merge exp still stops
+ * at +10 (`itemStats.ITEM_MERGE_MAX_TIER`); the last step takes the Kunark raid item.
+ */
+export function itemMaxTierNow(): number {
+  return maxItemTier(clock())
 }
 
 /** Is this release (ladder step or side content) in play today for this player? */

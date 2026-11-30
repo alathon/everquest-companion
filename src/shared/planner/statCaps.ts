@@ -44,6 +44,15 @@ export function maxCharacterLevel(now: Date = new Date()): number {
   return now.getTime() >= KUNARK_LAUNCH.getTime() ? 55 : 50
 }
 
+/**
+ * The highest item tier on `now`: +10, then +11 from Rulers of Kunark. The step from +10 to +11 is not
+ * bought with merge exp (copies, motes): it takes the item Kunark raids hand out weekly (sources.md,
+ * Producer's Letter: "Item for +10 -> +11 upgrade point available weekly from raid content").
+ */
+export function maxItemTier(now: Date = new Date()): number {
+  return now.getTime() >= KUNARK_LAUNCH.getTime() ? 11 : 10
+}
+
 /** The total haste cap at a level: level + 25 up to 50, 85 at 51-59, 100 from 60 (agent/MEASURED.md). */
 export function hasteCapAt(level: number): number {
   if (level >= 60) return 100

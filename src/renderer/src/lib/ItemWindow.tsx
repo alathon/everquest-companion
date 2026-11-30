@@ -21,13 +21,15 @@ import {
   damageRatio,
   expToNextTier,
   itemTierFromName,
+  nextTierNeedsRaidItem,
   parseStatsBlock,
   statLabel,
   tierBonusPct,
   unlockedExaltationSlots,
-  ITEM_MAX_TIER,
+  RAID_ITEM_TIER_TEXT,
   type ItemStatBlock
 } from '@shared/itemStats'
+import { itemMaxTierNow } from '@shared/eraScope'
 import { scaleStatBlock, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { tierReading } from './itemTierReading'
 import { Tooltip } from './Tooltip'
@@ -131,6 +133,8 @@ function TierBlock({
   bonus?: string
 }): JSX.Element {
   const next = expToNextTier(tier)
+  const maxTier = itemMaxTierNow()
+  const raid = nextTierNeedsRaidItem(tier, maxTier)
   const sockets = unlockedExaltationSlots(tier)
   return (
     <Box sx={{ my: 0.75 }}>
@@ -139,19 +143,19 @@ function TierBlock({
           Tier {tier}
           <Typography component="span" sx={{ color: EQ_ITEM_COLORS.label, fontSize: 'inherit', fontFamily: MONO }}>
             {' '}
-            / {ITEM_MAX_TIER}
+            / {maxTier}
             {note ? ` · ${note}` : ''}
           </Typography>
         </Typography>
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO }}>
-          {bonus ?? `+${tierBonusPct(tier)}% stats`}
+          {bonus ?? `+${tierBonusPct(tier, maxTier)}% stats`}
         </Typography>
       </Stack>
       <Box sx={{ height: 5, bgcolor: 'rgba(255,255,255,0.10)', borderRadius: 1, mt: 0.4 }}>
         <Box
           sx={{
             height: 5,
-            width: `${(Math.min(tier, ITEM_MAX_TIER) / ITEM_MAX_TIER) * 100}%`,
+            width: `${(Math.min(tier, maxTier) / maxTier) * 100}%`,
             bgcolor: EQ_ITEM_COLORS.meter,
             borderRadius: 1
           }}
@@ -160,6 +164,11 @@ function TierBlock({
       {next !== null && (
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }}>
           {next} item exp merged reaches Tier {tier + 1}
+        </Typography>
+      )}
+      {raid && (
+        <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid="item-tier-raid">
+          Tier {tier + 1} {RAID_ITEM_TIER_TEXT}
         </Typography>
       )}
       {!compact && (

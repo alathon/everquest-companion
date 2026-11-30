@@ -505,12 +505,28 @@ export const EFFECT_LABEL: Record<ItemEffectKind, string> = {
 // Sourced from eqlwiki.com "Item Upgrade System" and "Exaltations" (see the research
 // block in src/main/itemLookupParse.ts). Rules, not per-item data.
 
-export const ITEM_MAX_TIER = 10
+/**
+ * The highest tier merge exp reaches (copies of the item, motes, void motes): +10, before Kunark and
+ * after. A tier at or past it banks nothing (no `x / y`). The whole cap follows the date
+ * (`eraScope.itemMaxTierNow`: +10, then +11 from 2026-12-08); +10 to +11 takes the Kunark raid item.
+ */
+export const ITEM_MERGE_MAX_TIER = 10
 
-/** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null at max. */
+/** What the tier row says where merge exp cannot buy the next tier (sources.md does not name the item). */
+export const RAID_ITEM_TIER_TEXT = 'needs the Kunark raid item'
+
+/** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
-  if (tier < 0 || tier >= ITEM_MAX_TIER) return null
+  if (tier < 0 || tier >= ITEM_MERGE_MAX_TIER) return null
   return 2 ** tier
+}
+
+/**
+ * Does the next tier take the Kunark raid item rather than merge exp? (+10 on a server whose cap is
+ * +11.) `max` is the day's cap, `eraScope.itemMaxTierNow()`: this file stays zero-dep.
+ */
+export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
+  return tier >= ITEM_MERGE_MAX_TIER && tier < max
 }
 
 /**
@@ -518,10 +534,11 @@ export function expToNextTier(tier: number): number | null {
  *
  * It is NOT the arithmetic any individual stat goes through — that is `itemUpgrade.ts`,
  * the exact port of the wiki's own ItemLevelSlider calculator, where each stat class has
- * its own branch and rounding (JOS-281). Never multiply a stat by this number.
+ * its own branch and rounding (JOS-281). Never multiply a stat by this number. `max`: the day's
+ * cap (`eraScope.itemMaxTierNow()`, +11 from Kunark); the default is the merge cap, +10.
  */
-export function tierBonusPct(tier: number): number {
-  return Math.max(0, Math.min(ITEM_MAX_TIER, tier)) * 10
+export function tierBonusPct(tier: number, max: number = ITEM_MERGE_MAX_TIER): number {
+  return Math.max(0, Math.min(max, tier)) * 10
 }
 
 export interface ExaltationSlotType {
@@ -531,13 +548,19 @@ export interface ExaltationSlotType {
   what: string
 }
 
-/** The five exaltation socket types, in unlock order (wiki: "Exaltations"). */
+/**
+ * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: sources.md
+ * states only that +11 "opens a new slot on item (heroic stats etc.)"; its in-game name and what it
+ * takes are unknown until launch (kunark-readiness plan item 9), so it is named by its tier. No item is
+ * +11 before 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap).
+ */
 export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [
   { type: 'Ornamentation', unlocksAt: 0, what: 'Appearance copied from another item (visible gear only)' },
   { type: 'Focus', unlocksAt: 1, what: 'A Focus Effect moved from another item' },
   { type: 'Click', unlocksAt: 2, what: 'A Click Effect moved from another item' },
   { type: 'Worn', unlocksAt: 3, what: 'A passive Worn Effect moved from another item' },
-  { type: 'Proc', unlocksAt: 4, what: 'A Proc Effect moved from another item' }
+  { type: 'Proc', unlocksAt: 4, what: 'A Proc Effect moved from another item' },
+  { type: '+11 slot', unlocksAt: 11, what: 'Opened at +11 by the Kunark raid item: heroic stats and more (details after launch)' }
 ]
 
 /** Which socket types an item of this level has unlocked. */

@@ -107,7 +107,7 @@
 
 import { type JSX, type ReactElement } from 'react'
 import type { GearRow } from '@shared/planner/gear'
-import { ITEM_MAX_TIER } from '@shared/itemStats'
+import { ITEM_MERGE_MAX_TIER } from '@shared/itemStats'
 import { percentLabel } from '@shared/itemUpgrade'
 import { outputKind } from '@shared/outputs/kinds'
 import { CARD_LABEL, CARD_MONO, CARD_TEXT, LABEL_STYLE, MoreLine, TEXT_STYLE } from '../../lib/hoverCards'
@@ -200,7 +200,7 @@ const INVENTORY_COMMAND = outputKind('inventory').command
 function SimulatedLine({ data }: { data: GearCompareData }): JSX.Element | null {
   const { full, fraction } = data.state
   if (full === 0) return null
-  const denominator = full >= ITEM_MAX_TIER ? 0 : 2 ** full
+  const denominator = full >= ITEM_MERGE_MAX_TIER ? 0 : 2 ** full
   return (
     <div style={{ ...LABEL_STYLE, marginTop: 2 }} data-testid="gear-compare-simulated">
       simulated at Tier {full}

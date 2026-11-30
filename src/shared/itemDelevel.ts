@@ -18,7 +18,8 @@
 //   the window's numbers back; a number that does not is left to the player too.
 
 import { scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
-import { ITEM_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER } from './itemStats'
+import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
 
 export interface Delevel {
@@ -44,10 +45,10 @@ const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
   backstab: scaleBackstab
 }
 
-/** The states the window can be in: the read fraction, else every one the tier allows (none at the cap). */
+/** The states the window can be in: the read fraction, else every one the tier allows (none from +10, the merge cap). */
 export function statesAt(tier: number, fraction?: number): ItemUpgradeState[] {
-  const full = Math.min(ITEM_MAX_TIER, Math.max(0, tier))
-  if (full === 0 || full >= ITEM_MAX_TIER) return [{ full, fraction: 0 }]
+  const full = Math.min(itemMaxTierNow(), Math.max(0, tier))
+  if (full === 0 || full >= ITEM_MERGE_MAX_TIER) return [{ full, fraction: 0 }]
   if (fraction !== undefined && Number.isInteger(fraction) && fraction >= 0 && fraction < 2 ** full) return [{ full, fraction }]
   return Array.from({ length: 2 ** full }, (_, f) => ({ full, fraction: f }))
 }
@@ -146,7 +147,7 @@ const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** What the state came to, for the player: the merge progress read, worked out, or open. */
 function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: number | undefined): string[] {
-  if (tier >= ITEM_MAX_TIER || states.length === 0) return []
+  if (tier >= ITEM_MERGE_MAX_TIER || states.length === 0) return []
   const y = String(2 ** tier)
   if (fraction !== undefined && states.length === 1) return [`Merge progress ${String(fraction)}/${y} from the Tier bar.`]
   if (states.length === 1) return [`Merge progress worked out from the numbers: ${String(states[0].fraction)}/${y}.`]
@@ -193,7 +194,7 @@ const TIER_BAR = /\b[Tl]ier\W{0,2}\s*(\d{1,2})\s+(\d{1,4})\s*\/\s*(\d{1,4})\b/i
  */
 export function tierBarFraction(lines: readonly string[], tier: number): { fraction?: number; note?: string } {
   const m = lines.map((l) => TIER_BAR.exec(l)).find((x) => x !== null)
-  if (m === undefined || m === null || tier <= 0 || tier >= ITEM_MAX_TIER) return {}
+  if (m === undefined || m === null || tier <= 0 || tier >= ITEM_MERGE_MAX_TIER) return {}
   const [n, x, y] = [Number(m[1]), Number(m[2]), Number(m[3])]
   if (n === tier && y === 2 ** tier && x < y) return { fraction: x }
   return { note: `The Tier bar read "${m[0]}", which does not fit +${String(tier)} (Tier ${String(tier)} counts to ${String(2 ** tier)}): every merge progress was tried.` }
