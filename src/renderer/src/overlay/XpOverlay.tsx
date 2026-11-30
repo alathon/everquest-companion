@@ -496,10 +496,14 @@ export default function XpOverlay(): JSX.Element {
   // The scope both knobs describe, resolved together (see `useXpSlice`) — so the caption and every
   // number below travel with the same slice AND the same membership by construction.
   const { id, slice } = useXpSlice(prog, bounds, config, zoneScope)
+  // Merchant sales credited to where their items dropped (shared/coinAttribution.ts). The move
+  // touches the coin columns only, and only the coin row reads them, so with that row off the
+  // snapshot goes through as it is (quick review 2026-11-12) and a slice or basis flip never re-runs it.
+  const coinOn = xpRowVisible('coin', visible)
+  const snap = useMemo(() => (coinOn ? attributeSales(prog, loot) : prog), [coinOn, prog, loot])
   const view = useMemo(
-    // Merchant sales credited to where their items dropped (shared/coinAttribution.ts).
-    () => xpOverlayView({ snap: attributeSales(prog, loot), loot, slice, visible, level: who.level, basis }),
-    [prog, loot, slice, visible, who.level, basis]
+    () => xpOverlayView({ snap, loot, slice, visible, level: who.level, basis }),
+    [snap, loot, slice, visible, who.level, basis]
   )
 
   return (
