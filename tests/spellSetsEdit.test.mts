@@ -23,8 +23,10 @@ import {
   renameSet,
   setGem,
   setsToWrite,
+  SPELL_SET_NAME_MAX,
   spellSetProblems,
   suggestedIds,
+  suggestedSetName,
   writeResultText
 } from '../src/shared/spellSetsEdit'
 import { parseSpellSets, SPELL_SET_SLOTS } from '../src/shared/spellSetsFile'
@@ -93,13 +95,36 @@ test('problems: the 60 limit, empty, "=", line breaks, past Latin-1, too long, d
     { name: 'a=b', gems: [] },
     { name: 'two\nlines', gems: [] },
     { name: 'snow ☃', gems: [] },
-    { name: 'x'.repeat(65), gems: [] },
+    { name: 'x'.repeat(SPELL_SET_NAME_MAX + 1), gems: [] },
     { name: 'Buffs', gems: [] },
     { name: 'buffs ', gems: [] },
     { name: 'Gems', gems: [1.5] }
   ]).map((p) => p.kind)
   assert.deepEqual(kinds, ['empty-name', 'bad-character', 'bad-character', 'bad-character', 'too-long', 'duplicate', 'bad-gem'])
   assert.deepEqual(spellSetProblems([{ name: 'caf\xe9: buffs', gems: [158, null] }]), [])
+})
+
+test('the name limit is the longest set name measured in the owner files (15)', () => {
+  assert.equal(SPELL_SET_NAME_MAX, 15)
+  assert.deepEqual(spellSetProblems([{ name: 'WSHDSHM: Combat', gems: [] }]), [])
+  const long = draftsOf(parseSpellSets(ini([['WSHDSHM: Combat', [1]]])))
+  assert.equal(freeSetName(long, 'WSHDSHM: Combat'), 'WSHDSHM: Co (2)')
+})
+
+test('a set filled from the suggestion is named by class codes and kind, numbered when taken, within the limit', () => {
+  let sets = draftsOf(parseSpellSets(START))
+  assert.equal(suggestedSetName(sets, ['SHM'], 'buff'), 'SH:Buff')
+  assert.equal(suggestedSetName(sets, ['WIZ'], 'damage'), 'WZ:DPS')
+  assert.equal(suggestedSetName(sets, ['CLR'], 'heal'), 'CL:Heal')
+  assert.equal(suggestedSetName(sets, ['SHM', 'ENC'], 'buff'), 'SH/EN:Buff')
+  assert.equal(suggestedSetName(sets, [], 'heal'), 'Heal')
+  sets = addSet(sets, suggestedSetName(sets, ['SHM'], 'buff'))
+  assert.equal(suggestedSetName(sets, ['SHM'], 'buff'), 'SH:Buff 2')
+  sets = addSet(sets, 'sh/en/wz:buff')
+  sets = addSet(sets, suggestedSetName(sets, ['SHM', 'ENC', 'WIZ'], 'buff'))
+  assert.equal(sets.at(-1)?.name, 'SH/EN/WZ:Buff 2')
+  assert.ok(sets.every((s) => s.name.length <= SPELL_SET_NAME_MAX))
+  assert.deepEqual(spellSetProblems(sets), [])
 })
 
 test('what the renderer sends is checked, and names are trimmed', () => {
