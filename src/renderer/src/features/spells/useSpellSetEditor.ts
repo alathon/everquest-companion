@@ -29,6 +29,6 @@ export function useSpellSetEditor(file: SpellSetFile, replyNames: Readonly<Recor
     [learned, replyNames]
   )
   const changes = useMemo(() => diffWorkingCopy(file.sets, sets), [file.sets, sets])
-  const problems = useMemo(() => spellSetProblems(sets), [sets])
+  const problems = useMemo(() => spellSetProblems(sets, file.sets.map((s) => s.name)), [sets, file.sets])
   return { file, sets, changes, problems, edit, nameOf, learn }
 }

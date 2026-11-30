@@ -139,24 +139,32 @@ function badCharacter(name: string): boolean {
   return false
 }
 
-function nameProblem(name: string): SpellSetProblemKind | null {
+function nameProblem(name: string, gameNames: ReadonlySet<string>): SpellSetProblemKind | null {
   const n = name.trim()
   if (n === '') return 'empty-name'
   if (badCharacter(n)) return 'bad-character'
-  return n.length > SPELL_SET_NAME_MAX ? 'too-long' : null
+  return n.length > SPELL_SET_NAME_MAX && !gameNames.has(n) ? 'too-long' : null
 }
 
 function gemsOk(gems: readonly (number | null)[]): boolean {
   return gems.length <= SPELL_SET_GEMS && gems.every((g) => g === null || (Number.isInteger(g) && g > 0))
 }
 
-/** Everything that blocks a send: the 60-set limit, names, duplicates (case folded), gem values. */
-export function spellSetProblems(sets: readonly { name: string; gems: readonly (number | null)[] }[]): SpellSetProblem[] {
+/**
+ * Everything that blocks a send: the 60-set limit, names, duplicates (case folded), gem values.
+ * `gameNames` are the names the file holds now: the game wrote them, so one longer than
+ * SPELL_SET_NAME_MAX (a guess from the owner's files) is kept as it is, never refused.
+ */
+export function spellSetProblems(
+  sets: readonly { name: string; gems: readonly (number | null)[] }[],
+  gameNames: readonly string[] = []
+): SpellSetProblem[] {
   const out: SpellSetProblem[] = []
   if (sets.length > SPELL_SET_SLOTS) out.push({ kind: 'too-many', name: '' })
+  const known = new Set(gameNames.map((n) => n.trim()))
   const seen = new Set<string>()
   for (const s of sets) {
-    const kind = nameProblem(s.name)
+    const kind = nameProblem(s.name, known)
     if (kind !== null) out.push({ kind, name: s.name })
     const fold = s.name.trim().toLowerCase()
     if (kind === null && seen.has(fold)) out.push({ kind: 'duplicate', name: s.name })

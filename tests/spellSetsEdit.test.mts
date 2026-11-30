@@ -111,6 +111,13 @@ test('the name limit is the longest set name measured in the owner files (15)', 
   assert.equal(freeSetName(long, 'WSHDSHM: Combat'), 'WSHDSHM: Co (2)')
 })
 
+test('a longer name the game already wrote is kept; a new one that long is refused', () => {
+  const name = 'A much longer set name'
+  assert.deepEqual(spellSetProblems([{ name, gems: [] }], [name]), [])
+  assert.deepEqual(spellSetProblems([{ name, gems: [] }]).map((p) => p.kind), ['too-long'])
+  assert.deepEqual(spellSetProblems([{ name: `${name} 2`, gems: [] }], [name]).map((p) => p.kind), ['too-long'])
+})
+
 test('a set filled from the suggestion is named by class codes and kind, numbered when taken, within the limit', () => {
   let sets = draftsOf(parseSpellSets(START))
   assert.equal(suggestedSetName(sets, ['SHM'], 'buff'), 'SH:Buff')
