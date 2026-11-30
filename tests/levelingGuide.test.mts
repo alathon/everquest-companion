@@ -14,6 +14,8 @@ import {
   guideColumns,
   guideLevelCap,
   levelRanges,
+  MIN_DROPS,
+  MIN_DROPS_CHOICES,
   parseGuideData,
   pickColumn,
   rangeOf,
@@ -131,6 +133,35 @@ test('gold counts kept loot only when asked; potential is motes over gold-row ho
   const pot = buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true })
   assert.equal(pot.best.get('10-15')?.rate, 3) // 6 motes over 2 h, solo and group
   assert.equal(pot.shown.length, 1)
+})
+
+test('potential: a cell needs MIN_DROPS Major Potential looted to rank (2 motes in 8 min do not win)', () => {
+  const data: GuideData = {
+    ...empty,
+    gold: [
+      ['The Permafrost Caverns - Group', 49, 'G', 8 / 60, 10, 0],
+      ['Big', 49, 'G', 1, 10, 0]
+    ],
+    motes: [
+      ['The Permafrost Caverns - Group', 49, 2],
+      ['Big', 49, 5]
+    ]
+  }
+  const pot = (minDrops?: number) => buildGuide(data, { view: 'potential', pick: 'A', by: 5, kept: true, minDrops })
+  assert.equal(MIN_DROPS, 3)
+  assert.equal(pot().best.get('45-50')?.zone, 'Big')
+  assert.deepEqual(
+    pot().shown.map((c) => c.zone),
+    ['Big']
+  )
+  assert.equal(pot(0).best.get('45-50')?.zone, 'The Permafrost Caverns - Group') // "any": 15/hr beats 5/hr
+  assert.equal(pot(10).shown.length, 0)
+  // gold has no such floor: the 8-minute cell still ranks there
+  assert.equal(buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: true }).shown.length, 2)
+  assert.equal(sanitizeGuidePrefs({}).minDrops, MIN_DROPS)
+  assert.equal(sanitizeGuidePrefs({ minDrops: 5 }).minDrops, 5)
+  assert.equal(sanitizeGuidePrefs({ minDrops: 4 }).minDrops, MIN_DROPS)
+  assert.ok(MIN_DROPS_CHOICES.includes(MIN_DROPS))
 })
 
 test('pickColumn keeps a stored range that exists, else the first with a winner', () => {

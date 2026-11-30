@@ -1,12 +1,14 @@
 // leveling/guide/GuideFilters.tsx — "Best only" (only each range's fastest zone), the player's
 // minimums for the heatmap (owner, 2026-11-28: time
-// in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor) and, over the
+// in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor; 2026-11-29:
+// Major Potential looted any / 3 / 5 / 10, default 3) and, over the
 // player's own log, how levels/hr are shown: base rate or as recorded.
 
 import type { JSX } from 'react'
 import { FormControlLabel, MenuItem, Stack, Switch, TextField, Tooltip } from '@mui/material'
 import {
   LEVEL_RATES,
+  MIN_DROPS_CHOICES,
   MIN_LEVELS_CHOICES,
   MIN_MINUTES_CHOICES,
   type GuidePrefs,
@@ -102,6 +104,20 @@ export default function GuideFilters({
           }}
           testId="guide-min-levels"
           width={130}
+        />
+      )}
+      {/* a range is not won on two motes (owner, 2026-11-29: Permafrost Caverns on 2 in 8 min) */}
+      {prefs.view === 'potential' && (
+        <Pick
+          label="Potential looted"
+          value={prefs.minDrops}
+          choices={MIN_DROPS_CHOICES}
+          text={(n) => (n === 0 ? 'any' : `${String(n)}+`)}
+          onPick={(n) => {
+            set({ minDrops: n })
+          }}
+          testId="guide-min-drops"
+          width={150}
         />
       )}
       {mine && prefs.view === 'levels' && (

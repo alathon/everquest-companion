@@ -52,16 +52,16 @@ interface TablesProps {
 }
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge, bestOnly } = prefs
+  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, bestOnly } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
   // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
   // columns move with it
   const capCol = atCapColumn()
   const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, bestOnly }),
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
-    [data, view, pick, by, kept, minMinutes, minLevels, bestOnly, capCol]
+    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, capCol]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =

@@ -128,6 +128,13 @@ export const ANY_HOURS = 0.005
 /** The player's choices (owner, 2026-11-28: "no fixed 15-minute floor: some zones take less"). */
 export const MIN_MINUTES_CHOICES: readonly number[] = [0, 5, 10, 15]
 export const MIN_LEVELS_CHOICES: readonly number[] = [0, 0.5, 1, 2, 3]
+/**
+ * ...and, in Major Potential, this many looted there (default of "Potential looted: 3+"). Without
+ * it 2 motes in 8 minutes (15.2/hr, "The Permafrost Caverns - Group" at level 50) took a range
+ * (owner, 2026-11-29). "any" still needs one. Gold has no such floor.
+ */
+export const MIN_DROPS = 3
+export const MIN_DROPS_CHOICES: readonly number[] = [0, 3, 5, 10]
 
 export interface GuideSide {
   amount: number
@@ -162,6 +169,8 @@ export interface GuideOptions {
   minHours?: number
   /** Levels: a cell's minimum levels gained to rank; default MIN_LEVELS */
   minLevels?: number
+  /** Major Potential: a cell's minimum looted to rank; default MIN_DROPS */
+  minDrops?: number
   /** keep only each range's fastest zone: the path alone (owner, 2026-11-28: "hide not as good ...
    *  so i can focus on the leveling path only") */
   bestOnly?: boolean
@@ -216,8 +225,8 @@ function accumulate(data: GuideData, o: GuideOptions): Map<string, Acc> {
 }
 
 function passes(s: GuideSide, o: GuideOptions): boolean {
-  const minLevels = o.view === 'levels' ? (o.minLevels ?? MIN_LEVELS) : 0
-  return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= minLevels
+  const floor = o.view === 'levels' ? (o.minLevels ?? MIN_LEVELS) : o.view === 'potential' ? (o.minDrops ?? MIN_DROPS) : 0
+  return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= floor
 }
 
 function toCell(e: Acc, o: GuideOptions): GuideCell {
@@ -455,6 +464,8 @@ export interface GuidePrefs {
   rate: LevelRate
   minMinutes: number
   minLevels: number
+  /** Major Potential looted a cell needs to rank */
+  minDrops: number
   col: string | null
   /** zones hidden: a printed name, or a base name for all its versions */
   hidden: string[]
@@ -476,6 +487,7 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   rate: 'base',
   minMinutes: 5,
   minLevels: MIN_LEVELS,
+  minDrops: MIN_DROPS,
   col: null,
   hidden: [],
   wishOnly: false,
@@ -522,6 +534,7 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     rate: oneOf(o.rate, LEVEL_RATES, d.rate),
     minMinutes: oneOf(o.minMinutes, MIN_MINUTES_CHOICES, d.minMinutes),
     minLevels: oneOf(o.minLevels, MIN_LEVELS_CHOICES, d.minLevels),
+    minDrops: oneOf(o.minDrops, MIN_DROPS_CHOICES, d.minDrops),
     col: typeof o.col === 'string' ? o.col : null,
     hidden: Array.isArray(o.hidden) ? (o.hidden as unknown[]).map(str).filter((z) => z !== '').slice(0, 200) : [],
     wishOnly: o.wishOnly === true,

@@ -227,7 +227,7 @@ test('gold: corpse and auto-sold coin, merchant sales left out, kept loot at bes
   assert.ok(Math.abs((row?.[4] ?? 0) - 5.03) < 1e-9) // 5,030 copper
   assert.equal(row?.[5], 0.08) // 2 x 40 copper: sale 30, base 42, vendor 40
   assert.deepEqual(log.data.motes, [['A', 20, 2]])
-  const t = buildGuide(log.data, { view: 'potential', pick: 'A', by: 5, kept: true })
+  const t = buildGuide(log.data, { view: 'potential', pick: 'A', by: 5, kept: true, minDrops: 0 }) // "any": 2 is under MIN_DROPS
   assert.equal(t.best.get('20-25')?.motes, 2)
 })
 
