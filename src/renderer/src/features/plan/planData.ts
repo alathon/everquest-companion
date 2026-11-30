@@ -155,7 +155,8 @@ function foldPoskyPages(out: Map<string, QuestSource[]>): void {
   }
 }
 
-function questSourcesOf(key: string): readonly QuestSource[] {
+/** The quests that reward an item key (`GearRow.key`), from both quest corpora; the Best in slot tab's Obtainable filter reads it too. */
+export function questSourcesOf(key: string): readonly QuestSource[] {
   if (QUEST_SOURCES === null) {
     const out = new Map<string, QuestSource[]>()
     foldQuestPages(out)

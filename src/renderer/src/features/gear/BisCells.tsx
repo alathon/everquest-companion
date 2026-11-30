@@ -41,6 +41,8 @@ export interface BisCellsProps {
   plus: number
   /** item haste that can still count (`itemHasteRoom`), for the hover's worn score */
   hasteRoom?: number
+  /** with Obtainable on: no source of this item states a level, so it was kept unjudged (`planner/bisObtainable`) */
+  levelUnknown?: (row: GearRow) => boolean
   onOpenLoot?: (item: string) => void
 }
 
@@ -52,22 +54,37 @@ function isWorn(row: GearRow, worn: WornCell | undefined): boolean {
   return worn.row !== undefined ? worn.row.key === row.key : worn.name.toLowerCase() === row.name.toLowerCase()
 }
 
-function Tags({ cell, owned, worn }: { cell: BisCell; owned: ReadonlyMap<string, number>; worn: boolean }): JSX.Element | null {
+interface CardTag {
+  label: string
+  color: 'warning' | 'success' | 'info' | 'default'
+  title?: string
+}
+
+const LEVEL_UNKNOWN_TAG: CardTag = { label: 'level unknown', color: 'default', title: 'Obtainable: no mob, zone or quest that gives this states a level (crafted, sold or unwitnessed), so it is kept.' }
+
+/** With Obtainable on, an item kept because nothing states its level says so; one held or worn needs no excuse. */
+function levelTags(row: GearRow, kept: { worn: boolean; held: boolean }, levelUnknown: ((row: GearRow) => boolean) | undefined): CardTag[] {
+  return !kept.worn && !kept.held && levelUnknown?.(row) === true ? [LEVEL_UNKNOWN_TAG] : []
+}
+
+function Tags({ cell, owned, worn, levelUnknown }: { cell: BisCell; owned: ReadonlyMap<string, number>; worn: boolean; levelUnknown?: (row: GearRow) => boolean }): JSX.Element | null {
   const row = cell.pick?.row
   if (row === undefined) return null
   const kind = weaponKindOf(row.skill)
-  const tags: { label: string; color: 'warning' | 'success' | 'info' | 'default' }[] = []
+  const tags: CardTag[] = []
   if (worn) tags.push({ label: 'worn', color: 'success' })
   if (isLoreRow(row)) tags.push({ label: 'Lore', color: 'warning' })
-  if (!worn && (owned.get(row.key) ?? 0) > 0) tags.push({ label: 'owned', color: 'success' })
+  const held = (owned.get(row.key) ?? 0) > 0
+  if (!worn && held) tags.push({ label: 'owned', color: 'success' })
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
+  tags.push(...levelTags(row, { worn, held }, levelUnknown))
   if (tags.length === 0) return null
   return (
     <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
       {tags.map((t) => (
-        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} sx={{ height: 18, fontSize: 11 }} />
+        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} sx={{ height: 18, fontSize: 11 }} />
       ))}
     </Stack>
   )
@@ -176,7 +193,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   return (
     <>
       <ItemLine row={pick.row} props={props} />
-      <Tags cell={cell} owned={props.owned} worn={pickWorn} />
+      <Tags cell={cell} owned={props.owned} worn={pickWorn} levelUnknown={props.levelUnknown} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
       {cell.arrowForBow === true && (

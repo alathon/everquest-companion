@@ -7,6 +7,9 @@ import type { ClassAbbr } from '@shared/classCombo'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { buildTierModel, type TierModel } from '@shared/planner/tierWeights'
+import { obtainableAdmit, obtainableAt, type LevelLookups } from '@shared/planner/bisObtainable'
+import { zoneLevelKey } from '@shared/planner/zoneLevels'
+import { questSourcesOf, zoneProfiles } from '../plan/planData'
 import { activeSetup, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
 
@@ -30,6 +33,31 @@ export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAb
   return useMemo(
     () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, (r) => !eraHidden(r as GearRow)),
     [rows, eraHidden, key, level]
+  )
+}
+
+/** The Obtainable filter's gate (undefined while it is off) and the card's "level unknown" question. */
+export interface ObtainableGate {
+  admit: ((row: GearRow) => boolean) | undefined
+  levelUnknown: (row: GearRow) => boolean
+}
+
+/**
+ * THE OBTAINABLE CHECKBOX (owner, 2026-11-29; `planner/bisObtainable`): the stand-in levels come from
+ * the Recommended tab's own catalog folds (zone profiles, the quest fold), the zones read with the
+ * era chip as the route reads them.
+ */
+export function useObtainableGate(on: boolean, level: number, eraOnly: boolean): ObtainableGate {
+  const lookups = useMemo<LevelLookups>(() => {
+    const profiles = zoneProfiles(eraOnly)
+    return { zoneLow: (zone) => profiles.get(zoneLevelKey(zone))?.low, quests: questSourcesOf }
+  }, [eraOnly])
+  return useMemo(
+    () => ({
+      admit: on ? obtainableAdmit(level, lookups) : undefined,
+      levelUnknown: (row: GearRow) => on && obtainableAt(row, level, lookups) === 'unknown'
+    }),
+    [on, level, lookups]
   )
 }
 
