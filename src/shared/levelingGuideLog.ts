@@ -17,8 +17,9 @@
 // LEVELS ARE THE DING (Part A's design law). Gold and motes are filed at the level the player WAS
 // at: the previous ding's level while the next ding is one higher. A stretch that ends in a LOWER
 // ding (a loadout swap or a reincarnation) is split at the reincarnation, or, from the cap, at the
-// first XP line that states a percent (the cap pays none); any other such stretch is at no known
-// level and left out. Never zoneHistory's stated-level series (the Befallen-at-44 report).
+// latest of the first stated percent, the last login and one level of stated percent back from the
+// lower ding (`splitAt`: a swap prints nothing, and the cap can state a percent); any other such
+// stretch is at no known level and left out. Never zoneHistory's stated-level series (the Befallen-at-44 report).
 //
 // BASE RATE: a climb's levels times (1 + 0.1 x reincarnations before it), capped at x4, with each
 // XP sample inside an XP event divided by the event's boost. The penalty is assumed to apply to
@@ -240,18 +241,49 @@ export interface LevelSpan {
   level: number
 }
 
-/** The split of a stretch ending in a lower ding: a reincarnation in it, else from the cap the
- *  first XP line stating a percent; null when nothing says when the level changed. The cap is the
- *  one on the day of the stretch's starting ding (50, 55 from Rulers of Kunark: `maxCharacterLevel`). */
+/**
+ * The split of a stretch ending in a lower ding: a reincarnation in it, else, from the cap, the
+ * latest of the three moments below; null when nothing says when the level changed. The cap is the
+ * one on the day of the stretch's starting ding (50, 55 from Rulers of Kunark: `maxCharacterLevel`).
+ *
+ * A LOADOUT SWAP PRINTS NOTHING (owner's log, 2026-11-25: dings 10 then 2 in New Sebilis, no line
+ * between), and THE CAP CAN STATE A PERCENT: on 2026-11-22 the owner dinged 50, farmed The Plane of
+ * Hate 4 (Refined) for four hours on `(0.943%)` party lines, logged out, and dinged 29 on another
+ * loadout the next evening. Splitting at the first stated percent, a minute after the 50 ding, filed
+ * the night's motes at level 28 (owner, 2026-11-29: "i've been in hate at level 50?"). Each moment
+ * below is no later than the swap, but the last login, which is late only by time on the lower
+ * loadout before its ding:
+ *   1. the first stated percent (a cap that printed none ends no earlier);
+ *   2. the last login before the lower ding (a swap made at character select);
+ *   3. one level back: summed backwards from the lower ding, the line where the stated percents pass
+ *      100 is the cap's (the lower loadout earned at most one level before dinging).
+ */
 function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly number[]; snap: ProgressionSnap }): number | null {
   const r = [...o.reinc].reverse().find((t) => t > o.t0 && t < o.t1)
   if (r !== undefined) return r
   if (o.from < maxCharacterLevel(new Date(o.t0))) return null
-  const { expTs, expFlag, expPct } = o.snap
-  for (let i = lastAtOrBefore(expTs, o.t0) + 1; i < expTs.length && expTs[i] < o.t1; i++) {
-    if ((expFlag[i] & 1) === 0 && expPct[i] >= 0) return expTs[i]
+  const { expTs, expFlag, expPct, offlineEnd } = o.snap
+  const stated = (i: number): number => ((expFlag[i] & 1) === 0 && expPct[i] >= 0 ? expPct[i] : -1)
+  const lo = lastAtOrBefore(expTs, o.t0) + 1
+  const hi = lastAtOrBefore(expTs, o.t1 - 1)
+  const at: number[] = []
+  for (let i = lo; i <= hi; i++) {
+    if (stated(i) >= 0) {
+      at.push(expTs[i])
+      break
+    }
   }
-  return null
+  const k = lastAtOrBefore(offlineEnd, o.t1 - 1)
+  if (k >= 0 && offlineEnd[k] > o.t0) at.push(offlineEnd[k])
+  let sum = 0
+  for (let i = hi; i >= lo; i--) {
+    sum += Math.max(0, stated(i))
+    if (sum > 100) {
+      at.push(expTs[i] + 1)
+      break
+    }
+  }
+  return at.length === 0 ? null : Math.max(...at)
 }
 
 /** The level the player was at, stretch by stretch; time at no known level is absent. */

@@ -17,7 +17,7 @@ import {
   xpEventFactor,
   type GuideLogInput
 } from '../src/shared/levelingGuideLog'
-import { buildGuide, routeBands } from '../src/shared/levelingGuide'
+import { buildGuide, farmRange, routeBands } from '../src/shared/levelingGuide'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from '../src/shared/types'
 
@@ -200,6 +200,73 @@ test('from Rulers of Kunark the cap a drop splits at is 55, judged on the day of
     [54, 55, 11, 12]
   )
   assert.equal(spans[1]?.t1, base + 30 * MIN)
+})
+
+test('every level-50 period counts at the cap: a cap that states percents keeps its night until the swap (owner, 2026-11-29)', () => {
+  // The owner's three level-50 periods, from their log's timestamps (synthetic lines): 50 on Nov 17,
+  // reincarnation Nov 18; 50 on Nov 22, four hours of Hate 4 on `(0.943%)` party lines, logged out,
+  // 29 on another loadout on Nov 23; reincarnation Nov 25; 50 again on Nov 28.
+  const base = new Date(2026, 10, 17).getTime()
+  const m = (day: number, h: number, mi: number, s = 0): number => (new Date(2026, 10, day, h, mi, s).getTime() - base) / MIN
+  const hate = 'The Plane of Hate 4 (Refined)'
+  const each = (from: number, to: number, o: { step: number; pct: number; party: boolean }): Sample[] => {
+    const out: Sample[] = []
+    for (let t = from; t <= to; t += o.step) out.push({ t, pct: o.pct, party: o.party })
+    return out
+  }
+  const samples = [
+    ...each(m(17, 22, 15), m(17, 23, 15), { step: 1, pct: 0.9, party: true }), // A: at 50
+    ...each(m(18, 21, 55), m(18, 22, 2), { step: 1, pct: 5, party: false }), // after the reincarnation
+    ...each(m(22, 20, 16), m(22, 23, 59), { step: 1, pct: 0.943, party: true }), // B: at 50, a stated percent on every line
+    ...each(m(23, 21, 20), m(23, 22, 0), { step: 2, pct: 4, party: false }), // the level-28 loadout: 84% to its ding
+    ...each(m(28, 23, 30), m(29, 0, 30), { step: 1, pct: 0.9, party: true }) // C: at 50
+  ]
+  const snap = snapOf({
+    samples,
+    zones: [
+      [hate, m(17, 22, 12), m(18, 0, 0)],
+      ['Crushbone', m(18, 21, 54), m(18, 22, 30)],
+      [hate, m(22, 20, 15, 27), m(23, 0, 0)],
+      ['North Kaladim', m(23, 21, 8, 52), m(23, 23, 0)],
+      [hate, m(28, 23, 29), m(29, 1, 0)]
+    ],
+    offline: [[m(23, 0, 1), m(23, 21, 8, 52)]],
+    base
+  })
+  const dings = [
+    ding(m(17, 22, 10, 27), 50, base),
+    ding(m(18, 22, 2, 48), 2, base),
+    ding(m(22, 17, 53, 11), 49, base),
+    ding(m(22, 19, 26, 7), 50, base),
+    ding(m(23, 22, 1, 38), 29, base),
+    ding(m(25, 21, 3, 31), 2, base),
+    ding(m(28, 22, 59, 33), 49, base),
+    ding(m(28, 23, 28, 8), 50, base)
+  ]
+  const spends: AASpendEvent[] = [
+    { ts: base + m(18, 21, 51, 42) * MIN, ability: 'Race Reincarnation: Iksar', cost: 0 },
+    { ts: base + m(18, 21, 51, 42) * MIN, ability: 'Class Reincarnation: Warrior 2', cost: 0, rank: 2 },
+    { ts: base + m(25, 20, 44, 14) * MIN, ability: 'Race Reincarnation: Iksar 2', cost: 0 },
+    { ts: base + m(25, 20, 44, 14) * MIN, ability: 'Class Reincarnation: Warrior 3', cost: 0, rank: 3 }
+  ]
+  const mote = (day: number, h: number, mi: number, s = 0): LootEvent => ({ ts: base + m(day, h, mi, s) * MIN, item: 'Mote of Major Potential' })
+  const loot: LootEvent[] = [
+    ...[20, 30, 40, 50, 60].map((k) => mote(17, 22, 10 + k)),
+    mote(22, 20, 19, 32),
+    ...Array.from({ length: 15 }, (_, k) => mote(22, 20, 23 + 4 * k)),
+    mote(22, 21, 32, 13),
+    mote(23, 21, 40), // on the level-28 loadout
+    ...[35, 45, 55, 65, 75, 85].map((k) => mote(28, 23, k))
+  ]
+  const log = guideFromLog(input({ snap, dings, spends, loot }))
+  const motesAt = (zone: string, level: number): number | undefined => log.data.motes.find((r) => r[0] === zone && r[1] === level)?.[2]
+  assert.equal(motesAt(hate, 50), 5 + 17 + 6, 'all three level-50 periods are summed')
+  assert.equal(motesAt(hate, 28), undefined, 'none of the Nov 22 night is filed at the next loadout')
+  assert.equal(motesAt('North Kaladim', 28), 1)
+  const hours = log.data.gold.filter((r) => r[0] === hate && r[1] === 50).reduce((a, r) => a + r[3], 0)
+  assert.ok(Math.abs(hours - (60 + 223 + 60) / 60) < 0.02, `hours at 50: ${String(hours)}`)
+  const t = buildGuide(log.data, { view: 'potential', pick: 'A', by: 5, kept: true })
+  assert.equal(t.best.get(farmRange(50, 5))?.zone, hate)
 })
 
 test('gold: corpse and auto-sold coin, merchant sales left out, kept loot at best-vendor price', () => {
