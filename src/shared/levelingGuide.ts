@@ -1,14 +1,18 @@
 // shared/levelingGuide.ts — the Leveling guide's pure logic (owner, 2026-11-28;
 // docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells, a route and the
-// Dungeon Crawl token picks out. No imports, so tests load it by relative path.
+// Dungeon Crawl token picks out. Its one import is the cap, which FOLLOWS THE DATE (owner,
+// 2026-11-29: "sure we can follow the date"): 50, then 55 from Rulers of Kunark, read at each call.
 //
 // LEVELS ARE LABELED BY THE DING. A levels row carries the level dinged; a gold or motes row the
-// level the player WAS at (ding = level + 1). A range "a-b" holds the dings a+1..b; "50" is time
-// spent at the cap. Never zoneHistory's stated-level series: it files a climb restarted at 11 under
-// its loadout's highest level (the "Befallen at 44" report, 2026-11-28).
+// level the player WAS at (ding = level + 1). A range "a-b" holds the dings a+1..b; the cap's own
+// number ("50", "55" from Kunark) is time spent at the cap. Never zoneHistory's stated-level
+// series: it files a climb restarted at 11 under its loadout's highest level (the "Befallen at 44"
+// report, 2026-11-28).
 //
 // Every kind of content ranks together (D0 to D4, Dungeon Crawl): the point is the fastest option
 // (owner, 2026-11-28).
+
+import { levelCapNow } from './eraScope'
 
 export type GuideMode = 'S' | 'G'
 /** Solo, group, or both summed. */
@@ -20,10 +24,10 @@ export const GUIDE_VIEWS: readonly GuideView[] = ['levels', 'gold', 'potential']
 export const GUIDE_PICKS: readonly GuidePick[] = ['S', 'G', 'A']
 export const GROUP_BYS: readonly GroupBy[] = [1, 2, 3, 5]
 
-/** The level cap the ranges stop at. Rulers of Kunark (Dec 8, 2026) raises it to 55. */
-export const LEVEL_CAP = 50
-/** The column for time spent at the cap (gold and Major Potential only: no dings there). */
-export const AT_CAP = '50'
+/** The level cap the ranges stop at, today's (`eraScope.levelCapNow`); was `LEVEL_CAP = 50`. */
+export const guideLevelCap = (): number => levelCapNow()
+/** The column for time at the cap (gold and Major Potential: no dings there), "50" then "55". */
+export const atCapColumn = (): string => String(levelCapNow())
 
 /** [zone, ding level, S|G, levels gained, active hours] */
 export type LevelRow = readonly [string, number, GuideMode, number, number]
@@ -88,20 +92,21 @@ export function baseZoneName(zone: string): string {
 
 // ---- level ranges ---------------------------------------------------------------------------------
 
-/** The range a ding falls in: "a-b" holds dings a+1..b. By 3 the last range is "48-50". */
+/** The range a ding falls in: "a-b" holds dings a+1..b. By 3 the last range is "48-50" at cap 50. */
 export function rangeOf(ding: number, by: GroupBy): string {
   const top = Math.ceil(ding / by) * by
-  return `${String(Math.max(1, top - by))}-${String(Math.min(LEVEL_CAP, top))}`
+  return `${String(Math.max(1, top - by))}-${String(Math.min(guideLevelCap(), top))}`
 }
 
 /** The column of a gold or motes row, whose level is the one the player was at. */
 export function farmRange(level: number, by: GroupBy): string {
-  return level >= LEVEL_CAP ? AT_CAP : rangeOf(level + 1, by)
+  return level >= guideLevelCap() ? atCapColumn() : rangeOf(level + 1, by)
 }
 
 export function levelRanges(by: GroupBy): string[] {
   const out: string[] = []
-  for (let ding = 2; ding <= LEVEL_CAP; ding++) {
+  const cap = guideLevelCap()
+  for (let ding = 2; ding <= cap; ding++) {
     const r = rangeOf(ding, by)
     if (out[out.length - 1] !== r) out.push(r)
   }
@@ -109,7 +114,7 @@ export function levelRanges(by: GroupBy): string[] {
 }
 
 export function guideColumns(view: GuideView, by: GroupBy): string[] {
-  return view === 'levels' ? levelRanges(by) : [...levelRanges(by), AT_CAP]
+  return view === 'levels' ? levelRanges(by) : [...levelRanges(by), atCapColumn()]
 }
 
 // ---- the table ------------------------------------------------------------------------------------
@@ -318,7 +323,8 @@ function perLevel(rows: readonly LevelRow[], pick: GuidePick): PerLevel {
 
 function levelWinners(cells: PerLevel): Win[] {
   const wins: Win[] = []
-  for (let ding = 2; ding <= LEVEL_CAP; ding++) {
+  const cap = guideLevelCap()
+  for (let ding = 2; ding <= cap; ding++) {
     let best: Win = { ding, zone: null, rate: null }
     for (const [zone, s] of cells.get(ding) ?? new Map<string, GuideSide>()) {
       if (s.hours < ROUTE_MIN_HOURS || s.amount < ROUTE_MIN_LEVELS) continue

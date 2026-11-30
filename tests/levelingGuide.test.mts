@@ -5,13 +5,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  AT_CAP,
+  atCapColumn,
   baseZoneName,
   buildGuide,
   farmRange,
   formatGuideHours,
   formatGuideRate,
   guideColumns,
+  guideLevelCap,
   levelRanges,
   parseGuideData,
   pickColumn,
@@ -26,6 +27,7 @@ import {
   type GuideData,
   type LevelRow
 } from '../src/shared/levelingGuide'
+import { setEraClock } from '../src/shared/eraScope'
 import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
 
 const empty: GuideData = { levels: [], gold: [], motes: [], dc: [] }
@@ -48,10 +50,10 @@ test('gold and motes rows carry the level the player was at; 50 is its own colum
   assert.equal(farmRange(10, 5), '10-15') // at 10, working toward ding 11
   assert.equal(farmRange(9, 5), '5-10')
   assert.equal(farmRange(49, 5), '45-50')
-  assert.equal(farmRange(50, 5), AT_CAP)
-  assert.deepEqual(guideColumns('levels', 5).includes(AT_CAP), false)
-  assert.deepEqual(guideColumns('gold', 5).at(-1), AT_CAP)
-  assert.deepEqual(guideColumns('potential', 5).at(-1), AT_CAP)
+  assert.equal(farmRange(50, 5), atCapColumn())
+  assert.deepEqual(guideColumns('levels', 5).includes(atCapColumn()), false)
+  assert.deepEqual(guideColumns('gold', 5).at(-1), atCapColumn())
+  assert.deepEqual(guideColumns('potential', 5).at(-1), atCapColumn())
 })
 
 test('zone kinds and base names follow the game\'s printed names', () => {
@@ -124,7 +126,7 @@ test('gold counts kept loot only when asked; potential is motes over gold-row ho
   }
   const kept = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: true })
   assert.equal(kept.best.get('10-15')?.rate, 125)
-  assert.equal(kept.best.get(AT_CAP)?.zone, 'Y')
+  assert.equal(kept.best.get(atCapColumn())?.zone, 'Y')
   const coin = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: false })
   assert.equal(coin.best.get('10-15')?.rate, 100)
   const pot = buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true })
@@ -257,4 +259,40 @@ test('the player picks the minimums: time in zone and levels gained', () => {
   assert.deepEqual(loose.shown.map((c) => c.zone).sort(), ['Brief', 'Thin'])
   const anyTime = buildGuide({ ...empty, levels: [['Blink', 3, 'S', 1, 0.001]] }, { view: 'levels', pick: 'A', by: 5, kept: true, minHours: 0, minLevels: 0 })
   assert.equal(anyTime.shown.length, 0) // under 18 s is no rate
+})
+
+test('the cap follows the date (owner, 2026-11-29: "sure we can follow the date"): 50 now, 55 from Rulers of Kunark', () => {
+  assert.equal(guideLevelCap(), 50, 'the tests stand on 2026-11-28')
+  assert.equal(atCapColumn(), '50')
+  setEraClock(() => new Date(2026, 11, 8, 0, 0, 1))
+  try {
+    assert.equal(guideLevelCap(), 55)
+    assert.equal(atCapColumn(), '55')
+    assert.equal(rangeOf(50, 5), '45-50')
+    assert.equal(rangeOf(55, 5), '50-55')
+    assert.equal(rangeOf(55, 3), '54-55')
+    assert.deepEqual(levelRanges(3).slice(-2), ['51-54', '54-55'])
+    assert.equal(levelRanges(1).length, 54)
+    assert.equal(levelRanges(5).length, 11)
+    // a row at 50 is no longer time at the cap: it works toward ding 51
+    assert.equal(farmRange(50, 5), '50-55')
+    assert.equal(farmRange(55, 5), '55')
+    assert.equal(guideColumns('gold', 5).at(-1), '55')
+    assert.equal(guideColumns('levels', 5).at(-1), '50-55')
+    const data: GuideData = {
+      ...empty,
+      levels: [
+        ['A', 52, 'S', 1, 1],
+        ['A', 53, 'S', 1, 1]
+      ],
+      gold: [['Y', 50, 'S', 1, 100, 0], ['Y', 55, 'S', 1, 300, 0]]
+    }
+    const gold = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: false })
+    assert.equal(gold.best.get('50-55')?.rate, 100)
+    assert.equal(gold.best.get('55')?.rate, 300)
+    const { bands } = routeBands(data.levels, 'A')
+    assert.deepEqual(bands.map((b) => [b.from, b.to, b.zone]), [[51, 55, 'A']], 'the route runs on past 50 to the new cap')
+  } finally {
+    setEraClock(null)
+  }
 })

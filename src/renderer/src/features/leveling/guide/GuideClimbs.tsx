@@ -3,20 +3,23 @@
 // levelingGuideClimbs.ts) and shown as text with what it rests on; the pencil (hover: "Override")
 // opens a picker, an override is drawn apart and "Use detected" removes it (owner: "we should be
 // able to detect it"). Only overrides that differ from the detected value are stored; they feed the
-// base rate. "Reached 50" is the climb's first ding to 50.
+// base rate. "Reached 50" is the climb's first ding to the cap, each ding judged by its own day's
+// cap; the words read today's cap (`levelCapNow`: 50, then 55 from Rulers of Kunark, owner
+// 2026-11-29: "sure we can follow the date").
 
 import { useState, type JSX } from 'react'
 import { Box, Button, Chip, IconButton, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import { MAX_CLIMB_RANK, type GuidePrefs } from '@shared/levelingGuide'
 import { penaltyText, type GuideClimb } from '@shared/levelingGuideClimbs'
+import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../../lib/Tooltip'
 import { formatDate } from '../../../lib/formatDate'
 
 const RANKS = Array.from({ length: MAX_CLIMB_RANK + 1 }, (_v, i) => i)
 
 const STATUS: Record<GuideClimb['status'], string> = {
-  reached: 'reached 50',
+  reached: 'reached the cap',
   climbing: 'climbing',
   unfinished: 'not finished',
   before: 'before'
@@ -162,7 +165,7 @@ export default function GuideClimbs({
               <TableRow>
                 <TableCell>Climb</TableCell>
                 <TableCell>Started</TableCell>
-                <TableCell>Reached 50</TableCell>
+                <TableCell>Reached {levelCapNow()}</TableCell>
                 <TableCell>Level</TableCell>
                 <TableCell>XP penalty</TableCell>
               </TableRow>
