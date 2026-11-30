@@ -615,6 +615,16 @@ where one exists.
   2026-10-25: "some sort of COMMON CARRY OVER type spot"): a field a fresh log does not know until
   the game says it again (zone, level) goes in its `CARRY_OVER` table; the live value wins once it
   states one. Display only, never seeded into the engine.
+- The merged `progression` is NOT cut to the engine's caps (2026-11-29, branch `guide-archive`): the
+  caps are for the live fold's memory. Cut, the coin column's 20,000 rows set one `windowStart`
+  (Oct 13) that hid Aug-Oct from the XP curve, the Guide, coin per hour and the range chip. Read a
+  column group's floor through `progressionFloors.ts` `floorOf(snap, group)`, never `windowStart`
+  (one cap's floor for all). The merge states `floors` only when a side was cut, so a join of uncut
+  sides keeps the shape of one fold of the whole log (the split-log tests compare them).
+- Per-segment guide totals (an archive read again once in pieces of <= 6,000 experience lines by a
+  second engine, totals kept as `<id>.guide.json`) were prototyped and checked on the owner's archive
+  (9 pieces, 0 rows aged out, about 85 s) and not landed: with the merge uncut they give the same
+  rows. They are the answer if the uncut merge ever grows too large (audit #C).
 
 ## Sidebar groups (was sidebar-groups)
 
@@ -4461,6 +4471,11 @@ test that failed before the fix.
     time at a guessed level). TRAP (2026-11-29, owner's Nov 22 Hate 4 night): the cap CAN state a
     percent (`(0.943%)` party lines at 50) and a loadout swap prints nothing, so "first stated
     percent" split a minute after the 50 ding and filed 3.6 h and 45 motes at level 28.
+  - The swap UP is the mirror (branch `guide-archive`, `swapUpAt`): only the stretch from the last ding
+    before a REINCARNATION (which needs a level-50 loadout) is split, at the earliest of the first
+    no-percent experience line, the first login after the ding, and stated percents passing 100. TRAP:
+    "no XP earned" alone is not the cap's shape: the owner's Nov 11 Hate 4 at 50 states 2.2% a kill
+    (37.5% in 17 lines) and Nov 24 Permafrost Caverns - Group 0.64% a party line.
   - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
     older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting

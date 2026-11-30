@@ -76,6 +76,7 @@
 import type { ProgressionSnap } from '@shared/types'
 import type { LevelSegment } from './levelSeries'
 import { xOf, type ChartScale } from './levelChartGeometry'
+import { floorOf } from '@shared/progressionFloors'
 
 /** WHY a stretch of the curve cannot be drawn. Four of levelEta's `EtaBlocked` names, on
  *  purpose — the surfaces must refuse in the same words (see the header). */
@@ -126,7 +127,7 @@ export interface LevelCurve {
 }
 
 /** The exp columns this module reads. `ProgressionSnap` is structurally assignable. */
-export type ExpColumns = Pick<ProgressionSnap, 'expTs' | 'expPct' | 'expFlag' | 'windowStart'>
+export type ExpColumns = Pick<ProgressionSnap, 'expTs' | 'expPct' | 'expFlag' | 'windowStart' | 'floors'>
 
 export interface LevelCurveArgs {
   snap: ExpColumns
@@ -195,7 +196,8 @@ function walkBar(snap: ExpColumns, dingTs: number, level: number, endTs: number)
 
 /** True when the capped exp column no longer reaches back to this bar's anchor. */
 function clippedAt(snap: ExpColumns, dingTs: number): boolean {
-  return snap.windowStart > 0 && dingTs < snap.windowStart
+  const floor = floorOf(snap, 'exp')
+  return floor > 0 && dingTs < floor
 }
 
 /**

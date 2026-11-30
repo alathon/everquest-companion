@@ -51,6 +51,7 @@ import type { RangeStats, RangeStatsArgs, ZoneRangeRow } from './progressionStat
 import { zoneAdmits, zoneIdKey } from './zoneScope'
 import { foldLedger } from './rangeLedger'
 import { intersectSpans, overlapCursor, subtractSpans, type Span } from './spanOps'
+import { floorOf, floorOfAll } from './progressionFloors'
 
 /**
  * No exp / credited-kill / loot event for LONGER than this ⇒ idle.
@@ -549,6 +550,9 @@ export function rangeStats(args: RangeStatsArgs): RangeStats {
     coinPerHourWall: perHour(ledger.coinCopper, wall),
     zones: rows,
     combos: combo ? combo.intervalsIn(t0, t1) : [],
-    clipped: snap.windowStart > 0 && t0 < snap.windowStart
+    // Per group (progressionFloors.ts): counts, XP and active time read kills, experience, zones
+    // and loot stamps; coin reads only its own column, so its floor marks only the coin numbers.
+    clipped: t0 < floorOfAll(snap, ['exp', 'kill', 'zone', 'loot']),
+    coinClipped: t0 < floorOf(snap, 'coin')
   }
 }

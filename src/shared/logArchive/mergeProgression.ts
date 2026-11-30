@@ -1,8 +1,13 @@
 // shared/logArchive/mergeProgression.ts — the `progression` module across an archive and the live
 // log (step 4.5).
 //
-// The columns join older first, then the engine's own caps are applied (`progression.rs`), so a
-// merged series is never longer than a live one could be. Three things are more than a join:
+// The columns join older first and are NOT cut to the engine's caps (audit, 2026-11-29). The caps
+// exist for the live fold's memory; this copy is built in main per read, and every row it keeps is
+// history a reader needs. Cutting it made the coin column's 20,000-row cap set one `windowStart`
+// (Oct 13 on the owner's log) that every reader took as "the record ends here", though experience,
+// kills, zones and levels reached back to Aug 12: the Guide's "since 10/13", 54% of all coin gone,
+// 210 of 446 dings refused as clipped. Untrimmed, the owner's merged progression is 3.6 MB, not 2.7.
+// Three things are more than a join:
 //
 //   * `killZone` indexes `zoneName`, so the live side's indexes move up by the archive's zone count.
 //   * The archive's last zone band is still open (it ends at 0). The fold closes an open band at the
@@ -10,16 +15,17 @@
 //   * A live kill before the live log's first zone line has no zone (-1, and '' in the named ring).
 //     Read as one log, the fold puts it in the zone the archive ended in, so the merge does the same.
 //     Only when the live side has dropped nothing: then -1 can mean nothing else.
-//   * A cap that trims here moves `dropped` and `windowStart` as the fold's own trim does, so the
-//     charts' existing "this range reaches history that was dropped" wording covers it.
+//   * `dropped` and `windowStart` are each side's own (a side the engine cut keeps its floor; a live
+//     side cut after the archive leaves a hole, and its floor is the later one): nothing is cut here.
+//     `floors` states each column group's own (progressionFloors.ts), so a reader of experience is
+//     not held to the coin column's floor.
 //
 // The level and AA columns are uncapped, as in the fold. The named recent-kills ring keeps its last
 // `RECENT_KILL_CAP` by count.
 
 import type { ProgressionSnap } from '../types'
+import { joinedFloors } from '../progressionFloors'
 
-/** `progression.rs` TRIM_BATCH: a full column may run this far past its cap before it is trimmed. */
-const TRIM_BATCH = 1024
 /** `progression.rs` RECENT_KILL_CAP. */
 const RECENT_KILL_CAP = 50
 
@@ -30,7 +36,7 @@ type Column = Exclude<Required_<ProgressionSnap>, 'recentKills' | 'lastTs' | 'wi
 interface Group {
   /** Index-aligned columns; the first holds the timestamps `windowStart` is read from. */
   cols: readonly Column[]
-  /** `progression.rs` cap, or null for an uncapped column. */
+  /** `progression.rs` cap, or null for an uncapped column: what the engine cuts a live log to. */
   cap: number | null
 }
 
@@ -59,10 +65,9 @@ const OPTIONAL_GROUPS: readonly { cols: readonly string[]; cap: number }[] = [
 /**
  * The kill columns the Leveling guide added (2026-11-28), aligned with `killTs`: `killName` indexes
  * `killNames`, so the live side's indexes are remapped into the merged table (the archive's names
- * first, the live side's new ones after). A side folded before them reads as -1 per kill. Cut at
- * the front by however many kills the kill group's cap took (`kept` is what it left).
+ * first, the live side's new ones after). A side folded before them reads as -1 per kill.
  */
-function killExtras(older: ProgressionSnap, newer: ProgressionSnap, kept: number): Partial<ProgressionSnap> {
+function killExtras(older: ProgressionSnap, newer: ProgressionSnap): Partial<ProgressionSnap> {
   if (older.killName === undefined && newer.killName === undefined) return {}
   const killNames = [...(older.killNames ?? [])]
   const at = new Map(killNames.map((n, i) => [n, i]))
@@ -72,12 +77,10 @@ function killExtras(older: ProgressionSnap, newer: ProgressionSnap, kept: number
     return i
   })
   const side = (s: ProgressionSnap, c: 'killName' | 'killExpPct' | 'killExpFlag'): number[] => s[c] ?? s.killTs.map(() => -1)
-  const names = [...side(older, 'killName'), ...side(newer, 'killName').map((i) => (i >= 0 ? (remap[i] ?? -1) : -1))]
-  const cut = Math.max(0, names.length - kept)
   return {
-    killName: names.slice(cut),
-    killExpPct: [...side(older, 'killExpPct'), ...side(newer, 'killExpPct')].slice(cut),
-    killExpFlag: [...side(older, 'killExpFlag'), ...side(newer, 'killExpFlag')].slice(cut),
+    killName: [...side(older, 'killName'), ...side(newer, 'killName').map((i) => (i >= 0 ? (remap[i] ?? -1) : -1))],
+    killExpPct: [...side(older, 'killExpPct'), ...side(newer, 'killExpPct')],
+    killExpFlag: [...side(older, 'killExpFlag'), ...side(newer, 'killExpFlag')],
     killNames
   }
 }
@@ -88,24 +91,16 @@ const arrayOr = (v: unknown): unknown[] => (Array.isArray(v) ? (v as unknown[]) 
 const column = (side: Record<string, unknown>, c: string, lead: string): unknown[] =>
   Array.isArray(side[c]) ? (side[c] as unknown[]) : arrayOr(side[lead]).map(() => '')
 
-/** The optional columns joined older first and trimmed to their caps, as `trim` does the rest. */
-function optional(older: ProgressionSnap, newer: ProgressionSnap): { cols: Record<string, unknown[]>; dropped: number; window: number } {
+/** The optional columns joined older first, uncut, where either side has them. */
+function optional(older: ProgressionSnap, newer: ProgressionSnap): Record<string, unknown[]> {
   const o = older as unknown as Record<string, unknown>
   const n = newer as unknown as Record<string, unknown>
   const cols: Record<string, unknown[]> = {}
-  let dropped = 0
-  let window = 0
   for (const g of OPTIONAL_GROUPS) {
     if (!g.cols.some((c) => Array.isArray(o[c]) || Array.isArray(n[c]))) continue
     for (const c of g.cols) cols[c] = [...column(o, c, g.cols[0]), ...column(n, c, g.cols[0])]
-    const len = cols[g.cols[0]].length
-    if (len < g.cap + TRIM_BATCH) continue
-    const cut = len - g.cap
-    for (const c of g.cols) cols[c].splice(0, cut)
-    dropped += cut
-    window = Math.max(window, Number(cols[g.cols[0]][0]))
   }
-  return { cols, dropped, window }
+  return cols
 }
 
 export function isProgressionSnap(x: unknown): x is ProgressionSnap {
@@ -130,21 +125,10 @@ function joined(older: ProgressionSnap, newer: ProgressionSnap, carried: number)
   return out
 }
 
-/** The fold's trim over joined columns: how many entries went, and the window it leaves. */
-function trim(cols: Columns): { dropped: number; window: number } {
-  let dropped = 0
-  let window = 0
-  for (const g of GROUPS) {
-    const len = cols[g.cols[0]].length
-    if (g.cap === null || len < g.cap + TRIM_BATCH) continue
-    const n = len - g.cap
-    for (const c of g.cols) cols[c].splice(0, n)
-    // `killZone` indexes `zoneName`: a zone that ages out becomes -1 (unknown), never a wrong zone.
-    if (g.cols[0] === 'zoneStart') cols.killZone = cols.killZone.map((z) => Math.max(Number(z) - n, -1))
-    dropped += n
-    window = Math.max(window, Number(cols[g.cols[0]][0]))
-  }
-  return { dropped, window }
+/** The join's per-group floors, absent while nothing is cut. */
+function floorsOf(older: ProgressionSnap, newer: ProgressionSnap): Pick<ProgressionSnap, 'floors'> {
+  const floors = joinedFloors(older, newer)
+  return floors === undefined ? {} : { floors }
 }
 
 /** `older` then `newer`, or null when either is not a progression snapshot. */
@@ -154,16 +138,15 @@ export function mergeProgression(older: unknown, newer: unknown): ProgressionSna
   const carried = newer.windowStart === 0 ? older.zoneStart.length - 1 : -1
   const carriedName = carried >= 0 ? older.zoneName[carried] : ''
   const cols = joined(older, newer, carried)
-  const cut = trim(cols)
-  const extra = optional(older, newer)
   const live = newer.recentKills.map((k) => (k.zone === '' ? { ...k, zone: carriedName } : { ...k }))
   return {
     ...(cols as unknown as Omit<ProgressionSnap, 'recentKills' | 'lastTs' | 'windowStart' | 'dropped'>),
-    ...extra.cols,
-    ...killExtras(older, newer, cols.killTs.length),
+    ...optional(older, newer),
+    ...killExtras(older, newer),
     recentKills: [...older.recentKills.map((k) => ({ ...k })), ...live].slice(-RECENT_KILL_CAP),
     lastTs: Math.max(older.lastTs, newer.lastTs),
-    windowStart: Math.max(older.windowStart, newer.windowStart, cut.window, extra.window),
-    dropped: older.dropped + newer.dropped + cut.dropped + extra.dropped
+    windowStart: Math.max(older.windowStart, newer.windowStart),
+    ...floorsOf(older, newer),
+    dropped: older.dropped + newer.dropped
   }
 }

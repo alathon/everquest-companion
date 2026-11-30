@@ -174,6 +174,9 @@ export interface ProgressionSnap {
   windowStart: number
   /** how many samples the caps have dropped, across all capped columns (0 until one bites). */
   dropped: number
+  /** Each capped group's own floor, where the archive merge states them (`progressionFloors.ts`
+   *  `floorOf`: read a group's floor through it, never `windowStart`, which one cap sets for all). */
+  floors?: Partial<Record<'exp' | 'kill' | 'witness' | 'loot' | 'zone' | 'offline' | 'coin', number>>
 }
 
 /**
