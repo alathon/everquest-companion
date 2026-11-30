@@ -40,7 +40,8 @@ function Pick<T extends string | number>(props: {
         // MUI hands back the MenuItem's own value, a number here: compare as text on both sides, or no
         // number ever matches and the pick is dropped (owner, 2026-11-29: "the drop down closes but the
         // value never changes")
-        const v = props.choices.find((c) => String(c) === String(e.target.value))
+        const picked = e.target.value as string | number
+        const v = props.choices.find((c) => String(c) === String(picked))
         if (v !== undefined) props.onPick(v)
       }}
       sx={{ width: props.width }}

@@ -4,7 +4,7 @@
 // The route follows Rate (Best visit / Typical / Every visit, `routeRows`) and Since like the
 // heatmap, and under Either each band is its better side, marked S or G, never the two pooled.
 
-import { useMemo, type JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import {
@@ -59,7 +59,7 @@ function BandAlternates({ rows, pick, band }: { rows: readonly LevelRow[]; pick:
   )
 }
 
-export default function GuideRoute({
+function GuideRoute({
   data,
   pick,
   alternates,
@@ -127,3 +127,6 @@ export default function GuideRoute({
     </Stack>
   )
 }
+
+/** Memoized: the guide's controls re-render on every pick; this redraws only when its own props change. */
+export default memo(GuideRoute)

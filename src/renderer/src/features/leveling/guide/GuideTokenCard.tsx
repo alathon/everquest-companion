@@ -3,7 +3,7 @@
 // developer's route is shown, the fastest five starred. Sources: the patch notes, the FAQ, and the
 // developer's log (a New Sebilis crawl logged no task update). The zone list is `TOKEN_CRAWL_ZONES`.
 
-import { useMemo, type JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { formatGuideHours, zoneKind, type CrawlRow } from '@shared/levelingGuide'
 import { TOKEN_CRAWLS, TOKEN_CRAWL_ZONES, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
@@ -45,7 +45,7 @@ function crawlNote(c: PlayerCrawls): string {
   return `Each run is a completion line, timed from entering the zone. ${counted}`
 }
 
-export default function GuideTokenCard({
+function GuideTokenCard({
   dc,
   mine,
   hidden
@@ -114,3 +114,6 @@ export default function GuideTokenCard({
     </Paper>
   )
 }
+
+/** Memoized: the guide's controls re-render on every pick; this redraws only when its own props change. */
+export default memo(GuideTokenCard)

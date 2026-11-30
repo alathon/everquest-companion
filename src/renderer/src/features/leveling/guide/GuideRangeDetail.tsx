@@ -4,7 +4,7 @@
 // says so, as on the heatmap, while "Show 2nd and 3rd best" is on. Each bar follows Rate and Since:
 // under Best visit or Typical it names the visit or the visits averaged.
 
-import { useMemo, type JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import {
   atCapColumn,
@@ -65,7 +65,7 @@ function amountOf(view: GuideView, s: GuideSide): string {
 /** The cell's one All bar: Major Potential with no solo/group split. */
 const allBar = (view: GuideView, c: GuideCell): boolean => view === 'potential' && unsplitRanked(c)
 
-export default function GuideRangeDetail({
+function GuideRangeDetail({
   table,
   view,
   col,
@@ -119,3 +119,6 @@ export default function GuideRangeDetail({
     </Stack>
   )
 }
+
+/** Memoized: the guide's controls re-render on every pick; this redraws only when its own props change. */
+export default memo(GuideRangeDetail)

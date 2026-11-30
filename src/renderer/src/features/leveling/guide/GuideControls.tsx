@@ -63,7 +63,9 @@ function VisitControls({ prefs, set, mine }: { prefs: GuidePrefs; set: (patch: P
       disabled={!mine}
       value={mine ? prefs.since : 0}
       onChange={(e) => {
-        const v = SINCE_CHOICES.find((c) => String(c) === e.target.value)
+        // MUI hands back the MenuItem's number though the type says text: compare as text on both sides
+        const picked = e.target.value as string | number
+        const v = SINCE_CHOICES.find((c) => String(c) === String(picked))
         if (v !== undefined) set({ since: v })
       }}
       sx={{ width: 150 }}

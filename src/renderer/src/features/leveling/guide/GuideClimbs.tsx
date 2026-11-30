@@ -7,7 +7,7 @@
 // cap; the words read today's cap (`levelCapNow`: 50, then 55 from Rulers of Kunark, owner
 // 2026-11-29: "sure we can follow the date").
 
-import { useState, type JSX } from 'react'
+import { memo, useState, type JSX } from 'react'
 import { Box, Button, Chip, IconButton, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import { MAX_CLIMB_RANK, type GuidePrefs } from '@shared/levelingGuide'
@@ -129,7 +129,7 @@ function PenaltyCell({ c, onSet }: { c: GuideClimb; onSet: (rank: number) => voi
   )
 }
 
-export default function GuideClimbs({
+function GuideClimbs({
   climbs,
   ranks,
   set
@@ -196,3 +196,6 @@ export default function GuideClimbs({
     </Paper>
   )
 }
+
+/** Memoized: the guide's controls re-render on every pick; this redraws only when its own props change. */
+export default memo(GuideClimbs)
