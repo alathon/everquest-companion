@@ -40,6 +40,7 @@ export const OVERLAY_KIND_CATEGORY: Record<OverlayKind, OverlayCategory> = {
   statLine: 'info',
   events: 'info',
   gaps: 'info',
+  spellSet: 'info',
   toast: 'info',
   alertBanner: 'info'
 }

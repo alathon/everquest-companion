@@ -86,6 +86,10 @@ export type { LootDisposition, ItemStatBlock }
  *                 Default off.
  *   - 'zoneLoot' (owner, 2026-11-28): the ZONE & LOOT overlay — the current zone's mobs in
  *                 sections, and their drops (shared/zoneLoot.ts). Its own spot; default off.
+ *   - 'spellSet' (owner, 2026-11-29, fork #13): the SUGGESTED SPELL SET of the Spells > Lines tab
+ *                 (Buffs / Heals / Damage), written by the main window to the storage both windows
+ *                 share (shared/spellSetOverlay.ts). A panel that docks like the meters; default off.
+ *                 Its menu row says beta.
  * Each kind has its own independently-persisted OverlayConfig (bounds/alpha/lock/text size/drill)
  * and can be open simultaneously. IPC channels + the store are keyed by this.
  *
@@ -108,9 +112,9 @@ export type { LootDisposition, ItemStatBlock }
  * tests/overlayLayout.test.mts pins both halves.
  */
 // prettier-ignore
-export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot'
+export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot' | 'spellSet'
 // prettier-ignore
-export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'alertBanner', 'conCard']
+export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'spellSet', 'alertBanner', 'conCard']
 
 /** True for the two HEALING overlay kinds (they render HealMeter, not OverlayMeter). */
 export function isHealOverlayKind(kind: OverlayKind): boolean {

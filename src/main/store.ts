@@ -469,6 +469,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   statLine: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
   // The Zone & loot overlay (owner, 2026-11-28). Default off, no migration, as above.
   zoneLoot: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
+  // The Spell set overlay (owner, 2026-11-29, fork #13, beta). Default off, no migration, as above.
+  spellSet: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.

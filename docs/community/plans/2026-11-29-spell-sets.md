@@ -151,3 +151,11 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   `spell-lines-ref`, not yet seen on screen.
 - 2026-11-29: P1 built on branch `spell-set-suggest` (suggested Buffs / Heals / Damage set on the
   Lines tab, spellbook marks, saved set compare), not yet seen on screen.
+- 2026-11-29: Spell set overlay (beta) built on branch `spell-set-overlay`, not yet seen on
+  screen: the Lines tab's suggested set over the game, read only, off by default. Wiring: kind
+  `spellSet` (shared/types.ts, overlayLabels.ts "Spell set (beta)", overlayCategories.ts, the
+  OverlayToggleList row, main/store.ts default, main/overlayLayout.ts own spot at the left edge,
+  overlay/main.tsx). The main window writes the three sets (shared/spellSetOverlay.ts) from
+  `suggestSpellSet` with the tab's classes (the Loadout pin) and level (the tab's typed level,
+  now shared through features/spells/spellLinesPicks.ts), via SpellSetOverlayPublisher mounted
+  in AppCelebrations while the overlay is open. Buffs / Heals / Damage is the header's picker.

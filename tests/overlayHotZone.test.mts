@@ -77,6 +77,8 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     statLine: 'tail',
     // The Zone & loot list: the header strip wakes it; its interact hotkey gives it the rest.
     zoneLoot: 'chrome',
+    // The Spell set overlay (beta): the header strip and its Buffs / Heals / Damage picker wake it.
+    spellSet: 'chrome',
     // The LIST kinds hold capture over their whole window while hovered (`onMouseEnter={onEnter}`
     // on the root) — overlayScale.tsx calls it the same trade taken at the other extreme.
     events: 'window',
