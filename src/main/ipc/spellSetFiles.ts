@@ -158,11 +158,14 @@ function writeDeps(folder: string): SpellSetWriteDeps {
 
 /** One write into the game folder: queued behind the others (macros too), and logged. */
 async function gameWrite(what: string, file: unknown, job: (folder: string) => Promise<SpellSetWriteResult> | null): Promise<SpellSetWriteResult> {
-  const result = await gameWriteSerial(async (): Promise<SpellSetWriteResult> => {
-    const folder = gameFolder()
-    if (folder === null) return { ok: false, reason: 'no-folder' }
-    return (await job(folder)) ?? { ok: false, reason: 'bad-request' }
-  })
+  // Inside the copies queue too: the forced copy must not race an automatic one.
+  const result = await gameWriteSerial(() =>
+    serialBackup(async (): Promise<SpellSetWriteResult> => {
+      const folder = gameFolder()
+      if (folder === null) return { ok: false, reason: 'no-folder' }
+      return (await job(folder)) ?? { ok: false, reason: 'bad-request' }
+    })
+  )
   const shown = typeof file === 'string' ? JSON.stringify(file.slice(0, 80)) : '(not a file name)'
   const copy = result.backup === undefined ? '' : `; copy ${result.backup}`
   if (result.ok) logInfo(`[spell sets] ${what} ${shown} done${copy}`)
