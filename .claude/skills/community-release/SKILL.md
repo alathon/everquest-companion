@@ -43,6 +43,15 @@ ids did not"). Never tidy them.
    (`docs/community/agent/DATA_REFRESH.md`, "The two tradeskill guides"; the `wiki-delta` skill's
    "After" has the three outcomes). A refused pull does not stop the release: it ships the last
    good copy, and the owner is told what was refused.
+4. **The Leveling guide's Developer's route, from the owner's own log** (owner, 2026-11-29: "the
+   developers route needs to be updated when we release to match my "my log" since I am the
+   developer"). Regenerate `src/renderer/src/data/levelingDevRoute.json` with
+   `scripts/community/dev-route.mts` in a work tree off `main_community` (the command, the parity
+   build it needs and the archives to skip are in `docs/community/agent/BRANCH_NOTES.md`, "The
+   developer's route is GENERATED"): the owner's main character's archives oldest first, then its
+   live log, read-only. Never hand-edit rows. Check that the file's `about` span ends today and
+   that its rows match the owner's "My log" for the same character, commit, merge. A failed run does
+   not stop the release: it ships the last file, and the owner is told.
 
 ## 1. Before the tag
 
