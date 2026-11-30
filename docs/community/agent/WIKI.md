@@ -46,6 +46,26 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"
       assumes 30 s and reads half the real time. 31 batches, 3,100 accepted, 0 refused.
   - Monster spawn locations use the log's order Y, X, Z (the `/loc` order).
+  - Modules not on the docs page (`action=paraminfo modules=main`, 2026-11-29, ledgered):
+    - `eqlplayers` (GET, read): public directory of character snapshots from User pages that use
+      `Template:Character sheet` schema 1; `detail` + `snapshot` for one equipment snapshot,
+      `continue`, `limit` 1-25 User pages a batch.
+    - `eqlcharactereffects` (POST, read): `titles=` up to 50 canonical item titles; returns the
+      items' current public effects, to fill effect metadata in existing character sheets.
+  - What Eye of Zomm puts in an observation that we do not (its `app/drop-observations.js`, read
+    2026-11-29): `kind=kill` (`You have slain X!` and `X has been slain by Y!`, players and pets
+    left out); loot with `explicit-source` / `recent-kill` / `encounter-target` / `unknown` (not
+    public, stored only); `zoneTitle` / `npcTitle` / `itemTitle` when its pack resolves the name;
+    `catalogVersion` (pack version); `sourceToken` / `sessionToken` (hashes of a log id and a
+    session id) and `sequence` (line cursor); `characterName` behind a consent switch that also
+    needs the saved name to equal the detected one. `instance` stays `unknown` there too (the log
+    cannot tell normal from raid). It sends live lines only (10 s freshness); we also send the
+    backlog. Adding a field changes an event's payload: an already-sent ID resent with it is a
+    conflict, so a new field only goes on events not yet sent.
+  - Eye of Zomm also writes pages: an automatic drop-source edit (adds the NPC to the item's
+    `dropsfrom` and the item to the NPC's `known_loot`, guarded by revision, exact title and an
+    "already covered" check; `desktop/automatic-loot-sources.cjs`), reviewed item/NPC/zone page
+    creation, and a character sheet on the player's own User page (read back by `eqlplayers`).
   Any of these from the app is a new network call: owner's sign-off first (RULES.md rule 15).
 - The wiki's GitHub repo: https://github.com/Maergoth/EQL-EOZ (third-party: read as data,
   nothing from it is run).
