@@ -44,6 +44,8 @@ export const RATE_MODES: readonly RateMode[] = ['best', 'typical', 'all']
 export type SinceDays = 0 | 90 | 30 | 7
 export const SINCE_CHOICES: readonly SinceDays[] = [0, 90, 30, 7]
 
+/** The least active time a visit's rate stands on, under every "Time in zone" pick ("any" included). */
+export const VISIT_MIN_HOURS = 1 / 60
 /** Typical drops outliers only from this many visits up. */
 export const TYPICAL_MIN_VISITS = 4
 /** The fence: rates outside [Q1 - k IQR, Q3 + k IQR] are outliers. */
@@ -86,7 +88,8 @@ export interface VisitFloor {
  * min rule that contradicts the drop down selection").
  */
 export function visitQualifies(s: Pick<VisitSide, 'amount' | 'hours'>, f: VisitFloor): boolean {
-  if (s.hours <= 0 || s.hours < (f.minHours ?? 0) || s.amount <= 0) return false
+  // "any" still means a minute of play: a rate over seconds is not a rate
+  if (s.hours < Math.max(VISIT_MIN_HOURS, f.minHours ?? 0) || s.amount <= 0) return false
   return f.view !== 'potential' || s.amount >= (f.minDrops ?? 0)
 }
 
@@ -175,8 +178,29 @@ export function visitCells(v: GuideVisits, o: { view: GuideView; kept: boolean }
     for (const [zone, ding, mode, lv, hours, start] of v.levels) addPiece(at(zone, ding), mode, { start, amount: lv, hours })
     return out
   }
+  // A STAY IS WHOLE in Gold and Major Potential (owner, 2026-11-29: "something in the calculation
+  // seems off, there is no way i did 4 in 0 mins"): cut at every ding, the seconds after a ding
+  // with a Reward Chest read as 4 Major in 0 minutes. Each stay's pieces (one per level) are summed
+  // and the stay goes to the column where most of its active time was.
+  const stays = new Map<string, { zone: string; mode: GuideMode; start: number; amount: number; hours: number; byCol: Map<string, number> }>()
   for (const [zone, lvl, mode, hours, coin, kept, motes, start] of v.farm) {
-    addPiece(at(zone, lvl), mode, { start, amount: o.view === 'potential' ? motes : coin + (o.kept ? kept : 0), hours })
+    const k = `${zone}|${mode}|${String(start)}`
+    let st = stays.get(k)
+    if (!st) stays.set(k, (st = { zone, mode, start, amount: 0, hours: 0, byCol: new Map() }))
+    st.amount += o.view === 'potential' ? motes : coin + (o.kept ? kept : 0)
+    st.hours += hours
+    const col = colOf(lvl)
+    st.byCol.set(col, (st.byCol.get(col) ?? 0) + hours)
+  }
+  for (const st of stays.values()) {
+    let col = ''
+    let most = -1
+    for (const [c, h] of st.byCol) {
+      if (h > most) [col, most] = [c, h]
+    }
+    let m = out.get(`${st.zone}|${col}`)
+    if (!m) out.set(`${st.zone}|${col}`, (m = new Map<number, Record<GuideMode, VisitSide>>()))
+    addPiece(m, st.mode, { start: st.start, amount: st.amount, hours: st.hours })
   }
   return out
 }

@@ -276,3 +276,22 @@ test('Since windows the log before any rate: active time, loot and dings before 
   assert.equal(Math.round(log.activeHours * 60), 66)
   assert.deepEqual([...new Set(log.data.visits?.farm.map((r) => r[7]))], [from])
 })
+
+test('Gold and Major Potential count a stay whole: a ding does not cut it into a seconds-long piece (owner, 2026-11-29: "there is no way i did 4 in 0 mins")', () => {
+  const data: GuideData = {
+    ...empty,
+    gold: [['Z', 7, 'S', 1, 0, 0], ['Z', 8, 'S', 0.0005, 0, 0]],
+    motes: [['Z', 7, 2, 'S'], ['Z', 8, 4, 'S']],
+    visits: {
+      levels: [],
+      farm: [
+        ['Z', 7, 'S', 1, 0, 0, 2, 100], // an hour at 7
+        ['Z', 8, 'S', 0.0005, 0, 0, 4, 100] // the same stay, 2 seconds after the ding, a Reward Chest
+      ]
+    }
+  }
+  const t = buildGuide(data, { view: 'potential', pick: 'S', by: 1, kept: true, rateMode: 'best', minHours: 0, minDrops: 0 })
+  const withVisit = t.cells.filter((c) => c.zone === 'Z' && c.note?.mode === 'best')
+  assert.equal(withVisit.length, 1) // the stay sits in one column, the one it mostly was in
+  assert.ok(Math.abs((withVisit[0]?.rate ?? 0) - 6 / 1.0005) < 1e-9) // 6 Major over the whole stay, not 4 in 0 min
+})
