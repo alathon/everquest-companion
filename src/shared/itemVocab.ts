@@ -26,8 +26,12 @@ export const SLOTS: readonly string[] = [...EQUIP_SLOTS, 'CHARM', 'POWER SOURCE'
 /** The window's word -> the wiki's (`Fingers` in eqstr_us.txt 571; the pages write FINGER 218 times, FINGERS 5). */
 export const SLOT_RENAMES: Readonly<Record<string, string>> = { EARS: 'EAR', WRISTS: 'WRIST', FINGERS: 'FINGER', SHOULDER: 'SHOULDERS' }
 export const CLASS_CODES: readonly string[] = CLASS_ABBRS
-/** The client's race codes (eqstr_us.txt 3050-3063), Froglok and Drakkin after them. */
-export const RACE_CODES: readonly string[] = ['HUM', 'BAR', 'ERU', 'ELF', 'HIE', 'DEF', 'HEF', 'DWF', 'TRL', 'OGR', 'HFL', 'GNM', 'IKS', 'VAH', 'FRG', 'DRK']
+/**
+ * The client's race codes (eqstr_us.txt 3050-3063), then Froglok (4044), Drakkin (305) and Half Dark Elf
+ * (16111 `HDE`; race 994 in dbstr_us.txt, on the game's race lists since 2026-11-17). Drakkin stays until
+ * every list the game prints drops it.
+ */
+export const RACE_CODES: readonly string[] = ['HUM', 'BAR', 'ERU', 'ELF', 'HIE', 'DEF', 'HEF', 'DWF', 'TRL', 'OGR', 'HFL', 'GNM', 'IKS', 'VAH', 'FRG', 'DRK', 'HDE']
 /** The class or race line's words besides the codes; `except` is lower case on the pages (716). */
 const LIST_WORDS: Readonly<Record<string, string>> = { ALL: 'ALL', NONE: 'NONE', EXCEPT: 'except' }
 /** The gods as the pages spell them (439 Deity lines). */

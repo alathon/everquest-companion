@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CLASS_CODES, codeWords, deityText, FLAG_WORDS, SIZES, slotWord, snap } from '../src/shared/itemVocab.ts'
+import { CLASS_CODES, codeWords, deityText, FLAG_WORDS, RACE_CODES, SIZES, slotWord, snap } from '../src/shared/itemVocab.ts'
 import { readItemWindow } from '../src/shared/itemWindow.ts'
 
 test('A KNOWN VALUE IS SPELLED THE WIKI WAY; A SLIP WITHIN REACH OF ONE VALUE SNAPS, NOTED; ANYTHING ELSE IS KEPT AND FLAGGED', () => {
@@ -35,6 +35,12 @@ test('CLASS AND RACE: CODES AND ALL/NONE IN CAPS, except IN LOWER CASE; A NEW CO
   const dhe = codeWords(['DHE'], ['HUM'], 'Race')
   assert.equal(dhe.value, 'DHE')
   assert.equal(dhe.notes.length, 1)
+})
+
+test('RACE: HALF DARK ELF (eqstr_us.txt 16111 HDE) IS A KNOWN CODE; DRAKKIN STAYS', () => {
+  assert.deepEqual(codeWords(['ALL', 'EXCEPT', 'HDE', 'DRK'], RACE_CODES, 'Race'), { value: 'ALL except HDE DRK', notes: [] })
+  // one OCR slip from HDE and from no other code snaps to it
+  assert.equal(snap('NDE', RACE_CODES, 'Race').value, 'HDE')
 })
 
 test('DEITY: FULL NAMES IN THE PAGES\' SPELLING; AN UNKNOWN GOD IS FLAGGED', () => {
