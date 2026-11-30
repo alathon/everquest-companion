@@ -15,7 +15,7 @@
 // (owner, 2026-11-28).
 
 import { levelCapNow } from './eraScope'
-import { chosenSides, RATE_MODES, SINCE_CHOICES, visitCells, type Chosen, type GuideVisits, type RateMode, type SinceDays, type VisitNote } from './levelingGuideRate'
+import { chosenSides, pooledSides, RATE_MODES, SINCE_CHOICES, visitCells, type Chosen, type GuideVisits, type RateMode, type SinceDays, type VisitNote } from './levelingGuideRate'
 // visit rows (My log): levelingGuideRate.ts
 export type { FarmVisitRow, GuideVisits, LevelVisitRow } from './levelingGuideRate'
 import { bandRate, betterOf, eitherSide, perLevel, ROUTE_MIN_HOURS, ROUTE_MIN_LEVELS, type PerLevel } from './levelingGuideEither'
@@ -329,7 +329,7 @@ function toCell(e: Acc, o: GuideOptions, chosen?: Chosen): GuideCell {
 function sidesOf(e: Acc, o: GuideOptions, chosen?: Chosen) {
   const solo = chosen ? chosen.S : e.solo
   const group = chosen ? chosen.G : e.group
-  const rateOf = (s: GuideSide | null, p: GuideSide): number | null => (s !== null && passes(p, o) ? s.amount / s.hours : null)
+  const rateOf = (s: GuideSide | null, p: GuideSide): number | null => (s !== null && s.amount > 0 && s.hours > 0 && passes(p, o) ? s.amount / s.hours : null)
   return { solo, group, soloRate: rateOf(solo, e.solo), groupRate: rateOf(group, e.group) }
 }
 
@@ -338,11 +338,15 @@ export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   const columns = guideColumns(o.view, o.by)
   const mode = o.rateMode === 'best' || o.rateMode === 'typical' ? o.rateMode : null
   const colOf = (level: number): string => (o.view === 'levels' ? rangeOf(level, o.by) : farmRange(level, o.by))
-  const visits = mode !== null && data.visits !== undefined ? visitCells(data.visits, o, colOf) : null
+  // every Rate pick reads the same pieces (levelingGuideRate.ts), the minimums their pooled total
+  const visits = data.visits !== undefined ? visitCells(data.visits, o, colOf) : null
   const floor = { view: o.view, minHours: o.minHours ?? MIN_HOURS, minDrops: o.minDrops ?? MIN_DROPS }
-  const cells = [...accumulate(data, o).values()].map((e) =>
-    toCell(e, o, visits === null || mode === null ? undefined : chosenSides(visits.get(`${e.zone}|${e.col}`), mode, floor))
-  )
+  const cells = [...accumulate(data, o).values()].map((e) => {
+    if (visits === null) return toCell(e, o)
+    const m = visits.get(`${e.zone}|${e.col}`)
+    const pool = pooledSides(m)
+    return toCell({ ...e, solo: pool.S ?? side(), group: pool.G ?? side() }, o, mode === null ? pool : chosenSides(m, mode, floor))
+  })
   const ranked = cells.filter((c) => c.ranked)
   const podium = topByColumn(ranked, o.alternates === true ? PODIUM : 1)
   const best = new Map([...podium].flatMap(([col, list]) => (list[0] ? [[col, list[0]] as const] : [])))
