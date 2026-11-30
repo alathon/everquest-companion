@@ -138,12 +138,32 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   - Spells not seen in the spellbook stay in place, marked, never sorted down: "not seen" is not
     proof the spell is missing.
   - No `/outputfile spellbook` how-to: no sample of the file exists and nobody asked.
-- Data oddities P1 found in `spellLines.json` (not fixed, for a later data pass): Cannibalize /
-  Cannibalize II in the CLR/SHM damage table; Form of the Bear and Blessing of Temperance in the HoT
-  table; movement split over two lines (Spirit of Bih`Li apart from Spirit of Wolf / Pack Shrew);
-  two classes' "Direct heal line" with the same name; Promised Renewal, Feedback, Garrison's Mighty
-  Mana Shock, Elnerick's Entombment of Ice and Blast of Cold in no line; Banish Undead ranked the #1
-  DD for CLR/SHM at 50 though it only hits undead.
+- Data oddities P1 found in `spellLines.json`: settled 2026-11-30 (branch `spell-lines-data`,
+  pinned in `tests/spellLinesOddities.test.mts`).
+  - Cannibalize in the damage tables: fixed in `spellMetrics.countsAsFigure`: a `Self` spell's
+    Decrease Hitpoints is the caster's cost (all 16 such lines: Cannibalize I-IV, Mana Conversion,
+    Modulation, the Lich / Dark Pact family). No figures, so out of DD and DoT for every class.
+  - Form of the Bear and Blessing of Temperance as heals: fixed, two rules. A flat 1-a-tick
+    increase is a rider (the client reader's floor; re-files Form of the Bear, Illusion: Troll,
+    Phantom Leather to buff; overturns the spellbook test that pinned Bear Form as `hot`). A flat
+    Increase Hitpoints beside an Increase Max HP of the same number is the buff's fill, not a heal
+    (`maxHpFillLines`: Temperance, Blessing of Temperance, Harnessing of Spirit).
+  - Movement split: not a defect for SHM, DRU, RNG: the Shrew spells are 30% plus Ultravision,
+    a different buff from Spirit of Wolf / Bih`Li. BST's merged line said Shrew replaces SoW: split
+    in the generator (`CORRECTIONS`, `bst-shrew`).
+  - Two "Direct heal line" names: not a defect. 27 line names are shared across classes (same
+    family, each class's own rungs); the Lines tab's class chips tell the two tops apart.
+  - In no line: Blast of Cold (wizard cold nuke line, L1) and Garrison's Mighty Mana Shock (magic
+    nuke line, L18) added by `CORRECTIONS`; damage checked between the neighbours. SHM's
+    McMerin's Feast renamed to the catalog's Cannibalize II. Promised Renewal (delayed 5000 heal),
+    Feedback (the enchanter's only DS) and Elnerick's Entombment of Ice (nuke plus root) left as
+    one-offs: the research files them standalone on purpose.
+  - Banish Undead #1 DD: fixed in `bestSpells`: a target type that names a kind of creature
+    (Undead, Animal, Plant, Summoned, Construct/Elemental, Uber Giants, Uber Dragons) sets
+    `onlyHits`; such rows rank after every general row in either sort direction and say "undead
+    only" on the Leveling tab. The suggested set skips them entirely (default; owner question).
+  - Left: 24 more line members whose names the catalog no longer has (spelling drift such as
+    `Torbas Poison Blast` vs `Torbas' Poison Blast`, rogue poisons, teleports): a separate pass.
 
 ## Status
 

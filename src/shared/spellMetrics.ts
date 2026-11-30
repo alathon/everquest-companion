@@ -93,8 +93,8 @@ import { clampSpellRank, damageAtRank, healAtRank, normalizeSpellRank } from './
 import { applyFocusPct } from './wornFocus'
 // The line reader was this file's until the mana pool joined it; the readers still arrive from
 // here for every importer that ever asked, and the fold below reads hitpoints through it.
-import { parseHpLine, type HpLine } from './spellPoolLine'
-export { parseHpLine, parseManaLine, type HpLine } from './spellPoolLine'
+import { maxHpFillLines, parseHpLine, type HpLine } from './spellPoolLine'
+export { maxHpFillLines, parseHpLine, parseManaLine, type HpLine } from './spellPoolLine'
 
 // ── AND WHERE THE WIKI'S SLOT TABLE IS SIMPLY MISSING A LINE (JOS-396) ─────────────────────────
 //
@@ -627,6 +627,45 @@ function withMana(spell: SpellMetricsInput, client?: ClientHpFacts): SpellMetric
  * see `SpellMetricsInput.tier` for why they differ. Its own function so `spellMetricsAt` stays
  * under the complexity ceiling.
  */
+/**
+ * DOES THIS WIKI LINE COUNT AS DAMAGE OR HEALING? Three lines do not (spell-sets plan, "Data
+ * oddities", 2026-11-30), each a rule read off the spell's own fields and measured on spells.json:
+ *
+ *   * A LIFETAP'S INCREASE: the transfer stated from the caster's end (see `spellMetricsAt`).
+ *   * A SELF-TARGETED DECREASE is the caster paying, not damage dealt: Cannibalize I to IV, Mana
+ *     Conversion, Modulation (HP for mana) and the necromancer Lich / Dark Pact family's per-tick
+ *     cost. All 16 such lines are on `targetType: 'Self'` beneficial spells; no Self spell damages
+ *     anything else.
+ *   * A ONE-POINT REGEN RIDER (an increase of 1 per tick, flat) is not a heal spell: Form of the
+ *     Bear, Illusion: Troll, Phantom Leather, the three that state one. The client reader's
+ *     `MIN_CLIENT_HP_MAGNITUDE` floor, on the healing side of the wiki path only: the flat 1-per-tick
+ *     DECREASES are real (if tiny) DoTs.
+ *
+ * A max-HP buff's fill is the fourth, decided by its neighbour line (`maxHpFillLines`).
+ */
+function countsAsFigure(read: HpLine, targetType: string | undefined): boolean {
+  if (read.direction === 'up') {
+    if (targetType === 'Lifetap') return false
+    return !(read.perTick && read.flat === true && read.amount < MIN_CLIENT_HP_MAGNITUDE)
+  }
+  return targetType !== 'Self'
+}
+
+/** The wiki's hitpoint lines read at `level` that count (`countsAsFigure`, no fill), and whether any was stated. */
+function countedLines(spell: SpellMetricsInput, level: number): { counted: HpLine[]; stated: boolean } {
+  const effects = spell.effects ?? []
+  const fills = maxHpFillLines(effects)
+  const counted: HpLine[] = []
+  let stated = false
+  for (const raw of effects) {
+    const read = parseHpLine(raw, level)
+    if (!read) continue
+    stated = true
+    if (countsAsFigure(read, spell.targetType) && !fills.has(raw)) counted.push(read)
+  }
+  return { counted, stated }
+}
+
 function foldRankOf(spell: SpellMetricsInput): number {
   return spell.tier === undefined ? normalizeSpellRank(spell.rank) : clampSpellRank(spell.tier)
 }
@@ -644,21 +683,20 @@ export function spellMetricsAt(
     focusDamagePct: pctOf(spell.focusDamagePct),
     focusHealPct: pctOf(spell.focusHealPct)
   }
-  const lifetap = spell.targetType === 'Lifetap'
   const durationTicks = ticksOf(spell.durationMs)
   const dmg: Side = { total: 0, overTime: false }
   const heal: Side = { total: 0, overTime: false }
-  let any = false
+  const { counted, stated } = countedLines(spell, level)
   let curved = false
-  for (const raw of spell.effects ?? []) {
-    const read = parseHpLine(raw, level)
-    if (!read) continue
-    if (lifetap && read.direction === 'up') continue
-    any = true
+  for (const read of counted) {
     const line = withClientCurve(read, level, client)
     if (line !== read) curved = true
     foldLine(line.direction === 'down' ? dmg : heal, line, durationTicks, fold)
   }
+  const any = counted.length > 0
+  // A PAGE THAT STATED HITPOINT LINES AND HAD EVERY ONE RULED OUT has no figures: the client's
+  // slots state the same effects and would only count them back in (Cannibalize's own cost).
+  if (stated && !any) return undefined
   if (!any) return client ? clientMetricsAt(spell, level, client, fold) : undefined
   const out = assemble(dmg, heal, spell, durationTicks)
   if (out && curved) out.clientCurve = true
@@ -739,7 +777,8 @@ function clientMetricsAt(
   let unknownFormula = false
   for (const slot of slots) {
     const line = clientLine(slot, level, lifetap)
-    if (!line) continue
+    // A Self spell's decrease is the caster's own cost (`countsAsFigure`), on this path too.
+    if (!line || (line.direction === 'down' && spell.targetType === 'Self')) continue
     if (line.formulaUnknown) unknownFormula = true
     foldLine(line.direction === 'down' ? dmg : heal, line, ticks, fold)
   }

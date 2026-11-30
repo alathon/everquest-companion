@@ -54,6 +54,7 @@ import { isClassAbbr, type ClassAbbr } from '../../shared/classCombo'
 import type { LevelUnlockData, UnlockSkill, UnlockSpell } from '../../shared/levelUnlocks'
 import {
   anyClientCurve,
+  maxHpFillLines,
   parseHpLine,
   parseManaLine,
   resolveSpellMana,
@@ -344,7 +345,12 @@ function writeSpellFacts(
  */
 function writePoolLines(spell: UnlockSpell, effects: readonly string[]): string[] {
   const hpLines = effects.filter((line) => parseHpLine(line, LEVEL_ANY) !== null)
-  if (hpLines.length > 0) spell.hpLines = hpLines
+  // A max-HP buff's fill is not a heal (`maxHpFillLines`), and a re-reader handed only the hitpoint
+  // lines cannot see the Max HP line that says so: it is left off here. The RETURN keeps it, so a
+  // page that stated lines is still not handed the client's slots to count it back in.
+  const fills = maxHpFillLines(effects)
+  const counted = hpLines.filter((line) => !fills.has(line))
+  if (counted.length > 0) spell.hpLines = counted
   const manaLines = effects.filter((line) => parseManaLine(line, LEVEL_ANY)?.perTick === true)
   if (manaLines.length > 0) spell.manaLines = manaLines
   return hpLines

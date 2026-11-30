@@ -289,21 +289,19 @@ test('Form of the Bear: the WIS grant does not move, which is the half nothing d
   assert.deepEqual(spellbookRow(bear, 0).grants, row.grants)
 })
 
-test('Form of the Bear is filed `hot`, and that CONTRADICTS the owner - recorded, not papered over', () => {
-  // The owner (2026-09-10): Bear Form's regen does not scale. The catalog states its regen as
-  // `Increase Hit points by 1 per tick` on a duration spell, which is SPA 100, which is what both
-  // the community model and `classifyUpgrade` call a HoT - and the `hot` rates claim +3% a tier.
-  //
-  // It is structurally indistinguishable from Regeneration (`Increase Hitpoints by 5 per tick`), so
-  // no classifier can separate "a form buff that regens" from "a regen spell" without a rule nobody
-  // has measured. `spellUpgrade.ts` carries the full disagreement and the screenshot that settles
-  // it; this test PINS THE CONFLICT so that resolving it has to come through here.
+test('Form of the Bear is a buff, not a HoT: its 1-a-tick regen is a rider (the owner agreed in 2026-09)', () => {
+  // The owner (2026-09-10): Bear Form's regen does not scale. This test used to pin the conflict:
+  // the catalog's `Increase Hit points by 1 per tick` read as a HoT, same as Regeneration. Resolved
+  // 2026-11-30 by `spellMetrics.countsAsFigure`: a flat 1-a-tick increase is a rider, the floor the
+  // client reader already drew (`MIN_CLIENT_HP_MAGNITUDE`). Measured on spells.json, it re-files
+  // exactly three spells (Form of the Bear, Illusion: Troll, Phantom Leather), all buffs.
   const bear = REAL.find((s) => s.name === 'Form of the Bear')
   assert.ok(bear !== undefined)
-  assert.equal(spellbookRow(bear, 8).category, 'hot')
+  assert.equal(spellbookRow(bear, 8).category, 'buff')
+  assert.equal(bear.metrics, undefined, 'no healing figures')
   const regen = REAL.find((s) => s.name === 'Regeneration')
   assert.ok(regen !== undefined)
-  assert.equal(spellbookRow(regen, 8).category, 'hot', 'the two are filed identically, as they must be')
+  assert.equal(spellbookRow(regen, 8).category, 'hot', 'a real regen spell is still a HoT')
 })
 
 /** One real row against the Leveling tab's reader at one rank: the sides compared, or 0. */

@@ -176,13 +176,17 @@ function suggestBuffs(
   })
 }
 
-/** The ranked tables with every row the Lines tab does not list taken out. */
+/**
+ * The ranked tables with every row the Lines tab does not list taken out, and every row that lands
+ * on one kind of creature only (`BestSpellRow.onlyHits`: Banish Undead, Turning of the Unnatural):
+ * a set to memorize is for whatever you fight, so an undead-only nuke never takes a gem from it.
+ */
 function onlyListed(
   tabs: Readonly<Record<BestSpellTab, BestSpellsTable>>,
   rows: ReadonlyMap<string, LineRefPick>
 ): Record<BestSpellTab, { shown: BestSpellsTable['shown'] }> {
   const keep = (t: BestSpellTab): { shown: BestSpellsTable['shown'] } => ({
-    shown: tabs[t].shown.filter((r) => rows.has(r.name))
+    shown: tabs[t].shown.filter((r) => rows.has(r.name) && r.onlyHits === undefined)
   })
   return { dd: keep('dd'), dot: keep('dot'), aoe: keep('aoe'), heal: keep('heal'), hot: keep('hot') }
 }

@@ -289,6 +289,34 @@ export interface BestSpellRow {
    * card has to be able to say which piece of gear did this.
    */
   focus?: BestSpellFocus[]
+  /**
+   * THE ONE KIND OF CREATURE THIS SPELL CAN LAND ON, in words ("undead"), when its target type
+   * names one (`onlyHitsOf`). Absent for a spell that hits anything. Such a row ranks after every
+   * row that hits anything, whatever the sort (owner's oddity list, 2026-11-29: "Banish Undead
+   * ranked the #1 DD for CLR/SHM at 50 though it only hits undead").
+   */
+  onlyHits?: string
+}
+
+/**
+ * THE TARGET TYPES THAT NAME A KIND OF CREATURE, verbatim as spells.json states them, with the words
+ * a row prints. Measured 2026-11-30: 28 Undead, 15 Animal, 5 Summoned, 5 Construct/Elemental, 3
+ * Plant, 1 each of Uber Giants and Uber Dragons; the Banish / Expel / Exile Undead nukes, Turning of
+ * the Unnatural, Dawncall, Defoliate and the Poison Animal / Summoned rows are the ones with figures.
+ */
+const ONLY_HITS: Readonly<Record<string, string>> = {
+  Undead: 'undead',
+  Animal: 'animals',
+  Plant: 'plants',
+  Summoned: 'summoned',
+  'Construct/Elemental': 'constructs and elementals',
+  'Uber Giants': 'giants',
+  'Uber Dragons': 'dragons'
+}
+
+/** The kind of creature a target type limits a spell to, in words; undefined when it names none. */
+export function onlyHitsOf(targetType: string | undefined): string | undefined {
+  return targetType === undefined ? undefined : ONLY_HITS[targetType]
 }
 
 /** One side of one row's figures, and what lifted it. */
@@ -643,8 +671,15 @@ function buildRow(
     ...(spell.replaces === undefined ? {} : { replaces: spell.replaces }),
     targets,
     hits: spellHitsFor(spell, targets),
-    ...(focus.length > 0 ? { focus } : {})
+    ...(focus.length > 0 ? { focus } : {}),
+    ...withOnlyHits(spell.targetType)
   }
+}
+
+/** The row's `onlyHits` field, spread in only when the target type names a kind of creature. */
+function withOnlyHits(targetType: string | undefined): { onlyHits?: string } {
+  const only = onlyHitsOf(targetType)
+  return only === undefined ? {} : { onlyHits: only }
 }
 
 /**
@@ -667,6 +702,10 @@ interface RowFold {
  * spells with the same dps must not swap places when the level ticks.
  */
 function compareRows(a: BestSpellRow, b: BestSpellRow, sort: BestSpellSort): number {
+  // A spell that lands on one kind of creature ranks after every spell that lands on anything, in
+  // both directions: it is not the answer to "what do I cast at the mob in front of me".
+  const ao = a.onlyHits !== undefined
+  if (ao !== (b.onlyHits !== undefined)) return ao ? 1 : -1
   const av = columnValue(a, sort.column)
   const bv = columnValue(b, sort.column)
   if (av === null || bv === null) {

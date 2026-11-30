@@ -157,6 +157,27 @@ export function parseHpLine(line: string, level: number): HpLine | null {
   return parsePoolLine(HP_HEAD_RE, line, level)
 }
 
+/** `Increase Max HP by 800`: a bigger pool, one flat number. Not a hitpoint line (`HP_HEAD_RE`). */
+const MAX_HP_RE = /^increase\s+max\s+(?:hp|hit\s?points?)\s+by\s+(\d+)\s*$/i
+
+/**
+ * THE HITPOINT LINES THAT ONLY FILL A MAX-HP BUFF'S NEW POOL, verbatim: a flat, one-off `Increase
+ * Hitpoints by N` beside an `Increase Max HP by N` of the same N. The buff tops the new hit points
+ * up as it lands; it is not a heal (spell-sets plan, "Data oddities": Blessing of Temperance in the
+ * heal tables). Measured on spells.json 2026-11-30: Temperance, Blessing of Temperance and the
+ * shaman's Harnessing of Spirit (251 and 251); nothing else has both lines.
+ */
+export function maxHpFillLines(effects: readonly string[]): Set<string> {
+  const pools = new Set(effects.map((e) => MAX_HP_RE.exec(e.trim())?.[1]).filter((n) => n !== undefined).map(Number))
+  const out = new Set<string>()
+  if (pools.size === 0) return out
+  for (const e of effects) {
+    const read = parseHpLine(e, 1)
+    if (read?.direction === 'up' && read.flat === true && !read.perTick && pools.has(read.amount)) out.add(e)
+  }
+  return out
+}
+
 /**
  * Read ONE effect line, or null when it is not a MANA line. The same reader as `parseHpLine` with
  * the mana head, so a mana regen ramp is evaluated at a level by exactly the arithmetic a hitpoint
