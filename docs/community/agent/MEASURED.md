@@ -529,6 +529,36 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   90sec timer". Rank values match the wiki's columns (Warrior 2/4/6, Monk 2/4/6, Shaman 3/6/9,
   Half Elf stat caps and resists +3/+6, Iksar HP regen 2/4 and AC 5/10). Completionist's text
   matches the wiki word for word.
+- **Another player's Special tab and the Completionist "twist"** (2026-11-29, screenshots the owner
+  handed over; `plans/2026-11-29-aa-reincarnation/`: `01-special-all-classes-3of3-completionist.png`,
+  `02-completionist-the-twist-log.png`, `NOTES.md`): all 16 `Class Reincarnation: <class>` lines at
+  3/3 with Timer 90 (so 3 ranks, not the datamined post's guess of 4); `Race Reincarnation:` High
+  Elf, Kerran, Froglok 3/3, no timer; Banestrike 2/4, cost 0 (4 ranks, as the table already had);
+  `Reincarnation: Completionist` 3/3, Timer 90, rank 3: "Ability Activation ID: 26200 - Refresh
+  Time: 0:02:00 - Ability Timer(s): 90 / This ability, when activated, will instantly return you to
+  your bind point.... with a twist. / As a passive effect, this ability increases the damage of your
+  melee by 3%. You can raise your rank in this ability by completing all Class Reincarnations."
+  (rank 1: 1%, the owner's window and `/alt list`). Its activation in chat: `You begin casting
+  Improved Ranger Gate.` / `You hit yourself for 100000000 points of unresistable damage by Improved
+  Ranger Gate.` / `You have been slain by <your own name>!`.
+- **The datamined client files** (r/EQLegends "Datamined Details For Reincarnation", 2026-11-10
+  patch; `plans/2026-11-29-aa-reincarnation/reddit-datamined-reincarnation.md`): each class line's
+  activated ability name, effect, duration and range, and each race's passive wording, match the
+  wiki's Special table (Drakkin blank in both). The client prints "#" for every per-rank value: the
+  server fills them, so rank numbers come only from the game's window or `/alt list`. The app tags
+  each of these facts "client files" (`aaOfficial.ts` `aaFactSources`). UNVERIFIED and kept off the
+  screen (owner, 2026-11-29: "only the facts"): the poster's stat-cap and token-trade lines, the
+  rank-cap guess from string-id spacing, Race 18 / DTM, and the comment claims (character-wide
+  passives, a week's wait, 3 tokens a week, Steadfast Will caps).
+- **The Completionist self-kill in the log** (traced 2026-11-29, engine not changed): the self-hit
+  parses as `damage` You to You, 100,000,000, skill Improved Ranger Gate; routing ignores You-to-You
+  (no DPS, no damage taken, no fight; `tests/dot_on_you.rs` pins the 41-point Envenomed Bolt case),
+  but `deathrecap::note_hit` keeps it as the killing blow. `You have been slain by <self>!` is an
+  ordinary `playerDeath`: deaths count and "Killed by", the death recap and "died xN", the buff wipe,
+  and the built-in "You died" alert all take it. Smallest fix: `classify_death` (world.rs) gets the
+  parser's `character_key` and drops or tags a death whose killer is the character; `note_hit` skips
+  You-to-You hits. The app cannot filter it cheaply: `foldDeaths` has no character name and the
+  alert is a bare event trigger. Whether a `You died.` line follows is not seen.
 - **A free grant is logged up to a second BEFORE its ding** (owner's logs, 2026-11-26): `You have
   gained the ability "Unbound Affliction" at a cost of 0 ability points.` then `Welcome to level 12!`
   in the same second, or the ding one second later (Harm Touch, Unbound Drain). A grant's level is

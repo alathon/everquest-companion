@@ -7,6 +7,9 @@
 // Each entry names its source and date. A changed field carries a mark with a one-sentence tooltip.
 // The facts were read from everquestlegends.com patch notes, the wiki's copy of them and the game's
 // AA window and `/alternateadv list` on 2026-11-25 (docs/community/agent/MEASURED.md); no fetch.
+// 2026-11-29: another player's AA window and chat (screenshots) and a player's datamining of the
+// client files (`client`; docs/community/plans/2026-11-29-aa-reincarnation/). Owner, 2026-11-29:
+// "only the facts": the client files' names, effects and wording, never the post's guesses or comments.
 
 import { AA_TABLE, type AaTableRow } from './aaTable.generated'
 import { aaFold } from './aaLogMatch'
@@ -14,7 +17,8 @@ import { classAbbrForDisplayName } from './spellLevels'
 
 /** Where a correction comes from. `where` is the patch notes' URL, or the game's window in words. */
 export interface AaSource {
-  by: 'notes' | 'game'
+  /** `client`: the game's client files (dbstr_us.txt, spells_us.txt) as a player datamined them. */
+  by: 'notes' | 'game' | 'client'
   date: string
   where: string
 }
@@ -45,6 +49,8 @@ export interface AaCorrection {
   confirms?: true
   /** Words added to a Special row's hotkey cell (its activated ability). */
   hkNote?: string
+  /** What a `confirms` entry backs: the tab tags that field with this source (aaFactSources). */
+  field?: AaField
   /** Not a row: a table header line of the page, what it says and the line it should be. */
   header?: { says: string; should: string; line: string }
 }
@@ -68,6 +74,10 @@ const wikiCopy = (date: string): AaSource => ({ by: 'notes', date, where: 'https
 const GAME: AaSource = { by: 'game', date: '2026-11-25', where: "the game's AA window and /alternateadv list" }
 /** The owner's `/alt list` of 2026-11-29 15:29:39 (docs/community/agent/MEASURED.md). */
 const ALT_LIST_1129: AaSource = { by: 'game', date: '2026-11-29', where: "the game's /alternateadv list" }
+/** Another player's AA window, Special tab, and chat window (screenshots the owner handed over, 2026-11-29). */
+const SHOTS_1129: AaSource = { by: 'game', date: '2026-11-29', where: "another player's AA window and chat (screenshots)" }
+/** The client files as datamined for the 2026-11-10 patch (r/EQLegends, "Datamined Details For Reincarnation"). */
+const CLIENT_1110: AaSource = { by: 'client', date: '2026-11-10', where: 'the client files (dbstr_us.txt, spells_us.txt), datamined on r/EQLegends' }
 
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
@@ -95,6 +105,41 @@ function raceRenames(table: readonly AaTableRow[]): AaCorrection[] {
   })
 }
 
+/** The classes' lines: the client files back the hotkey and the passive's words; the window, 3 ranks. */
+function classSources(table: readonly AaTableRow[]): AaCorrection[] {
+  return table.flatMap((row) => {
+    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
+    if (m === null || classAbbrForDisplayName(m[1]) === undefined) return []
+    const base = { name: row.name, confirms: true as const, tabOnly: true as const }
+    return [
+      { ...base, source: CLIENT_1110, field: 'hk' as const, tip: 'The client files (datamined) name this hotkey and give its effect.' },
+      { ...base, source: CLIENT_1110, field: 'text' as const, tip: "The client files (datamined) give this passive's words; rank values are server side." },
+      { ...base, source: SHOTS_1129, field: 'ranks' as const, tip: "Another player's AA window shows all 16 class lines at 3/3, timer 90." }
+    ]
+  })
+}
+
+/** Race lines seen at 3/3 in another player's window (2026-11-29). */
+const RACES_AT_3 = new Set(['High Elf', 'Kerran', 'Froglok'])
+
+/** The races' lines: the client files back the passive's words (no hotkey); three seen at 3/3. */
+function raceSources(table: readonly AaTableRow[]): AaCorrection[] {
+  const races = table.flatMap((row) => {
+    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
+    return m === null || classAbbrForDisplayName(m[1]) !== undefined ? [] : [m[1]]
+  })
+  return races.flatMap((race) => {
+    const base = { name: `Race Reincarnation: ${race}`, confirms: true as const, tabOnly: true as const }
+    const words: AaCorrection = { ...base, source: CLIENT_1110, field: 'text', tip: "The client files (datamined) give this passive's words; rank values are server side." }
+    const seen: AaCorrection = { ...base, source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows this race line at 3/3, no timer." }
+    return RACES_AT_3.has(race) ? [words, seen] : [words]
+  })
+}
+
+/** Completionist's activated rank 3 as the game prints it: the window's text, then the chat's "twist". */
+const COMPLETIONIST_HK =
+  'Improved Ranger Gate: "will instantly return you to your bind point.... with a twist": you hit yourself for 100,000,000 points of unresistable damage and are slain. Refresh 0:02:00, ability timer 90.'
+
 const specialRace = (race: string): AaTableRow => ({ section: 'special', name: `Race Reincarnation: ${race}`, ranks: 3, cost: '', values: ['?', '?', '?'], text: '' })
 
 // prettier-ignore
@@ -119,7 +164,17 @@ const ENTRIES: readonly AaCorrection[] = [
   { name: 'Race Reincarnation: Drakkin', source: GAME, tip: 'The game lists Race Reincarnation: Drakkin with three ranks; the wiki lacks it.', add: specialRace('Drakkin') },
   // The wiki has this row (as Class Reincarnation, renamed above); the game's text matches it word for word.
   { name: 'Class Reincarnation: Half Dark Elf', source: ALT_LIST_1129, tip: "The game's /alt list (#26148) gives the wiki's description word for word.", confirms: true },
-  { name: 'Race Reincarnation: Race 18', source: GAME, tip: 'The game lists Race 18, a placeholder name, with no description yet.', add: specialRace('Race 18'), gapsOnly: true }
+  { name: 'Race Reincarnation: Race 18', source: GAME, tip: 'The game lists Race 18, a placeholder name, with no description yet.', add: specialRace('Race 18'), gapsOnly: true },
+  ...classSources(AA_TABLE),
+  ...raceSources(AA_TABLE),
+  { name: 'Race Reincarnation: Drakkin', source: CLIENT_1110, field: 'text', tip: 'The client files (datamined) hold no description for Drakkin either.', confirms: true, tabOnly: true },
+  // Completionist: the window's rank 3 (another player's) and the chat lines its activation prints.
+  { name: 'Reincarnation: Completionist', source: SHOTS_1129, tip: "Another player's window and chat: rank 3's Improved Ranger Gate slays you.", hkNote: COMPLETIONIST_HK, onPage: /Ranger Gate/i },
+  { name: 'Reincarnation: Completionist', source: CLIENT_1110, field: 'hk', tip: "The client files (datamined): Improved Ranger Gate's one effect is -100,000,000 HP.", confirms: true, tabOnly: true },
+  { name: 'Reincarnation: Completionist', source: GAME, field: 'text', tip: 'Your AA window and /alt list give rank 1 word for word: melee 1%.', confirms: true, tabOnly: true },
+  { name: 'Reincarnation: Completionist', source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows 3/3, rank 3 at 3% melee damage.", confirms: true, tabOnly: true },
+  { name: 'Banestrike', source: GAME, field: 'ranks', tip: 'Your AA window shows Banestrike at 1/4: four ranks, cost 0.', confirms: true, tabOnly: true },
+  { name: 'Banestrike', source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows Banestrike at 2/4, cost 0.", confirms: true, tabOnly: true }
 ]
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES
@@ -213,4 +268,28 @@ export function aaMarkTip(marks: readonly AaMark[]): string {
   if (marks.length <= 1) return marks[0]?.tip ?? ''
   const dates = marks.map((m) => m.date).sort()
   return `Daybreak's notes from ${dates[0]} to ${dates[dates.length - 1]} changed this, ${String(marks.length)} times.`
+}
+
+/** One fact of a row and what states it: the wiki's page, the game, Daybreak's notes or the client files. */
+export interface AaFactSource {
+  field: AaField
+  by: 'wiki' | AaSource['by']
+  tip: string
+}
+
+const WIKI_TEXT = "The wiki's Alternate Advancement page gives this description and the rank values."
+const WIKI_HK = "The wiki's Alternate Advancement page gives this hotkey's name and effect."
+
+/** What backs a row's description, hotkey and ranks: the wiki's cells (a row it has), then each source that confirms one. */
+export function aaFactSources(row: AaRow, corrections: readonly AaCorrection[] = AA_CORRECTIONS, table: readonly AaTableRow[] = AA_TABLE): AaFactSource[] {
+  const out: AaFactSource[] = []
+  const added = (row.marks ?? []).some((m) => m.field === 'row')
+  const wiki = table.find((r) => r.section === row.section && r.class === row.class && aaFold(r.name) === aaFold(row.name))
+  if (!added && row.text !== '') out.push({ field: 'text', by: 'wiki', tip: WIKI_TEXT })
+  if (wiki?.hk !== undefined) out.push({ field: 'hk', by: 'wiki', tip: WIKI_HK })
+  for (const c of corrections) {
+    if (c.field === undefined || aaFold(c.name) !== aaFold(row.name) || (c.class !== undefined && c.class !== row.class)) continue
+    out.push({ field: c.field, by: c.source.by, tip: c.tip })
+  }
+  return out
 }

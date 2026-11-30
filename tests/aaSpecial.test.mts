@@ -7,7 +7,7 @@ import { withGranted } from '../src/shared/aaGranted'
 import { rankAas, type AaPicks } from '../src/shared/aaRanks'
 import { aaBoard } from '../src/shared/aaBoard'
 import { RULERS_OF_KUNARK, statCapOf } from '../src/shared/reincarnationCap'
-import { aaCapView, aaDefaultRace, aaNextRebirth, aaSpecialLayout } from '../src/shared/aaSpecial'
+import { REINCARNATION_FACTS, aaCapView, aaDefaultRace, aaNextRebirth, aaSpecialLayout } from '../src/shared/aaSpecial'
 import type { ClassAbbr } from '../src/shared/classCombo'
 
 const OWN: ClassAbbr[] = ['WAR', 'SHM', 'MNK']
@@ -59,4 +59,12 @@ test('LAYOUT: only started lines show; the rest fold into class and race groups;
   assert.equal(layout.completionist?.r.key, 'Reincarnation: Completionist')
   assert.equal(aaDefaultRace(layout.races), 'Half Elf')
   assert.equal(aaDefaultRace([]), 'Human')
+})
+
+test('WHAT REINCARNATING DOES: each line names its source, none from the datamined post or its comments', () => {
+  assert.ok(REINCARNATION_FACTS.length > 0)
+  for (const f of REINCARNATION_FACTS) {
+    assert.match(f.source, /Daybreak|game|log/, f.text)
+    assert.doesNotMatch(`${f.text} ${f.source}`, /reddit|datamin|week|soft cap|Void-Touched|character wide/i, f.text)
+  }
 })

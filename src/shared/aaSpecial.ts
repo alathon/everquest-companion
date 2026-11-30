@@ -139,3 +139,21 @@ export function aaDefaultRace(races: readonly { race: string; rank: number }[]):
   for (const r of races) if (r.rank > 0 && r.rank < LINE_TOP && (best === null || r.rank > best.rank)) best = r
   return best?.race ?? 'Human'
 }
+
+/** One line of what reincarnating does, and what states it. */
+export interface AaRebirthFact {
+  text: string
+  source: string
+}
+
+/**
+ * What reincarnating does, for the Special tab: only what Daybreak's notes, the game's window or the
+ * log state (owner, 2026-11-29: "only the facts"). The datamined post's other claims (the stat caps,
+ * token trades, waits, character-wide passives) stay in the docs' evidence file, never here.
+ */
+export const REINCARNATION_FACTS: readonly AaRebirthFact[] = [
+  { text: 'A three-class loadout at max level and a Token of Reincarnation (from any Voidling, outside instances) reset the race and all three classes to level 1.', source: "Daybreak's 2026-11-10 notes" },
+  { text: "Each reincarnation adds a rank to that race's line and to each of the three class lines, 3 ranks a line; the log prints them as cost-0 AA purchases.", source: "Daybreak's 2026-11-10 notes and the log" },
+  { text: 'Rank 3 of a class line adds its activated ability; the lines share ability timer 90, refresh 2 minutes.', source: "the game's AA window" },
+  { text: 'Reincarnation: Completionist ranks up by completing all Class Reincarnations; its rank 3 adds Improved Ranger Gate.', source: "the game's AA window" }
+]
