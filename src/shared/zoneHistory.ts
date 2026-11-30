@@ -428,6 +428,17 @@ export function zoneHistory(args: ZoneHistoryArgs): ZoneHistoryRow[] {
 /** What the ranking is for. */
 export type HistoryGoal = 'levels' | 'aa' | 'coin' | 'motes' | 'fragments' | 'kills'
 
+/** The goal switch's buttons, in order. Fragments sits beside Motes (owner, 2026-11-29: "if we
+ *  have something for motes it should be for fragments also"). */
+export const HISTORY_GOAL_CHOICES: readonly { goal: HistoryGoal; label: string }[] = [
+  { goal: 'levels', label: 'Leveling' },
+  { goal: 'aa', label: 'AA' },
+  { goal: 'coin', label: 'Coin' },
+  { goal: 'motes', label: 'Motes' },
+  { goal: 'fragments', label: 'Fragments' },
+  { goal: 'kills', label: 'Kills' }
+]
+
 /** The rate a goal ranks on, the average or the best stretch; null sorts last. */
 export function goalRate(row: ZoneHistoryRow, goal: HistoryGoal, best = false): number | null {
   if (best) return row.peak[goal]

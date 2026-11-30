@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { LootEvent } from '../src/shared/types'
 import {
+  HISTORY_GOAL_CHOICES,
   HISTORY_SORT_KEYS,
   MIN_ACTIVE_MS,
   levelSpans,
@@ -137,6 +138,21 @@ test('fragments: their own rate per zone, stacks summed, the motes untouched', (
   const all = zoneHistory({ snap: snap(), loot: FRAG_LOOT, level: 25, spread: 10 })
   assert.deepEqual(rankHistory(all, 'fragments').map((r) => r.zone), ['Befallen', 'The Feerrott'])
   assert.ok(HISTORY_SORT_KEYS.includes('fragments'), 'a remembered fragments sort survives the sanitizer')
+})
+
+test('fragments: the Maps goal switch offers Fragments beside Motes, ranking on fragments (owner, 2026-11-29)', () => {
+  assert.deepEqual(HISTORY_GOAL_CHOICES.map((g) => g.label), ['Leveling', 'AA', 'Coin', 'Motes', 'Fragments', 'Kills'])
+  const frag = HISTORY_GOAL_CHOICES.find((g) => g.label === 'Fragments')
+  assert.equal(frag?.goal, 'fragments')
+  for (const g of HISTORY_GOAL_CHOICES) assert.ok(HISTORY_SORT_KEYS.includes(g.goal), `${g.goal} survives the sort sanitizer`)
+  // The Feerrott has more motes per hour (a stack of 4), Befallen more fragments: the goals rank apart
+  const loot: LootEvent[] = [
+    ...LOOT.map((e) => (e.zone === 'The Feerrott' ? { ...e, count: 4 } : e)),
+    { ts: T0 + 30 * MIN, item: 'Fragment of Major Potential', zone: 'Befallen', count: 9 }
+  ].sort((a, b) => a.ts - b.ts)
+  const all = zoneHistory({ snap: snap(), loot, level: 25, spread: 10 })
+  assert.deepEqual(rankHistory(all, 'motes').map((r) => r.zone), ['The Feerrott', 'Befallen'])
+  assert.deepEqual(rankHistory(all, frag?.goal ?? 'motes').map((r) => r.zone), ['Befallen', 'The Feerrott'])
 })
 
 test('fragments: the Leveling zone table gains a Frags/hr column', async () => {
