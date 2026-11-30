@@ -20,6 +20,8 @@ export interface FightTier {
   fights: number
   /** the median damage it took in those fights */
   hp?: number
+  /** the whole fights `hp` is the median of, when a join took it from one side; absent, `fights` */
+  hpFights?: number
   hits?: number
   hitMin?: number
   hitMax?: number
@@ -49,7 +51,9 @@ export function fightFields(row: object): Record<string, string> {
   if (base === undefined || (row as { viaRedirect?: string }).viaRedirect !== undefined) return {}
   const out: Record<string, string> = {}
   const whole = base.fights >= FIGHT_MIN_KILLS
-  if (whole && base.hp !== undefined) out.HP = `~${n(base.hp)} (estimate from ${n(base.fights)} kills)`
+  // The median's own sample: a join keeps one side's median, so the count it names is that side's.
+  const hpFights = base.hpFights ?? base.fights
+  if (hpFights >= FIGHT_MIN_KILLS && base.hp !== undefined) out.HP = `~${n(base.hp)} (estimate from ${n(hpFights)} kills)`
   const { hitMin, hitMax } = base
   if (base.kills >= FIGHT_MIN_KILLS && (base.hits ?? 0) >= FIGHT_MIN_HITS && hitMin !== undefined && hitMax !== undefined) {
     out.damage_per_hit = `${n(hitMin)} - ${n(hitMax)} (estimate from ${n(base.kills)} kills)`
@@ -68,12 +72,18 @@ export function withFightFields(page: string, row: object): string {
   return out
 }
 
+/** `HP ~2300`, and how many fights the median rests on when a join took it from one side. */
+function hpPart(hp: number, t: FightTier): string {
+  const of = t.hpFights === undefined || t.hpFights === t.fights ? '' : ` (median of ${n(t.hpFights)})`
+  return `HP ~${n(hp)}${of}`
+}
+
 /** One line per tier for the row's details, base first: what each tier's fights showed, unmixed. */
 export function fightLines(row: object): string[] {
   return fightOf(row).map((t) => {
     const parts = [
       `${n(t.kills)} kills, ${n(t.fights)} seen whole`,
-      ...(t.hp === undefined ? [] : [`HP ~${n(t.hp)}`]),
+      ...(t.hp === undefined ? [] : [hpPart(t.hp, t)]),
       ...(t.hitMin === undefined || t.hitMax === undefined ? [] : [`hits ${n(t.hitMin)} - ${n(t.hitMax)}`]),
       ...(t.swings === undefined ? [] : [`up to ${n(t.swings)} a round`]),
       ...(t.attacks.length === 0 ? [] : [t.attacks.join(', ')])

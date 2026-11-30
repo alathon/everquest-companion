@@ -55,3 +55,16 @@ test('the details show every tier on its own line, base first', () => {
   ])
   assert.deepEqual(fightLines(giant([])), [])
 })
+
+// Owner, 2026-11-29 ("anything else that's being dumb about averged data from the archive"): a join
+// of two logs (or two characters) keeps one side's median HP, since a median does not add; the wiki
+// line names that side's fights, not the summed count.
+test('a joined median HP names the fights it came from, and waits for ten of them, not for the sum', () => {
+  const joined: FightTier = { ...base, fights: 40, hp: 2301, hpFights: 25 }
+  assert.equal(fightFields(giant([joined])).HP, '~2301 (estimate from 25 kills)')
+  assert.equal(fightFields(giant([joined])).attacks_per_round, 'up to 3 (estimate from 40 kills)', 'the swings are the union’s')
+  // Twelve fights joined, but the median rests on eight: no HP yet, the round may still be written.
+  const thin: FightTier = { ...base, fights: 12, hpFights: 8 }
+  assert.equal(fightFields(giant([thin])).HP, undefined)
+  assert.equal(fightLines(giant([joined]))[0], 'Fights at +0: 642 kills, 40 seen whole · HP ~2301 (median of 25) · hits 4 - 99 · up to 3 a round · bash, cleave, slash')
+})

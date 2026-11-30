@@ -707,6 +707,13 @@ where one exists.
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
+  (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
+  fights, and carries that count as `hpFights`; `gapFight.ts` writes "~HP (estimate from N kills)"
+  with N = `hpFights ?? fights` and waits for ten of those. Swings join as the larger side's. The
+  engine's own count can still overstate past 101 fights (`gaps_fight.rs SAMPLES_KEPT`). Left as
+  is: `seen` per domain joins as the larger side's; the union needs the names, which the fold does
+  not serve, and a sum would count a name met in three logs three times. No screen reads it.
 - 2026-11-20: an item page with no icon id is an Items UPDATE row (`shared/gapIcons.ts`,
   `GapRow.iconUpdate`). Main answers which pages state no `lucy_img_ID` once per session
   (`main/gapItemIcons.ts`, IPC `gaps:iconlessItems`); the renderer keeps only the ones the loot
@@ -1470,6 +1477,12 @@ reasons: `../audits/2026-11-28-eoz-pack-import.md`; how it runs: DATA_REFRESH.md
   keeps the stored durations, because each surface holds its own copy and would wipe the other's.
 - A change re-announces the buffs module, so the table and buff bars move at once. A crowd-control
   hold already running takes a saved choice at once (`Registry::define` calls `after_define`; `buff_timers.rs restat_holds`).
+- Across archives (audit 2026-11-29 #11, left as is on `archive-merge-misc`): `mergeBuffStats.ts`
+  keeps each spell's summary from the NEWEST stretch only, because the snapshot's `stats` holds a
+  median and quartiles, not samples, and those do not add. Adding the `n`s beside one side's
+  median would make the count lie about its sample, the fault fixed for the Gaps HP line. A true
+  totals join needs the engine to serve a duration histogram (counts per bin) per spell; then the
+  merge adds bins and reads the median off the sum (size M, an engine change).
 
 ## Open items with no feature area yet
 
