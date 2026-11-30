@@ -1,5 +1,5 @@
-// The read-only tail read of the game log (src/main/feedback/slice.ts): `lineTs` and `readTail`,
-// the two functions the factions evidence reader uses. (The feedback log slice this file also
+// The read-only tail read of the game log (src/main/feedback/slice.ts): `lineTs`, `readTail` and
+// `readLinesBefore`, the functions the factions evidence reader uses. (The feedback log slice this file also
 // covered is removed with the feedback feature.)
 //
 // EVERY FIXTURE HERE IS SYNTHESIZED INTO A TEMP DIR. The real game log is never read, never
@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, statSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { lineTs, readTail } from '../src/main/feedback/slice'
+import { lineTs, readLinesBefore, readTail } from '../src/main/feedback/slice'
 
 // ---- synthetic-log helpers ---------------------------------------------------------------
 
@@ -128,6 +128,50 @@ test('THE GAME LOG IS OPENED READ-ONLY AND IS NEVER WRITTEN TO', async () => {
     assert.ok(before.equals(after), 'the log bytes must be untouched')
     assert.equal(afterStat.size, beforeStat.size)
     assert.equal(afterStat.mtimeMs, beforeStat.mtimeMs, 'a write would move mtime')
+  } finally {
+    cleanup(fx)
+  }
+})
+
+// ---- what lies before a tail (factions evidence, archive audit 2026-11-29) -------------------
+
+test('readLinesBefore starts near the instant, not at byte 0, and ends with the line the tail dropped, multi-byte text whole', async () => {
+  const filler = 'You slash a gnoll for 137 points of damage. Fillerfillerfillerfiller. Ærøskøbing'
+  const lines: string[] = []
+  for (let i = 0; i < 40_000; i++) lines.push(at(ANCHOR + i * 1000, `${filler} ${String(i)}`))
+  const fx = writeLog(lines)
+  try {
+    const before = readFileSync(fx.path)
+    const tail = await readTail(fx.path, 64 * 1024)
+    assert.ok(tail?.truncated)
+    const got: string[] = []
+    const r = await readLinesBefore(fx.path, { sinceTs: ANCHOR + 30_000 * 1000, end: tail.start, cap: 1024 * 1024 * 1024 }, (l) => got.push(l))
+    assert.equal(r.fromStart, false, 'the bisection skipped the head of the log')
+    assert.equal(r.reached, true)
+    assert.ok(lineTs(got[0]) <= ANCHOR + 30_000 * 1000, 'it starts at or before the instant')
+    // Together with the tail (its first fragment dropped) every line is read once, in order.
+    const tailLines = tail.text.split('\n').slice(1, -1)
+    const joined = [...got, ...tailLines]
+    const first = lines.indexOf(got[0])
+    assert.ok(first > 0)
+    assert.deepEqual(joined, lines.slice(first))
+    assert.ok(before.equals(readFileSync(fx.path)), 'read-only')
+  } finally {
+    cleanup(fx)
+  }
+})
+
+test('readLinesBefore past its cap starts the cap before the tail and says it did not reach', async () => {
+  const lines: string[] = []
+  for (let i = 0; i < 20_000; i++) lines.push(at(ANCHOR + i * 1000, `You slash a gnoll for 137 points of damage. ${String(i)}`))
+  const fx = writeLog(lines)
+  try {
+    const tail = await readTail(fx.path, 64 * 1024)
+    assert.ok(tail)
+    const got: string[] = []
+    const r = await readLinesBefore(fx.path, { sinceTs: ANCHOR, end: tail.start, cap: 128 * 1024 }, (l) => got.push(l))
+    assert.deepEqual(r, { fromStart: false, reached: false })
+    assert.ok(got.length > 0 && lineTs(got[0]) > ANCHOR)
   } finally {
     cleanup(fx)
   }

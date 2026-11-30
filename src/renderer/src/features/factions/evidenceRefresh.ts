@@ -1,7 +1,8 @@
 // factions/evidenceRefresh.ts — when the open tab re-asks main for the log's faction evidence.
 //
-// Each ask reads up to a 32 MB log tail (main/factionsEvidence.ts), so the live signals the tab
-// listens to (the engine's activity ping, the window regaining focus) are coalesced here: a burst
+// Each ask reads a 32 MB log tail, and the log back to the dump when the dump is older
+// (main/factionsEvidence.ts), so the live signals the tab listens to (the engine's activity ping,
+// the window regaining focus) are coalesced here: a burst
 // of them becomes ONE trailing ask once the log has been quiet for `quietMs`. A log that never goes
 // quiet (a long fight, a busy channel) still gets an ask every `maxWaitMs`, so a quest hand-in in
 // the middle of it shows up without a tab revisit. PURE of React and IPC, node-testable.
