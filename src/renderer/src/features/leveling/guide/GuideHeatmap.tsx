@@ -16,7 +16,7 @@ import {
   type GuideView
 } from '@shared/levelingGuide'
 import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE } from './guideColors'
-import GuideZoneHead, { ZONE_SX } from './GuideZoneHead'
+import GuideZoneHead, { CELL_GAP, ZONE_SX } from './GuideZoneHead'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
 /** The at-cap column reads "At 50", "At 55" from Rulers of Kunark: the cap follows the date. */
@@ -122,10 +122,10 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
   return (
     <Stack spacing={0.75}>
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-        <Table size="small" sx={{ borderCollapse: 'separate', borderSpacing: '2px' }} data-testid="guide-heatmap">
+        <Table size="small" sx={{ borderCollapse: 'separate', borderSpacing: `${String(CELL_GAP)}px` }} data-testid="guide-heatmap">
           <TableHead>
             <TableRow>
-              <TableCell sx={{ ...ZONE_SX, color: 'text.disabled', fontSize: 11, textTransform: 'uppercase' }}>Zone</TableCell>
+              <TableCell sx={{ ...ZONE_SX, zIndex: 6, color: 'text.disabled', fontSize: 11, textTransform: 'uppercase' }}>Zone</TableCell>
               {table.columns.map((col) => (
                 <TableCell key={col} sx={{ border: 0, px: 0.5, textAlign: 'center', whiteSpace: 'nowrap' }}>
                   <ButtonBase
