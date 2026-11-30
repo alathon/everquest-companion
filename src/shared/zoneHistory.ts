@@ -21,6 +21,7 @@
 import type { ZoneShort } from './maps'
 import type { ProgressionSnap } from './progressionTypes'
 import { rangeStats } from './progressionStats'
+import { firstLootAt } from './lootRates'
 import type { LootEvent } from './types'
 import { isFragment, isMote } from './xpOverlay'
 import { zoneIdKey } from './zoneScope'
@@ -163,18 +164,6 @@ function firstAtOrAfter(arr: readonly number[], v: number): number {
   while (lo < hi) {
     const mid = (lo + hi) >> 1
     if (arr[mid] < v) lo = mid + 1
-    else hi = mid
-  }
-  return lo
-}
-
-/** First loot event at or after `t`; the history is oldest first. */
-function firstLootAt(loot: readonly LootEvent[], t: number): number {
-  let lo = 0
-  let hi = loot.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (loot[mid].ts < t) lo = mid + 1
     else hi = mid
   }
   return lo

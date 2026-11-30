@@ -39,7 +39,7 @@ import assert from 'node:assert/strict'
 import type { LootEvent } from '../src/shared/types'
 import { rangeStats, type ZoneRangeRow } from '../src/shared/progressionStats'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
-import { itemZoneRows, windowItemRows, windowLootRates } from '../src/shared/lootRates'
+import { firstLootAt, itemZoneRows, windowItemRows, windowLootRates, windowLootTotals } from '../src/shared/lootRates'
 // The ledger's OWN cut of the same rows — pinned against this file's window membership below, so
 // the caption's count and the caption's rate can never describe two different stretches.
 import { inSlice, resolveSlice } from '../src/shared/timeslice'
@@ -481,4 +481,28 @@ test('windowLootRates: `events` equals what timeslice.inSlice admits, row for ro
     })
     assert.equal(r.events, byLedger.length, `the ${id} slice admits the same rows to both`)
   }
+})
+
+/**
+ * THE WALK STARTS AT A LOWER BOUND ON `t0` (quick review 2026-11-12): the history is oldest first,
+ * so a window over its tail skips the rows before it. Rows sharing the `t0` instant (one corpse,
+ * several lines in one second) are all inside: the bound is the FIRST row at or after `t0`.
+ */
+test('window walks start at the first row at or after t0, and every row on the t0 instant counts', () => {
+  const events = [
+    loot(T0 - 2 * MIN, 'Ruby', 'Befallen'),
+    loot(T0 - 1, 'Ruby', 'Befallen'),
+    loot(T0, 'Ruby', 'Befallen'),
+    loot(T0, 'Bone Chips', 'Befallen', 2),
+    loot(T0, 'Ruby', 'Befallen'),
+    loot(T0 + 10 * MIN, 'Ruby', 'Befallen')
+  ]
+  assert.equal(firstLootAt(events, T0), 2)
+  assert.equal(firstLootAt(events, T0 - HOUR), 0)
+  assert.equal(firstLootAt(events, T0 + HOUR), events.length)
+  assert.equal(firstLootAt([], T0), 0)
+  assert.deepEqual(windowLootTotals({ events, t0: T0, t1: T0 + HOUR }), { drops: 5, events: 4 })
+  const rows = windowItemRows({ events, t0: T0, t1: T0 + HOUR, spans: FULL_HOUR })
+  assert.deepEqual(rows.map((r) => [r.item, r.drops]), [['Ruby', 3], ['Bone Chips', 2]])
+  assert.deepEqual(windowLootTotals({ events, t0: T0 + HOUR, t1: T0 + 2 * HOUR }), { drops: 0, events: 0 })
 })

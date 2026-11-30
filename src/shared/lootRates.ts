@@ -110,6 +110,22 @@ function inWindow(e: LootEvent, t0: number, t1: number, zk: ZoneFilter): boolean
   return zoneAdmits(e.zone ?? UNKNOWN_ZONE, zk.zoneKey, zk.zoneExactKey)
 }
 
+/**
+ * First loot event at or after `t`. The history is oldest first (the `loot` module's fold order), so
+ * a window that is the ledger's tail starts its walk here instead of at row 0 (quick review
+ * 2026-11-12). `zoneHistory.ts` reads the same bound.
+ */
+export function firstLootAt(loot: readonly LootEvent[], t: number): number {
+  let lo = 0
+  let hi = loot.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (loot[mid].ts < t) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
 /** The zone half of a slice, as every window derivation here reads it (JOS-130 / JOS-291). */
 interface ZoneFilter {
   zoneKey?: string | null
@@ -282,7 +298,8 @@ export function windowItemRows(args: WindowItemArgs): WindowItemRow[] {
   const { events, t0, t1, spans } = args
   const wall = wallMs(spans)
   const rows = new Map<string, WindowItemRow>()
-  for (const e of events) {
+  for (let i = firstLootAt(events, t0); i < events.length; i++) {
+    const e = events[i]
     if (!inWindow(e, t0, t1, args)) continue
     const key = e.item.toLowerCase()
     let row = rows.get(key)
@@ -392,7 +409,8 @@ export function windowLootTotals(args: Omit<WindowRatesArgs, 'spans'>): WindowLo
   const { events, t0, t1 } = args
   let drops = 0
   let lines = 0
-  for (const e of events) {
+  for (let i = firstLootAt(events, t0); i < events.length; i++) {
+    const e = events[i]
     if (!inWindow(e, t0, t1, args)) continue
     drops += dropsOf(e)
     lines += 1
