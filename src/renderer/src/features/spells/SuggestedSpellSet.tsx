@@ -1,0 +1,255 @@
+// spells/SuggestedSpellSet.tsx - A SUGGESTED SET TO MEMORIZE BY HAND (fork #13, P1).
+//
+// The owner (2026-11-29): "he wants to be able to say 'givve me the best Reincarnate buff set' or
+// something and it give me the best for his level", "and also he wants it to recommend so he can
+// manually pick it". On the Lines tab, for its classes and level: pick Buffs, Heals or Damage and
+// the best spells for the gems a set holds are listed, best first, with a Copy as text. A saved
+// set can be compared against the Lines tab: its gems that are older rungs are named with the
+// newer one. READ ONLY: nothing is written to the game.
+//
+// NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `compareSavedSet` and
+// `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
+
+import { type JSX, useEffect, useMemo, useState } from 'react'
+import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import type { CharacterSnap } from '@shared/characterTypes'
+import type { ClassAbbr } from '@shared/classCombo'
+import type { LevelUnlockData } from '@shared/levelUnlocks'
+import type { SpellSetFiles } from '@shared/spellSetsFile'
+import {
+  SUGGEST_KINDS,
+  compareSavedSet,
+  knownSpells,
+  savedSetChoices,
+  suggestSpellSet,
+  suggestStackNames,
+  suggestedSetText,
+  type SuggestKind,
+  type SuggestedGem,
+  type SuggestedSet
+} from '@shared/spellSetSuggest'
+import { useModule } from '../../lib/useModule'
+import { SpellTooltip } from '../../lib/SpellCard'
+import { TINY_CHIP } from './LoadoutRows'
+import SpellIcon from './SpellIcon'
+import { useLoadoutViews } from './useLoadoutViews'
+import { useSpellSets } from '../leveling/useSpellSets'
+import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
+
+interface SuggestProps {
+  data: LevelUnlockData
+  classes: readonly ClassAbbr[]
+  level: number
+  cap: number
+}
+
+/** One gem: its number, icon, name, level, why it is here, and its line. */
+function GemRow({ g, n }: { g: SuggestedGem; n: number }): JSX.Element {
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      data-testid="spell-suggest-gem"
+      data-spell={g.name}
+      sx={{ alignItems: 'center', flexWrap: 'wrap', py: 0.25 }}
+    >
+      <Typography variant="body2" sx={{ color: 'text.secondary', width: 22, textAlign: 'right' }}>
+        {`${String(n)}.`}
+      </Typography>
+      <SpellIcon iconId={g.iconId} />
+      <SpellTooltip name={g.name} placement="right">
+        <Typography variant="body1" sx={{ fontWeight: 600, minWidth: 190 }}>
+          {g.name}
+        </Typography>
+      </SpellTooltip>
+      <Chip size="small" variant="outlined" label={`L${String(g.level)}`} sx={TINY_CHIP} />
+      {g.seen === false && (
+        <Chip
+          size="small"
+          color="warning"
+          variant="outlined"
+          label="not seen in your spellbook"
+          data-testid="spell-suggest-unseen"
+          title="The app reads no spellbook. It has not seen this spell memorized, cast or in one of your saved sets, so check your book before you plan on it."
+          sx={TINY_CHIP}
+        />
+      )}
+      <Typography variant="caption" sx={{ color: 'info.main' }}>
+        {g.why}
+      </Typography>
+      {g.line !== undefined && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          {g.line}
+        </Typography>
+      )}
+    </Stack>
+  )
+}
+
+/** Pick a saved set, and see which of its gems a newer rung replaces at this level. */
+function CompareSaved({
+  classes,
+  level,
+  cap,
+  data,
+  reply,
+  me
+}: SuggestProps & { reply: SpellSetFiles | null; me?: string }): JSX.Element | null {
+  const [key, setKey] = useState('')
+  const choices = useMemo(() => savedSetChoices(reply, me), [reply, me])
+  const picked = choices.find((c) => c.key === key)
+  const result = useMemo(
+    () => (picked === undefined ? null : compareSavedSet(picked.spells, data.spells, { classes, level, cap })),
+    [picked, data.spells, classes, level, cap]
+  )
+  if (choices.length === 0) return null
+  return (
+    <Box sx={{ mt: 1 }} data-testid="spell-suggest-compare">
+      <TextField
+        select
+        size="small"
+        label="Compare a saved set"
+        value={key}
+        onChange={(e) => setKey(e.target.value)}
+        sx={{ minWidth: 320 }}
+        slotProps={{ htmlInput: { 'data-testid': 'spell-suggest-compare-set' } }}
+      >
+        {choices.map((c) => (
+          <MenuItem key={c.key} value={c.key}>
+            {c.label}
+          </MenuItem>
+        ))}
+      </TextField>
+      {result !== null && (
+        <Alert severity={result.older.length === 0 ? 'success' : 'info'} sx={{ mt: 1 }} data-testid="spell-suggest-compare-result">
+          {result.older.length === 0 ? (
+            <Typography variant="body2">No gem in this set has a newer rung you can memorize at level {String(level)}.</Typography>
+          ) : (
+            <>
+              <Typography variant="body2">
+                {`${String(result.older.length)} gem${result.older.length === 1 ? ' is an older rung' : 's are older rungs'} at level ${String(level)}:`}
+              </Typography>
+              {result.older.map((o) => (
+                <Typography key={o.have} variant="body2" data-testid="spell-suggest-older">
+                  {`${o.have} -> ${o.newest} (L${String(o.newestLevel)})`}
+                </Typography>
+              ))}
+            </>
+          )}
+        </Alert>
+      )}
+    </Box>
+  )
+}
+
+/** The suggested list for one kind, with its Copy as text. */
+function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: readonly ClassAbbr[]; level: number }): JSX.Element {
+  if (set.gems.length === 0) {
+    return (
+      <Alert severity="info" data-testid="spell-suggest-empty">
+        No {set.label.toLowerCase()} spell for these classes at this level that the app can rank.
+      </Alert>
+    )
+  }
+  return (
+    <Box data-testid="spell-suggest-list" data-kind={set.kind}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {`${String(set.gems.length)} of ${String(set.gemCount)} gems, best first${set.more > 0 ? `; ${String(set.more)} more did not fit` : ''}${(set.unseen ?? 0) > 0 ? `; ${String(set.unseen)} not seen in your spellbook` : ''}.`}
+        </Typography>
+        <Button
+          size="small"
+          data-testid="spell-suggest-copy"
+          onClick={() => void navigator.clipboard.writeText(suggestedSetText(set, classes, level))}
+        >
+          Copy as text
+        </Button>
+      </Stack>
+      {set.gems.map((g, i) => (
+        <GemRow key={g.name} g={g} n={i + 1} />
+      ))}
+    </Box>
+  )
+}
+
+const BLURB: Record<SuggestKind, string> = {
+  buff: "The Loadout tab's buff set at this level: the buffs worth the most that can all stand at once, best first. Pet buffs are left out.",
+  heal: "The Leveling tab's ranking, spent one table at a time: the best direct heal and the best heal over time before any second pick.",
+  damage: "The Leveling tab's ranking, spent one table at a time: the best nuke, damage over time and area spell before any second pick."
+}
+
+/** The game folder's saved sets, read once when the section opens (read only). */
+function useSavedSetFiles(): SpellSetFiles | null {
+  const [reply, setReply] = useState<SpellSetFiles | null>(null)
+  useEffect(() => {
+    let live = true
+    void window.eq.spellSetFiles().then((r) => {
+      if (live) setReply(r)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+  return reply
+}
+
+/** The chips and, once one is picked, its list and the compare. */
+export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
+  const { data, classes, level, cap } = props
+  const [kind, setKind] = useState<SuggestKind | null>(null)
+  const reply = useSavedSetFiles()
+  const me = useModule<CharacterSnap>('character')?.character?.name
+  const logSets = useSpellSets()
+  const ranks = useObservedSpellRanks()
+  // What the log and your own saved sets show you have: a gem with no such evidence is flagged.
+  const known = useMemo(
+    () =>
+      knownSpells({
+        log: logSets,
+        ranks,
+        files: reply,
+        me
+      }),
+    [logSets, ranks, reply, me]
+  )
+  const names = useMemo(
+    () => (kind === 'buff' ? suggestStackNames(data.spells, classes, level) : []),
+    [kind, data.spells, classes, level]
+  )
+  const views = useLoadoutViews(names)
+  const set = useMemo(
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known })),
+    [data, classes, level, kind, views, cap, known]
+  )
+  return (
+    <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          Suggested set
+        </Typography>
+        {SUGGEST_KINDS.map((k) => (
+          <Chip
+            key={k.kind}
+            size="small"
+            label={k.label}
+            data-testid={`spell-suggest-${k.kind}`}
+            color={kind === k.kind ? 'primary' : 'default'}
+            variant={kind === k.kind ? 'filled' : 'outlined'}
+            onClick={() => setKind(kind === k.kind ? null : k.kind)}
+          />
+        ))}
+      </Stack>
+      {set !== null && (
+        <>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
+            {BLURB[set.kind]} Only spells this list shows are picked, so nothing one of your classes
+            has outgrown. Memorize them in game by hand; the app changes nothing there.
+          </Typography>
+          <SuggestedList set={set} classes={classes} level={level} />
+          <CompareSaved {...props} reply={reply} me={me} />
+        </>
+      )}
+    </Box>
+  )
+}

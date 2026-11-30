@@ -75,6 +75,26 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
+  - Built 2026-11-29 (branch `spell-set-suggest`), not yet seen on screen. Owner's reading of the
+    ask: "he wants to be able to say 'givve me the best Reincarnate buff set' or something and it
+    give me the best for his level", "and also he wants it to recommend so he can manually pick
+    it". Read only: nothing is written to the game.
+  - Spells > Lines, above the list: "Suggested set" chips Buffs, Heals, Damage, for the tab's
+    classes and level. Up to 14 gems (`SPELL_SET_GEMS`; the owner's level-50 character has 14),
+    best first, each with its level, line and why ("STR +67", "DD #1"); "N more did not fit";
+    Copy as text. `src/shared/spellSetSuggest.ts`, tests `tests/spellSetSuggest.test.mts`.
+  - Ranking reused, not new: Buffs = the Loadout tab's stacking solver (`loadoutCandidates` +
+    `buildLoadout`, the player's spell file for exact verdicts, pet buffs left out); Heals and
+    Damage = the Leveling tab's `bestSpellsAt` spent by `combatSet` breadth first (best of each
+    table before any second pick). Only spells the Lines tab lists are offered, so an outgrown rung
+    is never suggested (classes merge). Observed spell ranks are not applied (base rank).
+  - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
+    (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
+    when the log never saw it memorized, in a set or cast, and the character's own saved sets do
+    not hold it. Marked only, never dropped or reordered. Nothing known: nothing flagged.
+  - Compare: pick a saved set (every character file, yours first); its gems that a newer listed
+    rung of their ladder replaces at the level are named ("Healing -> Greater Healing (L20)"),
+    walking `replaces` forward, names case folded.
 - **P2, write sets back:** waits on an owner ruling and the in-game tests below, like the macro
   editor's P2. The macro editor's rules carry over as written: refuse while the game runs, back up
   before the first write (original and last copies), show the diff, one-click restore. A write
@@ -116,3 +136,5 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 - 2026-11-29: measured; P0 Lines tab and the Saved spell sets pane built on branch
   `spell-lines-ref`, not yet seen on screen.
+- 2026-11-29: P1 built on branch `spell-set-suggest` (suggested Buffs / Heals / Damage set on the
+  Lines tab, spellbook marks, saved set compare), not yet seen on screen.
