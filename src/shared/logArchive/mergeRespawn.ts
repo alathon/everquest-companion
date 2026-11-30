@@ -252,8 +252,13 @@ type Learned = LearnedEvidence
 
 /** The engine's own cap on gaps per mob. */
 const LEARNED_GAPS = 50
-/** The engine's own cap on mobs (`MAX_LEARNED_STORE`), so the join does not grow with every archive. */
-const LEARNED_MOBS = 1_000
+// NO CAP ON MOBS IN THE JOIN (owner, 2026-11-29: "anything else that's being dumb about averged
+// data from the archive"). The engine's `MAX_LEARNED_STORE` of 1,000 is ONE log's store, for the
+// live fold's memory; applied to the union of every log it dropped the mobs met only in the oldest
+// logs (owner: 1,468 learned, 468 cut), so their gaps no longer reached the Gaps tab or the wiki
+// Update rows. Each segment already holds at most 1,000 mobs of 50 gaps, so the union grows by at
+// most one store per archive (measured 2026-11-29: the owner's three archives join to 1,399 mobs,
+// 0.31 MB of JSON; the live log brings it to 1,468).
 
 /** The field's entries as the Gaps tab reads them (malformed ones dropped); null when it has none. */
 function learnedOf(snap: RespawnSnap): Learned[] | null {
@@ -265,7 +270,7 @@ function learnedOf(snap: RespawnSnap): Learned[] | null {
  * first), capped as the engine caps them. What the newer side filed under zone '' (before its first
  * zone line) is the zone the older side ended in, as for the rows. Null when neither side has any.
  * Newest learned first, as the engine publishes: the newer side's mobs in its order, then the ones
- * only the older side has in its order; the 1,000 newest are kept.
+ * only the older side has in its order; every mob is kept (a union, not the engine's per-log cap).
  */
 function mergeLearned(older: Learned[] | null, newer: Learned[] | null, olderZone: string): Learned[] | null {
   if (older === null && newer === null) return null
@@ -281,7 +286,7 @@ function mergeLearned(older: Learned[] | null, newer: Learned[] | null, olderZon
     const prev = out.get(l.id)
     out.set(l.id, prev === undefined ? l : { ...prev, gapsMs: [...prev.gapsMs, ...l.gapsMs].slice(0, LEARNED_GAPS) })
   }
-  return [...out.values()].slice(0, LEARNED_MOBS)
+  return [...out.values()]
 }
 
 /** What a mob's page says of its respawn today, by key: `data/respawns.json`, the file the engine embeds. */

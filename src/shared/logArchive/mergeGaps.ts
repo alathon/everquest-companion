@@ -229,6 +229,8 @@ interface FightTier {
   kills: number
   fights: number
   hp?: number
+  /** the whole fights `hp` is the median of, once a join took it from one side; absent, `fights` */
+  hpFights?: number
   hits?: number
   hitMin?: number
   hitMax?: number
@@ -236,29 +238,37 @@ interface FightTier {
   swings?: number
 }
 
+/** How many whole fights a tier's median HP was read from: none without one. */
+const hpSample = (t: FightTier): number => (t.hp === undefined ? -1 : (t.hpFights ?? t.fights))
+
 const pick = (f: (a: number, b: number) => number, a: number | undefined, b: number | undefined): number | undefined =>
   a === undefined ? b : b === undefined ? a : f(a, b)
 
 /**
- * Two characters' fights at one tier: kills, fights and hits added, the hit range widened, the verbs
- * joined; the median HP and the swings from the side that saw more whole fights (a median does not
- * add). The owner's "All characters" view, 2026-10-23.
+ * Two logs' or two characters' fights at one tier: kills, fights and hits added, the hit range
+ * widened, the verbs joined. The median HP from the side whose median rests on more whole fights (a
+ * median does not add, and the fold keeps no samples), with that side's count as `hpFights`, so the
+ * wiki line "~HP (estimate from N kills)" names the fights the median came from, not the sum (owner,
+ * 2026-11-29: "anything else that's being dumb about averged data from the archive"). The swings are
+ * the larger side's: each is the most swings two fights or more showed, which the union showed too.
+ * The owner's "All characters" view, 2026-10-23; the archive join, the same.
  */
 function joinFight(a: FightTier, b: FightTier): FightTier {
-  const more = b.fights > a.fights ? b : a
+  const hpSide = hpSample(b) > hpSample(a) ? b : a
   const hits = pick((x, y) => x + y, a.hits, b.hits)
   const hitMin = pick(Math.min, a.hitMin, b.hitMin)
   const hitMax = pick(Math.max, a.hitMax, b.hitMax)
+  const swings = pick(Math.max, a.swings, b.swings)
   return {
     tier: a.tier,
     kills: a.kills + b.kills,
     fights: a.fights + b.fights,
-    ...(more.hp === undefined ? {} : { hp: more.hp }),
+    ...(hpSide.hp === undefined ? {} : { hp: hpSide.hp, hpFights: hpSample(hpSide) }),
     ...(hits === undefined ? {} : { hits }),
     ...(hitMin === undefined ? {} : { hitMin }),
     ...(hitMax === undefined ? {} : { hitMax }),
     attacks: [...new Set([...a.attacks, ...b.attacks])].sort(),
-    ...(more.swings === undefined ? {} : { swings: more.swings })
+    ...(swings === undefined ? {} : { swings })
   }
 }
 

@@ -51,6 +51,7 @@ measured fact, an owner ruling), add it to the right file below on a work branch
 | [../audits/2026-11-12-quick-review.md](../audits/2026-11-12-quick-review.md) | Before picking small fixes: a one-hour review's five fixes with timings, and ten open findings ranked. |
 | [VOICE_PACK.md](VOICE_PACK.md) | Before touching the natural voice's downloads, bumping onnxruntime-node or phonemizer, or creating a `voice-*` release: what the voice runtime pack and the Kokoro mirror hold, the never-latest rule, how to rebuild, check and publish them, how the app behaves without the pack. |
 | [../audits/2026-11-27-deployment-size.md](../audits/2026-11-27-deployment-size.md) | Before a dependency update or any work on installer or install size: the 2026-11-27 security updates (what was taken, left out and why), the measured size of each part of the build, and the ways to shrink it with their measured savings. |
+| [../audits/2026-11-29-archive-data.md](../audits/2026-11-29-archive-data.md) | Before changing an archive merge (`shared/logArchive/merge*.ts`) or anything that reads merged history: the 2026-11-29 audit of caps, averages, live-only reads and seams (12 findings with file:line, measured on the owner's archives), which are fixed and where, and the two left with the reason. |
 
 Notes, plans, audits, requirements and ledgers written before 2026-10-26 name the branches of the
 time (`catch_all`, `local-data-refresh`, `gaps-tab` ...). Those branches are retired and their work

@@ -391,10 +391,25 @@ test("A MOB'S FIGHT NUMBERS JOIN TIER BY TIER ACROSS CHARACTERS, NEVER MIXED ACR
   const newer = snap([row('mob', 'a hill giant', 6, { fight: [t0b, t4] } as Partial<Row>)])
   const got = (mergeGaps(older, newer)?.rows[0] as unknown as { fight: unknown[] }).fight
   assert.deepEqual(got, [
-    // HP and swings from the side with more whole fights (a median does not add); the rest joined.
-    { tier: 0, kills: 17, fights: 12, hp: 2300, hits: 49, hitMin: 4, hitMax: 99, attacks: ['kick', 'slash'], swings: 2 },
+    // HP from the side whose median rests on more whole fights, naming its 8 (a median does not
+    // add; owner, 2026-11-29); the swings the larger side's (each is two fights or more); the rest joined.
+    { tier: 0, kills: 17, fights: 12, hp: 2300, hpFights: 8, hits: 49, hitMin: 4, hitMax: 99, attacks: ['kick', 'slash'], swings: 3 },
     t4
   ])
+})
+
+test('A FIGHT TIER JOINED THREE TIMES (ARCHIVES, THEN LIVE) KEEPS THE MEDIAN OF THE LARGEST SAMPLE AND ITS COUNT, NOT THE SUM (OWNER, 2026-11-29)', () => {
+  const t = (fights: number, hp: number) => ({ tier: 0, kills: fights, fights, hp, attacks: ['slash'] })
+  const one = snap([row('mob', 'a hill giant', 1, { fight: [t(6, 2000)] } as Partial<Row>)])
+  const two = snap([row('mob', 'a hill giant', 1, { fight: [t(20, 2300)] } as Partial<Row>)])
+  const three = snap([row('mob', 'a hill giant', 1, { fight: [t(15, 2500)] } as Partial<Row>)])
+  const fightOf = (s: unknown) => ((s as Snap).rows[0] as unknown as { fight: { fights: number; hp?: number; hpFights?: number }[] }).fight[0]
+  const got = fightOf(mergeGaps(mergeGaps(one, two), three))
+  assert.deepEqual([got.fights, got.hp, got.hpFights], [41, 2300, 20])
+  // A side with more fights but no median does not take the median's place.
+  const none = snap([row('mob', 'a hill giant', 1, { fight: [{ tier: 0, kills: 50, fights: 50, attacks: [] }] } as Partial<Row>)])
+  const kept = fightOf(mergeGaps(two, none))
+  assert.deepEqual([kept.fights, kept.hp, kept.hpFights], [70, 2300, 20])
 })
 
 test("A ROW'S SERVED FIELDS TAKE THE NEWER SIDE: A MERCHANT MET IN AN ARCHIVED LOG KEEPS THE LIVE ROW'S ITEMS SOLD, ROLE AND HAIL ANSWER (OWNER, 2026-11-05: KLOK SASZ COPIED WITH NO ITEMS)", () => {

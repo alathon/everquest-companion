@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readFactionEvidence, readLedgers } from '../src/main/factionsEvidence'
+import { readFactionEvidence, readLedgers, withLedgers } from '../src/main/factionsEvidence'
 import { parseFactionLogLine } from '../src/shared/factionLog'
 import { FACTION_LEDGER_DIR, LedgerBuilder, ledgerEventOf, ledgerFileName, type FactionLedger } from '../src/shared/factionLedger'
 import { parseEqTimestamp } from '../src/shared/spellKey'
@@ -205,4 +205,72 @@ test('a backup of the live log counts nothing twice in the recent tally', async 
   const logPath = install(live, [ledgerOf(live, 'backup')])
   const r = await readFactionEvidence(logPath, at('12:00:00'), at('09:00:00'))
   assert.deepEqual(r?.recent, [{ name: 'Heretics', hits: 1, net: -5, lastTs: at('10:05:00') }])
+})
+
+// ---- a live log past the tail (archive audit 2026-11-29, #9) ------------------------------------
+// The tail is the log's last bytes; once it starts after the dump, the live log's lines between the
+// dump and the tail are read from the dump's place (bisection on the stamps, streamed), so nothing
+// after the dump is skipped, and a ledger counts toward "complete" only behind a read of the whole
+// live log. The caps are shrunk so a 3 MB log stands in for one past 32 MB.
+
+const clock = (sec: number): string => {
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = sec % 60
+  return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':')
+}
+const FILLER = 'You slash a gnoll for 137 points of damage. Fillerfillerfillerfillerfiller.'
+/** About 3 MB from 01:00:00, one line a second, a Heretics hit every 600 s and the given lines at their second. */
+function bigLog(extra = new Map<number, string>()): string[] {
+  const out: string[] = []
+  for (let sec = 3600; sec < 3600 + 32_000; sec++) {
+    out.push(line(clock(sec), sec % 600 === 0 ? adj('Heretics', -1) : FILLER))
+    const more = extra.get(sec)
+    if (more !== undefined) out.push(line(clock(sec), more))
+  }
+  return out
+}
+const SMALL = { tail: 64 * 1024, head: 480 * 1024 * 1024 }
+const WHOLE = { tail: 1024 * 1024 * 1024, head: 0 }
+
+test('a live log past the tail: the lines between the dump and the tail are read, and the window says complete', async () => {
+  const logPath = install(bigLog(), [])
+  const since = at('06:00:00') // about 1.8 MB into the log: the bisection, less its 1 MB back-off, starts past byte 0
+  const cut = await readFactionEvidence(logPath, since, undefined, SMALL)
+  const whole = await readFactionEvidence(logPath, since, undefined, WHOLE)
+  assert.equal(cut?.complete, true)
+  assert.deepEqual(cut?.rows, whole?.rows)
+  // 06:10 .. 09:50 every 600 s: 23 hits, not the tail's few.
+  assert.deepEqual(cut?.rows, [{ name: 'Heretics', cap: null, sum: -23, hits: 23 }])
+})
+
+test('the dump-second receipt before the tail still opens that second', async () => {
+  const lines = bigLog(new Map([[3 * 3600 + 5, DUMP_DONE]]))
+  const receipt = lines.indexOf(line('03:00:05', DUMP_DONE))
+  lines.splice(receipt, 0, line('03:00:05', adj('Before Faction', 5)))
+  lines.splice(receipt + 2, 0, line('03:00:05', adj('After Faction', 3)))
+  const r = await readFactionEvidence(install(lines, []), at('03:00:05') + 700, undefined, SMALL)
+  assert.equal(r?.rows.find((x) => x.name === 'After Faction')?.sum, 3)
+  assert.equal(r?.rows.find((x) => x.name === 'Before Faction'), undefined, 'in the dump already')
+})
+
+test('a dump older than the live log: the whole live log is read, and the ledgers before it carry the window to the dump', async () => {
+  const logPath = install(bigLog(), [ledgerOf([line('00:10:00', 'You are hungry.'), line('00:20:00', adj('Heretics', -5))], 'seg-1')])
+  const r = await readFactionEvidence(logPath, at('00:15:00'), undefined, SMALL)
+  assert.equal(r?.complete, true)
+  // The ledger's -5, then every live hit 01:00 .. 09:50 (54 of them).
+  assert.deepEqual(r?.rows, [{ name: 'Heretics', cap: null, sum: -59, hits: 55 }])
+})
+
+test('a read its cap cuts is not complete, though a ledger before the live log reaches the dump', async () => {
+  const logPath = install(bigLog(), [ledgerOf([line('00:10:00', 'You are hungry.'), line('00:20:00', adj('Heretics', -5))], 'seg-1')])
+  const r = await readFactionEvidence(logPath, at('00:15:00'), undefined, { tail: 64 * 1024, head: 256 * 1024 })
+  assert.equal(r?.complete, false, 'the live log between the ledger and the read is unread')
+})
+
+test('withLedgers: a live read that did not begin at the live log start is complete only on its own', () => {
+  const ledger = ledgerOf([line('00:10:00', 'You are hungry.'), line('00:20:00', adj('Heretics', -5))], 'seg-1')
+  const live = { events: [], windowStartTs: at('05:00:00'), liveComplete: false }
+  assert.equal(withLedgers([ledger], { ...live, liveWhole: false }, at('00:15:00')).complete, false)
+  assert.equal(withLedgers([ledger], { ...live, liveWhole: true }, at('00:15:00')).complete, true)
 })
