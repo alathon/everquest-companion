@@ -153,6 +153,41 @@ test('fragments: the Leveling zone table gains a Frags/hr column', async () => {
   assert.equal(rows.find((r) => r.zone === 'Befallen')?.motesPerHour, '1.00')
 })
 
+// Owner, 2026-11-29: "if i get 4 at once, that's 4, not 1, it needs to correctly identify how many
+// are looted". A mote loot line counts its stack (`You looted 4 Mote of …`), as fragments do.
+const STACK_LOOT: LootEvent[] = LOOT.map((e) => (e.zone === 'The Feerrott' ? { ...e, count: 4 } : e))
+
+test('motes: a stack of 4 is 4 in the totals, the rate, the ranking and the Leveling table', async () => {
+  const f = byZone(zoneHistory({ snap: snap(), loot: STACK_LOOT, level: 30 }))['The Feerrott']
+  assert.equal(f.motes, 4, 'one line, a stack of four')
+  assert.equal(f.motesPerHour, 4, 'four motes in one hour')
+  const b = byZone(zoneHistory({ snap: snap(), loot: STACK_LOOT, level: 21 })).Befallen
+  assert.equal(b.motes, 2, 'a line with no stack size is one')
+  const all = zoneHistory({ snap: snap(), loot: STACK_LOOT, level: 25, spread: 10 })
+  assert.deepEqual(rankHistory(all, 'motes').map((r) => r.zone), ['The Feerrott', 'Befallen'], '4/hr beats 1/hr')
+  const { rangeStats } = await import('../src/shared/progressionStats')
+  const { zoneExtras } = await import('../src/shared/zoneHistory')
+  const { zoneStatRows } = await import('../src/renderer/src/features/leveling/rangeStatsRows')
+  const range = { t0: T0, t1: T0 + 3 * HOUR }
+  const rows = zoneStatRows(rangeStats({ snap: snap(), range }).zones, 'motes', 'active', zoneExtras(snap(), STACK_LOOT, range))
+  assert.deepEqual(rows.map((r) => [r.zone, r.motesPerHour]), [['The Feerrott', '4.00'], ['Befallen', '1.00']])
+})
+
+test('motes: the best stretch sums the stack too', async () => {
+  const { zoneExtras } = await import('../src/shared/zoneHistory')
+  const s = snap()
+  // a kill a minute, so a fifteen-minute window holds enough kills to be a stretch
+  const killTs: number[] = []
+  for (let t = T0; t < T0 + 3 * HOUR; t += MIN) killTs.push(t)
+  const dense = { ...s, killTs, killZone: killTs.map((t) => (t < T0 + 2 * HOUR ? 0 : 1)), killCredit: killTs.map(() => 0) }
+  const range = { t0: T0, t1: T0 + 3 * HOUR }
+  const fe = [...zoneExtras(dense, STACK_LOOT, range).values()].find((e) => e.zone === 'The Feerrott')
+  assert.equal(fe?.motes, 4)
+  assert.equal(fe?.peak.motes, 16, 'four motes in a fifteen-minute window is 16 an hour, not 4')
+  const one = [...zoneExtras(dense, LOOT, range).values()].find((e) => e.zone === 'The Feerrott')
+  assert.equal(one?.peak.motes, 4)
+})
+
 test('the plain columns sort too: zone by name, time and deaths most first', () => {
   const rows = zoneHistory({ snap: snap(), loot: LOOT, level: 25, spread: 10 })
   assert.deepEqual(rankHistory(rows, 'zone').map((r) => r.zone), ['Befallen', 'The Feerrott'])
