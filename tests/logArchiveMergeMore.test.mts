@@ -400,15 +400,15 @@ test('progression: a live side that dropped history carries no zone across, sinc
   assert.equal(m?.windowStart, 30)
 })
 
-test("progression: the engine's caps apply to the joined columns, and the trim moves dropped and windowStart", () => {
+test("progression: the joined columns are not cut to the engine's caps; dropped and windowStart stay each side's (audit 2026-11-29)", () => {
   const n = 20_000 + 1_024
   const older = progression({ witnessTs: Array.from({ length: 1_024 }, (_, i) => i) })
   const newer = progression({ witnessTs: Array.from({ length: n - 1_024 }, (_, i) => 1_024 + i) })
   const m = mergeProgression(older, newer)
-  assert.equal(m?.witnessTs.length, 20_000)
-  assert.equal(m?.witnessTs[0], 1_024)
-  assert.equal(m?.dropped, 1_024)
-  assert.equal(m?.windowStart, 1_024)
+  assert.equal(m?.witnessTs.length, n)
+  assert.equal(m?.witnessTs[0], 0)
+  assert.equal(m?.dropped, 0)
+  assert.equal(m?.windowStart, 0)
   const kills = Array.from({ length: 30 }, (_, i) => ({ ts: i, name: 'k', credit: 0, zone: 'z' }))
   assert.equal(mergeProgression(progression({ recentKills: kills }), progression({ recentKills: kills }))?.recentKills.length, 50)
 })
@@ -490,15 +490,15 @@ test('progression: coin and death columns join when either side has them, and st
   assert.equal('coinTs' in plain, false)
 })
 
-test('progression: the coin cap trims the joined column and moves dropped and windowStart', () => {
+test("progression: the coin column is not cut either, so its cap no longer sets a window for every reader (the owner's Oct 13)", () => {
   const ts = Array.from({ length: 20_000 + 1_024 }, (_, i) => i)
   const older = progression({ ...({ coinTs: ts.slice(0, 1_024), coinCopper: ts.slice(0, 1_024) } as Partial<ProgressionSnap>) })
-  const newer = progression({ ...({ coinTs: ts.slice(1_024), coinCopper: ts.slice(1_024) } as Partial<ProgressionSnap>) })
+  const newer = progression({ ...({ coinTs: ts.slice(1_024), coinCopper: ts.slice(1_024) } as Partial<ProgressionSnap>), windowStart: 7, dropped: 3 })
   const m = mergeProgression(older, newer)
   const coin = (m as unknown as Record<string, number[]>).coinTs
-  assert.equal(coin.length, 20_000)
-  assert.equal(m?.dropped, 1_024)
-  assert.equal(m?.windowStart, 1_024)
+  assert.equal(coin.length, 20_000 + 1_024)
+  assert.equal(m?.dropped, 3)
+  assert.equal(m?.windowStart, 7)
 })
 
 test('progression: the guide columns join, kill names remapped into one table; an older fold reads as -1', () => {
