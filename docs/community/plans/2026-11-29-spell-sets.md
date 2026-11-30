@@ -71,7 +71,33 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     spells skipped). Parser and rules: `src/shared/spellSetsFile.ts`, tests
     `tests/spellSetsFile.test.mts` on a fixture written from the format above. On the owner's
     Drywrought file it finds "WSHDSHM: buff" and "WSHDSHM: Combat" identical.
-  - Next: an app-side backup of a file's sets (dated copy in userData, never the game folder).
+  - Built 2026-11-30 (branch `spell-set-backup`), not yet seen on screen: the app's own **copies**
+    of a character file, for "often I save over important spell sets by accident". The game folder
+    stays read only: nothing there is written, moved, renamed or held open.
+    - Where: `<userData>/spell-set-backups/`. Names are the macro editor's
+      (`shared/macros/backups.ts`): `<file>.companion-original-<date>.bak` (the first copy, kept
+      forever) and `<file>.companion-last-<date_time>.bak` (later copies, the newest 20 kept,
+      `SPELL_SET_BACKUPS_KEPT`; the oldest go only after the new copy is written and read back).
+    - What: the WHOLE file byte for byte (owner's coordinator, 2026-11-30, for P2: a restore or a
+      "back up before write" needs the whole file); the change test looks at the sets alone
+      (`setsChanged`: names and gems in file order; other sections, line endings and slot numbers
+      do not count).
+    - When: each read of the pane's channel (`spells:setFiles`) queues a copy of every file whose
+      sets differ from its newest copy, from the bytes already read (no second read of the game
+      file); "Back up sets" reads the picked file fresh and does the same. Unchanged sets make no
+      copy (the button says so). Copies, lists and reads run one at a time in main.
+    - Pane: "Back up sets", "Copies (N)" with each copy's date and set count, "View" draws the
+      copy's sets in the pane's own list (Copy as text copies them), with a banner naming the
+      sets changed since, only in the copy, and not in the copy (`diffSets`, names case folded).
+    - For P2: `backUpSpellSets({ force: true })` is the "back up before write";
+      `readSpellSetBackup` returns a copy's exact bytes for a restore; `listSpellSetBackups` lists.
+    - Code: `src/shared/spellSetBackups.ts` (pure), `src/main/spellSetBackups.ts` (disk, the macro
+      editor's `nodeGameFileIo`: new file, flushed, read back), `main/ipc/spellSetFiles.ts`,
+      `features/spells/SpellSetBackups.tsx`. Tests `tests/spellSetBackups.test.mts`.
+    - Defaults taken: whole file, not the section (above); auto copy on every read of every file
+      with sets, not only the picked one (the accident may be on another character); 20 dated
+      copies plus the first; the first copy's name carries the day only (the macro editor's
+      name); no restore into the game file (P2); no "open the copies folder" button.
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
@@ -172,3 +198,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   in AppCelebrations while the overlay is open. Buffs / Heals / Damage is the header's picker.
 - 2026-11-30: ranks the log has seen applied to the suggested set and the compare (branch
   `spell-set-ranks`), not yet seen on screen.
+- 2026-11-30: P0 backup built on branch `spell-set-backup`, not yet seen on screen: dated whole-file
+  copies in `<userData>/spell-set-backups/` (first copy kept forever, newest 20 after it), made
+  when a file's sets change; Back up sets, the copies list, a copy's sets viewed against the file.
+  Read only toward the game.

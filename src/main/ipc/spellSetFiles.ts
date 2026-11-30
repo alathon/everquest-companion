@@ -3,17 +3,31 @@
 //
 // Lists the character files in the game folder (the macro editor's own picker, so the two tabs see
 // the same files), reads each one's `[SpellLoadouts]` section and names the spell ids from the
-// player's spells_us.txt. Nothing is written, moved or held open: one read per file, per call.
-// The parsing lives in src/shared/spellSetsFile.ts.
+// player's spells_us.txt. Nothing in the game folder is written, moved or held open: one read per
+// file, per call. The parsing lives in src/shared/spellSetsFile.ts.
+//
+// THE APP'S COPIES ("often I save over important spell sets by accident"): each read also keeps a
+// copy of a file whose sets changed since its newest copy, from the bytes already read, in
+// `<userData>/spell-set-backups/` (main/spellSetBackups.ts). The pane lists a file's copies, shows
+// one's sets, and makes one on request. Nothing is ever written back into the game folder here.
 
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { IPC } from '../../shared/ipc'
 import { pickCharacterFiles } from '../../shared/macros/socials'
 import type { CharacterFile } from '../../shared/macros/types'
+import {
+  isCharacterFileName,
+  SPELL_SET_BACKUP_DIR,
+  type SpellSetBackupList,
+  type SpellSetBackupResult,
+  type SpellSetBackupView
+} from '../../shared/spellSetBackups'
 import { parseSpellSets, type SpellSetFile, type SpellSetFiles } from '../../shared/spellSetsFile'
+import { logInfo, logWarn } from '../errorLog'
 import { resolveActiveCharacter } from '../log/config'
+import { backUpSpellSets, listSpellSetBackups, readSpellSetBackup } from '../spellSetBackups'
 import { spellIdLookup } from '../spellIds'
 
 /** The game folder, found the way the macro IPC finds it: two up from the character's log. */
@@ -22,20 +36,47 @@ function gameFolder(): string | null {
   return character === null ? null : dirname(dirname(character.logPath))
 }
 
-/** One file's sets, or null when it could not be read or holds none. */
-async function readSets(folder: string, file: CharacterFile): Promise<SpellSetFile | null> {
+/** The app's copies folder: its own, never the game's. */
+function backupDir(): string {
+  return join(app.getPath('userData'), SPELL_SET_BACKUP_DIR)
+}
+
+/** Copies are made, listed and read one at a time: two reads of the pane must not race a copy. */
+let backupQueue: Promise<unknown> = Promise.resolve()
+function serialBackup<T>(job: () => Promise<T>): Promise<T> {
+  const next = backupQueue.then(job, job)
+  backupQueue = next.catch(() => undefined)
+  return next
+}
+
+/** Keep a copy of the bytes read when the sets changed. Logged when one is made or fails. */
+function keepCopy(file: string, bytes: Buffer, why: 'auto' | 'asked'): Promise<SpellSetBackupResult> {
+  return serialBackup(async () => {
+    const result = await backUpSpellSets({ dir: backupDir(), file, bytes }, { now: () => new Date() })
+    if (result.done === 'made') {
+      const removed = result.removed.length === 0 ? '' : `; removed ${result.removed.join(', ')}`
+      logInfo(`[spell sets] copy of ${file} kept (${why}): ${result.name}${removed}`)
+    } else if (result.done === 'failed') {
+      logWarn(`[spell sets] copy of ${file} (${why}) failed: ${result.reason}`)
+    }
+    return result
+  })
+}
+
+/** One file's sets and bytes, or null when it could not be read or holds none. */
+async function readSets(folder: string, file: CharacterFile): Promise<{ file: SpellSetFile; bytes: Buffer } | null> {
   const path = join(folder, file.file)
   try {
     const [bytes, info] = await Promise.all([readFile(path), stat(path)])
     const sets = parseSpellSets(bytes.toString('latin1'))
-    return sets.length === 0 ? null : { ...file, mtimeMs: info.mtimeMs, sets }
+    return sets.length === 0 ? null : { file: { ...file, mtimeMs: info.mtimeMs, sets }, bytes }
   } catch {
     return null
   }
 }
 
 /** Names for every id seen, asked in the lookup's own batch size. Never rejects. */
-async function namesFor(files: readonly SpellSetFile[]): Promise<{ names: Record<string, string>; available: boolean }> {
+async function namesFor(files: readonly Pick<SpellSetFile, 'sets'>[]): Promise<{ names: Record<string, string>; available: boolean }> {
   const ids = [...new Set(files.flatMap((f) => f.sets.flatMap((s) => s.gems)))].filter((g): g is number => g !== null)
   const names: Record<string, string> = {}
   let available = true
@@ -57,11 +98,51 @@ async function spellSetFiles(): Promise<SpellSetFiles> {
     return { reason: 'unreadable', files: [], names: {}, namesAvailable: false }
   }
   const read = await Promise.all(pickCharacterFiles(listing).map((f) => readSets(folder, f)))
-  const files = read.filter((f): f is SpellSetFile => f !== null)
+  const files: SpellSetFile[] = []
+  for (const r of read) {
+    if (r === null) continue
+    files.push(r.file)
+    // In the background, from the bytes already read: the reply does not wait on the copies.
+    void keepCopy(r.file.file, r.bytes, 'auto')
+  }
   const { names, available } = await namesFor(files)
   return { files, names, namesAvailable: available }
 }
 
+/** "Back up sets": the file read fresh from the game folder, a copy kept when its sets changed. */
+async function backUpNow(file: unknown): Promise<SpellSetBackupResult> {
+  if (!isCharacterFileName(file)) return { done: 'failed', reason: 'bad-request' }
+  const folder = gameFolder()
+  if (folder === null) return { done: 'failed', reason: 'no-folder' }
+  let bytes: Buffer
+  try {
+    if (!pickCharacterFiles(await readdir(folder)).some((f) => f.file === file)) return { done: 'failed', reason: 'bad-request' }
+    bytes = await readFile(join(folder, file))
+  } catch {
+    return { done: 'failed', reason: 'unreadable' }
+  }
+  return keepCopy(file, bytes, 'asked')
+}
+
+function backupList(file: unknown): Promise<SpellSetBackupList> {
+  return serialBackup(() => listSpellSetBackups(backupDir(), typeof file === 'string' ? file : ''))
+}
+
+/** One copy's sets, named like the game file's. Null when it is not one of this file's copies. */
+async function viewBackup(file: unknown, name: unknown): Promise<SpellSetBackupView | null> {
+  if (typeof file !== 'string' || typeof name !== 'string') return null
+  const bytes = await serialBackup(() => readSpellSetBackup(backupDir(), file, name))
+  if (bytes === null) return null
+  const sets = parseSpellSets(bytes.toString('latin1'))
+  const { names, available } = await namesFor([{ sets }])
+  return { name, sets, names, namesAvailable: available }
+}
+
 export function registerSpellSetFilesIpc(): void {
   ipcMain.handle(IPC.spellSetFiles, (): Promise<SpellSetFiles> => spellSetFiles())
+  ipcMain.handle(IPC.spellSetBackupNow, (_e, file: unknown): Promise<SpellSetBackupResult> => backUpNow(file))
+  ipcMain.handle(IPC.spellSetBackups, (_e, file: unknown): Promise<SpellSetBackupList> => backupList(file))
+  ipcMain.handle(IPC.spellSetBackupView, (_e, file: unknown, name: unknown): Promise<SpellSetBackupView | null> =>
+    viewBackup(file, name)
+  )
 }
