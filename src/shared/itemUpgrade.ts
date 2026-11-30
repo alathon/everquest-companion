@@ -23,13 +23,17 @@
 // THE STATE
 // ============================================================================
 // An upgrade state is the in-game item window's `Tier N   x / y` row:
-//   full     = N, the tier, 0..10
+//   full     = N, the tier, 0..10 (0..11 from Rulers of Kunark, 2026-12-08: `eraScope.itemMaxTierNow`)
 //   fraction = x, merge exp banked toward the next tier, 0 .. 2^full - 1  (y IS 2^full,
 //              which `itemStats.expToNextTier` already states — one home for that curve)
 // so effectiveLevel = full + fraction / 2^full, the percent label is effectiveLevel * 10,
 // and totalProgression = 2^full + fraction (the argument the WEIGHT curve takes, and the
-// only place fraction enters a non-linear term). Tier 10 is the cap and banks nothing, so
-// there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1.
+// only place fraction enters a non-linear term). Tier 10 is the merge cap and banks nothing, so
+// there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1. It is a COUNT, not a
+// bitmask: a state is stored as `{full, fraction}`, so Kunark's +11 adds one state (1025) and
+// leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
+// raid item, not merge exp, and its stats follow the same per-tier rules (an extrapolation of
+// the wiki's slider until a +11 window is read; plan item 9).
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
@@ -51,7 +55,8 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER } from './itemStats'
+import { itemMaxTierNow } from './eraScope'
 
 // ---- state ---------------------------------------------------------------------
 
@@ -63,18 +68,22 @@ export interface ItemUpgradeState {
 
 export const ITEM_UPGRADE_BASE: ItemUpgradeState = { full: 0, fraction: 0 }
 
-/** Total number of reachable states (0..9 with their fractions, plus the capped tier 10). */
-export const ITEM_UPGRADE_STATE_COUNT = 1024
+/** Total number of reachable states: 0..9 with their fractions, plus each whole tier from the
+ *  merge cap to the day's cap (1024 before Kunark, 1025 from 2026-12-08). */
+export function itemUpgradeStateCount(max: number = itemMaxTierNow()): number {
+  return 2 ** ITEM_MERGE_MAX_TIER + Math.max(0, max - ITEM_MERGE_MAX_TIER)
+}
 
 /**
- * The only legal spelling of a state: `full` an integer in 0..10, `fraction` an integer in
- * 0 .. 2^full - 1, and FORCED to 0 at both ends — tier 0 has no denominator to bank against
- * and tier 10 is the cap, so neither can carry partial exp. Everything downstream may assume
- * a normalized state; `scaleStatBlock` normalizes what it is handed.
+ * The only legal spelling of a state: `full` an integer in 0..cap (the day's cap: 10, then 11
+ * from Kunark), `fraction` an integer in 0 .. 2^full - 1, and FORCED to 0 at both ends — tier 0
+ * has no denominator to bank against and from tier 10 (the merge cap) no merge exp is banked, so
+ * neither can carry partial exp. Everything downstream may assume a normalized state;
+ * `scaleStatBlock` normalizes what it is handed.
  */
-export function normalizeUpgradeState(state: ItemUpgradeState): ItemUpgradeState {
-  const full = Math.min(ITEM_MAX_TIER, Math.max(0, Math.trunc(state.full) || 0))
-  if (full === 0 || full === ITEM_MAX_TIER) return { full, fraction: 0 }
+export function normalizeUpgradeState(state: ItemUpgradeState, cap: number = itemMaxTierNow()): ItemUpgradeState {
+  const full = Math.min(cap, Math.max(0, Math.trunc(state.full) || 0))
+  if (full === 0 || full >= ITEM_MERGE_MAX_TIER) return { full, fraction: 0 }
   const max = 2 ** full - 1
   return { full, fraction: Math.min(max, Math.max(0, Math.trunc(state.fraction) || 0)) }
 }
@@ -280,7 +289,9 @@ export function scaleFlat(base: number, state: ItemUpgradeState): number {
  * WEIGHT: `max(0, ceilToOneDecimal(base * (1 - 0.09 * log2(totalProgression))))`.
  * The `base <= 0.1` test is an ENTRY GUARD (a feather-light item is never touched at all),
  * NOT an output clamp — the output clamps at 0. The CEILING is load-bearing: 3.0 at tier
- * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2.
+ * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At Kunark's +11
+ * the whole-tier factor is 100 - 99 = 1%, still above 0 (a 4.0 reads 0.1); from +12 it would go
+ * negative, and the output clamp holds it at 0.
  */
 export function scaleWeight(base: number, state: ItemUpgradeState): number {
   const s = normalizeUpgradeState(state)

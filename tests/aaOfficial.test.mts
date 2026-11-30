@@ -89,6 +89,15 @@ test('race rows take the game name; Drakkin is added; Race 18 (a placeholder) st
   assert.equal(aaRankOf(rankAas([], {}, ['Human', 'Human']), 'Race Reincarnation: Human'), 2, 'the cap still reads it')
 })
 
+test("Half Dark Elf: the game's /alt list (2026-11-29, #26148) confirms the wiki's row, renamed", () => {
+  const r = row('Race Reincarnation: Half Dark Elf')
+  assert.equal(r.text, 'This passive ability will increase the range of your tracking and map awareness by 10%.')
+  assert.deepEqual([r.section, r.ranks, fields(r)], ['special', 3, ['name']], 'only the name changes; no second row is added')
+  assert.equal(AA_ROWS.filter((x) => x.name.endsWith('Half Dark Elf')).length, 1)
+  const c = AA_CORRECTIONS.find((x) => x.name === 'Class Reincarnation: Half Dark Elf' && x.confirms === true)
+  assert.deepEqual([c?.confirms, c?.source.date], [true, '2026-11-29'])
+})
+
 test('Turn Summoned is left as the wiki has it', () => {
   const r = row('Turn Summoned')
   assert.deepEqual([r.ranks, r.cost, r.marks], [3, '3/6/?', undefined])

@@ -208,6 +208,32 @@ the same until launch and changes over by itself.
      "+10" text is in `voidMotePrefs.ts`.
    - `itemUpgrade.ts:280` weight formula stays non-negative at +11 (goes negative from +12;
      clamped).
+   - BUILT on branch `kunark-plus11` (2026-11-29), not merged, not seen on screen:
+     - `statCaps.maxItemTier(now)` (10, then 11 from `KUNARK_LAUNCH`) and `eraScope.itemMaxTierNow()`
+       (the app's clock, read at use; tests stand on `TEST_DAY`, +10). `ITEM_MAX_TIER` is gone: the
+       date-aware cap clamps tiers (`normalizeUpgradeState`, `statesAt`, the slider, the item
+       window); `ITEM_MERGE_MAX_TIER = 10` is where merge exp stops and no `x / y` is banked (+10 and
+       +11 both bank nothing). `ITEM_UPGRADE_STATE_COUNT` was a count, not a bitmask (states are
+       stored `{full, fraction}`): now `itemUpgradeStateCount()`, 1024 then 1025; stored data unchanged.
+     - `expToNextTier(10)` stays null; `nextTierNeedsRaidItem(tier, max)` and the item window's
+       "Tier 11 needs the Kunark raid item" (`RAID_ITEM_TIER_TEXT`; sources.md names no item).
+     - Void motes: the filters read `ITEM_MERGE_MAX_TIER`, so a +10 (or +11) piece is never ranked or
+       priced in motes, before launch or after; the 10-slot per-tier arrays need no 11th slot. The
+       "below +10" words in `voidMotePrefs.ts` stay right (a mote lifts nothing past +10).
+     - Weight at +11 is 1% of base (a 4.0 reads 0.1), clamped at 0 beyond.
+     - `bazaar_words.rs` reads `\+(11|10|[1-9])` glued to a price (cargo test
+       `tier_price_tests`). A glued `+115k` now reads +11 at 5k, not +1 at 15k.
+     - Exaltations: a `+11 slot` row (`unlocksAt: 11`, "heroic stats and more (details after
+       launch)"), shown only on a +11 item.
+     - Left (needs the owner's log after Dec 8, item Q5):
+       - TODO: the +11 slot's game name and what it takes (sources.md: "heroic stats etc." only).
+       - TODO: the raid item's name, for the "needs the Kunark raid item" line.
+       - TODO: whether stats at +11 follow the +1..+10 rules (assumed: +10% / +1 a tier as before,
+         `SV VOID +11`, Weight 1%); a +11 item window settles it.
+       - Spells at +11 ("modify effect values", sources.md) are item 19's.
+       - Not changed, tier-related: `itemDelevel.ts TIER_BAR` comment "at the cap `Tier: 10/10`" (a
+         `Tier: 11/11` bar is not read for a fraction anyway); `D4_DROP_TIER`/extraction tiers in
+         `planner/rules.ts` (below +5, unaffected).
 10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). BUILT on branch
     `expansions-era`: the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
     (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's

@@ -107,8 +107,10 @@ pub fn tokens(msg: &str, split_glued: bool) -> Vec<Tok> {
     let s = expand(&s);
     // Two item links pasted back to back lose the space between them: "Stonemelder's BandFleeting Quiver".
     let s = if split_glued { unglued(&s) } else { s };
-    // A tier runs into its price: "+43k" is +4 at 3k, since no tier passes +10.
-    let s = re(&TIER_PRICE, r"\+(10|[1-9])(\d+(?:\.\d+)?k)\b").replace_all(&s, "+$1 $2");
+    // A tier runs into its price: "+43k" is +4 at 3k, since no tier passes +11 (+10 before Rulers of
+    // Kunark, 2026-12-08). A glued "+115k" reads +11 at 5k: no +11 exists before launch, and after it
+    // the reading is ambiguous with +1 at 15k (kunark-readiness plan item 9).
+    let s = re(&TIER_PRICE, r"\+(11|10|[1-9])(\d+(?:\.\d+)?k)\b").replace_all(&s, "+$1 $2");
     let s = re(&GLUED_PRICE, r"(?i)([a-z])(\d+(?:\.\d+)?k)\b").replace_all(&s, "$1 $2");
     let s = re(&PRICE_WORD, r"(?i)(\d(?:k|pp))([a-z]{2,})").replace_all(&s, "$1 $2");
     let s = re(&GLUED_QTY, r"(?i)([a-z]{3,})(x\d+)\b").replace_all(&s, "$1 $2");
@@ -218,5 +220,25 @@ pub fn mark_guesses(t: &[Tok], out: &mut [super::bazaar_parse::Offer], starts: &
         if alternatives || lot_or_each {
             o.sure = false;
         }
+    }
+}
+
+#[cfg(test)]
+mod tier_price_tests {
+    use super::tokens;
+
+    fn raws(msg: &str) -> Vec<String> {
+        tokens(msg, false).into_iter().map(|t| t.raw).collect()
+    }
+
+    #[test]
+    fn a_glued_tier_and_price_part_up_to_plus_11() {
+        assert_eq!(raws("Arrows +43k"), ["Arrows", "+4", "3k"]);
+        assert_eq!(raws("Arrows +105k"), ["Arrows", "+10", "5k"]);
+        // Rulers of Kunark's +11 (2026-12-08): the regex used to stop at +10 and read +1 at 15k.
+        assert_eq!(raws("Arrows +115k"), ["Arrows", "+11", "5k"]);
+        assert_eq!(raws("Arrows +1150k"), ["Arrows", "+11", "50k"]);
+        // "+11k" is +1 at 1k: a tier needs a price after it.
+        assert_eq!(raws("Arrows +11k"), ["Arrows", "+1", "1k"]);
     }
 }

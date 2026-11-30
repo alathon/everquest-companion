@@ -422,6 +422,14 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     (dbstr 994), already its own line. In the client's race-code order (14 classic codes, FRG 15,
     DRK 16, HDE 17) the 18th is `DTM` (eqstr 16112, racedata race 995), which nothing names yet
     (2026-11-29). Unconfirmed: the owner's `/alt list` decides.
+  - `Race Reincarnation: Half Dark Elf` is #26148 (owner's `/alt list`, 2026-11-29 15:29:39, and
+    already on 11-25): `Description: This passive ability will increase the range of your tracking and
+    map awareness by 10%.`, `Cost per Level: 0`. The wiki's `Class Reincarnation: Half Dark Elf` row
+    says the same words (3 ranks); a `confirms` entry in `aaOfficial.ts` records it, no row added. An
+    unowned race prints rank 1 only, so the list states no rank count. Drakkin and Race 18 still print
+    an empty Description. Race ids step by 3 from #26100: Human, Barbarian, Erudite, Wood Elf, High
+    Elf, Dark Elf, Half Elf, Dwarf, Troll, Ogre, Halfling, Gnome, Iksar, Kerran, Froglok, Drakkin, Half
+    Dark Elf, Race 18 (the `itemVocab.ts RACE_CODES` order through Drakkin).
   - Rampage 2/2 shows cost 4 (the wiki: 1 rank, cost 5); Daybreak's 2026-10-22 notes added rank 2.
   - NOT a fourth Pottery Mastery rank. Right after a rank-3 purchase (15:42, cost 6), the 15:44 and
     15:59 lists still printed Pottery's rank-2 and rank-3 blocks plus a third, "rank 4" text at cost 20

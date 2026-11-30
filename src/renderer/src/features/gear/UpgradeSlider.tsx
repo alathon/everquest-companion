@@ -9,9 +9,9 @@
 // toward the next one, out of `2^full`. So the control is TWO sliders and not one — a single
 // slider over the 1,024 reachable states would put nine of its eleven tiers in the last third of
 // its travel, because the states are not evenly distributed. The tier slider is the one anybody
-// drags; the fraction slider appears only where a fraction exists (tier 0 has no denominator and
-// tier 10 is the cap, so neither can bank partial exp — `normalizeUpgradeState` states that rule
-// and this control obeys it rather than restating it).
+// drags; the fraction slider appears only where a fraction exists (tier 0 has no denominator, and
+// merge exp stops at tier 10 (+11, from Kunark, is the raid item), so neither banks partial exp —
+// `normalizeUpgradeState` states that rule and this control obeys it rather than restating it).
 //
 // WHY A LIVE SLIDER IS ALLOWED HERE. Scaling all 6,766 rows at one state is measured at ~18 ms
 // (tests/gearIndex.test.mts prints it on every run), which is inside a frame — that measurement is
@@ -26,15 +26,18 @@
 
 import type { JSX } from 'react'
 import { Box, Slider, Stack, Typography } from '@mui/material'
-import { ITEM_MAX_TIER } from '@shared/itemStats'
+import { itemMaxTierNow } from '@shared/eraScope'
+import { ITEM_MERGE_MAX_TIER } from '@shared/itemStats'
 import { ITEM_UPGRADE_BASE, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
-/** The tier ticks — every whole level, which is what a player merges toward. */
-const TIER_MARKS = Array.from({ length: ITEM_MAX_TIER + 1 }, (_, i) => ({ value: i }))
+/** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
+function tierMarks(max: number): { value: number }[] {
+  return Array.from({ length: max + 1 }, (_, i) => ({ value: i }))
+}
 
-/** `2^full` — the denominator the game prints, and the fraction slider's ceiling. */
+/** `2^full` — the denominator the game prints, and the fraction slider's ceiling (none from +10). */
 function fractionMax(full: number): number {
-  return full <= 0 || full >= ITEM_MAX_TIER ? 0 : 2 ** full - 1
+  return full <= 0 || full >= ITEM_MERGE_MAX_TIER ? 0 : 2 ** full - 1
 }
 
 export interface UpgradeSliderProps {
@@ -48,6 +51,7 @@ export interface UpgradeSliderProps {
 
 export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap = false }: UpgradeSliderProps): JSX.Element {
   const max = fractionMax(state.full)
+  const maxTier = itemMaxTierNow()
   const base = state.full === ITEM_UPGRADE_BASE.full && state.fraction === ITEM_UPGRADE_BASE.fraction
   return (
     <Stack
@@ -65,9 +69,9 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
         <Slider
           size="small"
           min={0}
-          max={ITEM_MAX_TIER}
+          max={maxTier}
           step={1}
-          marks={TIER_MARKS}
+          marks={tierMarks(maxTier)}
           value={state.full}
           data-testid={`${testId}-tier-slider`}
           aria-label="Simulated upgrade tier"

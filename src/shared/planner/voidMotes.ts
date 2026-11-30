@@ -17,7 +17,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
-import { EXALTATION_SLOT_TYPES, ITEM_MAX_TIER, expToNextTier } from '../itemStats'
+import { EXALTATION_SLOT_TYPES, ITEM_MERGE_MAX_TIER, expToNextTier } from '../itemStats'
 import { upgradeStateForTier } from '../itemUpgrade'
 import { GEAR_STAT_KEYS, isGearStatKey, type GearRow, type GearStatKey, type GearStats } from './gear'
 import { scaleGearStats } from './gearScale'
@@ -145,13 +145,17 @@ interface Worn {
   now: GearStats
 }
 
-/** The worn items the corpus knows and a mote can still lift, each at the tier its name states. */
+/**
+ * The worn items the corpus knows and a mote can still lift, each at the tier its name states. A mote
+ * lifts nothing past +10 (`ITEM_MERGE_MAX_TIER`): from Kunark, +10 to +11 takes the raid item, so a +10
+ * piece is never priced in motes and stays out, before 2026-12-08 and after.
+ */
 function wornRows(hosts: readonly PlannerInventoryHost[], byKey: ReadonlyMap<string, GearRow>): Worn[] {
   const out: Worn[] = []
   for (const host of hosts) {
     const row = byKey.get(host.key)
     const tier = host.tier ?? 0
-    if (row === undefined || tier >= ITEM_MAX_TIER) continue
+    if (row === undefined || tier >= ITEM_MERGE_MAX_TIER) continue
     out.push({ host, row, tier, now: scaleGearStats(row.stats, upgradeStateForTier(tier), row.voidSynth === true) })
   }
   return out
@@ -164,7 +168,7 @@ function wornRows(hosts: readonly PlannerInventoryHost[], byKey: ReadonlyMap<str
  */
 export function moteUnranked(hosts: readonly PlannerInventoryHost[], byKey: ReadonlyMap<string, GearRow>): PlannerInventoryHost[] {
   if (byKey.size === 0) return []
-  return hosts.filter((host) => !byKey.has(host.key) && (host.tier ?? 0) < ITEM_MAX_TIER)
+  return hosts.filter((host) => !byKey.has(host.key) && (host.tier ?? 0) < ITEM_MERGE_MAX_TIER)
 }
 
 /** The best haste worn OUTSIDE each item (worn haste does not stack: `roleValue`'s credit rule). */
