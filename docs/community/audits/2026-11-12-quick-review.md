@@ -30,20 +30,32 @@ Numbers in brackets are the ranks they had in the list below.
 - (9) `HealMeter.tsx`: the memo is gone; the selector rows are built each render, as
   `OverlayMeter.tsx` builds its own.
 
+## Fixed (2026-11-29, branch quick-review-rest)
+
+Numbers in brackets are the ranks they had in the list below. Timings are synthetic, on the
+owner's PC while in use, so ranges.
+
+- (3) `lootRates.ts windowItemRows` / `windowLootTotals`: the walk starts at `firstLootAt(events,
+  t0)` (moved here from `zoneHistory.ts`, which imports it). Last hour of a 50,000-row history:
+  `windowItemRows` 0.07-0.10 ms to 0.014 ms, `windowLootTotals` 0.05 ms to 0.001 ms.
+- (4) `XpOverlay.tsx`: `attributeSales` runs only while the coin row is on, in its own memo; the
+  other rows never read the coin columns.
+- (5) `progressionStats.ts`: `intersectSpans`, `subtractSpans` and `buildRows`' per-visit sums are
+  two-pointer merges in `spanOps.ts`. `rangeStats` over 4,000 visits and 100,000 samples: `All`
+  130-230 ms to 14-25 ms, one zone 30-140 ms to 14-17 ms. `tests/spanOps.test.mts` checks each
+  against the old loops on random ascending disjoint inputs.
+- (7) `gapImages.ts pagesMet`: a name's one page, when its title is qualified and it lists zones, is
+  held to them; met only elsewhere it is no row (19 such names in `mobs.json`, `Avalanche (NPC)`
+  among them). Placed nowhere, or a plain or zoneless page, the row stands as before.
+- (8) `gaps_locs.rs record`: a `/loc` joins the nearest spot within 20 units; a tie keeps the
+  first. Cargo test added.
+- (10) `useOverlayModule.ts`: already fixed before this pass by `b5fc1306d` (2026-11-19): every
+  hydrate bumps `asked` and only the newest answer lands, and a character change drops the held
+  rows (`drop`, `dropOnNull`).
+
 ## Open, not fixed (ranked)
 
 1. `respawnWatchList.ts respawnWithSharedName`: switching "shared name" on for a mob whose watch
    went away re-watches it without taking its kept typed number back and without the
    `RESPAWN_MAX_WATCHES` check (`respawnWithWatch` does both). The comment says the kept list is
    untouched on purpose; owner's call.
-3. `lootRates.ts windowItemRows` / `windowLootTotals`: the whole loot history is scanned for a
-   window that is usually its tail. The list is oldest first (`zoneHistory.ts firstLootAt` already
-   binary-searches it); start at a lower bound on `t0`. Unmeasured.
-4. `XpOverlay.tsx`: `attributeSales(prog, loot)` runs in the view memo even with the coin row off.
-5. `progressionStats.ts buildRows`, `intersectSpans`, `subtractSpans`: O(segments x spans) over
-   inputs that are ascending and disjoint; a two-pointer merge. Bites on `All` and `Zone` slices.
-7. `gapImages.ts pagesMet`: a name with exactly one imageless page skips the zone check, so a
-   single zone-titled page can be offered in another zone. Not checked against the data.
-8. `gaps_locs.rs target`: a /loc joins the first cluster within range, not the nearest.
-10. `useOverlayModule.ts`: a re-hydrate on a character change does not invalidate an in-flight
-    fetch, and an empty answer keeps the previous character's state. Low confidence.
