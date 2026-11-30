@@ -230,6 +230,11 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     Phantom Leather to buff; overturns the spellbook test that pinned Bear Form as `hot`). A flat
     Increase Hitpoints beside an Increase Max HP of the same number is the buff's fill, not a heal
     (`maxHpFillLines`: Temperance, Blessing of Temperance, Harnessing of Spirit).
+    2026-11-30 (owner: "Regens that last less than a minute by default feel more like temp heals
+    than buffs ... use your idea"): the rider needs a buff that lasts. A tiny flat regen is a rider
+    only when its base duration is a minute (10 ticks) or more, or permanent; under a minute it is a
+    heal over time (`spellMetrics.isRegenRider`, wiki and client paths). Moves no catalog spell today
+    (the three last 36m, 2h24m, permanent); pinned in `spellLinesOddities.test.mts`.
   - Movement split: not a defect for SHM, DRU, RNG: the Shrew spells are 30% plus Ultravision,
     a different buff from Spirit of Wolf / Bih`Li. BST's merged line said Shrew replaces SoW: split
     in the generator (`CORRECTIONS`, `bst-shrew`).
