@@ -527,8 +527,32 @@ where one exists.
 - Spell set copies (fork #13): whole character files, byte for byte, in
   `<userData>/spell-set-backups/`, never the game folder (plans/2026-11-29-spell-sets.md, P0).
   The first copy is never pruned. Any write into a character file's `[SpellLoadouts]` (P2) calls
-  `backUpSpellSets({ force: true })` first and refuses on anything but `done: 'made'`; a restore
-  takes `readSpellSetBackup`'s bytes. Copies go through the IPC module's one queue.
+  `backUpSpellSets({ force: true })` first and refuses on anything but `done: 'made'` (or
+  `too-soon` when that second's copy holds the very bytes); a restore takes
+  `readSpellSetBackup`'s bytes. Copies go through the IPC module's one queue.
+- Spell set editor (fork #13, P2, beta; branch `spell-set-editor`):
+  - Writer `shared/spellSetsWrite.ts` (pure): `replaceSpellLoadouts` (all 60 `inuse` lines, then
+    each used slot's name and 14 gems, used slots in `gameNameOrder`: lower-cased, by char code, not
+    `localeCompare`), `copySpellLoadouts` (a copy's section line for line, for restore). A set keeps
+    its file slot while every set has one and slots rise with name order (a gap file round-trips);
+    else slots 1..n. Lines in the section that are not set keys are kept ahead of the keys.
+  - Working copy `shared/spellSetsEdit.ts` (pure): keys `slot:<N>` (from the file) and `new:<K>`;
+    `spellSetProblems` (60 limit, empty, `=`/control/past Latin-1, over 64 chars (a guess),
+    duplicates case folded, bad gems); `diffWorkingCopy` for the review; refusal texts.
+  - Disk `main/spellSetSend.ts` (no Electron): send and restore. Order: character file of the
+    folder's listing, problems, game running (`isGameRunningNow`, rejects = refuse), sha256 vs the
+    stamp the pane read (`SpellSetFile.stamp`), check on the bytes in hand, forced copy, re-read
+    equals, `nodeGameFileIo.replace` (temp, flush, rename), read back (sets as sent and
+    `sameOutsideSpellLoadouts`), put back from memory when wrong.
+  - Queues: `main/gameWriteQueue.ts` is shared by the macro editor's sends and the spell set
+    editor's, and the spell set writes also run inside `ipc/spellSetFiles.ts`'s copies queue.
+  - Restore puts back the SETS only (other sections as they are now), unlike the macro editor's
+    restore, which puts back the whole file.
+  - Gem picker: `spellIdLookup` takes `classes` (filter, `scribedBy`) and `exact` (names to ids,
+    `idsForNames`, for Fill from Suggested set). Classes are the Lines tab's (Loadout pin).
+  - Tests: `spellSetsWrite.test.mts` (round trip on the plan's fixture and a gap fixture, edits,
+    60, CRLF/LF, no section, restore), `spellSetsEdit.test.mts` (edits, review, problems, send and
+    restore in a temp folder).
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 

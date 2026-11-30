@@ -132,10 +132,47 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   - Compare: pick a saved set (every character file, yours first); its gems that a newer listed
     rung of their ladder replaces at the level are named ("Healing -> Greater Healing (L20)"),
     walking `replaces` forward, names case folded.
-- **P2, write sets back:** waits on an owner ruling and the in-game tests below, like the macro
-  editor's P2. The macro editor's rules carry over as written: refuse while the game runs, back up
-  before the first write (original and last copies), show the diff, one-click restore. A write
-  must keep slots 1 to 60, the `inuse` lines first, and the name order the game uses.
+- **P2, write sets back:** the macro editor's rules carry over as written: refuse while the game
+  runs, back up before the write, show the diff, one-click restore. A write must keep slots 1 to
+  60, the `inuse` lines first, and the name order the game uses.
+  - Owner's go, 2026-11-30: "get issue 13 done" (fork #13's first ask is the editor), taken as the
+    word to build P2. In-game test 1 (2026-11-29) had already shown the game reads the file at a
+    full start.
+  - Built 2026-11-30 (branch `spell-set-editor`), beta, not yet seen on screen, never run against
+    a real game folder.
+  - Spells > Lines > Saved spell sets, "Edit sets" (beta chip): a working copy of the picked file.
+    Rename, delete, new set, copy a set in from any character file (or duplicate one of this file),
+    fill a new or existing set from the Suggested set (Buffs / Heals / Damage at the Lines tab's
+    classes and level), and per gem: change (search of the player's spells_us.txt, only spells the
+    Lines tab's classes scribe), clear, move up or down. Sets that hold the same spells or are one
+    or two apart are listed with "Delete <second>". "N of 60 sets".
+  - "Send to game file": disabled with no change or with a problem (60 limit; empty name; `=`, line
+    break, control or non-Latin-1 character; over 64 characters; two sets with one name, case
+    folded). One confirm over the review (deleted, renamed, gem N: old -> new, new sets).
+  - The send (main/spellSetSend.ts), stopping at the first that fails: a character file of the
+    folder's own listing; the game not running (the macro editor's scan; "cannot tell" refuses);
+    the file's sha256 equal to what the editor loaded (a save in game refuses: "Load the file
+    again"); the new text checked before any write; a forced copy of the whole file in the app's
+    copies folder, read back; the file read again and still equal; temp file, flush, rename; read
+    back (sets as sent, every byte outside `[SpellLoadouts]` unchanged), put back when wrong.
+    Then: "Quit EverQuest fully and start it again to see the change ... not on a camp."
+  - "Restore this copy" on each entry of the copies list: the copy's `[SpellLoadouts]` section line
+    for line into the file, other sections as they are now; same guards and confirm; refused when
+    the sets already match.
+  - Writer: `shared/spellSetsWrite.ts`; working copy: `shared/spellSetsEdit.ts`; tests
+    `tests/spellSetsWrite.test.mts` (no-edit round trip byte for byte on the plan's fixture and a
+    gap fixture; rename re-sorts; delete; new set; 60 limit; CRLF and LF kept; other sections
+    untouched) and `tests/spellSetsEdit.test.mts` (edits, review, problems, send and restore in a
+    temp folder).
+  - Defaults taken (owner questions below): restore puts back the sets only, not the whole file;
+    slots keep their numbers while the order allows (a delete leaves a gap), else 1..n; name limit
+    64 (not measured); the name fold is lower case by character code (the game's fold of
+    `[ \ ] ^ _` and accented letters not measured); the gem picker uses the Lines tab's classes, not
+    the character file's (no file names its classes); a set with all gems empty can be sent; a
+    "fill" puts the suggestion first and empties the rest.
+  - Not built: drag and drop of gems or sets; undo; a per-gem level check ("you cannot memorize this
+    at your level"); the macro editor's original/last copies in the game folder (the copies live in
+    the app's folder instead, P0).
 
 ## In-game tests (owner)
 
@@ -166,7 +203,15 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 ## Open questions (owner)
 
-- P2 at all? It writes the game's file; the macro editor's ruling covered `[Socials]` only.
+- P2 at all? Answered 2026-11-30: "get issue 13 done"; built as beta (P2 above).
+- P2 defaults, each to confirm: restore the sets only (default) or the whole file like the macro
+  editor? Keep slot numbers on delete (default, a gap) or renumber 1..n? Name limit 64 (guess)?
+  Gem picker by the Lines tab's classes (default) or every class?
+- P2 in-game tests owed: (a) with the game and launcher closed, rename a set, change a gem and
+  delete a set in the editor, Send, start the game, load the changed set: are the gems right and
+  the deleted set gone? (b) A set with a gap in slot numbers (delete one in the editor, send):
+  does the game list every set and re-save cleanly? (c) Restore a copy, start the game, load a
+  restored set. (d) Save a set in game after a send: does the game keep the editor's other sets?
 - Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
 - P1's three questions, settled by the agent on the owner's word (2026-11-29: "use your best
   judgement, going to sleep"):
@@ -202,3 +247,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   copies in `<userData>/spell-set-backups/` (first copy kept forever, newest 20 after it), made
   when a file's sets change; Back up sets, the copies list, a copy's sets viewed against the file.
   Read only toward the game.
+- 2026-11-30: P2 built on branch `spell-set-editor` (owner: "get issue 13 done"), beta, not yet
+  seen on screen: the spell set editor on Saved spell sets (rename, delete, new, copy in, fill from
+  Suggested, gems), Send to game file with the macro editor's guards and a forced copy first, and
+  Restore this copy. Never run against a real game folder; in-game tests (a) to (d) owed.
