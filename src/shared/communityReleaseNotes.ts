@@ -28,6 +28,132 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.60",
+    "date": "2026-11-29",
+    "title": "a faster leveling guide with Best visit, spell set suggestions and an overlay, Kunark dates and AA facts",
+    "groups": [
+      {
+        "heading": "Leveling guide",
+        "items": [
+          {
+            "text": "Rate: Best visit (your fastest single visit, the default), Typical (outliers left out) or Every visit, and Since: all time, 90, 30 or 7 days. Solo and group are never mixed; Either shows the better side with an S or G mark."
+          },
+          {
+            "text": "Major Potential/hr has the Solo / Group / Either switch too, and a \"Potential looted\" minimum."
+          },
+          {
+            "text": "The Time in zone, Levels gained and Potential looted pickers work again."
+          },
+          {
+            "text": "Switching views and pickers answers at once (it took about a second)."
+          },
+          {
+            "text": "A click on a cell or zone name lights that row for 5 seconds."
+          },
+          {
+            "text": "\"Show 2nd and 3rd best\" marks each range's runners-up."
+          },
+          {
+            "text": "\"Exclude raid instances\" hides the raid fights of Vox, Nagafen, Cazic Thule, Innoruuk, Yael and Phinigel."
+          },
+          {
+            "text": "No more \"4 in 0 minutes\": the seconds after a ding join the level beside them."
+          },
+          {
+            "text": "Your archived logs count in full, and the developer's route is refreshed to today."
+          }
+        ]
+      },
+      {
+        "heading": "Spells",
+        "items": [
+          {
+            "text": "Spells > Lines: the newest spell of every line at your level, classes merged after a reincarnation, each with the next rank and its level."
+          },
+          {
+            "text": "A suggested Buffs, Heals or Damage set for your classes and level, to memorize by hand, marked where your log has never seen the spell. Copy as text."
+          },
+          {
+            "text": "Your saved spell sets, read from the game's files: sets with the same spells are named, and a saved set can be compared against the suggestion."
+          },
+          {
+            "text": "Spell set overlay (beta, off by default): the suggested set in game, next to your spellbook."
+          }
+        ]
+      },
+      {
+        "heading": "Rulers of Kunark (December 8)",
+        "items": [
+          {
+            "text": "The level cap goes to 55 on its own on December 8 across the app (guide, gear, spells, climbs)."
+          },
+          {
+            "text": "Items go to +11 from December 8; stats at +11 show the +10 values until a +11 item is seen."
+          },
+          {
+            "text": "Fragments of Potential count wherever motes do."
+          }
+        ]
+      },
+      {
+        "heading": "Alternate Advancement",
+        "items": [
+          {
+            "text": "The Special tab: the Completionist line, each fact tagged with where it comes from (the game, the wiki or the client files), and a folded \"What reincarnating does\"."
+          },
+          {
+            "text": "Half Dark Elf known in item windows and race lists."
+          }
+        ]
+      },
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "Obtainable reaches from your highest level plus a margin you set (0 to 10, default 5); quests go by their required items, crafted items always count."
+          }
+        ]
+      },
+      {
+        "heading": "Wiki",
+        "items": [
+          {
+            "text": "Gaps: Publish to wiki, with a review before anything is sent."
+          },
+          {
+            "text": "Loot to the wiki also sends kills."
+          },
+          {
+            "text": "Mob pages can show the wiki's drop share beside our own per-kill rate (off by default)."
+          }
+        ]
+      },
+      {
+        "heading": "Smaller",
+        "items": [
+          {
+            "text": "The DPS chart's gold \"Its own bar\" line is you alone."
+          },
+          {
+            "text": "Mob /loc spots, Sky turned-in and take-back wording, Bazaar watch lines, and several speed fixes."
+          },
+          {
+            "text": "The installer carries the license files."
+          }
+        ]
+      },
+      {
+        "heading": "Data",
+        "items": [
+          {
+            "text": "Wiki pages refreshed to today; the tradeskill guides unchanged."
+          }
+        ]
+      }
+    ],
+    "knownIssues": "Spell set suggestions read every spell at its base rank. Best in slot does not weigh worn effects, procs or focus effects yet. Spell marks and the gear index follow an Expansions change only after a restart."
+  },
+  {
     "version": "0.1.59",
     "date": "2026-11-29",
     "title": "a leveling guide, a Zone & loot overlay, expansions you choose, and a smaller download",
