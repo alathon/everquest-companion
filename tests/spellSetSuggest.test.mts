@@ -6,6 +6,8 @@
 // (buffs: the stacking solver; heals and damage: the Leveling tab's tables spent breadth first),
 // limited to what the Lines tab lists (classes merge: an outgrown rung is never suggested), trimmed
 // to the gem count; and a saved set's older rungs are named with the rung that replaces them.
+// With the ranks the log has seen, every spell is read at its rank, and an upgraded older rung that
+// is then worth strictly more than the newer rung takes its line's gem (and is kept by the compare).
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -192,4 +194,71 @@ test('known spells: log gems and sets, cast ranks, and only my own saved sets co
   assert.equal(seen['Inferno Shock'], false, "another character's saved set is not my book")
   assert.equal(s.unseen, s.gems.filter((g) => g.seen === false).length)
   assert.match(suggestedSetText(s, ['WIZ'] as never, 35), /Inferno Shock \(L26\) - .* \(not seen in your spellbook\)/)
+})
+
+// ---- ranks the log has seen (built 2026-11-30) ---------------------------------------------------
+//
+// The real Frost Shock and Ice Shock records (their wiki figures), on a ladder fixed here so a data
+// pass on spellLines.json cannot move the test: Ice Shock (WIZ 34) replaces Frost Shock (WIZ 24).
+
+const real = (name: string): UnlockSpell => {
+  const s = REAL.spells.find((x) => x.name === name)
+  assert.ok(s !== undefined, `${name} is in the catalog`)
+  return s
+}
+const FROST = { ...real('Frost Shock'), line: 'Cold DD', replaces: undefined }
+const ICE = { ...real('Ice Shock'), line: 'Cold DD', replaces: [{ name: 'Frost Shock', cls: 'WIZ' as const }] }
+const COLD = { spells: [FROST, ICE], skills: {} }
+const seen = (ranks: Record<string, number>): never =>
+  Object.fromEntries(
+    Object.entries(ranks).map(([name, rank]) => [name.toLowerCase(), { key: name.toLowerCase(), name, rank, merges: 0, firstAt: 0, lastAt: 0 }])
+  ) as never
+
+test('ranks: with none seen, the newer rung is the pick at base', () => {
+  const s = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage' })
+  assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank]), [['Ice Shock', 'DD #1', undefined]])
+})
+
+test('ranks: an older rung seen at rank IV beats the newer rung at base, takes its gem, and says so', () => {
+  const s = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 4 }) })
+  assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank, g.line]), [['Frost Shock', 'DD #1, rank IV seen', 4, 'Cold DD']])
+})
+
+test('ranks: an older rung seen at rank II does not beat the newer rung; nor at IV when the newer is IV too', () => {
+  const two = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 2 }) })
+  assert.deepEqual(two.gems.map((g) => [g.name, g.why]), [['Ice Shock', 'DD #1']])
+  const both = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 4, 'Ice Shock': 4 }) })
+  assert.deepEqual(both.gems.map((g) => [g.name, g.why]), [['Ice Shock', 'DD #1, rank IV seen']])
+})
+
+test('ranks: an observed rank I is base, and says nothing', () => {
+  const s = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Ice Shock': 1 }) })
+  assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank]), [['Ice Shock', 'DD #1', undefined]])
+})
+
+test('ranks: the compare keeps an upgraded rung that beats the newer one, and names one that does not', () => {
+  const at = { classes: ['WIZ'] as never, level: 40 }
+  const won = compareSavedSet(['Frost Shock'], COLD.spells, { ...at, ranks: seen({ 'Frost Shock': 4 }) })
+  assert.deepEqual(won.older, [])
+  assert.deepEqual(won.kept, [{ have: 'Frost Shock', rank: 4, over: 'Ice Shock' }])
+  assert.equal(won.current, 1)
+  const lost = compareSavedSet(['Frost Shock'], COLD.spells, { ...at, ranks: seen({ 'Frost Shock': 2 }) })
+  assert.deepEqual(lost.older.map((o) => `${o.have} -> ${o.newest}`), ['Frost Shock -> Ice Shock'])
+  assert.deepEqual(lost.kept, [])
+})
+
+test('ranks: a buff names its rank only where the rank moved its value (a percent stat has no rate)', () => {
+  const stat = suggestSpellSet({ spells: [real('Greater Shielding')], skills: {} }, ['WIZ'] as never, 50, {
+    kind: 'buff',
+    ranks: seen({ 'Greater Shielding': 4 })
+  })
+  assert.match(stat.gems[0].why, /, rank IV seen$/)
+  assert.equal(stat.gems[0].rank, 4)
+  const haste = suggestSpellSet({ spells: [real('Alacrity')], skills: {} }, ['ENC'] as never, 50, {
+    kind: 'buff',
+    ranks: seen({ Alacrity: 4 })
+  })
+  assert.equal(haste.gems.length, 1)
+  assert.doesNotMatch(haste.gems[0].why, /rank/)
+  assert.equal(haste.gems[0].rank, undefined)
 })

@@ -26,21 +26,42 @@
 // The compare (a saved set against the Lines tab) walks the shipped ladders forward: a saved gem
 // whose line has a newer rung you can memorize is named with it ("Healing -> Greater Healing").
 //
+// RANKS THE LOG HAS SEEN (built 2026-11-30; plan P1). A spell the log saw at rank N
+// (`ObservedSpellRanksSnap`, joined by line) is valued at rank N by the same readers the Leveling
+// and Loadout tabs use: `bestSpellsAt`'s `observed` for heals and damage, `loadoutCandidates`'
+// `tierOf` for buffs (`spellScale.ts` holds the arithmetic). THE RULE for an upgraded OLDER rung
+// (one the Lines tab hides because a newer rung replaces it): it takes its line's gem when its
+// ranked value is strictly higher than the newer rung's (read at the newer rung's own seen rank, or
+// base), in the first table both are in (heals and damage: that table's rank column; buffs: the
+// solver's score). One gem per line still: the newer rung steps aside. The compare uses the same
+// rule, so a saved upgraded rung that wins is counted current, not older. A rank that cannot be
+// read (no figure, a percent stat) changes nothing; an observed rank I is base (`normalizeSpellRank`).
+//
 // Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts.
 
 import type { ClassAbbr } from './classCombo'
 import type { LevelUnlockData, UnlockSpell } from './levelUnlocks'
-import { bestSpellsAt, defaultSorts, TAB_LABEL, type BestSpellTab, type BestSpellsTable } from './bestSpells'
+import {
+  bestSpellsAt,
+  columnValue,
+  defaultSorts,
+  TAB_LABEL,
+  TAB_ORDER,
+  TAB_RANK_COLUMN,
+  type BestSpellTab,
+  type BestSpellsTable
+} from './bestSpells'
 import { COMBAT_TABLES, combatSet } from './spellCombatSet'
-import { DEFAULT_STAT_WEIGHTS, buildLoadout, loadoutCandidates } from './spellLoadout'
+import { DEFAULT_STAT_WEIGHTS, buildLoadout, loadoutCandidates, type LoadoutCandidate } from './spellLoadout'
 import { spellLineReference, type LineRef, type LineRefPick } from './spellLineRef'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
 import { foldSpellsByName } from './spellFold'
 import { spellStatText, type SpellStatGrant } from './spellStats'
 import type { StackSpellView } from './spellStack'
-import type { ObservedSpellRanksSnap } from './spellRanks'
+import { normalizeObservedRanks, observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 import type { SpellSetsSnap } from './spellSets'
-import { spellLineKey } from './spellLines'
+import { romanRank, spellLineKey } from './spellLines'
+import { normalizeSpellRank } from './spellScale'
 
 /** The kinds a set can be suggested for, in chip order. */
 export type SuggestKind = 'buff' | 'heal' | 'damage'
@@ -65,6 +86,8 @@ export interface SuggestedGem {
    * when the app knows nothing of the player's spells: then nothing is flagged.
    */
   seen?: boolean
+  /** The rank the log saw it at, when that is above base and its value was read there. */
+  rank?: number
   /** Why it is here, in a few words: the stats a buff gives, or the table a spell tops. */
   why: string
 }
@@ -91,6 +114,8 @@ export interface SuggestQuery {
   cap?: number
   /** The spells the player is known to have (`knownSpells`); null or absent when none are known. */
   known?: KnownSpells | null
+  /** The ranks the log has seen (`useObservedSpellRanks`); null or absent reads every spell at base. */
+  ranks?: ObservedSpellRanksSnap | null
 }
 
 // =================================================================================================
@@ -153,61 +178,205 @@ function buffWhy(grants: readonly SpellStatGrant[]): string {
   return [...new Set(grants.map(spellStatText))].slice(0, 3).join(', ')
 }
 
+// ---- ranks the log has seen (the rule is in the header) -----------------------------------------
+
+/** What every pick is read against: the Lines tab's rows, the ladder up from a hidden rung, the ranks. */
+interface PickContext {
+  rows: ReadonlyMap<string, LineRefPick>
+  /** The nearest listed rung above a spell the Lines tab hides; undefined when none or no ranks. */
+  up: (name: string) => LineRefPick | undefined
+  /** Re-keyed by `normalizeObservedRanks`; null when the log has seen none. */
+  ranks: ObservedSpellRanksSnap | null
+}
+
+function pickContext(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  opts: { cap?: number; ranks?: ObservedSpellRanksSnap | null }
+): PickContext {
+  const rows = listed(spellLineReference(spells, classes, level, { cap: opts.cap }))
+  const raw = opts.ranks ?? null
+  if (raw === null || Object.keys(raw).length === 0) return { rows, ranks: null, up: () => undefined }
+  const forward = forwardEdges(foldSpellsByName(spells).filter((s) => s.outOfEra !== true))
+  const folded = new Map([...rows].map(([n, p]) => [fold(n), p] as const))
+  return { rows, ranks: normalizeObservedRanks(raw), up: (name) => newerListed(fold(name), forward, folded) }
+}
+
+/** The rank the log saw a spell's line at, folded: an observed I is base (0). */
+function seenRank(ranks: ObservedSpellRanksSnap | null, name: string): number {
+  return normalizeSpellRank(observedRankRow(ranks, name)?.rank)
+}
+
+/** "DD #1", or "DD #1, rank IV seen" when the value was read at a rank the log saw. */
+function withRank(why: string, rank: number): string {
+  return rank > 0 ? `${why}, rank ${romanRank(rank)} seen` : why
+}
+
+/** One spell's value in one table (or its buff score) and the rank it was read at. */
+interface Valued {
+  name: string
+  value: number | null
+  rank: number
+}
+
+/** The listed rung a hidden, upgraded rung competes with, and that rung's value; undefined when none. */
+function rival(
+  i: Valued,
+  ctx: PickContext,
+  values: ReadonlyMap<string, number | null>
+): { newer: LineRefPick; bar: number } | undefined {
+  if (i.rank <= 0 || i.value === null || ctx.rows.has(i.name)) return undefined
+  const newer = ctx.up(i.name)
+  const bar = newer === undefined ? null : (values.get(newer.name) ?? null)
+  return newer === undefined || bar === null ? undefined : { newer, bar }
+}
+
+/**
+ * Older rung -> the listed rung it beats, in one value domain: only a strictly higher value wins,
+ * the best older rung per line. A newer rung compared here goes into `decided`, so a later table
+ * does not reopen it (the first table both are in decides).
+ */
+function swapsIn(items: readonly Valued[], ctx: PickContext, decided: Set<string>): Map<string, LineRefPick> {
+  const values = new Map(items.map((i) => [i.name, i.value] as const))
+  const best = new Map<string, { older: string; value: number; newer: LineRefPick }>()
+  const compared: string[] = []
+  for (const i of items) {
+    const r = rival(i, ctx, values)
+    if (r === undefined || decided.has(r.newer.name) || i.value === null) continue
+    compared.push(r.newer.name)
+    const held = best.get(r.newer.name)
+    if (i.value > r.bar && (held === undefined || i.value > held.value)) {
+      best.set(r.newer.name, { older: i.name, value: i.value, newer: r.newer })
+    }
+  }
+  for (const n of compared) decided.add(n)
+  return new Map([...best.values()].map((b) => [b.older, b.newer] as const))
+}
+
+/** The swaps over the cast tables, in the order given; each table on its own rank column. */
+function castSwaps(
+  tabs: Readonly<Record<BestSpellTab, BestSpellsTable>>,
+  which: readonly BestSpellTab[],
+  ctx: PickContext
+): Map<string, LineRefPick> {
+  const out = new Map<string, LineRefPick>()
+  if (ctx.ranks === null) return out
+  const decided = new Set<string>()
+  for (const t of which) {
+    const items = tabs[t].shown.map((r) => ({ name: r.name, value: columnValue(r, TAB_RANK_COLUMN[t]), rank: r.observedRank }))
+    for (const [older, newer] of swapsIn(items, ctx, decided)) out.set(older, newer)
+  }
+  return out
+}
+
+/** The swaps over the buff candidates, on the solver's score (already read at each spell's rank). */
+function buffSwaps(cands: readonly LoadoutCandidate[], ctx: PickContext): Map<string, LineRefPick> {
+  if (ctx.ranks === null) return new Map()
+  const items = cands.map((c) => ({ name: c.name, value: c.score, rank: seenRank(ctx.ranks, c.name) }))
+  return swapsIn(items, ctx, new Set())
+}
+
+/** Listed and not beaten by an upgraded older rung, or that older rung itself. */
+function admitter(rows: ReadonlyMap<string, LineRefPick>, swaps: ReadonlyMap<string, LineRefPick>): (name: string) => boolean {
+  const beaten = new Set([...swaps.values()].map((p) => p.name))
+  return (name) => swaps.has(name) || (rows.has(name) && !beaten.has(name))
+}
+
+/** A gem's line: its Lines tab row's, or for an upgraded older rung the newer rung's (one line). */
+function lineOf(name: string, ctx: PickContext, swaps: ReadonlyMap<string, LineRefPick>): { line?: string } {
+  const line = ctx.rows.get(name)?.line ?? swaps.get(name)?.line
+  return line === undefined ? {} : { line }
+}
+
 function suggestBuffs(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: { rows: ReadonlyMap<string, LineRefPick>; views?: ReadonlyMap<string, StackSpellView> }
+  ctx: PickContext & { views?: ReadonlyMap<string, StackSpellView> }
 ): SuggestedGem[] {
-  const pool = loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level, views: ctx.views }).filter(
-    (c) => c.pet !== true && ctx.rows.has(c.name)
-  )
-  const set = buildLoadout(pool, { worn: level, cast: level })
+  const tierOf = (name: string): number => seenRank(ctx.ranks, name)
+  const read = (q: { tierOf?: (name: string) => number }): LoadoutCandidate[] =>
+    loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level, views: ctx.views, ...q }).filter((c) => c.pet !== true)
+  const all = read({ tierOf })
+  // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
+  const base = ctx.ranks === null ? null : new Map(read({}).map((c) => [c.name, c.score] as const))
+  const swaps = buffSwaps(all, ctx)
+  const admit = admitter(ctx.rows, swaps)
+  const set = buildLoadout(all.filter((c) => admit(c.name)), { worn: level, cast: level })
   return set.keep.map((c) => {
-    const row = ctx.rows.get(c.name)
+    const rank = base !== null && base.get(c.name) !== c.score ? tierOf(c.name) : 0
     return {
       name: c.name,
       ...(c.iconId === undefined ? {} : { iconId: c.iconId }),
       level: Math.min(...c.at.map((p) => p.level)),
-      ...(row?.line === undefined ? {} : { line: row.line }),
+      ...lineOf(c.name, ctx, swaps),
       classes: c.at.map((p) => p.cls),
-      why: buffWhy(c.grants)
+      ...(rank > 0 ? { rank } : {}),
+      why: withRank(buffWhy(c.grants), rank)
     }
   })
 }
 
-/** The ranked tables with every row the Lines tab does not list taken out. */
-function onlyListed(
+/** The ranked tables with every row `admit` refuses taken out. */
+function onlyAdmitted(
   tabs: Readonly<Record<BestSpellTab, BestSpellsTable>>,
-  rows: ReadonlyMap<string, LineRefPick>
+  admit: (name: string) => boolean
 ): Record<BestSpellTab, { shown: BestSpellsTable['shown'] }> {
   const keep = (t: BestSpellTab): { shown: BestSpellsTable['shown'] } => ({
-    shown: tabs[t].shown.filter((r) => rows.has(r.name))
+    shown: tabs[t].shown.filter((r) => admit(r.name))
   })
   return { dd: keep('dd'), dot: keep('dot'), aoe: keep('aoe'), heal: keep('heal'), hot: keep('hot') }
 }
 
-function suggestCasts(
-  data: LevelUnlockData,
+/** `bestSpellsAt` for the classes, every row read at the rank the log saw (base without one). */
+function rankedTables(
+  spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: { rows: ReadonlyMap<string, LineRefPick>; which: readonly BestSpellTab[] }
-): SuggestedGem[] {
+  ranks: ObservedSpellRanksSnap | null
+): Readonly<Record<BestSpellTab, BestSpellsTable>> {
   const combo = { resolved: [...classes], candidates: [], ambiguous: false }
-  const ranked = bestSpellsAt(data, combo, level, { sorts: defaultSorts() })
+  // `bestSpellsAt` reads `spells` alone.
+  return bestSpellsAt({ spells: [...spells], skills: {} }, combo, level, { sorts: defaultSorts(), observed: ranks }).tabs
+}
+
+function suggestCasts(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  ctx: PickContext & { which: readonly BestSpellTab[] }
+): SuggestedGem[] {
+  const tabs = rankedTables(spells, classes, level, ctx.ranks)
+  const swaps = castSwaps(tabs, ctx.which, ctx)
   // Every row the ranking has, so `more` can say how many did not fit.
-  const set = combatSet(onlyListed(ranked.tabs, ctx.rows), Number.MAX_SAFE_INTEGER, ctx.which)
-  return set.picks.map((p) => {
-    const row = ctx.rows.get(p.name)
-    return {
-      name: p.name,
-      ...(p.iconId === undefined ? {} : { iconId: p.iconId }),
-      level: p.gainedAt,
-      ...(row?.line === undefined ? {} : { line: row.line }),
-      classes: p.classes,
-      why: `${TAB_LABEL[p.tab]} #${String(p.place)}`
-    }
-  })
+  const set = combatSet(onlyAdmitted(tabs, admitter(ctx.rows, swaps)), Number.MAX_SAFE_INTEGER, ctx.which)
+  return set.picks.map((p) => ({
+    name: p.name,
+    ...(p.iconId === undefined ? {} : { iconId: p.iconId }),
+    level: p.gainedAt,
+    ...lineOf(p.name, ctx, swaps),
+    classes: p.classes,
+    ...(p.rank > 0 ? { rank: p.rank } : {}),
+    why: withRank(`${TAB_LABEL[p.tab]} #${String(p.place)}`, p.rank)
+  }))
+}
+
+/** The older rungs (case folded) whose seen rank makes them worth more than the newer listed rung. */
+function rankedKeepers(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  ctx: PickContext
+): Map<string, LineRefPick> {
+  if (ctx.ranks === null) return new Map()
+  const casts = castSwaps(rankedTables(spells, classes, level, ctx.ranks), TAB_ORDER, ctx)
+  const tierOf = (name: string): number => seenRank(ctx.ranks, name)
+  const buffs = buffSwaps(
+    loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level, tierOf }).filter((c) => c.pet !== true),
+    ctx
+  )
+  return new Map([...casts, ...buffs].map(([name, newer]) => [fold(name), newer] as const))
 }
 
 /**
@@ -224,11 +393,11 @@ export function suggestSpellSet(
   const gemCount = query.gems ?? SPELL_SET_GEMS
   const label = SUGGEST_KINDS.find((k) => k.kind === kind)?.label ?? kind
   if (classes.length === 0) return { kind, label, gems: [], gemCount, more: 0 }
-  const rows = listed(spellLineReference(data.spells, classes, level, { cap: query.cap }))
+  const ctx = pickContext(data.spells, classes, level, { cap: query.cap, ranks: query.ranks })
   const all =
     kind === 'buff'
-      ? suggestBuffs(data.spells, classes, level, { rows, views: query.views })
-      : suggestCasts(data, classes, level, { rows, which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat })
+      ? suggestBuffs(data.spells, classes, level, { ...ctx, views: query.views })
+      : suggestCasts(data.spells, classes, level, { ...ctx, which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat })
   const more = Math.max(0, all.length - gemCount)
   const { known } = query
   if (known === undefined || known === null) return { kind, label, gems: all.slice(0, gemCount), gemCount, more }
@@ -259,11 +428,21 @@ export interface OlderGem {
   line?: string
 }
 
+/** One saved gem kept although a newer rung exists: the rank the log saw makes it worth more. */
+export interface RankedGem {
+  have: string
+  rank: number
+  /** The newer rung it beats at that rank. */
+  over: string
+}
+
 /** What a saved set holds against the Lines tab. */
 export interface SavedSetCompare {
   older: OlderGem[]
-  /** Saved gems that are already the newest rung of their line here. */
+  /** Saved gems that are already the newest rung of their line here, or `kept`. */
   current: number
+  /** Older rungs the log saw upgraded that beat the newer rung (the header's rule); in `current`. */
+  kept: RankedGem[]
 }
 
 /** Names are matched case folded: the game's spell file and the wiki do not always agree on case. */
@@ -300,21 +479,30 @@ function newerListed(
 /**
  * Which of a saved set's spells are older rungs than the newest you can memorize at this level,
  * each with the rung that replaces it. A spell no ladder places, or one not yours, is not counted.
+ * With `ranks`, an older rung the log saw upgraded that beats its newer rung is kept, not older.
  */
 export function compareSavedSet(
   saved: readonly string[],
   spells: readonly UnlockSpell[],
-  at: { classes: readonly ClassAbbr[]; level: number; cap?: number }
+  at: { classes: readonly ClassAbbr[]; level: number; cap?: number; ranks?: ObservedSpellRanksSnap | null }
 ): SavedSetCompare {
   const { classes, level, cap } = at
-  const ref = spellLineReference(spells, classes, level, { cap })
-  const rows = new Map([...listed(ref)].map(([name, p]) => [fold(name), p] as const))
+  const ctx = pickContext(spells, classes, level, { cap, ranks: at.ranks })
+  const rows = new Map([...ctx.rows].map(([name, p]) => [fold(name), p] as const))
   const forward = forwardEdges(foldSpellsByName(spells).filter((s) => s.outOfEra !== true))
+  const keepers = rankedKeepers(spells, classes, level, ctx)
   const older: OlderGem[] = []
+  const kept: RankedGem[] = []
   let current = 0
   for (const have of saved) {
     if (rows.has(fold(have))) {
       current++
+      continue
+    }
+    const over = keepers.get(fold(have))
+    if (over !== undefined) {
+      current++
+      kept.push({ have, rank: seenRank(ctx.ranks, have), over: over.name })
       continue
     }
     const newer = newerListed(fold(have), forward, rows)
@@ -326,7 +514,7 @@ export function compareSavedSet(
       ...(newer.line === undefined ? {} : { line: newer.line })
     })
   }
-  return { older, current }
+  return { older, current, kept }
 }
 
 /** One saved set to pick for the compare: its label and its spells by name. */
