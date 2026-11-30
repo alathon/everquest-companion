@@ -113,12 +113,19 @@ impl MobLocs {
                 clusters: Vec::new(),
             });
         spot.zone = zone.unwrap_or_default().to_string();
-        let near = |c: &&mut Cluster| {
+        // The NEAREST spot within CLUSTER_UNITS, not the first (quick review 2026-11-12): two
+        // spots can both be in range of a point between them. A tie keeps the first, so the
+        // answer does not depend on float noise in the order seen.
+        let mut nearest: Option<(usize, f64)> = None;
+        for (i, c) in spot.clusters.iter().enumerate() {
             let m = c.mean();
-            (m[0] - p[0]).hypot(m[1] - p[1]) < CLUSTER_UNITS
-        };
+            let d = (m[0] - p[0]).hypot(m[1] - p[1]);
+            if d < CLUSTER_UNITS && nearest.is_none_or(|(_, best)| d < best) {
+                nearest = Some((i, d));
+            }
+        }
         // True when the served point moved: a /loc on the spot's mean changes nothing.
-        match spot.clusters.iter_mut().find(near) {
+        match nearest.map(|(i, _)| &mut spot.clusters[i]) {
             Some(c) => {
                 let was = c.point();
                 c.sum = [c.sum[0] + p[0], c.sum[1] + p[1], c.sum[2] + p[2]];
@@ -205,5 +212,27 @@ mod tests {
         m.line(&line("Your Location is -2056.10, 1985.40, 2.04", 180_000), Some("The Rathe Mountains"));
         assert!(m.target("Scribe Noglleg", 181_000, Some("The Rathe Mountains")));
         assert_eq!(m.serve()[0]["points"], serde_json::json!([[-2054.0, 1941.0, 2.0], [-2056.0, 1985.0, 2.0]]), "44 units away is a second spot at 20");
+    }
+
+    /// Quick review 2026-11-12: a point in range of two spots joins the nearer one, not the first
+    /// seen; at equal distance it joins the first.
+    #[test]
+    fn a_point_in_range_of_two_spots_joins_the_nearer_and_a_tie_the_first() {
+        let mut m = MobLocs::default();
+        let at = |m: &mut MobLocs, x: f64, ts: i64| {
+            m.line(&line(&format!("Your Location is 0.00, {x:.2}, 0.00"), ts), Some("Oggok"));
+            m.target("a guard", ts + 1_000, Some("Oggok"))
+        };
+        assert!(at(&mut m, 0.0, 0));
+        assert!(at(&mut m, 30.0, 60_000), "30 away is a second spot");
+        // 22 is 22 from the first spot (out of range) and 8 from the second.
+        assert!(at(&mut m, 22.0, 120_000));
+        assert_eq!(m.serve()[0]["points"], serde_json::json!([[0.0, 0.0, 0.0], [0.0, 26.0, 0.0]]));
+        // 13 is 13 from the first and 13 from the second (now at 26): both in range, a tie.
+        assert!(at(&mut m, 13.0, 180_000));
+        assert_eq!(m.serve()[0]["points"], serde_json::json!([[0.0, 7.0, 0.0], [0.0, 26.0, 0.0]]), "the tie went to the first");
+        // 20 is 13.5 from the first (now at 6.5) and 6 from the second: the nearer, though the first is in range.
+        assert!(at(&mut m, 20.0, 240_000));
+        assert_eq!(m.serve()[0]["points"], serde_json::json!([[0.0, 7.0, 0.0], [0.0, 24.0, 0.0]]));
     }
 }
