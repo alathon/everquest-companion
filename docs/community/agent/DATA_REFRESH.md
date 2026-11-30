@@ -59,7 +59,8 @@ Owner, 2026-10-29: "we should scrape EVERY page, regardless of the 'template' it
   title and the categories its own text writes (template-added categories are not in the text).
   Rebuilt every run from the page cache, the item cache, the drop-group and class caches, and
   written only when it changed; it needs the item cache (junction), else it is left and named.
-  No record is parsed from free text. Nothing in the app reads it yet.
+  No record is parsed from free text. The app reads only its `Zones` titles (since 2026-11-29: the
+  loot reports' `zoneTitle`, `dropObs/titles.ts`), so a refresh that drops a zone page drops that title.
 - Measured offline (2026-10-29; the 2026-10-28 pack's `wikiEntities.titles` and the main clone's
   caches): the pack lists 26,607 ns0 titles, 4,148 of them our cached redirects, so ~22.5k
   articles. We hold the text of 23,400 pages (item cache 19,158 incl. indirect embedders, mob
