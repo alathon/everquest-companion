@@ -264,7 +264,7 @@ function castSwaps(
   if (ctx.ranks === null) return out
   const decided = new Set<string>()
   for (const t of which) {
-    const items = tabs[t].shown.map((r) => ({ name: r.name, value: columnValue(r, TAB_RANK_COLUMN[t]), rank: r.observedRank }))
+    const items = tabs[t].shown.filter((r) => r.onlyHits === undefined).map((r) => ({ name: r.name, value: columnValue(r, TAB_RANK_COLUMN[t]), rank: r.observedRank }))
     for (const [older, newer] of swapsIn(items, ctx, decided)) out.set(older, newer)
   }
   return out
@@ -318,13 +318,13 @@ function suggestBuffs(
   })
 }
 
-/** The ranked tables with every row `admit` refuses taken out. */
+/** The ranked tables less every row `admit` refuses or that hits one creature kind only (`onlyHits`). */
 function onlyAdmitted(
   tabs: Readonly<Record<BestSpellTab, BestSpellsTable>>,
   admit: (name: string) => boolean
 ): Record<BestSpellTab, { shown: BestSpellsTable['shown'] }> {
   const keep = (t: BestSpellTab): { shown: BestSpellsTable['shown'] } => ({
-    shown: tabs[t].shown.filter((r) => admit(r.name))
+    shown: tabs[t].shown.filter((r) => admit(r.name) && r.onlyHits === undefined)
   })
   return { dd: keep('dd'), dot: keep('dot'), aoe: keep('aoe'), heal: keep('heal'), hot: keep('hot') }
 }

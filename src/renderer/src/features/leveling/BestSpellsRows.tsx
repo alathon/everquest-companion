@@ -174,6 +174,16 @@ export const SpellRow = memo(function SpellRow({
             <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 9.5 }} noWrap>
               L{row.gainedAt}
             </Typography>
+            {row.onlyHits !== undefined && (
+              <Typography
+                variant="caption"
+                sx={{ color: 'warning.main', fontSize: 9.5 }}
+                noWrap
+                data-testid="best-spells-only-hits"
+              >
+                {row.onlyHits} only
+              </Typography>
+            )}
             <RankChip name={row.name} ranks={ranks} />
             {extra}
           </Stack>

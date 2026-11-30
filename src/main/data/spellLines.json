@@ -582,20 +582,12 @@
    },
    {
     "id": "bst-movement",
-    "name": "Movement line (Spirit of Wolf / Shrew)",
+    "name": "Spirit of Wolf line",
     "category": "Buff",
     "members": [
      {
       "name": "Spirit of Wolf",
       "level": 24
-     },
-     {
-      "name": "Spirit of the Shrew",
-      "level": 39
-     },
-     {
-      "name": "Pack Shrew",
-      "level": 44
      }
     ],
     "ladder": true
@@ -688,6 +680,22 @@
      {
       "name": "Endure Poison",
       "level": 18
+     }
+    ],
+    "ladder": true
+   },
+   {
+    "id": "bst-shrew",
+    "name": "Shrew line (movement + ultravision)",
+    "category": "Buff",
+    "members": [
+     {
+      "name": "Spirit of the Shrew",
+      "level": 39
+     },
+     {
+      "name": "Pack Shrew",
+      "level": 44
      }
     ],
     "ladder": true
@@ -8814,7 +8822,7 @@
       "level": 23
      },
      {
-      "name": "McMerin's Feast",
+      "name": "Cannibalize II",
       "level": 38
      },
      {
@@ -10180,6 +10188,10 @@
       "level": 1
      },
      {
+      "name": "Blast of Cold",
+      "level": 1
+     },
+     {
       "name": "Shock of Ice",
       "level": 8
      },
@@ -10254,6 +10266,10 @@
      {
       "name": "Lightning Bolt",
       "level": 16
+     },
+     {
+      "name": "Garrison's Mighty Mana Shock",
+      "level": 18
      },
      {
       "name": "Lightning Shock",

@@ -153,6 +153,9 @@
 // regen under 2 a tick is a buff") and would silently re-file spells nobody has checked - the
 // taxonomy mistake `spellEffectClass.ts` warns about. So it is recorded on the ONE spell it was
 // reported for (`MEASURED_STATIC_MAGNITUDE`), and the `hot` rate is left alone elsewhere.
+// UPDATE 2026-11-30: the "under 2 a tick" rule was then MEASURED rather than invented: on
+// spells.json it re-files exactly three spells (Form of the Bear, Illusion: Troll, Phantom
+// Leather), all self buffs, and `spellMetrics.countsAsFigure` now draws it. Bear Form is a buff.
 //
 // AND CHLOROPLAST ANSWERED IT THE SAME DAY, which is why the exception list has two members and
 // why the `hot` rate should now be read as suspect for the whole category rather than as a rate
