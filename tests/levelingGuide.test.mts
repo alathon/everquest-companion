@@ -133,9 +133,12 @@ test('gold counts kept loot only when asked; potential is motes over gold-row ho
   assert.equal(kept.best.get(atCapColumn())?.zone, 'Y')
   const coin = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: false })
   assert.equal(coin.best.get('10-15')?.rate, 100)
-  const pot = buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true })
+  const pot = buildGuide(data, { view: 'potential', pick: 'A', by: 5, kept: true })
   assert.equal(pot.best.get('10-15')?.rate, 3) // 6 motes over 2 h, solo and group
   assert.equal(pot.shown.length, 1)
+  // these motes carry no S|G (an older Developer's route): All only, Solo and Group show nothing
+  assert.equal(buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true }).shown.length, 0)
+  assert.equal(buildGuide(data, { view: 'potential', pick: 'G', by: 5, kept: true }).shown.length, 0)
 })
 
 test('potential: a cell needs MIN_DROPS Major Potential looted to rank (2 motes in 8 min do not win)', () => {

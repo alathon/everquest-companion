@@ -1,6 +1,7 @@
 // leveling/guide/GuideRangeDetail.tsx — the picked range's zones, fastest first: a solo and a group
-// bar each in Levels and Gold, one bar in Major Potential. Ranking is `rankColumn`'s. A zone that is
-// the range's best, 2nd or 3rd says so, as on the heatmap, while "Show 2nd and 3rd best" is on.
+// bar each, in every view (Major Potential too since 2026-11-29; one All bar for Potential with no
+// split, `unsplitRanked`). Ranking is `rankColumn`'s. A zone that is the range's best, 2nd or 3rd
+// says so, as on the heatmap, while "Show 2nd and 3rd best" is on.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -11,6 +12,8 @@ import {
   guideUnit,
   placeOf,
   rankColumn,
+  unsplitRanked,
+  type GuideCell,
   type GuideSide,
   type GuideTable,
   type GuideView
@@ -51,8 +54,13 @@ function PlaceMark({ place }: { place: number | null }): JSX.Element | null {
   )
 }
 
-const amountOf = (view: GuideView, s: GuideSide): string =>
-  `${view === 'levels' ? `${s.amount.toFixed(1)} lv` : `${Math.round(s.amount).toLocaleString('en-US')} pp`} in ${formatGuideHours(s.hours)}`
+function amountOf(view: GuideView, s: GuideSide): string {
+  const amount = view === 'levels' ? `${s.amount.toFixed(1)} lv` : view === 'potential' ? String(s.amount) : `${Math.round(s.amount).toLocaleString('en-US')} pp`
+  return `${amount} in ${formatGuideHours(s.hours)}`
+}
+
+/** The cell's one All bar: Major Potential with no solo/group split. */
+const allBar = (view: GuideView, c: GuideCell): boolean => view === 'potential' && unsplitRanked(c)
 
 export default function GuideRangeDetail({
   table,
@@ -67,13 +75,13 @@ export default function GuideRangeDetail({
   marks: boolean
 }): JSX.Element {
   const list = useMemo(() => rankColumn(table, col, view), [table, col, view])
-  const top = Math.max(1e-9, ...list.map((c) => (view === 'potential' ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))))
+  const top = Math.max(1e-9, ...list.map((c) => (allBar(view, c) ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))))
   const unit = guideUnit(view)
   const rng = col === atCapColumn() ? `At level ${col}` : `Levels ${col}`
   return (
     <Stack spacing={1} data-testid="guide-detail">
       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-        {view === 'potential' ? `${rng}: Major Potential per hour` : `${rng}: solo against group`}
+        {view === 'potential' ? `${rng}: Major Potential per hour, solo against group` : `${rng}: solo against group`}
       </Typography>
       {list.length === 0 ? (
         <Typography variant="body2" sx={{ color: 'text.disabled' }}>
@@ -88,8 +96,8 @@ export default function GuideRangeDetail({
                 {c.zone}
               </Typography>
               <Stack spacing={0.4} sx={{ minWidth: 0 }}>
-                {view === 'potential' ? (
-                  <Bar rate={c.rate} top={top} color="#d9b25f" text={`${formatGuideRate(view, c.rate)} ${unit}`} amount={`${String(c.motes)} in ${formatGuideHours(c.hours)}`} />
+                {allBar(view, c) ? (
+                  <Bar rate={c.rate} top={top} color="#d9b25f" text={`${formatGuideRate(view, c.rate)} ${unit} all`} amount={`${String(c.motes)} in ${formatGuideHours(c.hours)}, no solo/group split`} />
                 ) : (
                   <>
                     {c.soloRate !== null && (

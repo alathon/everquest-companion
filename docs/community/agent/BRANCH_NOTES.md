@@ -4461,7 +4461,10 @@ test that failed before the fix.
   (defaults 5+ min and 0.5+; "any" still needs 18 s, `ANY_HOURS`). Fixed for the route strip: a
   level's winner 10+ min and 0.5+ levels; a one-level band folds unless 15%+ faster than the
   neighbour zone there; a level with no winner keeps the zone before it (the last band runs to 50).
-- Major Potential/hr = motes over the gold rows' hours for that zone and range (solo + group).
+- Major Potential/hr = motes over the gold rows' hours for that zone and range, per side under the
+  Solo / Group / All switch (2026-11-29). A mote's side is Gold's rule, the latest XP line's party bit
+  (owner: solo = nobody but a pet helps kill; never the zone's "- Group" name). A motes row without
+  S|G (the Developer's route before its release regeneration) counts in All only; `MIN_DROPS` is per side.
 - `TOKEN_CRAWL_ZONES` changes at Rulers of Kunark (Dec 8, 2026); so does `LEVEL_CAP` (55).
 - Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`; source, rate,
   minimums, view...), shared by both placements. The old `dev` field reads as `source: 'auto'`. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.

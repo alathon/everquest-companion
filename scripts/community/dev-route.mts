@@ -157,7 +157,8 @@ function sumPiece(p: Folded & { path: string }, all: { dings: LevelEvent[]; spen
   const log = guideFromLog({ ...all, snap: p.snap, loot: p.loot, rate: 'base', window: { from, to: p.snap.lastTs } })
   for (const r of log.data.levels) add(sums.levels, `${r[0]}|${String(r[1])}|${r[2]}`, [...r], 3)
   for (const r of log.data.gold) add(sums.gold, `${r[0]}|${String(r[1])}|${r[2]}`, [...r], 3)
-  for (const r of log.data.motes) add(sums.motes, `${r[0]}|${String(r[1])}`, [...r], 2)
+  // motes split by S|G (the mode at the loot), summed as [zone, level, S|G, count]
+  for (const r of log.data.motes) add(sums.motes, `${r[0]}|${String(r[1])}|${String(r[3])}`, [r[0], r[1], r[3] ?? '', r[2]], 3)
   for (const [zone, runs, avg] of playerCrawls(p.snap, p.loot).rows) {
     const c = sums.dc.get(zone) ?? [0, 0]
     sums.dc.set(zone, [c[0] + runs, c[1] + runs * avg])
@@ -180,11 +181,12 @@ async function main(): Promise<void> {
     to = Math.max(to, span.to)
   }
   const { levels, gold, motes, dc } = sums
-  const about = `Developer route: final per-level rates from the developer's own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted]; dc:[zone, runs, avg minutes per run].`
+  const about = `Developer route: final per-level rates from the developer's own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
   const rows = {
     levels: [...levels.values()].filter((r) => Number(r[4]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 3)]),
     gold: [...gold.values()].filter((r) => Number(r[3]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 1), round(r[5], 1)]),
-    motes: [...motes.values()].map((r) => [r[0], r[1], r[2]]),
+    // a row with no mode (none expected: the log always states one) is written unsplit, All only
+    motes: [...motes.values()].map((r) => (r[2] === '' ? [r[0], r[1], r[3]] : [r[0], r[1], r[3], r[2] as GuideMode])),
     dc: [...dc].map(([zone, [n, minutes]]) => [zone, n, round(minutes / n, 1)])
   }
   let text = `{\n  "about": ${JSON.stringify(about)}`

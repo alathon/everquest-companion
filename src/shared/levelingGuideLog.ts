@@ -14,6 +14,9 @@
 //   * Only a ding one above the previous (or a ding to 2 after a reincarnation) is a measured level;
 //     a stretch over 6 hours is dropped as implausible.
 //
+// Solo or group for gold and motes: the mode at the moment (a gap's end, a coin line, a loot), the
+// latest XP sample's, as above.
+//
 // LEVELS ARE THE DING (Part A's design law). Gold and motes are filed at the level the player WAS
 // at: the previous ding's level while the next ding is one higher. A stretch that ends in a LOWER
 // ding (a loadout swap or a reincarnation) is split at the reincarnation, or, from the cap, at the
@@ -530,13 +533,19 @@ class GoldBook {
   }
 }
 
+/**
+ * A Major Potential loot, a stack by its count, filed at its zone, level and SOLO OR GROUP by Gold's
+ * rule (`GoldBook.at`): the mode of the latest experience line at the loot (party XP is Group), so
+ * the Potential view's Solo / Group switch splits motes as Gold splits coin (owner, 2026-11-29).
+ */
 function addMote(motes: Map<string, MoteRow>, book: GoldBook, ev: LootEvent): void {
   const zone = book.w.zone(ev.ts)
   const level = book.levelAt(ev.ts)
   if (zone === null || level === null) return
-  const k = `${String(level)}|${zone}`
+  const mode = book.w.mode(ev.ts)
+  const k = `${mode}|${String(level)}|${zone}`
   const m = motes.get(k)
-  motes.set(k, [zone, level, (m?.[2] ?? 0) + (ev.count ?? 1)])
+  motes.set(k, [zone, level, (m?.[2] ?? 0) + (ev.count ?? 1), mode])
 }
 
 /** Kept loot at what a best-standing vendor pays; an item with no instant sale on record is left out. */
