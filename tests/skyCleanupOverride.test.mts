@@ -210,7 +210,9 @@ test('a hand-set count that turn-ins have since used up is on the line with the 
     turnIns: { [SKIN_KEY]: 2 },
     turnInInstants: { [SKIN_KEY]: [T0 - HOUR, T0 + HOUR] }
   })
-  assert.deepEqual(hidden.map(handHiddenLabel), ['Azarack Skin: 1'])
+  // The chip says what was set AND what is held now: "Azarack Skin: 1" read as one held (K5).
+  assert.deepEqual(hidden.map(handHiddenLabel), ['Azarack Skin: set 1, now 0'])
+  assert.ok(!/[–—]/.test(handHiddenLabel(hidden[0])))
 })
 
 test('the line is in name order', () => {
