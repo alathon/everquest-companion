@@ -92,7 +92,8 @@ export function readPetLayout(raw: string | null, legacy: string | null): PetLay
   return legacy === null || legacy === '1' ? 'nested' : 'separate'
 }
 
-/** Only "Its own bar" takes the pet out of the DPS chart's gold line (upstream #91). */
+/** Only "Its own bar" makes the DPS chart's gold line you alone, no pet and no group (upstream #91;
+ *  owner, 2026-11-29: "gold is for me, not group"). */
 export function petDrawnApart(layout: PetLayout): boolean {
   return layout === 'separate'
 }

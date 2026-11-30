@@ -23,8 +23,9 @@
 //   6. THE HIDDEN MARKER KINDS COME OFF THE DRAWING, NOT OFF THE LEGEND. `placeMarkers` still
 //      returns them (the legend is built from it, and an entry that deleted itself would be a
 //      one-way door); `drawnMarkers` is the filtered view the ticks and the hover share.
-//   7. THE PET DRAWN APART (`petApart`, upstream #91) takes the pet out of the gold line, its peak
-//      and the scale, and moves nothing else. Absent or false is the chart as it always was.
+//   7. THE PET DRAWN APART (`petApart`, upstream #91) makes the gold line, its peak and the scale
+//      you alone: no pet and no group (owner, 2026-11-29: "gold is for me, not group"), and moves
+//      nothing else. Absent or false is the chart as it always was.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -257,17 +258,17 @@ test('nothing hidden hands the placed markers straight back, same array', () => 
 
 // ── 7. the pet drawn apart ("Its own bar", upstream #91) ─────────────────────────────────
 
-/** you + group, bucket by bucket: the gold line once the pet is left out of it. */
-const APART = [120, 280]
+/** You alone, bucket by bucket: the gold line once the pet is drawn apart (owner, 2026-11-29). */
+const APART = YOU
 
-test('a petApart series draws the gold line without the pet, and moves nothing else', () => {
+test('a petApart series draws the gold line as you alone, and moves nothing else', () => {
   // The incoming band sets the ceiling here, so the scale is the same with and without the flag.
   const tall: DpsSeries = { ...mkSeries(), inc: Float64Array.from([10, 500]) }
   const sum = mkChart([], tall)
   const apart = mkChart([], { ...tall, petApart: true })
   assert.equal(apart.yMax, sum.yMax)
   parsePts(apart.outLine).forEach((p, i) => {
-    assert.ok(Math.abs(p.y - yAt(apart.yMax, APART[i])) <= 0.05, `bucket ${i} is you + group`)
+    assert.ok(Math.abs(p.y - yAt(apart.yMax, APART[i])) <= 0.05, `bucket ${i} is you alone, no pet and no group`)
   })
   assert.equal(apart.petLine, sum.petLine)
   assert.equal(apart.groupLine, sum.groupLine)
@@ -311,7 +312,8 @@ test('the gold line is named for exactly what it sums', () => {
   assert.equal(outLabel(solo), 'you + pet')
   assert.equal(outLabel(mkSeries()), 'you + pet + group')
   assert.equal(outLabel({ ...solo, petApart: true }), 'you')
-  assert.equal(outLabel({ ...mkSeries(), petApart: true }), 'you + group')
+  // Apart, the gold line is you alone, group or no group: "gold is for me, not group".
+  assert.equal(outLabel({ ...mkSeries(), petApart: true }), 'you')
 })
 
 test('a band holding a stranger is called others, on the gold line and on its own row', () => {
@@ -319,23 +321,21 @@ test('a band holding a stranger is called others, on the gold line and on its ow
   assert.equal(bandLabel(mkSeries()), 'group')
   assert.equal(bandLabel(series), 'others')
   assert.equal(outLabel(series), 'you + pet + others')
-  assert.equal(outLabel({ ...series, petApart: true }), 'you + others')
+  assert.equal(outLabel({ ...series, petApart: true }), 'you')
   assert.deepEqual(curveRows(series, 0, []).map((r) => r.label), ['you + pet + others', 'pet', 'others', 'incoming'])
 })
 
-test('the peak tooltip says when the peak leaves the pet out', () => {
+test('the peak tooltip says when the peak is you alone', () => {
   // The tooltip is the only place that says what the gold peak number measures.
   const plain = peakTitle(mkSeries())
   assert.equal(plain, 'Peak 5s rolling outgoing rate in the visible window.')
   assert.ok(!plain.includes('without your pet'))
-  // The gold line still sums the group when the pet is apart, so the hover names it.
-  const apart = 'Peak 5s rolling rate of you + group, without your pet, in the visible window.'
+  // Apart, the gold line is you alone, with or without a group, and the hover says so.
+  const apart = 'Peak 5s rolling rate of your own damage alone, in the visible window.'
   assert.equal(peakTitle({ ...mkSeries(), petApart: true }), apart)
   assert.equal(peakTitle(withPetApart(mkSeries(), true)), apart, 'the path the card uses')
-  assert.equal(
-    peakTitle({ ...mkSeries(), hasGroup: false, petApart: true }),
-    'Peak 5s rolling rate without your pet, in the visible window.'
-  )
+  assert.equal(peakTitle({ ...mkSeries(), hasGroup: false, petApart: true }), apart)
+  assert.ok(!/group|pet/.test(apart))
   assert.ok(apart.split(/\s+/).length <= 15, 'one sentence of at most 15 words')
   assert.equal(peakTitle({ ...mkSeries(), petApart: false }), plain)
   // The window is the series own, rounded to whole seconds.
@@ -352,18 +352,18 @@ test('the hover rows name the gold line for what it sums, and its number matches
   assert.deepEqual(labels(solo), ['you + pet', 'pet', 'incoming'])
   assert.deepEqual(labels({ ...solo, petApart: true }), ['you', 'pet', 'incoming'])
   assert.deepEqual(labels(grouped), ['you + pet + group', 'pet', 'group', 'incoming'])
-  assert.deepEqual(labels({ ...grouped, petApart: true }), ['you + group', 'pet', 'group', 'incoming'])
+  assert.deepEqual(labels({ ...grouped, petApart: true }), ['you', 'pet', 'group', 'incoming'])
   assert.deepEqual(
     curveRows(grouped, 0, []).map((r) => r.key),
     ['out', 'pet', 'group', 'inc']
   )
 
-  // Bucket 1 (t = 1000ms): the summed line carries the pet, the apart one does not.
+  // Bucket 1 (t = 1000ms): the summed line carries the pet and the group, the apart one neither.
   assert.equal(curveRows(grouped, 1000, [])[0].value, formatRate(OUT[1]))
   const apart = curveRows({ ...grouped, petApart: true }, 1000, [])
   assert.equal(apart[0].value, formatRate(APART[1]))
   assert.notEqual(apart[0].value, formatRate(OUT[1]))
-  // The pet keeps its own row and its own number, so nothing is lost by drawing it apart.
+  // The pet and the group keep their own rows and numbers, so nothing is lost by drawing it apart.
   assert.equal(apart[1].value, formatRate(PET[1]))
   assert.equal(apart[2].value, formatRate(GROUP[1]))
   assert.equal(apart[3].value, formatRate(INC[1]))
@@ -406,7 +406,7 @@ test('withPetApart hands back the same series unless the pet is apart, and never
   assert.equal(apart.inc, series.inc)
 })
 
-test('the pet layout decides the gold line: only Its own bar leaves the pet out', () => {
+test('the pet layout decides the gold line: only Its own bar makes it you alone', () => {
   // The card's own path: layout -> petDrawnApart -> withPetApart -> the drawn chart and its name.
   const series = mkSeries()
   const plain = mkChart([], series)
@@ -414,8 +414,8 @@ test('the pet layout decides the gold line: only Its own bar leaves the pet out'
     const drawn = withPetApart(series, petDrawnApart(layout))
     if (layout === 'separate') {
       assert.equal(drawn.petApart, true)
-      assert.equal(outLabel(drawn), 'you + group')
-      assert.equal(mkChart([], drawn).peakVis, Math.max(...APART))
+      assert.equal(outLabel(drawn), 'you')
+      assert.equal(mkChart([], drawn).peakVis, Math.max(...YOU))
     } else {
       assert.equal(drawn, series, `${layout} draws the kept series itself`)
       assert.equal(outLabel(drawn), 'you + pet + group')
