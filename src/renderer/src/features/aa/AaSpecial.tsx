@@ -1,12 +1,12 @@
 // aa/AaSpecial.tsx — the Special sub-tab: the stat cap as a sum with the next reincarnation planned,
-// the lines started, one Completionist line, and the lines not started folded into one line
-// (shared/aaSpecial.ts). Fits about one screen until opened.
+// the lines started, the Completionist row and its count, the lines not started folded into one line,
+// and what reincarnating does, folded (shared/aaSpecial.ts). Fits about one screen until opened.
 
 import { type JSX, Fragment, useMemo, useState } from 'react'
 import { Box, Chip, Link, Paper, Stack, Typography } from '@mui/material'
 import { aaMatches, type AaBoardRow } from '@shared/aaBoard'
 import { RULERS_OF_KUNARK } from '@shared/reincarnationCap'
-import { aaCapView, aaDefaultRace, aaNextRebirth, aaSpecialLayout, type AaCapTerm } from '@shared/aaSpecial'
+import { REINCARNATION_FACTS, aaCapView, aaDefaultRace, aaNextRebirth, aaSpecialLayout, type AaCapTerm, type AaSpecialLayout } from '@shared/aaSpecial'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { AaRanked } from '@shared/aaRanks'
 import { AaList } from './AaList'
@@ -85,6 +85,44 @@ function CapBlock({ board, ranked, reincarnations, classes, races }: CapProps): 
   )
 }
 
+/** What reincarnating does, folded to one link; each line names what states it. */
+function RebirthFacts(): JSX.Element {
+  const [open, setOpen] = useState(false)
+  return (
+    <Box sx={{ px: 1, pt: 0.5 }} data-testid="aa-rebirth-facts">
+      <Link component="button" variant="body2" onClick={() => setOpen(!open)} sx={{ color: 'text.secondary' }} aria-expanded={open}>
+        {`${open ? '▾' : '▸'} What reincarnating does`}
+      </Link>
+      {open && (
+        <Stack component="ul" spacing={0.25} sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
+          {REINCARNATION_FACTS.map((f) => (
+            <Typography key={f.text} component="li" variant="caption" sx={{ color: 'text.secondary' }}>
+              {f.text}{' '}
+              <Box component="span" sx={{ color: 'text.disabled' }}>{`(${f.source})`}</Box>
+            </Typography>
+          ))}
+        </Stack>
+      )}
+    </Box>
+  )
+}
+
+/** Completionist as a row that opens (its rank 3 hotkey, its sources), and the class lines it counts. */
+function Completionist({ comp, layout, p, searching }: { comp: AaBoardRow; layout: AaSpecialLayout; p: AaSpecialProps; searching: boolean }): JSX.Element | null {
+  if (searching && !aaMatches(comp, p.query)) return null
+  const later = layout.classDoneNext > layout.classDone ? `, ${String(layout.classDoneNext)} after your next reincarnation` : ''
+  return (
+    <>
+      <AaList groups={[{ title: 'Completionist', kind: 'mine', rows: [comp] }]} classes={p.classes} setPick={p.setPick} empty="" />
+      {!searching && (
+        <Typography variant="body2" sx={{ color: 'text.secondary', px: 1, py: 1 }} data-testid="aa-completionist">
+          {`Completionist ${String(comp.r.rank)}/${String(comp.max)}: every class line at rank 3 (${String(layout.classDone)} of ${String(layout.classTotal)} now${later}).`}
+        </Typography>
+      )}
+    </>
+  )
+}
+
 export interface AaSpecialProps {
   board: AaBoardRow[]
   ranked: AaRanked[]
@@ -105,11 +143,7 @@ export function AaSpecial(p: AaSpecialProps): JSX.Element {
     <Box data-testid="aa-special">
       {!searching && <CapBlock board={p.board} ranked={p.ranked} reincarnations={p.reincarnations} classes={p.classes} races={layout.races} />}
       <AaList groups={layout.started.length === 0 ? [] : [{ title: 'Started', kind: 'mine', rows: layout.started }]} classes={p.classes} setPick={p.setPick} empty={searching ? 'Nothing started matches.' : 'No Special line started yet.'} />
-      {comp !== null && !searching && (
-        <Typography variant="body2" sx={{ color: 'text.secondary', px: 1, py: 1 }} data-testid="aa-completionist">
-          {`Completionist ${String(comp.r.rank)}/${String(comp.max)}: every class line at rank 3 (${String(layout.classDone)} of ${String(layout.classTotal)} now${layout.classDoneNext > layout.classDone ? `, ${String(layout.classDoneNext)} after your next reincarnation` : ''}).`}
-        </Typography>
-      )}
+      {comp !== null && <Completionist comp={comp} layout={layout} p={p} searching={searching} />}
       {notStarted > 0 && (
         <Link component="button" variant="body2" onClick={() => setRest(!rest)} sx={{ color: 'text.secondary', px: 1 }} aria-expanded={open} data-testid="aa-not-started">
           {`${open ? '▾' : '▸'} ${String(layout.classLines.length)} class lines and ${String(layout.raceLines.length)} race lines not started`}
@@ -118,6 +152,7 @@ export function AaSpecial(p: AaSpecialProps): JSX.Element {
       {open && notStarted > 0 && (
         <AaList groups={layout.rest} classes={p.classes} setPick={p.setPick} empty="" />
       )}
+      {!searching && <RebirthFacts />}
     </Box>
   )
 }

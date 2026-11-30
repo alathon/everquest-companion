@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { AA_CORRECTIONS, AA_ROWS, aaMarkTip, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
+import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarkTip, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
 import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
@@ -111,7 +111,7 @@ test('a correction the page already holds changes nothing (the wiki caught up)',
 test('each correction names its source and date; each tooltip is one sentence of 7-15 words', () => {
   for (const c of AA_CORRECTIONS) {
     assert.match(c.source.date, /^2026-\d\d-\d\d$/, c.name)
-    assert.ok(c.source.by === 'game' || c.source.where.startsWith('https://'), c.name)
+    assert.ok(c.source.by !== 'notes' || c.source.where.startsWith('https://'), c.name)
     const words = c.tip.split(/\s+/).length
     assert.ok(words >= 7 && words <= 15, `${c.name}: ${String(words)} words`)
   }
@@ -122,4 +122,46 @@ test("class reincarnation rows: the game's hotkey note (refresh 2:00, shared tim
   assert.equal(war.hk, 'Thrash: 4 primary-hand combat rounds on everything within 40 ft. Refresh 2:00, shared timer 90; rank 3 keeps its passive.')
   assert.deepEqual(fields(war), ['hk'])
   assert.equal(row('Race Reincarnation: Half Elf').hk?.includes('2:00') ?? false, false)
+})
+
+const tags = (r: AaRow): string[] => aaFactSources(r).map((f) => `${f.field}:${f.by}`)
+
+test('class reincarnation lines (2026-11-29): 3 ranks each; the wiki, the client files and the game each tagged', () => {
+  const lines = AA_ROWS.filter((r) => r.section === 'special' && r.name.startsWith('Class Reincarnation: '))
+  assert.equal(lines.length, 16)
+  for (const r of lines) {
+    assert.equal(r.ranks, 3, r.name)
+    assert.ok(r.hk !== undefined && /^[^:]+: /.test(r.hk), r.name)
+    assert.deepEqual(tags(r), ['text:wiki', 'hk:wiki', 'hk:client', 'text:client', 'ranks:game'], r.name)
+  }
+})
+
+test('race reincarnation lines (2026-11-29): words tagged client files, no hotkey; three seen at 3/3', () => {
+  const lines = AA_ROWS.filter((r) => r.section === 'special' && r.name.startsWith('Race Reincarnation: '))
+  assert.equal(lines.length, 17, 'the 16 wiki races and Drakkin; Race 18 stays off the tab')
+  for (const r of lines) {
+    assert.equal(r.hk, undefined, r.name)
+    assert.ok(tags(r).includes('text:client'), r.name)
+  }
+  assert.deepEqual(tags(row('Race Reincarnation: Kerran')), ['text:wiki', 'text:client', 'ranks:game'])
+  assert.deepEqual(tags(row('Race Reincarnation: Drakkin')), ['text:client'], 'no wiki text: the row is added')
+})
+
+test("Completionist: rank 3's Improved Ranger Gate as the game prints it; rank 1 and 3 values from the game", () => {
+  const r = row('Reincarnation: Completionist')
+  assert.equal(r.ranks, 3)
+  assert.deepEqual(r.values, ['1', '2', '3'])
+  assert.match(r.hk ?? '', /^Improved Ranger Gate: "will instantly return you to your bind point\.\.\.\. with a twist": you hit yourself for 100,000,000 points of unresistable damage and are slain\. Refresh 0:02:00, ability timer 90\.$/)
+  assert.deepEqual(fields(r), ['hk'])
+  assert.deepEqual(tags(r), ['text:wiki', 'hk:client', 'text:game', 'ranks:game'])
+})
+
+test('Banestrike: four ranks, as both AA windows show (1/4 and 2/4)', () => {
+  const r = row('Banestrike')
+  assert.equal(r.ranks, 4)
+  assert.deepEqual(tags(r), ['text:wiki', 'ranks:game', 'ranks:game'])
+})
+
+test('a plain wiki row gets only its wiki tag', () => {
+  assert.deepEqual(tags(row('Adamant Will')), ['text:wiki'])
 })

@@ -127,3 +127,10 @@ test("the Special AAs header is one row (timer 90, refresh 2 minutes); the class
   assert.match(gapActions(head, 'unchecked')[0].why, /^The Special AAs table header: /)
   assert.equal(ROWS.get('Class Reincarnation: Warrior'), undefined)
 })
+
+test("Completionist: the wiki's row lacks rank 3's hotkey, so Wiki Gaps lists it; the client-file tags add no row", () => {
+  const comp = NO_LOG.find((r) => r.name === 'Reincarnation: Completionist')
+  assert.deepEqual(comp?.aaFix?.issues.map((i) => i.field), ['hk'])
+  assert.match(comp?.aaFix?.issues[0].should ?? '', /Improved Ranger Gate/)
+  assert.ok(!NO_LOG.some((r) => r.name === 'Class Reincarnation: Warrior'), 'tab-only sources stay off Wiki Gaps')
+})
