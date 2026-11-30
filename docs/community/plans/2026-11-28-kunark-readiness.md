@@ -56,12 +56,33 @@ remove, enhance or change because of the game changes since October and the Kuna
    - `Race Reincarnation: Race 18` placeholder (`src/shared/aaOfficial.ts:118`) is probably
      Ayr'Haeth. Check the owner's current `/alt list`.
    - Keep the `Drakkin` row (`aaOfficial.ts:117`) until the game's own list drops it.
+
+   BUILT on branch `kunark-checks` (2026-11-29): `HDE` added to `RACE_CODES` (eqstr_us.txt 16111;
+   racedata race 994 `HDM`/`HDF`; dbstr `994^11^Half Dark Elf`), `DRK` kept; no other list enumerates
+   race codes. Race 18: not Ayr'Haeth (dbstr 994 says Ayr Haeth IS Half Dark Elf, already its own AA
+   line). The next code after `HDE` is `DTM` (eqstr 16112, racedata race 995, unnamed); the
+   placeholder is unchanged until the owner's `/alt list` names it.
 3. **Check: disciplines upgrade with motes (11-10).** Confirm the spell upgrade planner and the
    exaltation audit read a discipline's `+N` / numeral the way they read a spell's. Not yet checked.
+
+   CHECKED and BUILT on branch `kunark-checks` (2026-11-29): the readers are name-agnostic
+   (`parseSpellRank`/`spellLineKey`, the audit's trailing roman) and read every classes.json discipline
+   with a numeral like a spell (pinned). The gap was the witness: a discipline is used with `You
+   activate Skull Bash.` (`aaActivate`), which `observedSpellRanks` ignored; it now counts one with a
+   numeral as a cast. Still open: a merge of a discipline the spell DB lacks (all but the Rogue
+   poisons) is refused, and the Upgrades tab can value only catalog spells (disciplines land in
+   "unranked"). Neither the upgraded activation line nor a discipline merge line is in the owner's
+   log yet.
 4. **Check: raid resume (10-13).** Each lockout boss is now a checkpoint, and joining a group
    mate's resumed raid gives no loot from bosses you already killed. Confirm that
    `src/renderer/src/features/bosses/weekClears.ts` / `lockout.ts` do not count a no-loot rejoin
    kill as a new clear.
+
+   CHECKED on branch `kunark-checks` (2026-11-29), no change: the week is one lock per boss per
+   difficulty (`tierLocks` reads the run's `lastCreditedTs` in the week), so a second kill only moves
+   the rung's date; the tally counts bosses with a lock, and the engine's kills fold adds the kill to
+   the same tier run (count and credited, both true kills). Pinned in `tests/bossWeekClears.test.mts`.
+   `weekClears.ts` is the manual base-rung mark only and reads no kills.
 5. **Data only: a wiki delta (skill `wiki-delta`) covers these.** Rampage rank 2 at 40
    (War/Ber), the AC changes from 11-10, the Nektropos item fixes (Bloodsoaked Gauntlets, Checkmate
    No Trade, Cryptguard socket), and Plimptos / Lady Sileniu Everling respawns.

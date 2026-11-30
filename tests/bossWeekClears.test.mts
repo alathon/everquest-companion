@@ -177,3 +177,14 @@ test('"Defeated this week" keeps a boss whose only clear is the hand mark', () =
   assert.equal(defeatedThisWeek(killsOnly)(s), false)
   assert.equal(defeatedThisWeek(withMark)(s), true)
 })
+
+test('raid resume (patch 10-13): a second kill of a boss already cleared this week is the same clear, not a new one', () => {
+  // Rejoining a group mate's resumed raid can kill a boss you already killed (no loot from it).
+  // The kill record folds both kills into one tier run (count 2, credited 2); the week reads one
+  // lock per boss per difficulty, so the rejoin moves only the rung's date.
+  const thu = WED + 86_400_000
+  const tiers = { 0: run({ count: 2, credited: 2, firstTs: WED, lastTs: thu, lastCreditedTs: thu }) }
+  const locks = tierLocks(tiers, week)
+  assert.deepEqual(locks, [{ tier: 0, ts: thu }])
+  assert.equal(tierLadder(locks).filter((r) => r.cleared).length, 1)
+})
