@@ -422,7 +422,7 @@ export function DpsOverTime({
   // The glance card has no legend, so it obeys no hidden set — see `compact`. NOTHING is a stable
   // identity, so the memo chain below is unaffected on that surface.
   const hidden = compact ? NOTHING_HIDDEN : stored
-  // "Its own bar" takes the pet out of the gold line too, so you and your pet are two lines.
+  // "Its own bar" makes the gold line you alone, so you, your pet and your group are each a line.
   const petApart = petDrawnApart(usePetLayout()[0])
   const series = useMemo(() => (tl ? withPetApart(keptSeries(tl, live), petApart) : null), [tl, live, petApart])
   const chart = useMemo(() => buildDpsChart(series, live, hidden), [series, live, hidden])

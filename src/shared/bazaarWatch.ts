@@ -185,6 +185,31 @@ export function rowWatchChip(list: BazaarWatchlist, item: string, tier: number |
   return watchChipLabel({ ...own, wts: sell.wts, wtsMax: sell.wtsMax, wtsShare: sell.wtsShare, wtb: buy.wtb, wtbMin: buy.wtbMin })
 }
 
+/**
+ * The line under a tier's own watch in the panel: what the item's every-tier watch alerts on at this
+ * tier, or null when nothing does. The tier's ticks showed only its own sides, so a +4 panel with
+ * WTS off said nothing while "Every tier" WTS at or under 31k fired on +4 (screen pass 2026-11-19,
+ * B2). A side the tier's own watch has on is left out: its own price decides that side
+ * (`alertingWatch`). Null for a row standing for every tier, and when the shown watch is the
+ * every-tier one.
+ */
+export function everyTierAlsoLine(list: BazaarWatchlist, item: string, tier: number | null): string | null {
+  if (tier === null) return null
+  const lower = item.toLowerCase()
+  const own = list.entries.find((w) => w.tier === tier && w.item.toLowerCase() === lower)
+  const every = list.entries.find((w) => w.tier === null && w.item.toLowerCase() === lower)
+  if (own === undefined || every === undefined) return null
+  const parts: string[] = []
+  if (every.wts && !own.wts) {
+    const caps: string[] = []
+    if (every.wtsMax !== null) caps.push(formatPlatExact(every.wtsMax))
+    if (every.wtsShare !== null) caps.push(`${String(sharePercent(every.wtsShare))}% of the 7-day median`)
+    parts.push(caps.length === 0 ? 'any WTS' : `WTS at or under ${caps.join(' or ')}`)
+  }
+  if (every.wtb && !own.wtb) parts.push(every.wtbMin === null ? 'any WTB' : `WTB at or over ${formatPlatExact(every.wtbMin)}`)
+  return parts.length === 0 ? null : `Every tier also alerts: ${parts.join(' and ')}`
+}
+
 /** The list with `w` in place of the watch on the same item and tier, or added. */
 export function setWatch(list: BazaarWatchlist, w: BazaarWatch): BazaarWatchlist {
   const k = watchKey(w.item, w.tier)

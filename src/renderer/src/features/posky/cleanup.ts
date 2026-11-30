@@ -387,9 +387,16 @@ export const CLEANUP_CAVEAT =
 /** What stands before the chips for items a hand-set count took off the table. */
 export const CLEANUP_HAND_HIDDEN_LEAD = 'Off this list by a count you set:'
 
-/** One such chip: the item and the count that was set. Its x is the take-back. */
+/**
+ * One such chip: the item and the count that was set. Its x is the take-back.
+ *
+ * Every item on this line is held at 0 (`cleanupHandHidden`), so a count of 0 reads as itself. A
+ * higher count that turn-ins have since used up says both numbers: "Azarack Skin: 1" read as one
+ * held while none was (screen pass 2026-11-19, K5).
+ */
 export function handHiddenLabel(h: CleanupHandHidden): string {
-  return `${h.name}: ${String(h.override.count)}`
+  const set = h.override.count
+  return set === 0 ? `${h.name}: 0` : `${h.name}: set ${String(set)}, now 0`
 }
 
 /** How to change a hand-set count FROM THIS TAB, for the hover of its "counts set by hand" chip.

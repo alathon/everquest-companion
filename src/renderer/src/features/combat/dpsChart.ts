@@ -149,8 +149,9 @@ export function buildDpsChart(
   // series' own fact, measured whether or not it is drawn (the card decides whether to quote it),
   // while the SCALE is the drawn lines'. With the headline curve hidden, a group line at a tenth
   // of it must fill the plot rather than hug the floor — and the y-max readout in the corner is
-  // right there saying what the new ceiling is. Pet and group are components of `out`, so with
-  // everything visible this is the same number it always was.
+  // right there saying what the new ceiling is. Pet and group are components of `out` (unless the
+  // pet is drawn apart, when `out` is you alone), so with everything visible this is the same
+  // number it always was.
   const scaled = (k: ChartLineKey, v: number): number => (hides(k) ? 0 : v)
   for (const i of idx) {
     const out = outAt(series, i)
@@ -224,7 +225,8 @@ export function userToPx(ux: number, rectW: number): number {
 }
 
 /**
- * THE OUTGOING RATE at one bucket — you + your pets + your group. ONE definition, because three
+ * THE OUTGOING RATE at one bucket — you + your pets + your group, or you alone with the pet drawn
+ * apart. ONE definition, because three
  * places used to spell out `you[i] + pet[i]` independently (the y-scale, the drawn line and the
  * hover's vertex lookup) and a fourth source kind would have had to be remembered in all three.
  * The sum itself is `dpsAt.outRate`, so the hover's printed rate is the same number.

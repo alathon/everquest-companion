@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { formatPlat, formatPlatExact, parsePlat, platFieldCommit, summarizeBazaar, type BazaarRow, type BazaarSnap, type LiveOffer } from '../src/shared/bazaar'
 import {
   EMPTY_WATCHLIST,
+  everyTierAlsoLine,
   everyTierTaken,
   findWatch,
   freshWatchAlerts,
@@ -381,4 +382,33 @@ test('a tier watch cannot take over an every-tier watch that already holds price
   assert.equal(everyTierTaken(setWatch(EMPTY_WATCHLIST, base), base), false, 'nothing to replace')
   const other = setWatch(setWatch(EMPTY_WATCHLIST, base), { ...every, item: 'Bone Chip Ring' })
   assert.equal(everyTierTaken(other, base), false, 'another item is another watch')
+})
+
+// Screen pass 2026-11-19, B2: a +4 panel with its own ticks off said nothing while the every-tier
+// WTS at or under 31k alerted on +4.
+test('a tier panel names what the every-tier watch also alerts on at that tier', () => {
+  const base: BazaarWatch = { item: 'Fleeting Quiver', tier: 4, wts: false, wtb: false, wtsMax: null, wtsShare: null, wtbMin: null }
+  const every: BazaarWatch = { ...base, tier: null, wts: true, wtsMax: 31_000 }
+  const list = setWatch(setWatch(EMPTY_WATCHLIST, base), every)
+  assert.equal(everyTierAlsoLine(list, 'Fleeting Quiver', 4), 'Every tier also alerts: WTS at or under 31k')
+  assert.equal(everyTierAlsoLine(list, 'fleeting quiver', 4), 'Every tier also alerts: WTS at or under 31k', 'any case')
+  // Both thresholds and both sides, each as an offer at this tier would alert.
+  const full = setWatch(list, { ...every, wtsShare: 0.8, wtb: true, wtbMin: 9500 })
+  assert.equal(
+    everyTierAlsoLine(full, 'Fleeting Quiver', 4),
+    'Every tier also alerts: WTS at or under 31k or 80% of the 7-day median and WTB at or over 9.5k'
+  )
+  const bare = setWatch(list, { ...every, wtsMax: null, wtb: true })
+  assert.equal(everyTierAlsoLine(bare, 'Fleeting Quiver', 4), 'Every tier also alerts: any WTS and any WTB')
+  // A side the tier has on is decided by the tier's own price, so it is not named.
+  const ownWts = setWatch(full, { ...base, wts: true, wtsMax: 15_000 })
+  assert.equal(everyTierAlsoLine(ownWts, 'Fleeting Quiver', 4), 'Every tier also alerts: WTB at or over 9.5k')
+  assert.equal(everyTierAlsoLine(setWatch(ownWts, { ...base, wts: true, wtb: true }), 'Fleeting Quiver', 4), null)
+  // No line: the every-tier watch alerts on nothing, the panel shows the every-tier watch itself,
+  // the row stands for every tier, or there is no every-tier watch.
+  assert.equal(everyTierAlsoLine(setWatch(list, { ...every, wts: false }), 'Fleeting Quiver', 4), null)
+  assert.equal(everyTierAlsoLine(list, 'Fleeting Quiver', 2), null)
+  assert.equal(everyTierAlsoLine(list, 'Fleeting Quiver', null), null)
+  assert.equal(everyTierAlsoLine(setWatch(EMPTY_WATCHLIST, base), 'Fleeting Quiver', 4), null)
+  assert.ok(!/[–—]/.test(everyTierAlsoLine(full, 'Fleeting Quiver', 4) ?? ''))
 })

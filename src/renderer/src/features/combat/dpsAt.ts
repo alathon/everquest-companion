@@ -21,9 +21,13 @@ export interface DpsPoint {
   out: number
 }
 
-/** The gold line's rate at bucket `i`: you + pet + group, or without the pet when it is drawn apart. */
+/**
+ * The gold line's rate at bucket `i`: you + pet + group, or YOU ALONE when the pet is drawn apart
+ * ("Its own bar"). Owner, 2026-11-29: "gold is for me, not group". The pet and the group keep their
+ * own lines either way, so drawing them apart loses no number.
+ */
 export function outRate(series: DpsSeries, i: number): number {
-  return series.you[i] + (series.petApart ? 0 : series.pet[i]) + series.group[i]
+  return series.petApart ? series.you[i] : series.you[i] + series.pet[i] + series.group[i]
 }
 
 /** The band's name: "others" once a stranger's damage is in it, since a stranger is no group. */
@@ -33,7 +37,8 @@ export function bandLabel(series: DpsSeries): string {
 
 /** The gold line's name: exactly what `outRate` sums, for the legend and the hover alike. */
 export function outLabel(series: DpsSeries): string {
-  return `you${series.petApart ? '' : ' + pet'}${series.hasGroup ? ` + ${bandLabel(series)}` : ''}`
+  if (series.petApart) return 'you'
+  return `you + pet${series.hasGroup ? ` + ${bandLabel(series)}` : ''}`
 }
 
 /** The series the card draws under a pet layout. Not apart hands back the SAME object, so the
@@ -115,7 +120,6 @@ export function rollingNote(series: DpsSeries): string {
 export function peakTitle(series: DpsSeries): string {
   const secs = Math.round(series.smoothMs / 1000)
   if (!series.petApart) return `Peak ${secs}s rolling outgoing rate in the visible window.`
-  // Apart, the gold line still sums the group: "without your pet" alone read as you by yourself.
-  const who = series.hasGroup ? ` of ${outLabel(series)},` : ''
-  return `Peak ${secs}s rolling rate${who} without your pet, in the visible window.`
+  // Apart, the gold line is you alone (owner, 2026-11-29), so the hover says so.
+  return `Peak ${secs}s rolling rate of your own damage alone, in the visible window.`
 }

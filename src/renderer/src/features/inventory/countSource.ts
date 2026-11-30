@@ -173,11 +173,22 @@ export function recordTurnInTitle(s: CountSource): string {
     : 'Record another turn-in; item counts stay the same unless you set them by hand.'
 }
 
-/** The turned-in badge's hover. Under `handins` the counts follow the log's hand-overs, not the badge. */
-export function turnedInHover(s: CountSource, count: number): string {
+/**
+ * The turned-in badge's hover. Under `handins` the counts follow the log's hand-overs, not the badge.
+ *
+ * Under `both` with an export loaded the progress is the higher of the log and export counts, and
+ * a turn-in recorded by hand never lowers the export's (JOS-409), so "the items it required were
+ * spent" was untrue while nothing moved (screen pass 2026-11-19, K1). `exportLoaded` defaults to
+ * false: with no export `both` is the log alone, and the old words hold.
+ */
+export function turnedInHover(s: CountSource, count: number, exportLoaded = false): string {
   if (s === 'handins') {
     const times = count > 1 ? `${String(count)} times` : 'once'
     return `Turned in ${times}; item counts follow the hand-overs your log shows, not this badge.`
+  }
+  if (s === 'both' && exportLoaded) {
+    const lead = count > 1 ? `Turned in ${String(count)} times. Their items` : 'Turned in once. Its items'
+    return `${lead} come off your log count. The progress beside this is the higher of that and your export count, which a turn-in recorded by hand does not lower.`
   }
   return count > 1
     ? `Turned in ${String(count)} times. Each turn-in spends the items it required, so the progress beside this is what you hold toward doing it again.`

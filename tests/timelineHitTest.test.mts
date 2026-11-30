@@ -150,10 +150,11 @@ test('the OUTGOING readout counts your group, so the curve and the tooltip agree
   assert.deepEqual(dpsAt(s, 99_000), { you: 40, pet: 4, group: 8, inc: 5, out: 52 })
 })
 
-test('with the pet drawn apart the OUTGOING readout leaves the pet out and still reports it', () => {
+// Owner, 2026-11-29: "gold is for me, not group". Apart, the outgoing rate is you alone.
+test('with the pet drawn apart the OUTGOING readout is you alone and still reports the pet and group', () => {
   const s = series({ group: Float64Array.from([5, 6, 7, 8]), hasGroup: true, petApart: true })
-  assert.deepEqual(dpsAt(s, 0), { you: 10, pet: 1, group: 5, inc: 0, out: 15 })
-  assert.deepEqual(dpsAt(s, 99_000), { you: 40, pet: 4, group: 8, inc: 5, out: 48 })
+  assert.deepEqual(dpsAt(s, 0), { you: 10, pet: 1, group: 5, inc: 0, out: 10 })
+  assert.deepEqual(dpsAt(s, 99_000), { you: 40, pet: 4, group: 8, inc: 5, out: 40 })
 })
 
 test('rollingNote states the series own window, and marks an inexact ring', () => {

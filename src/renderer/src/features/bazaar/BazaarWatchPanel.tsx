@@ -5,7 +5,7 @@
 
 import { type JSX, useEffect, useState } from 'react'
 import { Checkbox, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
-import { everyTierTaken, findWatch, sharePercent, watchOnItem } from '@shared/bazaarWatch'
+import { everyTierAlsoLine, everyTierTaken, findWatch, sharePercent, watchOnItem } from '@shared/bazaarWatch'
 import { formatPlatExact, platFieldCommit, type BazaarItem } from '@shared/bazaar'
 import { useBazaarWatch } from './useBazaarWatch'
 
@@ -45,6 +45,8 @@ export default function BazaarWatchPanel({ item }: { item: BazaarItem }): JSX.El
   const combined = item.combined !== undefined
   const w = combined ? watchOnItem(list, item.item) : findWatch(list, item.item, item.tier)
   const everyTaken = w !== null && everyTierTaken(list, w)
+  // What the item's every-tier watch alerts on at this tier, beside the tier's own ticks (B2).
+  const alsoLine = combined ? null : everyTierAlsoLine(list, item.item, item.tier)
   const toggle = (on: boolean): void => {
     if (on) put({ item: item.item, tier: combined ? null : item.tier, wts: false, wtb: false, wtsMax: null, wtsShare: null, wtbMin: null })
     else if (w !== null) remove(w.item, w.tier)
@@ -98,6 +100,11 @@ export default function BazaarWatchPanel({ item }: { item: BazaarItem }): JSX.El
             <Tick label="Alert on WTB (someone buying)" checked={w.wtb} onChange={(wtb) => put({ ...w, wtb })} testId="bazaar-watch-wtb" />
             {w.wtb && <PriceField label="at or over" value={w.wtbMin} onCommit={(wtbMin) => put({ ...w, wtbMin })} testId="bazaar-watch-wtb-min" />}
           </Stack>
+          {alsoLine !== null && (
+            <Typography variant="body2" data-testid="bazaar-watch-every-tier-also">
+              {alsoLine}
+            </Typography>
+          )}
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Blank prices alert on any offer; a WTB naming no price always alerts. Sound, voice and banner: the &quot;Bazaar watchlist match&quot; alert in the Alerts tab.
           </Typography>
