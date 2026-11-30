@@ -23,6 +23,7 @@ import { registerExpansionsIpc } from './expansions'
 import { registerLogArchiveIpc } from './logArchive'
 import { registerDropObsIpc } from './dropObs'
 import { registerWikiPublishIpc } from './wikiPublish'
+import { registerWikiDropsIpc } from './wikiDrops'
 import { registerRespawnIpc } from './respawn'
 import { registerCharacterIpc } from './character'
 import { registerCharacterSheetIpc } from './characterSheet'
@@ -133,6 +134,7 @@ export function registerIpc(): void {
   registerLogArchiveIpc()
   registerDropObsIpc()
   registerWikiPublishIpc()
+  registerWikiDropsIpc()
   registerUiScaleIpc()
   registerOverviewLayoutIpc()
   registerGapVerdictsIpc()

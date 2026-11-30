@@ -60,6 +60,8 @@ import { ItemDrillDown, type OpenItem } from './MobDropRow'
 // the sections that had to invent it, and the quest/kill sections below borrow the one definition.
 import { AlsoLootedSection, DropsSection, dropSections, Quiet } from './MobDropsSection'
 import { knowledgeFromEntry } from './mobSearch'
+// The wiki drop database's figures beside our own (requirements/drop-db-submit.md, 2026-11-29).
+import { useWikiDrops, WikiDropsCaption, WikiOnlySection } from './MobWikiDrops'
 // The Resists card (JOS-382). Its own feature directory, not this one, because the con-tooltip
 // overlay mounts the very same component - see features/resists/ResistProfile.tsx.
 import { ResistProfile } from '../resists/ResistProfile'
@@ -390,7 +392,8 @@ export function MobPage({
 
   // The era split reads the player's own log too (lib/useMetInLog): redraw when it meets more.
   useMetVersion()
-  const { wiki, outOfEra, lines, byKey, extra } = dropSections(data)
+  const { wiki, outOfEra, lines, byKey, extra, listed } = dropSections(data)
+  const wikiDb = useWikiDrops(mob, data?.page, data?.zone, !loading)
   const quests = data?.quests ?? []
   const wikiUrl = wikiPageUrl(data?.page)
 
@@ -414,9 +417,12 @@ export function MobPage({
         kills={kill?.count}
         data={data}
         loading={loading}
+        shares={wikiDb.view}
+        wikiCaption={<WikiDropsCaption state={wikiDb} />}
         onOpenItem={openItem}
       />
-      <AlsoLootedSection extraSeen={extra} kills={kill?.count} onOpenItem={openItem} />
+      <AlsoLootedSection extraSeen={extra} kills={kill?.count} wiki={wikiDb.view} onOpenItem={openItem} />
+      <WikiOnlySection view={wikiDb.view} listed={listed} onOpenItem={openItem} />
       <QuestsSection name={target.mob} quests={quests} />
       <KillsSection kill={kill} />
       {/* ---- 5. RESISTS ---- what it shrugs off and what it does not, mined from the logs. */}

@@ -1,7 +1,9 @@
-// wikiClient.ts — the eqlwiki.com MediaWiki client behind the app's only wiki reads, each caused by
-// a Copy click in the Gaps tab (owner, 2026-10-26): `lookupItemOnCopy` (itemLookup.ts),
-// `lookupMobOnCopy` (mobLookup.ts) and the quest Copy (gapQuestLive.ts). Nothing automatic may
-// create or use one; tests/wikiTraffic.test.mts pins who does. Electron-free: `fetch` and timers.
+// wikiClient.ts — the eqlwiki.com MediaWiki client behind the app's wiki reads: each caused by a
+// Copy click in the Gaps tab (owner, 2026-10-26): `lookupItemOnCopy` (itemLookup.ts),
+// `lookupMobOnCopy` (mobLookup.ts) and the quest Copy (gapQuestLive.ts); and the drop-database read
+// on a mob page, only while the player's own switch is on (wikiDrops.ts; owner, 2026-11-29,
+// requirements/drop-db-submit.md). Nothing else may create or use one; tests/wikiTraffic.test.mts
+// pins who does. Electron-free: `fetch` and timers.
 //
 // ONE SPELLING, SEPARATE STATE. Both services used to carry this client as a hand copy — the same
 // request, the same Retry-After cooldown, the same serialized queue with the same spacing. The
@@ -37,11 +39,20 @@ export interface WikiClient {
   /** Run `job` on this client's serialized queue, spaced politely from the job before it whatever
    *  that job's outcome. Resolves/rejects with the job's own result. */
   enqueue<T>(job: () => Promise<T>): Promise<T>
+  /** The drop database's public summary for one NPC (`action=eqldrops`, read schema 2), as the
+   *  wiki sent it; null on network error or a cooldown. Only wikiDrops.ts asks it. */
+  fetchDrops(npc: string): Promise<unknown>
+}
+
+export interface WikiClientOptions {
+  /** The pause after each queued job; 150 ms by default. The drop-database read uses 1 s (WIKI.md). */
+  spacingMs?: number
 }
 
 /** One service's wiki client, with its OWN cooldown and queue (see the header); `feature` names it in
  *  the wiki ledger. */
-export function createWikiClient(feature = 'wiki'): WikiClient {
+export function createWikiClient(feature = 'wiki', opts: WikiClientOptions = {}): WikiClient {
+  const spacingMs = opts.spacingMs ?? REQUEST_SPACING_MS
   /**
    * Server-asked-us-to-back-off state. When the wiki answers 429 (or any 5xx), its Retry-After
    * (seconds; falls back to 60s when absent/unparseable) is honoured by refusing to issue ANY
@@ -116,11 +127,15 @@ export function createWikiClient(feature = 'wiki'): WikiClient {
     const run = queue.then(job)
     // Keep the queue serialized + spaced regardless of this call's outcome.
     queue = run.then(
-      () => new Promise((r) => setTimeout(r, REQUEST_SPACING_MS)),
-      () => new Promise((r) => setTimeout(r, REQUEST_SPACING_MS))
+      () => new Promise((r) => setTimeout(r, spacingMs)),
+      () => new Promise((r) => setTimeout(r, spacingMs))
     )
     return run
   }
 
-  return { fetchWikitext, fetchPage, searchTitles, enqueue }
+  function fetchDrops(npc: string): Promise<unknown> {
+    return apiFetch({ action: 'eqldrops', npc, limit: '500' })
+  }
+
+  return { fetchWikitext, fetchPage, searchTitles, enqueue, fetchDrops }
 }

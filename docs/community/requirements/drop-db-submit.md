@@ -12,6 +12,9 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
 | 2026-11-24 | owner | "I think the sending should be optional even further. They should be able to say trickle my data in the background or only send when I click the button." | built 2026-11-24 on branch `drop-obs-ux`, not merged: the switch is replaced by a choice of Off / Send in the background / Only when I press Send; manual mode has a "Send N now" button that sends what is waiting, a batch every 30 s, and stops when nothing is left. Not tried against the live wiki |
 | 2026-11-28 | owner | Status box read "Sending... 37,106 left, about 186 minutes to go. / 1,800 reports sent so far · last sent just now": "can you add a progress bar instead of just the numbers here? The end should show count and somewhere it should show time left. This should then be able to be optionally added to the title bar like the CPU usage is." | built, not seen on screen (branch `loot-send-progress`): the status box has a bar of sent against sent plus left, the count at its end ("1,800 / 38,906 (4%)"), the time left under it in hours and minutes ("About 3 hours 6 minutes left"), the last-sent line kept; coloured by state (sending, waiting to retry, stopped, done; grey when off or manual between runs). A switch under it, off by default, puts a mini bar with the percent and time left ("4% · 3h 6m", "retrying", "stopped") in the title bar beside the CPU chip, only while loot is being sent and some is left; clicking it opens Loot to the wiki in Preferences. Same status as the card (`dropObsView.ts` `sendBar`, `titleChipView`; `components/LootSendChip.tsx`) |
 | 2026-11-28 | coordinator, from the installed app's wiki-requests.jsonl | Batches went once a minute, not every 30 s: the next attempt was due 30 s after the answer came back and the 30 s timer landed a hair early, so it waited a whole interval more. Make it one batch per 30 s (120 an hour, the wiki's announced limit), never past the announced `hourlyBatches`, keep the rate-limit backoff, and make the time left use the real cadence. | built, not seen on screen (branch `loot-send-progress`): the next batch is due one spacing after the submit went out, and the drain's timer waits for that moment (`drain.ts` `startDrainLoop`); spacing 30 s or one hour over `hourlyBatches` when lower; backoff unchanged; the status carries the pace and the time left reckons from it. Pinned on fake timers (`tests/dropObsPacing.test.mts`) |
+| 2026-11-24 | owner | Asked at the 0.1.56 release whether to ship it (an earlier row said not to merge yet; another session merged it at 15:10): "shit it all, off by default". | shipped in 0.1.56, off by default |
+| 2026-11-29 | owner | "lets do 1-3", from the list of what Eye of Zomm sends that we do not (WIKI.md, `action=eozobservations`): (1) kill events (`kind: kill`, the NPC, no item, quantity 1, `sourceKind: kill-line`), players, the player's own pets and anything the engine marks a player left out, the same ID, zone, future-stamp and backlog rules as loot; (2) `zoneTitle` / `npcTitle` / `itemTitle` only when our committed wiki data names one existing page exactly (a known redirect counts, a fuzzy or ambiguous match does not), omitted otherwise; (3) `catalogVersion`, the version of the app's wiki data. No event already sent may change; development sends nothing to the wiki. | built 2026-11-29 on branch `drop-obs-kills`, not merged, not tried against the live wiki: (1) the kills the log credits to the player (own killing blow or bound pet's) from `progression`'s kill columns, checked against the `kills` module's mob list (no engine change; `dropObs/killRows.ts`), IDs `eqck-` + a hash keyed `kill`, so never a loot ID; (2) `dropObs/titles.ts` over items.json, mobs.json and the `Zones` pages of wikiPages.json; (3) `everquest-companion-wiki/<scrapedAt of items.json>`. Loot IDs unchanged (pinned); titles and version are not in any ID. The card counts loot and kills apart when there are kills |
+| 2026-11-29 | owner | Asked whether the app should read the wiki's drop database back: "sure we can consume that data, just as long as we don't lose value, sometimes i think it's better to see drop chance from a mob than the weird way he's calculating drop info". Show the database's numbers (GET `action=eqldrops`, read schema 2) next to the app's own per-kill figures, never replacing them, labelled so nobody reads them as a chance per kill. | built 2026-11-29 on branch `wiki-drops-read`, not merged, not seen on screen: the mob page asks for that one mob (its name, and its wiki page title when different), main caches the answer a day in `wiki-drops-cache.json`, 1 request per second, each request in `wiki-requests.jsonl` as `wiki drops`. Each drop row keeps "seen by you: N× · N% per kill" first and adds, grey, "Wiki: 12% of 340 reported drops" (tooltip: "41 of 340 loot reports off this mob in Blackburrow in the wiki's drop database - a share of reported loot, not a chance per kill"); a line under the Drops heading gives the total and zones; items only the database has get a "Reported to the wiki" section. Switch: Preferences > Loot to the wiki > "Show the wiki's drop numbers", off by default; off, the mob page reads "Wiki drop numbers are off. Show them" (the link turns it on). `src/shared/wikiDrops.ts`, `src/main/wikiDrops.ts`, `features/mobs/MobWikiDrops.tsx`; pinned by `tests/wikiDrops.test.mts`, `tests/wikiTraffic.test.mts` |
 
 ## Defaults taken (owner may overrule)
 
@@ -20,15 +23,37 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
   it; the off-by-default switch keeps it the player's choice.
 - Sign-in with a wiki Bot password (Special:BotPasswords) holding only the `eozobservations`
   grant, stored encrypted with Electron `safeStorage`. Never the account's main password.
-- Loot only (no kill events yet), the player's own loot only, `explicit-corpse` only (a line that
-  names the corpse). Not sent: destroyed items, Reward Chest loot, loot with no corpse named,
-  player corpses.
+- Loot and kills (kills since 2026-11-29). Loot: the player's own loot only, `explicit-corpse` only
+  (a line that names the corpse). Not sent: destroyed items, Reward Chest loot, loot with no corpse
+  named, player corpses.
+- (2026-11-29) Kills: only the kills the log credits to the player, `You have slain X!` and
+  `X has been slain by <your bound pet>!` (`progression`'s credited kills). A kill someone else made
+  (`X has been slain by Y!`, a group member's included) is not sent: the engine keeps those as a bare
+  time with no name. Eye of Zomm sends them; sending them too needs a small engine change (a name
+  column beside `witnessTs` in `progression.rs`), owner's word first. Left out as well: a player
+  slain (the same player names as loot), a name the `kills` module did not count (it refuses a
+  player slain by a mob and the player's own pets), a kill with no name (archives folded before
+  2026-11-28) or before the log's first zone line. When either snapshot cannot be read, no kill is
+  sent that time.
 - The loot already in the log is sent too (real recorded observations; the spec allows old
   `observedAt` for offline delivery), newest first. The screen shows how many before the switch
   is turned on.
 - No `characterName` (the spec wants explicit consent to publish it).
-- Player corpses: a source named for any character in the Logs folder or a current group member
-  is not sent. Other players the app has seen are not known to main yet (the Gaps tab's marked
+- (2026-11-29) Wiki titles: an item title by the name without its tier, against item page titles,
+  `|itemname` and redirects; one page or none (`Bone Chips` names two pages, so none). An NPC title
+  by `mobKey`, against mob names, titles and redirects, kept only for the one page that lists the
+  event's zone (or the only page of the name when it lists no zone); `a bandit` in a zone none of
+  its pages lists gets none. A zone title from the wiki's `Zones` pages: the exact title, else the
+  zone fold (case, a leading "The", a tier) when one page folds so, else the hand-checked aliases
+  (`ZONE_ALIASES`, the zone table); `Chardok` folds onto two pages, so none.
+- (2026-11-29) `catalogVersion` is `everquest-companion-wiki/` + the `scrapedAt` of items.json, the
+  stamp each wiki refresh writes (the Gear tab's "wiki data from" date). It changes with every data
+  refresh, so an event resent after its record of what went was lost (a reinstall that cleared
+  userData, a second PC) comes back a conflict rather than a duplicate; the wiki keeps the first
+  copy, and the card lists it as "already reported with different details". On one install an event
+  is never rebuilt once sent: the batch in flight goes again exactly as saved.
+- Player corpses and players slain: a source or a kill named for any character in the Logs folder
+  or a current group member is not sent. Other players the app has seen are not known to main yet (the Gaps tab's marked
   players live in the renderer), so a corpse of a stranger is sent as an NPC until that list
   reaches main.
 - A source the line named is taken as the corpse (`explicit-corpse`), whether or not the line said
@@ -48,8 +73,23 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
   while it runs too (it stops only when nothing is waiting). Background and Send now sign in first
   when the saved sign-in has not worked yet; Only when I press Send itself sends nothing, so it
   does not.
+- (2026-11-29, the read) The wiki's drop numbers are off until the player turns them on: a new
+  network read (RULES.md rule 15; the 2026-10-26 ruling in wiki-traffic.md that the app reads the
+  wiki on its own for nothing; the owner, 2026-11-11: "we do not want to hit the wiki so much"),
+  and the write above is off by default for the same reason. The mob page offers a one-click
+  "Show them" so the switch is found where the numbers would be.
+- (2026-11-29, the read) Only the mob page shows them (the one screen that lists a mob's drops with
+  the player's per-kill rate); the Loot tab, Gaps and the item dialog do not. One mob per request,
+  `limit=500`, never the whole database; the `npc` filter is exact, so the name is asked as the wiki
+  stores it (first letter upper). A day's cache: the wiki's own is 5 minutes, but one mob's reports
+  move slowly. A failed read is not cached and not retried for 10 minutes; a stale answer is shown
+  meanwhile.
+- (2026-11-29, the read) Which rows count: the page's zone when the database has reports there,
+  else every zone for the name (the line names the zones, "+N other zones" when some were left
+  out). Normal, raid and unknown instances are added together (the log cannot tell them apart and
+  `instance` is `unknown` for every report the app and Eye of Zomm send). `+N` variants fold, as the
+  page's own rows do. Share = reports over all loot reported off the mob there: never a per-kill rate.
 - (2026-11-28) The title-bar switch is this machine's choice (localStorage `eq.dropObs.titleBar`),
   not shared in a settings profile. The title bar reads the same status as the card: while the card
   is open it asks for nothing of its own; otherwise every 30 s while the switch is on, so the cost is
   at most one loot read per 30 s, and none while the switch is off.
-| 2026-11-24 | owner | Asked at the 0.1.56 release whether to ship it (an earlier row said not to merge yet; another session merged it at 15:10): "shit it all, off by default". | shipped in 0.1.56, off by default |

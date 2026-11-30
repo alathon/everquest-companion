@@ -1,10 +1,10 @@
-// The drop-database event builder (src/main/dropObs/events.ts): the player's own loot rows as schema 1
-// `eozobservations` loot events (docs/community/requirements/drop-db-submit.md). Pure; nothing here
+// The drop-database event builder (src/main/dropObs/events.ts): the player's own loot rows and kills as
+// schema 1 `eozobservations` events (docs/community/requirements/drop-db-submit.md). Pure; nothing here
 // reaches a network.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { batchIdFor, itemTier, nextBatch, obsEvent, obsEvents, type LootRowIn } from '../src/main/dropObs/events'
+import { batchIdFor, itemTier, KILL_ID_PREFIX, killEvent, nextBatch, obsEvent, obsEvents, type LootRowIn } from '../src/main/dropObs/events'
 
 const NOW = Date.parse('2026-11-23T12:00:00.000Z')
 const TS = Date.parse('2026-11-20T03:04:05.000Z')
@@ -112,4 +112,98 @@ test('a batch holds at most 100 events and fits the byte limit; its ID is a hash
 test('the zone is the place, never the instance tier: every tier reports under the wiki zone', () => {
   for (const zone of ['Befallen 4 (Refined)', 'Befallen (Awakened)', 'Befallen']) assert.equal(obsEvent(row({ zone }), ctx, 0)?.zone, 'Befallen', zone)
   assert.equal(obsEvent(row({ zone: 'The Plane of Hate - Group 4 (Refined)' }), ctx, 0)?.zone, 'The Plane of Hate')
+})
+
+// ---- 2026-11-29: kill events, wiki titles, the catalog version (requirements row of that date) ----
+
+test('A LOOT ID IS THE ONE IT ALWAYS WAS: titles and the catalog version never enter it (pinned from the trunk before kills)', () => {
+  const titled = { ...ctx, titles: { zone: () => 'Befallen', npc: () => 'A Rat', item: () => 'Bone Chips' }, catalogVersion: 'everquest-companion-wiki/2026-11-30T00:30:07.147Z' }
+  for (const c of [ctx, titled]) {
+    assert.equal(obsEvent(row(), c, 0)?.id, 'eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2')
+    assert.equal(obsEvent(row({ item: 'Shin Greaves +2', zone: 'Befallen 4 (Refined)', count: 4 }), c, 1)?.id, 'eqc-27770d8e287d5a4f07bdd25d44471c89e1f83c33')
+  }
+})
+
+const KILL = { ts: TS, npc: 'a bandit', zone: 'The Eastern Plains of Karana' }
+
+test('A KILL BECOMES THIS EVENT: kind kill, the npc, no item, quantity 1, kill-line, an eqck- ID', () => {
+  const e = killEvent(KILL, ctx, 0)
+  assert.ok(e !== null)
+  assert.match(e.id, /^eqck-[0-9a-f]{40}$/)
+  assert.match(e.id, ID)
+  assert.deepEqual(Object.keys(e), ['id', 'kind', 'observedAt', 'server', 'zone', 'npc', 'quantity', 'instance', 'sourceKind'])
+  assert.deepEqual({ ...e, id: 'x' }, {
+    id: 'x',
+    kind: 'kill',
+    observedAt: '2026-11-20T03:04:05.000Z',
+    server: 'freeport',
+    zone: 'The Eastern Plains of Karana',
+    npc: 'a bandit',
+    quantity: 1,
+    instance: 'unknown',
+    sourceKind: 'kill-line'
+  })
+  assert.ok(!('item' in e), 'a kill has no item')
+  assert.ok(!JSON.stringify(e).includes('Primitive'), 'no character name, ever')
+})
+
+test('A KILL ID NEVER MEETS A LOOT ID: another prefix and another key, whatever the names', () => {
+  const kill = killEvent({ ts: TS, npc: 'a rat', zone: 'Befallen' }, ctx, 0)
+  const loot = obsEvent(row(), ctx, 0)
+  assert.ok(kill !== null && loot !== null)
+  assert.notEqual(kill.id.slice(5), loot.id.slice(4))
+  assert.ok(kill.id.startsWith(KILL_ID_PREFIX) && !loot.id.startsWith(KILL_ID_PREFIX))
+})
+
+test('KILLS NOT SENT: a player slain (own characters, the group), no zone, no name, a future stamp, a name too long', () => {
+  const none = (over: Partial<typeof KILL>): void => assert.equal(killEvent({ ...KILL, ...over }, ctx, 0), null, JSON.stringify(over))
+  none({ npc: 'Primitive' })
+  none({ npc: 'BOB' })
+  none({ zone: '' })
+  none({ npc: '' })
+  none({ ts: NOW + 10 * 60_000 })
+  none({ ts: 0 })
+  none({ npc: 'x'.repeat(231) })
+  assert.equal(killEvent(KILL, { ...ctx, server: '' }, 0), null)
+})
+
+test('kills follow the zone rule (the place, not the tier), are deterministic, and two of one name at one second are two', () => {
+  assert.equal(killEvent({ ...KILL, zone: 'Befallen 4 (Refined)' }, ctx, 0)?.zone, 'Befallen')
+  const a = obsEvents([], ctx, [KILL, KILL, { ...KILL, npc: 'a gnoll' }])
+  assert.equal(a.length, 3)
+  assert.equal(new Set(a.map((e) => e.id)).size, 3)
+  assert.deepEqual(a, obsEvents([], ctx, [KILL, KILL, { ...KILL, npc: 'a gnoll' }]))
+  assert.notEqual(obsEvents([], { ...ctx, character: 'Drywrought' }, [KILL])[0].id, a.find((e) => e.npc === 'a bandit')?.id)
+})
+
+test('loot and kills come back together, newest first', () => {
+  const out = obsEvents([row({ ts: TS + 1000 })], ctx, [{ ...KILL, ts: TS + 2000 }, { ...KILL, ts: TS }])
+  assert.deepEqual(out.map((e) => [e.kind, e.observedAt]), [
+    ['kill', '2026-11-20T03:04:07.000Z'],
+    ['loot', '2026-11-20T03:04:06.000Z'],
+    ['kill', '2026-11-20T03:04:05.000Z']
+  ])
+})
+
+test('TITLES AND THE CATALOG VERSION ride in their schema places when known, and are omitted (never null) when not', () => {
+  const titles = {
+    zone: (z: string) => (z === 'Befallen' ? 'Befallen' : undefined),
+    npc: (n: string, z: string) => (n === 'a rat' && z === 'Befallen' ? 'A Rat' : undefined),
+    item: (i: string) => (i === 'Shin Greaves +2' ? 'Shin Greaves' : undefined)
+  }
+  const c = { ...ctx, titles, catalogVersion: 'everquest-companion-wiki/2026-11-30T00:30:07.147Z' }
+  const loot = obsEvent(row({ item: 'Shin Greaves +2' }), c, 0)
+  assert.deepEqual(Object.keys(loot ?? {}), ['id', 'kind', 'observedAt', 'server', 'zone', 'zoneTitle', 'npc', 'npcTitle', 'item', 'itemTitle', 'quantity', 'tier', 'instance', 'sourceKind', 'catalogVersion'])
+  assert.equal(loot?.zoneTitle, 'Befallen')
+  assert.equal(loot?.npcTitle, 'A Rat')
+  assert.equal(loot?.itemTitle, 'Shin Greaves')
+  assert.equal(loot?.catalogVersion, 'everquest-companion-wiki/2026-11-30T00:30:07.147Z')
+  const kill = killEvent({ ts: TS, npc: 'a rat', zone: 'Befallen' }, c, 0)
+  assert.deepEqual(Object.keys(kill ?? {}), ['id', 'kind', 'observedAt', 'server', 'zone', 'zoneTitle', 'npc', 'npcTitle', 'quantity', 'instance', 'sourceKind', 'catalogVersion'])
+  const bare = obsEvent(row({ item: 'Rat Whiskers', zone: 'Blackburrow' }), c, 0)
+  assert.ok(bare !== null)
+  for (const k of ['zoneTitle', 'npcTitle', 'itemTitle']) assert.ok(!(k in bare), `${k} omitted`)
+  assert.ok(!JSON.stringify(bare).includes('null'))
+  assert.ok(!('catalogVersion' in (obsEvent(row(), { ...c, catalogVersion: 'v'.repeat(121) }, 0) ?? {})), 'a version over 120 characters is left off')
+  assert.ok(!('catalogVersion' in (obsEvent(row(), { ...c, catalogVersion: '' }, 0) ?? {})))
 })

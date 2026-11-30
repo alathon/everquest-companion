@@ -21,7 +21,7 @@ import { type JSX, type ReactNode, useCallback, useEffect, useState } from 'reac
 import { Alert, Box, Button, Collapse, FormControlLabel, LinearProgress, Link, Radio, RadioGroup, Stack, Switch, TextField, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { BOT_PASSWORDS_URL, DROP_DATABASE_URL, type DropObsMode, type DropObsReply, type DropObsStatus } from '@shared/dropObs'
-import { fmtCount, keptReason, progressView, sendBar, setupStage, type ProgressTone } from './dropObsView'
+import { fmtCount, keptLabel, keptReason, progressView, sendBar, setupStage, type ProgressTone } from './dropObsView'
 import { publishDropObsStatus, useDropObsInTitleBar } from './dropObsLive'
 
 const POLL_MS = 5000
@@ -190,7 +190,7 @@ function TitleBarSwitch(): JSX.Element {
       />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {on
-          ? 'While loot is being sent, the title bar shows how far along it is and the time left. Click it to come back here.'
+          ? 'While reports are being sent, the title bar shows how far along it is and the time left. Click it to come back here.'
           : 'Off. Nothing is added to the title bar.'}
       </Typography>
     </Stack>
@@ -227,7 +227,7 @@ function StatusBox(props: { st: DropObsStatus; run: Run }): JSX.Element {
             <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.5, maxHeight: 180, overflowY: 'auto' }}>
               {st.keptItems.map((k, i) => (
                 <Typography component="li" variant="caption" sx={{ color: 'text.secondary' }} key={`${k.observedAt}-${String(i)}`}>
-                  {k.item} from {k.npc}, {new Date(k.observedAt).toLocaleString()}: {keptReason(k.code)}
+                  {keptLabel(k)}, {new Date(k.observedAt).toLocaleString()}: {keptReason(k.code)}
                 </Typography>
               ))}
             </Box>
@@ -245,7 +245,7 @@ function StatusBox(props: { st: DropObsStatus; run: Run }): JSX.Element {
 
 const MODES: { mode: DropObsMode; label: string; hint: string }[] = [
   { mode: 'off', label: 'Off', hint: 'Nothing is sent.' },
-  { mode: 'background', label: 'Send in the background', hint: 'Your loot goes up a little at a time as you play.' },
+  { mode: 'background', label: 'Send in the background', hint: 'Your loot and kills go up a little at a time as you play.' },
   { mode: 'manual', label: 'Only when I press Send', hint: 'Nothing goes until you press Send now; then what is waiting is sent and it stops.' }
 ]
 
@@ -342,8 +342,9 @@ export function DropObsSetting(): JSX.Element {
   return (
     <Stack spacing={1.5} data-testid="pref-drop-obs">
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        Sends the loot you take off corpses (zone, corpse, item, count, time) to the wiki, so its loot lists show real drop
-        rates. No character name, chat or log lines are sent. Loot already in your log is sent too, newest first. See the
+        Sends the loot you take off corpses (zone, corpse, item, count, time) and the kills the log credits to you (zone,
+        mob, time) to the wiki, so its loot lists show real drop rates. No character name, chat or log lines are sent. What
+        is already in your log is sent too, newest first. See the
         results on the wiki&apos;s{' '}
         <Link href={DROP_DATABASE_URL} {...ext}>
           drop list

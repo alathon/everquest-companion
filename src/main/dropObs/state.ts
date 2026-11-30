@@ -16,7 +16,10 @@ export interface KeptEvent {
   code: string
   observedAt: string
   npc: string
+  /** '' for a kill. */
   item: string
+  /** A kill report; absent for loot (and in every file written before kills were sent). */
+  kill?: true
 }
 
 export interface ObsState {

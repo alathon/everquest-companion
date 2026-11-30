@@ -136,6 +136,8 @@ export interface StoreShape {
   updateLastCheckedAt?: number
   /** "Update automatically" switched OFF: no background checks, downloads or apply-on-quit. */
   autoUpdateOff?: boolean
+  /** "Show the wiki's drop numbers" on mob pages switched ON (storeWikiDrops.ts). Absent = off. */
+  wikiDropsOn?: boolean
   /** The version a finished download left on disk, until it is installed or no longer offered. */
   updateStagedVersion?: string
   /**

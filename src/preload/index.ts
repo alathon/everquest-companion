@@ -77,6 +77,7 @@ import { buffTrustBridge } from './buffTrust'
 import { logArchiveBridge } from './logArchive'
 import { dropObsBridge } from './dropObs'
 import { wikiPublishBridge } from './wikiPublish'
+import { wikiDropsBridge } from './wikiDrops'
 import { lootFrameBridge } from './lootFrame'
 import { gapsCharactersBridge } from './gapsCharacters'
 import { macrosBridge } from './macros'
@@ -200,6 +201,7 @@ const api = {
   ...logArchiveBridge,
   ...dropObsBridge,
   ...wikiPublishBridge,
+  ...wikiDropsBridge,
   ...lootFrameBridge,
   ...gapsCharactersBridge,
   ...macrosBridge,

@@ -1,0 +1,95 @@
+// The wiki titles a drop-database event carries (src/main/dropObs/titles.ts; requirements/drop-db-submit.md,
+// 2026-11-29 row): a title only when our committed data names exactly one existing page, a known
+// redirect included, never a guess. Small fixtures first, then the committed data the app ships.
+// Nothing here reaches a network.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createTitleResolver, itemTitleKey, type TitleData } from '../src/main/dropObs/titles'
+
+const FIXTURE: TitleData = {
+  items: {
+    'shin greaves': { page: 'Shin Greaves' },
+    'a bar of ronium': { page: 'A Bar of Ronium', otherNames: ['Bar of Ronium'] },
+    'bone chips': { page: 'Bone Chips' },
+    // Another page whose in-game name is also `Bone Chips`: the loot line cannot tell them apart.
+    "bone chips (golin's)": { page: "Bone Chips (Golin's)", name: 'Bone Chips' },
+    'template thing': { page: 'Template:Thing' }
+  },
+  mobs: [
+    { page: 'A bandit (Eastern Karana)', name: 'a bandit', zones: ['Eastern Karana'] },
+    { page: 'A bandit (West Commonlands)', name: 'a bandit', zones: ['West Commonlands'] },
+    { page: 'Lord Nagafen', name: 'Lord Nagafen', zones: ["Nagafen's Lair"] },
+    { page: 'Fippy Darkpaw', name: 'Fippy Darkpaw', zones: ['North Qeynos'] },
+    { page: 'A Mysterious Voice', name: 'a mysterious voice' },
+    { page: 'Hoptor Thaggelum', name: 'Hoptor Thaggelum', otherNames: ['Hoptor'], zones: ['Befallen'] }
+  ],
+  zonePages: ['Befallen', 'Plane of Hate', 'Chardok (Pre-Revamp)', 'Chardok (Post-Revamp)', 'Tutorial Zone', 'Cazic Thule (Zone)', 'Eastern Plains of Karana']
+}
+
+test('itemTitleKey: every tier of an item is one name', () => {
+  assert.equal(itemTitleKey('Shin Greaves +2'), 'shin greaves')
+  assert.equal(itemTitleKey('Thick Banded Belt +3 (Exaltation)'), 'thick banded belt')
+  assert.equal(itemTitleKey('Bone Chips'), 'bone chips')
+})
+
+test('ITEM: the one page the name, a tier or a redirect names; two pages for one name is none', () => {
+  const r = createTitleResolver(FIXTURE)
+  assert.equal(r.item('Shin Greaves +2'), 'Shin Greaves')
+  assert.equal(r.item('shin greaves'), 'Shin Greaves')
+  assert.equal(r.item('Bar of Ronium'), 'A Bar of Ronium', 'a redirect that lands on a page counts')
+  assert.equal(r.item('Bone Chips'), undefined, 'two pages answer to Bone Chips: no title')
+  assert.equal(r.item('Rat Whiskers'), undefined, 'not in our data: no title')
+  assert.equal(r.item('Template Thing'), undefined, 'never a page outside the main namespace')
+})
+
+test('NPC: one page in the zone; a shared name told apart only by a zone exactly one page lists', () => {
+  const r = createTitleResolver(FIXTURE)
+  assert.equal(r.npc('a bandit', 'The Eastern Plains of Karana'), 'A bandit (Eastern Karana)', 'the zone table names the place both ways')
+  assert.equal(r.npc('a bandit', 'West Commonlands'), 'A bandit (West Commonlands)')
+  assert.equal(r.npc('a bandit', 'Befallen'), undefined, 'no page of that name lists the zone')
+  assert.equal(r.npc('Lord Nagafen', "Nagafen's Lair"), 'Lord Nagafen')
+  assert.equal(r.npc('LORD NAGAFEN', "Nagafen's Lair"), 'Lord Nagafen', 'case is no difference')
+  assert.equal(r.npc('Fippy Darkpaw', 'Qeynos Hills'), undefined, 'the only page names another zone: it is not this one')
+  assert.equal(r.npc('a mysterious voice', 'Befallen'), 'A Mysterious Voice', 'the only page, and it names no zone')
+  assert.equal(r.npc('Hoptor', 'Befallen'), 'Hoptor Thaggelum', 'a redirect counts')
+  assert.equal(r.npc('a rat', 'Befallen'), undefined)
+})
+
+test('ZONE: the exact page, the zone fold when one page folds so, the hand-checked aliases; two pages is none', () => {
+  const r = createTitleResolver(FIXTURE)
+  assert.equal(r.zone('Befallen'), 'Befallen')
+  assert.equal(r.zone('The Plane of Hate'), 'Plane of Hate')
+  assert.equal(r.zone('The Eastern Plains of Karana'), 'Eastern Plains of Karana')
+  assert.equal(r.zone('EverQuest Legends Tutorial'), 'Tutorial Zone')
+  assert.equal(r.zone('Temple of Cazic-Thule'), 'Cazic Thule (Zone)')
+  assert.equal(r.zone('Chardok'), undefined, 'Pre- and Post-Revamp: no title')
+  assert.equal(r.zone('Blackburrow'), undefined, 'no zone page in our data')
+  assert.equal(r.zone(''), undefined)
+})
+
+// ---- the committed data the app ships (items.json, mobs.json, wikiPages.json) ----
+
+const json = (path: string): unknown => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
+const shipped = (): TitleData => {
+  const pages = (json('src/main/data/wikiPages.json') as { pages: { title: string; categories: string[] }[] }).pages
+  return {
+    items: (json('src/main/data/items.json') as { items: TitleData['items'] }).items,
+    mobs: (json('src/renderer/src/data/eqlegends/mobs.json') as { mobs: TitleData['mobs'] }).mobs,
+    zonePages: pages.filter((p) => p.categories.includes('Zones')).map((p) => p.title)
+  }
+}
+
+test('THE SHIPPED DATA resolves what it names for certain and refuses what it does not', () => {
+  const r = createTitleResolver(shipped())
+  assert.equal(r.zone('Befallen'), 'Befallen')
+  assert.equal(r.zone('The Plane of Hate'), 'Plane of Hate')
+  assert.equal(r.zone('Chardok'), undefined)
+  assert.equal(r.npc('a bandit', 'The Eastern Plains of Karana'), 'A bandit (Eastern Karana)')
+  assert.equal(r.npc('a bandit', 'Befallen'), undefined)
+  assert.equal(r.npc('Lord Nagafen', "Nagafen's Lair"), 'Lord Nagafen')
+  assert.equal(r.item('Shin Greaves +2'), 'Shin Greaves')
+  assert.equal(r.item('Bar of Ronium'), 'A Bar of Ronium')
+  assert.equal(r.item('Bone Chips'), undefined, "Bone Chips (Golin's) answers to the same name")
+})

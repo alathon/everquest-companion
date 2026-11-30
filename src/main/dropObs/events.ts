@@ -1,39 +1,74 @@
-// dropObs/events.ts — the player's own loot rows as the wiki's drop-database events (schema 1 of
-// `action=eozobservations`; docs/community/requirements/drop-db-submit.md). Pure: no Electron, no
+// dropObs/events.ts — the player's own loot and kills as the wiki's drop-database events (schema 1
+// of `action=eozobservations`; docs/community/requirements/drop-db-submit.md). Pure: no Electron, no
 // network, no clock but the one handed in. `tests/dropObsEvents.test.mts` runs it.
 //
-// WHAT IS SENT (the requirements file's defaults): loot only, the player's own loot only, and only
-// a row whose line named the corpse it came from (`explicit-corpse`). Not sent: a destroyed item,
-// Reward Chest loot, loot with no source, a player's corpse (the player's own characters and the
-// group's members), a row folded before the log reached a zone line. No `characterName`, ever.
+// WHAT IS SENT (the requirements file's defaults): the player's own loot, only a row whose line named
+// the corpse it came from (`explicit-corpse`); and since 2026-11-29 the player's own kills (`kill`,
+// `kill-line`): the kills the log credits to the player, a killing blow of their own or their bound
+// pet's (killRows.ts). Not sent: a destroyed item, Reward Chest loot, loot with no source, a player's
+// corpse or a player slain (the player's own characters and the group's members), a row folded before
+// the log reached a zone line. No `characterName`, ever.
 //
-// IDS ARE DETERMINISTIC, so a resend after a reinstall is a duplicate on the wiki's side, never a
-// second report: `eqc-` + the first 40 hex of sha256 over the row's own facts and its place among
-// identical rows at the same instant (EQ stamps to the second; three bone chips off one rat are
-// three rows at one ts). The batch ID is a hash of the batch's own content, so an exact retry
-// reuses it and a different payload can never share it.
+// IDS ARE DETERMINISTIC, so a resend after a reinstall is the same report on the wiki's side, never a
+// second one: `eqc-` (loot) or `eqck-` (kill) + the first 40 hex of sha256 over the row's own facts
+// and its place among identical rows at the same instant (EQ stamps to the second; three bone chips
+// off one rat are three rows at one ts). A kill's key also starts with `kill`, so a kill ID can never
+// be a loot ID. The ID hashes the row only: the wiki titles and the catalog version ride beside it
+// (titles.ts), so a loot ID is the one it always was. The batch ID is a hash of the batch's own
+// content, so an exact retry reuses it and a different payload can never share it.
 
 import { createHash } from 'node:crypto'
 import type { LootEvent } from '../../shared/types'
 import { zoneBaseName } from '../../shared/gapWikiZone'
+import type { TitleResolver } from './titles'
 
 /** One `loot` module row as the engine serves it (engine/crates/fold/src/modules/loot.rs). */
 export type LootRowIn = Pick<LootEvent, 'ts' | 'item' | 'source' | 'zone' | 'count'> & { disposition?: string }
 
-/** A schema 1 loot event, keys in the order they are sent. */
-export interface ObsEvent {
+/** One kill the log credits to the player (killRows.ts): when, the mob, the zone line's name. */
+export interface KillRowIn {
+  ts: number
+  npc: string
+  zone: string
+}
+
+/** A schema 1 loot event, keys in the order they are sent. The `*Title` fields and
+ *  `catalogVersion` are omitted (never null) when there is none. */
+export interface LootObsEvent {
   id: string
   kind: 'loot'
   observedAt: string
   server: string
   zone: string
+  zoneTitle?: string
   npc: string
+  npcTitle?: string
   item: string
+  itemTitle?: string
   quantity: number
   tier?: number
   instance: 'unknown'
   sourceKind: 'explicit-corpse'
+  catalogVersion?: string
 }
+
+/** A schema 1 kill event: an NPC, no item, quantity 1, from the kill line. */
+export interface KillObsEvent {
+  id: string
+  kind: 'kill'
+  observedAt: string
+  server: string
+  zone: string
+  zoneTitle?: string
+  npc: string
+  npcTitle?: string
+  quantity: 1
+  instance: 'unknown'
+  sourceKind: 'kill-line'
+  catalogVersion?: string
+}
+
+export type ObsEvent = LootObsEvent | KillObsEvent
 
 export interface ObservationBatch {
   schemaVersion: 1
@@ -50,10 +85,17 @@ export interface EventContext {
   players: ReadonlySet<string>
   /** Epoch ms. A row stamped past this (plus a minute) is refused by the wiki; it is left out. */
   now: number
+  /** The wiki pages our committed data names for certain (titles.ts); no titles when absent. */
+  titles?: TitleResolver
+  /** The version of the app's wiki data (at most 120 characters); omitted when absent. */
+  catalogVersion?: string
 }
 
-/** The wiki's limits (schema 1): names 230, server 80, quantity 1..1000, event 4096 bytes. */
-export const LIMITS = { name: 230, server: 80, maxQuantity: 1000, eventBytes: 4096, events: 100, bytes: 262_144 } as const
+/** The wiki's limits (schema 1): names 230, server 80, catalog version 120, quantity 1..1000, event 4096 bytes. */
+export const LIMITS = { name: 230, server: 80, catalogVersion: 120, maxQuantity: 1000, eventBytes: 4096, events: 100, bytes: 262_144 } as const
+
+/** A kill ID's prefix (a loot ID's is `eqc-`): the status counts kills by it. */
+export const KILL_ID_PREFIX = 'eqck-'
 
 /** How far ahead of `now` a stamp may be (the wiki refuses more than five minutes ahead). */
 const FUTURE_SLACK_MS = 60_000
@@ -90,7 +132,7 @@ function quantityOf(row: LootRowIn): number | null {
 }
 
 /** The row's event, or null when it is not sent. `occurrence`: identical rows before it at its ts. */
-export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number): ObsEvent | null {
+export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number): LootObsEvent | null {
   const npc = corpseOf(row, ctx.players)
   // The place, never the instance: the log's `Befallen 4 (Refined)` is the wiki's `Befallen`, so
   // every tier's reports land on the one zone the mob's page names (shared/gapWikiZone.ts).
@@ -101,26 +143,74 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
   if (npc === null || zone === '' || item === '' || quantity === null || server === '') return null
   if (!Number.isFinite(row.ts) || row.ts <= 0 || row.ts > ctx.now + FUTURE_SLACK_MS) return null
   if ([npc, zone, item].some((s) => s.length > LIMITS.name) || server.length > LIMITS.server) return null
+  // The ID's key is the row's own facts, as it was before titles existed: a loot ID never changes.
   const key = JSON.stringify([server, ctx.character, row.ts, item, npc, quantity, occurrence])
   const tier = itemTier(item)
+  const t = titlesOf(ctx)
   return {
     id: `eqc-${sha(key).slice(0, 40)}`,
     kind: 'loot',
     observedAt: new Date(row.ts).toISOString(),
     server,
     zone,
+    ...optional('zoneTitle', t.zone(zone)),
     npc,
+    ...optional('npcTitle', t.npc(npc, zone)),
     item,
+    ...optional('itemTitle', t.item(item)),
     quantity,
     // Omitted, never null, when the name carries no tier (the spec: a default null changes hashes).
     ...(tier !== null ? { tier } : {}),
     instance: 'unknown',
-    sourceKind: 'explicit-corpse'
+    sourceKind: 'explicit-corpse',
+    ...optional('catalogVersion', catalogVersionOf(ctx))
   }
 }
 
-/** Every sendable event in the rows, newest first (ties by id). */
-export function obsEvents(rows: readonly LootRowIn[], ctx: EventContext): ObsEvent[] {
+/** No titles: every field left off. */
+const NO_TITLES: TitleResolver = { zone: () => undefined, npc: () => undefined, item: () => undefined }
+const titlesOf = (ctx: EventContext): TitleResolver => ctx.titles ?? NO_TITLES
+
+/** `{ [key]: value }`, or nothing when there is no value: a field omitted, never null. */
+function optional<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
+  return value === undefined || value === '' ? {} : ({ [key]: value } as Record<K, string>)
+}
+
+function catalogVersionOf(ctx: EventContext): string | undefined {
+  const v = clean(ctx.catalogVersion ?? '')
+  return v !== '' && v.length <= LIMITS.catalogVersion ? v : undefined
+}
+
+/** The kill's event, or null when it is not sent. `occurrence`: identical kills before it at its ts. */
+export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number): KillObsEvent | null {
+  const npc = clean(row.npc)
+  const zone = zoneBaseName(clean(row.zone))
+  const server = clean(ctx.server)
+  if (npc === '' || zone === '' || server === '') return null
+  if (ctx.players.has(npc.toLowerCase())) return null
+  if (!Number.isFinite(row.ts) || row.ts <= 0 || row.ts > ctx.now + FUTURE_SLACK_MS) return null
+  if (npc.length > LIMITS.name || zone.length > LIMITS.name || server.length > LIMITS.server) return null
+  // `kill` first: a kill's key can never be a loot row's, whatever the names.
+  const key = JSON.stringify(['kill', server, ctx.character, row.ts, npc, occurrence])
+  const t = titlesOf(ctx)
+  return {
+    id: `${KILL_ID_PREFIX}${sha(key).slice(0, 40)}`,
+    kind: 'kill',
+    observedAt: new Date(row.ts).toISOString(),
+    server,
+    zone,
+    ...optional('zoneTitle', t.zone(zone)),
+    npc,
+    ...optional('npcTitle', t.npc(npc, zone)),
+    quantity: 1,
+    instance: 'unknown',
+    sourceKind: 'kill-line',
+    ...optional('catalogVersion', catalogVersionOf(ctx))
+  }
+}
+
+/** Every sendable event in the loot rows and the kills, newest first (ties by id). */
+export function obsEvents(rows: readonly LootRowIn[], ctx: EventContext, kills: readonly KillRowIn[] = []): ObsEvent[] {
   const seen = new Map<string, number>()
   const out: ObsEvent[] = []
   for (const row of rows) {
@@ -128,6 +218,14 @@ export function obsEvents(rows: readonly LootRowIn[], ctx: EventContext): ObsEve
     const occurrence = seen.get(same) ?? 0
     seen.set(same, occurrence + 1)
     const event = obsEvent(row, ctx, occurrence)
+    if (event !== null) out.push(event)
+  }
+  const seenKill = new Map<string, number>()
+  for (const row of kills) {
+    const same = JSON.stringify([row.ts, row.npc])
+    const occurrence = seenKill.get(same) ?? 0
+    seenKill.set(same, occurrence + 1)
+    const event = killEvent(row, ctx, occurrence)
     if (event !== null) out.push(event)
   }
   return out.sort((a, b) => (a.observedAt === b.observedAt ? (a.id < b.id ? -1 : 1) : a.observedAt < b.observedAt ? 1 : -1))

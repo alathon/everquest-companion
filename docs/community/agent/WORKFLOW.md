@@ -529,7 +529,8 @@ disagree, RULES.md wins; fix this file.
   the WIKI ever except (delta refresh before build, user clicks COPY on an item and it does the
   lookup)"): `lookupItem`/`lookupMob` are local-only, `lookupItemOnCopy`/`lookupMobOnCopy` and the
   quest Copy are the only doors, `tests/wikiTraffic.test.mts` pins it (wiki-usage/README.md lists
-  the touch points).
+  the touch points). The exceptions are owner rulings with a player's switch, off by default: the
+  drop-database write (2026-11-23) and the drop-numbers read on a mob page (2026-11-29).
   Development, testing and validation send the wiki zero requests (owner, 2026-10-10): work from
   fixtures and the committed caches, and a scraper's `--dry-run` that reads the wiki counts as
   a request. Scraper changes keep real runs light: revid checks so only changed pages are

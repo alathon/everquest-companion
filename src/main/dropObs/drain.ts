@@ -117,7 +117,8 @@ export function receiptProblem(reply: SubmitReply, batch: ObservationBatch, acco
   return seen.size === sent.size ? null : 'eqc-receipt-incomplete'
 }
 
-const keptOf = (e: ObsEvent, code: string): KeptEvent => ({ code, observedAt: e.observedAt, npc: e.npc, item: e.item })
+const keptOf = (e: ObsEvent, code: string): KeptEvent =>
+  e.kind === 'kill' ? { code, observedAt: e.observedAt, npc: e.npc, item: '', kill: true } : { code, observedAt: e.observedAt, npc: e.npc, item: e.item }
 
 /** Book a checked receipt: delivered, kept, and the batch no longer in flight. */
 export function bookReceipt(state: ObsState, batch: ObservationBatch, reply: SubmitReply): void {
