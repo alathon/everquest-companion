@@ -524,6 +524,11 @@ where one exists.
   (`UnlockRow.general`) after the class rows, and a name a class row shows wins.
 - Archetype AAs are not listed: `classes.json` `aas` has `group: 'archetype'` and no classes. Add them
   only once the data states an archetype or classes.
+- Spell set copies (fork #13): whole character files, byte for byte, in
+  `<userData>/spell-set-backups/`, never the game folder (plans/2026-11-29-spell-sets.md, P0).
+  The first copy is never pruned. Any write into a character file's `[SpellLoadouts]` (P2) calls
+  `backUpSpellSets({ force: true })` first and refuses on anything but `done: 'made'`; a restore
+  takes `readSpellSetBackup`'s bytes. Copies go through the IPC module's one queue.
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 

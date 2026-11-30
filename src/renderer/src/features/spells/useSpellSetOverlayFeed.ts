@@ -52,9 +52,9 @@ export function useSpellSetOverlayFeed(data: LevelUnlockData, classes: readonly 
   const views = useLoadoutViews(names)
   const raw = useMemo(() => {
     if (data.spells.length === 0) return null
-    const sets = classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known }))
+    const sets = classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known, ranks }))
     return JSON.stringify(spellSetOverlayPayload(classes, level, sets))
-  }, [data, classes, level, views, cap, known])
+  }, [data, classes, level, views, cap, known, ranks])
   useEffect(() => {
     if (raw !== null) write(raw)
   }, [raw])

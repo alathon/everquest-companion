@@ -71,7 +71,33 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     spells skipped). Parser and rules: `src/shared/spellSetsFile.ts`, tests
     `tests/spellSetsFile.test.mts` on a fixture written from the format above. On the owner's
     Drywrought file it finds "WSHDSHM: buff" and "WSHDSHM: Combat" identical.
-  - Next: an app-side backup of a file's sets (dated copy in userData, never the game folder).
+  - Built 2026-11-30 (branch `spell-set-backup`), not yet seen on screen: the app's own **copies**
+    of a character file, for "often I save over important spell sets by accident". The game folder
+    stays read only: nothing there is written, moved, renamed or held open.
+    - Where: `<userData>/spell-set-backups/`. Names are the macro editor's
+      (`shared/macros/backups.ts`): `<file>.companion-original-<date>.bak` (the first copy, kept
+      forever) and `<file>.companion-last-<date_time>.bak` (later copies, the newest 20 kept,
+      `SPELL_SET_BACKUPS_KEPT`; the oldest go only after the new copy is written and read back).
+    - What: the WHOLE file byte for byte (owner's coordinator, 2026-11-30, for P2: a restore or a
+      "back up before write" needs the whole file); the change test looks at the sets alone
+      (`setsChanged`: names and gems in file order; other sections, line endings and slot numbers
+      do not count).
+    - When: each read of the pane's channel (`spells:setFiles`) queues a copy of every file whose
+      sets differ from its newest copy, from the bytes already read (no second read of the game
+      file); "Back up sets" reads the picked file fresh and does the same. Unchanged sets make no
+      copy (the button says so). Copies, lists and reads run one at a time in main.
+    - Pane: "Back up sets", "Copies (N)" with each copy's date and set count, "View" draws the
+      copy's sets in the pane's own list (Copy as text copies them), with a banner naming the
+      sets changed since, only in the copy, and not in the copy (`diffSets`, names case folded).
+    - For P2: `backUpSpellSets({ force: true })` is the "back up before write";
+      `readSpellSetBackup` returns a copy's exact bytes for a restore; `listSpellSetBackups` lists.
+    - Code: `src/shared/spellSetBackups.ts` (pure), `src/main/spellSetBackups.ts` (disk, the macro
+      editor's `nodeGameFileIo`: new file, flushed, read back), `main/ipc/spellSetFiles.ts`,
+      `features/spells/SpellSetBackups.tsx`. Tests `tests/spellSetBackups.test.mts`.
+    - Defaults taken: whole file, not the section (above); auto copy on every read of every file
+      with sets, not only the picked one (the accident may be on another character); 20 dated
+      copies plus the first; the first copy's name carries the day only (the macro editor's
+      name); no restore into the game file (P2); no "open the copies folder" button.
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
@@ -87,7 +113,18 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     `buildLoadout`, the player's spell file for exact verdicts, pet buffs left out); Heals and
     Damage = the Leveling tab's `bestSpellsAt` spent by `combatSet` breadth first (best of each
     table before any second pick). Only spells the Lines tab lists are offered, so an outgrown rung
-    is never suggested (classes merge). Observed spell ranks are not applied (base rank).
+    is never suggested (classes merge), except an upgraded older rung that wins on rank (below).
+  - Ranks the log has seen (built 2026-11-30, branch `spell-set-ranks`, not yet seen on screen):
+    each spell is valued at the rank the log saw (`ObservedSpellRanksSnap`; an observed I is base):
+    heals and damage through `bestSpellsAt`'s `observed`, buffs through `loadoutCandidates`'
+    `tierOf` (`spellScale.ts`, no second scaler). Rule: an older rung the Lines tab hides takes its
+    line's gem when its ranked value is STRICTLY higher than the newer rung's (the newer read at its
+    own seen rank, else base), in the first table both are in (that table's rank column; buffs: the
+    solver's score); one gem per line still. Why text: "DD #1, rank IV seen"; a buff names its rank
+    only where the rank moved its score (a percent stat has no rate). No figure: base, nothing said.
+    The compare uses the same rule: a saved upgraded rung that wins is kept ("X stays: at rank IV
+    (seen in your log) it beats Y"), not called older. The overlay follows (same `suggestSpellSet`,
+    ranks passed).
   - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
     (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
     when the log never saw it memorized, in a set or cast, and the character's own saved sets do
@@ -133,8 +170,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 - Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
 - P1's three questions, settled by the agent on the owner's word (2026-11-29: "use your best
   judgement, going to sleep"):
-  - Spell ranks seen in the log are NOT applied to the suggested set yet (base rank, solo):
-    backlog, not built right before a release.
+  - Spell ranks seen in the log: were left at base for 0.1.60; built 2026-11-30 (P1 above). Still
+    solo (no party buffs). Ties go to the newer rung (mana and cast time are not scaled by rank).
   - Spells not seen in the spellbook stay in place, marked, never sorted down: "not seen" is not
     proof the spell is missing.
   - No `/outputfile spellbook` how-to: no sample of the file exists and nobody asked.
@@ -179,3 +216,9 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   `suggestSpellSet` with the tab's classes (the Loadout pin) and level (the tab's typed level,
   now shared through features/spells/spellLinesPicks.ts), via SpellSetOverlayPublisher mounted
   in AppCelebrations while the overlay is open. Buffs / Heals / Damage is the header's picker.
+- 2026-11-30: ranks the log has seen applied to the suggested set and the compare (branch
+  `spell-set-ranks`), not yet seen on screen.
+- 2026-11-30: P0 backup built on branch `spell-set-backup`, not yet seen on screen: dated whole-file
+  copies in `<userData>/spell-set-backups/` (first copy kept forever, newest 20 after it), made
+  when a file's sets change; Back up sets, the copies list, a copy's sets viewed against the file.
+  Read only toward the game.
