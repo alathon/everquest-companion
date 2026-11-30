@@ -117,14 +117,19 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   - Ranks the log has seen (built 2026-11-30, branch `spell-set-ranks`, not yet seen on screen):
     each spell is valued at the rank the log saw (`ObservedSpellRanksSnap`; an observed I is base):
     heals and damage through `bestSpellsAt`'s `observed`, buffs through `loadoutCandidates`'
-    `tierOf` (`spellScale.ts`, no second scaler). Rule: an older rung the Lines tab hides takes its
-    line's gem when its ranked value is STRICTLY higher than the newer rung's (the newer read at its
-    own seen rank, else base), in the first table both are in (that table's rank column; buffs: the
-    solver's score); one gem per line still. Why text: "DD #1, rank IV seen"; a buff names its rank
+    `tierOf` (`spellScale.ts`, no second scaler). Rule (2026-11-30, owner: "newer spell should
+    always win, they need to upgrade their spells, perhaps indicate ..."): the newest rung always
+    takes its line's gem. An older rung the Lines tab hides whose ranked value is STRICTLY higher
+    than the newer rung's (the newer read at its own seen rank, else base; first table both are in,
+    that table's rank column; buffs: the solver's score) becomes an upgrade hint on that gem:
+    "Older Frost Shock at rank IV hits harder: upgrade Ice Shock" (`shared/spellSetRankHints.ts`).
+    Until 2026-11-30 the older rung took the gem. Why text: "DD #1, rank IV seen"; a buff names its rank
     only where the rank moved its score (a percent stat has no rate). No figure: base, nothing said.
-    The compare uses the same rule: a saved upgraded rung that wins is kept ("X stays: at rank IV
-    (seen in your log) it beats Y"), not called older. The overlay follows (same `suggestSpellSet`,
-    ranks passed).
+    The compare lists such a saved rung as older, with the same hint after it. The overlay follows
+    (same `suggestSpellSet`, ranks passed). Show ranks (owner: "Yes but give them a setting or
+    toggle to hide it"): "Ice Shock (rank IV)" on the overlay and in Copy as text, shown by default;
+    one localStorage key `eq.spellSetOverlay.ranks`, toggled by the overlay footer's Rank button and
+    the tab's Show ranks box.
   - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
     (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
     when the log never saw it memorized, in a set or cast, and the character's own saved sets do
@@ -254,7 +259,11 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   - Banish Undead #1 DD: fixed in `bestSpells`: a target type that names a kind of creature
     (Undead, Animal, Plant, Summoned, Construct/Elemental, Uber Giants, Uber Dragons) sets
     `onlyHits`; such rows rank after every general row in either sort direction and say "undead
-    only" on the Leveling tab. The suggested set skips them entirely (default; owner question).
+    only" on the Leveling tab. The suggested set skips them unless its Undead box is ticked
+    (2026-11-30, owner: "Maybe a checkbox for undead since someone could go to unrest and then lower
+    guk right?"): then undead-only rows compete on their figures ("DD #1, undead only"); other
+    one-creature kinds stay out. Off by default, in memory like the typed level, shared with the
+    overlay and Fill (`spellLinesPicks.ts`).
   - Left: 24 more line members whose names the catalog no longer has (spelling drift such as
     `Torbas Poison Blast` vs `Torbas' Poison Blast`, rogue poisons, teleports): a separate pass.
 

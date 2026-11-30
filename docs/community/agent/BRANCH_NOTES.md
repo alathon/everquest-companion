@@ -553,6 +553,11 @@ where one exists.
   - Tests: `spellSetsWrite.test.mts` (round trip on the plan's fixture and a gap fixture, edits,
     60, CRLF/LF, no section, restore), `spellSetsEdit.test.mts` (edits, review, problems, send and
     restore in a temp folder).
+- Suggested set ranks, 2026-11-30 (fork #13, branch `spell-set-ranks-2`): the newest rung always
+  takes the gem; an older rung that beats it at its seen rank is an `UpgradeHint` on the gem and in
+  the compare (`shared/spellSetRankHints.ts`; the compare's `kept` list is gone). Show ranks:
+  localStorage `eq.spellSetOverlay.ranks` (`useSpellSetShowRanks.ts`, MUI-free, both windows).
+  Undead box: `SuggestQuery.undead`, `spellLinesPicks.undead` (in memory).
 - Regen rider by duration (fork #13, branch `spell-regen-rule`): `spellMetrics` floors a flat
   per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
   (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.
