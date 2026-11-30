@@ -4,7 +4,9 @@
 // the range the ranked list below shows. With "Show 2nd and 3rd best" on, each range's runners-up
 // get a silver 2 or bronze 3 (owner, 2026-11-29). A click on a cell or a zone name also lights the
 // whole row for 5 seconds (owner, 2026-11-29: "so i can easily see easier which zone maps to that
-// level 50?"; `useRowFlash`).
+// level 50?"; `useRowFlash`). Under Either every filled cell carries an S or G badge, the side its
+// number is (solo and group are never pooled, owner 2026-11-29); the hover gives both sides, and
+// under Best visit or Typical what the number rests on (the visit's date, or the visits averaged).
 
 import { useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SxProps, type Theme } from '@mui/material'
@@ -23,6 +25,8 @@ import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE, PLACE_COLOR } f
 import GuideZoneHead, { CELL_GAP, LIT_Z, rowFlashLayer, ZONE_SX } from './GuideZoneHead'
 import { useRowFlash } from './useRowFlash'
 import type { WishDrop } from '@shared/levelingGuideZones'
+import type { VisitNote } from '@shared/levelingGuideRate'
+import { formatDate } from '../../../lib/formatDate'
 
 /** The at-cap column reads "At 50", "At 55" from Rulers of Kunark: the cap follows the date. */
 export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${col}` : col)
@@ -45,12 +49,29 @@ interface HeatProps {
 
 const PLACE_WORD: Record<number, string> = { 1: 'Best', 2: '2nd best', 3: '3rd best' }
 
+const SIDE_WORD = { S: 'solo', G: 'group' } as const
+
+/** What a Best visit or Typical number rests on, in words; '' for Every visit. */
+export function noteWords(n: VisitNote | null | undefined): string {
+  if (!n) return ''
+  if (n.mode === 'best') return `best visit${n.start === null ? '' : ` ${formatDate(n.start, { month: 'short', day: 'numeric' })}`}, of ${String(n.of)}`
+  return `typical of ${String(n.used)} ${n.used === 1 ? 'visit' : 'visits'}${n.dropped > 0 ? `, ${String(n.dropped)} left out as unusual` : ''}`
+}
+
 function cellTitle(c: GuideCell, view: GuideView, place: number | null): string {
-  const rate = (r: number | null): string => (r === null ? 'none' : `${formatGuideRate(view, r)} ${guideUnit(view)}`)
-  const lines = [`${c.zone} - ${colLabel(c.col)}`, `${formatGuideRate(view, c.rate)} ${guideUnit(view)} over ${formatGuideHours(c.hours)}`]
+  const unit = guideUnit(view)
+  const amount = (a: number): string =>
+    view === 'levels' ? `${a.toFixed(2)} lv` : view === 'potential' ? `${String(a)} Major Potential` : `${Math.round(a).toLocaleString('en-US')} pp`
+  const sideLine = (label: string, r: number | null, s: GuideCell['solo']): string =>
+    r === null
+      ? `${label}: none ranks`
+      : `${label}: ${formatGuideRate(view, r)} ${unit}, ${amount(s.amount)} in ${formatGuideHours(s.hours)}${s.note ? ` (${noteWords(s.note)})` : ''}`
+  const head = c.side === null ? '' : ` ${SIDE_WORD[c.side]}`
+  const lines = [`${c.zone} - ${colLabel(c.col)}`, `${formatGuideRate(view, c.rate)} ${unit}${head} over ${formatGuideHours(c.hours)}`]
   if (place !== null) lines.splice(1, 0, `${PLACE_WORD[place] ?? ''} in this range`)
-  if (view === 'potential') lines.push(`${String(c.amount)} Major Potential looted`)
-  lines.push(...(c.unsplit > 0 ? ['No solo/group split'] : [`Solo ${rate(c.soloRate)}`, `Group ${rate(c.groupRate)}`]))
+  if (c.note) lines.push(`Rests on: ${noteWords(c.note)}`)
+  if (c.unsplit > 0) lines.push(`${String(c.amount)} Major Potential, no solo/group split yet`)
+  else lines.push(sideLine('Solo', c.soloRate, c.solo), sideLine('Group', c.groupRate, c.group))
   return lines.join('\n')
 }
 
@@ -163,10 +184,10 @@ function HeatCell({ cell, best, place, view, pick, onSelect, lit, last, onFlash 
       {isBest && <span aria-label="best">{'★ '}</span>}
       {(place === 2 || place === 3) && <PlaceBadge place={place} />}
       {formatGuideRate(view, cell.rate)}
-      {cell.only !== null && (
+      {cell.side !== null && (
         <Box
           component="span"
-          data-testid={`guide-mode-badge-${cell.only}`}
+          data-testid={`guide-mode-badge-${cell.side}`}
           sx={{
             display: 'inline-block',
             ml: 0.5,
@@ -178,11 +199,11 @@ function HeatCell({ cell, best, place, view, pick, onSelect, lit, last, onFlash 
             fontWeight: 800,
             lineHeight: 1.1,
             verticalAlign: 'middle',
-            bgcolor: MODE_BADGE[cell.only].bg,
-            color: MODE_BADGE[cell.only].fg
+            bgcolor: MODE_BADGE[cell.side].bg,
+            color: MODE_BADGE[cell.side].fg
           }}
         >
-          {cell.only}
+          {cell.side}
         </Box>
       )}
     </TableCell>
@@ -263,7 +284,9 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
-        badge: only solo or only group time (gold = solo, blue = group, as in the switch). A zone ranks once it passes the
+        badge: the side the number is (gold = solo, blue = group, as in the switch); under Either each cell shows its better
+        side, never solo and group mixed, and the hover gives both. Rate picks the visits behind each number: your best
+        visit, a typical one, or every visit pooled. A zone ranks once it passes the
         minimums above. Click a zone name or a cell to light its row for 5 seconds.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
       </Typography>
     </Stack>

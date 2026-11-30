@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import type { LevelingSnap, ProgressionSnap } from '@shared/types'
 import { guideFromLog, type GuideLog } from '@shared/levelingGuideLog'
 import type { GuidePrefs } from '@shared/levelingGuide'
+import { sinceFrom } from '@shared/levelingGuideRate'
 import {
   climbEdits,
   playerCrawls,
@@ -31,7 +32,7 @@ export interface LogGuide {
   crawls: PlayerCrawls
 }
 
-export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next'>): LogGuide {
+export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next' | 'since'>): LogGuide {
   const snap = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
   const leveling = useModule<LevelingSnap>('leveling') ?? EMPTY_LEVELING
   const loot = useLootHistory()
@@ -40,10 +41,24 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
   const climbs = useMemo(() => guideClimbs(input, prefs.climbRanks), [input, prefs.climbRanks])
   const reincarnated = useMemo(() => reincarnatedSoFar(input), [input])
   const nextMultiplier = nextClimbMultiplier(prefs.next, reincarnated)
-  const { rate } = prefs
+  const { rate, since } = prefs
+  // "Since" (owner, 2026-11-29: "perhaps also include some sort of last 30 days calculation to
+  // exclude OLD data as an option?"): local midnight N days back, moving on with the day
+  const today = new Date().toDateString()
+  const from = useMemo(() => sinceFrom(since, new Date(today).getTime()), [since, today])
   const log = useMemo(
-    () => guideFromLog({ snap, dings: levels, spends, loot, rate, nextClimb: nextMultiplier, climbRanks: climbEdits(climbs) }),
-    [snap, levels, spends, loot, rate, nextMultiplier, climbs]
+    () =>
+      guideFromLog({
+        snap,
+        dings: levels,
+        spends,
+        loot,
+        rate,
+        nextClimb: nextMultiplier,
+        climbRanks: climbEdits(climbs),
+        ...(from === null ? {} : { window: { from, to: Infinity } })
+      }),
+    [snap, levels, spends, loot, rate, nextMultiplier, climbs, from]
   )
   const crawls = useMemo(() => playerCrawls(snap, loot), [snap, loot])
   return { log, climbs, reincarnated, nextMultiplier, crawls }

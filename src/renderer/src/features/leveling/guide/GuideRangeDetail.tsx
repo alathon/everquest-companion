@@ -1,7 +1,8 @@
 // leveling/guide/GuideRangeDetail.tsx — the picked range's zones, fastest first: a solo and a group
 // bar each, in every view (Major Potential too since 2026-11-29; one All bar for Potential with no
 // split, `unsplitRanked`). Ranking is `rankColumn`'s. A zone that is the range's best, 2nd or 3rd
-// says so, as on the heatmap, while "Show 2nd and 3rd best" is on.
+// says so, as on the heatmap, while "Show 2nd and 3rd best" is on. Each bar follows Rate and Since:
+// under Best visit or Typical it names the visit or the visits averaged.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -19,6 +20,7 @@ import {
   type GuideView
 } from '@shared/levelingGuide'
 import { GROUP_COLOR, PLACE_COLOR, SOLO_COLOR } from './guideColors'
+import { noteWords } from './GuideHeatmap'
 
 function Bar(props: { rate: number; top: number; color: string; text: string; amount: string }): JSX.Element {
   return (
@@ -56,7 +58,8 @@ function PlaceMark({ place }: { place: number | null }): JSX.Element | null {
 
 function amountOf(view: GuideView, s: GuideSide): string {
   const amount = view === 'levels' ? `${s.amount.toFixed(1)} lv` : view === 'potential' ? String(s.amount) : `${Math.round(s.amount).toLocaleString('en-US')} pp`
-  return `${amount} in ${formatGuideHours(s.hours)}`
+  // Best visit or Typical: which visit, or how many were averaged (the Rate pick)
+  return `${amount} in ${formatGuideHours(s.hours)}${s.note ? `, ${noteWords(s.note)}` : ''}`
 }
 
 /** The cell's one All bar: Major Potential with no solo/group split. */

@@ -1,7 +1,9 @@
 // shared/levelingGuide.ts — the Leveling guide's pure logic (owner, 2026-11-28;
 // docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells and a route out; the
-// Dungeon Crawl token is levelingGuideToken.ts. Its one import is the cap, which FOLLOWS THE DATE (owner,
-// 2026-11-29: "sure we can follow the date"): 50, then 55 from Rulers of Kunark, read at each call.
+// Dungeon Crawl token is levelingGuideToken.ts. It imports the cap, which FOLLOWS THE DATE (owner,
+// 2026-11-29: "sure we can follow the date"): 50, then 55 from Rulers of Kunark, read at each call;
+// and the Best visit / Typical choice (levelingGuideRate.ts, owner 2026-11-29: "we need to see the
+// "best"").
 //
 // LEVELS ARE LABELED BY THE DING. A levels row carries the level dinged; a gold or motes row the
 // level the player WAS at (ding = level + 1). A range "a-b" holds the dings a+1..b; the cap's own
@@ -13,6 +15,13 @@
 // (owner, 2026-11-28).
 
 import { levelCapNow } from './eraScope'
+import { chosenSides, RATE_MODES, SINCE_CHOICES, visitCells, type Chosen, type GuideVisits, type RateMode, type SinceDays, type VisitNote } from './levelingGuideRate'
+// visit rows (My log): levelingGuideRate.ts
+export type { FarmVisitRow, GuideVisits, LevelVisitRow } from './levelingGuideRate'
+import { bandRate, betterOf, eitherSide, perLevel, ROUTE_MIN_HOURS, ROUTE_MIN_LEVELS, type PerLevel } from './levelingGuideEither'
+
+// the route's minimums and Either's side rule live in levelingGuideEither.ts
+export { betterOf, ROUTE_MIN_HOURS, ROUTE_MIN_LEVELS }
 
 export type GuideMode = 'S' | 'G'
 /** Solo, group, or both summed. */
@@ -41,12 +50,13 @@ export type GoldRow = readonly [string, number, GuideMode, number, number, numbe
 export type MoteRow = readonly [string, number, number, GuideMode?]
 /** [zone, Dungeon Crawl runs, average minutes per run] */
 export type CrawlRow = readonly [string, number, number]
-
 export interface GuideData {
   levels: readonly LevelRow[]
   gold: readonly GoldRow[]
   motes: readonly MoteRow[]
   dc: readonly CrawlRow[]
+  /** absent on the Developer's route (final rates only): Best and Typical fall back to All */
+  visits?: GuideVisits
 }
 
 // ---- reading the bundled data -------------------------------------------------------------------
@@ -144,6 +154,8 @@ export const MIN_DROPS_CHOICES: readonly number[] = [0, 3, 5, 10]
 export interface GuideSide {
   amount: number
   hours: number
+  /** Best visit or Typical: what the number rests on */
+  note?: VisitNote
 }
 
 /** Some Major Potential row has no solo/group split (`MoteRow`): Solo and Group show nothing for it. */
@@ -168,8 +180,11 @@ export interface GuideCell {
   ranked: boolean
   soloRate: number | null
   groupRate: number | null
-  /** All: the cell had only solo or only group time */
-  only: GuideMode | null
+  /** Either (pick 'A'): the side the cell shows, its better one, never solo and group pooled; null
+   *  under Solo or Group, and for Major Potential with no split (`unsplit`) */
+  side: GuideMode | null
+  /** Best visit or Typical: the picked side's visit, or the visits averaged */
+  note: VisitNote | null
 }
 
 export interface GuideOptions {
@@ -190,6 +205,9 @@ export interface GuideOptions {
   /** also mark each range's 2nd and 3rd best, kept by Best only too (owner, 2026-11-29: "if I don't
    *  want to go to new seb it shows me the 2nd and 3rd runner up") */
   alternates?: boolean
+  /** which number a cell shows (levelingGuideRate.ts); default 'all', the pooled average. Best and
+   *  Typical need `GuideData.visits`; without them a cell shows All. */
+  rateMode?: RateMode
 }
 
 /** Places marked per range: the best, then the 2nd and 3rd when `alternates` is on. */
@@ -275,33 +293,56 @@ function passes(s: GuideSide, o: GuideOptions): boolean {
 }
 
 /**
- * One cell under the pick. Major Potential follows Solo / Group / All as Levels and Gold do (owner,
- * 2026-11-29: "they should have the same feeling, toggle for solo/group"): each side is its motes
- * over its hours, and the "Potential looted" floor applies to the motes of the side picked. All adds
- * the unsplit motes.
+ * One cell under the pick. SOLO AND GROUP ARE NEVER POOLED (owner, 2026-11-29: "solo and group need
+ * to be split that's not fair because if i suck, and i'm in a group with 4 bards doing DDD at 3k
+ * dps... and i'm doing 300dps that's not valid"): each side is its own amount over its own hours and
+ * passes the minimums on its own; Either (pick 'A') shows the better side that ranks, named by
+ * `side`. Major Potential follows the switch as Levels and Gold do (owner, 2026-11-29: "they should
+ * have the same feeling, toggle for solo/group"). The one pooled number left is Major Potential with
+ * no split (the Developer's route before its regeneration): under Either, all its motes over all
+ * hours, no side.
  */
-function toCell(e: Acc, o: GuideOptions): GuideCell {
-  const soloRate = passes(e.solo, o) ? e.solo.amount / e.solo.hours : null
-  const groupRate = passes(e.group, o) ? e.group.amount / e.group.hours : null
-  const both = { amount: e.solo.amount + e.group.amount + e.unsplit, hours: e.solo.hours + e.group.hours }
-  const picked = o.pick === 'A' ? both : o.pick === 'S' ? e.solo : e.group
-  const only = o.pick !== 'A' ? null : e.solo.hours <= 0 ? 'G' : e.group.hours <= 0 ? 'S' : null
-  return {
-    ...e,
-    amount: picked.amount,
-    hours: picked.hours,
-    rate: picked.hours > 0 ? picked.amount / picked.hours : 0,
-    ranked: passes(picked, o),
-    soloRate,
-    groupRate,
-    only
+function toCell(e: Acc, o: GuideOptions, chosen?: Chosen): GuideCell {
+  const { solo, group, soloRate, groupRate } = sidesOf(e, o, chosen)
+  const base = { ...e, solo: solo ?? e.solo, group: group ?? e.group, soloRate, groupRate }
+  const rateOfSide = (s: GuideSide): number => (s.hours > 0 ? s.amount / s.hours : 0)
+  if (o.pick === 'A' && e.unsplit > 0) {
+    const both = { amount: e.solo.amount + e.group.amount + e.unsplit, hours: e.solo.hours + e.group.hours }
+    return { ...base, ...both, rate: rateOfSide(both), ranked: passes(both, o), side: null, note: null }
   }
+  const side = o.pick !== 'A' ? o.pick : eitherSide({ soloRate, groupRate, soloHours: e.solo.hours, groupHours: e.group.hours })
+  const picked = side === 'S' ? solo : group
+  const shown = picked ?? (side === 'S' ? e.solo : e.group)
+  return {
+    ...base,
+    amount: shown.amount,
+    hours: shown.hours,
+    rate: rateOfSide(shown),
+    ranked: (side === 'S' ? soloRate : groupRate) !== null,
+    side: o.pick === 'A' ? side : null,
+    note: picked?.note ?? null
+  }
+}
+
+/** Each side under the Rate pick, and its rate where it ranks. Best or Typical: the pooled side must
+ *  still pass the player's minimums, and a visit must qualify. */
+function sidesOf(e: Acc, o: GuideOptions, chosen?: Chosen) {
+  const solo = chosen ? chosen.S : e.solo
+  const group = chosen ? chosen.G : e.group
+  const rateOf = (s: GuideSide | null, p: GuideSide): number | null => (s !== null && passes(p, o) ? s.amount / s.hours : null)
+  return { solo, group, soloRate: rateOf(solo, e.solo), groupRate: rateOf(group, e.group) }
 }
 
 /** Every zone against every level range, the winner of each range. */
 export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   const columns = guideColumns(o.view, o.by)
-  const cells = [...accumulate(data, o).values()].map((e) => toCell(e, o))
+  const mode = o.rateMode === 'best' || o.rateMode === 'typical' ? o.rateMode : null
+  const colOf = (level: number): string => (o.view === 'levels' ? rangeOf(level, o.by) : farmRange(level, o.by))
+  const visits = mode !== null && data.visits !== undefined ? visitCells(data.visits, o, colOf) : null
+  const floor = { view: o.view, minHours: o.minHours ?? MIN_HOURS, minDrops: o.minDrops ?? MIN_DROPS }
+  const cells = [...accumulate(data, o).values()].map((e) =>
+    toCell(e, o, visits === null || mode === null ? undefined : chosenSides(visits.get(`${e.zone}|${e.col}`), mode, floor))
+  )
   const ranked = cells.filter((c) => c.ranked)
   const podium = topByColumn(ranked, o.alternates === true ? PODIUM : 1)
   const best = new Map([...podium].flatMap(([col, list]) => (list[0] ? [[col, list[0]] as const] : [])))
@@ -341,9 +382,6 @@ export function pickColumn(table: GuideTable, stored: string | null): string | n
 
 // ---- the fastest route ----------------------------------------------------------------------------
 
-/** A level's winner needs 10+ minutes and 0.5+ levels there. */
-export const ROUTE_MIN_HOURS = 10 / 60
-export const ROUTE_MIN_LEVELS = 0.5
 /** A one-level band folds into its neighbour unless it is this much faster than that zone there. */
 export const ROUTE_KEEP_FASTER = 1.15
 
@@ -354,9 +392,10 @@ export interface RouteBand {
   zone: string
   rate: number | null
   hours: number
+  /** the side the rate is (Either: the band's better side over its levels; else the pick) */
+  side: GuideMode
 }
 
-type PerLevel = Map<number, Map<string, GuideSide>>
 interface Win {
   ding: number
   zone: string | null
@@ -366,20 +405,6 @@ interface Span {
   s: number
   e: number
   zone: string | null
-}
-
-function perLevel(rows: readonly LevelRow[], pick: GuidePick): PerLevel {
-  const out: PerLevel = new Map()
-  for (const [zone, ding, mode, lv, h] of rows) {
-    if (pick !== 'A' && mode !== pick) continue
-    let m = out.get(ding)
-    if (!m) out.set(ding, (m = new Map<string, GuideSide>()))
-    const e = m.get(zone) ?? side()
-    e.amount += lv
-    e.hours += h
-    m.set(zone, e)
-  }
-  return out
 }
 
 function levelWinners(cells: PerLevel): Win[] {
@@ -463,14 +488,7 @@ export function routeBands(rows: readonly LevelRow[], pick: GuidePick): { bands:
   const bands: RouteBand[] = []
   for (const sp of spans(wins)) {
     if (sp.zone === null) continue
-    let lv = 0
-    let h = 0
-    for (let d = sp.s; d <= sp.e; d++) {
-      const e = cells.get(d)?.get(sp.zone)
-      lv += e?.amount ?? 0
-      h += e?.hours ?? 0
-    }
-    bands.push({ from: sp.s - 1, to: sp.e, zone: sp.zone, rate: h > 0 ? lv / h : null, hours: h })
+    bands.push({ from: sp.s - 1, to: sp.e, zone: sp.zone, ...bandRate(rows, pick, { s: sp.s, e: sp.e, zone: sp.zone }) })
   }
   return { bands, folded }
 }
@@ -532,6 +550,10 @@ export interface GuidePrefs {
   bestOnly: boolean
   /** mark each range's 2nd and 3rd best */
   alternates: boolean
+  /** My log: Best visit, Typical or All (levelingGuideRate.ts) */
+  rateMode: RateMode
+  /** My log: the last N days only, 0 for every day */
+  since: SinceDays
 }
 
 export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
@@ -552,7 +574,9 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   climbRanks: {},
   next: { race: '', classes: ['', '', ''] },
   bestOnly: false,
-  alternates: false
+  alternates: false,
+  rateMode: 'best',
+  since: 0
 }
 
 /** Reincarnations a penalty may count: +300% is the cap. */
@@ -601,6 +625,8 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     climbRanks: readRanks(o.climbRanks),
     next: readNext(o.next),
     bestOnly: o.bestOnly === true,
-    alternates: o.alternates === true
+    alternates: o.alternates === true,
+    rateMode: oneOf(o.rateMode, RATE_MODES, d.rateMode),
+    since: oneOf(o.since, SINCE_CHOICES, d.since)
   }
 }

@@ -16,6 +16,7 @@ import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } 
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import { filterGuideData, guideRaidZones, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
+import type { SinceDays } from '@shared/levelingGuideRate'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
 import GuideFilters from './GuideFilters'
@@ -56,6 +57,8 @@ interface TablesProps {
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
   const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = prefs
+  // Best visit / Typical / Every visit over My log; the developer's route has final rates only
+  const rateMode = mine ? prefs.rateMode : 'all'
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(
     () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
@@ -65,9 +68,9 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
   // columns move with it
   const capCol = atCapColumn()
   const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates }),
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates, rateMode }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
-    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, capCol]
+    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =
@@ -90,11 +93,11 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
           {view === 'levels' ? '' : `; "At ${capCol}" is time spent at level ${capCol}`}.
         </Typography>
       </Stack>
-      <GuideControls prefs={prefs} set={set} rows={data} />
+      <GuideControls prefs={prefs} set={set} rows={data} mine={mine} />
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
-      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} alternates={alternates} />}
+      {view === 'levels' && <GuideRoute data={data} pick={pick} alternates={alternates} rateMode={rateMode} minHours={minMinutes / 60} />}
       <GuideHeatmap
         table={table}
         view={view}
@@ -115,7 +118,13 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
   )
 }
 
-function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Element {
+/** "since Oct 30 (last 30 days)" under a Since pick, else the log's first date. */
+function spanWords(log: GuideLog, days: SinceDays): string {
+  if (log.since === null) return ''
+  return days === 0 ? `since ${formatDate(log.since)}` : `since ${formatDate(log.since, { month: 'short', day: 'numeric' })} (last ${String(days)} days)`
+}
+
+function SourceNote({ mine, log, days }: { mine: boolean; log: GuideLog; days: SinceDays }): JSX.Element {
   if (!mine) {
     return (
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -130,7 +139,7 @@ function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Elemen
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
         {log.since === null
           ? 'Your log has no experience lines yet.'
-          : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included.`}
+          : `From your log ${spanWords(log, days)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included.`}
       </Typography>
       {unknownBonus.lines > 0 && (
         <Typography variant="body2" sx={{ color: 'warning.main' }} data-testid="guide-unknown-event">
@@ -169,7 +178,7 @@ export default function LevelingGuide(): JSX.Element {
             Developer&apos;s route
           </ToggleButton>
         </ToggleButtonGroup>
-        <SourceNote mine={mine} log={own.log} />
+        <SourceNote mine={mine} log={own.log} days={prefs.since} />
         {mine && !hasLog && (
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
             Nothing to rank yet: play a while with the log on, or look at the developer&apos;s route.

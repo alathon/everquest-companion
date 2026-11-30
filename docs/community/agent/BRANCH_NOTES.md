@@ -4448,7 +4448,7 @@ test that failed before the fix.
 
 - **Where:** Leveling > Guide (`features/leveling/LevelingTabs.tsx` owns the Stats | Guide state,
   like `maps/MapsTabs`; `LevelingView` is untouched) and the Maps tab "Leveling guide" (same
-  component, its own scroller). Logic: `src/shared/levelingGuide.ts` (no imports; tests
+  component, its own scroller). Logic: `src/shared/levelingGuide.ts` (imports the cap and the Rate / Either helpers; tests
   `tests/levelingGuide.test.mts`). UI: `features/leveling/guide/`.
 - **Design law: ranges are labeled by the DING.** A levels row carries the ding; gold and motes rows
   the level the player was at (range = ding of level + 1); "a-b" holds dings a+1..b; "50" is time at
@@ -4465,6 +4465,25 @@ test that failed before the fix.
   Solo / Group / All switch (2026-11-29). A mote's side is Gold's rule, the latest XP line's party bit
   (owner: solo = nobody but a pet helps kill; never the zone's "- Group" name). A motes row without
   S|G (the Developer's route before its release regeneration) counts in All only; `MIN_DROPS` is per side.
+- **Rate and Since, and Either (2026-11-29, branch `guide-rate-mode`):** `levelingGuideRate.ts`.
+  `guideFromLog` keeps every row again per visit (`GuideData.visits`: `LevelVisitRow`, `FarmVisitRow`,
+  last field the visit's first instant = `Where.visitStart`, the zone start or the latest login in
+  that zone interval: zone intervals are contiguous and a logout does NOT end one). A ding's level
+  is split over visits by the same stated percents (`gatherShares` `byVisit`), so a zone's visits
+  sum to its row. `buildGuide` `rateMode`: 'all' (default, the pooled rows) | 'best' | 'typical'
+  (`chooseVisits`: 20 min / 3 Major Potential floors, `iqrKeep` 1.5 x IQR from 4 visits);
+  Best/Typical need the pooled side to pass the pickers AND a qualifying visit. `window` ("Since",
+  `sinceFrom` = local midnight N days back) cuts gaps, coin and loot too, not only dings (dev-route's
+  piece windows hold all their own data, so its output is unchanged). Prefs `rateMode` (default
+  'best') and `since` (default 0). Developer's route: no visits, controls disabled, numbers = 'all'.
+  SOLO AND GROUP ARE NEVER POOLED (owner: "solo and group need to be split"): pick 'A' is "Either",
+  `GuideCell.side` = the better ranked side (`eitherSide`), badge on every cell; the route takes the
+  better side per level and per band (`levelingGuideEither.ts` `perLevel`, `bandRate`, `betterOf`;
+  `RouteBand.side`); alternates too. Exception: Major Potential rows with no S|G (old dev route)
+  stay pooled under Either, `side` null. TRAP: the route under Best/Typical is per ding, and a ding
+  takes minutes at low levels, so low levels often have no 20-minute visit and the band keeps the
+  zone before it. The level-span code moved to `levelingGuideSpans.ts` (re-exported by
+  levelingGuideLog) to keep files under max-lines.
 - `TOKEN_CRAWL_ZONES` changes at Rulers of Kunark (Dec 8, 2026); so does `LEVEL_CAP` (55).
 - Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`; source, rate,
   minimums, view...), shared by both placements. The old `dev` field reads as `source: 'auto'`. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.

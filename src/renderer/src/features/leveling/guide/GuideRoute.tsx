@@ -1,6 +1,8 @@
 // leveling/guide/GuideRoute.tsx — the fastest route, level by level (Levels view only). The bands
 // and the folding rule are shared/levelingGuide.ts `routeBands`; this file draws them. With "Show 2nd
 // and 3rd best" on, each band also names its next fastest zones (`bandAlternates`, owner 2026-11-29).
+// The route follows Rate (Best visit / Typical / Every visit, `routeRows`) and Since like the
+// heatmap, and under Either each band is its better side, marked S or G, never the two pooled.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -9,11 +11,15 @@ import {
   formatGuideHours,
   ROUTE_KEEP_FASTER,
   routeBands,
+  type GuideData,
+  type GuideMode,
   type GuidePick,
   type LevelRow,
   type RouteBand
 } from '@shared/levelingGuide'
 import { bandAlternates } from '@shared/levelingGuideAlternates'
+import { routeRows, type RateMode } from '@shared/levelingGuideRate'
+import { MODE_BADGE } from './guideColors'
 
 const LABEL_SX = {
   fontSize: 11,
@@ -22,6 +28,18 @@ const LABEL_SX = {
   color: 'text.disabled',
   fontWeight: 600
 } as const
+
+function SideMark({ side }: { side: GuideMode }): JSX.Element {
+  return (
+    <Box
+      component="span"
+      data-testid={`guide-route-side-${side}`}
+      sx={{ ml: 0.5, px: '3px', borderRadius: '4px', fontSize: 10, fontWeight: 800, bgcolor: MODE_BADGE[side].bg, color: MODE_BADGE[side].fg }}
+    >
+      {side}
+    </Box>
+  )
+}
 
 function BandAlternates({ rows, pick, band }: { rows: readonly LevelRow[]; pick: GuidePick; band: RouteBand }): JSX.Element {
   const alts = bandAlternates(rows, pick, band)
@@ -33,6 +51,7 @@ function BandAlternates({ rows, pick, band }: { rows: readonly LevelRow[]; pick:
         alts.map((a, i) => (
           <Typography key={a.zone} sx={{ fontSize: 11, color: 'text.secondary', overflowWrap: 'anywhere' }} title={`over ${formatGuideHours(a.hours)}`}>
             {i === 0 ? '2nd' : '3rd'}: {a.zone} {a.rate.toFixed(1)}
+            {pick === 'A' && <SideMark side={a.side} />}
           </Typography>
         ))
       )}
@@ -40,7 +59,21 @@ function BandAlternates({ rows, pick, band }: { rows: readonly LevelRow[]; pick:
   )
 }
 
-export default function GuideRoute({ rows, pick, alternates }: { rows: readonly LevelRow[]; pick: GuidePick; alternates: boolean }): JSX.Element {
+export default function GuideRoute({
+  data,
+  pick,
+  alternates,
+  rateMode,
+  minHours
+}: {
+  data: GuideData
+  pick: GuidePick
+  alternates: boolean
+  rateMode: RateMode
+  /** the player's "Time in zone", hours: a Best or Typical visit needs it when over 20 minutes */
+  minHours: number
+}): JSX.Element {
+  const rows = useMemo(() => routeRows(data.levels, data.visits?.levels, { pick, mode: rateMode, minHours }), [data, pick, rateMode, minHours])
   const { bands, folded } = useMemo(() => routeBands(rows, pick), [rows, pick])
   const keep = Math.round((ROUTE_KEEP_FASTER - 1) * 100)
   return (
@@ -77,6 +110,7 @@ export default function GuideRoute({ rows, pick, alternates }: { rows: readonly 
               <Typography sx={{ fontSize: 12.5, fontWeight: 600, overflowWrap: 'anywhere' }}>{b.zone}</Typography>
               <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>
                 {b.rate === null ? '-' : `${b.rate.toFixed(1)} lv/hr`}
+                {b.rate !== null && pick === 'A' && <SideMark side={b.side} />}
               </Typography>
               {alternates && <BandAlternates rows={rows} pick={pick} band={b} />}
             </Box>
@@ -86,7 +120,8 @@ export default function GuideRoute({ rows, pick, alternates }: { rows: readonly 
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         The fastest zone at each level (10+ minutes and 0.5+ levels there), joined into bands. A level with no
         winner stays in the zone before it. {folded} one-level {folded === 1 ? 'blip' : 'blips'} folded into the zone
-        beside {folded === 1 ? 'it' : 'them'}, being under {keep}% faster. Follows the Solo / Group switch.
+        beside {folded === 1 ? 'it' : 'them'}, being under {keep}% faster. Follows the Solo / Group / Either switch (Either: each
+        level&apos;s better side, S or G, never the two mixed) and the Rate and Since picks.
         {alternates && ' 2nd and 3rd: the next fastest zones over the whole band, lv/hr, with the same minimums.'}
       </Typography>
     </Stack>

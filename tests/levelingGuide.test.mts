@@ -91,7 +91,8 @@ test('levels: rate is levels over hours, the winner per range, zones by first ra
   const t = buildGuide(data, { view: 'levels', pick: 'A', by: 5, kept: true })
   assert.equal(t.best.get('1-5')?.zone, 'Fast')
   assert.equal(t.best.get('1-5')?.rate, 2)
-  assert.equal(t.best.get('1-5')?.only, null)
+  // Either: solo (1 in 0.5 h) and group (1 in 0.5 h) tie, never pooled; a tie shows solo
+  assert.equal(t.best.get('1-5')?.side, 'S')
   assert.deepEqual(t.zones, ['Fast', 'Slow', 'Late'])
   assert.ok(t.winners.has('Late') && !t.winners.has('Slow'))
   const solo = buildGuide(data, { view: 'levels', pick: 'S', by: 5, kept: true })
@@ -129,12 +130,15 @@ test('gold counts kept loot only when asked; potential is motes over gold-row ho
     ]
   }
   const kept = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: true })
-  assert.equal(kept.best.get('10-15')?.rate, 125)
+  // Either: the better side, solo 150 against group 100, never the two pooled (owner, 2026-11-29)
+  assert.equal(kept.best.get('10-15')?.rate, 150)
+  assert.equal(kept.best.get('10-15')?.side, 'S')
   assert.equal(kept.best.get(atCapColumn())?.zone, 'Y')
   const coin = buildGuide(data, { view: 'gold', pick: 'A', by: 5, kept: false })
   assert.equal(coin.best.get('10-15')?.rate, 100)
   const pot = buildGuide(data, { view: 'potential', pick: 'A', by: 5, kept: true })
-  assert.equal(pot.best.get('10-15')?.rate, 3) // 6 motes over 2 h, solo and group
+  assert.equal(pot.best.get('10-15')?.rate, 3) // 6 motes over 2 h: no split, so the one pooled number left
+  assert.equal(pot.best.get('10-15')?.side, null)
   assert.equal(pot.shown.length, 1)
   // these motes carry no S|G (an older Developer's route): All only, Solo and Group show nothing
   assert.equal(buildGuide(data, { view: 'potential', pick: 'S', by: 5, kept: true }).shown.length, 0)
@@ -390,7 +394,9 @@ test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, t
   let befallen = 0
   for (let d = 11; d <= 26; d++) if (at(d) === 'Befallen 4 (Refined)') befallen++
   assert.ok(befallen >= 12, `Befallen 4 holds ${String(befallen)} of 16 levels in 10-26`)
-  assert.ok(bands.some((b) => b.from === 26 && b.to === 46 && b.zone === 'Kedge Keep'))
+  // Either takes each level's better side (owner, 2026-11-29: "solo and group need to be split"), so
+  // the group-only Old Paineel wins 32-35 and Kedge Keep holds 35-46 solo
+  assert.ok(bands.some((b) => b.from <= 35 && b.to === 46 && b.zone === 'Kedge Keep' && b.side === 'S'))
   for (let d = 47; d <= 50; d++) assert.ok(['The Plane of Hate', 'The Plane of Fear'].includes(baseZoneName(at(d))), `ding ${String(d)}: ${at(d)}`)
   assert.match((devRouteJson as { about: string }).about, /computed by the app's own Leveling guide code/)
 })

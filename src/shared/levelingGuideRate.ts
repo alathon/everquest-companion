@@ -1,0 +1,210 @@
+// shared/levelingGuideRate.ts — which number a Leveling guide cell shows over the player's own log:
+// the best visit, the typical visit, or every visit pooled (owner, 2026-11-29: "if I go to a zone and
+// i'm killing things slowly just goofing around, that might be say 2 motes per hour. Then i go back
+// with intent, and i'm killing as fast as I can, that might be 5 motes per hour. we need to see the
+// "best"", then "yes we want our best visit, probably an average excluding outliers right? then they
+// can choose, default being best?"; requirements/leveling-zones.md). Pure; types only from
+// levelingGuide.ts, which calls in here.
+//
+// A VISIT is one continuous stay in one zone: a zone line to the next zone line or a logout
+// (levelingGuideLog.ts `visitStart`), split by level range as cells are, and by solo or group by the
+// moment's party rule. Visit rows carry the stay's first instant as its id (`GuideVisits`).
+//
+//   * Best visit: the fastest single qualifying visit.
+//   * Typical: the qualifying visits' time-weighted average (their amounts over their hours), after
+//     dropping outliers by the 1.5 x IQR rule on per-visit rates when there are 4 or more.
+//   * Every visit: all visits pooled, the guide's number before the switch (and the Developer's
+//     route's only number: it keeps no visits).
+// Each is per side: solo and group are never pooled (owner, 2026-11-29: "solo and group need to be
+// split that's not fair"); the Either pick shows the better side.
+// A visit qualifies with 20+ active minutes and, in Major Potential, 3+ looted, or the player's
+// "Time in zone" / "Potential looted" when higher.
+
+import type { GuideMode, GuidePick, GuideSide, GuideView, LevelRow } from './levelingGuide'
+
+/** One visit's piece of a LevelRow (levelingGuideRate.ts): [zone, ding level, S|G, levels, active
+ *  hours, the visit's first instant] */
+export type LevelVisitRow = readonly [string, number, GuideMode, number, number, number]
+/** One visit's piece of a GoldRow and MoteRow: [zone, level the player was at, S|G, active hours,
+ *  pp coin + auto-sold, pp kept loot, Major Potential looted, the visit's first instant] */
+export type FarmVisitRow = readonly [string, number, GuideMode, number, number, number, number, number]
+
+/** The rows again, visit by visit, for the Best visit and Typical rates: My log only. */
+export interface GuideVisits {
+  levels: readonly LevelVisitRow[]
+  farm: readonly FarmVisitRow[]
+}
+
+export type RateMode = 'best' | 'typical' | 'all'
+export const RATE_MODES: readonly RateMode[] = ['best', 'typical', 'all']
+
+/** "Since" over My log: every day (0), or the last 90, 30 or 7 days. */
+export type SinceDays = 0 | 90 | 30 | 7
+export const SINCE_CHOICES: readonly SinceDays[] = [0, 90, 30, 7]
+
+/** A visit needs this much active time to count for Best or Typical. */
+export const VISIT_MIN_HOURS = 20 / 60
+/** ...and, in Major Potential, this many looted. */
+export const VISIT_MIN_DROPS = 3
+/** Typical drops outliers only from this many visits up. */
+export const TYPICAL_MIN_VISITS = 4
+/** The fence: rates outside [Q1 - k IQR, Q3 + k IQR] are outliers. */
+export const IQR_K = 1.5
+
+/** What a Best or Typical number rests on: the hover says it. */
+export interface VisitNote {
+  mode: 'best' | 'typical'
+  /** Best: the visit's first instant */
+  start: number | null
+  /** visits averaged (Best: 1) */
+  used: number
+  /** Typical: outliers left out */
+  dropped: number
+  /** qualifying visits in the cell */
+  of: number
+}
+
+/** One visit's amount and active hours on one side of a cell. */
+export interface VisitSide {
+  start: number
+  amount: number
+  hours: number
+}
+
+export interface VisitFloor {
+  view: GuideView
+  /** the player's "Time in zone", hours */
+  minHours?: number
+  /** the player's "Potential looted" */
+  minDrops?: number
+}
+
+/** A visit counts for Best and Typical: 20+ min, 3+ Major Potential, or the player's higher picks. */
+export function visitQualifies(s: Pick<VisitSide, 'amount' | 'hours'>, f: VisitFloor): boolean {
+  if (s.hours < Math.max(VISIT_MIN_HOURS, f.minHours ?? 0) || s.amount <= 0) return false
+  return f.view !== 'potential' || s.amount >= Math.max(VISIT_MIN_DROPS, f.minDrops ?? 0)
+}
+
+/** The q-quantile of ascending values, linearly interpolated (the spreadsheet's QUARTILE.INC). */
+export function quantile(sorted: readonly number[], q: number): number {
+  if (sorted.length === 0) return NaN
+  const at = (sorted.length - 1) * q
+  const lo = Math.floor(at)
+  const a = sorted[lo] ?? 0
+  const b = sorted[Math.min(sorted.length - 1, lo + 1)] ?? a
+  return a + (b - a) * (at - lo)
+}
+
+/** Per rate, whether Typical keeps it: all of them under 4, else those inside the 1.5 x IQR fences. */
+export function iqrKeep(rates: readonly number[]): boolean[] {
+  if (rates.length < TYPICAL_MIN_VISITS) return rates.map(() => true)
+  const s = [...rates].sort((a, b) => a - b)
+  const q1 = quantile(s, 0.25)
+  const q3 = quantile(s, 0.75)
+  const fence = IQR_K * (q3 - q1)
+  return rates.map((r) => r >= q1 - fence && r <= q3 + fence)
+}
+
+/** One side of a cell under Best or Typical, from its visits; null when none qualifies. */
+export function chooseVisits(visits: readonly VisitSide[], mode: 'best' | 'typical', f: VisitFloor): GuideSide | null {
+  const ok = visits.filter((v) => visitQualifies(v, f))
+  if (ok.length === 0) return null
+  if (mode === 'best') {
+    // the fastest; a tie keeps the earlier visit
+    const best = ok.reduce((a, v) => (v.amount / v.hours > a.amount / a.hours ? v : a))
+    return { amount: best.amount, hours: best.hours, note: { mode, start: best.start, used: 1, dropped: 0, of: ok.length } }
+  }
+  const keep = iqrKeep(ok.map((v) => v.amount / v.hours))
+  const kept = ok.filter((_v, i) => keep[i])
+  return {
+    amount: kept.reduce((a, v) => a + v.amount, 0),
+    hours: kept.reduce((a, v) => a + v.hours, 0),
+    note: { mode, start: null, used: kept.length, dropped: ok.length - kept.length, of: ok.length }
+  }
+}
+
+/** A cell's visits, by visit start, each with its solo and group pieces. */
+export type VisitPieces = Map<number, Record<GuideMode, VisitSide>>
+
+export function addPiece(m: VisitPieces, mode: GuideMode, piece: VisitSide): void {
+  const { start } = piece
+  let v = m.get(start)
+  if (!v) m.set(start, (v = { S: { start, amount: 0, hours: 0 }, G: { start, amount: 0, hours: 0 } }))
+  v[mode].amount += piece.amount
+  v[mode].hours += piece.hours
+}
+
+/** A cell's sides under Best or Typical; null where no visit qualifies. */
+export type Chosen = Record<GuideMode, GuideSide | null>
+
+export function chosenSides(m: VisitPieces | undefined, mode: 'best' | 'typical', f: VisitFloor): Chosen {
+  const pick = (p: GuideMode): GuideSide | null => (m === undefined ? null : chooseVisits(sideVisits(m, p), mode, f))
+  return { S: pick('S'), G: pick('G') }
+}
+
+/**
+ * Every cell's visits, keyed `<zone>|<column>` as the guide keys cells; `colOf` is the column of a
+ * row's level (the ding's range in Levels, the farm range in Gold and Major Potential).
+ */
+export function visitCells(v: GuideVisits, o: { view: GuideView; kept: boolean }, colOf: (level: number) => string): Map<string, VisitPieces> {
+  const out = new Map<string, VisitPieces>()
+  const at = (zone: string, level: number): VisitPieces => {
+    const k = `${zone}|${colOf(level)}`
+    let m = out.get(k)
+    if (!m) out.set(k, (m = new Map<number, Record<GuideMode, VisitSide>>()))
+    return m
+  }
+  if (o.view === 'levels') {
+    for (const [zone, ding, mode, lv, hours, start] of v.levels) addPiece(at(zone, ding), mode, { start, amount: lv, hours })
+    return out
+  }
+  for (const [zone, lvl, mode, hours, coin, kept, motes, start] of v.farm) {
+    addPiece(at(zone, lvl), mode, { start, amount: o.view === 'potential' ? motes : coin + (o.kept ? kept : 0), hours })
+  }
+  return out
+}
+
+/** One side's visits. Never solo and group together (owner, 2026-11-29: "solo and group need to be
+ *  split"): a visit with both is two visits here, one per side. */
+export function sideVisits(m: VisitPieces, mode: GuideMode): VisitSide[] {
+  return [...m.values()].map((v) => v[mode]).filter((v) => v.hours > 0 || v.amount > 0)
+}
+
+/**
+ * The fastest route's rows under Best or Typical: per zone, ding and side, that side's chosen visits
+ * as one row (both sides under Either; the route takes the better). Under Every visit, or with no
+ * visits (the Developer's route), the level rows unchanged. A ding takes minutes at low levels, so a
+ * level whose visits are all under the 20-minute floor has no row and the route keeps the zone
+ * before it there.
+ */
+export function routeRows(
+  levels: readonly LevelRow[],
+  visits: readonly LevelVisitRow[] | undefined,
+  o: { pick: GuidePick; mode: RateMode; minHours?: number }
+): readonly LevelRow[] {
+  const { pick, mode, minHours } = o
+  if (mode === 'all' || visits === undefined) return levels
+  const per = new Map<string, { zone: string; ding: number; m: VisitPieces }>()
+  for (const [zone, ding, side, lv, h, start] of visits) {
+    const k = `${zone}|${String(ding)}`
+    let e = per.get(k)
+    if (!e) per.set(k, (e = { zone, ding, m: new Map<number, Record<GuideMode, VisitSide>>() }))
+    addPiece(e.m, side, { start, amount: lv, hours: h })
+  }
+  const rows: LevelRow[] = []
+  const sides: readonly GuideMode[] = pick === 'A' ? ['S', 'G'] : [pick]
+  for (const { zone, ding, m } of per.values()) {
+    for (const side of sides) {
+      const s = chooseVisits(sideVisits(m, side), mode, { view: 'levels', minHours })
+      if (s) rows.push([zone, ding, side, s.amount, s.hours])
+    }
+  }
+  return rows
+}
+
+/** The start of a "Since" window: local midnight `days` days before `now`; null for every day. */
+export function sinceFrom(days: SinceDays, now: number): number | null {
+  if (days === 0) return null
+  const d = new Date(now)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days).getTime()
+}

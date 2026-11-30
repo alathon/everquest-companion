@@ -318,7 +318,9 @@ test("motes split solo / group by Gold's rule: the mode of the latest XP line at
   const t = (pick: 'S' | 'G' | 'A') => buildGuide(log.data, { view: 'potential', pick, by: 5, kept: true }).best.get('20-25')
   assert.ok(Math.abs((t('S')?.rate ?? 0) - 5 / (28 / 60)) < 1e-9)
   assert.ok(Math.abs((t('G')?.rate ?? 0) - 3 / (30 / 60)) < 1e-9)
-  assert.ok(Math.abs((t('A')?.rate ?? 0) - 8 / (58 / 60)) < 1e-9)
+  // Either: the better side, solo, never the 8 motes over 58 min pooled (owner, 2026-11-29)
+  assert.ok(Math.abs((t('A')?.rate ?? 0) - 5 / (28 / 60)) < 1e-9)
+  assert.equal(t('A')?.side, 'S')
 })
 
 // Owner, 2026-11-29: "Who is helping me kill the mobs besides a pet? no one? then it's solo". The
