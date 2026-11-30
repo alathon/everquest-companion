@@ -493,7 +493,7 @@ export interface GuidePrefs {
   hidden: string[]
   wishOnly: boolean
   merge: boolean
-  /** leave raid zones out (levelingGuideZones `isGuideRaidZone`) */
+  /** leave the raid bosses' instances out (levelingGuideZones `isGuideRaidZone`) */
   excludeRaid: boolean
   /** per climb (`climbKey`), the reincarnations its penalty counts: an edit of the default */
   climbRanks: Record<string, number>
