@@ -6,7 +6,7 @@
 import { useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SxProps, type Theme } from '@mui/material'
 import {
-  AT_CAP,
+  atCapColumn,
   formatGuideHours,
   formatGuideRate,
   guideUnit,
@@ -19,7 +19,8 @@ import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE } from './guideC
 import GuideZoneHead, { ZONE_SX } from './GuideZoneHead'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
-export const colLabel = (col: string): string => (col === AT_CAP ? 'At 50' : col)
+/** The at-cap column reads "At 50", "At 55" from Rulers of Kunark: the cap follows the date. */
+export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${col}` : col)
 
 
 interface HeatProps {

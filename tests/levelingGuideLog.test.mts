@@ -185,6 +185,23 @@ test('farm rows are filed at the level the player was at; a drop from the cap sp
   )
 })
 
+test('from Rulers of Kunark the cap a drop splits at is 55, judged on the day of the ding (owner, 2026-11-29)', () => {
+  const base = new Date(2026, 11, 9, 12).getTime()
+  const samples: Sample[] = [{ t: 10 }, { t: 12 }, { t: 14 }, { t: 30, pct: 5 }, { t: 32, pct: 5 }, { t: 34, pct: 5 }]
+  const snap = snapOf({ samples, zones: [['A', -1, 100]], base })
+  // 50 is no longer the cap: a lower ding with no reincarnation says nothing about when
+  assert.deepEqual(
+    levelSpans([ding(0, 50, base), ding(40, 12, base)], [], snap).map((s) => s.level),
+    [49, 12]
+  )
+  const spans = levelSpans([ding(0, 55, base), ding(40, 12, base)], [], snap)
+  assert.deepEqual(
+    spans.map((s) => s.level),
+    [54, 55, 11, 12]
+  )
+  assert.equal(spans[1]?.t1, base + 30 * MIN)
+})
+
 test('gold: corpse and auto-sold coin, merchant sales left out, kept loot at best-vendor price', () => {
   const snap = snapOf({
     samples: every2(2, 30, 1),

@@ -8,7 +8,7 @@
 // reads it too. Named boards are `eq.gear.tierLists`, picked in the Start from menu (BisStartFrom.tsx).
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useState, type JSX } from 'react'
-import { Box, Chip, Stack, TextField, Typography } from '@mui/material'
+import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap } from '@shared/planner/bisSheet'
@@ -29,15 +29,22 @@ import BisCells, { type BisWishes, type WornCell } from './BisCells'
 import BisTargets from './BisTargets'
 import { useReincarnationCap } from '../aa/useAaRanks'
 import BisStartFrom from './BisStartFrom'
-import { activeSetup, clampSpellHaste, typedLevel, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
+import { activeSetup, clampLevel, clampSpellHaste, typedLevel, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useEraHidden, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
-import { useBisPrefs, useTierModel } from './useBisData'
+import { useBisPrefs, useObtainableGate, useTierModel } from './useBisData'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel, levelCapNow } from '@shared/eraScope'
+import { OBTAINABLE_MARGIN } from '@shared/planner/bisObtainable'
+import type { ProgressionSnap } from '@shared/types'
+import { useModule } from '../../lib/useModule'
+import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
+import { useStatedLevel } from '../leveling/useStatedLevel'
+
+const OBTAINABLE_TITLE = `Only items with a source at most ${String(OBTAINABLE_MARGIN)} levels above the Level box: the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's. Items no source states a level for are kept and marked. Worn and owned items always count.`
 
 export interface BisViewProps {
   onOpenLoot?: (item: string) => void
@@ -104,6 +111,30 @@ function LevelInput({ level, onSet }: { level: number; onSet: (level: number) =>
   )
 }
 
+/**
+ * Obtainable, beside the Level box (owner, 2026-11-29: *"someone who's never been higher than level 10,
+ * doesn't care about best in slot level 50 items"*), and "Use my level" when the log has stated one
+ * that differs from the box: a click, never a silent overwrite of the stored level.
+ */
+function ObtainableControls({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
+  const prog = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
+  const stated = useStatedLevel(prog)
+  const mine = stated.level === null ? undefined : clampLevel(stated.level)
+  return (
+    <>
+      {mine !== undefined && mine !== prefs.level && (
+        <Chip size="small" variant="outlined" label={`Use my level (${String(mine)})`} title={stated.title || 'The level your log last stated'} data-testid="bis-use-my-level" onClick={() => setPrefs({ ...prefs, level: mine })} />
+      )}
+      <FormControlLabel
+        control={<Checkbox size="small" checked={prefs.obtainable} onChange={(e) => setPrefs({ ...prefs, obtainable: e.target.checked })} data-testid="bis-obtainable" />}
+        label="Obtainable"
+        title={OBTAINABLE_TITLE}
+        sx={{ mr: 0 }}
+      />
+    </>
+  )
+}
+
 function Controls({ prefs, setPrefs, classes, setup }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup }): JSX.Element {
   return (
     <Stack spacing={0.5}>
@@ -123,6 +154,7 @@ function Controls({ prefs, setPrefs, classes, setup }: { prefs: BisPrefs; setPre
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
         <Chip size="small" variant="outlined" label="Reset board" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })} />
         <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
+        <ObtainableControls prefs={prefs} setPrefs={setPrefs} />
         <TextField
           size="small"
           type="number"
@@ -160,7 +192,13 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model
   const setup = useMemo(() => activeSetup(prefs, classes), [prefs, classes])
   const owned = useMemo(() => ownedCopies(ownership.map), [ownership.map])
   // Current era here is the Recommended tab's rule: only a positive in-era (`eraUnconfirmed`); a held copy passes anyway (`bisAdmits`).
-  const admit = useMemo(() => (prefs.era ? (r: GearRow) => !eraUnconfirmed(r) : () => true), [prefs.era, eraUnconfirmed])
+  // Obtainable (owner, 2026-11-29): a source within reach of the Level box, or no stated level at all (`planner/bisObtainable`).
+  const obtain = useObtainableGate(prefs.obtainable, prefs.level, prefs.era)
+  const admit = useMemo(() => {
+    const era = prefs.era ? (r: GearRow) => !eraUnconfirmed(r) : () => true
+    const reach = obtain.admit
+    return reach === undefined ? era : (r: GearRow) => era(r) && reach(r)
+  }, [prefs.era, eraUnconfirmed, obtain.admit])
   const scaled = useMemo(() => scaleAll(rows, state), [rows, state])
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
@@ -170,7 +208,7 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, model
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row?.key), [built, worn])
   const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, defaultChipCaps(statCaps)), [sheet, worn, model, setup, hasteRoom, statCaps])
-  return { setup, owned, admit, worn, sheet, totals, hasteRoom }
+  return { setup, owned, admit, worn, sheet, totals, hasteRoom, levelUnknown: obtain.levelUnknown }
 }
 
 export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element {
@@ -184,7 +222,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
-  const { setup, owned, admit, worn, sheet, totals, hasteRoom } = useBisSheet(rows, prefs, { classes: classes.classes, model, state: plus, statCaps })
+  const { setup, owned, admit, worn, sheet, totals, hasteRoom, levelUnknown } = useBisSheet(rows, prefs, { classes: classes.classes, model, state: plus, statCaps })
   const stated = useStated(rows, model, classes.classes, { admit, held: owned })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -225,7 +263,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
             {`${String(sheet.filled)} of ${String(sheet.cells.length)} slots filled · board total ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
           </Typography>
-          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} onOpenLoot={onOpenLoot} />
+          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} levelUnknown={levelUnknown} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot. A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>

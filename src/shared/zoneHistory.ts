@@ -273,6 +273,8 @@ export function peakPerHour(ts: readonly number[], values: readonly number[], ki
 export interface ZoneExtra {
   zone: string
   aaPoints: number
+  /** Motes of Potential, stack sizes summed (`You looted 4 Mote of …` is 4; owner, 2026-11-29: "if i
+   *  get 4 at once, that's 4, not 1"), as the XP overlay and the Overview Motes card count them */
   motes: number
   /** Fragments of Potential, stack sizes summed (`You looted 4 Fragment of …`), as the XP overlay counts them */
   fragments: number
@@ -316,7 +318,7 @@ function zoneSeries(
   walk(coinTs, (i) => { add('coin', coinTs[i], snap.coinCopper?.[i] ?? 0) })
   for (let i = firstLootAt(loot, range.t0); i < loot.length && loot[i].ts < range.t1; i++) {
     const ev = loot[i]
-    if (isMote(ev.item)) add('motes', ev.ts, 1, ev.zone ?? zoneAt(snap, ev.ts))
+    if (isMote(ev.item)) add('motes', ev.ts, ev.count ?? 1, ev.zone ?? zoneAt(snap, ev.ts))
     else if (isFragment(ev.item)) add('fragments', ev.ts, ev.count ?? 1, ev.zone ?? zoneAt(snap, ev.ts))
   }
   return out
@@ -339,7 +341,7 @@ export function zoneExtras(
     const peak = Object.fromEntries(
       GOAL_KEYS.map((g) => [g, peakPerHour(series[g].ts, series[g].v, series.kills.ts)])
     ) as unknown as PeakRates
-    out.set(key, { zone, aaPoints: total(series.aa.v), motes: series.motes.v.length, fragments: total(series.fragments.v), peak })
+    out.set(key, { zone, aaPoints: total(series.aa.v), motes: total(series.motes.v), fragments: total(series.fragments.v), peak })
   }
   return out
 }
@@ -414,6 +416,17 @@ export function zoneHistory(args: ZoneHistoryArgs): ZoneHistoryRow[] {
 
 /** What the ranking is for. */
 export type HistoryGoal = 'levels' | 'aa' | 'coin' | 'motes' | 'fragments' | 'kills'
+
+/** The goal switch's buttons, in order. Fragments sits beside Motes (owner, 2026-11-29: "if we
+ *  have something for motes it should be for fragments also"). */
+export const HISTORY_GOAL_CHOICES: readonly { goal: HistoryGoal; label: string }[] = [
+  { goal: 'levels', label: 'Leveling' },
+  { goal: 'aa', label: 'AA' },
+  { goal: 'coin', label: 'Coin' },
+  { goal: 'motes', label: 'Motes' },
+  { goal: 'fragments', label: 'Fragments' },
+  { goal: 'kills', label: 'Kills' }
+]
 
 /** The rate a goal ranks on, the average or the best stretch; null sorts last. */
 export function goalRate(row: ZoneHistoryRow, goal: HistoryGoal, best = false): number | null {

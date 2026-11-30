@@ -22,6 +22,7 @@ import {
 import type { ProgressionSnap } from '@shared/types'
 import {
   DEFAULT_HISTORY_SORT,
+  HISTORY_GOAL_CHOICES,
   HISTORY_SORT_KEYS,
   historySortNatural,
   LEVEL_SPREAD,
@@ -46,13 +47,8 @@ function sanitizeHistorySort(raw: unknown): ColumnSort<HistorySort> {
   return sanitizeColumnSort(raw, HISTORY_SORT_KEYS, DEFAULT_HISTORY_SORT)
 }
 
-const GOALS: readonly { goal: HistoryGoal; label: string }[] = [
-  { goal: 'levels', label: 'Leveling' },
-  { goal: 'aa', label: 'AA' },
-  { goal: 'coin', label: 'Coin' },
-  { goal: 'motes', label: 'Motes' },
-  { goal: 'kills', label: 'Kills' }
-]
+/** The goal switch: Leveling, AA, Coin, Motes, Fragments (beside Motes, owner 2026-11-29), Kills. */
+const GOALS = HISTORY_GOAL_CHOICES
 
 const fixed = (n: number | null, digits: number): string => (n === null ? '-' : n.toFixed(digits))
 

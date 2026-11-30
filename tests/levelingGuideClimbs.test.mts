@@ -155,3 +155,15 @@ test('the detected penalty says what it rests on; reached 50 is the climb first 
   )
   assert.deepEqual([ordinal(1), ordinal(2), ordinal(3), ordinal(4), ordinal(11), ordinal(22)], ['1st', '2nd', '3rd', '4th', '11th', '22nd'])
 })
+
+test('reached the cap is judged by each ding\'s own day: a 50 ding before Rulers of Kunark, a 55 ding after it (owner, 2026-11-29)', () => {
+  const kunark = new Date(2026, 11, 8).getTime()
+  const old: LevelEvent = { ts: kunark - 3 * 86_400_000, level: 50 }
+  const fifty: LevelEvent = { ts: kunark + 3_600_000, level: 50 }
+  const top: LevelEvent = { ts: kunark + 7_200_000, level: 55 }
+  const reached = (levels: LevelEvent[]): number | null => guideClimbs({ levels, spends: [], snap: snapOf() }, {})[0]?.reachedTs ?? null
+  assert.equal(reached([old]), old.ts)
+  assert.equal(reached([old, fifty]), old.ts, 'a 50 ding after launch is below the cap of its day')
+  assert.equal(reached([{ ts: kunark - 86_400_000, level: 40 }, fifty]), null)
+  assert.equal(reached([old, fifty, { ts: kunark + 5_000_000, level: 54 }, top]), top.ts)
+})

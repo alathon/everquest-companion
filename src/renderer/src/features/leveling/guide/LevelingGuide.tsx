@@ -12,7 +12,7 @@
 
 import { useMemo, type JSX } from 'react'
 import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
+import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import { filterGuideData, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
@@ -55,9 +55,13 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
   const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge, bestOnly } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
+  // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
+  // columns move with it
+  const capCol = atCapColumn()
   const table = useMemo(
     () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, bestOnly }),
-    [data, view, pick, by, kept, minMinutes, minLevels, bestOnly]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
+    [data, view, pick, by, kept, minMinutes, minLevels, bestOnly, capCol]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =
@@ -77,7 +81,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {subtitle} Ranges are the levels you ding: 10-15 means dinging 11 through 15
-          {view === 'levels' ? '' : '; "At 50" is time spent at level 50'}.
+          {view === 'levels' ? '' : `; "At ${capCol}" is time spent at level ${capCol}`}.
         </Typography>
       </Stack>
       <GuideControls prefs={prefs} set={set} />

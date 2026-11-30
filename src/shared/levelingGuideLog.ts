@@ -28,10 +28,10 @@
 import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { GoldRow, GuideData, GuideMode, LevelRate, LevelRow, MoteRow } from './levelingGuide'
-import { LEVEL_CAP } from './levelingGuide'
 import { pricesFromSale } from './gaps'
 import { reincarnations } from './reincarnationClimbs'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
+import { maxCharacterLevel } from './planner/statCaps'
 
 /** A gap longer than this between two activity samples is not active time. */
 export const ACTIVE_GAP_MS = 10 * 60_000
@@ -241,11 +241,12 @@ export interface LevelSpan {
 }
 
 /** The split of a stretch ending in a lower ding: a reincarnation in it, else from the cap the
- *  first XP line stating a percent; null when nothing says when the level changed. */
+ *  first XP line stating a percent; null when nothing says when the level changed. The cap is the
+ *  one on the day of the stretch's starting ding (50, 55 from Rulers of Kunark: `maxCharacterLevel`). */
 function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly number[]; snap: ProgressionSnap }): number | null {
   const r = [...o.reinc].reverse().find((t) => t > o.t0 && t < o.t1)
   if (r !== undefined) return r
-  if (o.from < LEVEL_CAP) return null
+  if (o.from < maxCharacterLevel(new Date(o.t0))) return null
   const { expTs, expFlag, expPct } = o.snap
   for (let i = lastAtOrBefore(expTs, o.t0) + 1; i < expTs.length && expTs[i] < o.t1; i++) {
     if ((expFlag[i] & 1) === 0 && expPct[i] >= 0) return expTs[i]

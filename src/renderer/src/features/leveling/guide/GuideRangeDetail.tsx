@@ -4,7 +4,7 @@
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import {
-  AT_CAP,
+  atCapColumn,
   formatGuideHours,
   formatGuideRate,
   guideUnit,
@@ -48,7 +48,7 @@ export default function GuideRangeDetail({
   const list = useMemo(() => rankColumn(table, col, view), [table, col, view])
   const top = Math.max(1e-9, ...list.map((c) => (view === 'potential' ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))))
   const unit = guideUnit(view)
-  const rng = col === AT_CAP ? 'At level 50' : `Levels ${col}`
+  const rng = col === atCapColumn() ? `At level ${col}` : `Levels ${col}`
   return (
     <Stack spacing={1} data-testid="guide-detail">
       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
