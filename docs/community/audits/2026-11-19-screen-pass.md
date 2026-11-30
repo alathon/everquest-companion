@@ -4,10 +4,22 @@ The day's fixes changed many screens and the fix agents were not allowed to open
 screen was then driven in the hidden e2e window by a probe (text, rectangles, clipping, what covers
 what, at the default window, at 900x600 and at 125% text) and every reported defect was re-checked
 against the code by a skeptic on another model. This file lists what was reported and how it was
-judged. NOTHING HERE IS FIXED YET. The probe scripts are on the local branch `ui-probe`
+judged. The probe scripts are on the local branch `ui-probe`
 (tests/e2e/zz-probe-*.mts, never merged); the full evidence and each fix plan are in
 `.claude/worktrees/_handoff-2026-11-19/data/ui-probe-so-far.json`; the fix workflow that was ready
 to run is `scripts/ui-fix-wf.js` in the same folder.
+
+Status, 2026-11-29 re-check of all 55 against the code: 40 fixed, 7 open, 3 waited on the owner,
+1 obsolete (P1), 4 refuted (P2, T3, K8, C7). Then, on branch `screen-pass-rest`:
+
+- Fixed there: K5 (take-back chip), K1 (the badge hover, its remaining part), B2 (the panel line, its
+  remaining part), and C2 once the owner ruled.
+- Still open, all four small-window cut-offs left by analogy to "if no one complained ignore for
+  now": P5, S2, G1, B11.
+- C2, owner 2026-11-29 "gold is for me, not group": with "Its own bar" the gold line is you alone.
+  Fixed.
+- C4, owner 2026-11-29 "however pet is, should be fine now": settled, no change. Do not ask again.
+- S3, owner 2026-11-29 "it's fine": settled, the Skills date wrap stays. Do not ask again.
 
 - Screens probed: 8 of 12 (Preferences: left menu row height and text size; Skills tab; Timers:
   respawn pre-alert control and the edit dialog; Settings recovery notice; Plane of Sky: Cleanup
@@ -108,7 +120,8 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
   scrollWidth 444 against clientWidth 412; the table is 444.4px wide in a box whose visible right
   edge is x=664; the "Last raised" cell text runs 606.1..680.4, so 16px of every date is outside the
   box until the list is scrolled sideways. 125%, real log with short names ...
-- LEFT 2026-11-21 (not a bug: two-line rows at the minimum window, nothing cut or untrue) [low, cosmetic] At the minimum window every row is two lines tall once a long
+- SETTLED 2026-11-29, no change (owner: "it's fine"; the date wrap stays; never ask again). Was: LEFT
+  2026-11-21 (not a bug: two-line rows at the minimum window, nothing cut or untrue) [low, cosmetic] At the minimum window every row is two lines tall once a long
   skill name is in the list Seen: Table 592px wide, no sideways scroll, nothing cut. Every one of
   the 47 rows is 53px tall instead of 33px because the Last raised text wraps (text box 39px tall:
   "11/19/2026," over "7:09:09 PM"); the headings "This session" and "Per hour" wrap too (header 61px
@@ -295,7 +308,10 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
 
 ## Plane of Sky: Cleanup hand counts and turn-in controls
 
-- FIXED 2026-11-21 (the hover under Both names the log count) [medium, untrue-words] The '+' hover says the items are subtracted, but under
+- FIXED 2026-11-21 (the hover under Both names the log count); the turned-in badge's hover FIXED
+  2026-11-29 on `screen-pass-rest` (`turnedInHover` takes `exportLoaded`: under Both with an export
+  it says the items come off the log count and the export count is not lowered by a hand-recorded
+  turn-in) [medium, untrue-words] The '+' hover says the items are subtracted, but under
   Both with an inventory export loaded nothing is subtracted Seen: [data-testid=posky-record-turnin]
   title = 'Record another turn-in. The items it required are subtracted, so the quest goes back to
   what you hold toward running it again.' Pressing it: Azarack Skin 1/1 -> 1/1 and Wind Rune Heda
@@ -356,7 +372,8 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
   can show this, so it needs an e2e check in the nearest Sky spec, or in text-size.e2e.mts beside
   its 125% case. Steps: open Sky > Quests, search one quest, expand it. Narrow the window to 900x600
   ...
-- NOT RE-CHECKED, waits on the owner's pick on the Sky '+' wording (item 5 of the list given him) [low, confusing] The hidden-chip line can read 'Off this list by a count you set:
+- FIXED 2026-11-29 on `screen-pass-rest` (`handHiddenLabel` reads "Azarack Skin: set 1, now 0";
+  a count of 0 still reads "Azarack Skin: 0") [low, confusing] The hidden-chip line can read 'Off this list by a count you set:
   Azarack Skin: 1', a count that would not take the item off the list Seen: Row 'Azarack Skin x1 By
   hand: 1'; after '+' on the quest (quest reads 0/1, 'Turned in x2') the Cleanup tab shows no row,
   summary chip '1 count set by hand', and the line 'Off this list by a count you set:' + chip
@@ -410,7 +427,9 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
   reporter's suggestion; 'allies' is wrong ... Test: Unit tests in tests/dpsChartLines.test.mts (or
   a new small file if it is near the line ceiling). (a) buildDpsSeries on a TimelineView with you
   plus one kind:'other' event gives hasGroup true and hasOther true. With you ...
-- PARTLY FIXED 2026-11-21 (the words; the gold line still sums the group) [medium, confusing] Its own bar does not give a line for you alone once anyone
+- FIXED 2026-11-29 on `screen-pass-rest` (owner: "gold is for me, not group"; with "Its own bar"
+  `outRate` is you alone, labelled `you`; the 2026-11-21 words were the first half) [medium,
+  confusing] Its own bar does not give a line for you alone once anyone
   else hits the mob, and the peak tooltip says only 'without your pet' Seen: Preferences hint: 'The
   DPS chart draws you and your pet as two lines.' On screen the gold line is 'you + group' (legend
   and hover), head '141 dps peak', peak tooltip 'Peak 5s rolling rate without your pet, in the
@@ -444,7 +463,10 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
   Unit test in tests/timelineHitTest.test.mts, or tests/dpsChartHover.test.mts, on the pure function
   that makes the words. Move the row-making out of the TSX into dpsAt.ts as an exported function,
   for example ...
-- LEFT 2026-11-21 (would change a DPS calculation; each row keeps its own clock per meter-dps-clock.md) [medium, confusing] A folded pet row prints a DPS the header over it contradicts
+- SETTLED 2026-11-29, no change (owner: "however pet is, should be fine now, not sure why it's
+  coming up as a question again"; the 11-23 ruling in meter-dps-clock.md stands and the pair box's
+  sum in petRows.ts is accepted; never ask again). Was: LEFT 2026-11-21 (would change a DPS
+  calculation; each row keeps its own clock per meter-dps-clock.md) [medium, confusing] A folded pet row prints a DPS the header over it contradicts
   (same damage, two rates), and Copy pastes both Seen: p2 e4: panel header 'a greater kobold (5) +2
   87 dps (act 104 dps)· 5.8k · 1:07' over its only row '1 You 5.8k · 172 dps' (172 = You 142 +
   Gonekn 30, each over its own clock; 5.8k over the 1:07 shown is 87). With its owner: pair box '172
@@ -641,7 +663,8 @@ to run is `scripts/ui-fix-wf.js` in the same folder.
   unchanged. 2. In ... Test: Unit tests in tests/bazaarWatch.test.mts. Expect parsePlat('12,500')
   === 12500, parsePlat('1,500pp') === 1500, parsePlat('1,500,000') === 1500000 and
   parsePlat('2,500k') === 2500000. Expect null from parsePlat('1,50'), ...
-- NOT RE-CHECKED, waits on the owner's pick on the every-tier watch (item 14 of the list given him) [medium, untrue-words] Bazaar: a tier's row chip and panel say nothing alerts on it
+- FIXED: the row chip 2026-11-23 (`rowWatchChip`), the panel 2026-11-29 on `screen-pass-rest`
+  (`everyTierAlsoLine`: "Every tier also alerts: WTS at or under 31k") [medium, untrue-words] Bazaar: a tier's row chip and panel say nothing alerts on it
   while the every-tier watch does alert on it Seen: Row chip on bazaar-row-Fleeting Quiver|4 reads
   "Watch"; its panel reads Watch=on, Every tier=off, "Alert on WTS (someone selling)"=off, "Alert on
   WTB (someone buying)"=off. The box above lists "Tovi WTS Fleeting Quiver +4 25k (at or under your
