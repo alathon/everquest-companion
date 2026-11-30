@@ -33,6 +33,7 @@ import { ItemDetailDialog } from '../loot/ItemDetailDialog'
 import { EraChip } from '../planner/PlannerChips'
 import type { EraSubject } from '../planner/plannerData'
 import { perceivedDropRate, type SeenVariantGroup } from './seenVariants'
+import { wikiShareText, wikiShareTooltip, type WikiShare } from '@shared/wikiDrops'
 
 // The Plane of Sky dataset, reused exactly as LootView reads it, so an item drilled into from a
 // mob page gets the same "Plane of Sky" badge and offline stat blob it gets from the loot table.
@@ -108,6 +109,21 @@ function SeenNote({ seen, kills }: { seen: SeenVariantGroup; kills?: number }): 
   )
 }
 
+/**
+ * The wiki drop database's figure, AFTER the player's own (requirements/drop-db-submit.md,
+ * 2026-11-29): `Wiki: 12% of 340 reported drops`, grey, a share of reported loot and never a
+ * chance per kill (shared/wikiDrops.ts). The tooltip names the zones counted.
+ */
+function WikiShareNote({ share, zones }: { share: WikiShare; zones: readonly string[] }): JSX.Element {
+  return (
+    <Tooltip title={wikiShareTooltip(share, zones)}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', flexShrink: 0 }} data-testid="mob-drop-wiki">
+        {wikiShareText(share)}
+      </Typography>
+    </Tooltip>
+  )
+}
+
 /** The affordance: how many spellings folded into this line, and the toggle that opens them. */
 function VariantToggle({
   count,
@@ -179,6 +195,8 @@ export function DropRow({
   era,
   seen,
   kills,
+  wiki,
+  wikiZones,
   onOpenItem
 }: {
   item: string
@@ -192,13 +210,17 @@ export function DropRow({
   seen?: SeenVariantGroup
   /** your recorded kills of THIS mob — the perceived rate's denominator, absent when unknown */
   kills?: number
+  /** the wiki drop database's figure for this item, when the player's switch is on and it has one */
+  wiki?: WikiShare
+  /** the zones that figure counted (its tooltip) */
+  wikiZones?: readonly string[]
   onOpenItem: OpenItem
 }): JSX.Element {
   const [open, setOpen] = useState(false)
   const foldable = seen?.hasVariants === true
   return (
     <Box sx={{ py: 0.2, minWidth: 0 }} data-testid="mob-drop-row">
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', minWidth: 0 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'baseline', minWidth: 0, flexWrap: 'wrap' }}>
         <ItemName name={item} onOpen={() => onOpenItem(item, foldable)} />
         {era && <EraChip subject={era} />}
         {rarity && (
@@ -208,6 +230,7 @@ export function DropRow({
         )}
         <Box sx={{ flexGrow: 1 }} />
         {seen && <SeenNote seen={seen} kills={kills} />}
+        {wiki && <WikiShareNote share={wiki} zones={wikiZones ?? []} />}
         {foldable && seen && (
           <VariantToggle count={seen.variants.length} open={open} onToggle={() => setOpen(!open)} />
         )}

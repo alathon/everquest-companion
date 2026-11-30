@@ -19,7 +19,7 @@
 // app's single era join (`features/planner/plannerData.ts` -> `shared/planner/era.ts`). No era rule
 // is stated in this file or in the page above it.
 
-import { type JSX, useState } from 'react'
+import { type JSX, type ReactNode, useState } from 'react'
 import { Box, CircularProgress, Collapse, Divider, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { MobDrop, MobKnowledge } from '@shared/types'
@@ -27,6 +27,7 @@ import { itemCountKey } from '../../lib/itemName'
 import { dropEraSubject, outOfEraLabel, splitDropsByEra } from './dropEra'
 import { DropRow, type OpenItem } from './MobDropRow'
 import { foldSeenVariants, type SeenVariantGroup } from './seenVariants'
+import type { WikiView } from './MobWikiDrops'
 
 /** A quiet, honest empty note — never a claim that a source said "nothing". */
 export function Quiet({ children }: { children: React.ReactNode }): JSX.Element {
@@ -71,11 +72,13 @@ function DropRows({
   drops,
   seenByKey,
   kills,
+  wiki,
   onOpenItem
 }: {
   drops: MobDrop[]
   seenByKey: Map<string, SeenVariantGroup>
   kills?: number
+  wiki?: WikiView | null
   onOpenItem: OpenItem
 }): JSX.Element {
   return (
@@ -88,6 +91,8 @@ function DropRows({
           era={dropEraSubject(d)}
           seen={seenByKey.get(itemCountKey(d.item))}
           kills={kills}
+          wiki={wiki?.byKey.get(itemCountKey(d.item))}
+          wikiZones={wiki?.shares.zones}
           onOpenItem={onOpenItem}
         />
       ))}
@@ -107,11 +112,13 @@ function OutOfEraDrops({
   drops,
   seenByKey,
   kills,
+  wiki,
   onOpenItem
 }: {
   drops: MobDrop[]
   seenByKey: Map<string, SeenVariantGroup>
   kills?: number
+  wiki?: WikiView | null
   onOpenItem: OpenItem
 }): JSX.Element | null {
   const [open, setOpen] = useState(false)
@@ -143,7 +150,7 @@ function OutOfEraDrops({
         />
       </Stack>
       <Collapse in={open} unmountOnExit>
-        <DropRows drops={drops} seenByKey={seenByKey} kills={kills} onOpenItem={onOpenItem} />
+        <DropRows drops={drops} seenByKey={seenByKey} kills={kills} wiki={wiki} onOpenItem={onOpenItem} />
       </Collapse>
     </Box>
   )
@@ -157,6 +164,8 @@ export function DropsSection({
   kills,
   data,
   loading,
+  shares,
+  wikiCaption,
   onOpenItem
 }: {
   /** in-era and unknown, in page order — what the page answers with. */
@@ -167,6 +176,10 @@ export function DropsSection({
   kills?: number
   data: MobKnowledge | null
   loading: boolean
+  /** the wiki drop database's shares, beside each row's own figures (MobWikiDrops.tsx) */
+  shares?: WikiView | null
+  /** its one-line status under the heading */
+  wikiCaption?: ReactNode
   onOpenItem: OpenItem
 }): JSX.Element {
   return (
@@ -177,15 +190,17 @@ export function DropsSection({
           (wiki drop table){wiki.length > 0 && ` · ${wiki.length}`}
         </Typography>
       </Typography>
+      {wikiCaption}
       {/* The DISJUNCTION matters: a mob whose whole table is out of era has a drop list, and
           saying "its wiki page lists no loot" about it would be a new lie replacing the old one. */}
       {wiki.length > 0 || outOfEra.length > 0 ? (
         <Box sx={{ mb: 2 }}>
-          <DropRows drops={wiki} seenByKey={seenByKey} kills={kills} onOpenItem={onOpenItem} />
+          <DropRows drops={wiki} seenByKey={seenByKey} kills={kills} wiki={shares} onOpenItem={onOpenItem} />
           <OutOfEraDrops
             drops={outOfEra}
             seenByKey={seenByKey}
             kills={kills}
+            wiki={shares}
             onOpenItem={onOpenItem}
           />
         </Box>
@@ -200,10 +215,12 @@ export function DropsSection({
 export function AlsoLootedSection({
   extraSeen,
   kills,
+  wiki,
   onOpenItem
 }: {
   extraSeen: SeenVariantGroup[]
   kills?: number
+  wiki?: WikiView | null
   onOpenItem: OpenItem
 }): JSX.Element | null {
   if (extraSeen.length === 0) return null
@@ -218,7 +235,15 @@ export function AlsoLootedSection({
       </Typography>
       <Box sx={{ mb: 2 }}>
         {extraSeen.map((d) => (
-          <DropRow key={d.key} item={d.item} seen={d} kills={kills} onOpenItem={onOpenItem} />
+          <DropRow
+            key={d.key}
+            item={d.item}
+            seen={d}
+            kills={kills}
+            wiki={wiki?.byKey.get(d.key)}
+            wikiZones={wiki?.shares.zones}
+            onOpenItem={onOpenItem}
+          />
         ))}
       </Box>
     </>
@@ -244,6 +269,9 @@ export function dropSections(data: MobKnowledge | null): {
   lines: SeenVariantGroup[]
   byKey: Map<string, SeenVariantGroup>
   extra: SeenVariantGroup[]
+  /** every counting key the table (folded rows too) and your history show: what the wiki's
+   *  drop database adds beyond them is its own section (MobWikiDrops.tsx) */
+  listed: Set<string>
 } {
   const { shown, out } = splitDropsByEra(data?.dropsWiki ?? [])
   const lines = foldSeenVariants(data?.dropsSeen ?? [])
@@ -253,6 +281,7 @@ export function dropSections(data: MobKnowledge | null): {
     outOfEra: out,
     lines,
     byKey: new Map(lines.map((g) => [g.key, g])),
-    extra: lines.filter((g) => !wikiKeys.has(g.key))
+    extra: lines.filter((g) => !wikiKeys.has(g.key)),
+    listed: new Set([...wikiKeys, ...lines.map((g) => g.key)])
   }
 }

@@ -12,6 +12,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import { EqFolderSetting } from './EqFolderSetting'
 import { LogArchiveSetting } from './LogArchiveSetting'
 import { DropObsSetting } from './DropObsSetting'
+import { WikiDropsSetting } from './WikiDropsSetting'
 
 export function gameSection(): PrefSection {
   return {
@@ -47,7 +48,8 @@ export function logArchiveSection(): PrefSection {
 }
 
 // SEND MY LOOT TO THE WIKI: the drop database (requirements/drop-db-submit.md). Off until the
-// player turns it on.
+// player turns it on. Beside it, the read the other way (2026-11-29): the database's numbers on mob
+// pages, off until the player turns them on too.
 export function dropObsSection(): PrefSection {
   return {
     id: 'drop-obs',
@@ -60,6 +62,12 @@ export function dropObsSection(): PrefSection {
         keywords:
           'wiki drop database drop list loot reports percent rate chance submit upload share eqlwiki bot password sign in observations',
         content: <DropObsSetting />
+      },
+      {
+        id: 'wiki-drops',
+        label: "Show the wiki's drop numbers",
+        keywords: 'wiki drop database drop rate chance percent share reported loot mob page eqlwiki read numbers',
+        content: <WikiDropsSetting />
       }
     ]
   }

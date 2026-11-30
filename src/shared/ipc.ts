@@ -1141,6 +1141,16 @@ export const IPC = {
   // Remove the saved sign-in and turn sending off. What was delivered stays booked (no resends).
   dropObsForget: 'dropObs:forget',
 
+  // ---- The wiki's drop numbers on a mob page (main/ipc/wikiDrops.ts; requirements/drop-db-submit.md) ----
+  // renderer -> main. Args: (names: string[], zone?: string): the mob's name and its wiki page
+  // title, and the page's zone, which picks the rows that count. Returns
+  // WikiDropsReply (shared/wikiDrops.ts); asks the wiki nothing while the switch is off.
+  wikiDropsRead: 'wikiDrops:read',
+  // No payload. Returns the switch (boolean, off by default).
+  wikiDropsGetOn: 'wikiDrops:getOn',
+  // Arg: boolean. Returns the switch as stored.
+  wikiDropsSetOn: 'wikiDrops:setOn',
+
   // ---- misc pushes ----
   onLine: 'log:line',
   onCharacter: 'log:character',

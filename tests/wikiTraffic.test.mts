@@ -12,6 +12,11 @@
 // the player's own loot to the wiki's drop database (`action=eozobservations`). Off until the player
 // turns it on in Settings; pinned below to its one client and its one drain, and driven against a
 // stubbed fetch in tests/dropObsDrain.test.mts.
+//
+// THE ONE AUTOMATIC READ (owner, 2026-11-29: "sure we can consume that data", requirements/
+// drop-db-submit.md and wiki-traffic.md): the drop database's numbers for the one mob a mob page
+// shows (`action=eqldrops`), only while the player's own switch is on (off by default). Pinned below
+// to its one client and its one service, and driven against a stubbed fetch in tests/wikiDrops.test.mts.
 
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
@@ -146,9 +151,10 @@ const SRC = sourceFiles('src')
 const code = (f: string): string => readFileSync(f, 'utf8').replace(/^\s*(\/\/|\/?\*).*$/gm, '')
 const filesMatching = (re: RegExp): string[] => SRC.filter((f) => re.test(code(f))).sort()
 
-test('ONLY THE THREE COPY-CLICK SERVICES OPEN A WIKI CLIENT, and only the Copy IPC calls their doors', () => {
+test('ONLY THE THREE COPY-CLICK SERVICES AND THE DROP-NUMBERS READ OPEN A WIKI CLIENT, and only the Copy IPC calls their doors', () => {
   assert.deepEqual(filesMatching(/\bcreateWikiClient\(/), [
     'src/main/gapQuestLive.ts',
+    'src/main/ipc/wikiDrops.ts',
     'src/main/itemLookup.ts',
     'src/main/mobLookup.ts',
     'src/main/wikiClient.ts'
@@ -190,4 +196,16 @@ test('ONLY THE DROP-DATABASE CLIENT ASKS action=eozobservations, only its servic
   assert.match(code('src/main/dropObs/state.ts'), /manual: false/, 'manual is never on by default')
   assert.match(code('src/main/dropObs/drain.ts'), /if \(!s\.enabled\) return 'off'/)
   assert.match(code('src/main/dropObs/state.ts'), /enabled: false,/, 'off by default')
+})
+
+// Owner, 2026-11-29: "sure we can consume that data, just as long as we don't lose value". The one
+// automatic read, and only with the player's switch on.
+test('ONLY THE DROP-NUMBERS SERVICE ASKS action=eqldrops, it is off by default, and it asks nothing while off', () => {
+  assert.deepEqual(filesMatching(/action: 'eqldrops'/), ['src/main/wikiClient.ts'])
+  // The IPC module hands the client's read to the service, which calls it as its injected dependency.
+  assert.deepEqual(filesMatching(/\.fetchDrops\(/), ['src/main/ipc/wikiDrops.ts', 'src/main/wikiDrops.ts'])
+  assert.deepEqual(filesMatching(/\bcreateWikiDrops\(/), ['src/main/ipc/wikiDrops.ts', 'src/main/wikiDrops.ts'])
+  assert.match(code('src/main/ipc/wikiDrops.ts'), /spacingMs: 1000/, 'one request per second (agent/WIKI.md)')
+  assert.match(code('src/main/wikiDrops.ts'), /if \(!deps\.isOn\(\)\) return \{ state: 'off' \}/, 'the read returns before anything else while the switch is off')
+  assert.match(code('src/main/storeWikiDrops.ts'), /settingsStore\.get\('wikiDropsOn'\) === true/, 'off unless the player turned it on')
 })

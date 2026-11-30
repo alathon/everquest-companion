@@ -64,6 +64,8 @@
     "src/preload/logArchive.ts",
     // …and `dropObs.ts` (Send loot to the wiki's drop database), likewise.
     "src/preload/dropObs.ts",
+    // …and `wikiDrops.ts` (the wiki drop database's numbers on a mob page), likewise.
+    "src/preload/wikiDrops.ts",
     // …and `lootFrame.ts` (the loot ledger as what a window lacks), likewise.
     "src/preload/lootFrame.ts",
     // …and `zoneLoot.ts` (the Zone & loot overlay's slice of the overlay bridge), likewise.
