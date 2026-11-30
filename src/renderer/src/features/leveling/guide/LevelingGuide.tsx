@@ -9,8 +9,14 @@
 // THE ZONE FILTERS (Part B2) work on the rows before any view: hidden zones, the wishlist filter
 // and merged versions (shared/levelingGuideZones.ts), so the heatmap, the route and the ranked list
 // agree. Every number and ranking is shared code; this file owns the settings.
+//
+// SPEED (owner, 2026-11-29: "VERY SLOW to change between level, gold, and motes like 700ms to
+// 1200ms slow", and the pickers "waiting for the animation in the drop down to finish"): the
+// controls follow the settings at once; the tables follow a deferred copy (`useDeferredValue`), so a
+// toggle or a menu answers first and the tables are worked out after, in a render React can pause.
+// The heavy children are memoized on stable props, so the controls' own render skips them.
 
-import { useMemo, type JSX } from 'react'
+import { useCallback, useDeferredValue, useMemo, type JSX } from 'react'
 import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
@@ -48,17 +54,20 @@ const RAID_ZONES = guideRaidZones(getBossData().targets)
 interface TablesProps {
   /** the source's rows, unfiltered */
   source: GuideData
+  /** the settings as picked: the controls */
   prefs: GuidePrefs
+  /** the settings the tables show: `prefs` deferred, a step behind while a change is worked out */
+  shown: GuidePrefs
   set: SetPrefs
   mine: boolean
   wishes: WishIndex
   reincarnated: Reincarnated
 }
 
-function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = prefs
+function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
+  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = shown
   // Best visit / Typical / Every visit over My log; the developer's route has final rates only
-  const rateMode = mine ? prefs.rateMode : 'all'
+  const rateMode = mine ? shown.rateMode : 'all'
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(
     () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
@@ -72,7 +81,22 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
-  const col = pickColumn(table, prefs.col)
+  const col = pickColumn(table, shown.col)
+  const onSelect = useCallback(
+    (next: string) => {
+      set({ col: next })
+    },
+    [set]
+  )
+  const zoneWishes = useCallback((zone: string) => wishesFor(zone, wishes), [wishes])
+  // the live list, not the deferred one: two quick hides must both stick
+  const liveHidden = prefs.hidden
+  const onHide = useCallback(
+    (zone: string) => {
+      if (!liveHidden.includes(zone)) set({ hidden: [...liveHidden, zone] })
+    },
+    [liveHidden, set]
+  )
   const subtitle =
     view === 'gold' && kept ? `${SUBTITLE.gold.slice(0, -1)}, and loot kept valued at a best-faction vendor.` : SUBTITLE[view]
   return (
@@ -95,7 +119,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
       </Stack>
       <GuideControls prefs={prefs} set={set} rows={data} mine={mine} />
       <GuideFilters prefs={prefs} set={set} mine={mine} />
-      {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
+      {mine && prefs.view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
       {view === 'levels' && <GuideRoute data={data} pick={pick} alternates={alternates} rateMode={rateMode} minHours={minMinutes / 60} />}
       <GuideHeatmap
@@ -103,15 +127,11 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
         view={view}
         pick={pick}
         sel={col}
-        onSelect={(next) => {
-          set({ col: next })
-        }}
+        onSelect={onSelect}
         merged={merge}
         alternates={alternates}
-        wishesFor={(zone) => wishesFor(zone, wishes)}
-        onHide={(zone) => {
-          if (!hidden.includes(zone)) set({ hidden: [...hidden, zone] })
-        }}
+        wishesFor={zoneWishes}
+        onHide={onHide}
       />
       {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} />}
     </Paper>
@@ -153,10 +173,13 @@ function SourceNote({ mine, log, days }: { mine: boolean; log: GuideLog; days: S
 
 export default function LevelingGuide(): JSX.Element {
   const [prefs, set] = useGuidePrefs()
-  const own = useLogGuide(prefs)
+  // the tables, the log's rows and the cards below follow this one: see SPEED in the header
+  const shown = useDeferredValue(prefs)
+  const own = useLogGuide(shown)
   const wishes = useGuideWishes()
   const hasLog = guideLogHasData(own.log)
-  const mine = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
+  const mine = shown.source === 'log' || (shown.source === 'auto' && hasLog)
+  const mineNow = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }} data-testid="leveling-guide">
       <GuideTips />
@@ -165,7 +188,7 @@ export default function LevelingGuide(): JSX.Element {
           size="small"
           exclusive
           color="primary"
-          value={mine ? 'log' : 'dev'}
+          value={mineNow ? 'log' : 'dev'}
           onChange={(_e, next: 'log' | 'dev' | null) => {
             if (next !== null) set({ source: next })
           }}
@@ -178,7 +201,7 @@ export default function LevelingGuide(): JSX.Element {
             Developer&apos;s route
           </ToggleButton>
         </ToggleButtonGroup>
-        <SourceNote mine={mine} log={own.log} days={prefs.since} />
+        <SourceNote mine={mine} log={own.log} days={shown.since} />
         {mine && !hasLog && (
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
             Nothing to rank yet: play a while with the log on, or look at the developer&apos;s route.
@@ -188,13 +211,14 @@ export default function LevelingGuide(): JSX.Element {
       <GuideTables
         source={mine ? own.log.data : DEV_ROUTE}
         prefs={prefs}
+        shown={shown}
         set={set}
         mine={mine}
         wishes={wishes}
         reincarnated={own.reincarnated}
       />
-      <GuideTokenCard dc={mine ? own.crawls.rows : DEV_ROUTE.dc} mine={mine ? own.crawls : null} hidden={prefs.hidden} />
-      {mine && <GuideClimbs climbs={own.climbs} ranks={prefs.climbRanks} set={set} />}
+      <GuideTokenCard dc={mine ? own.crawls.rows : DEV_ROUTE.dc} mine={mine ? own.crawls : null} hidden={shown.hidden} />
+      {mine && <GuideClimbs climbs={own.climbs} ranks={shown.climbRanks} set={set} />}
     </Stack>
   )
 }

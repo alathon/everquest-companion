@@ -7,9 +7,17 @@
 // level 50?"; `useRowFlash`). Under Either every filled cell carries an S or G badge, the side its
 // number is (solo and group are never pooled, owner 2026-11-29); the hover gives both sides, and
 // under Best visit or Typical what the number rests on (the visit's date, or the visits averaged).
+//
+// SPEED (owner, 2026-11-29: "VERY SLOW to change between level, gold, and motes like 700ms to
+// 1200ms slow"): "Group levels by 1" is ~50 columns by every zone, 600 to 900 cells. Each was a MUI
+// TableCell with its own sx object (the row-light layer in it), so every redraw resolved and hashed
+// hundreds of style objects. The cells are plain `td`s with class names, styled once by the table's
+// one stylesheet (`HEAT_SX`); only the shade (and a winner's glow or a runner-up's ring) is inline.
+// The row light is a class on the row and each row is memoized, so a click redraws the lit row and
+// the row it left, not the table.
 
-import { useMemo, type JSX, type KeyboardEvent } from 'react'
-import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SxProps, type Theme } from '@mui/material'
+import { memo, useMemo, type JSX, type KeyboardEvent } from 'react'
+import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import {
   atCapColumn,
   formatGuideHours,
@@ -76,208 +84,266 @@ function cellTitle(c: GuideCell, view: GuideView, place: number | null): string 
   return lines.join('\n')
 }
 
-const BASE_CELL_SX = {
-  border: 0,
-  borderRadius: 1,
-  minWidth: 64,
-  height: 34,
-  textAlign: 'center',
-  cursor: 'pointer',
-  position: 'relative',
-  fontVariantNumeric: 'tabular-nums',
-  '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 }
-} as const
-
-/** The row light a cell carries: lit or not, and whether it is the row's last cell. */
-interface Lit {
-  lit: boolean
-  last: boolean
-}
-
-/** The lit row's layer and lift over a cell's own look (`rowFlashLayer`). */
-function litSx(row: Lit) {
-  return { ...(row.lit ? { zIndex: LIT_Z } : {}), '&::after': rowFlashLayer(row.lit, row.last ? 'last' : null) }
-}
-
-function cellSx(place: number | null, pick: GuidePick, share: number, row: Lit): SxProps<Theme> {
-  if (place === 1) {
-    return { ...BASE_CELL_SX, bgcolor: bestFill(pick), color: INK_ON_FILL, fontWeight: 800, fontSize: 14.5, boxShadow: bestGlow(pick), zIndex: 2, ...litSx(row) }
-  }
-  const plain = {
-    ...BASE_CELL_SX,
-    bgcolor: cellShade(pick, share),
-    color: share > 0.7 ? 'text.primary' : 'text.secondary',
+/**
+ * The heatmap's one stylesheet: every cell's look by class, so no cell carries an sx object.
+ * `gc` every level cell (MUI's small body TableCell look, borderless, rounded); `empty` no number;
+ * `cell` a number; `strong` near the range's best; `p1` the best (its fill and glow inline, by the
+ * pick), `p2` / `p3` the runners-up (their ring inline); `last` the row's last cell. The row light:
+ * every cell's `::after` layer (`rowFlashLayer`), shown under `tr.lit`, which also lifts the cell
+ * over the winner glows around it (`LIT_Z`).
+ */
+const HEAT_SX = {
+  borderCollapse: 'separate',
+  borderSpacing: `${String(CELL_GAP)}px`,
+  '& td.gc': {
+    typography: 'body2',
+    display: 'table-cell',
+    verticalAlign: 'inherit',
+    textAlign: 'left',
+    p: '6px 16px',
+    color: 'text.primary',
+    border: 0,
+    borderRadius: 1,
+    position: 'relative'
+  },
+  '& td.gc::after': rowFlashLayer(false, null),
+  '& td.gc.last::after': rowFlashLayer(false, 'last'),
+  '& tr.lit > td.gc': { zIndex: LIT_Z },
+  '& tr.lit > td.gc::after': { opacity: 1, transition: 'opacity .15s' },
+  // the empty cell's faint fill was the divider at opacity .35; written as a colour so the row's
+  // light on it is not dimmed with it (dark theme divider: white at .12; .12 x .35 = .042)
+  '& td.gc.empty': { bgcolor: 'rgba(255,255,255,.042)' },
+  '& td.gc.cell': {
+    minWidth: 64,
+    height: 34,
+    textAlign: 'center',
+    cursor: 'pointer',
+    fontVariantNumeric: 'tabular-nums',
     fontWeight: 600,
     fontSize: 12.5,
-    ...litSx(row)
+    color: 'text.secondary',
+    '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 }
+  },
+  '& td.gc.strong, & td.gc.p2, & td.gc.p3': { color: 'text.primary' },
+  '& td.gc.p1': { color: INK_ON_FILL, fontWeight: 800, fontSize: 14.5, zIndex: 2 },
+  '& .gc-place': {
+    display: 'inline-block',
+    mr: 0.5,
+    minWidth: 14,
+    px: '2px',
+    borderRadius: '7px',
+    fontSize: 10,
+    fontWeight: 800,
+    lineHeight: '14px',
+    verticalAlign: 'middle',
+    color: INK_ON_FILL
+  },
+  '& .gc-mode': {
+    display: 'inline-block',
+    ml: 0.5,
+    px: '3px',
+    py: '1px',
+    borderRadius: '4px',
+    border: '1px solid rgba(0,0,0,.55)',
+    fontSize: 10.5,
+    fontWeight: 800,
+    lineHeight: 1.1,
+    verticalAlign: 'middle'
   }
-  // a runner-up: an inset ring (inside the cell, so nothing spills into the gaps) in silver or bronze
-  return place === 2 || place === 3 ? { ...plain, color: 'text.primary', boxShadow: `inset 0 0 0 2px ${PLACE_COLOR[place]}` } : plain
+} as const
+
+const COL_HEAD_SX = { border: 0, px: 0.5, textAlign: 'center', whiteSpace: 'nowrap' } as const
+const COL_BTN = { px: 0.75, py: 0.4, borderRadius: 1, fontSize: 12.5, fontWeight: 600 } as const
+const COL_BTN_SX = { ...COL_BTN, color: 'text.secondary', bgcolor: 'transparent', boxShadow: 'none' } as const
+const COL_BTN_SEL_SX = { ...COL_BTN, color: 'text.primary', bgcolor: 'action.selected', boxShadow: 'inset 0 -2px 0 #d9b25f' } as const
+const CORNER_SX = { ...ZONE_SX, zIndex: 6, color: 'text.disabled', fontSize: 11, textTransform: 'uppercase' } as const
+
+/** One level cell as the table has it: the cell, its place in the range, its share of the best. */
+interface CellView {
+  cell: GuideCell
+  /** 1 the best, 2 and 3 the runners-up (only with alternates on), else null */
+  place: number | null
+  share: number
 }
 
-function PlaceBadge({ place }: { place: 2 | 3 }): JSX.Element {
-  return (
-    <Box
-      component="span"
-      aria-label={PLACE_WORD[place]}
-      data-testid={`guide-place-${String(place)}`}
-      sx={{
-        display: 'inline-block',
-        mr: 0.5,
-        minWidth: 14,
-        px: '2px',
-        borderRadius: '7px',
-        fontSize: 10,
-        fontWeight: 800,
-        lineHeight: '14px',
-        verticalAlign: 'middle',
-        bgcolor: PLACE_COLOR[place],
-        color: INK_ON_FILL
-      }}
-    >
-      {place}
-    </Box>
-  )
+/** One zone's row: a CellView or null per column, in the table's column order. */
+interface RowData {
+  zone: string
+  winner: boolean
+  cells: (CellView | null)[]
+}
+
+function rowsOf(table: GuideTable): RowData[] {
+  const byKey = new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c]))
+  return table.zones.map((zone) => ({
+    zone,
+    winner: table.winners.has(zone),
+    cells: table.columns.map((col) => {
+      const cell = byKey.get(`${zone}|${col}`)
+      if (cell === undefined) return null
+      const best = table.best.get(col)
+      return { cell, place: placeOf(table, cell), share: best ? cell.rate / best.rate : 0 }
+    })
+  }))
+}
+
+interface Look {
+  cls: string
+  style: { backgroundColor: string; boxShadow?: string }
+}
+
+/** A number's look beyond its classes: the shade, or the best's fill and glow, or a runner-up's ring. */
+function cellLook({ place, share }: CellView, pick: GuidePick): Look {
+  if (place === 1) return { cls: ' p1', style: { backgroundColor: bestFill(pick), boxShadow: bestGlow(pick) } }
+  const backgroundColor = cellShade(pick, share)
+  // a runner-up: an inset ring (inside the cell, so nothing spills into the gaps) in silver or bronze
+  if (place === 2 || place === 3) return { cls: ` p${String(place)}`, style: { backgroundColor, boxShadow: `inset 0 0 0 2px ${PLACE_COLOR[place]}` } }
+  return { cls: share > 0.7 ? ' strong' : '', style: { backgroundColor } }
 }
 
 interface CellProps {
-  cell: GuideCell | undefined
-  best: GuideCell | undefined
-  /** 1 the best, 2 and 3 the runners-up (only with alternates on), else null */
-  place: number | null
+  v: CellView
   view: GuideView
   pick: GuidePick
-  onSelect: (col: string) => void
-  /** this cell's row is lit (`useRowFlash`) */
-  lit: boolean
-  /** the row's last cell: its layer closes the band on the right */
   last: boolean
-  onFlash: () => void
+  onPick: (col: string) => void
 }
 
-function HeatCell({ cell, best, place, view, pick, onSelect, lit, last, onFlash }: CellProps): JSX.Element {
-  if (cell === undefined) {
-    // the empty cell's faint fill was the divider at opacity .35; written as a colour so the row's
-    // light on it is not dimmed with it (dark theme divider: white at .12; .12 x .35 = .042)
-    return (
-      <TableCell
-        onClick={onFlash}
-        sx={{ border: 0, bgcolor: 'rgba(255,255,255,.042)', borderRadius: 1, position: 'relative', ...litSx({ lit, last }) }}
-      />
-    )
-  }
+function HeatCell({ v, view, pick, last, onPick }: CellProps): JSX.Element {
+  const { cell, place } = v
   const isBest = place === 1
-  const pickCol = (): void => {
-    onSelect(cell.col)
-    onFlash()
-  }
+  const look = cellLook(v, pick)
   return (
-    <TableCell
+    <td
+      className={`gc cell${look.cls}${last ? ' last' : ''}`}
+      style={look.style}
       tabIndex={0}
       title={cellTitle(cell, view, place)}
-      onClick={pickCol}
+      onClick={() => {
+        onPick(cell.col)
+      }}
       onKeyDown={(e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') pickCol()
+        if (e.key === 'Enter' || e.key === ' ') onPick(cell.col)
       }}
       data-testid={isBest ? 'guide-cell-best' : 'guide-cell'}
-      sx={cellSx(place, pick, best ? cell.rate / best.rate : 0, { lit, last })}
     >
       {isBest && <span aria-label="best">{'★ '}</span>}
-      {(place === 2 || place === 3) && <PlaceBadge place={place} />}
+      {(place === 2 || place === 3) && (
+        <span className="gc-place" aria-label={PLACE_WORD[place]} data-testid={`guide-place-${String(place)}`} style={{ backgroundColor: PLACE_COLOR[place] }}>
+          {place}
+        </span>
+      )}
       {formatGuideRate(view, cell.rate)}
       {cell.side !== null && (
-        <Box
-          component="span"
+        <span
+          className="gc-mode"
           data-testid={`guide-mode-badge-${cell.side}`}
-          sx={{
-            display: 'inline-block',
-            ml: 0.5,
-            px: '3px',
-            py: '1px',
-            borderRadius: '4px',
-            border: '1px solid rgba(0,0,0,.55)',
-            fontSize: 10.5,
-            fontWeight: 800,
-            lineHeight: 1.1,
-            verticalAlign: 'middle',
-            bgcolor: MODE_BADGE[cell.side].bg,
-            color: MODE_BADGE[cell.side].fg
-          }}
+          style={{ backgroundColor: MODE_BADGE[cell.side].bg, color: MODE_BADGE[cell.side].fg }}
         >
           {cell.side}
-        </Box>
+        </span>
       )}
-    </TableCell>
+    </td>
   )
 }
 
-export default function GuideHeatmap(props: HeatProps): JSX.Element {
-  const { table, sel, onSelect } = props
+interface RowProps {
+  row: RowData
+  columns: readonly string[]
+  view: GuideView
+  pick: GuidePick
+  merged: boolean
+  wishes: readonly WishDrop[]
+  /** this row is lit (`useRowFlash`) */
+  lit: boolean
+  onSelect: (col: string) => void
+  onHide: (zone: string) => void
+  onFlash: (zone: string) => void
+}
+
+/** One zone's row; memoized, so lighting a row redraws only it and the row it left. */
+const HeatRow = memo(function HeatRow({ row, columns, view, pick, merged, wishes, lit, onSelect, onHide, onFlash }: RowProps): JSX.Element {
+  const { zone } = row
+  const flashRow = (): void => {
+    onFlash(zone)
+  }
+  const pickCol = (col: string): void => {
+    onSelect(col)
+    onFlash(zone)
+  }
+  const lastAt = columns.length - 1
+  return (
+    <TableRow className={lit ? 'lit' : undefined} data-testid={lit ? 'guide-row-lit' : undefined}>
+      <GuideZoneHead zone={zone} winner={row.winner} merged={merged} wishes={wishes} onHide={onHide} flashed={lit} onFlash={onFlash} />
+      {row.cells.map((v, i) =>
+        v === null ? (
+          <td key={columns[i]} className={`gc empty${i === lastAt ? ' last' : ''}`} onClick={flashRow} />
+        ) : (
+          <HeatCell key={columns[i]} v={v} view={view} pick={pick} last={i === lastAt} onPick={pickCol} />
+        )
+      )}
+    </TableRow>
+  )
+})
+
+interface HeadProps {
+  columns: readonly string[]
+  sel: string | null
+  onSelect: (col: string) => void
+}
+
+/** The range heads; a click picks the range the ranked list below shows. */
+const HeatHead = memo(function HeatHead({ columns, sel, onSelect }: HeadProps): JSX.Element {
+  return (
+    <TableRow>
+      <TableCell sx={CORNER_SX}>Zone</TableCell>
+      {columns.map((col) => (
+        <TableCell key={col} sx={COL_HEAD_SX}>
+          <ButtonBase
+            onClick={() => {
+              onSelect(col)
+            }}
+            data-testid="guide-col"
+            sx={sel === col ? COL_BTN_SEL_SX : COL_BTN_SX}
+          >
+            {colLabel(col)}
+          </ButtonBase>
+        </TableCell>
+      ))}
+    </TableRow>
+  )
+})
+
+const NO_WISHES: readonly WishDrop[] = []
+
+function GuideHeatmap(props: HeatProps): JSX.Element {
+  const { table, sel, onSelect, wishesFor } = props
   const { flashed, flash } = useRowFlash()
-  const byKey = useMemo(() => new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c])), [table])
+  const rows = useMemo(() => rowsOf(table), [table])
+  // per zone, one list for the table's life: an empty list from the index is new on each call
+  const wishes = useMemo(() => new Map(table.zones.map((z) => [z, wishesFor(z)])), [table, wishesFor])
   return (
     <Stack spacing={0.75}>
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-        <Table size="small" sx={{ borderCollapse: 'separate', borderSpacing: `${String(CELL_GAP)}px` }} data-testid="guide-heatmap">
+        <Table size="small" sx={HEAT_SX} data-testid="guide-heatmap">
           <TableHead>
-            <TableRow>
-              <TableCell sx={{ ...ZONE_SX, zIndex: 6, color: 'text.disabled', fontSize: 11, textTransform: 'uppercase' }}>Zone</TableCell>
-              {table.columns.map((col) => (
-                <TableCell key={col} sx={{ border: 0, px: 0.5, textAlign: 'center', whiteSpace: 'nowrap' }}>
-                  <ButtonBase
-                    onClick={() => {
-                      onSelect(col)
-                    }}
-                    data-testid="guide-col"
-                    sx={{
-                      px: 0.75,
-                      py: 0.4,
-                      borderRadius: 1,
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      color: sel === col ? 'text.primary' : 'text.secondary',
-                      bgcolor: sel === col ? 'action.selected' : 'transparent',
-                      boxShadow: sel === col ? 'inset 0 -2px 0 #d9b25f' : 'none'
-                    }}
-                  >
-                    {colLabel(col)}
-                  </ButtonBase>
-                </TableCell>
-              ))}
-            </TableRow>
+            <HeatHead columns={table.columns} sel={sel} onSelect={onSelect} />
           </TableHead>
           <TableBody>
-            {table.zones.map((zone) => (
-              <TableRow key={zone} data-testid={flashed === zone ? 'guide-row-lit' : undefined}>
-                <GuideZoneHead
-                  zone={zone}
-                  winner={table.winners.has(zone)}
-                  merged={props.merged}
-                  wishes={props.wishesFor(zone)}
-                  onHide={props.onHide}
-                  flashed={flashed === zone}
-                  onFlash={flash}
-                />
-                {table.columns.map((col, i) => {
-                  const cell = byKey.get(`${zone}|${col}`)
-                  return (
-                    <HeatCell
-                      key={col}
-                      cell={cell}
-                      best={table.best.get(col)}
-                      place={cell ? placeOf(table, cell) : null}
-                      view={props.view}
-                      pick={props.pick}
-                      onSelect={onSelect}
-                      lit={flashed === zone}
-                      last={i === table.columns.length - 1}
-                      onFlash={() => {
-                        flash(zone)
-                      }}
-                    />
-                  )
-                })}
-              </TableRow>
+            {rows.map((row) => (
+              <HeatRow
+                key={row.zone}
+                row={row}
+                columns={table.columns}
+                view={props.view}
+                pick={props.pick}
+                merged={props.merged}
+                wishes={wishes.get(row.zone) ?? NO_WISHES}
+                lit={flashed === row.zone}
+                onSelect={onSelect}
+                onHide={props.onHide}
+                onFlash={flash}
+              />
             ))}
           </TableBody>
         </Table>
@@ -293,3 +359,6 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
     </Stack>
   )
 }
+
+/** Memoized: the guide's controls re-render on every pick; the heatmap only when its props change. */
+export default memo(GuideHeatmap)

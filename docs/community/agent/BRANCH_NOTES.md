@@ -4484,6 +4484,18 @@ test that failed before the fix.
   takes minutes at low levels, so low levels often have no 20-minute visit and the band keeps the
   zone before it. The level-span code moved to `levelingGuideSpans.ts` (re-exported by
   levelingGuideLog) to keep files under max-lines.
+- **Speed (2026-11-29, branch `guide-speed`; owner: 700 to 1200 ms per view switch).** Measured:
+  the shared math is 1 to 4 ms a switch (filter, buildGuide, visitCells, route); the cost was
+  (1) `guideFromLog` + `guideClimbs` re-run on EVERY pick (~85 ms at the fold caps, Node), because
+  `sanitizeGuidePrefs` made fresh `climbRanks` / `next` / `hidden` objects and `useLogGuide`'s memos
+  key on them; (2) the heatmap: one MUI TableCell + sx object per cell, 600 to 3,600 cells at
+  "Group levels by 1" (react-dom/server, dev React: 48 to 266 ms; now 11 to 66). Rules now in force:
+  `useGuidePrefs` keeps unchanged parts the same objects (`levelingGuidePrefs.ts` `sharePrefParts`)
+  and `set` is stable; `LevelingGuide` renders the controls from live prefs and everything heavy
+  from `useDeferredValue(prefs)`; the heavy children are `memo`ed (keep their props stable: no
+  inline lambdas); heatmap cells are plain `td`s styled by class from the table's one `HEAT_SX`
+  (only the shade, glow and ring inline), rows memoized, the row light a `lit` class on the row.
+  Do not put an sx object back on a per-cell element.
 - `TOKEN_CRAWL_ZONES` changes at Rulers of Kunark (Dec 8, 2026); so does `LEVEL_CAP` (55).
 - Settings: one localStorage key `eq.leveling.guide` (JSON, `sanitizeGuidePrefs`; source, rate,
   minimums, view...), shared by both placements. The old `dev` field reads as `source: 'auto'`. The Stats | Guide pick is remembered for the session only; a level deep link opens Stats.
