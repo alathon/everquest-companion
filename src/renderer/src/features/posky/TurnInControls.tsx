@@ -103,6 +103,9 @@ export function TurnInBadge({
   const countSource = useCountSource()
   const derived = evidence === undefined ? null : EVIDENCE_BADGE[evidence]
   if (count <= 0 && derived === null) return null
+  // Under Both an export changes what a turn-in does to the counts (K1), so the hover is told.
+  const exportInfo = heldProgressNow()?.inventorySource
+  const hover = turnedInHover(turnInHoverSource(countSource, exportInfo), count, exportInfo !== undefined)
   return (
     <Chip
       size="small"
@@ -112,7 +115,7 @@ export function TurnInBadge({
       data-count={count}
       data-inferred={evidence ? 'true' : undefined}
       data-evidence={evidence}
-      title={evidence ? EVIDENCE_HOVER[evidence] : turnedInHover(countSource, count)}
+      title={evidence ? EVIDENCE_HOVER[evidence] : hover}
       label={derived === null ? turnInBadgeLabel(count) : derived.label}
     />
   )

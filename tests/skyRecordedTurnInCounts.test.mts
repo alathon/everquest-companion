@@ -122,6 +122,34 @@ test('the badge under that source points at the log, and keeps its old words els
   )
 })
 
+// Screen pass 2026-11-19, K1: under Both with an export loaded a '+' moved nothing, and the badge
+// beside it said "The items it required were spent".
+test('under Both with an export loaded the badge says the log count moves and the export does not', () => {
+  assert.equal(moves('both', true), false, 'a dump of 5 vouches for the runes: nothing moves')
+  for (const count of [1, 3]) {
+    const text = turnedInHover('both', count, true)
+    assert.doesNotMatch(text, /were spent|spends/)
+    assert.match(text, /come off your log count/)
+    assert.match(text, /higher of that and your export count, which a turn-in recorded by hand does not lower\.$/)
+    assert.ok(!/[–—]/.test(text), text)
+  }
+  assert.match(turnedInHover('both', 1, true), /^Turned in once\. Its items /)
+  assert.match(turnedInHover('both', 3, true), /^Turned in 3 times\. Their items /)
+  // No export: Both is the log alone, and the log count does go down.
+  assert.equal(moves('both', false), true)
+  assert.equal(turnedInHover('both', 1, false), turnedInHover('both', 1))
+  assert.match(turnedInHover('both', 1, false), /were spent/)
+  // The export changes nothing for the other sources' badges.
+  for (const s of ['log', 'inventory', 'rebaseline', 'handins'] as const) {
+    assert.equal(turnedInHover(s, 2, true), turnedInHover(s, 2), s)
+  }
+})
+
+test('the badge asks for its hover through the export it has', () => {
+  const src = readFileSync(new URL('../src/renderer/src/features/posky/TurnInControls.tsx', import.meta.url), 'utf8')
+  assert.match(src, /turnedInHover\(turnInHoverSource\(countSource, exportInfo\), count, exportInfo !== undefined\)/)
+})
+
 test('a hover written for this is one sentence of 7 to 15 words', () => {
   for (const text of [recordTurnInTitle('handins'), turnedInHover('handins', 1), turnedInHover('handins', 12)]) {
     const words = text.split(/\s+/).length
