@@ -32,8 +32,10 @@
 // there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1. It is a COUNT, not a
 // bitmask: a state is stored as `{full, fraction}`, so Kunark's +11 adds one state (1025) and
 // leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
-// raid item, not merge exp, and its stats follow the same per-tier rules (an extrapolation of
-// the wiki's slider until a +11 window is read; plan item 9).
+// raid item, not merge exp. ITS STATS ARE NOT EXTRAPOLATED: every stat rule below reads
+// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`) until a real +11
+// item window is read (owner, 2026-11-29: "i have no idea what level 11 gear will be"; plan item 9).
+// The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row); only the maths stops at +10.
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
@@ -55,7 +57,7 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MERGE_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
 // ---- state ---------------------------------------------------------------------
@@ -89,6 +91,16 @@ export function normalizeUpgradeState(state: ItemUpgradeState, cap: number = ite
 }
 
 /**
+ * The state the STAT MATHS reads: the normalized state, with a tier past the last one whose stats are
+ * known (+11 from Kunark) held at +10 (`ITEM_STATS_KNOWN_MAX_TIER`), where no exp is banked. Every
+ * scaling rule below reads this, never the raw tier, so nothing extrapolates to +11.
+ */
+export function statsState(state: ItemUpgradeState): ItemUpgradeState {
+  const s = normalizeUpgradeState(state)
+  return s.full > ITEM_STATS_KNOWN_MAX_TIER ? { full: ITEM_STATS_KNOWN_MAX_TIER, fraction: 0 } : s
+}
+
+/**
  * THE ONE READING OF A ` +N` THE GAME WROTE DOWN (JOS-416).
  *
  * An inventory dump — and an item name anywhere else the client prints one — states the TIER and
@@ -106,19 +118,19 @@ export function upgradeStateForTier(tier: number | undefined): ItemUpgradeState 
   return tier === undefined ? ITEM_UPGRADE_BASE : normalizeUpgradeState({ full: tier, fraction: 0 })
 }
 
-/** `full + fraction / 2^full` — the slider's position, and the multiplier every stat reads. */
+/** `full + fraction / 2^full` — the multiplier every stat reads (held at 10 past +10: `statsState`). */
 export function effectiveLevel(state: ItemUpgradeState): number {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   return s.full + s.fraction / 2 ** s.full
 }
 
 /** `2^full + fraction` — merge exp banked in total. Only the WEIGHT curve consumes it. */
 export function totalProgression(state: ItemUpgradeState): number {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   return 2 ** s.full + s.fraction
 }
 
-/** The headline percentage: `effectiveLevel * 10` (tier 2 + 3/4 → 27.5). */
+/** The headline percentage: `effectiveLevel * 10` (tier 2 + 3/4 → 27.5; +11 reads +10's 100). */
 export function upgradePercent(state: ItemUpgradeState): number {
   return effectiveLevel(state) * 10
 }
@@ -218,7 +230,7 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  * row above it, which read that item -25.
  */
 export function scalePrimary(base: number, state: ItemUpgradeState): number {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   if (base === 0) return 0
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
@@ -251,7 +263,7 @@ const RANGE_PER_TIER = 10
  */
 export function scaleRange(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + RANGE_PER_TIER * normalizeUpgradeState(state).full
+  return base + RANGE_PER_TIER * statsState(state).full
 }
 
 /**
@@ -273,7 +285,7 @@ export function scaleBackstab(base: number, state: ItemUpgradeState): number {
  * line would read 3.75). Non-weapons are not measured and gain nothing here.
  */
 export function weaponAccuracy(state: ItemUpgradeState): number {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   if (s.full === 0) return 0
   return Math.floor(ACCURACY_PER_TIER * 10 * Math.log2(totalProgression(s)) + 1e-9) / 10
 }
@@ -282,19 +294,19 @@ const ACCURACY_PER_TIER = 2.5
 /** FLAT (the three regens, Haste): `base + full`, fraction ignored. */
 export function scaleFlat(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + normalizeUpgradeState(state).full
+  return base + statsState(state).full
 }
 
 /**
  * WEIGHT: `max(0, ceilToOneDecimal(base * (1 - 0.09 * log2(totalProgression))))`.
  * The `base <= 0.1` test is an ENTRY GUARD (a feather-light item is never touched at all),
  * NOT an output clamp — the output clamps at 0. The CEILING is load-bearing: 3.0 at tier
- * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At Kunark's +11
- * the whole-tier factor is 100 - 99 = 1%, still above 0 (a 4.0 reads 0.1); from +12 it would go
- * negative, and the output clamp holds it at 0.
+ * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. Kunark's +11 reads
+ * +10's weight (`statsState`): the formula is not extrapolated (it would give 1% of base at +11 and go
+ * negative from +12; the output clamp stays for safety).
  */
 export function scaleWeight(base: number, state: ItemUpgradeState): number {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   if (s.full === 0 || base <= 0.1) return base
   if (s.fraction === 0) {
     // Exact: base in hundredths times (100 - 9 * full) percent, ceiled to tenths.
@@ -421,7 +433,7 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
  * WEAPON gains an `Accuracy` line, both read off the game (`scaleBackstab`, `weaponAccuracy`).
  */
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
-  const s = normalizeUpgradeState(state)
+  const s = statsState(state)
   const saves = block.saves.map((sv) => scaleStat(sv, s))
   if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${s.full}` })
 

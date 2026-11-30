@@ -18,7 +18,7 @@
 //   the window's numbers back; a number that does not is left to the player too.
 
 import { scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
-import { ITEM_MERGE_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER, PLUS11_STATS_NOTE } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
 
@@ -164,7 +164,9 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   // The upgrade's own SV VOID is +full exactly; a native one scales past it (itemUpgrade.ts). An SV VOID
   // of exactly the tier is the upgrade's whatever else the item states (owner, 2026-10-24: Bloodsoaked
   // Gauntlets +1, only AC HP MANA END, read SV VOID 1).
-  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(full)}(?=\\s|$)`)
+  // A +11 window is worked back with +10's rules (`itemUpgrade.statsState`): +11 stats are not known yet.
+  const statFull = Math.min(full, ITEM_STATS_KNOWN_MAX_TIER)
+  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(statFull)}(?=\\s|$)`)
   const synthetic = full > 0 && (earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())
@@ -178,7 +180,7 @@ export function delevel(statsblock: string, tier: number, fraction?: number): De
   const missed = roundTripMisses(block, kept.join('\n'), states)
   // A number the forward rules do not give back is the player's too (a key read as another's rule).
   const proven = missed.reduce((b, label) => b.replace(new RegExp(`(^|\\s)(${escaped(label)}):\\s*[+-]?\\d+(?:\\.\\d+)?%?`, 'g'), '$1$2: ?'), block)
-  const notes = [...stateNote(states, full, fraction), ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]
+  const notes = [...(full > statFull ? [PLUS11_STATS_NOTE] : []), ...stateNote(states, full, fraction), ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]
   return { block: proven, exact: out.inexact.length === 0 && missed.length === 0, inexact: [...out.inexact, ...missed], notes }
 }
 

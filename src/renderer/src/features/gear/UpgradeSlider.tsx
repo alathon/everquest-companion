@@ -27,7 +27,7 @@
 import type { JSX } from 'react'
 import { Box, Slider, Stack, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { ITEM_MERGE_MAX_TIER } from '@shared/itemStats'
+import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
 import { ITEM_UPGRADE_BASE, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
 /** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
@@ -93,6 +93,13 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
         Tier {state.full}
         {max > 0 && ` · ${String(state.fraction)}/${String(max + 1)}`} · {percentLabel(state)}
       </Typography>
+
+      {/* +11 (Kunark) is a real tier, but its stats are unknown: the table and the label read +10's. */}
+      {statsHeldAtKnownMax(state.full) && (
+        <Typography variant="caption" noWrap title={PLUS11_STATS_NOTE} data-testid={`${testId}-upgrade-stats-note`} sx={{ color: 'text.secondary', minWidth: 0 }}>
+          {PLUS11_STATS_NOTE}
+        </Typography>
+      )}
 
       {/* Only where a fraction can exist. An empty slot is not a disabled control: tier 0 and tier
           10 bank nothing at all, so there is no value to disable. */}

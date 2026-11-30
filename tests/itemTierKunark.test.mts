@@ -9,13 +9,32 @@ import { itemMaxTierNow, setEraClock, TEST_DAY } from '../src/shared/eraScope'
 import { delevel, statesAt } from '../src/shared/itemDelevel'
 import {
   ITEM_MERGE_MAX_TIER,
+  ITEM_STATS_KNOWN_MAX_TIER,
+  PLUS11_STATS_NOTE,
   RAID_ITEM_TIER_TEXT,
   expToNextTier,
   nextTierNeedsRaidItem,
+  parseStatsBlock,
+  statsHeldAtKnownMax,
   tierBonusPct,
   unlockedExaltationSlots
 } from '../src/shared/itemStats'
-import { itemUpgradeStateCount, normalizeUpgradeState, scalePrimary, scaleWeight, upgradeStateForTier } from '../src/shared/itemUpgrade'
+import {
+  effectiveLevel,
+  itemUpgradeStateCount,
+  normalizeUpgradeState,
+  percentLabel,
+  scaleFlat,
+  scalePrimary,
+  scaleRange,
+  scaleStatBlock,
+  scaleWeight,
+  statsState,
+  totalProgression,
+  upgradeStateForTier,
+  weaponAccuracy
+} from '../src/shared/itemUpgrade'
+import { scaleGearStats } from '../src/shared/planner/gearScale'
 import type { GearRow } from '../src/shared/planner/gear'
 import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
 import { KUNARK_LAUNCH, maxItemTier } from '../src/shared/planner/statCaps'
@@ -69,16 +88,38 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(RAID_ITEM_TIER_TEXT, 'needs the Kunark raid item', 'sources.md does not name the item')
 })
 
-test('stats at +11 follow the per-tier rules, and Weight stays non-negative', () => {
-  assert.equal(tierBonusPct(11), 100, 'the default clamp is the merge cap')
-  assert.equal(tierBonusPct(11, 11), 110)
+// Owner, 2026-11-29: "i have no idea what level 11 gear will be". An item may read +11 after launch, but
+// every stat figure is held at +10's until a real +11 item window is read: nothing is extrapolated.
+test('stats at +11 are held at +10 (not extrapolated); the tier itself stays +11', () => {
+  assert.equal(ITEM_STATS_KNOWN_MAX_TIER, 10)
+  assert.equal(tierBonusPct(10), 100)
+  assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent")
+  assert.equal(statsHeldAtKnownMax(10), false)
+  assert.equal(statsHeldAtKnownMax(11), true)
+  assert.equal(PLUS11_STATS_NOTE, '+11 stats unknown until Kunark; shown at +10')
   on(DEC_9, () => {
+    const s10 = { full: 10, fraction: 0 }
     const s11 = { full: 11, fraction: 0 }
-    assert.equal(scalePrimary(30, s11), Math.floor(30 + (30 * 11) / 10))
-    assert.equal(scalePrimary(5, s11), 16)
-    assert.equal(scaleWeight(4.0, s11), 0.1)
-    assert.ok(scaleWeight(0.2, s11) >= 0)
-    assert.match(delevel('AC: 63<br>', 11).block ?? '', /AC: 30/)
+    assert.deepEqual(normalizeUpgradeState(s11), s11, 'the state is still +11')
+    assert.deepEqual(statsState(s11), s10, 'the maths reads +10')
+    assert.equal(effectiveLevel(s11), 10)
+    assert.equal(totalProgression(s11), totalProgression(s10))
+    assert.equal(percentLabel(s11), '+100%')
+    assert.equal(scalePrimary(30, s11), scalePrimary(30, s10))
+    assert.equal(scalePrimary(30, s11), 60)
+    assert.equal(scalePrimary(5, s11), 15)
+    assert.equal(scaleFlat(3, s11), 13)
+    assert.equal(scaleRange(150, s11), 250)
+    assert.equal(weaponAccuracy(s11), weaponAccuracy(s10))
+    assert.equal(scaleWeight(4.0, s11), scaleWeight(4.0, s10), 'the Weight formula is not run past +10')
+    assert.equal(scaleWeight(4.0, s11), 0.4)
+    const block = parseStatsBlock('AC: 20 STR: +5 STA: +5<br>\nWT: 2.0')
+    assert.deepEqual(scaleStatBlock(block, s11), scaleStatBlock(block, s10), 'the item window at +11 reads +10')
+    assert.deepEqual(scaleGearStats({ AC: 30, STR: 5 }, s11, true), scaleGearStats({ AC: 30, STR: 5 }, s10, true), 'BiS and the gear table read +10')
+    assert.equal(scaleGearStats({ AC: 30, STR: 5 }, s11, true).SV_VOID, 10, 'the synthetic SV VOID is +10')
+    const back = delevel('AC: 60<br>', 11)
+    assert.match(back.block ?? '', /AC: 30/, "a +11 window is worked back with +10's rules")
+    assert.ok(back.notes.includes(PLUS11_STATS_NOTE))
   })
 })
 

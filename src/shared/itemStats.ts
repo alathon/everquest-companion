@@ -530,15 +530,32 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
 }
 
 /**
+ * The highest tier whose STATS are known: +10. From Kunark an item can be +11 (the tier, the slider, the
+ * meter and the +11 exaltation row all read 11), but no +11 item window has been read, so every stat
+ * figure (`+N% stats`, each stat's scaling, Weight, SV VOID, Accuracy, BiS scoring) is held at the +10
+ * values rather than extrapolated (owner, 2026-11-29: "i have no idea what level 11 gear will be").
+ * Raise it, and write the +11 rules into `itemUpgrade.ts`, once a +11 window is read (plan item 9).
+ */
+export const ITEM_STATS_KNOWN_MAX_TIER = 10
+
+/** What a +11 reading says beside its stat figure, which is the +10 one (`ITEM_STATS_KNOWN_MAX_TIER`). */
+export const PLUS11_STATS_NOTE = '+11 stats unknown until Kunark; shown at +10'
+
+/** Is this tier past the last one whose stats are known (so its stat figures are the +10 ones)? */
+export function statsHeldAtKnownMax(tier: number): boolean {
+  return tier > ITEM_STATS_KNOWN_MAX_TIER
+}
+
+/**
  * The window's HEADLINE LABEL at a tier ("+30% stats"): 10% per tier, and nothing more.
  *
  * It is NOT the arithmetic any individual stat goes through — that is `itemUpgrade.ts`,
  * the exact port of the wiki's own ItemLevelSlider calculator, where each stat class has
- * its own branch and rounding (JOS-281). Never multiply a stat by this number. `max`: the day's
- * cap (`eraScope.itemMaxTierNow()`, +11 from Kunark); the default is the merge cap, +10.
+ * its own branch and rounding (JOS-281). Never multiply a stat by this number. Held at +10's 100%
+ * past +10 (`ITEM_STATS_KNOWN_MAX_TIER`): +11 stats are not known yet.
  */
-export function tierBonusPct(tier: number, max: number = ITEM_MERGE_MAX_TIER): number {
-  return Math.max(0, Math.min(max, tier)) * 10
+export function tierBonusPct(tier: number): number {
+  return Math.max(0, Math.min(ITEM_STATS_KNOWN_MAX_TIER, tier)) * 10
 }
 
 export interface ExaltationSlotType {
