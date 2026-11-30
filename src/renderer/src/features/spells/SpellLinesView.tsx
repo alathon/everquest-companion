@@ -12,7 +12,7 @@
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { levelCapNow } from '@shared/eraScope'
@@ -25,6 +25,7 @@ import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import SavedSpellSets from './SavedSpellSets'
 import SuggestedSpellSet from './SuggestedSpellSet'
+import { bumpLinesClasses, setLinesTypedLevel, useLinesPicks } from './spellLinesPicks'
 
 /** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
 function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Element {
@@ -107,7 +108,13 @@ function LinesPane(): JSX.Element {
   const cap = levelCapNow()
   // The log's level when it has named one, else the cap - the Loadout tab's own fallback.
   const mine = Math.min(who?.level?.level ?? cap, cap)
-  const [typed, setTyped] = useState<number | null>(null)
+  // The typed level is shared with the Spell set overlay's feed (spellLinesPicks.ts), and so is a class change.
+  const { typed } = useLinesPicks()
+  const setTyped = setLinesTypedLevel
+  const classesKey = classes.join('/')
+  useEffect(() => {
+    bumpLinesClasses()
+  }, [classesKey])
   const level = typed ?? mine
   const [linesOnly, setLinesOnly] = useState(false)
   const ref = useMemo(

@@ -42,6 +42,9 @@ import { useExpansionPrefsFeed } from '../lib/useMetInLog'
 //                                       player picks, on one line (StatLineOverlay.tsx).
 //   'zoneLoot'                        → the Zone & loot overlay (owner, 2026-11-28): the zone's mobs
 //                                       in sections and their drops (ZoneLootOverlay.tsx).
+//   'spellSet'                        → the Spell set overlay (owner, 2026-11-29, beta): the Spells >
+//                                       Lines suggested set, written by the main window to the
+//                                       storage both windows share (shared/spellSetOverlay.ts)
 //   'swing'                           → the swing timer (owner, 2026-10-29): your observed weapon
 //                                       swing cadence and a bar to the next swing
 //   everything else                   → the damage meter (fight / zone selection lives inside)
@@ -65,6 +68,7 @@ const GapsOverlay = lazy(() => import('./GapsOverlay'))
 const SwingOverlay = lazy(() => import('./SwingOverlay'))
 const StatLineOverlay = lazy(() => import('./StatLineOverlay'))
 const ZoneLootOverlay = lazy(() => import('./ZoneLootOverlay'))
+const SpellSetOverlay = lazy(() => import('./SpellSetOverlay'))
 const BuffsOverlay = lazy(() => import('./BuffsOverlay'))
 const HealMeter = lazy(() => import('./HealMeter'))
 const OverlayMeter = lazy(() => import('./OverlayMeter'))
@@ -83,7 +87,8 @@ const SURFACES: Partial<Record<OverlayKind, React.ComponentType>> = {
   gaps: GapsOverlay,
   swing: SwingOverlay,
   statLine: StatLineOverlay,
-  zoneLoot: ZoneLootOverlay
+  zoneLoot: ZoneLootOverlay,
+  spellSet: SpellSetOverlay
 }
 
 function Surface(): React.JSX.Element {

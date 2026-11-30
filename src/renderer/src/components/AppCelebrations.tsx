@@ -27,7 +27,7 @@
 // `baselineRef`) and each resets that baseline on a character switch, because main rebuilt the
 // world. None of that moved in this ticket.
 
-import { useCallback, useState, type JSX } from 'react'
+import { Suspense, lazy, useCallback, useState, type JSX } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import { skyQuestPage } from '@shared/wiki'
 import CelebrationToasts from './CelebrationToasts'
@@ -158,6 +158,19 @@ function SkyOverlayFeedGate(): JSX.Element | null {
   return useOverlayOpen('skyQuests') ? <SkyOverlayFeed /> : null
 }
 
+const LazySpellSetOverlayPublisher = lazy(() => import('../features/spells/SpellSetOverlayPublisher'))
+
+/** The Spell set overlay's sets (owner, 2026-11-29, fork #13, beta), worked out as the Spells > Lines
+ *  tab works them, only while that overlay is open. */
+function SpellSetOverlayFeedGate(): JSX.Element | null {
+  if (!useOverlayOpen('spellSet')) return null
+  return (
+    <Suspense fallback={null}>
+      <LazySpellSetOverlayPublisher />
+    </Suspense>
+  )
+}
+
 /**
  * The celebration surface, mounted once by App and rendering only its own snackbars.
  *
@@ -197,6 +210,7 @@ export default function AppCelebrations(): JSX.Element {
       {/* The Map pins overlay's Achievements areas, only while that overlay is open. */}
       <UnreleasedSlayerOverlayFeed />
       <SkyOverlayFeedGate />
+      <SpellSetOverlayFeedGate />
       <UnreleasedGlobalPaste />
     </>
   )
