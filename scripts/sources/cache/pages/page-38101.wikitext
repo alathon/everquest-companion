@@ -2489,3 +2489,5 @@ Invoke_Death_Summon
 Cackling_Bones_Summon
 Malignant_Dead_Summon
 Invoke_Shadow_Summon
+Frenzied_Spirit
+Black_Tome_with_Silver_Runes

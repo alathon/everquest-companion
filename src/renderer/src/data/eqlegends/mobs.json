@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-29T09:27:29.454Z",
+  "scrapedAt": "2026-11-30T00:30:07.147Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -14291,7 +14291,10 @@
           "z": 17.6
         }
       ],
-      "image": "npc_a_faceless_throatcutter.png"
+      "image": "npc_a_faceless_throatcutter.png",
+      "commonDrops": [
+        "Ruby"
+      ]
     },
     {
       "page": "A fading erudite apparition",
@@ -47663,7 +47666,10 @@
       "factionAmounts": [
         "-2"
       ],
-      "image": "npc_a_rotting_servant.png"
+      "image": "npc_a_rotting_servant.png",
+      "commonDrops": [
+        "Ruby"
+      ]
     },
     {
       "page": "A Royal Fish",
@@ -60130,10 +60136,10 @@
         "Fine Steel Warhammer",
         "Steel Knuckles",
         "Fine Steel Long Sword",
-        "Fine Steel Morning Star"
+        "Fine Steel Morning Star",
+        "Amber"
       ],
-      "noImage": true,
-      "class": "Cleric"
+      "noImage": true
     },
     {
       "page": "A Teir`Dal priestess",
@@ -60226,9 +60232,10 @@
         "Fine Steel Spear",
         "Weighted Gloves",
         "Ringmail Cape",
-        "Ringmail Pants"
-      ],
-      "class": "Shadowknight"
+        "Ringmail Pants",
+        "Ringmail Boots",
+        "Steel Knuckles"
+      ]
     },
     {
       "page": "A temple guardian",
@@ -167492,7 +167499,8 @@
       ],
       "drops": [
         "Withered Leather Leggings",
-        "Withered Leather Cloak"
+        "Withered Leather Cloak",
+        "Dulled Silver Paineel Earring"
       ],
       "loc": [
         {
@@ -167510,8 +167518,7 @@
         }
       ],
       "image": "npc_initiate_sirlis.png",
-      "noImage": true,
-      "class": "Necromancer"
+      "noImage": true
     },
     {
       "page": "Initiate Umbra",
@@ -203574,7 +203581,8 @@
         }
       ],
       "image": "npc_name.png",
-      "noImage": true
+      "noImage": true,
+      "class": "Shaman"
     },
     {
       "page": "Moldering Ape",
@@ -267501,7 +267509,8 @@
           "pct": 50
         }
       ],
-      "image": "npc_ulrik_the_devout.png"
+      "image": "npc_ulrik_the_devout.png",
+      "class": "Shadow Knight"
     },
     {
       "page": "Ulth the Enraged",
