@@ -6,11 +6,13 @@
 // picker and pin, so the two tabs agree on what you play) and a level (your level from the log by
 // default), and every line shows its top rung, with the rung after it and when.
 //
+// A second pane lists the sets the game has saved (`SavedSpellSets.tsx`, read only).
+//
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Alert, Box, Chip, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { levelCapNow } from '@shared/eraScope'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
@@ -20,6 +22,7 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import LoadoutClasses, { useLoadoutClasses } from './LoadoutClasses'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
+import SavedSpellSets from './SavedSpellSets'
 
 /** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
 function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Element {
@@ -93,7 +96,8 @@ function LevelPicker({
   )
 }
 
-export default function SpellLinesView(): JSX.Element {
+/** The newest-in-each-line pane. */
+function LinesPane(): JSX.Element {
   const data = useLevelUnlocks()
   const picked = useLoadoutClasses()
   const classes = picked.combo.resolved
@@ -109,9 +113,9 @@ export default function SpellLinesView(): JSX.Element {
     [data.spells, classes, level, cap, linesOnly]
   )
   return (
-    <Stack sx={{ maxWidth: 900, pb: 4 }} data-testid="spell-lines-view">
+    <Stack data-testid="spell-lines-pane">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-        <Typography variant="h6">Spell lines</Typography>
+        <Typography variant="h6">Newest in each line</Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {String(ref.count)} spells at level {String(level)}
         </Typography>
@@ -156,6 +160,34 @@ export default function SpellLinesView(): JSX.Element {
           </Box>
         ))
       )}
+    </Stack>
+  )
+}
+
+/**
+ * Two panes: the reference, and the sets the game has saved (read only). MUI `Tabs` directly, as
+ * the Loadout tab does: these are one view's own state, not app views.
+ */
+export default function SpellLinesView(): JSX.Element {
+  const [pane, setPane] = useState<'lines' | 'sets'>('lines')
+  return (
+    <Stack sx={{ maxWidth: 900, pb: 4 }} data-testid="spell-lines-view">
+      <Tabs
+        value={pane}
+        onChange={(_e, v: 'lines' | 'sets') => setPane(v)}
+        data-testid="spell-lines-panes"
+        sx={{
+          minHeight: 36,
+          mb: 1.5,
+          borderBottom: 1,
+          borderColor: 'divider',
+          '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' }
+        }}
+      >
+        <Tab value="lines" label="Newest in each line" data-testid="spell-lines-pane-lines" />
+        <Tab value="sets" label="Saved spell sets" data-testid="spell-lines-pane-sets" />
+      </Tabs>
+      {pane === 'lines' ? <LinesPane /> : <SavedSpellSets />}
     </Stack>
   )
 }

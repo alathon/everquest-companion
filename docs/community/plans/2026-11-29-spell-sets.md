@@ -63,10 +63,15 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     outgrown is hidden for all (a reincarnated character is one bar). Out-of-era successors hide
     nothing. A chip hides one-off spells. `src/shared/spellLineRef.ts`, tests in
     `tests/spellLineRef.test.mts`.
-  - Next: list a character's saved sets from `[SpellLoadouts]` (pure parser in `src/shared`, an
-    IPC in main beside the macro file reader), names turned from ids with the player's
-    `spells_us.txt`; spot duplicates (same gems) and near duplicates (one or two gems apart);
-    copy a file's sets to an app backup and show a set as text.
+  - Built 2026-11-29: the Lines tab's second pane, **Saved spell sets**. Every character file's
+    `[SpellLoadouts]` read fresh (`src/main/ipc/spellSetFiles.ts`, channel `spells:setFiles`,
+    the macro editor's file picker), ids named from the player's `spells_us.txt`, the player's own
+    character first, a file picker, "Copy as text", and the pairs of sets that hold the same
+    spells (gem order ignored) or are one or two spells apart (`similarSets`; sets under three
+    spells skipped). Parser and rules: `src/shared/spellSetsFile.ts`, tests
+    `tests/spellSetsFile.test.mts` on a fixture written from the format above. On the owner's
+    Drywrought file it finds "WSHDSHM: buff" and "WSHDSHM: Combat" identical.
+  - Next: an app-side backup of a file's sets (dated copy in userData, never the game folder).
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
@@ -92,4 +97,5 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 ## Status
 
-- 2026-11-29: measured; P0 Lines tab built on branch `spell-lines-ref`.
+- 2026-11-29: measured; P0 Lines tab and the Saved spell sets pane built on branch
+  `spell-lines-ref`, not yet seen on screen.
