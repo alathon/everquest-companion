@@ -1,0 +1,187 @@
+// spellLineRef.ts - THE NEWEST SPELL OF EVERY LINE YOU CAN MEMORIZE AT A LEVEL (fork #13).
+//
+// A player's ask (fork issue #13, 2026-11-29): "with reincarnation, it's time consuming finding
+// the most recent buffs, damage spells, etc. ... just a reference with the spell lines showing the
+// most recent spells you can memorize". Requirements: docs/community/requirements/spell-sets.md.
+// Plan: docs/community/plans/2026-11-29-spell-sets.md.
+//
+// NOTHING NEW IS DECIDED HERE. The Loadout tab's Utility pane (`spellUtilitySet.ts`) already finds
+// "the top castable rung of every line" off the shipped ladders (`UnlockSpell.replaces` and
+// `UnlockSpell.line`, from `spellLines.json`), and this file asks it the same question over EVERY
+// category instead of the four the cast sets leave over. Its rule, reused through its exports:
+//
+//   CASTABLE  - a class you play gains it at or under the level asked, and it is in era.
+//   TOP RUNG  - no castable rung of the same line replaces it.
+//
+// TWO DIFFERENCES, both because this is one character's reference rather than a pane:
+//
+//   * CLASSES MERGE. A spell some class you play has outgrown is hidden even when it is another
+//     class's top rung: a cleric / shaman who casts Superior Healing has no use for the shaman's
+//     Greater Healing, and a reincarnated character is one person with one spell bar.
+//   * EACH ROW SAYS WHAT COMES NEXT: the nearest castable-later rung that replaces it, with the
+//     level, so a character climbing back up after a reincarnation sees the next stop.
+//
+// A successor that is out of era supersedes nothing (the Spellbook's own rule, `spellbook.ts`
+// supersededNames): out-of-era rows are dropped before the ladder is read.
+//
+// Pure: no React, no Electron. Tests: tests/spellLineRef.test.mts.
+
+import type { ClassAbbr } from './classCombo'
+import type { UnlockSpell } from './levelUnlocks'
+import type { UpgradeCategory } from './spellUpgrade'
+import { foldSpellsByName } from './spellFold'
+import { castableVia, supersededKeys } from './spellUtilitySet'
+
+/** The job a heading names. Several classifier categories share one (nuke + dot are Damage). */
+export type LineRole = 'buff' | 'heal' | 'damage' | 'debuff' | 'cc' | 'pet' | 'other'
+
+/** Headings in draw order, and which of the classifier's categories each one holds. */
+export const LINE_ROLES: readonly { role: LineRole; label: string; categories: readonly UpgradeCategory[] }[] = [
+  { role: 'buff', label: 'Buffs', categories: ['buff'] },
+  { role: 'heal', label: 'Heals', categories: ['heal', 'hot'] },
+  { role: 'damage', label: 'Damage', categories: ['nuke', 'dot'] },
+  { role: 'debuff', label: 'Debuffs', categories: ['debuff'] },
+  { role: 'cc', label: 'Crowd control', categories: ['cc'] },
+  { role: 'pet', label: 'Pets', categories: ['pet'] },
+  { role: 'other', label: 'Other', categories: ['other'] }
+]
+
+/** The rung after this one: who gets it and when. */
+export interface LineRefNext {
+  name: string
+  level: number
+  cls: ClassAbbr
+}
+
+/** One row: the newest castable spell of its line. */
+export interface LineRefPick {
+  name: string
+  iconId?: number
+  /** The shipped ladder's name for the line. Absent for a spell no ladder places (a one-off). */
+  line?: string
+  category: UpgradeCategory
+  /** The lowest level a class you play gains it at. */
+  gainedAt: number
+  /** Your classes that can cast it at this level, in your order. */
+  classes: ClassAbbr[]
+  /** The nearest later rung that replaces it, when one is in era and under the level cap. */
+  next?: LineRefNext
+}
+
+export interface LineRefGroup {
+  role: LineRole
+  label: string
+  picks: LineRefPick[]
+}
+
+export interface LineRef {
+  groups: LineRefGroup[]
+  /** Every pick across the groups. */
+  count: number
+  /** How many of your classes the picks come from; one means a class chip would say nothing. */
+  casters: number
+}
+
+export interface LineRefQuery {
+  /** Keep only spells a shipped ladder places, dropping one-offs. Default false: show everything. */
+  linesOnly?: boolean
+  /** A `next` rung above this level is not offered (the server's cap, `levelCapNow()`). */
+  cap?: number
+}
+
+/** Is any `name|cls` key for one of your classes in the superseded set? (classes merge) */
+function outgrown(s: UnlockSpell, classes: readonly ClassAbbr[], superseded: ReadonlySet<string>): boolean {
+  return classes.some((c) => superseded.has(`${s.name}|${c}`))
+}
+
+/**
+ * name -> the spells that replace it, per class: the ladder read forward. Built once per call; the
+ * catalog states each edge on the LATER rung (`replaces`), and a row's `next` is the earlier side.
+ */
+function successors(spells: readonly UnlockSpell[]): Map<string, { spell: UnlockSpell; cls: ClassAbbr }[]> {
+  const out = new Map<string, { spell: UnlockSpell; cls: ClassAbbr }[]>()
+  for (const s of spells) {
+    for (const r of s.replaces ?? []) {
+      const list = out.get(r.name) ?? []
+      list.push({ spell: s, cls: r.cls })
+      out.set(r.name, list)
+    }
+  }
+  return out
+}
+
+/** What one call reads every row against: built once, passed whole. */
+interface RefContext {
+  classes: readonly ClassAbbr[]
+  level: number
+  cap: number
+  superseded: ReadonlySet<string>
+  forward: ReadonlyMap<string, { spell: UnlockSpell; cls: ClassAbbr }[]>
+}
+
+/** The nearest rung above `level` that replaces this one for a class you play, at or under `cap`. */
+function nextRung(name: string, ctx: RefContext): LineRefNext | undefined {
+  let best: LineRefNext | undefined
+  for (const { spell, cls } of ctx.forward.get(name) ?? []) {
+    if (!ctx.classes.includes(cls)) continue
+    for (const p of spell.at) {
+      if (p.cls !== cls || p.level <= ctx.level || p.level > ctx.cap) continue
+      if (best === undefined || p.level < best.level || (p.level === best.level && spell.name < best.name)) {
+        best = { name: spell.name, level: p.level, cls }
+      }
+    }
+  }
+  return best
+}
+
+/** The row for one spell, or null when no class you play can cast it or one has outgrown it. */
+function pickOf(s: UnlockSpell, ctx: RefContext): LineRefPick | null {
+  const mine = ctx.classes.filter((c) => castableVia(s, c, ctx.level))
+  if (mine.length === 0 || outgrown(s, ctx.classes, ctx.superseded)) return null
+  const levels = s.at.filter((p) => mine.includes(p.cls)).map((p) => p.level)
+  const next = nextRung(s.name, ctx)
+  return {
+    name: s.name,
+    ...(s.iconId === undefined ? {} : { iconId: s.iconId }),
+    ...(s.line === undefined ? {} : { line: s.line }),
+    category: s.upgradeCategory ?? 'other',
+    gainedAt: Math.min(...levels),
+    classes: mine,
+    ...(next === undefined ? {} : { next })
+  }
+}
+
+/**
+ * The newest spell of every line the classes can cast at `level`, merged across the classes and
+ * grouped by job. Rows in a group arrive newest first, then by name, so one corpus always draws
+ * the same list.
+ */
+export function spellLineReference(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  query: LineRefQuery = {}
+): LineRef {
+  if (classes.length === 0) return { groups: [], count: 0, casters: 0 }
+  const inEra = foldSpellsByName(spells).filter((s) => s.outOfEra !== true)
+  const ctx: RefContext = {
+    classes,
+    level,
+    cap: query.cap ?? Number.POSITIVE_INFINITY,
+    superseded: supersededKeys(inEra, classes, level),
+    forward: successors(inEra)
+  }
+  const picks: LineRefPick[] = []
+  for (const s of inEra) {
+    if (query.linesOnly === true && s.line === undefined) continue
+    const pick = pickOf(s, ctx)
+    if (pick !== null) picks.push(pick)
+  }
+  picks.sort((a, b) => b.gainedAt - a.gainedAt || a.name.localeCompare(b.name))
+  const groups: LineRefGroup[] = []
+  for (const r of LINE_ROLES) {
+    const inRole = picks.filter((p) => r.categories.includes(p.category))
+    if (inRole.length > 0) groups.push({ role: r.role, label: r.label, picks: inRole })
+  }
+  return { groups, count: picks.length, casters: new Set(picks.flatMap((p) => p.classes)).size }
+}

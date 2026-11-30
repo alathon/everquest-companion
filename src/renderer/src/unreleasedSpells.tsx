@@ -1,4 +1,4 @@
-// unreleasedSpells — the Spells area's three views, lazily loaded. (The file name is from the
+// unreleasedSpells — the Spells area's views, lazily loaded. (The file name is from the
 // retired review gate; every build draws the area.)
 //
 // ONE COMPONENT FOR THREE VIEWS, deliberately. App.tsx sits at this tree's 400-code-line factoring
@@ -17,6 +17,7 @@ import SpellTableNoticeFrame from './features/spells/SpellTableNotice'
 const LazySpellbook = lazy(() => import('./features/spells/SpellbookView'))
 const LazyUpgrades = lazy(() => import('./features/spells/SpellUpgradesView'))
 const LazyLoadout = lazy(() => import('./features/spells/SpellLoadoutView'))
+const LazyLines = lazy(() => import('./features/spells/SpellLinesView'))
 
 /**
  * Whichever Spells-area view is on screen, or nothing at all on any other view.
@@ -39,7 +40,9 @@ export default function UnreleasedSpellsView({
         ? LazyUpgrades
         : view === 'spellLoadout'
           ? LazyLoadout
-          : null
+          : view === 'spellLines'
+            ? LazyLines
+            : null
   if (!Lazy) return null
   return (
     <SpellTableNoticeFrame>
