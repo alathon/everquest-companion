@@ -5,7 +5,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ago, errorWords, keptReason, progressView, sendBar, setupStage, shortTimeLeft, timeLeft, titleChipView } from '../src/renderer/src/features/preferences/dropObsView'
+import { ago, errorWords, keptLabel, keptReason, progressView, sendBar, setupStage, shortTimeLeft, timeLeft, titleChipView } from '../src/renderer/src/features/preferences/dropObsView'
 import type { DropObsStatus } from '../src/shared/dropObs'
 
 const NOW = Date.UTC(2026, 10, 24, 15, 0, 0)
@@ -18,8 +18,10 @@ function st(over: Partial<DropObsStatus> = {}): DropObsStatus {
     hasPassword: true,
     encryptionAvailable: true,
     ready: 0,
+    readyKills: 0,
     inFlight: 0,
     delivered: 0,
+    deliveredKills: 0,
     kept: 0,
     lastError: null,
     stopped: null,
@@ -43,7 +45,7 @@ test('setup stage: nothing saved, saved but never signed in, signed in', () => {
 test('off: the count that turning it on would send, never a wiki code', () => {
   assert.deepEqual(progressView(st({ ready: 1234 }), NOW), { tone: 'info', headline: '1,234 loot reports from your log are ready to send.', detail: 'Choose how to send them above.' })
   assert.equal(progressView(st({ ready: 1 }), NOW).headline, '1 loot report from your log is ready to send.')
-  assert.equal(progressView(st({ ready: 0 }), NOW).headline, 'No loot reports waiting.')
+  assert.equal(progressView(st({ ready: 0 }), NOW).headline, 'No loot or kill reports waiting.')
   assert.equal(progressView(st({ ready: null }), NOW).headline, 'Waiting for your log to load.')
 })
 
@@ -171,11 +173,32 @@ test('only when I press Send: between runs it says what Send now would send, and
   const idle = progressView(st({ mode: 'manual', ready: 40, delivered: 0 }), NOW)
   assert.deepEqual(idle, { tone: 'info', headline: '40 loot reports from your log are ready to send.', detail: 'Press Send now to send them, newest first.' })
   const done = progressView(st({ mode: 'manual', ready: 0, delivered: 12, lastSuccessAt: NOW - 120_000 }), NOW)
-  assert.equal(done.headline, 'All sent. New loot waits here until you press Send now.')
+  assert.equal(done.headline, 'All sent. New loot and kills wait here until you press Send now.')
   assert.equal(done.detail, '12 reports sent so far · last sent 2 minutes ago')
 })
 
 test('only when I press Send: a run in progress reads like sending, and ends on the manual wording', () => {
   assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 150 }), NOW).headline, 'Sending… 150 to go.')
-  assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 0 }), NOW).headline, 'All sent. New loot waits here until you press Send now.')
+  assert.equal(progressView(st({ mode: 'manual', sendingNow: true, ready: 0 }), NOW).headline, 'All sent. New loot and kills wait here until you press Send now.')
+})
+
+// ---- 2026-11-29: kills are sent too; the counts say how many of each ----
+
+test('with kills waiting, the count says loot and kills apart; with none it stays loot reports', () => {
+  assert.equal(progressView(st({ ready: 1234, readyKills: 234 }), NOW).headline, '1,234 reports from your log are ready to send: 1,000 loot, 234 kills.')
+  assert.equal(progressView(st({ ready: 2, readyKills: 1 }), NOW).headline, '2 reports from your log are ready to send: 1 loot, 1 kill.')
+  assert.equal(progressView(st({ ready: 5, readyKills: 0 }), NOW).headline, '5 loot reports from your log are ready to send.')
+  assert.equal(progressView(st({ mode: 'manual', ready: 10, readyKills: 4 }), NOW).headline, '10 reports from your log are ready to send: 6 loot, 4 kills.')
+})
+
+test('what went says loot and kills apart once a kill has gone', () => {
+  const v = progressView(st({ mode: 'background', ready: 0, delivered: 340, deliveredKills: 40, lastSuccessAt: NOW - 10_000 }), NOW)
+  assert.equal(v.headline, 'All caught up. New loot and kills are sent within a minute or so.')
+  assert.match(v.detail ?? '', /^340 reports sent so far \(300 loot, 40 kills\)/)
+  assert.match(progressView(st({ mode: 'background', ready: 0, delivered: 340, lastSuccessAt: NOW - 10_000 }), NOW).detail ?? '', /^340 reports sent so far · /)
+})
+
+test('a refused report is named as loot off a corpse or as a kill', () => {
+  assert.equal(keptLabel({ item: 'Bone Chips', npc: 'a rat' }), 'Bone Chips from a rat')
+  assert.equal(keptLabel({ item: '', npc: 'a gnoll', kill: true }), 'Kill of a gnoll')
 })

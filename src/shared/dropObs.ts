@@ -16,11 +16,15 @@ export interface DropObsStatus {
   hasPassword: boolean
   /** False when this machine cannot encrypt a saved password; saving is refused then. */
   encryptionAvailable: boolean
-  /** Loot the wiki has not been sent yet; null when the loot cannot be read right now. */
+  /** Reports (loot and kills) the wiki has not been sent yet; null when the log cannot be read right now. */
   ready: number | null
+  /** How many of `ready` are kills (the rest is loot); null with `ready`. */
+  readyKills: number | null
   /** Events in the batch waiting for a definite answer. */
   inFlight: number
   delivered: number
+  /** How many of `delivered` are kills. */
+  deliveredKills: number
   /** Events the wiki refused or found in conflict, kept here for review. */
   kept: number
   lastError: string | null
@@ -40,9 +44,12 @@ export interface DropObsStatus {
 }
 
 export interface DropObsKeptItem {
+  /** '' for a kill. */
   item: string
   npc: string
-  /** UTC ISO time the loot was taken. */
+  /** A kill report; absent for loot. */
+  kill?: true
+  /** UTC ISO time the loot was taken or the kill made. */
   observedAt: string
   /** `conflict`, or the wiki's rejection code. */
   code: string

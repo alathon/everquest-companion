@@ -263,3 +263,42 @@ test('THE STATE FILE round-trips, leaves no temp file, and a torn or foreign fil
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// ---- 2026-11-29: kills, titles and the catalog version on events not yet sent, never on sent ones ----
+
+test('A FIELD ADDED LATER NEVER REACHES A SENT ID: the batch in flight goes as saved, a delivered ID is never rebuilt and resent', async () => {
+  handler = (p, n) => (p.operation === 'submit' && n === 1 ? 'network' : undefined)
+  const { deps, state } = setup(events(3))
+  assert.equal(await drainOnce(deps), 'retry')
+  const titled = { ...ctx, titles: { zone: () => 'Befallen', npc: () => 'A Rat', item: () => undefined }, catalogVersion: 'everquest-companion-wiki/2026-11-30T00:30:07.147Z' }
+  const rebuilt = obsEvents(rows(3), titled)
+  assert.deepEqual(rebuilt.map((e) => e.id), events(3).map((e) => e.id), 'the same IDs with the new fields')
+  ;(deps as unknown as { setEvents: (e: ObsEvent[]) => void }).setEvents(rebuilt)
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  const [a, b] = submits()
+  assert.equal(a.params.batch, b.params.batch, 'the retry is the saved batch, without the new fields')
+  assert.ok(!b.params.batch.includes('zoneTitle'))
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'idle', 'delivered IDs are not sent again with their new payload')
+  assert.equal(submits().length, 2)
+})
+
+test('KILLS go in the same batches; a refused kill is kept as a kill', async () => {
+  const kills = obsEvents([], ctx, [{ ts: T0 - 30_000, npc: 'a gnoll', zone: 'Blackburrow' }, { ts: T0 - 90_000, npc: 'a rat', zone: 'Befallen' }])
+  const ev = [...kills, ...events(1)].sort((x, y) => (x.observedAt < y.observedAt ? 1 : -1))
+  handler = (p) => {
+    if (p.operation !== 'submit') return undefined
+    const batch = JSON.parse(p.batch) as { batchId: string; events: { id: string; kind: string }[] }
+    const refused = batch.events.find((e) => e.kind === 'kill')?.id ?? ''
+    return { body: { eozobservations: { schemaVersion: 1, batchId: batch.batchId, account: ACCOUNT, accepted: batch.events.map((e) => e.id).filter((id) => id !== refused), duplicates: [], conflicts: [], rejected: [{ id: refused, code: 'eoz-unknown-npc' }] } } }
+  }
+  const { deps, state } = setup(ev)
+  assert.equal(await drainOnce(deps), 'sent')
+  const sent = JSON.parse(submits()[0].params.batch) as { events: { kind: string }[] }
+  assert.deepEqual(sent.events.map((e) => e.kind), ['kill', 'loot', 'kill'], 'newest first, loot and kills together')
+  assert.equal(state.delivered.length, 2)
+  const kept = Object.values(state.kept)
+  assert.equal(kept.length, 1)
+  assert.deepEqual({ ...kept[0] }, { code: 'eoz-unknown-npc', observedAt: kills[0].observedAt, npc: 'a gnoll', item: '', kill: true })
+})
