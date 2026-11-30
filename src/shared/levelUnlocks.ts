@@ -217,6 +217,9 @@ export interface UnlockSpell {
    * answering a different one.
    */
   outOfEra?: boolean
+  /** The page's era banner token (`Kunark`), absent when it states none: what lets the renderer lift
+   *  `outOfEra` at today's era (`shared/spellEra.ts`; the mark is the build era's, 2026-11-29). */
+  eraTag?: string
 }
 
 /** One skill / discipline / innate / AA rank, as classes.json states it for ONE class. */

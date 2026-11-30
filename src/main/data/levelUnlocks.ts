@@ -444,6 +444,19 @@ function writeLineage(spell: UnlockSpell, at: readonly { cls: ClassAbbr; level: 
   if (line !== undefined) spell.line = line
 }
 
+/**
+ * The row's era fields. `outOfEra` is `true` or absent, never `false` — the field's own law
+ * (`SpellEntry.outOfEra`), carried across the wire unchanged. It is the BUILD era's mark, so the
+ * banner rides along and the renderer lifts the mark at today's era (`shared/spellEra.ts
+ * liftedUnlocks`, 2026-11-29).
+ */
+function eraFields(s: SpellRow): Pick<UnlockSpell, 'outOfEra' | 'eraTag'> {
+  return {
+    ...(s.outOfEra === true ? { outOfEra: true } : {}),
+    ...(s.eraTag !== undefined && s.eraTag !== '' ? { eraTag: s.eraTag } : {})
+  }
+}
+
 function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
   const file = spellsJson as SpellDbFile
   const out: NamedRow[] = []
@@ -460,10 +473,7 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
   for (const s of effective.filter((row) => !fired.has(row.name))) {
     const at = parseSpellClasses(s.classes)
     if (at.length === 0) continue
-    const spell: UnlockSpell = { name: s.name, at }
-    // `true` or absent, never `false` — the field's own law (`SpellEntry.outOfEra`), carried across
-    // the wire unchanged so the renderer has nothing to decide.
-    if (s.outOfEra === true) spell.outOfEra = true
+    const spell: UnlockSpell = { name: s.name, at, ...eraFields(s) }
     if (typeof s.castTimeMs === 'number') spell.castTimeMs = s.castTimeMs
     // `mana` is written by `writeFigures`, which is the only place holding the client row it may
     // have to fall back to (JOS-451) — one resolution, so the row's column and its `dmg/mana` can

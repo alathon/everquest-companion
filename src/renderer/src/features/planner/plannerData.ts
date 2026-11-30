@@ -35,7 +35,9 @@ import { benefitsClasses, unusableReasons, type UnusableReason } from '../../../
 import { classesMismatch } from './plannerClasses'
 import { defaultAxis, isAxisFor, type GroupAxis } from './plannerGroups'
 import { sourcesFor } from './sourceIndex'
-import { currentEraLabel as sharedCurrentEraLabel } from '../../../../shared/eraScope'
+import { currentEraLabel as sharedCurrentEraLabel, scopeGeneration } from '../../../../shared/eraScope'
+import { versionedMemo } from '../../../../shared/versionedMemo'
+import { useMetVersion } from '../../lib/useMetInLog'
 
 /** A donor row with its search haystack precomputed. `searchKey` is never displayed. */
 export interface DonorRow extends PlannerDonor {
@@ -115,20 +117,14 @@ function toRow(d: PlannerDonor): DonorRow {
 }
 
 let CACHE: DonorRow[] | null = null
-let INFLIGHT: Promise<DonorRow[]> | null = null
+/** One fetch per window and era scope: compiled-in bytes, but each row's layer-3 era evidence follows
+ *  Preferences > Expansions and the release dates (`main/planner/indexCurrent.ts`, 2026-11-29). */
+const DONORS = versionedMemo<Promise<DonorRow[]>>(scopeGeneration)
 
-/** One fetch per window — the corpus is compiled-in bytes, so a second call cannot differ. */
 async function fetchDonors(): Promise<DonorRow[]> {
-  try {
-    const rows = await window.eq.plannerDonors()
-    CACHE = rows.map(toRow)
-    return CACHE
-  } catch (err) {
-    // A failed read is not the answer for the window: kept in flight, every later mount awaited
-    // the same rejection and the planner stayed empty all session. The next mount asks again.
-    INFLIGHT = null
-    throw err
-  }
+  const rows = await window.eq.plannerDonors()
+  CACHE = rows.map(toRow)
+  return CACHE
 }
 
 export interface DonorsState {
@@ -140,23 +136,25 @@ export interface DonorsState {
 export function useDonors(): DonorsState {
   const [donors, setDonors] = useState<DonorRow[]>(() => CACHE ?? [])
   const [ready, setReady] = useState(CACHE !== null)
+  // Re-renders when the era scope moves; `DONORS` refetches only then (not on log evidence).
+  const met = useMetVersion()
 
   useEffect(() => {
-    if (CACHE !== null) return
     let alive = true
-    INFLIGHT ??= fetchDonors()
-    void INFLIGHT.then((rows) => {
+    const asked = DONORS.get(fetchDonors)
+    void asked.then((rows) => {
       if (!alive) return
       setDonors(rows)
       setReady(true)
     }).catch(() => {
-      /* main never rejects; an empty corpus renders the honest empty state */
+      // A failed read is not the answer for the window: the next mount asks again.
+      DONORS.forget(asked)
       if (alive) setReady(true)
     })
     return () => {
       alive = false
     }
-  }, [])
+  }, [met])
 
   return { donors, ready }
 }
@@ -298,7 +296,8 @@ function eraCacheKey(subject: EraSubject): string {
     // on (JOS-377), and the same item key reaches this cache from the planner carrying none, so a
     // count would let a zone-less subject read a zone-backed answer straight off the cache.
     (subject.zones ?? []).join(','),
-    derived === undefined ? '' : `${derived.basis}:${derived.target}`
+    // The verdict too: a refetched row (a new era scope) can turn the same edge from out to in.
+    derived === undefined ? '' : `${derived.basis}:${derived.verdict}:${derived.target}`
   ].join('\u0000')
 }
 

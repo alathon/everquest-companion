@@ -36,11 +36,17 @@
 //
 // A SECOND WITNESS, THE ROW'S OWN BANNER. A spell record may carry its page's era banner token
 // (`eraTag`, e.g. `Kunark`). When `shared/planner/era.ts eraBadgeOverrides` calls that banner out at
-// `currentEra()` the row is marked too — the one era rule, not a second one. It catches the pages
+// `DATA_BUILD_ERA` the row is marked too — the one era rule, not a second one. It catches the pages
 // whose banner says `{{Kunark Era}}` while the sidecar's row says in era (Speed of the Shissar and
 // four others). A record with no `eraTag` is judged by the sidecar alone, exactly as before.
+//
+// A BUILD-ERA MARK, LIFTED AT USE (2026-11-29). The banner is read at the fixed `DATA_BUILD_ERA`
+// (classic), never `currentEra()`, so this cached mark cannot go stale when Preferences > Expansions
+// or the Dec 8 midnight flip moves the era. Every surface reads `shared/spellEra.ts spellOutOfEra`,
+// which lifts a mark whose banner names an expansion that has since opened (the `mobOutOfEra`
+// pattern). The engine embeds `spells.json` itself and reads none of this.
 
-import { currentEra, eraBadgeOverrides } from '../../shared/planner/era'
+import { DATA_BUILD_ERA, eraBadgeOverrides } from '../../shared/planner/era'
 import { pageEraKey } from '../pageEraDb'
 import type { PageEraFile } from '../pageEraDb'
 import type { SpellEntry } from '../../shared/types'
@@ -62,11 +68,11 @@ function spellVerdicts(file: PageEraFile): Record<string, boolean> {
 }
 
 /**
- * Does the row's OWN page banner put it out of era? Read structurally: `eraTag` is optional, and a
- * catalog from a scrape that never recorded it answers `false` for every row.
+ * Does the row's OWN page banner put it out of era at the build era? Read structurally: `eraTag` is
+ * optional, and a catalog from a scrape that never recorded it answers `false` for every row.
  */
 export function spellBannerOutOfEra(spell: SpellEntry & { readonly eraTag?: string }): boolean {
-  return eraBadgeOverrides(spell.eraTag, currentEra())
+  return eraBadgeOverrides(spell.eraTag, DATA_BUILD_ERA)
 }
 
 /**

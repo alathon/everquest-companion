@@ -24,8 +24,12 @@ where one exists.
   sets prefs restores `setExpansionPrefs({ excluded: [] })`. e2e and the app read the real clock.
 - A wiki page the app writes is bannered with the page's own era (`era.ts pageEra(zones)`, the zone
   TABLE's earliest era, never the log), not the player's.
-- Main's boot-time joins (spell marks, gear index layer 3) pick up a scope change on the next start
-  (plan item 7, Left, says what a live rebuild needs). Overlay windows follow the prefs
+- Main's era joins follow a live scope change (2026-11-29). A spell's `outOfEra` is a BUILD-ERA mark
+  (banner at `DATA_BUILD_ERA`): read it through `shared/spellEra.ts spellOutOfEra` (or the lifted
+  unlock dataset), never raw, or Kunark spells stay out after Dec 8. Layer 3 and every index over it
+  key on `eraVersion()` (`shared/versionedMemo.ts`); a renderer fetch of one keys on
+  `scopeGeneration()` and re-asks on `useMetVersion`. A cache keyed by an edge must hold its
+  verdict (`donorEra`). Overlay windows follow the prefs
   (`useExpansionPrefsFeed(window.eqOverlay)` in `overlay/main.tsx`).
 - Prefs are `{ ticked, decided }` (2026-11-28, third pass). A dated release nobody decided follows
   its date (unticked before, ticked from the day); `autoTickReleased` writes the one automatic tick

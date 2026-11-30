@@ -36,6 +36,7 @@ import type { ClassAbbr } from '../../shared/classCombo'
 import { CLASS_ABBRS } from '../../shared/classCombo'
 import type { SpellLinePath, SpellLineStep } from '../../shared/spellDetail'
 import type { SpellEntry } from '../../shared/types'
+import { spellOutOfEra } from '../../shared/spellEra'
 import { parseSpellClassLevels, spellLineKey } from '../../shared/spellLines'
 import { lineContaining, replacedBy, type Placement } from './spellLineLookup'
 import type { SpellDb } from './spellDb'
@@ -170,7 +171,7 @@ export function buildSpellLinePath(
       queried: sameName(m.name, name),
       yoursAt: comboLevelFor(row, combo),
       // The rung's own era verdict, read off its DB row (`spellEra.ts`); absent when it has none.
-      ...(row?.outOfEra === true ? { outOfEra: true as const } : {})
+      ...(row !== undefined && spellOutOfEra(row) ? { outOfEra: true as const } : {})
     }
   })
   return {

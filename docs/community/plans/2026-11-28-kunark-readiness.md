@@ -148,20 +148,32 @@ the same until launch and changes over by itself.
        `kunark`/`chardok` out; that does not hide Kunark pages after the flip (`eraBadgeOverrides`
        lets a token whose named era is in play through), but mirror the wiki when it moves them.
        Both need the post-launch delta.
-     - Main's boot-time joins (`main/data/spellEra.ts` spell marks, `main/planner/eraDerive.ts` gear
-       index layer 3) read `currentEra()` when built: a tick/untick or the midnight flip reaches them
-       on the next app start. NOT done on `expansions-era-2` (too large for the slice). It needs:
-       (1) spells: the join runs inside the cached spell DB load (`spellDb.ts` ~l.957 and
-       `levelUnlocks.ts` ~l.454, the same catalog the engine sidecar is written from), so either
-       re-run the load on a scope change (and re-push every renderer cache of the catalog), or split
-       the mark into a build-era mark plus a runtime lift read by the renderer's spell surfaces (the
-       `mobOutOfEra` pattern; the sidecar's wiki verdict cannot be lifted without the banner);
-       (2) gear: `gearIndex.ts`/`effectIndex.ts` cache layer 3 and ship it to the renderer, so they
-       need an invalidate on `eraVersion()` and a push so the Gear/Exaltations tabs refetch. Only
-       layer 3's `quest` edge reads the era (`eraDerive.ts unopened`).
+     - DONE on branch `era-live-joins` (2026-11-29), not seen on screen: main's boot-time joins
+       follow a live scope change (a tick/untick, the midnight flip), no restart.
+       (1) Spells, the second option: `main/data/spellEra.ts` marks at the fixed `DATA_BUILD_ERA`
+       (classic), so the cached spell DB and unlock dataset never go stale; `shared/spellEra.ts
+       spellOutOfEra` lifts a mark whose banner overruled at the build era and no longer does at
+       `currentEra()`. The unlock dataset carries `eraTag`; the renderer's one pull lifts it
+       (`useLevelUnlocks` -> `liftedUnlocks`, re-read on `useMetVersion`), so Leveling, Best spells,
+       Spellbook, Loadout, Upgrades and the ding toast follow; the spell card and line path lift in
+       main per hover. This also fixes Dec 8 itself: the wiki sidecar marks the Kunark spells at any
+       era, so a restart alone kept them out; 200 of 338 marks lift at Kunark (Velious 134 and 4
+       with no banner stay). The engine embeds `spells.json` itself and never read these marks: left
+       alone.
+       (2) Gear: layer 3, the donor index and the spell-item index (`indexCurrent.ts`), the Gear
+       index (`ipc/planner.ts`) and the Tradeskills book (`ipc/tradeskills.ts`) are kept per
+       `eraVersion()` (`shared/versionedMemo.ts`). The renderer's Gear, Exaltations and Tradeskills
+       fetches are kept per `scopeGeneration()` and re-asked on `useMetVersion`, so main's existing
+       `IPC.onExpansions` push is the refetch signal (no new channel). `donorEra`'s cache key now
+       holds the edge's verdict, or a refetched row could read the old one. 74 items lose a Kunark
+       start-zone quest wall on Dec 8.
+       Left: the item card and a mob's drop list read `ItemKnowledge` (layers 1-2 only), unchanged.
      - DONE on `expansions-era-2`: overlays follow the boxes (each overlay feeds its era scope from
        main's push; the Zone & loot overlay re-asks its pack; main rebuilds packs on `eraVersion()`).
-       Left: an overlay re-asks at the midnight flip only on its next zone line (no push then).
+       The midnight gap is closed too (checked 2026-11-29): main's release-day timer
+       (`ipc/expansions.ts`, commit 34a86e6ae) pushes `IPC.onExpansions` when it records the one
+       automatic tick, and that is the only case where the answer moves at a release time (a decided
+       box does not follow the date).
      - DONE on `expansions-era-2`: unticking Nektropos Castle hides the quests that start in its zones
        (`QuestEntry.startZone`; 8 of 9 Nektropos quests; "Unfortunate news" states no zone and stays).
        The faction quest indexes and the tradeskill turn-in join now recompute on `metVersion()`

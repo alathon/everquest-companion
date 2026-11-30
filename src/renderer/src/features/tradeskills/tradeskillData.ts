@@ -24,33 +24,40 @@ import { NO_GUIDES, indexGuides, type GuideIndex, type GuidePayload } from '@sha
 import { indexCrafting, type CraftBook } from '@shared/tradeskillHistory'
 import { moneyBook, type MoneyBook } from '@shared/tradeskillMoney'
 import { useMetVersion } from '../../lib/useMetInLog'
+import { scopeGeneration } from '@shared/eraScope'
+import { versionedMemo } from '@shared/versionedMemo'
 import { useModule } from '../../lib/useModule'
 import { eraHides } from '../planner/plannerData'
 import { useGuideVersionPick } from './tradeskillMemory'
 
-let asked: Promise<TradeskillBookPayload> | null = null
+/** One ask per era scope (2026-11-29): the book spreads main's layer 3, which follows Preferences >
+ *  Expansions and the release dates (`main/planner/indexCurrent.ts`). */
+const BOOK = versionedMemo<Promise<TradeskillBookPayload>>(scopeGeneration)
 let got: TradeskillBookPayload | null = null
 
 function fetchBook(): Promise<TradeskillBookPayload> {
-  asked ??= window.eq.tradeskillBook().then(
-    (book) => {
-      // A payload from a version this build does not know is refused, as the Gear index's is.
-      got = book.version === TRADESKILL_BOOK_VERSION ? book : EMPTY_BOOK
-      return got
-    },
-    () => {
-      asked = null
-      return EMPTY_BOOK
-    }
+  const p: Promise<TradeskillBookPayload> = BOOK.get(() =>
+    window.eq.tradeskillBook().then(
+      (book) => {
+        // A payload from a version this build does not know is refused, as the Gear index's is.
+        got = book.version === TRADESKILL_BOOK_VERSION ? book : EMPTY_BOOK
+        return got
+      },
+      () => {
+        BOOK.forget(p)
+        return EMPTY_BOOK
+      }
+    )
   )
-  return asked
+  return p
 }
 
-/** The book, or null until main has answered. Kept for the window: a remount paints at once. */
+/** The book, or null until main has answered. Kept for the window: a remount paints at once, and
+ *  a moved era scope asks again while the last book stays on screen. */
 function useTradeskillBook(): TradeskillBookPayload | null {
   const [book, setBook] = useState<TradeskillBookPayload | null>(got)
+  const met = useMetVersion()
   useEffect(() => {
-    if (book !== null) return
     let alive = true
     void fetchBook().then((next) => {
       if (alive) setBook(next)
@@ -58,7 +65,7 @@ function useTradeskillBook(): TradeskillBookPayload | null {
     return () => {
       alive = false
     }
-  }, [book])
+  }, [met])
   return book
 }
 

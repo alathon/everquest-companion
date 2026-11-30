@@ -21,6 +21,8 @@ import { guidePayload, type GuidePayload } from '../../shared/tradeskillGuide'
 import type { TradeskillBookPayload } from '../../shared/tradeskillBook'
 import { itemDb, itemDbScrapedAt } from '../itemLookup'
 import { eraDerivations } from '../planner/indexCurrent'
+import { eraVersion } from '../../shared/metInLog'
+import { versionedMemo } from '../../shared/versionedMemo'
 import { buildTradeskillBook, wikiItemName } from '../tradeskillBook'
 import guidesJson from '../data/tradeskillGuides.json'
 
@@ -41,7 +43,8 @@ function olderDates(): string[] {
   return olderKept([...HISTORY.keys()].filter((date) => date < newest))
 }
 
-let book: TradeskillBookPayload | null = null
+/** Keyed on `eraVersion()`: the book spreads layer 3 (`indexCurrent.ts`), which follows the era scope. */
+const book = versionedMemo<TradeskillBookPayload>(eraVersion)
 
 function build(): TradeskillBookPayload {
   const index = itemDb()
@@ -67,9 +70,6 @@ function olderGuides(date: string): Promise<GuidePayload | null> {
 }
 
 export function registerTradeskillsIpc(): void {
-  ipcMain.handle(IPC.tradeskillBook, (): TradeskillBookPayload => {
-    book ??= build()
-    return book
-  })
+  ipcMain.handle(IPC.tradeskillBook, (): TradeskillBookPayload => book.get(build))
   ipcMain.handle(IPC.tradeskillGuideVersion, (_e, date: unknown): Promise<GuidePayload | null> => (typeof date === 'string' ? olderGuides(date) : Promise.resolve(null)))
 }
