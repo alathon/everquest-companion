@@ -71,6 +71,8 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
     "already covered" check; `desktop/automatic-loot-sources.cjs`), reviewed item/NPC/zone page
     creation, and a character sheet on the player's own User page (read back by `eqlplayers`).
   Any of these from the app is a new network call: owner's sign-off first (RULES.md rule 15).
+  The app's own page write (owner, 2026-11-29: "8 with the review"): Publish to wiki on the Gaps tab,
+  `src/main/wikiEdit/` (`plans/2026-11-29-gaps-publish.md`): new pages, and empty fields of mob pages.
 - The wiki's GitHub repo: https://github.com/Maergoth/EQL-EOZ (third-party: read as data,
   nothing from it is run).
   - Its `dataset` branch, the data pack: https://github.com/Maergoth/EQL-EOZ/tree/dataset

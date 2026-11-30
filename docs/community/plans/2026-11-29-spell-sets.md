@@ -75,6 +75,26 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
+  - Built 2026-11-29 (branch `spell-set-suggest`), not yet seen on screen. Owner's reading of the
+    ask: "he wants to be able to say 'givve me the best Reincarnate buff set' or something and it
+    give me the best for his level", "and also he wants it to recommend so he can manually pick
+    it". Read only: nothing is written to the game.
+  - Spells > Lines, above the list: "Suggested set" chips Buffs, Heals, Damage, for the tab's
+    classes and level. Up to 14 gems (`SPELL_SET_GEMS`; the owner's level-50 character has 14),
+    best first, each with its level, line and why ("STR +67", "DD #1"); "N more did not fit";
+    Copy as text. `src/shared/spellSetSuggest.ts`, tests `tests/spellSetSuggest.test.mts`.
+  - Ranking reused, not new: Buffs = the Loadout tab's stacking solver (`loadoutCandidates` +
+    `buildLoadout`, the player's spell file for exact verdicts, pet buffs left out); Heals and
+    Damage = the Leveling tab's `bestSpellsAt` spent by `combatSet` breadth first (best of each
+    table before any second pick). Only spells the Lines tab lists are offered, so an outgrown rung
+    is never suggested (classes merge). Observed spell ranks are not applied (base rank).
+  - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
+    (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
+    when the log never saw it memorized, in a set or cast, and the character's own saved sets do
+    not hold it. Marked only, never dropped or reordered. Nothing known: nothing flagged.
+  - Compare: pick a saved set (every character file, yours first); its gems that a newer listed
+    rung of their ladder replaces at the level are named ("Healing -> Greater Healing (L20)"),
+    walking `replaces` forward, names case folded.
 - **P2, write sets back:** waits on an owner ruling and the in-game tests below, like the macro
   editor's P2. The macro editor's rules carry over as written: refuse while the game runs, back up
   before the first write (original and last copies), show the diff, one-click restore. A write
@@ -84,9 +104,26 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 1. With the game and LaunchPad closed, change one gem id in a copy of a set by hand (after a
    backup), log in: does the set show the change? (Decides P2.)
+   **Done 2026-11-29 (owner in game, the edit made by the agent on the owner's word: "why don't you
+   change TestSet now live while i'm in the game and lets see").** `Drywrought_oggok_LO1.ini`,
+   `SpellLoadout11` ("TestSet": Stamina 158 in gem 1, Alacrity 170 in gem 14), original backed up
+   outside the game folder first. Results:
+   - Edited while logged in (Stamina to gem 2), then another set loaded and TestSet again: gem 1.
+     The game does not re-read the file live.
+   - Camp to character select and back: the gems on entering are the ones last memorized, not a
+     set, so a set must be LOADED to test. After a camp, another set then TestSet loaded: the old
+     value. A camp does not re-read the file.
+   - Full quit and a fresh start of the game, then another set and TestSet: Stamina in gem 2. **The
+     game reads the file at startup.**
+   - Second edit (gem 2 to gem 3) while running, then a camp and TestSet loaded: gem 2. Confirms a
+     full quit is needed (owner: "a full quit is required for that feature").
+   - The game never wrote the file over the edits: no rewrite on load, camp or quit (the file's
+     time stayed at each edit). It writes the file when a set is SAVED.
+   So a write-back (P2) works only with the game fully closed (the macro editor's rule), and must
+   still expect the game to write its own copy over the file on the next in-game save.
 2. While logged in, save a set, then look at the file's time: written at once, or later?
 3. Does Copy UI Settings, "Loadouts", copy spell sets?
-4. How many gems does a character really have at a level (the file always writes 14)?
+4. How many gems does a character really have at a level (the file always writes 14)? **At 50: 14** (owner's screenshot, 2026-11-29: Alacrity in gem 14). Lower levels unmeasured.
 5. Save a 61st set: what number does the limit message say?
 6. `/memspellset <index>`: is the index the file's slot number (name order)?
 
@@ -94,8 +131,23 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 - P2 at all? It writes the game's file; the macro editor's ruling covered `[Socials]` only.
 - Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
+- P1's three questions, settled by the agent on the owner's word (2026-11-29: "use your best
+  judgement, going to sleep"):
+  - Spell ranks seen in the log are NOT applied to the suggested set yet (base rank, solo):
+    backlog, not built right before a release.
+  - Spells not seen in the spellbook stay in place, marked, never sorted down: "not seen" is not
+    proof the spell is missing.
+  - No `/outputfile spellbook` how-to: no sample of the file exists and nobody asked.
+- Data oddities P1 found in `spellLines.json` (not fixed, for a later data pass): Cannibalize /
+  Cannibalize II in the CLR/SHM damage table; Form of the Bear and Blessing of Temperance in the HoT
+  table; movement split over two lines (Spirit of Bih`Li apart from Spirit of Wolf / Pack Shrew);
+  two classes' "Direct heal line" with the same name; Promised Renewal, Feedback, Garrison's Mighty
+  Mana Shock, Elnerick's Entombment of Ice and Blast of Cold in no line; Banish Undead ranked the #1
+  DD for CLR/SHM at 50 though it only hits undead.
 
 ## Status
 
 - 2026-11-29: measured; P0 Lines tab and the Saved spell sets pane built on branch
   `spell-lines-ref`, not yet seen on screen.
+- 2026-11-29: P1 built on branch `spell-set-suggest` (suggested Buffs / Heals / Damage set on the
+  Lines tab, spellbook marks, saved set compare), not yet seen on screen.

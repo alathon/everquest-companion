@@ -91,19 +91,19 @@ export interface ObsClient {
   forget(): void
 }
 
-type Json = Record<string, unknown>
+export type Json = Record<string, unknown>
 
 const obj = (v: unknown): Json => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {})
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
 
 /** The API error a JSON body carries (`error`, or formatversion 2's `errors[0]`), or null. */
-function apiError(body: Json): { code: string; info: string } | null {
+export function apiError(body: Json): { code: string; info: string } | null {
   const e = 'error' in body ? obj(body.error) : Array.isArray(body.errors) ? obj(body.errors[0]) : null
   if (e === null) return null
   return { code: str(e.code) || 'unknown', info: str(e.info) || str(e.text) || str(e['*']) }
 }
 
-function retryAfter(res: Response): number | null {
+export function retryAfter(res: Response): number | null {
   const s = Number(res.headers.get('retry-after'))
   return Number.isFinite(s) && s > 0 ? s * 1000 : null
 }
@@ -116,7 +116,7 @@ function setCookies(res: Response): string[] {
 }
 
 /** The cookie jar: name → value, for the one host. An expired or deleted cookie leaves it. */
-function absorbCookies(jar: Map<string, string>, res: Response): void {
+export function absorbCookies(jar: Map<string, string>, res: Response): void {
   for (const line of setCookies(res)) {
     const [pair, ...attrs] = line.split(';')
     const at = pair.indexOf('=')
