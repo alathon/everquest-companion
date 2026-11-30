@@ -87,6 +87,13 @@ SK, others).
   owner's whole history (5.37 M lines) never names Largo's Assonant/Absonant Binding, Cantata/Cantana
   of Replenishment or GelatRoot/Gelatinous Root; spells_us.txt is the game's spelling for those
   (`audits/2026-10-11-data-gaps.md` section 4).
+- **A discipline is ACTIVATED, not cast** (the owner's log, read 2026-11-29): `You activate Skull
+  Bash.` (10 times; the same `aaActivate` shape as `You activate Quick Buff.`), `Duvad activates Asp
+  Venom.`, and another player's rank shows on a damage line: `... by Asp Venom Strike III.` No
+  upgraded discipline of the owner's yet, so neither `You activate <disc> II.` nor a discipline's merge
+  line is seen. The observed-rank fold counts an activation with a numeral as a cast (since
+  2026-11-29); a merge of a discipline the spell DB lacks (every one but the Rogue poisons) is still
+  refused.
 
 ## From the game's patch notes
 
@@ -205,6 +212,12 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   never 0, for an item that only ever sold for free (`derivedPrices`, shared/gaps.ts on gaps-tab).
 - **Item DB:** `src/main/data/items.json`, ~11.5k items, keys lowercased names. Use it instead of
   wiki fetches.
+- **Race codes the item window prints** (the install's string files, read 2026-11-29; `RACE_CODES`,
+  `shared/itemVocab.ts`). `eqstr_us.txt` 3050-3063 `HUM`..`VAH`, 4044 `FRG`, 305 `DRK`, 16111 `HDE`,
+  16112 `DTM`. `HDE` is Half Dark Elf: `racedata.txt` race 994 codes `HDM`/`HDF`, `dbstr_us.txt`
+  `994^11^Half Dark Elf` and `994^8` "Half Dark Elves, or Ayr Haeth" (one race, two names). `DTM` is
+  `racedata.txt` race 995 (one gender, no name in dbstr: `995^11` is "Metric"); not in `RACE_CODES`.
+  The wiki's Races page writes `KER` for Kerran; the window prints `VAH`.
 
 ## Exaltations (socketing)
 
@@ -405,7 +418,10 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   - Race lines are named `Race Reincarnation: <race>` in the game; the wiki writes `Class
     Reincarnation: <race>`.
   - The game has `Race Reincarnation: Drakkin` (#26145) and a placeholder `Race Reincarnation:
-    Race 18` (#26151); the wiki has neither.
+    Race 18` (#26151); the wiki has neither. Race 18 is NOT Ayr'Haeth: that is Half Dark Elf
+    (dbstr 994), already its own line. In the client's race-code order (14 classic codes, FRG 15,
+    DRK 16, HDE 17) the 18th is `DTM` (eqstr 16112, racedata race 995), which nothing names yet
+    (2026-11-29). Unconfirmed: the owner's `/alt list` decides.
   - Rampage 2/2 shows cost 4 (the wiki: 1 rank, cost 5); Daybreak's 2026-10-22 notes added rank 2.
   - NOT a fourth Pottery Mastery rank. Right after a rank-3 purchase (15:42, cost 6), the 15:44 and
     15:59 lists still printed Pottery's rank-2 and rank-3 blocks plus a third, "rank 4" text at cost 20
