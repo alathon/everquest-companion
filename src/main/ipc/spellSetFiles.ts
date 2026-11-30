@@ -1,15 +1,18 @@
-// IPC: the game's saved spell sets (fork #13, P0, READ ONLY;
-// docs/community/plans/2026-11-29-spell-sets.md).
+// IPC: the game's saved spell sets (fork #13; docs/community/plans/2026-11-29-spell-sets.md).
 //
 // Lists the character files in the game folder (the macro editor's own picker, so the two tabs see
 // the same files), reads each one's `[SpellLoadouts]` section and names the spell ids from the
-// player's spells_us.txt. Nothing in the game folder is written, moved or held open: one read per
-// file, per call. The parsing lives in src/shared/spellSetsFile.ts.
+// player's spells_us.txt. A read holds nothing open: one read per file, per call. The parsing
+// lives in src/shared/spellSetsFile.ts. The only writes are the editor's, below.
 //
 // THE APP'S COPIES ("often I save over important spell sets by accident"): each read also keeps a
 // copy of a file whose sets changed since its newest copy, from the bytes already read, in
 // `<userData>/spell-set-backups/` (main/spellSetBackups.ts). The pane lists a file's copies, shows
-// one's sets, and makes one on request. Nothing is ever written back into the game folder here.
+// one's sets, and makes one on request.
+//
+// THE SPELL SET EDITOR'S WRITES (P2, beta): send a working copy into the file's `[SpellLoadouts]`, or
+// put one of the app's copies back (main/spellSetSend.ts holds every guard). Queued with the macro
+// editor's writes (gameWriteQueue.ts) and logged, never with set names.
 
 import { app, ipcMain } from 'electron'
 import { readFile, readdir, stat } from 'node:fs/promises'
@@ -24,10 +27,15 @@ import {
   type SpellSetBackupResult,
   type SpellSetBackupView
 } from '../../shared/spellSetBackups'
+import type { SpellSetWriteResult } from '../../shared/spellSetsEdit'
 import { parseSpellSets, type SpellSetFile, type SpellSetFiles } from '../../shared/spellSetsFile'
 import { logInfo, logWarn } from '../errorLog'
 import { resolveActiveCharacter } from '../log/config'
 import { backUpSpellSets, listSpellSetBackups, readSpellSetBackup } from '../spellSetBackups'
+import { gameWriteSerial } from '../gameWriteQueue'
+import { stampOf } from '../macros/gameFileSend'
+import { isGameRunningNow } from '../macros/gameRunning'
+import { readSentSets, restoreSpellSetCopy, sendSpellSets, type SpellSetWriteDeps } from '../spellSetSend'
 import { spellIdLookup } from '../spellIds'
 
 /** The game folder, found the way the macro IPC finds it: two up from the character's log. */
@@ -69,7 +77,7 @@ async function readSets(folder: string, file: CharacterFile): Promise<{ file: Sp
   try {
     const [bytes, info] = await Promise.all([readFile(path), stat(path)])
     const sets = parseSpellSets(bytes.toString('latin1'))
-    return sets.length === 0 ? null : { file: { ...file, mtimeMs: info.mtimeMs, sets }, bytes }
+    return sets.length === 0 ? null : { file: { ...file, mtimeMs: info.mtimeMs, stamp: stampOf(bytes), sets }, bytes }
   } catch {
     return null
   }
@@ -138,11 +146,56 @@ async function viewBackup(file: unknown, name: unknown): Promise<SpellSetBackupV
   return { name, sets, names, namesAvailable: available }
 }
 
+/** The clock, the copies folder and the "is the game running" scan for one game folder. */
+function writeDeps(folder: string): SpellSetWriteDeps {
+  const isGameRunning = (): Promise<boolean> =>
+    isGameRunningNow(folder).catch((err: unknown) => {
+      logWarn('[spell sets] could not tell whether the game is running', err)
+      throw err
+    })
+  return { isGameRunning, now: () => new Date(), backupDir: backupDir() }
+}
+
+/** One write into the game folder: queued behind the others (macros too), and logged. */
+async function gameWrite(what: string, file: unknown, job: (folder: string) => Promise<SpellSetWriteResult> | null): Promise<SpellSetWriteResult> {
+  const result = await gameWriteSerial(async (): Promise<SpellSetWriteResult> => {
+    const folder = gameFolder()
+    if (folder === null) return { ok: false, reason: 'no-folder' }
+    return (await job(folder)) ?? { ok: false, reason: 'bad-request' }
+  })
+  const shown = typeof file === 'string' ? JSON.stringify(file.slice(0, 80)) : '(not a file name)'
+  const copy = result.backup === undefined ? '' : `; copy ${result.backup}`
+  if (result.ok) logInfo(`[spell sets] ${what} ${shown} done${copy}`)
+  else logWarn(`[spell sets] ${what} ${shown} refused: ${result.reason}${copy}`)
+  return result
+}
+
+function sendToGame(file: unknown, sets: unknown, expect: unknown): Promise<SpellSetWriteResult> {
+  return gameWrite('send to', file, (folder) => {
+    const read = readSentSets(sets)
+    if (typeof file !== 'string' || typeof expect !== 'string' || read === null) return null
+    return sendSpellSets({ folder, file, sets: read, expect }, writeDeps(folder))
+  })
+}
+
+function restoreInGame(file: unknown, copy: unknown, expect: unknown): Promise<SpellSetWriteResult> {
+  return gameWrite('restore a copy into', file, (folder) => {
+    if (typeof file !== 'string' || typeof copy !== 'string' || typeof expect !== 'string') return null
+    return restoreSpellSetCopy({ folder, file, copy, expect }, writeDeps(folder))
+  })
+}
+
 export function registerSpellSetFilesIpc(): void {
   ipcMain.handle(IPC.spellSetFiles, (): Promise<SpellSetFiles> => spellSetFiles())
   ipcMain.handle(IPC.spellSetBackupNow, (_e, file: unknown): Promise<SpellSetBackupResult> => backUpNow(file))
   ipcMain.handle(IPC.spellSetBackups, (_e, file: unknown): Promise<SpellSetBackupList> => backupList(file))
   ipcMain.handle(IPC.spellSetBackupView, (_e, file: unknown, name: unknown): Promise<SpellSetBackupView | null> =>
     viewBackup(file, name)
+  )
+  ipcMain.handle(IPC.spellSetSend, (_e, file: unknown, sets: unknown, expect: unknown): Promise<SpellSetWriteResult> =>
+    sendToGame(file, sets, expect)
+  )
+  ipcMain.handle(IPC.spellSetRestore, (_e, file: unknown, copy: unknown, expect: unknown): Promise<SpellSetWriteResult> =>
+    restoreInGame(file, copy, expect)
   )
 }

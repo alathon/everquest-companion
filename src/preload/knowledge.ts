@@ -62,6 +62,15 @@ export const knowledgeBridge = {
   /** One copy's sets, named; null when it is not one of the file's copies. Never rejects. */
   spellSetBackupView: (file: string, name: string): Promise<import('../shared/spellSetBackups').SpellSetBackupView | null> =>
     ipcRenderer.invoke(IPC.spellSetBackupView, file, name),
+  /** The spell set editor (beta): write a working copy into the file's sets. Never rejects. */
+  spellSetSend: (
+    file: string,
+    sets: readonly import('../shared/spellSetsWrite').SpellSetToWrite[],
+    expect: string
+  ): Promise<import('../shared/spellSetsEdit').SpellSetWriteResult> => ipcRenderer.invoke(IPC.spellSetSend, file, sets, expect),
+  /** Put one of the app's copies' sets back into the file. Never rejects. */
+  spellSetRestore: (file: string, copy: string, expect: string): Promise<import('../shared/spellSetsEdit').SpellSetWriteResult> =>
+    ipcRenderer.invoke(IPC.spellSetRestore, file, copy, expect),
   /**
    * "What's new at this level" (docs/plans/levelup-whats-new.md): every (class, level) unlock the
    * committed DBs state — spells from spells.json, skills/discs/innates from classes.json.

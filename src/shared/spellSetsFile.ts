@@ -7,9 +7,9 @@
 //   SpellLoadout<N>.name=<text>      only for a used slot
 //   SpellLoadout<N>.slot<G>=<id>     G = 1..14; the spell's id in spells_us.txt, -1 for empty
 //
-// READ ONLY. Nothing here writes, and nothing in the app writes this section (P2 waits on the
-// owner). The log's view of sets (`spellSets.ts`, names and observed spells) is a different source
-// and stays as it is.
+// READ ONLY. The write-back (P2, the spell set editor) is spellSetsWrite.ts and
+// main/spellSetSend.ts. The log's view of sets (`spellSets.ts`, names and observed spells) is a
+// different source and stays as it is.
 //
 // Pure: no Electron, no file access. Tests: tests/spellSetsFile.test.mts.
 
@@ -29,6 +29,8 @@ export interface SpellSetFile {
   server: string
   loadout: number
   mtimeMs: number
+  /** sha256 of the bytes read: the spell set editor sends it back, and a changed file refuses the write. */
+  stamp?: string
   sets: SavedSpellSet[]
 }
 

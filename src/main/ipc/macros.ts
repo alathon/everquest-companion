@@ -26,6 +26,7 @@ import { logInfo, logWarn } from '../errorLog'
 import { resolveActiveCharacter } from '../log/config'
 import { type GameFileDeps, listBackups, restoreBackup, sendSet, stampOf } from '../macros/gameFileSend'
 import { isGameRunningNow } from '../macros/gameRunning'
+import { gameWriteSerial } from '../gameWriteQueue'
 import { writeFileDurableAsync } from '../telemetry/durableWrite'
 import { quarantineSlots, salvageJsonObject } from '../tornJson'
 
@@ -112,8 +113,8 @@ function serialQueue(): <T>(job: () => Promise<T>) => Promise<T> {
 
 /** Loads and saves run one after another: they share one file and one scratch file. */
 const serial = serialQueue()
-/** Sends and restores into the game folder, one at a time. */
-const gameSerial = serialQueue()
+/** Sends and restores into the game folder, one at a time, with the spell set editor's writes. */
+const gameSerial = gameWriteSerial
 
 function saveLibrary(value: unknown): Promise<boolean> {
   const library = readLibrary(value)

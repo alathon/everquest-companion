@@ -183,6 +183,11 @@ export const IPC = {
   spellSetBackupNow: 'spells:setBackupNow',
   spellSetBackups: 'spells:setBackups',
   spellSetBackupView: 'spells:setBackupView',
+  // renderer -> main: the spell set editor's two writes into a character file's [SpellLoadouts]
+  // (fork #13, P2, main/spellSetSend.ts): send a working copy (file name, sets, stamp), and put
+  // one of the app's copies back (file name, copy name, stamp). SpellSetWriteResult; never rejects.
+  spellSetSend: 'spells:setSend',
+  spellSetRestore: 'spells:setRestore',
   // renderer -> main: where the client's spell table stands (read, missing, unreadable, or another
   // language's file), for the Spells tab's notice (shared/spellTableNotice.ts). No argument.
   spellsTableReport: 'spells:tableReport',

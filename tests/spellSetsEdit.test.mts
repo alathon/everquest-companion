@@ -1,0 +1,193 @@
+// THE SPELL SET EDITOR (fork #13 P2, beta): the working copy's edits, checks and review
+// (src/shared/spellSetsEdit.ts), and the write into a character file (src/main/spellSetSend.ts) on
+// a real folder under os.tmpdir(). Never the game's own folder: the test makes its own.
+
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test, type TestContext } from 'node:test'
+import { stampOf } from '../src/main/macros/gameFileSend'
+import { readSentSets, restoreSpellSetCopy, sendSpellSets, type SpellSetWriteDeps } from '../src/main/spellSetSend'
+import { backUpSpellSets } from '../src/main/spellSetBackups'
+import {
+  addSet,
+  changeText,
+  deleteSets,
+  diffWorkingCopy,
+  draftsOf,
+  fillSet,
+  freeSetName,
+  moveGem,
+  renameSet,
+  setGem,
+  setsToWrite,
+  spellSetProblems,
+  writeResultText
+} from '../src/shared/spellSetsEdit'
+import { parseSpellSets, SPELL_SET_SLOTS } from '../src/shared/spellSetsFile'
+import { outsideSpellLoadouts } from '../src/shared/spellSetsWrite'
+
+const INI = 'Drywrought_oggok_LO1.ini'
+
+function ini(sets: [string, number[]][], other = 'Page2Button1Name=Assist'): string {
+  const lines = ['[Defaults]', 'Note=caf\xe9', '[SpellLoadouts]']
+  for (let n = 1; n <= SPELL_SET_SLOTS; n++) lines.push(`SpellLoadout${String(n)}.inuse=${n <= sets.length ? '1' : '0'}`)
+  sets.forEach(([name, gems], i) => {
+    lines.push(`SpellLoadout${String(i + 1)}.name=${name}`)
+    for (let g = 1; g <= 14; g++) lines.push(`SpellLoadout${String(i + 1)}.slot${String(g)}=${String(gems[g - 1] ?? -1)}`)
+  })
+  lines.push('[Socials]', other, '')
+  return lines.join('\r\n')
+}
+
+const START = ini([
+  ['Buffs', [158, 170]],
+  ['Heals', [12, 13]]
+])
+
+test('edits: rename, delete, new with a free name, gem set, clear, move and fill', () => {
+  let sets = draftsOf(parseSpellSets(START))
+  assert.equal(sets[0].gems.length, 14)
+  sets = renameSet(sets, 'slot:1', 'Buff set')
+  sets = setGem(sets, 'slot:1', 2, 61)
+  sets = setGem(sets, 'slot:1', 0, null)
+  sets = moveGem(sets, 'slot:1', 2, 0)
+  assert.deepEqual(sets[0].gems.slice(0, 3), [61, null, 170])
+  sets = addSet(sets, 'Heals', [1, 2])
+  assert.equal(sets[2].name, 'Heals (2)')
+  assert.equal(sets[2].key, 'new:1')
+  sets = fillSet(sets, 'new:1', [5, 6, 7])
+  assert.deepEqual(sets[2].gems.slice(0, 4), [5, 6, 7, null])
+  sets = deleteSets(sets, ['slot:2'])
+  assert.deepEqual(
+    sets.map((s) => s.name),
+    ['Buff set', 'Heals (2)']
+  )
+  assert.equal(freeSetName(sets, 'heals (2)'), 'heals (2) (2)')
+})
+
+test('the review names removed, renamed and changed gems, and new sets', () => {
+  const base = parseSpellSets(START)
+  let sets = renameSet(draftsOf(base), 'slot:1', 'Buff set')
+  sets = setGem(sets, 'slot:1', 1, null)
+  sets = deleteSets(sets, ['slot:2'])
+  sets = addSet(sets, 'Nukes', [93])
+  const diff = diffWorkingCopy(base, sets)
+  const names: Record<number, string> = { 158: 'Stamina', 170: 'Alacrity', 93: 'Burst of Flame' }
+  const nameOf = (id: number): string => names[id] ?? `#${String(id)}`
+  assert.deepEqual(
+    diff.map((c) => changeText(c, nameOf)),
+    ['Delete "Heals"', '"Buff set": rename "Buffs" to "Buff set"; gem 2: Alacrity -> empty', 'New "Nukes": Burst of Flame']
+  )
+  assert.deepEqual(diffWorkingCopy(base, draftsOf(base)), [])
+})
+
+test('problems: the 60 limit, empty, "=", line breaks, past Latin-1, too long, duplicates folded, bad gems', () => {
+  const sixtyOne = Array.from({ length: 61 }, (_, i) => ({ name: `S${String(i)}`, gems: [] }))
+  assert.deepEqual(spellSetProblems(sixtyOne).map((p) => p.kind), ['too-many'])
+  const kinds = spellSetProblems([
+    { name: ' ', gems: [] },
+    { name: 'a=b', gems: [] },
+    { name: 'two\nlines', gems: [] },
+    { name: 'snow ☃', gems: [] },
+    { name: 'x'.repeat(65), gems: [] },
+    { name: 'Buffs', gems: [] },
+    { name: 'buffs ', gems: [] },
+    { name: 'Gems', gems: [1.5] }
+  ]).map((p) => p.kind)
+  assert.deepEqual(kinds, ['empty-name', 'bad-character', 'bad-character', 'bad-character', 'too-long', 'duplicate', 'bad-gem'])
+  assert.deepEqual(spellSetProblems([{ name: 'caf\xe9: buffs', gems: [158, null] }]), [])
+})
+
+test('what the renderer sends is checked, and names are trimmed', () => {
+  assert.equal(readSentSets('x'), null)
+  assert.equal(readSentSets([{ name: 1, gems: [] }]), null)
+  assert.equal(readSentSets([{ name: 'a', gems: ['1'] }]), null)
+  assert.deepEqual(readSentSets([{ name: ' a ', gems: [1, null], slot: 2, key: 'k' }]), [{ name: 'a', gems: [1, null], slot: 2 }])
+})
+
+interface Folders {
+  game: string
+  copies: string
+}
+
+function folders(t: TestContext, text = START): Folders {
+  const root = mkdtempSync(join(tmpdir(), 'eqc-spellset-send-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const game = join(root, 'game')
+  const copies = join(root, 'copies')
+  mkdirSync(game)
+  writeFileSync(join(game, INI), Buffer.from(text, 'latin1'))
+  return { game, copies }
+}
+
+function deps(f: Folders, running: boolean | 'unknown' = false): SpellSetWriteDeps {
+  let tick = 0
+  return {
+    isGameRunning: () => (running === 'unknown' ? Promise.reject(new Error('cannot tell')) : Promise.resolve(running)),
+    now: () => new Date(2026, 10, 30, 12, 0, tick++),
+    backupDir: f.copies
+  }
+}
+
+const gameBytes = (f: Folders): Buffer => readFileSync(join(f.game, INI))
+
+test('send: written with the game closed, a copy kept first, only the section changed', async (t) => {
+  const f = folders(t)
+  const before = gameBytes(f)
+  let sets = renameSet(draftsOf(parseSpellSets(START)), 'slot:2', 'All heals')
+  sets = addSet(sets, 'Nukes', [93])
+  const result = await sendSpellSets({ folder: f.game, file: INI, sets: setsToWrite(sets), expect: stampOf(before) }, deps(f))
+  assert.equal(result.ok, true, JSON.stringify(result))
+  const after = gameBytes(f).toString('latin1')
+  assert.deepEqual(
+    parseSpellSets(after).map((s) => [s.slot, s.name]),
+    [
+      [1, 'All heals'],
+      [2, 'Buffs'],
+      [3, 'Nukes']
+    ]
+  )
+  assert.equal(outsideSpellLoadouts(after), outsideSpellLoadouts(START))
+  const copies = readdirSync(f.copies)
+  assert.equal(copies.length, 1)
+  assert.ok(readFileSync(join(f.copies, copies[0])).equals(before))
+  assert.equal(writeResultText(result), writeResultText({ ok: true, backup: '' }))
+  assert.ok(!readdirSync(f.game).some((n) => n.endsWith('.tmp')))
+})
+
+test('send refused: game running, cannot tell, file changed since loaded, bad sets, not a character file', async (t) => {
+  const f = folders(t)
+  const before = gameBytes(f)
+  const req = { folder: f.game, file: INI, sets: setsToWrite(draftsOf(parseSpellSets(START))), expect: stampOf(before) }
+  assert.deepEqual(await sendSpellSets(req, deps(f, true)), { ok: false, reason: 'game-running' })
+  assert.deepEqual(await sendSpellSets(req, deps(f, 'unknown')), { ok: false, reason: 'game-unknown' })
+  assert.deepEqual(await sendSpellSets({ ...req, expect: 'old' }, deps(f)), { ok: false, reason: 'changed-since-read' })
+  const bad = await sendSpellSets({ ...req, sets: [{ name: 'a=b', gems: [] }] }, deps(f))
+  assert.equal(bad.ok === false && bad.reason, 'unsavable')
+  assert.deepEqual(await sendSpellSets({ ...req, file: '..\\x_y_LO1.ini' }, deps(f)), { ok: false, reason: 'not-a-character-file' })
+  assert.ok(gameBytes(f).equals(before))
+  assert.throws(() => readdirSync(f.copies))
+})
+
+test('restore: a copy puts its sets back, other sections as they are now, after a copy of the file now', async (t) => {
+  const f = folders(t)
+  const old = gameBytes(f)
+  const made = await backUpSpellSets({ dir: f.copies, file: INI, bytes: old }, { now: () => new Date(2026, 10, 29, 9, 0, 0) })
+  assert.equal(made.done, 'made')
+  const name = made.done === 'made' ? made.name : ''
+  const now = ini([['Saved over', [1]]], 'Page2Button1Name=Changed since')
+  writeFileSync(join(f.game, INI), Buffer.from(now, 'latin1'))
+  const expect = stampOf(gameBytes(f))
+  const result = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: name, expect }, deps(f))
+  assert.equal(result.ok, true, JSON.stringify(result))
+  const after = gameBytes(f).toString('latin1')
+  assert.deepEqual(parseSpellSets(after), parseSpellSets(START))
+  assert.ok(after.includes('Page2Button1Name=Changed since'))
+  assert.equal(readdirSync(f.copies).length, 2)
+  const again = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: name, expect: stampOf(gameBytes(f)) }, deps(f))
+  assert.deepEqual(again, { ok: false, reason: 'already-same' })
+  const missing = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: `${INI}.companion-last-2026-01-01_000000.bak`, expect }, deps(f))
+  assert.deepEqual(missing, { ok: false, reason: 'no-backup' })
+})
