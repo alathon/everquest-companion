@@ -132,7 +132,7 @@ function SourceNote({ mine, log }: { mine: boolean; log: GuideLog }): JSX.Elemen
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
         {log.since === null
           ? 'Your log has no experience lines yet.'
-          : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. The app keeps a capped history, so older play drops off.`}
+          : `From your log since ${formatDate(log.since)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included.`}
       </Typography>
       {unknownBonus.lines > 0 && (
         <Typography variant="body2" sx={{ color: 'warning.main' }} data-testid="guide-unknown-event">
