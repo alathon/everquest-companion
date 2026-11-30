@@ -50,6 +50,7 @@ import type { RangeStats, RangeStatsArgs, ZoneRangeRow } from './progressionStat
 // existing importer of `progressionStats.zoneIdKey` is untouched.
 import { zoneAdmits, zoneIdKey } from './zoneScope'
 import { foldLedger } from './rangeLedger'
+import { intersectSpans, overlapCursor, subtractSpans, type Span } from './spanOps'
 
 /**
  * No exp / credited-kill / loot event for LONGER than this ⇒ idle.
@@ -111,11 +112,6 @@ interface ZoneFilter {
 interface ZoneSeg {
   key: string
   name: string
-  start: number
-  end: number
-}
-
-interface Span {
   start: number
   end: number
 }
@@ -217,23 +213,6 @@ function segAt(segs: readonly ZoneSeg[], ts: number): number {
 }
 
 /**
- * `spans` ∩ `segs` — both ascending and disjoint. This is what keeps a zone-filtered range's idle
- * and offline inside the visits they are being attributed to, so the Σ identity still holds when
- * the range is full of holes.
- */
-function intersectSpans(spans: readonly Span[], segs: readonly ZoneSeg[]): Span[] {
-  const out: Span[] = []
-  for (const s of spans) {
-    for (const g of segs) {
-      const start = Math.max(s.start, g.start)
-      const end = Math.min(s.end, g.end)
-      if (end > start) out.push({ start, end })
-    }
-  }
-  return out.sort((a, b) => a.start - b.start)
-}
-
-/**
  * The idle spans inside [t0,t1]. The stream is exp ∪ credited kill ∪ loot; the samples
  * BRACKETING the range are pulled in unconditionally (not merely padded by the threshold) so
  * a gap that STRADDLES a selection edge is measured instead of the edge manufacturing
@@ -284,41 +263,6 @@ export function offlineMsIn(snap: ProgressionSnap, t0: number, t1: number): numb
   return offlineSpansIn(snap, t0, t1).reduce((n, s) => n + (s.end - s.start), 0)
 }
 
-/**
- * `spans` minus `cuts` — both ascending and disjoint. This is what makes idle and offline
- * DISJOINT rather than double-counted: an offline interval always sits inside a silence (you
- * killed nothing while logged out), so without the subtraction the same hours would be both,
- * and `active + idle + offline == duration` could not hold.
- *
- * A cut through the middle of a silence SPLITS it, which is honest: the minutes before you
- * camped and the minutes after you logged back in are separate stretches of being present and
- * quiet, and neither is the logout.
- */
-function subtractSpans(spans: readonly Span[], cuts: readonly Span[]): Span[] {
-  if (cuts.length === 0) return [...spans]
-  const out: Span[] = []
-  for (const s of spans) {
-    let start = s.start
-    for (const c of cuts) {
-      if (c.end <= start || c.start >= s.end) continue
-      if (c.start > start) out.push({ start, end: c.start })
-      start = c.end
-    }
-    if (start < s.end) out.push({ start, end: s.end })
-  }
-  return out
-}
-
-/** How much of `spans` falls inside [start,end). Spans are disjoint, so this is a plain Σ. */
-function overlapMs(spans: readonly Span[], start: number, end: number): number {
-  let total = 0
-  for (const s of spans) {
-    const overlap = Math.min(s.end, end) - Math.max(s.start, start)
-    if (overlap > 0) total += overlap
-  }
-  return total
-}
-
 function newRow(zone: string): ZoneRangeRow {
   return {
     zone,
@@ -365,6 +309,9 @@ function buildRows(
   const index = new Map<string, number>()
   const rows: ZoneRangeRow[] = []
   const of: number[] = []
+  // The segments ascend, so each list is walked once across the whole loop (shared/spanOps.ts).
+  const idleIn = overlapCursor(idle)
+  const offlineIn = overlapCursor(offline)
   for (const seg of segs) {
     let at = index.get(seg.key)
     if (at === undefined) {
@@ -380,8 +327,8 @@ function buildRows(
     // line is a real event — even though WHY you were idle there is not in the log at all).
     // In practice an offline span never crosses one: the login writes a fresh zone line, so
     // the whole absence belongs to the camp you left.
-    rows[at].idleMs += overlapMs(idle, seg.start, seg.end)
-    rows[at].offlineMs += overlapMs(offline, seg.start, seg.end)
+    rows[at].idleMs += idleIn(seg.start, seg.end)
+    rows[at].offlineMs += offlineIn(seg.start, seg.end)
   }
   return { rows, of }
 }
@@ -433,6 +380,13 @@ function rangeSpans(o: {
   const { snap, segs, t0, t1, filtered } = o
   if (t1 <= t0) return { idle: [], offline: [] }
   const offline = offlineSpansIn(snap, t0, t1)
+  // Offline is carved OUT of the silence: an offline interval always sits inside one (you killed
+  // nothing while logged out), so without the subtraction the same hours would be both and
+  // `active + idle + offline == duration` could not hold. A cut through the middle of a silence
+  // splits it: the minutes before you camped and after you logged back in are separate stretches
+  // of being present and quiet, and neither is the logout. The intersection below keeps a
+  // zone-filtered range's idle and offline inside the visits they are attributed to, so the Σ
+  // identity still holds when the range is full of holes.
   const idle = subtractSpans(idleSpans(snap, t0, t1), offline)
   return filtered
     ? { idle: intersectSpans(idle, segs), offline: intersectSpans(offline, segs) }
