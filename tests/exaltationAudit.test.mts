@@ -64,6 +64,10 @@ test('rankedEffects prefers the corpus focus parse and falls back to the trailin
   ])
   // Unranked effects belong to no family.
   assert.deepEqual(rankedEffects(row('c', 'C', [{ name: 'See Invisible', kind: 'worn' }])), [])
+  // A discipline-named effect ranks the same way (disciplines take motes since 2026-11-10).
+  assert.deepEqual(rankedEffects(row('d', 'D', [{ name: 'Asp Venom Strike III', kind: 'proc' }])), [
+    { family: 'asp venom strike', tier: 3, effect: 'Asp Venom Strike III' }
+  ])
 })
 
 test('a lower owned tier is flagged when a higher owned tier is usable by the loadout', () => {

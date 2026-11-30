@@ -5,7 +5,8 @@
 //! levelling — the same sentence `itemTiers` reads, whose rank-suffixed half is this module's. A
 //! CAST at a rank proves possession: `You begin casting X IV.` and `<mob> resisted your X IV!` are
 //! the two families that keep the numeral, and they are the only witness for a rank levelled before
-//! the log began.
+//! the log began. A discipline's `You activate X IV.` counts as a cast (disciplines take motes since
+//! 2026-11-10).
 //!
 //! Union, highest wins. `rank` is the max over both; `mergedRank`/`castRank` keep the halves apart,
 //! each appearing only once its own witness has spoken. A lower later observation never lowers
@@ -150,6 +151,14 @@ impl EqModule for ObservedSpellRanksModule {
                 let spell = ev.str("spell").unwrap_or_default().to_string();
                 self.observe(&spell, ev.ts(), Witness::Cast);
             }
+            // `You activate <Discipline> <rank>.` — a discipline is used, not cast (`You activate Skull
+            // Bash.`, the owner's log), and disciplines upgrade with motes since 2026-11-10. Same rule
+            // as a cast: only a numeral is evidence, so the unsuffixed AA activations (`Quick Buff`)
+            // fall out of `observe` untouched.
+            Kind::AaActivate => {
+                let name = ev.str("name").unwrap_or_default().to_string();
+                self.observe(&name, ev.ts(), Witness::Cast);
+            }
             // `<target> resisted your <Spell> <rank>!` — your cast, named with its numeral. The
             // other two resist shapes are somebody else's spell and say nothing about what you own.
             Kind::Resist if !ev.bool("incoming") && ev.str("caster") == Some("you") => {
@@ -167,5 +176,53 @@ impl EqModule for ObservedSpellRanksModule {
 
     fn snapshot(&self) -> Value {
         json!({ "seq": self.seq, "state": self.rows })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fold(m: &mut ObservedSpellRanksModule, line: &str) {
+        m.on_event(&Event::from_json(line).expect("a JSON event"), true);
+    }
+
+    fn rank_of(m: &ObservedSpellRanksModule, key: &str) -> Option<(i64, Option<i64>)> {
+        let snap = m.snapshot();
+        let row = snap["state"].get(key)?;
+        Some((row["rank"].as_i64()?, row["castRank"].as_i64()))
+    }
+
+    /// Kunark readiness P0 #3 (2026-11-29): a discipline's numeral reads like a spell's.
+    #[test]
+    fn a_discipline_activation_with_a_numeral_is_a_cast_witness() {
+        let mut m = ObservedSpellRanksModule::new(HashSet::new());
+        fold(
+            &mut m,
+            r#"{"kind":"aaActivate","seq":1,"ts":1000,"raw":"a","name":"Skull Bash III"}"#,
+        );
+        fold(
+            &mut m,
+            r#"{"kind":"castBegin","seq":2,"ts":2000,"raw":"c","spell":"Rage IX"}"#,
+        );
+        assert_eq!(rank_of(&m, "skull bash"), Some((3, Some(3))));
+        assert_eq!(rank_of(&m, "rage"), Some((9, Some(9))));
+        // Unsuffixed activations (every AA, a discipline at rank 1) mint nothing.
+        fold(
+            &mut m,
+            r#"{"kind":"aaActivate","seq":3,"ts":3000,"raw":"a","name":"Quick Buff"}"#,
+        );
+        fold(
+            &mut m,
+            r#"{"kind":"aaActivate","seq":4,"ts":4000,"raw":"a","name":"Tendon Slice"}"#,
+        );
+        assert_eq!(rank_of(&m, "quick buff"), None);
+        assert_eq!(rank_of(&m, "tendon slice"), None);
+        // A lower later activation never lowers the rank.
+        fold(
+            &mut m,
+            r#"{"kind":"aaActivate","seq":5,"ts":5000,"raw":"a","name":"Skull Bash II"}"#,
+        );
+        assert_eq!(rank_of(&m, "skull bash"), Some((3, Some(3))));
     }
 }

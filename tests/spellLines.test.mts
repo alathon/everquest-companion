@@ -10,6 +10,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { spellCanonKey } from '../src/shared/spellKey'
 import { loadSpellDb } from '../src/main/data/spellDb'
 import {
@@ -63,6 +64,21 @@ test('L2 parseSpellRank: suffix → ordinal, bare name → an implicit rank 1', 
   // "V" is a rank; a word merely ENDING in a numeral letter is not.
   assert.equal(parseSpellRank('Rune V').rank, 5)
   assert.equal(parseSpellRank('Shadow Vortex').suffixed, false)
+})
+
+test('L2b a discipline numeral reads like a spell numeral (disciplines take motes since 2026-11-10; Kunark readiness P0 #3)', () => {
+  // Every discipline the class pages list (classes.json discUnlocks): Skull Bash, the Monk disciplines,
+  // Disrupting Shot, the Rogue poisons. The same fold the upgrade planner and the observed ranks use.
+  const disc = JSON.parse(readFileSync(new URL('../src/main/data/classes.json', import.meta.url), 'utf8')) as {
+    discUnlocks: Record<string, { name: string }[]>
+  }
+  const names = Object.values(disc.discUnlocks).flat().map((d) => d.name)
+  assert.ok(names.includes('Skull Bash') && names.includes('Stonestance Discipline') && names.includes('Asp Venom'))
+  for (const name of names) {
+    assert.deepEqual(parseSpellRank(`${name} IV`), { base: name, rank: 4, suffixed: true }, name)
+    assert.equal(spellLineKey(`${name} IV`), spellCanonKey(`${name} IV`), name)
+    assert.equal(spellLineKey(`${name} IV`), spellLineKey(name), name)
+  }
 })
 
 test('L3 buildSpellLine unions DB + observed names, dedupes case-insensitively, sorts by rank', () => {
