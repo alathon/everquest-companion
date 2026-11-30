@@ -24,9 +24,11 @@ import {
   nextTierNeedsRaidItem,
   parseStatsBlock,
   statLabel,
+  statsHeldAtKnownMax,
   tierBonusPct,
   unlockedExaltationSlots,
   RAID_ITEM_TIER_TEXT,
+  PLUS11_STATS_NOTE,
   type ItemStatBlock
 } from '@shared/itemStats'
 import { itemMaxTierNow } from '@shared/eraScope'
@@ -148,7 +150,7 @@ function TierBlock({
           </Typography>
         </Typography>
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO }}>
-          {bonus ?? `+${tierBonusPct(tier, maxTier)}% stats`}
+          {bonus ?? `+${tierBonusPct(tier)}% stats`}
         </Typography>
       </Stack>
       <Box sx={{ height: 5, bgcolor: 'rgba(255,255,255,0.10)', borderRadius: 1, mt: 0.4 }}>
@@ -169,6 +171,11 @@ function TierBlock({
       {raid && (
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid="item-tier-raid">
           Tier {tier + 1} {RAID_ITEM_TIER_TEXT}
+        </Typography>
+      )}
+      {statsHeldAtKnownMax(tier) && (
+        <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid="item-tier-stats-note">
+          {PLUS11_STATS_NOTE}
         </Typography>
       )}
       {!compact && (

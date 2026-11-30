@@ -2,6 +2,7 @@
 //! owner's log. Ignored: it needs a corpus file, named by `BAZAAR_CORPUS`.
 
 use super::super::bazaar_parse::{parse_trade, ItemIndex, Offer};
+use super::super::bazaar_words::{item_tier_cap, ITEM_TIER_CAP};
 
 fn short(o: &Offer) -> String {
     let mut s = format!("{} {}", o.dir.as_str(), o.item);
@@ -61,7 +62,8 @@ fn bazaar_corpus() {
             continue;
         }
         trade += 1;
-        let o = parse_trade(msg, &ix);
+        let cap = super::day_of(l).map_or(ITEM_TIER_CAP, |d| item_tier_cap(&d));
+        let o = parse_trade(msg, &ix, cap);
         offers += o.len();
         priced += o.iter().filter(|x| x.price_pp.is_some()).count();
         counted += o.iter().filter(|x| x.price_pp.is_some() && x.sure).count();

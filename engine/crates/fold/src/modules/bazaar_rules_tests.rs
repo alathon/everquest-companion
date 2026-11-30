@@ -2,6 +2,7 @@
 //! lines): acronyms, the spellings chat uses, glued item links, several tiers in one offer, what an
 //! offer is for, and numbers that count rather than price.
 
+use super::super::bazaar_words::ITEM_TIER_CAP;
 use super::{parse_trade, ItemIndex, Offer};
 
 const NAMES: &[&str] = &[
@@ -48,7 +49,10 @@ fn short(o: &Offer) -> String {
 
 fn read(msg: &str) -> Vec<String> {
     let ix = ItemIndex::new(NAMES.iter().map(|s| s.to_string()));
-    parse_trade(msg, &ix).iter().map(short).collect()
+    parse_trade(msg, &ix, ITEM_TIER_CAP)
+        .iter()
+        .map(short)
+        .collect()
 }
 
 #[test]
@@ -201,7 +205,7 @@ fn a_count_before_each_and_a_count_before_a_name() {
 fn a_guess_is_listed_but_not_counted() {
     let ix = ItemIndex::new(NAMES.iter().map(|s| s.to_string()));
     let sure = |msg: &str| {
-        parse_trade(msg, &ix)
+        parse_trade(msg, &ix, ITEM_TIER_CAP)
             .iter()
             .map(|o| o.sure)
             .collect::<Vec<_>>()
@@ -241,7 +245,10 @@ fn a_guess_is_listed_but_not_counted() {
 
 fn sure(msg: &str) -> Vec<bool> {
     let ix = ItemIndex::new(NAMES.iter().map(|s| s.to_string()));
-    parse_trade(msg, &ix).iter().map(|o| o.sure).collect()
+    parse_trade(msg, &ix, ITEM_TIER_CAP)
+        .iter()
+        .map(|o| o.sure)
+        .collect()
 }
 
 /// Bug hunt, 2026-11-19: `1,500pp` was split at its comma and counted as 500pp, and `1,000pp` as 0.

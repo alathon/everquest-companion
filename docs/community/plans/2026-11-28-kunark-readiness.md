@@ -232,20 +232,37 @@ the same until launch and changes over by itself.
      - Void motes: the filters read `ITEM_MERGE_MAX_TIER`, so a +10 (or +11) piece is never ranked or
        priced in motes, before launch or after; the 10-slot per-tier arrays need no 11th slot. The
        "below +10" words in `voidMotePrefs.ts` stay right (a mote lifts nothing past +10).
-     - Weight at +11 is 1% of base (a 4.0 reads 0.1), clamped at 0 beyond.
+     - Weight at +11 is 1% of base (a 4.0 reads 0.1), clamped at 0 beyond. REPLACED 2026-11-29, below.
      - `bazaar_words.rs` reads `\+(11|10|[1-9])` glued to a price (cargo test
-       `tier_price_tests`). A glued `+115k` now reads +11 at 5k, not +1 at 15k.
+       `tier_price_tests`). A glued `+115k` now reads +11 at 5k, not +1 at 15k. REPLACED 2026-11-29,
+       below: it follows the line's date.
      - Exaltations: a `+11 slot` row (`unlocksAt: 11`, "heroic stats and more (details after
        launch)"), shown only on a +11 item.
      - Left (needs the owner's log after Dec 8, item Q5):
        - TODO: the +11 slot's game name and what it takes (sources.md: "heroic stats etc." only).
        - TODO: the raid item's name, for the "needs the Kunark raid item" line.
-       - TODO: whether stats at +11 follow the +1..+10 rules (assumed: +10% / +1 a tier as before,
-         `SV VOID +11`, Weight 1%); a +11 item window settles it.
+       - TODO: what stats read at +11. Until a +11 item window is read they show +10's
+         (`ITEM_STATS_KNOWN_MAX_TIER`); once one is, raise that constant and write the +11 rules into
+         `itemUpgrade.ts`.
        - Spells at +11 ("modify effect values", sources.md) are item 19's.
        - Not changed, tier-related: `itemDelevel.ts TIER_BAR` comment "at the cap `Tier: 10/10`" (a
          `Tier: 11/11` bar is not read for a fraction anyway); `D4_DROP_TIER`/extraction tiers in
          `planner/rules.ts` (below +5, unaffected).
+   - CHANGED on branch `plus11-safe` (2026-11-29; owner: "i have no idea what level 11 gear will be",
+     and on void motes "no idea, kunark isn't out"): the two guesses above are undone.
+     - Stats at +11 are NOT extrapolated. The tier stays +11 (tier row, slider max,
+       `normalizeUpgradeState`, the +11 exaltation row); the stat maths reads
+       `itemUpgrade.statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER = 10`):
+       `effectiveLevel`, `totalProgression`, every scaling rule, Weight, Accuracy, the synthetic SV VOID,
+       `scaleStatBlock`, `gearScale.scaleGearStats` (gear table, BiS, compare, character sheet),
+       `tierBonusPct` (100% at +11) and `itemDelevel` (a +11 window worked back with +10's rules).
+       Where +11 shows, `PLUS11_STATS_NOTE` "+11 stats unknown until Kunark; shown at +10" (item window,
+       Simulate upgrade, gear compare, delevel notes).
+     - The Bazaar's glued `+115k` follows the line's own date (`bazaar_words.item_tier_cap(day)`, from
+       `gaps_players.rs KUNARK_LAUNCH_DAY`): +1 at 15k on a line before 2026-12-08, as it always read;
+       +11 at 5k from launch day. Old logs read the old way (cargo `tier_price_tests` for both dates,
+       `bazaar_tests::a_glued_plus_115k_reads_by_the_line_date`).
+     - Void motes unchanged: they already lift nothing past +10.
 10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). BUILT on branch
     `expansions-era`: the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
     (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's

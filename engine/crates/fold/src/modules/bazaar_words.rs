@@ -7,6 +7,7 @@
 //! seller ("Runed Bolster Belt +4 send tell saying RBB"). Acronyms that fit several items or none
 //! (`KR`, `SBoZ`, `BoC`) are left out; reading one wrong prices the wrong item.
 
+use super::gaps_players::KUNARK_LAUNCH_DAY;
 use regex::Regex;
 use std::sync::OnceLock;
 
@@ -94,12 +95,31 @@ fn join_thousands(s: &str) -> String {
         .into_owned()
 }
 
+/// The highest item tier before Rulers of Kunark.
+pub const ITEM_TIER_CAP: u32 = 10;
+/// The highest item tier from Rulers of Kunark on (+10 to +11 takes the Kunark raid item).
+pub const KUNARK_ITEM_TIER_CAP: u32 = 11;
+
+/// The item tier cap on `day` (`2026-12-08`, the line's own date as `bazaar::day_of` reads it): +10
+/// before [`KUNARK_LAUNCH_DAY`], +11 from it, the way `gaps_players::player_level_cap` reads the
+/// level cap off the line's stamp. An old log keeps reading the old way.
+pub fn item_tier_cap(day: &str) -> u32 {
+    if day < KUNARK_LAUNCH_DAY {
+        ITEM_TIER_CAP
+    } else {
+        KUNARK_ITEM_TIER_CAP
+    }
+}
+
 /// Split glued prices, tiers and counts off words, expand the shorthands, and pad separators.
-pub fn tokens(msg: &str, split_glued: bool) -> Vec<Tok> {
+/// `tier_cap` is the item tier cap on the line's day ([`item_tier_cap`]): it decides how a glued
+/// `+115k` parts.
+pub fn tokens(msg: &str, split_glued: bool, tier_cap: u32) -> Vec<Tok> {
     static GLUED_PRICE: OnceLock<Regex> = OnceLock::new();
     static PRICE_WORD: OnceLock<Regex> = OnceLock::new();
     static GLUED_QTY: OnceLock<Regex> = OnceLock::new();
     static TIER_PRICE: OnceLock<Regex> = OnceLock::new();
+    static TIER_PRICE_KUNARK: OnceLock<Regex> = OnceLock::new();
     static SEP: OnceLock<Regex> = OnceLock::new();
     // "Arrow(s)" is the plural.
     let s = msg.replace("(s)", "s");
@@ -107,10 +127,15 @@ pub fn tokens(msg: &str, split_glued: bool) -> Vec<Tok> {
     let s = expand(&s);
     // Two item links pasted back to back lose the space between them: "Stonemelder's BandFleeting Quiver".
     let s = if split_glued { unglued(&s) } else { s };
-    // A tier runs into its price: "+43k" is +4 at 3k, since no tier passes +11 (+10 before Rulers of
-    // Kunark, 2026-12-08). A glued "+115k" reads +11 at 5k: no +11 exists before launch, and after it
-    // the reading is ambiguous with +1 at 15k (kunark-readiness plan item 9).
-    let s = re(&TIER_PRICE, r"\+(11|10|[1-9])(\d+(?:\.\d+)?k)\b").replace_all(&s, "+$1 $2");
+    // A tier runs into its price: "+43k" is +4 at 3k, since no tier passes the day's cap. Before
+    // Rulers of Kunark (a line stamped before 2026-12-08) the cap is +10, so a glued "+115k" is +1 at
+    // 15k, as it always read; from launch it is +11 at 5k (owner, 2026-11-29: the reading follows the
+    // line's date; kunark-readiness plan item 9).
+    let s = if tier_cap >= KUNARK_ITEM_TIER_CAP {
+        re(&TIER_PRICE_KUNARK, r"\+(11|10|[1-9])(\d+(?:\.\d+)?k)\b").replace_all(&s, "+$1 $2")
+    } else {
+        re(&TIER_PRICE, r"\+(10|[1-9])(\d+(?:\.\d+)?k)\b").replace_all(&s, "+$1 $2")
+    };
     let s = re(&GLUED_PRICE, r"(?i)([a-z])(\d+(?:\.\d+)?k)\b").replace_all(&s, "$1 $2");
     let s = re(&PRICE_WORD, r"(?i)(\d(?:k|pp))([a-z]{2,})").replace_all(&s, "$1 $2");
     let s = re(&GLUED_QTY, r"(?i)([a-z]{3,})(x\d+)\b").replace_all(&s, "$1 $2");
@@ -225,20 +250,48 @@ pub fn mark_guesses(t: &[Tok], out: &mut [super::bazaar_parse::Offer], starts: &
 
 #[cfg(test)]
 mod tier_price_tests {
-    use super::tokens;
+    use super::{item_tier_cap, tokens, ITEM_TIER_CAP, KUNARK_ITEM_TIER_CAP};
 
-    fn raws(msg: &str) -> Vec<String> {
-        tokens(msg, false).into_iter().map(|t| t.raw).collect()
+    /// The day before Rulers of Kunark, and launch day itself (`KUNARK_LAUNCH_DAY`, local).
+    const DEC_7: &str = "2026-12-07";
+    const DEC_8: &str = "2026-12-08";
+
+    fn raws_on(day: &str, msg: &str) -> Vec<String> {
+        tokens(msg, false, item_tier_cap(day))
+            .into_iter()
+            .map(|t| t.raw)
+            .collect()
     }
 
     #[test]
-    fn a_glued_tier_and_price_part_up_to_plus_11() {
-        assert_eq!(raws("Arrows +43k"), ["Arrows", "+4", "3k"]);
-        assert_eq!(raws("Arrows +105k"), ["Arrows", "+10", "5k"]);
-        // Rulers of Kunark's +11 (2026-12-08): the regex used to stop at +10 and read +1 at 15k.
-        assert_eq!(raws("Arrows +115k"), ["Arrows", "+11", "5k"]);
-        assert_eq!(raws("Arrows +1150k"), ["Arrows", "+11", "50k"]);
+    fn the_tier_cap_follows_the_line_date() {
+        assert_eq!(item_tier_cap("2026-11-28"), ITEM_TIER_CAP);
+        assert_eq!(item_tier_cap(DEC_7), ITEM_TIER_CAP);
+        assert_eq!(item_tier_cap(DEC_8), KUNARK_ITEM_TIER_CAP);
+        assert_eq!(item_tier_cap("2027-01-02"), KUNARK_ITEM_TIER_CAP);
+    }
+
+    #[test]
+    fn a_glued_tier_and_price_part_up_to_plus_10_before_kunark() {
+        assert_eq!(raws_on(DEC_7, "Arrows +43k"), ["Arrows", "+4", "3k"]);
+        assert_eq!(raws_on(DEC_7, "Arrows +105k"), ["Arrows", "+10", "5k"]);
+        // No +11 before launch: "+115k" is +1 at 15k, as it always read.
+        assert_eq!(raws_on(DEC_7, "Arrows +115k"), ["Arrows", "+1", "15k"]);
+        assert_eq!(
+            raws_on("2026-10-01", "Arrows +115k"),
+            ["Arrows", "+1", "15k"]
+        );
+        assert_eq!(raws_on(DEC_7, "Arrows +11k"), ["Arrows", "+1", "1k"]);
+    }
+
+    #[test]
+    fn a_glued_tier_and_price_part_up_to_plus_11_from_kunark() {
+        assert_eq!(raws_on(DEC_8, "Arrows +43k"), ["Arrows", "+4", "3k"]);
+        assert_eq!(raws_on(DEC_8, "Arrows +105k"), ["Arrows", "+10", "5k"]);
+        // Rulers of Kunark's +11 (2026-12-08): "+115k" is +11 at 5k from launch day.
+        assert_eq!(raws_on(DEC_8, "Arrows +115k"), ["Arrows", "+11", "5k"]);
+        assert_eq!(raws_on(DEC_8, "Arrows +1150k"), ["Arrows", "+11", "50k"]);
         // "+11k" is +1 at 1k: a tier needs a price after it.
-        assert_eq!(raws("Arrows +11k"), ["Arrows", "+1", "1k"]);
+        assert_eq!(raws_on(DEC_8, "Arrows +11k"), ["Arrows", "+1", "1k"]);
     }
 }

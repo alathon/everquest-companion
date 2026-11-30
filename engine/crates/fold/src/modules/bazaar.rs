@@ -10,6 +10,7 @@
 //! player's calendar day and never shifts with a time zone.
 
 use super::bazaar_parse::{parse_trade, Dir, ItemIndex, Offer};
+use super::bazaar_words::item_tier_cap;
 use crate::event::{Event, Kind};
 use crate::knowledge::Knowledge;
 use crate::message_overlay::message_text_of;
@@ -116,7 +117,8 @@ impl BazaarModule {
         let Some(day) = day_of(raw) else {
             return false;
         };
-        let offers = parse_trade(msg, ix);
+        // The line's own date sets the tier cap, so a log from before Kunark reads "+115k" as +1 at 15k.
+        let offers = parse_trade(msg, ix, item_tier_cap(&day));
         if day != self.seen_day {
             self.seen.clear();
             self.seen_day = day.clone();

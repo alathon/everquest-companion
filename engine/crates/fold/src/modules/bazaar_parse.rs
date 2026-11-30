@@ -516,13 +516,14 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// Every offer in one chat message. Empty when it does not open with a direction.
-pub fn parse_trade(msg: &str, ix: &ItemIndex) -> Vec<Offer> {
-    let whole = parse_tokens(tokens(msg, false), ix);
+/// Every offer in one chat message. Empty when it does not open with a direction. `tier_cap` is the
+/// item tier cap on the line's own day (`bazaar_words::item_tier_cap`): +10, then +11 from Kunark.
+pub fn parse_trade(msg: &str, ix: &ItemIndex, tier_cap: u32) -> Vec<Offer> {
+    let whole = parse_tokens(tokens(msg, false, tier_cap), ix);
     // Two item links pasted back to back ("Stonemelder's BandFleeting Quiver") read apart, kept
     // only when that finds more; "StoneMelders Band" is one item either way.
     if !unglued(msg).eq(msg) {
-        let apart = parse_tokens(tokens(msg, true), ix);
+        let apart = parse_tokens(tokens(msg, true, tier_cap), ix);
         if apart.len() > whole.len() {
             return apart;
         }

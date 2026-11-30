@@ -107,7 +107,7 @@
 
 import { type JSX, type ReactElement } from 'react'
 import type { GearRow } from '@shared/planner/gear'
-import { ITEM_MERGE_MAX_TIER } from '@shared/itemStats'
+import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
 import { percentLabel } from '@shared/itemUpgrade'
 import { outputKind } from '@shared/outputs/kinds'
 import { CARD_LABEL, CARD_MONO, CARD_TEXT, LABEL_STYLE, MoreLine, TEXT_STYLE } from '../../lib/hoverCards'
@@ -205,6 +205,7 @@ function SimulatedLine({ data }: { data: GearCompareData }): JSX.Element | null 
     <div style={{ ...LABEL_STYLE, marginTop: 2 }} data-testid="gear-compare-simulated">
       simulated at Tier {full}
       {denominator > 0 && ` · ${String(fraction)}/${String(denominator)}`} · {percentLabel(data.state)}
+      {statsHeldAtKnownMax(full) && ` (${PLUS11_STATS_NOTE})`}
     </div>
   )
 }

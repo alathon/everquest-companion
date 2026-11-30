@@ -1,6 +1,7 @@
 //! The bazaar parser and module, on lines taken from the owner's log (2026-10-06).
 
 use super::super::bazaar_parse::{parse_trade, Dir, ItemIndex, Offer};
+use super::super::bazaar_words::ITEM_TIER_CAP;
 use super::BazaarModule;
 use crate::event::Event;
 use crate::knowledge::{Answer, Knowledge, Miss, OwnLoot};
@@ -53,7 +54,10 @@ fn short(o: &Offer) -> String {
 }
 
 fn read(msg: &str) -> Vec<String> {
-    parse_trade(msg, &ix()).iter().map(short).collect()
+    parse_trade(msg, &ix(), ITEM_TIER_CAP)
+        .iter()
+        .map(short)
+        .collect()
 }
 
 #[test]
@@ -204,7 +208,10 @@ fn only_a_message_that_opens_with_a_direction_is_an_offer() {
     assert!(read("anyone selling Fleeting Quiver?").is_empty());
     assert!(read("aint nobody buying slime bloods").is_empty());
     assert_eq!(read("!! WTS Fruit 5pp"), ["sell Fruit 5pp"]);
-    assert_eq!(parse_trade("selling Fruit 5pp", &ix())[0].dir, Dir::Sell);
+    assert_eq!(
+        parse_trade("selling Fruit 5pp", &ix(), ITEM_TIER_CAP)[0].dir,
+        Dir::Sell
+    );
 }
 
 pub(super) struct Names;
@@ -397,5 +404,43 @@ fn paying_after_several_items_prices_each_of_them() {
     assert_eq!(
         read("WTS Fleeting Quiver 3k for both"),
         ["sell Fleeting Quiver 3000pp"]
+    );
+}
+
+/// A glued "+115k" follows the line's own date (owner, 2026-11-29): before Rulers of Kunark
+/// (2026-12-08) no item is +11, so it is +1 at 15k; from launch day it is +11 at 5k.
+#[test]
+fn a_glued_plus_115k_reads_by_the_line_date() {
+    let mut m = BazaarModule::new();
+    let k: Arc<dyn Knowledge> = Arc::new(Names);
+    m.install_knowledge(&k);
+    for (seq, raw) in [
+        "[Mon Dec 07 23:59:00 2026] Leric tells General:1, 'WTS Fleeting Quiver +115k'",
+        "[Tue Dec 08 00:01:00 2026] Leric tells General:1, 'WTS Fleeting Quiver +115k'",
+    ]
+    .iter()
+    .enumerate()
+    {
+        m.on_event(&line(seq as i64 + 1, raw), false);
+    }
+    let rows = m.snapshot()["state"]["rows"].clone();
+    let read: Vec<(String, u64, f64)> = rows
+        .as_array()
+        .expect("rows")
+        .iter()
+        .map(|r| {
+            (
+                r["day"].as_str().expect("day").to_string(),
+                r["tier"].as_u64().expect("tier"),
+                r["min"].as_f64().expect("a price"),
+            )
+        })
+        .collect();
+    assert_eq!(
+        read,
+        [
+            ("2026-12-07".to_string(), 1, 15000.0),
+            ("2026-12-08".to_string(), 11, 5000.0)
+        ]
     );
 }

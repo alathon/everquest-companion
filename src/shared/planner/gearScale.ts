@@ -20,13 +20,13 @@
 // the equivalence above holds exactly rather than nearly.
 
 import {
-  normalizeUpgradeState,
   scaleBackstab,
   scaleDamage,
   scaleFlat,
   scalePrimary,
   scaleRange,
   scaleWeight,
+  statsState,
   upgradeStatClass,
   type ItemUpgradeState
 } from '../itemUpgrade'
@@ -81,7 +81,8 @@ export function scaleGearStats(
   state: ItemUpgradeState,
   voidSynth = false
 ): GearStats {
-  const s = normalizeUpgradeState(state)
+  // The stat maths' state: a +11 reads +10 (`statsState`), so the SV VOID below says 10, not 11.
+  const s = statsState(state)
   const out: GearStats = {}
   // Iterated over the CLOSED key list rather than the object's own keys, so a scaled vector always
   // draws its columns in table order regardless of what order the corpus stated them in.
