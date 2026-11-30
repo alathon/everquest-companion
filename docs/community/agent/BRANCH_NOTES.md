@@ -615,6 +615,16 @@ where one exists.
   2026-10-25: "some sort of COMMON CARRY OVER type spot"): a field a fresh log does not know until
   the game says it again (zone, level) goes in its `CARRY_OVER` table; the live value wins once it
   states one. Display only, never seeded into the engine.
+- The merged `progression` is NOT cut to the engine's caps (2026-11-29, branch `guide-archive`): the
+  caps are for the live fold's memory. Cut, the coin column's 20,000 rows set one `windowStart`
+  (Oct 13) that hid Aug-Oct from the XP curve, the Guide, coin per hour and the range chip. Read a
+  column group's floor through `progressionFloors.ts` `floorOf(snap, group)`, never `windowStart`
+  (one cap's floor for all). The merge states `floors` only when a side was cut, so a join of uncut
+  sides keeps the shape of one fold of the whole log (the split-log tests compare them).
+- Per-segment guide totals (an archive read again once in pieces of <= 6,000 experience lines by a
+  second engine, totals kept as `<id>.guide.json`) were prototyped and checked on the owner's archive
+  (9 pieces, 0 rows aged out, about 85 s) and not landed: with the merge uncut they give the same
+  rows. They are the answer if the uncut merge ever grows too large (audit #C).
 
 ## Sidebar groups (was sidebar-groups)
 
