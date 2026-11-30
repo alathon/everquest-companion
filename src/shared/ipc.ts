@@ -176,6 +176,13 @@ export const IPC = {
   // renderer -> main: the game's saved spell sets, every character file's [SpellLoadouts] section
   // with names for the spell ids (fork #13, P0). Reads only; no argument. Returns SpellSetFiles.
   spellSetFiles: 'spells:setFiles',
+  // renderer -> main: the app's own copies of a character file, kept for its spell sets in
+  // <userData>/spell-set-backups (never the game folder; main/spellSetBackups.ts). Make one now
+  // (file name; SpellSetBackupResult), list a file's (file name; SpellSetBackupList), and one
+  // copy's sets (file name, copy name; SpellSetBackupView or null).
+  spellSetBackupNow: 'spells:setBackupNow',
+  spellSetBackups: 'spells:setBackups',
+  spellSetBackupView: 'spells:setBackupView',
   // renderer -> main: where the client's spell table stands (read, missing, unreadable, or another
   // language's file), for the Spells tab's notice (shared/spellTableNotice.ts). No argument.
   spellsTableReport: 'spells:tableReport',
