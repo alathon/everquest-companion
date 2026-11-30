@@ -41,6 +41,16 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       `reportShare` is a share of reported loot, not a per-kill chance; kill events feed no public
       number yet. NPC loot lists show items from their first report and an observed % after 10
       reports where no rate is written; a written rate always wins.
+    - `eqldrops` answer (the wiki's own source, `Maergoth/EQLWiki` `extensions/EQLClientData/includes/`
+      `ApiDrops.php`, `DropObservationSummary.php`, `CumulativeDropReader.php`, read 2026-11-29 as
+      data): `{eqldrops: {schemaVersion: 2, metric, denominator, coverage, minimumReports: 1,
+      cacheSeconds: 300, available, snapshot, historyMode, cumulativeStatus, rows, totalRows,
+      offset, limit, hasMore}}`; a row is `entryId, zone, zoneTitle, npc, npcTitle, item, itemTitle,
+      instance, reports, quantity, contributors, totalReports, reportShare` (percent, unrounded).
+      The `zone`/`npc`/`item` filters are EXACT on the stored subject: the `*Title` when the sender
+      gave one, else the raw name, first letter upper-cased (`a gnoll pup` is stored and asked as
+      `A gnoll pup`). The app reads it on mob pages, behind a switch (since 2026-11-29,
+      `requirements/drop-db-submit.md`, `src/main/wikiDrops.ts`).
     - Our app (2026-11-28, measured on the owner's install): one submit every 60 s, not 30 s
       (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"

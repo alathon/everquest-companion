@@ -48,8 +48,25 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
   while it runs too (it stops only when nothing is waiting). Background and Send now sign in first
   when the saved sign-in has not worked yet; Only when I press Send itself sends nothing, so it
   does not.
+- (2026-11-29, the read) The wiki's drop numbers are off until the player turns them on: a new
+  network read (RULES.md rule 15; the 2026-10-26 ruling in wiki-traffic.md that the app reads the
+  wiki on its own for nothing; the owner, 2026-11-11: "we do not want to hit the wiki so much"),
+  and the write above is off by default for the same reason. The mob page offers a one-click
+  "Show them" so the switch is found where the numbers would be.
+- (2026-11-29, the read) Only the mob page shows them (the one screen that lists a mob's drops with
+  the player's per-kill rate); the Loot tab, Gaps and the item dialog do not. One mob per request,
+  `limit=500`, never the whole database; the `npc` filter is exact, so the name is asked as the wiki
+  stores it (first letter upper). A day's cache: the wiki's own is 5 minutes, but one mob's reports
+  move slowly. A failed read is not cached and not retried for 10 minutes; a stale answer is shown
+  meanwhile.
+- (2026-11-29, the read) Which rows count: the page's zone when the database has reports there,
+  else every zone for the name (the line names the zones, "+N other zones" when some were left
+  out). Normal, raid and unknown instances are added together (the log cannot tell them apart and
+  `instance` is `unknown` for every report the app and Eye of Zomm send). `+N` variants fold, as the
+  page's own rows do. Share = reports over all loot reported off the mob there: never a per-kill rate.
 - (2026-11-28) The title-bar switch is this machine's choice (localStorage `eq.dropObs.titleBar`),
   not shared in a settings profile. The title bar reads the same status as the card: while the card
   is open it asks for nothing of its own; otherwise every 30 s while the switch is on, so the cost is
   at most one loot read per 30 s, and none while the switch is off.
 | 2026-11-24 | owner | Asked at the 0.1.56 release whether to ship it (an earlier row said not to merge yet; another session merged it at 15:10): "shit it all, off by default". | shipped in 0.1.56, off by default |
+| 2026-11-29 | owner | Asked whether the app should read the wiki's drop database back: "sure we can consume that data, just as long as we don't lose value, sometimes i think it's better to see drop chance from a mob than the weird way he's calculating drop info". Show the database's numbers (GET `action=eqldrops`, read schema 2) next to the app's own per-kill figures, never replacing them, labelled so nobody reads them as a chance per kill. | built 2026-11-29 on branch `wiki-drops-read`, not merged, not seen on screen: the mob page asks for that one mob (its name, and its wiki page title when different), main caches the answer a day in `wiki-drops-cache.json`, 1 request per second, each request in `wiki-requests.jsonl` as `wiki drops`. Each drop row keeps "seen by you: N× · N% per kill" first and adds, grey, "Wiki: 12% of 340 reported drops" (tooltip: "41 of 340 loot reports off this mob in Blackburrow in the wiki's drop database - a share of reported loot, not a chance per kill"); a line under the Drops heading gives the total and zones; items only the database has get a "Reported to the wiki" section. Switch: Preferences > Loot to the wiki > "Show the wiki's drop numbers", off by default; off, the mob page reads "Wiki drop numbers are off. Show them" (the link turns it on). `src/shared/wikiDrops.ts`, `src/main/wikiDrops.ts`, `features/mobs/MobWikiDrops.tsx`; pinned by `tests/wikiDrops.test.mts`, `tests/wikiTraffic.test.mts` |
