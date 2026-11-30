@@ -35,6 +35,7 @@ import SpellIcon from './SpellIcon'
 import { useLoadoutViews } from './useLoadoutViews'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
+import { romanRank } from '@shared/spellLines'
 
 interface SuggestProps {
   data: LevelUnlockData
@@ -97,11 +98,12 @@ function CompareSaved({
   me
 }: SuggestProps & { reply: SpellSetFiles | null; me?: string }): JSX.Element | null {
   const [key, setKey] = useState('')
+  const ranks = useObservedSpellRanks()
   const choices = useMemo(() => savedSetChoices(reply, me), [reply, me])
   const picked = choices.find((c) => c.key === key)
   const result = useMemo(
-    () => (picked === undefined ? null : compareSavedSet(picked.spells, data.spells, { classes, level, cap })),
-    [picked, data.spells, classes, level, cap]
+    () => (picked === undefined ? null : compareSavedSet(picked.spells, data.spells, { classes, level, cap, ranks })),
+    [picked, data.spells, classes, level, cap, ranks]
   )
   if (choices.length === 0) return null
   return (
@@ -124,7 +126,11 @@ function CompareSaved({
       {result !== null && (
         <Alert severity={result.older.length === 0 ? 'success' : 'info'} sx={{ mt: 1 }} data-testid="spell-suggest-compare-result">
           {result.older.length === 0 ? (
-            <Typography variant="body2">No gem in this set has a newer rung you can memorize at level {String(level)}.</Typography>
+            <Typography variant="body2">
+              {result.kept.length === 0
+                ? `No gem in this set has a newer rung you can memorize at level ${String(level)}.`
+                : `No gem in this set is outgrown at level ${String(level)}.`}
+            </Typography>
           ) : (
             <>
               <Typography variant="body2">
@@ -137,6 +143,11 @@ function CompareSaved({
               ))}
             </>
           )}
+          {result.kept.map((k) => (
+            <Typography key={k.have} variant="body2" data-testid="spell-suggest-kept">
+              {`${k.have} stays: at rank ${romanRank(k.rank)} (seen in your log) it beats ${k.over}`}
+            </Typography>
+          ))}
         </Alert>
       )}
     </Box>
@@ -219,8 +230,8 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
   )
   const views = useLoadoutViews(names)
   const set = useMemo(
-    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known })),
-    [data, classes, level, kind, views, cap, known]
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks })),
+    [data, classes, level, kind, views, cap, known, ranks]
   )
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
@@ -244,7 +255,8 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
         <>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
             {BLURB[set.kind]} Only spells this list shows are picked, so nothing one of your classes
-            has outgrown. Memorize them in game by hand; the app changes nothing there.
+            has outgrown, unless the log saw an older rung at a rank that makes it worth more than the
+            newer one. Memorize them in game by hand; the app changes nothing there.
           </Typography>
           <SuggestedList set={set} classes={classes} level={level} />
           <CompareSaved {...props} reply={reply} me={me} />
