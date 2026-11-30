@@ -4443,8 +4443,11 @@ test that failed before the fix.
     split by XP percent per zone and mode (kill count when a zone paid XP with no percent); over
     6 h dropped.
   - Farm level = the previous ding while the next is one higher. A stretch ending in a LOWER ding
-    is split at a reincarnation in it, or from the cap at the first XP sample stating a percent;
-    any other is left out (no time at a guessed level).
+    is split at a reincarnation in it, or from the cap at the latest of the first stated percent,
+    the last login, and one level (100% stated) back from the lower ding; any other is left out (no
+    time at a guessed level). TRAP (2026-11-29, owner's Nov 22 Hate 4 night): the cap CAN state a
+    percent (`(0.943%)` party lines at 50) and a loadout swap prints nothing, so "first stated
+    percent" split a minute after the 50 ding and filed 3.6 h and 45 motes at level 28.
   - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
     older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
