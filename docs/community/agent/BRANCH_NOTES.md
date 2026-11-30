@@ -553,6 +553,10 @@ where one exists.
   - Tests: `spellSetsWrite.test.mts` (round trip on the plan's fixture and a gap fixture, edits,
     60, CRLF/LF, no section, restore), `spellSetsEdit.test.mts` (edits, review, problems, send and
     restore in a temp folder).
+- Regen rider by duration (fork #13, branch `spell-regen-rule`): `spellMetrics` floors a flat
+  per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
+  (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.
+  Census 2026-11-30: 0 spells moved.
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 

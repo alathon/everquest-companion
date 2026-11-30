@@ -292,7 +292,8 @@ test('Form of the Bear: the WIS grant does not move, which is the half nothing d
 test('Form of the Bear is a buff, not a HoT: its 1-a-tick regen is a rider (the owner agreed in 2026-09)', () => {
   // The owner (2026-09-10): Bear Form's regen does not scale. This test used to pin the conflict:
   // the catalog's `Increase Hit points by 1 per tick` read as a HoT, same as Regeneration. Resolved
-  // 2026-11-30 by `spellMetrics.countsAsFigure`: a flat 1-a-tick increase is a rider, the floor the
+  // 2026-11-30 by `spellMetrics.countsAsFigure`: a flat 1-a-tick increase on a spell lasting a minute
+  // or more is a rider (under a minute it is a heal over time), the floor the
   // client reader already drew (`MIN_CLIENT_HP_MAGNITUDE`). Measured on spells.json, it re-files
   // exactly three spells (Form of the Bear, Illusion: Troll, Phantom Leather), all buffs.
   const bear = REAL.find((s) => s.name === 'Form of the Bear')
