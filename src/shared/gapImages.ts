@@ -123,7 +123,14 @@ const zoneMatch = (a: string, b: string): boolean => a !== '' && b !== '' && (a.
  * lenient as the engine's is (the wiki's `Unrest` for the log's `The Estate of Unrest`).
  */
 function pagesMet(met: Met, pages: readonly CatalogMob[]): { met: Met; page: CatalogMob }[] {
-  if (pages.length <= 1) return pages.map((page) => ({ met, page }))
+  if (pages.length === 0) return []
+  // One page: it is the row unless it is another zone's. A qualified page (`Avalanche (NPC)`,
+  // Thurgadin) is held to its zones like any of several (quick review 2026-11-12); the plain page,
+  // a page that lists no zone and a mob placed nowhere have nothing to check against.
+  const [only] = pages
+  if (pages.length === 1 && (!QUALIFIED.test(only.page) || (only.zones ?? []).length === 0 || met.zones.size === 0)) {
+    return [{ met, page: only }]
+  }
   const out: { met: Met; page: CatalogMob }[] = []
   for (const page of pages) {
     const keys = (page.zones ?? []).map(zoneKey)

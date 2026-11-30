@@ -164,3 +164,18 @@ test('a name with a page per zone is a row for the page of the zone it was met i
   assert.deepEqual(imageGaps(bones, [], split), [])
   assert.deepEqual(imageGaps(bones, [], split, [{ mob: 'a skeleton', zone: 'The Estate of Unrest', cons: 1 }]).map((r) => r.page), ['A skeleton (Unrest)'])
 })
+
+test("a name's one page, when it is another zone's (qualified title), is no row there; met in its zone, or placed nowhere, it is (quick review 2026-11-12)", () => {
+  const cat = [{ page: 'Avalanche (NPC)', name: 'Avalanche', zones: ['Thurgadin'], noImage: true as const }]
+  const kills: KillMap = { avalanche: kill('Avalanche', 2) }
+  assert.deepEqual(imageGaps(kills, [], cat, [{ mob: 'Avalanche', zone: 'Oggok', cons: 1, ts: 5 }]), [], 'conned in another zone')
+  const home = imageGaps(kills, [], cat, [{ mob: 'Avalanche', zone: 'Thurgadin', cons: 1, ts: 5 }, { mob: 'Avalanche', zone: 'Oggok', cons: 1, ts: 1 }])
+  assert.deepEqual(home.map((r) => [r.page, r.details.zones?.all]), [['Avalanche (NPC)', ['Thurgadin']]], 'its own zone only on the row')
+  assert.deepEqual(imageGaps(kills, [], cat).map((r) => r.page), ['Avalanche (NPC)'], 'killed, placed nowhere')
+  // A plain page, or a qualified one that lists no zone, has nothing to be held to: the row stands, every zone on it.
+  const plain = [{ page: 'Marda', name: 'Marda', zones: ['Qeynos Hills'], noImage: true as const }]
+  const marda = imageGaps({ marda: kill('Marda', 1) }, [], plain, [{ mob: 'Marda', zone: 'Oggok', cons: 1, ts: 5 }])
+  assert.deepEqual(marda.map((r) => [r.page, r.details.zones?.all]), [['Marda', ['Oggok']]])
+  const zoneless = [{ page: 'Bristlebane (God)', name: 'Bristlebane', noImage: true as const }]
+  assert.deepEqual(imageGaps({ b: kill('Bristlebane', 1) }, [], zoneless, [{ mob: 'Bristlebane', zone: 'Oggok', cons: 1 }]).map((r) => r.page), ['Bristlebane (God)'])
+})
