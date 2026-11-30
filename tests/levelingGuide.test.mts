@@ -18,6 +18,8 @@ import {
   MIN_DROPS_CHOICES,
   parseGuideData,
   pickColumn,
+  placeOf,
+  PODIUM,
   rangeOf,
   rankColumn,
   routeBands,
@@ -28,6 +30,7 @@ import {
   type LevelRow
 } from '../src/shared/levelingGuide'
 import { TOKEN_CRAWL_ZONES, tokenZones } from '../src/shared/levelingGuideToken'
+import { bandAlternates } from '../src/shared/levelingGuideAlternates'
 import { setEraClock } from '../src/shared/eraScope'
 import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
 
@@ -162,6 +165,114 @@ test('potential: a cell needs MIN_DROPS Major Potential looted to rank (2 motes 
   assert.equal(sanitizeGuidePrefs({ minDrops: 5 }).minDrops, 5)
   assert.equal(sanitizeGuidePrefs({ minDrops: 4 }).minDrops, MIN_DROPS)
   assert.ok(MIN_DROPS_CHOICES.includes(MIN_DROPS))
+})
+
+// ---- the runners-up (owner, 2026-11-29: "shows me the 2nd and 3rd runner up") ------------------
+
+const four: GuideData = {
+  ...empty,
+  levels: [
+    ['New Sebilis Expedition', 12, 'S', 3, 1], // 3/hr: the best
+    ['B', 12, 'S', 2, 1], // 2/hr, ties with C: B came first
+    ['C', 12, 'S', 2, 1],
+    ['D', 12, 'S', 1, 1], // 4th: never marked
+    ['Short', 12, 'S', 1, 0.05], // 20/hr but 3 minutes: under the 5-minute minimum
+    ['E', 3, 'S', 1, 1] // alone in 1-5
+  ]
+}
+const opts = { view: 'levels', pick: 'A', by: 5, kept: true } as const
+
+test('alternates: the 2nd and 3rd best per range by the star rule, ties in order, minimums kept', () => {
+  const t = buildGuide(four, { ...opts, alternates: true })
+  assert.deepEqual(
+    t.podium.get('10-15')?.map((c) => c.zone),
+    ['New Sebilis Expedition', 'B', 'C']
+  )
+  assert.equal(t.best.get('10-15')?.zone, 'New Sebilis Expedition')
+  assert.deepEqual(
+    t.podium.get('1-5')?.map((c) => c.zone),
+    ['E']
+  )
+  const cell = (z: string) => t.cells.find((c) => c.zone === z && c.col === '10-15')
+  assert.deepEqual(
+    ['New Sebilis Expedition', 'B', 'C', 'D', 'Short'].map((z) => {
+      const c = cell(z)
+      return c ? placeOf(t, c) : 'missing'
+    }),
+    [1, 2, 3, null, null]
+  )
+  assert.equal(PODIUM, 3)
+  // off: the star alone, as before
+  const off = buildGuide(four, opts)
+  assert.deepEqual(
+    off.podium.get('10-15')?.map((c) => c.zone),
+    ['New Sebilis Expedition']
+  )
+  const b = off.cells.find((c) => c.zone === 'B')
+  assert.equal(b ? placeOf(off, b) : 'missing', null)
+  // ties reversed in the rows: the first seen still ranks first
+  const swapped = buildGuide({ ...four, levels: [four.levels[0], four.levels[2], four.levels[1]] as LevelRow[] }, { ...opts, alternates: true })
+  assert.deepEqual(
+    swapped.podium.get('10-15')?.map((c) => c.zone),
+    ['New Sebilis Expedition', 'C', 'B']
+  )
+  // a stricter minimum drops a cell from the podium, as from the star
+  const strict = buildGuide(four, { ...opts, alternates: true, minLevels: 2 })
+  assert.deepEqual(
+    strict.podium.get('10-15')?.map((c) => c.zone),
+    ['New Sebilis Expedition', 'B', 'C']
+  )
+  const stricter = buildGuide(four, { ...opts, alternates: true, minLevels: 3 })
+  assert.deepEqual(
+    stricter.podium.get('10-15')?.map((c) => c.zone),
+    ['New Sebilis Expedition']
+  )
+})
+
+test('alternates with Best only: the 2nd and 3rd stay on screen and in the ranked list', () => {
+  const t = buildGuide(four, { ...opts, bestOnly: true, alternates: true })
+  assert.deepEqual(t.shown.map((c) => c.zone).sort(), ['B', 'C', 'E', 'New Sebilis Expedition'])
+  assert.deepEqual(
+    rankColumn(t, '10-15', 'levels').map((c) => c.zone),
+    ['New Sebilis Expedition', 'B', 'C']
+  )
+  assert.deepEqual([...t.winners].sort(), ['E', 'New Sebilis Expedition']) // gold names: the winners only
+  const only = buildGuide(four, { ...opts, bestOnly: true })
+  assert.deepEqual(only.shown.map((c) => c.zone).sort(), ['E', 'New Sebilis Expedition'])
+  assert.equal(sanitizeGuidePrefs({}).alternates, false)
+  assert.equal(sanitizeGuidePrefs({ alternates: true }).alternates, true)
+  assert.equal(sanitizeGuidePrefs({ alternates: 1 }).alternates, false)
+})
+
+test('a route band names its next fastest zones over the band, the route minimums kept', () => {
+  const rows: LevelRow[] = [
+    ['A', 11, 'S', 1, 0.2],
+    ['A', 12, 'S', 1, 0.2],
+    ['B', 11, 'S', 0.5, 0.2],
+    ['B', 12, 'G', 0.5, 0.2],
+    ['C', 12, 'S', 0.6, 0.3],
+    ['D', 12, 'S', 0.4, 0.05], // 5 levels/hr but 3 minutes and 0.4 levels: under the route minimums
+    ['E', 14, 'S', 1, 0.2], // outside the band 10-12
+    ['F', 11, 'S', 0.3, 0.2] // 0.3 levels: under 0.5
+  ]
+  const band = { from: 10, to: 12, zone: 'A' }
+  assert.deepEqual(
+    bandAlternates(rows, 'A', band).map((a) => [a.zone, Number(a.rate.toFixed(2))]),
+    [
+      ['B', 2.5],
+      ['C', 2]
+    ]
+  )
+  // the Solo / Group pick: B's solo half and its group half are each 0.5 levels in 12 minutes
+  assert.deepEqual(
+    bandAlternates(rows, 'S', band).map((a) => a.zone),
+    ['B', 'C']
+  )
+  assert.deepEqual(
+    bandAlternates(rows, 'G', band).map((a) => a.zone),
+    ['B']
+  )
+  assert.deepEqual(bandAlternates(rows, 'A', { from: 10, to: 12, zone: 'B' }).map((a) => a.zone), ['A', 'C'])
 })
 
 test('pickColumn keeps a stored range that exists, else the first with a winner', () => {

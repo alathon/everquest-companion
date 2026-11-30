@@ -174,7 +174,13 @@ export interface GuideOptions {
   /** keep only each range's fastest zone: the path alone (owner, 2026-11-28: "hide not as good ...
    *  so i can focus on the leveling path only") */
   bestOnly?: boolean
+  /** also mark each range's 2nd and 3rd best, kept by Best only too (owner, 2026-11-29: "if I don't
+   *  want to go to new seb it shows me the 2nd and 3rd runner up") */
+  alternates?: boolean
 }
+
+/** Places marked per range: the best, then the 2nd and 3rd when `alternates` is on. */
+export const PODIUM = 3
 
 export interface GuideTable {
   columns: string[]
@@ -183,12 +189,33 @@ export interface GuideTable {
   /** the cells that rank under the options */
   shown: GuideCell[]
   best: Map<string, GuideCell>
+  /** each range's ranked cells, best first, at most PODIUM (the best alone when alternates are off) */
+  podium: Map<string, GuideCell[]>
   /** zones with a ranked cell, by their first column, then name */
   zones: string[]
   /** zones that win at least one column */
   winners: Set<string>
   /** only the winners are shown (`GuideOptions.bestOnly`) */
   bestOnly: boolean
+}
+
+/**
+ * Each column's top `n` ranked cells by rate, best first: the star's rule, so place 1 is the
+ * winner. Ties keep the cells' order (a stable sort; the star always kept the first seen).
+ */
+export function topByColumn(ranked: readonly GuideCell[], n: number): Map<string, GuideCell[]> {
+  const out = new Map<string, GuideCell[]>()
+  for (const c of [...ranked].sort((a, b) => b.rate - a.rate)) {
+    const list = out.get(c.col) ?? []
+    if (list.length < n) out.set(c.col, [...list, c])
+  }
+  return out
+}
+
+/** A cell's place in its range (1 the best, 2, 3), or null. */
+export function placeOf(table: GuideTable, c: GuideCell): number | null {
+  const i = table.podium.get(c.col)?.indexOf(c) ?? -1
+  return i < 0 ? null : i + 1
 }
 
 const side = (): GuideSide => ({ amount: 0, hours: 0 })
@@ -252,28 +279,23 @@ export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   const columns = guideColumns(o.view, o.by)
   const cells = [...accumulate(data, o).values()].map((e) => toCell(e, o))
   const ranked = cells.filter((c) => c.ranked)
-  const best = new Map<string, GuideCell>()
-  for (const c of ranked) {
-    const b = best.get(c.col)
-    if (!b || c.rate > b.rate) best.set(c.col, c)
-  }
+  const podium = topByColumn(ranked, o.alternates === true ? PODIUM : 1)
+  const best = new Map([...podium].flatMap(([col, list]) => (list[0] ? [[col, list[0]] as const] : [])))
   const bestOnly = o.bestOnly === true
-  const shown = bestOnly ? ranked.filter((c) => best.get(c.col) === c) : ranked
+  const onPodium = new Set([...podium.values()].flat())
+  const shown = bestOnly ? ranked.filter((c) => onPodium.has(c)) : ranked
   const first = new Map<string, number>()
   for (const c of shown) {
     const i = columns.indexOf(c.col)
     first.set(c.zone, Math.min(first.get(c.zone) ?? i, i))
   }
   const zones = [...first.keys()].sort((a, b) => (first.get(a) ?? 0) - (first.get(b) ?? 0) || a.localeCompare(b))
-  return { columns, cells, shown, best, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
+  return { columns, cells, shown, best, podium, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
 }
 
 /** One column's zones, fastest first. Levels and Gold rank by the better of solo and group. */
 export function rankColumn(table: GuideTable, col: string, view: GuideView): GuideCell[] {
-  if (table.bestOnly) {
-    const b = table.best.get(col)
-    return b ? [b] : []
-  }
+  if (table.bestOnly) return table.podium.get(col) ?? []
   if (view === 'potential') return table.shown.filter((c) => c.col === col).sort((a, b) => b.rate - a.rate)
   const top = (c: GuideCell): number => Math.max(c.soloRate ?? 0, c.groupRate ?? 0)
   return table.cells
@@ -478,6 +500,8 @@ export interface GuidePrefs {
   next: NextClimb
   /** show only each range's fastest zone */
   bestOnly: boolean
+  /** mark each range's 2nd and 3rd best */
+  alternates: boolean
 }
 
 export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
@@ -497,7 +521,8 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   excludeRaid: false,
   climbRanks: {},
   next: { race: '', classes: ['', '', ''] },
-  bestOnly: false
+  bestOnly: false,
+  alternates: false
 }
 
 /** Reincarnations a penalty may count: +300% is the cap. */
@@ -545,6 +570,7 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     excludeRaid: o.excludeRaid === true,
     climbRanks: readRanks(o.climbRanks),
     next: readNext(o.next),
-    bestOnly: o.bestOnly === true
+    bestOnly: o.bestOnly === true,
+    alternates: o.alternates === true
   }
 }

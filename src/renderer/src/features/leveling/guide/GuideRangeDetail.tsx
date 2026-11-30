@@ -1,5 +1,6 @@
 // leveling/guide/GuideRangeDetail.tsx — the picked range's zones, fastest first: a solo and a group
-// bar each in Levels and Gold, one bar in Major Potential. Ranking is `rankColumn`'s.
+// bar each in Levels and Gold, one bar in Major Potential. Ranking is `rankColumn`'s. A zone that is
+// the range's best, 2nd or 3rd says so, as on the heatmap, while "Show 2nd and 3rd best" is on.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -8,12 +9,13 @@ import {
   formatGuideHours,
   formatGuideRate,
   guideUnit,
+  placeOf,
   rankColumn,
   type GuideSide,
   type GuideTable,
   type GuideView
 } from '@shared/levelingGuide'
-import { GROUP_COLOR, SOLO_COLOR } from './guideColors'
+import { GROUP_COLOR, PLACE_COLOR, SOLO_COLOR } from './guideColors'
 
 function Bar(props: { rate: number; top: number; color: string; text: string; amount: string }): JSX.Element {
   return (
@@ -33,17 +35,36 @@ function Bar(props: { rate: number; top: number; color: string; text: string; am
   )
 }
 
+const PLACE_MARK: Record<number, { text: string; color: string }> = {
+  1: { text: '★ best', color: '#d9b25f' },
+  2: { text: '2nd', color: PLACE_COLOR[2] },
+  3: { text: '3rd', color: PLACE_COLOR[3] }
+}
+
+function PlaceMark({ place }: { place: number | null }): JSX.Element | null {
+  const m = place === null ? undefined : PLACE_MARK[place]
+  if (m === undefined) return null
+  return (
+    <Box component="span" sx={{ mr: 0.75, fontSize: 11, fontWeight: 800, color: m.color, whiteSpace: 'nowrap' }} data-testid="guide-detail-place">
+      {m.text}
+    </Box>
+  )
+}
+
 const amountOf = (view: GuideView, s: GuideSide): string =>
   `${view === 'levels' ? `${s.amount.toFixed(1)} lv` : `${Math.round(s.amount).toLocaleString('en-US')} pp`} in ${formatGuideHours(s.hours)}`
 
 export default function GuideRangeDetail({
   table,
   view,
-  col
+  col,
+  marks
 }: {
   table: GuideTable
   view: GuideView
   col: string
+  /** "Show 2nd and 3rd best" is on: each zone on the podium says its place */
+  marks: boolean
 }): JSX.Element {
   const list = useMemo(() => rankColumn(table, col, view), [table, col, view])
   const top = Math.max(1e-9, ...list.map((c) => (view === 'potential' ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))))
@@ -63,6 +84,7 @@ export default function GuideRangeDetail({
           {list.map((c) => (
             <Box key={c.zone} sx={{ display: 'contents' }} data-testid="guide-detail-row">
               <Typography variant="body2" sx={{ textAlign: 'right', overflowWrap: 'anywhere' }}>
+                {marks && <PlaceMark place={placeOf(table, c)} />}
                 {c.zone}
               </Typography>
               <Stack spacing={0.4} sx={{ minWidth: 0 }}>

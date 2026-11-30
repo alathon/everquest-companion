@@ -66,7 +66,7 @@ export default function GuideFilters({
     <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       {/* The path alone (owner, 2026-11-28: "hide worse or hide not as good ... so i can focus on the
           leveling path only"): each range keeps only its fastest zone, by the view's own rate. */}
-      <Tooltip title="Hide every zone that is not the fastest in its level range">
+      <Tooltip title="Hide every zone that is not the fastest in its level range (with Show 2nd and 3rd best on, those stay too)">
         <FormControlLabel
           control={
             <Switch
@@ -80,6 +80,24 @@ export default function GuideFilters({
             />
           }
           label="Best only"
+        />
+      </Tooltip>
+      {/* the runners-up (owner, 2026-11-29: "if I don't want to go to new seb it shows me the 2nd and
+          3rd runner up"): same ranking and minimums as the star; Best only keeps them too */}
+      <Tooltip title="Mark the 2nd and 3rd fastest zone in each level range, for when you would rather not go to the best one. Best only keeps them on screen too.">
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={prefs.alternates}
+              onChange={(e) => {
+                set({ alternates: e.target.checked })
+              }}
+              slotProps={{ input: { 'aria-label': 'Show 2nd and 3rd best' } }}
+              data-testid="guide-alternates"
+            />
+          }
+          label="Show 2nd and 3rd best"
         />
       </Tooltip>
       <Pick

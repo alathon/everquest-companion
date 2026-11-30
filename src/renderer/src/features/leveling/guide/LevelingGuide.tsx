@@ -57,7 +57,7 @@ interface TablesProps {
 }
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly } = prefs
+  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
   const data = useMemo(
     () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
@@ -67,9 +67,9 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
   // columns move with it
   const capCol = atCapColumn()
   const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly }),
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
-    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, capCol]
+    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, capCol]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =
@@ -96,7 +96,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
-      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} />}
+      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} alternates={alternates} />}
       <GuideHeatmap
         table={table}
         view={view}
@@ -106,12 +106,13 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
           set({ col: next })
         }}
         merged={merge}
+        alternates={alternates}
         wishesFor={(zone) => wishesFor(zone, wishes)}
         onHide={(zone) => {
           if (!hidden.includes(zone)) set({ hidden: [...hidden, zone] })
         }}
       />
-      {col !== null && <GuideRangeDetail table={table} view={view} col={col} />}
+      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} />}
     </Paper>
   )
 }

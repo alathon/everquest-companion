@@ -1,7 +1,8 @@
 // leveling/guide/GuideHeatmap.tsx — zones down the side, level ranges across, each range's winner
 // filled solid with a star and a glow, and the zones that win any range named in gold (owner,
 // 2026-11-28: the winner must stand out "more drastic"). A click on a range's head or a cell picks
-// the range the ranked list below shows.
+// the range the ranked list below shows. With "Show 2nd and 3rd best" on, each range's runners-up
+// get a silver 2 or bronze 3 (owner, 2026-11-29).
 
 import { useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SxProps, type Theme } from '@mui/material'
@@ -10,12 +11,13 @@ import {
   formatGuideHours,
   formatGuideRate,
   guideUnit,
+  placeOf,
   type GuideCell,
   type GuidePick,
   type GuideTable,
   type GuideView
 } from '@shared/levelingGuide'
-import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE } from './guideColors'
+import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE, PLACE_COLOR } from './guideColors'
 import GuideZoneHead, { CELL_GAP, ZONE_SX } from './GuideZoneHead'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
@@ -34,11 +36,16 @@ interface HeatProps {
   merged: boolean
   wishesFor: (zone: string) => readonly WishDrop[]
   onHide: (zone: string) => void
+  /** the 2nd and 3rd best are marked: the legend says so */
+  alternates: boolean
 }
 
-function cellTitle(c: GuideCell, view: GuideView): string {
+const PLACE_WORD: Record<number, string> = { 1: 'Best', 2: '2nd best', 3: '3rd best' }
+
+function cellTitle(c: GuideCell, view: GuideView, place: number | null): string {
   const rate = (r: number | null): string => (r === null ? 'none' : `${formatGuideRate(view, r)} ${guideUnit(view)}`)
   const lines = [`${c.zone} - ${colLabel(c.col)}`, `${formatGuideRate(view, c.rate)} ${guideUnit(view)} over ${formatGuideHours(c.hours)}`]
+  if (place !== null) lines.splice(1, 0, `${PLACE_WORD[place] ?? ''} in this range`)
   if (view === 'potential') lines.push(`${String(c.motes)} Major Potential looted`)
   else lines.push(`Solo ${rate(c.soloRate)}`, `Group ${rate(c.groupRate)}`)
   return lines.join('\n')
@@ -56,39 +63,69 @@ const BASE_CELL_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 }
 } as const
 
-function cellSx(isBest: boolean, pick: GuidePick, share: number): SxProps<Theme> {
-  if (isBest) {
+function cellSx(place: number | null, pick: GuidePick, share: number): SxProps<Theme> {
+  if (place === 1) {
     return { ...BASE_CELL_SX, bgcolor: bestFill(pick), color: INK_ON_FILL, fontWeight: 800, fontSize: 14.5, boxShadow: bestGlow(pick), zIndex: 2 }
   }
-  return { ...BASE_CELL_SX, bgcolor: cellShade(pick, share), color: share > 0.7 ? 'text.primary' : 'text.secondary', fontWeight: 600, fontSize: 12.5 }
+  const plain = { ...BASE_CELL_SX, bgcolor: cellShade(pick, share), color: share > 0.7 ? 'text.primary' : 'text.secondary', fontWeight: 600, fontSize: 12.5 }
+  // a runner-up: an inset ring (inside the cell, so nothing spills into the gaps) in silver or bronze
+  return place === 2 || place === 3 ? { ...plain, color: 'text.primary', boxShadow: `inset 0 0 0 2px ${PLACE_COLOR[place]}` } : plain
+}
+
+function PlaceBadge({ place }: { place: 2 | 3 }): JSX.Element {
+  return (
+    <Box
+      component="span"
+      aria-label={PLACE_WORD[place]}
+      data-testid={`guide-place-${String(place)}`}
+      sx={{
+        display: 'inline-block',
+        mr: 0.5,
+        minWidth: 14,
+        px: '2px',
+        borderRadius: '7px',
+        fontSize: 10,
+        fontWeight: 800,
+        lineHeight: '14px',
+        verticalAlign: 'middle',
+        bgcolor: PLACE_COLOR[place],
+        color: INK_ON_FILL
+      }}
+    >
+      {place}
+    </Box>
+  )
 }
 
 interface CellProps {
   cell: GuideCell | undefined
   best: GuideCell | undefined
+  /** 1 the best, 2 and 3 the runners-up (only with alternates on), else null */
+  place: number | null
   view: GuideView
   pick: GuidePick
   onSelect: (col: string) => void
 }
 
-function HeatCell({ cell, best, view, pick, onSelect }: CellProps): JSX.Element {
+function HeatCell({ cell, best, place, view, pick, onSelect }: CellProps): JSX.Element {
   if (cell === undefined) return <TableCell sx={{ border: 0, bgcolor: 'divider', opacity: 0.35, borderRadius: 1 }} />
-  const isBest = best === cell
+  const isBest = place === 1
   const pickCol = (): void => {
     onSelect(cell.col)
   }
   return (
     <TableCell
       tabIndex={0}
-      title={cellTitle(cell, view)}
+      title={cellTitle(cell, view, place)}
       onClick={pickCol}
       onKeyDown={(e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') pickCol()
       }}
       data-testid={isBest ? 'guide-cell-best' : 'guide-cell'}
-      sx={cellSx(isBest, pick, best ? cell.rate / best.rate : 0)}
+      sx={cellSx(place, pick, best ? cell.rate / best.rate : 0)}
     >
       {isBest && <span aria-label="best">{'★ '}</span>}
+      {(place === 2 || place === 3) && <PlaceBadge place={place} />}
       {formatGuideRate(view, cell.rate)}
       {cell.only !== null && (
         <Box
@@ -160,16 +197,20 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
                   wishes={props.wishesFor(zone)}
                   onHide={props.onHide}
                 />
-                {table.columns.map((col) => (
-                  <HeatCell
-                    key={col}
-                    cell={byKey.get(`${zone}|${col}`)}
-                    best={table.best.get(col)}
-                    view={props.view}
-                    pick={props.pick}
-                    onSelect={onSelect}
-                  />
-                ))}
+                {table.columns.map((col) => {
+                  const cell = byKey.get(`${zone}|${col}`)
+                  return (
+                    <HeatCell
+                      key={col}
+                      cell={cell}
+                      best={table.best.get(col)}
+                      place={cell ? placeOf(table, cell) : null}
+                      view={props.view}
+                      pick={props.pick}
+                      onSelect={onSelect}
+                    />
+                  )
+                })}
               </TableRow>
             ))}
           </TableBody>
@@ -179,7 +220,7 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
         badge: only solo or only group time (gold = solo, blue = group, as in the switch). A zone ranks once it passes the
-        minimums above.
+        minimums above.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
       </Typography>
     </Stack>
   )
