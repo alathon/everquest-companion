@@ -4,9 +4,10 @@
 // The card is read by a player, not a developer: no wiki error codes on their own, a count of what
 // is left and roughly how long it takes, and a plain reason when something stops. Since 2026-11-28
 // the count and the time left sit on a progress bar (`sendBar`), and `titleChipView` is the small
-// copy the title bar may show (components/LootSendChip.tsx).
+// copy the title bar may show (components/LootSendChip.tsx). Since 2026-11-29 kills are sent too:
+// the counts say how many of each when there are kills, and stay "loot reports" when there are none.
 
-import type { DropObsStatus } from '@shared/dropObs'
+import type { DropObsKeptItem, DropObsStatus } from '@shared/dropObs'
 import { formatAge } from '../../lib/formatDate'
 
 /** The pace the drain keeps (main/dropObs/drain.ts): at most `perBatch` reports a batch, one batch
@@ -42,6 +43,11 @@ export function errorWords(code: string): string {
   if (code === 'eoz-capacity' || code === 'eoz-schema-unavailable' || /^eqc-http-5\d\d$/.test(code)) return 'The wiki is busy'
   if (code === 'eqc-network') return 'Could not reach the wiki'
   return `The wiki did not answer clearly (${code})`
+}
+
+/** One report the wiki did not take, as the list names it: `Bone Chips from a rat`, `Kill of a rat`. */
+export function keptLabel(k: Pick<DropObsKeptItem, 'item' | 'npc' | 'kill'>): string {
+  return k.kill === true ? `Kill of ${k.npc}` : `${k.item} from ${k.npc}`
 }
 
 /** Why the wiki did not take one report. */
@@ -90,18 +96,26 @@ export interface ProgressView {
 
 const joined = (parts: (string | null)[]): string | null => parts.filter((p): p is string => p !== null).join(' · ') || null
 
-const readyLine = (left: number): string => `${plural(left, 'loot report', 'loot reports')} from your log ${left === 1 ? 'is' : 'are'} ready to send.`
+/** `1,234 loot reports from your log are ready to send.`, or with kills among them
+ *  `1,234 reports from your log are ready to send: 1,000 loot, 234 kills.` */
+function readyLine(left: number, kills: number): string {
+  const verb = left === 1 ? 'is' : 'are'
+  if (kills <= 0 || kills > left) return `${plural(left, 'loot report', 'loot reports')} from your log ${verb} ready to send.`
+  return `${plural(left, 'report', 'reports')} from your log ${verb} ready to send: ${fmtCount(left - kills)} loot, ${plural(kills, 'kill', 'kills')}.`
+}
+
+const ALL_SENT_MANUAL = 'All sent. New loot and kills wait here until you press Send now.'
 
 /** Off: what choosing a way to send would send. */
-function offView(left: number, sent: string | null): ProgressView {
-  if (left === 0) return { tone: 'info', headline: 'No loot reports waiting.', detail: sent }
-  return { tone: 'info', headline: readyLine(left), detail: sent ?? 'Choose how to send them above.' }
+function offView(left: number, kills: number, sent: string | null): ProgressView {
+  if (left === 0) return { tone: 'info', headline: 'No loot or kill reports waiting.', detail: sent }
+  return { tone: 'info', headline: readyLine(left, kills), detail: sent ?? 'Choose how to send them above.' }
 }
 
 /** Manual, between runs: what Send now would send. */
-function waitingView(left: number, sent: string | null, last: string | null): ProgressView {
-  if (left === 0) return { tone: 'done', headline: 'All sent. New loot waits here until you press Send now.', detail: joined([sent, last]) }
-  return { tone: 'info', headline: readyLine(left), detail: joined([sent, last]) ?? 'Press Send now to send them, newest first.' }
+function waitingView(left: number, kills: number, sent: string | null, last: string | null): ProgressView {
+  if (left === 0) return { tone: 'done', headline: ALL_SENT_MANUAL, detail: joined([sent, last]) }
+  return { tone: 'info', headline: readyLine(left, kills), detail: joined([sent, last]) ?? 'Press Send now to send them, newest first.' }
 }
 
 /** Sending (in the background, or a Send run): a retry waiting, sending, or caught up. */
@@ -111,19 +125,28 @@ function onView(st: DropObsStatus, left: number, sent: string | null, last: stri
     return { tone: 'warn', headline: `${errorWords(st.lastError)}. Trying again at ${at}.`, detail: joined([`${fmtCount(left)} left`, sent]) }
   }
   if (left > 0) return { tone: 'busy', headline: `Sending… ${fmtCount(left)} to go.`, detail: joined([sent, last]) }
-  const headline = st.mode === 'manual' ? 'All sent. New loot waits here until you press Send now.' : 'All caught up. New loot is sent within a minute or so.'
+  const headline = st.mode === 'manual' ? ALL_SENT_MANUAL : 'All caught up. New loot and kills are sent within a minute or so.'
   return { tone: 'done', headline, detail: joined([sent, last]) }
+}
+
+/** `340 reports sent so far`, `340 reports sent so far (300 loot, 40 kills)`; null before the first. */
+function sentLine(st: DropObsStatus): string | null {
+  if (st.delivered <= 0) return null
+  const all = `${plural(st.delivered, 'report', 'reports')} sent so far`
+  const kills = st.deliveredKills
+  return kills > 0 && kills <= st.delivered ? `${all} (${fmtCount(st.delivered - kills)} loot, ${plural(kills, 'kill', 'kills')})` : all
 }
 
 /** What the status box says. `now` is passed in so the tests can pin it. */
 export function progressView(st: DropObsStatus, now: number): ProgressView {
   const left = st.ready === null ? null : st.ready + st.inFlight
-  const sent = st.delivered > 0 ? `${plural(st.delivered, 'report', 'reports')} sent so far` : null
+  const sent = sentLine(st)
   const last = st.lastSuccessAt > 0 ? `last sent ${ago(st.lastSuccessAt, now)}` : null
   if (st.stopped !== null) return { tone: 'warn', headline: `Sending stopped. ${st.stopped}`, detail: sent }
   if (left === null) return { tone: 'info', headline: 'Waiting for your log to load.', detail: sent }
-  if (st.mode === 'off') return offView(left, sent)
-  if (st.mode === 'manual' && !st.sendingNow) return waitingView(left, sent, last)
+  const kills = st.readyKills ?? 0
+  if (st.mode === 'off') return offView(left, kills, sent)
+  if (st.mode === 'manual' && !st.sendingNow) return waitingView(left, kills, sent, last)
   return onView(st, left, sent, last)
 }
 
@@ -209,6 +232,6 @@ export function titleChipView(st: DropObsStatus): TitleChipView | null {
     tone: bar.tone,
     fraction: bar.fraction,
     text: `${bar.percent} · ${tail}`,
-    title: `Loot to the wiki: ${bar.count} sent. ${when.charAt(0).toUpperCase()}${when.slice(1)}. Click to open the settings.`
+    title: `Loot and kills to the wiki: ${bar.count} sent. ${when.charAt(0).toUpperCase()}${when.slice(1)}. Click to open the settings.`
   }
 }

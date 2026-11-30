@@ -11,9 +11,13 @@
 // while it is off, between runs in manual mode, stopped, or waiting out a backoff (drain.ts).
 //
 // WHERE THE LOOT COMES FROM: `serveModuleSnapshot('loot')`, the same full read every loot window
-// gets (the live log's rows, plus archived history when Keep log history is on). The character and
-// server are the attached log's (`eqlog_<Character>_<server>.txt`, session.ts). The player names a
-// corpse is never sent for: every character in the Logs folder and the group roster's members.
+// gets (the live log's rows, plus archived history when Keep log history is on). The kills (since
+// 2026-11-29) come from `progression`'s credited-kill columns, checked against the `kills` module's
+// mob list (killRows.ts), read the same way. The character and server are the attached log's
+// (`eqlog_<Character>_<server>.txt`, session.ts). The player names a corpse or a kill is never sent
+// for: every character in the Logs folder and the group roster's members. Each event carries the wiki
+// page our committed data names for its zone, NPC and item when it names one for certain (titles.ts),
+// and the stamp of that data (`catalogVersion`).
 
 import { app, safeStorage } from 'electron'
 import { join } from 'node:path'
@@ -21,11 +25,16 @@ import { logInfo, logWarn } from '../errorLog'
 import { serveModuleSnapshot } from '../dataServer/serveShim'
 import { getActiveCharacter } from '../session'
 import { listCharacters } from '../log/config'
+import { itemDbRecords, itemDbScrapedAt } from '../itemLookup'
+import { mobCatalog } from '../mobLookupLocal'
+import wikiPagesJson from '../data/wikiPages.json'
 import { LOOT_MODULE } from '../../shared/lootFrame'
 import { KEPT_SHOWN, type DropObsKeptItem, type DropObsMode, type DropObsReply, type DropObsStatus } from '../../shared/dropObs'
 import { createObsClient, WikiRefusal, WikiUncertain } from './client'
 import { batchSpacingMs, drainOnce, newStatusCache, readyEvents, startDrainLoop, type DrainDeps, type DrainLoop, type DrainOutcome } from './drain'
-import { LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { KILL_ID_PREFIX, LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { killedMobKeys, killRows } from './killRows'
+import { createTitleResolver, type TitleResolver } from './titles'
 import { loadState, saveState, type ObsState } from './state'
 
 /** Sessions that stopped on an assertion start fresh at the next launch: a lapsed session, not a fault. */
@@ -91,14 +100,40 @@ async function playerNames(): Promise<Set<string>> {
   return names
 }
 
-/** Every sendable event in the loot the engine serves, newest first; null when there is none to read. */
+/** The wiki's zone pages: the `Zones` category of the committed page index (wikiPages.json). */
+function zonePages(): string[] {
+  const pages = (wikiPagesJson as unknown as { pages?: { title?: unknown; categories?: unknown }[] }).pages ?? []
+  return pages.filter((p) => typeof p.title === 'string' && Array.isArray(p.categories) && p.categories.includes('Zones')).map((p) => p.title as string)
+}
+
+/** Built on the first read, from the committed data: nothing is built while nothing is sent or shown. */
+let titles: TitleResolver | null = null
+function titleResolver(): TitleResolver {
+  titles ??= createTitleResolver({ items: itemDbRecords(), mobs: mobCatalog(), zonePages: zonePages() })
+  return titles
+}
+
+/** The app's wiki data, by the stamp of the refresh that wrote it (the same stamp the Gear tab's
+ *  "wiki data from" shows). */
+const catalogVersion = (): string => `everquest-companion-wiki/${itemDbScrapedAt()}`
+
+/** The player's own kills (killRows.ts); none when either snapshot cannot be read. */
+async function readKills(): Promise<ReturnType<typeof killRows>> {
+  const [progression, kills] = await Promise.all([serveModuleSnapshot('progression'), serveModuleSnapshot('kills')])
+  return killRows(progression?.state ?? null, killedMobKeys(kills?.state ?? null))
+}
+
+/** Every sendable event in the loot and kills the engine serves, newest first; null when the loot
+ *  cannot be read (kills that cannot be read are simply none this time). */
 async function readEvents(): Promise<ObsEvent[] | null> {
   const ch = getActiveCharacter()
   if (ch === null) return null
   const snap = await serveModuleSnapshot(LOOT_MODULE)
   if (snap === null || !Array.isArray(snap.state)) return null
   const rows = (snap.state as unknown[]).filter(isRow)
-  return obsEvents(rows, { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now() })
+  const kills = await readKills()
+  const ctx = { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
+  return obsEvents(rows, ctx, kills)
 }
 
 /** The card asks for its status every few seconds while it is open; the loot is read once per window. */
@@ -115,7 +150,7 @@ async function currentEvents(maxAgeMs = 0): Promise<ObsEvent[] | null> {
 /** The newest refused reports, newest first, for the card's list. */
 function keptItems(s: ObsState): DropObsKeptItem[] {
   return Object.values(s.kept)
-    .map((k) => ({ item: k.item, npc: k.npc, observedAt: k.observedAt, code: k.code }))
+    .map((k) => ({ item: k.item, npc: k.npc, ...(k.kill === true ? { kill: true as const } : {}), observedAt: k.observedAt, code: k.code }))
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : a.observedAt > b.observedAt ? -1 : 0))
     .slice(0, KEPT_SHOWN)
 }
@@ -168,6 +203,17 @@ export function startDropObsDrain(): void {
 /** Step soon rather than at the next scheduled moment (a mode change, a Send press). */
 const kick = (ms: number): void => loop?.kick(ms)
 
+/** What is waiting and what went, kills among them (a kill's ID starts `eqck-`). */
+function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 'ready' | 'readyKills' | 'delivered' | 'deliveredKills'> {
+  const ready = events === null ? null : readyEvents(s, events)
+  return {
+    ready: ready === null ? null : ready.length,
+    readyKills: ready === null ? null : ready.filter((e) => e.kind === 'kill').length,
+    delivered: s.delivered.length,
+    deliveredKills: s.delivered.filter((id) => id.startsWith(KILL_ID_PREFIX)).length
+  }
+}
+
 export async function dropObsStatus(): Promise<DropObsStatus> {
   const s = st()
   const events = await currentEvents(EVENTS_TTL_MS)
@@ -177,9 +223,8 @@ export async function dropObsStatus(): Promise<DropObsStatus> {
     username: s.username,
     hasPassword: s.passwordEnc !== '',
     encryptionAvailable: await safeStorage.isAsyncEncryptionAvailable(),
-    ready: events === null ? null : readyEvents(s, events).length,
+    ...counts(s, events),
     inFlight: s.inFlight?.events.length ?? 0,
-    delivered: s.delivered.length,
     kept: Object.keys(s.kept).length,
     lastError: s.lastError,
     stopped: s.stopped?.message ?? null,
@@ -243,7 +288,7 @@ async function signInFirst(s: ObsState): Promise<DropObsReply | null> {
 
 const MODE_SAID: Record<DropObsMode, string> = {
   off: 'Off. Nothing is sent.',
-  background: 'Sending in the background. Your loot goes to the wiki as you play, newest first.',
+  background: 'Sending in the background. Your loot and kills go to the wiki as you play, newest first.',
   manual: 'Nothing is sent until you press Send now.'
 }
 

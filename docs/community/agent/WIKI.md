@@ -72,6 +72,10 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
     cannot tell normal from raid). It sends live lines only (10 s freshness); we also send the
     backlog. Adding a field changes an event's payload: an already-sent ID resent with it is a
     conflict, so a new field only goes on events not yet sent.
+    Since 2026-11-29 (branch `drop-obs-kills`) we send `kind=kill` for the kills the log credits
+    to the player (own blow or bound pet's; others' kills have no name in the engine), the three
+    titles when our data names one page, and `catalogVersion`
+    (`requirements/drop-db-submit.md`, 2026-11-29 row).
   - Eye of Zomm also writes pages: an automatic drop-source edit (adds the NPC to the item's
     `dropsfrom` and the item to the NPC's `known_loot`, guarded by revision, exact title and an
     "already covered" check; `desktop/automatic-loot-sources.cjs`), reviewed item/NPC/zone page

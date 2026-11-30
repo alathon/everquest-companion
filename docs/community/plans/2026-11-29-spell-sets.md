@@ -131,6 +131,19 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 - P2 at all? It writes the game's file; the macro editor's ruling covered `[Socials]` only.
 - Should the Lines tab's level box also look ahead past the cap (Kunark spells before Dec 8)?
+- P1's three questions, settled by the agent on the owner's word (2026-11-29: "use your best
+  judgement, going to sleep"):
+  - Spell ranks seen in the log are NOT applied to the suggested set yet (base rank, solo):
+    backlog, not built right before a release.
+  - Spells not seen in the spellbook stay in place, marked, never sorted down: "not seen" is not
+    proof the spell is missing.
+  - No `/outputfile spellbook` how-to: no sample of the file exists and nobody asked.
+- Data oddities P1 found in `spellLines.json` (not fixed, for a later data pass): Cannibalize /
+  Cannibalize II in the CLR/SHM damage table; Form of the Bear and Blessing of Temperance in the HoT
+  table; movement split over two lines (Spirit of Bih`Li apart from Spirit of Wolf / Pack Shrew);
+  two classes' "Direct heal line" with the same name; Promised Renewal, Feedback, Garrison's Mighty
+  Mana Shock, Elnerick's Entombment of Ice and Blast of Cold in no line; Banish Undead ranked the #1
+  DD for CLR/SHM at 50 though it only hits undead.
 
 ## Status
 

@@ -139,6 +139,12 @@ export function itemDbScrapedAt(): string {
   return (itemsJson as unknown as ItemDbFile).scrapedAt
 }
 
+/** The committed records as the file keys them, no index built (the loot reports' wiki titles,
+ *  dropObs/titles.ts, which must see two pages answering one name rather than the first). */
+export function itemDbRecords(): Readonly<Record<string, ItemDbEntry>> {
+  return (itemsJson as unknown as ItemDbFile).items
+}
+
 /**
  * THE HELD-CLICKY CATALOG (JOS-438), bound to the committed DB here because this module already
  * imports it and pipeline.ts already imports THIS — so the feature adds no module edge to the main
