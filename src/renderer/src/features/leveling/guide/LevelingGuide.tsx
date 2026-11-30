@@ -14,8 +14,7 @@ import { useMemo, type JSX } from 'react'
 import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
-import { filterGuideData, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
-import { raidFactsOf } from '@shared/planner/itemSupply'
+import { filterGuideData, guideRaidZones, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
@@ -43,8 +42,8 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
 
 type SetPrefs = (patch: Partial<GuidePrefs>) => void
 
-/** The raid roster's whole zones (the planes), for "Exclude raid zones". */
-const RAID_ZONES = raidFactsOf(getBossData().targets).zones
+/** The raid bosses' zones (Vox, Nagafen, Cazic Thule, Innoruuk), for "Exclude raid instances". */
+const RAID_ZONES = guideRaidZones(getBossData().targets)
 
 interface TablesProps {
   /** the source's rows, unfiltered */

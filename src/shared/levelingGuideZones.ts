@@ -1,6 +1,6 @@
 // shared/levelingGuideZones.ts — the Leveling guide's zone filters (owner, 2026-11-28, Part B2;
 // requirements/leveling-zones.md): hidden zones, the wishlist filter, merged difficulty versions,
-// and (2026-11-29) raid zones left out.
+// and (2026-11-29) the raid bosses' instances left out.
 // Pure. Filters work on the rows, so the heatmap, the route and the ranked list all follow them.
 //
 // NAMES: the guide shows the game's printed names. A typed name finds a zone by its own name, or by
@@ -9,7 +9,8 @@
 
 import type { GoldRow, GuideData, LevelRow, MoteRow } from './levelingGuide'
 import { baseZoneName, zoneKind } from './levelingGuide'
-import { zoneKey as raidZoneKey } from './planner/itemSupply'
+import { mobKey } from './planner/itemSupply'
+import type { RaidTarget } from './types'
 import { zoneBaseName, zoneEntryFor, zoneEntryFromCatalog, zoneKey } from './zones'
 
 export function foldZoneText(s: string): string {
@@ -126,24 +127,54 @@ export interface GuideZoneFilter {
   wishes: WishIndex
   /** difficulty versions folded into the base zone */
   merge: boolean
-  /** leave raid zones out (`isGuideRaidZone`) */
+  /** leave the raid bosses' instances out (`isGuideRaidZone`) */
   excludeRaid?: boolean
-  /** the raid roster's whole zones, `raidFactsOf(targets).zones` */
+  /** the raid bosses' home zones as `zones.ts` keys, `guideRaidZones(targets)` */
   raidZones?: ReadonlySet<string>
 }
 
 /**
- * A raid zone, for "Exclude raid zones" (owner, 2026-11-29: "Perhaps we need to have a checkbox for
- * Exclude raid?"). The app's one notion of a raid zone is the raid roster's (`raidFactsOf`: a zone
- * the roster files whole, today the Planes of Fear, Hate and Sky), in every difficulty version. A
- * Dungeon Crawl in one ("The Plane of Hate - Group") is a group or solo instance, not a raid, and
- * stays. The log prints no raid tag on a zone name.
+ * The raid encounters "Exclude raid" leaves out (owner, 2026-11-29: "yes dungeon crawls and
+ * INSTANCES that are not raids. Basically just the final bosses have the unique loot i believe.
+ * (Vox, nagafin, CT, innoruk) Technically sky is not a raid"). Roster names (`bosses.json`).
  */
-export function isGuideRaidZone(zone: string, raidZones: ReadonlySet<string>): boolean {
-  return zoneKind(zone) !== 'DC' && raidZones.has(raidZoneKey(baseZoneName(zone)))
+export const GUIDE_RAID_BOSSES: readonly string[] = ['Lady Vox', 'Lord Nagafen', 'Cazic Thule', 'Innoruuk']
+
+/** The raid bosses' home zones as `zones.ts` keys (permafrost, soldungb, fearplane, hateplane), from the roster. */
+export function guideRaidZones(targets: readonly Pick<RaidTarget, 'name' | 'zone'>[]): Set<string> {
+  const bosses = new Set(GUIDE_RAID_BOSSES.map(mobKey))
+  const out = new Set<string>()
+  for (const t of targets) {
+    const entry = bosses.has(mobKey(t.name)) ? zoneEntryFor(t.zone) : null
+    if (entry !== null) out.add(entry.short)
+  }
+  return out
 }
 
-/** The rows without hidden (or, asked, wishless or raid) zones, versions merged when asked. */
+/**
+ * A raid boss's instance, for "Exclude raid": the `<Zone> - Group[ N (Word)]` or `- Solo` version
+ * of one of the raid bosses' zones (`guideRaidZones`). The other versions of those zones (open,
+ * private instance, every difficulty), the Plane of Sky and every other zone stay.
+ *
+ * WHY THE " - Group" NAME. The raid fight has no zone key of its own: `zones.ts` files
+ * `The Permafrost Caverns - Group` under `permafrost` with Permafrost Keep, `Nagafen's Lair - Group`
+ * under `soldungb` with Nagafen's Lair, and so on. What tells the fight apart is the printed name.
+ * Measured on the owner's logs (Aug 12 to Nov 29, 2026, every zone stay): in these four zones the
+ * boss dies only in the `- Group` / `- Solo` versions (Vox in `The Permafrost Caverns - Group*` 21
+ * stays of 21, Nagafen in `Nagafen's Lair - Group*` 17 of 20, Cazic-Thule in `The Plane of Fear -
+ * Group*` / `- Solo 4` 25 of 27, Innoruuk in `The Plane of Hate - Group*` 29 of 31), never in a
+ * plain or `N (Word)` version, and none of those 99 stays printed `You have completed the Dungeon
+ * Crawl` (the Planes' crawls came in the plain versions: Fear 6, Hate 6). So here the `- Group` name
+ * is the voidling's raid instance, not a crawl, though `zoneKind` calls it `DC`. A drop-by-drop
+ * rule (only the boss's own loot) is not open to the guide: its rows are per zone, not per mob.
+ */
+export function isGuideRaidZone(zone: string, raidZones: ReadonlySet<string>): boolean {
+  if (zoneKind(zone) !== 'DC') return false
+  const entry = zoneEntryFor(zone)
+  return entry !== null && raidZones.has(entry.short)
+}
+
+/** The rows without hidden (or, asked, wishless or raid-boss) zones, versions merged when asked. */
 export function filterGuideData(data: GuideData, f: GuideZoneFilter): GuideData {
   const raid = f.excludeRaid === true ? (f.raidZones ?? new Set<string>()) : null
   const keep = (zone: string): boolean =>
