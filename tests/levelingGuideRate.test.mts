@@ -295,3 +295,41 @@ test('Gold and Major Potential count a stay whole: a ding does not cut it into a
   assert.equal(withVisit.length, 1) // the stay sits in one column, the one it mostly was in
   assert.ok(Math.abs((withVisit[0]?.rate ?? 0) - 6 / 1.0005) < 1e-9) // 6 Major over the whole stay, not 4 in 0 min
 })
+
+test('A climb keeps its levels: only a piece under 5 minutes joins its neighbour, and Every visit reads the same pieces as Best (owner, 2026-11-29: "how is every visit showing better numbers than best?")', () => {
+  const data: GuideData = {
+    ...empty,
+    gold: [['Z', 3, 'S', 1 / 3, 0, 0], ['Z', 4, 'S', 1 / 3, 0, 0], ['Z', 5, 'S', 0.01, 0, 0], ['Y', 3, 'S', 0.5, 0, 0]],
+    motes: [['Z', 3, 10, 'S'], ['Z', 4, 12, 'S'], ['Z', 5, 4, 'S'], ['Y', 3, 6, 'S']],
+    visits: {
+      levels: [],
+      farm: [
+        ['Z', 3, 'S', 1 / 3, 0, 0, 10, 100], // 20 min at 3
+        ['Z', 4, 'S', 1 / 3, 0, 0, 12, 100], // 20 min at 4, same stay
+        ['Z', 5, 'S', 0.01, 0, 0, 4, 100], // seconds after the last ding: joins level 4
+        ['Y', 3, 'S', 0.5, 0, 0, 6, 200]
+      ]
+    }
+  }
+  const at = (mode: 'best' | 'all', zone: string, col: string) =>
+    buildGuide(data, { view: 'potential', pick: 'S', by: 1, kept: true, rateMode: mode, minHours: 0, minDrops: 3 }).cells.find((c) => c.zone === zone && c.col === col)
+  const cols = buildGuide(data, { view: 'potential', pick: 'S', by: 1, kept: true, rateMode: 'best', minHours: 0, minDrops: 3 }).cells.filter((c) => c.zone === 'Z' && c.soloRate !== null)
+  assert.equal(cols.length, 2) // levels 3 and 4 each keep their own 20 minutes
+  const four = at('best', 'Z', cols[1]?.col ?? '')
+  assert.ok(Math.abs((four?.soloRate ?? 0) - 16 / (1 / 3 + 0.01)) < 1e-9) // the Reward Chest seconds ride with level 4
+  for (const c of buildGuide(data, { view: 'potential', pick: 'S', by: 1, kept: true, rateMode: 'all', minHours: 0, minDrops: 3 }).cells) {
+    const b = at('best', c.zone, c.col)
+    if (c.soloRate !== null) assert.ok((b?.soloRate ?? 0) >= c.soloRate - 1e-9, `${c.zone} ${c.col}`)
+  }
+})
+
+test('Best never stars a cell with nothing looted in it', () => {
+  const data: GuideData = {
+    ...empty,
+    gold: [['Z', 12, 'S', 0.5, 0, 0]],
+    motes: [['Z', 12, 4, 'S']],
+    visits: { levels: [], farm: [['Z', 12, 'S', 0.5, 0, 0, 0, 100]] }
+  }
+  const t = buildGuide(data, { view: 'potential', pick: 'S', by: 1, kept: true, rateMode: 'best', minHours: 0, minDrops: 3 })
+  assert.equal(t.cells.filter((c) => c.soloRate !== null).length, 0)
+})

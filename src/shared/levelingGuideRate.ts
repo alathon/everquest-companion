@@ -13,8 +13,8 @@
 //   * Best visit: the fastest single qualifying visit.
 //   * Typical: the qualifying visits' time-weighted average (their amounts over their hours), after
 //     dropping outliers by the 1.5 x IQR rule on per-visit rates when there are 4 or more.
-//   * Every visit: all visits pooled, the guide's number before the switch (and the Developer's
-//     route's only number: it keeps no visits).
+//   * Every visit: all visits pooled, from the same pieces (`pooledSides`); the Developer's route,
+//     which keeps no visits, pools its rows.
 // Each is per side: solo and group are never pooled (owner, 2026-11-29: "solo and group need to be
 // split that's not fair"); the Either pick shows the better side.
 // A visit qualifies when it passes the player's own "Time in zone" and, in Major Potential,
@@ -46,6 +46,8 @@ export const SINCE_CHOICES: readonly SinceDays[] = [0, 90, 30, 7]
 
 /** The least active time a visit's rate stands on, under every "Time in zone" pick ("any" included). */
 export const VISIT_MIN_HOURS = 1 / 60
+/** A stay's piece at one level shorter than this joins its neighbour (`visitCells`). */
+export const FOLD_HOURS = 5 / 60
 /** Typical drops outliers only from this many visits up. */
 export const TYPICAL_MIN_VISITS = 4
 /** The fence: rates outside [Q1 - k IQR, Q3 + k IQR] are outliers. */
@@ -178,31 +180,86 @@ export function visitCells(v: GuideVisits, o: { view: GuideView; kept: boolean }
     for (const [zone, ding, mode, lv, hours, start] of v.levels) addPiece(at(zone, ding), mode, { start, amount: lv, hours })
     return out
   }
-  // A STAY IS WHOLE in Gold and Major Potential (owner, 2026-11-29: "something in the calculation
-  // seems off, there is no way i did 4 in 0 mins"): cut at every ding, the seconds after a ding
-  // with a Reward Chest read as 4 Major in 0 minutes. Each stay's pieces (one per level) are summed
-  // and the stay goes to the column where most of its active time was.
-  const stays = new Map<string, { zone: string; mode: GuideMode; start: number; amount: number; hours: number; byCol: Map<string, number> }>()
-  for (const [zone, lvl, mode, hours, coin, kept, motes, start] of v.farm) {
-    const k = `${zone}|${mode}|${String(start)}`
-    let st = stays.get(k)
-    if (!st) stays.set(k, (st = { zone, mode, start, amount: 0, hours: 0, byCol: new Map() }))
-    st.amount += o.view === 'potential' ? motes : coin + (o.kept ? kept : 0)
-    st.hours += hours
-    const col = colOf(lvl)
-    st.byCol.set(col, (st.byCol.get(col) ?? 0) + hours)
-  }
-  for (const st of stays.values()) {
-    let col = ''
-    let most = -1
-    for (const [c, h] of st.byCol) {
-      if (h > most) [col, most] = [c, h]
-    }
-    let m = out.get(`${st.zone}|${col}`)
-    if (!m) out.set(`${st.zone}|${col}`, (m = new Map<number, Record<GuideMode, VisitSide>>()))
+  // A DING DOES NOT MAKE A PIECE ON ITS OWN in Gold and Major Potential (owner, 2026-11-29:
+  // "something in the calculation seems off, there is no way i did 4 in 0 mins"): a stay's piece at
+  // one level shorter than FOLD_HOURS (the seconds after a ding with a Reward Chest) joins the next
+  // piece of the same stay, or the one before at the stay's end; a joined piece goes to the column
+  // where most of its time was. Moving a whole stay to one column instead emptied the columns of a
+  // fast climb and left 0.0 behind (owner, 2026-11-29: "how is every visit showing better numbers
+  // than best?").
+  for (const st of farmStays(v.farm, o, colOf).flatMap(foldShort)) {
+    const k = `${st.zone}|${mostCol(st.byCol)}`
+    let m = out.get(k)
+    if (!m) out.set(k, (m = new Map<number, Record<GuideMode, VisitSide>>()))
     addPiece(m, st.mode, { start: st.start, amount: st.amount, hours: st.hours })
   }
   return out
+}
+
+/** A stay's pieces joined so far, and their hours by column. */
+interface Seg {
+  zone: string
+  mode: GuideMode
+  start: number
+  amount: number
+  hours: number
+  byCol: Map<string, number>
+}
+
+/** Each stay's pieces, one per level, in level order. */
+function farmStays(farm: readonly FarmVisitRow[], o: { view: GuideView; kept: boolean }, colOf: (level: number) => string): Seg[][] {
+  const stays = new Map<string, { lvl: number; seg: Seg }[]>()
+  for (const [zone, lvl, mode, hours, coin, kept, motes, start] of farm) {
+    const k = `${zone}|${mode}|${String(start)}`
+    const amount = o.view === 'potential' ? motes : coin + (o.kept ? kept : 0)
+    const list = stays.get(k) ?? []
+    stays.set(k, [...list, { lvl, seg: { zone, mode, start, amount, hours, byCol: new Map([[colOf(lvl), hours]]) } }])
+  }
+  return [...stays.values()].map((l) => [...l].sort((x, y) => x.lvl - y.lvl).map((p) => p.seg))
+}
+
+function join(a: Seg, b: Seg): void {
+  a.amount += b.amount
+  a.hours += b.hours
+  for (const [c, h] of b.byCol) a.byCol.set(c, (a.byCol.get(c) ?? 0) + h)
+}
+
+/** A stay's pieces with every one under FOLD_HOURS joined to the next (the last to the one before). */
+export function foldShort(pieces: readonly Seg[]): Seg[] {
+  const segs: Seg[] = []
+  for (const p of pieces) {
+    const last = segs[segs.length - 1]
+    if (last !== undefined && last.hours < FOLD_HOURS) join(last, p)
+    else segs.push({ ...p, byCol: new Map(p.byCol) })
+  }
+  const tail = segs[segs.length - 1]
+  const prev = segs[segs.length - 2]
+  if (tail !== undefined && prev !== undefined && tail.hours < FOLD_HOURS) {
+    segs.pop()
+    join(prev, tail)
+  }
+  return segs
+}
+
+/** The column with the most hours (the first on a tie). */
+function mostCol(byCol: ReadonlyMap<string, number>): string {
+  let col = ''
+  let most = -1
+  for (const [c, h] of byCol) {
+    if (h > most) [col, most] = [c, h]
+  }
+  return col
+}
+
+/** Every visit: each side's visits pooled, null where the side has none. Built from the same pieces
+ *  as Best and Typical, so Best is never below it. */
+export function pooledSides(m: VisitPieces | undefined): Chosen {
+  const pool = (p: GuideMode): GuideSide | null => {
+    const vs = m === undefined ? [] : sideVisits(m, p)
+    if (vs.length === 0) return null
+    return { amount: vs.reduce((a, v) => a + v.amount, 0), hours: vs.reduce((a, v) => a + v.hours, 0) }
+  }
+  return { S: pool('S'), G: pool('G') }
 }
 
 /** One side's visits. Never solo and group together (owner, 2026-11-29: "solo and group need to be
