@@ -1141,6 +1141,16 @@ export const IPC = {
   // Remove the saved sign-in and turn sending off. What was delivered stays booked (no resends).
   dropObsForget: 'dropObs:forget',
 
+  // ---- Publish to wiki from the Gaps tab (main/ipc/wikiPublish.ts; plans/2026-11-29-gaps-publish.md) ----
+  // renderer -> main. Status and sign-in (the saved Bot password, its edit and create grants checked)
+  // write nothing; review reads the page fresh and returns a plan and a ticket; send is the Publish
+  // click, the reviewed text against the reviewed revision. Args: review (title, draft, mode), send (ticket, text).
+  wikiPublishStatus: 'wikiPublish:status',
+  wikiPublishSignIn: 'wikiPublish:signIn',
+  wikiPublishReview: 'wikiPublish:review',
+  wikiPublishSend: 'wikiPublish:send',
+  wikiPublishSignOut: 'wikiPublish:signOut',
+
   // ---- The wiki's drop numbers on a mob page (main/ipc/wikiDrops.ts; requirements/drop-db-submit.md) ----
   // renderer -> main. Args: (names: string[], zone?: string): the mob's name and its wiki page
   // title, and the page's zone, which picks the rows that count. Returns

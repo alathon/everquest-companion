@@ -198,6 +198,15 @@ test('ONLY THE DROP-DATABASE CLIENT ASKS action=eozobservations, only its servic
   assert.match(code('src/main/dropObs/state.ts'), /enabled: false,/, 'off by default')
 })
 
+// Owner, 2026-11-29 ("8 with the review"; plans/2026-11-29-gaps-publish.md): Publish to wiki on the
+// Gaps tab. The one door to `action=edit`, opened only by its service; driven against a stubbed fetch
+// in tests/wikiPublish.test.mts.
+test('ONLY THE PUBLISH CLIENT SENDS action=edit, only its service opens one, and only the Publish dialog asks it to', () => {
+  assert.deepEqual(filesMatching(/action: 'edit'/), ['src/main/wikiEdit/client.ts'])
+  assert.deepEqual(filesMatching(/\bcreateEditClient\(/), ['src/main/wikiEdit/client.ts', 'src/main/wikiEdit/service.ts'])
+  assert.deepEqual(filesMatching(/\bwikiPublishSend\(/), ['src/main/ipc/wikiPublish.ts', 'src/renderer/src/features/gaps/PublishDialog.tsx'], 'the Publish click in the dialog is the one caller')
+})
+
 // Owner, 2026-11-29: "sure we can consume that data, just as long as we don't lose value". The one
 // automatic read, and only with the player's switch on.
 test('ONLY THE DROP-NUMBERS SERVICE ASKS action=eqldrops, it is off by default, and it asks nothing while off', () => {

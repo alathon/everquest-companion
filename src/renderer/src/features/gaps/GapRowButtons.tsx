@@ -14,6 +14,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import { removeCapturedItem } from './capturedItemsStore'
 import NoteAddIcon from '@mui/icons-material/NoteAdd'
 import SearchIcon from '@mui/icons-material/Search'
+import PublishIcon from '@mui/icons-material/CloudUploadOutlined'
 import { GAP_CAPTURE, mobPageOf, onMobPage, wikiCreateUrl, wikiEditUrl, wikiSearchUrl, zoneTitledPage, type GapRow } from '@shared/gaps'
 import { forageButtons } from '@shared/gapForage'
 import { iconButtons } from '@shared/gapIcons'
@@ -23,12 +24,14 @@ import { existingEditor } from '@shared/gapExistingPage'
 import { wikiPageUrl } from '@shared/gapUrls'
 import { questPageTitle } from '@shared/gapQuests'
 import { AA_PAGE } from '@shared/gapAas'
-import { lookupOnCopy, readGapVerdict } from '../../lib/gapVerdicts'
+import { lookupOnCopy, noteGapVerdict, readGapVerdict } from '../../lib/gapVerdicts'
 import { QuestCopyDialog, readQuestPage, type QuestRead } from './QuestCopyDialog'
 import { MobCopyDialog, readMobPage, type MobRead } from './MobCopyDialog'
 import { ForcedRowButtons } from './ForcedQuests'
 import { EditRowButton } from './GapRowEdit'
 import { applyEditText, shownRow } from '@shared/gapEdits'
+import type { PublishMode } from '@shared/wikiPublish'
+import { PublishDialog } from './PublishDialog'
 
 const stop = (e: MouseEvent): void => e.stopPropagation()
 
@@ -257,6 +260,33 @@ function WikiLinks({ row, compact }: { row: GapRow; compact: boolean }): JSX.Ele
   )
 }
 
+/**
+ * How a row may publish (plans/2026-11-29-gaps-publish.md): a Mobs or Merchants row whose Copy reads its
+ * page (a new page, or only its empty fields filled), or a new item, spell or redirect page. Undefined
+ * for the rest, which stay Copy only. The review reads the page fresh and decides again.
+ */
+function publishMode(row: GapRow): PublishMode | undefined {
+  if (row.lookHint !== undefined) return undefined
+  if (readsMobPage(row)) return 'mob'
+  if (itemFieldCopyWords(row) !== undefined) return undefined
+  const newPage = row.domain === 'item' || row.domain === 'spell' || (row.domain === 'zone' && row.suggest !== undefined)
+  return newPage && !editorOf(row).existing ? 'create' : undefined
+}
+
+/** Publish to wiki, in the details pane only: a review of the change, then the player's Publish click. */
+function PublishButton({ row, text }: { row: GapRow; text: () => string }): JSX.Element | null {
+  const [open, setOpen] = useState(false)
+  const mode = publishMode(row)
+  if (mode === undefined) return null
+  return (
+    <>
+      <ActionButton compact={false} label="Publish to wiki" tip="Review the change, then send it to the wiki as your account." icon={<PublishIcon fontSize="small" />} onClick={() => setOpen(true)} testId="gaps-publish" />
+      {/* A published page exists: the row learns it as a Copy lookup would tell it. */}
+      {open && <PublishDialog title={editorOf(row).target} mode={mode} draft={text} onPublished={() => noteGapVerdict(row.domain, row.name, 'hasPage')} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
 function DoneButton({ isDone, onDone, compact }: { isDone: boolean; onDone: () => void; compact: boolean }): JSX.Element {
   return (
     <ActionButton
@@ -312,6 +342,7 @@ export default memo(function GapRowButtons({
       <ForcedRowButtons row={row} compact={compact} Action={ActionButton} />
       <EditRowButton row={row} compact={compact} Action={ActionButton} />
       <DoneButton isDone={isDone} onDone={() => onDone(row)} compact={compact} />
+      {!compact && row.lookHint === undefined && <PublishButton key={`publish-${row.name}`} row={shownRow(row)} text={() => applyEditText(pageText(row), row)} />}
       {!compact && <RemoveCaptureButton row={row} />}
     </>
   )

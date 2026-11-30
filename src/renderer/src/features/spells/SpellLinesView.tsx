@@ -7,6 +7,7 @@
 // default), and every line shows its top rung, with the rung after it and when.
 //
 // A second pane lists the sets the game has saved (`SavedSpellSets.tsx`, read only).
+// Above the list, a suggested set per kind to memorize by hand (`SuggestedSpellSet.tsx`, P1).
 //
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
@@ -23,6 +24,7 @@ import LoadoutClasses, { useLoadoutClasses } from './LoadoutClasses'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import SavedSpellSets from './SavedSpellSets'
+import SuggestedSpellSet from './SuggestedSpellSet'
 
 /** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
 function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Element {
@@ -138,6 +140,7 @@ function LinesPane(): JSX.Element {
           sx={{ mt: 0.5 }}
         />
       </Stack>
+      {classes.length > 0 && <SuggestedSpellSet data={data} classes={classes} level={level} cap={cap} />}
       {classes.length === 0 ? (
         <Alert severity="info" data-testid="spell-lines-no-classes">
           Pick your classes above, or this fills in once the log has named your loadout.
