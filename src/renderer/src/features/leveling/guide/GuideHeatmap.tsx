@@ -28,7 +28,7 @@ export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${
 interface HeatProps {
   table: GuideTable
   view: GuideView
-  /** the shading pick (Potential always shades as All) */
+  /** the Solo / Group / All pick: the shading's hue, every view */
   pick: GuidePick
   sel: string | null
   onSelect: (col: string) => void
@@ -46,8 +46,8 @@ function cellTitle(c: GuideCell, view: GuideView, place: number | null): string 
   const rate = (r: number | null): string => (r === null ? 'none' : `${formatGuideRate(view, r)} ${guideUnit(view)}`)
   const lines = [`${c.zone} - ${colLabel(c.col)}`, `${formatGuideRate(view, c.rate)} ${guideUnit(view)} over ${formatGuideHours(c.hours)}`]
   if (place !== null) lines.splice(1, 0, `${PLACE_WORD[place] ?? ''} in this range`)
-  if (view === 'potential') lines.push(`${String(c.motes)} Major Potential looted`)
-  else lines.push(`Solo ${rate(c.soloRate)}`, `Group ${rate(c.groupRate)}`)
+  if (view === 'potential') lines.push(`${String(c.amount)} Major Potential looted`)
+  lines.push(...(c.unsplit > 0 ? ['No solo/group split'] : [`Solo ${rate(c.soloRate)}`, `Group ${rate(c.groupRate)}`]))
   return lines.join('\n')
 }
 

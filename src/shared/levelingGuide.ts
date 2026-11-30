@@ -33,8 +33,12 @@ export const atCapColumn = (): string => String(levelCapNow())
 export type LevelRow = readonly [string, number, GuideMode, number, number]
 /** [zone, level the player was at, S|G, active hours, pp coin + auto-sold, pp kept loot at best vendor] */
 export type GoldRow = readonly [string, number, GuideMode, number, number, number]
-/** [zone, level the player was at, Major Potential looted] */
-export type MoteRow = readonly [string, number, number]
+/**
+ * [zone, level the player was at, Major Potential looted, S|G]: the mode the player was in when it
+ * was looted, by Gold's rule (levelingGuideLog `whereOf().mode`). A row without the mode (the
+ * Developer's route before 2026-11-29) has no split: it counts in All only, never in Solo or Group.
+ */
+export type MoteRow = readonly [string, number, number, GuideMode?]
 /** [zone, Dungeon Crawl runs, average minutes per run] */
 export type CrawlRow = readonly [string, number, number]
 
@@ -65,7 +69,8 @@ export function parseGuideData(raw: unknown): GuideData {
       o.gold,
       (r) => isZone(r[0]) && isNum(r[1]) && isMode(r[2]) && isNum(r[3]) && isNum(r[4]) && isNum(r[5])
     ),
-    motes: rowsOf<MoteRow>(o.motes, (r) => isZone(r[0]) && isNum(r[1]) && isNum(r[2])),
+    // with or without the S|G split (owner, 2026-11-29: "toggle for solo/group"); no split is All only
+    motes: rowsOf<MoteRow>(o.motes, (r) => isZone(r[0]) && isNum(r[1]) && isNum(r[2]) && (r.length === 3 || isMode(r[3]))),
     dc: rowsOf<CrawlRow>(o.dc, (r) => isZone(r[0]) && isNum(r[1]) && isNum(r[2]))
   }
 }
@@ -141,14 +146,22 @@ export interface GuideSide {
   hours: number
 }
 
+/** Some Major Potential row has no solo/group split (`MoteRow`): Solo and Group show nothing for it. */
+export function hasUnsplitMotes(data: GuideData): boolean {
+  return data.motes.some((r) => r[3] === undefined)
+}
+
 export interface GuideCell {
   zone: string
   col: string
   solo: GuideSide
   group: GuideSide
-  /** Major Potential looted (Potential view) */
+  /** Major Potential looted (Potential view), solo, group and unsplit together; `solo` and `group`
+   *  carry the split motes as their amount */
   motes: number
-  /** under the solo/group pick (Potential: motes over all hours) */
+  /** Major Potential looted with no solo/group split (`MoteRow`): in All only */
+  unsplit: number
+  /** under the solo/group pick */
   amount: number
   hours: number
   rate: number
@@ -220,14 +233,14 @@ export function placeOf(table: GuideTable, c: GuideCell): number | null {
 
 const side = (): GuideSide => ({ amount: 0, hours: 0 })
 
-type Acc = Pick<GuideCell, 'zone' | 'col' | 'solo' | 'group' | 'motes'>
+type Acc = Pick<GuideCell, 'zone' | 'col' | 'solo' | 'group' | 'motes' | 'unsplit'>
 
 function accumulate(data: GuideData, o: GuideOptions): Map<string, Acc> {
   const m = new Map<string, Acc>()
   const at = (zone: string, col: string): Acc => {
     const k = `${zone}|${col}`
     let e = m.get(k)
-    if (!e) m.set(k, (e = { zone, col, solo: side(), group: side(), motes: 0 }))
+    if (!e) m.set(k, (e = { zone, col, solo: side(), group: side(), motes: 0, unsplit: 0 }))
     return e
   }
   const add = (e: Acc, mode: GuideMode, amount: number, hours: number): void => {
@@ -239,13 +252,18 @@ function accumulate(data: GuideData, o: GuideOptions): Map<string, Acc> {
     for (const [zone, ding, mode, lv, h] of data.levels) add(at(zone, rangeOf(ding, o.by)), mode, lv, h)
     return m
   }
+  const potential = o.view === 'potential'
+  // Potential: the gold rows' hours, each mode's own (the amount is the motes, below)
   for (const [zone, lvl, mode, h, coin, kept] of data.gold) {
-    add(at(zone, farmRange(lvl, o.by)), mode, coin + (o.kept ? kept : 0), h)
+    add(at(zone, farmRange(lvl, o.by)), mode, potential ? 0 : coin + (o.kept ? kept : 0), h)
   }
-  if (o.view === 'potential') {
-    for (const [zone, lvl, n] of data.motes) {
+  if (potential) {
+    for (const [zone, lvl, n, mode] of data.motes) {
       const e = m.get(`${zone}|${farmRange(lvl, o.by)}`)
-      if (e) e.motes += n
+      if (!e) continue
+      e.motes += n
+      if (mode === undefined) e.unsplit += n
+      else add(e, mode, n, 0)
     }
   }
   return m
@@ -256,12 +274,18 @@ function passes(s: GuideSide, o: GuideOptions): boolean {
   return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= floor
 }
 
+/**
+ * One cell under the pick. Major Potential follows Solo / Group / All as Levels and Gold do (owner,
+ * 2026-11-29: "they should have the same feeling, toggle for solo/group"): each side is its motes
+ * over its hours, and the "Potential looted" floor applies to the motes of the side picked. All adds
+ * the unsplit motes.
+ */
 function toCell(e: Acc, o: GuideOptions): GuideCell {
-  const soloRate = o.view !== 'potential' && passes(e.solo, o) ? e.solo.amount / e.solo.hours : null
-  const groupRate = o.view !== 'potential' && passes(e.group, o) ? e.group.amount / e.group.hours : null
-  const both = { amount: e.solo.amount + e.group.amount, hours: e.solo.hours + e.group.hours }
-  const picked = o.view === 'potential' ? { amount: e.motes, hours: both.hours } : o.pick === 'A' ? both : o.pick === 'S' ? e.solo : e.group
-  const only = o.pick !== 'A' || o.view === 'potential' ? null : e.solo.hours <= 0 ? 'G' : e.group.hours <= 0 ? 'S' : null
+  const soloRate = passes(e.solo, o) ? e.solo.amount / e.solo.hours : null
+  const groupRate = passes(e.group, o) ? e.group.amount / e.group.hours : null
+  const both = { amount: e.solo.amount + e.group.amount + e.unsplit, hours: e.solo.hours + e.group.hours }
+  const picked = o.pick === 'A' ? both : o.pick === 'S' ? e.solo : e.group
+  const only = o.pick !== 'A' ? null : e.solo.hours <= 0 ? 'G' : e.group.hours <= 0 ? 'S' : null
   return {
     ...e,
     amount: picked.amount,
@@ -293,13 +317,19 @@ export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   return { columns, cells, shown, best, podium, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
 }
 
-/** One column's zones, fastest first. Levels and Gold rank by the better of solo and group. */
+/** A cell whose Major Potential has no split, ranked under All: one All bar stands for it. */
+export const unsplitRanked = (c: GuideCell): boolean => c.unsplit > 0 && c.ranked && c.soloRate === null && c.groupRate === null
+
+/**
+ * One column's zones, fastest first, by the better of solo and group (every view). A Potential cell
+ * with no split ranks by its All rate while All is picked (`unsplitRanked`).
+ */
 export function rankColumn(table: GuideTable, col: string, view: GuideView): GuideCell[] {
   if (table.bestOnly) return table.podium.get(col) ?? []
-  if (view === 'potential') return table.shown.filter((c) => c.col === col).sort((a, b) => b.rate - a.rate)
-  const top = (c: GuideCell): number => Math.max(c.soloRate ?? 0, c.groupRate ?? 0)
+  const all = (c: GuideCell): boolean => view === 'potential' && unsplitRanked(c)
+  const top = (c: GuideCell): number => (all(c) ? c.rate : Math.max(c.soloRate ?? 0, c.groupRate ?? 0))
   return table.cells
-    .filter((c) => c.col === col && (c.soloRate !== null || c.groupRate !== null))
+    .filter((c) => c.col === col && (c.soloRate !== null || c.groupRate !== null || all(c)))
     .sort((a, b) => top(b) - top(a))
 }
 

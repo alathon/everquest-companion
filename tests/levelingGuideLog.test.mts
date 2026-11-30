@@ -259,7 +259,8 @@ test('every level-50 period counts at the cap: a cap that states percents keeps 
     ...[35, 45, 55, 65, 75, 85].map((k) => mote(28, 23, k))
   ]
   const log = guideFromLog(input({ snap, dings, spends, loot }))
-  const motesAt = (zone: string, level: number): number | undefined => log.data.motes.find((r) => r[0] === zone && r[1] === level)?.[2]
+  const motesAt = (zone: string, level: number): number | undefined =>
+    log.data.motes.filter((r) => r[0] === zone && r[1] === level).reduce<number | undefined>((a, r) => (a ?? 0) + r[2], undefined)
   assert.equal(motesAt(hate, 50), 5 + 17 + 6, 'all three level-50 periods are summed')
   assert.equal(motesAt(hate, 28), undefined, 'none of the Nov 22 night is filed at the next loadout')
   assert.equal(motesAt('North Kaladim', 28), 1)
@@ -293,9 +294,50 @@ test('gold: corpse and auto-sold coin, merchant sales left out, kept loot at bes
   assert.ok(Math.abs((row?.[3] ?? 0) - 28 / 60) < 1e-9)
   assert.ok(Math.abs((row?.[4] ?? 0) - 5.03) < 1e-9) // 5,030 copper
   assert.equal(row?.[5], 0.08) // 2 x 40 copper: sale 30, base 42, vendor 40
-  assert.deepEqual(log.data.motes, [['A', 20, 2]])
+  assert.deepEqual(log.data.motes, [['A', 20, 2, 'S']])
   const t = buildGuide(log.data, { view: 'potential', pick: 'A', by: 5, kept: true, minDrops: 0 }) // "any": 2 is under MIN_DROPS
   assert.equal(t.best.get('20-25')?.motes, 2)
+})
+
+test("motes split solo / group by Gold's rule: the mode of the latest XP line at the loot; a stack counts by its count", () => {
+  const snap = snapOf({ samples: [...every2(2, 30, 1), ...every2(32, 60, 1, true)], zones: [['A', -1, 100]] })
+  const loot: LootEvent[] = [
+    { ts: T0 + 1 * MIN, item: 'Mote of Major Potential' }, // before any XP line: the first line's mode
+    { ts: T0 + 10 * MIN, item: 'Mote of Major Potential', count: 3 },
+    { ts: T0 + 31 * MIN, item: 'Mote of Major Potential' }, // the solo line at 30 is the latest
+    { ts: T0 + 40 * MIN, item: 'Fragment of Major Potential', count: 2 },
+    { ts: T0 + 50 * MIN, item: 'Mote of Major Potential' }
+  ]
+  const log = guideFromLog(input({ snap, dings: [ding(0, 20)], loot }))
+  const at = (mode: string): number | undefined => log.data.motes.find((r) => r[3] === mode)?.[2]
+  assert.equal(at('S'), 5)
+  assert.equal(at('G'), 3)
+  // the hours split the same way, from the same gaps
+  const hours = (mode: string): number => log.data.gold.find((r) => r[2] === mode)?.[3] ?? 0
+  assert.ok(Math.abs(hours('S') - 28 / 60) < 1e-9 && Math.abs(hours('G') - 30 / 60) < 1e-9, `${String(hours('S'))} ${String(hours('G'))}`)
+  const t = (pick: 'S' | 'G' | 'A') => buildGuide(log.data, { view: 'potential', pick, by: 5, kept: true }).best.get('20-25')
+  assert.ok(Math.abs((t('S')?.rate ?? 0) - 5 / (28 / 60)) < 1e-9)
+  assert.ok(Math.abs((t('G')?.rate ?? 0) - 3 / (30 / 60)) < 1e-9)
+  assert.ok(Math.abs((t('A')?.rate ?? 0) - 8 / (58 / 60)) < 1e-9)
+})
+
+// Owner, 2026-11-29: "Who is helping me kill the mobs besides a pet? no one? then it's solo". The
+// mode is the game's own party-experience wording; a pet and a "- Group" instance name are neither.
+test('solo or group is party experience only: kills by a pet and a "- Group" instance killed alone are solo in all three views', () => {
+  const zone = 'The Plane of Hate - Group 4 (Refined)'
+  const snap = snapOf({ samples: [...every2(2, 30, 1), { t: 31, pct: 1, party: true }], zones: [[zone, -1, 100]] })
+  // every kill credited to a bound pet, on plain "You gain experience" lines
+  snap.killCredit = snap.killCredit.map(() => 1)
+  const loot: LootEvent[] = [{ ts: T0 + 10 * MIN, item: 'Mote of Major Potential', count: 3 }]
+  const log = guideFromLog(input({ snap, dings: [ding(0, 20), ding(20, 21)], loot }))
+  assert.deepEqual([...new Set(log.data.levels.map((r) => r[2]))], ['S'])
+  // gold hours: solo for the pet's 28 minutes, group only for the gap that ends on the party line
+  const hours = (mode: string): number => log.data.gold.filter((r) => r[2] === mode).reduce((x, r) => x + r[3], 0)
+  assert.ok(Math.abs(hours('S') - 28 / 60) < 1e-9 && Math.abs(hours('G') - 1 / 60) < 1e-9, `${String(hours('S'))} ${String(hours('G'))}`)
+  assert.deepEqual(log.data.motes, [[zone, 20, 3, 'S']])
+  // the one party line (another player in the group) makes that moment Group
+  const late = guideFromLog(input({ snap, dings: [ding(0, 20)], loot: [{ ts: T0 + 32 * MIN, item: 'Mote of Major Potential' }] }))
+  assert.deepEqual(late.data.motes, [[zone, 20, 1, 'G']])
 })
 
 test('since is the first XP sample; an empty log has nothing to rank', () => {

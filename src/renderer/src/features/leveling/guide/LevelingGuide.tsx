@@ -28,7 +28,6 @@ import GuideRangeDetail from './GuideRangeDetail'
 import GuideTokenCard from './GuideTokenCard'
 import GuideClimbs from './GuideClimbs'
 import { DEV_ROUTE, DEV_ROUTE_SPAN } from './devRoute'
-import { shadePick } from './guideColors'
 import { useGuidePrefs } from './useGuidePrefs'
 import { useLogGuide } from './useLogGuide'
 import { useGuideWishes } from './useGuideWishes'
@@ -92,7 +91,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
           {view === 'levels' ? '' : `; "At ${capCol}" is time spent at level ${capCol}`}.
         </Typography>
       </Stack>
-      <GuideControls prefs={prefs} set={set} />
+      <GuideControls prefs={prefs} set={set} rows={data} />
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
@@ -100,7 +99,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
       <GuideHeatmap
         table={table}
         view={view}
-        pick={shadePick(view, pick)}
+        pick={pick}
         sel={col}
         onSelect={(next) => {
           set({ col: next })

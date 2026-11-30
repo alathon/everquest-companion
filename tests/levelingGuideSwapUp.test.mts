@@ -92,7 +92,7 @@ test('20 on Nov 7, then Nektropos and Hate 4 on no-percent lines before the Nov 
   assert.equal(spans.find((s) => s.t0 === nov(7, 22, 45))?.level, 50)
   const loot = [mote(nov(8, 2, 10)), mote(nov(8, 2, 30)), mote(nov(11, 23, 30))]
   const motes = guideFromLog({ snap, dings, spends, loot, rate: 'base' }).data.motes
-  assert.deepEqual(motes, [[hate, 50, 3]])
+  assert.deepEqual(motes, [[hate, 50, 3, 'S']])
 })
 
 test('36 on Nov 23, a login on Nov 24 and Permafrost Caverns - Group on stated party lines before the Nov 25 reincarnation: at the cap from the login', () => {

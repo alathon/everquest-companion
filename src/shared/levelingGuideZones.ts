@@ -154,7 +154,7 @@ export function filterGuideData(data: GuideData, f: GuideZoneFilter): GuideData 
   return {
     levels: data.levels.filter((r) => keep(r[0])).map((r): LevelRow => [name(r[0]), r[1], r[2], r[3], r[4]]),
     gold: data.gold.filter((r) => keep(r[0])).map((r): GoldRow => [name(r[0]), r[1], r[2], r[3], r[4], r[5]]),
-    motes: data.motes.filter((r) => keep(r[0])).map((r): MoteRow => [name(r[0]), r[1], r[2]]),
+    motes: data.motes.filter((r) => keep(r[0])).map(([zone, ...rest]): MoteRow => [name(zone), ...rest]),
     dc: data.dc
   }
 }
