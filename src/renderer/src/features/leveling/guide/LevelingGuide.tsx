@@ -42,7 +42,7 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
 
 type SetPrefs = (patch: Partial<GuidePrefs>) => void
 
-/** The raid bosses' zones (Vox, Nagafen, Cazic Thule, Innoruuk), for "Exclude raid instances". */
+/** The raid bosses' zones (Vox, Nagafen, Cazic Thule, Innoruuk, Yael, Phinigel), for "Exclude raid instances". */
 const RAID_ZONES = guideRaidZones(getBossData().targets)
 
 interface TablesProps {

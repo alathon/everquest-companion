@@ -92,7 +92,8 @@ test('merged versions fold into the base zone and rank as one', () => {
 
 test("Exclude raid: only the raid bosses' - Group / - Solo instances leave; the zones' other versions, Sky and crawls stay (owner, 2026-11-29)", () => {
   const raidZones = guideRaidZones((bossesJson as unknown as { targets: RaidTarget[] }).targets)
-  assert.deepEqual([...raidZones].sort(), ['fearplane', 'hateplane', 'permafrost', 'soldungb'])
+  assert.equal(raidZones.size, 6) // Vox, Nagafen, Cazic Thule, Innoruuk, Yael, Phinigel
+  for (const z of ['fearplane', 'hateplane', 'permafrost', 'soldungb']) assert.ok(raidZones.has(z), z)
   // the raid instances, as the log prints them (Vox, Nagafen, Cazic-Thule, Innoruuk die only here)
   assert.ok(isGuideRaidZone('The Permafrost Caverns - Group', raidZones))
   assert.ok(isGuideRaidZone('The Permafrost Caverns - Group 4 (Refined)', raidZones))
@@ -105,12 +106,14 @@ test("Exclude raid: only the raid bosses' - Group / - Solo instances leave; the 
   assert.ok(!isGuideRaidZone("Nagafen's Lair", raidZones))
   assert.ok(!isGuideRaidZone('The Plane of Hate 4 (Refined)', raidZones))
   assert.ok(!isGuideRaidZone('The Plane of Fear', raidZones))
-  // Sky is not a raid (owner); other bosses' instances are not on the owner's list
+  // Sky is not a raid (owner)
   assert.ok(!isGuideRaidZone('The Plane of Sky', raidZones))
   assert.ok(!isGuideRaidZone('The Plane of Sky 4 (Refined)', raidZones))
-  assert.ok(!isGuideRaidZone('Kedge Keep - Group', raidZones))
-  assert.ok(!isGuideRaidZone('The Ruins of Old Paineel - Group 4 (Refined)', raidZones))
+  // Yael and Phinigel are raid boss fights too (owner, 2026-11-29); their zones' other versions stay
+  assert.ok(isGuideRaidZone('Kedge Keep - Group', raidZones))
+  assert.ok(isGuideRaidZone('The Ruins of Old Paineel - Group 4 (Refined)', raidZones))
   assert.ok(!isGuideRaidZone('Kedge Keep', raidZones))
+  assert.ok(!isGuideRaidZone('The Ruins of Old Paineel', raidZones))
   assert.equal(guideRaidZones([]).size, 0) // no roster, nothing hidden
   const rows: GuideData = {
     levels: [

@@ -106,8 +106,8 @@ export default function GuideZoneBar(props: Props): JSX.Element {
               data-testid="guide-exclude-raid"
             />
           }
-          label="Exclude raid instances: Vox, Nagafen, Cazic Thule, Innoruuk"
-          title="Leave out the raid instances of Lady Vox, Lord Nagafen, Cazic Thule and Innoruuk (the - Group and - Solo versions of Permafrost, Nagafen's Lair and the Planes of Fear and Hate). Those zones' other versions, the Plane of Sky and Dungeon Crawls stay."
+          label="Exclude raid instances: Vox, Nagafen, Cazic Thule, Innoruuk, Yael, Phinigel"
+          title="Leave out the raid instances of Lady Vox, Lord Nagafen, Cazic Thule, Innoruuk, Master Yael and Phinigel Autropos (the - Group and - Solo versions of Permafrost, Nagafen's Lair, the Planes of Fear and Hate, Old Paineel and Kedge Keep). Those zones' other versions, the Plane of Sky and Dungeon Crawls stay."
           slotProps={{ typography: { variant: 'body2' } }}
         />
       </Stack>

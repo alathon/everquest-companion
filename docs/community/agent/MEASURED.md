@@ -328,6 +328,10 @@ wiki.project1999.com refused the fetch (403).
   (`Player <You> creating instance <Zone> <Id>.`, one at a time, the next closes the last, every mob
   up at creation), the difficulty +0 to +4 on either. A dungeon crawl is the `<Zone> - Group[ N
   (Adj)]` zone line (`You have completed the Dungeon Crawl` follows); nothing respawns inside.
+  CORRECTION (2026-11-29, owner's logs Aug 12 to Nov 29): in the raid bosses' zones (Permafrost,
+  Nagafen's Lair, the Planes of Fear and Hate, Old Paineel, Kedge Keep) the `- Group` / `- Solo`
+  zone line is the RAID instance (Vox, Nagafen, Cazic-Thule, Innoruuk died there in 92 of 99 stays,
+  never in a plain version, and none of the 99 printed a crawl completion). It is not a crawl there.
   Not the only crawl shape (2026-11-18): a crawl run from a private instance keeps the plain zone
   line. `Player Drywrought creating instance The Ruins of Old Guk 257.` at 23:28:21, `You have
   entered The Ruins of Old Guk.` at 23:28:40, then `You have completed the Dungeon Crawl and earned

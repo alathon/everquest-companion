@@ -138,9 +138,9 @@ export interface GuideZoneFilter {
  * INSTANCES that are not raids. Basically just the final bosses have the unique loot i believe.
  * (Vox, nagafin, CT, innoruk) Technically sky is not a raid"). Roster names (`bosses.json`).
  */
-export const GUIDE_RAID_BOSSES: readonly string[] = ['Lady Vox', 'Lord Nagafen', 'Cazic Thule', 'Innoruuk']
+export const GUIDE_RAID_BOSSES: readonly string[] = ['Lady Vox', 'Lord Nagafen', 'Cazic Thule', 'Innoruuk', 'Master Yael', 'Phinigel Autropos']
 
-/** The raid bosses' home zones as `zones.ts` keys (permafrost, soldungb, fearplane, hateplane), from the roster. */
+/** The raid bosses' home zones as `zones.ts` keys (permafrost, soldungb, fearplane, hateplane, plus Old Paineel's and Kedge Keep's: owner, 2026-11-29, "yes yael and phinigel are raid boss fights"), from the roster. */
 export function guideRaidZones(targets: readonly Pick<RaidTarget, 'name' | 'zone'>[]): Set<string> {
   const bosses = new Set(GUIDE_RAID_BOSSES.map(mobKey))
   const out = new Set<string>()
