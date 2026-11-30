@@ -48,3 +48,12 @@ export function bestFill(pick: GuidePick): string {
 export function bestGlow(pick: GuidePick): string {
   return `0 0 0 2px #e9e6df, 0 0 16px 2px rgba(${BEST_RGB[pick]},.6)`
 }
+
+/**
+ * The row a click lights for 5 seconds (owner, 2026-11-29: "so i can easily see easier which zone
+ * maps to that level 50"): teal, a hue none of the gold winner, the silver / bronze runners-up, the
+ * blue group badge or the winner's white ring uses. Rails in the gaps above and below the row, a
+ * faint wash over its cells, an accent bar on the zone name.
+ */
+export const ROW_FLASH_COLOR = '#5eead4'
+export const ROW_FLASH_WASH = 'rgba(94,234,212,.12)'

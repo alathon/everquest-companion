@@ -2,7 +2,9 @@
 // filled solid with a star and a glow, and the zones that win any range named in gold (owner,
 // 2026-11-28: the winner must stand out "more drastic"). A click on a range's head or a cell picks
 // the range the ranked list below shows. With "Show 2nd and 3rd best" on, each range's runners-up
-// get a silver 2 or bronze 3 (owner, 2026-11-29).
+// get a silver 2 or bronze 3 (owner, 2026-11-29). A click on a cell or a zone name also lights the
+// whole row for 5 seconds (owner, 2026-11-29: "so i can easily see easier which zone maps to that
+// level 50?"; `useRowFlash`).
 
 import { useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SxProps, type Theme } from '@mui/material'
@@ -18,7 +20,8 @@ import {
   type GuideView
 } from '@shared/levelingGuide'
 import { bestFill, bestGlow, cellShade, INK_ON_FILL, MODE_BADGE, PLACE_COLOR } from './guideColors'
-import GuideZoneHead, { CELL_GAP, ZONE_SX } from './GuideZoneHead'
+import GuideZoneHead, { CELL_GAP, LIT_Z, rowFlashLayer, ZONE_SX } from './GuideZoneHead'
+import { useRowFlash } from './useRowFlash'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
 /** The at-cap column reads "At 50", "At 55" from Rulers of Kunark: the cap follows the date. */
@@ -63,11 +66,29 @@ const BASE_CELL_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 }
 } as const
 
-function cellSx(place: number | null, pick: GuidePick, share: number): SxProps<Theme> {
+/** The row light a cell carries: lit or not, and whether it is the row's last cell. */
+interface Lit {
+  lit: boolean
+  last: boolean
+}
+
+/** The lit row's layer and lift over a cell's own look (`rowFlashLayer`). */
+function litSx(row: Lit) {
+  return { ...(row.lit ? { zIndex: LIT_Z } : {}), '&::after': rowFlashLayer(row.lit, row.last ? 'last' : null) }
+}
+
+function cellSx(place: number | null, pick: GuidePick, share: number, row: Lit): SxProps<Theme> {
   if (place === 1) {
-    return { ...BASE_CELL_SX, bgcolor: bestFill(pick), color: INK_ON_FILL, fontWeight: 800, fontSize: 14.5, boxShadow: bestGlow(pick), zIndex: 2 }
+    return { ...BASE_CELL_SX, bgcolor: bestFill(pick), color: INK_ON_FILL, fontWeight: 800, fontSize: 14.5, boxShadow: bestGlow(pick), zIndex: 2, ...litSx(row) }
   }
-  const plain = { ...BASE_CELL_SX, bgcolor: cellShade(pick, share), color: share > 0.7 ? 'text.primary' : 'text.secondary', fontWeight: 600, fontSize: 12.5 }
+  const plain = {
+    ...BASE_CELL_SX,
+    bgcolor: cellShade(pick, share),
+    color: share > 0.7 ? 'text.primary' : 'text.secondary',
+    fontWeight: 600,
+    fontSize: 12.5,
+    ...litSx(row)
+  }
   // a runner-up: an inset ring (inside the cell, so nothing spills into the gaps) in silver or bronze
   return place === 2 || place === 3 ? { ...plain, color: 'text.primary', boxShadow: `inset 0 0 0 2px ${PLACE_COLOR[place]}` } : plain
 }
@@ -105,13 +126,28 @@ interface CellProps {
   view: GuideView
   pick: GuidePick
   onSelect: (col: string) => void
+  /** this cell's row is lit (`useRowFlash`) */
+  lit: boolean
+  /** the row's last cell: its layer closes the band on the right */
+  last: boolean
+  onFlash: () => void
 }
 
-function HeatCell({ cell, best, place, view, pick, onSelect }: CellProps): JSX.Element {
-  if (cell === undefined) return <TableCell sx={{ border: 0, bgcolor: 'divider', opacity: 0.35, borderRadius: 1 }} />
+function HeatCell({ cell, best, place, view, pick, onSelect, lit, last, onFlash }: CellProps): JSX.Element {
+  if (cell === undefined) {
+    // the empty cell's faint fill was the divider at opacity .35; written as a colour so the row's
+    // light on it is not dimmed with it (dark theme divider: white at .12; .12 x .35 = .042)
+    return (
+      <TableCell
+        onClick={onFlash}
+        sx={{ border: 0, bgcolor: 'rgba(255,255,255,.042)', borderRadius: 1, position: 'relative', ...litSx({ lit, last }) }}
+      />
+    )
+  }
   const isBest = place === 1
   const pickCol = (): void => {
     onSelect(cell.col)
+    onFlash()
   }
   return (
     <TableCell
@@ -122,7 +158,7 @@ function HeatCell({ cell, best, place, view, pick, onSelect }: CellProps): JSX.E
         if (e.key === 'Enter' || e.key === ' ') pickCol()
       }}
       data-testid={isBest ? 'guide-cell-best' : 'guide-cell'}
-      sx={cellSx(place, pick, best ? cell.rate / best.rate : 0)}
+      sx={cellSx(place, pick, best ? cell.rate / best.rate : 0, { lit, last })}
     >
       {isBest && <span aria-label="best">{'★ '}</span>}
       {(place === 2 || place === 3) && <PlaceBadge place={place} />}
@@ -155,6 +191,7 @@ function HeatCell({ cell, best, place, view, pick, onSelect }: CellProps): JSX.E
 
 export default function GuideHeatmap(props: HeatProps): JSX.Element {
   const { table, sel, onSelect } = props
+  const { flashed, flash } = useRowFlash()
   const byKey = useMemo(() => new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c])), [table])
   return (
     <Stack spacing={0.75}>
@@ -189,15 +226,17 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
           </TableHead>
           <TableBody>
             {table.zones.map((zone) => (
-              <TableRow key={zone}>
+              <TableRow key={zone} data-testid={flashed === zone ? 'guide-row-lit' : undefined}>
                 <GuideZoneHead
                   zone={zone}
                   winner={table.winners.has(zone)}
                   merged={props.merged}
                   wishes={props.wishesFor(zone)}
                   onHide={props.onHide}
+                  flashed={flashed === zone}
+                  onFlash={flash}
                 />
-                {table.columns.map((col) => {
+                {table.columns.map((col, i) => {
                   const cell = byKey.get(`${zone}|${col}`)
                   return (
                     <HeatCell
@@ -208,6 +247,11 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
                       view={props.view}
                       pick={props.pick}
                       onSelect={onSelect}
+                      lit={flashed === zone}
+                      last={i === table.columns.length - 1}
+                      onFlash={() => {
+                        flash(zone)
+                      }}
                     />
                   )
                 })}
@@ -220,7 +264,7 @@ export default function GuideHeatmap(props: HeatProps): JSX.Element {
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
         badge: only solo or only group time (gold = solo, blue = group, as in the switch). A zone ranks once it passes the
-        minimums above.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
+        minimums above. Click a zone name or a cell to light its row for 5 seconds.{props.alternates && ' With "Show 2nd and 3rd best" on, a silver 2 and a bronze 3 mark the next fastest zones in each range.'}
       </Typography>
     </Stack>
   )
