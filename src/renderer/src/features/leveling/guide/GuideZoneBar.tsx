@@ -1,5 +1,6 @@
 // leveling/guide/GuideZoneBar.tsx — hide zones by any name, the hidden ones as chips, the wishlist
-// filter and merged versions (owner, 2026-11-28). The matching is shared/levelingGuideZones.ts's.
+// filter, merged versions (owner, 2026-11-28) and raid zones left out (2026-11-29). The matching is
+// shared/levelingGuideZones.ts's.
 
 import { useMemo, useState, type JSX } from 'react'
 import { Autocomplete, Box, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
@@ -92,6 +93,21 @@ export default function GuideZoneBar(props: Props): JSX.Element {
             />
           }
           label="Merge zone versions"
+          slotProps={{ typography: { variant: 'body2' } }}
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              size="small"
+              checked={prefs.excludeRaid}
+              onChange={(e) => {
+                set({ excludeRaid: e.target.checked })
+              }}
+              data-testid="guide-exclude-raid"
+            />
+          }
+          label="Exclude raid zones"
+          title="Leave out the raid zones (the Planes of Fear, Hate and Sky, every difficulty). Their Dungeon Crawls stay."
           slotProps={{ typography: { variant: 'body2' } }}
         />
       </Stack>

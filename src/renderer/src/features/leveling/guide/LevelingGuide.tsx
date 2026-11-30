@@ -15,6 +15,7 @@ import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/
 import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import { filterGuideData, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
+import { raidFactsOf } from '@shared/planner/itemSupply'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
@@ -32,6 +33,7 @@ import { useGuidePrefs } from './useGuidePrefs'
 import { useLogGuide } from './useLogGuide'
 import { useGuideWishes } from './useGuideWishes'
 import { formatDate } from '../../../lib/formatDate'
+import { getBossData } from '../../../data'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -40,6 +42,9 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
 }
 
 type SetPrefs = (patch: Partial<GuidePrefs>) => void
+
+/** The raid roster's whole zones (the planes), for "Exclude raid zones". */
+const RAID_ZONES = raidFactsOf(getBossData().targets).zones
 
 interface TablesProps {
   /** the source's rows, unfiltered */
@@ -52,9 +57,12 @@ interface TablesProps {
 }
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, bestOnly } = prefs
+  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
-  const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
+  const data = useMemo(
+    () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
+    [source, hidden, wishOnly, wishes, merge, excludeRaid]
+  )
   // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
   // columns move with it
   const capCol = atCapColumn()

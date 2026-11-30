@@ -1,6 +1,6 @@
 // levelingGuideZones.test.mts — the Leveling guide's zone filters (src/shared/levelingGuideZones.ts):
 // a typed name or alias finds the game's printed zone, hiding a base hides its versions, the
-// wishlist index joins wiki spellings to printed names, merged versions.
+// wishlist index joins wiki spellings to printed names, merged versions, raid zones left out.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -8,13 +8,17 @@ import {
   filterGuideData,
   foldZoneText,
   guideZoneNames,
+  isGuideRaidZone,
   isHiddenZone,
   resolveZoneText,
   wishesFor,
   wishZoneIndex,
   zoneSuggestions
 } from '../src/shared/levelingGuideZones'
-import { buildGuide, routeBands, type GuideData } from '../src/shared/levelingGuide'
+import { buildGuide, routeBands, sanitizeGuidePrefs, type GuideData } from '../src/shared/levelingGuide'
+import { raidFactsOf } from '../src/shared/planner/itemSupply'
+import type { RaidTarget } from '../src/shared/types'
+import bossesJson from '../src/renderer/src/data/eqlegends/bosses.json'
 
 const data: GuideData = {
   levels: [
@@ -84,4 +88,38 @@ test('merged versions fold into the base zone and rank as one', () => {
   const bef = t.cells.find((c) => c.zone === 'Befallen')
   assert.equal(bef?.amount, 2) // 12 and 13 both in 10-15, two versions summed
   assert.ok(!t.zones.includes('Befallen 4 (Refined)'))
+})
+
+test('Exclude raid zones: the roster planes in every version leave, their Dungeon Crawls and other zones stay (owner, 2026-11-29)', () => {
+  const raidZones = raidFactsOf((bossesJson as unknown as { targets: RaidTarget[] }).targets).zones
+  assert.ok(isGuideRaidZone('The Plane of Hate', raidZones))
+  assert.ok(isGuideRaidZone('The Plane of Fear 4 (Refined)', raidZones))
+  assert.ok(isGuideRaidZone('The Plane of Sky', raidZones))
+  assert.ok(!isGuideRaidZone('The Plane of Hate - Group 4 (Refined)', raidZones)) // a Dungeon Crawl
+  assert.ok(!isGuideRaidZone("Nagafen's Lair", raidZones)) // an open-world dungeon with one raid target
+  assert.ok(!isGuideRaidZone('Kedge Keep', raidZones))
+  const rows: GuideData = {
+    levels: [
+      ['The Plane of Hate 4 (Refined)', 48, 'G', 1, 0.5],
+      ['The Plane of Hate - Group', 48, 'G', 1, 0.5],
+      ['Kedge Keep', 48, 'G', 1, 0.5]
+    ],
+    gold: [['The Plane of Fear', 49, 'G', 1, 100, 0]],
+    motes: [['The Plane of Fear', 49, 4]],
+    dc: [['The Plane of Hate - Group', 2, 30]]
+  }
+  const base = { hidden: [], wishOnly: false, wishes: new Map(), merge: false, raidZones }
+  const out = filterGuideData(rows, { ...base, excludeRaid: true })
+  assert.deepEqual(
+    out.levels.map((r) => r[0]),
+    ['The Plane of Hate - Group', 'Kedge Keep']
+  )
+  assert.equal(out.gold.length, 0)
+  assert.equal(out.motes.length, 0)
+  assert.equal(out.dc.length, 1) // the token card's crawls are not filtered
+  assert.equal(filterGuideData(rows, { ...base, excludeRaid: false }).levels.length, 3)
+  assert.equal(filterGuideData(rows, base).levels.length, 3) // off by default
+  assert.equal(sanitizeGuidePrefs({}).excludeRaid, false)
+  assert.equal(sanitizeGuidePrefs({ excludeRaid: true }).excludeRaid, true)
+  assert.equal(sanitizeGuidePrefs({ excludeRaid: 'yes' }).excludeRaid, false)
 })

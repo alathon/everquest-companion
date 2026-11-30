@@ -471,6 +471,8 @@ export interface GuidePrefs {
   hidden: string[]
   wishOnly: boolean
   merge: boolean
+  /** leave raid zones out (levelingGuideZones `isGuideRaidZone`) */
+  excludeRaid: boolean
   /** per climb (`climbKey`), the reincarnations its penalty counts: an edit of the default */
   climbRanks: Record<string, number>
   next: NextClimb
@@ -492,6 +494,7 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   hidden: [],
   wishOnly: false,
   merge: false,
+  excludeRaid: false,
   climbRanks: {},
   next: { race: '', classes: ['', '', ''] },
   bestOnly: false
@@ -539,6 +542,7 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     hidden: Array.isArray(o.hidden) ? (o.hidden as unknown[]).map(str).filter((z) => z !== '').slice(0, 200) : [],
     wishOnly: o.wishOnly === true,
     merge: o.merge === true,
+    excludeRaid: o.excludeRaid === true,
     climbRanks: readRanks(o.climbRanks),
     next: readNext(o.next),
     bestOnly: o.bestOnly === true
