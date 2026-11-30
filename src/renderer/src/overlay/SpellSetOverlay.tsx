@@ -110,11 +110,9 @@ function GemLine({ gem, n }: { gem: SpellSetOverlayGem; n: number }): JSX.Elemen
         {String(n)}
       </span>
       <GemIcon iconId={gem.iconId} />
-      <span
-        title={gem.seen === false ? 'Not seen in your spellbook: the app has not seen it memorized, cast or in a saved set' : undefined}
-        style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: gem.seen === false ? UNSEEN : '#f2f2f2', overflow: 'hidden', textOverflow: 'ellipsis' }}
-      >
-        {gem.name}
+      {/* overlays carry no tooltip (JOS-358): a spell the log never showed is amber with a "?" */}
+      <span style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: gem.seen === false ? UNSEEN : '#f2f2f2', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {gem.seen === false ? `${gem.name} ?` : gem.name}
       </span>
       <span style={{ flexShrink: 0, fontSize: 9.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`L${String(gem.level)}`}</span>
     </div>
