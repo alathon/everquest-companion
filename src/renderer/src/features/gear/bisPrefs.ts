@@ -49,6 +49,12 @@ export interface BisPrefs {
   statCap: number
   /** the spell haste percent the character reliably has; item haste counts only up to the cap less this */
   spellHaste: number
+  /**
+   * Obtainable: only items a character of `level` can reach some source of (`planner/bisObtainable`;
+   * owner, 2026-11-29: *"someone who's never been higher than level 10, doesn't care about best in
+   * slot level 50 items"*). Off by default; a store written before it reads as off.
+   */
+  obtainable: boolean
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -60,7 +66,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * item 6). A function, not a constant, so a running app's default moves at midnight.
  */
 export function defaultBisPrefs(now: Date = eraNow()): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0 }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: maxCharacterLevel(now), era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -124,7 +130,8 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     list: typeof raw.list === 'string' && raw.list.trim() !== '' ? raw.list : null,
     targets: raw.targets === true,
     statCap: typeof raw.statCap === 'number' && Number.isFinite(raw.statCap) && raw.statCap > 0 ? Math.round(raw.statCap) : LEGENDS_STAT_CAP,
-    spellHaste: typeof raw.spellHaste === 'number' ? clampSpellHaste(raw.spellHaste) : 0
+    spellHaste: typeof raw.spellHaste === 'number' ? clampSpellHaste(raw.spellHaste) : 0,
+    obtainable: raw.obtainable === true
   }
 }
 
