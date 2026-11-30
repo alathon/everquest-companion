@@ -1,6 +1,6 @@
 // shared/levelingGuide.ts — the Leveling guide's pure logic (owner, 2026-11-28;
-// docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells, a route and the
-// Dungeon Crawl token picks out. Its one import is the cap, which FOLLOWS THE DATE (owner,
+// docs/community/requirements/leveling-zones.md). Rate rows in, ranked cells and a route out; the
+// Dungeon Crawl token is levelingGuideToken.ts. Its one import is the cap, which FOLLOWS THE DATE (owner,
 // 2026-11-29: "sure we can follow the date"): 50, then 55 from Rulers of Kunark, read at each call.
 //
 // LEVELS ARE LABELED BY THE DING. A levels row carries the level dinged; a gold or motes row the
@@ -128,6 +128,13 @@ export const ANY_HOURS = 0.005
 /** The player's choices (owner, 2026-11-28: "no fixed 15-minute floor: some zones take less"). */
 export const MIN_MINUTES_CHOICES: readonly number[] = [0, 5, 10, 15]
 export const MIN_LEVELS_CHOICES: readonly number[] = [0, 0.5, 1, 2, 3]
+/**
+ * ...and, in Major Potential, this many looted there (default of "Potential looted: 3+"). Without
+ * it 2 motes in 8 minutes (15.2/hr, "The Permafrost Caverns - Group" at level 50) took a range
+ * (owner, 2026-11-29). "any" still needs one. Gold has no such floor.
+ */
+export const MIN_DROPS = 3
+export const MIN_DROPS_CHOICES: readonly number[] = [0, 3, 5, 10]
 
 export interface GuideSide {
   amount: number
@@ -162,10 +169,18 @@ export interface GuideOptions {
   minHours?: number
   /** Levels: a cell's minimum levels gained to rank; default MIN_LEVELS */
   minLevels?: number
+  /** Major Potential: a cell's minimum looted to rank; default MIN_DROPS */
+  minDrops?: number
   /** keep only each range's fastest zone: the path alone (owner, 2026-11-28: "hide not as good ...
    *  so i can focus on the leveling path only") */
   bestOnly?: boolean
+  /** also mark each range's 2nd and 3rd best, kept by Best only too (owner, 2026-11-29: "if I don't
+   *  want to go to new seb it shows me the 2nd and 3rd runner up") */
+  alternates?: boolean
 }
+
+/** Places marked per range: the best, then the 2nd and 3rd when `alternates` is on. */
+export const PODIUM = 3
 
 export interface GuideTable {
   columns: string[]
@@ -174,12 +189,33 @@ export interface GuideTable {
   /** the cells that rank under the options */
   shown: GuideCell[]
   best: Map<string, GuideCell>
+  /** each range's ranked cells, best first, at most PODIUM (the best alone when alternates are off) */
+  podium: Map<string, GuideCell[]>
   /** zones with a ranked cell, by their first column, then name */
   zones: string[]
   /** zones that win at least one column */
   winners: Set<string>
   /** only the winners are shown (`GuideOptions.bestOnly`) */
   bestOnly: boolean
+}
+
+/**
+ * Each column's top `n` ranked cells by rate, best first: the star's rule, so place 1 is the
+ * winner. Ties keep the cells' order (a stable sort; the star always kept the first seen).
+ */
+export function topByColumn(ranked: readonly GuideCell[], n: number): Map<string, GuideCell[]> {
+  const out = new Map<string, GuideCell[]>()
+  for (const c of [...ranked].sort((a, b) => b.rate - a.rate)) {
+    const list = out.get(c.col) ?? []
+    if (list.length < n) out.set(c.col, [...list, c])
+  }
+  return out
+}
+
+/** A cell's place in its range (1 the best, 2, 3), or null. */
+export function placeOf(table: GuideTable, c: GuideCell): number | null {
+  const i = table.podium.get(c.col)?.indexOf(c) ?? -1
+  return i < 0 ? null : i + 1
 }
 
 const side = (): GuideSide => ({ amount: 0, hours: 0 })
@@ -216,8 +252,8 @@ function accumulate(data: GuideData, o: GuideOptions): Map<string, Acc> {
 }
 
 function passes(s: GuideSide, o: GuideOptions): boolean {
-  const minLevels = o.view === 'levels' ? (o.minLevels ?? MIN_LEVELS) : 0
-  return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= minLevels
+  const floor = o.view === 'levels' ? (o.minLevels ?? MIN_LEVELS) : o.view === 'potential' ? (o.minDrops ?? MIN_DROPS) : 0
+  return s.hours >= Math.max(ANY_HOURS, o.minHours ?? MIN_HOURS) && s.amount > 0 && s.amount >= floor
 }
 
 function toCell(e: Acc, o: GuideOptions): GuideCell {
@@ -243,28 +279,23 @@ export function buildGuide(data: GuideData, o: GuideOptions): GuideTable {
   const columns = guideColumns(o.view, o.by)
   const cells = [...accumulate(data, o).values()].map((e) => toCell(e, o))
   const ranked = cells.filter((c) => c.ranked)
-  const best = new Map<string, GuideCell>()
-  for (const c of ranked) {
-    const b = best.get(c.col)
-    if (!b || c.rate > b.rate) best.set(c.col, c)
-  }
+  const podium = topByColumn(ranked, o.alternates === true ? PODIUM : 1)
+  const best = new Map([...podium].flatMap(([col, list]) => (list[0] ? [[col, list[0]] as const] : [])))
   const bestOnly = o.bestOnly === true
-  const shown = bestOnly ? ranked.filter((c) => best.get(c.col) === c) : ranked
+  const onPodium = new Set([...podium.values()].flat())
+  const shown = bestOnly ? ranked.filter((c) => onPodium.has(c)) : ranked
   const first = new Map<string, number>()
   for (const c of shown) {
     const i = columns.indexOf(c.col)
     first.set(c.zone, Math.min(first.get(c.zone) ?? i, i))
   }
   const zones = [...first.keys()].sort((a, b) => (first.get(a) ?? 0) - (first.get(b) ?? 0) || a.localeCompare(b))
-  return { columns, cells, shown, best, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
+  return { columns, cells, shown, best, podium, zones, winners: new Set([...best.values()].map((c) => c.zone)), bestOnly }
 }
 
 /** One column's zones, fastest first. Levels and Gold rank by the better of solo and group. */
 export function rankColumn(table: GuideTable, col: string, view: GuideView): GuideCell[] {
-  if (table.bestOnly) {
-    const b = table.best.get(col)
-    return b ? [b] : []
-  }
+  if (table.bestOnly) return table.podium.get(col) ?? []
   if (view === 'potential') return table.shown.filter((c) => c.col === col).sort((a, b) => b.rate - a.rate)
   const top = (c: GuideCell): number => Math.max(c.soloRate ?? 0, c.groupRate ?? 0)
   return table.cells
@@ -414,65 +445,6 @@ export function routeBands(rows: readonly LevelRow[], pick: GuidePick): { bands:
   return { bands, folded }
 }
 
-// ---- Dungeon Crawl reincarnation token ------------------------------------------------------------
-
-/**
- * The zones whose Dungeon Crawls count toward a Dungeon Crawler's Reincarnation Token. CHANGES AT
- * RULERS OF KUNARK (Dec 8, 2026), when the list moves to Kunark dungeons (plans/2026-11-28-kunark-
- * readiness.md). The 5 crawls are 5 DIFFERENT zones (owner ruling 2026-11-28, MEASURED.md "XP per
- * kill"): the FAQ says "5 of 8"; the patch notes' "5 Dungeon Crawls in any of the following zones"
- * is looser wording. So the fastest token is the sum of the 5 fastest zones, never 5 x one zone.
- */
-export const TOKEN_CRAWL_ZONES: readonly string[] = [
-  'Permafrost Keep',
-  'The Ruins of Old Guk',
-  "Nagafen's Lair",
-  'Kedge Keep',
-  'The Ruins of Old Paineel',
-  'The Plane of Hate',
-  'The Plane of Fear',
-  'Nektropos Castle'
-]
-export const TOKEN_CRAWLS = 5
-
-export interface TokenZone {
-  zone: string
-  runs: number
-  /** the fastest version run (D0 or a tier), by average minutes per run */
-  fastest: { version: string; minutes: number } | null
-  /** one of the fastest five */
-  pick: boolean
-}
-
-/** A crawl zone's name without its difficulty and its Solo / Group instance mark. */
-const crawlBase = (zone: string): string => baseZoneName(zone).replace(/ - (?:Solo|Group)$/, '')
-
-/** The eight zones with the runs; a `hidden` zone is listed but never one of the fastest five. */
-export function tokenZones(
-  dc: readonly CrawlRow[],
-  hidden: (zone: string) => boolean = () => false
-): { zones: TokenZone[]; zonesRun: number; hoursPerToken: number | null } {
-  const rows = TOKEN_CRAWL_ZONES.map((zone): TokenZone => {
-    let fastest: TokenZone['fastest'] = null
-    let runs = 0
-    for (const [version, r, minutes] of dc) {
-      if (crawlBase(version) !== zone || r < 1) continue
-      runs += r
-      if (!fastest || minutes < fastest.minutes) fastest = { version, minutes }
-    }
-    return { zone, runs, fastest, pick: false }
-  })
-  const run = rows.filter((r) => r.fastest).sort((a, b) => (a.fastest?.minutes ?? 0) - (b.fastest?.minutes ?? 0))
-  const five = run.filter((r) => !hidden(r.zone)).slice(0, TOKEN_CRAWLS)
-  for (const r of five) r.pick = true
-  const minutes = five.reduce((sum, r) => sum + (r.fastest?.minutes ?? 0), 0)
-  return {
-    zones: [...run, ...rows.filter((r) => !r.fastest)],
-    zonesRun: run.length,
-    hoursPerToken: five.length === TOKEN_CRAWLS ? minutes / 60 : null
-  }
-}
-
 // ---- words and numbers ----------------------------------------------------------------------------
 
 export function guideUnit(view: GuideView): string {
@@ -514,16 +486,22 @@ export interface GuidePrefs {
   rate: LevelRate
   minMinutes: number
   minLevels: number
+  /** Major Potential looted a cell needs to rank */
+  minDrops: number
   col: string | null
   /** zones hidden: a printed name, or a base name for all its versions */
   hidden: string[]
   wishOnly: boolean
   merge: boolean
+  /** leave raid zones out (levelingGuideZones `isGuideRaidZone`) */
+  excludeRaid: boolean
   /** per climb (`climbKey`), the reincarnations its penalty counts: an edit of the default */
   climbRanks: Record<string, number>
   next: NextClimb
   /** show only each range's fastest zone */
   bestOnly: boolean
+  /** mark each range's 2nd and 3rd best */
+  alternates: boolean
 }
 
 export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
@@ -535,13 +513,16 @@ export const DEFAULT_GUIDE_PREFS: GuidePrefs = {
   rate: 'base',
   minMinutes: 5,
   minLevels: MIN_LEVELS,
+  minDrops: MIN_DROPS,
   col: null,
   hidden: [],
   wishOnly: false,
   merge: false,
+  excludeRaid: false,
   climbRanks: {},
   next: { race: '', classes: ['', '', ''] },
-  bestOnly: false
+  bestOnly: false,
+  alternates: false
 }
 
 /** Reincarnations a penalty may count: +300% is the cap. */
@@ -581,12 +562,15 @@ export function sanitizeGuidePrefs(raw: unknown): GuidePrefs {
     rate: oneOf(o.rate, LEVEL_RATES, d.rate),
     minMinutes: oneOf(o.minMinutes, MIN_MINUTES_CHOICES, d.minMinutes),
     minLevels: oneOf(o.minLevels, MIN_LEVELS_CHOICES, d.minLevels),
+    minDrops: oneOf(o.minDrops, MIN_DROPS_CHOICES, d.minDrops),
     col: typeof o.col === 'string' ? o.col : null,
     hidden: Array.isArray(o.hidden) ? (o.hidden as unknown[]).map(str).filter((z) => z !== '').slice(0, 200) : [],
     wishOnly: o.wishOnly === true,
     merge: o.merge === true,
+    excludeRaid: o.excludeRaid === true,
     climbRanks: readRanks(o.climbRanks),
     next: readNext(o.next),
-    bestOnly: o.bestOnly === true
+    bestOnly: o.bestOnly === true,
+    alternates: o.alternates === true
   }
 }

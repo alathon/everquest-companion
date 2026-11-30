@@ -15,7 +15,7 @@ import {
   penaltyText,
   reincarnatedSoFar
 } from '../src/shared/levelingGuideClimbs'
-import { tokenZones } from '../src/shared/levelingGuide'
+import { tokenZones } from '../src/shared/levelingGuideToken'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from '../src/shared/types'
 

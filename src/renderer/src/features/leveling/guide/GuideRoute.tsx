@@ -1,5 +1,6 @@
 // leveling/guide/GuideRoute.tsx — the fastest route, level by level (Levels view only). The bands
-// and the folding rule are shared/levelingGuide.ts `routeBands`; this file draws them.
+// and the folding rule are shared/levelingGuide.ts `routeBands`; this file draws them. With "Show 2nd
+// and 3rd best" on, each band also names its next fastest zones (`bandAlternates`, owner 2026-11-29).
 
 import { useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
@@ -9,8 +10,10 @@ import {
   ROUTE_KEEP_FASTER,
   routeBands,
   type GuidePick,
-  type LevelRow
+  type LevelRow,
+  type RouteBand
 } from '@shared/levelingGuide'
+import { bandAlternates } from '@shared/levelingGuideAlternates'
 
 const LABEL_SX = {
   fontSize: 11,
@@ -20,7 +23,24 @@ const LABEL_SX = {
   fontWeight: 600
 } as const
 
-export default function GuideRoute({ rows, pick }: { rows: readonly LevelRow[]; pick: GuidePick }): JSX.Element {
+function BandAlternates({ rows, pick, band }: { rows: readonly LevelRow[]; pick: GuidePick; band: RouteBand }): JSX.Element {
+  const alts = bandAlternates(rows, pick, band)
+  return (
+    <Box sx={{ mt: 0.25, display: 'grid', gap: '1px' }} data-testid="guide-route-alternates">
+      {alts.length === 0 ? (
+        <Typography sx={{ fontSize: 11, color: 'text.disabled' }}>No other zone here</Typography>
+      ) : (
+        alts.map((a, i) => (
+          <Typography key={a.zone} sx={{ fontSize: 11, color: 'text.secondary', overflowWrap: 'anywhere' }} title={`over ${formatGuideHours(a.hours)}`}>
+            {i === 0 ? '2nd' : '3rd'}: {a.zone} {a.rate.toFixed(1)}
+          </Typography>
+        ))
+      )}
+    </Box>
+  )
+}
+
+export default function GuideRoute({ rows, pick, alternates }: { rows: readonly LevelRow[]; pick: GuidePick; alternates: boolean }): JSX.Element {
   const { bands, folded } = useMemo(() => routeBands(rows, pick), [rows, pick])
   const keep = Math.round((ROUTE_KEEP_FASTER - 1) * 100)
   return (
@@ -58,6 +78,7 @@ export default function GuideRoute({ rows, pick }: { rows: readonly LevelRow[]; 
               <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>
                 {b.rate === null ? '-' : `${b.rate.toFixed(1)} lv/hr`}
               </Typography>
+              {alternates && <BandAlternates rows={rows} pick={pick} band={b} />}
             </Box>
           ))}
         </Box>
@@ -66,6 +87,7 @@ export default function GuideRoute({ rows, pick }: { rows: readonly LevelRow[]; 
         The fastest zone at each level (10+ minutes and 0.5+ levels there), joined into bands. A level with no
         winner stays in the zone before it. {folded} one-level {folded === 1 ? 'blip' : 'blips'} folded into the zone
         beside {folded === 1 ? 'it' : 'them'}, being under {keep}% faster. Follows the Solo / Group switch.
+        {alternates && ' 2nd and 3rd: the next fastest zones over the whole band, lv/hr, with the same minimums.'}
       </Typography>
     </Stack>
   )

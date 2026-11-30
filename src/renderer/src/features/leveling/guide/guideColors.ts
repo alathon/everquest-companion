@@ -20,6 +20,12 @@ export const MODE_BADGE: Record<'S' | 'G', { bg: string; fg: string }> = {
   G: { bg: GROUP_COLOR, fg: '#ffffff' }
 }
 
+/**
+ * The runners-up (owner, 2026-11-29: "show me the 2nd and 3rd runner up"): silver for 2nd, bronze
+ * for 3rd, as an inset ring and a small numbered badge, quieter than the winner's solid gold.
+ */
+export const PLACE_COLOR: Record<2 | 3, string> = { 2: '#c9ced6', 3: '#c98a5c' }
+
 const SHADE_RGB: Record<GuidePick, string> = { A: '217,178,95', S: '196,149,47', G: '51,140,237' }
 const BEST_RGB: Record<GuidePick, string> = { A: '240,200,103', S: '224,171,58', G: '79,159,245' }
 

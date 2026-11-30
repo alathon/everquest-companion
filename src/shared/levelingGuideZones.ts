@@ -1,5 +1,6 @@
 // shared/levelingGuideZones.ts — the Leveling guide's zone filters (owner, 2026-11-28, Part B2;
-// requirements/leveling-zones.md): hidden zones, the wishlist filter, merged difficulty versions.
+// requirements/leveling-zones.md): hidden zones, the wishlist filter, merged difficulty versions,
+// and (2026-11-29) raid zones left out.
 // Pure. Filters work on the rows, so the heatmap, the route and the ranked list all follow them.
 //
 // NAMES: the guide shows the game's printed names. A typed name finds a zone by its own name, or by
@@ -7,7 +8,8 @@
 // (lowercase, a leading "the " dropped, everything but letters and digits removed).
 
 import type { GoldRow, GuideData, LevelRow, MoteRow } from './levelingGuide'
-import { baseZoneName } from './levelingGuide'
+import { baseZoneName, zoneKind } from './levelingGuide'
+import { zoneKey as raidZoneKey } from './planner/itemSupply'
 import { zoneBaseName, zoneEntryFor, zoneEntryFromCatalog, zoneKey } from './zones'
 
 export function foldZoneText(s: string): string {
@@ -124,11 +126,30 @@ export interface GuideZoneFilter {
   wishes: WishIndex
   /** difficulty versions folded into the base zone */
   merge: boolean
+  /** leave raid zones out (`isGuideRaidZone`) */
+  excludeRaid?: boolean
+  /** the raid roster's whole zones, `raidFactsOf(targets).zones` */
+  raidZones?: ReadonlySet<string>
 }
 
-/** The rows without hidden (or, asked, wishless) zones, versions merged when asked. */
+/**
+ * A raid zone, for "Exclude raid zones" (owner, 2026-11-29: "Perhaps we need to have a checkbox for
+ * Exclude raid?"). The app's one notion of a raid zone is the raid roster's (`raidFactsOf`: a zone
+ * the roster files whole, today the Planes of Fear, Hate and Sky), in every difficulty version. A
+ * Dungeon Crawl in one ("The Plane of Hate - Group") is a group or solo instance, not a raid, and
+ * stays. The log prints no raid tag on a zone name.
+ */
+export function isGuideRaidZone(zone: string, raidZones: ReadonlySet<string>): boolean {
+  return zoneKind(zone) !== 'DC' && raidZones.has(raidZoneKey(baseZoneName(zone)))
+}
+
+/** The rows without hidden (or, asked, wishless or raid) zones, versions merged when asked. */
 export function filterGuideData(data: GuideData, f: GuideZoneFilter): GuideData {
-  const keep = (zone: string): boolean => !isHiddenZone(zone, f.hidden) && (!f.wishOnly || wishesFor(zone, f.wishes).length > 0)
+  const raid = f.excludeRaid === true ? (f.raidZones ?? new Set<string>()) : null
+  const keep = (zone: string): boolean =>
+    !isHiddenZone(zone, f.hidden) &&
+    (!f.wishOnly || wishesFor(zone, f.wishes).length > 0) &&
+    (raid === null || !isGuideRaidZone(zone, raid))
   const name = (zone: string): string => (f.merge ? baseZoneName(zone) : zone)
   return {
     levels: data.levels.filter((r) => keep(r[0])).map((r): LevelRow => [name(r[0]), r[1], r[2], r[3], r[4]]),

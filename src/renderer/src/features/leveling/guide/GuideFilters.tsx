@@ -1,12 +1,14 @@
 // leveling/guide/GuideFilters.tsx — "Best only" (only each range's fastest zone), the player's
 // minimums for the heatmap (owner, 2026-11-28: time
-// in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor) and, over the
+// in zone any / 5 / 10 / 15 min, levels gained any / 0.5 / 1 / 2 / 3; no fixed floor; 2026-11-29:
+// Major Potential looted any / 3 / 5 / 10, default 3) and, over the
 // player's own log, how levels/hr are shown: base rate or as recorded.
 
 import type { JSX } from 'react'
 import { FormControlLabel, MenuItem, Stack, Switch, TextField, Tooltip } from '@mui/material'
 import {
   LEVEL_RATES,
+  MIN_DROPS_CHOICES,
   MIN_LEVELS_CHOICES,
   MIN_MINUTES_CHOICES,
   type GuidePrefs,
@@ -64,7 +66,7 @@ export default function GuideFilters({
     <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       {/* The path alone (owner, 2026-11-28: "hide worse or hide not as good ... so i can focus on the
           leveling path only"): each range keeps only its fastest zone, by the view's own rate. */}
-      <Tooltip title="Hide every zone that is not the fastest in its level range">
+      <Tooltip title="Hide every zone that is not the fastest in its level range (with Show 2nd and 3rd best on, those stay too)">
         <FormControlLabel
           control={
             <Switch
@@ -78,6 +80,24 @@ export default function GuideFilters({
             />
           }
           label="Best only"
+        />
+      </Tooltip>
+      {/* the runners-up (owner, 2026-11-29: "if I don't want to go to new seb it shows me the 2nd and
+          3rd runner up"): same ranking and minimums as the star; Best only keeps them too */}
+      <Tooltip title="Mark the 2nd and 3rd fastest zone in each level range, for when you would rather not go to the best one. Best only keeps them on screen too.">
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={prefs.alternates}
+              onChange={(e) => {
+                set({ alternates: e.target.checked })
+              }}
+              slotProps={{ input: { 'aria-label': 'Show 2nd and 3rd best' } }}
+              data-testid="guide-alternates"
+            />
+          }
+          label="Show 2nd and 3rd best"
         />
       </Tooltip>
       <Pick
@@ -102,6 +122,20 @@ export default function GuideFilters({
           }}
           testId="guide-min-levels"
           width={130}
+        />
+      )}
+      {/* a range is not won on two motes (owner, 2026-11-29: Permafrost Caverns on 2 in 8 min) */}
+      {prefs.view === 'potential' && (
+        <Pick
+          label="Potential looted"
+          value={prefs.minDrops}
+          choices={MIN_DROPS_CHOICES}
+          text={(n) => (n === 0 ? 'any' : `${String(n)}+`)}
+          onPick={(n) => {
+            set({ minDrops: n })
+          }}
+          testId="guide-min-drops"
+          width={150}
         />
       )}
       {mine && prefs.view === 'levels' && (

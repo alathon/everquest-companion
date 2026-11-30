@@ -15,6 +15,7 @@ import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/
 import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
 import { filterGuideData, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
+import { raidFactsOf } from '@shared/planner/itemSupply'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
@@ -32,6 +33,7 @@ import { useGuidePrefs } from './useGuidePrefs'
 import { useLogGuide } from './useLogGuide'
 import { useGuideWishes } from './useGuideWishes'
 import { formatDate } from '../../../lib/formatDate'
+import { getBossData } from '../../../data'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -40,6 +42,9 @@ const SUBTITLE: Record<GuidePrefs['view'], string> = {
 }
 
 type SetPrefs = (patch: Partial<GuidePrefs>) => void
+
+/** The raid roster's whole zones (the planes), for "Exclude raid zones". */
+const RAID_ZONES = raidFactsOf(getBossData().targets).zones
 
 interface TablesProps {
   /** the source's rows, unfiltered */
@@ -52,16 +57,19 @@ interface TablesProps {
 }
 
 function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
-  const { view, pick, by, kept, minMinutes, minLevels, hidden, wishOnly, merge, bestOnly } = prefs
+  const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = prefs
   const names = useMemo(() => guideZoneNames(source), [source])
-  const data = useMemo(() => filterGuideData(source, { hidden, wishOnly, wishes, merge }), [source, hidden, wishOnly, wishes, merge])
+  const data = useMemo(
+    () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
+    [source, hidden, wishOnly, wishes, merge, excludeRaid]
+  )
   // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
   // columns move with it
   const capCol = atCapColumn()
   const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, bestOnly }),
+    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
-    [data, view, pick, by, kept, minMinutes, minLevels, bestOnly, capCol]
+    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, capCol]
   )
   const col = pickColumn(table, prefs.col)
   const subtitle =
@@ -88,7 +96,7 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
-      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} />}
+      {view === 'levels' && <GuideRoute rows={data.levels} pick={pick} alternates={alternates} />}
       <GuideHeatmap
         table={table}
         view={view}
@@ -98,12 +106,13 @@ function GuideTables({ source, prefs, set, mine, wishes, reincarnated }: TablesP
           set({ col: next })
         }}
         merged={merge}
+        alternates={alternates}
         wishesFor={(zone) => wishesFor(zone, wishes)}
         onHide={(zone) => {
           if (!hidden.includes(zone)) set({ hidden: [...hidden, zone] })
         }}
       />
-      {col !== null && <GuideRangeDetail table={table} view={view} col={col} />}
+      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} />}
     </Paper>
   )
 }

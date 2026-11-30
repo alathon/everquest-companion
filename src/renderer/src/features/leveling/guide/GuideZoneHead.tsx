@@ -4,16 +4,41 @@
 // focus (owner, 2026-11-28: "a hide icon next to each zone, not only a picker").
 
 import type { JSX } from 'react'
-import { Box, ButtonBase, TableCell } from '@mui/material'
+import { Box, ButtonBase, TableCell, type Theme } from '@mui/material'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
 import { zoneKind } from '@shared/levelingGuide'
 import type { WishDrop } from '@shared/levelingGuideZones'
 
+/** The heatmap's `border-spacing`: the see-through gap around every cell. */
+export const CELL_GAP = 2
+
+/**
+ * The sticky zone column. THE BLEED (owner, 2026-11-29: "the levvels are bleeding through udner the
+ * zone names"): the table is `border-collapse: separate` with a 2px spacing, and a cell's box stops
+ * at its border, so the gaps above, below and right of each zone cell were holes. A level cell
+ * scrolled under the column showed through them: the winner's 2px white ring as rounded slivers
+ * above and below each name, its glow and its left edge at the column's right side. The cell's own
+ * opaque fill only covered its box. So: a solid ring in the panel colour as wide as the gap
+ * (`boxShadow`, painted at this cell's z-index) closes the holes, and a 1px divider in the gap on
+ * the right (`::after`, spanning the row gaps so the line is unbroken) marks where scrolled cells
+ * go under. `zIndex` 5 sits over the winner cell's 2; the header's corner is 6.
+ */
 export const ZONE_SX = {
   position: 'sticky',
   left: 0,
-  zIndex: 3,
+  zIndex: 5,
   bgcolor: 'background.paper',
+  boxShadow: (t: Theme) => `0 0 0 ${String(CELL_GAP)}px ${t.palette.background.paper}`,
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    top: -CELL_GAP,
+    bottom: -CELL_GAP,
+    right: -CELL_GAP,
+    width: '1px',
+    bgcolor: 'divider',
+    pointerEvents: 'none'
+  },
   border: 0,
   py: 0.5,
   px: 1,
