@@ -35,6 +35,7 @@ the lookup)"; `../requirements/wiki-traffic.md`). Pinned by `tests/wikiTraffic.t
 | `lookupMobOnCopy` (`src/main/mobLookup.ts`): search, then the page | Copy on a Gaps mob row, the same way | `mob copy` |
 | `readQuestPage` (`src/main/gapQuestLive.ts`): the quest page, at most one more read | Copy on a Gaps quest row | `quest copy` |
 | `createObsClient` (`src/main/dropObs/client.ts`): Bot-password login, `meta=userinfo`, a CSRF token, then `action=eozobservations` `operation=status` and `operation=submit` (POST) | The player's own switch, Settings → Game → "Send loot to the wiki's drop database" (off by default), and its Test sign-in button; the drain (`src/main/dropObs/drain.ts`) sends at most one batch per 30 s, a second between requests, backing off up to an hour | `drop observations` |
+| `createEditClient` (`src/main/wikiEdit/client.ts`): Bot-password login, `meta=userinfo` (rights), one page read (`prop=revisions|info` + a title search), a CSRF token, then `action=edit` (POST) | The Gaps details pane's "Publish to wiki": Sign in, the review read when the dialog opens signed in or after Review again, the edit only on the Publish click; a second between requests, no retry | `wiki publish` |
 
 The one write is the drop-database submission (owner, 2026-11-23, `../requirements/drop-db-submit.md`):
 the player's own corpse loot, sent only while the player's switch is on. Nothing else asks the wiki. Hover cards, the item dialog, the mob page, the con card and the loot

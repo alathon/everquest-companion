@@ -728,6 +728,7 @@ where one exists.
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-11-29 Publish to wiki (plans/2026-11-29-gaps-publish.md): `shared/wikiPublish.ts planPublish` decides from a fresh read; `main/wikiEdit/` sends. Laws: nothing written without the Publish click on a current review (one publish per review, its exact text, same account, under 30 min); createonly or nocreate + baserevid, never both; a refusal stops, never retried; a lost answer re-reads the page. Updates only fill EMPTY mob template fields (`mergeMobPage`); a page that exists is refused for every other row until P3. The Bot password is read from `wiki-observations.json` and never written by Publish. Tests send zero requests (fake fetch).
 - 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
   (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
   fights, and carries that count as `hpFights`; `gapFight.ts` writes "~HP (estimate from N kills)"
