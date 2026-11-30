@@ -51,13 +51,25 @@ test('A MALFORMED ENTRY IS DROPPED, AS THE GAPS TAB DROPS IT: NO ID, OR A GAP TH
   assert.deepEqual(learned.map((l) => l.id), [good.id])
 })
 
-test('THE JOIN KEEPS THE ENGINE CAP OF 1,000 MOBS, NEWEST LEARNED FIRST, HOWEVER MANY ARCHIVES', () => {
+// Owner, 2026-11-29 ("anything else that's being dumb about averged data from the archive"): the
+// engine's 1,000-mob store is one log's; the union of every log keeps every mob (owner: 1,468
+// learned, the 468 oldest were cut and their gaps left the Gaps tab).
+test('THE JOIN KEEPS EVERY MOB OF EVERY LOG, NEWEST LEARNED FIRST: THE ENGINE CAP OF 1,000 IS ONE LOG’S', () => {
   const mobs = (zone: string, n: number) => Array.from({ length: n }, (_, i) => ({ ...lasna(zone, [530_000]), key: `mob ${String(i)}`, id: `${zone.toLowerCase()}::mob ${String(i)}` }))
+  const oldest = snap('Oldest Zone', mobs('Oldest Zone', 1_000))
   const older = snap('Old Zone', mobs('Old Zone', 1_000))
   const newer = snap(MM, mobs(MM, 600))
-  const learned = (mergeRespawn(older, newer) as WithLearned).learned ?? []
-  assert.equal(learned.length, 1_000)
+  const learned = (mergeRespawn(mergeRespawn(oldest, older), newer) as WithLearned).learned ?? []
+  assert.equal(learned.length, 2_600)
   assert.equal(learned[0].zone, MM, "the live log's mobs first")
   assert.equal(learned.filter((l) => l.zone === MM).length, 600)
-  assert.equal(learned[999].id, 'old zone::mob 399', "the archive's newest 400 fill the rest")
+  assert.equal(learned[600].id, 'old zone::mob 0', 'then the newer archive')
+  assert.equal(learned[2_599].id, 'oldest zone::mob 999', "the oldest archive's oldest mob is still there")
+})
+
+test('A MOB IN SEVERAL LOGS IS ONE ENTRY: ITS GAPS ARE JOINED, NOT COUNTED TWICE AS MOBS', () => {
+  const older = snap(MM, [lasna(MM, [528_000]), { ...lasna('Old Zone', [600_000]), key: 'other', id: 'old zone::other' }])
+  const newer = snap(MM, [lasna(MM, [530_000])])
+  const learned = (mergeRespawn(older, newer) as WithLearned).learned ?? []
+  assert.deepEqual(learned.map((l) => [l.id, l.gapsMs]), [[lasna(MM, []).id, [530_000, 528_000]], ['old zone::other', [600_000]]])
 })
