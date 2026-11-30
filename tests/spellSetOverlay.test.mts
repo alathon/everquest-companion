@@ -10,6 +10,7 @@ import {
   EMPTY_SPELL_SET_OVERLAY,
   parseSpellSetOverlay,
   parseSpellSetOverlayKind,
+  parseSpellSetOverlayRanks,
   spellSetOverlayPayload
 } from '../src/shared/spellSetOverlay'
 import { OVERLAY_KIND_LABEL } from '../src/shared/overlayLabels'
@@ -75,4 +76,32 @@ test('the kind pick reads Buffs unless Heals or Damage was stored', () => {
 test('the overlay is a kind of its own, and its on/off row says beta', () => {
   assert.ok(OVERLAY_KINDS.includes('spellSet'))
   assert.match(OVERLAY_KIND_LABEL.spellSet, /beta/i)
+})
+
+test('the seen rank rides the payload above base, and the Undead box with it (owner, 2026-11-30)', () => {
+  const damage: SuggestedSet = {
+    kind: 'damage',
+    label: 'Damage',
+    gemCount: 14,
+    more: 0,
+    gems: [
+      { name: 'Ice Shock', level: 34, classes: ['WIZ'], why: 'DD #1, rank IV seen', rank: 4 },
+      { name: 'Banish Undead', level: 44, classes: ['CLR'], why: 'DD #2, undead only', rank: 0 }
+    ]
+  }
+  const p = spellSetOverlayPayload(['WIZ'], 40, [damage], true)
+  assert.deepEqual(p.sets.damage.gems, [
+    { name: 'Ice Shock', level: 34, rank: 4 },
+    { name: 'Banish Undead', level: 44 }
+  ])
+  assert.equal(p.undead, true)
+  assert.deepEqual(parseSpellSetOverlay(JSON.stringify(p)), p)
+  // the box off is not written at all
+  assert.equal('undead' in spellSetOverlayPayload(['WIZ'], 40, [damage]), false)
+})
+
+test('ranks are shown unless the setting stored off', () => {
+  assert.equal(parseSpellSetOverlayRanks(null), true)
+  assert.equal(parseSpellSetOverlayRanks('on'), true)
+  assert.equal(parseSpellSetOverlayRanks('off'), false)
 })

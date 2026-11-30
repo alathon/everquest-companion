@@ -18,6 +18,19 @@ export const SPELL_SET_OVERLAY_KEY = 'eq.spellSetOverlay.sets'
 /** The overlay's own Buffs / Heals / Damage pick, kept in the same storage (a per-viewer convenience). */
 export const SPELL_SET_OVERLAY_KIND_KEY = 'eq.spellSetOverlay.kind'
 
+/**
+ * Show the rank the log saw after a gem's name, "Frost Shock (rank IV)", on the overlay and in the
+ * Lines tab's Copy as text (owner, 2026-11-30: "Yes but give them a setting or toggle to hide it").
+ * Shown by default; `off` hides it. Kept in the same shared storage as the kind pick, so the overlay's
+ * footer toggle and the tab's checkbox are one setting.
+ */
+export const SPELL_SET_OVERLAY_RANKS_KEY = 'eq.spellSetOverlay.ranks'
+
+/** The stored rank setting: shown unless `off` was stored. */
+export function parseSpellSetOverlayRanks(raw: string | null): boolean {
+  return raw !== 'off'
+}
+
 // SUGGEST_KINDS' own labels, written out so the overlay chunk does not take the ranking module's values.
 export const SPELL_SET_OVERLAY_KINDS: readonly { kind: SuggestKind; label: string }[] = [
   { kind: 'buff', label: 'Buffs' },
@@ -31,6 +44,8 @@ export interface SpellSetOverlayGem {
   level: number
   /** false when nothing the log or a saved set shows says you have it */
   seen?: boolean
+  /** the rank the log saw it at, when above base */
+  rank?: number
 }
 
 export interface SpellSetOverlaySet {
@@ -45,6 +60,8 @@ export interface SpellSetOverlayPayload {
   /** the Lines tab's classes, `CLR/SHM/DRU`; empty when none is picked */
   classes: string
   level: number
+  /** the Lines tab's Undead box was ticked: undead-only spells compete */
+  undead?: boolean
   sets: Record<SuggestKind, SpellSetOverlaySet>
 }
 
@@ -58,7 +75,12 @@ export const EMPTY_SPELL_SET_OVERLAY: SpellSetOverlayPayload = {
 }
 
 /** The payload for these sets: only what the overlay draws, gem by gem. */
-export function spellSetOverlayPayload(classes: readonly ClassAbbr[], level: number, sets: readonly SuggestedSet[]): SpellSetOverlayPayload {
+export function spellSetOverlayPayload(
+  classes: readonly ClassAbbr[],
+  level: number,
+  sets: readonly SuggestedSet[],
+  undead = false
+): SpellSetOverlayPayload {
   const out: Record<SuggestKind, SpellSetOverlaySet> = { ...EMPTY_SPELL_SET_OVERLAY.sets }
   for (const s of sets) {
     out[s.kind] = {
@@ -67,11 +89,12 @@ export function spellSetOverlayPayload(classes: readonly ClassAbbr[], level: num
         name: g.name,
         ...(g.iconId !== undefined ? { iconId: g.iconId } : {}),
         level: g.level,
-        ...(g.seen === false ? { seen: false } : {})
+        ...(g.seen === false ? { seen: false } : {}),
+        ...(g.rank !== undefined && g.rank > 0 ? { rank: g.rank } : {})
       }))
     }
   }
-  return { loaded: true, classes: classes.join('/'), level, sets: out }
+  return { loaded: true, classes: classes.join('/'), level, ...(undead ? { undead: true } : {}), sets: out }
 }
 
 function num(v: unknown): number | undefined {
@@ -83,11 +106,13 @@ function readGem(v: unknown): SpellSetOverlayGem | null {
   const o = v as Record<string, unknown>
   if (typeof o.name !== 'string' || o.name === '') return null
   const iconId = num(o.iconId)
+  const rank = Math.floor(num(o.rank) ?? 0)
   return {
     name: o.name,
     ...(iconId !== undefined ? { iconId } : {}),
     level: Math.max(0, Math.floor(num(o.level) ?? 0)),
-    ...(o.seen === false ? { seen: false } : {})
+    ...(o.seen === false ? { seen: false } : {}),
+    ...(rank > 0 ? { rank } : {})
   }
 }
 
@@ -110,6 +135,7 @@ export function parseSpellSetOverlay(raw: string | null): SpellSetOverlayPayload
       loaded: p.loaded === true,
       classes: typeof p.classes === 'string' ? p.classes : '',
       level: Math.max(0, Math.floor(num(p.level) ?? 0)),
+      ...(p.undead === true ? { undead: true } : {}),
       sets: { buff: readSet(sets.buff), heal: readSet(sets.heal), damage: readSet(sets.damage) }
     }
   } catch {

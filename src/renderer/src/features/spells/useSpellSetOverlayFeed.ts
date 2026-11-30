@@ -1,5 +1,5 @@
 // spells/useSpellSetOverlayFeed.ts - the Spell set overlay's feed (owner, 2026-11-29, fork #13, beta):
-// the Lines tab's three suggested sets (Buffs, Heals, Damage) for the tab's classes and level,
+// the Lines tab's three suggested sets (Buffs, Heals, Damage) for the tab's classes, level and Undead box,
 // written to the storage the overlay window shares with this one (shared/spellSetOverlay.ts).
 //
 // THE SAME RANKING AS THE TAB: `suggestSpellSet`, `knownSpells` and `suggestStackNames` from
@@ -42,7 +42,13 @@ function write(raw: string): void {
   }
 }
 
-export function useSpellSetOverlayFeed(data: LevelUnlockData, classes: readonly ClassAbbr[], level: number, cap: number): void {
+export function useSpellSetOverlayFeed(
+  data: LevelUnlockData,
+  classes: readonly ClassAbbr[],
+  level: number,
+  opts: { cap: number; undead: boolean }
+): void {
+  const { cap, undead } = opts
   const reply = useSavedSetFiles()
   const me = useModule<CharacterSnap>('character')?.character?.name
   const logSets = useSpellSets()
@@ -52,9 +58,10 @@ export function useSpellSetOverlayFeed(data: LevelUnlockData, classes: readonly 
   const views = useLoadoutViews(names)
   const raw = useMemo(() => {
     if (data.spells.length === 0) return null
-    const sets = classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known, ranks }))
-    return JSON.stringify(spellSetOverlayPayload(classes, level, sets))
-  }, [data, classes, level, views, cap, known, ranks])
+    const sets =
+      classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known, ranks, undead }))
+    return JSON.stringify(spellSetOverlayPayload(classes, level, sets, undead))
+  }, [data, classes, level, views, cap, known, ranks, undead])
   useEffect(() => {
     if (raw !== null) write(raw)
   }, [raw])

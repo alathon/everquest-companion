@@ -1,8 +1,9 @@
 // SpellSetOverlay - the Spell set overlay, BETA (owner, 2026-11-29, fork #13: "make this weird
 // overlay spell thing for that guy as in beta also"): the Spells > Lines tab's suggested set over
 // the game, so a full-screen player can memorize it from his spellbook without alt-tabbing. Each
-// gem is its number, icon, name and level; Buffs / Heals / Damage, the header's picker, picks which
-// set is shown.
+// gem is its number, icon, name and level, and the rank the log saw it at ("Frost Shock (rank IV)";
+// owner, 2026-11-30, hidden by the footer's Rank toggle, one setting with the Lines tab's checkbox:
+// useSpellSetShowRanks.ts); Buffs / Heals / Damage, the header's picker, picks which set is shown.
 //
 // IT DERIVES NOTHING. The main window works the three sets out with the Lines tab's classes and
 // level and the tab's own ranking (features/spells/useSpellSetOverlayFeed.ts) and writes them into
@@ -30,6 +31,8 @@ import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
+import { romanRank } from '@shared/spellLines'
+import { useSpellSetShowRanks } from '../features/spells/useSpellSetShowRanks'
 
 /** A spell-gem blue, apart from the Wiki Gaps violet and the meters' gold. */
 const ACCENT = '#7cc4ff'
@@ -99,8 +102,13 @@ function GemIcon({ iconId }: { iconId?: number }): JSX.Element {
   )
 }
 
-/** One gem, one line: number, icon, name, level. */
-function GemLine({ gem, n }: { gem: SpellSetOverlayGem; n: number }): JSX.Element {
+/** "Frost Shock (rank IV)" when a rank above base was seen and ranks are shown. */
+function gemName(gem: SpellSetOverlayGem, showRank: boolean): string {
+  return showRank && gem.rank !== undefined ? `${gem.name} (rank ${romanRank(gem.rank)})` : gem.name
+}
+
+/** One gem, one line: number, icon, name (with its seen rank), level. */
+function GemLine({ gem, n, showRank }: { gem: SpellSetOverlayGem; n: number; showRank: boolean }): JSX.Element {
   return (
     <div
       data-testid="spell-set-overlay-gem"
@@ -112,7 +120,7 @@ function GemLine({ gem, n }: { gem: SpellSetOverlayGem; n: number }): JSX.Elemen
       <GemIcon iconId={gem.iconId} />
       {/* overlays carry no tooltip (JOS-358): a spell the log never showed is amber with a "?" */}
       <span style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: gem.seen === false ? UNSEEN : '#f2f2f2', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {gem.seen === false ? `${gem.name} ?` : gem.name}
+        {gem.seen === false ? `${gemName(gem, showRank)} ?` : gemName(gem, showRank)}
       </span>
       <span style={{ flexShrink: 0, fontSize: 9.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`L${String(gem.level)}`}</span>
     </div>
@@ -131,9 +139,51 @@ function kindRows(payload: SpellSetOverlayPayload): OverlaySelectRow[] {
   }))
 }
 
-function SpellSetFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; textScale: number; patch: OverlayChrome['patch']; noDrag: React.CSSProperties }): JSX.Element {
+/** The footer's Rank toggle: lit while ranks are shown. No tooltip in the footer (JOS-358); an aria name. */
+function RankToggle({ on, set }: { on: boolean; set: (show: boolean) => void }): JSX.Element {
+  return (
+    <button
+      type="button"
+      aria-label={on ? 'Hide ranks' : 'Show ranks'}
+      aria-pressed={on}
+      data-testid="spell-set-overlay-ranks"
+      onClick={() => {
+        set(!on)
+      }}
+      style={{
+        background: on ? ACCENT_BG : 'rgba(255,255,255,0.06)',
+        color: on ? ACCENT : DIM,
+        border: `1px solid ${on ? `${ACCENT}66` : 'rgba(255,255,255,0.12)'}`,
+        borderRadius: 4,
+        padding: '1px 5px',
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+        cursor: 'pointer',
+        fontSize: 10,
+        lineHeight: 1.4
+      }}
+    >
+      Rank
+    </button>
+  )
+}
+
+function SpellSetFooter({
+  bgAlpha,
+  textScale,
+  patch,
+  noDrag,
+  ranks
+}: {
+  bgAlpha: number
+  textScale: number
+  patch: OverlayChrome['patch']
+  noDrag: React.CSSProperties
+  ranks: { on: boolean; set: (show: boolean) => void }
+}): JSX.Element {
   return (
     <div style={{ ...FOOTER_ROW, ...noDrag, gap: 6 }}>
+      <RankToggle on={ranks.on} set={ranks.set} />
       <input
         type="range"
         aria-label="Background opacity"
@@ -164,7 +214,8 @@ export default function SpellSetOverlay(): JSX.Element {
   const { locked, bgAlpha, textScale, hovering, patch, toggleLock, capture, dragRegion, noDrag } = useOverlayChrome()
   const set = payload.sets[kind]
   const label = SPELL_SET_OVERLAY_KINDS.find((k) => k.kind === kind)?.label ?? 'Buffs'
-  const who = payload.classes === '' ? '' : `${payload.classes} ${String(payload.level)}`
+  const [showRanks, setShowRanks] = useSpellSetShowRanks()
+  const who = payload.classes === '' ? '' : `${payload.classes} ${String(payload.level)}${payload.undead === true ? ', undead' : ''}`
 
   return (
     <div
@@ -189,7 +240,7 @@ export default function SpellSetOverlay(): JSX.Element {
         title={`Spell set: ${label}`}
         titleColor={ACCENT}
         tail={who === '' ? undefined : who}
-        tailTitle="The classes and level of the Spells > Lines tab. Memorize these in game by hand; the app changes nothing there."
+        tailTitle="The classes and level of the Spells > Lines tab, and its Undead box when ticked. Memorize these in game by hand; the app changes nothing there."
         iconAccentBg={ACCENT_BG}
         select={{ rows: kindRows(payload), value: kind, onChange: (v) => pick(parseSpellSetOverlayKind(v)), accent: ACCENT }}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
@@ -201,11 +252,11 @@ export default function SpellSetOverlay(): JSX.Element {
             {emptyText(payload, label)}
           </div>
         ) : (
-          set.gems.map((g, i) => <GemLine key={g.name} gem={g} n={i + 1} />)
+          set.gems.map((g, i) => <GemLine key={g.name} gem={g} n={i + 1} showRank={showRanks} />)
         )}
       </OverlayContent>
 
-      {!locked && <SpellSetFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
+      {!locked && <SpellSetFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} ranks={{ on: showRanks, set: setShowRanks }} />}
     </div>
   )
 }

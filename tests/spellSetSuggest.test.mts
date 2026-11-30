@@ -6,8 +6,10 @@
 // (buffs: the stacking solver; heals and damage: the Leveling tab's tables spent breadth first),
 // limited to what the Lines tab lists (classes merge: an outgrown rung is never suggested), trimmed
 // to the gem count; and a saved set's older rungs are named with the rung that replaces them.
-// With the ranks the log has seen, every spell is read at its rank, and an upgraded older rung that
-// is then worth strictly more than the newer rung takes its line's gem (and is kept by the compare).
+// With the ranks the log has seen, every spell is read at its rank; the newer rung always keeps its
+// line's gem (owner, 2026-11-30), and an upgraded older rung then worth strictly more than it is an
+// upgrade hint on that gem (and on the compare's line). The Undead box lets undead-only spells
+// compete for damage gems; off, they are left out.
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -21,6 +23,7 @@ import {
   savedSetChoices,
   suggestSpellSet,
   suggestedSetText,
+  upgradeHintText,
   SUGGEST_KINDS
 } from '../src/shared/spellSetSuggest'
 
@@ -219,16 +222,30 @@ test('ranks: with none seen, the newer rung is the pick at base', () => {
   assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank]), [['Ice Shock', 'DD #1', undefined]])
 })
 
-test('ranks: an older rung seen at rank IV beats the newer rung at base, takes its gem, and says so', () => {
+test('ranks: the newer rung keeps the gem even when an older rung at rank IV beats it; the gem says to upgrade', () => {
   const s = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 4 }) })
-  assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank, g.line]), [['Frost Shock', 'DD #1, rank IV seen', 4, 'Cold DD']])
+  assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank, g.line]), [['Ice Shock', 'DD #1', undefined, 'Cold DD']])
+  const hint = s.gems[0].upgrade
+  assert.deepEqual(hint, { older: 'Frost Shock', rank: 4, side: 'damage' })
+  assert.equal(upgradeHintText(s.gems[0].name, hint), 'Older Frost Shock at rank IV hits harder: upgrade Ice Shock')
 })
 
-test('ranks: an older rung seen at rank II does not beat the newer rung; nor at IV when the newer is IV too', () => {
+test('ranks: no hint when the older rung at rank II does not beat the newer rung, nor at IV when the newer is IV too', () => {
   const two = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 2 }) })
-  assert.deepEqual(two.gems.map((g) => [g.name, g.why]), [['Ice Shock', 'DD #1']])
+  assert.deepEqual(two.gems.map((g) => [g.name, g.why, g.upgrade]), [['Ice Shock', 'DD #1', undefined]])
   const both = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Frost Shock': 4, 'Ice Shock': 4 }) })
-  assert.deepEqual(both.gems.map((g) => [g.name, g.why]), [['Ice Shock', 'DD #1, rank IV seen']])
+  assert.deepEqual(both.gems.map((g) => [g.name, g.why, g.upgrade]), [['Ice Shock', 'DD #1, rank IV seen', undefined]])
+})
+
+test('the upgrade hint, by what the older rung does better', () => {
+  assert.equal(upgradeHintText('Greater Healing', { older: 'Healing', rank: 5, side: 'heal' }), 'Older Healing at rank V heals more: upgrade Greater Healing')
+  assert.equal(upgradeHintText('Shieldskin', { older: 'Shielding', rank: 2, side: 'buff' }), 'Older Shielding at rank II gives more: upgrade Shieldskin')
+})
+
+test('the text names the seen rank after a gem, unless ranks are hidden', () => {
+  const s = suggestSpellSet(COLD, ['WIZ'] as never, 40, { kind: 'damage', ranks: seen({ 'Ice Shock': 4 }) })
+  assert.match(suggestedSetText(s, ['WIZ'] as never, 40), /^1\. Ice Shock \(rank IV\) \(L34\) - Cold DD$/m)
+  assert.match(suggestedSetText(s, ['WIZ'] as never, 40, false), /^1\. Ice Shock \(L34\) - Cold DD$/m)
 })
 
 test('ranks: an observed rank I is base, and says nothing', () => {
@@ -236,15 +253,15 @@ test('ranks: an observed rank I is base, and says nothing', () => {
   assert.deepEqual(s.gems.map((g) => [g.name, g.why, g.rank]), [['Ice Shock', 'DD #1', undefined]])
 })
 
-test('ranks: the compare keeps an upgraded rung that beats the newer one, and names one that does not', () => {
+test('ranks: the compare names an upgraded older rung as older, with the upgrade hint when it beats the newer one', () => {
   const at = { classes: ['WIZ'] as never, level: 40 }
-  const won = compareSavedSet(['Frost Shock'], COLD.spells, { ...at, ranks: seen({ 'Frost Shock': 4 }) })
-  assert.deepEqual(won.older, [])
-  assert.deepEqual(won.kept, [{ have: 'Frost Shock', rank: 4, over: 'Ice Shock' }])
-  assert.equal(won.current, 1)
+  const beats = compareSavedSet(['Frost Shock'], COLD.spells, { ...at, ranks: seen({ 'Frost Shock': 4 }) })
+  assert.deepEqual(beats.older, [
+    { have: 'Frost Shock', newest: 'Ice Shock', newestLevel: 34, line: 'Cold DD', upgrade: { older: 'Frost Shock', rank: 4, side: 'damage' } }
+  ])
+  assert.equal(beats.current, 0)
   const lost = compareSavedSet(['Frost Shock'], COLD.spells, { ...at, ranks: seen({ 'Frost Shock': 2 }) })
-  assert.deepEqual(lost.older.map((o) => `${o.have} -> ${o.newest}`), ['Frost Shock -> Ice Shock'])
-  assert.deepEqual(lost.kept, [])
+  assert.deepEqual(lost.older.map((o) => [`${o.have} -> ${o.newest}`, o.upgrade]), [['Frost Shock -> Ice Shock', undefined]])
 })
 
 test('ranks: a buff names its rank only where the rank moved its value (a percent stat has no rate)', () => {
@@ -261,4 +278,25 @@ test('ranks: a buff names its rank only where the rank moved its value (a percen
   assert.equal(haste.gems.length, 1)
   assert.doesNotMatch(haste.gems[0].why, /rank/)
   assert.equal(haste.gems[0].rank, undefined)
+})
+
+// ---- the Undead box (owner, 2026-11-30: "Maybe a checkbox for undead since someone could go to
+// unrest and then lower guk right?") ---------------------------------------------------------------
+
+test('undead: off by default, undead-only nukes are left out; ticked, they compete on their figures', () => {
+  const off = suggestSpellSet(REAL, ['CLR'] as never, 50, { kind: 'damage' })
+  assert.ok(!off.gems.some((g) => g.name === 'Banish Undead'))
+  assert.ok(off.gems.every((g) => !g.why.includes('undead only')))
+  const on = suggestSpellSet(REAL, ['CLR'] as never, 50, { kind: 'damage', undead: true })
+  const banish = on.gems.find((g) => g.name === 'Banish Undead')
+  assert.ok(banish !== undefined, 'Banish Undead is suggested with the box ticked')
+  // It out-hits every general nuke, so it is DD #1 once the box lets it compete.
+  assert.equal(banish.why, 'DD #1, undead only')
+  assert.equal(on.gems[0].name, 'Banish Undead')
+})
+
+test('undead: the box changes nothing for heals', () => {
+  const off = suggestSpellSet(REAL, ['CLR'] as never, 50, { kind: 'heal' })
+  const on = suggestSpellSet(REAL, ['CLR'] as never, 50, { kind: 'heal', undead: true })
+  assert.deepEqual(on.gems.map((g) => g.name), off.gems.map((g) => g.name))
 })

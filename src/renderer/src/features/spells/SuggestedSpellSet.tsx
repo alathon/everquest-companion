@@ -7,11 +7,17 @@
 // set can be compared against the Lines tab: its gems that are older rungs are named with the
 // newer one. READ ONLY: nothing is written to the game.
 //
+// Owner, 2026-11-30: the newest rung always takes the gem, and a gem whose older rung the log saw
+// at a rank that beats it says so ("Older Frost Shock at rank IV hits harder: upgrade Ice Shock"),
+// here and in the compare. "Show ranks" (one setting with the overlay's footer toggle,
+// useSpellSetShowRanks.ts) puts "(rank IV)" after a name in Copy as text. The Undead box lets
+// undead-only nukes compete for damage gems; it is shared with the overlay (spellLinesPicks.ts).
+//
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `compareSavedSet` and
 // `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
@@ -24,6 +30,7 @@ import {
   suggestSpellSet,
   suggestStackNames,
   suggestedSetText,
+  upgradeHintText,
   type SuggestKind,
   type SuggestedGem,
   type SuggestedSet
@@ -35,7 +42,8 @@ import SpellIcon from './SpellIcon'
 import { useLoadoutViews } from './useLoadoutViews'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
-import { romanRank } from '@shared/spellLines'
+import { setLinesUndead, useLinesPicks } from './spellLinesPicks'
+import { useSpellSetShowRanks } from './useSpellSetShowRanks'
 
 interface SuggestProps {
   data: LevelUnlockData
@@ -84,6 +92,11 @@ function GemRow({ g, n }: { g: SuggestedGem; n: number }): JSX.Element {
           {g.line}
         </Typography>
       )}
+      {g.upgrade !== undefined && (
+        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="spell-suggest-upgrade">
+          {upgradeHintText(g.name, g.upgrade)}
+        </Typography>
+      )}
     </Stack>
   )
 }
@@ -127,9 +140,7 @@ function CompareSaved({
         <Alert severity={result.older.length === 0 ? 'success' : 'info'} sx={{ mt: 1 }} data-testid="spell-suggest-compare-result">
           {result.older.length === 0 ? (
             <Typography variant="body2">
-              {result.kept.length === 0
-                ? `No gem in this set has a newer rung you can memorize at level ${String(level)}.`
-                : `No gem in this set is outgrown at level ${String(level)}.`}
+              {`No gem in this set has a newer rung you can memorize at level ${String(level)}.`}
             </Typography>
           ) : (
             <>
@@ -139,15 +150,15 @@ function CompareSaved({
               {result.older.map((o) => (
                 <Typography key={o.have} variant="body2" data-testid="spell-suggest-older">
                   {`${o.have} -> ${o.newest} (L${String(o.newestLevel)})`}
+                  {o.upgrade !== undefined && (
+                    <Typography component="span" variant="body2" sx={{ color: 'warning.main' }} data-testid="spell-suggest-upgrade">
+                      {`. ${upgradeHintText(o.newest, o.upgrade)}`}
+                    </Typography>
+                  )}
                 </Typography>
               ))}
             </>
           )}
-          {result.kept.map((k) => (
-            <Typography key={k.have} variant="body2" data-testid="spell-suggest-kept">
-              {`${k.have} stays: at rank ${romanRank(k.rank)} (seen in your log) it beats ${k.over}`}
-            </Typography>
-          ))}
         </Alert>
       )}
     </Box>
@@ -156,6 +167,7 @@ function CompareSaved({
 
 /** The suggested list for one kind, with its Copy as text. */
 function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: readonly ClassAbbr[]; level: number }): JSX.Element {
+  const [showRanks, setShowRanks] = useSpellSetShowRanks()
   if (set.gems.length === 0) {
     return (
       <Alert severity="info" data-testid="spell-suggest-empty">
@@ -172,10 +184,22 @@ function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: re
         <Button
           size="small"
           data-testid="spell-suggest-copy"
-          onClick={() => void navigator.clipboard.writeText(suggestedSetText(set, classes, level))}
+          onClick={() => void navigator.clipboard.writeText(suggestedSetText(set, classes, level, showRanks))}
         >
           Copy as text
         </Button>
+        <FormControlLabel
+          data-testid="spell-suggest-show-ranks"
+          title="Put the rank the log saw after a spell's name, as in Frost Shock (rank IV), in Copy as text and on the Spell set overlay. The overlay's Rank button is the same setting."
+          control={
+            <Checkbox
+              size="small"
+              checked={showRanks}
+              onChange={(e) => setShowRanks(e.target.checked)}
+            />
+          }
+          label={<Typography variant="body2">Show ranks</Typography>}
+        />
       </Stack>
       {set.gems.map((g, i) => (
         <GemRow key={g.name} g={g} n={i + 1} />
@@ -229,9 +253,11 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
     [kind, data.spells, classes, level]
   )
   const views = useLoadoutViews(names)
+  // The Undead box, shared with the Spell set overlay's feed (spellLinesPicks.ts); off by default.
+  const { undead } = useLinesPicks()
   const set = useMemo(
-    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks })),
-    [data, classes, level, kind, views, cap, known, ranks]
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead })),
+    [data, classes, level, kind, views, cap, known, ranks, undead]
   )
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
@@ -250,13 +276,25 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
             onClick={() => setKind(kind === k.kind ? null : k.kind)}
           />
         ))}
+        <FormControlLabel
+          data-testid="spell-suggest-undead"
+          title="For a trip to an undead zone: let undead-only spells (Banish Undead and the like) compete for damage gems. Off, they are left out. The Spell set overlay follows this box."
+          control={
+            <Checkbox
+              size="small"
+              checked={undead}
+              onChange={(e) => setLinesUndead(e.target.checked)}
+            />
+          }
+          label={<Typography variant="body2">Undead</Typography>}
+        />
       </Stack>
       {set !== null && (
         <>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
             {BLURB[set.kind]} Only spells this list shows are picked, so nothing one of your classes
-            has outgrown, unless the log saw an older rung at a rank that makes it worth more than the
-            newer one. Memorize them in game by hand; the app changes nothing there.
+            has outgrown. Where the log saw an older rung at a rank that beats the newer one, the gem
+            says to upgrade it. Memorize them in game by hand; the app changes nothing there.
           </Typography>
           <SuggestedList set={set} classes={classes} level={level} />
           <CompareSaved {...props} reply={reply} me={me} />

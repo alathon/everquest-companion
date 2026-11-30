@@ -27,7 +27,7 @@ function useSuggested(kind: SuggestKind | null, abbrs: readonly ClassAbbr[]) {
   const data = useLevelUnlocks()
   const who = useModule<CharacterSnap>('character')
   const cap = levelCapNow()
-  const { typed } = useLinesPicks()
+  const { typed, undead } = useLinesPicks()
   const level = typed ?? Math.min(who?.level?.level ?? cap, cap)
   const logSets = useSpellSets()
   const ranks = useObservedSpellRanks()
@@ -35,8 +35,8 @@ function useSuggested(kind: SuggestKind | null, abbrs: readonly ClassAbbr[]) {
   const names = useMemo(() => (kind === 'buff' ? suggestStackNames(data.spells, abbrs, level) : []), [kind, data.spells, abbrs, level])
   const views = useLoadoutViews(names)
   const set = useMemo(
-    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { kind, views, cap, known, ranks })),
-    [data, abbrs, level, kind, views, cap, known, ranks]
+    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { kind, views, cap, known, ranks, undead })),
+    [data, abbrs, level, kind, views, cap, known, ranks, undead]
   )
   return { set, level }
 }
