@@ -617,6 +617,11 @@ where one exists.
   no seam: with EverQuest open, the send and restore steps fail as refused. It found two bugs: the
   overlay missed the main window's first write (read again after `addEventListener`,
   `overlay/useSpellSetOverlaySets.ts`), and the copies list did not re-list after a restore.
+- Loadout labels (owner ruling 2026-12-01): a character file is "loadout N" in every list (Saved
+  spell sets file picker, Compare a saved set, the editor's copy-from list). The class combo
+  inferred from the character's own `/who` rows (2026-11-30) is removed: the game writes no class
+  into a loadout file, and the guess named Drywrought's file WAR/MNK/NEC. No class label without a
+  source the game writes.
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
 - Buff stacking without the client spell file: the shared-stat guess has measured exceptions in

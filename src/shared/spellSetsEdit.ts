@@ -10,7 +10,6 @@
 import type { ClassAbbr } from './classCombo'
 import { classShortCode } from './classShortCodes'
 import { SPELL_SET_GEMS, SPELL_SET_SLOTS, type SavedSpellSet, type SpellSetFile } from './spellSetsFile'
-import { loadoutTag } from './spellSetLoadoutClasses'
 import type { SuggestKind } from './spellSetSuggest'
 import type { SpellSetToWrite } from './spellSetsWrite'
 
@@ -335,7 +334,7 @@ export function copySources(files: readonly SpellSetFile[], current: string): Sp
   return [...others, ...own].flatMap((f) =>
     f.sets.map((s) => ({
       key: `${f.file}|${String(s.slot)}`,
-      label: f.file === current ? `This file: ${s.name}` : `${f.character} (${loadoutTag(f)}): ${s.name}`,
+      label: f.file === current ? `This file: ${s.name}` : `${f.character} (loadout ${String(f.loadout)}): ${s.name}`,
       set: s
     }))
   )
