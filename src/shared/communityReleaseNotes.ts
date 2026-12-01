@@ -28,6 +28,77 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.61",
+    "date": "2026-11-30",
+    "title": "Spell sets tab, a spell set editor (beta), game-accurate spell figures and buff stacking",
+    "intro": "Spells > Spell sets (was Lines, and the Loadout tab is now part of it)",
+    "groups": [
+      {
+        "items": [
+          {
+            "text": "One tab for spell sets: pick your classes and level, then Buffs, Heals, Combat or Pet. The suggested set is on top; the newest version of each spell line is listed below it."
+          },
+          {
+            "text": "Combat holds everything a fight needs, since sets can't be switched in combat: your best nuke, your best DoT of each kind (poison, disease, curse, fire, cold), the best area spell, then slow, malo, cripple, dispel, cure, haste, regen, heal and pet."
+          },
+          {
+            "text": "Buffs: the stat totals, your group's buffs, what was left out and why, and Simulate upgrade moved here from the Loadout tab. Situational buffs (invisibility, levitate, vision, water breathing) are listed under Utility and never take a gem."
+          },
+          {
+            "text": "Each gem shows its damage, dps and mana (heals: heal, hps, mana). The rank your log saw can be shown or hidden; an older rank that hits harder says to upgrade."
+          },
+          {
+            "text": "Compare a saved set: your set beside the suggestion, the same spells across from each other and dimmed, older versions marked, the differences on their own rows."
+          },
+          {
+            "text": "Saved sets are named by class combo (WAR/MNK/SHM) where your log shows it."
+          }
+        ]
+      },
+      {
+        "heading": "Spell set editor (beta)",
+        "items": [
+          {
+            "text": "Edit your saved sets: rename, change gems, delete, fill from the suggestion, then Send to the game (EverQuest must be fully closed). The app keeps dated copies first and can restore one. Not yet tested much in game: keep a copy and tell us what goes wrong."
+          }
+        ]
+      },
+      {
+        "heading": "Spell figures and stacking",
+        "items": [
+          {
+            "text": "Damage, healing and duration come from your own game spell file where it states them, not the wiki (Plague no longer reads weaker than Scourge)."
+          },
+          {
+            "text": "Buff stacking follows the game: the app remembers every \"did not take hold (Blocked by ...)\" from your logs and never puts those two buffs in one set."
+          },
+          {
+            "text": "Wiki Gaps > Spell figures lists the wiki spell pages whose numbers your game file disagrees with, with the fixes to copy."
+          },
+          {
+            "text": "Spellbook \"Newest only\" no longer hides spells you can cast behind ones you can't yet."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "The wiki data and the developer's route are refreshed to today."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "The 12/1 game patch may change the game's spell file; if spell figures or stacking look wrong after it, tell us."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.60",
     "date": "2026-11-29",
     "title": "a faster leveling guide with Best visit, spell set suggestions and an overlay, Kunark dates and AA facts",
