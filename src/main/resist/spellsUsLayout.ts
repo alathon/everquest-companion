@@ -14,6 +14,10 @@
 // between aemaxtargets and the slots, so dropping the extra columns right after aemaxtargets puts
 // the slots back at 172. Until this was read, every spell parsed with no effect slots at all.
 //
+// THE 2026-12-01 GAME PATCH ADDED ONE MORE, inside that unread block (raw 145..189): 191-field rows,
+// the slots at 190, shift 18. Measured on the owner's install against the 2026-11-16 parse (48,297
+// rows joined by id): every column a reader takes stayed put. No code change was needed.
+//
 // THE LAYOUT IS READ FROM THE FILE, not assumed, so an unpatched client (or a test's 173-field
 // rows) parses exactly as before: the effect-slot list (`1|35|1|0|100|0$2|...`) is the first such
 // field at 172 or later, and the majority over a sample of rows says how far it has moved.
@@ -33,7 +37,8 @@ const SLOT_LIST = /^\d+\|/
 
 /**
  * How many columns past 172 the effect slots sit: 0 in an unpatched file, 1 since the 2026-10-13
- * patch, 17 since 2026-11-16. The most common answer over the sample; a tie goes to the smaller.
+ * patch, 17 on 2026-11-16, 18 since 2026-12-01. The most common answer over the sample; a tie goes
+ * to the smaller.
  */
 export function spellsUsShift(text: string): number {
   const votes = new Map<number, number>()

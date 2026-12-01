@@ -21,13 +21,14 @@ each added a column.
   app leans on (Plague id 32, Scourge id 31, Strength, Harnessing of Spirit, Infusion of Spirit,
   Talisman of Altuna).
 - What depends on it: the buff solver's exact stacking tier, spell icons, resist types, the Combat
-  set's DoT kinds (`UnlockSpell.resist`), and spell figures once branch `spell-figures-client` lands
-  (game file figures win over the wiki's).
+  set's DoT kinds (`UnlockSpell.resist`), and spell figures (game file figures win over the wiki's;
+  branch `spell-figures-client`, merged, shipped in 0.1.61).
 - Known bug to fix at the same time: `src/main/gapSpellFacts.ts` reads raw columns without the
   layout shift (resist adjust from the wrong column since 11-16; Ice Comet reads "Cold (0)"). It
   feeds the Gaps tab's Copy wiki page. Route it through `unshiftRow` and the named field constants.
-- Re-run the Scourge vs Plague check on the new file before merging `spell-figures-client` if the
-  file changed.
+  Fixed 2026-11-30 (Status).
+- Re-run the Scourge vs Plague check on the new file if the file changed (`spell-figures-client`
+  is on the trunk and in 0.1.61, so the check runs against the trunk).
 
 ### 2. Death messages with spell suffixes
 
@@ -76,3 +77,24 @@ The usual release checks (`community-release` skill), after Phases 1 and 2.
   85, unshifted). Ice Comet reads `Cold (-10)` on the owner's 2026-11-16 file; test
   `tests/gapSpellFactsLayout.test.mts` covers unpatched, 10-13 and 11-16 rows. Re-check Ice Comet's
   icon, resist and description after the patch.
+- 2026-12-01: Phase 1, section 1 checked on the patched `spells_us.txt` (owner's install, read
+  only):
+  - Layout: 191-field rows, effect slots at raw 190 (were 190 fields, slots 189, on 2026-11-16);
+    both readers detect shift 18 (was 17). The new column is inside raw 145..189, the block
+    `unshiftRow` / `layout::unshift` already drops. Every column the readers take is unmoved: id
+    join against the 2026-11-16 parse, 48,297 rows. No code change.
+  - No cache version bump: the cache is keyed on the file's size and mtime, and the readers were
+    already right for the new layout.
+  - Scoped tests on the new file: 156 TS tests in 17 files, `cargo test -p fold spells_us` 36, all
+    green. Synthetic 191-field rows added to `tests/spellsUsLayout.test.mts`,
+    `tests/gapSpellFactsLayout.test.mts` and `layout.rs`'s tests.
+  - Data changes in the columns the app reads: Drain Touch (74132) target type 5 -> 13; Manifest
+    Elements (1936) cast 0 -> 8000 ms; the Firiona Vie ports (2287, 46843, 58472) renamed
+    "Tomar's Terrorfields"; new rows Bloodbound (74150) and Vigor Convert (74153), learnable by
+    no class; Rage of Keras (4725) slot 2 AC -> haste. Healing Touch (74130, 842): no change in the
+    columns read (the fix is likely server side, or in a column no reader takes). Nothing changed
+    for WAR, MNK or SHM in the columns read. Plague (32) and Scourge (31) are not
+    among these changes.
+  - Not diffed: the endurance cost column (no reader takes it).
+- 2026-12-01: sections 2 (death messages with spell suffixes) and 3 (pet limit text) still wait on
+  a log written after the patch. Phase 2 (the delta scrape after the owner's wiki edits) not done.

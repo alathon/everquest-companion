@@ -109,10 +109,13 @@ async function guarded(folder: string, file: string, expect: string, deps: Spell
   return stampOf(before) === expect ? before : refuse('changed-since-read')
 }
 
-/** The forced copy of the whole file in the app's folder: its name, or null when none is safe. */
-async function keepCopy(file: string, before: Buffer, deps: SpellSetWriteDeps): Promise<string | null> {
+/**
+ * The forced copy of the whole file in the app's folder: its name, or null when none is safe.
+ * `spare` (a restore's source) is never pruned by it, even when it is the oldest past the cap.
+ */
+async function keepCopy(file: string, before: Buffer, deps: SpellSetWriteDeps, spare?: string): Promise<string | null> {
   const result = await backUpSpellSets(
-    { dir: deps.backupDir, file, bytes: before, force: true },
+    { dir: deps.backupDir, file, bytes: before, force: true, ...(spare === undefined ? {} : { spare }) },
     { now: deps.now, ...(deps.backupIo === undefined ? {} : { io: deps.backupIo }) }
   )
   if (result.done === 'made') return result.name
@@ -129,6 +132,8 @@ interface WriteJob {
   next: Buffer
   /** What the text read back must satisfy, beyond being the bytes written. */
   check: (text: string) => boolean
+  /** A restore's source copy: the forced copy's prune leaves it. */
+  spare?: string
 }
 
 /** Copy, read again, write, read back; put the file back when the read back is wrong. */
@@ -136,7 +141,7 @@ async function writeChecked(job: WriteJob, deps: SpellSetWriteDeps): Promise<Spe
   const io = deps.io ?? nodeGameFileIo
   // Checked on the bytes in hand first, so a text that would not read back right is never written.
   if (!job.check(job.next.toString('latin1'))) return refuse('check-failed')
-  const backup = await keepCopy(job.file, job.before, deps)
+  const backup = await keepCopy(job.file, job.before, deps, job.spare)
   if (backup === null) return refuse('backup-failed')
   const path = join(job.folder, job.file)
   const still = await readOrNull(io, path)
@@ -185,7 +190,9 @@ async function restore(req: SpellSetRestoreRequest, deps: SpellSetWriteDeps): Pr
   if (setsKey(parseSpellSets(text)) === wanted) return refuse('already-same')
   const next = Buffer.from(copySpellLoadouts(text, copyText), 'latin1')
   const check = (after: string): boolean => setsKey(parseSpellSets(after)) === wanted && sameOutsideSpellLoadouts(text, after)
-  return writeChecked({ folder: req.folder, file: req.file, before, next, check }, deps)
+  // The copy being put back is spared by the forced copy's prune: were it the oldest past the cap,
+  // it would go before the write, and a write put back after a bad read back would leave its sets nowhere.
+  return writeChecked({ folder: req.folder, file: req.file, before, next, check, spare: req.copy }, deps)
 }
 
 /** Send a working copy into the file's `[SpellLoadouts]` section (steps at the top). Never throws. */

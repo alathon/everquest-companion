@@ -11,7 +11,10 @@ SK, others).
   `engine/crates/fold/src/spells_us/layout.rs`, one rule). 173 fields, slots at 172 (original);
   2026-10-13: one column added in 52..75 (174 fields, slots 173); 2026-11-16: sixteen more after
   aemaxtargets (190 fields, slots 189; icon 76, resist adjust 79, good effect 127, aemaxtargets 144
-  unmoved, 100% of 48,296 rows against the app's saved parse of the file before). The symptom of a
+  unmoved, 100% of 48,296 rows against the app's saved parse of the file before); 2026-12-01: one
+  more inside the unread block raw 145..189 (191 fields, slots 190, shift 18), nothing read moved
+  (48,297 rows by id against the 11-16 parse), no code change and no cache bump (the readers were
+  already right, and the cache is keyed on the new file's size and mtime). The symptom of a
   new shift: `resistBaseline` and `stackGroundTruth` go red on an untouched trunk (they read the
   install's file) and every spell parses with no slots. To place the columns, join today's file by
   id to an older `spell-resist-cache.json` (a `.bak` of the dev userData) and score each column.

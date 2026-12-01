@@ -568,6 +568,10 @@ where one exists.
   `backUpSpellSets({ force: true })` first and refuses on anything but `done: 'made'` (or
   `too-soon` when that second's copy holds the very bytes); a restore takes
   `readSpellSetBackup`'s bytes. Copies go through the IPC module's one queue.
+  - A restore's forced copy spares its source (`BackupRequest.spare`, `planSpellSetBackup`'s
+    `spare`): the oldest dated copy past the cap would otherwise go before the write, and a write
+    put back after a bad read back would leave its sets nowhere. Spared means one over the cap, not
+    a newer copy pruned instead (the newest 20 always stay); the next copy's prune takes it.
 - Spell set editor (fork #13, P2, beta; branch `spell-set-editor`):
   - Writer `shared/spellSetsWrite.ts` (pure): `replaceSpellLoadouts` (all 60 `inuse` lines, then
     each used slot's name and 14 gems, used slots in `gameNameOrder`: lower-cased, by char code, not
