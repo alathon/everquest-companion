@@ -20,7 +20,7 @@
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 
-import { type JSX, useEffect, useMemo, useState } from 'react'
+import { type JSX, useEffect, useMemo } from 'react'
 import { Alert, Box, Chip, Divider, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
@@ -31,6 +31,7 @@ import SpellIcon from './SpellIcon'
 import SavedSpellSets from './SavedSpellSets'
 import SuggestedSpellSet from './SuggestedSpellSet'
 import { bumpLinesClasses, setLinesTypedLevel } from './spellLinesPicks'
+import { setSpellSetsView, useSpellSetsView, type SpellSetsPane } from './spellSetsViewPicks'
 import { useSpellSetLevel } from './useSpellSetSuggestInputs'
 
 /** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
@@ -118,7 +119,8 @@ function LinesPane(): JSX.Element {
   useEffect(() => {
     bumpLinesClasses()
   }, [classesKey])
-  const [linesOnly, setLinesOnly] = useState(false)
+  const { linesOnly } = useSpellSetsView()
+  const setLinesOnly = (next: boolean): void => setSpellSetsView({ linesOnly: next })
   const ref = useMemo(
     () => spellLineReference(data.spells, classes, level, { cap, linesOnly }),
     [data.spells, classes, level, cap, linesOnly]
@@ -192,12 +194,13 @@ function LinesPane(): JSX.Element {
  * ids and test ids keep their first names (`lines`, `sets`).
  */
 export default function SpellLinesView(): JSX.Element {
-  const [pane, setPane] = useState<'lines' | 'sets'>('lines')
+  // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
+  const { pane } = useSpellSetsView()
   return (
     <Stack sx={{ maxWidth: 900, pb: 4 }} data-testid="spell-lines-view">
       <Tabs
         value={pane}
-        onChange={(_e, v: 'lines' | 'sets') => setPane(v)}
+        onChange={(_e, v: SpellSetsPane) => setSpellSetsView({ pane: v })}
         data-testid="spell-lines-panes"
         sx={{
           minHeight: 36,

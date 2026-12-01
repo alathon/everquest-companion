@@ -27,7 +27,7 @@
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `pairSavedWithSuggested` and
 // `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useMemo } from 'react'
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
@@ -52,6 +52,7 @@ import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { setLinesUndead } from './spellLinesPicks'
+import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 import { useSpellSetShowRanks } from './useSpellSetShowRanks'
 import { hasPetBuffs } from '@shared/spellSetBuffSide'
 import { BuffSideDetails, SetControls, WithTotals } from './SuggestedBuffSide'
@@ -222,7 +223,9 @@ function CompareSaved({
   me,
   set
 }: SuggestProps & { reply: SpellSetFiles | null; me?: string; set: SuggestedSet }): JSX.Element | null {
-  const [key, setKey] = useState('')
+  // Remembered across panes and tabs (spellSetsViewPicks.ts); a key no longer offered shows nothing.
+  const key = useSpellSetsView().compare
+  const setKey = (next: string): void => setSpellSetsView({ compare: next })
   const ranks = useObservedSpellRanks()
   const choices = useMemo(() => savedSetChoices(reply, me), [reply, me])
   const picked = choices.find((c) => c.key === key)
@@ -238,7 +241,7 @@ function CompareSaved({
         select
         size="small"
         label="Compare a saved set"
-        value={key}
+        value={picked === undefined ? '' : key}
         onChange={(e) => setKey(e.target.value)}
         sx={{ minWidth: 320 }}
         slotProps={{ htmlInput: { 'data-testid': 'spell-suggest-compare-set' } }}
@@ -352,9 +355,11 @@ const BLURB: Record<SuggestPaneKind, string> = {
 
 /** The chips and, once one is picked, its list and the compare. */
 export default function SuggestedSpellSet({ classes }: { classes: readonly ClassAbbr[] }): JSX.Element {
-  const [picked, setKind] = useState<SuggestPaneKind | null>(null)
-  // Simulate upgrade (the Loadout tab's slider): figures and totals only, local to this pane.
-  const [tier, setTier] = useState(0)
+  // The kind and Simulate upgrade (figures and totals only) outlive the pane and the tab
+  // (owner, 2026-12-01: "when i swtch tabs i'm losing my selections"; spellSetsViewPicks.ts).
+  const { kind: picked, tier } = useSpellSetsView()
+  const setKind = (next: SuggestPaneKind | null): void => setSpellSetsView({ kind: next })
+  const setTier = (next: number): void => setSpellSetsView({ tier: next })
   const group = useLoadoutGroup()
   const paint = (caster: string): string => paintOf(group.colorOf(caster))
   // The same inputs Fill and the overlay's feed use (useSpellSetSuggestInputs.ts): level, cap, the

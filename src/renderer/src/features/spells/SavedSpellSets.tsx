@@ -18,6 +18,7 @@ import { useModule } from '../../lib/useModule'
 import { useLoadoutClasses } from './LoadoutClasses'
 import SpellSetBackups from './SpellSetBackups'
 import SpellSetEditor from './SpellSetEditor'
+import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 
 /** The likeness pairs as one line each, closest first. */
 function Likeness({ pairs }: { pairs: ReturnType<typeof similarSets> }): JSX.Element | null {
@@ -169,7 +170,10 @@ function useSetFiles(): { reply: SpellSetFiles | null; reload: () => void } {
 
 export default function SavedSpellSets(): JSX.Element {
   const { reply, reload } = useSetFiles()
-  const [picked, setPicked] = useState<string | null>(null)
+  // The file picked outlives the pane and the tab (spellSetsViewPicks.ts); one no longer in the
+  // folder falls back to the player's own.
+  const picked = useSpellSetsView().file
+  const setPicked = (next: string): void => setSpellSetsView({ file: next })
   const [editing, setEditing] = useState(false)
   const [said, setSaid] = useState<string | null>(null)
   const classes = useLoadoutClasses().combo.resolved

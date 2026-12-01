@@ -387,3 +387,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   named Drywrought's file WAR/MNK/NEC, not what he plays on it. `shared/spellSetLoadoutClasses.ts`,
   `main/selfWhoLog.ts`, `SpellSetFile.classes` and their tests are gone; nothing else used them.
   Do not infer a loadout's classes again without a source the game writes.
+- 2026-12-01: the tab keeps its picks on branch `spell-sets-owner-1201` (owner: "when i swtch tabs
+  i'm losing my selections on the Suggested set"): `spellSetsViewPicks.ts` holds the open pane, the
+  kind, Simulate upgrade, the compared set, Left out open, Only spells in a line and the Saved pane's
+  file in localStorage, so a pane or tab switch and a restart keep them. Not yet seen on screen.
