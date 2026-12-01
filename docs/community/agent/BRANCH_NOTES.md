@@ -558,6 +558,13 @@ where one exists.
   the compare (`shared/spellSetRankHints.ts`; the compare's `kept` list is gone). Show ranks:
   localStorage `eq.spellSetOverlay.ranks` (`useSpellSetShowRanks.ts`, MUI-free, both windows).
   Undead box: `SuggestQuery.undead`, `spellLinesPicks.undead` (in memory).
+- Spell sets e2e (2026-11-30, branch `spell-sets-e2e`): `npm run test:e2e -- spell-sets` (about 15 s)
+  drives Lines, the suggested set (Undead, Show ranks), Saved spell sets, Back up, Edit sets, Send
+  (file checked on disk: 1..n, CRLF, a long game name kept), Restore and the overlay's Rank button
+  against a fake EQ folder and temp userData. The game-running check (`macros/gameRunning.ts`) has
+  no seam: with EverQuest open, the send and restore steps fail as refused. It found two bugs: the
+  overlay missed the main window's first write (read again after `addEventListener`,
+  `overlay/useSpellSetOverlaySets.ts`), and the copies list did not re-list after a restore.
 - Regen rider by duration (fork #13, branch `spell-regen-rule`): `spellMetrics` floors a flat
   per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
   (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.
