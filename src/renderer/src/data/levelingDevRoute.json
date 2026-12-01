@@ -1,5 +1,5 @@
 {
-  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Nov 29, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
+  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Nov 30, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
   "levels": [
     ["The Ruins of Old Guk 3 (Fused)",43,"G",0.633,0.973],
     ["Temple of Cazic-Thule 4 (Refined)",43,"S",0.367,1.91],
