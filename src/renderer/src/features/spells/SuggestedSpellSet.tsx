@@ -16,6 +16,12 @@
 // useSpellSetShowRanks.ts) puts "(rank IV)" after a name in Copy as text. The Undead box lets
 // undead-only nukes compete for damage gems; it is shared with the overlay (spellLinesPicks.ts).
 //
+// THE LOADOUT TAB FOLDED IN (owner, 2026-11-30: "loadout and spell set should be combined into 1").
+// The chips are Buffs / Heals / Combat / Pet (Pet when the classes have a pet buff); a cast gem shows
+// its figures (dmg · dps · mana, or heal · hps · mana); Buffs and Pet carry the totals panel, the
+// stacking line, the group's share and the left-out list; Buffs has the group strip; every kind has
+// Simulate upgrade (figures and totals only). Those pieces are in SuggestedBuffSide.tsx.
+//
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `pairSavedWithSuggested` and
 // `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
 
@@ -26,18 +32,19 @@ import type { ClassAbbr } from '@shared/classCombo'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
 import {
-  SUGGEST_KINDS,
+  gemFiguresText,
   knownSpells,
   pairSavedWithSuggested,
   pairingSummary,
   savedSetChoices,
   suggestSpellSet,
+  suggestPaneKinds,
   suggestStackNames,
   suggestedSetText,
   upgradeHintText,
   type OlderGem,
   type SpellSetPair,
-  type SuggestKind,
+  type SuggestPaneKind,
   type SuggestedGem,
   type SuggestedSet
 } from '@shared/spellSetSuggest'
@@ -51,6 +58,10 @@ import { useSpellSets } from '../leveling/useSpellSets'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { setLinesUndead, useLinesPicks } from './spellLinesPicks'
 import { useSpellSetShowRanks } from './useSpellSetShowRanks'
+import { hasPetBuffs } from '@shared/spellSetBuffSide'
+import { BuffSideDetails, SetControls, WithTotals } from './SuggestedBuffSide'
+import { useLoadoutGroup } from './useLoadoutGroup'
+import { casterChipSx, paintOf } from './partyPaint'
 
 interface SuggestProps {
   data: LevelUnlockData
@@ -59,8 +70,8 @@ interface SuggestProps {
   cap: number
 }
 
-/** One gem: its number, icon, name, level, why it is here, and its line. */
-function GemRow({ g, n }: { g: SuggestedGem; n: number }): JSX.Element {
+/** One gem: its number, icon, name, level, why it is here, its line, and a cast gem's figures. */
+function GemRow({ g, n, paint }: { g: SuggestedGem; n: number; paint?: (caster: string) => string }): JSX.Element {
   return (
     <Stack
       direction="row"
@@ -91,9 +102,28 @@ function GemRow({ g, n }: { g: SuggestedGem; n: number }): JSX.Element {
           sx={TINY_CHIP}
         />
       )}
+      {g.enemy === true && (
+        <Chip size="small" variant="outlined" label="cast on enemy" title="You cast it on an enemy; this is what it gives you." sx={TINY_CHIP} />
+      )}
+      {(g.alsoBy ?? []).map((name) => (
+        <Chip
+          key={name}
+          size="small"
+          variant="outlined"
+          data-testid="spell-suggest-also-by"
+          label={`or ${name}`}
+          title="They can cast it too."
+          sx={{ ...TINY_CHIP, ...(paint === undefined ? {} : casterChipSx(paint(name))) }}
+        />
+      ))}
       <Typography variant="caption" sx={{ color: 'info.main' }}>
         {g.why}
       </Typography>
+      {g.figures !== undefined && (
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }} data-testid="spell-suggest-figures">
+          {gemFiguresText(g.figures)}
+        </Typography>
+      )}
       {g.line !== undefined && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {g.line}
@@ -254,14 +284,32 @@ function CompareSaved({
   )
 }
 
-/** The suggested list for one kind, with its Copy as text. */
-function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: readonly ClassAbbr[]; level: number }): JSX.Element {
+/** The suggested list for one kind, with its Copy as text; on Buffs and Pet, what stands around it. */
+function SuggestedList({
+  set,
+  classes,
+  level,
+  paint
+}: {
+  set: SuggestedSet
+  classes: readonly ClassAbbr[]
+  level: number
+  paint: (caster: string) => string
+}): JSX.Element {
   const [showRanks, setShowRanks] = useSpellSetShowRanks()
+  const details =
+    set.buffs === undefined ? null : (
+      <BuffSideDetails side={set.buffs} paint={paint} gem={(g, n, caster) => <GemRow key={`${caster}|${g.name}`} g={g} n={n} paint={paint} />} />
+    )
   if (set.gems.length === 0) {
+    // With a group, what they keep up on you still shows when you cast nothing yourself.
     return (
-      <Alert severity="info" data-testid="spell-suggest-empty">
-        No {set.label.toLowerCase()} spell for these classes at this level that the app can rank.
-      </Alert>
+      <Box>
+        <Alert severity="info" data-testid="spell-suggest-empty">
+          No {set.label.toLowerCase()} spell for these classes at this level that the app can rank.
+        </Alert>
+        {(set.buffs?.group.length ?? 0) > 0 && details}
+      </Box>
     )
   }
   return (
@@ -291,14 +339,16 @@ function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: re
         />
       </Stack>
       {set.gems.map((g, i) => (
-        <GemRow key={g.name} g={g} n={i + 1} />
+        <GemRow key={g.name} g={g} n={i + 1} paint={paint} />
       ))}
+      {details}
     </Box>
   )
 }
 
-const BLURB: Record<SuggestKind, string> = {
-  buff: "The Loadout tab's buff set at this level: the buffs worth the most that can all stand at once, best first. Pet buffs are left out.",
+const BLURB: Record<SuggestPaneKind, string> = {
+  buff: 'The buffs worth the most that can all stand at once under the game\'s stacking rules, best first, with what they add up to beside them. Pet buffs are under Pet.',
+  pet: 'The buffs that land on your pet, solved apart from yours: they sit in the pet\'s slots, contest only each other, and are not in your totals.',
   heal: "The Leveling tab's ranking, spent one table at a time: the best direct heal and the best heal over time before any second pick.",
   damage:
     "Everything a fight needs, since sets cannot be switched in combat: the best nuke, damage over time and area spell, then a slow, malo, cripple, dispel, cure, haste, regen, heal and pet where your classes have them, then more damage."
@@ -322,7 +372,13 @@ function useSavedSetFiles(): SpellSetFiles | null {
 /** The chips and, once one is picked, its list and the compare. */
 export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
   const { data, classes, level, cap } = props
-  const [kind, setKind] = useState<SuggestKind | null>(null)
+  const [picked, setKind] = useState<SuggestPaneKind | null>(null)
+  // Simulate upgrade (the Loadout tab's slider): figures and totals only, local to this pane.
+  const [tier, setTier] = useState(0)
+  const group = useLoadoutGroup()
+  const paint = (caster: string): string => paintOf(group.colorOf(caster))
+  const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
+  const kind = picked === 'pet' && !hasPet ? null : picked
   const reply = useSavedSetFiles()
   const me = useModule<CharacterSnap>('character')?.character?.name
   const logSets = useSpellSets()
@@ -338,17 +394,21 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
       }),
     [logSets, ranks, reply, me]
   )
+  const party = kind === 'buff' ? group.party : undefined
   const names = useMemo(
-    () => (kind === 'buff' ? suggestStackNames(data.spells, classes, level) : []),
-    [kind, data.spells, classes, level]
+    () => (kind === 'buff' || kind === 'pet' ? suggestStackNames(data.spells, classes, level, party) : []),
+    [kind, data.spells, classes, level, party]
   )
   const views = useLoadoutViews(names)
   const seen = useSeenConflicts(data.spells)
   // The Undead box, shared with the Spell set overlay's feed (spellLinesPicks.ts); off by default.
   const { undead } = useLinesPicks()
   const set = useMemo(
-    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead, seen })),
-    [data, classes, level, kind, views, cap, known, ranks, undead, seen]
+    () =>
+      kind === null
+        ? null
+        : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead, seen, party, simulate: tier }),
+    [data, classes, level, kind, views, cap, known, ranks, undead, seen, party, tier]
   )
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
@@ -356,7 +416,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>
           Suggested set
         </Typography>
-        {SUGGEST_KINDS.map((k) => (
+        {suggestPaneKinds(hasPet).map((k) => (
           <Chip
             key={k.kind}
             size="small"
@@ -365,6 +425,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
             color={kind === k.kind ? 'primary' : 'default'}
             variant={kind === k.kind ? 'filled' : 'outlined'}
             onClick={() => setKind(kind === k.kind ? null : k.kind)}
+            {...(k.kind === 'pet' ? { title: 'The buffs that land on your pet, solved apart from yours.' } : {})}
           />
         ))}
         <FormControlLabel
@@ -387,7 +448,10 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
             has outgrown. Where the log saw an older rung at a rank that beats the newer one, the gem
             says to upgrade it. Memorize them in game by hand; the app changes nothing there.
           </Typography>
-          <SuggestedList set={set} classes={classes} level={level} />
+          <SetControls kind={set.kind} tier={tier} onTier={setTier} group={group} />
+          <WithTotals set={set} tier={tier} grouped={(set.buffs?.group.length ?? 0) > 0}>
+            <SuggestedList set={set} classes={classes} level={level} paint={paint} />
+          </WithTotals>
           <CompareSaved {...props} reply={reply} me={me} set={set} />
         </>
       )}

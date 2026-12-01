@@ -50,7 +50,7 @@ export default function SpellSetFill({ editor, classes, onClose }: { editor: Spe
   const [said, setSaid] = useState<string | null>(null)
   const { set, level } = useSuggested(kind, classes)
   const fill = (): void => {
-    if (set === null) return
+    if (set === null || kind === null) return
     const names = set.gems.map((g) => g.name)
     void window.eq.spellIdLookup({ text: '', ids: [], exact: names, classes: [...classes] }).then((reply) => {
       const { ids, missing } = suggestedIds(names, reply.idsByName ?? {})
@@ -60,7 +60,7 @@ export default function SpellSetFill({ editor, classes, onClose }: { editor: Spe
         if (id !== undefined) learned[String(id)] = n
       }
       editor.learn(learned)
-      editor.edit((s) => (target === NEW ? addSet(s, suggestedSetName(s, classes, set.kind), ids) : fillSet(s, target, ids)))
+      editor.edit((s) => (target === NEW ? addSet(s, suggestedSetName(s, classes, kind), ids) : fillSet(s, target, ids)))
       setSaid(
         missing.length === 0
           ? `${String(ids.length)} spells put in.`

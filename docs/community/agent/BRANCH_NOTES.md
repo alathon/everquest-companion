@@ -496,8 +496,14 @@ where one exists.
 - Open: pass `roleWeights` (the Gear plan's, now on the same trunk) into `buildLoadout` and delete
   `DEFAULT_STAT_WEIGHTS`.
 - Buff set sides: a `Pet` / `Summoned Pet` target buff is a candidate with `pet: true`;
-  `loadoutSides` solves the player's set and the pet's apart, and the view draws the pet's on its
-  own tab. `buildLoadout` itself knows no sides: hand it one side.
+  `spellSetBuffSide.ts` solves the player's set and the pet's apart (the Pet chip on Spells > Spell
+  sets). `buildLoadout` itself knows no sides: hand it one side.
+- The Loadout tab is retired (2026-11-30, owner: "loadout and spell set should be combined into 1").
+  Every buff / heal / combat / pet set in the UI is `suggestSpellSet`; do not build a second set
+  builder for a view. `combatSet`, `buildLoadout`, `partyCandidates`, `buffTotals` stay as the
+  solvers it calls. Simulate upgrade (`SuggestQuery.simulate`) moves figures and totals only, never
+  the picks, so Copy as text / Fill / the overlay never claim a simulated rank. A stored
+  `spellLoadout` view or Spells tab opens `spellLines` (`RETIRED_VIEWS`, appViews.ts).
 - Buff set grants (`grantsOf`): stat lines re-read at the character's level (the catalog's
   `grants` are a reading at the gain level), per-tick regens, and one `MELEE_PROC` grant for
   `UnlockSpell.proc`. `MELEE_PROC` is never parsed by `parseStatLine` and never totalled.

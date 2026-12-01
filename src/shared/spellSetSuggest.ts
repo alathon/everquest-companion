@@ -6,11 +6,12 @@
 // manually pick it". So this is a list to memorize by hand. Nothing here, or anywhere in the app,
 // writes a game file. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 //
-// NOTHING IS RANKED HERE. Each kind is the Loadout tab's own answer, asked at the Lines tab's level:
+// NOTHING IS RANKED HERE. Each kind is the shared solvers' answer, asked at the tab's level:
 //
-//   BUFFS   - `loadoutCandidates` + `buildLoadout`: the best subset of buffs that can all stand at
-//             once under the game's stacking rules (the player's own spell file when it answered),
-//             best score first. Pet buffs are left out: they sit on the pet, not on the bar's owner.
+//   BUFFS   - `loadoutCandidates` + `buildLoadout` (`spellSetBuffSide.ts`): the best subset of buffs
+//   PET       that can all stand at once under the game's stacking rules (the player's own spell
+//             file when it answered), best score first. Pet buffs are their own set (Pet): they sit
+//             on the pet, not on the bar's owner.
 //   HEALS   - `bestSpellsAt` (the Leveling tab's ranking) spent by `combatSet` over heal and HoT,
 //   COMBAT    and over DD, DoT and AE: the best of each table before any second pick. Combat's first
 //             damage round holds the best DoT of each kind (poison, disease, curse ...), then the
@@ -34,7 +35,7 @@
 //
 // RANKS THE LOG HAS SEEN (built 2026-11-30; plan P1). A spell the log saw at rank N
 // (`ObservedSpellRanksSnap`, joined by line) is valued at rank N by the same readers the Leveling
-// and Loadout tabs use: `bestSpellsAt`'s `observed` for heals and damage, `loadoutCandidates`'
+// tab uses: `bestSpellsAt`'s `observed` for heals and damage, `loadoutCandidates`'
 // `tierOf` for buffs (`spellScale.ts` holds the arithmetic). The newest rung always takes its line's
 // gem (owner, 2026-11-30); an older rung that beats it at its seen rank is an upgrade hint on that
 // gem (spellSetRankHints.ts holds the rule). A rank that cannot be read (no figure, a percent stat)
@@ -45,7 +46,13 @@
 // default. With `undead`, the undead-only rows come back and compete on their figures like any
 // other row (the tables' "after every general row" order is undone for them); other kinds stay out.
 //
-// Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts.
+// THE LOADOUT TAB FOLDED IN (owner, 2026-11-30: "loadout and spell set should be combined into 1").
+// This is the one place the app works out a buff, heal or combat set for some classes at a level.
+// From the Loadout tab it took the Pet set (pet buffs, solved apart), the group, the stacking tally,
+// the left-out list and the totals (`spellSetBuffSide.ts`), and a cast gem's figures (dmg, dps and
+// mana, or heal, hps and mana). Simulate upgrade moves the figures and totals, never the picks.
+//
+// Pure: no React, no Electron. Tests: tests/spellSetSuggest.test.mts, tests/spellSetBuffSide.test.mts.
 
 import type { ClassAbbr } from './classCombo'
 import type { LevelUnlockData, UnlockSpell } from './levelUnlocks'
@@ -60,11 +67,12 @@ import {
 } from './bestSpells'
 import { COMBAT_TABLES, combatSet } from './spellCombatSet'
 import { combatGemOrder, combatRoles, dotKind, type RoleGem } from './spellCombatRoles'
-import { DEFAULT_STAT_WEIGHTS, buildLoadout, loadoutCandidates, type LoadoutCandidate } from './spellLoadout'
+import { DEFAULT_STAT_WEIGHTS, loadoutCandidates } from './spellLoadout'
+import { partyCandidates, type PartyMember } from './spellParty'
+import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
 import { loadoutTag } from './spellSetLoadoutClasses'
 import { foldSpellsByName } from './spellFold'
-import { spellStatText, type SpellStatGrant } from './spellStats'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
 import type { ObservedSpellRanksSnap } from './spellRanks'
@@ -83,6 +91,9 @@ import {
   type PickContext,
   type UpgradeHint
 } from './spellSetRankHints'
+import { withFigures, type GemFigures } from './spellSetFigures'
+
+export { gemFiguresText, type GemFigures } from './spellSetFigures'
 
 export { upgradeHintText, type UpgradeHint } from './spellSetRankHints'
 
@@ -98,6 +109,21 @@ export const SUGGEST_KINDS: readonly { kind: SuggestKind; label: string }[] = [
   { kind: 'heal', label: 'Heals' },
   { kind: 'damage', label: 'Combat' }
 ]
+
+/**
+ * The Spell sets tab's chips: the three kinds, then Pet, the buffs that land on your pet (the
+ * Loadout tab's Pet pane, owner 2026-11-15). Pet is the tab's own: the overlay and Fill offer the
+ * three, so `SuggestKind` (their stored pick and their set names) stays three.
+ */
+export type SuggestPaneKind = SuggestKind | 'pet'
+
+export const SUGGEST_PANE_KINDS: readonly { kind: SuggestPaneKind; label: string }[] = [...SUGGEST_KINDS, { kind: 'pet', label: 'Pet' }]
+
+/** The chips to draw: Pet only when the classes have a pet buff (`hasPetBuffs`), as the Loadout's Pet tab was. */
+export function suggestPaneKinds(pet: boolean): readonly { kind: SuggestPaneKind; label: string }[] {
+  return pet ? SUGGEST_PANE_KINDS : SUGGEST_KINDS
+}
+
 
 /** One gem of the suggestion. */
 export interface SuggestedGem {
@@ -119,10 +145,16 @@ export interface SuggestedGem {
   upgrade?: UpgradeHint
   /** Why it is here, in a few words: the stats a buff gives, or the table a spell tops. */
   why: string
+  /** A cast gem's figures, where its table states them (the Loadout tab's "146 dmg · 32 dps · 99 mana"). */
+  figures?: GemFigures
+  /** A buff cast on an enemy: what it gives is its recourse on you. */
+  enemy?: true
+  /** With a group: the others who can cast it too. */
+  alsoBy?: string[]
 }
 
 export interface SuggestedSet {
-  kind: SuggestKind
+  kind: SuggestPaneKind
   label: string
   /** Best first, at most `gemCount`. */
   gems: SuggestedGem[]
@@ -131,10 +163,12 @@ export interface SuggestedSet {
   more: number
   /** How many gems were not seen among the player's spells; absent when none are known. */
   unseen?: number
+  /** The buff and pet sets: stacking tally, the group's share, the left-out list, the totals. */
+  buffs?: SuggestedBuffSide
 }
 
 export interface SuggestQuery {
-  kind: SuggestKind
+  kind: SuggestPaneKind
   /** Gems in a set. Default `SPELL_SET_GEMS` (14). */
   gems?: number
   /** The client's stacking rows for the buffs, when the player's own spell file has answered. */
@@ -149,6 +183,10 @@ export interface SuggestQuery {
   undead?: boolean
   /** The player's own conflict map (buffConflictsSeen.ts): pairs the logs show blocking. */
   seen?: SeenConflicts
+  /** The group-mates, for the buff set (`readParty`). Absent or empty: solo. */
+  party?: readonly PartyMember[]
+  /** Simulate upgrade, 0..10: figures and totals read every spell at least at this rank. Picks do not move. */
+  simulate?: number
 }
 
 // =================================================================================================
@@ -201,11 +239,6 @@ function isKnown(name: string, known: KnownSpells): boolean {
   return known.names.has(name.toLowerCase()) || known.lineKeys.has(spellLineKey(name))
 }
 
-/** At most three of a buff's grants, in words, each once: "STR +20, AC +15, HP +100". */
-function buffWhy(grants: readonly SpellStatGrant[]): string {
-  return [...new Set(grants.map(spellStatText))].slice(0, 3).join(', ')
-}
-
 // ---- the picks (ranks and the Undead box: the header) ------------------------------------------
 
 /** A gem's line: its Lines tab row's. */
@@ -220,36 +253,6 @@ function hintOf(name: string, hints: ReadonlyMap<string, UpgradeHint>): { upgrad
   return upgrade === undefined ? {} : { upgrade }
 }
 
-function suggestBuffs(
-  spells: readonly UnlockSpell[],
-  classes: readonly ClassAbbr[],
-  level: number,
-  ctx: PickContext & { views?: ReadonlyMap<string, StackSpellView>; seen?: SeenConflicts }
-): SuggestedGem[] {
-  const tierOf = (name: string): number => seenRank(ctx.ranks, name)
-  const read = (q: { tierOf?: (name: string) => number }): LoadoutCandidate[] =>
-    loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level, views: ctx.views, ...q }).filter((c) => c.pet !== true)
-  const all = read({ tierOf })
-  // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
-  const base = ctx.ranks === null ? null : new Map(read({}).map((c) => [c.name, c.score] as const))
-  const hints = hintsByNewer(buffBeats(all, ctx))
-  // A situational buff (invis, levitate, vision, breath) never takes a gem (spellLineRef.ts isUtilityBuff).
-  const set = buildLoadout(all.filter((c) => ctx.rows.has(c.name) && ctx.rows.get(c.name)?.utility !== true), { worn: level, cast: level, seen: ctx.seen })
-  return set.keep.map((c) => {
-    const rank = base !== null && base.get(c.name) !== c.score ? tierOf(c.name) : 0
-    return {
-      name: c.name,
-      ...(c.iconId === undefined ? {} : { iconId: c.iconId }),
-      level: Math.min(...c.at.map((p) => p.level)),
-      ...lineOf(c.name, ctx),
-      classes: c.at.map((p) => p.cls),
-      ...(rank > 0 ? { rank } : {}),
-      ...hintOf(c.name, hints),
-      why: withRank(buffWhy(c.grants), rank)
-    }
-  })
-}
-
 /** Which one-kind-of-creature rows count: none, or with the Undead box the undead-only ones. */
 function admitOnly(undead: boolean): (onlyHits: string | undefined) => boolean {
   return (onlyHits) => onlyHits === undefined || (undead && onlyHits === 'undead')
@@ -260,12 +263,13 @@ function rankedTables(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  opts: { ranks: ObservedSpellRanksSnap | null; undead: boolean }
+  opts: { ranks: ObservedSpellRanksSnap | null; undead: boolean; simulate?: number }
 ): Readonly<Record<BestSpellTab, BestSpellsTable>> {
   const combo = { resolved: [...classes], candidates: [], ambiguous: false }
   const sorts = defaultSorts()
   // `bestSpellsAt` reads `spells` alone.
-  const tabs = bestSpellsAt({ spells: [...spells], skills: {} }, combo, level, { sorts, observed: opts.ranks }).tabs
+  const view = { sorts, observed: opts.ranks, simulate: opts.simulate ?? 0 }
+  const tabs = bestSpellsAt({ spells: [...spells], skills: {} }, combo, level, view).tabs
   if (!opts.undead) return tabs
   // The Undead box: an undead-only row competes on its figure, not after every general row.
   const even = (t: BestSpellTab): BestSpellsTable => ({
@@ -290,13 +294,27 @@ function onlyListed(
   return { dd: keep('dd'), dot: keep('dot'), aoe: keep('aoe'), heal: keep('heal'), hot: keep('hot') }
 }
 
+type CastContext = PickContext & { which: readonly BestSpellTab[]; undead: boolean; roles: boolean; gems: number }
+
 function suggestCasts(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: PickContext & { which: readonly BestSpellTab[]; undead: boolean; roles: boolean; gems: number }
+  ctx: CastContext & { simulate: number }
 ): SuggestedGem[] {
-  const tabs = rankedTables(spells, classes, level, ctx)
+  const picked = pickCasts(spells, classes, level, ctx)
+  // Simulate upgrade moves the figures only: the picks stay what the ranks the log saw give.
+  const figureTabs = ctx.simulate > 0 ? rankedTables(spells, classes, level, ctx) : picked.tabs
+  return withFigures(picked.gems, figureTabs)
+}
+
+function pickCasts(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  ctx: CastContext
+): { gems: SuggestedGem[]; tabs: Readonly<Record<BestSpellTab, BestSpellsTable>> } {
+  const tabs = rankedTables(spells, classes, level, { ranks: ctx.ranks, undead: ctx.undead })
   const only = admitOnly(ctx.undead)
   const hints = hintsByNewer(castBeats(tabs, ctx.which, ctx, only))
   const oneKind = new Set(TAB_ORDER.flatMap((t) => tabs[t].shown.filter((r) => r.onlyHits !== undefined).map((r) => r.name)))
@@ -318,13 +336,13 @@ function suggestCasts(
       p.rank
     )
   }))
-  if (!ctx.roles) return gems
+  if (!ctx.roles) return { gems, tabs }
   // Combat: the other jobs a fight needs, after the first damage round (spellCombatRoles.ts).
   const names = (t: BestSpellTab): string[] => tabs[t].shown.map((r) => r.name)
   const roles = combatRoles(spells, ctx.rows, { heal: names('heal'), hot: names('hot') }, new Set(gems.map((g) => g.name)))
   const strip = ({ role: _role, ...g }: RoleGem): SuggestedGem => g
   const placed = set.picks.map((p, i) => ({ gem: gems[i], tab: p.tab, place: p.place, ...(kinds[i] === undefined ? {} : { kind: kinds[i] }) }))
-  return combatGemOrder(placed, { first: roles.first.map(strip), later: roles.later.map(strip) }, ctx.gems)
+  return { gems: combatGemOrder(placed, { first: roles.first.map(strip), later: roles.later.map(strip) }, ctx.gems), tabs }
 }
 
 /** Older rung (case folded) -> its hint against the newer listed rung, for each one the log saw beat it. */
@@ -346,6 +364,31 @@ function rankedBeats(
   return out
 }
 
+/** Every gem the kind's ranking has, best first, and the buff side's extras on Buffs and Pet. */
+function pickAll(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  query: SuggestQuery & { gems: number }
+): { side: BuffSideResult | null; all: SuggestedGem[] } {
+  const { kind } = query
+  const ctx = pickContext(spells, classes, level, { cap: query.cap, ranks: query.ranks })
+  const simulate = query.simulate ?? 0
+  if (kind === 'buff' || kind === 'pet') {
+    const side = suggestBuffSide(spells, classes, level, { ...ctx, side: kind === 'pet' ? 'pet' : 'self', views: query.views, party: query.party, simulate, seen: query.seen })
+    return { side, all: side.gems }
+  }
+  const all = suggestCasts(spells, classes, level, {
+    ...ctx,
+    which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,
+    undead: query.undead === true,
+    roles: kind === 'damage',
+    gems: query.gems,
+    simulate
+  })
+  return { side: null, all }
+}
+
 /**
  * The suggested set of one kind for the classes and level: best first, trimmed to the gem count.
  * Empty with no classes. Read only: a list to memorize by hand.
@@ -358,24 +401,16 @@ export function suggestSpellSet(
 ): SuggestedSet {
   const { kind } = query
   const gemCount = query.gems ?? SPELL_SET_GEMS
-  const label = SUGGEST_KINDS.find((k) => k.kind === kind)?.label ?? kind
+  const label = SUGGEST_PANE_KINDS.find((k) => k.kind === kind)?.label ?? kind
   if (classes.length === 0) return { kind, label, gems: [], gemCount, more: 0 }
-  const ctx = pickContext(data.spells, classes, level, { cap: query.cap, ranks: query.ranks })
-  const all =
-    kind === 'buff'
-      ? suggestBuffs(data.spells, classes, level, { ...ctx, views: query.views, seen: query.seen })
-      : suggestCasts(data.spells, classes, level, {
-          ...ctx,
-          which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,
-          undead: query.undead === true,
-          roles: kind === 'damage',
-          gems: gemCount
-        })
+  const { side, all } = pickAll(data.spells, classes, level, { ...query, gems: gemCount })
   const more = Math.max(0, all.length - gemCount)
+  const shown = all.slice(0, gemCount)
+  const buffs = side === null ? {} : { buffs: { ...side.side, totals: side.totalsFor(shown.map((g) => g.name)) } }
   const { known } = query
-  if (known === undefined || known === null) return { kind, label, gems: all.slice(0, gemCount), gemCount, more }
-  const gems = all.slice(0, gemCount).map((g) => ({ ...g, seen: isKnown(g.name, known) }))
-  return { kind, label, gems, gemCount, more, unseen: gems.filter((g) => !g.seen).length }
+  if (known === undefined || known === null) return { kind, label, gems: shown, gemCount, more, ...buffs }
+  const gems = shown.map((g) => ({ ...g, seen: isKnown(g.name, known) }))
+  return { kind, label, gems, gemCount, more, unseen: gems.filter((g) => !g.seen).length, ...buffs }
 }
 
 /** "Frost Shock (rank IV)", or the bare name when no rank above base was seen or ranks are hidden. */
@@ -607,7 +642,13 @@ export function savedSetChoices(reply: SpellSetFiles | null, me?: string): Saved
  * The names the buff suggestion asks the player's spell file about for exact stacking verdicts
  * (`useLoadoutViews`): each candidate's own name, or its recourse's (`stackAs`).
  */
-export function suggestStackNames(spells: readonly UnlockSpell[], classes: readonly ClassAbbr[], level: number): string[] {
+export function suggestStackNames(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  party: readonly PartyMember[] = []
+): string[] {
   if (classes.length === 0) return []
-  return loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level }).map((c) => c.stackAs ?? c.name)
+  const pool = partyCandidates(spells, classes, party, { weights: DEFAULT_STAT_WEIGHTS, query: { level } })
+  return pool.candidates.map((c) => c.stackAs ?? c.name)
 }

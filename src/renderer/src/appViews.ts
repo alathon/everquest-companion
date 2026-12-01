@@ -86,17 +86,21 @@ export type View =
   // The gear area's shape, for the reason the gear area has that shape: these are three faces of
   // ONE question a player brings to a spell bar. `spells` is the corpus ("what is out there, and
   // what does it actually do"), `spellUpgrades` is the mote decision ("what do I spend on"), and
-  // `spellLoadout` is the answer ("what should I have up"). Three nav rows would have put three
-  // parts of one question in a vertical list where nothing said they belonged together, which is
-  // precisely the mistake JOS-324 corrected for Gear.
+  // `spellLines` (Spell sets) is the answer ("what should I have up"). Three nav rows would have put
+  // three parts of one question in a vertical list where nothing said they belonged together, which
+  // is precisely the mistake JOS-324 corrected for Gear.
+  //
+  // `spellLoadout` (the Loadout tab) was retired on 2026-11-30 (owner: "loadout and spell set should
+  // be combined into 1"): its sets are the Spell sets tab's suggested set now. A stored
+  // `spellLoadout` lands on `spellLines` (`loadView`, `loadSpellTab`).
   //
   // THE FOURTH FACE IS `spell` ABOVE, AND IT IS DELIBERATELY NOT A TAB. A drilldown is reached by
   // clicking a spell name and left by Back; a tab that opened it would have to invent a spell to
   // open it on.
   | 'spells'
   | 'spellUpgrades'
-  | 'spellLoadout'
-  // The newest spell of every line at your level (fork #13, 2026-11-29): a reference, not a set.
+  // Spells > Spell sets (fork #13; once "Lines"): the suggested set, the reference under it, and
+  // the sets the game has saved. Since 2026-11-30 also everything the Loadout tab had.
   | 'spellLines'
 
 export const VIEW_KEY = 'eq.view'
@@ -163,7 +167,6 @@ export const VIEW_LABELS: Record<View, string> = {
   // both be right.
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
-  spellLoadout: 'Loadout',
   spellLines: 'Spell sets'
 }
 
@@ -205,15 +208,20 @@ const KNOWN_VIEWS: View[] = [
   // THE SPELLS AREA. `SPELL_AREA_VIEWS` below derives its roster from THIS list.
   'spells',
   'spellUpgrades',
-  'spellLoadout',
   'spellLines'
 ]
 
+/**
+ * A stored view id this build no longer draws, and where it lands instead. The Loadout tab folded
+ * into Spell sets on 2026-11-30; the Inventory feature into Loot (Task #55).
+ */
+const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { inventory: 'loot', spellLoadout: 'spellLines' }
+
 export function loadView(): View {
   const v = localStorage.getItem(VIEW_KEY)
-  // The Inventory feature was folded into Loot (Task #55) — land those users on Loot
-  // instead of silently bouncing them to the default view.
-  if (v === 'inventory') return 'loot'
+  // A retired view lands on the one that took its place instead of bouncing to the default view.
+  const moved = v === null ? undefined : RETIRED_VIEWS[v]
+  if (moved !== undefined) return moved
   return v && (KNOWN_VIEWS as string[]).includes(v) ? (v as View) : DEFAULT_VIEW
 }
 
@@ -311,9 +319,10 @@ export function rememberGearTab(view: View): void {
 // and clears the parked trail. A bespoke in-area router would have had to re-earn all three.
 //
 // THE ORDER IS THE TAB BAR'S ORDER, and it is the order the questions arrive in. Spellbook is what
-// exists; Upgrades is what to spend on; Loadout is what to have up. Loadout is LAST because it is
-// the only one of the three that is an answer rather than a question, which is the same reason the
-// gear area puts Character and Wish list at its end.
+// exists; Upgrades is what to spend on; Spell sets is what to have up. Spell sets is LAST because it
+// is the only one of the three that is an answer rather than a question, which is the same reason
+// the gear area puts Character and Wish list at its end. (The Loadout tab held that place until
+// 2026-11-30, when it folded into Spell sets.)
 
 /** Where the area remembers which tab you were last on. Renderer-only, like `GEAR_TAB_KEY`. */
 export const SPELL_TAB_KEY = 'eq.spells.tab'
@@ -328,7 +337,7 @@ export const DEFAULT_SPELL_TAB: View = 'spells'
  * exactly when the build can draw the view behind it.
  */
 export const SPELL_AREA_VIEWS: readonly View[] = (
-  ['spells', 'spellUpgrades', 'spellLoadout', 'spellLines'] as const
+  ['spells', 'spellUpgrades', 'spellLines'] as const
 ).filter((v) => (KNOWN_VIEWS as readonly View[]).includes(v))
 
 /** Is this view drawn inside the Spells area? (=> the nav row reads selected, the tab bar is up.) */
@@ -343,7 +352,9 @@ export function isSpellAreaView(view: View): boolean {
  * a tab the build does not draw.
  */
 export function loadSpellTab(): View {
-  const v = localStorage.getItem(SPELL_TAB_KEY)
+  const stored = localStorage.getItem(SPELL_TAB_KEY)
+  // The retired Loadout tab opens Spell sets, which took its place.
+  const v = stored === null ? null : (RETIRED_VIEWS[stored] ?? stored)
   return v && (SPELL_AREA_VIEWS as readonly string[]).includes(v) ? (v as View) : DEFAULT_SPELL_TAB
 }
 

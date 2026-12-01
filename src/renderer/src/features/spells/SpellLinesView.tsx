@@ -2,8 +2,8 @@
 //
 // A player's ask (2026-11-29): after a reincarnation, finding the most recent buffs and damage
 // spells takes too long; "just a reference with the spell lines showing the most recent spells you
-// can memorize". Pick the classes (the Loadout tab's own picker and pin, so the two tabs agree on
-// what you play) and a level (your level from the log by default).
+// can memorize". Pick the classes (the picker and pin the Loadout tab had, `LoadoutClasses`, so a
+// stored pin carries over) and a level (your level from the log by default).
 //
 // THE SUGGESTED SET COMES FIRST (owner, 2026-11-30: "sure spell sets", asked "Rename the tab 'Spell
 // sets', with the suggested set on top and the newest-version list below it?"): what the player
@@ -12,6 +12,10 @@
 // reference it picks from: every line's top rung, with the rung after it and when. The second pane
 // lists the sets the game has saved (`SavedSpellSets.tsx`). The view id stays `spellLines`: the
 // last view is persisted by id, and the overlay and tests name it.
+//
+// THE LOADOUT TAB FOLDED IN (owner, 2026-11-30: "to me loadout and spell set should be combined into
+// 1 no?"). Its sets are the suggested set's (Pet, the group, the totals, figures, Simulate upgrade:
+// SuggestedSpellSet.tsx, SuggestedBuffSide.tsx); a stored `spellLoadout` view opens this one.
 //
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
@@ -110,7 +114,7 @@ function LinesPane(): JSX.Element {
   const classes = picked.combo.resolved
   const who = useModule<CharacterSnap>('character')
   const cap = levelCapNow()
-  // The log's level when it has named one, else the cap - the Loadout tab's own fallback.
+  // The log's level when it has named one, else the cap - the Loadout tab's fallback before it.
   const mine = Math.min(who?.level?.level ?? cap, cap)
   // The typed level is shared with the Spell set overlay's feed (spellLinesPicks.ts), and so is a class change.
   const { typed } = useLinesPicks()
@@ -190,7 +194,7 @@ function LinesPane(): JSX.Element {
 
 /**
  * Two panes: the suggested set with the reference under it, and the sets the game has saved. MUI
- * `Tabs` directly, as the Loadout tab does: these are one view's own state, not app views. The pane
+ * `Tabs` directly, as the Loadout tab did: these are one view's own state, not app views. The pane
  * ids and test ids keep their first names (`lines`, `sets`).
  */
 export default function SpellLinesView(): JSX.Element {

@@ -106,7 +106,8 @@ async function suggested(page: Page, kind: 'buff' | 'heal' | 'damage'): Promise<
 /** STEP 2a: the three chips each reach a list. Returns the Heals list (Fill puts the same in). */
 async function stepChips(page: Page): Promise<string[]> {
   const chips = await countOf(page, '[data-testid^="spell-suggest-"][class*="MuiChip"]')
-  check('2. the Suggested set has its Buffs / Heals / Combat chips', chips === 3, `${String(chips)} chips`)
+  // A cleric has no pet buff, so no Pet chip (it shows for classes that have one).
+  check('2. the Suggested set has its Buffs / Heals / Combat chips, and no Pet chip for a cleric', chips === 3, `${String(chips)} chips`)
   // The `damage` kind is the Combat set (owner, 2026-11-30): its id stays, its word is Combat.
   const word = await page.$eval('[data-testid="spell-suggest-damage"]', (el) => el.textContent ?? '').catch(() => '')
   check('2. the third chip reads Combat', word.trim() === 'Combat', word)
@@ -211,6 +212,36 @@ async function stepCompare(app: ElectronApplication, page: Page): Promise<void> 
   await shoot(app, page, '2-compare-saved-set')
 }
 
+/**
+ * STEP 2e: what the Loadout tab had, on the suggested set (owner, 2026-11-30: "loadout and spell set
+ * should be combined into 1"). Buffs: the totals panel beside the list and the stacking line;
+ * Combat: a gem's figures; Simulate upgrade on both. Pictures: merged-buffs, merged-combat.
+ */
+async function stepMerged(app: ElectronApplication, page: Page): Promise<void> {
+  await suggested(page, 'buff')
+  const panel = await settle(() => countOf(page, '[data-testid="buff-stats"]'), (n) => n === 1, { timeoutMs: 10_000 })
+  check('2. Buffs: the "From your buffs" totals sit beside the list', panel === 1, `${String(panel)} panels`)
+  const rows = await countOf(page, '[data-testid="buff-stat-row"]')
+  check('2. …and add up at least one stat', rows > 0, `${String(rows)} rows`)
+  check('2. Buffs: the stacking line says how sure it is', (await countOf(page, '[data-testid="spell-suggest-certainty"]')) === 1)
+  check('2. Buffs: Simulate upgrade is there', (await countOf(page, '[data-testid="spell-suggest-tier"]')) === 1)
+  const zero = await page.$eval('[data-testid="spell-suggest-tier-label"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. …and at 0 it says "your ranks", not "base ranks"', zero === 'your ranks', zero)
+  check('2. Buffs: the group strip is there', (await countOf(page, '[data-testid="loadout-party"]')) === 1)
+  await reveal(page, '[data-testid="spell-suggest"]')
+  await shoot(app, page, 'merged-buffs')
+  await suggested(page, 'damage')
+  const figures = await settle(
+    () => page.$$eval('[data-testid="spell-suggest-figures"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [] as string[]),
+    (t) => t.length > 0,
+    { timeoutMs: 10_000 }
+  )
+  check('2. Combat: a gem shows its figures (dmg · dps · mana)', figures.some((t) => /\d+ dmg · \d+ dps · \d+ mana/.test(t)), figures.slice(0, 2).join(' | '))
+  check('2. Combat: no totals panel beside a cast set', (await countOf(page, '[data-testid="buff-stats"]')) === 0)
+  await reveal(page, '[data-testid="spell-suggest"]')
+  await shoot(app, page, 'merged-combat')
+}
+
 /** STEP 2: the Suggested set. Returns the Heals names for the spell table Fill will read. */
 export async function stepSuggested(app: ElectronApplication, page: Page): Promise<string[]> {
   const mounted = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
@@ -222,6 +253,7 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   await stepUndead(app, page)
   await stepShowRanks(page)
   await stepCompare(app, page)
+  await stepMerged(app, page)
   return heals
 }
 

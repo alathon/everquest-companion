@@ -7,8 +7,8 @@
 //
 // WHAT IS MISSING WITHOUT IT, checked against the Spells tab's own readers, not guessed:
 //   * the spell icons: a row's gem id is the client table's field 75 (`levelUnlocks.ts iconId`);
-//   * the Loadout tab's stacking checks: without the table they are only a same-stat guess
-//     (`SpellLoadoutView.tsx`, the `exact` / `flagged` tiers);
+//   * the suggested buff set's stacking checks: without the table they are only a same-stat guess
+//     (`spellSetBuffSide.ts` on Spells > Spell sets, the `exact` / `flagged` tiers);
 //   * the AE target counts: an AE spell assumes 4 targets (8 point-blank) without the client's number
 //     (`aoeSpells.ts`).
 // The wiki data (what a spell does, who gets it at what level) is shipped and is not affected.
@@ -27,7 +27,7 @@ export interface SpellTableReport {
 /** What the Spells tab goes without when there is no spell table. Plain and short. */
 export const SPELL_TABLE_LACKS: readonly string[] = [
   'spell icons',
-  'exact stacking checks on the Loadout tab (it can only guess from shared stats)',
+  'exact buff stacking checks on Spells > Spell sets (it can only guess from shared stats)',
   'AE target counts from your client (a default of 4, or 8 for point-blank, is used)'
 ]
 

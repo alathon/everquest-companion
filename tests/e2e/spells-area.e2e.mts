@@ -3,8 +3,9 @@
  * tabs"). This file was the area's absence spec while it sat behind the review gate; the gate is
  * gone, so it states the opposite claims, on one launch of a production-shaped build:
  *
- *   1. the Spells row is present, opens the area's tab bar with all three tabs, and the
- *      Spellbook view mounts, AND
+ *   1. the Spells row is present, opens the area's tab bar with all three tabs (Spellbook,
+ *      Upgrades, Spell sets; the Loadout tab folded into Spell sets on 2026-11-30 and is gone),
+ *      and the Spellbook view mounts, AND
  *   2. the GEAR area - built on the same `AreaTabs` component, through the same `MainColumn`
  *      branch - is present and works, AND
  *   3. `spells:stackViews`, the area's IPC door, answers safely: `{}` rather than a throw on a
@@ -31,6 +32,8 @@ const NAV_SPELLS = '[data-testid="nav-spells"]'
 const SPELL_AREA_TABS = '[data-testid="spell-area-tabs"]'
 const TAB_SPELLBOOK = '[data-testid="tab-spells"]'
 const TAB_UPGRADES = '[data-testid="tab-spellUpgrades"]'
+const TAB_SPELL_SETS = '[data-testid="tab-spellLines"]'
+/** Retired 2026-11-30 (owner: "loadout and spell set should be combined into 1"). */
 const TAB_LOADOUT = '[data-testid="tab-spellLoadout"]'
 const SPELLBOOK_VIEW = '[data-testid="spellbook-view"]'
 
@@ -48,10 +51,11 @@ async function stepPresent(page: Page): Promise<void> {
   for (const [what, sel] of [
     ['the Spellbook tab', TAB_SPELLBOOK],
     ['the Upgrades tab', TAB_UPGRADES],
-    ['the Loadout tab', TAB_LOADOUT]
+    ['the Spell sets tab', TAB_SPELL_SETS]
   ] as const) {
     check(`…and it draws ${what}`, (await countOf(page, sel)) === 1)
   }
+  check('…and no Loadout tab (folded into Spell sets)', (await countOf(page, TAB_LOADOUT)) === 0)
   const views = await settle(() => countOf(page, SPELLBOOK_VIEW), (n) => n === 1, { timeoutMs: 15_000 })
   check('the Spellbook view mounts', views === 1, `saw ${String(views)}`)
 }

@@ -4,8 +4,8 @@
 // hold. (Blocked by Harnessing of Spirit.)"), kept by main in `<userData>/buff-conflicts-seen.json`
 // (shared/buffConflictsSeen.ts says how). Asked once, and again whenever the engine counts a new
 // blocked line (the live `buffConflicts` pairs move), so a pair seen tonight splits the suggested
-// Buff set and the Loadout tab's set without a restart. Indexed against the catalog's lines here so
-// both surfaces ask the same question. Undefined while the map is empty or the ask failed: the
+// Buff and Pet sets, Fill and the overlay without a restart. Indexed against the catalog's lines here so
+// every surface asks the same question. Undefined while the map is empty or the ask failed: the
 // solver then reads no map.
 
 import { useEffect, useMemo, useState } from 'react'

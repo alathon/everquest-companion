@@ -1,4 +1,4 @@
-// spells/LoadoutParty.tsx — WHO YOU ARE GROUPED WITH, for the buff set.
+// spells/LoadoutParty.tsx — WHO YOU ARE GROUPED WITH, for the suggested buff set (Spells > Spell sets).
 //
 // The ask (Garrett, 2026-09-26): buff stacking that takes group members into account. The buff
 // set's pool is what you cast plus what a group-mate can put on you (`shared/spellParty.ts`), so
@@ -6,7 +6,7 @@
 //
 // TYPED IN, OR OFFERED. The log states a group-mate's classes only in a `/who` row, and where one
 // has been seen for somebody on the roster the strip offers them as a one-click chip. It never
-// adds anybody by itself: the group is the user's list. `useLoadoutPool` keeps it; this draws it.
+// adds anybody by itself: the group is the user's list. `useLoadoutGroup` keeps it; this draws it.
 //
 // A COLOUR PER CASTER (owner, 2026-09-26), so a row's caster reads at a glance. Clicking a chip
 // opens the swatches: the colour is the user's to change.
@@ -25,7 +25,7 @@ import {
 } from '@shared/spellParty'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { PARTY_PAINT, casterChipSx, paintOf } from './partyPaint'
-import type { LoadoutGroup } from './useLoadoutPool'
+import type { LoadoutGroup } from './useLoadoutGroup'
 
 /** Who the open swatch popover is for. */
 interface Picking {
@@ -203,7 +203,7 @@ export default function LoadoutParty({ group }: { group: LoadoutGroup }): JSX.El
         </Typography>
         {party.length === 0 ? (
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="loadout-party-empty">
-            Add who you are grouped with and the set is picked from their buffs as well as yours.
+            Add who you are grouped with and the suggested buffs are picked around what they put on you.
           </Typography>
         ) : (
           <MemberChips group={group} />

@@ -322,3 +322,9 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   (same name, then an older rung `compareSavedSet` finds, then a folded rank suffix), matched rows
   first and dimmed, older rungs marked "upgrade to", then what only one side holds; a summary line
   on top. Not yet seen on screen by the owner.
+- 2026-11-30: the Loadout tab folded into Spells > Spell sets on branch `spell-sets-merge` (owner:
+  "loadout and spell set should be combined into 1"). `suggestSpellSet` is the one set computation:
+  Pet chip (`SuggestPaneKind`, the tab's own; the overlay and Fill keep the three kinds), cast gem
+  figures, and on Buffs / Pet the totals, stacking line, group share and left-out list
+  (`shared/spellSetBuffSide.ts`, UI `SuggestedBuffSide.tsx`). Simulate upgrade moves figures and
+  totals only. Stored `spellLoadout` opens `spellLines` (`appViews.ts RETIRED_VIEWS`).

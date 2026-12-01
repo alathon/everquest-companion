@@ -30,8 +30,8 @@ const TIER_MARKS = Array.from({ length: SPELL_MAX_RANK + 1 }, (_, i) => ({ value
  * BASE IS A REAL ANSWER AND GETS WORDS OF ITS OWN (`SpellRankSlider`'s rule), so the label is drawn
  * at every stop rather than appearing once you move it.
  */
-export function tierLabel(tier: number): string {
-  return tier <= 0 ? 'base ranks' : `every spell at ${romanRank(tier)}`
+export function tierLabel(tier: number, base = 'base ranks'): string {
+  return tier <= 0 ? base : `every spell at ${romanRank(tier)}`
 }
 
 export interface SpellTierSliderProps {
@@ -41,6 +41,11 @@ export interface SpellTierSliderProps {
   note?: string
   /** `data-testid` for the slider itself, so each surface keeps its own handle. */
   testId?: string
+  /**
+   * The words at stop 0. Default "base ranks" (the Spellbook's); the suggested set says "your ranks",
+   * because its values are read at the ranks the log saw until the slider lifts them.
+   */
+  baseLabel?: string
   /** Drawn at the far right - the Spellbook's row count, the Loadout's gem count. */
   trailing?: JSX.Element
 }
@@ -50,6 +55,7 @@ export default function SpellTierSlider({
   onTier,
   note,
   testId = 'spell-tier-slider',
+  baseLabel,
   trailing
 }: SpellTierSliderProps): JSX.Element {
   return (
@@ -75,7 +81,7 @@ export default function SpellTierSlider({
         data-testid={`${testId}-label`}
         sx={{ color: tier > 0 ? 'primary.main' : 'text.secondary', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
       >
-        {tierLabel(tier)}
+        {tierLabel(tier, baseLabel)}
       </Typography>
       {note !== undefined && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid={`${testId}-note`}>
