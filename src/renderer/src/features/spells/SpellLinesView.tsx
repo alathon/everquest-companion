@@ -8,10 +8,12 @@
 // THE SUGGESTED SET COMES FIRST (owner, 2026-11-30: "sure spell sets", asked "Rename the tab 'Spell
 // sets', with the suggested set on top and the newest-version list below it?"): what the player
 // wants is "at level 23, what are the best buff spells I can use". So the first pane is the
-// suggested set per kind (`SuggestedSpellSet.tsx`), and below it, under its own heading, the
-// reference it picks from: every line's top rung, with the rung after it and when. The second pane
-// lists the sets the game has saved (`SavedSpellSets.tsx`). The view id stays `spellLines`: the
-// last view is persisted by id, and the overlay and tests name it.
+// suggested set per kind (`SuggestedSpellSet.tsx`). The second pane lists the sets the game has
+// saved (`SavedSpellSets.tsx`). The third, "Spell lines", is the reference the suggested set picks
+// from: every line's top rung, with the rung after it and when (under the suggested set until
+// 2026-12-01, when the owner found the one pane "way too much information"). The classes and level
+// are drawn on the two panes that read them and are one pick for both. The view id stays
+// `spellLines`: the last view is persisted by id, and the overlay and tests name it.
 //
 // THE LOADOUT TAB FOLDED IN (owner, 2026-11-30: "to me loadout and spell set should be combined into
 // 1 no?"). Its sets are the suggested set's (Pet, the group, the totals, figures, Simulate upgrade:
@@ -21,7 +23,8 @@
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 
 import { type JSX, useEffect, useMemo } from 'react'
-import { Alert, Box, Chip, Divider, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
+import { Alert, Box, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
+import type { ClassAbbr } from '@shared/classCombo'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { SpellTooltip } from '../../lib/SpellCard'
@@ -106,9 +109,12 @@ function LevelPicker({
   )
 }
 
-/** The first pane: the classes and level, the suggested set, then the newest rung of each line. */
-function LinesPane(): JSX.Element {
-  const data = useLevelUnlocks()
+/**
+ * The classes and level, on both panes that read them (Suggested set, Spell lines). Saved spell sets
+ * reads no level, so they are not drawn above the pane tabs. One value each for the window: the
+ * classes are the stored pin, the level is spellLinesPicks.ts, so both panes follow one pick.
+ */
+function usePanePicks(): { classes: readonly ClassAbbr[]; level: number; cap: number; header: JSX.Element } {
   const picked = useLoadoutClasses()
   const classes = picked.combo.resolved
   // The typed level, else the log's, else the cap, never above the cap: the rule Fill and the
@@ -119,6 +125,46 @@ function LinesPane(): JSX.Element {
   useEffect(() => {
     bumpLinesClasses()
   }, [classesKey])
+  const header = (
+    <>
+      <LoadoutClasses state={picked} />
+      <LevelPicker level={level} mine={mine} cap={cap} onLevel={setLinesTypedLevel} />
+    </>
+  )
+  return { classes, level, cap, header }
+}
+
+function NoClasses(): JSX.Element {
+  return (
+    <Alert severity="info" data-testid="spell-lines-no-classes">
+      Pick your classes above, or this fills in once the log has named your loadout.
+    </Alert>
+  )
+}
+
+/** The first pane: the classes and level, then the suggested set. */
+function LinesPane(): JSX.Element {
+  const { classes, header } = usePanePicks()
+  return (
+    <Stack data-testid="spell-lines-pane">
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+        The best spells to memorize for these classes at this level.
+      </Typography>
+      {header}
+      {classes.length === 0 ? <NoClasses /> : <SuggestedSpellSet classes={classes} />}
+    </Stack>
+  )
+}
+
+/**
+ * The third pane (owner, 2026-12-01: "this feels like way too much information on 1 tab ... should
+ * that be side/by/side or a different tab?"; a pane of its own, since 70-odd rows beside the
+ * suggested set would crush both): the newest rung of each line, the list the suggested set picks
+ * from, with the rung after it and when.
+ */
+function LineListPane(): JSX.Element {
+  const data = useLevelUnlocks()
+  const { classes, level, cap, header } = usePanePicks()
   const { linesOnly } = useSpellSetsView()
   const setLinesOnly = (next: boolean): void => setSpellSetsView({ linesOnly: next })
   const ref = useMemo(
@@ -126,21 +172,12 @@ function LinesPane(): JSX.Element {
     [data.spells, classes, level, cap, linesOnly]
   )
   return (
-    <Stack data-testid="spell-lines-pane">
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-        The best spells to memorize at a level, for the classes you play. The suggested set and the
-        list under it follow the classes and level picked here.
-      </Typography>
-      <LoadoutClasses state={picked} />
-      <LevelPicker level={level} mine={mine} cap={cap} onLevel={setLinesTypedLevel} />
+    <Stack data-testid="spell-lines-ref-pane">
+      {header}
       {classes.length === 0 ? (
-        <Alert severity="info" data-testid="spell-lines-no-classes">
-          Pick your classes above, or this fills in once the log has named your loadout.
-        </Alert>
+        <NoClasses />
       ) : (
         <>
-          <SuggestedSpellSet classes={classes} />
-          <Divider sx={{ my: 1.5 }} />
           <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
             <Typography variant="h6" data-testid="spell-lines-heading">
               Newest version of each spell line
@@ -150,10 +187,8 @@ function LinesPane(): JSX.Element {
             </Typography>
           </Stack>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-            The reference the suggested set picks from: the newest spell of each line you can
-            memorize at this level, by job. A spell one of your classes has replaced with a newer one
-            is left out, even if another of your classes would still use it. Each row says the next
-            spell in its line and the level you get it.
+            What the suggested set picks from: the newest spell of each line at this level, by job,
+            and the next one in its line.
           </Typography>
           <Chip
             label="Only spells in a line"
@@ -189,9 +224,10 @@ function LinesPane(): JSX.Element {
 }
 
 /**
- * Two panes: the suggested set with the reference under it, and the sets the game has saved. MUI
- * `Tabs` directly, as the Loadout tab did: these are one view's own state, not app views. The pane
- * ids and test ids keep their first names (`lines`, `sets`).
+ * Three panes: the suggested set, the sets the game has saved, and the newest rung of each line.
+ * MUI `Tabs` directly, as the Loadout tab did: these are one view's own state, not app views. The
+ * pane ids and test ids keep their first names (`lines`, `sets`); the open one is remembered
+ * (spellSetsViewPicks.ts).
  */
 export default function SpellLinesView(): JSX.Element {
   // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
@@ -212,8 +248,9 @@ export default function SpellLinesView(): JSX.Element {
       >
         <Tab value="lines" label="Suggested set" data-testid="spell-lines-pane-lines" />
         <Tab value="sets" label="Saved spell sets" data-testid="spell-lines-pane-sets" />
+        <Tab value="ref" label="Spell lines" data-testid="spell-lines-pane-ref" />
       </Tabs>
-      {pane === 'lines' ? <LinesPane /> : <SavedSpellSets />}
+      {pane === 'lines' ? <LinesPane /> : pane === 'sets' ? <SavedSpellSets /> : <LineListPane />}
     </Stack>
   )
 }

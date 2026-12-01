@@ -627,6 +627,9 @@ where one exists.
   (pane, kind, tier, compare key, Left out open, linesOnly, Saved pane file). A new pick on this tab
   goes there, not in `useState`. Typed level and Undead stay in `spellLinesPicks.ts` (in memory,
   the overlay reads them).
+- Spell sets panes (owner 2026-12-01): Suggested set (`lines`), Saved spell sets (`sets`), Spell
+  lines (`ref`, the reference list). `SpellLinesView.tsx usePanePicks` draws the classes and level on
+  `lines` and `ref` only. Keep the panes short: the owner finds long explainers "too much information".
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
 - Buff stacking without the client spell file: the shared-stat guess has measured exceptions in

@@ -346,11 +346,10 @@ function SuggestedList({
 }
 
 const BLURB: Record<SuggestPaneKind, string> = {
-  buff: 'The buffs worth the most that can all stand at once under the game\'s stacking rules, best first, with what they add up to beside them. Pet buffs are under Pet.',
-  pet: 'The buffs that land on your pet, solved apart from yours: they sit in the pet\'s slots, contest only each other, and are not in your totals.',
-  heal: "The Leveling tab's ranking, spent one table at a time: the best direct heal and the best heal over time before any second pick.",
-  damage:
-    "Everything a fight needs, since sets cannot be switched in combat: the best nuke, damage over time and area spell, then a slow, malo, cripple, dispel, cure, haste, regen, heal and pet where your classes have them, then more damage."
+  buff: 'The best buffs that stack together, with their totals. Pet buffs are under Pet.',
+  pet: 'Buffs for your pet, solved apart from yours and not in your totals.',
+  heal: 'The best direct heal and heal over time first, then the next best.',
+  damage: 'Everything a fight needs (no set switch in combat): damage first, then slow, malo, cripple, dispel, cure, haste, regen, heal, pet.'
 }
 
 /** The chips and, once one is picked, its list and the compare. */
@@ -405,9 +404,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
       {set !== null && (
         <>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
-            {BLURB[set.kind]} Only spells the list below shows are picked, so nothing one of your classes
-            has outgrown. Where the log saw an older rung at a rank that beats the newer one, the gem
-            says to upgrade it. Memorize them in game by hand; the app changes nothing there.
+            {`${BLURB[set.kind]} Newest spells only; memorize them in game by hand.`}
           </Typography>
           <SetControls kind={set.kind} tier={tier} onTier={setTier} group={group} />
           <WithTotals set={set} tier={tier} grouped={(set.buffs?.group.length ?? 0) > 0}>

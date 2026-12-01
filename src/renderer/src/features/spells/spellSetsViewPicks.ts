@@ -19,8 +19,8 @@ import { readKey, writeKey } from './spellSetParty'
 
 export const SPELL_SETS_VIEW_KEY = 'eq.spells.setsView'
 
-/** The tab's panes; ids keep their first names (`lines` is the Suggested set). */
-export const SPELL_SETS_PANES = ['lines', 'sets'] as const
+/** The tab's panes; ids keep their first names (`lines` is the Suggested set, `ref` Spell lines). */
+export const SPELL_SETS_PANES = ['lines', 'sets', 'ref'] as const
 export type SpellSetsPane = (typeof SPELL_SETS_PANES)[number]
 
 const KINDS = ['buff', 'heal', 'damage', 'pet'] as const satisfies readonly SuggestPaneKind[]

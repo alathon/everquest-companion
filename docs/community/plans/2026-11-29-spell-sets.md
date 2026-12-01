@@ -391,3 +391,10 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   i'm losing my selections on the Suggested set"): `spellSetsViewPicks.ts` holds the open pane, the
   kind, Simulate upgrade, the compared set, Left out open, Only spells in a line and the Saved pane's
   file in localStorage, so a pane or tab switch and a restart keep them. Not yet seen on screen.
+- 2026-12-01: "Newest version of each spell line" moved to its own third pane, "Spell lines", on
+  branch `spell-sets-owner-1201` (owner: "way too much information on 1 tab ... side/by/side or a
+  different tab?"; a pane, since side by side would crush both). Classes and level drawn on the
+  Suggested set and Spell lines panes (one value each, shared); not above the pane tabs, since
+  Saved spell sets reads no level. Suggested set explainers cut to one line each. Not yet seen on
+  screen. The Saved spell sets pane's look and the editor workflow wait on the owner's pick of the
+  clickable mockups (2026-12-01).
