@@ -49,17 +49,21 @@ export function stacksAsSeen(a: StackSeenSpell, b: StackSeenSpell): boolean {
 
 // ── AND A PAIR THE GAME'S FILE CALLS STACKING THAT THE GAME REFUSES (owner, 2026-11-30) ─────────
 //
-// "harnessing of spirit doesn't stack with Str, Dex, Sta, that's why i don't use it." The client
-// file's exact engine agrees for Harnessing of Spirit x Strength and x Dexterity, but calls
-// Harnessing x Stamina and every pairing of the newer Infusion of Spirit with Strength, Dexterity
-// and Stamina a stack, so the suggested Buff set put Infusion beside all three. Drywrought's log:
-// "Your Strength spell did not take hold. (Blocked by Harnessing of Spirit.)" 12 times, on himself
-// and on Malkil, Kibann and Labarer. So the Spirit combination line (Harnessing / Infusion of Spirit)
-// conflicts with the Strength, Dexterity and Stamina lines in BOTH tiers: this is read before the
-// exact engine, because here the owner's play overrides the file.
+// The owner: "harnessing of spirit doesn't stack with Str, Dex, Sta, that's why i don't use it",
+// then cast the whole set over Harnessing of Spirit IV to measure it (log, 2026-11-30 19:45-19:46):
+//
+//   BLOCKED by Harnessing of Spirit:  Infusion of Spirit, Talisman of Altuna, Dexterity, Strength
+//   LANDED beside it:                 Stamina ("You feel robust."), Agility, Guardian, Spirit of
+//                                     Bih`Li, Resist Cold / Fire / Poison / Magic (Rage was up first)
+//
+// For Harnessing the client file's exact engine says exactly this (it blocks Strength, Dexterity and
+// Talisman of Altuna, and stacks with Stamina). For the newer rung, Infusion of Spirit, the file says
+// it stacks with all of them, which is how the suggested Buff set put Infusion beside Strength and
+// Dexterity. Infusion is the same line, so it takes Harnessing's measured blocks in BOTH tiers, read
+// before the engine. Stamina is not one of them: the owner's own test landed it.
 
 const SPIRIT_COMBO = 'Spirit combination line'
-const SPIRIT_BLOCKS = /^(Strength|Dexterity|Stamina) line/
+const SPIRIT_BLOCKS = /^(Strength line|Dexterity line|Talisman line)/
 
 function blocksOneWay(a: StackSeenSpell, b: StackSeenSpell): boolean {
   return (a.line ?? '').startsWith(SPIRIT_COMBO) && SPIRIT_BLOCKS.test(b.line ?? '')
