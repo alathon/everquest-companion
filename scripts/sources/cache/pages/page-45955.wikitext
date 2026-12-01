@@ -1,6 +1,6 @@
 {{Classic Era}}
  Those who play with da Basher always get bashed good!!
-[[File:npc_basher_nanrum.png|right]]{{Factionpage|
+{{Factionpage|
 
 | description = Da Bashers strong.  Bashers come from [[Grobb]], find Ranjor, he make weak troll be strong Basher Warrior.  Da Bashers hate [[Broken Skull Clan]], Broken Skull clan not strong like Da Bashers.
 

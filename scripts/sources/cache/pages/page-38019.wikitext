@@ -32,6 +32,7 @@
 * [[Iskopa]] <span class='fmz'>(Grobb - Merchant)</span>
 * [[Jarlok]] <span class='fmz'>(Grobb - Merchant)</span>
 * [[Kagbkek]] <span class='fmz'>(Grobb - Merchant)</span>
+* [[Nerbilik]] <span class='fmz'>(Ocean of Tears - Quest NPC)</span>
 * [[Okun]] <span class='fmz'>(Grobb - Merchant)</span>
 * [[Ootok]] <span class='fmz'>(Grobb - Merchant)</span>
 * [[Raztara]] <span class='fmz'>(Grobb - Merchant)</span>
