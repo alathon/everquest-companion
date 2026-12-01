@@ -1,10 +1,10 @@
 /**
- * SPELL SETS ON SCREEN (fork #13): Spells > Lines, the Suggested set, Saved spell sets with the
+ * SPELL SETS ON SCREEN (fork #13): Spells > Spell sets, the Suggested set, Saved spell sets with the
  * app's copies, the spell set editor's "Send to game file" (beta), "Restore this copy", and the
  * Spell set (beta) overlay — one launch against a staged install that holds a character file with
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
- *   1. Spells > Lines mounts with its two panes.
+ *   1. Spells > Spell sets mounts with its two panes, the suggested set above the reference.
  *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
  *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting.
  *   3. Saved spell sets: the file's sets listed with names; the Save Set line; Back up sets, then
@@ -32,7 +32,7 @@ import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
 import { shots, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
-/** The Loadout pin the Lines tab reads (LoadoutClasses.tsx, the single pin it falls back to). */
+/** The Loadout pin the Spell sets tab reads (LoadoutClasses.tsx, the single pin it falls back to). */
 const CLASS_PIN_KEY = 'eq.spells.loadout.classes'
 
 async function main(): Promise<void> {

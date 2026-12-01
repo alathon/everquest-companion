@@ -164,7 +164,7 @@ export const VIEW_LABELS: Record<View, string> = {
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
   spellLoadout: 'Loadout',
-  spellLines: 'Lines'
+  spellLines: 'Spell sets'
 }
 
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */

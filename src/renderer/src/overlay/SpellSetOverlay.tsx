@@ -1,5 +1,5 @@
 // SpellSetOverlay - the Spell set overlay, BETA (owner, 2026-11-29, fork #13: "make this weird
-// overlay spell thing for that guy as in beta also"): the Spells > Lines tab's suggested set over
+// overlay spell thing for that guy as in beta also"): the Spells > Spell sets tab's suggested set over
 // the game, so a full-screen player can memorize it from his spellbook without alt-tabbing. Each
 // gem is its number, icon, name and level, and the rank the log saw it at ("Frost Shock (rank IV)";
 // owner, 2026-11-30, hidden by the footer's Rank toggle, one setting with the Lines tab's checkbox:
@@ -178,8 +178,8 @@ function SpellSetFooter({
 
 /** Why the list is empty: no sets yet, no classes, or nothing for this kind. */
 function emptyText(payload: SpellSetOverlayPayload, label: string): string {
-  if (!payload.loaded) return 'Waiting for the spell list. Open Spells > Lines once if this stays.'
-  if (payload.classes === '') return 'Pick your classes on Spells > Lines, or this fills in once the log has named your loadout.'
+  if (!payload.loaded) return 'Waiting for the spell list. Open Spells > Spell sets once if this stays.'
+  if (payload.classes === '') return 'Pick your classes on Spells > Spell sets, or this fills in once the log has named your loadout.'
   return `No ${label.toLowerCase()} spell for these classes at this level that the app can rank.`
 }
 
@@ -215,7 +215,7 @@ export default function SpellSetOverlay(): JSX.Element {
         title={`Spell set: ${label}`}
         titleColor={ACCENT}
         tail={who === '' ? undefined : who}
-        tailTitle="The classes and level of the Spells > Lines tab, and its Undead box when ticked. Memorize these in game by hand; the app changes nothing there."
+        tailTitle="The classes and level of the Spells > Spell sets tab, and its Undead box when ticked. Memorize these in game by hand; the app changes nothing there."
         iconAccentBg={ACCENT_BG}
         select={{ rows: kindRows(payload), value: kind, onChange: (v) => pick(parseSpellSetOverlayKind(v)), accent: ACCENT }}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}

@@ -300,3 +300,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   seen on screen: the spell set editor on Saved spell sets (rename, delete, new, copy in, fill from
   Suggested, gems), Send to game file with the macro editor's guards and a forced copy first, and
   Restore this copy. Never run against a real game folder; in-game tests (a) to (d) owed.
+- 2026-11-30: the Lines tab renamed Spells > Spell sets on branch `spell-sets-tab` (owner: "sure
+  spell sets"): the first pane is "Suggested set", the suggested set on top and the newest rung of
+  each line below it under "Newest version of each spell line"; Saved spell sets is the second
+  pane. View id `spellLines` and the test ids kept. "The Lines tab" in older notes here is this tab.

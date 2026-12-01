@@ -69,7 +69,7 @@ export const OVERLAY_MENU_ROWS: readonly (readonly [OverlayKind, string])[] = [
   // The Wiki Gaps overlay (owner, 2026-10-20).
   ['gaps', 'The top 10 of the Wiki Gaps tab you have showing'],
   // The Spell set overlay (owner, 2026-11-29, fork #13): beta, in its label.
-  ['spellSet', 'The Spells > Lines suggested set, to memorize from in game']
+  ['spellSet', 'The Spells > Spell sets suggested set, to memorize from in game']
 ]
 
 const GROUPS = groupByCategory(OVERLAY_MENU_ROWS, ([kind]) => kind)

@@ -293,7 +293,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
       {set !== null && (
         <>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
-            {BLURB[set.kind]} Only spells this list shows are picked, so nothing one of your classes
+            {BLURB[set.kind]} Only spells the list below shows are picked, so nothing one of your classes
             has outgrown. Where the log saw an older rung at a rank that beats the newer one, the gem
             says to upgrade it. Memorize them in game by hand; the app changes nothing there.
           </Typography>

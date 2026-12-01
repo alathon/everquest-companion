@@ -1,19 +1,23 @@
-// spells/SpellLinesView.tsx - THE NEWEST SPELL OF EVERY LINE AT YOUR LEVEL (fork #13).
+// spells/SpellLinesView.tsx - THE SPELL SETS TAB (fork #13; view id `spellLines`, once "Lines").
 //
 // A player's ask (2026-11-29): after a reincarnation, finding the most recent buffs and damage
 // spells takes too long; "just a reference with the spell lines showing the most recent spells you
-// can memorize". This tab is that reference, read only: pick the classes (the Loadout tab's own
-// picker and pin, so the two tabs agree on what you play) and a level (your level from the log by
-// default), and every line shows its top rung, with the rung after it and when.
+// can memorize". Pick the classes (the Loadout tab's own picker and pin, so the two tabs agree on
+// what you play) and a level (your level from the log by default).
 //
-// A second pane lists the sets the game has saved (`SavedSpellSets.tsx`, read only).
-// Above the list, a suggested set per kind to memorize by hand (`SuggestedSpellSet.tsx`, P1).
+// THE SUGGESTED SET COMES FIRST (owner, 2026-11-30: "sure spell sets", asked "Rename the tab 'Spell
+// sets', with the suggested set on top and the newest-version list below it?"): what the player
+// wants is "at level 23, what are the best buff spells I can use". So the first pane is the
+// suggested set per kind (`SuggestedSpellSet.tsx`), and below it, under its own heading, the
+// reference it picks from: every line's top rung, with the rung after it and when. The second pane
+// lists the sets the game has saved (`SavedSpellSets.tsx`). The view id stays `spellLines`: the
+// last view is persisted by id, and the overlay and tests name it.
 //
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
 // node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
+import { Alert, Box, Chip, Divider, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { levelCapNow } from '@shared/eraScope'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
@@ -99,7 +103,7 @@ function LevelPicker({
   )
 }
 
-/** The newest-in-each-line pane. */
+/** The first pane: the classes and level, the suggested set, then the newest rung of each line. */
 function LinesPane(): JSX.Element {
   const data = useLevelUnlocks()
   const picked = useLoadoutClasses()
@@ -123,60 +127,71 @@ function LinesPane(): JSX.Element {
   )
   return (
     <Stack data-testid="spell-lines-pane">
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-        <Typography variant="h6">Newest in each line</Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {String(ref.count)} spells at level {String(level)}
-        </Typography>
-      </Stack>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-        The newest spell of each line you can memorize at this level, by job. A spell one of your
-        classes has replaced with a newer one is left out, even if another of your classes would
-        still use it. Each row says the next spell in its line and the level you get it.
+        The best spells to memorize at a level, for the classes you play. The suggested set and the
+        list under it follow the classes and level picked here.
       </Typography>
       <LoadoutClasses state={picked} />
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-        <LevelPicker level={level} mine={mine} cap={cap} onLevel={setTyped} />
-        <Chip
-          label="Only spells in a line"
-          data-testid="spell-lines-only-lines"
-          color={linesOnly ? 'primary' : 'default'}
-          variant={linesOnly ? 'filled' : 'outlined'}
-          onClick={() => setLinesOnly(!linesOnly)}
-          title="Hide spells that are not part of any spell line the app knows (one-off spells)."
-          sx={{ mt: 0.5 }}
-        />
-      </Stack>
-      {classes.length > 0 && <SuggestedSpellSet data={data} classes={classes} level={level} cap={cap} />}
+      <LevelPicker level={level} mine={mine} cap={cap} onLevel={setTyped} />
       {classes.length === 0 ? (
         <Alert severity="info" data-testid="spell-lines-no-classes">
           Pick your classes above, or this fills in once the log has named your loadout.
         </Alert>
-      ) : ref.count === 0 ? (
-        <Alert severity="info" data-testid="spell-lines-empty">
-          No spell for these classes at this level yet.
-        </Alert>
       ) : (
-        ref.groups.map((g) => (
-          <Box key={g.role} sx={{ mb: 1 }}>
-            <Typography variant="overline" sx={{ color: 'text.secondary' }} data-testid="spell-lines-group">
-              {g.label} ({String(g.picks.length)})
+        <>
+          <SuggestedSpellSet data={data} classes={classes} level={level} cap={cap} />
+          <Divider sx={{ my: 1.5 }} />
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+            <Typography variant="h6" data-testid="spell-lines-heading">
+              Newest version of each spell line
             </Typography>
-            <Stack>
-              {g.picks.map((p) => (
-                <LineRow key={p.name} p={p} casters={ref.casters} />
-              ))}
-            </Stack>
-          </Box>
-        ))
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              {String(ref.count)} spells at level {String(level)}
+            </Typography>
+          </Stack>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+            The reference the suggested set picks from: the newest spell of each line you can
+            memorize at this level, by job. A spell one of your classes has replaced with a newer one
+            is left out, even if another of your classes would still use it. Each row says the next
+            spell in its line and the level you get it.
+          </Typography>
+          <Chip
+            label="Only spells in a line"
+            data-testid="spell-lines-only-lines"
+            color={linesOnly ? 'primary' : 'default'}
+            variant={linesOnly ? 'filled' : 'outlined'}
+            onClick={() => setLinesOnly(!linesOnly)}
+            title="Hide spells that are not part of any spell line the app knows (one-off spells)."
+            sx={{ alignSelf: 'flex-start', mb: 1 }}
+          />
+          {ref.count === 0 ? (
+            <Alert severity="info" data-testid="spell-lines-empty">
+              No spell for these classes at this level yet.
+            </Alert>
+          ) : (
+            ref.groups.map((g) => (
+              <Box key={g.role} sx={{ mb: 1 }}>
+                <Typography variant="overline" sx={{ color: 'text.secondary' }} data-testid="spell-lines-group">
+                  {g.label} ({String(g.picks.length)})
+                </Typography>
+                <Stack>
+                  {g.picks.map((p) => (
+                    <LineRow key={p.name} p={p} casters={ref.casters} />
+                  ))}
+                </Stack>
+              </Box>
+            ))
+          )}
+        </>
       )}
     </Stack>
   )
 }
 
 /**
- * Two panes: the reference, and the sets the game has saved (read only). MUI `Tabs` directly, as
- * the Loadout tab does: these are one view's own state, not app views.
+ * Two panes: the suggested set with the reference under it, and the sets the game has saved. MUI
+ * `Tabs` directly, as the Loadout tab does: these are one view's own state, not app views. The pane
+ * ids and test ids keep their first names (`lines`, `sets`).
  */
 export default function SpellLinesView(): JSX.Element {
   const [pane, setPane] = useState<'lines' | 'sets'>('lines')
@@ -194,7 +209,7 @@ export default function SpellLinesView(): JSX.Element {
           '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' }
         }}
       >
-        <Tab value="lines" label="Newest in each line" data-testid="spell-lines-pane-lines" />
+        <Tab value="lines" label="Suggested set" data-testid="spell-lines-pane-lines" />
         <Tab value="sets" label="Saved spell sets" data-testid="spell-lines-pane-sets" />
       </Tabs>
       {pane === 'lines' ? <LinesPane /> : <SavedSpellSets />}
