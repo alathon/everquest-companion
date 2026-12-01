@@ -22,18 +22,16 @@
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Chip, Divider, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
-import type { CharacterSnap } from '@shared/characterTypes'
-import { levelCapNow } from '@shared/eraScope'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
-import { useModule } from '../../lib/useModule'
 import { SpellTooltip } from '../../lib/SpellCard'
 import LoadoutClasses, { useLoadoutClasses } from './LoadoutClasses'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import SavedSpellSets from './SavedSpellSets'
 import SuggestedSpellSet from './SuggestedSpellSet'
-import { bumpLinesClasses, setLinesTypedLevel, useLinesPicks } from './spellLinesPicks'
+import { bumpLinesClasses, setLinesTypedLevel } from './spellLinesPicks'
+import { useSpellSetLevel } from './useSpellSetSuggestInputs'
 
 /** One line's top rung: icon, name, level, who casts it, the line, and the next stop. */
 function LineRow({ p, casters }: { p: LineRefPick; casters: number }): JSX.Element {
@@ -112,18 +110,14 @@ function LinesPane(): JSX.Element {
   const data = useLevelUnlocks()
   const picked = useLoadoutClasses()
   const classes = picked.combo.resolved
-  const who = useModule<CharacterSnap>('character')
-  const cap = levelCapNow()
-  // The log's level when it has named one, else the cap - the Loadout tab's fallback before it.
-  const mine = Math.min(who?.level?.level ?? cap, cap)
-  // The typed level is shared with the Spell set overlay's feed (spellLinesPicks.ts), and so is a class change.
-  const { typed } = useLinesPicks()
-  const setTyped = setLinesTypedLevel
+  // The typed level, else the log's, else the cap, never above the cap: the rule Fill and the
+  // Spell set overlay's feed read too (spellSetLevel.ts). The typed level and a class change are
+  // shared with them (spellLinesPicks.ts).
+  const { level, mine, cap } = useSpellSetLevel()
   const classesKey = classes.join('/')
   useEffect(() => {
     bumpLinesClasses()
   }, [classesKey])
-  const level = typed ?? mine
   const [linesOnly, setLinesOnly] = useState(false)
   const ref = useMemo(
     () => spellLineReference(data.spells, classes, level, { cap, linesOnly }),
@@ -136,14 +130,14 @@ function LinesPane(): JSX.Element {
         list under it follow the classes and level picked here.
       </Typography>
       <LoadoutClasses state={picked} />
-      <LevelPicker level={level} mine={mine} cap={cap} onLevel={setTyped} />
+      <LevelPicker level={level} mine={mine} cap={cap} onLevel={setLinesTypedLevel} />
       {classes.length === 0 ? (
         <Alert severity="info" data-testid="spell-lines-no-classes">
           Pick your classes above, or this fills in once the log has named your loadout.
         </Alert>
       ) : (
         <>
-          <SuggestedSpellSet data={data} classes={classes} level={level} cap={cap} />
+          <SuggestedSpellSet classes={classes} />
           <Divider sx={{ my: 1.5 }} />
           <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
             <Typography variant="h6" data-testid="spell-lines-heading">

@@ -1,45 +1,28 @@
 // spells/SpellSetFill.tsx - "FILL FROM SUGGESTED SET" IN THE SPELL SET EDITOR (fork #13, P2, beta).
 //
 // The Spell sets tab's suggested set (Buffs, Heals or Combat, for the tab's classes and level: the same
-// `suggestSpellSet` call as SuggestedSpellSet.tsx and the overlay's feed) put into a new set or over
+// `suggestSpellSet` call, with the same inputs from useSpellSetSuggestInputs.ts, as
+// SuggestedSpellSet.tsx and the overlay's feed) put into a new set or over
 // an existing one's gems. The suggestion names spells; their ids come from the player's own
 // spells_us.txt (`exact` in the macro editor's lookup). Mounted only while open: the ranking runs then.
 // A new set is named from the classes and the kind (`SH:Buff`, spellSetsEdit.ts suggestedSetName).
 
 import { type JSX, useMemo, useState } from 'react'
 import { Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
-import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
-import { levelCapNow } from '@shared/eraScope'
 import { addSet, fillSet, suggestedIds, suggestedSetName } from '@shared/spellSetsEdit'
-import { SUGGEST_KINDS, knownSpells, suggestSpellSet, suggestStackNames, type SuggestKind } from '@shared/spellSetSuggest'
-import { useModule } from '../../lib/useModule'
-import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
-import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
-import { useSpellSets } from '../leveling/useSpellSets'
-import { useLoadoutViews } from './useLoadoutViews'
-import { useSeenConflicts } from './useSeenConflicts'
-import { useLinesPicks } from './spellLinesPicks'
+import { SUGGEST_KINDS, suggestSpellSet, type SuggestKind } from '@shared/spellSetSuggest'
+import { useSpellSetSuggestInputs } from './useSpellSetSuggestInputs'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
 const NEW = '__new__'
 
-/** The suggested set of one kind for the Lines tab's classes and level; null until a kind is picked. */
+/** The suggested set of one kind for the tab's classes and level, from the tab's own inputs; null until a kind is picked. */
 function useSuggested(kind: SuggestKind | null, abbrs: readonly ClassAbbr[]) {
-  const data = useLevelUnlocks()
-  const who = useModule<CharacterSnap>('character')
-  const cap = levelCapNow()
-  const { typed, undead } = useLinesPicks()
-  const level = typed ?? Math.min(who?.level?.level ?? cap, cap)
-  const logSets = useSpellSets()
-  const ranks = useObservedSpellRanks()
-  const known = useMemo(() => knownSpells({ log: logSets, ranks, files: null, me: who?.character?.name }), [logSets, ranks, who])
-  const names = useMemo(() => (kind === 'buff' ? suggestStackNames(data.spells, abbrs, level) : []), [kind, data.spells, abbrs, level])
-  const views = useLoadoutViews(names)
-  const seen = useSeenConflicts(data.spells)
+  const { data, level, query } = useSpellSetSuggestInputs(abbrs, kind === 'buff')
   const set = useMemo(
-    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { kind, views, cap, known, ranks, undead, seen })),
-    [data, abbrs, level, kind, views, cap, known, ranks, undead, seen]
+    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { ...query, kind })),
+    [data, abbrs, level, kind, query]
   )
   return { set, level }
 }

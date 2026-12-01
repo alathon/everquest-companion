@@ -22,24 +22,23 @@
 // stacking line, the group's share and the left-out list; Buffs has the group strip; every kind has
 // Simulate upgrade (figures and totals only). Those pieces are in SuggestedBuffSide.tsx.
 //
+// ITS INPUTS ARE FILL'S AND THE OVERLAY'S (useSpellSetSuggestInputs.ts), so the three suggest the same set.
+//
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `pairSavedWithSuggested` and
 // `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
 
-import { type JSX, useEffect, useMemo, useState } from 'react'
+import { type JSX, useMemo, useState } from 'react'
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material'
-import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
 import {
   gemFiguresText,
-  knownSpells,
   pairSavedWithSuggested,
   pairingSummary,
   savedSetChoices,
   suggestSpellSet,
   suggestPaneKinds,
-  suggestStackNames,
   suggestedSetText,
   upgradeHintText,
   type OlderGem,
@@ -48,20 +47,17 @@ import {
   type SuggestedGem,
   type SuggestedSet
 } from '@shared/spellSetSuggest'
-import { useModule } from '../../lib/useModule'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
-import { useLoadoutViews } from './useLoadoutViews'
-import { useSeenConflicts } from './useSeenConflicts'
-import { useSpellSets } from '../leveling/useSpellSets'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
-import { setLinesUndead, useLinesPicks } from './spellLinesPicks'
+import { setLinesUndead } from './spellLinesPicks'
 import { useSpellSetShowRanks } from './useSpellSetShowRanks'
 import { hasPetBuffs } from '@shared/spellSetBuffSide'
 import { BuffSideDetails, SetControls, WithTotals } from './SuggestedBuffSide'
 import { useLoadoutGroup } from './useLoadoutGroup'
 import { casterChipSx, paintOf } from './partyPaint'
+import { useSpellSetSuggestInputs } from './useSpellSetSuggestInputs'
 
 interface SuggestProps {
   data: LevelUnlockData
@@ -354,61 +350,21 @@ const BLURB: Record<SuggestPaneKind, string> = {
     "Everything a fight needs, since sets cannot be switched in combat: the best nuke, damage over time and area spell, then a slow, malo, cripple, dispel, cure, haste, regen, heal and pet where your classes have them, then more damage."
 }
 
-/** The game folder's saved sets, read once when the section opens (read only). */
-function useSavedSetFiles(): SpellSetFiles | null {
-  const [reply, setReply] = useState<SpellSetFiles | null>(null)
-  useEffect(() => {
-    let live = true
-    void window.eq.spellSetFiles().then((r) => {
-      if (live) setReply(r)
-    })
-    return () => {
-      live = false
-    }
-  }, [])
-  return reply
-}
-
 /** The chips and, once one is picked, its list and the compare. */
-export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
-  const { data, classes, level, cap } = props
+export default function SuggestedSpellSet({ classes }: { classes: readonly ClassAbbr[] }): JSX.Element {
   const [picked, setKind] = useState<SuggestPaneKind | null>(null)
   // Simulate upgrade (the Loadout tab's slider): figures and totals only, local to this pane.
   const [tier, setTier] = useState(0)
   const group = useLoadoutGroup()
   const paint = (caster: string): string => paintOf(group.colorOf(caster))
+  // The same inputs Fill and the overlay's feed use (useSpellSetSuggestInputs.ts): level, cap, the
+  // known spells, the stacking rows, the seen pairs, the Undead box and the group.
+  const { data, level, cap, query, files, me } = useSpellSetSuggestInputs(classes, picked === 'buff' || picked === 'pet')
   const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
   const kind = picked === 'pet' && !hasPet ? null : picked
-  const reply = useSavedSetFiles()
-  const me = useModule<CharacterSnap>('character')?.character?.name
-  const logSets = useSpellSets()
-  const ranks = useObservedSpellRanks()
-  // What the log and your own saved sets show you have: a gem with no such evidence is flagged.
-  const known = useMemo(
-    () =>
-      knownSpells({
-        log: logSets,
-        ranks,
-        files: reply,
-        me
-      }),
-    [logSets, ranks, reply, me]
-  )
-  const party = kind === 'buff' ? group.party : undefined
-  const names = useMemo(
-    () => (kind === 'buff' || kind === 'pet' ? suggestStackNames(data.spells, classes, level, party) : []),
-    [kind, data.spells, classes, level, party]
-  )
-  const views = useLoadoutViews(names)
-  const seen = useSeenConflicts(data.spells)
-  // The Undead box, shared with the Spell set overlay's feed (spellLinesPicks.ts); off by default.
-  const { undead } = useLinesPicks()
   const set = useMemo(
-    () =>
-      kind === null
-        ? null
-        : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead, seen, party, simulate: tier }),
-    [data, classes, level, kind, views, cap, known, ranks, undead, seen, party, tier]
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { ...query, kind, simulate: tier })),
+    [data, classes, level, kind, query, tier]
   )
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
@@ -434,7 +390,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
           control={
             <Checkbox
               size="small"
-              checked={undead}
+              checked={query.undead === true}
               onChange={(e) => setLinesUndead(e.target.checked)}
             />
           }
@@ -452,7 +408,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
           <WithTotals set={set} tier={tier} grouped={(set.buffs?.group.length ?? 0) > 0}>
             <SuggestedList set={set} classes={classes} level={level} paint={paint} />
           </WithTotals>
-          <CompareSaved {...props} reply={reply} me={me} set={set} />
+          <CompareSaved data={data} classes={classes} level={level} cap={cap} reply={files} me={me} set={set} />
         </>
       )}
     </Box>

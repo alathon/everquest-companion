@@ -10,21 +10,23 @@
 // the group is not): two localStorage keys (the list, and your own colour), read once, validated by
 // the shared readers on the way back in. The keys keep their first names so a stored group survives.
 //
+// THE GROUP ITSELF IS ONE VALUE FOR THE WINDOW (spellSetParty.ts), since Fill and the Spell set
+// overlay's feed solve the Buffs set with it too.
+//
 // EVERYTHING THAT GROUPS, ORDERS OR OFFERS IS THE SHARED MODULE'S (ruling 4). This file holds state.
 
 import { useCallback, useMemo, useState } from 'react'
 import {
   partyColors,
   partySuggestions,
-  readParty,
   readSelfColor,
   type PartyMember,
   type PartySuggestion,
   type RosterClasses
 } from '@shared/spellParty'
 import { useModule } from '../../lib/useModule'
+import { readKey, setLoadoutParty, useLoadoutParty, writeKey } from './spellSetParty'
 
-const PARTY_KEY = 'eq.spells.party'
 const SELF_COLOR_KEY = 'eq.spells.party.self'
 
 /** The group, as the strip draws and edits it. */
@@ -38,30 +40,9 @@ export interface LoadoutGroup {
   suggestions: PartySuggestion[]
 }
 
-/** localStorage can throw (a private window, blocked site data): then the group is not kept. */
-function readKey(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeKey(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Not kept past this window; the group still applies while it is open.
-  }
-}
-
 export function useLoadoutGroup(): LoadoutGroup {
-  const [party, setStored] = useState(() => readParty(readKey(PARTY_KEY)))
+  const party = useLoadoutParty()
   const [selfColor, setSelf] = useState(() => readSelfColor(readKey(SELF_COLOR_KEY)))
-  const setParty = useCallback((next: PartyMember[]) => {
-    writeKey(PARTY_KEY, JSON.stringify(next))
-    setStored(next)
-  }, [])
   const setSelfColor = useCallback((slot: number) => {
     writeKey(SELF_COLOR_KEY, String(slot))
     setSelf(readSelfColor(String(slot)))
@@ -72,5 +53,5 @@ export function useLoadoutGroup(): LoadoutGroup {
   // them. Absent on an engine that does not read other players' rows: then nothing is offered.
   const roster = useModule<{ members?: RosterClasses[] }>('roster')
   const suggestions = useMemo(() => partySuggestions(roster?.members ?? [], party), [roster, party])
-  return { party, setParty, setSelfColor, colorOf, suggestions }
+  return { party, setParty: setLoadoutParty, setSelfColor, colorOf, suggestions }
 }

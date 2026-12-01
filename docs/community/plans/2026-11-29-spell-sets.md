@@ -328,3 +328,10 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   figures, and on Buffs / Pet the totals, stacking line, group share and left-out list
   (`shared/spellSetBuffSide.ts`, UI `SuggestedBuffSide.tsx`). Simulate upgrade moves figures and
   totals only. Stored `spellLoadout` opens `spellLines` (`appViews.ts RETIRED_VIEWS`).
+- 2026-11-30: one set of inputs for the tab, Fill and the overlay on branch `dedupe-hooks` (owner:
+  "finish the spell duplicates cleanup"). `useSpellSetSuggestInputs` (data, level, cap, ranks,
+  known spells from the log and the saved-set files, stacking rows, seen pairs, Undead, group) and
+  `useSpellSetLevel` (`spellSetLevel.ts`: typed, else the log's, else the cap; always within 1..cap)
+  in `features/spells/`. What moved for players: Fill marks "not seen" from your saved sets too;
+  Fill and the overlay solve Buffs with the tab's group (`spellSetParty.ts`, one value per window);
+  a typed level left above a lowered cap reads as the cap on the tab and Fill, as on the overlay.
