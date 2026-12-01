@@ -398,3 +398,9 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   Saved spell sets reads no level. Suggested set explainers cut to one line each. Not yet seen on
   screen. The Saved spell sets pane's look and the editor workflow wait on the owner's pick of the
   clickable mockups (2026-12-01).
+- 2026-12-01: the Buff set keeps what you put up and keep, on branch `spell-sets-buff-duration`
+  (owner: haste and regen "more like combat buffs"; Form of the Bear "only gives 1 hp"). Buffs only
+  (`spellSetBuffSide.ts`): a buff lasting under 20 minutes cast at the level (`durationMsAt`: client
+  formula, else the page; 2 minutes a level below 10) and an illusion worth under 40 are left out
+  with the reason. WAR/MNK/SHM at 50: Alacrity, Chloroplast and Form of the Bear out; Resist Cold,
+  Fire and Poison in; Combat keeps Alacrity (Haste) and Chloroplast (Regen). Not yet seen on screen.

@@ -108,8 +108,9 @@ test('a pair between two rungs makes their two lines conflict; without lines it 
 })
 
 test('the solver splits a pair the exact client views call "stacks" when the map holds it', () => {
-  // Every spell carries a view with no effect slots: the exact engine calls every pair a stack.
-  const views = new Map(REAL.spells.map((s, i) => [s.name, stackView({ id: i + 1, name: s.name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 100, slots: [] })]))
+  // Every spell carries a view with no effect slots: the exact engine calls every pair a stack. Each
+  // lasts an hour at 50 (formula 3, 600 ticks): the Buff set keeps only buffs of 20 minutes or more.
+  const views = new Map(REAL.spells.map((s, i) => [s.name, stackView({ id: i + 1, name: s.name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 600, slots: [] })]))
   const names = (q: object): string[] => suggestSpellSet(REAL, ['WAR', 'SHM', 'MNK'] as never, 50, { kind: 'buff', views, ...q }).gems.map((g) => g.name)
   const without = names({})
   assert.ok(without.includes('Agility') && without.includes('Spirit of Bih`Li'), without.join(', '))

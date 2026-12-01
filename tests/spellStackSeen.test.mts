@@ -71,7 +71,8 @@ test('Harnessing of Spirit blocks Strength, Dexterity and the Talisman line, not
 
 test('with client views that say they stack, the Buff set may hold Infusion of Spirit beside Strength and Dexterity (owner log 2026-11-22)', () => {
   const real = buildLevelUnlocks()
-  const views = new Map(real.spells.map((s, i) => [s.name, stackView({ id: i + 1, name: s.name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 100, slots: [] })]))
+  // An hour at 50 (formula 3, 600 ticks): the Buff set keeps only buffs of 20 minutes or more.
+  const views = new Map(real.spells.map((s, i) => [s.name, stackView({ id: i + 1, name: s.name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 600, slots: [] })]))
   const set = suggestSpellSet(real, ['WAR', 'SHM', 'MNK'] as never, 50, { kind: 'buff', views } as never)
   const names = set?.gems.map((g) => g.name) ?? []
   assert.ok(names.includes('Infusion of Spirit') && names.includes('Strength') && names.includes('Dexterity'), names.join(', '))

@@ -13,7 +13,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
-import { hasPetBuffs } from '../src/shared/spellSetBuffSide'
+import { BUFF_KEEP_MINUTES, ILLUSION_MIN_WORTH, buffKeepFloorMs, hasPetBuffs } from '../src/shared/spellSetBuffSide'
+import { durationMsAt } from '../src/shared/spellMetrics'
+import { DEFAULT_STAT_WEIGHTS, loadoutCandidates } from '../src/shared/spellLoadout'
 import { isUtilityBuff } from '../src/shared/spellLineRef'
 import { spellSetOverlayPayload } from '../src/shared/spellSetOverlay'
 import {
@@ -54,7 +56,10 @@ test('buffs and pet carry the stacking tally, the left-out list and the totals; 
   assert.ok(s.buffs !== undefined)
   assert.ok(['exact', 'mixed', 'flagged'].includes(s.buffs.certainty))
   assert.ok(s.buffs.read.total >= s.gems.length)
-  assert.ok(s.buffs.left.every((r) => r.beatenBy.length > 0), 'every buff left out names what beat it')
+  assert.ok(
+    s.buffs.left.every((r) => r.beatenBy.length > 0 || (r.reason ?? '').length > 0),
+    'every buff left out names what beat it, or why the Buff set does not keep it'
+  )
   assert.ok(s.buffs.totals.rows.length > 0)
   assert.deepEqual(s.buffs.group, [], 'no group, no group blocks')
   assert.equal(suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'heal' }).buffs, undefined)
@@ -119,8 +124,9 @@ test('simulate upgrade: the picks do not move; the figures and the totals do', (
   assert.deepEqual(b10.gems.map((g) => g.name), b0.gems.map((g) => g.name))
   const str = (s: typeof b0): number => s.buffs?.totals.rows.find((r) => r.key === 'STR' && !r.percent)?.amount ?? 0
   assert.ok(str(b10) > str(b0), 'the STR total grows with the rank')
-  const haste = (s: typeof b0): number => s.buffs?.totals.rows.find((r) => r.key === 'HASTE')?.amount ?? 0
-  assert.equal(haste(b10), haste(b0), 'haste does not move with rank')
+  const speed = (s: typeof b0): number => s.buffs?.totals.rows.find((r) => r.key === 'MOVEMENT_SPEED')?.amount ?? 0
+  assert.ok(speed(b0) > 0)
+  assert.equal(speed(b10), speed(b0), 'a percent (run speed) does not move with rank')
 })
 
 test('the overlay never receives the Pet set', () => {
@@ -152,4 +158,86 @@ test("the player's conflict map reaches the buff side: a pair the logs show bloc
   assert.equal(kept.length, 1, 'one of the two keeps its gem')
   const loser = [...pair].find((n) => !kept.includes(n))
   assert.ok(s.buffs?.left.some((r) => r.name === loser && r.beatenBy === kept[0]), `${String(loser)} is left out, beaten by ${kept[0]}`)
+})
+
+// ---- THE BUFF SET IS WHAT YOU PUT UP AND KEEP (owner, 2026-12-01, the WAR/MNK/SHM set at 50: "these
+// suggestions are showing buffs are that are not as long lived and are more like combat buffs to me";
+// "form of the bear is also sort of, useless bedcause it only gives 1 hp or whatever") ----------------
+
+const MIN = 60_000
+
+test('duration at the level: the client formula, else the page; permanent lasts; nothing stated is unknown', () => {
+  assert.equal(durationMsAt({ formula: 9, value: 110 }, 660_000, 50), 11 * MIN, 'Alacrity: 110 ticks at 50')
+  assert.equal(durationMsAt({ formula: 10, value: 205 }, 960_000, 50), 16 * MIN, 'Chloroplast: 160 ticks at 50')
+  assert.equal(durationMsAt({ formula: 3, value: 360 }, 2_160_000, 4), 12 * MIN, 'a stat buff at 4: level x 30 ticks')
+  assert.equal(durationMsAt({ formula: 3, value: 360 }, 2_160_000, 50), 36 * MIN, 'its cap from 12 on')
+  assert.equal(durationMsAt({ formula: 50, value: 0 }, undefined, 50), Number.POSITIVE_INFINITY, 'Rage: permanent')
+  assert.equal(durationMsAt(undefined, 960_000, 50), 16 * MIN, 'no spell file: the page')
+  assert.equal(durationMsAt({ formula: 3600, value: 0 }, 21_600_000, 50), 21_600_000, 'a formula not read: the page')
+  assert.equal(durationMsAt(undefined, null, 50), undefined)
+})
+
+test('the floor: 20 minutes from level 10, two minutes a level below it', () => {
+  assert.equal(BUFF_KEEP_MINUTES, 20)
+  assert.equal(buffKeepFloorMs(50), 20 * MIN)
+  assert.equal(buffKeepFloorMs(10), 20 * MIN)
+  assert.equal(buffKeepFloorMs(4), 8 * MIN, 'a level-4 stat buff lasts 12 minutes: still a buff')
+  assert.equal(buffKeepFloorMs(0), 2 * MIN)
+})
+
+test('WAR/MNK/SHM at 50: haste and regen leave Buffs as short, with the minutes, and stay in Combat', () => {
+  const s = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'buff' })
+  const names = s.gems.map((g) => g.name)
+  for (const g of names) {
+    const ms = REAL.spells.find((x) => x.name === g)?.durationMs
+    assert.ok(ms === undefined || ms >= 20 * MIN, `${g} lasts 20 minutes or more`)
+  }
+  for (const kept of ['Talisman of Altuna', 'Rage', 'Strength', 'Guardian', 'Spirit of Bih`Li', 'Resist Magic']) {
+    assert.ok(names.includes(kept), `${kept} is a buff you keep up (Rage: permanent)`)
+  }
+  const left = new Map(s.buffs?.left.map((r) => [r.name, r] as const))
+  assert.equal(left.get('Alacrity')?.reason, 'short: 11 min')
+  assert.equal(left.get('Chloroplast')?.reason, 'short: 16 min')
+  assert.equal(left.get('Alacrity')?.beatenBy, '', 'nothing beat it')
+  const combat = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'damage' })
+  const why = new Map(combat.gems.map((g) => [g.name, g.why] as const))
+  assert.equal(why.get('Alacrity'), 'Haste')
+  assert.equal(why.get('Chloroplast'), 'Regen')
+})
+
+test('the client formula decides at the level asked: a view saying Alacrity lasts 30 minutes keeps it', () => {
+  const alacrity = REAL.spells.find((x) => x.name === 'Alacrity')
+  assert.ok(alacrity !== undefined)
+  const view = (f: number, v: number): never =>
+    ({ id: 170, name: 'Alacrity', goodEffect: true, targetType: 5, buffDurationFormula: f, buffDuration: v, isBardSong: false, unstackableDot: false, effects: [] }) as never
+  const one = { spells: [alacrity], skills: {} }
+  const short = suggestSpellSet(one, ['ENC'] as never, 50, { kind: 'buff', views: new Map([['Alacrity', view(9, 110)]]) })
+  assert.deepEqual(short.gems, [])
+  const long = suggestSpellSet(one, ['ENC'] as never, 50, { kind: 'buff', views: new Map([['Alacrity', view(5, 300)]]) })
+  assert.deepEqual(long.gems.map((g) => g.name), ['Alacrity'])
+})
+
+test('Form of the Bear: an illusion whose stats are a rider (WIS +5, 1 HP a tick) takes no Buff gem', () => {
+  for (const level of [30, 50]) {
+    const s = suggestSpellSet(REAL, ['SHM'] as never, level, { kind: 'buff', gems: 99 })
+    assert.ok(!s.gems.some((g) => g.name === 'Form of the Bear'), `not a gem at ${String(level)}, however many gems`)
+    const r = s.buffs?.left.find((x) => x.name === 'Form of the Bear')
+    assert.equal(r?.reason, 'illusion, small: WIS +5, HP regen +1')
+  }
+  const bear = loadoutCandidates(REAL.spells, ['SHM'] as never, DEFAULT_STAT_WEIGHTS, { level: 50 }).find((c) => c.name === 'Form of the Bear')
+  assert.ok(bear !== undefined && bear.score < ILLUSION_MIN_WORTH, 'its figures are right; its worth is a rider')
+  assert.deepEqual(bear.grants.map((g) => [g.key, g.amount]), [['WIS', 5], ['HP_REGEN', 1]])
+})
+
+test('an illusion worth a buff stays: Lich for a necromancer, a wolf form for a druid', () => {
+  const nec = suggestSpellSet(REAL, ['NEC'] as never, 50, { kind: 'buff' })
+  assert.ok(nec.gems.some((g) => g.name === 'Lich'), 'Lich: 20 mana a tick')
+  const dru = suggestSpellSet(REAL, ['DRU'] as never, 50, { kind: 'buff', gems: 99 })
+  assert.ok(dru.gems.some((g) => /Wolf/.test(g.name)), 'a wolf form: run speed and attack')
+})
+
+test("the rule is the Buff set's: the Pet set keeps a short pet buff", () => {
+  const pet = suggestSpellSet(REAL, ['MAG'] as never, 30, { kind: 'pet', gems: 99 })
+  assert.ok(pet.gems.some((g) => g.name === 'Expedience'), 'Expedience (12 minutes) on the pet')
+  assert.ok(!pet.buffs?.left.some((r) => r.reason !== undefined))
 })
