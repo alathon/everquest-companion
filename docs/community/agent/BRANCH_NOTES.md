@@ -640,6 +640,20 @@ where one exists.
   per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
   (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.
   Census 2026-11-30: 0 spells moved.
+- Buff set = what you keep up (fork #13, owner 2026-12-01; branch `spell-sets-buff-duration`).
+  `spellSetBuffSide.ts keptUp`, self side only (Pet set, `loadoutCandidates` and Fill / overlay
+  inputs unchanged; they all read `suggestSpellSet`):
+  - SHORT: lasts under `BUFF_KEEP_MINUTES` (20) cast at the level asked, `buffKeepFloorMs` (2 min a
+    level below 10: formula 3 itself runs `level x 30` ticks). Length: `spellMetrics.durationMsAt`
+    (the view's formula, else the page; 50/51 permanent; nothing stated = unknown, kept). Reason:
+    every class's buff candidates at 50 on the owner's file have none between 16 min (Chloroplast,
+    Swift Like the Wind; Alacrity 11, DS 15) and 27 (Endure line, Boon of the Clear Mind).
+  - ILLUSION under `ILLUSION_MIN_WORTH` (40): the page's flag or SPA 58. Reason: illusion riders
+    score 10-32 (Form of the Bear 24), purpose illusions 46-300 (wolf forms, Lich, Call of Bones).
+    No all-buff value floor works: Agility 22 and resists 20 are kept by the owner.
+  - Dropped ones join `left` with `reason` and empty `beatenBy`; `RejectRow` prints the reason.
+  - The existing 3-minute `DEFAULT_MIN_BUFF_MS` in `loadoutCandidates` still applies to every side.
+  - Open (owner): damage shields (15 min at 50) now leave Buffs and have no Combat role.
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 
