@@ -24,6 +24,7 @@ import { zoneBaseName, zoneKey } from './zones'
 import { wikiCreateUrl, wikiEditUrl, wikiSearchUrl, wikiUploadUrl } from './gapUrls'
 import { logSaysText, pageSaysText } from './gapFactionWords'
 import type { AaFix } from './gapAas'
+import type { SpellFigureFix } from './gapSpellFigures'
 import type { MobCon, ZoneCoin } from './zoneTallies'
 import type { LocUpdate } from './gapLocUpdates'
 import type { PageFieldRow } from './gapLevelUpdates'
@@ -38,10 +39,11 @@ export const GAPS_MODULE_ID = 'gaps'
  *  has no image (shared/gapImages.ts) (owner asks, 2026-10-18); `notice`: a mob or item the log met
  *  whose page says it may not be in Legends, `{{DNE}}` or `{{delete}}` (gaps_notices.rs; owner, 2026-10-22);
  *  `quest`: a task the log named, its page made or filled (gaps_quest_log.rs, shared/gapQuests.ts);
- *  `aa`: an AA the game states otherwise than the wiki's Alternate Advancement page (shared/gapAas.ts). */
-export type GapDomain = 'item' | 'mob' | 'spell' | 'merchant' | 'faction' | 'drop' | 'image' | 'respawn' | 'notice' | 'quest' | 'zone' | 'aa'
-export const GAP_DOMAINS: readonly GapDomain[] = ['item', 'mob', 'spell', 'merchant', 'faction', 'drop', 'image', 'respawn', 'notice', 'quest', 'zone', 'aa']
-export const GAP_DOMAIN_LABELS: Record<GapDomain, string> = { item: 'Items', mob: 'Mobs', spell: 'Spells', merchant: 'Merchants', faction: 'Factions', drop: 'Drops', image: 'Images', respawn: 'Respawns', notice: 'Notices', quest: 'Quests', zone: 'Zones', aa: 'AAs' }
+ *  `aa`: an AA the game states otherwise than the wiki's Alternate Advancement page (shared/gapAas.ts);
+ *  `figure`: a spell page whose damage, healing or duration the game's spell file states otherwise (shared/gapSpellFigures.ts). */
+export type GapDomain = 'item' | 'mob' | 'spell' | 'merchant' | 'faction' | 'drop' | 'image' | 'respawn' | 'notice' | 'quest' | 'zone' | 'aa' | 'figure'
+export const GAP_DOMAINS: readonly GapDomain[] = ['item', 'mob', 'spell', 'merchant', 'faction', 'drop', 'image', 'respawn', 'notice', 'quest', 'zone', 'aa', 'figure']
+export const GAP_DOMAIN_LABELS: Record<GapDomain, string> = { item: 'Items', mob: 'Mobs', spell: 'Spells', merchant: 'Merchants', faction: 'Factions', drop: 'Drops', image: 'Images', respawn: 'Respawns', notice: 'Notices', quest: 'Quests', zone: 'Zones', aa: 'AAs', figure: 'Spell figures' }
 
 /** What the shown-count line calls a domain's rows: "Showing 11 of 395 mobs missing a wiki picture" (owner, 2026-10-19: "unknown images" read oddly). */
 export const GAP_SHOWN_NOUN: Record<GapDomain, string> = {
@@ -56,7 +58,8 @@ export const GAP_SHOWN_NOUN: Record<GapDomain, string> = {
   notice: 'pages that say they are not in Legends',
   quest: 'quests your log took part in',
   zone: 'zone names that need a redirect',
-  aa: 'AAs the wiki page lacks or states otherwise'
+  aa: 'AAs the wiki page lacks or states otherwise',
+  figure: 'spell pages whose figures differ from the game'
 }
 
 /** One line under the toggle saying what the chosen domain's rows are (owner ask, 2026-10-18). */
@@ -72,7 +75,8 @@ export const GAP_DOMAIN_HELP: Record<GapDomain, string> = {
   notice: 'Mobs and items you met whose page says "not in Legends" or "up for deletion": remove the notice, since your log proves they exist.',
   quest: 'Quests your log took part in: make the page, or fill what its page is missing.',
   zone: 'Zone names your log printed that the wiki titles otherwise: make a redirect page.',
-  aa: "AAs your log or Daybreak's notes state otherwise than the wiki's AA page: fix its row."
+  aa: "AAs your log or Daybreak's notes state otherwise than the wiki's AA page: fix its row.",
+  figure: "Spell figures differ from the game: pages whose damage, healing or duration your game's own spell file states otherwise. Fix the page's effect lines."
 }
 
 /**
@@ -91,7 +95,8 @@ export const GAP_CAPTURE: Record<GapDomain, string> = {
   notice: 'Nothing: remove the notice and cite the lines below.',
   quest: 'Paste the Quest Journal for its level; hail and say each [keyword].',
   zone: 'Nothing: copy the redirect and save it as a new page.',
-  aa: "Nothing: copy the row into the AA page's table."
+  aa: "Nothing: copy the row into the AA page's table.",
+  figure: 'Nothing: open the spell in game to confirm, then fix the lines on its page.'
 }
 
 /**
@@ -174,26 +179,8 @@ export function withoutDone(rows: readonly GapRow[], done: ReadonlySet<string>):
   return done.size === 0 ? [...rows] : rows.filter((r) => !done.has(doneKey(r)))
 }
 
-/** One spell as the client files state it; absent fields were not stated (or are zero). */
-/** What the install's spells_us.txt / spells_us_str.txt state about a spell (src/main/gapSpellFacts.ts). */
-export interface ClientSpellFacts {
-  /** `[[Shaman]] - Level 43` order: the classes that can scribe it, with their level. */
-  classes: { cls: string; level: number }[]
-  mana?: number
-  range?: number
-  /** Seconds, as the wiki writes them (`1.50`). */
-  castTime?: string
-  recastTime?: string
-  /** `Magic (-10)`. */
-  resist?: string
-  msgOnYou?: string
-  msgOnOther?: string
-  msgWearsOff?: string
-  /** `|spellicon`: spells_us.txt field 76 (the wiki's number on 741 of 749 cached pages that write one). */
-  icon?: number
-  /** dbstr_us.txt's description, placeholders (`#1`, `%z`) as the file has them; the window fills them. */
-  description?: string
-}
+/** What the install's spell files state about a spell: shared/gapClientSpellFacts.ts (out of this file, at its size ceiling). */
+export type { ClientSpellFacts } from './gapClientSpellFacts'
 
 /** Item name → the mobs its own item page names under `|dropsfrom`; null when the wiki has no page. */
 export type ItemPageMobs = Record<string, string[] | null>
@@ -238,7 +225,8 @@ export type GapKind =
   | 'held' | 'captured'
   /** `fished`: caught fishing (gaps_fished.rs); `assigned` / `updated`: a Quests row's task lines; `entered`: a Zones row's zone. */
   /** An AAs row's evidence: `trained` (a log purchase line), `announced` (Daybreak's notes), `listed` (the game's AA window). */
-  | 'fished' | 'assigned' | 'updated' | 'entered' | 'trained' | 'announced' | 'listed'
+  /** A Spell figures row's evidence: `game-file`, the install's spells_us.txt. */
+  | 'fished' | 'assigned' | 'updated' | 'entered' | 'trained' | 'announced' | 'listed' | 'game-file'
 
 /**
  * One distinct merchant offer for an item, from the sell slot (`X told you, 'I'll give you ...'`;
@@ -374,6 +362,8 @@ export interface GapRow extends PageFieldRow {
   respawn?: RespawnFact
   /** An AAs row: what the AA page says, what it should say, the evidence, and its row as wikitext (gapAas.ts). */
   aaFix?: AaFix
+  /** A Spell figures row: the page, the level, and each field the game's file states otherwise (gapSpellFigures.ts). */
+  figureFix?: SpellFigureFix
   /** A Merchants or Mobs row for an NPC page that states no spawn point, with the log's `/loc` points (gapLocUpdates.ts). */
   locUpdate?: LocUpdate
 }

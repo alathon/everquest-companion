@@ -66,12 +66,13 @@ test('STILL NEEDED: A SPELL ASKS FOR ITS WINDOW ONLY WHILE THE DESCRIPTION IS MI
   assert.deepEqual(stillNeeded(row, [], {}, { spellShots: { 'Minor Healing': { description: 'Mends wounds, healing 20.' } } }), [])
 })
 
-test("THE INSTALL'S FILES: FIELD 76 IS THE ICON, FIELD 86 THE DESCRIPTION'S ID; COLOUR TAGS DROPPED, <BR> AS <br>", () => {
+test("THE INSTALL'S FILES: FIELD 75 IS THE ICON, FIELD 85 THE DESCRIPTION'S ID (UNSHIFTED); COLOUR TAGS DROPPED, <BR> AS <br>", () => {
+  // An unpatched row: no slot list past 172, so no column is dropped (gapSpellFactsLayout.test.mts has the patched file).
   const row = Array.from({ length: 90 }, () => '0')
   row[0] = '200'
   row[1] = 'Minor Healing'
-  row[76] = '99'
-  row[86] = '200'
+  row[75] = '99'
+  row[85] = '200'
   const db = ['200^6^Mends <c "#00CCFF">minor</c> wounds,<BR>healing #1 hit points.^0^', '200^5^not a description^0^'].join('\n')
   assert.deepEqual(descriptionsById(db, new Set(['200'])).get('200'), 'Mends minor wounds,<br>healing #1 hit points.')
   const facts = spellFactsFrom(row.join('^'), '', ['Minor Healing'], db)['Minor Healing']

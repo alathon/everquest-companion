@@ -113,6 +113,7 @@ function copyWords(row: GapRow): { label: string; tip: string } {
     return { label: 'Copy redirect', tip: `A redirect from the game's spelling to ${row.suggest.page}, so both spellings reach one page.` }
   }
   if (row.domain === 'aa') return { label: 'Copy table row', tip: "The AA's row in the AA page's table layout, to paste or replace." }
+  if (row.domain === 'figure') return { label: 'Copy fixes', tip: "The page's link, the level, and each figure your game's spell file states otherwise, to work from in the page's editor." }
   if (row.domain === 'notice') return { label: 'Copy proof', tip: 'What your log proves (how often, when, where, the lines), for the talk page or the edit summary.' }
   // A quest reads its wiki page first and adds to it (owner, 2026-10-23: "implement the diff idea").
   if (row.domain === 'quest') return { label: 'Copy wiki page', tip: 'Reads the wiki page and adds what your log saw, removing nothing.' }
@@ -195,6 +196,8 @@ function ownPageEditor(row: GapRow): { target: string; create: string; existing:
   if (row.domain === 'mob' && row.zoneTitled === true) return { target: zoneTitledPage(row), create: 'Create page', existing: false }
   // An AA's row: the AA page, which exists (gapAas.ts).
   if (row.domain === 'aa') return { target: AA_PAGE, create: 'Edit AA page', existing: true }
+  // A spell page whose figures the game's file states otherwise: the page, which exists (gapSpellFigures.ts).
+  if (row.domain === 'figure') return { target: row.page ?? row.name, create: 'Edit spell page', existing: true }
   return undefined
 }
 

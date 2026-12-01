@@ -1,14 +1,15 @@
 // shared/gapFieldActions.ts — the chips of the rows that are one field of a mob page: a picture
 // (gapImages.ts), a respawn (gapRespawns.ts) and a known NPC's missing quests, its related_quests
-// (gapQuestGivers.ts); an AA's row on the AA page (gapAas.ts). Out of gaps.ts, which sits at the factoring ceiling (eslint max-lines).
+// (gapQuestGivers.ts); an AA's row on the AA page (gapAas.ts); a spell page's figures (gapSpellFigures.ts). Out of gaps.ts, which sits at the factoring ceiling (eslint max-lines).
 
 import type { GapAction, GapDomain, GapRow } from './gaps'
 import { respawnAction } from './gapRespawns'
 import { questGiverAction } from './gapQuestGivers'
-import { wikiEditUrl, wikiUploadUrl } from './gapUrls'
+import { wikiEditUrl, wikiPageUrl, wikiUploadUrl } from './gapUrls'
 import { iconWhy } from './gapIcons'
 import { recipeWhy } from './gapRecipe'
 import { AA_PAGE, aaFixWhy } from './gapAas'
+import { spellFigureWhy } from './gapSpellFigures'
 import { locUpdateWhy } from './gapLocUpdates'
 import { levelAlsoWhy, levelUpdateWhy, lookForText, lookHintWhy } from './gapLevelUpdates'
 import { dropsFromWhy } from './gapDropsFromUpdates'
@@ -22,7 +23,9 @@ function imageAction(row: GapRow, file = row.image ?? ''): GapAction {
 const FIELD_ACTION: Partial<Record<GapDomain, (row: GapRow) => GapAction>> = {
   image: (row) => imageAction(row),
   respawn: (row) => respawnAction(row),
-  aa: (row) => ({ kind: 'checkWiki', label: row.aaFix?.placeholder === true ? 'Check AA page' : 'Fix AA page', why: row.aaFix === undefined ? '' : aaFixWhy(row.aaFix), href: wikiEditUrl(AA_PAGE) })
+  aa: (row) => ({ kind: 'checkWiki', label: row.aaFix?.placeholder === true ? 'Check AA page' : 'Fix AA page', why: row.aaFix === undefined ? '' : aaFixWhy(row.aaFix), href: wikiEditUrl(AA_PAGE) }),
+  // The spell's page itself, to read before fixing; the row's editor button opens its editor.
+  figure: (row) => ({ kind: 'checkWiki', label: 'Spell page', why: row.figureFix === undefined ? '' : spellFigureWhy(row.figureFix), href: wikiPageUrl(row.page ?? row.name) })
 }
 
 /** The row's one chip when it is one field of a mob page; undefined otherwise. */

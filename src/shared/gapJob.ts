@@ -9,8 +9,8 @@ export type GapJob = 'new' | 'update'
 /** The Show picker's choice: every row, one job, or the rows with nothing left to capture (shared/gapReady.ts). */
 export type GapShow = 'all' | GapJob | 'ready'
 
-/** The domains whose every row is a change to a page that exists: a faction, a drop, a picture, a respawn, a notice, an AA's row. */
-const UPDATE_DOMAINS: ReadonlySet<GapDomain> = new Set<GapDomain>(['faction', 'drop', 'image', 'respawn', 'notice', 'aa'])
+/** The domains whose every row is a change to a page that exists: a faction, a drop, a picture, a respawn, a notice, an AA's row, a spell page's figures. */
+const UPDATE_DOMAINS: ReadonlySet<GapDomain> = new Set<GapDomain>(['faction', 'drop', 'image', 'respawn', 'notice', 'aa', 'figure'])
 
 /**
  * A forage update, a page with no icon id or no materials, a known NPC's quest gaps, a name known only

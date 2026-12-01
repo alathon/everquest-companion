@@ -34,6 +34,7 @@ import { useGapsOverlayFeed } from './useGapsOverlayFeed'
 import CaptureBar from './CaptureBar'
 import { itemRowNames } from '@shared/itemShotKeep'
 import GroupHeaderControls from './GroupHeaderControls'
+import { SpellFiguresLine } from './SpellFiguresLine'
 
 // One line (owner, 2026-10-11): the how is in the module header, not on the page. Since 2026-10-18
 // the line says what the chosen domain's rows are (GAP_DOMAIN_HELP); since 2026-10-21 the hint is its
@@ -312,6 +313,7 @@ export default function GapsView(): JSX.Element {
       {domain === 'quest' && <SuggestedQuests query={query} zone={zone} />}
       {domain === 'quest' && <UnsortedLine />}
       {domain === 'item' && <CaptureBar rows={itemNames} />}
+      {domain === 'figure' && <SpellFiguresLine />}
       <ShownLine counts={{ visible: visible.length, held, served, hidden, uncertain: sure.hidden }} domain={domain} zone={zone} mine={mineWords(mine.pick, mine.active, allChars.on) + GAP_SHOW_WORDS[job.show]} tail={allChars.caption} />
       {allChars.on && <CharactersLine live={allChars.liveLabel} others={allChars.others} failed={allChars.failed} />}
       <GapsTable

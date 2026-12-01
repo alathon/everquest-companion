@@ -19,6 +19,10 @@ import { unknownItems, unknownSpells } from '../gapUnknownItems'
 import { itemTrades } from '../gapItemTrades'
 import { killFactionSamples } from '../gapKillFactionSamples'
 import { spellFactsInFolder } from '../gapSpellFacts'
+import { spellFigureFixesFor } from '../gapSpellFigures'
+import { spellTable, spellTableStatus } from '../resist/spellTable'
+import { spellTableReport } from '../resist/spellFiles'
+import type { SpellFigureGaps } from '../../shared/gapSpellFigures'
 import type { ClientSpellFacts } from '../../shared/gaps'
 import { effectiveEqRoot } from '../log/config'
 
@@ -60,7 +64,19 @@ function clientSpellFacts(names: readonly string[]): Record<string, ClientSpellF
   return spellFactsInFolder(effectiveEqRoot(), names)
 }
 
+/**
+ * The Spell figures rows: the install's spell table awaited (it loads once per folder), then the
+ * pages it contradicts, worked out once per table (gapSpellFigures.ts). No table, no rows, and the
+ * state says why. Only the numbers leave main; the file is never sent anywhere.
+ */
+async function spellFigureGaps(): Promise<SpellFigureGaps> {
+  const table = await spellTable()
+  const { state, path } = spellTableStatus()
+  return { report: spellTableReport(state, path), fixes: table === null ? [] : spellFigureFixesFor(table) }
+}
+
 export function registerGapVerdictsIpc(): void {
+  ipcMain.handle(IPC.gapSpellFigures, () => spellFigureGaps())
   ipcMain.handle(IPC.gapVerdicts, (_e, domain: unknown, names: unknown) => gapVerdicts(domain, names))
   ipcMain.handle(IPC.gapSpellFacts, (_e, names: unknown) =>
     Array.isArray(names) ? clientSpellFacts(names.filter((n): n is string => typeof n === 'string').slice(0, MAX_NAMES)) : {}

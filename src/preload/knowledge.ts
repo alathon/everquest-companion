@@ -168,6 +168,8 @@ export const knowledgeBridge = {
   // The type is named inline so the import line spell-upgrades also edits stays untouched.
   gapSpellFacts: (names: readonly string[]): Promise<Record<string, import('../shared/gaps').ClientSpellFacts>> =>
     ipcRenderer.invoke(IPC.gapSpellFacts, [...names]),
+  /** Wiki Gaps' Spell figures: the pages the install's spell file contradicts, and the table's state (src/main/gapSpellFigures.ts). */
+  gapSpellFigures: (): Promise<import('../shared/gapSpellFigures').SpellFigureGaps> => ipcRenderer.invoke(IPC.gapSpellFigures),
   /** The picture inbox (<userData>/picture-inbox): its folder and the pictures waiting, in name order. */
   pictureInboxList: (): Promise<{ dir: string; files: string[]; failed: string[] }> => ipcRenderer.invoke(IPC.pictureInboxList),
   /** A picture in failed/ goes back to the inbox to be read again; false when it is not there. */

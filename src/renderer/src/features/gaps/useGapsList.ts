@@ -34,6 +34,7 @@ import { useExtraItemRows } from './useExtraItemRows'
 import { useIconRows } from './useIconRows'
 import { useExtraSpellRows } from './useExtraSpellRows'
 import { useAaGapRows } from './useAaGapRows'
+import { useSpellFigureRows } from './useSpellFigureRows'
 // Once: the `1 <name>` data a misread robe icon left behind moves to the real names (owner, 2026-10-24).
 import './iconTokenRepair'
 
@@ -155,10 +156,12 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   const recipes = useRecipeRows(engineData.snap?.rows, beforeRecipes)
   // And the AAs the game states otherwise than the wiki's AA page (owner, 2026-11-25; shared/gapAas.ts).
   const aas = useAaGapRows()
+  // And the spell pages whose figures the game's own spell file states otherwise (fork #13; shared/gapSpellFigures.ts).
+  const figures = useSpellFigureRows()
   // Added after useGapsData applied the hand edits, so they take them here (a captured item's Edit name, 2026-10-24).
   const extra = useMemo(
-    () => withGapEdits([...extraItems, ...extraSpells, ...icons, ...recipes, ...aas], engineData.edits),
-    [extraItems, extraSpells, icons, recipes, aas, engineData.edits]
+    () => withGapEdits([...extraItems, ...extraSpells, ...icons, ...recipes, ...aas, ...figures], engineData.edits),
+    [extraItems, extraSpells, icons, recipes, aas, figures, engineData.edits]
   )
   const data = useMemo(() => (engineData.snap && extra.length > 0 ? { ...engineData, snap: withExtraItemRows(engineData.snap, extra) } : engineData), [engineData, extra])
   const shownQuery = useGapsQuery()

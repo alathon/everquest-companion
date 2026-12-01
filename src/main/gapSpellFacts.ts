@@ -8,10 +8,17 @@
 // levels WAR..BER (255 = cannot use). spells_us_str.txt: id, caster-me, caster-other, cast on you,
 // cast on other, wears off. Duration (level-dependent formulas), target type and spell type have no
 // measured mapping here, so they stay blank for the screenshot.
-// Phase 4 of screenshot to wiki (2026-10-21): 76 is the icon (`|spellicon`, 741 of 749 cached pages
-// that write a number agree), 86 the description's id in dbstr_us.txt (`<id>^6^<text>`; the text
-// matched the wiki word for word on 621 pages, the rest add editors' notes). 19,720 of 35,888 texts
-// hold placeholders the client fills; those wait for the spell window's screenshot (shared/spellWindow.ts).
+// Phase 4 of screenshot to wiki (2026-10-21): the icon (`|spellicon`, 741 of 749 cached pages that
+// write a number agree) and the description's id in dbstr_us.txt (`<id>^6^<text>`; the text matched
+// the wiki word for word on 621 pages, the rest add editors' notes). 19,720 of 35,888 texts hold
+// placeholders the client fills; those wait for the spell window's screenshot (shared/spellWindow.ts).
+//
+// EVERY ROW IS READ IN THE LAYOUT THE OTHER READERS INDEX (resist/spellsUsLayout.ts `unshiftRow`):
+// the 2026-10-13 patch put a column before the icon, so a raw read of a patched file took the icon
+// and the description's id one column late (raw 76 and 86, measured that way) and the resist adjust
+// one column early (raw 78 is the old 77: Ice Comet read `Cold (0)`, its row says -10; 2026-12-01
+// patch check). Unshifted, the icon is 75, the resist adjust 78 and the description's id 85, on an
+// unpatched file and a patched one alike.
 //
 // ELECTRON-FREE: tests drive `spellFactsFrom` on strings, and `spellFactsInFolder` (the file read)
 // over a temp folder.
@@ -19,6 +26,19 @@
 import { existsSync, readFileSync } from 'node:fs'
 import type { ClientSpellFacts } from '../shared/gaps'
 import { resolveSpellFiles } from './resist/spellFiles'
+import { spellsUsShift, unshiftRow } from './resist/spellsUsLayout'
+
+// The fields read, in the unshifted layout (the header; spellsUsParse.ts has the measurements).
+const F_ID = 0
+const F_RANGE = 4
+const F_CAST_MS = 8
+const F_RECAST_MS = 10
+const F_MANA = 14
+const F_RESIST_TYPE = 29
+const F_CLASS_FIRST = 36
+const F_ICON = 75
+const F_RESIST_ADJ = 78
+const F_DESCRIPTION_ID = 85
 
 /** The sixteen class-level fields' classes, in the file's order (WAR CLR PAL RNG SHD DRU MNK BRD …). */
 const CLASSES = ['Warrior', 'Cleric', 'Paladin', 'Ranger', 'Shadow Knight', 'Druid', 'Monk', 'Bard', 'Rogue', 'Shaman', 'Necromancer', 'Wizard', 'Magician', 'Enchanter', 'Beastlord', 'Berserker']
@@ -56,21 +76,21 @@ export function descriptionsById(dbText: string, ids: ReadonlySet<string>): Map<
 
 function factsOf(f: readonly string[], msgs: string[] | undefined): ClientSpellFacts {
   const classes = CLASSES.flatMap((cls, i) => {
-    const level = Number(f[36 + i])
+    const level = Number(f[F_CLASS_FIRST + i])
     // 255 is "cannot use"; AA rows (Heroic Leap) carry 254, which is no scroll either.
     return Number.isFinite(level) && level > 0 && level < 254 ? [{ cls, level }] : []
   })
-  const cast = positive(f[8])
-  const recast = positive(f[10])
-  const resist = RESISTS[Number(f[29])]
+  const cast = positive(f[F_CAST_MS])
+  const recast = positive(f[F_RECAST_MS])
+  const resist = RESISTS[Number(f[F_RESIST_TYPE])]
   const [onYou, onOther, gone] = msgs ?? []
   return {
     classes,
-    ...(positive(f[14]) === undefined ? {} : { mana: positive(f[14]) }),
-    ...(positive(f[4]) === undefined ? {} : { range: positive(f[4]) }),
+    ...(positive(f[F_MANA]) === undefined ? {} : { mana: positive(f[F_MANA]) }),
+    ...(positive(f[F_RANGE]) === undefined ? {} : { range: positive(f[F_RANGE]) }),
     ...(cast === undefined ? {} : { castTime: seconds(cast) }),
     ...(recast === undefined ? {} : { recastTime: seconds(recast) }),
-    ...(resist === undefined ? {} : { resist: `${resist} (${String(Number(f[78]) || 0)})` }),
+    ...(resist === undefined ? {} : { resist: `${resist} (${String(Number(f[F_RESIST_ADJ]) || 0)})` }),
     ...(onYou ? { msgOnYou: onYou.trim() } : {}),
     // The wiki writes the other-person message from "Someone". The file's text starts with its own
     // space (` staggers.`) or an apostrophe (`'s skin ignites.`), so it is joined as it stands.
@@ -85,24 +105,25 @@ function factsOf(f: readonly string[], msgs: string[] | undefined): ClientSpellF
  */
 export function spellFactsFrom(usText: string, strText: string, names: readonly string[], dbText = ''): Record<string, ClientSpellFacts> {
   const keys = new Set(names.flatMap((n) => [n.trim().toLowerCase(), `${n.trim().toLowerCase()} i`]))
+  const shift = spellsUsShift(usText)
   // The first row (lowest id) per lower-cased name; the file is in id order.
   const firstRow = new Map<string, string[]>()
   for (const line of usText.split(/\r?\n/)) {
     const start = line.indexOf('^') + 1
     const name = line.slice(start, line.indexOf('^', start)).toLowerCase()
-    if (keys.has(name) && !firstRow.has(name)) firstRow.set(name, line.split('^'))
+    if (keys.has(name) && !firstRow.has(name)) firstRow.set(name, unshiftRow(line.split('^'), shift))
   }
   const msgs = messagesById(strText)
-  const descs = descriptionsById(dbText, new Set([...firstRow.values()].map((f) => f[86] ?? '')))
+  const descs = descriptionsById(dbText, new Set([...firstRow.values()].map((f) => f[F_DESCRIPTION_ID] ?? '')))
   const out: Record<string, ClientSpellFacts> = {}
   for (const n of names) {
     const key = n.trim().toLowerCase()
     const f = firstRow.get(key) ?? firstRow.get(`${key} i`)
     if (f === undefined) continue
-    const description = descs.get(f[86] ?? '')
+    const description = descs.get(f[F_DESCRIPTION_ID] ?? '')
     // 0 is the file's blank, as in the other fields read here.
-    const icon = positive(f[76]) === undefined ? {} : { icon: Number(f[76]) }
-    out[n] = { ...factsOf(f, msgs.get(f[0])), ...icon, ...(description ? { description } : {}) }
+    const icon = positive(f[F_ICON]) === undefined ? {} : { icon: Number(f[F_ICON]) }
+    out[n] = { ...factsOf(f, msgs.get(f[F_ID])), ...icon, ...(description ? { description } : {}) }
   }
   return out
 }

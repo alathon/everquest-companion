@@ -60,6 +60,7 @@ import { GapNameCell, SuggestCaption } from './GapNameCell'
 import GapRecipePanel from './GapRecipePanel'
 import { needsRecipe } from '@shared/gapRecipe'
 import { ZoneMapButton } from './ZoneMapLinks'
+import { FIGURE_WIDTHS, SpellFigureCell, ZONE_LABEL_FIGURES } from './SpellFigureCell'
 import { shownName } from '@shared/gapEdits'
 
 /** One line of small cells with a small chip: 6px padding above and below a 24px chip, plus the border. */
@@ -123,7 +124,8 @@ const GapTableRow = memo(function GapTableRow({
       <TableCell sx={{ ...CLIP, px: 1 }}>
         <SeenAsChips kinds={row.kinds} />
       </TableCell>
-      <TableCell sx={{ ...CLIP, color: 'text.secondary' }} title={gapZone(row)}>{gapZone(row)}</TableCell>
+      {/* A Spell figures row has no zone: the cell says what the page should say instead (SpellFigureCell). */}
+      {row.figureFix === undefined ? <TableCell sx={{ ...CLIP, color: 'text.secondary' }} title={gapZone(row)}>{gapZone(row)}</TableCell> : <SpellFigureCell fix={row.figureFix} />}
       <TableCell align="right" sx={CLIP}>{row.count.toLocaleString()}</TableCell>
       <TableCell sx={{ ...CLIP, color: 'text.secondary' }} title={row.first}>{shortStamp(row.first)}</TableCell>
       <TableCell sx={{ ...CLIP, color: 'text.secondary' }} title={row.last}>{shortStamp(row.last)}</TableCell>
@@ -255,12 +257,12 @@ const HEADERS: readonly (readonly [string, GapSortKey, 'left' | 'right', number 
 const WORK_WIDTH = 136
 
 /** Every header sorts (owner asks, 2026-10-13 and, for Zone, 2026-10-17): a click picks the column, a second flips it. */
-function SortHeader({ sort, onSort, nameLead }: { sort: GapSort; onSort: (key: GapSortKey) => void; nameLead?: ReactNode }): JSX.Element {
+function SortHeader({ sort, onSort, nameLead, figures }: { sort: GapSort; onSort: (key: GapSortKey) => void; nameLead?: ReactNode; figures: boolean }): JSX.Element {
   return (
     <TableHead>
       <TableRow>
         {HEADERS.map(([label, key, align, width], i) => [
-          <TableCell key={key} align={align} sortDirection={sort.key === key ? sort.dir : false} sx={{ width, whiteSpace: 'nowrap' }}>
+          <TableCell key={key} align={align} sortDirection={sort.key === key ? sort.dir : false} sx={{ width: figures ? (FIGURE_WIDTHS[key] ?? width) : width, whiteSpace: 'nowrap' }}>
             {i === 0 && nameLead}
             <TableSortLabel
               active={sort.key === key}
@@ -270,7 +272,7 @@ function SortHeader({ sort, onSort, nameLead }: { sort: GapSort; onSort: (key: G
               }}
               data-testid={`gaps-sort-${key}`}
             >
-              {label}
+              {figures && key === 'zone' ? ZONE_LABEL_FIGURES : label}
             </TableSortLabel>
           </TableCell>,
           // The Work column sits right after Name, as the row's buttons do.
@@ -405,7 +407,7 @@ export default function GapsTable({
       {openedRow !== undefined && <DetailsPane row={openedRow} actions={{ pageText, needed, done, onDone, onPlayer, seenBy, holding }} />}
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="gaps-scroll">
         <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: TABLE_MIN_WIDTH }} data-testid="gaps-table">
-          <SortHeader sort={sort} onSort={onSort} nameLead={nameLead} />
+          <SortHeader sort={sort} onSort={onSort} nameLead={nameLead} figures={entries[0]?.kind === 'row' && entries[0].row.domain === 'figure'} />
           <TableBody>
             <PadRow height={win.topPad} />
             {shown.slice(win.start, win.end).map((e) =>

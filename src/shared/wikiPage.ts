@@ -45,6 +45,7 @@ import { withFightFields } from './gapFight'
 import { respawnFieldLine, withRespawnField } from './gapRespawns'
 import { itemsSoldBlock, itemsSoldField, type SoldSeen } from './gapItemsSold'
 import { aaFixText } from './gapAas'
+import { spellFigureText } from './gapSpellFigures'
 import { pageOrAdd, withDescription, withoutStated, type MerchantExtras, type PageStated } from './gapMerchantDescription'
 import { pageFieldDraft, pageFieldNeeds, type FieldBlock } from './gapLevelUpdates'
 import { dropsFromText, zoneBlocks } from './gapDropsFromUpdates'
@@ -666,6 +667,8 @@ const PAGE_OF: Record<GapDomain, (row: GapRow, c: PageContext) => string> = {
   zone: (row) => `#REDIRECT [[${row.suggest?.page ?? row.name}]]\n`,
   // An AA's row as the AA page's table writes it (gapAas.ts).
   aa: (row) => aaFixText(row),
+  // A spell page's figures: each line to fix, the game's number beside the page's (gapSpellFigures.ts).
+  figure: (row) => spellFigureText(row),
   quest: (row, c) => questRowPage(row, { zoneName: c.zoneName, mobPage: c.mobPage, entry: c.questEntry?.(row.name), journal: c.questJournal?.(row.name), players: c.players }),
   // A drop: its group's link (`[[Rusty Weapons]]`), else the item; each with the rate seen, a
   // group's being the corpses that dropped any member (the row's count) over the mob's kills.
@@ -709,7 +712,8 @@ const NEEDED_OF: Partial<Record<GapDomain, (row: GapRow, seen: PageExtras) => st
   respawn: () => [],
   notice: () => [],
   quest: () => [],
-  aa: () => []
+  aa: () => [],
+  figure: () => []
 }
 
 /**
