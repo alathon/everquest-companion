@@ -57,17 +57,19 @@ export function stacksAsSeen(a: StackSeenSpell, b: StackSeenSpell): boolean {
 //   LANDED beside it:                 Stamina ("You feel robust."), Agility, Guardian, Spirit of
 //                                     Bih`Li, Resist Cold / Fire / Poison / Magic (Rage was up first)
 //
-// For Harnessing the client file's exact engine says exactly this (it blocks Strength, Dexterity and
-// Talisman of Altuna, and stacks with Stamina). For the newer rung, Infusion of Spirit, the file says
-// it stacks with all of them, which is how the suggested Buff set put Infusion beside Strength and
-// Dexterity. Infusion is the same line, so it takes Harnessing's measured blocks in BOTH tiers, read
-// before the engine. Stamina is not one of them: the owner's own test landed it.
+// The client file's exact engine says exactly this for Harnessing (it blocks Strength, Dexterity and
+// Talisman of Altuna, and stacks with Stamina). INFUSION OF SPIRIT, the newer rung of the same line,
+// is NOT Harnessing: the owner's log of 2026-11-22 20:18:48-20:19:16 has Infusion land ("You are
+// infused with power."), then Talisman of Altuna, Stamina, Dexterity, Agility and Strength each land
+// over it with no fade, and the client file also says Infusion stacks with all of them. So this rule
+// names Harnessing of Spirit only, and applies in the flagged tier's place too (a machine with no
+// spell file). It is matched by NAME, never by line.
 
-const SPIRIT_COMBO = 'Spirit combination line'
-const SPIRIT_BLOCKS = /^(Strength line|Dexterity line|Talisman line)/
+const HARNESSING = 'Harnessing of Spirit'
+const HARNESSING_BLOCKS = /^(Strength line|Dexterity line|Talisman line)/
 
 function blocksOneWay(a: StackSeenSpell, b: StackSeenSpell): boolean {
-  return (a.line ?? '').startsWith(SPIRIT_COMBO) && SPIRIT_BLOCKS.test(b.line ?? '')
+  return a.name === HARNESSING && HARNESSING_BLOCKS.test(b.line ?? '')
 }
 
 /** True when the pair is measured NOT to stand together, whatever the client file says. */

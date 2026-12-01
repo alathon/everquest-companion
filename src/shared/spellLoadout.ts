@@ -484,7 +484,7 @@ export function loadoutCandidates(
 
 /** A pair measured blocking in play: the shipped list (spellStackSeen.ts) or the player's own map. */
 function seenBlocks(a: LoadoutCandidate, b: LoadoutCandidate, rules: LoadoutRules): boolean {
-  return conflictsAsSeen(a, b) || rules.seen?.has(a, b) === true
+  return conflictsAsSeen(a, b) || rules.seen?.has(a, b, a.view !== undefined && b.view !== undefined) === true
 }
 
 /** Do these two candidates conflict? Exact through the engine, flagged through shared stats. */

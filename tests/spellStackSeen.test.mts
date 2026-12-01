@@ -56,25 +56,23 @@ test("without the client file, the owner's WAR/SHM/MNK buff sets keep the frenzy
   for (const n of ['Fury', 'Raging Strength', 'Rising Dexterity', 'Nimble', 'Shifting Shield']) assert.ok(thirty3.includes(n), `${n} at 33: ${thirty3.join(', ')}`)
 })
 
-test('the Spirit combination line blocks Strength, Dexterity and the Talisman line, not Stamina (owner, measured 2026-11-30)', () => {
-  const spirit = (name: string) => ({ name, line: 'Spirit combination line (Infusion / Harnessing of Spirit)' })
-  for (const s of [spirit('Infusion of Spirit'), spirit('Harnessing of Spirit')]) {
-    for (const line of ['Strength line (primary)', 'Dexterity line (primary)', 'Talisman line (max HP)']) {
-      assert.equal(conflictsAsSeen(s, { name: 'x', line }), true, `${s.name} x ${line}`)
-      assert.equal(conflictsAsSeen({ name: 'x', line }, s), true)
-    }
-    assert.equal(conflictsAsSeen(s, { name: 'Agility', line: 'Agility line (primary)' }), false)
-    assert.equal(conflictsAsSeen(s, { name: 'Stamina', line: 'Stamina line (primary)' }), false)
+test('Harnessing of Spirit blocks Strength, Dexterity and the Talisman line, not Stamina; Infusion of Spirit blocks none (owner, measured)', () => {
+  const line = 'Spirit combination line (Infusion / Harnessing of Spirit)'
+  const harnessing = { name: 'Harnessing of Spirit', line }
+  const infusion = { name: 'Infusion of Spirit', line }
+  for (const l of ['Strength line (primary)', 'Dexterity line (primary)', 'Talisman line (max HP)']) {
+    assert.equal(conflictsAsSeen(harnessing, { name: 'x', line: l }), true, l)
+    assert.equal(conflictsAsSeen({ name: 'x', line: l }, harnessing), true)
+    assert.equal(conflictsAsSeen(infusion, { name: 'x', line: l }), false, `Infusion x ${l}`)
   }
+  assert.equal(conflictsAsSeen(harnessing, { name: 'Stamina', line: 'Stamina line (primary)' }), false)
+  assert.equal(conflictsAsSeen(harnessing, { name: 'Agility', line: 'Agility line (primary)' }), false)
 })
 
-test('the Buff set never holds Infusion of Spirit beside Strength, Dexterity or Talisman of Altuna, even when the client views say they stack', () => {
+test('with client views that say they stack, the Buff set may hold Infusion of Spirit beside Strength and Dexterity (owner log 2026-11-22)', () => {
   const real = buildLevelUnlocks()
-  // Every candidate carries a view, so the engine's partition would run; a view with no effect slots
-  // conflicts with nothing and stands in for the client file's "stacks" verdict.
   const views = new Map(real.spells.map((s, i) => [s.name, stackView({ id: i + 1, name: s.name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 100, slots: [] })]))
   const set = suggestSpellSet(real, ['WAR', 'SHM', 'MNK'] as never, 50, { kind: 'buff', views } as never)
   const names = set?.gems.map((g) => g.name) ?? []
-  const stat = names.filter((n) => ['Strength', 'Dexterity', 'Talisman of Altuna'].includes(n))
-  assert.ok(!(names.includes('Infusion of Spirit') && stat.length > 0), names.join(', '))
+  assert.ok(names.includes('Infusion of Spirit') && names.includes('Strength') && names.includes('Dexterity'), names.join(', '))
 })

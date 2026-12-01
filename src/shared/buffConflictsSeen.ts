@@ -154,7 +154,13 @@ export interface SeenSpell {
 
 /** The map as the solver asks it: do these two buffs block each other in the player's logs? */
 export interface SeenConflicts {
-  has(a: SeenSpell, b: SeenSpell): boolean
+  /**
+   * The pair as seen blocking. By name always; by LINE only when `exact` is false (no client view for
+   * one of them): two rungs of one line can stack differently (Harnessing of Spirit blocks Strength,
+   * Infusion of Spirit does not, owner's log 2026-11-22 and 2026-11-30), so where the client file
+   * speaks for each rung, a seen pair names only the rungs it was seen between.
+   */
+  has(a: SeenSpell, b: SeenSpell, exact?: boolean): boolean
   /** How many pairs the map holds. */
   size: number
 }
@@ -184,9 +190,9 @@ export function seenConflicts(
   }
   return {
     size: pairs.length,
-    has(a, b) {
+    has(a, b, exact = false) {
       if (names.has(both(spellLineKey(a.name), spellLineKey(b.name)))) return true
-      return a.line !== undefined && b.line !== undefined && lines.has(both(a.line, b.line))
+      return !exact && a.line !== undefined && b.line !== undefined && lines.has(both(a.line, b.line))
     }
   }
 }

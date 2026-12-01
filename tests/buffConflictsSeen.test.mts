@@ -101,6 +101,10 @@ test('a pair between two rungs makes their two lines conflict; without lines it 
   assert.equal(map.has({ name: 'Strength VI' }, { name: 'Harnessing of Spirit' }), true, 'by name, rank folded')
   assert.equal(map.has({ name: 'Spirit of Bih`Li' }, { name: 'Journeyman Boots' }), true, 'no line: by name, either way round')
   assert.equal(map.has(infusion, { name: 'Agility', line: 'Agility line (primary)' }), false)
+  // With a client view for both rungs, a pair names only the rungs it was seen between: Infusion of
+  // Spirit stacks with Strength (owner's log 2026-11-22) though Harnessing of Spirit blocks it.
+  assert.equal(map.has(strength, infusion, true), false, 'exact: not by line')
+  assert.equal(map.has(strength, { name: 'Harnessing of Spirit', line: infusion.line }, true), true, 'exact: by name')
 })
 
 test('the solver splits a pair the exact client views call "stacks" when the map holds it', () => {
