@@ -71,6 +71,8 @@ export interface BackupRequest {
   bytes: Buffer
   /** Make a copy even when the sets are unchanged or the file holds none (a write-back's backup). */
   force?: boolean
+  /** A copy this backup must not prune: the one a restore is putting back. */
+  spare?: string
 }
 
 export interface BackupDeps {
@@ -137,7 +139,11 @@ export async function backUpSpellSets(req: BackupRequest, deps: BackupDeps): Pro
   if (plan === null) return { done: 'too-soon', newest: newestBackup(req.file, names) ?? '' }
   const failed = await writeCopy(join(req.dir, plan.create), req, io)
   if (failed !== null) return { done: 'failed', reason: failed }
-  return { done: 'made', name: plan.create, kind: plan.kind, removed: await prune(req.dir, plan.removeAfter, io) }
+  // The spared copy stays even past the cap (one over for now); no newer copy goes in its place, so
+  // the newest `kept` always stay, and the next copy's prune takes it with the rest past the cap.
+  const spare = req.spare?.toLowerCase()
+  const old = plan.removeAfter.filter((name) => name.toLowerCase() !== spare)
+  return { done: 'made', name: plan.create, kind: plan.kind, removed: await prune(req.dir, old, io) }
 }
 
 /** A file's copies, newest first, each with its set count (one read per copy). Never throws. */

@@ -191,6 +191,24 @@ test('the cap removes the oldest dated copies and never the first copy', async (
   )
 })
 
+test('a spared copy (a restore source) is not pruned past the cap, and no newer copy goes instead', async (t) => {
+  const dir = folder(t)
+  let minute = 0
+  const now = (): Date => new Date(2026, 10, 30, 10, minute++, 0)
+  const lastAt = (m: number): string => `${INI}.companion-last-2026-11-30_10${String(m).padStart(2, '0')}00.bak`
+  for (let i = 0; i < 4; i++) {
+    await backUpSpellSets({ dir, file: INI, bytes: bytesOf(ini([BUFFS, ['Nukes', [i + 1]]])) }, { now, kept: 3 })
+  }
+  // First copy at 10:00, dated 10:01 to 10:03. A forced copy sparing the oldest dated one (any case).
+  const spared = await backUpSpellSets({ dir, file: INI, bytes: bytesOf(TEXT), force: true, spare: lastAt(1).toUpperCase() }, { now, kept: 3 })
+  assert.deepEqual(spared.done === 'made' && spared.removed, [])
+  const dated = (): string[] => readdirSync(dir).filter((n) => n.includes('.companion-last-')).sort()
+  assert.deepEqual(dated(), [1, 2, 3, 4].map(lastAt))
+  // The next copy's prune brings the count back to the cap.
+  await backUpSpellSets({ dir, file: INI, bytes: bytesOf(TEXT), force: true }, { now, kept: 3 })
+  assert.deepEqual(dated(), [3, 4, 5].map(lastAt))
+})
+
 test('a copy that does not read back the same is removed and reported', async (t) => {
   const dir = folder(t)
   const io: BackupIo = { ...nodeBackupIo, read: async () => Buffer.from('torn') }

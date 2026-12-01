@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, type TestContext } from 'node:test'
-import { stampOf } from '../src/main/macros/gameFileSend'
+import { type GameFileIo, nodeGameFileIo, stampOf } from '../src/main/macros/gameFileSend'
 import { readSentSets, restoreSpellSetCopy, sendSpellSets, type SpellSetWriteDeps } from '../src/main/spellSetSend'
 import { backUpSpellSets } from '../src/main/spellSetBackups'
 import {
@@ -32,6 +32,7 @@ import {
 } from '../src/shared/spellSetsEdit'
 import { parseSpellSets, SPELL_SET_SLOTS } from '../src/shared/spellSetsFile'
 import { outsideSpellLoadouts } from '../src/shared/spellSetsWrite'
+import { SPELL_SET_BACKUPS_KEPT } from '../src/shared/spellSetBackups'
 
 const INI = 'Drywrought_oggok_LO1.ini'
 
@@ -227,6 +228,53 @@ test('restore: a copy puts its sets back, other sections as they are now, after 
   assert.deepEqual(again, { ok: false, reason: 'already-same' })
   const missing = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: `${INI}.companion-last-2026-01-01_000000.bak`, expect }, deps(f))
   assert.deepEqual(missing, { ok: false, reason: 'no-backup' })
+})
+
+test('restore of the oldest dated copy at the cap: that copy is kept, also when the write is put back', async (t) => {
+  // The first copy and SPELL_SET_BACKUPS_KEPT dated copies: the forced copy before the write puts
+  // the oldest dated one past the cap. It is the one being restored, so it must survive.
+  const seed = async (f: Folders): Promise<string> => {
+    await backUpSpellSets({ dir: f.copies, file: INI, bytes: gameBytes(f) }, { now: () => new Date(2026, 10, 1, 9, 0, 0) })
+    const dated: string[] = []
+    for (let i = 0; i < SPELL_SET_BACKUPS_KEPT; i++) {
+      const bytes = Buffer.from(ini([[`Copy ${String(i)}`, [i + 1]]]), 'latin1')
+      const made = await backUpSpellSets({ dir: f.copies, file: INI, bytes, force: true }, { now: () => new Date(2026, 10, 2, 9, 0, i) })
+      assert.equal(made.done, 'made')
+      if (made.done === 'made') dated.push(made.name)
+    }
+    writeFileSync(join(f.game, INI), Buffer.from(ini([['Now', [99]]]), 'latin1'))
+    return dated[0]
+  }
+
+  const f = folders(t)
+  const oldest = await seed(f)
+  const result = await restoreSpellSetCopy({ folder: f.game, file: INI, copy: oldest, expect: stampOf(gameBytes(f)) }, deps(f))
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.deepEqual(parseSpellSets(gameBytes(f).toString('latin1')).map((s) => s.name), ['Copy 0'])
+  assert.ok(readdirSync(f.copies).includes(oldest))
+  assert.equal(readdirSync(f.copies).length, SPELL_SET_BACKUPS_KEPT + 2)
+
+  // A read back that is wrong: the file is put back, and the copy still holds the sets.
+  const g = folders(t)
+  const source = await seed(g)
+  const before = gameBytes(g)
+  let replaced = 0
+  const io: GameFileIo = {
+    ...nodeGameFileIo,
+    replace: async (path, bytes) => {
+      replaced++
+      await nodeGameFileIo.replace(path, bytes)
+    },
+    read: async (path) => {
+      const bytes = await nodeGameFileIo.read(path)
+      return replaced === 1 && path === join(g.game, INI) ? Buffer.from('garbled', 'latin1') : bytes
+    }
+  }
+  const bad = await restoreSpellSetCopy({ folder: g.game, file: INI, copy: source, expect: stampOf(before) }, { ...deps(g), io })
+  assert.equal(bad.ok === false && bad.reason, 'verify-failed')
+  assert.ok(gameBytes(g).equals(before))
+  assert.ok(readdirSync(g.copies).includes(source))
+  assert.deepEqual(parseSpellSets(readFileSync(join(g.copies, source)).toString('latin1')).map((s) => s.name), ['Copy 0'])
 })
 
 test('copy sources: the other files first, then this file; suggested names become ids in order', () => {
