@@ -293,8 +293,10 @@ function writeFigures(
   // THE GEM ICON, straight off the client row (owner ask 2026-09-10: "spells need icons next to
   // them"). Absent on a machine with no install, which is what draws a blank box rather than an
   // error - `spellIcons.ts` states the whole arrangement.
-  const icon = client?.[spellCanonKey(s.name)]?.icon
-  if (icon !== undefined) spell.iconId = icon
+  const row = client?.[spellCanonKey(s.name)]
+  if (row?.icon !== undefined) spell.iconId = row.icon
+  // The resist axis, the one fact the wiki catalog never states (the Combat set's DoT kinds).
+  if (row?.axis) spell.resist = row.axis
 }
 
 /**

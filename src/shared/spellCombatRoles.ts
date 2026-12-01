@@ -11,10 +11,17 @@
 // everything a fight needs on its own, and a class with many damage spells must not crowd out the
 // rest:
 //
-//   1. DAMAGE ROUND 1 - the best of each damage table (DD, DoT, AE), `combatSet`'s own first round.
+//   1. DAMAGE ROUND 1 - the best DD and the best AE (`combatSet`'s own first round), and the best
+//      DoT OF EACH KIND the classes have at the level (owner, 2026-11-30: "for DOT's you want to put
+//      all the highest ones you have from different lines, like i do (disease, poison, curse)").
+//      A kind is one of poison, disease, curse, fire, cold, magic (`dotKind` below); one gem each,
+//      the newest rung only (`combatSet`'s one-gem-per-line rule already chose the rows). The kinds
+//      take only the gems the roles leave: a combo with five kinds keeps its heal and pet, and the
+//      kinds whose best DoT ranks lower lead step 3 instead.
 //   2. THE ROLES, in this order, one gem each: slow, malo, cripple, dispel, cure, haste, regen,
 //      heal, pet. A role the classes cannot cast at the level is skipped.
-//   3. DAMAGE ROUNDS 2 AND ON - the rest of `combatSet`'s breadth-first picks, as before.
+//   3. DAMAGE ROUNDS 2 AND ON - the rest of `combatSet`'s breadth-first picks, as before; a kind
+//      round 1 had no room for leads them, and a second DoT of a placed kind waits its turn.
 //   4. THE OTHER CURES - one cure gem sits in step 2 (poison first, then disease, then curse);
 //      the other kinds come only after every damage pick.
 //
@@ -34,8 +41,19 @@
 //   HEAL     a direct heal                                   best: the heal table's order, else newest
 //   PET      a pet summon (not a spell cast on the pet)      best: the newest
 //
-// The Loadout tab's combat set (`spellCombatSet.ts`) is not touched: this file only orders gems the
-// suggested set adds after it. Pure: no React, no Electron. Tests: tests/spellCombatRoles.test.mts.
+// THE DoT KIND (step 1) is read off the row the same way, first fact that answers:
+//
+//   1. the counter it lays on (`POISON_COUNTER` / `DISEASE_COUNTER` / `CURSE_COUNTER` grants): the
+//      cure that removes it is the player's own word for it. Odium and Curse lay a curse counter and
+//      are "curse" though the client checks them against magic.
+//   2. the client's resist axis (`UnlockSpell.resist`), on a machine whose spell file was read.
+//   3. a kind word in the shipped line name ("Fire DoT (Heat Blood line)", "Darkness (magic DoT +
+//      snare)"). "curse" in a line name is not read: the Leach / Vampiric Curse line is magic.
+//   Nothing answers: one shared unnamed kind, so a row with no stated kind takes at most one gem.
+//
+// The Loadout tab's combat set (`spellCombatSet.ts`) is not touched: this file only orders the
+// gems it picked and adds the role gems after them. Pure: no React, no Electron.
+// Tests: tests/spellCombatRoles.test.mts.
 
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
@@ -223,12 +241,87 @@ export function combatRoles(
   return { first, later }
 }
 
+// ---- the DoT kinds (step 1) ----------------------------------------------------------------------
+
+export type DotKind = 'poison' | 'disease' | 'curse' | 'fire' | 'cold' | 'magic'
+
+const COUNTER_KIND: readonly { key: SpellStatKey; kind: DotKind }[] = [
+  { key: 'POISON_COUNTER', kind: 'poison' },
+  { key: 'DISEASE_COUNTER', kind: 'disease' },
+  { key: 'CURSE_COUNTER', kind: 'curse' }
+]
+
+const LINE_KIND: readonly { word: RegExp; kind: DotKind }[] = [
+  { word: /\bpoison/i, kind: 'poison' },
+  { word: /\bdisease/i, kind: 'disease' },
+  { word: /\bfire\b/i, kind: 'fire' },
+  { word: /\b(cold|frost|ice)\b/i, kind: 'cold' },
+  { word: /\bmagic\b/i, kind: 'magic' }
+]
+
+/** A DoT's kind (the block at the top): its counter, else the client's axis, else its line's word. */
+export function dotKind(s: Pick<UnlockSpell, 'grants' | 'resist' | 'line'> | undefined): DotKind | undefined {
+  if (s === undefined) return undefined
+  const counters = COUNTER_KIND.map((c) => ({ kind: c.kind, n: raised(s.grants, c.key) })).filter((c) => c.n > 0)
+  if (counters.length > 0) return counters.reduce((a, b) => (b.n > a.n ? b : a)).kind
+  if (s.resist !== undefined) return s.resist
+  return LINE_KIND.find((k) => k.word.test(s.line ?? ''))?.kind
+}
+
+/** One damage pick as the gem order reads it (`CombatPick`'s table and place, the DoT's kind). */
+export interface DamageSlot<T> {
+  gem: T
+  tab: string
+  /** Its place in its own table, 1 the best (`CombatPick.place`). */
+  place: number
+  /** For a DoT: its kind, absent when nothing states one. */
+  kind?: DotKind
+}
+
+/** Round 1's tables in gem order: the nuke, the DoTs, the AE. */
+const ROUND1_TAB_ORDER: readonly string[] = ['dd', 'dot', 'aoe']
+
 /**
- * The combat set's gem order (the block at the top): damage round 1, the role gems, the later damage
- * rounds, the other cures. `place` is the damage pick's place in its table (`CombatPick.place`).
+ * Which damage picks go in round 1: the best of each table but the DoT table, and the first DoT of
+ * each kind, at most `dotRoom` of those (always the best DoT). `damage` is `combatSet`'s
+ * breadth-first order, so a table's picks come best first. `kindFirst` marks every first-of-its-kind
+ * DoT, placed in round 1 or not.
  */
-export function combatGemOrder<T>(damage: readonly { gem: T; place: number }[], roles: { first: readonly T[]; later: readonly T[] }): T[] {
-  const round1 = damage.filter((d) => d.place === 1).map((d) => d.gem)
-  const rest = damage.filter((d) => d.place !== 1).map((d) => d.gem)
-  return [...round1, ...roles.first, ...rest, ...roles.later]
+function round1Marks<T>(damage: readonly DamageSlot<T>[], dotRoom: number): { first: boolean[]; kindFirst: boolean[] } {
+  const kinds = new Set<DotKind | undefined>()
+  const kindFirst = damage.map((d) => {
+    if (d.tab !== 'dot' || kinds.has(d.kind)) return false
+    kinds.add(d.kind)
+    return true
+  })
+  let room = Math.max(1, dotRoom)
+  const first = damage.map((d, i) => {
+    if (d.tab !== 'dot') return d.place === 1
+    if (!kindFirst[i] || room <= 0) return false
+    room--
+    return true
+  })
+  return { first, kindFirst }
+}
+
+/**
+ * The combat set's gem order (the block at the top): damage round 1 (the best DD, the best DoT of
+ * each kind, the best AE), the role gems, the later damage rounds, the other cures.
+ *
+ * THE ROLES STILL FIT (owner, 2026-11-30: "You can't switch spell sets in combat."). With `gems`
+ * given, round 1 takes only the DoT kinds that leave room for every step-2 role gem; a kind that
+ * does not fit leads the later rounds. So a combo with five DoT kinds keeps its heal and pet, and
+ * the kinds it keeps are the ones whose best DoT ranks highest. Without `gems`, every kind is placed.
+ */
+export function combatGemOrder<T>(damage: readonly DamageSlot<T>[], roles: { first: readonly T[]; later: readonly T[] }, gems?: number): T[] {
+  const others = damage.filter((d) => d.tab !== 'dot' && d.place === 1).length
+  const { first, kindFirst } = round1Marks(damage, gems === undefined ? Number.MAX_SAFE_INTEGER : gems - others - roles.first.length)
+  const tabAt = (d: DamageSlot<T>): number => {
+    const at = ROUND1_TAB_ORDER.indexOf(d.tab)
+    return at < 0 ? ROUND1_TAB_ORDER.length : at
+  }
+  const round1 = damage.filter((_, i) => first[i]).sort((a, b) => tabAt(a) - tabAt(b))
+  const waiting = damage.filter((_, i) => !first[i] && kindFirst[i])
+  const rest = damage.filter((_, i) => !first[i] && !kindFirst[i])
+  return [...round1.map((d) => d.gem), ...roles.first, ...[...waiting, ...rest].map((d) => d.gem), ...roles.later]
 }

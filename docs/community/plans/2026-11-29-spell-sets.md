@@ -139,6 +139,14 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     at 33. Still missed: Odium (filed as a Curse-line debuff, not a DoT), Spirit of the Puma (proc
     buff), Form of the Bear (self illusion), Tortoises Healing (24 s snare HoT; regen takes a minute
     or more). The Loadout tab's combat set (`spellCombatSet.ts`) is unchanged.
+  - DoT kinds (2026-11-30, branch `spell-sets-dots`; owner: "for DOT's you want to put all the
+    highest ones you have from different lines, like i do (disease, poison, curse)", "yes odium is
+    a DOT"): Combat's round 1 holds the best DoT of each kind (counter laid on, else the client's
+    resist axis `UnlockSpell.resist`, else a word in the line name), as many as the roles leave
+    room for; the gem says "DoT #2, curse". Odium was a debuff only in the catalog without the game
+    folder (its wiki page has no damage line; the client row gives it 217+2L to 325 a tick, so
+    with the folder it was already a DoT). His sets with the folder: 13 of 14 at 50 (not Spirit of
+    the Puma), 10 of 12 at 33.
   - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
     (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
     when the log never saw it memorized, in a set or cast, and the character's own saved sets do

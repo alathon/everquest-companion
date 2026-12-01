@@ -63,10 +63,16 @@ test('classes merge: Greater Healing (shaman) is never suggested once the cleric
 })
 
 test('the gem count trims, and `more` says how many did not fit', () => {
-  const full = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'damage', gems: 99 })
-  const three = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'damage', gems: 3 })
+  const full = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'heal', gems: 99 })
+  const three = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'heal', gems: 3 })
   assert.deepEqual(three.gems.map((g) => g.name), full.gems.slice(0, 3).map((g) => g.name))
   assert.equal(three.more, full.gems.length - 3)
+  // Combat's order depends on the gem count (its DoT kinds take only the room the roles leave,
+  // spellCombatRoles.ts), so only the count is a prefix there.
+  const fullCombat = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'damage', gems: 99 })
+  const threeCombat = suggestSpellSet(REAL, ['CLR', 'SHM'] as never, 50, { kind: 'damage', gems: 3 })
+  assert.equal(threeCombat.gems.length, 3)
+  assert.equal(threeCombat.more, fullCombat.gems.length - 3)
 })
 
 test('damage spends breadth first: the best DD, DoT and AE before any second pick', () => {

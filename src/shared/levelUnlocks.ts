@@ -25,6 +25,7 @@
 
 import { CLASS_ABBRS, resolvedClasses, type ClassAbbr, type ComboInterval } from './classCombo'
 import { comboAt } from './comboIndex'
+import type { ResistAxis } from './resistTypes'
 import type { ClientHpFacts, SpellMetrics } from './spellMetrics'
 import type { SpellStatGrant } from './spellStats'
 import type { UpgradeCategory } from './spellUpgrade'
@@ -56,6 +57,13 @@ export interface UnlockSpell {
    * Absent for a spell the shipped ladders do not place, which is most one-offs.
    */
   line?: string
+  /**
+   * THE RESIST THE SPELL IS CHECKED AGAINST, off the client row (`SpellResistInfo.axis`). The wiki
+   * catalog states none. Present only on a machine whose `spells_us.txt` was read and whose row names
+   * one of the five axes. The suggested Combat set groups its DoTs by kind with it (fork #13,
+   * `spellCombatRoles.ts dotKind`).
+   */
+  resist?: ResistAxis
   /**
    * THIS BENEFICIAL SPELL IMMOBILISES WHOEVER IT LANDS ON.
    *
