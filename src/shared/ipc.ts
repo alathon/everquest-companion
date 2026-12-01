@@ -911,6 +911,13 @@ export const IPC = {
   // other's half. Returns what was stored.
   buffDurationSet: 'buffTrust:setDuration',
 
+  // ---- the local buff conflict map (fork #13 - shared/buffConflictsSeen.ts) ---------------
+  //
+  // renderer -> main: the (spell, blocker) pairs the player's own logs show blocking, every log
+  // read summed (`<userData>/buff-conflicts-seen.json`, main/ipc/buffConflictsSeen.ts). Main files
+  // the engine's newest pairs first. Returns SeenBlockPair[].
+  buffConflictsSeen: 'buffConflicts:seen',
+
   // ---- the buff/debuff TRACKING ALLOW-LIST (JOS-168 — shared/buffAllow.ts) ---------------
   //
   // WHICH of your spells the two timer OVERLAY windows may draw: a mode switch that lives on the

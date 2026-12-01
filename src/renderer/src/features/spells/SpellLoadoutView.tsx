@@ -65,6 +65,7 @@ import LoadoutClasses, { useLoadoutClasses } from './LoadoutClasses'
 import BuffStatsPanel from './BuffStatsPanel'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useLoadoutViews } from './useLoadoutViews'
+import { useSeenConflicts } from './useSeenConflicts'
 import { useLoadoutPool, type LoadoutPool } from './useLoadoutPool'
 import LoadoutParty from './LoadoutParty'
 
@@ -292,6 +293,8 @@ export default function SpellLoadoutView(): JSX.Element {
   // A recourse buff stacks as its recourse row, not as the debuff it rides on (`stackAs`).
   const names = useMemo(() => candidates.map((c) => c.stackAs ?? c.name), [candidates])
   const views = useLoadoutViews(names)
+  // The player's own conflict map: pairs the logs show blocking split the set in both tiers.
+  const seen = useSeenConflicts(data.spells)
   const sides = useMemo(() => {
     // The views arrive after the candidates do, so the candidate list is rebuilt with them attached
     // rather than the optimizer being asked to reach for a second source.
@@ -299,8 +302,8 @@ export default function SpellLoadoutView(): JSX.Element {
       const view = views.get(c.stackAs ?? c.name)
       return view === undefined ? c : { ...c, view }
     })
-    return loadoutSides(withViews, { worn: level, cast: level })
-  }, [candidates, views, level])
+    return loadoutSides(withViews, { worn: level, cast: level, seen })
+  }, [candidates, views, level, seen])
   const { self: set, pet } = sides
   const hasPet = pet.keep.length + pet.rejected.length > 0
   const shown: LoadoutPane = pane === 'pet' && !hasPet ? 'buffs' : pane

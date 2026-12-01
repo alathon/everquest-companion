@@ -18,6 +18,7 @@ import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useLoadoutViews } from './useLoadoutViews'
+import { useSeenConflicts } from './useSeenConflicts'
 
 /** The game folder's saved sets, read once (read only): they mark which gems you are known to have. */
 function useSavedSetFiles(): SpellSetFiles | null {
@@ -56,12 +57,13 @@ export function useSpellSetOverlayFeed(
   const known = useMemo(() => knownSpells({ log: logSets, ranks, files: reply, me }), [logSets, ranks, reply, me])
   const names = useMemo(() => suggestStackNames(data.spells, classes, level), [data.spells, classes, level])
   const views = useLoadoutViews(names)
+  const seen = useSeenConflicts(data.spells)
   const raw = useMemo(() => {
     if (data.spells.length === 0) return null
     const sets =
-      classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known, ranks, undead }))
+      classes.length === 0 ? [] : SUGGEST_KINDS.map((k) => suggestSpellSet(data, classes, level, { kind: k.kind, views, cap, known, ranks, undead, seen }))
     return JSON.stringify(spellSetOverlayPayload(classes, level, sets, undead))
-  }, [data, classes, level, views, cap, known, ranks, undead])
+  }, [data, classes, level, views, cap, known, ranks, undead, seen])
   useEffect(() => {
     if (raw !== null) write(raw)
   }, [raw])

@@ -4,8 +4,17 @@
 //! The parser has no kind for these lines, so they arrive as `unknown` and are read here, anchored
 //! at the start of the message so chat quoting one is never a row.
 //!
-//! The current session only: a login or an epoch clears it. At most `CAPACITY` rows, the least
-//! recently seen evicted first.
+//! The rows are the current session only: a login or an epoch clears them. At most `CAPACITY`
+//! rows, the least recently seen evicted first.
+//!
+//! The PAIRS are the whole log (fork #13, owner 2026-11-30: "make sure that the tool reads spell
+//! blocked messages and keeps a local conflict mapping"): every (spell, blocker) a "did not take
+//! hold ... (Blocked by Y.)" line named, on you or on someone, counted, never cleared by a login.
+//! `since` is the log clock of the first line this fold read, so the app can file the pairs under
+//! the log they came from (`src/main/ipc/buffConflictsSeen.ts`): the engine reads the whole log
+//! from byte 0 every start, so the next fold of the same log replaces its pairs rather than adding
+//! to them. A line with no blocker is no pair. At most `PAIR_CAPACITY`, the least recently seen
+//! evicted first.
 
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
@@ -16,6 +25,19 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 const CAPACITY: usize = 64;
+const PAIR_CAPACITY: usize = 256;
+
+/// One (spell, blocker) over the whole log, counted. Names as the log printed them first.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockedPair {
+    pub spell: String,
+    pub blocked_by: String,
+    pub count: i64,
+    pub last_ts: i64,
+    #[serde(skip)]
+    key: String,
+}
 
 /// One (what happened, spell, blocker, target), counted.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -42,6 +64,10 @@ pub struct BuffConflictsModule {
     blocked: Regex,
     /// Most recently seen first.
     rows: Vec<ConflictRow>,
+    /// Most recently seen first.
+    pairs: Vec<BlockedPair>,
+    /// The log clock of the first line this fold read.
+    since: Option<i64>,
     seq: i64,
     announce: crate::announce::Announce,
 }
@@ -55,6 +81,8 @@ impl Default for BuffConflictsModule {
             )
             .unwrap(),
             rows: Vec::new(),
+            pairs: Vec::new(),
+            since: None,
             seq: 0,
             announce: crate::announce::Announce::default(),
         }
@@ -106,6 +134,29 @@ impl BuffConflictsModule {
         self.rows.truncate(CAPACITY);
     }
 
+    /// Count a blocked row's (spell, blocker) pair. A row with no blocker is none.
+    fn record_pair(&mut self, row: &ConflictRow) {
+        let Some(blocker) = row.blocked_by.as_deref() else {
+            return;
+        };
+        let key = format!("{}|{}", row.spell.to_lowercase(), blocker.to_lowercase());
+        let mut pair = BlockedPair {
+            spell: row.spell.clone(),
+            blocked_by: blocker.to_string(),
+            count: 1,
+            last_ts: row.last_ts,
+            key,
+        };
+        if let Some(at) = self.pairs.iter().position(|p| p.key == pair.key) {
+            let old = self.pairs.remove(at);
+            pair.count += old.count;
+            pair.spell = old.spell;
+            pair.blocked_by = old.blocked_by;
+        }
+        self.pairs.insert(0, pair);
+        self.pairs.truncate(PAIR_CAPACITY);
+    }
+
     fn clear(&mut self) {
         if !self.rows.is_empty() {
             self.rows.clear();
@@ -121,16 +172,24 @@ impl EqModule for BuffConflictsModule {
 
     fn reset(&mut self) {
         self.rows.clear();
+        self.pairs.clear();
+        self.since = None;
         self.seq = 0;
         self.announce.reset();
     }
 
     fn on_event(&mut self, ev: &Event, _live: bool) {
         self.seq = ev.seq();
+        if self.since.is_none() {
+            self.since = Some(ev.ts());
+        }
         match ev.kind_of() {
             Kind::Epoch | Kind::SessionStart => self.clear(),
             Kind::Unknown => {
                 if let Some(row) = self.read(message_text_of(ev.raw()), ev.ts()) {
+                    if row.kind == "blocked" {
+                        self.record_pair(&row);
+                    }
                     self.record(row);
                     self.announce.changed(self.seq);
                 }
@@ -145,7 +204,7 @@ impl EqModule for BuffConflictsModule {
     }
 
     fn snapshot(&self) -> Value {
-        json!({ "seq": self.seq, "state": { "rows": self.rows } })
+        json!({ "seq": self.seq, "state": { "rows": self.rows, "pairs": self.pairs, "since": self.since } })
     }
 }
 
@@ -260,6 +319,52 @@ mod tests {
             (json!(2), json!(1))
         );
         assert_eq!(r[1]["spell"], "Alacrity");
+    }
+
+    fn pairs(m: &BuffConflictsModule) -> Value {
+        m.snapshot()["state"]["pairs"].clone()
+    }
+
+    #[test]
+    fn the_pairs_count_each_blocker_on_anyone_and_skip_a_line_with_none() {
+        let m = fold(&[
+            "Your Strength spell did not take hold. (Blocked by Harnessing of Spirit.)",
+            "Your Strength spell did not take hold on Malkil. (Blocked by Harnessing of Spirit.)",
+            "Your Dexterous Aura spell did not take hold. (Blocked by Dexterity.)",
+            "Your Alacrity spell did not take hold on Malkil.",
+            "Your Resist Fire spell on Malkil has been overwritten.",
+        ]);
+        assert_eq!(
+            pairs(&m),
+            json!([
+                { "spell": "Dexterous Aura", "blockedBy": "Dexterity", "count": 1, "lastTs": 3 },
+                { "spell": "Strength", "blockedBy": "Harnessing of Spirit", "count": 2, "lastTs": 2 }
+            ])
+        );
+        assert_eq!(m.snapshot()["state"]["since"], json!(1));
+    }
+
+    #[test]
+    fn a_login_clears_the_rows_and_keeps_the_pairs() {
+        let mut m = fold(&["Your Strength spell did not take hold. (Blocked by Harnessing of Spirit.)"]);
+        m.on_event(
+            &line("sessionStart", 2, "Welcome to EverQuest Legends!"),
+            false,
+        );
+        m.on_event(
+            &line("unknown", 3, "Your strength spell did not take hold. (Blocked by harnessing of Spirit.)"),
+            false,
+        );
+        let p = pairs(&m);
+        assert_eq!(p.as_array().unwrap().len(), 1);
+        assert_eq!(
+            (p[0]["spell"].clone(), p[0]["count"].clone(), p[0]["lastTs"].clone()),
+            (json!("Strength"), json!(2), json!(3))
+        );
+        assert_eq!(m.snapshot()["state"]["since"], json!(1));
+        m.reset();
+        assert_eq!(pairs(&m), json!([]));
+        assert_eq!(m.snapshot()["state"]["since"], Value::Null);
     }
 
     #[test]

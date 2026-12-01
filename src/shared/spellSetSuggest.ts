@@ -63,6 +63,7 @@ import { loadoutTag } from './spellSetLoadoutClasses'
 import { foldSpellsByName } from './spellFold'
 import { spellStatText, type SpellStatGrant } from './spellStats'
 import type { StackSpellView } from './spellStack'
+import type { SeenConflicts } from './buffConflictsSeen'
 import type { ObservedSpellRanksSnap } from './spellRanks'
 import type { SpellSetsSnap } from './spellSets'
 import { romanRank, spellLineKey } from './spellLines'
@@ -143,6 +144,8 @@ export interface SuggestQuery {
   ranks?: ObservedSpellRanksSnap | null
   /** The Undead box: undead-only spells compete for damage gems. Default off. */
   undead?: boolean
+  /** The player's own conflict map (buffConflictsSeen.ts): pairs the logs show blocking. */
+  seen?: SeenConflicts
 }
 
 // =================================================================================================
@@ -218,7 +221,7 @@ function suggestBuffs(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: PickContext & { views?: ReadonlyMap<string, StackSpellView> }
+  ctx: PickContext & { views?: ReadonlyMap<string, StackSpellView>; seen?: SeenConflicts }
 ): SuggestedGem[] {
   const tierOf = (name: string): number => seenRank(ctx.ranks, name)
   const read = (q: { tierOf?: (name: string) => number }): LoadoutCandidate[] =>
@@ -228,7 +231,7 @@ function suggestBuffs(
   const base = ctx.ranks === null ? null : new Map(read({}).map((c) => [c.name, c.score] as const))
   const hints = hintsByNewer(buffBeats(all, ctx))
   // A situational buff (invis, levitate, vision, breath) never takes a gem (spellLineRef.ts isUtilityBuff).
-  const set = buildLoadout(all.filter((c) => ctx.rows.has(c.name) && ctx.rows.get(c.name)?.utility !== true), { worn: level, cast: level })
+  const set = buildLoadout(all.filter((c) => ctx.rows.has(c.name) && ctx.rows.get(c.name)?.utility !== true), { worn: level, cast: level, seen: ctx.seen })
   return set.keep.map((c) => {
     const rank = base !== null && base.get(c.name) !== c.score ? tierOf(c.name) : 0
     return {
@@ -357,7 +360,7 @@ export function suggestSpellSet(
   const ctx = pickContext(data.spells, classes, level, { cap: query.cap, ranks: query.ranks })
   const all =
     kind === 'buff'
-      ? suggestBuffs(data.spells, classes, level, { ...ctx, views: query.views })
+      ? suggestBuffs(data.spells, classes, level, { ...ctx, views: query.views, seen: query.seen })
       : suggestCasts(data.spells, classes, level, {
           ...ctx,
           which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,

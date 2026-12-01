@@ -40,6 +40,7 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import { TINY_CHIP } from './LoadoutRows'
 import SpellIcon from './SpellIcon'
 import { useLoadoutViews } from './useLoadoutViews'
+import { useSeenConflicts } from './useSeenConflicts'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { setLinesUndead, useLinesPicks } from './spellLinesPicks'
@@ -254,11 +255,12 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
     [kind, data.spells, classes, level]
   )
   const views = useLoadoutViews(names)
+  const seen = useSeenConflicts(data.spells)
   // The Undead box, shared with the Spell set overlay's feed (spellLinesPicks.ts); off by default.
   const { undead } = useLinesPicks()
   const set = useMemo(
-    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead })),
-    [data, classes, level, kind, views, cap, known, ranks, undead]
+    () => (kind === null ? null : suggestSpellSet(data, classes, level, { kind, views, cap, known, ranks, undead, seen })),
+    [data, classes, level, kind, views, cap, known, ranks, undead, seen]
   )
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">

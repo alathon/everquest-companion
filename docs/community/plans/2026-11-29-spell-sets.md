@@ -313,3 +313,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   each line below it under "Newest version of each spell line"; Saved spell sets is the second
   pane. View id `spellLines` and the test ids kept. "The Lines tab" in older notes here is this tab.
 - 2026-11-30: files named by class combo on branch `spell-sets-loadout-names` (owner: "instead of loadout # can we put the class combo in 3 letters"), not yet seen on screen: `SpellSetFile.classes` from the newest self `/who` row before the file's (or its `UI_` twin's) last write, guarded by a 6-hour gap, another loadout's write and a level ding at or below the row's level (`shared/spellSetLoadoutClasses.ts`; the log read once, then only what was added, `main/selfWhoLog.ts`). Inferred, not measured: whether the game writes a loadout's files only while it is played is not proven (on 2026-11-29 a level 2 to 9 loadout was played 19:23 to 20:27 and no file was written then). "loadout N" stays where no row qualifies.
+- 2026-11-30: the local conflict map built on branch `buff-conflict-map`, not yet seen on screen:
+  blocked-spell pairs from the player's logs (`<userData>/buff-conflicts-seen.json`,
+  `src/shared/buffConflictsSeen.ts`) are conflicts for the Buff set, Fill from Suggested, the overlay
+  feed and the Loadout tab, in both tiers, by line where both spells have one.

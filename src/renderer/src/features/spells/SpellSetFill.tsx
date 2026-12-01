@@ -18,6 +18,7 @@ import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useLoadoutViews } from './useLoadoutViews'
+import { useSeenConflicts } from './useSeenConflicts'
 import { useLinesPicks } from './spellLinesPicks'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
@@ -35,9 +36,10 @@ function useSuggested(kind: SuggestKind | null, abbrs: readonly ClassAbbr[]) {
   const known = useMemo(() => knownSpells({ log: logSets, ranks, files: null, me: who?.character?.name }), [logSets, ranks, who])
   const names = useMemo(() => (kind === 'buff' ? suggestStackNames(data.spells, abbrs, level) : []), [kind, data.spells, abbrs, level])
   const views = useLoadoutViews(names)
+  const seen = useSeenConflicts(data.spells)
   const set = useMemo(
-    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { kind, views, cap, known, ranks, undead })),
-    [data, abbrs, level, kind, views, cap, known, ranks, undead]
+    () => (kind === null || abbrs.length === 0 ? null : suggestSpellSet(data, abbrs, level, { kind, views, cap, known, ranks, undead, seen })),
+    [data, abbrs, level, kind, views, cap, known, ranks, undead, seen]
   )
   return { set, level }
 }

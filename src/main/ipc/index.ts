@@ -17,6 +17,7 @@ import { registerAchievementsIpc } from './achievements'
 import { registerAlertsIpc } from './alerts'
 import { registerBuffAllowIpc } from './buffAllow'
 import { registerBuffTrustIpc } from './buffTrust'
+import { registerBuffConflictsSeenIpc } from './buffConflictsSeen'
 import { registerBazaarWatchIpc } from './bazaarWatch'
 import { registerResistIpc } from './resist'
 import { registerExpansionsIpc } from './expansions'
@@ -126,6 +127,7 @@ export function registerIpc(): void {
   registerPerfIpc()
   registerGraphicsIpc()
   registerBuffTrustIpc()
+  registerBuffConflictsSeenIpc()
   registerBuffAllowIpc()
   registerRespawnIpc()
   registerBazaarWatchIpc()

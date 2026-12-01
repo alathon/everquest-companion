@@ -14,8 +14,24 @@ export interface BuffConflictRow {
   lastTs: number
 }
 
+/**
+ * One (spell, blocker) a "did not take hold ... (Blocked by Y.)" line named, over the whole log the
+ * engine read (a login does not clear it): the evidence the local conflict map is built from
+ * (`buffConflictsSeen.ts`). Names as the log printed them, ranks and all.
+ */
+export interface BuffConflictPair {
+  spell: string
+  blockedBy: string
+  count: number
+  lastTs: number
+}
+
 export interface BuffConflictsSnap {
   rows: BuffConflictRow[]
+  /** Absent from an engine built before the pairs were added. */
+  pairs?: BuffConflictPair[]
+  /** The log clock of the first line the fold read; null before any. */
+  since?: number | null
 }
 
 /** What happened, in words: `Blocked by X`, `Did not take hold`, `Overwritten`. */

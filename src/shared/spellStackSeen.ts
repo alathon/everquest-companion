@@ -23,7 +23,8 @@
 //     the two the exact engine also calls overwrites.
 //
 // Only the flagged tier reads `stacksAsSeen`: with the client file the exact engine already says the
-// same. `conflictsAsSeen` (below) is read in both tiers.
+// same. `conflictsAsSeen` (below) is read in both tiers. The player's own logs add pairs of the same
+// kind at run time (`buffConflictsSeen.ts`, read beside `conflictsAsSeen` in `spellLoadout.ts`).
 // Pure. Tests: tests/spellStackSeen.test.mts.
 
 /** The fields a pair is matched on: a buff's name and its shipped ladder's line. */

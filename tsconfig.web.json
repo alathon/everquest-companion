@@ -56,6 +56,8 @@
     "src/preload/overviewLayout.ts",
     // …and `buffTrust.ts` (the buff externals allowlist, JOS-140), likewise.
     "src/preload/buffTrust.ts",
+    // …and `buffConflictsSeen.ts` (the local buff conflict map, fork #13), likewise.
+    "src/preload/buffConflictsSeen.ts",
     // …and `respawn.ts` (the respawn watch list, JOS-194), likewise.
     "src/preload/respawn.ts",
     // …and `alertFires.ts` (the app-signal alerts' recent fires), likewise.

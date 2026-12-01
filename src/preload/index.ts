@@ -74,6 +74,7 @@ import { graphicsBridge } from './graphics'
 // The buff externals allowlist (JOS-140), spread in below for the same file-size reason. Shape
 // and normalizer live together in shared/buffTrust.ts.
 import { buffTrustBridge } from './buffTrust'
+import { buffConflictsSeenBridge } from './buffConflictsSeen'
 import { logArchiveBridge } from './logArchive'
 import { dropObsBridge } from './dropObs'
 import { wikiPublishBridge } from './wikiPublish'
@@ -198,6 +199,7 @@ const api = {
   ...graphicsBridge,
   // …and the buff externals allowlist (./buffTrust.ts), likewise.
   ...buffTrustBridge,
+  ...buffConflictsSeenBridge,
   ...logArchiveBridge,
   ...dropObsBridge,
   ...wikiPublishBridge,

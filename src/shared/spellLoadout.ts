@@ -49,6 +49,7 @@ import type { UnlockSpell } from './levelUnlocks'
 import type { ClassAbbr } from './classCombo'
 import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
 import { conflictsAsSeen, stacksAsSeen } from './spellStackSeen'
+import type { SeenConflicts } from './buffConflictsSeen'
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { foldSpellsByName } from './spellFold'
 import { statAtRank } from './spellScale'
@@ -63,6 +64,12 @@ import {
 
 /** Past this many members in one non-clique component, the search stops being exhaustive. */
 export const EXHAUSTIVE_CAP = 16
+
+/**
+ * The levels the stacking engine reads, and the player's own conflict map (`buffConflictsSeen.ts`):
+ * pairs the logs show blocking, read before the engine in both tiers. Absent: no map.
+ */
+export type LoadoutRules = StackLevels & { seen?: SeenConflicts }
 
 // =================================================================================================
 // SCORING
@@ -475,10 +482,16 @@ export function loadoutCandidates(
 // THE SELECTION
 // =================================================================================================
 
+/** A pair measured blocking in play: the shipped list (spellStackSeen.ts) or the player's own map. */
+function seenBlocks(a: LoadoutCandidate, b: LoadoutCandidate, rules: LoadoutRules): boolean {
+  return conflictsAsSeen(a, b) || rules.seen?.has(a, b) === true
+}
+
 /** Do these two candidates conflict? Exact through the engine, flagged through shared stats. */
-function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: StackLevels): boolean {
-  // A pair the owner's play shows blocking though the client file says it stacks (spellStackSeen.ts).
-  if (conflictsAsSeen(a, b)) return true
+function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: LoadoutRules): boolean {
+  // A pair the owner's play shows blocking though the client file says it stacks (spellStackSeen.ts),
+  // or one the player's own logs show blocking (buffConflictsSeen.ts).
+  if (seenBlocks(a, b, levels)) return true
   if (a.view !== undefined && b.view !== undefined) return spellsConflict(a.view, b.view, levels)
   // A pair measured to stand together though it shares a stat (spellStackSeen.ts, fork #13).
   if (stacksAsSeen(a, b)) return false
@@ -489,7 +502,7 @@ function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: StackLevels
 /** The best subset of one component, by exhaustive search. Exact, and only for a small one. */
 function bestSubset(
   members: readonly LoadoutCandidate[],
-  levels: StackLevels
+  levels: LoadoutRules
 ): LoadoutCandidate[] {
   const n = members.length
   let best: LoadoutCandidate[] = []
@@ -516,7 +529,7 @@ function bestSubset(
 function pickForMask(
   members: readonly LoadoutCandidate[],
   mask: number,
-  levels: StackLevels
+  levels: LoadoutRules
 ): LoadoutCandidate[] | null {
   const pick: LoadoutCandidate[] = []
   for (let i = 0; i < members.length; i++) {
@@ -530,7 +543,7 @@ function pickForMask(
 /** The best subset by greedy descent - the answer for a component too big to search. */
 function greedySubset(
   members: readonly LoadoutCandidate[],
-  levels: StackLevels
+  levels: LoadoutRules
 ): LoadoutCandidate[] {
   const pick: LoadoutCandidate[] = []
   // `members` arrives score-descending from `loadoutCandidates`, so taking the first that fits is
@@ -549,7 +562,7 @@ function greedySubset(
  */
 function solveLoadout(
   candidates: readonly LoadoutCandidate[],
-  levels: StackLevels
+  levels: LoadoutRules
 ): LoadoutSet {
   const withView = candidates.filter((c) => c.view !== undefined).length
   const read = { exact: withView, total: candidates.length }
@@ -643,7 +656,7 @@ function procLadder(candidates: readonly LoadoutCandidate[]): {
 /** THE RECOMMENDATION: the proc ladder first, then the conflict search over what is left. */
 export function buildLoadout(
   candidates: readonly LoadoutCandidate[],
-  levels: StackLevels
+  levels: LoadoutRules
 ): LoadoutSet {
   const { solve, outranked } = procLadder(candidates)
   const set = solveLoadout(solve, levels)
@@ -660,7 +673,7 @@ export function buildLoadout(
  */
 export function loadoutSides(
   candidates: readonly LoadoutCandidate[],
-  levels: StackLevels
+  levels: LoadoutRules
 ): { self: LoadoutSet; pet: LoadoutSet } {
   return {
     self: buildLoadout(candidates.filter((c) => c.pet !== true), levels),
@@ -693,11 +706,11 @@ function closestWinner(
  * to the shared-stat flag otherwise. The fallback is a genuinely different question and the answer
  * says which one it answered (`LoadoutSet.certainty`).
  */
-function componentsOf(candidates: readonly LoadoutCandidate[], levels: StackLevels): number[][] {
-  // A pair the owner's play shows blocking (spellStackSeen.ts `conflictsAsSeen`) is a conflict the
+function componentsOf(candidates: readonly LoadoutCandidate[], levels: LoadoutRules): number[][] {
+  // A pair the owner's play or the player's logs show blocking (`seenBlocks`) is a conflict the
   // engine's partition cannot see, so then the walk below runs: `conflicts()` reads it, and the
   // engine for every other pair.
-  const seenBlock = candidates.some((a, i) => candidates.some((b, j) => j > i && conflictsAsSeen(a, b)))
+  const seenBlock = candidates.some((a, i) => candidates.some((b, j) => j > i && seenBlocks(a, b, levels)))
   if (!seenBlock && candidates.length > 0 && candidates.every((c) => c.view !== undefined)) {
     // Every candidate was just proven to carry a view by the guard on the line above, so the
     // non-null assertion is a statement about that guard rather than a hope.
@@ -735,7 +748,7 @@ interface WalkState {
 function pushNeighbours(
   candidates: readonly LoadoutCandidate[],
   cur: number,
-  levels: StackLevels,
+  levels: LoadoutRules,
   walk: WalkState
 ): void {
   for (let j = 0; j < candidates.length; j++) {
