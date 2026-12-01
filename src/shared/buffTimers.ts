@@ -77,6 +77,7 @@ import { buffAllowAllowed, buffAllowIsDefault, type BuffAllowPrefs } from './buf
 // Type-only: `shared/types.ts` is a value module (OVERLAY_KINDS) and this one is imported by the
 // node tests as a pure module, so the reference is erased at compile time and nothing follows it.
 import type { OverlayConfig, OverlayKind } from './types'
+import { RANK_TAIL_RE, spellCanonKey, stripRankTail } from './spellKey'
 
 // ----- the two TIMER SURFACES (JOS-119) -----
 
@@ -568,12 +569,10 @@ export function timerReading(row: BuffTimerRow, nowMs: number): TimerReading {
 
 // ----- building the rows -----
 
-/** Rank tail (mirrors parser.spellCanonKey — kept local so `shared/` never reaches into main;
- *  the same trick `data/spellDb.ts canonKey` already uses for the same reason). */
-const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
-
 /**
- * A row's spell name folded to its FAMILY: rank suffix stripped, case-folded.
+ * A row's spell name folded to its FAMILY: rank suffix stripped, case-folded, apostrophes dropped.
+ * It is `spellCanonKey` (shared/spellKey.ts), the one spell key, since 2026-11-30; before that it
+ * kept apostrophes to match the engine's row ids, and the engine's key now drops them too.
  *
  * EXPORTED for `shared/earlyWarning.ts` (JOS-216), which has to compare a row's name against the
  * names an arming log line could have been — and those two come from different lines of the log
@@ -582,7 +581,7 @@ const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
  * are built from, which is the point of sharing it rather than writing a third copy.
  */
 export function timerNameKey(name: string): string {
-  return timerNameBase(name).toLowerCase()
+  return spellCanonKey(name)
 }
 
 /**
@@ -596,7 +595,7 @@ export function timerNameKey(name: string): string {
  * SPEAKS it.
  */
 export function timerNameBase(name: string): string {
-  return name.trim().replace(RANK_TAIL_RE, '').trim()
+  return stripRankTail(name)
 }
 
 /**
@@ -613,7 +612,7 @@ export function timerNameBase(name: string): string {
 export function rowRankLabel(name: string, castName: string | undefined): string | undefined {
   if (castName == null || timerNameKey(castName) !== timerNameKey(name)) return undefined
   const m = RANK_TAIL_RE.exec(castName.trim())
-  return m ? m[0].trim().toUpperCase() : undefined
+  return m ? m[1].toUpperCase() : undefined
 }
 
 /** Canonical entity key (mirrors parseCommon.idKey for the same reason as above). */

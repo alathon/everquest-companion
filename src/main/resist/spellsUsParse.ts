@@ -87,31 +87,35 @@
 import { axisFromResistType, type ResistAxis, type ResistDebuffSlot, type SpellEffectSlot, type SpellHpSlot, type SpellResistInfo, type SpellResistTable } from '../../shared/resistTypes'
 import { spellCanonKey } from '../../shared/spellKey'
 import { spellsUsShift, unshiftRow } from './spellsUsLayout'
+// The column numbers have ONE definition, shared with the engine's reader (its test holds its Rust
+// consts equal to the file). The notes below say how each index was measured.
+import COLUMNS from '../../shared/spellsUsColumns.json'
 
-const F_ID = 0
-const F_NAME = 1
-const F_CAST_MS = 8
-const F_RECAST_MS = 10
-const F_DURATION_FORMULA = 11
-const F_DURATION = 12
+const F = COLUMNS.fields
+const F_ID = F.id
+const F_NAME = F.name
+const F_CAST_MS = F.castMs
+const F_RECAST_MS = F.recastMs
+const F_DURATION_FORMULA = F.durationFormula
+const F_DURATION = F.duration
 /** Mana (JOS-451) — see `manaField` and the header for the measurement behind the index. */
-const F_MANA = 14
-const F_RESIST_TYPE = 29
-const F_TARGET_TYPE = 30
-const F_CLASS_FIRST = 36
-const F_CLASS_COUNT = 16
+const F_MANA = F.mana
+const F_RESIST_TYPE = F.resistType
+const F_TARGET_TYPE = F.targetType
+const F_CLASS_FIRST = F.classFirst
+const F_CLASS_COUNT = COLUMNS.classOrder.length
 /** Index of the bard among the sixteen class-level fields (WAR CLR PAL RNG SHD DRU MNK BRD …). */
-const CLASS_BARD = 7
-const F_RESIST_ADJ = 78
+const CLASS_BARD = COLUMNS.classOrder.indexOf('BRD')
+const F_RESIST_ADJ = F.resistAdj
 /** `aemaxtargets` (JOS-449) — see `aeTargetsField` for the measurement behind the index. */
-const F_AE_MAX_TARGETS = 143
+const F_AE_MAX_TARGETS = F.aeMaxTargets
 /**
  * Field 126, `good_effect` - MEASURED, not taken from a struct listing. The method and the numbers
  * are in `SpellResistInfo.goodEffect`'s own header: every column from 70 to 129 scored against the
  * committed catalog's beneficial/detrimental verdict, and this one agrees on 96.7% of the 2,697
  * shared rows and reads only {0, 1} where the runner-up manages 69.4%.
  */
-const F_GOOD_EFFECT = 126
+const F_GOOD_EFFECT = F.goodEffect
 /**
  * THE SPELL GEM ICON, field 75 - measured, not read off a struct listing (owner's install,
  * 2026-09-10), the way fields 10, 14 and 143 were.
@@ -122,8 +126,8 @@ const F_GOOD_EFFECT = 126
  * the skull, and both match the client's own tooltip; field 76 gives 311 and 183, which render
  * cleanly and are a boot and a skull for neither of them.
  */
-const F_ICON = 75
-const F_SLOTS = 172
+const F_ICON = F.icon
+const F_SLOTS = F.slots
 
 const EFFECT_HITPOINTS = 0
 /** The hit a spell lands once, when cast (see the header). */

@@ -12,7 +12,7 @@
 //! is the comparator.
 
 use super::SpellDb;
-use crate::names::db_canon_key;
+use crate::names::spell_canon_key;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -91,7 +91,7 @@ pub fn derive_landing_corrections(db: &SpellDb) -> Vec<(String, String, Option<S
         };
         let rec = &mut order[idx];
         for sp in &m.spells {
-            let key = db_canon_key(&sp.spell);
+            let key = spell_canon_key(&sp.spell);
             match rec.by_spell.iter_mut().find(|e| e.0 == key) {
                 Some(e) => e.2 += sp.count,
                 None => rec.by_spell.push((key, sp.spell.clone(), sp.count)),
@@ -169,7 +169,7 @@ fn verdict_for(db: &SpellDb, rec: &Record, total: i64) -> (Verdict, Option<Strin
     let Some((_, display, _)) = rec.by_spell.first() else {
         return (Verdict::Verified, None);
     };
-    let Some(db_spell) = db.by_key_get(&db_canon_key(display)) else {
+    let Some(db_spell) = db.by_key_get(&spell_canon_key(display)) else {
         return (Verdict::Verified, None);
     };
     if rec.role == "landing" {

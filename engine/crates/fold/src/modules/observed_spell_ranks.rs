@@ -19,9 +19,8 @@
 //! Unsuffixed names are not evidence — rank 1 is the default state, so folding `You begin casting
 //! Clarity.` would mint a row for every spell ever cast.
 //!
-//! The two key folds differ on purpose: the row key is `spellCanonKey` (case-SENSITIVE rank tail)
-//! while the catalog probe is `spellDb.byKey`, keyed by the DB's case-INSENSITIVE `canonKey`.
-//! `wiring.ts` composes them exactly that way, so the port does too.
+//! The row key and the catalog probe are one key since 2026-11-30 (`spell_canon_key`, the app's
+//! `spellCanonKey`); before that the row key kept a case-sensitive tail and the DB's did not.
 
 use crate::event::{Event, Kind};
 use crate::jsfn::parse_spell_rank;

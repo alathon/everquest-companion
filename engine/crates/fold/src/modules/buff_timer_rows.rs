@@ -15,7 +15,7 @@
 //! than in the renderer. Every other term of the comparison is exact.
 
 use eqlog::jsstr::js_trim;
-use eqlog::names::{db_canon_key, db_rank_tail};
+use eqlog::names::{rank_tail, spell_canon_key};
 
 use crate::modules::buff_timers::{CcEnd, CcHold};
 use crate::modules::buffs_shapes::BuffClass;
@@ -213,14 +213,14 @@ pub fn timer_ends_at(row: &BuffTimerRow) -> Option<i64> {
 /// whole log). Casing is kept because a firing alert speaks the name.
 #[must_use]
 pub fn timer_name_base(name: &str) -> String {
-    js_trim(&db_rank_tail().replace(js_trim(name), "")).to_owned()
+    js_trim(&rank_tail().replace(js_trim(name), "")).to_owned()
 }
 
-/// The same fold, case-folded. What row ids are built from. It is exactly the spell DB's key (trim,
-/// case-insensitive rank strip, trim, lowercase), so it is that function.
+/// The same fold, case-folded and apostrophes dropped. What row ids are built from: the one spell
+/// key, so it is that function.
 #[must_use]
 pub fn timer_name_key(name: &str) -> String {
-    db_canon_key(name)
+    spell_canon_key(name)
 }
 
 /// The rank a row may print — the numeral off the cast line, or nothing.
@@ -235,7 +235,7 @@ pub fn row_rank_label(name: &str, cast_name: Option<&str>) -> Option<String> {
         return None;
     }
     let trimmed = js_trim(cast);
-    db_rank_tail()
+    rank_tail()
         .find(trimmed)
         .map(|m| js_trim(m.as_str()).to_uppercase())
 }

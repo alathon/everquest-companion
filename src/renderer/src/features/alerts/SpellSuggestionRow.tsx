@@ -227,8 +227,8 @@ function SpellRow({
   const isDebuff = entry.spellType === 'Detrimental'
   // The rank the one-click chips target: the MOST RECENTLY CAST rank of this line (the owner's
   // rule), falling back to the highest rank known when the line has never been observed.
-  // `ctx.lines` is keyed under `spellLineKey` (lineIntel.ts), the catalog key under spellDb's own
-  // fold; they differ by an apostrophe, so the read folds too.
+  // `ctx.lines` is keyed under `spellLineKey` (lineIntel.ts); the catalog key is the same one spell
+  // key since 2026-11-30, and the fold is idempotent.
   const rank = useMemo(
     () => preferredRank(ctx.lines.get(spellLineKey(entry.key))?.ranks ?? []),
     [ctx.lines, entry.key]

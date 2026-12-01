@@ -21,7 +21,7 @@ mod passes;
 
 pub use overlay::derive_landing_corrections;
 
-use crate::names::db_canon_key;
+use crate::names::spell_canon_key;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -277,6 +277,13 @@ impl SuffixTable {
     }
 }
 
+/// How many of the three apostrophe marks a name carries.
+fn apostrophe_marks(name: &str) -> usize {
+    name.chars()
+        .filter(|c| matches!(c, '`' | '\'' | '\u{2019}'))
+        .count()
+}
+
 /// The four tables, plus the last-word index over the fourth.
 fn build(spells: Vec<SpellEntry>) -> SpellDb {
     let mut by_key: HashMap<String, usize> = HashMap::new();
@@ -286,13 +293,25 @@ fn build(spells: Vec<SpellEntry>) -> SpellDb {
     let mut suffixes = SuffixTable::default();
 
     for (i, s) in spells.iter().enumerate() {
-        let key = db_canon_key(&s.name);
-        // The first row per canonical name wins.
-        let keyed = !by_key.contains_key(&key);
-        if keyed {
-            by_key.insert(key, i);
-            by_key_order.push(i);
-        }
+        let key = spell_canon_key(&s.name);
+        // The first row per canonical name wins, unless a later row spells more apostrophe marks:
+        // the app's `keepsSpellKey` (data/spellDb.ts), which says why. A displaced row keeps its
+        // place in `by_key_order`, as a JS `Map.set` over an existing key does.
+        let keyed = match by_key.get(&key).copied() {
+            None => {
+                by_key.insert(key, i);
+                by_key_order.push(i);
+                true
+            }
+            Some(held) if apostrophe_marks(&s.name) > apostrophe_marks(&spells[held].name) => {
+                by_key.insert(key, i);
+                if let Some(slot) = by_key_order.iter_mut().find(|e| **e == held) {
+                    *slot = i;
+                }
+                true
+            }
+            Some(_) => false,
+        };
         if let Some(msg) = s.msg_cast_on_you.as_deref() {
             push_candidate_map(&mut cast_on_you, msg, i, &spells);
         }
@@ -355,8 +374,8 @@ fn push_candidate_map(
 }
 
 fn push_candidate_vec(list: &mut Vec<usize>, i: usize, spells: &[SpellEntry]) {
-    let key = db_canon_key(&spells[i].name);
-    if !list.iter().any(|&e| db_canon_key(&spells[e].name) == key) {
+    let key = spell_canon_key(&spells[i].name);
+    if !list.iter().any(|&e| spell_canon_key(&spells[e].name) == key) {
         list.push(i);
     }
 }
@@ -383,7 +402,7 @@ fn charm_roster(spells: &[SpellEntry]) -> std::collections::HashSet<String> {
 /// The effective DB: spells.json plus the overlay, with the overlay winning.
 fn apply_overlay_corrections(db: &mut SpellDb, corrections: &[(String, String, Option<String>)]) {
     for (text, spell_name, contradicts) in corrections {
-        let Some(&idx) = db.by_key.get(&db_canon_key(spell_name)) else {
+        let Some(&idx) = db.by_key.get(&spell_canon_key(spell_name)) else {
             continue;
         };
         // A cast-on-you landing message is a beneficial-buff signal, so a correction pointing at a
@@ -398,11 +417,11 @@ fn apply_overlay_corrections(db: &mut SpellDb, corrections: &[(String, String, O
             db.cast_on_you.insert(text.clone(), vec![idx]);
         } else {
             // The DB maps this text to other spells too — add ours as a candidate.
-            let key = db_canon_key(&db.spells[idx].name);
+            let key = spell_canon_key(&db.spells[idx].name);
             let list = db.cast_on_you.get_mut(text).expect("checked above");
             let already = list
                 .iter()
-                .any(|&e| db_canon_key(&db.spells[e].name) == key);
+                .any(|&e| spell_canon_key(&db.spells[e].name) == key);
             if !already {
                 list.push(idx);
             }
@@ -423,7 +442,7 @@ impl SpellDb {
 
     /// The keyed entries as (canonical key, entry) pairs. Handing out the pairs rather than a
     /// `has()`/`get()` is what lets the resist fold build its projection in one pass; the key is
-    /// `db_canon_key`'s, which is the spelling a lookup has to be made with.
+    /// `spell_canon_key`'s, which is the spelling a lookup has to be made with.
     pub fn by_key_entries(&self) -> impl Iterator<Item = (&str, &SpellEntry)> {
         self.by_key
             .iter()
@@ -447,5 +466,20 @@ mod load_timing {
                 db.spells.len()
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod key_tests {
+    /// Two catalog spellings meet under the one key (2026-11-30); the row the log names keeps it,
+    /// the app's `keepsSpellKey` (tests/spellKeyParity.test.mts K5).
+    #[test]
+    fn a_shared_key_is_kept_by_the_spelling_the_log_speaks() {
+        let db = super::load();
+        let key = crate::names::spell_canon_key("O`Keil's Radiation");
+        assert_eq!(key, "okeils radiation");
+        assert_eq!(db.by_key_get(&key).map(|s| s.name.as_str()), Some("O`Keil's Radiation"));
+        let key = crate::names::spell_canon_key("Turgur's Insects");
+        assert_eq!(db.by_key_get(&key).map(|s| s.name.as_str()), Some("Turgur's Insects"));
     }
 }

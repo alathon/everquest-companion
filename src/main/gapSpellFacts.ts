@@ -27,21 +27,25 @@ import { existsSync, readFileSync } from 'node:fs'
 import type { ClientSpellFacts } from '../shared/gaps'
 import { resolveSpellFiles } from './resist/spellFiles'
 import { spellsUsShift, unshiftRow } from './resist/spellsUsLayout'
+import COLUMNS from '../shared/spellsUsColumns.json'
+import { classDisplayName } from '../shared/spellLevels'
+import type { ClassAbbr } from '../shared/classCombo'
 
 // The fields read, in the unshifted layout (the header; spellsUsParse.ts has the measurements).
-const F_ID = 0
-const F_RANGE = 4
-const F_CAST_MS = 8
-const F_RECAST_MS = 10
-const F_MANA = 14
-const F_RESIST_TYPE = 29
-const F_CLASS_FIRST = 36
-const F_ICON = 75
-const F_RESIST_ADJ = 78
-const F_DESCRIPTION_ID = 85
+// The column numbers and the class order are `shared/spellsUsColumns.json`'s, the one definition.
+const F_ID = COLUMNS.fields.id
+const F_RANGE = COLUMNS.fields.range
+const F_CAST_MS = COLUMNS.fields.castMs
+const F_RECAST_MS = COLUMNS.fields.recastMs
+const F_MANA = COLUMNS.fields.mana
+const F_RESIST_TYPE = COLUMNS.fields.resistType
+const F_CLASS_FIRST = COLUMNS.fields.classFirst
+const F_ICON = COLUMNS.fields.icon
+const F_RESIST_ADJ = COLUMNS.fields.resistAdj
+const F_DESCRIPTION_ID = COLUMNS.fields.descriptionId
 
-/** The sixteen class-level fields' classes, in the file's order (WAR CLR PAL RNG SHD DRU MNK BRD …). */
-const CLASSES = ['Warrior', 'Cleric', 'Paladin', 'Ranger', 'Shadow Knight', 'Druid', 'Monk', 'Bard', 'Rogue', 'Shaman', 'Necromancer', 'Wizard', 'Magician', 'Enchanter', 'Beastlord', 'Berserker']
+/** The sixteen class-level fields' classes, in the file's order, as the wiki words them. */
+const CLASSES = COLUMNS.classOrder.map((c) => classDisplayName(c as ClassAbbr))
 const RESISTS: Record<number, string> = { 1: 'Magic', 2: 'Fire', 3: 'Cold', 4: 'Poison', 5: 'Disease' }
 
 const seconds = (ms: number): string => (ms / 1000).toFixed(2)

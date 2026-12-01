@@ -19,13 +19,16 @@
 // field at 172 or later, and the majority over a sample of rows says how far it has moved.
 // The engine's Rust reader carries the same rule (fold/src/spells_us/layout.rs).
 
+import COLUMNS from '../../shared/spellsUsColumns.json'
+
+// The numbers below are `shared/spellsUsColumns.json`'s, the one definition both readers share.
 /** Where the extra column is dropped from a patched row. Any index in 52..75 restores every read field. */
-export const INSERTED_COLUMN = 52
+export const INSERTED_COLUMN = COLUMNS.layout.insertedColumn
 /** Where the 2026-11-16 columns are dropped, once column 52 is gone: right after aemaxtargets (143). */
-export const EXTRA_COLUMNS_AT = 144
-const OLD_SLOTS = 172
+export const EXTRA_COLUMNS_AT = COLUMNS.layout.extraColumnsAt
+const OLD_SLOTS = COLUMNS.fields.slots
 /** Rows sampled to decide; the effect lists start within the first few hundred rows. */
-const SAMPLE_ROWS = 4000
+const SAMPLE_ROWS = COLUMNS.layout.sampleRows
 const SLOT_LIST = /^\d+\|/
 
 /**

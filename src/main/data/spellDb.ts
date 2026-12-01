@@ -28,6 +28,7 @@ import type { SpellCatalog, SpellCatalogEntry, SpellDbFile, SpellEntry } from '.
 // Line/rank model + the level-keeping twin of spellClasses.ts's class parse (shared/, so the
 // renderer compiles against the SAME implementation the catalog was built with).
 import { parseSpellClassLevels, parseSpellRank } from '../../shared/spellLines'
+import { spellCanonKey } from '../../shared/spellKey'
 // THE source of truth for which cast-on-other emotes are rogue-poison Strike procs. Imported,
 // never copied: the suffix list belongs to shared/poisons.ts and a second copy would drift.
 import { POISON_PROCS } from '../../shared/poisons'
@@ -136,10 +137,29 @@ export interface SuffixEntry {
   cands: SpellEntry[]
 }
 
-/** Rank tail (mirrors parser.spellCanonKey — kept local to avoid a cycle). */
-const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
-function canonKey(name: string): string {
-  return name.trim().replace(RANK_TAIL_RE, '').trim().toLowerCase()
+/**
+ * The DB's key is the one spell key, `spellCanonKey` (2026-11-30). Until then this file kept a copy
+ * that left apostrophes in, so `O`Keil's Radiation` (the log's spelling) and `O'Keils Radiation` (a
+ * wiki page) were two keys here and one everywhere else. Stored ids built from the old key (alert
+ * suggestion ids) are re-folded on read: see `suggestionCoverageId`.
+ */
+const canonKey = spellCanonKey
+
+/** How many of the three apostrophe marks a name carries. */
+function apostropheMarks(name: string): number {
+  return name.match(/[`'’]/g)?.length ?? 0
+}
+
+/**
+ * WHICH ROW KEEPS A KEY TWO SPELLINGS SHARE (2026-11-30). Rows are taken first-come, as before,
+ * except that a later row spelling MORE apostrophe marks displaces an earlier one: the game writes a
+ * possessive in full (`O`Keil's Radiation`, ids in spells_us.txt) where a wiki title sometimes drops
+ * it (`O'Keils Radiation`), and the log speaks the game's spelling, which the old apostrophe-keeping
+ * key answered with exactly that row. Five catalog pairs meet under the one key; this keeps the
+ * row the log named for every one of them. The engine's `spelldb::build` applies the same rule.
+ */
+export function keepsSpellKey(incoming: string, held: string | undefined): boolean {
+  return held === undefined || apostropheMarks(incoming) > apostropheMarks(held)
 }
 
 /**
@@ -259,7 +279,7 @@ export function buildSpellDb(spells: SpellEntry[]): SpellDb {
   const castOnOtherSuffixMap = new Map<string, SpellEntry[]>()
   for (const s of spells) {
     const key = canonKey(s.name)
-    if (!byKey.has(key)) byKey.set(key, s)
+    if (keepsSpellKey(s.name, byKey.get(key)?.name)) byKey.set(key, s)
     if (s.msgCastOnYou) pushCandidate(castOnYou, s.msgCastOnYou, s)
     if (s.msgWearsOff) pushCandidate(wearsOff, s.msgWearsOff, s)
     if (s.msgCastOnOther) {

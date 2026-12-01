@@ -420,7 +420,8 @@ test('THE ALERT WIZARD no longer offers Invigor a suggestion', () => {
   // are real rows and both must stay; what must be gone is the entry the search used to name.
   assert.deepEqual(
     catalog.entries.filter((e) => e.searchText.includes('invigor')).map((e) => e.key).sort(),
-    ["invigorate", "jaxan's jig o' vigor"],
+    // Keys are the one spell key since 2026-11-30, apostrophes dropped.
+    ['invigorate', 'jaxans jig o vigor'],
     'typing "invigor" finds the two spells that exist, and not the one that does not'
   )
   assert.ok(

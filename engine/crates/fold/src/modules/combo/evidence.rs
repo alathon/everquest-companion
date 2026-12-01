@@ -34,9 +34,7 @@
 
 use super::{as_class_abbr, ClassAbbr};
 use crate::event::{Event, Kind};
-use eqlog::jsstr::JS_S;
 use eqlog::names::{spell_canon_key, strip_rank_tail};
-use regex::Regex;
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -128,60 +126,10 @@ pub fn tables_ready() -> bool {
     tables().ready
 }
 
-/// Wiki class name → `/who` code. The wiki spells the Shadow Knight both ways across its own spell
-/// pages, and both canonicalize to SHD.
-fn abbr_by_wiki_name(name: &str) -> Option<ClassAbbr> {
-    Some(match name {
-        "bard" => "BRD",
-        "beastlord" => "BST",
-        "berserker" => "BER",
-        "cleric" => "CLR",
-        "druid" => "DRU",
-        "enchanter" => "ENC",
-        "magician" => "MAG",
-        "monk" => "MNK",
-        "necromancer" => "NEC",
-        "paladin" => "PAL",
-        "ranger" => "RNG",
-        "rogue" => "ROG",
-        "shadow knight" | "shadowknight" => "SHD",
-        "shaman" => "SHM",
-        "warrior" => "WAR",
-        "wizard" => "WIZ",
-        _ => return None,
-    })
-}
-
-/// `/\*\s*([A-Za-z][A-Za-z ]*?)\s*-\s*Level\s*\d+/g`, with JS's `\s` set and ASCII `\d` spelled out
-/// (jsstr.rs). Each bullet is `* <Class> - Level <n>` with an optional trailing note; anything not
-/// of that shape yields an empty list rather than a guess.
-fn class_bullet() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(&format!(
-            r"\*{s}*([A-Za-z][A-Za-z ]*?){s}*-{s}*Level{s}*[0-9]+",
-            s = JS_S
-        ))
-        .unwrap()
-    })
-}
-
-/// `parseSpellClassString` — one `classes` field → the classes it names, deduped and sorted.
+/// `parseSpellClassString` — one `classes` field → the classes it names, deduped and sorted. The
+/// bullet grammar and the wiki-name table are [`crate::jsfn`]'s, shared with the resist catalog.
 pub fn parse_spell_class_string(classes: Option<&str>) -> Vec<ClassAbbr> {
-    let Some(classes) = classes else {
-        return Vec::new();
-    };
-    let mut found: Vec<ClassAbbr> = Vec::new();
-    for c in class_bullet().captures_iter(classes) {
-        let name = eqlog::jsstr::js_trim(&c[1]).to_lowercase();
-        if let Some(abbr) = abbr_by_wiki_name(&name) {
-            if !found.contains(&abbr) {
-                found.push(abbr);
-            }
-        }
-    }
-    found.sort_unstable();
-    found
+    crate::jsfn::parse_spell_class_string(classes)
 }
 
 /// `spellClasses.ts INDEX` — canon key → the classes that can cast it, built once from the DB the

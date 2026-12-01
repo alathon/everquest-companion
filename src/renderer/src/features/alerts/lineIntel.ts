@@ -90,9 +90,9 @@ export function buildLines(
     if (list) list.push(name)
     else names.set(key, [name])
   }
-  // DB names first so their casing wins the dedupe in buildSpellLine. The catalog key keeps its
-  // apostrophes (it is a persisted id); the log names are pushed under `spellLineKey`, which drops
-  // them, so both sides are folded here or an apostrophe spell would be two lines (2026-09-25).
+  // DB names first so their casing wins the dedupe in buildSpellLine. Both sides go through
+  // `spellLineKey` (2026-09-25, when the catalog key kept apostrophes); since 2026-11-30 the
+  // catalog key is that key already, and the fold is idempotent.
   for (const e of catalog?.entries ?? []) {
     for (const name of e.rankNames ?? [e.name]) push(spellLineKey(e.key), name)
   }

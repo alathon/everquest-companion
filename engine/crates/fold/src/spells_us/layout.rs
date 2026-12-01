@@ -21,9 +21,9 @@
 pub const INSERTED_COLUMN: usize = 52;
 /// Where the 2026-11-16 columns are dropped, once column 52 is gone: right after aemaxtargets (143).
 pub const EXTRA_COLUMNS_AT: usize = 144;
-const OLD_SLOTS: usize = 172;
+pub(super) const OLD_SLOTS: usize = 172;
 /// Rows sampled to decide; the effect lists start within the first few hundred rows.
-const SAMPLE_ROWS: usize = 4000;
+pub(super) const SAMPLE_ROWS: usize = 4000;
 
 /// `1|...`: digits, then a bar — the head of an effect-slot list.
 fn is_slot_list(s: &str) -> bool {

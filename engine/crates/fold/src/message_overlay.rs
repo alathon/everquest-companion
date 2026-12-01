@@ -33,7 +33,7 @@
 
 use crate::jsmap::JsMap;
 use crate::spell_facts::{message_matches_other_suffix, SpellFacts};
-use eqlog::names::db_canon_key;
+use eqlog::names::spell_canon_key;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -247,7 +247,7 @@ impl MessageOverlayMiner {
             self.last_observed_ts = ts;
         }
         self.recent_casts.push(RecentCast {
-            spell_key: db_canon_key(spell_display),
+            spell_key: spell_canon_key(spell_display),
             spell_display: spell_display.to_string(),
             ts,
         });
@@ -392,7 +392,7 @@ impl MessageOverlayMiner {
         let Some(only) = rec.by_spell.values().next() else {
             return (Verdict::Verified, None);
         };
-        let Some(db_spell) = self.facts.get(&db_canon_key(&only.display)) else {
+        let Some(db_spell) = self.facts.get(&spell_canon_key(&only.display)) else {
             return (Verdict::Verified, None);
         };
         if rec.role == "landing" {
@@ -495,7 +495,7 @@ impl MessageOverlayMiner {
 /// imports (`merge`) and the cross-bucket sum (`aggregate`) share it so they cannot drift.
 fn add_counts(rec: &mut MessageRecord, spells: &[(String, i64)]) {
     for (spell, count) in spells {
-        let key = db_canon_key(spell);
+        let key = spell_canon_key(spell);
         match rec.by_spell.get_mut(&key) {
             Some(cur) => cur.count += count,
             None => rec.by_spell.insert(

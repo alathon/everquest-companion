@@ -29,6 +29,7 @@ import type { AlertDef, LogEventKind, SpellCatalogEntry } from '@shared/types'
 // unloadable is part of why JOS-84 shipped: no test could ever have run a real suggestion def.
 import { spellIdFragment, parseSpellRank } from '../../../../shared/spellLines'
 import type { SpellRank } from '@shared/spellLines'
+import { spellCanonKey } from '../../../../shared/spellKey'
 
 export type TemplateKind =
   | 'wearsOff'
@@ -378,12 +379,23 @@ function suggestionId(spellKey: string, template: TemplateKind): string {
  * line key (buildSpellCatalog), so cutting the id after the template name yields one key per
  * (line, template), which is precisely the set of lines one of these defs now fires on.
  *
- * Every other suggestion id is returned unchanged — they were rank-less by construction already.
+ * Every other suggestion id keeps its shape — they were rank-less by construction already.
+ *
+ * AND THE LINE KEY IN IT IS RE-FOLDED (2026-11-30). `entry.key` was the DB's own fold until that
+ * day, which kept apostrophes (`suggest:o\`keil's radiation:wearsOff`); it is the one spell key now
+ * (`suggest:okeils radiation:wearsOff`). A def the user already created keeps its stored id, so
+ * both sides of the "already created" test are folded here, and an old id still checks its chip.
  */
-const RANK_SUGGESTION_ID_RE = /^(suggest:.*:(?:castRank|resistRank))(?::|$)/
+const SUGGESTION_ID_RE =
+  /^suggest:(.*):(wearsOff|fade|lands|landsOnYou|landsOnOther|healsOverTime|breaks|charmBreaks|castRank|resistRank)(:.*)?$/
 
 export function suggestionCoverageId(id: string): string {
-  return RANK_SUGGESTION_ID_RE.exec(id)?.[1] ?? id
+  const m = SUGGESTION_ID_RE.exec(id)
+  if (!m) return id
+  const [, key, template, rest] = m
+  const ranked = template === 'castRank' || template === 'resistRank'
+  if (rest !== undefined && !ranked) return id
+  return `suggest:${spellCanonKey(key)}:${template}`
 }
 
 /** Function words a spell name hides its distinctive noun behind. */

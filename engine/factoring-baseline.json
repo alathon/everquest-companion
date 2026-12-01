@@ -150,12 +150,6 @@
       "value": 1170
     },
     {
-      "file": "crates/eqlog/src/names.rs",
-      "metric": "complexity",
-      "name": "spell_rank",
-      "value": 13
-    },
-    {
       "file": "crates/eqlog/src/parse/casts.rs",
       "metric": "file-lines",
       "name": "",
@@ -384,12 +378,6 @@
       "value": 135
     },
     {
-      "file": "crates/fold/src/modules/combo/evidence.rs",
-      "metric": "complexity",
-      "name": "abbr_by_wiki_name",
-      "value": 17
-    },
-    {
       "file": "crates/fold/src/modules/combo/intervals.rs",
       "metric": "complexity",
       "name": "resolve_group",
@@ -424,12 +412,6 @@
       "metric": "file-lines",
       "name": "",
       "value": 451
-    },
-    {
-      "file": "crates/fold/src/modules/resist/catalog.rs",
-      "metric": "complexity",
-      "name": "abbr_by_name",
-      "value": 17
     },
     {
       "file": "crates/fold/src/modules/resist/mod.rs",

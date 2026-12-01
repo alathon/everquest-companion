@@ -20,9 +20,9 @@ export const OBSERVED_SPELL_RANKS_MODULE_ID = 'observedSpellRanks'
 /** One spell LINE and the highest rank of it this character has been observed to hold. */
 export interface ObservedSpellRankRow {
   /**
-   * The engine's key for the line: lowercased, roman-numeral tail stripped, apostrophes KEPT
-   * (Rust `spell_canon_key`). It is `spellLineKey(name)` only for a name without one, which is
-   * why every reader indexes through `normalizeObservedRanks` rather than the snapshot itself.
+   * The engine's key for the line (Rust `spell_canon_key`): since 2026-11-30 exactly
+   * `spellLineKey(name)`, apostrophes dropped. Before that the engine kept them, which is why
+   * readers still index through `normalizeObservedRanks` rather than the snapshot itself.
    */
   key: string
   /** RAW base display name, tail stripped, as the evidence spelled it ("Shiftless Deeds"). */
@@ -53,14 +53,17 @@ export interface ObservedSpellRanksDelta {
 }
 
 /**
- * The snapshot re-keyed under `spellLineKey`, which DROPS apostrophes where the engine's key keeps
- * them (2026-09-25): `Denon's Disruptive Discord IV` landed in the engine under
- * `denon's disruptive discord` and every TypeScript reader asked for `denons disruptive discord`,
- * so an apostrophe line never showed its held rank, read every figure at rank 1, and fell out of
- * the upgrade plan. Idempotent — folding an already-folded key changes nothing — so a reader can
- * apply it without knowing which side wrote the map. `row.key` itself is left as the engine
- * spelled it. Two rows folding to one key would be two engine lines for one spell, which the
- * engine's own key rule already forbids, so the later one simply wins.
+ * The snapshot re-keyed under `spellLineKey`. Written 2026-09-25, when the engine's key KEPT
+ * apostrophes: `Denon's Disruptive Discord IV` landed under `denon's disruptive discord` and every
+ * TypeScript reader asked for `denons disruptive discord`, so an apostrophe line never showed its
+ * held rank, read every figure at rank 1, and fell out of the upgrade plan.
+ *
+ * SINCE 2026-11-30 THE ENGINE'S KEY IS THIS KEY (`spell_canon_key` == `spellCanonKey`, held by
+ * `tests/spellKeyParity.test.mts`), so on a current engine's snapshot this is the identity
+ * (the same test proves it). It stays as a guard for a snapshot from an engine binary
+ * built before that day, which a dev or e2e run can still pick up (they reuse the main clone's
+ * built `engined.exe`); it costs one map pass. Idempotent, so a reader can apply it without knowing
+ * which side wrote the map. `row.key` itself is left as the engine spelled it.
  */
 export function normalizeObservedRanks(snap: ObservedSpellRanksSnap): ObservedSpellRanksSnap {
   const out: ObservedSpellRanksSnap = {}

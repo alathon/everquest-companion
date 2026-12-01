@@ -51,7 +51,8 @@ const MELEE_SWEEP_AT: usize = 256;
 /// line and the DB spell the same name with different marks — `You begin singing Jaxan's Jig o`
 /// Vigor.` lands as `Jaxan's Jig o' Vigor` (measured on the owner's log: 0 of 248 sings anchored)
 /// — and the join is the ONLY place the two spellings meet. Every instance, stat and overlay key
-/// stays on `spell_key`, so nothing a client reads moves.
+/// stays on `spell_key`, so nothing a client reads moves. Since 2026-11-30 `spell_key` (the one spell
+/// key) drops `` ` ``, `'` and U+2019 itself, so this fold is left with U+2018 and U+00B4.
 pub fn anchor_key(spell: &str) -> String {
     anchor_key_of(&spell_key(spell)).into_owned()
 }
@@ -351,8 +352,7 @@ mod tests {
         assert_eq!(a.last_cast_ts("Clarity"), Some(1000));
     }
 
-    /// The cast line's backtick and the DB's straight apostrophe are one spell at the join, and
-    /// only there.
+    /// The cast line's backtick and the DB's straight apostrophe are one spell at the join.
     #[test]
     fn an_apostrophe_spelled_either_way_anchors_the_db_name() {
         let mut a = CastAnchors::new();
@@ -367,11 +367,8 @@ mod tests {
         );
         a.clear_cast("Jaxan's Jig o' Vigor");
         assert!(a.named_anchor_for("Jaxan's Jig o` Vigor", 2000).is_none());
-        assert_ne!(
-            spell_key("o` vigor"),
-            spell_key("o' vigor"),
-            "spell_key itself is untouched"
-        );
+        // Since 2026-11-30 the one spell key drops the marks itself, so the two meet there too.
+        assert_eq!(spell_key("o` vigor"), spell_key("o' vigor"));
     }
 
     /// The window is one-sided: a landing before its cast is not that cast's, and one past the

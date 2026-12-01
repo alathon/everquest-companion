@@ -2,7 +2,7 @@
 //
 // WHAT A "LINE" IS. EQ Legends re-tiers the classic spells as ROMAN-NUMERAL RANKS of one
 // base name: the log casts `Mesmerization III`, `Allure VI`, `Lay on Hands X`, `Clarity III`.
-// A LINE is therefore exactly the repo's existing rank-fold — `spellCanonKey` (parseCommon.ts)
+// A LINE is therefore exactly the repo's existing rank-fold — `spellCanonKey` (shared/spellKey.ts)
 // — and a RANK is the suffix that fold strips. This module is the one place that keeps the
 // suffix instead of discarding it.
 //
@@ -31,42 +31,18 @@ import { POISON_SLOW_ALERT_ID } from './alertGroups'
 import { isClassAbbr, type ClassAbbr } from './classCombo'
 // The wiki class-name table (both spellings of Shadow Knight) lives once, in spellLevels.ts.
 import { classAbbrForDisplayName } from './spellLevels'
+import { RANK_NUMERALS, RANK_TAIL_RE, rankOfNumeral, spellCanonKey } from './spellKey'
 
 /**
- * The rank tail, MIRRORING `spellCanonKey` in src/main/log/parseCommon.ts (I–X, case
- * insensitive). It is repeated rather than imported because parseCommon lives in main and
- * shared/ may not reach into it; the two must stay identical or a line key computed here
- * would not match the key the parser/buffs model uses. `tests/spellLines.test.mts` pins the
- * equality against the real parser helper.
- */
-const RANK_TAIL_RE = / (I|II|III|IV|V|VI|VII|VIII|IX|X)$/i
-const APOSTROPHE_RE = /[`'\u2019]/g
-
-/** Roman numeral → ordinal, for the ten ranks the log and the DB actually use. */
-const RANK_VALUE: Record<string, number> = {
-  i: 1,
-  ii: 2,
-  iii: 3,
-  iv: 4,
-  v: 5,
-  vi: 6,
-  vii: 7,
-  viii: 8,
-  ix: 9,
-  x: 10
-}
-
-/**
- * The INVERSE of the table above — ordinal → the numeral EQ prints (`4` → `IV`).
+ * The INVERSE of the numeral table — ordinal → the numeral EQ prints (`4` → `IV`).
  *
- * It lives here rather than beside its one caller because `RANK_VALUE` is the ladder's single
- * definition and a second numeral table is a second opinion about what rank 9 is called. Out of
- * range answers the ordinal in digits: no source in this repo states a rank above X, so the
- * honest output for an eleventh is the number itself rather than an invented `XI`.
+ * The ladder has ONE definition, `RANK_NUMERALS` in spellKey.ts (2026-11-30: this file kept its own
+ * second table until then). Out of range answers the ordinal in digits: no source in this repo
+ * states a rank above X, so the honest output for an eleventh is the number itself rather than an
+ * invented `XI`.
  */
 export function romanRank(rank: number): string {
-  const found = Object.entries(RANK_VALUE).find(([, v]) => v === rank)
-  return found ? found[0].toUpperCase() : String(rank)
+  return Number.isInteger(rank) && rank >= 1 && rank <= RANK_NUMERALS.length ? RANK_NUMERALS[rank - 1] : String(rank)
 }
 
 /** One RANK within a line: its display name (suffix intact) and its ordinal. */
@@ -91,11 +67,12 @@ export interface SpellLine {
   ranks: SpellRank[]
 }
 
-/** The line key for a spell display name — mirrors spellKey.ts `spellCanonKey` exactly, apostrophe
- *  fold included (`O\`Keil's` and `O'Keils` are one line; tests/spellLines.test.mts L1 pins the pair). */
-export function spellLineKey(name: string): string {
-  return name.trim().replace(RANK_TAIL_RE, '').trim().replace(APOSTROPHE_RE, '').toLowerCase()
-}
+/**
+ * The line key for a spell display name: `spellCanonKey` itself (2026-11-30). It was a copy that
+ * differed by a case-insensitive rank tail; the one key now has that tail, so the alias stays only
+ * so the many callers that name a LINE keep reading as such.
+ */
+export const spellLineKey: (name: string) => string = spellCanonKey
 
 /** Split a display name into its base + rank ordinal. Unsuffixed names are rank 1. */
 export function parseSpellRank(name: string): { base: string; rank: number; suffixed: boolean } {
@@ -104,7 +81,7 @@ export function parseSpellRank(name: string): { base: string; rank: number; suff
   if (!m) return { base: trimmed, rank: 1, suffixed: false }
   return {
     base: trimmed.slice(0, m.index).trim(),
-    rank: RANK_VALUE[m[1].toLowerCase()] ?? 1,
+    rank: rankOfNumeral(m[1]) || 1,
     suffixed: true
   }
 }

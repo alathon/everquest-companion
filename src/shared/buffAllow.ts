@@ -31,10 +31,10 @@
 // THE KEY IS THE SPELL LINE, NOT THE INSTANCE AND NOT THE RANK (the 2026-08-14 amendment): a haste
 // is a haste across characters, and a rank upgrade must not silently reset a user's answer. The
 // fold is `timerNameKey` (shared/buffTimers.ts) — the same rank-stripped, case-folded key that
-// file already builds every timer row id from (NOT `spellLineKey`, which since 2026-09-12 also
-// drops apostrophes; the rows and these keys come from the engine's rule, which keeps them). This
-// module never computes one: it takes a key, so there is exactly one
-// place in the tree that decides what a line IS and every caller reaches it.
+// file already builds every timer row id from, and since 2026-11-30 that is the one spell key,
+// `spellCanonKey`, on both sides of the engine boundary. Callers hand this module a key; the one
+// fold it applies itself is to RE-FOLD what it reads (`storableKey`), because keys stored before
+// that day kept their apostrophes (`o\`keil's radiation`) and must still find their spell.
 //
 // IT IS A DISPLAY FILTER OVER TWO WINDOWS AND STRUCTURALLY NOTHING ELSE (JOS-215's law, restated
 // for a second preference). Nothing here reaches the model: an unchecked buff is still admitted,
@@ -45,6 +45,8 @@
 // Pure: no React, no DOM, no Electron, no clock. It is imported by main (the store accessor and
 // the IPC handler), by the app renderer (the Buffs tab's controls) and by the overlay renderer
 // (the filter), so all three read one normalizer — the `graphicsPrefs` / `buffTrust` rule.
+
+import { spellCanonKey } from './spellKey'
 
 /**
  * The whole preference: the mode, and the per-line answers.
@@ -82,10 +84,14 @@ export interface BuffAllowPatch {
   lines?: Record<string, boolean | null>
 }
 
-/** A storable key: non-empty, short, and already folded (no leading/trailing space, lowercase). */
+/**
+ * A storable key: non-empty, short, and folded by the one spell key. The fold is idempotent, so a
+ * key written today passes through unchanged and one written before 2026-11-30 (apostrophes kept)
+ * lands on today's spelling.
+ */
 function storableKey(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
-  const k = raw.trim().toLowerCase()
+  const k = spellCanonKey(raw)
   if (k.length === 0 || k.length > MAX_BUFF_ALLOW_KEY_CHARS) return null
   return k
 }
@@ -107,8 +113,10 @@ export function normalizeBuffAllowPrefs(raw: unknown): BuffAllowPrefs {
     for (const [rawKey, rawValue] of Object.entries(rawLines as Record<string, unknown>)) {
       if (typeof rawValue !== 'boolean') continue
       const key = storableKey(rawKey)
-      if (key === null || key in lines) continue
-      lines[key] = rawValue
+      if (key === null) continue
+      // Two stored spellings of one line (an old apostrophe key beside today's): a CHECK wins, since
+      // in opt-in mode it is the only verdict that draws anything and dropping it would hide a spell.
+      lines[key] = (key in lines && lines[key]) || rawValue
       if (Object.keys(lines).length >= MAX_BUFF_ALLOW_LINES) break
     }
   }

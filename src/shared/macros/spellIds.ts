@@ -4,6 +4,7 @@
 // not used here: it keeps one row per rank-folded name, so it holds no id for most ranks.
 
 import { foldApostrophes } from '../spellSearch'
+import COLUMNS from '../spellsUsColumns.json'
 
 /** One spell a class can scribe. `classes` reads "CLR 1, PAL 9". */
 export interface SpellIdRow {
@@ -38,9 +39,9 @@ export interface SpellIdReply {
   idsByName?: Record<string, number>
 }
 
-const F_CLASS_FIRST = 36
-/** The sixteen class-level fields, in the file's order. */
-const CLASS_CODES = ['WAR', 'CLR', 'PAL', 'RNG', 'SHD', 'DRU', 'MNK', 'BRD', 'ROG', 'SHM', 'NEC', 'WIZ', 'MAG', 'ENC', 'BST', 'BER']
+const F_CLASS_FIRST = COLUMNS.fields.classFirst
+/** The sixteen class-level fields, in the file's order (`shared/spellsUsColumns.json`, the one copy). */
+const CLASS_CODES = COLUMNS.classOrder
 /** 255 is "cannot use"; AA rows carry 254, which no spell gem holds. */
 const FIRST_NOT_SCRIBED = 254
 const MAX_TEXT = 64

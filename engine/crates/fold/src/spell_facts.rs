@@ -17,12 +17,10 @@
 //!   * duration category — which rate an upgrade tier grows this spell's duration at, read off the
 //!     effect list rather than the type column.
 //!
-//! `by_key` is keyed by the DB's own `canonKey` (case-insensitive rank tail) and looked up with
-//! keys the modules built through `spellCanonKey` (case-sensitive rank tail). The two are separate
-//! functions over there as well, and keeping the asymmetry is what makes a lookup here answer
-//! exactly what the lookup there answers.
+//! `by_key` is keyed by the one spell key (`spell_canon_key`, since 2026-11-30 also the DB's) and
+//! looked up with keys the modules built through the same function.
 
-use eqlog::names::db_canon_key;
+use eqlog::names::spell_canon_key;
 use eqlog::spelldb::{cast_on_other_suffix, SpellDb};
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -219,7 +217,7 @@ impl SpellFacts {
         for s in db.by_key_values() {
             let nature = nature_of(s.spell_type.as_deref());
             by_key.insert(
-                db_canon_key(&s.name),
+                spell_canon_key(&s.name),
                 SpellRow {
                     name: s.name.clone(),
                     duration_ms: s.duration_ms,
@@ -482,7 +480,7 @@ mod tests {
             ("Summon Familiar: Werewolf", DurationCategory::Buff),
         ] {
             assert_eq!(
-                facts.get(&db_canon_key(name)).map(|r| r.category),
+                facts.get(&spell_canon_key(name)).map(|r| r.category),
                 Some(category),
                 "{name}"
             );
@@ -490,7 +488,7 @@ mod tests {
         // The reported spell: its page lists a curse counter and no damage line, so the catalog
         // never says it ticks and it takes the conservative rate rather than a debuff's.
         assert_eq!(
-            facts.get(&db_canon_key("Odium")).map(|r| r.category),
+            facts.get(&spell_canon_key("Odium")).map(|r| r.category),
             Some(DurationCategory::Unstated)
         );
     }

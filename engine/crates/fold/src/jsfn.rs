@@ -157,13 +157,11 @@ pub struct SpellRank {
 
 /// `shared/spellLines.ts parseSpellRank` — split a display name into base + rank ordinal.
 ///
-/// The rank tail is ` (I|II|…|X)$`, case-insensitive — deliberately not the same regex as
-/// `eqlog::names::spell_canon_key`'s, which is case-sensitive. The two are separate over there too.
+/// The rank tail is [`eqlog::names::rank_tail`], the one tail the spell key strips too (one regex and
+/// one numeral table since 2026-11-30; this kept its own copy of both before).
 pub fn parse_spell_rank(name: &str) -> SpellRank {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    let re = RE.get_or_init(|| Regex::new(r"(?i) (I|II|III|IV|V|VI|VII|VIII|IX|X)$").unwrap());
     let trimmed = js_trim(name);
-    let Some(m) = re.captures(trimmed) else {
+    let Some(m) = eqlog::names::rank_tail().captures(trimmed) else {
         return SpellRank {
             base: trimmed.to_string(),
             rank: 1,
@@ -173,32 +171,119 @@ pub fn parse_spell_rank(name: &str) -> SpellRank {
     let at = m.get(0).expect("whole match").start();
     SpellRank {
         base: js_trim(&trimmed[..at]).to_string(),
-        rank: rank_value(&m[1]),
+        // `|| 1` in the app; unreachable, since the tail accepts only the ten numerals.
+        rank: match eqlog::names::rank_of_numeral(&m[1]) {
+            0 => 1,
+            r => r,
+        },
         suffixed: true,
     }
 }
 
-/// `shared/spellLines.ts RANK_VALUE` — the closed I–X ladder EQ Legends prints. The fallback is
-/// unreachable behind a regex that accepts only those ten.
-fn rank_value(numeral: &str) -> i64 {
-    match numeral.to_lowercase().as_str() {
-        "i" => 1,
-        "ii" => 2,
-        "iii" => 3,
-        "iv" => 4,
-        "v" => 5,
-        "vi" => 6,
-        "vii" => 7,
-        "viii" => 8,
-        "ix" => 9,
-        "x" => 10,
-        _ => 1,
+/// Wiki class name (lowercased) → `/who` code, both spellings of Shadow Knight included: the app's
+/// `spellLevels.ts classAbbrForDisplayName` table. The one copy on this side (2026-11-30: the class
+/// inference and the resist catalog each kept their own until then).
+pub fn class_abbr_for_wiki_name(name: &str) -> Option<&'static str> {
+    WIKI_CLASS_NAMES
+        .iter()
+        .find(|(wiki, _)| *wiki == name)
+        .map(|(_, abbr)| *abbr)
+}
+
+/// The table [`class_abbr_for_wiki_name`] reads.
+const WIKI_CLASS_NAMES: [(&str, &str); 17] = [
+    ("bard", "BRD"),
+    ("beastlord", "BST"),
+    ("berserker", "BER"),
+    ("cleric", "CLR"),
+    ("druid", "DRU"),
+    ("enchanter", "ENC"),
+    ("magician", "MAG"),
+    ("monk", "MNK"),
+    ("necromancer", "NEC"),
+    ("paladin", "PAL"),
+    ("ranger", "RNG"),
+    ("rogue", "ROG"),
+    ("shadow knight", "SHD"),
+    ("shadowknight", "SHD"),
+    ("shaman", "SHM"),
+    ("warrior", "WAR"),
+    ("wizard", "WIZ"),
+];
+
+/// `/\*\s*([A-Za-z][A-Za-z ]*?)\s*-\s*Level\s*(\d+)/g`, with JS's `\s` set and ASCII `\d` spelled out
+/// (jsstr.rs). Each bullet of a spell's wiki `classes` blob is `* <Class> - Level <n>` with an
+/// optional trailing note; anything not of that shape yields nothing rather than a guess.
+fn class_bullet() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(&format!(
+            r"\*{s}*([A-Za-z][A-Za-z ]*?){s}*-{s}*Level{s}*([0-9]+)",
+            s = JS_S
+        ))
+        .unwrap()
+    })
+}
+
+/// Every `(class code, level)` bullet a `classes` blob states, in the blob's order, unknown class
+/// names dropped. The level is `None` only past `i64`, where the class still counts and the level
+/// does not, as each caller did before.
+fn class_bullets(classes: Option<&str>) -> impl Iterator<Item = (&'static str, Option<i64>)> + '_ {
+    classes
+        .into_iter()
+        .flat_map(|c| class_bullet().captures_iter(c))
+        .filter_map(|m| {
+            let cls = class_abbr_for_wiki_name(&js_trim(&m[1]).to_lowercase())?;
+            Some((cls, m[2].parse::<i64>().ok()))
+        })
+}
+
+/// `spellClasses.ts parseSpellClassString` — the classes a `classes` blob names, deduped and sorted.
+pub fn parse_spell_class_string(classes: Option<&str>) -> Vec<&'static str> {
+    let mut found: Vec<&'static str> = Vec::new();
+    for (cls, _) in class_bullets(classes) {
+        if !found.contains(&cls) {
+            found.push(cls);
+        }
     }
+    found.sort_unstable();
+    found
+}
+
+/// `spellLines.ts parseSpellClassLevels` — per-class entry levels, lowest per class, sorted by level
+/// then class code.
+pub fn parse_spell_class_levels(classes: Option<&str>) -> Vec<(&'static str, i64)> {
+    let mut best: Vec<(&'static str, i64)> = Vec::new();
+    for (cls, level) in class_bullets(classes) {
+        let Some(level) = level else { continue };
+        match best.iter_mut().find(|(c, _)| *c == cls) {
+            Some(slot) => slot.1 = slot.1.min(level),
+            None => best.push((cls, level)),
+        }
+    }
+    best.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(b.0)));
+    best
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One grammar, one name table, two answers (2026-11-30: the class inference and the resist
+    /// catalog each parsed the blob their own way until then).
+    #[test]
+    fn a_classes_blob_reads_as_classes_and_as_lowest_levels() {
+        let blob = Some(
+            "* Cleric - Level 9 (Autogranted) * Paladin - Level 9 * Shadowknight - Level 12              * Cleric - Level 5 * Shadow Knight - Level 14 * Npc - Level 3",
+        );
+        assert_eq!(parse_spell_class_string(blob), vec!["CLR", "PAL", "SHD"]);
+        assert_eq!(
+            parse_spell_class_levels(blob),
+            vec![("CLR", 5), ("PAL", 9), ("SHD", 12)]
+        );
+        assert!(parse_spell_class_string(None).is_empty());
+        assert!(parse_spell_class_levels(Some("NPCs only")).is_empty());
+    }
 
     #[test]
     fn the_zone_line_decodes_four_kinds_of_thing() {

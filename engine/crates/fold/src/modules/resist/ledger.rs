@@ -21,6 +21,7 @@
 //! `2027-W01`): the string is a key compared across builds, and drifting numbering would re-pool a
 //! cell.
 
+use super::refold::{merge_row_into, refold_spell_keys};
 use crate::jsmap::JsMap;
 use std::collections::HashMap;
 
@@ -248,10 +249,20 @@ impl ResistBucket {
     /// Seed one persisted row, filed under its own pooling key — which is what makes a seed
     /// idempotent with a fold: a row the log re-derives lands on the same key and replaces it. The
     /// newest week moves with it, or a seeded bucket would age its rows from the wrong instant.
-    pub fn seed_row(&mut self, row: ResistRow) {
+    ///
+    /// A persisted row's spell keys are re-folded first ([`refold_spell_keys`]): a ledger written
+    /// before 2026-11-30 keyed `denon's disruptive discord` where today's fold keys `denons
+    /// disruptive discord`, and a seeded row the fold cannot find again is a player's history lost.
+    /// Two rows the re-fold lands on one key are summed, the app's `mergeRowInto`.
+    pub fn seed_row(&mut self, mut row: ResistRow) {
+        refold_spell_keys(&mut row.spec);
         self.newest = later_week(self.newest.as_deref(), row.spec.week.as_deref());
         self.minted += 1;
-        self.by_key.insert(row_key(&row.spec), row);
+        let key = row_key(&row.spec);
+        match self.by_key.get_mut(&key) {
+            Some(held) => merge_row_into(held, &row),
+            None => self.by_key.insert(key, row),
+        }
     }
 
     /// How many rows were ever put in this bucket; see the field.

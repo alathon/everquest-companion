@@ -487,7 +487,39 @@ where one exists.
 - Two copies of the spell load pipeline: `buildLevelUnlocks` (levelUnlocks.ts) runs its own pass
   over spells.json, separate from `loadSpellDb`. A new load pass goes in both.
 - `spells_us.txt` is parsed into a versioned disk cache (`SPELL_RESIST_CACHE_VERSION`,
-  `resist/spellTable.ts`). A change to the key rule or row shape needs a version bump.
+  `resist/spellTable.ts`). A change to the key rule or row shape needs a version bump. (The
+  2026-11-30 key change below moved no key of the owner's file, measured, so it did not bump.)
+- ONE SPELL KEY (lead's ruling on the owner's "you decide on spell names", 2026-11-30):
+  `spellCanonKey` (`src/shared/spellKey.ts`) = trim, cut one trailing ` I`..` X` (any case), trim,
+  drop `` ` ``, `'` and U+2019, lowercase. Inner whitespace kept (the client has double-space NPC
+  names). `spellLineKey`, `timerNameKey`, `data/spellDb.ts`'s catalog key and the engine's
+  `spell_canon_key` (`eqlog/src/names.rs`; `db_canon_key` and `db_rank_tail` are gone) are all it.
+  One numeral table each side (`RANK_NUMERALS`). Before: the engine and the DB kept apostrophes
+  (191 catalog names keyed differently from TS), `spellCanonKey` had a case-sensitive tail.
+  - Parity: `tests/fixtures/spell-key-parity.json` (396 names: hand-picked shapes plus every
+    catalog name with an apostrophe or a rank word) is read by `tests/spellKeyParity.test.mts` and
+    by `names.rs spell_key_tests`. A new key rule changes both and the fixture.
+  - Not idempotent on one shape only: a base still ending in a rank word (`Spell IV IV`). No name
+    in spells.json, spellLines.json or the owner's spells_us.txt has it (K2 checks the catalog).
+  - Persisted data keyed by an older key is re-folded on read, never dropped: resist ledger rows
+    (`spellKey` and each `debuffs` key; `ResistBucket.seed` in TS and `seed_row` in Rust, rows that
+    meet are summed by `mergeRowInto` / `merge_row_into`; also the shipped `resistBaseline.json`),
+    buff allow-list keys (`buffAllow.ts storableKey`, a check wins over an uncheck), alert
+    suggestion ids (`suggestionCoverageId` folds the key part of both sides). Stored as display
+    names, so re-keyed already: `message-overlay.json`, `buff-conflicts-seen.json`.
+    `normalizeObservedRanks` is now the identity on a current engine's snapshot (K3d) and is kept
+    only for an engine binary built before the change (dev and e2e reuse the main clone's).
+  - Two catalog rows under one key: the first wins unless a later one spells MORE apostrophe marks
+    (`keepsSpellKey`, Rust `spelldb::build`): the game writes the possessive in full and the log
+    speaks the game's spelling, so `O`Keil's Radiation` keeps the key over `O'Keils Radiation`.
+- `spells_us.txt` column numbers, the 16-class column order and the layout constants have one
+  definition, `src/shared/spellsUsColumns.json` (2026-11-30): the TS readers (`spellsUsParse.ts`,
+  `spellsUsLayout.ts`, `gapSpellFacts.ts`, `macros/spellIds.ts`) import it; the engine keeps Rust
+  consts (slice indexes) that `spells_us.rs the_column_consts_are_the_shared_tables` holds to it.
+  The two parsers are still two (a single parser is a rewrite of ~1,200 Rust lines, not taken).
+- The engine parses a spell's wiki `classes` bullets once, `fold::jsfn` (`parse_spell_class_string`,
+  `parse_spell_class_levels`, `class_abbr_for_wiki_name`), for class inference and the resist
+  catalog alike (2026-11-30; each had its own regex and name table).
 - Same-name pairs with different messages are two spells; a classic row folds only when a noted
   row prints the same three messages (Healing Water regression, test.11/12).
 - Page preference runs AFTER corrections.

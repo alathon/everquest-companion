@@ -60,68 +60,62 @@ pub fn id_key_ref(name: &str) -> std::borrow::Cow<'_, str> {
     Cow::Owned(l)
 }
 
-/// A trailing, word-bounded I–X at the end of a name. Case sensitive; the DB-side copy
-/// ([`db_canon_key`]) is the case-insensitive one and stays separate.
-fn rank_tail() -> &'static Regex {
+/// The rank numerals EQ Legends prints, I to X; index + 1 is the rank. The one table on this side,
+/// the twin of `src/shared/spellKey.ts RANK_NUMERALS` (`tests/fixtures/spell-key-parity.json` holds
+/// the two keys equal).
+pub const RANK_NUMERALS: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+/// A trailing, word-bounded I–X at the end of a name, any case; group 1 is the numeral.
+///
+/// The one rank tail since 2026-11-30. It used to come in two copies, a case-sensitive one for
+/// [`spell_canon_key`] and a case-insensitive one for the spell DB's key; no name in the catalog or
+/// the client's spell file ends in a lowercase numeral word, so merging them moved no real key, and
+/// the insensitive one gives `key(lowercase(x)) == key(x)`.
+pub fn rank_tail() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r" (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$").unwrap())
+    RE.get_or_init(|| Regex::new(&format!("(?i) ({})$", RANK_NUMERALS.join("|"))).unwrap())
 }
 
-/// Trim, strip a trailing Roman rank, trim, lowercase.
+/// The ordinal of one numeral (`iv` or `IV` -> 4), or 0 for anything not on the I–X ladder.
+pub fn rank_of_numeral(numeral: &str) -> i64 {
+    let upper = js_trim(numeral).to_ascii_uppercase();
+    RANK_NUMERALS
+        .iter()
+        .position(|n| *n == upper)
+        .map_or(0, |i| i as i64 + 1)
+}
+
+/// THE ONE SPELL KEY (2026-11-30): trim, strip a trailing Roman rank (any case), trim, drop the three
+/// apostrophe marks (`` ` ``, `'`, U+2019), lowercase. Inner whitespace is kept as it is.
+///
+/// The app's `spellCanonKey` (`src/shared/spellKey.ts`), exactly; both are checked against
+/// `tests/fixtures/spell-key-parity.json`. Until 2026-11-30 this kept apostrophes, so 191 catalog
+/// names keyed differently on the two sides (`O`Keil's Radiation`: here `o`keil's radiation`, there
+/// `okeils radiation`). A key persisted by an older engine re-folds to the new one through this same
+/// function, which is how the resist ledger is read back (`resist::ledger::ResistBucket::seed_row`).
 pub fn spell_canon_key(spell: &str) -> String {
-    let t = js_trim(spell);
-    let stripped = strip_rank_tail(t);
-    js_trim(&stripped).to_lowercase()
+    let stripped = strip_rank_tail(js_trim(spell));
+    js_trim(&stripped)
+        .replace(['`', '\'', '\u{2019}'], "")
+        .to_lowercase()
 }
 
-/// The case-sensitive rank strip on its own, without the lowercasing [`spell_canon_key`] adds: the
-/// display path needs the same "a trailing Roman numeral" semantic without the fold. `js_trim` is
-/// deliberately not applied — the two callers trim differently, so each keeps its own trimming.
+/// The rank strip on its own, without the lowercasing [`spell_canon_key`] adds: the display path
+/// needs the same "a trailing Roman numeral" semantic without the fold. `js_trim` is deliberately
+/// not applied — the callers trim differently, so each keeps its own trimming.
 pub fn strip_rank_tail(name: &str) -> std::borrow::Cow<'_, str> {
     rank_tail().replace(name, "")
-}
-
-/// A trailing, word-bounded I–X at the end of a name, case-insensitive: the tail [`db_canon_key`]
-/// strips, and the one the buff-timer rows fold and read their rank chip with.
-pub fn db_rank_tail() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i) (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$").unwrap())
-}
-
-/// The spell DB's own key: the same fold with a case-insensitive rank tail. Separate from
-/// [`spell_canon_key`] so the difference stays visible instead of being merged away.
-pub fn db_canon_key(name: &str) -> String {
-    let t = js_trim(name);
-    let stripped = db_rank_tail().replace(t, "");
-    js_trim(&stripped).to_lowercase()
 }
 
 /// The rank the key throws away: `Scorching Arrow IV` -> 4, a name with no numeral -> 0.
 ///
 /// A second function rather than a change to [`spell_canon_key`], because every consumer of the
 /// canonical key depends on a rank-IV and a rank-0 cast being one spell and only the resist model
-/// needs to know they carry different resist adjusts. Case-sensitive, unlike the
-/// `fold::jsfn::parse_spell_rank` twin.
+/// needs to know they carry different resist adjusts. The same tail the key strips.
 pub fn spell_rank(spell: &str) -> i64 {
-    let m = match rank_tail().find(js_trim(spell)) {
-        Some(m) => m.as_str(),
-        None => return 0,
-    };
-    // The closed I–X ladder EQ Legends prints; the fallback is unreachable behind a regex that
-    // accepts only those ten.
-    match js_trim(m) {
-        "I" => 1,
-        "II" => 2,
-        "III" => 3,
-        "IV" => 4,
-        "V" => 5,
-        "VI" => 6,
-        "VII" => 7,
-        "VIII" => 8,
-        "IX" => 9,
-        "X" => 10,
-        _ => 0,
-    }
+    rank_tail()
+        .captures(js_trim(spell))
+        .map_or(0, |c| rank_of_numeral(&c[1]))
 }
 
 /// Drop a possessive `'s` tail (three apostrophe variants), trim, and answer `None` for what is
@@ -327,5 +321,75 @@ mod id_key_tests {
         assert_eq!(id_key_ref("yourself"), "you");
         // An uppercase name is the case that genuinely has to build a new string.
         assert!(matches!(id_key_ref("A Large Rat"), Cow::Owned(_)));
+    }
+}
+
+#[cfg(test)]
+mod spell_key_tests {
+    use super::{rank_of_numeral, spell_canon_key, spell_rank, strip_rank_tail, RANK_NUMERALS};
+
+    /// The fixture the app's `tests/spellKeyParity.test.mts` reads too: the two languages must give
+    /// the same key for every name in it.
+    const FIXTURE: &str = include_str!("../../../../tests/fixtures/spell-key-parity.json");
+
+    fn rows() -> Vec<(String, String)> {
+        let v: serde_json::Value = serde_json::from_str(FIXTURE).expect("fixture parses");
+        v["names"]
+            .as_array()
+            .expect("names")
+            .iter()
+            .map(|r| {
+                (
+                    r["name"].as_str().expect("name").to_string(),
+                    r["key"].as_str().expect("key").to_string(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_fixture_name_keys_as_the_app_keys_it() {
+        let rows = rows();
+        assert!(rows.len() > 300);
+        for (name, key) in &rows {
+            assert_eq!(&spell_canon_key(name), key, "{name:?}");
+        }
+    }
+
+    /// What an engine before 2026-11-30 persisted (case-sensitive tail, apostrophes kept) re-folds to
+    /// today's key, which is what lets `ResistBucket::seed_row` read an old ledger back.
+    #[test]
+    fn an_old_engine_key_re_folds_to_the_new_one() {
+        let old = regex::Regex::new(r" (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$").unwrap();
+        for (name, key) in rows() {
+            // The one shape the key is not idempotent on (`Spell IV IV`), which no real name has.
+            if rank_tail_matches(key.as_str()) {
+                continue;
+            }
+            let t = crate::jsstr::js_trim(&name);
+            let old_key = crate::jsstr::js_trim(&old.replace(t, "")).to_lowercase();
+            assert_eq!(spell_canon_key(&old_key), key, "{name:?}");
+        }
+    }
+
+    fn rank_tail_matches(s: &str) -> bool {
+        super::rank_tail().is_match(s)
+    }
+
+    #[test]
+    fn the_one_numeral_table() {
+        for (i, n) in RANK_NUMERALS.iter().enumerate() {
+            let rank = i as i64 + 1;
+            assert_eq!(rank_of_numeral(n), rank);
+            assert_eq!(rank_of_numeral(&n.to_lowercase()), rank);
+            assert_eq!(spell_rank(&format!("Rune {n}")), rank);
+            assert_eq!(spell_rank(&format!("Rune {}", n.to_lowercase())), rank);
+        }
+        assert_eq!(rank_of_numeral("XI"), 0);
+        assert_eq!(spell_rank("Clarity"), 0);
+        assert_eq!(
+            strip_rank_tail("O`Keil's Radiation iv"),
+            "O`Keil's Radiation"
+        );
     }
 }

@@ -182,7 +182,7 @@ fn spell_facts_table() -> &'static HashMap<String, SpellFacts> {
         let db = eqlog::spelldb::shared();
         let mut out = HashMap::new();
         for (key, entry) in db.by_key_entries() {
-            let levels = parse_spell_class_levels(entry.classes.as_deref());
+            let levels = crate::jsfn::parse_spell_class_levels(entry.classes.as_deref());
             let resist_debuff = entry
                 .effects
                 .as_deref()
@@ -219,11 +219,8 @@ fn resist_debuff_line() -> &'static Regex {
     })
 }
 
-/// The facts for a spell name.
-///
-/// The two key spellings are deliberately different: the table is built under the spell db's own
-/// canon key (case-insensitive rank tail) and the query uses `spell_canon_key` (case-sensitive).
-/// Merging them would be a third answer to a question already decided twice.
+/// The facts for a spell name, by the one spell key (the table is built under the spell DB's keys,
+/// which are `spell_canon_key`'s since 2026-11-30).
 pub fn facts_for_key(spell_key: &str) -> SpellFacts {
     spell_facts_table()
         .get(spell_key)
@@ -234,65 +231,6 @@ pub fn facts_for_key(spell_key: &str) -> SpellFacts {
 /// Asked with a display name, so it canonicalizes first.
 pub fn is_resist_debuff(display: &str) -> bool {
     facts_for_key(&spell_canon_key(display)).resist_debuff
-}
-
-/// The per-class entry levels off a wiki `classes` blob: lowest per class, sorted by level then
-/// class code. Neither caller can see the tie order; the sort is kept so this stays the same
-/// function as the app's rather than a subset of it.
-fn parse_spell_class_levels(classes: Option<&str>) -> Vec<(&'static str, i64)> {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    let re = RE.get_or_init(|| {
-        Regex::new(&format!(
-            r"\*{s}*([A-Za-z][A-Za-z ]*?){s}*-{s}*Level{s}*([0-9]+)",
-            s = JS_S
-        ))
-        .unwrap()
-    });
-    let Some(classes) = classes else {
-        return Vec::new();
-    };
-    let mut best: Vec<(&'static str, i64)> = Vec::new();
-    for m in re.captures_iter(classes) {
-        let Some(cls) = abbr_by_name(&eqlog::jsstr::js_trim(&m[1]).to_lowercase()) else {
-            continue;
-        };
-        let Ok(level) = m[2].parse::<i64>() else {
-            continue;
-        };
-        match best.iter_mut().find(|(c, _)| *c == cls) {
-            Some(slot) => {
-                if level < slot.1 {
-                    slot.1 = level;
-                }
-            }
-            None => best.push((cls, level)),
-        }
-    }
-    best.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(b.0)));
-    best
-}
-
-/// The wiki class name to the `/who` code, both spellings of Shadow Knight included.
-fn abbr_by_name(name: &str) -> Option<&'static str> {
-    Some(match name {
-        "bard" => "BRD",
-        "beastlord" => "BST",
-        "berserker" => "BER",
-        "cleric" => "CLR",
-        "druid" => "DRU",
-        "enchanter" => "ENC",
-        "magician" => "MAG",
-        "monk" => "MNK",
-        "necromancer" => "NEC",
-        "paladin" => "PAL",
-        "ranger" => "RNG",
-        "rogue" => "ROG",
-        "shadow knight" | "shadowknight" => "SHD",
-        "shaman" => "SHM",
-        "warrior" => "WAR",
-        "wizard" => "WIZ",
-        _ => return None,
-    })
 }
 
 /// How many of a `/who` row's class codes are non-hybrid casters: the `-15`-each half of the

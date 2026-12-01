@@ -23,6 +23,7 @@ import {
   type ResistSource,
 } from '../../shared/resistTypes'
 import { isoWeekKey, laterWeek } from '../../shared/resistDecay'
+import { spellCanonKey } from '../../shared/spellKey'
 
 /** Everything a row is keyed BY. The counts and timestamps are what accretes onto it. */
 export type RowSpec = Omit<ResistRow, 'resist' | 'land' | 'dmg' | 'firstTs' | 'lastTs'>
@@ -142,12 +143,60 @@ export class ResistBucket {
     return [...this.byKey.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((e) => e[1])
   }
 
-  /** Seed from a persisted bucket (a character you are not folding this run). */
+  /**
+   * Seed from a persisted bucket (a character you are not folding this run).
+   *
+   * Each row's spell keys are re-folded first (`refoldRowKeys`): a ledger, or the shipped baseline,
+   * written before 2026-11-30 keyed `denon's disruptive discord` where the fold now keys `denons
+   * disruptive discord`, and a seeded row the fold cannot find again is a player's history lost. Two
+   * rows the re-fold lands on one key are summed (`mergeRowInto`). The engine's `seed_row` does the
+   * same to the same file.
+   */
   seed(rows: readonly ResistRow[]): void {
-    for (const row of rows) {
-      this.byKey.set(rowKey(row), { ...row, dmg: { ...row.dmg } })
+    for (const raw of rows) {
+      const row = refoldRowKeys({ ...raw, dmg: { ...raw.dmg } })
+      const key = rowKey(row)
+      const held = this.byKey.get(key)
+      if (held) mergeRowInto(held, row)
+      else this.byKey.set(key, row)
       this.newest = laterWeek(this.newest, row.week)
     }
+  }
+}
+
+/**
+ * A row with its spell keys under today's `spellCanonKey`: the spell, and each key of the `|`-joined
+ * active debuffs, sorted and de-duplicated again as the fold joins them. The key is idempotent, so a
+ * row this build wrote comes back unchanged (and the same object). Rust: `refold_spell_keys`.
+ */
+export function refoldRowKeys<T extends RowSpec>(row: T): T {
+  const spellKey = spellCanonKey(row.spellKey)
+  const debuffs =
+    row.debuffs === '' ? '' : [...new Set(row.debuffs.split('|').map((k) => spellCanonKey(k)))].sort().join('|')
+  return spellKey === row.spellKey && debuffs === row.debuffs ? row : { ...row, spellKey, debuffs }
+}
+
+/**
+ * Add one row's counts into another that pools under the same key: counts summed, the span widened,
+ * and past the histogram cap the same give-up `addDamage` makes. Rust: `merge_row_into`.
+ */
+export function mergeRowInto(held: ResistRow, moved: ResistRow): void {
+  held.resist += moved.resist
+  held.land += moved.land
+  if (moved.immune) held.immune = (held.immune ?? 0) + moved.immune
+  for (const [value, count] of Object.entries(moved.dmg)) {
+    held.dmg[value] = (held.dmg[value] ?? 0) + count
+  }
+  if (moved.variable === true) held.variable = true
+  if (moved.firstTs < held.firstTs) held.firstTs = moved.firstTs
+  if (moved.lastTs > held.lastTs) held.lastTs = moved.lastTs
+  // THE HISTOGRAM CAP IS THE BUCKET'S OWN RULE and merging must not smuggle a row past it: four
+  // weeks of a variable-damage proc could otherwise arrive with 128 distinct values in a file
+  // whose whole point is to stay small. Same give-up, same meaning (see `addDamage`).
+  if (held.variable !== true && Object.keys(held.dmg).length > MAX_DISTINCT_DAMAGE_VALUES) {
+    held.variable = true
+    for (const count of Object.values(held.dmg)) held.land += count
+    held.dmg = {}
   }
 }
 
@@ -167,27 +216,8 @@ export function repoolAtWeek(rows: readonly ResistRow[], week: string): ResistRo
     const moved: ResistRow = { ...row, week, dmg: { ...row.dmg } }
     const key = rowKey(moved)
     const held = byKey.get(key)
-    if (!held) {
-      byKey.set(key, moved)
-      continue
-    }
-    held.resist += moved.resist
-    held.land += moved.land
-    if (moved.immune) held.immune = (held.immune ?? 0) + moved.immune
-    for (const [value, count] of Object.entries(moved.dmg)) {
-      held.dmg[value] = (held.dmg[value] ?? 0) + count
-    }
-    if (moved.variable === true) held.variable = true
-    if (moved.firstTs < held.firstTs) held.firstTs = moved.firstTs
-    if (moved.lastTs > held.lastTs) held.lastTs = moved.lastTs
-    // THE HISTOGRAM CAP IS THE BUCKET'S OWN RULE and merging must not smuggle a row past it: four
-    // weeks of a variable-damage proc could otherwise arrive with 128 distinct values in a file
-    // whose whole point is to stay small. Same give-up, same meaning (see `addDamage`).
-    if (held.variable !== true && Object.keys(held.dmg).length > MAX_DISTINCT_DAMAGE_VALUES) {
-      held.variable = true
-      for (const count of Object.values(held.dmg)) held.land += count
-      held.dmg = {}
-    }
+    if (!held) byKey.set(key, moved)
+    else mergeRowInto(held, moved)
   }
   return [...byKey.values()]
 }

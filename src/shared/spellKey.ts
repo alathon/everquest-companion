@@ -29,6 +29,9 @@
 // rather than reimplemented — a "tidy" on the way past would be a silent semantic change to a join
 // key, which is the one class of edit this file must never carry. The originals re-export from here
 // until they are deleted, so the doomed files need no edit and the tree stays buildable throughout.
+//
+// ONE DELIBERATE REWRITE SINCE (2026-11-30, fork #13 duplicates cleanup): the spell key became the
+// ONE key, replacing five TypeScript copies and the engine's two. See `spellCanonKey`.
 
 /**
  * Canonical identity key for an entity name. EQ writes the same mob with
@@ -41,6 +44,18 @@ export function idKey(name: string): string {
   if (n === 'you' || n === 'yourself' || n === 'your') return 'you'
   return n
 }
+
+/**
+ * THE RANK NUMERALS, the one table (2026-11-30, fork #13 duplicates cleanup). EQ Legends prints a
+ * spell's rank as a trailing Roman numeral I-X; index + 1 is the rank. `spellLines.ts romanRank`,
+ * `alertGroups.ts` and the rank-tail regex below are built from this list. The engine's copy is
+ * `eqlog::names::RANK_NUMERALS`; `tests/spellKeyParity.test.mts` and `names.rs`'s parity test read
+ * one fixture so the two languages give the same key.
+ */
+export const RANK_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] as const
+
+/** The numerals as one regex alternation, for a pattern that spells the tail inline. */
+export const RANK_NUMERAL_ALTERNATION = RANK_NUMERALS.join('|')
 
 /**
  * Canonical SPELL key (Task #33): lowercase, trimmed, with a trailing rank token
@@ -58,8 +73,15 @@ export function idKey(name: string): string {
  * Roman-numeral word — so stripping the tail can never merge two genuinely-different
  * spells. The DISPLAY name keeps its suffix (callers pass the raw spell for display);
  * only the KEY is canonicalized.
+ *
+ * CASE-INSENSITIVE since 2026-11-30, as the one key for the tree and the engine: four of the six
+ * copies it replaced already read `mesmerization iii` as `Mesmerization III`, and the key must give
+ * `key(lowercase(x)) === key(x)`, so a key computed from an already lowercased name (a stored key, a
+ * typed alert spell) lands where the display name does. Measured the same day: no name in
+ * spells.json, spellLines.json or the owner's spells_us.txt (74,024 rows) ends in a lowercase
+ * numeral word, so no real spell's key moved. Group 1 is the numeral.
  */
-const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/
+export const RANK_TAIL_RE = new RegExp(` (${RANK_NUMERAL_ALTERNATION})$`, 'i')
 
 /**
  * AND THE APOSTROPHE IS NOT PART OF THE NAME (owner report 2026-09-12: spells with no icon). The
@@ -73,6 +95,19 @@ const RANK_TAIL_RE = / (?:I|II|III|IV|V|VI|VII|VIII|IX|X)$/
  * no class learns, and the file-order rule in spellsUsParse.ts already picks one.
  */
 const APOSTROPHE_RE = /[`'\u2019]/g
+
+/**
+ * The display name with its rank tail cut off, case and punctuation kept: `Mesmerization VII` ->
+ * `Mesmerization`. What a wear-off line prints (they are rank-less) and what a row shows.
+ */
+export function stripRankTail(name: string): string {
+  return name.trim().replace(RANK_TAIL_RE, '').trim()
+}
+
+/** The ordinal of one numeral (`iv` or `IV` -> 4), or 0 for anything not on the I-X ladder. */
+export function rankOfNumeral(numeral: string): number {
+  return (RANK_NUMERALS as readonly string[]).indexOf(numeral.trim().toUpperCase()) + 1
+}
 
 /**
  * MEMOIZED, and the measurement is why (JOS-59). This is a PURE function of its argument — a
@@ -91,13 +126,20 @@ const APOSTROPHE_RE = /[`'\u2019]/g
  * shipped DB carries ~1.9k). The cap is a guard against a pathological input stream rather than
  * an expectation: past it the cache stops GROWING and every further call simply computes the
  * answer, so behaviour is identical either way and memory cannot run away.
+ *
+ * THE ONE SPELL KEY (2026-11-30): trim, cut a trailing I-X rank word (any case), trim, drop the
+ * three apostrophe marks (` ' and U+2019), lowercase. Whitespace inside the name is NOT collapsed.
+ * `spellLines.spellLineKey`, `buffTimers.timerNameKey`, `data/spellDb.ts`'s catalog key and the
+ * engine's `spell_canon_key` are all this function. Keys stored by older builds (the engine's and
+ * the DB's kept apostrophes) are re-folded on read, which works because this is idempotent over
+ * them: `spellCanonKey(oldKey(x)) === spellCanonKey(x)`.
  */
 const CANON_CACHE = new Map<string, string>()
 const CANON_CACHE_MAX = 20_000
 export function spellCanonKey(spell: string): string {
   const hit = CANON_CACHE.get(spell)
   if (hit !== undefined) return hit
-  const key = spell.trim().replace(RANK_TAIL_RE, '').trim().replace(APOSTROPHE_RE, '').toLowerCase()
+  const key = stripRankTail(spell).replace(APOSTROPHE_RE, '').toLowerCase()
   if (CANON_CACHE.size < CANON_CACHE_MAX) CANON_CACHE.set(spell, key)
   return key
 }
@@ -116,23 +158,10 @@ export function spellCanonKey(spell: string): string {
  * The numerals are the same closed I-X ladder `RANK_TAIL_RE` accepts, which is what EQ Legends
  * prints; anything else answers 0 rather than guessing.
  */
-const RANK_VALUES: Record<string, number> = {
-  I: 1,
-  II: 2,
-  III: 3,
-  IV: 4,
-  V: 5,
-  VI: 6,
-  VII: 7,
-  VIII: 8,
-  IX: 9,
-  X: 10,
-}
-
 export function spellRank(spell: string): number {
   const m = RANK_TAIL_RE.exec(spell.trim())
   if (!m) return 0
-  return RANK_VALUES[m[0].trim()] ?? 0
+  return rankOfNumeral(m[1])
 }
 
 /**

@@ -241,8 +241,8 @@ pub fn instance_spell_key(i_key: &str) -> &str {
     }
 }
 
-/// The canonical spell key: case-stable and RANK-STRIPPED, with a case-sensitive rank tail —
-/// deliberately not the DB's own case-insensitive fold.
+/// The canonical spell key: case-stable, RANK-STRIPPED, apostrophes dropped — the one spell key,
+/// [`spell_canon_key`] (the DB's own key too, since 2026-11-30).
 pub fn spell_key(s: &str) -> String {
     spell_canon_key(s)
 }

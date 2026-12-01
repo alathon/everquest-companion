@@ -357,3 +357,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   summoned stone, not only the highest. Main's `dedupeByName` folds same-message pages the client
   cannot choose between (11 names, 8 with the client), so the catalog is one row per name and
   nothing downstream folds again. Suggested sets unchanged in the 10 combos measured.
+- 2026-11-30: spell names have one key on branch `dedupe-names` (owner: "you decide on spell
+  names"; audit items 4, 5 and 9): `spellCanonKey` in TS and `spell_canon_key` in the engine give
+  the same key (apostrophes dropped, rank word in any case), stored keys from older builds are
+  re-folded on read, and the client spell file's columns have one table
+  (`src/shared/spellsUsColumns.json`). Rules in `agent/BRANCH_NOTES.md`, Spells.

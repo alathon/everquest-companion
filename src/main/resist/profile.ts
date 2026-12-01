@@ -264,7 +264,7 @@ export function mobResistCell(
       newestWeek: deps.newestWeek(),
     })
   )
-  // Ledger keys keep apostrophes, the table's do not — `resistModel.ts estimate`'s re-fold.
+  // The same re-fold `resistModel.ts estimate` makes; a no-op since ledger keys are the one spell key.
   const keep = rows.filter((r) => spells[spellCanonKey(r.spellKey)]?.axis === axis)
   return { mobKey: key, axis, estimate: est, rows: keep }
 }

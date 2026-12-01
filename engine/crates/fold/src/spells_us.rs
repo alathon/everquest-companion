@@ -636,6 +636,45 @@ pub fn parse_spells_us(text: &str) -> SpellTable {
 mod tests {
     use super::*;
 
+    /// The column numbers are `src/shared/spellsUsColumns.json`'s, which the app's readers import;
+    /// these consts are its Rust transcription (consts, so a row read stays a slice index), held to
+    /// it here (2026-11-30, fork #13 duplicates cleanup).
+    #[test]
+    fn the_column_consts_are_the_shared_tables() {
+        let cols: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../src/shared/spellsUsColumns.json")).expect("parses");
+        let f = |name: &str| cols["fields"][name].as_u64().unwrap_or_else(|| panic!("{name}")) as usize;
+        assert_eq!(F_ID, f("id"));
+        assert_eq!(F_NAME, f("name"));
+        assert_eq!(F_CAST_MS, f("castMs"));
+        assert_eq!(F_RECAST_MS, f("recastMs"));
+        assert_eq!(F_DURATION_FORMULA, f("durationFormula"));
+        assert_eq!(F_DURATION, f("duration"));
+        assert_eq!(F_MANA, f("mana"));
+        assert_eq!(F_RESIST_TYPE, f("resistType"));
+        assert_eq!(F_TARGET_TYPE, f("targetType"));
+        assert_eq!(F_CLASS_FIRST, f("classFirst"));
+        assert_eq!(F_RESIST_ADJ, f("resistAdj"));
+        assert_eq!(F_CATEGORY, f("category"));
+        assert_eq!(F_SUBCATEGORY, f("subcategory"));
+        assert_eq!(F_AE_MAX_TARGETS, f("aeMaxTargets"));
+        assert_eq!(F_SLOTS, f("slots"));
+        let order: Vec<&str> = cols["classOrder"]
+            .as_array()
+            .expect("classOrder")
+            .iter()
+            .map(|v| v.as_str().expect("code"))
+            .collect();
+        assert_eq!(CLASS_ORDER.as_slice(), order.as_slice());
+        assert_eq!(F_CLASS_COUNT, order.len());
+        assert_eq!(CLASS_ORDER[CLASS_BARD], "BRD");
+        let l = |name: &str| cols["layout"][name].as_u64().unwrap_or_else(|| panic!("{name}")) as usize;
+        assert_eq!(layout::INSERTED_COLUMN, l("insertedColumn"));
+        assert_eq!(layout::EXTRA_COLUMNS_AT, l("extraColumnsAt"));
+        assert_eq!(layout::SAMPLE_ROWS, l("sampleRows"));
+        assert_eq!(layout::OLD_SLOTS, F_SLOTS);
+    }
+
     /// A row of 173 caret-delimited fields, with the class columns defaulted to `255` (cannot use),
     /// as the app-side suite's own `row()` helper defaults them.
     ///

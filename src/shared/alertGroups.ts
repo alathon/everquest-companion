@@ -32,6 +32,7 @@
 
 import type { AlertDef, AlertTrigger } from './alertTypes'
 import { REFUSED_ALERT_GROUPS } from './alertGroupsRefused'
+import { RANK_NUMERAL_ALTERNATION } from './spellKey'
 
 /** The shipped pack every group's sound points at (mirrors DEFAULT_ALERT_PACK_ID). */
 export const GROUP_PACK_ID = 'alan-rickman'
@@ -284,9 +285,9 @@ const BARD_BINDINGS = ['Largo.s Melodic Binding', 'Largo.s Assonant Binding']
  * the SHAPE exists. A slow whose wear-off printed that way would have fallen straight through both
  * defs, silently, exactly as the wizard's resisted alert did.
  *
- * Non-capturing so it cannot become a named group; the numerals mirror `spellLineKey`'s I–X.
+ * Non-capturing so it cannot become a named group; the numerals are spellKey.ts's one table.
  */
-const RANK_TAIL = '(?: (?:I|II|III|IV|V|VI|VII|VIII|IX|X))?'
+const RANK_TAIL = `(?: (?:${RANK_NUMERAL_ALTERNATION}))?`
 
 /** The mob-side roster: `Your <X> spell has worn off of <mob>.` names the spell outright. */
 const SLOW_SPELLS_MOB = `/^(${[...SLOW_LADDERS, ...BARD_BINDINGS].join('|')})${RANK_TAIL}$/`
