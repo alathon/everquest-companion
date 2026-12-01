@@ -48,7 +48,7 @@
 import type { UnlockSpell } from './levelUnlocks'
 import type { ClassAbbr } from './classCombo'
 import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
-import { stacksAsSeen } from './spellStackSeen'
+import { conflictsAsSeen, stacksAsSeen } from './spellStackSeen'
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { foldSpellsByName } from './spellFold'
 import { statAtRank } from './spellScale'
@@ -477,6 +477,8 @@ export function loadoutCandidates(
 
 /** Do these two candidates conflict? Exact through the engine, flagged through shared stats. */
 function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: StackLevels): boolean {
+  // A pair the owner's play shows blocking though the client file says it stacks (spellStackSeen.ts).
+  if (conflictsAsSeen(a, b)) return true
   if (a.view !== undefined && b.view !== undefined) return spellsConflict(a.view, b.view, levels)
   // A pair measured to stand together though it shares a stat (spellStackSeen.ts, fork #13).
   if (stacksAsSeen(a, b)) return false
@@ -692,7 +694,11 @@ function closestWinner(
  * says which one it answered (`LoadoutSet.certainty`).
  */
 function componentsOf(candidates: readonly LoadoutCandidate[], levels: StackLevels): number[][] {
-  if (candidates.length > 0 && candidates.every((c) => c.view !== undefined)) {
+  // A pair the owner's play shows blocking (spellStackSeen.ts `conflictsAsSeen`) is a conflict the
+  // engine's partition cannot see, so then the walk below runs: `conflicts()` reads it, and the
+  // engine for every other pair.
+  const seenBlock = candidates.some((a, i) => candidates.some((b, j) => j > i && conflictsAsSeen(a, b)))
+  if (!seenBlock && candidates.length > 0 && candidates.every((c) => c.view !== undefined)) {
     // Every candidate was just proven to carry a view by the guard on the line above, so the
     // non-null assertion is a statement about that guard rather than a hope.
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- guarded one line up

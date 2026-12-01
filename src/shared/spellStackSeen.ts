@@ -22,7 +22,8 @@
 //     while it does name Strength blocked by Harnessing of Spirit and Inner Fire by Skin like Steel,
 //     the two the exact engine also calls overwrites.
 //
-// Only the flagged tier reads this: with the client file the exact engine already says the same.
+// Only the flagged tier reads `stacksAsSeen`: with the client file the exact engine already says the
+// same. `conflictsAsSeen` (below) is read in both tiers.
 // Pure. Tests: tests/spellStackSeen.test.mts.
 
 /** The fields a pair is matched on: a buff's name and its shipped ladder's line. */
@@ -44,4 +45,27 @@ function oneWay(a: StackSeenSpell, b: StackSeenSpell): boolean {
 /** True when the pair is measured to stand together though both state the same stat. */
 export function stacksAsSeen(a: StackSeenSpell, b: StackSeenSpell): boolean {
   return oneWay(a, b) || oneWay(b, a)
+}
+
+// ── AND A PAIR THE GAME'S FILE CALLS STACKING THAT THE GAME REFUSES (owner, 2026-11-30) ─────────
+//
+// "harnessing of spirit doesn't stack with Str, Dex, Sta, that's why i don't use it." The client
+// file's exact engine agrees for Harnessing of Spirit x Strength and x Dexterity, but calls
+// Harnessing x Stamina and every pairing of the newer Infusion of Spirit with Strength, Dexterity
+// and Stamina a stack, so the suggested Buff set put Infusion beside all three. Drywrought's log:
+// "Your Strength spell did not take hold. (Blocked by Harnessing of Spirit.)" 12 times, on himself
+// and on Malkil, Kibann and Labarer. So the Spirit combination line (Harnessing / Infusion of Spirit)
+// conflicts with the Strength, Dexterity and Stamina lines in BOTH tiers: this is read before the
+// exact engine, because here the owner's play overrides the file.
+
+const SPIRIT_COMBO = 'Spirit combination line'
+const SPIRIT_BLOCKS = /^(Strength|Dexterity|Stamina) line/
+
+function blocksOneWay(a: StackSeenSpell, b: StackSeenSpell): boolean {
+  return (a.line ?? '').startsWith(SPIRIT_COMBO) && SPIRIT_BLOCKS.test(b.line ?? '')
+}
+
+/** True when the pair is measured NOT to stand together, whatever the client file says. */
+export function conflictsAsSeen(a: StackSeenSpell, b: StackSeenSpell): boolean {
+  return blocksOneWay(a, b) || blocksOneWay(b, a)
 }
