@@ -565,6 +565,12 @@ where one exists.
   no seam: with EverQuest open, the send and restore steps fail as refused. It found two bugs: the
   overlay missed the main window's first write (read again after `addEventListener`,
   `overlay/useSpellSetOverlaySets.ts`), and the copies list did not re-list after a restore.
+- Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
+  suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
+- Buff stacking without the client spell file: the shared-stat guess has measured exceptions in
+  `spellStackSeen.ts` (frenzy line with STR/DEX/AGI and both AC lines; Inner Fire with the Shaman AC
+  line), from Drywrought's log and the client stacking check agreeing. With the client file the
+  exact engine already said so. Add a pair only when both agree.
 - Regen rider by duration (fork #13, branch `spell-regen-rule`): `spellMetrics` floors a flat
   per-tick increase under 2 as a buff rider only when the base duration is 10 ticks or more, or 0
   (permanent or unstated); never a focus-extended duration. Under a minute it is a heal over time.

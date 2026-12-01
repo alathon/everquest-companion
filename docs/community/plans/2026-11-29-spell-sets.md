@@ -130,6 +130,15 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     toggle to hide it"): "Ice Shock (rank IV)" on the overlay and in Copy as text, shown by default;
     one localStorage key `eq.spellSetOverlay.ranks`, toggled by the overlay footer's Rank button and
     the tab's Show ranks box.
+  - Combat set (2026-11-30, branch `spell-sets-combat`; owner: "Damage is really combat mode where I
+    put direct damage, dots, aoe, debuff, dispell, cures, haste, regen, heals", "You can't switch
+    spell sets in combat"): the suggested Damage set is Combat. Gem order: damage round 1, then slow,
+    malo, cripple, dispel, one cure (poison first), haste, regen, heal, pet
+    (`shared/spellCombatRoles.ts`, Lines-listed spells only), then more damage, then other cures. The
+    internal kind id stays `damage`. Against the owner's WAR/SHM/MNK sets: 12 of 14 at 50, 10 of 12
+    at 33. Still missed: Odium (filed as a Curse-line debuff, not a DoT), Spirit of the Puma (proc
+    buff), Form of the Bear (self illusion), Tortoises Healing (24 s snare HoT; regen takes a minute
+    or more). The Loadout tab's combat set (`spellCombatSet.ts`) is unchanged.
   - Spellbook marks (owner's review, 2026-11-29): the app reads no spellbook
     (`/outputfile spellbook` has no sample yet), so a gem is marked "not seen in your spellbook"
     when the log never saw it memorized, in a set or cast, and the character's own saved sets do
