@@ -4,10 +4,11 @@
 // shares with the main window (SPELL_SET_OVERLAY_RANKS_KEY, beside the overlay's kind pick), so the
 // overlay's footer toggle and the tab's checkbox are the same setting. Shown by default.
 //
-// MUI-free: the overlay bundle imports it too.
+// MUI-free: the overlay bundle imports it too. Relative imports, so
+// tests/spellSetOverlayStorage.test.mts can load it.
 
 import { useEffect, useState } from 'react'
-import { SPELL_SET_OVERLAY_RANKS_KEY, parseSpellSetOverlayRanks } from '@shared/spellSetOverlay'
+import { SPELL_SET_OVERLAY_RANKS_KEY, parseSpellSetOverlayRanks } from '../../../../shared/spellSetOverlay'
 
 function readRanks(): boolean {
   try {
@@ -25,6 +26,9 @@ export function useSpellSetShowRanks(): [boolean, (show: boolean) => void] {
       if (e.key === SPELL_SET_OVERLAY_RANKS_KEY || e.key === null) setShow(readRanks())
     }
     window.addEventListener('storage', onStorage)
+    // A change made in the other window between the first read and the line above fired no event
+    // here (the overlay's sets had the same gap: overlay/useSpellSetOverlaySets.ts).
+    setShow(readRanks())
     return () => {
       window.removeEventListener('storage', onStorage)
     }

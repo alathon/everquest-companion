@@ -12,15 +12,12 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useState } from 'react'
 import { BG_ALPHA_MAX, BG_ALPHA_MIN, BG_ALPHA_STEP } from '@shared/overlayBgAlpha'
 import type { SuggestKind } from '@shared/spellSetSuggest'
 import {
-  EMPTY_SPELL_SET_OVERLAY,
-  SPELL_SET_OVERLAY_KEY,
   SPELL_SET_OVERLAY_KINDS,
   SPELL_SET_OVERLAY_KIND_KEY,
-  parseSpellSetOverlay,
   parseSpellSetOverlayKind,
   type SpellSetOverlayGem,
   type SpellSetOverlayPayload
@@ -33,6 +30,7 @@ import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { romanRank } from '@shared/spellLines'
 import { useSpellSetShowRanks } from '../features/spells/useSpellSetShowRanks'
+import { useSpellSetOverlaySets } from './useSpellSetOverlaySets'
 
 /** A spell-gem blue, apart from the Wiki Gaps violet and the meters' gold. */
 const ACCENT = '#7cc4ff'
@@ -40,35 +38,12 @@ const ACCENT_BG = 'rgba(124,196,255,0.2)'
 const DIM = 'rgba(255,255,255,0.5)'
 const UNSEEN = '#f0b45a'
 
-function readStored(): SpellSetOverlayPayload {
-  try {
-    return parseSpellSetOverlay(localStorage.getItem(SPELL_SET_OVERLAY_KEY))
-  } catch {
-    return EMPTY_SPELL_SET_OVERLAY
-  }
-}
-
 function readKind(): SuggestKind {
   try {
     return parseSpellSetOverlayKind(localStorage.getItem(SPELL_SET_OVERLAY_KIND_KEY))
   } catch {
     return 'buff'
   }
-}
-
-/** The sets the main window last wrote, kept current by the `storage` event it fires here. */
-function useSpellSetOverlaySets(): SpellSetOverlayPayload {
-  const [payload, setPayload] = useState(readStored)
-  useEffect(() => {
-    const onStorage = (e: StorageEvent): void => {
-      if (e.key === SPELL_SET_OVERLAY_KEY || e.key === null) setPayload(readStored())
-    }
-    window.addEventListener('storage', onStorage)
-    return () => {
-      window.removeEventListener('storage', onStorage)
-    }
-  }, [])
-  return payload
 }
 
 /** The Buffs / Heals / Damage pick, remembered in this window's storage. */

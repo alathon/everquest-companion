@@ -65,8 +65,10 @@ export default function SpellSetBackups({
   }, [file])
   useEffect(() => {
     setSaid(null)
-    return reload()
-  }, [reload])
+  }, [file])
+  // Listed again when the file changes, and after a restore: the write moves the stamp and kept a
+  // copy of the file first, the copy that undoes it (found by tests/e2e/spell-sets.e2e.mts).
+  useEffect(() => reload(), [reload, stamp])
   const backUp = (): void => {
     setBusy(true)
     void window.eq.spellSetBackupNow(file).then((r) => {
