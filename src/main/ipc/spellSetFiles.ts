@@ -13,6 +13,10 @@
 // THE SPELL SET EDITOR'S WRITES (P2, beta): send a working copy into the file's `[SpellLoadouts]`, or
 // put one of the app's copies back (main/spellSetSend.ts holds every guard). Queued with the macro
 // editor's writes (gameWriteQueue.ts) and logged, never with set names.
+//
+// EACH FILE'S CLASSES (owner, 2026-11-30: the class combo in place of "loadout #"): the newer of the
+// file's and its `UI_` twin's write times, joined to the character's own `/who` rows in its log
+// (shared/spellSetLoadoutClasses.ts, main/selfWhoLog.ts). Inferred; a file no row names has none.
 
 import { app, ipcMain } from 'electron'
 import { readFile, readdir, stat } from 'node:fs/promises'
@@ -28,6 +32,7 @@ import {
   type SpellSetBackupView
 } from '../../shared/spellSetBackups'
 import type { SpellSetWriteResult } from '../../shared/spellSetsEdit'
+import { loadoutClasses } from '../../shared/spellSetLoadoutClasses'
 import { parseSpellSets, type SpellSetFile, type SpellSetFiles } from '../../shared/spellSetsFile'
 import { logInfo, logWarn } from '../errorLog'
 import { resolveActiveCharacter } from '../log/config'
@@ -36,6 +41,7 @@ import { gameWriteSerial } from '../gameWriteQueue'
 import { stampOf } from '../macros/gameFileSend'
 import { isGameRunningNow } from '../macros/gameRunning'
 import { readSentSets, restoreSpellSetCopy, sendSpellSets, type SpellSetWriteDeps } from '../spellSetSend'
+import { characterLogPath, loadoutMarksInLog } from '../selfWhoLog'
 import { spellIdLookup } from '../spellIds'
 
 /** The game folder, found the way the macro IPC finds it: two up from the character's log. */
@@ -83,6 +89,41 @@ async function readSets(folder: string, file: CharacterFile): Promise<{ file: Sp
   }
 }
 
+/** The newest write time of a character file and its `UI_` twin (the twin is written far more often). */
+async function lastWritten(folder: string, listing: readonly string[], file: string): Promise<number> {
+  const twin = listing.find((n) => n.toLowerCase() === `ui_${file}`.toLowerCase())
+  const times = await Promise.all(
+    [file, twin].map((name) => (name === undefined ? Promise.resolve(0) : stat(join(folder, name)).then((s) => s.mtimeMs, () => 0)))
+  )
+  return Math.max(...times)
+}
+
+/**
+ * Each file with its loadout's classes where the character's log names them. Every loadout file of
+ * the character counts as a write (one with no sets too): another loadout written proves a swap.
+ */
+async function withClasses(folder: string, listing: readonly string[], files: readonly SpellSetFile[]): Promise<SpellSetFile[]> {
+  const logsDir = join(folder, 'Logs')
+  const key = (f: CharacterFile): string => `${f.character}_${f.server}`.toLowerCase()
+  const all = pickCharacterFiles(listing)
+  const named = new Map<string, Pick<SpellSetFile, 'classes' | 'classesSeenAt'>>()
+  for (const k of new Set(files.map(key))) {
+    const group = all.filter((f) => key(f) === k)
+    const { character, server } = group[0]
+    const log = await characterLogPath(logsDir, character, server)
+    if (log === null) continue
+    const marks = await loadoutMarksInLog(log, character)
+    if (marks.rows.length === 0) continue
+    const writes = await Promise.all(group.map(async (f) => ({ loadout: f.loadout, writtenMs: await lastWritten(folder, listing, f.file) })))
+    const found = loadoutClasses(writes, marks)
+    for (const f of group) {
+      const hit = found.get(f.loadout)
+      if (hit !== undefined) named.set(f.file, { classes: hit.classes, classesSeenAt: hit.seenAt })
+    }
+  }
+  return files.map((f) => ({ ...f, ...named.get(f.file) }))
+}
+
 /** Names for every id seen, asked in the lookup's own batch size. Never rejects. */
 async function namesFor(files: readonly Pick<SpellSetFile, 'sets'>[]): Promise<{ names: Record<string, string>; available: boolean }> {
   const ids = [...new Set(files.flatMap((f) => f.sets.flatMap((s) => s.gems)))].filter((g): g is number => g !== null)
@@ -114,7 +155,8 @@ async function spellSetFiles(): Promise<SpellSetFiles> {
     void keepCopy(r.file.file, r.bytes, 'auto')
   }
   const { names, available } = await namesFor(files)
-  return { files, names, namesAvailable: available }
+  const named = await withClasses(folder, listing, files).catch(() => files)
+  return { files: named, names, namesAvailable: available }
 }
 
 /** "Back up sets": the file read fresh from the game folder, a copy kept when its sets changed. */

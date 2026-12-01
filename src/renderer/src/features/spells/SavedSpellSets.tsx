@@ -13,6 +13,7 @@ import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { copyNameLabel, diffSets, type SpellSetBackupView } from '@shared/spellSetBackups'
+import { loadoutTag } from '@shared/spellSetLoadoutClasses'
 import { similarSets, spellSetRows, type SavedSpellSet, type SpellSetFile, type SpellSetFiles, type SpellSetRow } from '@shared/spellSetsFile'
 import { useModule } from '../../lib/useModule'
 import { useLoadoutClasses } from './LoadoutClasses'
@@ -231,7 +232,7 @@ export default function SavedSpellSets(): JSX.Element {
         >
           {files.map((f) => (
             <MenuItem key={f.file} value={f.file}>
-              {`${f.character} (${f.server}), loadout ${String(f.loadout)}: ${String(f.sets.length)} sets`}
+              {`${f.character} (${f.server}), ${loadoutTag(f)}: ${String(f.sets.length)} sets`}
             </MenuItem>
           ))}
         </TextField>

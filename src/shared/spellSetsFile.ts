@@ -13,6 +13,8 @@
 //
 // Pure: no Electron, no file access. Tests: tests/spellSetsFile.test.mts.
 
+import type { ClassAbbr } from './classCombo'
+
 /** One saved set as the file holds it. */
 export interface SavedSpellSet {
   /** The file's slot number, 1..60. The game keeps used slots in name order (measured). */
@@ -32,6 +34,13 @@ export interface SpellSetFile {
   /** sha256 of the bytes read: the spell set editor sends it back, and a changed file refuses the write. */
   stamp?: string
   sets: SavedSpellSet[]
+  /**
+   * The loadout's classes in the game's `/who` order, from the character's own `/who` row nearest
+   * before the file was last written (spellSetLoadoutClasses.ts). Absent when no row names them.
+   */
+  classes?: ClassAbbr[]
+  /** When that `/who` row was printed (epoch ms). */
+  classesSeenAt?: number
 }
 
 /** The reply to the renderer: every character file with sets, and names for the ids seen. */

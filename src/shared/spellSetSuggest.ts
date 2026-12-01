@@ -59,6 +59,7 @@ import { COMBAT_TABLES, combatSet } from './spellCombatSet'
 import { combatGemOrder, combatRoles, dotKind, type RoleGem } from './spellCombatRoles'
 import { DEFAULT_STAT_WEIGHTS, buildLoadout, loadoutCandidates, type LoadoutCandidate } from './spellLoadout'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
+import { loadoutTag } from './spellSetLoadoutClasses'
 import { foldSpellsByName } from './spellFold'
 import { spellStatText, type SpellStatGrant } from './spellStats'
 import type { StackSpellView } from './spellStack'
@@ -468,7 +469,7 @@ export function savedSetChoices(reply: SpellSetFiles | null, me?: string): Saved
   return files.flatMap((f) =>
     spellSetRows(f, reply.names).map((r) => ({
       key: `${f.file}|${String(r.slot)}`,
-      label: many ? `${f.character} (loadout ${String(f.loadout)}): ${r.name}` : r.name,
+      label: many ? `${f.character} (${loadoutTag(f)}): ${r.name}` : r.name,
       spells: r.spells
     }))
   )

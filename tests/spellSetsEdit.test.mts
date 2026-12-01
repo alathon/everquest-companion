@@ -237,5 +237,10 @@ test('copy sources: the other files first, then this file; suggested names becom
     copySources([mine, other], INI).map((c) => c.label),
     ['Kaltinril (loadout 1): Buffs', 'This file: Buffs', 'This file: Heals']
   )
+  // The loadout's classes, once the log names them, in place of its number (owner, 2026-11-30).
+  assert.deepEqual(
+    copySources([mine, { ...other, classes: ['SHD', 'DRU', 'SHM'] }], INI).map((c) => c.label)[0],
+    'Kaltinril (SHD/DRU/SHM): Buffs'
+  )
   assert.deepEqual(suggestedIds(['Stamina', 'Unknown', 'Alacrity'], { Stamina: 158, Alacrity: 170 }), { ids: [158, 170], missing: ['Unknown'] })
 })
