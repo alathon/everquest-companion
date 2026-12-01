@@ -3,7 +3,7 @@
 // the game, so a full-screen player can memorize it from his spellbook without alt-tabbing. Each
 // gem is its number, icon, name and level, and the rank the log saw it at ("Frost Shock (rank IV)";
 // owner, 2026-11-30, hidden by the footer's Rank toggle, one setting with the Lines tab's checkbox:
-// useSpellSetShowRanks.ts); Buffs / Heals / Damage, the header's picker, picks which set is shown.
+// useSpellSetShowRanks.ts); Buffs / Heals / Combat, the header's picker, picks which set is shown.
 //
 // IT DERIVES NOTHING. The main window works the three sets out with the Lines tab's classes and
 // level and the tab's own ranking (features/spells/useSpellSetOverlayFeed.ts) and writes them into
@@ -46,7 +46,7 @@ function readKind(): SuggestKind {
   }
 }
 
-/** The Buffs / Heals / Damage pick, remembered in this window's storage. */
+/** The Buffs / Heals / Combat pick, remembered in this window's storage. */
 function useKindPick(): [SuggestKind, (k: SuggestKind) => void] {
   const [kind, setKind] = useState(readKind)
   const pick = (k: SuggestKind): void => {
@@ -102,7 +102,7 @@ function GemLine({ gem, n, showRank }: { gem: SpellSetOverlayGem; n: number; sho
   )
 }
 
-/** Buffs / Heals / Damage as the header's own picker, which answers while pinned too (the XP
+/** Buffs / Heals / Combat as the header's own picker, which answers while pinned too (the XP
  *  overlay's slice picker). */
 function kindRows(payload: SpellSetOverlayPayload): OverlaySelectRow[] {
   return SPELL_SET_OVERLAY_KINDS.map((k) => ({

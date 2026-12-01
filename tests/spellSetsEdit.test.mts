@@ -122,7 +122,7 @@ test('a longer name the game already wrote is kept; a new one that long is refus
 test('a set filled from the suggestion is named by class codes and kind, numbered when taken, within the limit', () => {
   let sets = draftsOf(parseSpellSets(START))
   assert.equal(suggestedSetName(sets, ['SHM'], 'buff'), 'SH:Buff')
-  assert.equal(suggestedSetName(sets, ['WIZ'], 'damage'), 'WZ:DPS')
+  assert.equal(suggestedSetName(sets, ['WIZ'], 'damage'), 'WZ:Combat')
   assert.equal(suggestedSetName(sets, ['CLR'], 'heal'), 'CL:Heal')
   assert.equal(suggestedSetName(sets, ['SHM', 'ENC'], 'buff'), 'SH/EN:Buff')
   assert.equal(suggestedSetName(sets, [], 'heal'), 'Heal')

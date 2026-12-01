@@ -1,6 +1,6 @@
 // spells/SpellSetFill.tsx - "FILL FROM SUGGESTED SET" IN THE SPELL SET EDITOR (fork #13, P2, beta).
 //
-// The Lines tab's suggested set (Buffs, Heals or Damage, for the tab's classes and level: the same
+// The Lines tab's suggested set (Buffs, Heals or Combat, for the tab's classes and level: the same
 // `suggestSpellSet` call as SuggestedSpellSet.tsx and the overlay's feed) put into a new set or over
 // an existing one's gems. The suggestion names spells; their ids come from the player's own
 // spells_us.txt (`exact` in the macro editor's lookup). Mounted only while open: the ranking runs then.

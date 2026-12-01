@@ -12,7 +12,9 @@
 //             once under the game's stacking rules (the player's own spell file when it answered),
 //             best score first. Pet buffs are left out: they sit on the pet, not on the bar's owner.
 //   HEALS   - `bestSpellsAt` (the Leveling tab's ranking) spent by `combatSet` over heal and HoT,
-//   DAMAGE    and over DD, DoT and AE: the best of each table before any second pick.
+//   COMBAT    and over DD, DoT and AE: the best of each table before any second pick. Combat then
+//             adds the other jobs a fight needs after the first damage round (slow, malo, cripple,
+//             dispel, cure, haste, regen, heal, pet; `spellCombatRoles.ts` holds the rule).
 //
 // Two things are added, both from the Lines tab:
 //
@@ -53,6 +55,7 @@ import {
   type BestSpellsTable
 } from './bestSpells'
 import { COMBAT_TABLES, combatSet } from './spellCombatSet'
+import { combatGemOrder, combatRoles, type RoleGem } from './spellCombatRoles'
 import { DEFAULT_STAT_WEIGHTS, buildLoadout, loadoutCandidates, type LoadoutCandidate } from './spellLoadout'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
 import { foldSpellsByName } from './spellFold'
@@ -77,13 +80,17 @@ import {
 
 export { upgradeHintText, type UpgradeHint } from './spellSetRankHints'
 
-/** The kinds a set can be suggested for, in chip order. */
+/**
+ * The kinds a set can be suggested for, in chip order. `damage` is the Combat set (owner,
+ * 2026-11-30: "Damage is really combat mode"): the id stays, as the overlay's stored pick and the
+ * chips' test ids read it; every word a player sees says Combat.
+ */
 export type SuggestKind = 'buff' | 'heal' | 'damage'
 
 export const SUGGEST_KINDS: readonly { kind: SuggestKind; label: string }[] = [
   { kind: 'buff', label: 'Buffs' },
   { kind: 'heal', label: 'Heals' },
-  { kind: 'damage', label: 'Damage' }
+  { kind: 'damage', label: 'Combat' }
 ]
 
 /** One gem of the suggestion. */
@@ -278,7 +285,7 @@ function suggestCasts(
   spells: readonly UnlockSpell[],
   classes: readonly ClassAbbr[],
   level: number,
-  ctx: PickContext & { which: readonly BestSpellTab[]; undead: boolean }
+  ctx: PickContext & { which: readonly BestSpellTab[]; undead: boolean; roles: boolean }
 ): SuggestedGem[] {
   const tabs = rankedTables(spells, classes, level, ctx)
   const only = admitOnly(ctx.undead)
@@ -286,7 +293,7 @@ function suggestCasts(
   const oneKind = new Set(TAB_ORDER.flatMap((t) => tabs[t].shown.filter((r) => r.onlyHits !== undefined).map((r) => r.name)))
   // Every row the ranking has, so `more` can say how many did not fit.
   const set = combatSet(onlyListed(tabs, ctx, only), Number.MAX_SAFE_INTEGER, ctx.which)
-  return set.picks.map((p) => ({
+  const gems = set.picks.map((p) => ({
     name: p.name,
     ...(p.iconId === undefined ? {} : { iconId: p.iconId }),
     level: p.gainedAt,
@@ -296,6 +303,13 @@ function suggestCasts(
     ...hintOf(p.name, hints),
     why: withRank(`${TAB_LABEL[p.tab]} #${String(p.place)}${oneKind.has(p.name) ? ', undead only' : ''}`, p.rank)
   }))
+  if (!ctx.roles) return gems
+  // Combat: the other jobs a fight needs, after the first damage round (spellCombatRoles.ts).
+  const names = (t: BestSpellTab): string[] => tabs[t].shown.map((r) => r.name)
+  const roles = combatRoles(spells, ctx.rows, { heal: names('heal'), hot: names('hot') }, new Set(gems.map((g) => g.name)))
+  const strip = ({ role: _role, ...g }: RoleGem): SuggestedGem => g
+  const placed = set.picks.map((p, i) => ({ gem: gems[i], place: p.place }))
+  return combatGemOrder(placed, { first: roles.first.map(strip), later: roles.later.map(strip) })
 }
 
 /** Older rung (case folded) -> its hint against the newer listed rung, for each one the log saw beat it. */
@@ -338,7 +352,8 @@ export function suggestSpellSet(
       : suggestCasts(data.spells, classes, level, {
           ...ctx,
           which: kind === 'heal' ? COMBAT_TABLES.heals : COMBAT_TABLES.combat,
-          undead: query.undead === true
+          undead: query.undead === true,
+          roles: kind === 'damage'
         })
   const more = Math.max(0, all.length - gemCount)
   const { known } = query

@@ -1,5 +1,5 @@
 // spells/useSpellSetOverlayFeed.ts - the Spell set overlay's feed (owner, 2026-11-29, fork #13, beta):
-// the Lines tab's three suggested sets (Buffs, Heals, Damage) for the tab's classes, level and Undead box,
+// the Lines tab's three suggested sets (Buffs, Heals, Combat) for the tab's classes, level and Undead box,
 // written to the storage the overlay window shares with this one (shared/spellSetOverlay.ts).
 //
 // THE SAME RANKING AS THE TAB: `suggestSpellSet`, `knownSpells` and `suggestStackNames` from

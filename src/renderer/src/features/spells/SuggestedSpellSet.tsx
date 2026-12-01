@@ -2,7 +2,7 @@
 //
 // The owner (2026-11-29): "he wants to be able to say 'givve me the best Reincarnate buff set' or
 // something and it give me the best for his level", "and also he wants it to recommend so he can
-// manually pick it". On the Lines tab, for its classes and level: pick Buffs, Heals or Damage and
+// manually pick it". On the Lines tab, for its classes and level: pick Buffs, Heals or Combat and
 // the best spells for the gems a set holds are listed, best first, with a Copy as text. A saved
 // set can be compared against the Lines tab: its gems that are older rungs are named with the
 // newer one. READ ONLY: nothing is written to the game.
@@ -211,7 +211,8 @@ function SuggestedList({ set, classes, level }: { set: SuggestedSet; classes: re
 const BLURB: Record<SuggestKind, string> = {
   buff: "The Loadout tab's buff set at this level: the buffs worth the most that can all stand at once, best first. Pet buffs are left out.",
   heal: "The Leveling tab's ranking, spent one table at a time: the best direct heal and the best heal over time before any second pick.",
-  damage: "The Leveling tab's ranking, spent one table at a time: the best nuke, damage over time and area spell before any second pick."
+  damage:
+    "Everything a fight needs, since sets cannot be switched in combat: the best nuke, damage over time and area spell, then a slow, malo, cripple, dispel, cure, haste, regen, heal and pet where your classes have them, then more damage."
 }
 
 /** The game folder's saved sets, read once when the section opens (read only). */

@@ -1,7 +1,7 @@
 // spellSetOverlay.ts - what the Spell set overlay draws, and how it gets there (owner, 2026-11-29,
 // fork #13: "make this weird overlay spell thing for that guy as in beta also").
 //
-// The main window works the three suggested sets out (Buffs, Heals, Damage) with the Spells > Lines
+// The main window works the three suggested sets out (Buffs, Heals, Combat) with the Spells > Lines
 // tab's own classes and level and the same ranking (`suggestSpellSet` in spellSetSuggest.ts, run by
 // features/spells/useSpellSetOverlayFeed.ts), and writes them to one localStorage key; the overlay
 // window shares that origin's storage, reads the key and follows its `storage` event (the Wiki Gaps
@@ -15,7 +15,7 @@ import type { SuggestKind, SuggestedSet } from './spellSetSuggest'
 
 export const SPELL_SET_OVERLAY_KEY = 'eq.spellSetOverlay.sets'
 
-/** The overlay's own Buffs / Heals / Damage pick, kept in the same storage (a per-viewer convenience). */
+/** The overlay's own Buffs / Heals / Combat pick, kept in the same storage (a per-viewer convenience). */
 export const SPELL_SET_OVERLAY_KIND_KEY = 'eq.spellSetOverlay.kind'
 
 /**
@@ -35,7 +35,7 @@ export function parseSpellSetOverlayRanks(raw: string | null): boolean {
 export const SPELL_SET_OVERLAY_KINDS: readonly { kind: SuggestKind; label: string }[] = [
   { kind: 'buff', label: 'Buffs' },
   { kind: 'heal', label: 'Heals' },
-  { kind: 'damage', label: 'Damage' }
+  { kind: 'damage', label: 'Combat' }
 ]
 
 export interface SpellSetOverlayGem {

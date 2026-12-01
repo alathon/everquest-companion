@@ -94,7 +94,10 @@ async function suggested(page: Page, kind: 'buff' | 'heal' | 'damage'): Promise<
 /** STEP 2a: the three chips each reach a list. Returns the Heals list (Fill puts the same in). */
 async function stepChips(page: Page): Promise<string[]> {
   const chips = await countOf(page, '[data-testid^="spell-suggest-"][class*="MuiChip"]')
-  check('2. the Suggested set has its Buffs / Heals / Damage chips', chips === 3, `${String(chips)} chips`)
+  check('2. the Suggested set has its Buffs / Heals / Combat chips', chips === 3, `${String(chips)} chips`)
+  // The `damage` kind is the Combat set (owner, 2026-11-30): its id stays, its word is Combat.
+  const word = await page.$eval('[data-testid="spell-suggest-damage"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. the third chip reads Combat', word.trim() === 'Combat', word)
   const buffs = await suggested(page, 'buff')
   check('2. Buffs reaches a list of gems', buffs.length > 0, buffs.slice(0, 3).join(', '))
   const heals = await suggested(page, 'heal')
@@ -102,15 +105,15 @@ async function stepChips(page: Page): Promise<string[]> {
   return heals
 }
 
-/** STEP 2b: the Undead box changes Cleric 50's damage list, and is off again after. */
+/** STEP 2b: the Undead box changes Cleric 50's combat list, and is off again after. */
 async function stepUndead(app: ElectronApplication, page: Page): Promise<void> {
   const plain = await suggested(page, 'damage')
-  check('2. Damage reaches a list of gems', plain.length > 0, plain.join(', '))
+  check('2. Combat reaches a list of gems', plain.length > 0, plain.join(', '))
   const box = '[data-testid="spell-suggest-undead"] input'
   check('2. the Undead box is there, off by default', (await page.isChecked(box).catch(() => true)) === false)
   await page.click(box)
   const undead = await settle(() => attrs(page, GEM, 'data-spell'), (g) => g.join('|') !== plain.join('|'), { timeoutMs: 10_000 })
-  check('2. ticking Undead changes the Cleric 50 damage list', undead.join('|') !== plain.join('|'), `off: ${plain.join(', ')} | on: ${undead.join(', ')}`)
+  check('2. ticking Undead changes the Cleric 50 combat list', undead.join('|') !== plain.join('|'), `off: ${plain.join(', ')} | on: ${undead.join(', ')}`)
   await reveal(page, '[data-testid="spell-suggest"]')
   await shoot(app, page, '2-suggested-damage-undead')
   await page.click(box)

@@ -68,11 +68,13 @@ export function freeSetName(sets: readonly SpellSetDraft[], wanted: string, plai
 }
 
 /** The word a suggested set's kind gives its default name. */
-const KIND_WORDS: Readonly<Record<SuggestKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'DPS' }
+// The Combat set (the `damage` kind) was `DPS` until the set became Combat (owner, 2026-11-30:
+// "Damage is really combat mode"). `SH/EN/WZ:Combat` is 15, SPELL_SET_NAME_MAX.
+const KIND_WORDS: Readonly<Record<SuggestKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'Combat' }
 
 /**
  * The default name of a set filled from the Suggested set: the classes' two-letter codes, a colon,
- * the kind (`SH:Buff`, `SH/EN:Heal`, `WZ:DPS`; owner, 2026-11-30). Taken in the file: `SH:Buff 2`.
+ * the kind (`SH:Buff`, `SH/EN:Heal`, `WZ:Combat`; owner, 2026-11-30). Taken in the file: `SH:Buff 2`.
  * Three classes and a number still fit SPELL_SET_NAME_MAX. The player can rename it.
  */
 export function suggestedSetName(sets: readonly SpellSetDraft[], classes: readonly ClassAbbr[], kind: SuggestKind): string {

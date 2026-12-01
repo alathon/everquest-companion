@@ -32,7 +32,7 @@ const listedAt = (classes: string[], level: number): Set<string> =>
   new Set(spellLineReference(REAL.spells, classes as never, level).groups.flatMap((g) => g.picks.map((p) => p.name)))
 
 test('the three kinds, in chip order', () => {
-  assert.deepEqual(SUGGEST_KINDS.map((k) => k.label), ['Buffs', 'Heals', 'Damage'])
+  assert.deepEqual(SUGGEST_KINDS.map((k) => k.label), ['Buffs', 'Heals', 'Combat'])
 })
 
 test('no classes, no suggestion', () => {

@@ -5,8 +5,8 @@
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
  *   1. Spells > Lines mounts with its two panes.
- *   2. The Suggested set: the Buffs / Heals / Damage chips each reach a list; the Undead box changes
- *      Cleric 50's damage list; Show ranks sits beside Copy as text and stores the shared setting.
+ *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
+ *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting.
  *   3. Saved spell sets: the file's sets listed with names; the Save Set line; Back up sets, then
  *      Copies (n) lists a copy.
  *   4. Edit sets: rename, delete a set in the middle, Fill from Suggested set into a new set, Send to
