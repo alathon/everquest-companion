@@ -4,8 +4,11 @@
 // something and it give me the best for his level", "and also he wants it to recommend so he can
 // manually pick it". On the Lines tab, for its classes and level: pick Buffs, Heals or Combat and
 // the best spells for the gems a set holds are listed, best first, with a Copy as text. A saved
-// set can be compared against the Lines tab: its gems that are older rungs are named with the
-// newer one. READ ONLY: nothing is written to the game.
+// set can be laid beside the suggestion (owner, 2026-11-30: "it should try to put the same spells
+// across from each other or something, and dim them or something so they are more obvious which
+// ones are different"): the same spell across from each other and dimmed, an older rung across
+// from its newer one ("older rung: upgrade to X"), and what only one side holds on its own marked
+// row. READ ONLY: nothing is written to the game.
 //
 // Owner, 2026-11-30: the newest rung always takes the gem, and a gem whose older rung the log saw
 // at a rank that beats it says so ("Older Frost Shock at rank IV hits harder: upgrade Ice Shock"),
@@ -13,7 +16,7 @@
 // useSpellSetShowRanks.ts) puts "(rank IV)" after a name in Copy as text. The Undead box lets
 // undead-only nukes compete for damage gems; it is shared with the overlay (spellLinesPicks.ts).
 //
-// NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `compareSavedSet` and
+// NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet`, `pairSavedWithSuggested` and
 // `savedSetChoices` in src/shared/spellSetSuggest.ts, node-tested in tests/spellSetSuggest.test.mts.
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
@@ -24,13 +27,16 @@ import type { LevelUnlockData } from '@shared/levelUnlocks'
 import type { SpellSetFiles } from '@shared/spellSetsFile'
 import {
   SUGGEST_KINDS,
-  compareSavedSet,
   knownSpells,
+  pairSavedWithSuggested,
+  pairingSummary,
   savedSetChoices,
   suggestSpellSet,
   suggestStackNames,
   suggestedSetText,
   upgradeHintText,
+  type OlderGem,
+  type SpellSetPair,
   type SuggestKind,
   type SuggestedGem,
   type SuggestedSet
@@ -102,22 +108,102 @@ function GemRow({ g, n }: { g: SuggestedGem; n: number }): JSX.Element {
   )
 }
 
-/** Pick a saved set, and see which of its gems a newer rung replaces at this level. */
+/** A cell's look: dimmed when both sides hold the spell, marked when only one side does. */
+const CELL = { px: 1, py: 0.25, borderLeft: 3, borderColor: 'transparent', minWidth: 0 } as const
+const SAME_CELL = { ...CELL, opacity: 0.45 } as const
+const ONLY_CELL = (color: string): Record<string, unknown> => ({ ...CELL, borderColor: color, bgcolor: 'action.hover' })
+
+/** A saved gem's newer rung, in words: on the row across from it, or on its own when not suggested. */
+function OlderNote({ o, paired }: { o: OlderGem; paired: boolean }): JSX.Element {
+  return (
+    <Typography variant="caption" component="div" sx={{ color: 'warning.main' }} data-testid="spell-suggest-older">
+      {paired
+        ? `older rung: upgrade to ${o.newest} (L${String(o.newestLevel)})`
+        : `older rung: ${o.newest} (L${String(o.newestLevel)}) replaces it`}
+      {o.upgrade !== undefined && (
+        <Typography component="span" variant="caption" sx={{ color: 'warning.main' }} data-testid="spell-suggest-upgrade">
+          {`. ${upgradeHintText(o.newest, o.upgrade)}`}
+        </Typography>
+      )}
+    </Typography>
+  )
+}
+
+/** One spell name in a cell, with its card on hover. */
+function CellName({ name, iconId }: { name: string; iconId?: number }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+      {iconId !== undefined && <SpellIcon iconId={iconId} />}
+      <SpellTooltip name={name} placement="right">
+        <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+          {name}
+        </Typography>
+      </SpellTooltip>
+    </Stack>
+  )
+}
+
+/** The empty side of a row only one side holds. */
+function EmptyCell(): JSX.Element {
+  return (
+    <Typography variant="body2" sx={{ ...CELL, color: 'text.disabled' }} data-empty="1">
+      -
+    </Typography>
+  )
+}
+
+/** One row of the side by side: your gem on the left, the suggested gem on the right. */
+function PairRow({ r }: { r: SpellSetPair<SuggestedGem> }): JSX.Element {
+  const leftSx = r.kind === 'same' ? SAME_CELL : r.kind === 'yours' ? ONLY_CELL('error.light') : { ...CELL, borderColor: 'warning.main' }
+  const rightSx = r.kind === 'same' ? SAME_CELL : r.kind === 'suggested' ? ONLY_CELL('success.main') : CELL
+  return (
+    <Box
+      sx={{ display: 'contents' }}
+      data-testid="spell-suggest-compare-pair"
+      data-kind={r.kind}
+      data-saved={r.saved ?? ''}
+      data-suggested={r.suggested?.name ?? ''}
+    >
+      {r.saved === undefined ? (
+        <EmptyCell />
+      ) : (
+        <Box sx={leftSx}>
+          <CellName name={r.saved} />
+          {r.older !== undefined && <OlderNote o={r.older} paired={r.kind === 'older'} />}
+        </Box>
+      )}
+      {r.suggested === undefined ? (
+        <EmptyCell />
+      ) : (
+        <Box sx={rightSx}>
+          <CellName name={r.suggested.name} iconId={r.suggested.iconId} />
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+/**
+ * Pick a saved set and see it beside the suggestion (owner, 2026-11-30): the same spell across from
+ * each other and dimmed, an older rung across from its newer one, what only one side has marked.
+ */
 function CompareSaved({
   classes,
   level,
   cap,
   data,
   reply,
-  me
-}: SuggestProps & { reply: SpellSetFiles | null; me?: string }): JSX.Element | null {
+  me,
+  set
+}: SuggestProps & { reply: SpellSetFiles | null; me?: string; set: SuggestedSet }): JSX.Element | null {
   const [key, setKey] = useState('')
   const ranks = useObservedSpellRanks()
   const choices = useMemo(() => savedSetChoices(reply, me), [reply, me])
   const picked = choices.find((c) => c.key === key)
-  const result = useMemo(
-    () => (picked === undefined ? null : compareSavedSet(picked.spells, data.spells, { classes, level, cap, ranks })),
-    [picked, data.spells, classes, level, cap, ranks]
+  const pairing = useMemo(
+    () =>
+      picked === undefined ? null : pairSavedWithSuggested(picked.spells, set.gems, data.spells, { classes, level, cap, ranks }),
+    [picked, set.gems, data.spells, classes, level, cap, ranks]
   )
   if (choices.length === 0) return null
   return (
@@ -137,30 +223,32 @@ function CompareSaved({
           </MenuItem>
         ))}
       </TextField>
-      {result !== null && (
-        <Alert severity={result.older.length === 0 ? 'success' : 'info'} sx={{ mt: 1 }} data-testid="spell-suggest-compare-result">
-          {result.older.length === 0 ? (
-            <Typography variant="body2">
-              {`No gem in this set has a newer rung you can memorize at level ${String(level)}.`}
+      {pairing !== null && picked !== undefined && (
+        <Box sx={{ mt: 1 }} data-testid="spell-suggest-compare-result">
+          <Typography variant="body2" data-testid="spell-suggest-compare-summary">
+            {`${pairingSummary(pairing)}.`}
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+              columnGap: 2,
+              rowGap: 0.25,
+              mt: 0.5,
+              maxWidth: 900
+            }}
+          >
+            <Typography variant="overline" noWrap sx={{ color: 'text.secondary', px: 1 }} data-testid="spell-suggest-compare-yours">
+              {`Your set: ${picked.label}`}
             </Typography>
-          ) : (
-            <>
-              <Typography variant="body2">
-                {`${String(result.older.length)} gem${result.older.length === 1 ? ' is an older rung' : 's are older rungs'} at level ${String(level)}:`}
-              </Typography>
-              {result.older.map((o) => (
-                <Typography key={o.have} variant="body2" data-testid="spell-suggest-older">
-                  {`${o.have} -> ${o.newest} (L${String(o.newestLevel)})`}
-                  {o.upgrade !== undefined && (
-                    <Typography component="span" variant="body2" sx={{ color: 'warning.main' }} data-testid="spell-suggest-upgrade">
-                      {`. ${upgradeHintText(o.newest, o.upgrade)}`}
-                    </Typography>
-                  )}
-                </Typography>
-              ))}
-            </>
-          )}
-        </Alert>
+            <Typography variant="overline" noWrap sx={{ color: 'text.secondary', px: 1 }}>
+              {`Suggested ${set.label.toLowerCase()}`}
+            </Typography>
+            {pairing.pairs.map((r, i) => (
+              <PairRow key={`${r.kind}|${r.saved ?? ''}|${r.suggested?.name ?? ''}|${String(i)}`} r={r} />
+            ))}
+          </Box>
+        </Box>
       )}
     </Box>
   )
@@ -300,7 +388,7 @@ export default function SuggestedSpellSet(props: SuggestProps): JSX.Element {
             says to upgrade it. Memorize them in game by hand; the app changes nothing there.
           </Typography>
           <SuggestedList set={set} classes={classes} level={level} />
-          <CompareSaved {...props} reply={reply} me={me} />
+          <CompareSaved {...props} reply={reply} me={me} set={set} />
         </>
       )}
     </Box>

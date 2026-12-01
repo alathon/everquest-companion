@@ -1,6 +1,7 @@
 /**
  * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13): the tab and
- * its two panes, the Suggested set's chips and boxes, and the Saved spell sets pane with its copies.
+ * its two panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved spell sets
+ * pane with its copies.
  * The editor's send, the restore and the overlay are in spellSetsWriteSteps.mts.
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): which spells a suggestion picks, how a name
@@ -150,6 +151,66 @@ async function stepShowRanks(page: Page): Promise<void> {
   check('2. unticking Show ranks stores the shared setting (off)', stored === 'off', String(stored))
 }
 
+const PAIR = '[data-testid="spell-suggest-compare-pair"]'
+/** Matched rows first, then yours alone, then the suggestion's alone (pairSavedWithSuggested). */
+const PAIR_ORDER: Record<string, number> = { same: 0, older: 1, yours: 2, suggested: 3 }
+
+/** One side by side row as the screen draws it: its kind, both names, and whether a filled cell is dimmed. */
+interface PairSeen {
+  kind: string
+  saved: string
+  suggested: string
+  dimmed: boolean[]
+}
+
+function pairsSeen(page: Page): Promise<PairSeen[]> {
+  return page
+    .$$eval(PAIR, (els) =>
+      els.map((e) => ({
+        kind: e.getAttribute('data-kind') ?? '',
+        saved: e.getAttribute('data-saved') ?? '',
+        suggested: e.getAttribute('data-suggested') ?? '',
+        dimmed: [...e.children].filter((c) => c.getAttribute('data-empty') === null).map((c) => Number(getComputedStyle(c).opacity) < 1)
+      }))
+    )
+    .catch(() => [])
+}
+
+/**
+ * STEP 2d: "Compare a saved set" lays Gamma Heals (Minor Healing, Light Healing, Healing) beside the
+ * Heals suggestion (owner, 2026-11-30): each spell once on its side, matched rows first, only the
+ * same ones dimmed, an older rung across from its newer one, and the summary line on top.
+ */
+async function stepCompare(app: ElectronApplication, page: Page): Promise<void> {
+  const heals = await suggested(page, 'heal')
+  const picker = '[data-testid="spell-suggest-compare"] [role="combobox"]'
+  const there = await settle(() => countOf(page, picker), (n) => n === 1, { timeoutMs: 15_000 })
+  check('2. "Compare a saved set" is offered once the file\'s sets are read', there === 1)
+  if (there !== 1) return
+  await page.click(picker)
+  // Slot 3 is Gamma Heals (spellSetsFixture.mts); the key ends in the slot whatever the label says.
+  await page.click('li[role="option"][data-value$="|3"]', { timeout: 10_000 })
+  const rows = await settle(() => pairsSeen(page), (r) => r.length > 0, { timeoutMs: 10_000 })
+  const gamma = FIXTURE_SETS[2].gems.length
+  const left = rows.map((r) => r.saved).filter((s) => s !== '')
+  const right = rows.map((r) => r.suggested).filter((s) => s !== '')
+  check('2. the side by side puts each of the saved set\'s spells once on the left', left.length === gamma && new Set(left).size === gamma, left.join(', '))
+  check('2. …and each suggested gem once on the right', right.length === heals.length && right.every((n) => heals.includes(n)), right.join(', '))
+  const order = rows.map((r) => PAIR_ORDER[r.kind] ?? 9)
+  check('2. matched rows first, then yours alone, then the suggestion\'s alone', order.every((o, i) => i === 0 || o >= order[i - 1]), rows.map((r) => r.kind).join(', '))
+  check('2. only the same spells are dimmed', rows.every((r) => r.dimmed.every((d) => d === (r.kind === 'same'))), JSON.stringify(rows))
+  const older = rows.find((r) => r.kind === 'older')
+  check('2. an older rung of the heal line sits across from its newer suggested rung', older !== undefined, rows.map((r) => `${r.saved}|${r.suggested}`).join('; '))
+  const note = await page.$eval('[data-testid="spell-suggest-older"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. …marked "older rung: upgrade to"', note.startsWith('older rung: upgrade to '), note)
+  const summary = await page.$eval('[data-testid="spell-suggest-compare-summary"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. the summary line says how many are the same and what only each side has', /^\d+ of \d+ the same; .*\d+ only in yours; \d+ only in the suggestion\.$/.test(summary), summary)
+  const head = await page.$eval('[data-testid="spell-suggest-compare-yours"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. the left column is headed with the saved set\'s name', head.startsWith('Your set: ') && head.includes('Gamma Heals'), head)
+  await reveal(page, '[data-testid="spell-suggest-compare"]')
+  await shoot(app, page, '2-compare-saved-set')
+}
+
 /** STEP 2: the Suggested set. Returns the Heals names for the spell table Fill will read. */
 export async function stepSuggested(app: ElectronApplication, page: Page): Promise<string[]> {
   const mounted = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
@@ -160,6 +221,7 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   await shoot(app, page, '2-suggested-heals-above-reference')
   await stepUndead(app, page)
   await stepShowRanks(page)
+  await stepCompare(app, page)
   return heals
 }
 

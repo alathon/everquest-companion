@@ -317,3 +317,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   blocked-spell pairs from the player's logs (`<userData>/buff-conflicts-seen.json`,
   `src/shared/buffConflictsSeen.ts`) are conflicts for the Buff set, Fill from Suggested, the overlay
   feed and the Loadout tab, in both tiers, by line where both spells have one.
+- 2026-11-30: Compare a saved set is a side by side on branch `spell-sets-compare` (owner: "put the
+  same spells across from each other ... and dim them"): `pairSavedWithSuggested` matches by spell
+  (same name, then an older rung `compareSavedSet` finds, then a folded rank suffix), matched rows
+  first and dimmed, older rungs marked "upgrade to", then what only one side holds; a summary line
+  on top. Not yet seen on screen by the owner.

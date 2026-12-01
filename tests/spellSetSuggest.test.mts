@@ -19,6 +19,8 @@ import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
 import { spellLineReference } from '../src/shared/spellLineRef'
 import {
   compareSavedSet,
+  pairSavedWithSuggested,
+  pairingSummary,
   knownSpells,
   savedSetChoices,
   suggestSpellSet,
@@ -152,6 +154,55 @@ test('compare: below the level of the next rung, the saved rung is current', () 
 test('compare: names match case folded (the game file and the wiki can differ in case)', () => {
   const c = compareSavedSet(['light healing'], LADDER, { classes: ['CLR'] as never, level: 25 })
   assert.deepEqual(c.older.map((o) => `${o.have} -> ${o.newest}`), ['light healing -> Greater Healing'])
+})
+
+// ---- the side by side (owner, 2026-11-30: "it should try to put the same spells across from each
+// other ... and dim them or something so they are more obvious which ones are different") ----------
+
+const gem = (name: string, level = 1): { name: string; level: number } => ({ name, level })
+const AT25 = { classes: ['CLR'] as never, level: 25 }
+const brief = (p: { kind: string; saved?: string; suggested?: { name: string } }): string =>
+  `${p.kind}: ${p.saved ?? '-'} | ${p.suggested?.name ?? '-'}`
+
+test('pairing: the owner\'s A C B K against B C K D, gem order ignored', () => {
+  const p = pairSavedWithSuggested(['A', 'C', 'B', 'K'], [gem('B'), gem('C'), gem('K'), gem('D')], LADDER, AT25)
+  // Matched rows in the suggestion's order, then yours alone, then the suggestion's alone.
+  assert.deepEqual(p.pairs.map(brief), ['same: B | B', 'same: C | C', 'same: K | K', 'yours: A | -', 'suggested: - | D'])
+  assert.deepEqual([p.matched, p.older, p.yours, p.suggested, p.total], [3, 0, 1, 1, 4])
+  assert.equal(pairingSummary(p), '3 of 4 the same; 1 only in yours; 1 only in the suggestion')
+})
+
+test('pairing: case and apostrophes fold; a spell is matched once', () => {
+  const p = pairSavedWithSuggested(["torbas' acid blast", 'Gate', 'Gate'], [gem('Torbas Acid Blast'), gem('Gate')], LADDER, AT25)
+  assert.deepEqual(p.pairs.map(brief), ["same: torbas' acid blast | Torbas Acid Blast", 'same: Gate | Gate', 'yours: Gate | -'])
+})
+
+test('pairing: an older rung sits across from its newer rung, after the same ones, with the upgrade', () => {
+  const p = pairSavedWithSuggested(['Healing', 'Gate', 'Minor Healing'], [gem('Greater Healing', 20), gem('Gate', 5)], LADDER, AT25)
+  assert.deepEqual(p.pairs.map(brief), ['same: Gate | Gate', 'older: Healing | Greater Healing', 'yours: Minor Healing | -'])
+  assert.deepEqual(p.pairs[1].older, { have: 'Healing', newest: 'Greater Healing', newestLevel: 20, line: 'Heal line' })
+  // The second older rung of the same line is yours alone, still naming its newer rung.
+  assert.equal(p.pairs[2].older?.newest, 'Greater Healing')
+  assert.equal(pairingSummary(p), '1 of 2 the same; 1 older rung of a suggested spell; 1 only in yours; 0 only in the suggestion')
+})
+
+test('pairing: an exact match wins the gem over an older rung listed before it', () => {
+  const p = pairSavedWithSuggested(['Healing', 'Greater Healing'], [gem('Greater Healing', 20)], LADDER, AT25)
+  assert.deepEqual(p.pairs.map(brief), ['same: Greater Healing | Greater Healing', 'yours: Healing | -'])
+  assert.equal(p.pairs[1].older?.newest, 'Greater Healing')
+})
+
+test('pairing: a rank suffix folds; the lower rank is the older one', () => {
+  const p = pairSavedWithSuggested(['Clarity', 'Mesmerize III'], [gem('Clarity II', 40), gem('mesmerize')], [], AT25)
+  assert.deepEqual(p.pairs.map(brief), ['same: Mesmerize III | mesmerize', 'older: Clarity | Clarity II'])
+  assert.deepEqual(p.pairs[1].older, { have: 'Clarity', newest: 'Clarity II', newestLevel: 40 })
+})
+
+test('pairing: nothing saved, everything is the suggestion\'s; nothing suggested, everything is yours', () => {
+  assert.deepEqual(pairSavedWithSuggested([], [gem('Gate')], LADDER, AT25).pairs.map(brief), ['suggested: - | Gate'])
+  const none = pairSavedWithSuggested(['Gate'], [], LADDER, AT25)
+  assert.deepEqual(none.pairs.map(brief), ['yours: Gate | -'])
+  assert.equal(pairingSummary(none), '0 of 0 the same; 1 only in yours; 0 only in the suggestion')
 })
 
 test('saved set choices: the player first, labelled by character and class combo (else loadout) when several files have sets', () => {

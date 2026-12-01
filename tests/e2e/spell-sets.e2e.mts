@@ -6,7 +6,8 @@
  *
  *   1. Spells > Spell sets mounts with its two panes, the suggested set above the reference.
  *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
- *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting.
+ *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting;
+ *      Compare a saved set lays Gamma Heals beside the Heals list, the same spells across and dimmed.
  *   3. Saved spell sets: the file's sets listed with names; the Save Set line; Back up sets, then
  *      Copies (n) lists a copy.
  *   4. Edit sets: rename, delete a set in the middle, Fill from Suggested set into a new set, Send to
