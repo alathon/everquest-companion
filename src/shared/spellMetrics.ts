@@ -104,11 +104,27 @@ export { maxHpFillLines, parseHpLine, parseManaLine, type HpLine } from './spell
 // `spells_us.txt` carries `2|0|-217|0|103|325` on spell 4093, which is 217 plus twice the caster's
 // level, capped at 325, every tick for five ticks.
 //
-// So there is a SECOND source, and it is strictly a FALLBACK: the wiki's lines win wherever they
-// exist, because they carry the level range the way the wiki states it and because they are the
-// source every existing figure in the app was computed from. The client is consulted only for a
-// spell whose wiki lines yield nothing. Fifteen spells in the committed catalog change; every other
-// figure is byte-identical.
+// So there is a SECOND source. It began (JOS-396) as strictly a FALLBACK, consulted only for a spell
+// whose wiki lines yield nothing.
+//
+// SINCE 2026-11-30 THE CLIENT WINS WHERE IT STATES THE EFFECT (fork #13, owner: "why is it talking
+// about Sourge vvs Plague ?? something is wrong"). Plague's page reads `55 per tick` and `60 when
+// cast`; the game's window and its file read 147 a tick and 144 once at 50, so the page made Scourge
+// look stronger. The game's file is what the game runs, so the precedence is now:
+//
+//   1. a page whose hitpoint lines were ALL ruled out (`countsAsFigure`, the max-HP fill) has no
+//      figures, whatever the client says - the slots state the same cost and would count it back;
+//   2. a page with no hitpoint line: the client answers, as JOS-396 built it;
+//   3. otherwise the CLIENT'S figures win, magnitudes AND duration, effect 79's once-hit included
+//      (spellsUsParse.ts) - unless the slots cannot state all of it (`clientStatesWhole`: a page line
+//      that counts its own ticks, a per-tick slot under a duration formula this file will not read,
+//      a bard song) or a slot sits under a `calc` this file does not model (`formulaUnknown`);
+//   4. else the page, with JOS-451's curve below.
+//
+// The wiki stays the only source on a machine with no client file (and in every test that passes
+// none). Measured over the 1,446 placed spells against the owner's install (2026-11-30): 139 rows'
+// damage or heal moves (117 damage, 22 heal; 9 gain figures the page's `HP when cast` lines never
+// gave them, none lose them). `spellFigureCheck.ts` lists the page lines this overrules.
 //
 // THE SLOTS ARE READ IN THE CLIENT'S UNITS, WHICH ARE NOT THE WIKI'S:
 //
@@ -159,6 +175,12 @@ export interface ClientHpFacts {
    * zero — `resolveSpellMana` is the whole rule and its header is the argument for it.
    */
   mana?: number
+  /**
+   * A BARD SONG (`SpellResistInfo.song`). A song keeps the page's figures where the page states
+   * them (2026-11-30): the client's duration value for one (2 ticks on Chords of Dissonance) is not
+   * the 3 ticks every song page states, and which one the game pulses is unmeasured.
+   */
+  song?: boolean
 }
 
 /**
@@ -372,9 +394,9 @@ export interface SpellMetrics {
   /** The duration the ticks run over, in whole seconds. Present only with `dot`/`hot`. */
   overSec?: number
   /**
-   * WHERE THE FIGURES CAME FROM (JOS-396). Absent means the wiki's own effect lines, which is every
-   * figure this app drew before the client fallback existed; `'client'` means the page states no
-   * hitpoint line and these numbers were read off the player's own `spells_us.txt`.
+   * WHERE THE FIGURES CAME FROM (JOS-396). Absent means the wiki's own effect lines; `'client'` means
+   * these numbers were read off the player's own `spells_us.txt` - since 2026-11-30 wherever its
+   * slots state the effect, not only where the page states no hitpoint line (the JOS-396 note).
    *
    * A FLAG IN THE DATA, NOT A CAPTION ON THE SCREEN — the caveat diet. It rides across the wire so
    * a surface CAN say one quiet word about it if the owner ever asks for one, and so a test can
@@ -715,21 +737,59 @@ export function spellMetricsAt(
   const dmg: Side = { total: 0, overTime: false }
   const heal: Side = { total: 0, overTime: false }
   const { counted, stated } = countedLines(spell, level, durationTicks)
+  // A PAGE THAT STATED HITPOINT LINES AND HAD EVERY ONE RULED OUT has no figures: the client's
+  // slots state the same effects and would only count them back in (Cannibalize's own cost).
+  if (stated && counted.length === 0) return undefined
+  if (counted.length === 0) return client ? clientMetricsAt(spell, level, client, fold) : undefined
+  // THE CLIENT WINS WHERE IT STATES THE EFFECT (2026-11-30, see the JOS-396 note above).
+  const fromClient = clientOverWiki(spell, level, client, { fold, counted })
+  if (fromClient) return fromClient
   let curved = false
   for (const read of counted) {
     const line = withClientCurve(read, level, client)
     if (line !== read) curved = true
     foldLine(line.direction === 'down' ? dmg : heal, line, durationTicks, fold)
   }
-  const any = counted.length > 0
-  // A PAGE THAT STATED HITPOINT LINES AND HAD EVERY ONE RULED OUT has no figures: the client's
-  // slots state the same effects and would only count them back in (Cannibalize's own cost).
-  if (stated && !any) return undefined
-  if (!any) return client ? clientMetricsAt(spell, level, client, fold) : undefined
   const out = assemble(dmg, heal, spell, durationTicks)
   if (out && curved) out.clientCurve = true
   return out
 }
+
+/**
+ * THE CLIENT'S FIGURES, WHEN THEY MAY REPLACE THE PAGE'S COUNTED LINES — else undefined, and the
+ * page answers (2026-11-30). See the JOS-396 note for the rule; `clientStatesWhole` holds its
+ * exceptions.
+ */
+function clientOverWiki(
+  spell: SpellMetricsInput,
+  level: number,
+  client: ClientHpFacts | undefined,
+  page: { fold: Fold; counted: readonly HpLine[] }
+): SpellMetrics | undefined {
+  if (!client || !clientStatesWhole(client, page.counted)) return undefined
+  const out = clientMetricsAt(spell, level, client, page.fold)
+  return out && out.formulaUnknown !== true ? out : undefined
+}
+
+/**
+ * CAN THE CLIENT'S SLOTS STATE EVERYTHING THE PAGE COUNTED? Not when a page line counts its own
+ * ticks (`after 4 ticks`, `for two additional ticks`, `for 17 ticks, increasing`): those are a
+ * second spell the row triggers (Blooming Heal's effect 289) or a tail the slots do not spell, and
+ * the client's figure would drop them. Not when a per-tick slot runs over a duration formula
+ * `clientDurationTicks` will not read. Not for a bard song (`ClientHpFacts.song`). (A slot under an
+ * unread `calc` is the fourth exception, and `clientOverWiki` sees it on the result as
+ * `formulaUnknown`.)
+ */
+function clientStatesWhole(client: ClientHpFacts, counted: readonly HpLine[]): boolean {
+  if (client.song === true || counted.some((line) => line.statedTicks !== undefined)) return false
+  const slots = client.hp ?? []
+  if (slots.length === 0) return false
+  if (!slots.some((slot) => slot.perTick)) return true
+  return client.hpDuration !== undefined && clientDurationTicks(client.hpDuration, LEVEL_PROBE) !== null
+}
+
+/** Any level: whether a duration formula is readable does not depend on the level it is read at. */
+const LEVEL_PROBE = 1
 
 /**
  * DOES THE CLIENT'S CURVE ANSWER for any of these wiki hitpoint lines? The question main asks before
@@ -776,7 +836,8 @@ function hitsOf(hits: number | null | undefined): number {
 }
 
 /**
- * THE SAME FIGURES, READ OFF THE CLIENT'S SLOTS — reached only when the wiki's lines yielded none.
+ * THE SAME FIGURES, READ OFF THE CLIENT'S SLOTS — where the page states no hitpoint line, and since
+ * 2026-11-30 wherever the slots state the whole effect (the JOS-396 note).
  *
  * It folds through the SAME `foldLine`/`assemble` the wiki path uses, so a client-sourced row and a
  * wiki-sourced one beside it are the same arithmetic and the same rounding rather than two
@@ -840,7 +901,7 @@ function clientLine(
   // nothing else in the catalog moves. A slot under a formula this reader does not evaluate is
   // exempt: its base IS a floor and is already flagged as one (Soul Bond, calc 4005). A regen
   // under a minute is exempt too: a short heal over time (`isRegenRider`, the wiki path's rule).
-  if (read.amount < MIN_CLIENT_HP_MAGNITUDE && !read.formulaUnknown && !isShortRegen(read.amount, direction, slot.perTick, ticks)) {
+  if (read.amount < MIN_CLIENT_HP_MAGNITUDE && !read.formulaUnknown && !keepsTinySlot(read.amount, direction, slot.perTick, ticks)) {
     return null
   }
   return {
@@ -849,6 +910,15 @@ function clientLine(
     perTick: slot.perTick,
     formulaUnknown: read.formulaUnknown
   }
+}
+
+/**
+ * A TINY CLIENT SLOT THAT STILL COUNTS: a short regen (`isShortRegen`), or a one-point DAMAGE TICK,
+ * which the wiki path counts too (`countsAsFigure`: the flat 1-per-tick decreases are real DoTs).
+ * Disease Cloud is `0|-1` a tick for sixty ticks. A one-point INSTANT hit stays out (Rage of Zomm).
+ */
+function keepsTinySlot(amount: number, direction: HpLine['direction'], perTick: boolean, ticks: number): boolean {
+  return isShortRegen(amount, direction, perTick, ticks) || (direction === 'down' && perTick && amount > 0)
 }
 
 /** One side's three derived figures: the total, per mana, per second. */

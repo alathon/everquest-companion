@@ -426,14 +426,17 @@ test('R11 THE TICKET: Odium reads off the client and prints the way the row does
   assert.equal(spellMetricsAt(ODIUM_WIKI, 54, ODIUM_CLIENT)?.damage, 1625)
 })
 
-test('R12 the wiki stays primary — the client is consulted only when the page yields nothing', () => {
-  // Anarchy states its own ramp. Handing the reader a client row that disagrees changes NOTHING,
-  // which is the whole of acceptance 3: no spell that had figures moves.
+test('R12 the client wins where it states the effect (2026-11-30; until then the wiki stayed primary)', () => {
+  // Anarchy states its own ramp. A client row that states the hitpoint effect now answers instead
+  // (it is what the game runs); before 2026-11-30 this row changed nothing.
   const loud: ClientHpFacts = { hp: [{ base: -9999, max: 0, calc: 100, perTick: false }] }
-  assert.deepEqual(metrics(entry('Anarchy'), 39), spellMetricsAt(entry('Anarchy'), 39, loud))
-  assert.equal(spellMetricsAt(entry('Anarchy'), 39, loud)?.source, undefined)
+  assert.equal(spellMetricsAt(entry('Anarchy'), 39, loud)?.damage, 9999)
+  assert.equal(spellMetricsAt(entry('Anarchy'), 39, loud)?.source, 'client')
 
-  // No client facts at all is the pre-ticket behaviour, unchanged.
+  // No client facts, or a row with no hitpoint slot, leaves the page's figures exactly as they were.
+  assert.deepEqual(spellMetricsAt(entry('Anarchy'), 39, undefined), metrics(entry('Anarchy'), 39))
+  assert.deepEqual(spellMetricsAt(entry('Anarchy'), 39, { hp: [] }), metrics(entry('Anarchy'), 39))
+  assert.deepEqual(spellMetricsAt(entry('Anarchy'), 39, { recastMs: 1500 }), metrics(entry('Anarchy'), 39))
   assert.equal(spellMetricsAt(ODIUM_WIKI, 43, undefined), undefined)
   assert.equal(spellMetricsAt(ODIUM_WIKI, 43, {}), undefined)
   assert.equal(spellMetricsAt(ODIUM_WIKI, 43, { hp: [] }), undefined)

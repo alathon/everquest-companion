@@ -60,7 +60,9 @@ test('R17 THE TICKET: a flat wiki line over a curved client slot reads the CURVE
     overSec: 24,
     recastMs: 30_000
   })
-  // After, at the level a paladin gains it: 10 + 2x44 = 98 a tick, four ticks, 392.
+  // After, at the level a paladin gains it: 10 + 2x44 = 98 a tick, four ticks, 392. Since
+  // 2026-11-30 the client row states the whole effect and WINS (`source: 'client'`); the curve
+  // rule below is reached only where the client's own fold cannot answer.
   assert.deepEqual(spellMetricsAt(ETHEREAL_WIKI, 44, ETHEREAL_CLIENT), {
     heal: 392,
     healPerMana: 2.6,
@@ -68,12 +70,12 @@ test('R17 THE TICKET: a flat wiki line over a curved client slot reads the CURVE
     hot: true,
     overSec: 24,
     recastMs: 30_000,
-    clientCurve: true
+    source: 'client'
   })
   // …and at 50 the cap binds, which is the acceptance the ticket names: about 400.
   assert.equal(spellMetricsAt(ETHEREAL_WIKI, 50, ETHEREAL_CLIENT)?.heal, 400)
   assert.equal(spellMetricsAt(ETHEREAL_WIKI, 60, ETHEREAL_CLIENT)?.heal, 400, 'capped at 100 a tick')
-  // THE DURATION IS STILL THE PAGE'S. Only the magnitude moves; the four ticks are `durationMs`.
+  // Four ticks either way: the client's formula 3 capped at 4 and the page's 24 seconds agree.
   assert.equal(spellMetricsAt(ETHEREAL_WIKI, 50, ETHEREAL_CLIENT)?.overSec, 24)
 })
 

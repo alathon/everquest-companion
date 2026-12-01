@@ -33,6 +33,7 @@ import { clientHpFor } from '../src/main/data/clientSpellHp'
 import { buildLevelUnlocks, resetLevelUnlocksCache } from '../src/main/data/levelUnlocks'
 import { buildSpellDetail } from '../src/main/data/spellDetail'
 import { loadSpellDb } from '../src/main/data/spellDb'
+import { suggestSpellSet } from '../src/shared/spellSetSuggest'
 
 const CLIENT: SpellResistTable = {
   odium: {
@@ -247,7 +248,8 @@ const ETHEREAL_FIGURES = {
   hot: true,
   overSec: 24,
   recastMs: 30_000,
-  clientCurve: true
+  // Since 2026-11-30 the client row states the whole effect and wins outright.
+  source: 'client' as const
 }
 
 test('C8 THE REPORT: the paladin heal-over-time reads the client curve, on the row and the card', () => {
@@ -261,7 +263,9 @@ test('C8 THE REPORT: the paladin heal-over-time reads the client curve, on the r
     assert.deepEqual(after?.metrics, ETHEREAL_FIGURES)
     // CLAIM 5: the client row rides along even though the page states a hitpoint line, so a reader
     // asking at ANOTHER level gets the curve rather than the transcribed base.
-    assert.deepEqual(after?.clientHp, ETHEREAL['ethereal cleansing'])
+    // Trimmed to the facts the reader uses (2026-11-30): no id, no target type, no slots.
+    const { hp, hpDuration, recastMs, mana } = ETHEREAL['ethereal cleansing']
+    assert.deepEqual(after?.clientHp, { hp, hpDuration, recastMs, mana })
     assert.deepEqual(after?.hpLines, ['Increase Hitpoints by 10 per tick'])
     assert.ok(after)
     // …and the re-evaluation the best-spells readout performs agrees: at 50 the cap binds at 100 a
@@ -324,4 +328,70 @@ test('C10 the mana column is resolved main-side, once, and only over a stated ze
   // the catalog already states) and the level-75-and-up `Denon's Dirge of ...` line.
   assert.equal(clientHpFor(zeroMana, 'Chords of Dissonance'), undefined, 'a stated 0 is not a fact to carry')
   assert.equal(clientHpFor(zeroMana, "Denon`s Desperate Dirge")?.mana, 800)
+})
+
+// ── 2026-11-30 — "why is it talking about Sourge vvs Plague ?? something is wrong" ─────────────
+//
+// The Combat set for a warrior / shaman / monk at 50 hinted "Older Scourge at rank IV hits harder:
+// upgrade Plague". Plague's page reads 55 a tick and 60 when cast; the game's window reads 147 and
+// 144 at 50. The two rows below are in the shape of the owner's in-game spell windows (Plague:
+// 97 + level a tick capped at 156, 13 ticks, 144 once; Scourge: 73 + level/2 capped at 98, 12 ticks,
+// 58 once); the client's figures now win, so the newer DoT is the stronger one and no hint is drawn.
+
+const DOTS: SpellResistTable = {
+  plague: {
+    id: 32,
+    axis: 'disease',
+    resistAdj: 0,
+    castMs: 3000,
+    mana: 308,
+    targetType: 5,
+    hp: [
+      { base: -97, max: 156, calc: 102, perTick: true },
+      { base: -144, max: 144, calc: 100, perTick: false }
+    ],
+    hpDuration: { formula: 10, value: 13 }
+  },
+  scourge: {
+    id: 31,
+    axis: 'disease',
+    resistAdj: 0,
+    castMs: 3000,
+    mana: 199,
+    targetType: 5,
+    hp: [
+      { base: -73, max: 98, calc: 101, perTick: true },
+      { base: -58, max: 58, calc: 100, perTick: false }
+    ],
+    hpDuration: { formula: 10, value: 12 }
+  }
+}
+
+const seenRanks = (ranks: Record<string, number>): never =>
+  Object.fromEntries(
+    Object.entries(ranks).map(([name, rank]) => [name.toLowerCase(), { key: name.toLowerCase(), name, rank, merges: 0, firstAt: 0, lastAt: 0 }])
+  ) as never
+
+test('C10 THE REPORT: with the client rows, the Combat set no longer tells a shaman to prefer Scourge over Plague', () => {
+  resetLevelUnlocksCache()
+  try {
+    const ranks = seenRanks({ Scourge: 4, Plague: 7 })
+    const classes = ['WAR', 'SHM', 'MNK'] as never
+    const pageOnly = suggestSpellSet(buildLevelUnlocks(null), classes, 50, { kind: 'damage', ranks })
+    const plainPlague = pageOnly.gems.find((g) => g.name === 'Plague')
+    assert.equal(plainPlague?.upgrade?.older, 'Scourge', 'the defect, as the owner saw it, from the page alone')
+
+    resetLevelUnlocksCache()
+    const data = buildLevelUnlocks(DOTS)
+    const plague = data.spells.find((s) => s.name === 'Plague')
+    assert.ok(plague)
+    // 147 x 13 + 144 at 50, read by the same re-reader the tables use.
+    assert.equal(spellMetricsForLevel(plague, 50)?.damage, 2055)
+    const set = suggestSpellSet(data, classes, 50, { kind: 'damage', ranks })
+    const gem = set.gems.find((g) => g.name === 'Plague')
+    assert.ok(gem, 'Plague keeps its gem')
+    assert.equal(gem.upgrade, undefined, 'and no hint names Scourge')
+  } finally {
+    resetLevelUnlocksCache()
+  }
 })

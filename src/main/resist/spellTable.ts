@@ -77,8 +77,11 @@ import { resolveSpellFiles, type SpellFiles } from './spellFiles'
  *  10  2026-11-17 - the 2026-11-16 game patch moved the effect slots 173 -> 189 (spellsUsLayout.ts)
  *      and every build before this fix cached that file with no slots on any row, under the file's
  *      own size and mtime. The stamp matches, so only a bump makes the fixed reader parse it again.
+ *  11  2026-11-30 - effect 79 (the hit a spell lands once, when cast) joins `hp`, because the
+ *      client's figures now win over the wiki's (spellMetrics.ts, JOS-396 note). A version-10 cache
+ *      carries no effect-79 slot, so Plague's 144 opening hit would stay missing until a re-parse.
  */
-export const SPELL_RESIST_CACHE_VERSION = 10
+export const SPELL_RESIST_CACHE_VERSION = 11
 
 /**
  * The client's spell files in the install this app resolved: `spells_us.txt`, or another

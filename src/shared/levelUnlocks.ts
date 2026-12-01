@@ -136,10 +136,10 @@ export interface UnlockSpell {
    */
   manaLines?: string[]
   /**
-   * The CLIENT'S hitpoint slots (JOS-396's fallback source), carried for the same reason and under
-   * the same rule: only for the spells whose wiki lines yield nothing, which is the only case
-   * `spellMetricsAt` consults it in. Fifteen spells in the owner's install; absent for everyone
-   * else, and absent entirely on a machine with no `spells_us.txt`.
+   * The CLIENT'S hitpoint slots, carried for the same reason: since 2026-11-30 they win over the
+   * page's lines where they state the effect (`spellMetricsAt`), so every row whose page counted a
+   * line or stated none carries them, trimmed to `ClientHpFacts`. Absent entirely on a machine with
+   * no `spells_us.txt`.
    */
   clientHp?: ClientHpFacts
   /**

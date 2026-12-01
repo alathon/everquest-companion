@@ -95,9 +95,11 @@ test('2: the client fallback draws the same minute for a one-point regen slot', 
   assert.equal(spellMetricsAt(input, 30, client(1, true, 9))?.heal, 9, 'under a minute: a heal')
   assert.equal(spellMetricsAt(input, 30, client(1, true, 10)), undefined, 'a minute: a rider')
   assert.equal(spellMetricsAt(input, 30, client(1, true, 0, 50)), undefined, 'permanent: a rider')
-  // Unchanged: a one-point instant heal and a one-point drain stay under the client's floor.
+  // Unchanged: a one-point instant heal stays under the client's floor.
   assert.equal(spellMetricsAt(input, 30, client(1, false, 9)), undefined)
-  assert.equal(spellMetricsAt(input, 30, client(-1, true, 9)), undefined)
+  // A one-point DAMAGE TICK counts, as the wiki path counts one (2026-11-30, since the client's
+  // figures win: Disease Cloud's `0|-1` a tick would otherwise lose its DoT).
+  assert.equal(spellMetricsAt(input, 30, client(-1, true, 9))?.damage, 9)
 })
 
 test('2: every tiny flat regen in the catalog lasts a minute or more, so the minute re-files none of them', () => {

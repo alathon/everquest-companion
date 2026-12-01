@@ -435,8 +435,8 @@ export function columnValue(row: BestSpellRow, column: BestSpellColumn): number 
 /**
  * THE FIGURES FOR ONE CATALOG SPELL AT AN ARBITRARY LEVEL.
  *
- * It calls the SAME `spellMetricsAt` main called, with the SAME two sources in the same order (the
- * wiki's hitpoint lines, then the client's slots as a fallback), which is what makes a row here and
+ * It calls the SAME `spellMetricsAt` main called, with the SAME two sources under the same rule (the
+ * client's slots where they state the effect, else the wiki's lines), which is what makes a row here and
  * an unlock row at the gain level the same arithmetic rather than two derivations that agree today.
  * A spell whose lines never crossed the wire simply has no figures and no row.
  */

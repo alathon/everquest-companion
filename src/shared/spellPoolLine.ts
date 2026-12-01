@@ -178,6 +178,18 @@ export function maxHpFillLines(effects: readonly string[]): Set<string> {
   return out
 }
 
+/** `Decrease HP when cast by 144`: the hit a spell lands once (the client's effect 79). */
+const HP_WHEN_CAST_HEAD_RE = /^(increase|decrease)s?\s+hp\s+when\s+cast\b/i
+
+/**
+ * Read ONE `HP when cast` line, or null. The figures reader above skips this spelling (a max-HP
+ * buff states its fill this way, see `spellMetrics.ts`); `spellFigureCheck.ts` reads it to compare
+ * a page's opening hit with the client's (2026-11-30).
+ */
+export function parseHpWhenCastLine(line: string, level: number): HpLine | null {
+  return parsePoolLine(HP_WHEN_CAST_HEAD_RE, line, level)
+}
+
 /**
  * Read ONE effect line, or null when it is not a MANA line. The same reader as `parseHpLine` with
  * the mana head, so a mana regen ramp is evaluated at a level by exactly the arithmetic a hitpoint

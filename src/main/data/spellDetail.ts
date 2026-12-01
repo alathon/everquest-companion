@@ -53,7 +53,7 @@ export interface SpellDetailSources {
    */
   itemIndex?: SpellItemIndex
 
-  /** the parsed `spells_us.txt` table, or null/absent - a FALLBACK inside `spellMetricsAt`. */
+  /** the parsed `spells_us.txt` table, or null/absent - it wins over the page inside `spellMetricsAt`. */
   client?: SpellResistTable | null
   /** the mote rank this character has been observed holding for the line (JOS-446). */
   rank?: number
@@ -205,8 +205,8 @@ export function buildSpellDetail(
  * Absent for every spell with no hitpoint line, which is most of them, and the card draws nothing.
  *
  * AND SINCE JOS-396 THE CLIENT'S SLOTS ANSWER WHERE THE PAGE DOES NOT. `client` is the parsed
- * `spells_us.txt` table or null; it is a FALLBACK inside `spellMetricsAt`, so a spell whose page
- * states a hitpoint line is byte-identical to what it was. Null (no install, or the worker has not
+ * `spells_us.txt` table or null; since 2026-11-30 its slots WIN inside `spellMetricsAt` where they
+ * state the effect (the JOS-396 note there). Null (no install, or the worker has not
  * finished) simply means the card behaves exactly as it did before this ticket — and because this
  * record is rebuilt on every invoke rather than cached, the next hover after the table resolves
  * carries the figures with no invalidation to arrange.

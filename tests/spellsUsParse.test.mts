@@ -317,3 +317,19 @@ test("the key drops apostrophes, so O`Keil's Radiation is found under the wiki's
   assert.equal(spellCanonKey('O’Keils Radiation'), 'okeils radiation', 'and the typographic quote')
   assert.equal(table[spellCanonKey("O'Keils Radiation")]?.id, 378)
 })
+
+test('2026-11-30: effect 79, the hit a spell lands once, joins `hp`, never per tick, and a max-HP fill does not', () => {
+  // A Plague-shaped DoT (invented numbers): effect 0 every tick, effect 79 once, on a duration row.
+  const dot = row({ id: 9001, name: 'Test Pox', durationFormula: 10, duration: 13, classes: { [WIZ]: 49 }, slots: '2|0|-97|0|102|156$3|79|-144|0|100|144' })
+  // A max-HP buff: the 79 of the same base as its 69 is the buff filling its own new pool.
+  const buff = row({ id: 9002, name: 'Test Ward', durationFormula: 3, duration: 270, classes: { [WIZ]: 45 }, slots: '1|69|500|0|100|500$3|79|500|0|100|500' })
+  const table = parseSpellsUs([dot, buff].join('\n'))
+  assert.deepEqual(table['test pox'].hp, [
+    { base: -97, max: 156, calc: 102, perTick: true },
+    { base: -144, max: 144, calc: 100, perTick: false }
+  ])
+  assert.deepEqual(table['test pox'].hpDuration, { formula: 10, value: 13 })
+  // The resist estimator's single slot is still effect 0 alone.
+  assert.deepEqual(table['test pox'].hpSlot, { base: -97, max: 156, calc: 102 })
+  assert.equal(table['test ward'].hp, undefined)
+})

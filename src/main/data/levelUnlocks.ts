@@ -253,8 +253,8 @@ function replacesFor(name: string, at: readonly { cls: ClassAbbr }[]): UnlockSpe
  * lines: `parseHpLine`'s verdict does not depend on the level it is handed, so `LEVEL_ANY` reads
  * the same set at every level and only the VALUE it would compute is level-dependent.
  *
- * The client slots ride along ONLY where they are what answered — `spellMetricsAt` consults them
- * nowhere else, so carrying them beside a wiki-sourced figure would be a field no reader can reach.
+ * The client slots ride along wherever they can answer — since 2026-11-30 they win over the page's
+ * lines where they state the effect (`writeInputs`), so a re-reader needs them as much as main does.
  *
  * AND THE RE-USE TIMER RIDES ALONG RESOLVED (JOS-444 ∩ JOS-445, the integration seam): the client
  * row is two fallbacks in one argument (JOS-396's hitpoint slots, JOS-444's recast) and
@@ -373,13 +373,30 @@ function writeInputs(
   clientHp: ClientHpFacts | undefined
 ): void {
   const hpLines = writePoolLines(spell, s.effects ?? [])
-  if (clientHp && (hpLines.length === 0 || anyClientCurve(hpLines, clientHp))) {
-    spell.clientHp = clientHp
+  // Since 2026-11-30 the client's slots WIN where they state the effect, so they ride along for a
+  // row whose page counted a line too, not only for one whose page stated none (a page whose only
+  // line is a max-HP fill still has no figures, so it stays bare). TRIMMED to the facts the reader
+  // uses: the row itself carries every effect slot, and ~1,000 rows now travel.
+  const counted = spell.hpLines !== undefined
+  if (clientHp && (hpLines.length === 0 || counted || anyClientCurve(hpLines, clientHp))) {
+    spell.clientHp = clientFactsOnly(clientHp)
   }
   const mana = resolveSpellMana(s.mana, clientHp?.mana)
   if (mana !== undefined) spell.mana = mana
   const recastMs = s.recastMs ?? clientHp?.recastMs
   if (recastMs !== undefined) spell.recastMs = recastMs
+}
+
+/** The `ClientHpFacts` fields of a client row, and nothing else of it. */
+function clientFactsOnly(row: ClientHpFacts): ClientHpFacts {
+  const out: ClientHpFacts = {}
+  if (row.hp !== undefined) out.hp = row.hp
+  if (row.hpDuration !== undefined) out.hpDuration = row.hpDuration
+  if (row.recastMs !== undefined) out.recastMs = row.recastMs
+  if (row.aeMaxTargets !== undefined) out.aeMaxTargets = row.aeMaxTargets
+  if (row.mana !== undefined) out.mana = row.mana
+  if (row.song === true) out.song = true
+  return out
 }
 
 /**

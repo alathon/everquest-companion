@@ -72,6 +72,13 @@
 //        (`-4`), Denon's Bereavement (`-30`), Selo's Chords of Cessation (`-2`) and Song of
 //        Midnight (`-1`).
 //
+// AND A FOURTH, 79, THE HIT A SPELL LANDS ONCE WHEN CAST (2026-11-30, fork #13). Plague (id 32) is
+// `…|0|-97|0|102|156` every tick and `…|79|-144|0|100|144` once; the in-game window prints both
+// ("Decreases Health by 147 per tick", "Decreases Health by 144"). Read ONCE whatever the duration,
+// so its slot is never `perTick`. One kind is left out: a positive 79 whose base equals an effect-69
+// (max hitpoints) slot on the same row is the buff filling its own new pool (Aegolism `79|1100`
+// beside `69|1100`; 40 placed spells, measured 2026-11-30), not a heal.
+//
 // `hpSlot` STAYS EFFECT 0 ALONE on purpose. It answers one question for the resist estimator — is
 // this spell's damage a fixed number — and widening it would change what the ledger, the fold and
 // the con card are reading, for no gain: neither a HoT nor a bard pulse is a spell the estimator
@@ -119,12 +126,15 @@ const F_ICON = 75
 const F_SLOTS = 172
 
 const EFFECT_HITPOINTS = 0
+/** The hit a spell lands once, when cast (see the header). */
+const EFFECT_HITPOINTS_ONCE = 79
+const EFFECT_MAX_HITPOINTS = 69
 const EFFECT_CHARM = 22
 const EFFECT_MEZ = 31
 const EFFECT_ALL_RESISTS = 111
 
 /** Every effect id that states a HITPOINT magnitude, for the figures list. See the header. */
-const HP_EFFECTS: ReadonlySet<number> = new Set([EFFECT_HITPOINTS, 100, 334])
+const HP_EFFECTS: ReadonlySet<number> = new Set([EFFECT_HITPOINTS, EFFECT_HITPOINTS_ONCE, 100, 334])
 
 const RESIST_EFFECTS: Record<number, ResistAxis> = {
   46: 'fire',
@@ -206,7 +216,7 @@ function hpSlotOf(slots: readonly Slot[]): SpellResistInfo['hpSlot'] {
 
 /**
  * EVERY hitpoint slot, in file order, marked per-tick or not (JOS-396; the effect set widened to
- * `HP_EFFECTS` by JOS-451).
+ * `HP_EFFECTS` by JOS-451, and to effect 79, never per tick, on 2026-11-30).
  *
  * `perTick` is one question of the ROW rather than of the slot — does this spell have a duration at
  * all — and it is written onto each slot because that is where the reader needs it: a hitpoint slot
@@ -217,9 +227,16 @@ function hpSlotOf(slots: readonly Slot[]): SpellResistInfo['hpSlot'] {
 function hpSlotsOf(slots: readonly Slot[], perTick: boolean): SpellHpSlot[] | undefined {
   const out: SpellHpSlot[] = []
   for (const s of slots) {
-    if (HP_EFFECTS.has(s.effect)) out.push({ base: s.base, max: s.max, calc: s.calc, perTick })
+    if (!HP_EFFECTS.has(s.effect) || isMaxHpFill(s, slots)) continue
+    out.push({ base: s.base, max: s.max, calc: s.calc, perTick: perTick && s.effect !== EFFECT_HITPOINTS_ONCE })
   }
   return out.length > 0 ? out : undefined
+}
+
+/** A max-HP buff topping up its own new pool: a positive 79 beside a 69 of the same base. */
+function isMaxHpFill(s: Slot, slots: readonly Slot[]): boolean {
+  if (s.effect !== EFFECT_HITPOINTS_ONCE || s.base <= 0) return false
+  return slots.some((o) => o.effect === EFFECT_MAX_HITPOINTS && o.base === s.base)
 }
 
 function classLevels(f: readonly string[]): { any: boolean; bardOnly: boolean } {
