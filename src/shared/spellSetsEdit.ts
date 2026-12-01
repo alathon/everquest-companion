@@ -284,11 +284,16 @@ export type SpellSetWriteResult =
   | { ok: false; reason: SpellSetWriteRefusal; problems?: SpellSetProblem[]; putBack?: boolean; backup?: string }
 
 /** What the game needs after a good write: it reads the file only at a full start (measured). */
-export const AFTER_WRITE_TEXT =
-  'Sent. Quit EverQuest fully and start it again to see the change: the game reads this file only when it starts, not on a camp.'
+const AFTER_WRITE_TAIL =
+  'Quit EverQuest fully and start it again to see the change: the game reads this file only when it starts, not on a camp.'
+
+/** A restore's answer: as a send's, but a good one says "Restored", not "Sent". */
+export function restoreResultText(r: SpellSetWriteResult): string {
+  return r.ok ? `Restored. ${AFTER_WRITE_TAIL}` : writeResultText(r)
+}
 
 export function writeResultText(r: SpellSetWriteResult): string {
-  if (r.ok) return AFTER_WRITE_TEXT
+  if (r.ok) return `Sent. ${AFTER_WRITE_TAIL}`
   switch (r.reason) {
     case 'game-running':
       return 'EverQuest is running. Quit the game fully (and the launcher), then send again.'

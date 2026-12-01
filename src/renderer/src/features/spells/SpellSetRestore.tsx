@@ -6,7 +6,7 @@
 
 import { type JSX, useState } from 'react'
 import { Alert, Button } from '@mui/material'
-import { writeResultText, type SpellSetWriteResult } from '@shared/spellSetsEdit'
+import { restoreResultText, type SpellSetWriteResult } from '@shared/spellSetsEdit'
 import { Confirm, Line } from '../macros/GameFileSend'
 
 interface RestoreProps {
@@ -26,7 +26,7 @@ export default function SpellSetRestore({ file, copy, label, stamp, onRestored }
     setBusy(true)
     void window.eq.spellSetRestore(file, copy, stamp).then((r) => {
       setBusy(false)
-      if (r.ok) onRestored(writeResultText(r))
+      if (r.ok) onRestored(restoreResultText(r))
       else setRefused(r)
     })
   }
@@ -37,7 +37,7 @@ export default function SpellSetRestore({ file, copy, label, stamp, onRestored }
       </Button>
       {refused !== null && (
         <Alert severity="warning" onClose={() => setRefused(null)} data-testid="spell-sets-restore-refused">
-          {writeResultText(refused)}
+          {restoreResultText(refused)}
         </Alert>
       )}
       <Confirm

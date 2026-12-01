@@ -27,6 +27,7 @@ import {
   spellSetProblems,
   suggestedIds,
   suggestedSetName,
+  restoreResultText,
   writeResultText
 } from '../src/shared/spellSetsEdit'
 import { parseSpellSets, SPELL_SET_SLOTS } from '../src/shared/spellSetsFile'
@@ -188,6 +189,8 @@ test('send: written with the game closed, a copy kept first, only the section ch
   assert.equal(copies.length, 1)
   assert.ok(readFileSync(join(f.copies, copies[0])).equals(before))
   assert.equal(writeResultText(result), writeResultText({ ok: true, backup: '' }))
+  assert.match(restoreResultText(result), /^Restored\. Quit EverQuest fully/)
+  assert.match(writeResultText(result), /^Sent\. /)
   assert.ok(!readdirSync(f.game).some((n) => n.endsWith('.tmp')))
 })
 
