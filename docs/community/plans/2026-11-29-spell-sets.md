@@ -71,8 +71,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     spells skipped). Parser and rules: `src/shared/spellSetsFile.ts`, tests
     `tests/spellSetsFile.test.mts` on a fixture written from the format above. On the owner's
     Drywrought file it finds "WSHDSHM: buff" and "WSHDSHM: Combat" identical.
-  - Built 2026-11-30 (branch `spell-set-backup`), not yet seen on screen: the app's own **copies**
-    of a character file, for "often I save over important spell sets by accident". The game folder
+  - Built 2026-11-30 (branch `spell-set-backup`; merged, shipped in 0.1.61), not yet seen on
+    screen: the app's own **copies** of a character file, for "often I save over important spell sets by accident". The game folder
     stays read only: nothing there is written, moved, renamed or held open.
     - Where: `<userData>/spell-set-backups/`. Names are the macro editor's
       (`shared/macros/backups.ts`): `<file>.companion-original-<date>.bak` (the first copy, kept
@@ -101,8 +101,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 - **P1, suggestions:** a suggested set for the level from the Lines tab and the Loadout tab's
   buff, combat and heal sets, trimmed to the gem count; compare a saved set against it ("3 gems
   are older rungs: Healing -> Greater Healing").
-  - Built 2026-11-29 (branch `spell-set-suggest`), not yet seen on screen. Owner's reading of the
-    ask: "he wants to be able to say 'givve me the best Reincarnate buff set' or something and it
+  - Built 2026-11-29 (branch `spell-set-suggest`; merged, shipped in 0.1.60), not yet seen on
+    screen. Owner's reading of the ask: "he wants to be able to say 'givve me the best Reincarnate buff set' or something and it
     give me the best for his level", "and also he wants it to recommend so he can manually pick
     it". Read only: nothing is written to the game.
   - Spells > Lines, above the list: "Suggested set" chips Buffs, Heals, Damage, for the tab's
@@ -114,7 +114,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     Damage = the Leveling tab's `bestSpellsAt` spent by `combatSet` breadth first (best of each
     table before any second pick). Only spells the Lines tab lists are offered, so an outgrown rung
     is never suggested (classes merge), except an upgraded older rung that wins on rank (below).
-  - Ranks the log has seen (built 2026-11-30, branch `spell-set-ranks`, not yet seen on screen):
+  - Ranks the log has seen (built 2026-11-30, branch `spell-set-ranks`; merged, shipped in 0.1.61;
+    not yet seen on screen):
     each spell is valued at the rank the log saw (`ObservedSpellRanksSnap`; an observed I is base):
     heals and damage through `bestSpellsAt`'s `observed`, buffs through `loadoutCandidates`'
     `tierOf` (`spellScale.ts`, no second scaler). Rule (2026-11-30, owner: "newer spell should
@@ -160,8 +161,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   - Owner's go, 2026-11-30: "get issue 13 done" (fork #13's first ask is the editor), taken as the
     word to build P2. In-game test 1 (2026-11-29) had already shown the game reads the file at a
     full start.
-  - Built 2026-11-30 (branch `spell-set-editor`), beta, not yet seen on screen, never run against
-    a real game folder.
+  - Built 2026-11-30 (branch `spell-set-editor`), beta; merged, shipped in 0.1.61. Not yet seen on
+    screen, never run against a real game folder; in-game tests (a) to (d) owed.
   - Spells > Lines > Saved spell sets, "Edit sets" (beta chip): a working copy of the picked file.
     Rename, delete, new set, copy a set in from any character file (or duplicate one of this file),
     fill a new or existing set from the Suggested set (Buffs / Heals / Damage at the Lines tab's
@@ -286,12 +287,15 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
 
 ## Status
 
+- 2026-12-01: every branch named below is merged into `main_community`. Community 0.1.60
+  shipped the 2026-11-29 ones; 0.1.61 (2026-11-30) shipped the 2026-11-30 ones, the editor as
+  beta. "Not yet seen on screen" and the in-game tests owed still stand where they say so.
 - 2026-11-29: measured; P0 Lines tab and the Saved spell sets pane built on branch
-  `spell-lines-ref`, not yet seen on screen.
+  `spell-lines-ref`; merged, shipped in 0.1.60, not yet seen on screen.
 - 2026-11-29: P1 built on branch `spell-set-suggest` (suggested Buffs / Heals / Damage set on the
-  Lines tab, spellbook marks, saved set compare), not yet seen on screen.
-- 2026-11-29: Spell set overlay (beta) built on branch `spell-set-overlay`, not yet seen on
-  screen: the Lines tab's suggested set over the game, read only, off by default. Wiring: kind
+  Lines tab, spellbook marks, saved set compare); merged, shipped in 0.1.60, not yet seen on screen.
+- 2026-11-29: Spell set overlay (beta) built on branch `spell-set-overlay`; merged, shipped in
+  0.1.60, not yet seen on screen: the Lines tab's suggested set over the game, read only, off by default. Wiring: kind
   `spellSet` (shared/types.ts, overlayLabels.ts "Spell set (beta)", overlayCategories.ts, the
   OverlayToggleList row, main/store.ts default, main/overlayLayout.ts own spot at the left edge,
   overlay/main.tsx). The main window writes the three sets (shared/spellSetOverlay.ts) from
@@ -299,35 +303,44 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   now shared through features/spells/spellLinesPicks.ts), via SpellSetOverlayPublisher mounted
   in AppCelebrations while the overlay is open. Buffs / Heals / Damage is the header's picker.
 - 2026-11-30: ranks the log has seen applied to the suggested set and the compare (branch
-  `spell-set-ranks`), not yet seen on screen.
-- 2026-11-30: P0 backup built on branch `spell-set-backup`, not yet seen on screen: dated whole-file
-  copies in `<userData>/spell-set-backups/` (first copy kept forever, newest 20 after it), made
+  `spell-set-ranks`); merged, shipped in 0.1.61, not yet seen on screen.
+- 2026-11-30: P0 backup built on branch `spell-set-backup`; merged, shipped in 0.1.61, not yet seen
+  on screen: dated whole-file copies in `<userData>/spell-set-backups/` (first copy kept forever, newest 20 after it), made
   when a file's sets change; Back up sets, the copies list, a copy's sets viewed against the file.
   Read only toward the game.
 - 2026-11-30: P2 built on branch `spell-set-editor` (owner: "get issue 13 done"), beta, not yet
   seen on screen: the spell set editor on Saved spell sets (rename, delete, new, copy in, fill from
   Suggested, gems), Send to game file with the macro editor's guards and a forced copy first, and
-  Restore this copy. Never run against a real game folder; in-game tests (a) to (d) owed.
+  Restore this copy. Merged, shipped in 0.1.61 as beta. Never run against a real game folder;
+  in-game tests (a) to (d) owed.
 - 2026-11-30: the Lines tab renamed Spells > Spell sets on branch `spell-sets-tab` (owner: "sure
   spell sets"): the first pane is "Suggested set", the suggested set on top and the newest rung of
   each line below it under "Newest version of each spell line"; Saved spell sets is the second
   pane. View id `spellLines` and the test ids kept. "The Lines tab" in older notes here is this tab.
-- 2026-11-30: files named by class combo on branch `spell-sets-loadout-names` (owner: "instead of loadout # can we put the class combo in 3 letters"), not yet seen on screen: `SpellSetFile.classes` from the newest self `/who` row before the file's (or its `UI_` twin's) last write, guarded by a 6-hour gap, another loadout's write and a level ding at or below the row's level (`shared/spellSetLoadoutClasses.ts`; the log read once, then only what was added, `main/selfWhoLog.ts`). Inferred, not measured: whether the game writes a loadout's files only while it is played is not proven (on 2026-11-29 a level 2 to 9 loadout was played 19:23 to 20:27 and no file was written then). "loadout N" stays where no row qualifies.
-- 2026-11-30: the local conflict map built on branch `buff-conflict-map`, not yet seen on screen:
-  blocked-spell pairs from the player's logs (`<userData>/buff-conflicts-seen.json`,
-  `src/shared/buffConflictsSeen.ts`) are conflicts for the Buff set, Fill from Suggested, the overlay
-  feed and the Loadout tab, in both tiers, by line where both spells have one.
+  Merged, shipped in 0.1.61.
+- 2026-11-30: files named by class combo on branch `spell-sets-loadout-names` (owner: "instead of loadout # can we put the class combo in 3 letters"); merged, shipped in 0.1.61, not yet seen on screen: `SpellSetFile.classes` from the newest self `/who` row before the file's (or its `UI_` twin's) last write, guarded by a 6-hour gap, another loadout's write and a level ding at or below the row's level (`shared/spellSetLoadoutClasses.ts`; the log read once, then only what was added, `main/selfWhoLog.ts`). Inferred, not measured: whether the game writes a loadout's files only while it is played is not proven (on 2026-11-29 a level 2 to 9 loadout was played 19:23 to 20:27 and no file was written then). "loadout N" stays where no row qualifies.
+- 2026-11-30: the local conflict map built on branch `buff-conflict-map`; merged, shipped in 0.1.61,
+  not yet seen on screen: blocked-spell pairs from the player's logs
+  (`<userData>/buff-conflicts-seen.json`, `src/shared/buffConflictsSeen.ts`) are conflicts for the
+  Buff set, Fill from Suggested and the overlay feed, in both tiers. Matched by name always; by line
+  only where one of the pair has no client view (no spell file), since two rungs of one line can
+  stack differently (branch `infusion-stacks`, merged, shipped in 0.1.61).
+- 2026-11-30: the Spirit line's measured blocks (branch `spirit-line-fix`), then narrowed on branch
+  `infusion-stacks`: only Harnessing of Spirit blocks Strength, Dexterity and Talisman of Altuna,
+  matched by name; Infusion of Spirit stacks with them (owner's log 2026-11-22). Merged, shipped in
+  0.1.61.
 - 2026-11-30: Compare a saved set is a side by side on branch `spell-sets-compare` (owner: "put the
   same spells across from each other ... and dim them"): `pairSavedWithSuggested` matches by spell
   (same name, then an older rung `compareSavedSet` finds, then a folded rank suffix), matched rows
   first and dimmed, older rungs marked "upgrade to", then what only one side holds; a summary line
-  on top. Not yet seen on screen by the owner.
+  on top. Merged, shipped in 0.1.61; not yet seen on screen by the owner.
 - 2026-11-30: the Loadout tab folded into Spells > Spell sets on branch `spell-sets-merge` (owner:
   "loadout and spell set should be combined into 1"). `suggestSpellSet` is the one set computation:
   Pet chip (`SuggestPaneKind`, the tab's own; the overlay and Fill keep the three kinds), cast gem
   figures, and on Buffs / Pet the totals, stacking line, group share and left-out list
   (`shared/spellSetBuffSide.ts`, UI `SuggestedBuffSide.tsx`). Simulate upgrade moves figures and
-  totals only. Stored `spellLoadout` opens `spellLines` (`appViews.ts RETIRED_VIEWS`).
+  totals only. Stored `spellLoadout` opens `spellLines` (`appViews.ts RETIRED_VIEWS`). Merged,
+  shipped in 0.1.61.
 - 2026-11-30: one set of inputs for the tab, Fill and the overlay on branch `dedupe-hooks` (owner:
   "finish the spell duplicates cleanup"). `useSpellSetSuggestInputs` (data, level, cap, ranks,
   known spells from the log and the saved-set files, stacking rows, seen pairs, Undead, group) and
@@ -335,6 +348,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   in `features/spells/`. What moved for players: Fill marks "not seen" from your saved sets too;
   Fill and the overlay solve Buffs with the tab's group (`spellSetParty.ts`, one value per window);
   a typed level left above a lowered cap reads as the cap on the tab and Fill, as on the overlay.
+  Merged, shipped in 0.1.61.
 - 2026-11-30: duplicate spell arithmetic made one on branch `dedupe-calc` (owner: "the more
   accurate code should remain"). Client `calc` codes: one table, `shared/spellCalc.ts`, read by
   figures, stacking and the resist estimator; each code checked against the catalog's two-point
@@ -345,9 +359,11 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   Moved: 23 stacking pairs (Tashani over Crission's Pixie Strike, Cassindra's Chorus of Clarity over
   Chant of Clarity), Chloroplast and Pack Chloroplast figures above 50, three wiki-ramp figures by
   under a point a tick, Skin Like Wood's HP and AC grants now read, and the resist estimate's
-  debuff amounts on 22 spells now grow with level (Ro's Fiery Sundering 30 -> 40 at 50).
+  debuff amounts on 22 spells now grow with level (Ro's Fiery Sundering 30 -> 40 at 50). Merged,
+  shipped in 0.1.61.
 - 2026-11-30: one newest-rung rule and one fold on branch `dedupe-rungs` (owner: "finish the spell
-  duplicates cleanup ... the more accurate code should remain"), not yet seen on screen.
+  duplicates cleanup ... the more accurate code should remain"); merged, shipped in 0.1.61, not yet
+  seen on screen.
   `shared/spellRungs.ts` (was the Utility pane's file; the pane and its HEADINGS had no user since
   the Loadout tab went) holds `supersededKeys` and `forwardLadder` (built once per catalog). The
   Spellbook's Newest only now reads it: castable by a class on screen at today's level cap (no
@@ -361,4 +377,5 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   names"; audit items 4, 5 and 9): `spellCanonKey` in TS and `spell_canon_key` in the engine give
   the same key (apostrophes dropped, rank word in any case), stored keys from older builds are
   re-folded on read, and the client spell file's columns have one table
-  (`src/shared/spellsUsColumns.json`). Rules in `agent/BRANCH_NOTES.md`, Spells.
+  (`src/shared/spellsUsColumns.json`). Rules in `agent/BRANCH_NOTES.md`, Spells. Merged, shipped
+  in 0.1.61.

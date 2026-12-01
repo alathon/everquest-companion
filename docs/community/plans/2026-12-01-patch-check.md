@@ -21,13 +21,14 @@ each added a column.
   app leans on (Plague id 32, Scourge id 31, Strength, Harnessing of Spirit, Infusion of Spirit,
   Talisman of Altuna).
 - What depends on it: the buff solver's exact stacking tier, spell icons, resist types, the Combat
-  set's DoT kinds (`UnlockSpell.resist`), and spell figures once branch `spell-figures-client` lands
-  (game file figures win over the wiki's).
+  set's DoT kinds (`UnlockSpell.resist`), and spell figures (game file figures win over the wiki's;
+  branch `spell-figures-client`, merged, shipped in 0.1.61).
 - Known bug to fix at the same time: `src/main/gapSpellFacts.ts` reads raw columns without the
   layout shift (resist adjust from the wrong column since 11-16; Ice Comet reads "Cold (0)"). It
   feeds the Gaps tab's Copy wiki page. Route it through `unshiftRow` and the named field constants.
-- Re-run the Scourge vs Plague check on the new file before merging `spell-figures-client` if the
-  file changed.
+  Fixed 2026-11-30 (Status).
+- Re-run the Scourge vs Plague check on the new file if the file changed (`spell-figures-client`
+  is on the trunk and in 0.1.61, so the check runs against the trunk).
 
 ### 2. Death messages with spell suffixes
 

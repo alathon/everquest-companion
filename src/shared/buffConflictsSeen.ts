@@ -16,10 +16,13 @@
 // are kept as they are. The map is the sum of the buckets. It stays on the player's machine.
 //
 // HOW THE SOLVER READS IT (`seenConflicts`). A pair is a conflict in both tiers, before the client
-// file's verdict, as `spellStackSeen.ts conflictsAsSeen` is. It is matched by LINE where both its
-// spells have a shipped line (`UnlockSpell.line`): "Strength blocked by Harnessing of Spirit" makes
-// the Strength line and the Spirit combination line conflict, so Infusion of Spirit (the newer rung)
-// is kept apart from Strength too. Otherwise by name, rank folded ("Strength VI" is Strength).
+// file's verdict, as `spellStackSeen.ts conflictsAsSeen` is. It is matched by name, rank folded
+// ("Strength VI" is Strength), always. It is matched by LINE too (both spells have a shipped line,
+// `UnlockSpell.line`) only when one of the two has no client view (`has(a, b, exact)`, `exact`
+// false): two rungs of one line can stack differently, so where the client file speaks for both, a
+// seen pair names only the rungs it was seen between. "Strength blocked by Harnessing of Spirit"
+// does not keep Infusion of Spirit (the newer rung) apart from Strength: Infusion stacks with
+// Strength, Dexterity and Talisman of Altuna (owner's log 2026-11-22).
 //
 // Pure. Tests: tests/buffConflictsSeen.test.mts.
 
