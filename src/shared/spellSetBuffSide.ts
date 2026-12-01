@@ -20,6 +20,27 @@
 // situational buff (invis, levitate, vision, breath) never takes a gem. A group-mate's buff is not
 // on your reference, so it is held only to the situational rule.
 //
+// THE BUFF SET IS WHAT YOU PUT UP AND KEEP (owner, 2026-12-01, on the WAR/MNK/SHM set at 50: "these
+// suggestions are showing buffs are that are not as long lived and are more like combat buffs to
+// me"; "form of the bear is also sort of, useless bedcause it only gives 1 hp or whatever"). Two
+// rules, Buffs only (the Pet set and the shared candidate pool are untouched), each buff it drops
+// listed under "left out" with its reason:
+//
+//   * SHORT: a buff lasting under `BUFF_KEEP_MINUTES` (20) when cast at the level asked
+//     (`durationMsAt`: the client's formula, else the page) is a fight's buff. The Combat set
+//     already holds a haste and a regen gem (`spellCombatRoles.ts`). Basis, every class's buff
+//     candidates at 50 on the owner's spell file: nothing lasts between 16 minutes (Chloroplast,
+//     Swift Like the Wind; Alacrity 11, damage shields 15) and 27 (the Endure line, Boon of the
+//     Clear Mind); the stat, AC, HP and resist lines run 36 to 72. Below level 10 the standard long
+//     buff (formula 3, `level * 30` ticks) itself runs under 30 minutes, so the floor there is two
+//     minutes a level (two-thirds of it): a level-4 Holy Armor's 12 minutes stays a buff.
+//   * A SMALL ILLUSION: an illusion takes your form and only one stands at a time, so its stats must
+//     be worth a buff on their own: `ILLUSION_MIN_WORTH` (40). Basis, every illusion candidate at
+//     any level: the riders score 10 to 32 (Form of the Bear: WIS +5 and 1 HP a tick, 24; the
+//     Enchanter's elemental and race illusions), the spells whose purpose is the stats 46 to 300
+//     (the wolf forms, Lich, Call of Bones). No value floor for every buff could do it: Agility (22)
+//     and the resist buffs (20) score below Form of the Bear and the owner keeps them.
+//
 // Pure: no React, no Electron. Tests: tests/spellSetBuffSide.test.mts.
 
 import type { ClassAbbr } from './classCombo'
@@ -36,6 +57,7 @@ import {
 } from './spellLoadout'
 import { SELF_CASTER, keepByCaster, partyCandidates, type PartyMember } from './spellParty'
 import { isUtilityBuff } from './spellLineRef'
+import { durationMsAt } from './spellMetrics'
 import { spellStatText, type SpellStatGrant } from './spellStats'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
@@ -51,6 +73,11 @@ export interface GroupGems {
 /** A buff that lost its slot; with a group, who could have cast it. */
 export interface SuggestedLeftOut extends LoadoutRejection {
   casters?: string[]
+  /**
+   * Why it is not a Buff gem though nothing beat it ("short: 11 min", "illusion, small: WIS +5, HP
+   * regen +1"); `beatenBy` is then empty. Absent on a buff that lost a stacking contest.
+   */
+  reason?: string
 }
 
 /** What the buff and pet sets carry beside their gems. */
@@ -83,6 +110,56 @@ export interface BuffSideResult {
   gems: SuggestedGem[]
   totalsFor: (shown: readonly string[]) => BuffTotals
   side: Omit<SuggestedBuffSide, 'totals'>
+}
+
+/** A Buff gem lasts at least this many minutes when cast at the level asked (level 10 and up; see the header). */
+export const BUFF_KEEP_MINUTES = 20
+
+/** The shortest a Buff gem may last when cast at `level`, in ms: 20 minutes, two minutes a level below 10. */
+export function buffKeepFloorMs(level: number): number {
+  return Math.min(BUFF_KEEP_MINUTES, 2 * Math.max(1, level)) * 60_000
+}
+
+/** What an illusion's stats must be worth (`scoreGrants` under the default weights) to take a Buff gem. */
+export const ILLUSION_MIN_WORTH = 40
+
+/** The client's illusion effect (SPA 58). */
+const SPA_ILLUSION = 58
+
+/** An illusion: the page's flag, or an illusion slot in the client's row. */
+function isIllusion(c: LoadoutCandidate, s: UnlockSpell | undefined): boolean {
+  return s?.illusion === true || (c.view?.effects.some((e) => e[0] === SPA_ILLUSION) ?? false)
+}
+
+/** "11", "16", "2.5": minutes to one decimal, a trailing .0 dropped. */
+function minutesText(ms: number): string {
+  return String(Math.round(ms / 6000) / 10)
+}
+
+/** Why a buff may not be a Buff gem though nothing beats it, or undefined when it may (see the header). */
+function notKeptUp(c: LoadoutCandidate, s: UnlockSpell | undefined, level: number): string | undefined {
+  const client = c.view === undefined ? undefined : { formula: c.view.buffDurationFormula, value: c.view.buffDuration }
+  const ms = durationMsAt(client, s?.durationMs, level)
+  if (ms !== undefined && ms < buffKeepFloorMs(level)) return `short: ${minutesText(ms)} min`
+  if (isIllusion(c, s) && c.score < ILLUSION_MIN_WORTH) return `illusion, small: ${buffWhy(c.grants)}`
+  return undefined
+}
+
+/** The admitted candidates the Buff set may keep, and the rest with their reasons (the Pet set keeps them all). */
+function keptUp(
+  cands: readonly LoadoutCandidate[],
+  at: { spells: readonly UnlockSpell[]; level: number; side: BuffSideQuery['side'] }
+): { standing: LoadoutCandidate[]; dropped: SuggestedLeftOut[] } {
+  if (at.side === 'pet') return { standing: [...cands], dropped: [] }
+  const byName = new Map(at.spells.map((s) => [s.name, s] as const))
+  const standing: LoadoutCandidate[] = []
+  const dropped: SuggestedLeftOut[] = []
+  for (const c of cands) {
+    const reason = notKeptUp(c, byName.get(c.name), at.level)
+    if (reason === undefined) standing.push(c)
+    else dropped.push({ name: c.name, score: c.score, beatenBy: '', loses: [], certainty: 'exact', reason })
+  }
+  return { standing, dropped }
 }
 
 /** At most three of a buff's grants, in words, each once: "STR +20, AC +15, HP +100". */
@@ -149,7 +226,8 @@ export function suggestBuffSide(
   // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
   const base = q.ranks === null ? null : new Map(pool(at, q).cands.map((c) => [c.name, c.score] as const))
   const hints = hintsByNewer(buffBeats(all, q))
-  const set = buildLoadout(all.filter((c) => admits(c, q, casters)), { worn: level, cast: level, seen: q.seen })
+  const { standing, dropped } = keptUp(all.filter((c) => admits(c, q, casters)), { spells, level, side: q.side })
+  const set = buildLoadout(standing, { worn: level, cast: level, seen: q.seen })
   const party = q.side === 'self' ? (q.party ?? []) : []
   const groups = keepByCaster(set.keep, casters, party)
   const toGem = (c: LoadoutCandidate, caster: string): SuggestedGem => {
@@ -176,7 +254,7 @@ export function suggestBuffSide(
       read: set.read,
       provenOptimal: set.provenOptimal,
       group: others.map((g) => ({ caster: g.caster, gems: g.rows.map((c) => toGem(c, g.caster)) })),
-      left: set.rejected.map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
+      left: [...set.rejected, ...dropped].map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
     }
   }
 }

@@ -319,6 +319,29 @@ export function clientDurationTicks(
   return spec.value > 0 && ticks > spec.value ? spec.value : ticks
 }
 
+/** Formulas 50 and 51: permanent, until cancelled or zoned. */
+const PERMANENT_FORMULAS: ReadonlySet<number> = new Set([50, 51])
+
+/**
+ * HOW LONG A BUFF LASTS WHEN CAST AT `level`, in ms (fork #13, 2026-12-01: the Buff set keeps the
+ * long ones). The client's formula wins where it states one this file reads (Alacrity, formula 9:
+ * 110 ticks at 50; a stat buff, formula 3: `level * 30` ticks up to its cap, so 12 minutes at 4 and
+ * the cap from 30 on); else the page's stated duration, which is one reading at one level. Permanent
+ * (50/51) is `Infinity`. Undefined when neither source states a length: unknown, never "short".
+ */
+export function durationMsAt(
+  client: { formula: number; value: number } | undefined,
+  pageMs: number | null | undefined,
+  level: number
+): number | undefined {
+  if (client !== undefined && client.formula > 0) {
+    if (PERMANENT_FORMULAS.has(client.formula)) return Number.POSITIVE_INFINITY
+    const ticks = clientDurationTicks(client, level)
+    if (ticks !== null) return ticks * TICK_MS
+  }
+  return typeof pageMs === 'number' && pageMs > 0 ? pageMs : undefined
+}
+
 /** The figures a row draws. Absent fields mean "this spell has no such line", never zero. */
 export interface SpellMetrics {
   /** Total base damage at the evaluation level, DoT ticks included. */

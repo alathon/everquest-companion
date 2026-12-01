@@ -18,8 +18,11 @@ export interface CasterMark {
   paint: string
 }
 
-/** One buff that lost its slot, and what that cost. With a group, whose buff it was. */
-export function RejectRow({ r, casters }: { r: LoadoutRejection; casters?: readonly CasterMark[] }): JSX.Element {
+/**
+ * One buff that lost its slot, and what that cost. With a group, whose buff it was. A buff nothing
+ * beat but the Buff set does not keep (`reason`: "short: 11 min", a small illusion) says why instead.
+ */
+export function RejectRow({ r, casters }: { r: LoadoutRejection & { reason?: string }; casters?: readonly CasterMark[] }): JSX.Element {
   return (
     <Stack
       direction="row"
@@ -39,9 +42,15 @@ export function RejectRow({ r, casters }: { r: LoadoutRejection; casters?: reado
           {m.name}
         </Typography>
       ))}
-      <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="loadout-beaten-by">
-        {r.certainty === 'exact' ? 'loses its slot to' : 'probably contests'} {r.beatenBy}
-      </Typography>
+      {r.reason === undefined ? (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="loadout-beaten-by">
+          {r.certainty === 'exact' ? 'loses its slot to' : 'probably contests'} {r.beatenBy}
+        </Typography>
+      ) : (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="loadout-left-reason">
+          {r.reason}
+        </Typography>
+      )}
       {/* THE HALF WORTH PRINTING: what you give up by taking the winner. */}
       {r.loses.length > 0 && (
         <>

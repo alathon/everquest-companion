@@ -328,13 +328,14 @@ test('ranks: a buff names its rank only where the rank moved its value (a percen
   })
   assert.match(stat.gems[0].why, /, rank IV seen$/)
   assert.equal(stat.gems[0].rank, 4)
-  const haste = suggestSpellSet({ spells: [real('Alacrity')], skills: {} }, ['ENC'] as never, 50, {
+  // A run-speed buff (Alacrity's haste was the percent here until short buffs left the Buff set, 2026-12-01).
+  const speed = suggestSpellSet({ spells: [real('Spirit of Wolf')], skills: {} }, ['DRU'] as never, 50, {
     kind: 'buff',
-    ranks: seen({ Alacrity: 4 })
+    ranks: seen({ 'Spirit of Wolf': 4 })
   })
-  assert.equal(haste.gems.length, 1)
-  assert.doesNotMatch(haste.gems[0].why, /rank/)
-  assert.equal(haste.gems[0].rank, undefined)
+  assert.equal(speed.gems.length, 1)
+  assert.doesNotMatch(speed.gems[0].why, /rank/)
+  assert.equal(speed.gems[0].rank, undefined)
 })
 
 // ---- the Undead box (owner, 2026-11-30: "Maybe a checkbox for undead since someone could go to
