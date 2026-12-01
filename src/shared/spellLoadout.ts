@@ -48,6 +48,7 @@
 import type { UnlockSpell } from './levelUnlocks'
 import type { ClassAbbr } from './classCombo'
 import { compareStatKeys, grantsShareASlot, rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
+import { stacksAsSeen } from './spellStackSeen'
 import { parseHpLine, parseManaLine, type HpLine } from './spellMetrics'
 import { foldSpellsByName } from './spellFold'
 import { statAtRank } from './spellScale'
@@ -477,6 +478,8 @@ export function loadoutCandidates(
 /** Do these two candidates conflict? Exact through the engine, flagged through shared stats. */
 function conflicts(a: LoadoutCandidate, b: LoadoutCandidate, levels: StackLevels): boolean {
   if (a.view !== undefined && b.view !== undefined) return spellsConflict(a.view, b.view, levels)
+  // A pair measured to stand together though it shares a stat (spellStackSeen.ts, fork #13).
+  if (stacksAsSeen(a, b)) return false
   // Two proc buffs never contest through the proc itself: `procLadder` settled that by line.
   return grantsShareASlot(a.grants, b.grants).some((key) => key !== 'MELEE_PROC')
 }
