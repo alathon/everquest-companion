@@ -104,12 +104,6 @@ test('groups follow the role order; linesOnly drops one-offs; no classes gives n
   assert.deepEqual(spellLineReference(CORPUS, [], 20), { groups: [], count: 0, casters: 0 })
 })
 
-test('a name the catalog lists twice is one row', () => {
-  const twice = [...CORPUS, row('Gate', [{ cls: 'WIZ', level: 4 }], 'other')]
-  const ref = spellLineReference(twice, ['WIZ'], 10)
-  assert.equal(names(ref).filter((n) => n === 'Gate').length, 1)
-})
-
 test('situational buffs (invis, levitate, vision, breath) sit under Utility, not Buffs, and never in the Buff set', async () => {
   const { buildLevelUnlocks } = await import('../src/main/data/levelUnlocks')
   const { suggestSpellSet } = await import('../src/shared/spellSetSuggest')

@@ -346,3 +346,14 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   Chant of Clarity), Chloroplast and Pack Chloroplast figures above 50, three wiki-ramp figures by
   under a point a tick, Skin Like Wood's HP and AC grants now read, and the resist estimate's
   debuff amounts on 22 spells now grow with level (Ro's Fiery Sundering 30 -> 40 at 50).
+- 2026-11-30: one newest-rung rule and one fold on branch `dedupe-rungs` (owner: "finish the spell
+  duplicates cleanup ... the more accurate code should remain"), not yet seen on screen.
+  `shared/spellRungs.ts` (was the Utility pane's file; the pane and its HEADINGS had no user since
+  the Loadout tab went) holds `supersededKeys` and `forwardLadder` (built once per catalog). The
+  Spellbook's Newest only now reads it: castable by a class on screen at today's level cap (no
+  level box there), the same-line rule; the combat set's own `replaces` reading is gone (its rows
+  are already the Lines list's). The same-line rule skips a SET line (`UnlockSpell.lineSet`,
+  `spellLines.json ladder: false`): the Lines list now shows every Ring, Gate, Enchant metal and
+  summoned stone, not only the highest. Main's `dedupeByName` folds same-message pages the client
+  cannot choose between (11 names, 8 with the client), so the catalog is one row per name and
+  nothing downstream folds again. Suggested sets unchanged in the 10 combos measured.

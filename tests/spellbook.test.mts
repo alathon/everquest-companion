@@ -393,14 +393,21 @@ test('NO SPELL LINE DISAPPEARS - the invariant that makes the chip honest', () =
       r = up
     }
   }
+  const join = (x: string, y: string): void => {
+    const a = find(x)
+    const b = find(y)
+    if (a !== b) parent.set(a, b)
+  }
+  // A ladder's shared `line` name joins its rungs too: the chip's same-line rule reads it (Malosi's
+  // `replaces` names "Malisement", so only the line ties it to Malaise).
+  const ladderHead = new Map<string, string>()
   for (const s of REAL) {
     if (!visible.has(s.name)) continue
-    for (const r of s.replaces ?? []) {
-      if (!visible.has(r.name)) continue
-      const a = find(s.name)
-      const b = find(r.name)
-      if (a !== b) parent.set(a, b)
-    }
+    for (const r of s.replaces ?? []) if (visible.has(r.name)) join(s.name, r.name)
+    if (s.line === undefined || s.lineSet === true) continue
+    const head = ladderHead.get(s.line)
+    if (head === undefined) ladderHead.set(s.line, s.name)
+    else join(s.name, head)
   }
   const lines = new Map<string, string[]>()
   for (const n of visible) {
@@ -420,6 +427,22 @@ test('an empty class filter still folds the ladders, and a narrow one folds only
   assert.ok(wiz.every((r) => r.at.some((p) => p.cls === 'WIZ')), 'the class filter still holds')
   const everyone = spellbookRows(REAL, { newestOnly: true }, 0)
   assert.ok(everyone.length < REAL.length, 'an empty filter shows every class, so every rung counts')
+})
+
+test('the chip reads the one newest-rung rule: castable by a class on screen at the level box, and the same line', () => {
+  // 2026-11-30: the chip took every `replaces` edge of a row that survived the level box, and a row
+  // survives on the lowest level ANY class gains it at. A level-30 cleric lost Endure Cold behind
+  // Resist Cold (cleric 38); a level-50 shaman lost Alacrity behind Celerity (shaman 56); and a
+  // level-40 enchanter kept Illusion: Erudite, which `replaces` cannot order against Illusion:
+  // Halfling (both 12). A SET is not a ladder: Enchant Clay and the wizard's Gates stay.
+  const names = (classes: ClassAbbr[], maxLevel: number): Set<string> =>
+    new Set(spellbookRows(REAL, { classes, maxLevel, newestOnly: true }, 0).map((r) => r.name))
+  assert.ok(names(['CLR'], 30).has('Endure Cold'), 'the cleric casts Resist Cold only at 38')
+  assert.ok(!names(['CLR'], 40).has('Endure Cold'), 'and from 38 it goes')
+  assert.ok(names(['SHM'], 50).has('Alacrity'), 'the shaman casts Celerity only at 56')
+  assert.ok(!names(['ENC'], 40).has('Illusion: Erudite'), 'a higher rung of the same line supersedes')
+  assert.ok(names(['ENC'], 40).has('Enchant Clay'), 'Enchant Gold does not make Enchanted Clay')
+  assert.ok(names(['WIZ'], 50).has('Toxxulia Gate') && names(['WIZ'], 50).has('North Karana Gate'), 'each Gate is a destination')
 })
 
 // =================================================================================================

@@ -564,6 +564,16 @@ where one exists.
   the compare (`shared/spellSetRankHints.ts`; the compare's `kept` list is gone). Show ranks:
   localStorage `eq.spellSetOverlay.ranks` (`useSpellSetShowRanks.ts`, MUI-free, both windows).
   Undead box: `SuggestQuery.undead`, `spellLinesPicks.undead` (in memory).
+- Newest rung, one rule (2026-11-30, branch `dedupe-rungs`): `shared/spellRungs.ts`
+  `supersededKeys` (castable per class at the level, the same-line rule on ladders only:
+  `UnlockSpell.lineSet` marks a set line) for the Lines list, the suggested sets (through the Lines
+  rows) and the Spellbook's Newest only (classes on screen, empty = all; level = `levelCapNow()`,
+  the Spellbook has no level box). `forwardLadder` is the ladder read forward, cached per catalog
+  array. Do not add a second reading.
+- One row per name (2026-11-30): main's `dedupeByName` folds same-message pages the client cannot
+  choose between (`foldSpellsByName`, its one caller); a restored subject ("Someone's") does not
+  split them. `levelUnlocks.test.mts` fails on a two-spell pair under one name: rename one in the
+  corrections. Nothing downstream folds by name.
 - Spell sets e2e (2026-11-30, branch `spell-sets-e2e`): `npm run test:e2e -- spell-sets` (about 15 s)
   drives Lines, the suggested set (Undead, Show ranks), Saved spell sets, Back up, Edit sets, Send
   (file checked on disk: 1..n, CRLF, a long game name kept), Restore and the overlay's Rank button

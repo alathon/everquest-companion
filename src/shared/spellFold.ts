@@ -1,10 +1,14 @@
 // spellFold.ts — ONE SPELL, ONE ROW, however many wiki pages carry it.
 //
-// The wiki lists a few spells twice (Skin Like Diamond, Dustdevil, Shock of Frost, Shield of Thorns
-// (Spell)), and a surface that walks the catalog row by row then draws the same spell twice, under
-// one React key, and counts it twice. The Spellbook's search and its ranked fold already fold by
-// name (`bestSpellsSearch.ts`, `bestSpells.ts`); this is the same rule for the buff set and the
-// upgrade plan: the first record's fields win - it is the same spell - and the class pairs merge.
+// The wiki lists a few spells twice (Skin Like Diamond, Dustdevil, Shield of Thorns), and a surface
+// that walks the catalog row by row then draws the same spell twice, under one React key, and counts
+// it twice. The first record's fields win - it is the same spell - and the class pairs merge.
+//
+// ONE CALLER: main's `dedupeByName` (main/data/levelUnlocks.ts), on a group of same-named pages that
+// print the same messages and that the client file cannot choose between. The catalog the app hands
+// out is then one row per name, and nothing downstream folds again (2026-11-30: the Lines list, the
+// rank hints, the combat roles, the buff candidates, the upgrade plan and the Leveling tables each
+// did).
 //
 // Pure: no React, no Electron.
 

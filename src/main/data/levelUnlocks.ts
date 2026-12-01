@@ -50,6 +50,7 @@ import { parseSpellClasses } from '../../shared/spellLevels'
 // groups themselves are formed: the fold strips a rank numeral, and a group made under it holds a
 // whole line. See `dedupeByName` for what that cost.
 import { spellCanonKey } from '../../shared/spellKey'
+import { foldSpellsByName } from '../../shared/spellFold'
 import { isClassAbbr, type ClassAbbr } from '../../shared/classCombo'
 import type { LevelUnlockData, UnlockSkill, UnlockSpell } from '../../shared/levelUnlocks'
 import {
@@ -465,8 +466,10 @@ function writeBuffExtras(spell: UnlockSpell, s: SpellRow, recourse: SpellRow | u
 function writeLineage(spell: UnlockSpell, at: readonly { cls: ClassAbbr; level: number }[]): void {
   const replaces = replacesFor(spell.name, at)
   if (replaces) spell.replaces = replaces
-  const line = at.map((p) => lineContaining(spell.name, p.cls)?.line.name).find((n) => n !== undefined)
-  if (line !== undefined) spell.line = line
+  const line = at.map((p) => lineContaining(spell.name, p.cls)?.line).find((l) => l !== undefined)
+  if (line === undefined) return
+  spell.line = line.name
+  if (!line.ladder) spell.lineSet = true
 }
 
 /**
@@ -553,9 +556,11 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
 // 7-mana page is the stale one and the fold is a measurement rather than a preference.
 //
 // AND IT ONLY EVER DROPS A ROW IT CAN NAME A WINNER FOR. No client install, no client row, or a
-// client row that matches both rows or neither, and BOTH survive - which is the answer for all 23
-// of the genuine pairs, because two different spells cannot both match one client row's mana. The
-// cost of being wrong is then a duplicate row rather than a missing spell.
+// client row that matches both rows or neither, and both pages stay in the catalog: folded into one
+// row when their messages agree (one spell, the numbers unsettled), two rows when they differ (two
+// spells; `couldBeOneSpell`). Measured 2026-11-30 after the page preference and corrections: no
+// two-spell pair is left under one name, and 11 one-spell pairs (8 with the client) were left as
+// two rows, which every Spell sets engine then folded again on its own.
 
 /** How well one catalog row agrees with the client's row for the same name. Higher wins. */
 function clientAgreement(spell: UnlockSpell, row: SpellResistInfo | undefined): number {
@@ -599,11 +604,21 @@ function structurallyIdentical(a: NamedRow, b: NamedRow): boolean {
  *
  * A ROW THAT STATES NO MESSAGE AGREES WITH ANYTHING, which is law 1 doing its ordinary work: silence
  * is not a different sentence, and refusing to fold on an absence would strand the identical pairs.
+ *
+ * NOR IS A SUBJECT THE CORRECTIONS RESTORED ON ONE PAGE. A message correction writes the FIRST row
+ * of a name only (`spellCorrections.ts rowsFor`), so Dustdevil's two identical pages read
+ * "Someone's body is crushed by flying debris." and "'s body is crushed by flying debris." - one
+ * sentence, one with its cropped subject put back (`spellCorrectionsSubjectsList.ts`).
  */
 function couldBeOneSpell(a: NamedRow, b: NamedRow): boolean {
   const same = (x: string | undefined, y: string | undefined): boolean =>
-    x === undefined || y === undefined || x === y
+    x === undefined || y === undefined || subjectless(x) === subjectless(y)
   return same(a.you, b.you) && same(a.other, b.other)
+}
+
+/** A third-person message with a restored leading subject taken off again. */
+function subjectless(message: string): string {
+  return message.replace(/^(?:Someone|Target)(?='|\s)/, '').trim()
 }
 
 /**
@@ -622,8 +637,12 @@ export interface NamedRow {
 /**
  * ONE GROUP OF SAME-NAMED ROWS, reduced as far as the evidence allows. See the block above.
  *
- * Returns every row it cannot choose between, so a caller is never handed fewer spells than the
- * catalog states unless something measured said so.
+ * Rows that print the same messages are one spell and come back as ONE row: the client's pick when
+ * it names one, else the rows folded. Rows whose messages differ are two spells and both come back,
+ * so a caller is never handed fewer spells than the catalog states. THE CATALOG IS THEN ONE ROW PER
+ * NAME, the rule every name-keyed surface reads it by (the Lines list, the suggested sets, the
+ * Leveling tables); a real two-spell pair under one name needs a rename in the corrections (Shock of
+ * Frost's was), and `levelUnlocks.test.mts` fails until it has one.
  */
 function pickAmong(group: readonly NamedRow[], row: SpellResistInfo | undefined): NamedRow[] {
   const distinct: NamedRow[] = []
@@ -638,8 +657,14 @@ function pickAmong(group: readonly NamedRow[], row: SpellResistInfo | undefined)
   const scores = distinct.map((s) => clientAgreement(s.spell, row))
   const best = Math.max(...scores)
   // A tie at the top is not a verdict, and neither is a top score of zero - both mean the client
-  // did not separate them, and both rows stay.
-  if (best === 0 || scores.filter((v) => v === best).length !== 1) return distinct
+  // did not separate them. They are still ONE SPELL (the same three messages), so they fold into
+  // one row: the first page's fields, each class at the lower level either page states
+  // (`foldSpellsByName`). Until 2026-11-30 both rows stayed here and every Spell sets engine folded
+  // them again downstream; the Spellbook and the Leveling tab drew the spell twice (no client:
+  // 11 names, Skin Like Wood to Nature, Dustdevil, Shield of Thorns, Solon's Bewitching Bravura ...).
+  if (best === 0 || scores.filter((v) => v === best).length !== 1) {
+    return [{ ...distinct[0], spell: foldSpellsByName(distinct.map((d) => d.spell))[0] }]
+  }
   return [distinct[scores.indexOf(best)]]
 }
 

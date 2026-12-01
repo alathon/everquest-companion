@@ -579,19 +579,9 @@ export function catalogMana(spell: UnlockSpell): number | null {
   return typeof spell.mana === 'number' && spell.mana > 0 ? spell.mana : null
 }
 
-/** A duplicate wiki page for a spell already in the fold: it can only widen the row, never add one. */
-function mergeOwned(row: BestSpellRow, owned: { classes: ClassAbbr[]; gainedAt: number }): void {
-  const classes = new Set([...row.classes, ...owned.classes])
-  row.classes = [...classes].sort((a, b) => a.localeCompare(b))
-  row.gainedAt = Math.min(row.gainedAt, owned.gainedAt)
-}
-
 /**
- * Every owned spell that has ANY figure at this level, folded BY NAME.
- *
- * By name for `spellRows`'s reason, unchanged: the wiki genuinely carries a few spells twice, and a
- * duplicate page would put the same spell in the table two rows apart. The first record wins, and
- * a later record of the same name only widens the class list - it is the same spell.
+ * Every owned spell that has ANY figure at this level. The catalog has one row per spell (main's
+ * `dedupeByName` folds a page the wiki carries twice), so a row is a spell.
  */
 function ownedRows(
   data: LevelUnlockData,
@@ -603,7 +593,7 @@ function ownedRows(
   // The slider's rung, CLAMPED and not folded: rung I is tier 1. `effectiveSpellRank` applies the
   // evidence fold to the observed side alone.
   const simulate = clampSpellRank(view.simulate ?? 0)
-  const byName = new Map<string, BestSpellRow>()
+  const rows: BestSpellRow[] = []
   for (const spell of data.spells) {
     // THE AREA READING IS A DIFFERENT CORPUS, not a filter applied later: a spell that hits one
     // creature has no max-target figure at all, and giving it one would put every nuke in the game
@@ -611,16 +601,10 @@ function ownedRows(
     if (fold.area && !isAeTargetType(spell.targetType)) continue
     const owned = ownedBy(spell, want, level)
     if (!owned) continue
-    const key = spell.name.toLowerCase()
-    const seen = byName.get(key)
-    if (seen) {
-      mergeOwned(seen, owned)
-      continue
-    }
     const row = buildRow(spell, { level, simulate, fold }, owned)
-    if (row) byName.set(key, row)
+    if (row) rows.push(row)
   }
-  return [...byName.values()]
+  return rows
 }
 
 /** What the fold has already decided by the time one row is built. */

@@ -58,6 +58,12 @@ export interface UnlockSpell {
    */
   line?: string
   /**
+   * `line` is a SET, not a ladder (`spellLines.json` `ladder: false`): travel destinations, the
+   * Enchant metals, summoned items, the rogue poison tiers. Its members are different spells, so a
+   * higher one supersedes nothing (`spellRungs.supersededKeys`). `true` or absent.
+   */
+  lineSet?: true
+  /**
    * THE RESIST THE SPELL IS CHECKED AGAINST, off the client row (`SpellResistInfo.axis`). The wiki
    * catalog states none. Present only on a machine whose `spells_us.txt` was read and whose row names
    * one of the five axes. The suggested Combat set groups its DoTs by kind with it (fork #13,

@@ -146,7 +146,7 @@ function FilterRow({
       <Chip
         size="small"
         label="Newest rank only"
-        title="Show only the top rung of each SPELL LINE - the Line column names it, and hovering a row says what it replaces. It reads the shipped ladders rather than matching names, which is why Regeneration hides behind Regrowth. Scoped to the classes you are showing: a rung is only hidden when its replacement is on screen too."
+        title="Show only the top rung of each SPELL LINE - the Line column names it, and hovering a row says what it replaces. It reads the shipped ladders rather than matching names, which is why Regeneration hides behind Chloroplast. Scoped to the classes you are showing: a rung is only hidden when its replacement is on screen too and one of those classes can cast it at today's level cap. A set (the travel spells, the Enchant metals) is not a ladder: each member stays."
         data-testid="spellbook-newest-only"
         color={newest ? 'primary' : 'default'}
         variant={newest ? 'filled' : 'outlined'}

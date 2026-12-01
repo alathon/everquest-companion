@@ -183,6 +183,39 @@ test('the client tiebreak folds SAME-NAMED pages only - two ranks of one line ar
   assert.deepEqual(dedupeByName(pages, client).map((s) => s.mana), [75])
 })
 
+test('pages of one spell the client cannot choose between fold into ONE row; two spells under one name stay two', () => {
+  // Skin Like Diamond's two pages (2026-11-30): the same messages, Druid 36 / Ranger 54 against
+  // Druid 39 / Ranger 54, and no client row to pick a winner. One spell, so one row: the first
+  // page's fields, each class at the lower level. Every Spell sets engine folded it this way on its
+  // own until then, and the Spellbook drew it twice.
+  const page = (at: { cls: ClassAbbr; level: number }[], targetType: string): NamedRow => ({
+    spell: { name: 'Skin Like Diamond', at, mana: 200, targetType },
+    you: 'Your skin turns hard as diamond.'
+  })
+  const one = dedupeByName([page([{ cls: 'DRU', level: 36 }, { cls: 'RNG', level: 54 }], 'Single Friendly (or Self)'), page([{ cls: 'RNG', level: 54 }, { cls: 'DRU', level: 39 }], 'Single')], null)
+  assert.equal(one.length, 1)
+  assert.deepEqual(one[0].at, [{ cls: 'DRU', level: 36 }, { cls: 'RNG', level: 54 }])
+  assert.equal(one[0].targetType, 'Single Friendly (or Self)')
+  // Different messages are two spells (Greater Healing and the druid's Healing Water, 2026-09-10).
+  const two = dedupeByName(
+    [
+      { spell: { name: 'Greater Healing', at: [{ cls: 'CLR', level: 20 }], mana: 115 }, you: 'You feel much better.' },
+      { spell: { name: 'Greater Healing', at: [{ cls: 'DRU', level: 34 }], mana: 150 }, you: 'Healing water flows over you.' }
+    ],
+    null
+  )
+  assert.equal(two.length, 2)
+})
+
+test('the committed catalog is ONE ROW PER NAME, the rule every name-keyed surface reads it by', () => {
+  // A delta scrape that brings two different spells under one name fails here: give one of them its
+  // own name in the corrections (Shock of Frost's Legends page is Blast of Cold), because the Lines
+  // list, the suggested sets and the Leveling tables key on the name.
+  const seen = new Map<string, number>()
+  for (const s of buildLevelUnlocks().spells) seen.set(s.name.toLowerCase(), (seen.get(s.name.toLowerCase()) ?? 0) + 1)
+  assert.deepEqual([...seen].filter(([, n]) => n > 1), [])
+})
+
 test('a class OUTSIDE the loadout contributes nothing, however loudly the DB states it', () => {
   const u = unlocksAtLevel(DATA, CLR_PAL, 12)
   assert.equal(u.skills.some((r) => r.name === 'Whirlwind'), false)

@@ -27,7 +27,7 @@
 //
 // NOTHING NEW IS CLASSIFIED HERE. Only a spell the Lines tab lists is offered (the newest rung of
 // its line for the classes at the level, `spellLineRef.ts`). The role reads what the catalog already
-// states on that row: the classifier's category (`upgradeCategory`, the Utility pane's and the Lines
+// states on that row: the classifier's category (`upgradeCategory`, the Lines
 // tab's grouping) gates it, and the stat grants the buff solver reads (`spellStats.ts`) or the
 // shipped ladder's line name (`spellLines.json`) name the job:
 //
@@ -59,7 +59,6 @@ import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import type { LineRefPick } from './spellLineRef'
 import type { SpellStatGrant, SpellStatKey } from './spellStats'
-import { foldSpellsByName } from './spellFold'
 // The regen rule's minute is spellMetrics' (one copy); an unknown length lasts, as it does there.
 import { regenLasts, ticksOf } from './spellMetrics'
 
@@ -194,7 +193,7 @@ function gemOf(pick: LineRefPick, r: RoleHit): RoleGem {
 
 /** Every listed row that plays a role, by role. */
 function candidates(spells: readonly UnlockSpell[], rows: ReadonlyMap<string, LineRefPick>, tables: Tables, taken: ReadonlySet<string>): Map<CombatRole, Candidate[]> {
-  const byName = new Map(foldSpellsByName(spells).map((s) => [s.name, s] as const))
+  const byName = new Map(spells.map((s) => [s.name, s] as const))
   const cands = new Map<CombatRole, Candidate[]>()
   for (const [name, pick] of rows) {
     const s = byName.get(name)

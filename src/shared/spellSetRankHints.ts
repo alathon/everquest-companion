@@ -21,7 +21,7 @@ import type { UnlockSpell } from './levelUnlocks'
 import { columnValue, TAB_RANK_COLUMN, type BestSpellTab, type BestSpellsTable } from './bestSpells'
 import type { LoadoutCandidate } from './spellLoadout'
 import { spellLineReference, type LineRef, type LineRefPick } from './spellLineRef'
-import { foldSpellsByName } from './spellFold'
+import { forwardLadder, rungsAbove, type ForwardRung } from './spellRungs'
 import { normalizeObservedRanks, observedRankRow, type ObservedSpellRanksSnap } from './spellRanks'
 import { romanRank } from './spellLines'
 import { normalizeSpellRank } from './spellScale'
@@ -46,26 +46,20 @@ export function upgradeHintText(gem: string, hint: UpgradeHint): string {
 /** Names are matched case folded: the game's spell file and the wiki do not always agree on case. */
 export const fold = (name: string): string => name.toLowerCase()
 
-/** name -> the spells that replace it (any class): the ladder read forward, case folded. */
-export function forwardEdges(spells: readonly UnlockSpell[]): Map<string, string[]> {
-  const out = new Map<string, string[]>()
-  for (const s of spells) {
-    for (const r of s.replaces ?? []) out.set(fold(r.name), [...(out.get(fold(r.name)) ?? []), fold(s.name)])
-  }
-  return out
-}
-
-/** The nearest rung above `name` on its ladder that the Lines tab lists, or undefined. Folded keys. */
+/**
+ * The nearest rung above `name` on its ladder (`forwardLadder`, any class) that the Lines tab lists,
+ * or undefined. `rows` is keyed case folded.
+ */
 export function newerListed(
   name: string,
-  forward: ReadonlyMap<string, readonly string[]>,
+  ladder: ReadonlyMap<string, readonly ForwardRung[]>,
   rows: ReadonlyMap<string, LineRefPick>
 ): LineRefPick | undefined {
-  const seen = new Set([name])
-  let wave = [name]
+  const seen = new Set([fold(name)])
+  let wave = [fold(name)]
   while (wave.length > 0) {
     const next: string[] = []
-    for (const n of wave) next.push(...(forward.get(n) ?? []).filter((m) => !seen.has(m)))
+    for (const n of wave) next.push(...rungsAbove(ladder, n).map((r) => fold(r.spell.name)).filter((m) => !seen.has(m)))
     for (const m of next) seen.add(m)
     const hit = next.map((m) => rows.get(m)).find((p) => p !== undefined)
     if (hit !== undefined) return hit
@@ -97,9 +91,9 @@ export function pickContext(
   const rows = listed(spellLineReference(spells, classes, level, { cap: opts.cap }))
   const raw = opts.ranks ?? null
   if (raw === null || Object.keys(raw).length === 0) return { rows, ranks: null, up: () => undefined }
-  const forward = forwardEdges(foldSpellsByName(spells).filter((s) => s.outOfEra !== true))
+  const ladder = forwardLadder(spells)
   const folded = new Map([...rows].map(([n, p]) => [fold(n), p] as const))
-  return { rows, ranks: normalizeObservedRanks(raw), up: (name) => newerListed(fold(name), forward, folded) }
+  return { rows, ranks: normalizeObservedRanks(raw), up: (name) => newerListed(name, ladder, folded) }
 }
 
 /** The rank the log saw a spell's line at, folded: an observed I is base (0). */

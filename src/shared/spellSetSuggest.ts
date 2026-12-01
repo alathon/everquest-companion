@@ -72,7 +72,7 @@ import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
 import { loadoutTag } from './spellSetLoadoutClasses'
-import { foldSpellsByName } from './spellFold'
+import { forwardLadder } from './spellRungs'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
 import type { ObservedSpellRanksSnap } from './spellRanks'
@@ -82,7 +82,6 @@ import {
   buffBeats,
   castBeats,
   fold,
-  forwardEdges,
   hintsByNewer,
   newerListed,
   pickContext,
@@ -321,7 +320,7 @@ function pickCasts(
   // Every row the ranking has, so `more` can say how many did not fit.
   const set = combatSet(onlyListed(tabs, ctx, only), Number.MAX_SAFE_INTEGER, ctx.which)
   // A DoT's kind (poison, disease, curse ...): round 1 holds the best of each (spellCombatRoles.ts).
-  const byName = new Map(foldSpellsByName(spells).map((s) => [s.name, s] as const))
+  const byName = new Map(spells.map((s) => [s.name, s] as const))
   const kinds = set.picks.map((p) => (p.tab === 'dot' ? dotKind(byName.get(p.name)) : undefined))
   const gems = set.picks.map((p, i) => ({
     name: p.name,
@@ -468,7 +467,7 @@ export function compareSavedSet(
   const { classes, level, cap } = at
   const ctx = pickContext(spells, classes, level, { cap, ranks: at.ranks })
   const rows = new Map([...ctx.rows].map(([name, p]) => [fold(name), p] as const))
-  const forward = forwardEdges(foldSpellsByName(spells).filter((s) => s.outOfEra !== true))
+  const ladder = forwardLadder(spells)
   const beats = rankedBeats(spells, classes, level, ctx)
   const older: OlderGem[] = []
   let current = 0
@@ -477,7 +476,7 @@ export function compareSavedSet(
       current++
       continue
     }
-    const newer = newerListed(fold(have), forward, rows)
+    const newer = newerListed(have, ladder, rows)
     if (newer === undefined) continue
     const upgrade = beats.get(fold(have))
     older.push({

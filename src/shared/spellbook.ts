@@ -42,11 +42,13 @@
 // spells (shared/spellLevels.ts measured them), and a browser for spells nobody can cast is not
 // what was asked for.
 
-import type { ClassAbbr } from './classCombo'
+import { CLASS_ABBRS, type ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 // The Leveling tab's own reader, so a magnitude at a tier here is the number that tab prints for
 // the same spell at the same rank - see `tierMagnitudes`.
 import { spellMetricsForLevel } from './bestSpells'
+import { supersededKeys } from './spellRungs'
+import { levelCapNow } from './eraScope'
 import { SPELL_MAX_RANK, clampSpellRank } from './spellScale'
 import { compareStatKeys, type SpellStatGrant } from './spellStats'
 import {
@@ -187,10 +189,11 @@ export interface SpellbookQuery {
    * Fire` into `Resist Cold` on the shared word and would miss every line whose rungs are named
    * differently (Regeneration -> Chloroplast -> Quiescence), which is most of them.
    *
-   * IT IS SCOPED TO THE CLASSES ON SCREEN, which is the half that makes it honest. A spell is only
-   * hidden when the newer rung belongs to a class the current filter is SHOWING: a Shaman's
-   * Regeneration being superseded is no reason to hide it from a reader browsing Druid spells, and
-   * hiding a rung whose replacement the reader cannot see would make the list lie about what exists.
+   * IT IS SCOPED TO THE CLASSES ON SCREEN AND THE LEVEL BOX, which is the half that makes it
+   * honest. A spell is only hidden when a class the current filter is SHOWING casts the newer rung
+   * at or under the level asked: a Shaman's Regeneration being superseded is no reason to hide it
+   * from a reader browsing Druid spells, and hiding a rung behind one the reader cannot cast yet
+   * would make the list lie about what to use (`supersededNames`).
    */
   newestOnly?: boolean
   sort?: SpellbookSort
@@ -372,46 +375,47 @@ function uniqueKeys(rows: readonly SpellbookRow[]): SpellbookRow[] {
 }
 
 /**
- * Every spell a SURVIVING later rung of its own line replaces, for the classes on screen.
+ * Every spell a SURVIVING later rung of its own line supersedes, for the classes on screen: the
+ * app's one newest-rung rule (`spellRungs.supersededKeys`), so this chip, the Lines list and the
+ * suggested sets agree on what "newest" means.
  *
- * THE REPLACEMENT HAS TO BE ON SCREEN TOO, and that is the whole subtlety. The first cut of this
- * hid anything the corpus said was superseded by anything, and it deleted whole lines: a MNK/SHM/WAR
- * reader lost Regeneration AND Chloroplast, because something replaces Chloroplast too - a rung his
- * trio cannot cast. 208 rows became 78 and the lines he asked to see the newest of vanished
- * entirely, which is the opposite of what the chip promises.
+ * THE REPLACEMENT HAS TO BE ON SCREEN TOO. The first cut of this hid anything the corpus said was
+ * superseded by anything, and it deleted whole lines: a MNK/SHM/WAR reader lost Regeneration AND
+ * Chloroplast, because something replaces Chloroplast too - a rung his trio cannot cast. So the
+ * rule reads the rows that already SURVIVED every other filter, and the highest VISIBLE rung of
+ * every line always stays.
  *
- * So the set is built from the rows that already SURVIVED every other filter. A rung is hidden only
- * when the thing that supersedes it is right there in the same list, which makes "show me the
- * newest" true by construction: the highest VISIBLE rung of every line always stays.
+ * AND A CLASS ON SCREEN HAS TO BE ABLE TO CAST IT AT THE LEVEL ASKED (2026-11-30). The old reading
+ * here took every `replaces` edge of a surviving row, and a row survives the level box on the
+ * lowest level ANY class gains it at: a level-30 cleric lost Endure Cold behind Resist Cold, which
+ * a druid has by 30 and a cleric only at 38, and a level-50 shaman lost Alacrity behind Celerity
+ * (shaman 56). `supersededKeys` asks per class, and adds the same-line rule on a ladder (Illusion:
+ * Erudite at 12 is not a level-40 enchanter's newest illusion). An empty class filter is every
+ * class. Classes merge as on the Lines list: a rung any class on screen has outgrown is hidden.
  *
- * Built once per fold rather than asked per row - it is a property of the whole result, and a
- * per-row answer would be a scan inside a scan. See `SpellbookQuery.newestOnly` for why it reads
- * `replaces` rather than matching names.
+ * WITHOUT A LEVEL, THE SERVER'S CAP TODAY (`levelCapNow`: 50, 55 from Kunark), not no limit. A rung
+ * above the cap cannot be cast yet, which is the era rule below in other words: with no limit the
+ * same-line rule hid Dazzle (47) behind Rapture (59) and Swift Like The Wind behind Aanya's
+ * Quickening (53) on a level-50 server. A rung above the cap is still drawn; it hides nothing.
+ *
+ * A SPELL THAT IS NOT IN THE GAME YET SUPERSEDES NOTHING (Malkil, 2026-09-10: *"The spells not
+ * available yet is definitely messing with Newest Version, though."*), WHATEVER THE ERA TOGGLE
+ * SAYS: the toggle decides what is DRAWN, and this decides what may HIDE something. `outOfEra` is
+ * `true` or absent and never false, so silence keeps a rung eligible (law 1).
+ *
+ * Built once per fold rather than asked per row - it is a property of the whole result.
  */
 function supersededNames(
   survivors: readonly UnlockSpell[],
-  classes: readonly ClassAbbr[] | undefined
+  classes: readonly ClassAbbr[] | undefined,
+  maxLevel: number | undefined
 ): Set<string> {
-  const shown = classes !== undefined && classes.length > 0 ? new Set(classes) : null
+  const shown = classes !== undefined && classes.length > 0 ? classes : CLASS_ABBRS
+  const level = maxLevel ?? levelCapNow()
+  const keys = supersededKeys(survivors.filter((s) => s.outOfEra !== true), shown, level)
   const out = new Set<string>()
   for (const s of survivors) {
-    // A SPELL THAT IS NOT IN THE GAME YET SUPERSEDES NOTHING (Malkil, 2026-09-10: *"The spells not
-    // available yet is definitely messing with Newest Version, though."* He is right, and this is
-    // the bug his two reports meet in: the fold hid a rung because a LATER rung existed, without
-    // asking whether that later rung is obtainable. On a server that has not opened the era it
-    // belongs to, it is not - so the reader lost the spell he can cast in favour of one that does
-    // not exist, which is the worst possible answer for a chip whose whole promise is "show me the
-    // one to use".
-    //
-    // It holds WHATEVER THE ERA TOGGLE SAYS, and that is deliberate: the toggle decides what is
-    // DRAWN, and this decides what may HIDE something. A reader browsing the future still sees it;
-    // it just no longer deletes his present. `outOfEra` is `true` or absent and never false, so
-    // silence keeps a rung eligible - law 1, and the same reading `admits` takes.
-    if (s.outOfEra === true) continue
-    for (const r of s.replaces ?? []) {
-      // An empty class filter shows every class, so every replacement counts.
-      if (shown === null || shown.has(r.cls)) out.add(r.name)
-    }
+    if (shown.some((c) => keys.has(`${s.name}|${c}`))) out.add(s.name)
   }
   return out
 }
@@ -532,7 +536,7 @@ export function spellbookRowsOf(corpus: readonly SpellAtTier[], q: SpellbookQuer
   // a SURVIVOR replaces. See `supersededNames` for why the replacement has to survive too.
   const admitted = corpus.filter((e) => admits(e.spell, q, text))
   const superseded =
-    q.newestOnly === true ? supersededNames(admitted.map((e) => e.spell), q.classes) : null
+    q.newestOnly === true ? supersededNames(admitted.map((e) => e.spell), q.classes, q.maxLevel) : null
   const kept: SpellbookRow[] = []
   for (const { spell, row } of admitted) {
     if (superseded?.has(spell.name) === true) continue

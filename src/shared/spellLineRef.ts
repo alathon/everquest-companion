@@ -5,10 +5,9 @@
 // most recent spells you can memorize". Requirements: docs/community/requirements/spell-sets.md.
 // Plan: docs/community/plans/2026-11-29-spell-sets.md.
 //
-// NOTHING NEW IS DECIDED HERE. The Loadout tab's Utility pane (`spellUtilitySet.ts`) already finds
-// "the top castable rung of every line" off the shipped ladders (`UnlockSpell.replaces` and
-// `UnlockSpell.line`, from `spellLines.json`), and this file asks it the same question over EVERY
-// category instead of the four the cast sets leave over. Its rule, reused through its exports:
+// NOTHING NEW IS DECIDED HERE. "The top castable rung of every line" off the shipped ladders
+// (`UnlockSpell.replaces` and `UnlockSpell.line`, from `spellLines.json`) is the app's one rule,
+// `spellRungs.ts` (the Spellbook's Newest only reads it too), asked here over every category:
 //
 //   CASTABLE  - a class you play gains it at or under the level asked, and it is in era.
 //   TOP RUNG  - no castable rung of the same line replaces it.
@@ -21,16 +20,15 @@
 //   * EACH ROW SAYS WHAT COMES NEXT: the nearest castable-later rung that replaces it, with the
 //     level, so a character climbing back up after a reincarnation sees the next stop.
 //
-// A successor that is out of era supersedes nothing (the Spellbook's own rule, `spellbook.ts`
-// supersededNames): out-of-era rows are dropped before the ladder is read.
+// A successor that is out of era supersedes nothing: out-of-era rows are dropped before the ladder
+// is read. The catalog has one row per spell (main's `dedupeByName`), so nothing is folded here.
 //
 // Pure: no React, no Electron. Tests: tests/spellLineRef.test.mts.
 
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import type { UpgradeCategory } from './spellUpgrade'
-import { foldSpellsByName } from './spellFold'
-import { castableVia, supersededKeys } from './spellUtilitySet'
+import { castableVia, forwardLadder, rungsAbove, supersededKeys, type ForwardRung } from './spellRungs'
 
 /** The job a heading names. Several classifier categories share one (nuke + dot are Damage). */
 export type LineRole = 'buff' | 'heal' | 'damage' | 'debuff' | 'cc' | 'pet' | 'other' | 'utility'
@@ -115,35 +113,20 @@ function outgrown(s: UnlockSpell, classes: readonly ClassAbbr[], superseded: Rea
   return classes.some((c) => superseded.has(`${s.name}|${c}`))
 }
 
-/**
- * name -> the spells that replace it, per class: the ladder read forward. Built once per call; the
- * catalog states each edge on the LATER rung (`replaces`), and a row's `next` is the earlier side.
- */
-function successors(spells: readonly UnlockSpell[]): Map<string, { spell: UnlockSpell; cls: ClassAbbr }[]> {
-  const out = new Map<string, { spell: UnlockSpell; cls: ClassAbbr }[]>()
-  for (const s of spells) {
-    for (const r of s.replaces ?? []) {
-      const list = out.get(r.name) ?? []
-      list.push({ spell: s, cls: r.cls })
-      out.set(r.name, list)
-    }
-  }
-  return out
-}
-
 /** What one call reads every row against: built once, passed whole. */
 interface RefContext {
   classes: readonly ClassAbbr[]
   level: number
   cap: number
   superseded: ReadonlySet<string>
-  forward: ReadonlyMap<string, { spell: UnlockSpell; cls: ClassAbbr }[]>
+  /** `forwardLadder`: the catalog states each edge on the LATER rung, a row's `next` is the earlier side. */
+  forward: ReadonlyMap<string, readonly ForwardRung[]>
 }
 
 /** The nearest rung above `level` that replaces this one for a class you play, at or under `cap`. */
 function nextRung(name: string, ctx: RefContext): LineRefNext | undefined {
   let best: LineRefNext | undefined
-  for (const { spell, cls } of ctx.forward.get(name) ?? []) {
+  for (const { spell, cls } of rungsAbove(ctx.forward, name)) {
     if (!ctx.classes.includes(cls)) continue
     for (const p of spell.at) {
       if (p.cls !== cls || p.level <= ctx.level || p.level > ctx.cap) continue
@@ -185,13 +168,13 @@ export function spellLineReference(
   query: LineRefQuery = {}
 ): LineRef {
   if (classes.length === 0) return { groups: [], count: 0, casters: 0 }
-  const inEra = foldSpellsByName(spells).filter((s) => s.outOfEra !== true)
+  const inEra = spells.filter((s) => s.outOfEra !== true)
   const ctx: RefContext = {
     classes,
     level,
     cap: query.cap ?? Number.POSITIVE_INFINITY,
     superseded: supersededKeys(inEra, classes, level),
-    forward: successors(inEra)
+    forward: forwardLadder(spells)
   }
   const picks: LineRefPick[] = []
   for (const s of inEra) {

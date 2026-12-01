@@ -59,18 +59,6 @@ test('only BUFFS are candidates, and only ones the trio can cast', () => {
   assert.deepEqual(out.map((c) => c.name), ['Mine'])
 })
 
-test('a spell the catalog lists twice is one candidate, castable wherever either row says', () => {
-  // Skin Like Diamond's two rows: Druid 36 and Ranger 54, then Ranger 54 and Druid 39.
-  const first = { ...buff('Skin Like Diamond', ['Increase AC by 30']), at: [{ cls: 'DRU', level: 36 }, { cls: 'RNG', level: 54 }] }
-  const again = { ...buff('Skin Like Diamond', ['Increase AC by 30']), at: [{ cls: 'RNG', level: 54 }, { cls: 'DRU', level: 39 }] }
-  const out = loadoutCandidates([first, again] as UnlockSpell[], ['DRU', 'RNG'], DEFAULT_STAT_WEIGHTS)
-  assert.deepEqual(out.map((c) => c.name), ['Skin Like Diamond'])
-  assert.deepEqual(out[0].at, [{ cls: 'DRU', level: 36 }, { cls: 'RNG', level: 54 }])
-  // Where the level filter empties the first copy, the second still stands for the spell.
-  const at37 = loadoutCandidates([again, first] as UnlockSpell[], ['RNG', 'DRU'], DEFAULT_STAT_WEIGHTS, { level: 37 })
-  assert.deepEqual(at37.map((c) => [c.name, c.at]), [['Skin Like Diamond', [{ cls: 'DRU', level: 36 }]]])
-})
-
 test('a buff worth nothing under the weights in force is not a recommendation', () => {
   // Still a real spell, still in the Spellbook. This tab is about a SET worth keeping up.
   const corpus = [buff('Cosmetic', ['Increase Player Size by 20'])]
@@ -284,52 +272,37 @@ test('a per-tick line is a grant: HP regen from the hitpoint lines, mana regen f
 })
 
 // =================================================================================================
-// THE COMBAT SET (goal 5), and ONE GEM PER LINE (owner report 2026-09-12: "you also seem to be
-// recommending multiple levels of spells in the same damage line")
+// THE COMBAT SET (goal 5). One gem per line is the caller's (spellSetSuggest.ts hands only rows the
+// Lines list shows, src/shared/spellRungs.ts): tests/spellSetSuggest.test.mts pins it.
 // =================================================================================================
 
-/** A ranked row as `bestSpellsAt` hands it over, with the ladder's answer riding along. */
-function ranked(name: string, dps: number, replaces: string[] = [], classes: string[] = ['ENC']): CombatSource {
+/** A ranked row as `bestSpellsAt` hands it over. */
+function ranked(name: string, dps: number, classes: string[] = ['ENC']): CombatSource {
   return {
     name,
     rank: 1,
     metrics: { damage: dps * 10, dps } as CombatSource['metrics'],
     mana: 50,
     gainedAt: 20,
-    classes: classes as CombatSource['classes'],
-    ...(replaces.length === 0 ? {} : { replaces: replaces.map((n) => ({ name: n, cls: 'ENC' as const })) })
+    classes: classes as CombatSource['classes']
   }
 }
 
 const NO_TABLE = { shown: [] as CombatSource[] }
 
-test('the combat set spends breadth first, and never two rungs of one line', () => {
-  // The enchanter's Chaos line ranked by figure: three rungs in a row at the top of the DD table.
+test('the combat set spends breadth first, and a spell in two tables is spent once', () => {
   const tables = {
-    dd: { shown: [ranked('Chaos Flux', 30, ['Sanity Warp']), ranked('Sanity Warp', 20, ['Chaotic Feedback']), ranked('Chaotic Feedback', 10), ranked('Shock of Blades', 8)] },
-    dot: { shown: [ranked('Suffocate', 12, ['Choke']), ranked('Choke', 6)] },
-    aoe: NO_TABLE,
+    dd: { shown: [ranked('Chaos Flux', 30), ranked('Shock of Blades', 8), ranked('Rain of Blades', 7)] },
+    dot: { shown: [ranked('Suffocate', 12), ranked('Choke', 6)] },
+    aoe: { shown: [ranked('Rain of Blades', 7)] },
     heal: NO_TABLE,
     hot: NO_TABLE
   }
   const set = combatSet(tables, 8, ['dd', 'dot', 'aoe'])
-  // One per line: the two lower Chaos rungs and Choke are spent nowhere; the unrelated nuke is.
-  assert.deepEqual(set.picks.map((p) => p.name), ['Chaos Flux', 'Suffocate', 'Shock of Blades'])
-  assert.deepEqual(set.tabsUsed, ['dd', 'dot'])
-})
-
-test('a successor the table does not show supersedes nothing, and a class outside the row`s owners does not either', () => {
-  // The rung that replaces Sanity Warp is not in the table (not reached, or out of era): it stays.
-  const tables = {
-    dd: { shown: [ranked('Sanity Warp', 20, ['Chaotic Feedback']), ranked('Chaotic Feedback', 10)] },
-    // A shaman row whose ladder replaces Choke for the SHAMAN: an enchanter's Choke is untouched.
-    dot: { shown: [ranked('Choke', 6), { ...ranked('Venom', 9, [], ['SHM']), replaces: [{ name: 'Choke', cls: 'SHM' as const }] }] },
-    aoe: NO_TABLE,
-    heal: NO_TABLE,
-    hot: NO_TABLE
-  }
-  const set = combatSet(tables, 8, ['dd', 'dot'])
-  assert.deepEqual(set.picks.map((p) => p.name).sort(), ['Choke', 'Sanity Warp', 'Venom'])
+  // Round 1: the best of each table; round 2: the seconds; the rain the AOE table spent is skipped.
+  assert.deepEqual(set.picks.map((p) => p.name), ['Chaos Flux', 'Suffocate', 'Rain of Blades', 'Shock of Blades', 'Choke'])
+  assert.deepEqual(set.tabsUsed, ['dd', 'dot', 'aoe'])
+  assert.equal(combatSet(tables, 2, ['dd', 'dot']).picks.length, 2, 'the gem budget holds')
 })
 
 test('a loser that contests several kept spells is said to lose to the one it shares the most with', () => {
