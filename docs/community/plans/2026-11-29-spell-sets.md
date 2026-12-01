@@ -379,3 +379,22 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   re-folded on read, and the client spell file's columns have one table
   (`src/shared/spellsUsColumns.json`). Rules in `agent/BRANCH_NOTES.md`, Spells. Merged, shipped
   in 0.1.61.
+- 2026-12-01: the class combo labels REMOVED on branch `spell-sets-owner-1201` (owner: "i didn't
+  realize the classes were not in the files... go back to showing loadout 1 2 3 4"). Decision: a
+  character file is "loadout N" everywhere (file picker, Compare a saved set and its header, the
+  editor's copy-from list). Reason: the game writes no class into a loadout file, so the combo was
+  inferred from the character's own `/who` rows and file write times, and on the owner's install it
+  named Drywrought's file WAR/MNK/NEC, not what he plays on it. `shared/spellSetLoadoutClasses.ts`,
+  `main/selfWhoLog.ts`, `SpellSetFile.classes` and their tests are gone; nothing else used them.
+  Do not infer a loadout's classes again without a source the game writes.
+- 2026-12-01: the tab keeps its picks on branch `spell-sets-owner-1201` (owner: "when i swtch tabs
+  i'm losing my selections on the Suggested set"): `spellSetsViewPicks.ts` holds the open pane, the
+  kind, Simulate upgrade, the compared set, Left out open, Only spells in a line and the Saved pane's
+  file in localStorage, so a pane or tab switch and a restart keep them. Not yet seen on screen.
+- 2026-12-01: "Newest version of each spell line" moved to its own third pane, "Spell lines", on
+  branch `spell-sets-owner-1201` (owner: "way too much information on 1 tab ... side/by/side or a
+  different tab?"; a pane, since side by side would crush both). Classes and level drawn on the
+  Suggested set and Spell lines panes (one value each, shared); not above the pane tabs, since
+  Saved spell sets reads no level. Suggested set explainers cut to one line each. Not yet seen on
+  screen. The Saved spell sets pane's look and the editor workflow wait on the owner's pick of the
+  clickable mockups (2026-12-01).

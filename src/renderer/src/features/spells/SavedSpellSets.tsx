@@ -13,12 +13,12 @@ import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
 import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { copyNameLabel, diffSets, type SpellSetBackupView } from '@shared/spellSetBackups'
-import { loadoutTag } from '@shared/spellSetLoadoutClasses'
 import { similarSets, spellSetRows, type SavedSpellSet, type SpellSetFile, type SpellSetFiles, type SpellSetRow } from '@shared/spellSetsFile'
 import { useModule } from '../../lib/useModule'
 import { useLoadoutClasses } from './LoadoutClasses'
 import SpellSetBackups from './SpellSetBackups'
 import SpellSetEditor from './SpellSetEditor'
+import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 
 /** The likeness pairs as one line each, closest first. */
 function Likeness({ pairs }: { pairs: ReturnType<typeof similarSets> }): JSX.Element | null {
@@ -170,7 +170,10 @@ function useSetFiles(): { reply: SpellSetFiles | null; reload: () => void } {
 
 export default function SavedSpellSets(): JSX.Element {
   const { reply, reload } = useSetFiles()
-  const [picked, setPicked] = useState<string | null>(null)
+  // The file picked outlives the pane and the tab (spellSetsViewPicks.ts); one no longer in the
+  // folder falls back to the player's own.
+  const picked = useSpellSetsView().file
+  const setPicked = (next: string): void => setSpellSetsView({ file: next })
   const [editing, setEditing] = useState(false)
   const [said, setSaid] = useState<string | null>(null)
   const classes = useLoadoutClasses().combo.resolved
@@ -232,7 +235,7 @@ export default function SavedSpellSets(): JSX.Element {
         >
           {files.map((f) => (
             <MenuItem key={f.file} value={f.file}>
-              {`${f.character} (${f.server}), ${loadoutTag(f)}: ${String(f.sets.length)} sets`}
+              {`${f.character} (${f.server}), loadout ${String(f.loadout)}: ${String(f.sets.length)} sets`}
             </MenuItem>
           ))}
         </TextField>

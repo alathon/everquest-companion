@@ -55,8 +55,7 @@ break.
 - Consider colors, the pet window, rain, the combat stance, right-click to open, buff-window click
   through, experience percent rounding: none of these reach the log the app reads.
 - Loadout swaps: chat goes back into its windows; the log is unchanged. The saved-set labels
-  (class combo from the character's own /who row, `src/shared/spellSetLoadoutClasses.ts`) do not
-  depend on it.
+  ("loadout N" again since 2026-12-01; the class combo inference is removed) do not depend on it.
 
 ## Phase 2: wiki data into the app
 

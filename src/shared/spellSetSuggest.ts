@@ -71,7 +71,6 @@ import { DEFAULT_STAT_WEIGHTS, loadoutCandidates } from './spellLoadout'
 import { partyCandidates, type PartyMember } from './spellParty'
 import { suggestBuffSide, type BuffSideResult, type SuggestedBuffSide } from './spellSetBuffSide'
 import { SPELL_SET_GEMS, spellSetRows, type SpellSetFiles } from './spellSetsFile'
-import { loadoutTag } from './spellSetLoadoutClasses'
 import { forwardLadder } from './spellRungs'
 import type { StackSpellView } from './spellStack'
 import type { SeenConflicts } from './buffConflictsSeen'
@@ -631,7 +630,7 @@ export function savedSetChoices(reply: SpellSetFiles | null, me?: string): Saved
   return files.flatMap((f) =>
     spellSetRows(f, reply.names).map((r) => ({
       key: `${f.file}|${String(r.slot)}`,
-      label: many ? `${f.character} (${loadoutTag(f)}): ${r.name}` : r.name,
+      label: many ? `${f.character} (loadout ${String(f.loadout)}): ${r.name}` : r.name,
       spells: r.spells
     }))
   )
