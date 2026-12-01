@@ -34,6 +34,7 @@ import {
   priorResist,
 } from './resistFormula'
 import { type DamageRef, damageKind, splitDamage } from './resistDamage'
+import { calcMagnitude } from './spellCalc'
 import { spellCanonKey } from './spellKey'
 import type { ResistAxis, ResistRow, SpellResistInfo, SpellResistTable } from './resistTypes'
 import { type GridFit, gridFit } from './resistFit'
@@ -165,16 +166,13 @@ export function fitTerms(terms: Term[], prior: (R: number) => number): GridFit {
   return gridFit((R) => totalLogL(terms, R) + prior(R), (R) => expectedResists(terms, R), obsResists(terms))
 }
 
-/** The debuff amount one slot delivers on this axis at this caster level. */
+/**
+ * The debuff amount one slot delivers on this axis at this caster level: `shared/spellCalc.ts`, the
+ * one reader of the client's level formulas (it used to know only 101 and 102 here, unfloored). An
+ * unknown caster level reads at 60, as it always has (`debuffAmount` says why).
+ */
 function slotAmount(slot: { base: number; calc: number; max: number }, level: number | null): number {
-  const base = Math.abs(slot.base)
-  const max = Math.abs(slot.max)
-  const lvl = level ?? 60
-  let v = base
-  if (slot.calc === 101) v = base + lvl / 2
-  else if (slot.calc === 102) v = base + lvl
-  if (max > 0 && v > max) v = max
-  return v
+  return calcMagnitude(slot.base, slot.calc, slot.max, level ?? 60).amount
 }
 
 /**

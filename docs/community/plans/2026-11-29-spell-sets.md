@@ -335,3 +335,14 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   in `features/spells/`. What moved for players: Fill marks "not seen" from your saved sets too;
   Fill and the overlay solve Buffs with the tab's group (`spellSetParty.ts`, one value per window);
   a typed level left above a lowered cap reads as the cap on the tab and Fill, as on the overlay.
+- 2026-11-30: duplicate spell arithmetic made one on branch `dedupe-calc` (owner: "the more
+  accurate code should remain"). Client `calc` codes: one table, `shared/spellCalc.ts`, read by
+  figures, stacking and the resist estimator; each code checked against the catalog's two-point
+  ramps on the owner's install (1..99 x level, 109 L/4, 110 L/5, 119 L/8, 121 L/3, 139 (L-30)/2
+  above 30, 111..114 EQEmu offsets, 107/108 unknown; flat codes ignore `max`). Wiki ramps: one
+  reader, `spellPoolLine.ts rampAt` (any number of points, `@L`, step truncated). The regen minute:
+  one constant, `spellMetrics.ts REGEN_MIN_TICKS`; an unknown length counts as lasting on both paths.
+  Moved: 23 stacking pairs (Tashani over Crission's Pixie Strike, Cassindra's Chorus of Clarity over
+  Chant of Clarity), Chloroplast and Pack Chloroplast figures above 50, three wiki-ramp figures by
+  under a point a tick, Skin Like Wood's HP and AC grants now read, and the resist estimate's
+  debuff amounts on 22 spells now grow with level (Ro's Fiery Sundering 30 -> 40 at 50).

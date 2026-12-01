@@ -22,7 +22,7 @@
 //
 //   THE FIGURES ARE READ AT THE VIEWED LEVEL, INCLUDING FOR A SPELL YOU HAVE NOT REACHED. The
 //   reader is window-shopping: "what would this be worth to me, now". A ramp read below its own
-//   first breakpoint is CLAMPED, never extrapolated (`spellMetrics.ts rampAt` — the wiki's ramp is
+//   first breakpoint is CLAMPED, never extrapolated (`spellPoolLine.ts rampAt` — the wiki's ramp is
 //   a statement about a band), so an out-of-reach spell reads at the lowest figure its page states
 //   and never at a number nobody claimed. The row's own chip carries the level it is really gained
 //   at, which is what tells the reader the figure is a preview.

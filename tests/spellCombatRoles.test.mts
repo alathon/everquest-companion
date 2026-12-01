@@ -182,6 +182,17 @@ test('no role for a blind, a short heal over time, a pet buff or a damage spell 
   assert.deepEqual(combatRoles(spells, rows, { heal: [], hot: [] }, new Set(['Bug Slow'])), { first: [], later: [] })
 })
 
+test("the regen rule's minute is spellMetrics' one copy: a minute or more, or no known length, is a regen", () => {
+  // A HoT row is filed only with a duration or `Permanent`, so no known length is the permanent
+  // case: a rate with no end, which spellMetrics' rider rule already counted as lasting.
+  const spells = [spell('Minute HoT', { durationMs: 60_000 }), spell('Permanent HoT', {}), spell('Short HoT', { durationMs: 54_000 })]
+  for (const s of spells) {
+    const rows = new Map([row(s.name, 'hot')])
+    const r = combatRoles([s], rows, { heal: [], hot: [] }, new Set())
+    assert.deepEqual(r.first.map((g) => g.why), s.name === 'Short HoT' ? [] : ['Regen'], s.name)
+  }
+})
+
 test("a DoT's kind: its counter, else the client's resist, else its line's word, else none", () => {
   // Odium: a curse counter, checked against magic. The counter is the kind.
   assert.equal(dotKind({ grants: [grant('CURSE_COUNTER', 8)], resist: 'magic', line: 'Curse line' }), 'curse')

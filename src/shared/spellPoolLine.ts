@@ -62,6 +62,11 @@ const HP_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?hit\s?points?(?:\s+v
  */
 const MANA_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?mana\b/i
 
+/** `@L44` is the same statement as `(L44)` (`Skin Like Wood`: `by 11 @L1 to 20 @L10`). */
+export function atLevelShorthand(s: string): string {
+  return s.replace(/@\s*l(\d+)/gi, '(L$1)')
+}
+
 /**
  * `@L44` is the same statement as `(L44)`, and a `per tick` sitting BETWEEN a value and its
  * breakpoint is a rate marker rather than part of the ramp.
@@ -72,11 +77,11 @@ const MANA_HEAD_RE = /^(increase|decrease)s?\s+(?:current\s+)?mana\b/i
  * the untouched tail, so removing the words here costs nothing.
  */
 function normalizeBreakpoints(s: string): string {
-  return s.replace(/@\s*l(\d+)/gi, '(L$1)').replace(/\s*\bper\s+tick\b/gi, '')
+  return atLevelShorthand(s).replace(/\s*\bper\s+tick\b/gi, '')
 }
 
 /** A stated (level, value) breakpoint, e.g. the `22 (L50)` of a ramp. */
-interface Breakpoint {
+export interface Breakpoint {
   level: number
   value: number
 }
@@ -91,14 +96,23 @@ function breakpointsOf(tail: string): Breakpoint[] {
 }
 
 /**
- * A ramp read at `level`: linear between the two breakpoints it falls between, CLAMPED outside.
+ * A WIKI LEVEL RAMP READ AT `level`, the one reader (fork #13, 2026-11-30; `spellStats.ts` reads
+ * its stat ramps through it): linear between the two breakpoints it falls between, the step
+ * TRUNCATED to a whole number, CLAMPED outside, and the stated values exactly at the stated levels.
+ *
+ * Truncated because the game's magnitudes are whole numbers (`spellCalc.ts`: `|base|` plus a
+ * floored level gain). Measured over every ramp whose client slot the level formula fits at the
+ * stated points (6,680 in-between levels, owner's install, 2026-11-30): the truncated reading lands
+ * on the client's own value at 5,207 of them (78%), the fractional one this reader used to return
+ * (`12 (L44) to 14 (L52)` read 12.75 at 47) at 3,321 (50%). `spellStats.ts` already truncated, but
+ * read only two points and no `@L`; this reader takes any number of points.
  *
  * Clamped rather than extrapolated because the wiki's ramp is a statement about a band, not a
  * formula - `Decrease Hitpoints by 10 (L1) to 0 (L70) to 65 (L110)` extrapolated below 1 or above
  * 110 produces numbers the page never claimed. Non-monotonic ramps like that one are handled for
  * free: nothing here assumes the values ascend, only that the LEVELS do.
  */
-function rampAt(points: readonly Breakpoint[], level: number): number {
+export function rampAt(points: readonly Breakpoint[], level: number): number {
   const first = points[0]
   const last = points[points.length - 1]
   if (level <= first.level) return first.value
@@ -109,7 +123,7 @@ function rampAt(points: readonly Breakpoint[], level: number): number {
     if (level > b.level) continue
     const span = b.level - a.level
     if (span <= 0) return b.value
-    return a.value + ((b.value - a.value) * (level - a.level)) / span
+    return a.value + Math.trunc(((b.value - a.value) * (level - a.level)) / span)
   }
   return last.value
 }

@@ -94,6 +94,7 @@ import { applyFocusPct } from './wornFocus'
 // The line reader was this file's until the mana pool joined it; the readers still arrive from
 // here for every importer that ever asked, and the fold below reads hitpoints through it.
 import { maxHpFillLines, parseHpLine, type HpLine } from './spellPoolLine'
+import { calcMagnitude, calcScales } from './spellCalc'
 export { maxHpFillLines, parseHpLine, parseManaLine, type HpLine } from './spellPoolLine'
 
 // ── AND WHERE THE WIKI'S SLOT TABLE IS SIMPLY MISSING A LINE (JOS-396) ─────────────────────────
@@ -129,7 +130,7 @@ export { maxHpFillLines, parseHpLine, parseManaLine, type HpLine } from './spell
 // THE SLOTS ARE READ IN THE CLIENT'S UNITS, WHICH ARE NOT THE WIKI'S:
 //
 //   * a magnitude is `|base| + step x level`, capped at `|max|` when max is non-zero. `calc` names
-//     the step (see `CALC_STEPS`) and the SIGN OF `base` says which side it lands on. Reading
+//     the step (see `spellCalc.ts`) and the SIGN OF `base` says which side it lands on. Reading
 //     `base + 2L` literally off a negative base would give Odium 131 rather than 303.
 //   * a slot lands EVERY TICK when the spell has a duration formula at all, and the tick count is
 //     the CLIENT'S (`clientDurationTicks`), never the wiki's `durationMs`. One source states the
@@ -183,52 +184,12 @@ export interface ClientHpFacts {
   song?: boolean
 }
 
-/**
- * `calc` -> how much the magnitude grows per level of the caster.
- *
- * JOS-396 shipped the six the ticket named (100 flat, 101 half a point a level, 102 one, 103 two,
- * 104 three, 105 four) and every other code answered `formulaUnknown`. JOS-451 EARNED four more and
- * a whole family, by MEASUREMENT rather than by copying EQEmu's table: for every catalog effect line
- * that states a two-point level ramp, the implied step is `(B - A) / (levelB - levelA)`, and the
- * client slot whose `base + step x levelA` lands on `A` is the slot the line describes. Fit over the
- * committed catalog against the owner's install (2026-08-23):
- *
- *   calc < 100   THE STEP IS THE CODE ITSELF. Fitted at 1, 2, 3, 4, 5, 6, 7, 10 and 15, each on its
- *                own rows and never off by more than integer truncation (`Liquid Silver I`, calc 6,
- *                `by 16 (L1) to 250 (L40)`; `Greater Healing`, calc 7, `by 280 (L20) to 350 (L30)`).
- *   109  0.25    `Brilliance` (`Increase INT by 12 (L44) to 14 (L52)`, base 1) and `Cassindra's
- *                Elegy` (`12 (L44) to 16 (L60)`, base 1) both read `base + level/4` exactly.
- *   110  0.2     `Psalm of Warmth` (`Increase Damage Shield by 6 (L25) to 13 (L60)`, base 1) and
- *                `Boiling Blood` (`24 per tick (L1) to 36 per tick (L60)`, base 24).
- *   119  0.125   `Cassindra's Chorus of Clarity` (`Increase Mana by 5 (L32) to 7 (L48)`, base 1).
- *   121  1/3     `Echinacea Infusion` (`Increase Poison Resist by 5 (L1) to 10 (L15)`, base 5) and
- *                `Fufil's Curtailing Chant` (`by 11 (L30) to 17 (L48) per tick`, base 1).
- *
- * Every code still absent from this table answers `formulaUnknown` and falls back to the base rather
- * than guessing a curve — 123 (the client's random-between-base-and-max spelling), 139, 144 and the
- * 4xxx family among them. The division is INTEGER, like the client's.
- */
-const CALC_STEPS: Record<number, number> = {
-  100: 0,
-  101: 0.5,
-  102: 1,
-  103: 2,
-  104: 3,
-  105: 4,
-  109: 0.25,
-  110: 0.2,
-  119: 0.125,
-  121: 1 / 3
-}
-
-/** Codes at or above this are the named table above; below it the code IS the step. */
-const CALC_TABLE_FLOOR = 100
-
-/** The per-level step this reader models for a `calc` code, or null when it will not guess one. */
-function calcStep(calc: number): number | null {
-  if (Number.isInteger(calc) && calc >= 0 && calc < CALC_TABLE_FLOOR) return calc
-  return CALC_STEPS[calc] ?? null
-}
+// `calc` -> how the magnitude grows with the caster's level is `shared/spellCalc.ts`, the one
+// reader shared with the stacking check and the resist estimator (fork #13, 2026-11-30). JOS-396
+// shipped six codes here and JOS-451 fitted 1..99, 109, 110, 119 and 121 against the catalog's
+// two-point ramps; that table won the comparison against the stacking check's and moved there
+// whole, with 107/108 (not level formulas), 111..114 and 139 settled the same way. Its header holds
+// the evidence per code. A code it does not model answers `formulaUnknown` and the base.
 
 /** A client hitpoint slot below this magnitude is a rider, not the spell's purpose (see clientLine). */
 const MIN_CLIENT_HP_MAGNITUDE = 2
@@ -238,12 +199,7 @@ export function clientHpMagnitudeAt(
   slot: ClientHpSlot,
   level: number
 ): { amount: number; formulaUnknown: boolean } {
-  const base = Math.abs(slot.base)
-  const step = calcStep(slot.calc)
-  if (step === null) return { amount: base, formulaUnknown: true }
-  const cap = Math.abs(slot.max)
-  const raw = Math.floor(base + step * level)
-  return { amount: cap > 0 && raw > cap ? cap : raw, formulaUnknown: false }
+  return calcMagnitude(slot.base, slot.calc, slot.max, level)
 }
 
 // ── AND WHERE THE WIKI TRANSCRIBED A CURVE'S BASE AND DROPPED THE CURVE (JOS-451) ──────────────
@@ -286,8 +242,9 @@ export function clientHpMagnitudeAt(
 // law. Some of those are a real disagreement worth a catalog correction one day (`Banish Undead`
 // says 585 where the client's slot is base 270, calc 105, capped 468) and each one needs its own
 // instrument rather than a blanket client-wins. Three more matched a slot under a `calc` this reader
-// will not read (`Denon's Desperate Dirge` 144, `Force of Nature` 139, `Frost Shards` 10 on an NPC
-// row) and are left alone for the same reason.
+// would not read then (`Denon's Desperate Dirge` 144, `Force of Nature` 139, `Frost Shards` 10 on an
+// NPC row) and were left alone for the same reason. 139 is read since 2026-11-30 (`spellCalc.ts`);
+// Force of Nature is permanent, so its rate still totals nothing and no figure moved.
 //
 // THE DURATION IS STILL THE PAGE'S. Only the MAGNITUDE moves: the line is the wiki's sentence and
 // the tick count it runs over is the wiki's `durationMs`, exactly as before. Both sources agree on
@@ -302,8 +259,7 @@ function clientCurveSlot(line: HpLine, client: ClientHpFacts | undefined): Clien
   if (line.flat !== true) return null
   const found = onlySlotStating(client?.hp, line)
   if (!found) return null
-  const step = calcStep(found.calc)
-  return step !== null && step > 0 ? found : null
+  return calcScales(found.calc) === true ? found : null
 }
 
 /** Is this the slot the sentence is about? Same magnitude, same side, same per-tick verdict. */
@@ -674,22 +630,33 @@ function countsAsFigure(read: HpLine, targetType: string | undefined, durationTi
 }
 
 /**
- * A tiny regen lasting at least this many ticks (one minute) is a buff's rider; a shorter one is a
- * heal over time (owner, 2026-11-30: "Regens that last less than a minute by default feel more like
- * temp heals than buffs").
+ * THE REGEN RULE'S MINUTE, the one copy (fork #13, 2026-11-30): a regen lasting at least this many
+ * ticks is a buff a fight keeps up, a shorter one a heal over time (owner, 2026-11-30: "Regens that
+ * last less than a minute by default feel more like temp heals than buffs"). Read here for a tiny
+ * rider and by `spellCombatRoles.ts` for the Regen gem; the two used to keep their own copies and
+ * split on a spell of unknown length.
  */
-const RIDER_MIN_TICKS = 10
+export const REGEN_MIN_TICKS = 10
+
+/**
+ * DOES A REGEN OF THIS LENGTH LAST? A known length of `REGEN_MIN_TICKS` or more does, a known
+ * shorter one does not, and NO KNOWN LENGTH (0: permanent, or unstated) DOES: a rate with no end is
+ * a buff, not a temporary heal, and `foldLine` totals nothing over it anyway. The Regen gem used to
+ * read an unknown length the other way; on its path the category already requires a duration or
+ * `Permanent` (`spellUpgrade.ts classifyUpgrade`), so an unknown length there is the permanent case.
+ */
+export function regenLasts(durationTicks: number): boolean {
+  return durationTicks <= 0 || durationTicks >= REGEN_MIN_TICKS
+}
 
 /**
  * IS THIS PER-TICK INCREASE A BUFF'S RIDER RATHER THAN A HEAL? Below `MIN_CLIENT_HP_MAGNITUDE` a
- * tick, and on a spell whose BASE duration (the page's or the client's, never a focus-extended one)
- * is a minute or more. A known length under a minute is a short heal over time, counted like any
- * other. No known length (0: permanent, or unstated) is a rider: a rate with no end is a buff, and
- * `foldLine` totals nothing over it anyway. Bigger regens never reach here.
+ * tick, on a spell whose BASE duration (the page's or the client's, never a focus-extended one)
+ * `regenLasts`. Bigger regens never reach here.
  */
 function isRegenRider(amount: number, perTick: boolean, durationTicks: number): boolean {
   if (!perTick || amount >= MIN_CLIENT_HP_MAGNITUDE) return false
-  return durationTicks <= 0 || durationTicks >= RIDER_MIN_TICKS
+  return regenLasts(durationTicks)
 }
 
 /** A tiny per-tick increase that `isRegenRider` keeps as a heal: one with a known length under a minute. */

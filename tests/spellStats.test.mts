@@ -48,6 +48,15 @@ test('the ramp shape carries its band as well as its figure', () => {
   assert.equal(g.amount, 10)
 })
 
+test("`@L` is the pool line reader's `(L)` shorthand, and a per-tick line is still not a stat", () => {
+  // Skin Like Wood states its ramps as `@L1 to 20 @L10`; spellPoolLine.ts reads the same spelling.
+  const [hp] = spellStatGrants(['Increase Max Hitpoints by 11 @L1 to 20 @L10'], 5)
+  assert.deepEqual(hp.ramp, { loAmount: 11, loLevel: 1, hiAmount: 20, hiLevel: 10 })
+  assert.equal(hp.amount, 15, '11 + trunc(9 x 4 / 9)')
+  assert.equal(hp.line, 'Increase Max Hitpoints by 11 @L1 to 20 @L10', 'the line as the page wrote it')
+  assert.deepEqual(spellStatGrants(['Increase Mana by 4 per tick (L29) to 7 per tick (L60)'], 40), [])
+})
+
 test('a ramp is CLAMPED at both ends and never extrapolated', () => {
   const ramp = { loAmount: 30, loLevel: 1, hiAmount: 55, hiLevel: 50 }
   // The wiki's ramp is a statement about a BAND. Below it, the low figure; above it, the high one.

@@ -93,8 +93,9 @@ test('R1 the nine pinned shapes read to the right magnitude at a stated level', 
   assert.equal(amount(ramp, 100), 51)
   assert.equal(amount(ramp, 199), 51, 'clamped above the last breakpoint')
   assert.equal(amount(ramp, 0), 1, 'clamped below the first')
-  // (100-1) levels carry (51-1) points, so L50 is 1 + 49*(50/99)
-  assert.equal(amount(ramp, 50), 25.75)
+  // (100-1) levels carry (51-1) points, so L50 is 1 + 49*(50/99) = 25.75, the step truncated to a
+  // whole number like the game's own magnitudes (spellPoolLine.ts rampAt): 25
+  assert.equal(amount(ramp, 50), 25)
 
   // 3. the per-tick constant (116 rows; Acid Jet)
   assert.deepEqual(parseHpLine('Decrease Hitpoints by 10 per tick', 40), {
@@ -115,9 +116,9 @@ test('R1 the nine pinned shapes read to the right magnitude at a stated level', 
   assert.equal(amount(three, 1), 10)
   assert.equal(amount(three, 70), 0)
   assert.equal(amount(three, 110), 65)
-  // L36 is 35/69 of the way down the first leg: 10 - 10*(35/69)
-  assert.equal(amount(three, 36), 4.93)
-  assert.equal(amount(three, 90), 32.5, 'halfway up the second leg')
+  // L36 is 35/69 of the way down the first leg: 10 - 10*(35/69) = 4.93, the step truncated: 5
+  assert.equal(amount(three, 36), 5)
+  assert.equal(amount(three, 90), 32, 'halfway up the second leg, 32.5 truncated')
 
   // 6. the increase-side per-tick constant (37 rows; Aura of Battle)
   assert.deepEqual(parseHpLine('Increase Hitpoints by 1 per tick', 10), {

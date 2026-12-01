@@ -145,8 +145,14 @@ test('R19 the calc codes JOS-451 measured off the catalog ramps', () => {
   // calc 121 is a third. `Echinacea Infusion` (base 5, cap 10) states `5 (L1) to 10 (L15)`.
   assert.equal(clientHpMagnitudeAt({ base: 5, max: 10, calc: 121, perTick: false }, 1).amount, 5)
   assert.equal(clientHpMagnitudeAt({ base: 5, max: 10, calc: 121, perTick: false }, 15).amount, 10)
-  // AND EVERY CODE STILL WITHOUT AN INSTRUMENT ANSWERS WITH THE BASE AND SAYS SO.
-  for (const calc of [123, 139, 144, 4005]) {
+  // calc 139 is half a level above 30 (spellCalc.ts). `Chloroplast` (base 6, cap 19) states
+  // `10 (L39) to 16 (L50)`, and the owner's character sheet read 16 at 50.
+  assert.equal(clientHpMagnitudeAt({ base: 6, max: 19, calc: 139, perTick: true }, 39).amount, 10)
+  assert.equal(clientHpMagnitudeAt({ base: 6, max: 19, calc: 139, perTick: true }, 50).amount, 16)
+  assert.equal(clientHpMagnitudeAt({ base: 6, max: 19, calc: 139, perTick: true }, 30).amount, 6)
+  // AND EVERY CODE STILL WITHOUT AN INSTRUMENT ANSWERS WITH THE BASE AND SAYS SO: 107 and 108 are
+  // changes over the buff's age, not over the caster's level.
+  for (const calc of [107, 108, 123, 144, 4005]) {
     assert.deepEqual(clientHpMagnitudeAt({ base: 60, max: 0, calc, perTick: false }, 50), {
       amount: 60,
       formulaUnknown: true

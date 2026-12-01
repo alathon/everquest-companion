@@ -60,6 +60,8 @@ import type { UnlockSpell } from './levelUnlocks'
 import type { LineRefPick } from './spellLineRef'
 import type { SpellStatGrant, SpellStatKey } from './spellStats'
 import { foldSpellsByName } from './spellFold'
+// The regen rule's minute is spellMetrics' (one copy); an unknown length lasts, as it does there.
+import { regenLasts, ticksOf } from './spellMetrics'
 
 export type CombatRole = 'slow' | 'malo' | 'cripple' | 'dispel' | 'cure' | 'haste' | 'regen' | 'heal' | 'pet'
 
@@ -86,9 +88,6 @@ const CURES: readonly { key: SpellStatKey; why: string }[] = [
 ]
 
 const CRIPPLE_KEYS: ReadonlySet<SpellStatKey> = new Set(['STR', 'STA', 'AGI', 'DEX', 'AC', 'ATTACK'])
-
-/** A heal over time this long or longer is a regen, the gem a fight keeps up (the regen rule's minute). */
-const REGEN_MIN_MS = 60_000
 
 /** One role gem: the Lines tab row's facts and why it is here. */
 export interface RoleGem {
@@ -158,7 +157,7 @@ interface Tables {
 function castRole(s: UnlockSpell, pick: LineRefPick, tables: Tables): RoleHit | undefined {
   const cat = pick.category
   if (cat === 'heal') return { role: 'heal', worth: tableWorth(tables.heal, s.name, pick.gainedAt) }
-  if (cat === 'hot' && (s.durationMs ?? 0) >= REGEN_MIN_MS) return { role: 'regen', worth: tableWorth(tables.hot, s.name, pick.gainedAt) }
+  if (cat === 'hot' && regenLasts(ticksOf(s.durationMs))) return { role: 'regen', worth: tableWorth(tables.hot, s.name, pick.gainedAt) }
   if (cat === 'pet' && s.targetType !== 'Pet') return { role: 'pet', worth: pick.gainedAt }
   return undefined
 }

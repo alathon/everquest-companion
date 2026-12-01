@@ -72,6 +72,7 @@
 // Pure, dependency-free, node-testable, RELATIVE value imports (the shared/ house rule).
 
 import { GEAR_STAT_KEYS, type GearStatKey } from './planner/gear'
+import { atLevelShorthand, rampAt as rampAtPoints } from './spellPoolLine'
 
 // =================================================================================================
 // THE VOCABULARY
@@ -241,7 +242,7 @@ void gearKeysAreSpellKeys
 /**
  * A level ramp, as the wiki states it: this much at this level, rising to that much at that one.
  *
- * CLAMPED AT BOTH ENDS AND NEVER EXTRAPOLATED, which is `spellMetrics.ts rampAt`'s rule and its
+ * CLAMPED AT BOTH ENDS AND NEVER EXTRAPOLATED, which is `spellPoolLine.ts rampAt`'s rule and its
  * reason: the wiki's ramp is a statement about a BAND, so a reader below the low level sees the low
  * figure rather than a number nobody claimed, and a reader above the high one sees the high figure.
  */
@@ -296,8 +297,9 @@ export function parseStatLine(line: string): Omit<SpellStatGrant, 'amount'> & {
   flat?: number
 } | null {
   const text = line.trim()
-  if (/ per tick$/i.test(text)) return null
-  const m = STAT_LINE.exec(text)
+  if (/ per tick\b/i.test(text)) return null
+  // `@L1` is `(L1)`, the pool line reader's shorthand; the grant keeps the line as the page wrote it.
+  const m = STAT_LINE.exec(atLevelShorthand(text))
   if (m === null) return null
   const key = STAT_ALIASES[m[2].trim().toLowerCase()]
   if (key === undefined) return null
@@ -321,19 +323,18 @@ export function parseStatLine(line: string): Omit<SpellStatGrant, 'amount'> & {
 }
 
 /**
- * A ramp read at a level: linear between the two stated points, CLAMPED outside them.
- *
- * Integer-floored toward the low end the way the game's own magnitude formulas do, and returning the
- * stated endpoints exactly at the stated levels so a card and the wiki page agree at the two places
- * a reader is most likely to check.
+ * A ramp read at a level: `spellPoolLine.ts rampAt`, the one wiki ramp reader (linear between the
+ * stated points, the step truncated to a whole number, clamped outside them, the stated endpoints
+ * exactly at the stated levels).
  */
 export function rampAt(ramp: SpellStatRamp, level: number): number {
-  if (level <= ramp.loLevel) return ramp.loAmount
-  if (level >= ramp.hiLevel) return ramp.hiAmount
-  const span = ramp.hiLevel - ramp.loLevel
-  if (span <= 0) return ramp.hiAmount
-  const step = ((ramp.hiAmount - ramp.loAmount) * (level - ramp.loLevel)) / span
-  return ramp.loAmount + Math.trunc(step)
+  return rampAtPoints(
+    [
+      { level: ramp.loLevel, value: ramp.loAmount },
+      { level: ramp.hiLevel, value: ramp.hiAmount }
+    ],
+    level
+  )
 }
 
 /**

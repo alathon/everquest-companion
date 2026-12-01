@@ -47,6 +47,8 @@
 //
 // Pure: no React, no Electron, no catalog, no clock.
 
+import { calcSpellValue } from './spellCalc'
+
 // =================================================================================================
 // THE SPA VOCABULARY
 // =================================================================================================
@@ -240,65 +242,21 @@ function triggeredViews(triggers: StackSource['triggers']): Pick<StackSpellView,
 // =================================================================================================
 
 /**
- * What one slot is WORTH at a level - EQEmu's `CalcSpellValue`, in the subset the stacking check
- * needs.
+ * What one slot is WORTH at a level: `shared/spellCalc.ts`, the one reader of the client's level
+ * formulas, re-exported here because the stacking tests and callers have always asked this file.
  *
- * Only the level-scaling formulas matter here: everything else is its own base. The comparison is
- * on ABSOLUTE magnitude at the end, so a formula this does not model reads as its base, which is
- * the value the server would use at level 1 and errs toward calling two spells equal rather than
- * inventing a winner.
+ * This file used to keep its own table (EQEmu's list as transcribed, plus code 139 measured off
+ * Chloroplast), and it disagreed with the figures' table on codes 1 to 99 and on nine above 100.
+ * Measured against every wiki level ramp the catalog states (`spellCalc.ts` carries the counts),
+ * the figures' table fit and this one did not: code 110 is `level / 5` (8 ramps) where this read
+ * `level / 2` (none); 109 is `level / 4` where this read `level / 3`; 1 to 99, 119 and 121 grow
+ * where this read the base; 139 is `(level - 30) / 2`, which gives Chloroplast both its 16 at 50
+ * and the page's 10 at 39 (this file's `level / 5` gave 13 there). A flat slot still reads its bare
+ * base, `max` ignored, as it did here. The comparison is still on ABSOLUTE magnitude, and an unknown
+ * code still reads as its base, which errs toward calling two spells equal rather than inventing a
+ * winner.
  */
-/**
- * How much a formula adds per level. A TABLE rather than a branch chain, so the arithmetic is
- * readable against the server's own list and so this function stays under the tree's complexity
- * ceiling: 101..105 add a fraction or a multiple of the level, 107..110 divide it, 111..114
- * multiply it. A formula absent here scales with nothing and reads as its own base.
- */
-function levelStep(formula: number, level: number): number | null {
-  if (formula === 101) return Math.floor(level / 2)
-  if (formula >= 102 && formula <= 105) return level * (formula - 101)
-  if (formula >= 107 && formula <= 110) return Math.floor(level / (112 - formula))
-  if (formula >= 111 && formula <= 114) return level * (formula - 108)
-  const measured = MEASURED_STEPS[formula]
-  return measured === undefined ? null : Math.floor(level / measured)
-}
-
-/**
- * FORMULAS THIS TREE HAS MEASURED RATHER THAN READ OFF A LIST, as `level / divisor`.
- *
- * The table above is EQEmu's own and covers the formulas EQEmu documents. This client uses others,
- * and an unmodelled formula reads as its bare base - which is silent, wrong, and exactly what the
- * owner caught (2026-09-10): *"when i cast mine it goes from 88 to 104, that's 16 not 11"*.
- * Chloroplast's hitpoint row is base 6, formula 139, cap 19, and he is level 50. `6 + 50/5 = 16`.
- *
- * ONE DATAPOINT PER ENTRY, AND THE ENTRY SAYS SO. A single reading cannot separate `level / 5` from
- * several other curves that also pass through 16 at level 50; what it does establish is that the
- * bare base (6) is wrong by ten. `level / 5` is the shape the rest of this table already uses, so
- * it is the least invented answer available - and a second reading at any other level would pin it
- * outright. Until one arrives this is the honest state: measured at one point, shaped by analogy.
- */
-const MEASURED_STEPS: Readonly<Record<number, number>> = {
-  // Chloroplast, owner's character sheet at level 50: Combat HP Regen 88 -> 104, so 16 a tick over
-  // a base of 6. CORROBORATED BY THE CATALOG, which states the ramp outright - `Increase Hitpoints
-  // by 10 (L39) to 16 (L50) per tick` - and puts a second point on the curve: +4 over eleven levels
-  // is the same `level / 5` the character sheet gives at 50.
-  139: 5
-}
-
-export function calcSpellValue(base: number, formula: number, max: number, level: number): number {
-  const step = levelStep(formula, level)
-  if (step === null) return base
-  // THE SCALING IS ON THE MAGNITUDE AND THE SIGN IS RE-APPLIED AFTER, which is EQEmu's own shape
-  // (`CalcSpellEffectValue_formula` takes `ubase = abs(base_value)`, keeps `updownsign`, and
-  // multiplies at the end). Adding the step to a NEGATIVE base directly would make a debuff get
-  // WEAKER with caster level and eventually flip positive - a level-30 caster's `-10, formula 102`
-  // would read +20 instead of -40. Caught by `tests/spellStack.test.mts`, which is what the fixture
-  // for the negative cap is there for.
-  const sign = base < 0 ? -1 : 1
-  const value = Math.abs(base) + step
-  const cap = Math.abs(max)
-  return sign * (max !== 0 && value > cap ? cap : value)
-}
+export { calcSpellValue }
 
 const slotValue = (sp: StackSpellView, i: number, level: number): number => {
   const e = sp.effects[i]
