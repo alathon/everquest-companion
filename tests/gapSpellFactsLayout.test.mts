@@ -3,8 +3,8 @@
 // says -10, because the resist adjust was taken at raw 78, the old column 77).
 //
 // THE CLAIM UNDER TEST: the icon, the resist adjust and the description's id come from the same
-// columns on an unpatched row, a 2026-10-13 row (one column at 52) and a 2026-11-16 row (sixteen more
-// after aemaxtargets). Rows are invented in Ice Comet's shape: nothing from the game's file.
+// columns on an unpatched row, a 2026-10-13 row (one column at 52), a 2026-11-16 row (sixteen more
+// after aemaxtargets) and a 2026-12-01 row (one more between aemaxtargets and the slots, 191 fields). Rows are invented in Ice Comet's shape: nothing from the game's file.
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -43,7 +43,9 @@ const DB = '732^6^Hurls a comet of ice.^0^'
 for (const [label, row] of [
   ['unpatched', unpatched()],
   ['2026-10-13 (one column)', patched(0)],
-  ['2026-11-16 (seventeen columns)', patched(16)]
+  ['2026-11-16 (seventeen columns)', patched(16)],
+  // 2026-12-01: one more, somewhere in raw 145..189 (an unread block); placed mid-block here.
+  ['2026-12-01 (eighteen columns)', [...patched(16).slice(0, 175), 'z', ...patched(16).slice(175)]]
 ] as const) {
   test(`${label}: icon 56, Cold (-10), the description`, () => {
     // A few rows, so the layout vote has a sample.

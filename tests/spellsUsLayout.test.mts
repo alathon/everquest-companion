@@ -76,6 +76,36 @@ test('the sixteen-column patch is detected and every read field is back in place
   assert.equal(g[143], '144')
 })
 
+// The 2026-12-01 game patch: one more column between aemaxtargets and the slots, 191 fields, the
+// slots at 190. Placed mid-block here (raw 175); the block unshiftRow drops is read by no reader.
+test('the 2026-12-01 layout (191 fields, slots at 190) is shift 18 and every read field is back', () => {
+  const patched = (): string => {
+    const f = Array.from({ length: 191 }, () => '0')
+    for (let i = 36; i < 52; i++) f[i] = '255'
+    f[0] = '6'
+    f[1] = 'Test Bolt'
+    f[29] = '2'
+    f[47] = '1'
+    f[76] = '165'
+    f[79] = '-100'
+    f[144] = '4'
+    f[190] = SLOTS
+    return f.join('^')
+  }
+  const text = [patched(), patched()].join('\n')
+  assert.equal(spellsUsShift(text), 18)
+  const t = parseSpellsUs(text)['test bolt']
+  assert.equal(t?.icon, 165)
+  assert.equal(t?.resistAdj, -100)
+  assert.equal(t?.aeMaxTargets, 4)
+  assert.ok(t?.hpSlot, 'the damage slot is back at 172')
+  const g = unshiftRow(Array.from({ length: 191 }, (_, i) => String(i)), 18)
+  assert.equal(g.length, 173)
+  assert.equal(g[172], '190')
+  assert.equal(g[143], '144')
+  assert.equal(g[51], '51')
+})
+
 test('the shift is a count: none, one column, seventeen', () => {
   assert.equal(spellsUsShift([row(173, 172), row(173, 172)].join('\n')), 0)
   assert.equal(spellsUsShift([row(174, 173, 52), row(174, 173, 52)].join('\n')), 1)
