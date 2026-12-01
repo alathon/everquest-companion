@@ -1,6 +1,6 @@
 /**
  * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13): the tab and
- * its two panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved spell sets
+ * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved spell sets
  * pane with its copies.
  * The editor's send, the restore and the overlay are in spellSetsWriteSteps.mts.
  *
@@ -65,7 +65,11 @@ export function attrs(page: Page, sel: string, attr: string): Promise<string[]> 
 
 const GEM = '[data-testid="spell-suggest-gem"]'
 
-/** STEP 1: Spells > Spell sets mounts with its two panes, the suggested set above the reference. */
+/**
+ * STEP 1: Spells > Spell sets mounts with its three panes: the suggested set first, the reference
+ * ("Newest version of each spell line") on its own "Spell lines" pane (owner, 2026-12-01: "way too
+ * much information on 1 tab"), one level for both.
+ */
 export async function stepLinesTab(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="nav-spells"]')
   const tab = await settle(() => countOf(page, '[data-testid="tab-spellLines"]'), (n) => n === 1, { timeoutMs: 15_000 })
@@ -77,21 +81,26 @@ export async function stepLinesTab(app: ElectronApplication, page: Page): Promis
   const view = await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 1, { timeoutMs: 15_000 })
   check('1. the Spell sets view mounts', view === 1)
   const panes = await page.$$eval('[data-testid="spell-lines-panes"] [role="tab"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [])
-  check('1. …with the two panes "Suggested set" and "Saved spell sets"', panes.join('|') === 'Suggested set|Saved spell sets', panes.join('|'))
+  check(
+    '1. …with the three panes "Suggested set", "Saved spell sets" and "Spell lines"',
+    panes.join('|') === 'Suggested set|Saved spell sets|Spell lines',
+    panes.join('|')
+  )
   // Level 50, typed: the log names none, and the suggested set is shared with Fill and the overlay.
   await page.fill('[data-testid="spell-lines-level"]', '50')
+  const suggest = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 20_000 })
+  check('1. the Suggested set pane holds the suggested set', suggest === 1)
+  check('1. …and no longer the reference list under it', (await countOf(page, '[data-testid="spell-lines-heading"]')) === 0)
+  await page.click('[data-testid="spell-lines-pane-ref"]')
   const picks = await settle(() => countOf(page, '[data-testid="spell-lines-pick"]'), (n) => n > 0, { timeoutMs: 20_000 })
-  check('1. the shipped spell lines reach the pane for the pinned class (Cleric 50)', picks > 0, `${String(picks)} rows`)
-  // The suggested set first, the reference under its own heading below it (owner, 2026-11-30).
-  const above = await page
-    .evaluate(() => {
-      const s = document.querySelector('[data-testid="spell-suggest"]')
-      const h = document.querySelector('[data-testid="spell-lines-heading"]')
-      return s !== null && h !== null && (s.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 ? (h.textContent ?? '') : ''
-    })
-    .catch(() => '')
-  check('1. the suggested set sits above "Newest version of each spell line"', above === 'Newest version of each spell line', above)
-  await shoot(app, page, '1-lines-tab')
+  check('1. the shipped spell lines reach the Spell lines pane for the pinned class (Cleric 50)', picks > 0, `${String(picks)} rows`)
+  const heading = await page.$eval('[data-testid="spell-lines-heading"]', (el) => el.textContent ?? '').catch(() => '')
+  check('1. …under "Newest version of each spell line"', heading === 'Newest version of each spell line', heading)
+  const level = await page.$eval('[data-testid="spell-lines-level"]', (el) => (el as HTMLInputElement).value).catch(() => '')
+  check('1. …at the level typed on the Suggested set pane (one level for both)', level === '50', level)
+  await shoot(app, page, '1-spell-lines-pane')
+  await page.click('[data-testid="spell-lines-pane-lines"]')
+  await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
   return picks > 0
 }
 
@@ -249,7 +258,7 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   if (mounted !== 1) return []
   const heals = await stepChips(page)
   await reveal(page, '[data-testid="spell-lines-view"]')
-  await shoot(app, page, '2-suggested-heals-above-reference')
+  await shoot(app, page, '2-suggested-heals')
   await stepUndead(app, page)
   await stepShowRanks(page)
   await stepCompare(app, page)

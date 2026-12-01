@@ -14,7 +14,7 @@
 //
 // NOTHING HERE RANKS OR FILTERS (ruling 4): `suggestSpellSet` and `spellSetBuffSide.ts` do it all.
 
-import { type JSX, type ReactNode, useState } from 'react'
+import { type JSX, type ReactNode } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { GroupGems, SuggestedBuffSide } from '@shared/spellSetBuffSide'
 import type { SuggestPaneKind, SuggestedGem, SuggestedSet } from '@shared/spellSetSuggest'
@@ -23,6 +23,7 @@ import LoadoutParty from './LoadoutParty'
 import { RejectRow, TINY_CHIP } from './LoadoutRows'
 import SpellTierSlider from './SpellTierSlider'
 import type { LoadoutGroup } from './useLoadoutGroup'
+import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 
 /** What the slider moves, per kind: never the picks. */
 const SLIDER_NOTE: Record<SuggestPaneKind, string> = {
@@ -153,7 +154,9 @@ function GroupBlocks({
 
 /** Every buff that lost its slot, what beat it and what it would have given; closed until asked for. */
 function LeftOut({ side, paint }: { side: SuggestedBuffSide; paint: (caster: string) => string }): JSX.Element | null {
-  const [open, setOpen] = useState(false)
+  // Open or closed outlives the pane and the tab (spellSetsViewPicks.ts).
+  const open = useSpellSetsView().leftOut
+  const setOpen = (next: boolean): void => setSpellSetsView({ leftOut: next })
   if (side.left.length === 0) return null
   return (
     <Box sx={{ mt: 1 }} data-testid="spell-suggest-left-out">

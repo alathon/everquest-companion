@@ -205,17 +205,17 @@ test('pairing: nothing saved, everything is the suggestion\'s; nothing suggested
   assert.equal(pairingSummary(none), '0 of 0 the same; 1 only in yours; 0 only in the suggestion')
 })
 
-test('saved set choices: the player first, labelled by character and class combo (else loadout) when several files have sets', () => {
+test('saved set choices: the player first, labelled by character when several files have sets', () => {
   const reply: SpellSetFiles = {
     files: [
       { file: 'a.ini', character: 'Other', server: 's', loadout: 1, mtimeMs: 0, sets: [{ slot: 1, name: 'Nukes', gems: [1, null] }] },
-      { file: 'b.ini', character: 'Me', server: 's', loadout: 2, mtimeMs: 0, sets: [{ slot: 3, name: 'Buffs', gems: [2] }], classes: ['WAR', 'MNK', 'SHM'] }
+      { file: 'b.ini', character: 'Me', server: 's', loadout: 2, mtimeMs: 0, sets: [{ slot: 3, name: 'Buffs', gems: [2] }] }
     ],
     names: { '1': 'Healing', '2': 'Stamina' },
     namesAvailable: true
   }
   const out = savedSetChoices(reply, 'me')
-  assert.deepEqual(out.map((c) => c.label), ['Me (WAR/MNK/SHM): Buffs', 'Other (loadout 1): Nukes'])
+  assert.deepEqual(out.map((c) => c.label), ['Me (loadout 2): Buffs', 'Other (loadout 1): Nukes'])
   assert.deepEqual(out[1].spells, ['Healing'])
   assert.deepEqual(savedSetChoices({ ...reply, files: [reply.files[0]] }).map((c) => c.label), ['Nukes'])
   assert.deepEqual(savedSetChoices(null), [])

@@ -617,6 +617,19 @@ where one exists.
   no seam: with EverQuest open, the send and restore steps fail as refused. It found two bugs: the
   overlay missed the main window's first write (read again after `addEventListener`,
   `overlay/useSpellSetOverlaySets.ts`), and the copies list did not re-list after a restore.
+- Loadout labels (owner ruling 2026-12-01): a character file is "loadout N" in every list (Saved
+  spell sets file picker, Compare a saved set, the editor's copy-from list). The class combo
+  inferred from the character's own `/who` rows (2026-11-30) is removed: the game writes no class
+  into a loadout file, and the guess named Drywrought's file WAR/MNK/NEC. No class label without a
+  source the game writes.
+- Spell sets view picks (owner 2026-12-01, "when i swtch tabs i'm losing my selections"):
+  `features/spells/spellSetsViewPicks.ts`, localStorage `eq.spells.setsView`, one value per window
+  (pane, kind, tier, compare key, Left out open, linesOnly, Saved pane file). A new pick on this tab
+  goes there, not in `useState`. Typed level and Undead stay in `spellLinesPicks.ts` (in memory,
+  the overlay reads them).
+- Spell sets panes (owner 2026-12-01): Suggested set (`lines`), Saved spell sets (`sets`), Spell
+  lines (`ref`, the reference list). `SpellLinesView.tsx usePanePicks` draws the classes and level on
+  `lines` and `ref` only. Keep the panes short: the owner finds long explainers "too much information".
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
 - Buff stacking without the client spell file: the shared-stat guess has measured exceptions in

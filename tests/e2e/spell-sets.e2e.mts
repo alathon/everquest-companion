@@ -4,7 +4,7 @@
  * Spell set (beta) overlay — one launch against a staged install that holds a character file with
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
- *   1. Spells > Spell sets mounts with its two panes, the suggested set above the reference.
+ *   1. Spells > Spell sets mounts with its three panes; the reference is on its own Spell lines pane.
  *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
  *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting;
  *      Compare a saved set lays Gamma Heals beside the Heals list, the same spells across and dimmed;
