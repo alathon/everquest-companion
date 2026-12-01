@@ -226,7 +226,8 @@ function suggestBuffs(
   // A rank is named only where it moved the value: a percent stat (haste) has no measured rate.
   const base = ctx.ranks === null ? null : new Map(read({}).map((c) => [c.name, c.score] as const))
   const hints = hintsByNewer(buffBeats(all, ctx))
-  const set = buildLoadout(all.filter((c) => ctx.rows.has(c.name)), { worn: level, cast: level })
+  // A situational buff (invis, levitate, vision, breath) never takes a gem (spellLineRef.ts isUtilityBuff).
+  const set = buildLoadout(all.filter((c) => ctx.rows.has(c.name) && ctx.rows.get(c.name)?.utility !== true), { worn: level, cast: level })
   return set.keep.map((c) => {
     const rank = base !== null && base.get(c.name) !== c.score ? tierOf(c.name) : 0
     return {

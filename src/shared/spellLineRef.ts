@@ -33,7 +33,7 @@ import { foldSpellsByName } from './spellFold'
 import { castableVia, supersededKeys } from './spellUtilitySet'
 
 /** The job a heading names. Several classifier categories share one (nuke + dot are Damage). */
-export type LineRole = 'buff' | 'heal' | 'damage' | 'debuff' | 'cc' | 'pet' | 'other'
+export type LineRole = 'buff' | 'heal' | 'damage' | 'debuff' | 'cc' | 'pet' | 'other' | 'utility'
 
 /** Headings in draw order, and which of the classifier's categories each one holds. */
 export const LINE_ROLES: readonly { role: LineRole; label: string; categories: readonly UpgradeCategory[] }[] = [
@@ -43,8 +43,27 @@ export const LINE_ROLES: readonly { role: LineRole; label: string; categories: r
   { role: 'debuff', label: 'Debuffs', categories: ['debuff'] },
   { role: 'cc', label: 'Crowd control', categories: ['cc'] },
   { role: 'pet', label: 'Pets', categories: ['pet'] },
-  { role: 'other', label: 'Other', categories: ['other'] }
+  { role: 'other', label: 'Other', categories: ['other'] },
+  // SITUATIONAL BUFFS LAST (owner, 2026-11-30): "there is a max of 30 buffs and debuffs on a target
+  // ... if you fill it up with useless things like levitate, invis vs animals, invis, invis vs
+  // undead, Assiduous Vision, Ultravision, Enduring Breath, Spirit Sight ... buffs will get
+  // overwritten" and "no one ever has all that crap in their damage or buff set". A buff
+  // of those kinds (`isUtilityBuff`) is listed here, apart from the Buffs heading.
+  { role: 'utility', label: 'Utility (situational)', categories: ['buff'] }
 ]
+
+/** The situational kinds, matched on the spell's name or its line's name. */
+const UTILITY_WORDS = /invis|levitat|vision|\bsight\b|breath|camouflage|zomm|magnify|glimpse/i
+
+/**
+ * A situational buff: invisibility, levitate, vision and see invisible, water breathing, scrying.
+ * Matched on the name and the shipped line's name, not on stats: without the game's spell file most
+ * buffs state no stats at all, and a Symbol or a rune would read as useless.
+ */
+export function isUtilityBuff(s: Pick<UnlockSpell, 'name' | 'line'>): boolean {
+  // The line's own name, not its note: "Shrew line (movement + ultravision)" is a run-speed buff.
+  return UTILITY_WORDS.test(s.name) || UTILITY_WORDS.test((s.line ?? '').split(' (')[0])
+}
 
 /** The rung after this one: who gets it and when. */
 export interface LineRefNext {
@@ -66,6 +85,8 @@ export interface LineRefPick {
   classes: ClassAbbr[]
   /** The nearest later rung that replaces it, when one is in era and under the level cap. */
   next?: LineRefNext
+  /** A situational buff (`isUtilityBuff`): listed under Utility, not Buffs. */
+  utility?: true
 }
 
 export interface LineRefGroup {
@@ -147,7 +168,8 @@ function pickOf(s: UnlockSpell, ctx: RefContext): LineRefPick | null {
     category: s.upgradeCategory ?? 'other',
     gainedAt: Math.min(...levels),
     classes: mine,
-    ...(next === undefined ? {} : { next })
+    ...(next === undefined ? {} : { next }),
+    ...(s.upgradeCategory === 'buff' && isUtilityBuff(s) ? { utility: true as const } : {})
   }
 }
 
@@ -180,7 +202,7 @@ export function spellLineReference(
   picks.sort((a, b) => b.gainedAt - a.gainedAt || a.name.localeCompare(b.name))
   const groups: LineRefGroup[] = []
   for (const r of LINE_ROLES) {
-    const inRole = picks.filter((p) => r.categories.includes(p.category))
+    const inRole = picks.filter((p) => r.categories.includes(p.category) && (p.utility === true) === (r.role === 'utility'))
     if (inRole.length > 0) groups.push({ role: r.role, label: r.label, picks: inRole })
   }
   return { groups, count: picks.length, casters: new Set(picks.flatMap((p) => p.classes)).size }

@@ -109,3 +109,21 @@ test('a name the catalog lists twice is one row', () => {
   const ref = spellLineReference(twice, ['WIZ'], 10)
   assert.equal(names(ref).filter((n) => n === 'Gate').length, 1)
 })
+
+test('situational buffs (invis, levitate, vision, breath) sit under Utility, not Buffs, and never in the Buff set', async () => {
+  const { buildLevelUnlocks } = await import('../src/main/data/levelUnlocks')
+  const { suggestSpellSet } = await import('../src/shared/spellSetSuggest')
+  const real = buildLevelUnlocks()
+  const ref = spellLineReference(real.spells, ['WAR', 'SHM', 'MNK'] as never, 50)
+  const names = (role: string): string[] => ref.groups.find((g) => g.role === role)?.picks.map((p) => p.name) ?? []
+  // The owner's own list (2026-11-30).
+  for (const n of ['Levitate', 'Invisibility', 'Invisibility versus Animals', 'Assiduous Vision', 'Ultravision', 'Enduring Breath', 'Spirit Sight']) {
+    assert.ok(names('utility').includes(n), `${n} is utility`)
+    assert.ok(!names('buff').includes(n), `${n} is not under Buffs`)
+  }
+  // A run-speed buff whose line note says "ultravision" stays a buff.
+  assert.ok(names('buff').includes('Pack Shrew'))
+  assert.equal(ref.groups.at(-1)?.role, 'utility')
+  const set = suggestSpellSet(real, ['WAR', 'SHM', 'MNK'] as never, 50, { kind: 'buff' })
+  assert.ok(set !== null && set.gems.every((g) => !names('utility').includes(g.name)))
+})
