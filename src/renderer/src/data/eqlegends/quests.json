@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-30T07:51:23.111Z",
+  "scrapedAt": "2026-12-01T08:21:11.380Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -16679,15 +16679,18 @@
         },
         {
           "name": "DaBashers",
-          "up": true
-        },
-        {
-          "name": "Grobb Merchants",
-          "up": true
+          "up": true,
+          "amount": 10
         },
         {
           "name": "Broken Skull Clan",
-          "up": false
+          "up": false,
+          "amount": -1
+        },
+        {
+          "name": "Grobb Merchants",
+          "up": true,
+          "amount": 5
         }
       ]
     },
@@ -22872,15 +22875,18 @@
       "factions": [
         {
           "name": "Dark Ones",
-          "up": true
+          "up": true,
+          "amount": 5
         },
         {
           "name": "Shadowknights of Night Keep",
-          "up": true
+          "up": true,
+          "amount": 5
         },
         {
           "name": "Frogloks of Guk",
-          "up": false
+          "up": false,
+          "amount": -1
         }
       ]
     },
@@ -23013,6 +23019,7 @@
     {
       "name": "Muffin Quests",
       "page": "Muffin Quests",
+      "eraTag": "Classic",
       "requiredItems": [
         "Muffin Tin",
         "Clump of Dough",

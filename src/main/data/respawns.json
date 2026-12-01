@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-11-30",
+ "scrapedAt": "2026-12-01",
  "rows": [
   {
    "key": "a alchemist`s acolyte",
@@ -328,6 +328,11 @@
    "page": "A minotaur slaver",
    "text": "6 minutes",
    "seconds": 360
+  },
+  {
+   "key": "a mortuary fungus",
+   "page": "A mortuary fungus",
+   "text": "?"
   },
   {
    "key": "a plasmatic priest",

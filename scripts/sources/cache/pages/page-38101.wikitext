@@ -2491,3 +2491,16 @@ Malignant_Dead_Summon
 Invoke_Shadow_Summon
 Frenzied_Spirit
 Black_Tome_with_Silver_Runes
+Tattered_Recipe
+Dwarf_Pickles
+Da_Bashers
+Grobb_Merchants
+DaBashers
+Grobb_Cleaver
+More_Help_for_Innoruuk
+File:Npc_gretta_mottle.png
+Muffin_Quests
+Gretta_Mottle
+Tarbul_Earthstrider
+Spirit_of_Bih`Li
+Pegasus_Feather_Cloak

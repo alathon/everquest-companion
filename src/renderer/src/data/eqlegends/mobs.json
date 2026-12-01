@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-30T07:51:23.111Z",
+  "scrapedAt": "2026-12-01T08:21:11.380Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -41309,6 +41309,27 @@
       "class": "Warrior"
     },
     {
+      "page": "A mortuary fungus",
+      "eraTag": "Classic",
+      "name": "A mortuary fungus",
+      "level": "?",
+      "zones": [
+        "The Estate of Unrest"
+      ],
+      "loc": [
+        {
+          "ns": 658.76,
+          "ew": 96.41,
+          "z": -18.19
+        }
+      ],
+      "image": "?",
+      "commonDrops": [
+        "Amanita Phalloide"
+      ],
+      "noImage": true
+    },
+    {
       "page": "A Mosquito",
       "eraTag": "Kunark",
       "name": "a mosquito",
@@ -60139,7 +60160,8 @@
         "Fine Steel Morning Star",
         "Amber"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Cleric"
     },
     {
       "page": "A Teir`Dal priestess",
@@ -60235,7 +60257,8 @@
         "Ringmail Pants",
         "Ringmail Boots",
         "Steel Knuckles"
-      ]
+      ],
+      "class": "Shadowknight"
     },
     {
       "page": "A temple guardian",
@@ -112017,6 +112040,40 @@
       "class": "Merchant"
     },
     {
+      "page": "Dar Collector Reokar",
+      "eraTag": "Classic",
+      "name": "Dar Collector Reokar",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "None"
+      ],
+      "loc": [
+        {
+          "ns": -2079,
+          "ew": 269,
+          "z": 1
+        }
+      ],
+      "factions": [
+        "Citizens of Gukta",
+        "Protectors of Gukta",
+        "High Council of Gukta",
+        "Lorekeepers of Gukta",
+        "Guktan Elders"
+      ],
+      "factionAmounts": [
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ],
+      "image": "npc_Dar_Collector_Reokare.png"
+    },
+    {
       "page": "Dar Ghoul Knight",
       "name": "dar ghoul knight",
       "level": "47",
@@ -142255,7 +142312,6 @@
         "Meat Pie",
         "Muffin"
       ],
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -167518,7 +167574,8 @@
         }
       ],
       "image": "npc_initiate_sirlis.png",
-      "noImage": true
+      "noImage": true,
+      "class": "Necromancer"
     },
     {
       "page": "Initiate Umbra",
@@ -176775,6 +176832,7 @@
       "drops": [
         "Avian Key",
         "Black Silk Cape",
+        "Pegasus Feather Cloak",
         "Ceramic Mask",
         "Cracked Leather Eyepatch",
         "Fine Velvet Cloak",
@@ -176828,10 +176886,6 @@
         "Shaman Plane of Sky Tests",
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
-      ],
-      "class": "Shadow Knight",
-      "raidZones": [
-        "Plane of Sky"
       ]
     },
     {
@@ -192735,8 +192789,7 @@
       "factionAmounts": [
         "-2"
       ],
-      "image": "Lord_Rikantus_Everling.png",
-      "class": "Necromancer"
+      "image": "Lord_Rikantus_Everling.png"
     },
     {
       "page": "Lord Searfire",
@@ -207336,6 +207389,9 @@
       "zones": [
         "Ocean of Tears"
       ],
+      "drops": [
+        "Tattered Recipe"
+      ],
       "loc": [
         {
           "ns": 730,
@@ -207348,18 +207404,19 @@
         }
       ],
       "factions": [
-        "Broken Skull Clan",
-        "Da Bashers"
+        "DaBashers",
+        "Grobb Merchants",
+        "Broken Skull Clan"
       ],
       "factionAmounts": [
-        "-30",
-        "-30"
+        "-50",
+        "-25",
+        "7"
       ],
       "image": "npc_nerbilik.png",
       "relatedQuests": [
         "HEHE Meat Quest"
-      ],
-      "class": "Warrior"
+      ]
     },
     {
       "page": "Nerissa Clothspinner",

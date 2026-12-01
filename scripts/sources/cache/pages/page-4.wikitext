@@ -133,8 +133,8 @@ We are excited to see what the community uncovers as we explore these lands toge
 | [[Lavastorm Mountains]] || Open || 10 - 25 || || || || || || || || || || ||
 |-
 | [[Najena]] || Dungeon || 20 - 35 || || || [[file:goldCircle.png]] || [[file:lightblueCircle.png]] || [[file:lightblueCircle.png]] || [[file:lightblueCircle.png]] || [[file:goldCircle.png]] || [[file:lightpinkCircle.png]] || || ||
-|-
-| [[Solusek's Eye]] || Dungeon || 25 - 45 || || || || || || || || || || ||
+|- 
+| [[Solusek's Eye]] || Dungeon || 19 - 35 || || || | [[file:goldCircle.png]] || [[file:lightblueCircle.png]] || [[file:lightblueCircle.png]] || [[file:lightblueCircle.png]] || [[file:goldCircle.png]] || [[file:lightpinkCircle.png]] || || ||
 |-
 | [[Temple of Solusek Ro]] || City || 50 - 50 || || || || || || || || || || ||
 |-
