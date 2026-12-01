@@ -76,7 +76,9 @@ const ALL_KINDS = [
   'zoneLoot',
   'toast',
   'alertBanner',
-  'conCard'
+  'conCard',
+  // The Spell set overlay (beta, fork #13, 0.1.60).
+  'spellSet'
 ]
 
 /** `TEXT_SCALE_STEP` and `BG_ALPHA_PREF_STEP` from src/shared, spelled out rather than imported: an

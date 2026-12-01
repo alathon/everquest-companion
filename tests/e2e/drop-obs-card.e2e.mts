@@ -95,7 +95,7 @@ async function freshPlayer(): Promise<void> {
     check('…the three ways to send are offered, Off chosen', c.all.includes('Send in the background') && c.all.includes('Only when I press Send'))
     check('…and both ways to send are held off until a sign-in is saved', c.sendModesDisabled && c.all.includes('Sign in above first.'))
     check('…with no Send now button outside manual mode', c.sendNow === null)
-    check('…while the status box already says what would be sent, in words', /ready to send|No loot reports waiting|Waiting for your log/.test(c.status), c.status)
+    check('…while the status box already says what would be sent, in words', /ready to send|No loot( or kill)? reports waiting|Waiting for your log/.test(c.status), c.status)
     check('no wiki code on the card', !/eoz-|eqc-/.test(c.all), c.all)
   } finally {
     await launched.close()
