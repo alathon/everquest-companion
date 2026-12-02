@@ -613,6 +613,17 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   by id in the owner's; Class Reincarnation: Ranger 3/3 shows a blank cost; a line at rank 2 or more
   shows timer 90 (Beastlord, Magician, Wizard 2/3), rank 1 none. Neither window lists Race
   Reincarnation: Drakkin or Race 18, which the owner's `/alt list` prints.
+- **Malkil's Special rank panels** (same day, `malkil-rng-wiz-mag-2026-12-01-special-<line>-<current|next>.png`,
+  text in the transcription): Banestrike rank 2 4%, rank 3 7%; Bard rank 2 6%; Beastlord 6%, 9%; Druid
+  2%, 4%; Magician 6%, 9%; Paladin 3%, 6%; Ranger rank 3 9%; Wizard 4%, 6%; Erudite mana regen 4, 6;
+  Froglok jump 10%/HP regen 1, 20%/2; Iksar HP regen 2/AC 5, 4/10. Every figure is the app's (wiki
+  cells and text). Rank 3 of a class line is the activated rank, refresh 0:02:00, timer 90, with the
+  passive at rank 3's value: Beastlord #26056 (pet +100% proc chance for 30 seconds), Magician #26048
+  (restores the pet's HP, mana and endurance, removes detrimental effects), Ranger #26012 (double chance
+  to hit, always strike through), Wizard #26044 (twincast the next 2 direct damage spells); the app's
+  hotkey cells (wiki and client files) say the same. With Warrior #26000, Monk #26024 and Shaman #26036
+  (owner's window) the seen ids sit 4 apart in class-id order; ids for the other nine are not seen.
+  Wording only: the game says "your pet" where the wiki's Magician row says "your pets".
 - **A free grant is logged up to a second BEFORE its ding** (owner's logs, 2026-11-26): `You have
   gained the ability "Unbound Affliction" at a cost of 0 ability points.` then `Welcome to level 12!`
   in the same second, or the ding one second later (Harm Touch, Unbound Drain). A grant's level is

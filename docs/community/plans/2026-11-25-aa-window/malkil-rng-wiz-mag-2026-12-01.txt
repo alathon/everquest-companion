@@ -116,3 +116,26 @@ target and has a 5% chance to trigger Infusion of Elemental Light I which critic
 Requirements: Level: 45, No previous ability requirements."
 The Special tab is sorted by name here (the owner's 2026-11-25 window is in id order). Neither window
 lists Race Reincarnation: Drakkin or Race 18, which the owner's /alt list prints.
+
+Special tab, rank panels (special-<line>-<current|next>.png; images 19 and 20 of the relay were the same
+file, saved once). Each panel ends "Requirements: Level: 1, No previous ability requirements."
+Banestrike (2/4) | current, rank 2 | This passive ability improves the base damage of your melee attacks and the power of your damaging and healing abilities by 4%. Complete Slayer achievements to progress this ability.
+Banestrike (2/4) | next, rank 3 | ... by 7%. Complete Slayer achievements to progress this ability.
+Class Reincarnation: Bard (1/3) | next, rank 2 | This passive ability increases your movement speed by 6%.
+Class Reincarnation: Beastlord (2/3) | current, rank 2 | This passive ability reduces your pet's attack delay by 6%.
+Class Reincarnation: Beastlord (2/3) | next, rank 3 | Ability Activation ID: 26056 - Refresh Time: 0:02:00 - Ability Timer(s): 90 / This ability, when activated, will grant your pet a 100% increase to its ability to proc any effect for 30 seconds. / As a passive effect, this ability reduces your pet's attack delay by 9%.
+Class Reincarnation: Druid (1/3) | current, rank 1 | This passive ability reduces the cast time of all spells by 2%.
+Class Reincarnation: Druid (1/3) | next, rank 2 | This passive ability reduces the cast time of all spells by 4%.
+Class Reincarnation: Magician (2/3) | current, rank 2 | This passive ability increases the damage of your pet by 6%.
+Class Reincarnation: Magician (2/3) | next, rank 3 | Ability Activation ID: 26048 - Refresh Time: 0:02:00 - Ability Timer(s): 90 / This ability, when activated, will completely restore your pet's hit points, mana, and endurance, and remove all detrimental effects. / As a passive effect, this ability increases the damage of your pet by 9%.
+Class Reincarnation: Paladin (1/3) | current, rank 1 | This passive ability increases the effectiveness of incoming instant duration healing spells by 3%.
+Class Reincarnation: Paladin (1/3) | next, rank 2 | ... by 6%.
+Class Reincarnation: Ranger (3/3) | current, rank 3 | Ability Activation ID: 26012 - Refresh Time: 0:02:00 - Ability Timer(s): 90 / This ability, when activated, will double your chance to hit and allow you to always strike through your opponent's defenses. / As a passive effect, this ability increases your chance to hit by 9%.
+Class Reincarnation: Wizard (2/3) | current, rank 2 | This passive ability reduces the mana cost of direct damage spells by 4%.
+Class Reincarnation: Wizard (2/3) | next, rank 3 | Ability Activation ID: 26044 - Refresh Time: 0:02:00 - Ability Timer(s): 90 / This ability, when activated, will allow you to twincast the next 2 direct damage spells. / As a passive effect, this ability reduces the mana cost of direct damage spells by 6%.
+Race Reincarnation: Erudite (2/3) | current, rank 2 | This passive ability increases your mana regeneration by 4.
+Race Reincarnation: Erudite (2/3) | next, rank 3 | This passive ability increases your mana regeneration by 6.
+Race Reincarnation: Froglok (1/3) | current, rank 1 | This passive ability will increase your jump power by 10% and your hitpoint regeneration by 1.
+Race Reincarnation: Froglok (1/3) | next, rank 2 | This passive ability will increase your jump power by 20% and your hitpoint regeneration by 2.
+Race Reincarnation: Iksar (1/3) | current, rank 1 | This passive ability increases your hitpoint regeneration by 2 and your base armor class by 5.
+Race Reincarnation: Iksar (1/3) | next, rank 2 | This passive ability increases your hitpoint regeneration by 4 and your base armor class by 10.
