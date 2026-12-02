@@ -32,7 +32,7 @@
           <a href="#features">Features</a>
           <a href="#author">Author</a>
           <a href="launch.html">Launch</a>
-          <a href="https://github.com/jmoyers/everquest-companion">GitHub</a>
+          <a href="https://github.com/kaltinril/everquest-companion">GitHub</a>
         </nav>
       </div>
     </header>
@@ -52,7 +52,7 @@
               <a
                 class="btn"
                 id="download"
-                href="https://github.com/jmoyers/everquest-companion/releases/latest/download/everquest-companion-Setup.exe"
+                href="https://github.com/kaltinril/everquest-companion/releases/latest"
               >
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                   <path
@@ -751,7 +751,7 @@
           <p class="cta cta--inline">
             <a
               class="btn btn--ghost"
-              href="https://github.com/jmoyers/everquest-companion/releases/latest/download/everquest-companion-Setup.exe"
+              href="https://github.com/kaltinril/everquest-companion/releases/latest"
               id="download-2"
               >Download for Windows</a
             >
@@ -765,6 +765,12 @@
           <div>
             <h2 class="section-title">Who built this</h2>
             <p>
+              The app was created by Josh Moyers. He is no longer active on the project, and the
+              downloads on this page now come from the community fork,
+              <a href="https://github.com/kaltinril/everquest-companion">kaltinril/everquest-companion</a>,
+              which carries it on. Josh's own words, from the original page:
+            </p>
+            <p>
               I'm Josh. I have been building software for about 22 years. I'm the CTO at
               <strong>Encamp</strong>, an environmental compliance platform. Before that I ran
               engineering at <strong>Sococo</strong>, a virtual office that carried millions of
@@ -776,10 +782,9 @@
               app is partly an excuse to go back.
             </p>
             <p>
-              I'm telling you this because you are about to run an installer from someone on the
-              internet. The source is on GitHub under my name, the license is FSL-1.1-MIT
-              (source-available today, MIT two years after each release), and the only file the app
-              opens is your log. You can go read that part yourself.
+              The source is on GitHub. The fork's own work is MIT; Josh's original code is
+              FSL-1.1-MIT and turns MIT on its own in 2028. See
+              <a href="https://github.com/kaltinril/everquest-companion/blob/main_community/licenses/LICENSING.md">licensing</a>.
             </p>
             <p class="fine">
               <a href="https://jmoyers.org">jmoyers.org</a>
@@ -825,13 +830,13 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <p class="footer-links">
-          <a href="https://github.com/jmoyers/everquest-companion">Source on GitHub</a>
+          <a href="https://github.com/kaltinril/everquest-companion">Source on GitHub</a>
           <span class="dot">·</span>
-          <a href="https://github.com/jmoyers/everquest-companion/releases">Releases</a>
+          <a href="https://github.com/kaltinril/everquest-companion/releases">Releases</a>
           <span class="dot">·</span>
           <a href="launch.html">The launch, in numbers</a>
           <span class="dot">·</span>
-          <a href="https://github.com/jmoyers/everquest-companion/blob/main/LICENSE">FSL-1.1-MIT license</a>
+          <a href="https://github.com/kaltinril/everquest-companion/blob/main_community/licenses/LICENSING.md">MIT and FSL-1.1-MIT licenses</a>
         </p>
         <p class="footer-fine">
           The screens on this page are illustrations, drawn to match what the app looks like.
@@ -847,13 +852,14 @@
       // Fill in version · date · size from the GitHub Releases API, and swap the
       // download href to the exact versioned asset when we can see one.
       //
-      // The button already works with JS disabled (and forever): its static href
-      // is the /releases/latest/download/<stable name> redirect, and CI uploads a
-      // stable-named copy of the installer on every tagged release for exactly
-      // this. Everything below is a nicety. Any failure leaves the static link
-      // and the neutral placeholder text in place.
+      // The button works with JS disabled: its static href is the fork's
+      // /releases/latest page. The community builds ship only a versioned
+      // installer (everquest-companion-ce-Setup-<version>.exe, no stable-named
+      // copy), so a direct /latest/download/<name> link would 404. Everything
+      // below is a nicety. Any failure leaves the static link and the neutral
+      // placeholder text in place.
       ;(function () {
-        var API = 'https://api.github.com/repos/jmoyers/everquest-companion/releases/latest'
+        var API = 'https://api.github.com/repos/kaltinril/everquest-companion/releases/latest'
         var out = document.getElementById('relmeta-text')
         if (!out || !window.fetch) return
 
@@ -869,7 +875,7 @@
           .then(function (rel) {
             var assets = rel.assets || []
             var exes = assets.filter(function (a) {
-              return /^everquest-companion-Setup.*\.exe$/i.test(a.name)
+              return /^everquest-companion(-ce)?-Setup.*\.exe$/i.test(a.name)
             })
             // Prefer the versioned asset (everquest-companion-Setup-1.2.3.exe)
             // over the stable alias, so the link is unambiguous once resolved.

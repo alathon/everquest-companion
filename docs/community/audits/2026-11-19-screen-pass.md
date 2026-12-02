@@ -7,7 +7,7 @@ against the code by a skeptic on another model. This file lists what was reporte
 judged. The probe scripts are on the local branch `ui-probe`
 (tests/e2e/zz-probe-*.mts, never merged); the full evidence and each fix plan are in
 `.claude/worktrees/_handoff-2026-11-19/data/ui-probe-so-far.json`; the fix workflow that was ready
-to run is `scripts/ui-fix-wf.js` in the same folder.
+to run is `scripts/ui-fix-wf.js` in the same folder (not committed; gone).
 
 Status, 2026-11-29 re-check of all 55 against the code: 40 fixed, 7 open, 3 waited on the owner,
 1 obsolete (P1), 4 refuted (P2, T3, K8, C7). Then, on branch `screen-pass-rest`:

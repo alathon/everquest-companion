@@ -5,6 +5,8 @@ nothing listed here is removed or narrowed without the owner's word (RULES.md, r
 first rows were gathered on 2026-10-11 from the branch's commits, which record what was built but
 not always who asked; those say "owner" or the upstream issue where the commit does.
 
+See also: [sky-cleanup-count.md](sky-cleanup-count.md). This file covers taking back and resetting Sky turn-ins and what counts as a completed hand-in; that one covers the Cleanup list's quantities (a manual count) and the Sky item counts.
+
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |
 | 2026-09-24 | upstream #72 | A log-detected Plane of Sky turn-in can be taken back, and the tab's turn-ins can be reset. | built |

@@ -1,54 +1,18 @@
 // aa/AaRowDetail.tsx — an AA row opened in place: its full text, timer, requirement, which classes
-// bring it, the game's corrections, the rank picker and the links to the rest of the app.
+// bring it, the rank picker and the links to the rest of the app.
 
 import { type JSX } from 'react'
 import { Box, Button, Chip, MenuItem, Select, Stack, Typography } from '@mui/material'
 import { aaBroughtBy, aaNotFor, type AaBoardRow } from '@shared/aaBoard'
 import { aaEffectBody, aaEffectValue, aaRequirementText } from '@shared/aaEffects'
 import { aaActivation, aaLinks } from '@shared/aaLinks'
-import { aaFactSources, aaMarks, aaMarkTip, type AaField, type AaFactSource } from '@shared/aaOfficial'
 import { aaPickHeard, aaRankCosts } from '@shared/aaRanks'
 import type { ClassAbbr } from '@shared/classCombo'
-import { Tooltip } from '../../lib/Tooltip'
 import { followAaLink, useAaNav } from './aaNav'
 
 export type SetPick = (key: string, rank: number | null) => void
 
 const MAX_TABLE = 12
-
-/** A quiet mark on a field the game corrected (shared/aaOfficial.ts), its source on hover. */
-export function Mark({ b, fields }: { b: AaBoardRow; fields: readonly AaField[] }): JSX.Element | null {
-  const marks = fields.flatMap((f) => aaMarks(b.r.row, f))
-  if (marks.length === 0) return null
-  return (
-    <Tooltip title={aaMarkTip(marks)}>
-      <Box component="sup" sx={{ color: 'info.main', ml: 0.25, cursor: 'help', fontWeight: 400 }} data-testid="aa-mark">
-        *
-      </Box>
-    </Tooltip>
-  )
-}
-
-const FACT_WORD: Partial<Record<AaField, string>> = { text: 'description', hk: 'hotkey', timer: 'timer', ranks: 'ranks', cost: 'cost', name: 'name' }
-const BY_WORD: Record<AaFactSource['by'], string> = { wiki: 'wiki', game: 'game', client: 'client files', notes: "Daybreak's notes" }
-
-/** Each fact of the row tagged with what states it (wiki, game, client files), its reason on hover. */
-function FactSources({ b }: { b: AaBoardRow }): JSX.Element | null {
-  const facts = aaFactSources(b.r.row)
-  if (facts.length === 0 || facts.every((f) => f.by === 'wiki')) return null
-  return (
-    <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', alignItems: 'center' }} useFlexGap data-testid="aa-fact-sources">
-      <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-        Sources
-      </Typography>
-      {facts.map((f) => (
-        <Tooltip key={`${f.field}|${f.by}|${f.tip}`} title={f.tip}>
-          <Chip size="small" variant="outlined" label={`${FACT_WORD[f.field] ?? f.field} · ${BY_WORD[f.by]}`} sx={{ height: 18, fontSize: 11, cursor: 'help' }} data-testid="aa-fact-source" />
-        </Tooltip>
-      ))}
-    </Stack>
-  )
-}
 
 /** Where the rank comes from, in one line. */
 function sourceLine(b: AaBoardRow, classes: readonly ClassAbbr[]): string {
@@ -147,7 +111,6 @@ export function AaRowDetail({ b, classes, setPick }: { b: AaBoardRow; classes: r
   const act = aaActivation(b.r.row.text)
   const req = aaRequirementText(b.r.row.text)
   const by = aaBroughtBy(b.r, classes)
-  const marks = (b.r.row.marks ?? []).map((m) => m.tip)
   const body = aaEffectBody(b.r.row.text)
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 2, px: 1.5, py: 1.25, bgcolor: 'action.hover' }} data-testid="aa-row-detail">
@@ -158,12 +121,6 @@ export function AaRowDetail({ b, classes, setPick }: { b: AaBoardRow; classes: r
         {req !== null && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`Requires ${req}.`}</Typography>}
         {by !== null && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{by}</Typography>}
         {b.r.wikiName !== null && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`The wiki calls this ${b.r.wikiName}.`}</Typography>}
-        {marks.map((m) => (
-          <Typography key={m} variant="caption" sx={{ color: 'info.main' }}>
-            {m}
-          </Typography>
-        ))}
-        <FactSources b={b} />
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {sourceLine(b, classes)}
         </Typography>

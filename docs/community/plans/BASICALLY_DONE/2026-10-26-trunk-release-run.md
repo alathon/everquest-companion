@@ -42,7 +42,7 @@ failure scenario; a separate agent fixed each area.
    / alerts / buff timers (5). All fixed.
 10. Independent review of the day's fixes: 8 TS and 5 engine findings, all fixed (one was a
     regression from step 9: catalog one-word mobs counted as player deaths).
-11. EOZ compare and delta scrape: branch `delta-2026-10-26` (worktree `.claude/worktrees/delta-2026-10-26`,
+11. EOZ compare and delta scrape: branch `delta-2026-10-26` (worktree `.claude/worktrees/delta-2026-10-26`, removed,
     cache junctions in place), 235 wiki requests, items +4, spells +1, mobs +2; compare `--release`
     clean. Held on two `plannerEraCorpus` reds from one wiki page, then merged the same day (below).
 12-13. Regression: see "Regression" below.

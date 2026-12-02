@@ -9,7 +9,7 @@ import { aaEffectLine } from '@shared/aaEffects'
 import type { ClassAbbr } from '@shared/classCombo'
 import { Tooltip } from '../../lib/Tooltip'
 import { aaDomId, aaRowId, useAaNav } from './aaNav'
-import { AaRowDetail, Mark, type SetPick } from './AaRowDetail'
+import { AaRowDetail, type SetPick } from './AaRowDetail'
 import { nextSort } from '@shared/tableSort'
 
 /** Name · level · pips · rank · effect · points · next: the pips column is fixed so every row lines up. */
@@ -122,7 +122,6 @@ function RankCell({ b }: { b: AaBoardRow }): JSX.Element {
   return (
     <Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
       {`${String(b.r.rank)}/${String(b.max)}`}
-      <Mark b={b} fields={['ranks']} />
       {word !== '' && (
         <Tooltip title={SOURCE_TIP[b.r.source]}>
           <Box component="span" sx={{ ml: 0.75, color: b.r.source === 'pick' ? 'warning.main' : 'text.disabled' }} data-testid={`aa-source-${b.r.source}`}>
@@ -156,7 +155,6 @@ function PointsCells({ b }: { b: AaBoardRow }): JSX.Element {
     <>
       <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>
         {b.cost !== null && b.usable ? aaCostText(b.cost, b.r.rank, b.max) : ''}
-        {b.usable && <Mark b={b} fields={['cost']} />}
       </Typography>
       <Typography variant="caption" sx={{ color: 'warning.main' }} noWrap>
         {b.buyable ? `next ${next === null ? '?' : String(next)} pts` : ''}
@@ -191,7 +189,6 @@ function AaLine({ b, classes, setPick, showClass }: { b: AaBoardRow; classes: re
       >
         <Typography variant="body2" noWrap sx={{ fontWeight: 500, ...dim, ...(b.r.row.removed === undefined ? {} : { textDecoration: 'line-through' }) }}>
           {b.r.key}
-          <Mark b={b} fields={['row', 'name', 'text', 'hk', 'timer', 'removed']} />
           {showClass && b.r.row.class !== undefined && <Box component="small" sx={{ ml: 0.75, color: 'text.disabled' }}>{b.r.row.class}</Box>}
           <NotForNote b={b} classes={classes} />
         </Typography>

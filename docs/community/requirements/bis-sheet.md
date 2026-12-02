@@ -6,19 +6,19 @@ and the asks word for word: `plans/2026-11-24-bis-sheet.md`.
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |
-| 2026-11-24 | Malkil (tester, relayed by the owner) | An experimental Best in Slot sheet for gear. | planned |
-| 2026-11-24 | Malkil | The player picks classes; only gear those classes can use is recommended. | planned |
-| 2026-11-24 | Malkil | The player weights stats by dragging each into a tier: S, A, B, C, D, F. The recommendations follow those weights. | planned |
-| 2026-11-24 | Malkil | Almost any item stat can be tiered, except Race, Class, Size, Weight, Skill, Lore Equipped, No Trade, Placeable and Exaltations. | planned |
-| 2026-11-24 | Malkil | Exaltation recommendations stay on their own tab for now. | planned (the sheet does not touch exaltations) |
-| 2026-11-24 | Malkil | Respect Lore Equipped when deciding whether more than one of an item can be equipped. | planned |
-| 2026-11-24 | Malkil | 1H melee ratio, 2H melee ratio and ranged ratio are three separate stats for tiering. | planned |
-| 2026-11-24 | Malkil | Whatever their tier, weapon ratios never count for either of the two ANY slots. | planned |
+| 2026-11-24 | Malkil (tester, relayed by the owner) | An experimental Best in Slot sheet for gear. | built (the Best in slot tab, merged 2026-11-24; `features/gear/BisView.tsx`) |
+| 2026-11-24 | Malkil | The player picks classes; only gear those classes can use is recommended. | built (class pick, with the Gear tab's detected chip) |
+| 2026-11-24 | Malkil | The player weights stats by dragging each into a tier: S, A, B, C, D, F. The recommendations follow those weights. | built (tier board, `TierBoard.tsx`; lanes S to F plus Unassigned) |
+| 2026-11-24 | Malkil | Almost any item stat can be tiered, except Race, Class, Size, Weight, Skill, Lore Equipped, No Trade, Placeable and Exaltations. | partly built: the stat chips are on the board; worn effects, procs, focus effects, elemental damage, weapon range and skill mods are not chips yet (plan R2, still open) |
+| 2026-11-24 | Malkil | Exaltation recommendations stay on their own tab for now. | built (the sheet does not touch exaltations) |
+| 2026-11-24 | Malkil | Respect Lore Equipped when deciding whether more than one of an item can be equipped. | built (a Lore item is never placed twice; pairs aligned to the worn items, row of 2026-11-24 R1) |
+| 2026-11-24 | Malkil | 1H melee ratio, 2H melee ratio and ranged ratio are three separate stats for tiering. | built (`RATIO_1H`, `RATIO_2H`, `RATIO_RANGED` chips) |
+| 2026-11-24 | Malkil | Whatever their tier, weapon ratios never count for either of the two ANY slots. | built (ratios never count in an ANY slot, `bisSheet.ts`) |
 | 2026-11-24 | Malkil | Suggestions for the feature before it is built. | done (the plan's Suggestions section) |
-| 2026-11-24 | owner | The tier board uses the saved reference image's look (`plans/2026-11-24-bis-sheet/tier-list-reference.png`), the one players know from videos. | planned (read as: the board is built in CSS to match the image; owner to confirm, plan question 1) |
-| 2026-11-24 | owner | The feature corrects and ties into the existing BEST column, which today is a fixed formula the player cannot see or change. | planned |
+| 2026-11-24 | owner | The tier board uses the saved reference image's look (`plans/2026-11-24-bis-sheet/tier-list-reference.png`), the one players know from videos. | built as a CSS board matching the image (`TierBoard.tsx`); owner has not confirmed the look (plan question 1) |
+| 2026-11-24 | owner | The feature corrects and ties into the existing BEST column, which today is a fixed formula the player cannot see or change. | partly built: with a board in force the BEST column follows it; without one BEST is still the old `gearBisValue` formula (BRANCH_NOTES, Best in slot tab) |
 | 2026-11-24 | owner | The default tier list is what the existing BEST formula shows. | superseded the same day by the owner (row "I didn't tell you to assign values to stats baesd on my old formula" below): defaults now come from class guides and game formulas |
-| 2026-11-24 | owner | The player can cross a stat off (maxed STR, maxed haste, HP regen, anything) so it stops counting, or counts less. | planned |
+| 2026-11-24 | owner | The player can cross a stat off (maxed STR, maxed haste, HP regen, anything) so it stops counting, or counts less. | built (the Unassigned lane; per-stat caps and Set targets) |
 | 2026-11-24 | owner | Built in a worktree; not merged into `main_community` until the owner says. | done: merged on the owner's word (row below) |
 | 2026-11-24 | Malkil (on the owner's phone, mockup v1) | With his ranger board (RNG, MAG, WIZ; DEX, Attack, Haste and Ranged ratio in S) the sheet recommended "Rediculous items for head slot as best": Al`Kabor's Cap of Binding (Wizard-only; INT, HP, Mana, two resists, AC) over DEX helms. | fixed in mockup v2 (Executioners Hood, DEX 9, on HEAD); the old BEST formula ranks the cap first too (48.0 against about 14.5 for the hood) |
 | 2026-11-24 | owner | "I didn't tell you to assign values to stats baesd on my old formula though.." and "remember this is a experiment to find the best in slot without my old calculations". | built in mockup v2; in the app with batch A: no default, unit or weight comes from `roleWeights.ts` |

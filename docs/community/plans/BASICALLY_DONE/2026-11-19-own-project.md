@@ -3,8 +3,11 @@
 Owner, 2026-11-19: "we need to update our rules and readme etc, we broke away from the original fork
 but our readme still acts like we are trying to stay in-sync with it", and the same hour: name the
 builds Community Edition, because "test makes it sound like it's not a real version". Four parts:
-the pages (done), the rename (planned, waits on the owner), what the app itself still says (not
-built), and the decisions that are the owner's. Rules first: `docs/community/RULES.md`, then
+the pages (done), the rename (Level A built 2026-11-23; 0.1.55, the first Community Edition release,
+shipped 2026-11-23), what the app itself still says (partly built: the feedback and analytics code
+was removed 2026-11-20), and the decisions that are the owner's (Part 4: items 4 and 8 decided; since
+written, `SECURITY.md` moved to `.github/` and was reworked, and `infra.yml` and `dependabot.yml` are
+gone, so re-check items 2, 3 and 5 to 7 against the tree before acting on them). Status as of 2026-12-02. Rules first: `docs/community/RULES.md`, then
 `agent/INDEX.md`.
 
 Method: a read-only audit in three sweeps (front pages and rules; agent docs and tooling; the app
@@ -17,7 +20,7 @@ and a skeptic who checked the design against the installer and updater sources.
 
 What changed:
 
-- **One front page.** The root `README.md` is the project's own page. `.github/README.md` is removed:
+- **One front page.** The root `README.md` is the project's own page. `.github/README.md` is removed (gone from the tree):
   GitHub shows that file in preference to the root one, so the real page was hidden behind the
   original's README, which sent readers to the original's releases and issues and claimed code
   signing, feedback and telemetry this build does not have.
@@ -71,7 +74,7 @@ screenshots"):
 - Keep it true: a new tab, a new write into the game folder, or a new network call gets its line in
   the README in the same change.
 
-## Part 2: the rename from TEST to Community Edition (Level A built 2026-11-23, first release not cut)
+## Part 2: the rename from TEST to Community Edition (Level A built 2026-11-23; 0.1.55, the first Community Edition release, shipped 2026-11-23)
 
 Owner, 2026-11-19: "We should also probably start naming our builds as Everquest Legends Companion
 CE (Community Edition) or some nonsense instead of test ... test makes it sound like it's not a real
@@ -681,12 +684,12 @@ is pinned by tests or clicked by e2e specs.
 Shown to players and untrue of this build:
 
 - **A first-run bar says "We collect completely anonymous usage data."** Nothing is collected: the
-  analytics address is empty (`src/main/telemetry/net.ts`). The bar shows on every fresh install
+  analytics address is empty (`src/main/telemetry/net.ts`, removed). The bar shows on every fresh install
   with no original-app settings to import (`features/preferences/TelemetryNotice.tsx`, mounted in
   `App.tsx`). Fix: no bar when no address is compiled in. Several e2e specs click the bar away and
   need a touch.
-- **`TELEMETRY.md` says "This build does send."** It is generated from `src/shared/telemetryDoc.ts`
-  and pinned by `tests/telemetryDoc.test.mts`, so the fix is in the generator.
+- **`TELEMETRY.md` says "This build does send."** It is generated from `src/shared/telemetryDoc.ts` (removed)
+  and pinned by `tests/telemetryDoc.test.mts` (removed), so the fix is in the generator.
 - **"Report this" leads nowhere.** The crash screen and the engine-failure banner open a feedback
   dialog whose Send is disabled (`lib/ErrorBoundary.tsx`, `components/EngineLaunchBanner.tsx`).
 - **The Issues address is plain text.** The feedback-off note makes the player retype it, though the

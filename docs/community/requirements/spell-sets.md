@@ -3,6 +3,8 @@
 Every request this feature has taken, newest at the bottom. Read it before changing the feature;
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
 
+See also: [spell-upgrades.md](spell-upgrades.md). Since 2026-11-30 the old Loadout tab is folded into Spells > Spell sets, so the Loadout rows in spell-upgrades.md (buff sets, pet chip, proc buffs, rank-scaled totals) now live in the Spell sets screen; this file holds the Spell sets asks.
+
 Plan, measured file format and the in-game tests owed: `../plans/BASICALLY_DONE/2026-11-29-spell-sets.md`.
 
 The reporter's words, as filed (fork #13, 2026-11-29): "Is it possible to add a spell set editor?

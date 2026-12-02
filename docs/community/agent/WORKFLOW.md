@@ -411,9 +411,9 @@ disagree, RULES.md wins; fix this file.
   `respawn-timers.e2e.mts` failed one step ("never claims the mob is standing there") on plain
   upstream main from 2026-08-17; green in both 2026-11-27 runs. `maps.e2e`, `engine-boots`,
   `engine-absent`, `sky-achievements`, `sky-reward-inference` can flake under parallel load; the
-  runner retries them alone (above). `sky-recent-sort` is red on `main_community` (known before) and on the e2e-speed
+  runner retries them alone (above). History: `sky-recent-sort` was red on `main_community` and on the e2e-speed
   branch alike (2026-11-27: "a fresh install opens the Sky tab sorted by most recently looted —
-  shown , stored null", a timeout), open. `maps` also failed about one run in three alone until 2026-11-23: the zone chip names
+  shown , stored null", a timeout); fixed 2026-11-28 (above). `maps` also failed about one run in three alone until 2026-11-23: the zone chip names
   the map asked for, so a step waiting only on the chip clicked the previous map's label as it
   vanished. After a zone change, wait on something the drawn map sets. `character-switch-storm`
   fails about 3 runs in 5 even alone ("ZERO module deltas reached the renderer ... 1 or 4 while

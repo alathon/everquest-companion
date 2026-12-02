@@ -15,7 +15,14 @@
 # site does NOT need to be redeployed when a release ships; it only redeploys when
 # site/** itself changes.
 #
-# Site URL: https://jmoyers.github.io/everquest-companion/
+# Site URL (original repo): https://jmoyers.github.io/everquest-companion/
+#
+# FORK (2026-12-02): dormant here. It triggers on `main`, which this fork never commits to, and
+# Pages is not turned on for kaltinril/everquest-companion. site/ now links to the fork's repo and
+# releases (the community installer is versioned only, so the button opens /releases/latest). To
+# publish it at https://kaltinril.github.io/everquest-companion/: change the branch below to
+# `main_community`, turn Pages on once with the `gh api .../pages -X POST -f build_type=workflow`
+# call above, and only on the owner's word: it puts a public page up.
 #
 # ACTION PINNING: `uses:` refs are full commit SHAs with the floating tag in the
 # trailing comment — a `@v4` tag is a mutable pointer the action's owner can

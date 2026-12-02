@@ -333,13 +333,6 @@ export function aaMarks(row: AaRow, field: AaField): AaMark[] {
   return (row.marks ?? []).filter((m) => m.field === field)
 }
 
-/** One tooltip for a field's marks: the one sentence, or the span of the notes behind several. */
-export function aaMarkTip(marks: readonly AaMark[]): string {
-  if (marks.length <= 1) return marks[0]?.tip ?? ''
-  const dates = marks.map((m) => m.date).sort()
-  return `Daybreak's notes from ${dates[0]} to ${dates[dates.length - 1]} changed this, ${String(marks.length)} times.`
-}
-
 /** One fact of a row and what states it: the wiki's page, the game, Daybreak's notes or the client files. */
 export interface AaFactSource {
   field: AaField
