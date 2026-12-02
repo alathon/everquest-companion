@@ -228,6 +228,12 @@ export interface AppRouting {
    */
   openFactions: (faction?: string) => void
   clearFactionFocus: () => void
+  /** The quest page (`QuestEntry.page`) the Quests tab should open, or null. */
+  questPage: string | null
+  questPageNonce: number
+  /** Bare is the Quests tab as it stands; with a page, that quest's page, with a Back to the tab the link was on. */
+  openQuestPage: (page?: string) => void
+  clearQuestPageFocus: () => void
 }
 
 /**
@@ -304,6 +310,8 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
   const tradeskill = useFocusSlot<TradeskillFocus>('tradeskills', linkTo)
   // Also published to every faction name that links here (`lib/factionLink.tsx`).
   const faction = useFocusSlot<string>('factions', linkTo)
+  // Also published to every quest name that links here (`lib/questPageLink.tsx`).
+  const questPage = useFocusSlot<string>('quests', linkTo)
   const openGearSearch = useCallback(
     (text: string) => {
       presetSearch('eq.gear.search', text)
@@ -368,11 +376,15 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       factionNonce: faction.nonce,
       openFactions: faction.open,
       clearFactionFocus: faction.clear,
+      questPage: questPage.value,
+      questPageNonce: questPage.nonce,
+      openQuestPage: questPage.open,
+      clearQuestPageFocus: questPage.clear,
       openGearSearch,
       openMapZone,
       openMapAt
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, openGearSearch, openMapZone, openMapAt]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt]
   )
 }
 

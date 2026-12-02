@@ -191,11 +191,14 @@ interface RowFacts {
   detail: QuestDetail | undefined
 }
 
-function flagsMatch(q: QuestEntry, f: QuestFilters, facts: RowFacts, myClasses: readonly ClassAbbr[]): boolean {
+function flagsMatch(q: QuestEntry, f: QuestFilters, facts: RowFacts): boolean {
   if (f.epic && !facts.epic) return false
   if (f.repeatable && q.repeatable !== true) return false
   if (f.exp && q.expReward !== true) return false
-  if (f.steps && (facts.detail?.steps?.length ?? 0) === 0) return false
+  return !f.steps || (facts.detail?.steps?.length ?? 0) > 0
+}
+
+function classMatch(q: QuestEntry, f: QuestFilters, myClasses: readonly ClassAbbr[]): boolean {
   if (f.cls !== '' && !classesMatch(q, [f.cls as ClassAbbr])) return false
   return !f.mine || classesMatch(q, myClasses)
 }
@@ -247,31 +250,53 @@ function byPinThenName(a: QuestBrowseRow, b: QuestBrowseRow): number {
   return a.quest.name.localeCompare(b.quest.name, undefined, { sensitivity: 'base' }) || a.quest.page.localeCompare(b.quest.page)
 }
 
+interface BrowseRun {
+  f: QuestFilters
+  ctx: QuestBrowseContext
+  outOfEra: (q: QuestEntry) => boolean
+  now: Date
+  pins: ReadonlySet<string>
+  needle: string
+}
+
+/** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
+function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
+  const { f, ctx } = run
+  const detail = ctx.details[q.page]
+  const epic = isEpicQuest(q, detail)
+  const out = run.outOfEra(q)
+  if (out && !(f.epic && epic)) return undefined
+  if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, ctx.myClasses)) return null
+  const hit = searchHit(q, run.needle)
+  if (!hit.match) return null
+  return {
+    quest: q,
+    pinned: run.pins.has(q.page),
+    epic,
+    ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
+    ...(hit.item === undefined ? {} : { hit: hit.item })
+  }
+}
+
 export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx: QuestBrowseContext): QuestBrowseResult {
-  const outOfEra = ctx.outOfEra ?? ((q: QuestEntry) => questOutOfEra(q))
-  const now = ctx.now ?? eraNow()
-  const pins = new Set(ctx.pins)
-  const needle = f.query.trim().toLowerCase()
+  const run: BrowseRun = {
+    f,
+    ctx,
+    outOfEra: ctx.outOfEra ?? ((q: QuestEntry) => questOutOfEra(q)),
+    now: ctx.now ?? eraNow(),
+    pins: new Set(ctx.pins),
+    needle: f.query.trim().toLowerCase()
+  }
   const rows: QuestBrowseRow[] = []
   let scope = 0
   let locked = 0
   for (const q of quests) {
-    const detail = ctx.details[q.page]
-    const epic = isEpicQuest(q, detail)
-    const out = outOfEra(q)
-    if (out && !(f.epic && epic)) continue
+    const row = rowOf(q, run)
+    if (row === undefined) continue
     scope++
-    if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }, ctx.myClasses)) continue
-    const hit = searchHit(q, needle)
-    if (!hit.match) continue
-    if (out) locked++
-    rows.push({
-      quest: q,
-      pinned: pins.has(q.page),
-      epic,
-      ...(out ? { lock: questLockLabel(q.eraTag, now) } : {}),
-      ...(hit.item === undefined ? {} : { hit: hit.item })
-    })
+    if (row === null) continue
+    if (row.lock !== undefined) locked++
+    rows.push(row)
   }
   rows.sort(byPinThenName)
   return { rows, scope, locked }

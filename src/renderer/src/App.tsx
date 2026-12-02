@@ -73,6 +73,8 @@ import { SpellDrill } from './features/spells/SpellPage'
 // views - `unreleasedSpells.tsx` holds the `lazy(…)` trio and the view test, so this file gains a
 // line rather than nine.
 import UnreleasedSpellsView from './unreleasedSpells'
+// THE QUESTS TAB (plans/2026-12-01-quests.md): lazy, its view check in the feature file.
+import { QuestsTab } from './features/quests/QuestsTab'
 import { AppLinkProvider } from './lib/appLinks'
 // Every "on the way to" chip is a link the same way (lib/unlockLink.tsx).
 import { UnlockLinkProvider, useOpenUnlock } from './lib/unlockLink'
@@ -218,6 +220,7 @@ function PlainView({
           three branches here would cost `PlainView` three points of the measured complexity
           ceiling, and this file is at its line ceiling already. */}
       <UnreleasedSpellsView view={view} viewKey={viewKey} />
+      <QuestsTab view={view} viewKey={viewKey} routing={routing} />
     </>
   )
 }

@@ -1,0 +1,67 @@
+// quests/questData.ts — the Quests tab's data, loaded once on first use: the quest catalog
+// (quests.json, the file the Factions tab reads) and the three quest pack files. Dynamic imports, so
+// nothing here is parsed at app start.
+
+import { useEffect, useState } from 'react'
+import type { QuestData, QuestEntry } from '@shared/types'
+import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from '@shared/quests/types'
+
+export interface QuestTabData {
+  quests: readonly QuestEntry[]
+  byPage: ReadonlyMap<string, QuestEntry>
+  details: QuestDetailIndex
+  items: QuestItemIndex
+  npcs: QuestNpcIndex
+}
+
+export interface QuestDataState extends QuestTabData {
+  loading: boolean
+  /** set when the bundled files could not be read */
+  error?: string
+}
+
+const EMPTY: QuestTabData = { quests: [], byPage: new Map(), details: {}, items: {}, npcs: {} }
+
+let loaded: QuestTabData | null = null
+let pending: Promise<QuestTabData> | null = null
+
+async function load(): Promise<QuestTabData> {
+  const [catalog, details, items, npcs] = await Promise.all([
+    import('../../data/eqlegends/quests.json'),
+    import('../../data/eqlegends/questDetails.json'),
+    import('../../data/eqlegends/questItems.json'),
+    import('../../data/eqlegends/questNpcs.json')
+  ])
+  const quests = (catalog.default as unknown as QuestData).quests
+  return {
+    quests,
+    byPage: new Map(quests.map((q) => [q.page, q])),
+    details: details.default as unknown as QuestDetailIndex,
+    items: items.default as unknown as QuestItemIndex,
+    npcs: npcs.default as unknown as QuestNpcIndex
+  }
+}
+
+/** The tab's data; `loading` until the first load lands, then the same object for the session. */
+export function useQuestData(): QuestDataState {
+  const [state, setState] = useState<QuestDataState>(() => (loaded ? { ...loaded, loading: false } : { ...EMPTY, loading: true }))
+  useEffect(() => {
+    if (loaded) return
+    let live = true
+    pending ??= load()
+    pending.then(
+      (data) => {
+        loaded = data
+        if (live) setState({ ...data, loading: false })
+      },
+      () => {
+        pending = null
+        if (live) setState({ ...EMPTY, loading: false, error: 'Could not read the quest data. Restart the app to try again.' })
+      }
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return state
+}
