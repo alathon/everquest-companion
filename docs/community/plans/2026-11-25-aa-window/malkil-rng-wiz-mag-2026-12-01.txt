@@ -1,0 +1,118 @@
+Malkil's AA window on RNG/WIZ/MAG, relayed by the owner 2026-12-01 (screenshots beside this file:
+malkil-rng-wiz-mag-2026-12-01-{general-1,general-2,archetype-1,archetype-2,class,class-turn-summoned,special-1,special-2}.png).
+Transcribed by hand. Columns: tab | title | Cur/Max | cost (Special tab only; blank = blank) | timer (blank = none).
+
+General | Adamant Will | 4/4 | |
+General | Alchemy Mastery | 3/3 | |
+General | Baking Mastery | 3/3 | |
+General | Blacksmithing Mastery | 3/3 | |
+General | Brewing Mastery | 3/3 | |
+General | Circular Breathing | 4/4 | |
+General | Combat Agility | 3/3 | |
+General | Combat Fury | 4/4 | |
+General | Combat Stability | 3/3 | |
+General | Crafting Mastery | 6/6 | |
+General | Fear Resistance | 3/3 | |
+General | First Aid | 6/6 | |
+General | Fletching Mastery | 3/3 | |
+General | Foraging | 1/1 | |
+General | Full Potential | 1/1 | |
+General | Gather Party | 1/1 | | 99
+General | Innate Eminence | 5/5 | |
+General | Innate Lung Capacity | 3/3 | |
+General | Innate Metabolism | 3/3 | |
+General | Innate Regeneration | 7/7 | |
+General | Innate Spell Resistance | 5/5 | |
+General | Jewel Craft Mastery | 3/3 | |
+General | Natural Durability | 4/4 | |
+General | Origin | 1/1 | | 20
+General | Packrat | 10/10 | |
+General | Permanent Illusion | 1/1 | |
+General | Pottery Mastery | 3/3 | |
+General | Quick Buff | 1/1 | | 98
+General | Steadfast Will | 7/7 | |
+General | Stoicism | 5/5 | |
+General | Tailoring Mastery | 3/3 | |
+General | Widened Perception | 1/1 | |
+Archetype | Ambidexterity | 1/1 | |
+Archetype | Companion's Discipline | 1/1 | |
+Archetype | Critical Affliction | 3/3 | |
+Archetype | Destructive Cascade | 3/3 | |
+Archetype | Destructive Fury | 3/3 | |
+Archetype | Double Riposte | 3/3 | |
+Archetype | Exodus | 1/1 | | 106
+Archetype | Finishing Blow | 3/3 | |
+Archetype | Fury of Magic | 4/4 | |
+Archetype | Healing Adept | 3/3 | |
+Archetype | Healing Gift | 3/3 | |
+Archetype | Innate Camouflage | 1/1 | | 103
+Archetype | Mass Group Buff | 1/1 | | 1
+Archetype | Master of All | 1/1 | |
+Archetype | Mastery of the Past | 3/3 | |
+Archetype | Mend Companion | 1/1 | | 104
+Archetype | Mental Clarity | 4/4 | |
+Archetype | Mnemonic Retention | 6/6 | |
+Archetype | Persistent Casting | 6/6 | |
+Archetype | Pet Affinity | 1/1 | |
+Archetype | Physical Enhancement | 1/1 | |
+Archetype | Point Blank Fire | 1/1 | | 0
+Archetype | Quick Damage | 3/3 | |
+Archetype | Spell Casting Deftness | 3/3 | |
+Archetype | Spell Casting Mastery | 3/3 | |
+Archetype | Spell Casting Reinforcement | 4/4 | |
+Archetype | Spell Casting Subtlety | 3/3 | | 0
+Class | Companion's Fury | 1/1 | | 14
+Class | Conjurer's Efficiency | 5/5 | |
+Class | Elemental Form | 1/1 | | 0
+Class | Hunter's Attack Power | 26/26 | |
+Class | Improved Familiar | 1/1 | | 8
+Class | Innate Called Shot | 1/1 | |
+Class | Mana Burn | 1/1 | | 115
+Class | Quick Evacuation | 3/3 | |
+Class | Strong Root | 1/1 | | 105
+Class | Turn Summoned | 1/1 | | 112
+Class | Unbound Companion | 3/3 | |
+Class | Unbound Destruction | 3/3 | |
+Class | Unbound Strikethrough | 3/3 | |
+Class | Weapon Mastery of the Scout | 3/3 | |
+Special | Banestrike | 2/4 | 0 |
+Special | Class Reincarnation: Bard | 1/3 | 0 |
+Special | Class Reincarnation: Beastlord | 2/3 | 0 | 90
+Special | Class Reincarnation: Berserker | 0/3 | 0 |
+Special | Class Reincarnation: Cleric | 0/3 | 0 |
+Special | Class Reincarnation: Druid | 1/3 | 0 |
+Special | Class Reincarnation: Enchanter | 0/3 | 0 |
+Special | Class Reincarnation: Magician | 2/3 | 0 | 90
+Special | Class Reincarnation: Monk | 0/3 | 0 |
+Special | Class Reincarnation: Necromancer | 0/3 | 0 |
+Special | Class Reincarnation: Paladin | 1/3 | 0 |
+Special | Class Reincarnation: Ranger | 3/3 | | 90
+Special | Class Reincarnation: Rogue | 0/3 | 0 |
+Special | Class Reincarnation: Shadow Knight | 0/3 | 0 |
+Special | Class Reincarnation: Shaman | 0/3 | 0 |
+Special | Class Reincarnation: Warrior | 0/3 | 0 |
+Special | Class Reincarnation: Wizard | 2/3 | 0 | 90
+Special | Race Reincarnation: Barbarian | 0/3 | 0 |
+Special | Race Reincarnation: Dark Elf | 0/3 | 0 |
+Special | Race Reincarnation: Dwarf | 0/3 | 0 |
+Special | Race Reincarnation: Erudite | 2/3 | 0 |
+Special | Race Reincarnation: Froglok | 1/3 | 0 |
+Special | Race Reincarnation: Gnome | 0/3 | 0 |
+Special | Race Reincarnation: Half Dark Elf | 0/3 | 0 |
+Special | Race Reincarnation: Half Elf | 0/3 | 0 |
+Special | Race Reincarnation: Halfling | 0/3 | 0 |
+Special | Race Reincarnation: High Elf | 0/3 | 0 |
+Special | Race Reincarnation: Human | 0/3 | 0 |
+Special | Race Reincarnation: Iksar | 1/3 | 0 |
+Special | Race Reincarnation: Kerran | 0/3 | 0 |
+Special | Race Reincarnation: Ogre | 0/3 | 0 |
+Special | Race Reincarnation: Troll | 0/3 | 0 |
+Special | Race Reincarnation: Wood Elf | 0/3 | 0 |
+Special | Reincarnation: Completionist | 0/3 | 0 |
+
+Turn Summoned's Current Rank panel (class-turn-summoned.png): "Ability Activation ID: 559 - Refresh Time:
+0:05:00 - Ability Timer(s): 112 / Turn Summoned I, when activated, deals 400 damage to your elemental
+target and has a 5% chance to trigger Infusion of Elemental Light I which critically deals 32000 damage. /
+Requirements: Level: 45, No previous ability requirements."
+The Special tab is sorted by name here (the owner's 2026-11-25 window is in id order). Neither window
+lists Race Reincarnation: Drakkin or Race 18, which the owner's /alt list prints.

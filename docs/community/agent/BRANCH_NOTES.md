@@ -299,11 +299,12 @@ where one exists.
   a lone rank-1 block after a refund reads the same (respecs exist), so the log cannot tell the two
   apart. A one-rank row the list printed is `unknown` until a purchase, use line or pick.
   `aaRequirements` skips a `Rank N requires ...` sentence when N is past the row's count (Turn
-  Summoned's Lvl reads 45). Fear Resistance stays 4 ranks: the owner's window shows 4/4, the log
-  bought rank 4 at 9 (2026-10-06); `confirms` tags its ranks `game`. Every other row's stated levels
+  Summoned's Lvl reads 45). Fear Resistance keeps 4 ranks in the table, but its top is per combo
+  (next bullet); `confirms` tags its ranks `game` twice (4/4 WAR/MNK, 3/3 RNG/WIZ/MAG). Every other row's stated levels
   are 50 or under (checked 2026-12-01).
 - ARCHETYPE CLASSES (`shared/aaArchetypeClasses.ts`), from `/alt list` runs (MEASURED.md): WAR and MNK
-  split by a fresh character's runs; Physical Enhancement read as everyone's (in every combo); a
+  split by a fresh character's runs; RNG split by Malkil's window (2026-12-01: Finishing Blow,
+  Ambidexterity, Double Riposte; `MEASURED_ALONE` now WIZ, MAG, ENC, RNG); Physical Enhancement read as everyone's (in every combo); a
   class seen only beside WAR and MNK may still have some of the melee nine (`mayApply`), except
   where Daybreak's notes say (Rampage: BER; Point Blank Fire: RNG, ROG, BER). A held rank always
   shows. The Archetype tab's My classes filter reads it.
@@ -327,7 +328,12 @@ where one exists.
   Special cells; a list whose length is not the rank count shows the label only; never "none".
   Planned combo key `eq.aa.classes` (session tier, `useFollowingClasses`). Usable = General and Special,
   Archetype by `archetypeFit`, Class by class; a held rank counts only for your own classes; unusable
-  rows never count. `CLASS_TOPS` in `aaBoard.ts` (Steadfast Will 8/7/6, Rampage 2 for WAR/BER). Point
+  rows never count. `CLASS_TOPS` in `aaBoard.ts` (Steadfast Will 8/7/6, Rampage 2 for WAR/BER, Fear
+  Resistance 4 with WAR or MNK, else 3: 2026-12-01, Malkil's 3/3 on RNG/WIZ/MAG). It is the per-combo
+  top for every reader of `aaBoard` (`b.max`); `r.max` stays the row's count (the rank picker uses it).
+  A new combo-dependent top goes there, not into `aaOfficial.ts`. Malkil's whole RNG/WIZ/MAG window
+  (2026-12-01, `plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01*`) matches the app row for row
+  after this branch; 14 class rows carry it as a second rank source (`malkilClassTab`). Point
   Blank Fire is never "may apply" (Daybreak's notes). Pace = `useTimeslice(aaGainTs)` + `rangeStats` +
   `aaPace` (choosing a scope changes the app-wide slice). Wiki Gaps link writes `eq.gaps.domain` = aa.
   Costs: `aaCost.ts` (free ranks 0, an unstated price makes "N+"). The game's "spent" total is not in
