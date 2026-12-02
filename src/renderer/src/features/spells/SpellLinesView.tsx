@@ -226,8 +226,9 @@ function LineListPane(): JSX.Element {
 /**
  * Three panes: the suggested set, the sets the game has saved, and the newest rung of each line.
  * MUI `Tabs` directly, as the Loadout tab did: these are one view's own state, not app views. The
- * pane ids and test ids keep their first names (`lines`, `sets`); the open one is remembered
- * (spellSetsViewPicks.ts).
+ * pane ids and test ids keep their first names (`lines`, `sets`, `ref`) so a stored pane and the
+ * tests still work; the open one is remembered (spellSetsViewPicks.ts). The words are the owner's
+ * (2026-12-01): "name the tabs Suggested | Saved Set Workbench | Spell Lines".
  */
 export default function SpellLinesView(): JSX.Element {
   // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
@@ -246,9 +247,9 @@ export default function SpellLinesView(): JSX.Element {
           '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' }
         }}
       >
-        <Tab value="lines" label="Suggested set" data-testid="spell-lines-pane-lines" />
-        <Tab value="sets" label="Saved spell sets" data-testid="spell-lines-pane-sets" />
-        <Tab value="ref" label="Spell lines" data-testid="spell-lines-pane-ref" />
+        <Tab value="lines" label="Suggested" data-testid="spell-lines-pane-lines" />
+        <Tab value="sets" label="Saved Set Workbench" data-testid="spell-lines-pane-sets" />
+        <Tab value="ref" label="Spell Lines" data-testid="spell-lines-pane-ref" />
       </Tabs>
       {pane === 'lines' ? <LinesPane /> : pane === 'sets' ? <SavedSpellSets /> : <LineListPane />}
     </Stack>

@@ -82,8 +82,8 @@ export async function stepLinesTab(app: ElectronApplication, page: Page): Promis
   check('1. the Spell sets view mounts', view === 1)
   const panes = await page.$$eval('[data-testid="spell-lines-panes"] [role="tab"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [])
   check(
-    '1. …with the three panes "Suggested set", "Saved spell sets" and "Spell lines"',
-    panes.join('|') === 'Suggested set|Saved spell sets|Spell lines',
+    '1. …with the three panes "Suggested", "Saved Set Workbench" and "Spell Lines" (owner, 2026-12-01)',
+    panes.join('|') === 'Suggested|Saved Set Workbench|Spell Lines',
     panes.join('|')
   )
   // Level 50, typed: the log names none, and the suggested set is shared with Fill and the overlay.
