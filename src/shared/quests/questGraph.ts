@@ -1,0 +1,246 @@
+// shared/quests/questGraph.ts — one DAG for a single quest or a plan of several (the mockup's buildDag).
+//
+// Each quest's step tree (questStepTree.ts) is walked from its root; nodes merge by key (an item by name,
+// a gate by faction + standing, a quest by page), so a step two quests share appears once with its count
+// summed over every parent edge. A sub-quest node expands in place when open, or merges inline when that
+// quest is in the plan. Guards: a cycle stops at the node already on the path; nested sub-quest / recipe
+// expansions stop at the depth limit (marked `more`); a node shows at most `fanOut` kids.
+
+import type { QuestEntry } from '../types'
+import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
+import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
+import { questTemplate } from './questStepTree'
+import { leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
+import { nodeLines, nodeVerb } from './questText'
+import { assignZones } from './questZone'
+import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
+
+export const DEFAULT_DEPTH_LIMIT = 3
+export const DEFAULT_FAN_OUT = 16
+
+/** The renderer's `itemCountKey` rule (lower-cased, a trailing ` +N` variant folded); pass the real one. */
+export const defaultCountKey = (name: string): string => name.replace(/ \+\d+$/, '').toLowerCase()
+
+interface Acc {
+  key: string
+  t: TNode
+  kidKeys: string[]
+  kidCounts: number[]
+  parentKeys: string[]
+  own: Set<string>
+  need: number
+  more?: QuestNodeMore
+}
+
+const rich = (t: TNode): boolean => t.kind !== 'item' || t.kids.length > 0
+
+class Walker {
+  readonly map = new Map<string, Acc>()
+  readonly stack = new Set<string>()
+  readonly templates = new Map<string, TNode | undefined>()
+  readonly ctx: TemplateCtx
+  readonly open: Partial<Record<string, boolean>>
+  readonly inPlan: ReadonlySet<string>
+  readonly depthLimit: number
+  readonly fanOut: number
+
+  constructor(readonly input: QuestGraphInput) {
+    const rewardPages = new Map<string, string>()
+    for (const q of input.quests) for (const r of q.rewards ?? []) rewardPages.set(r.name.toLowerCase(), q.page)
+    this.ctx = { items: input.items, catalog: input.catalog, rewardPages }
+    this.open = input.open ?? {}
+    this.inPlan = input.inPlan ?? new Set()
+    this.depthLimit = input.options?.depthLimit ?? DEFAULT_DEPTH_LIMIT
+    this.fanOut = input.options?.fanOut ?? DEFAULT_FAN_OUT
+  }
+
+  template(page: string, entry?: QuestEntry): TNode | undefined {
+    if (!this.templates.has(page)) {
+      const q = entry ?? this.input.quests.find((x) => x.page === page) ?? this.input.catalog(page)
+      this.templates.set(page, q ? questTemplate(q, this.input.details[page], this.ctx) : undefined)
+    }
+    return this.templates.get(page)
+  }
+
+  walk(t: TNode, sub: number): Acc | null {
+    const merged = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
+    if (merged) return this.walk(merged, sub)
+    if (this.stack.has(t.key)) return null
+    let n = this.map.get(t.key)
+    let expand = false
+    if (!n) {
+      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), need: 0 }
+      this.map.set(t.key, n)
+      expand = true
+    } else if (!rich(n.t) && rich(t)) {
+      n.t = t
+      expand = true
+    }
+    n.own.add(t.page)
+    if (expand) {
+      this.stack.add(t.key)
+      this.expand(n, sub)
+      this.stack.delete(t.key)
+    }
+    return n
+  }
+
+  expand(n: Acc, sub: number): void {
+    const [edges, next] = this.kidsOf(n, sub)
+    let list = edges
+    if (list.length > this.fanOut) {
+      n.more = { reason: 'fanOut', hidden: list.length - this.fanOut }
+      list = list.slice(0, this.fanOut)
+    }
+    for (const e of list) {
+      const kn = this.walk(e.t, next)
+      if (!kn) continue
+      if (!n.kidKeys.includes(kn.key)) {
+        n.kidKeys.push(kn.key)
+        n.kidCounts.push(e.n)
+        kn.parentKeys.push(n.key)
+      }
+      kn.need += e.n
+    }
+  }
+
+  /** A node's kids: its step tree's, an open sub-quest's root, or an open crafted item's one recipe level. */
+  kidsOf(n: Acc, sub: number): [readonly TEdge[], number] {
+    const t = n.t
+    if (t.kind === 'quest') {
+      if (!this.open[n.key] || !t.quest) return [[], sub]
+      if (sub >= this.depthLimit) return this.cut(n, sub)
+      const root = this.template(t.quest)
+      return [root ? [{ t: root, n: 1 }] : [], sub + 1]
+    }
+    const recipe = t.kind === 'item' && t.item && this.open[n.key] ? this.input.items[t.item]?.recipe : undefined
+    if (!recipe?.ingredients.length) return [t.kids, sub]
+    if (sub >= this.depthLimit) return this.cut(n, sub)
+    return [recipe.ingredients.map((g) => ({ t: leafNode(g.item, t.page, this.ctx), n: g.count ?? 1 })), sub + 1]
+  }
+
+  cut(n: Acc, sub: number): [readonly TEdge[], number] {
+    n.more = { reason: 'depth', hidden: 0 }
+    return [[], sub]
+  }
+}
+
+/** A key the graph itself produced; missing means a builder bug, not bad data. */
+export function must<T>(map: ReadonlyMap<string, T>, key: string): T {
+  const v = map.get(key)
+  if (v === undefined) throw new Error('quest graph: no node ' + key)
+  return v
+}
+
+/** Reverse post-order from the roots: every parent before its kids. */
+function parentsFirst(roots: readonly Acc[], map: Map<string, Acc>): Acc[] {
+  const post: Acc[] = []
+  const seen = new Set<string>()
+  const visit = (n: Acc): void => {
+    if (seen.has(n.key)) return
+    seen.add(n.key)
+    for (const k of n.kidKeys) visit(must(map, k))
+    post.push(n)
+  }
+  roots.forEach(visit)
+  return post.reverse()
+}
+
+function toNode(a: Acc, w: Walker): QuestGraphNode {
+  const t = a.t
+  const recipe = t.kind === 'item' && !!t.item && !!w.input.items[t.item]?.recipe?.ingredients.length
+  return {
+    key: a.key,
+    kind: t.kind,
+    item: t.item,
+    npc: t.npc,
+    quest: t.quest,
+    faction: t.faction,
+    standing: t.standing,
+    coin: t.coin,
+    container: t.container,
+    say: t.say,
+    text: t.text,
+    step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
+    optional: t.optional,
+    state: 'todo',
+    depth: 0,
+    col: 0,
+    need: Math.max(1, a.need),
+    have: 0,
+    zone: t.zone,
+    how: t.how,
+    from: t.from,
+    qs: [],
+    own: [...a.own],
+    kids: a.kidKeys,
+    kidCounts: a.kidCounts,
+    parents: a.parentKeys,
+    missing: 0,
+    more: a.more,
+    expandable: t.kind === 'quest' || recipe,
+    open: !!w.open[a.key],
+    sparse: t.sparse,
+    lines: ['', '', ''],
+    verb: ''
+  }
+}
+
+function orderQs(qs: Set<string>, order: readonly string[]): string[] {
+  const rank = (p: string): number => (order.includes(p) ? order.indexOf(p) : order.length)
+  return [...qs].sort((a, b) => rank(a) - rank(b))
+}
+
+/** Depth, columns, quests served, states (parents first), then ready (kids first). */
+function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: Walker, sc: StateCtx): number {
+  const order = w.input.quests.map((q) => q.page)
+  const get = (k: string): QuestGraphNode => must(byKey, k)
+  for (const n of nodes) {
+    const parents = n.parents.map(get)
+    n.depth = parents.length ? Math.max(...parents.map((p) => p.depth)) + 1 : 0
+    n.qs = orderQs(new Set([...n.own, ...parents.flatMap((p) => p.qs)]), order)
+    n.have = heldCount(n.item, sc)
+    const v = nodeVerdict(n, parents, w.map.get(n.key)?.t.gives, sc)
+    n.state = v.state
+    n.why = v.why
+    n.evidence = v.evidence
+  }
+  for (let i = nodes.length - 1; i >= 0; i--) readyPass(nodes[i], nodes[i].kids.map(get))
+  return Math.max(0, ...nodes.map((n) => n.depth))
+}
+
+/** Build the graph for the quests in view. */
+export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
+  const w = new Walker(input)
+  const questRoots: Record<string, string> = {}
+  for (const q of input.quests) {
+    const root = w.template(q.page, q)
+    const acc = root ? w.walk(root, 0) : null
+    if (acc) questRoots[q.page] = acc.key
+  }
+  const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
+  const order = parentsFirst(rootAccs, w.map)
+  const nodes = order.map((a) => toNode(a, w))
+  const byKey = new Map(nodes.map((n) => [n.key, n]))
+  const progress = input.progress ?? EMPTY_QUEST_PROGRESS
+  const sc = makeStateCtx(progress.ticks, input.evidence ?? EMPTY_QUEST_EVIDENCE, input.options?.countKey ?? defaultCountKey)
+  const maxDepth = settle(nodes, byKey, w, sc)
+  assignZones(nodes, input.items, input.npcs)
+  const textCtx = { items: input.items, npcs: input.npcs, standingOf: (f: string | undefined) => standingOf(f, sc) }
+  for (const n of nodes) {
+    n.col = maxDepth - n.depth
+    const kids = n.kids.map((k) => must(byKey, k))
+    n.lines = nodeLines(n, textCtx, kids)
+    n.verb = nodeVerb(n, kids)
+  }
+  const sparseQuests = input.quests.filter((q) => w.template(q.page)?.sparse).map((q) => q.page)
+  return {
+    nodes,
+    byKey,
+    roots: rootAccs.map((a) => a.key),
+    questRoots,
+    maxDepth,
+    sparse: sparseQuests.length > 0,
+    sparseQuests
+  }
+}

@@ -1,0 +1,115 @@
+// shared/quests/questState.ts — a graph node's live state from ticks and log evidence (pure).
+//
+// Order: a tick (true = done, false = forced todo, a detected mark taken back); every parent done (or a
+// held producer) = done; a gate whose standing is reached = met; a give step whose hand-ins the log
+// shows = done; an item held at its need = held. Then, kids first: a hand / kill / combine / talk whose
+// every kid is done, held or met = ready.
+
+import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
+import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
+import type { QuestEvidence, QuestItemNeed } from './types'
+
+/** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
+export function standingRank(word: string | undefined): number {
+  if (!word) return -1
+  const w = word.trim().toLowerCase().slice(0, 4)
+  const i = CONSIDER_FACTION_RUNGS.findIndex((r) => r.faction.startsWith(w))
+  return i < 0 ? -1 : CONSIDER_FACTION_RUNGS.length - 1 - i
+}
+
+export interface StateCtx {
+  ticks: Partial<Record<string, boolean>>
+  evidence: QuestEvidence
+  countKey: (name: string) => string
+  /** lower-cased faction -> standing word */
+  standings: Map<string, string>
+}
+
+export function makeStateCtx(
+  ticks: Record<string, boolean>,
+  evidence: QuestEvidence,
+  countKey: (name: string) => string
+): StateCtx {
+  const standings = new Map(Object.entries(evidence.standings).map(([f, s]) => [f.toLowerCase(), s]))
+  return { ticks, evidence, countKey, standings }
+}
+
+interface Verdict {
+  state: QuestNodeState
+  why?: QuestNodeWhy
+  evidence?: QuestNodeEvidence
+}
+
+/** The faction a gate needs, as the player stands with it now (undefined when the dump says nothing). */
+export function standingOf(faction: string | undefined, ctx: StateCtx): string | undefined {
+  return faction ? ctx.standings.get(faction.toLowerCase()) : undefined
+}
+
+function gateVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
+  const mine = standingOf(n.faction, ctx)
+  const need = standingRank(n.standing)
+  if (need < 0 || standingRank(mine) < need) return undefined
+  return { state: 'met', why: 'standing', evidence: { standing: mine, source: 'faction' } }
+}
+
+/** Every item the step gives was handed to its NPC, in the count it needs. */
+export function handInVerdict(npc: string | undefined, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx): Verdict | undefined {
+  if (!npc || !gives?.length) return undefined
+  const who = npc.toLowerCase()
+  let ts = 0
+  for (const g of gives) {
+    const key = ctx.countKey(g.item)
+    const hits = ctx.evidence.handIns.filter((h) => h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
+    if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1)) return undefined
+    ts = Math.max(ts, ...hits.map((h) => h.ts))
+  }
+  return { state: 'done', why: 'handIn', evidence: { ts, npc } }
+}
+
+/** The held count of a node's item (0 when the node yields no item). */
+export function heldCount(item: string | undefined, ctx: StateCtx): number {
+  return item ? (ctx.evidence.held[ctx.countKey(item)] ?? 0) : 0
+}
+
+function heldVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
+  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || n.have < n.need) return undefined
+  const key = ctx.countKey(n.item)
+  const loot = ctx.evidence.looted[key]
+  const from = ctx.evidence.heldFrom?.[key]
+  return {
+    state: 'held',
+    why: 'held',
+    evidence: { count: n.have, ts: loot?.ts, source: from === 'inventory' ? 'inventory' : (loot?.source ?? from), zone: loot?.zone }
+  }
+}
+
+const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
+
+/** A node's state before the ready pass; its parents are already decided. */
+export function nodeVerdict(
+  n: QuestGraphNode,
+  parents: readonly QuestGraphNode[],
+  gives: readonly QuestItemNeed[] | undefined,
+  ctx: StateCtx
+): Verdict {
+  const tick = ctx.ticks[n.key]
+  if (tick === true) return { state: 'done', why: 'tick' }
+  if (tick === false) return { state: 'todo' }
+  if (parents.length && parents.every(settles)) return { state: 'done', why: 'parent' }
+  if (n.kind === 'gate') return gateVerdict(n, ctx) ?? { state: 'todo' }
+  const handIn = n.kind === 'hand' ? handInVerdict(n.npc, gives, ctx) : undefined
+  return handIn ?? heldVerdict(n, ctx) ?? { state: 'todo' }
+}
+
+const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])
+const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
+
+/** Kids first: a todo step whose every kid is satisfied is ready; `missing` counts todo kids. */
+export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[]): void {
+  n.missing = kids.filter((k) => k.state === 'todo').length
+  if (n.state !== 'todo' || !READY_KINDS.has(n.kind) || !kids.length) return
+  if (kids.every((k) => SATISFIED.has(k.state))) {
+    n.state = 'ready'
+    n.why = 'kids'
+  }
+}

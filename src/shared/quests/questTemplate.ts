@@ -1,0 +1,144 @@
+// shared/quests/questTemplate.ts — one quest's step tree, derived from its flat steps (the shape the
+// mockup's graphs.js hand-authors). The DAG walk in questGraph.ts merges these trees across quests.
+//
+// Derivation: a step that `receives` X produces X; a step that `gives` X takes X's producer as a kid (else
+// a leaf item); `needs` of a step with no node of its own feed the next consuming step of its part; a
+// `gate` is a faction node, a `coin` a coin node; the root is the last step yielding a reward (else the
+// last step). Steps nobody consumes feed the next step of their part, the last of a part the root.
+
+import type { QuestEntry } from '../types'
+import { questItemKinds } from './questItemTags'
+import type { QuestNodeHow, QuestNodeKind } from './questGraphTypes'
+import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, QuestStep } from './types'
+
+export interface TEdge {
+  t: TNode
+  n: number
+}
+
+export interface TNode {
+  kind: QuestNodeKind
+  key: string
+  /** the quest whose own steps carry it */
+  page: string
+  item?: string
+  npc?: string
+  quest?: string
+  faction?: string
+  standing?: string
+  coin?: string
+  container?: string
+  say?: string
+  text?: string
+  stepId?: string
+  optional?: boolean
+  zone?: string
+  how?: QuestNodeHow
+  from?: string
+  /** what the step hands over (the hand-in evidence rule) */
+  gives?: QuestItemNeed[]
+  sparse?: boolean
+  kids: TEdge[]
+}
+
+export interface TemplateCtx {
+  items: QuestItemIndex
+  catalog: (page: string) => QuestEntry | undefined
+  /** lower-cased reward name -> page, over the quests in view (used only when the item has no data) */
+  rewardPages: Map<string, string>
+}
+
+export const itemKey = (item: string): string => 'i:' + item.toLowerCase()
+export const questKey = (page: string): string => 'q:' + page
+
+/** `g:<faction>:<standing>`; a gate naming no faction is kept to its quest (`g:@<page>:<standing>`). */
+export function gateKey(gate: QuestFactionGate, page: string): string {
+  return gate.faction ? 'g:' + gate.faction + ':' + gate.standing : 'g:@' + page + ':' + gate.standing
+}
+
+export function gateNode(gate: QuestFactionGate, page: string): TNode {
+  return { kind: 'gate', key: gateKey(gate, page), page, faction: gate.faction, standing: gate.standing, text: gate.text, kids: [] }
+}
+
+export function coinNode(text: string, page: string): TNode {
+  return { kind: 'coin', key: 'c:' + page + ':' + text, page, coin: text, kids: [] }
+}
+
+/** The quest an item comes from when another quest's reward is its only way in. */
+export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): string | undefined {
+  const kinds = questItemKinds(ctx.items[item])
+  if (!kinds.length) {
+    const p = ctx.rewardPages.get(item.toLowerCase())
+    return p && p !== page ? p : undefined
+  }
+  const info = ctx.items[item]
+  if (kinds.length !== 1 || kinds[0] !== 'questReward') return undefined
+  return info.sources.find((s) => s.kind === 'questReward' && s.from && s.from !== page)?.from
+}
+
+/** A leaf for an item: a collapsed quest node when another quest's reward is its only way in. */
+export function leafNode(item: string, page: string, ctx: TemplateCtx): TNode {
+  const q = rewardQuestOf(item, page, ctx)
+  if (q) return { kind: 'quest', key: questKey(q), page, quest: q, item, kids: [] }
+  return { kind: 'item', key: itemKey(item), page, item, kids: [] }
+}
+
+export function addEdge(parent: TNode, t: TNode, n = 1): void {
+  if (parent === t || parent.kids.some((e) => e.t.key === t.key)) return
+  parent.kids.push({ t, n })
+}
+
+/** Quest-wide kids every root carries: the infobox gates, the prerequisite quests, the page's coin. */
+export function addQuestExtras(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): void {
+  for (const g of detail?.factionGates ?? []) addEdge(root, gateNode(g, q.page))
+  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx))
+  const coinOnStep = detail?.steps?.some((s) => s.coin) ?? false
+  if (q.coin && !coinOnStep) addEdge(root, coinNode(q.coin, q.page))
+}
+
+function prereqNode(p: string, page: string, ctx: TemplateCtx): TNode {
+  return { kind: 'quest', key: questKey(p), page, quest: p, item: ctx.catalog(p)?.rewards?.[0]?.name, kids: [] }
+}
+
+/** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
+export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
+  const reward = q.rewards?.[0]?.name
+  const gives: QuestItemNeed[] = detail?.handIns ?? (q.requiredItems ?? []).map((item) => ({ item }))
+  const root: TNode = {
+    kind: 'hand',
+    key: reward ? itemKey(reward) : 's:' + q.page + ':final',
+    page: q.page,
+    item: reward,
+    npc: q.giver?.split(/,\s*/)[0],
+    gives,
+    sparse: true,
+    kids: []
+  }
+  for (const g of gives) addEdge(root, leafNode(g.item, q.page, ctx), g.count ?? 1)
+  addQuestExtras(root, q, detail, ctx)
+  return root
+}
+
+const HOW: Partial<Record<QuestStep['kind'], QuestNodeHow>> = { buy: 'Buy', loot: 'Loot', kill: 'Loot' }
+
+/** The node kind a step draws as; null = a step whose `needs` feed forward and that has no node itself. */
+export function stepNodeKind(s: QuestStep): QuestNodeKind | null {
+  if (s.kind === 'craft') return 'combine'
+  if (s.kind === 'kill') return 'kill'
+  if (consumes(s)) return 'hand'
+  if (s.kind === 'talk') return 'talk'
+  if (s.receives?.length) return 'item'
+  if (s.gate && s.kind === 'faction') return 'gate'
+  if (s.needs?.length) return null
+  return 'other'
+}
+
+/** A step that takes items in: a hand-in, a combine, or any step that gives something. */
+export function consumes(s: QuestStep): boolean {
+  return !!s.gives?.length || s.kind === 'give' || s.kind === 'craft'
+}
+
+/** The leaf metadata a "get / buy / loot X" step lends to item X (zone, how, from). */
+export function leafMetaFrom(s: QuestStep): Pick<TNode, 'zone' | 'how' | 'from'> {
+  return { zone: s.zone, how: HOW[s.kind], from: s.npc }
+}
