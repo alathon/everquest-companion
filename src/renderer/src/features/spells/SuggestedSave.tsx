@@ -3,28 +3,33 @@
 // Owner, 2026-12-01: "Suggested sets to be able to be "Saved to" a set (either overwriting or a new
 // set)", and "under Suggested, include the DIFF from option C" (the clickable mockup). So beside the
 // suggested gems: "Save as new set" (one click, the name prefilled `SH:Buff`, editable), "Overwrite"
-// (the sets closest first), and the closest saved set against the suggestion: what would go (-),
-// what would come in (+), an older rung's upgrade, the spells both hold on one dimmed line, with
-// one-click Overwrite. This is the one compare
+// (the sets closest first), and the closest saved set against the suggestion as the changes to make
+// (owner, 2026-12-01: "perhaps highlight the spell that's being recommended to change"): one row a
+// change, "your spell -> suggested spell" with the incoming spell highlighted, then "add X" or
+// "drop Y", the spells both hold on one collapsed dimmed line, with one-click Overwrite. This is the
+// one compare
 // on the pane (the side by side "Compare a saved set" of 2026-11-30 folded in): its picker still
 // remembers the choice (spellSetsViewPicks.ts) and offers every character file's sets, defaulting to
 // the closest set of the file saved into.
 //
 // Saves go to the Saved Set Workbench's file and are staged there (spellSetStageStore.ts), with the
 // same unsent bar; nothing reaches the game without Send. The ranking is src/shared/spellSetStage.ts
-// `compareChoices` / `closestSets`, the matching `pairSavedWithSuggested` (node-tested).
+// `compareChoices` / `closestSets`, the matching `pairSavedWithSuggested`, the rows `swapsFromPairs`
+// (spellSetSwaps.ts); all node-tested.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Button, Menu, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Link, Menu, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { LevelUnlockData } from '@shared/levelUnlocks'
 import { addSet, fillSet, renameSet, SPELL_SET_NAME_MAX, suggestedIds, suggestedSetName } from '@shared/spellSetsEdit'
 import type { SpellSetFile } from '@shared/spellSetsFile'
-import { compareChoices, diffRowView, olderRungs, overwriteChoices, sameNames, type CompareChoice } from '@shared/spellSetStage'
-import { pairSavedWithSuggested, pairingSummary, savedSetChoices, type SpellSetPair, type SuggestedGem, type SuggestedSet } from '@shared/spellSetSuggest'
+import { compareChoices, olderRungs, overwriteChoices, type CompareChoice } from '@shared/spellSetStage'
+import { pairSavedWithSuggested, savedSetChoices, type SuggestedGem, type SuggestedSet } from '@shared/spellSetSuggest'
+import { sameLine, swapsFromPairs, swapsHeader, type SpellSwap } from '@shared/spellSetSwaps'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
+import { SpellTooltip } from '../../lib/SpellCard'
 import SpellIcon from './SpellIcon'
 import SpellSetSendBar from './SpellSetSendBar'
 import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
@@ -74,44 +79,110 @@ function useSuggestedIds(set: SuggestedSet, classes: readonly ClassAbbr[], edito
   return { ready, take }
 }
 
-const TONE = { go: 'error.main', in: 'success.main', up: 'warning.main' } as const
+/** The spell that goes: muted and struck through. */
+function Outgoing({ name }: { name: string }): JSX.Element {
+  return (
+    <Typography variant="body2" noWrap sx={{ color: 'text.secondary', textDecoration: 'line-through' }} data-testid="spell-suggest-swap-out">
+      {name}
+    </Typography>
+  )
+}
 
-/** One diff row: what would go, come in, or be upgraded. */
-function DiffRow({ r }: { r: SpellSetPair<SuggestedGem> }): JSX.Element {
-  const v = diffRowView(r)
+/** The suggested spell that comes in: the highlighted one, with its icon and card. */
+function Incoming({ gem }: { gem: SuggestedGem }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
+      <SpellIcon iconId={gem.iconId} />
+      <SpellTooltip name={gem.name} placement="right">
+        <Typography variant="body2" noWrap sx={{ fontWeight: 700, color: 'success.main' }} data-testid="spell-suggest-swap-in">
+          {gem.name}
+        </Typography>
+      </SpellTooltip>
+    </Stack>
+  )
+}
+
+/** The left column: the spell that goes, or the word for a one-sided change. */
+function SwapLead({ s }: { s: SpellSwap<SuggestedGem> }): JSX.Element {
+  if (s.kind === 'add' || s.out === undefined) {
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        add
+      </Typography>
+    )
+  }
+  if (s.kind === 'drop') {
+    return (
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          drop
+        </Typography>
+        <Outgoing name={s.out} />
+      </Stack>
+    )
+  }
+  return <Outgoing name={s.out} />
+}
+
+/** One change: "your spell → suggested spell", "add X" or "drop Y" (owner, 2026-12-01: "highlight the spell that's being recommended"). */
+function SwapRow({ s }: { s: SpellSwap<SuggestedGem> }): JSX.Element {
+  const arrow = s.kind === 'upgrade' || s.kind === 'swap'
   return (
     <Stack
       direction="row"
       spacing={0.75}
-      sx={{ alignItems: 'center', color: TONE[v.tone] }}
-      data-testid="spell-suggest-compare-pair"
-      data-kind={r.kind}
-      data-saved={r.saved ?? ''}
-      data-suggested={r.suggested?.name ?? ''}
+      sx={{ alignItems: 'center', py: 0.125 }}
+      data-testid="spell-suggest-swap"
+      data-kind={s.kind}
+      data-out={s.out ?? ''}
+      data-in={s.in?.name ?? ''}
     >
-      <Typography variant="body2" sx={{ width: 12, fontWeight: 700 }}>
-        {v.mark}
+      <Box sx={{ width: '13rem', flexShrink: 0, display: 'flex', justifyContent: s.kind === 'add' ? 'flex-end' : 'flex-start', minWidth: 0 }}>
+        <SwapLead s={s} />
+      </Box>
+      <Typography variant="body2" sx={{ color: 'text.secondary', width: 16, textAlign: 'center' }}>
+        {arrow ? '→' : ''}
       </Typography>
-      <SpellIcon iconId={r.suggested?.iconId} />
-      <Typography variant="body2" noWrap>
-        {v.text}
-      </Typography>
-      {r.older !== undefined && v.tone === 'go' && (
-        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="spell-suggest-older">
-          {`older rung: ${r.older.newest} (L${String(r.older.newestLevel)}) replaces it`}
+      {s.in !== undefined && <Incoming gem={s.in} />}
+      {s.kind === 'upgrade' && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          newer rank
         </Typography>
       )}
     </Stack>
   )
 }
 
-/** What both sides hold, on one dimmed line, so what differs stands out (owner, 2026-11-30: "dim them"). */
-function Same({ names }: { names: readonly string[] }): JSX.Element | null {
-  if (names.length === 0) return null
+/** What both sides hold: one collapsed, dimmed line, opened on a click (owner, 2026-11-30: "dim them"). */
+function Same({ gems }: { gems: readonly SuggestedGem[] }): JSX.Element | null {
+  const open = useSpellSetsView().sameOpen
+  if (gems.length === 0) return null
   return (
-    <Typography variant="caption" component="p" sx={{ opacity: 0.5, mt: 0.25 }} data-testid="spell-suggest-compare-same">
-      {`= ${names.join(', ')}`}
-    </Typography>
+    <Box sx={{ opacity: 0.6, mt: 0.5 }} data-testid="spell-suggest-swaps-same">
+      <Link
+        component="button"
+        variant="caption"
+        underline="hover"
+        color="text.secondary"
+        onClick={() => setSpellSetsView({ sameOpen: !open })}
+        aria-expanded={open}
+        data-testid="spell-suggest-swaps-same-toggle"
+      >
+        {`${open ? '▾' : '▸'} ${sameLine(gems.length)}`}
+      </Link>
+      {open && (
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', pl: 1.5, mt: 0.25 }} data-testid="spell-suggest-swaps-same-list">
+          {gems.map((g) => (
+            <Stack key={g.name} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+              <SpellIcon iconId={g.iconId} />
+              <SpellTooltip name={g.name} placement="right">
+                <Typography variant="caption">{g.name}</Typography>
+              </SpellTooltip>
+            </Stack>
+          ))}
+        </Stack>
+      )}
+    </Box>
   )
 }
 
@@ -124,9 +195,10 @@ function Diff({ p, editor, choices, onOverwrite }: { p: SaveProps; editor: Spell
     () => (picked === undefined ? null : pairSavedWithSuggested(picked.spells, p.set.gems, p.data.spells, { classes: p.classes, level: p.level, cap: p.cap, ranks })),
     [picked, p.set.gems, p.data.spells, p.classes, p.level, p.cap, ranks]
   )
-  if (picked === undefined || pairing === null) return null
+  const list = useMemo(() => (pairing === null ? null : swapsFromPairs(pairing.pairs)), [pairing])
+  if (picked === undefined || list === null) return null
   const target = picked.draftKey === undefined ? undefined : editor.sets.find((s) => s.key === picked.draftKey)
-  const differs = pairing.yours + pairing.suggested + pairing.older > 0
+  const differs = list.swaps.length > 0
   return (
     <Box sx={{ mt: 1, pt: 1, borderTop: 1, borderColor: 'divider' }} data-testid="spell-suggest-compare">
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
@@ -151,13 +223,15 @@ function Diff({ p, editor, choices, onOverwrite }: { p: SaveProps; editor: Spell
           </Button>
         )}
       </Stack>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }} data-testid="spell-suggest-compare-summary">
-        {differs ? `${pairingSummary(pairing)}.` : 'Same spells.'}
+      <Typography variant="body2" sx={{ mt: 0.75, mb: 0.25 }} data-testid="spell-suggest-swaps-header">
+        {swapsHeader(picked.name, list.swaps.length)}
       </Typography>
-      <Box data-testid="spell-suggest-compare-result">
-        {pairing.pairs.map((r, i) => (r.kind === 'same' ? null : <DiffRow key={`${r.kind}|${r.saved ?? ''}|${r.suggested?.name ?? ''}|${String(i)}`} r={r} />))}
+      <Box data-testid="spell-suggest-swaps">
+        {list.swaps.map((s) => (
+          <SwapRow key={`${s.kind}|${s.out ?? ''}|${s.in?.name ?? ''}`} s={s} />
+        ))}
       </Box>
-      <Same names={sameNames(pairing.pairs)} />
+      <Same gems={list.same} />
     </Box>
   )
 }

@@ -217,6 +217,7 @@ test('saved set choices: the player first, labelled by character when several fi
   const out = savedSetChoices(reply, 'me')
   assert.deepEqual(out.map((c) => c.label), ['Me (loadout 2): Buffs', 'Other (loadout 1): Nukes'])
   assert.deepEqual(out[1].spells, ['Healing'])
+  assert.deepEqual(out.map((c) => c.name), ['Buffs', 'Nukes'], "the set's own name, for the diff header")
   assert.deepEqual(savedSetChoices({ ...reply, files: [reply.files[0]] }).map((c) => c.label), ['Nukes'])
   assert.deepEqual(savedSetChoices(null), [])
 })

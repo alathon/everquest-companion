@@ -625,6 +625,8 @@ export function pairingSummary(p: Pick<SpellSetPairing<unknown>, 'matched' | 'ol
 export interface SavedSetChoice {
   key: string
   label: string
+  /** The set's own name, without the character. */
+  name: string
   spells: string[]
 }
 
@@ -641,6 +643,7 @@ export function savedSetChoices(reply: SpellSetFiles | null, me?: string): Saved
     spellSetRows(f, reply.names).map((r) => ({
       key: `${f.file}|${String(r.slot)}`,
       label: many ? `${f.character} (loadout ${String(f.loadout)}): ${r.name}` : r.name,
+      name: r.name,
       spells: r.spells
     }))
   )
