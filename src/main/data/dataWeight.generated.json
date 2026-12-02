@@ -46,6 +46,9 @@
   "rendererOnly": [
     "src/renderer/src/data/eqlegends/mobRaces.json",
     "src/renderer/src/data/eqlegends/posky.json",
+    "src/renderer/src/data/eqlegends/questDetails.json",
+    "src/renderer/src/data/eqlegends/questItems.json",
+    "src/renderer/src/data/eqlegends/questNpcs.json",
     "src/renderer/src/data/eqlegends/quests.json"
   ]
 }
