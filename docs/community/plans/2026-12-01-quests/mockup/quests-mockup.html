@@ -98,7 +98,11 @@ input[type=number]{width:64px}
 .nx .k{font-size:12px;color:var(--gold);font-weight:600}
 .nx .s{font-weight:600}
 .nx .w{font-size:12px;color:var(--dim)}
-.gwrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#12151b;max-height:640px}
+.gwrap{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:#12151b}
+.nav2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:8px}
+.nav2 .back{margin:0}
+.hb{background:var(--paper);border:1px solid var(--line);border-radius:14px;height:28px;padding:0 12px;cursor:pointer;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb:hover{border-color:var(--blue)}
 .graph{position:relative}
 .graph svg{position:absolute;left:0;top:0;pointer-events:none}
 .nd{position:absolute;width:176px;height:54px;border-radius:7px;border:1px solid #3a404c;background:var(--paper);padding:4px 8px;cursor:pointer;text-align:left;overflow:hidden}
@@ -177,7 +181,7 @@ const MY = ['Warrior', 'Monk', 'Shaman', 'Paladin'];
 const CLS = ['Bard','Cleric','Druid','Enchanter','Magician','Monk','Necromancer','Paladin','Ranger','Rogue','Shadow Knight','Shaman','Warrior','Wizard'];
 const SHOW = ["Zimel's Blades (SoulFire)", 'The Torrid Corruptor', 'Rain Caller Quest', 'This Means Warrr', 'Warrior Epic Quest', 'The Fiery Avenger'];
 let CAT = [], LITE = {}, BYNAME = new Map();
-let st = {view: 'browse', quest: null, q: '', zone: '', cls: '', fac: '', era: '', lo: '', hi: '', epic: false, rep: false, exp: false, mine: false, pretend: false, limit: 40, mode: 'graph', open: {}, ticks: {}, panel: null};
+let st = {view: 'browse', quest: null, q: '', zone: '', cls: '', fac: '', era: '', lo: '', hi: '', epic: false, rep: false, exp: false, mine: false, pretend: false, limit: 40, mode: 'graph', open: {}, ticks: {}, panel: null, hist: [], fwd: []};
 try { const s = JSON.parse(localStorage.getItem('eq.mock.quests') || '{}'); Object.assign(st, {ticks: s.ticks || {}, pretend: !!s.pretend}); } catch (e) {}
 const save = () => { try { localStorage.setItem('eq.mock.quests', JSON.stringify({ticks: st.ticks, pretend: st.pretend})); } catch (e) {} };
 const row = r => ({name: r[0], era: r[1], zone: r[2], giver: r[3], lvl: r[4], cls: r[5], fac: r[6] ? r[6].split('|') : [], flags: r[7], rewards: r[8] ? r[8].split('|') : [], req: r[9] ? r[9].split('|') : [], rz: r[10] ? r[10].split('|') : [], rn: r[11] ? r[11].split('|') : [], coin: r[12], gl: r[13] ? r[13].split('~') : null});
@@ -264,8 +268,11 @@ function nodeText(n, qn) {
 }
 const ICON = {done: '<span class="ok">✓</span>', held: '<span class="ok">✓ held</span>', met: '<span class="ok">✓</span>', ready: '<span style="color:var(--gold)">● ready</span>', todo: ''};
 function renderGraph(qn, root, usedBy) {
-  const g = build(root, qn), CW = 204, RH = 64, PAD = 14, NW = 176, NH = 54;
+  const g = build(root, qn), RH = 64, PAD = 14, NW = 176, NH = 54;
   const cols = g.maxD + 1 + (usedBy.length ? 1 : 0);
+  // Fit the width when we can: shrink the column gap (never the nodes) down to 14px before scrolling sideways.
+  const avail = (($('#main') && $('#main').clientWidth) || 1000) - 40;
+  const CW = Math.max(NW + 14, Math.min(204, Math.floor((avail - PAD * 2 - NW) / Math.max(1, cols - 1))));
   const W = cols * CW + PAD * 2 - (CW - NW), H = Math.max(g.leaves, usedBy.length) * RH + PAD * 2 - (RH - NH);
   const pos = n => ({x: PAD + (g.maxD - n.depth) * CW, y: PAD + n.y * RH});
   let paths = '', html = '';
@@ -379,7 +386,9 @@ function questPage() {
   const doneCount = g.nodes.filter(n => n.state !== 'todo' && n.state !== 'ready').length;
   const isSparse = !GRAPHS[qn];
   $('#main').innerHTML = `<div class="mtop">Research › Quests › <b style="color:var(--gold)">${esc(qn)}</b></div>
-    <button class="back" id="back">← Quests</button>
+    <div class="nav2"><button class="back" id="back">← Quests</button>
+      ${st.hist.length ? `<button class="hb" id="histBack" title="Alt+Left">← Back to ${esc(st.hist[st.hist.length - 1].quest)}</button>` : ''}
+      ${st.fwd.length ? `<button class="hb" id="histFwd" title="Alt+Right">Forward to ${esc(st.fwd[st.fwd.length - 1].quest)} →</button>` : ''}</div>
     <div class="qh"><div><h1>${esc(qn)}</h1>
       <div class="row" style="margin-top:8px">${q.era ? `<span class="chip st">${esc(q.era)} era</span>` : ''}<span class="chip st">Level ${q.lvl ?? '?'}</span><span class="chip st">${esc(q.cls || 'Classes ?')}</span>${q.flags.includes('X') ? '<span class="chip st">Exp</span>' : ''}${q.flags.includes('R') ? '<span class="chip st">Repeatable</span>' : ''}${q.coin ? `<span class="chip st">Coin: ${esc(q.coin)}</span>` : ''}${isEpic(q) ? '<span class="chip st gold">Epic</span>' : ''}</div></div>
       <a href="https://eqlwiki.com/${encodeURIComponent(qn.replace(/ /g, '_'))}" class="small">Wiki page ↗</a></div>
@@ -470,13 +479,26 @@ function card() {
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 function render() { if (st.view === 'quest') questPage(); else browse(); card(); }
 
+// ---------- quest history: Back / Forward between quests, restoring expanded nodes, view mode and scroll ----------
+const snap = () => ({quest: st.quest, open: Object.assign({}, st.open), mode: st.mode, y: window.scrollY || 0});
+function restore(s) { st.view = 'quest'; st.quest = s.quest; st.open = s.open; st.mode = s.mode; st.panel = null; render(); window.scrollTo(0, s.y); }
+function goQuest(name) {
+  if (st.view === 'quest' && st.quest === name) return;
+  if (st.view === 'quest') { st.hist.push(snap()); st.fwd = []; } else { st.hist = []; st.fwd = []; }
+  st.view = 'quest'; st.quest = name; st.open = {}; st.panel = null; render(); window.scrollTo(0, 0);
+}
+function histBack() { if (!st.hist.length) return; st.fwd.push(snap()); restore(st.hist.pop()); }
+function histFwd() { if (!st.fwd.length) return; st.hist.push(snap()); restore(st.fwd.pop()); }
+
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button,a,input'); if (!t) return;
   if (t.id === 'navQuests') { ev.preventDefault(); st.view = 'browse'; st.panel = null; return render(); }
-  if (t.id === 'back') { st.view = 'browse'; st.panel = null; return render(); }
+  if (t.id === 'back') { st.view = 'browse'; st.panel = null; st.hist = []; st.fwd = []; return render(); }
+  if (t.id === 'histBack') return histBack();
+  if (t.id === 'histFwd') return histFwd();
   if (t.id === 'closeP') { st.panel = null; return card(); }
   if (t.id === 'more') { st.limit += 60; return render(); }
-  if (t.dataset.quest) { st.view = 'quest'; st.quest = t.dataset.quest; st.open = {}; st.panel = null; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.quest) return goQuest(t.dataset.quest);
   if (t.dataset.f) { st[t.dataset.f] = !st[t.dataset.f]; st.limit = 40; return render(); }
   if (t.dataset.mode) { st.mode = t.dataset.mode; return render(); }
   if (t.dataset.expand) { st.open[t.dataset.expand] = !st.open[t.dataset.expand]; return render(); }
@@ -500,7 +522,12 @@ document.addEventListener('change', ev => {
 document.addEventListener('input', ev => {
   if (ev.target.id === 'q') { st.q = ev.target.value; st.limit = 40; const pos = ev.target.selectionStart; render(); const el = $('#q'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st.panel) { st.panel = null; card(); } });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && st.panel) { st.panel = null; card(); }
+  if (ev.altKey && st.view === 'quest' && ev.key === 'ArrowLeft') { ev.preventDefault(); histBack(); }
+  if (ev.altKey && st.view === 'quest' && ev.key === 'ArrowRight') { ev.preventDefault(); histFwd(); }
+});
+window.addEventListener('resize', () => { if (st.view === 'quest' && st.mode === 'graph') { clearTimeout(window.__rz); window.__rz = setTimeout(() => { const y = window.scrollY; questPage(); window.scrollTo(0, y); }, 150); } });
 
 Promise.all([fetch('catalog.json').then(r => r.json()), fetch('items-lite.json').then(r => r.json())]).then(([c, l]) => {
   CAT = c.map(row); LITE = l; CAT.forEach(q => BYNAME.set(q.name, q));
