@@ -20,9 +20,8 @@ test('totals: steps done, items still to get, shared steps, zones still to visit
   assert.equal(s.stats.stepsTotal, g.nodes.length)
   // SoulFire x2: done Bunker Cell (both hand-ins), Drom's Champagne (parent); held: Bog Juice x2
   assert.equal(s.stats.stepsDone, 3)
-  const todoItems = g.nodes.filter((n) => n.kind === 'item' && n.state === 'todo')
-  assert.equal(s.stats.itemKinds, todoItems.length)
-  assert.equal(s.stats.itemsToGet, todoItems.reduce((t, n) => t + n.need, 0))
+  assert.equal(s.stats.itemKinds, s.stillToGet.length)
+  assert.equal(s.stats.itemsToGet, s.stillToGet.reduce((t, r) => t + r.left, 0))
   // SoulFire and every node under it serve both Fiery Avenger and Torrid Corruptor
   const soulfireSubtree = g.nodes.filter((n) => n.qs.includes(FIERY) && n.qs.includes(TORRID) && n.kind !== 'gate').length
   assert.equal(s.stats.shared, soulfireSubtree)
@@ -80,4 +79,28 @@ test('conflicts: when B needs A first the loss is budgeted; a small loss is mino
   const plain = questPlanConflicts(planOf([noAmount, torrid]), [noAmount, torrid]).filter((x) => x.a === ZIMEL)
   assert.match(plain[0].text, /^Zimel's Blades \(SoulFire\) lowers dismal rage; /)
   assert.deepEqual(questPlanConflicts(planOf([zimel]), [zimel]), [])
+})
+
+test('Still to get counts kill drops too, and need minus have', () => {
+  const plan = [zimel, fiery, torrid]
+  const g = planOf(plan, ev({ held: { "drom's champagne": 3 } }))
+  const rows = questPlanSummary(g, plan, items).stillToGet
+  const names = rows.map((r) => r.item)
+  for (const n of ['Glowing Sword Hilt', 'Testimony of Truth', 'Burning Soul of the Pious']) assert.ok(names.includes(n), n)
+  const drom = rows.find((r) => r.item === "Drom's Champagne")!
+  assert.deepEqual([drom.need, drom.have, drom.left], [8, 3, 5])
+  assert.ok(!names.includes('Note'), 'a step the quest hands over is not something to get')
+})
+
+test('Items needed: every item the graph needs, a step\'s own yield marked from this quest; Also mentioned apart', async () => {
+  const { questItemsNeeded, questAlsoMentioned } = await import('../src/shared/quests/questPlan')
+  const g = planOf([zimel])
+  const rows = questItemsNeeded(g, [], items)
+  const note = rows.find((r) => r.item === 'Note')!
+  assert.equal(note.fromQuest, true)
+  assert.equal(rows.find((r) => r.item === 'Cloth Shirt')?.fromQuest, false)
+  assert.ok(!rows.some((r) => r.item === 'SoulFire'), 'the reward is not an item the quest needs')
+  const zoned = rows.filter((r) => r.zone)
+  for (let i = 1; i < zoned.length; i++) assert.ok((zoned[i - 1].zone ?? '') <= (zoned[i].zone ?? ''))
+  assert.deepEqual(questAlsoMentioned(['Cloth Shirt', 'Water Flask', 'Water Flask'], rows), ['Water Flask'])
 })

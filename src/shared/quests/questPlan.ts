@@ -15,7 +15,7 @@ export interface QuestPlanStats {
   /** nodes neither todo nor ready */
   stepsDone: number
   stepsTotal: number
-  /** summed need over the item nodes still todo */
+  /** need minus have, summed over the items still to get (kill drops included) */
   itemsToGet: number
   itemKinds: number
   /** nodes (gates aside) serving 2+ plan quests */
@@ -29,11 +29,17 @@ export interface QuestStillToGetRow {
   item: string
   need: number
   have: number
+  /** still to get: need minus have, never below 0 */
+  left: number
   zone?: string
   /** the zone, else the source line ("Dropped · a giant spider") */
   where: string
   /** plan quests it serves, in plan order */
   for: string[]
+  /** an earlier step of the quest hands it to the player ("From this quest") */
+  fromQuest: boolean
+  /** done, held or covered: nothing left to do for it */
+  settled: boolean
 }
 
 export interface QuestZoneGroup {
@@ -64,33 +70,56 @@ export interface QuestConflict {
 const OPEN = new Set(['todo', 'ready'])
 const isOpen = (n: QuestGraphNode): boolean => OPEN.has(n.state)
 
-export function questPlanStats(g: QuestGraph, plan: readonly string[]): QuestPlanStats {
-  const need = g.nodes.filter((n) => n.kind === 'item' && n.state === 'todo')
+export function questPlanStats(g: QuestGraph, plan: readonly string[], items: QuestItemIndex = {}): QuestPlanStats {
+  const still = questStillToGet(g, plan, items)
   const inPlan = (n: QuestGraphNode): number => n.qs.filter((q) => plan.includes(q)).length
   return {
     stepsDone: g.nodes.filter((n) => !isOpen(n)).length,
     stepsTotal: g.nodes.length,
-    itemsToGet: need.reduce((s, n) => s + n.need, 0),
-    itemKinds: need.length,
+    itemsToGet: still.reduce((s, r) => s + r.left, 0),
+    itemKinds: still.length,
     shared: g.nodes.filter((n) => n.kind !== 'gate' && inPlan(n) > 1).length,
     zonesToVisit: [...new Set(g.nodes.flatMap((n) => (n.zone && isOpen(n) ? [n.zone] : [])))]
   }
 }
 
-/** The "Still to get" table: item nodes still todo, by zone (no zone last). */
-export function questStillToGet(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
+/** A node that stands for an item the graph needs: a leaf item, a kill that drops it, or a step's yield a later step takes. */
+function needsItem(n: QuestGraphNode): boolean {
+  if (!n.item || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return false
+  return n.kind === 'item' || n.kind === 'kill' || n.parents.length > 0
+}
+
+const byZoneThenName = (a: QuestStillToGetRow, b: QuestStillToGetRow): number =>
+  Number(!a.zone) - Number(!b.zone) || (a.zone ?? '').localeCompare(b.zone ?? '') || a.item.localeCompare(b.item)
+
+/** "Items needed": every item the graph needs, with count and have, by zone then name (no zone last). */
+export function questItemsNeeded(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
   return g.nodes
-    .filter((n) => n.kind === 'item' && n.state === 'todo')
-    .sort((a, b) => Number(!a.zone) - Number(!b.zone) || (a.zone ?? '').localeCompare(b.zone ?? ''))
+    .filter(needsItem)
     .map((n) => ({
       key: n.key,
       item: n.item ?? '',
       need: n.need,
       have: n.have,
-      zone: n.zone,
+      left: Math.max(0, n.need - n.have),
+      ...(n.zone === undefined ? {} : { zone: n.zone }),
       where: n.zone ?? itemSourceLine(n, items),
-      for: plan.filter((q) => n.qs.includes(q))
+      for: plan.filter((q) => n.qs.includes(q)),
+      fromQuest: n.kind !== 'item' && n.kind !== 'kill',
+      settled: !isOpen(n)
     }))
+    .sort(byZoneThenName)
+}
+
+/** "Also mentioned": names the page only mentions, minus any the graph needs. */
+export function questAlsoMentioned(mentioned: readonly string[] | undefined, needed: readonly QuestStillToGetRow[]): string[] {
+  const have = new Set(needed.map((r) => r.item.toLowerCase()))
+  return [...new Set(mentioned ?? [])].filter((m) => !have.has(m.toLowerCase()))
+}
+
+/** The "Still to get" table: items (kill drops too) still open, not handed over by the quest itself, need minus have. */
+export function questStillToGet(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
+  return questItemsNeeded(g, plan, items).filter((r) => !r.fromQuest && !r.settled && r.left > 0)
 }
 
 /** The travel plan: nodes under zone headers ("N to do of M"), zones in the order the graph reaches them. */
@@ -164,7 +193,7 @@ export interface QuestPlanSummary {
 export function questPlanSummary(g: QuestGraph, plan: readonly QuestEntry[], items: QuestItemIndex): QuestPlanSummary {
   const pages = plan.map((q) => q.page)
   return {
-    stats: questPlanStats(g, pages),
+    stats: questPlanStats(g, pages, items),
     stillToGet: questStillToGet(g, pages, items),
     zones: questZoneGroups(g),
     conflicts: questPlanConflicts(g, plan)

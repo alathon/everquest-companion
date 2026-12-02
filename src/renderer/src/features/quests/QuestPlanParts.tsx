@@ -84,20 +84,29 @@ export function QuestPlanConflicts({ conflicts }: { conflicts: readonly QuestCon
 
 export interface QuestStillToGetProps {
   rows: readonly QuestStillToGetRow[]
-  plan: readonly string[]
+  /** the plan's pages (the For column); undefined on a quest page */
+  plan?: readonly string[]
   data: QuestTabData
   colors: QuestColors
   onOpenItem: (name: string) => void
+  /** "Still to get" on the plan, "Items needed" on a quest page */
+  title?: string
+  /** said when there are no rows */
+  empty?: string
+  testId?: string
 }
 
 const CELL = { px: 1, py: 0.5, borderBottom: 1, borderColor: 'divider', textAlign: 'left', verticalAlign: 'top' } as const
 
-export function QuestStillToGet({ rows, plan, data, colors, onOpenItem }: QuestStillToGetProps): JSX.Element {
+/** The item table the plan ("Still to get") and a quest page ("Items needed") share. */
+export function QuestStillToGet({ rows, plan, data, colors, onOpenItem, title = 'Still to get', empty = 'Nothing left to gather: every item is held or done.', testId = 'quest-still-to-get' }: QuestStillToGetProps): JSX.Element {
   return (
-    <Box component="details" open data-testid="quest-still-to-get" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1, my: 1.25 }}>
-      <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>Still to get ({rows.length})</Box>
+    <Box component="details" open data-testid={testId} sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1, my: 1.25 }}>
+      <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
+        {title} ({rows.length})
+      </Box>
       {rows.length === 0 ? (
-        <Typography variant="body2" sx={{ ...dim, mt: 1 }}>Nothing left to gather: every item is held or done.</Typography>
+        <Typography variant="body2" sx={{ ...dim, mt: 1 }}>{empty}</Typography>
       ) : (
         <Box sx={{ overflowX: 'auto' }}>
           <Box component="table" sx={{ borderCollapse: 'collapse', width: '100%', fontSize: 13, mt: 1, '& th': { ...CELL, color: 'text.secondary', fontWeight: 500 }, '& td': CELL }}>
@@ -107,27 +116,42 @@ export function QuestStillToGet({ rows, plan, data, colors, onOpenItem }: QuestS
                 <th>Need</th>
                 <th>Have</th>
                 <th>Where</th>
-                <th>For</th>
+                {plan !== undefined && <th>For</th>}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.key} data-testid="quest-still-row" data-key={r.key}>
+                <Box component="tr" key={r.key} data-testid="quest-still-row" data-key={r.key} sx={{ opacity: r.settled ? 0.6 : 1 }}>
                   <td>
-                    <QuestItemButton name={r.item} info={data.items[r.item]} onOpen={onOpenItem} />
+                    <QuestItemButton name={r.item} info={data.items[r.item]} fromThisQuest={r.fromQuest} onOpen={onOpenItem} />
                   </td>
                   <td>{r.need}</td>
                   <td>{r.have}</td>
-                  <Box component="td" sx={{ color: 'text.secondary' }}>{r.where}</Box>
-                  <td>
-                    <PlanDotRow qs={r.for} plan={plan} colors={colors} />
-                  </td>
-                </tr>
+                  <Box component="td" sx={{ color: 'text.secondary' }}>{r.fromQuest ? 'An earlier step gives it' : r.where}</Box>
+                  {plan !== undefined && (
+                    <td>
+                      <PlanDotRow qs={r.for} plan={plan} colors={colors} />
+                    </td>
+                  )}
+                </Box>
               ))}
             </tbody>
           </Box>
         </Box>
       )}
+    </Box>
+  )
+}
+
+/** "Also mentioned": items the page names but no step asks for. */
+export function QuestAlsoMentioned({ names, data, onOpenItem }: { names: readonly string[]; data: QuestTabData; onOpenItem: (name: string) => void }): JSX.Element | null {
+  if (names.length === 0) return null
+  return (
+    <Box data-testid="quest-also-mentioned" sx={{ my: 1, fontSize: 13 }}>
+      <Box component="span" sx={dim}>Also mentioned on the page: </Box>
+      {names.map((n) => (
+        <QuestItemButton key={n} name={n} info={data.items[n]} onOpen={onOpenItem} />
+      ))}
     </Box>
   )
 }

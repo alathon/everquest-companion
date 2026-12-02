@@ -9,8 +9,11 @@ import type { QuestDetail, QuestEvidence, QuestProgressState, QuestStepsFrom } f
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questOldSteps, questUsedBy, readQuestGraphState } from '@shared/quests/questGraphView'
+import { questAlsoMentioned, questItemsNeeded } from '@shared/quests/questPlan'
 import { itemCountKey } from '../../lib/itemName'
 import type { QuestTabData } from './questData'
+import { useQuestColors } from './questColors'
+import { QuestAlsoMentioned, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
 
 export interface QuestStepsSectionProps {
@@ -68,23 +71,30 @@ function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
 
 export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const graph = useOwnGraph(p)
+  const colors = useQuestColors()
   const { quest, data, progress, setTick } = p
   const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests), [quest, data])
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
+  const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
+  const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
   return (
-    <QuestWhatToDo
-      title="What to do"
-      graph={graph}
-      data={data}
-      usedBy={usedBy}
-      provenance={graph.sparse ? '' : fromText(p.detail?.stepsFrom, p.detail?.pageRev)}
-      {...(graph.sparse ? { sparseNote: SPARSE_NOTE } : {})}
-      pageState={p.pageState}
-      onPageState={p.onPageState}
-      onOpenNode={p.onOpenNode}
-      onOpenQuest={p.onOpenQuest}
-      oldSteps={oldSteps}
-      onClearOld={(key) => setTick([key], null)}
-    />
+    <>
+      <QuestWhatToDo
+        title="What to do"
+        graph={graph}
+        data={data}
+        usedBy={usedBy}
+        provenance={graph.sparse ? '' : fromText(p.detail?.stepsFrom, p.detail?.pageRev)}
+        {...(graph.sparse ? { sparseNote: SPARSE_NOTE } : {})}
+        pageState={p.pageState}
+        onPageState={p.onPageState}
+        onOpenNode={p.onOpenNode}
+        onOpenQuest={p.onOpenQuest}
+        oldSteps={oldSteps}
+        onClearOld={(key) => setTick([key], null)}
+      />
+      <QuestStillToGet rows={needed} data={data} colors={colors} onOpenItem={p.onOpenItem} title="Items needed" empty="The page names no items for this quest." testId="quest-items-needed" />
+      <QuestAlsoMentioned names={mentioned} data={data} onOpenItem={p.onOpenItem} />
+    </>
   )
 }
