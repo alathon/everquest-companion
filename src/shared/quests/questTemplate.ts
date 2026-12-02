@@ -66,12 +66,12 @@ export function coinNode(text: string, page: string): TNode {
 
 /** The quest an item comes from when another quest's reward is its only way in. */
 export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): string | undefined {
-  const info = ctx.items[item]
-  if (!info || info.noPage) {
+  const kinds = questItemKinds(ctx.items[item])
+  if (!kinds.length) {
     const p = ctx.rewardPages.get(item.toLowerCase())
     return p && p !== page ? p : undefined
   }
-  const kinds = questItemKinds(info)
+  const info = ctx.items[item]
   if (kinds.length !== 1 || kinds[0] !== 'questReward') return undefined
   return info.sources.find((s) => s.kind === 'questReward' && s.from && s.from !== page)?.from
 }

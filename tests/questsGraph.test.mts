@@ -108,6 +108,10 @@ test('The Torrid Corruptor: SoulFire is a quest node that opens Zimel\'s Blades 
   assert.deepEqual(q?.lines, ['Quest · click to expand', ZIMEL, 'gives SoulFire'])
   assert.equal(closed.byKey.has('i:note'), false)
 
+  // with no item data, only a quest in view can claim the reward: alone, SoulFire stays an item
+  assert.equal(buildQuestGraph(input([torrid], { items: {} })).byKey.get('i:soulfire')?.kind, 'item')
+  assert.equal(buildQuestGraph(input([torrid, zimel], { items: {} })).byKey.get('q:' + ZIMEL)?.kind, 'quest')
+
   const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true } }))
   assert.deepEqual(open.byKey.get('q:' + ZIMEL)?.kids, ['i:soulfire'])
   assert.deepEqual(treeOf(open, 'i:soulfire'), ZIMEL_TREE)
