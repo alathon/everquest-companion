@@ -8,7 +8,7 @@ trunk: work goes on a short-lived branch in a temporary worktree off it and merg
 committed to again. The branches are kept, locally and on `origin`, for their history (rule 9).
 
 What stays live in this file is the last section, **Known reds on main_community**, which the gate
-reads (since 2026-11-27 it lists no unit or engine red, and one e2e red).
+reads (since 2026-11-27 it lists no unit, engine or e2e red since 2026-11-28).
 
 ## The last recipe (frozen 2026-10-26)
 

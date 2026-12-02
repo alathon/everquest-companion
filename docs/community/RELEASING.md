@@ -36,7 +36,7 @@ FSL-1.1-MIT allows redistribution for any purpose other than a competing commerc
 
 Players see **EQ Legends Companion CE**: the title bar, tray, Start menu, Apps list and installer
 file. These keep the word "test" for good, because every install in players' hands is matched on
-them (the reasons are in `plans/2026-11-19-own-project.md`, Part 2):
+them (the reasons are in `plans/BASICALLY_DONE/2026-11-19-own-project.md`, Part 2):
 
 - `appId` `com.kaltinril.everquest-companion.test`, and no `nsis.guid`
 - `executableName` `EQ Legends Companion TEST`, so the exe and uninstaller keep their file names

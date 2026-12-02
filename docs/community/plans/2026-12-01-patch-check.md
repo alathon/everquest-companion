@@ -71,7 +71,7 @@ The usual release checks (`community-release` skill), after Phases 1 and 2.
 ## Status
 
 - 2026-11-30: opened. Nothing checked yet; the patch is not out.
-- 2026-11-30: the `gapSpellFacts.ts` bug (section 1) is fixed on branch `gaps-spell-figures`: rows go
+- 2026-11-30: the `gapSpellFacts.ts` bug (section 1) is fixed on branch `gaps-spell-figures` (merged, 1f580f0a1): rows go
   through `spellsUsShift` + `unshiftRow`, then named fields (icon 75, resist adjust 78, description id
   85, unshifted). Ice Comet reads `Cold (-10)` on the owner's 2026-11-16 file; test
   `tests/gapSpellFactsLayout.test.mts` covers unpatched, 10-13 and 11-16 rows. Re-check Ice Comet's

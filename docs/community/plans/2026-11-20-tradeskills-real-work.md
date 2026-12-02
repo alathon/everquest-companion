@@ -19,7 +19,7 @@ the Loot page's crafted line ends in "Plan this item"; the plan's gather list is
 "Where you stand" is one head line when nothing is short. Detail: BRANCH_NOTES.md, "After the
 owner's first read of the built screens".
 
-On `main_community`, not pushed, not yet tried by the owner in a running app. Two batches, each
+On `main_community` (released since, in 0.1.55 and later), not yet tried by the owner in a running app. Two batches, each
 gated once on a candidate branch (WORKFLOW.md, "Gate") and merged with the tree compared.
 
 - Built: the Gear tab's Skill mod column; the Tradeskills section under Research (Home tiles and a
