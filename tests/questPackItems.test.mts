@@ -7,15 +7,18 @@ import assert from 'node:assert/strict'
 import { groundSpawnOf, parseSoldBy, fromTuple, toTuple } from '../scripts/sources/questItemWhere'
 import { MAX_ROWS, REWARD_ROWS } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, knownClass, listedNames } from '../scripts/sources/questNpcPack'
+import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
 import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
+import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
+import { loadQuestPack } from '../src/shared/quests/questPackCodec'
 import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
-import type { QuestItemIndex, QuestNpcIndex } from '../src/shared/quests/types'
+import type { QuestItemIndex } from '../src/shared/quests/types'
 import { questItemKinds, questItemTags } from '../src/shared/quests/questItemTags'
 import type { MobEntry } from '../src/shared/mobTypes'
 
-const ITEMS = questItemsJson as unknown as QuestItemIndex
-const NPCS = questNpcsJson as unknown as QuestNpcIndex
+// The committed files are slim (no `usedBy`, no step ids): read them the way the tab does.
+const { items: ITEMS, npcs: NPCS } = loadQuestPack({ details: questDetailsJson, items: questItemsJson, npcs: questNpcsJson, quests: questsJson.quests })
 
 test("|soldby: the template's rows as vendor, zone label and /loc; a bare vendor bullet; prose is not read", () => {
   const block = `

@@ -96,6 +96,8 @@ export interface QuestSayLine {
 
 /** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */
 export interface QuestDetail {
+  /** the wiki's page id: the stable key for stored progress (a page rename keeps it) */
+  pageId?: number
   /** wiki page revision the detail was read from */
   pageRev?: number
   /** era tag Epics / EpicQuests, or a `<Class> Epic Quest` page */
