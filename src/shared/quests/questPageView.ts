@@ -31,9 +31,25 @@ function unique(names: readonly (string | undefined)[]): string[] {
   return out
 }
 
-/** The quest's givers, as the infobox lists them ("A, B"). */
+/**
+ * A name the infobox really states: not a wiki user page ("User:Jaruden"), not "None", not a sentence
+ * ("None, this is a Custom Quest"). The Start card says "Not stated" otherwise.
+ */
+export function isStatedName(s: string | undefined): s is string {
+  const t = s?.trim() ?? ''
+  if (t === '' || /^user:/i.test(t) || /^(none|n\/a|unknown)\b/i.test(t)) return false
+  return t.split(/\s+/).length <= 7 && !/[.!?]$/.test(t)
+}
+
+/** The quest's givers, as the infobox lists them ("A, B"), a stated position dropped. */
 export function questGivers(q: Pick<QuestEntry, 'giver'>): string[] {
-  return unique((q.giver ?? '').split(/,\s*/))
+  return unique((q.giver ?? '').replace(/\s*\([^)]*\)/g, '').split(/,\s*/)).filter(isStatedName)
+}
+
+/** The first `max` of a list unless it is expanded, and how many more there are. */
+export function capList<T>(list: readonly T[], max: number, expanded: boolean): { shown: readonly T[]; more: number } {
+  if (expanded || list.length <= max) return { shown: list, more: 0 }
+  return { shown: list.slice(0, max), more: list.length - max }
 }
 
 /** A position in `/loc` order: "y, x" or "y, x, z". */
@@ -56,7 +72,7 @@ export interface QuestStart {
 export function questStart(q: QuestEntry, detail: QuestDetail | undefined, npcs: QuestNpcIndex): QuestStart {
   const givers = questGivers(q)
   const npc = givers[0] === undefined ? undefined : npcs[givers[0]]
-  const zone = npc?.zones?.[0] ?? q.startZone
+  const zone = npc?.zones?.[0] ?? (isStatedName(q.startZone) ? q.startZone : undefined)
   const loc = formatQuestLoc(detail?.giverLoc ?? npc?.loc)
   return {
     givers,

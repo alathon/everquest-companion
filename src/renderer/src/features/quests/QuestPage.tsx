@@ -44,7 +44,7 @@ export interface QuestPageProps {
   setTick: (keys: readonly string[], value: boolean | null) => void
 }
 
-const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 1.5, my: 1.5 }
+const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, alignItems: 'start', gap: 1.5, my: 1.5 }
 
 function HeaderChips({ quest, epic }: { quest: QuestEntry; epic: boolean }): JSX.Element {
   const classes = questClassesLabel(quest.classes)
