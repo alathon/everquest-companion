@@ -132,11 +132,15 @@ class StepTree {
     return t && this.nodes.get(t.id)
   }
 
+  /** An "Obtain X" line whose X a later step hands over is already wired there: only the rest is forwarded. */
   forwardNeeds(root: TNode): void {
+    const given = new Set(this.steps.flatMap((s) => (s.gives ?? []).map((g) => lower(g.item))))
     for (const s of this.steps) {
-      if (this.nodes.has(s.id) || !s.needs?.length) continue
+      if (this.nodes.has(s.id)) continue
+      const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)))
+      if (!loose.length) continue
       const target = this.nextInPart(s, consumes) ?? root
-      for (const g of s.needs) addEdge(target, this.source(g.item, s), g.count ?? 1)
+      for (const g of loose) addEdge(target, this.source(g.item, s), g.count ?? 1)
     }
   }
 
