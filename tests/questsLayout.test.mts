@@ -73,6 +73,41 @@ test('the bridge guards: no bridge across a foreign node or a foreign bubble', (
   assert.equal(out.filter((b) => b.zone === 'Z').length, 2)
 })
 
+test('rows are as many as the tallest column, not the leaf count; the top row is 0', () => {
+  // a chain: one row
+  const chain: LayoutGraph = {
+    nodes: [
+      { key: 'r', kids: ['a'], col: 3 },
+      { key: 'a', kids: ['b'], col: 2 },
+      { key: 'b', kids: ['c'], col: 1 },
+      { key: 'c', kids: [], col: 0 }
+    ],
+    roots: ['r'],
+    maxDepth: 3
+  }
+  const lc = layoutQuestGraph(chain)
+  assert.deepEqual(lc.nodes.map((n) => n.row), [0, 0, 0, 0])
+  // two quests: Y takes five leaves, X takes one step that takes five leaves (the Druid Epic band)
+  const leaves = (p: string, col: number) => Array.from({ length: 5 }, (_, i) => ({ key: p + i, kids: [], col }))
+  const two: LayoutGraph = {
+    nodes: [
+      { key: 'Y', kids: ['y0', 'y1', 'y2', 'y3', 'y4'], col: 2 },
+      { key: 'X', kids: ['a'], col: 2 },
+      { key: 'a', kids: ['x0', 'x1', 'x2', 'x3', 'x4'], col: 1 },
+      ...leaves('y', 1),
+      ...leaves('x', 0)
+    ],
+    roots: ['Y', 'X'],
+    maxDepth: 2
+  }
+  const l = layoutQuestGraph(two)
+  const tallest = Math.max(...[0, 1, 2].map((c) => two.nodes.filter((n) => n.col === c).length))
+  const rows = Math.max(...l.nodes.map((n) => n.row)) + 1
+  assert.ok(rows <= tallest, `rows ${String(rows)} within the tallest column ${String(tallest)}`)
+  assert.equal(Math.min(...l.nodes.filter((n) => n.col === 0).map((n) => n.row)), 0, 'the first column starts at the top')
+  assert.ok(l.height <= 14 + tallest * 78 + 14)
+})
+
 /** Seeded PRNG (mulberry32), so a failure replays. */
 function rng(seed: number): () => number {
   let a = seed >>> 0
