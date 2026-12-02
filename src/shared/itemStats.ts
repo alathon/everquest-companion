@@ -538,8 +538,9 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
  */
 export const ITEM_STATS_KNOWN_MAX_TIER = 10
 
-/** What a +11 reading says beside its stat figure, which is the +10 one (`ITEM_STATS_KNOWN_MAX_TIER`). */
-export const PLUS11_STATS_NOTE = '+11 stats unknown until Kunark; shown at +10'
+/** What a +11 reading says beside its stat figure, which is the +10 one (`ITEM_STATS_KNOWN_MAX_TIER`). A +11
+ *  reads only from Rulers of Kunark, so the words never say "until Kunark" (was "unknown until Kunark"). */
+export const PLUS11_STATS_NOTE = '+11 stats not known yet; shown at +10'
 
 /** Is this tier past the last one whose stats are known (so its stat figures are the +10 ones)? */
 export function statsHeldAtKnownMax(tier: number): boolean {
