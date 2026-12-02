@@ -1,0 +1,118 @@
+// quests/QuestBrowse.tsx — the browse screen: search, filters, chips, the count, the rows, and the
+// "Plan (N)" door when the plan holds quests. The list itself is `browseQuests` (shared), so this
+// file only draws it.
+
+import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
+import { Box, Button, Stack, Typography } from '@mui/material'
+import type { ClassAbbr } from '@shared/classCombo'
+import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestFilters } from '@shared/quests/questBrowse'
+import { SearchField } from '../../lib/SearchField'
+import { useMetVersion } from '../../lib/useMetInLog'
+import { QuestBrowseList } from './QuestBrowseList'
+import { QuestFilterRow, QuestFlagChips } from './QuestFilterControls'
+import type { QuestTabData } from './questData'
+
+/** The line the Epic chip shows while the epics' era is not in (Malkil, relayed by the owner, 2026-12-01). */
+export const EPICS_ARRIVE = 'Epic quests arrive with Rulers of Kunark as information becomes available.'
+
+export const PAGE_ROWS = 40
+
+export interface QuestBrowseProps {
+  data: QuestTabData
+  filters: QuestFilters
+  onFilters: (f: QuestFilters) => void
+  limit: number
+  onLimit: (n: number) => void
+  pins: readonly string[]
+  planCount: number
+  myClasses: readonly ClassAbbr[]
+  onOpenQuest: (page: string) => void
+  onTogglePin: (page: string) => void
+  onOpenPlan: () => void
+}
+
+function Header({ planCount, onOpenPlan }: { planCount: number; onOpenPlan: () => void }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
+      <Box>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+          Quests
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          Look up any quest on the wiki: where to start, what to say, what to fetch.
+        </Typography>
+      </Box>
+      {planCount > 0 && (
+        <Button variant="outlined" onClick={onOpenPlan} data-testid="quests-open-plan" sx={{ borderRadius: 4 }}>
+          Plan ({planCount}) →
+        </Button>
+      )}
+    </Stack>
+  )
+}
+
+function EmptyLine({ total }: { total: number }): JSX.Element {
+  return (
+    <Typography variant="body2" data-testid="quests-no-match" sx={{ color: 'text.secondary', py: 3, textAlign: 'center' }}>
+      {total === 0 ? 'This build carries no quest data.' : 'No quest matches. Clear a filter or try another word.'}
+    </Typography>
+  )
+}
+
+export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
+  const { filters, onFilters, onLimit } = p
+  const met = useMetVersion()
+  // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
+  const { quests, details } = p.data
+  const facets = useMemo(() => {
+    void met
+    return questFacets(quests)
+  }, [quests, met])
+  const deferred = useDeferredValue(filters)
+  const { pins, myClasses } = p
+  const result = useMemo(() => {
+    void met
+    return browseQuests(quests, deferred, { details, pins, myClasses })
+  }, [quests, details, deferred, pins, myClasses, met])
+  const set = useCallback(
+    (patch: Partial<QuestFilters>) => {
+      onFilters({ ...filters, ...patch })
+      onLimit(PAGE_ROWS)
+    },
+    [filters, onFilters, onLimit]
+  )
+  const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query }), [set, filters.query])
+  return (
+    <Box data-testid="quests-browse">
+      <Header planCount={p.planCount} onOpenPlan={p.onOpenPlan} />
+      <SearchField
+        query={filters.query}
+        onChange={(query) => set({ query })}
+        placeholder="Quest, NPC, zone or item…"
+        testid="quests-search"
+        clearTestid="quests-search-clear"
+        ariaLabel="Search quests"
+        clearLabel="Clear the search"
+        sx={{ width: '100%', '& input': { fontSize: 16 } }}
+      />
+      <QuestFilterRow f={filters} facets={facets} set={set} />
+      <QuestFlagChips f={filters} set={set} myClasses={p.myClasses} active={questFiltersActive(filters)} onClear={clear} />
+      {filters.epic && result.locked > 0 && (
+        <Box data-testid="quests-epics-note" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: 3, borderLeftColor: 'primary.main', borderRadius: 1.5, px: 1.5, py: 1, mt: 1, fontSize: 13 }}>
+          {EPICS_ARRIVE}
+        </Box>
+      )}
+      <Typography variant="caption" component="div" data-testid="quests-count" sx={{ color: 'text.secondary', my: 0.75 }}>
+        {result.rows.length} of {result.scope} quests
+      </Typography>
+      {result.rows.length === 0 ? (
+        <EmptyLine total={p.data.quests.length} />
+      ) : (
+        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} />
+      )}
+      <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+        Quests from eqlwiki.com quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.
+      </Typography>
+    </Box>
+  )
+}

@@ -3,12 +3,14 @@
 // Three doors are reached from too many places to thread as props: a spell name's drilldown
 // (`lib/spellLink.tsx`, which carries the argument), a link into the Tradeskills section
 // (`lib/tradeskillLink.tsx`) and a faction's name opening the Factions tab
-// (`lib/factionLink.tsx`). App.tsx mounts this one provider where it used to mount the spell
-// one, so a new context door costs that file no lines (it sits at its measured ceiling).
+// (`lib/factionLink.tsx`), and a quest name opening the Quests tab (`lib/questPageLink.tsx`).
+// App.tsx mounts this one provider where it used to mount the spell one, so a new context door
+// costs that file no lines (it sits at its measured ceiling).
 
 import type { JSX, ReactNode } from 'react'
 import type { AppRouting } from '../appRouting'
 import { FactionLinkProvider } from './factionLink'
+import { QuestPageLinkProvider } from './questPageLink'
 import { SpellLinkProvider } from './spellLink'
 import { TradeskillLinkProvider } from './tradeskillLink'
 
@@ -17,7 +19,9 @@ export function AppLinkProvider({ routing, children }: { routing: AppRouting; ch
   return (
     <SpellLinkProvider open={routing.openSpell}>
       <TradeskillLinkProvider open={routing.openTradeskills}>
-        <FactionLinkProvider open={routing.openFactions}>{children}</FactionLinkProvider>
+        <FactionLinkProvider open={routing.openFactions}>
+          <QuestPageLinkProvider open={routing.openQuestPage}>{children}</QuestPageLinkProvider>
+        </FactionLinkProvider>
       </TradeskillLinkProvider>
     </SpellLinkProvider>
   )

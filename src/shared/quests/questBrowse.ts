@@ -1,0 +1,340 @@
+// shared/quests/questBrowse.ts — the Quests tab's list: one search box, the filters, the facet
+// options, alphabetical order with pinned pages on top, and the epic rule (plan D4). Pure; relative
+// imports only, so the renderer never filters the catalog itself (owner ruling 4).
+//
+// ERA: a quest out of era (`questOutOfEra`, the Factions tab's rule) is not listed, except an epic
+// under the "Epic quests" chip, which is listed locked with the day its era opens.
+
+import type { ClassAbbr } from '../classCombo'
+import { eraNow } from '../eraScope'
+import { EXPANSIONS } from '../expansions'
+import { eraFromTag } from '../planner/era'
+import { questOutOfEra } from '../questEra'
+import type { QuestEntry } from '../types'
+import type { QuestDetail, QuestDetailIndex } from './types'
+
+// ---- classes ----------------------------------------------------------------------------------
+
+/** Abbr, display name, then the other spellings quest pages use for the class. */
+const CLASS_TABLE: readonly (readonly [ClassAbbr, string, ...string[]])[] = [
+  ['BRD', 'Bard'],
+  ['BST', 'Beastlord'],
+  ['BER', 'Berserker'],
+  ['CLR', 'Cleric', 'cle'],
+  ['DRU', 'Druid'],
+  ['ENC', 'Enchanter'],
+  ['MAG', 'Magician'],
+  ['MNK', 'Monk'],
+  ['NEC', 'Necromancer'],
+  ['PAL', 'Paladin'],
+  ['RNG', 'Ranger'],
+  ['ROG', 'Rogue'],
+  ['SHD', 'Shadow Knight', 'shadowknight', 'sk'],
+  ['SHM', 'Shaman'],
+  ['WAR', 'Warrior'],
+  ['WIZ', 'Wizard']
+]
+
+/** The class filter's options, in display order. */
+export const QUEST_CLASS_OPTIONS: readonly { abbr: ClassAbbr; name: string }[] = CLASS_TABLE.map(([abbr, name]) => ({ abbr, name }))
+
+const TOKEN_TO_ABBR: ReadonlyMap<string, ClassAbbr> = new Map(
+  CLASS_TABLE.flatMap(([abbr, name, ...more]) => [abbr, name, ...more].map((t) => [t.toLowerCase(), abbr] as const))
+)
+
+function tokenAbbrs(token: string): ClassAbbr[] | null {
+  const t = token.trim().toLowerCase()
+  const direct = TOKEN_TO_ABBR.get(t)
+  if (direct !== undefined) return [direct]
+  // An abbr run in one cell ("WAR PAL RNG"): every word resolves or the cell is unreadable.
+  const words = t.split(/\s+/)
+  if (words.length < 2) return null
+  const out: ClassAbbr[] = []
+  for (const w of words) {
+    const a = TOKEN_TO_ABBR.get(w)
+    if (a === undefined) return null
+    out.push(a)
+  }
+  return out
+}
+
+/** The classes a quest is for, or null when it is open to all (or stated in words no table reads). */
+export function questClassSet(classes: readonly string[] | undefined): Set<ClassAbbr> | null {
+  if (classes === undefined || classes.length === 0) return null
+  const out = new Set<ClassAbbr>()
+  for (const token of classes) {
+    const abbrs = tokenAbbrs(token)
+    if (abbrs === null) return null
+    for (const a of abbrs) out.add(a)
+  }
+  return out.size === 0 ? null : out
+}
+
+/** "WAR MNK", "All", the page's own words when unreadable, or '' when the page names none. */
+export function questClassesLabel(classes: readonly string[] | undefined): string {
+  const set = questClassSet(classes)
+  if (set !== null) return QUEST_CLASS_OPTIONS.filter((c) => set.has(c.abbr)).map((c) => c.abbr).join(' ')
+  if (classes === undefined || classes.length === 0) return ''
+  return classes.some((c) => /^(all|any)\b/i.test(c.trim())) ? 'All' : classes.join(', ')
+}
+
+function classesMatch(q: QuestEntry, picked: readonly ClassAbbr[]): boolean {
+  if (picked.length === 0) return true
+  const set = questClassSet(q.classes)
+  return set === null || picked.some((c) => set.has(c))
+}
+
+// ---- epics and era ----------------------------------------------------------------------------
+
+/** An epic: the page says so, its era banner is Epics / EpicQuests, or it is a `<Class> Epic Quest`. */
+export function isEpicQuest(q: Pick<QuestEntry, 'name' | 'eraTag'>, detail: QuestDetail | undefined): boolean {
+  if (detail?.epic === true) return true
+  if (q.eraTag !== undefined && /^epic(s|quests)$/i.test(q.eraTag.trim())) return true
+  return /\bepic quest$/i.test(q.name.trim())
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** The lock label of an out-of-era quest: the day its expansion opens ("Dec 8"), else "Out of era". */
+export function questLockLabel(eraTag: string | undefined, now: Date): string {
+  const era = eraTag === undefined ? null : eraFromTag(eraTag)
+  const at = era === null ? null : (EXPANSIONS.find((x) => x.era === era)?.released ?? null)
+  if (at !== null && at.getTime() > now.getTime()) return `${MONTHS[at.getMonth()]} ${String(at.getDate())}`
+  return 'Out of era'
+}
+
+// ---- filters ----------------------------------------------------------------------------------
+
+export interface QuestFilters {
+  query: string
+  /** start zone, '' = any */
+  zone: string
+  /** one class abbr, '' = any */
+  cls: string
+  /** the character's own classes */
+  mine: boolean
+  /** a faction the quest's receipt moves, '' = any */
+  faction: string
+  /** an era banner, case-folded; '' = any, NO_ERA = pages with no banner */
+  era: string
+  minLevel: number | null
+  maxLevel: number | null
+  epic: boolean
+  repeatable: boolean
+  exp: boolean
+  steps: boolean
+}
+
+export const NO_ERA = '(none)'
+
+export const EMPTY_QUEST_FILTERS: QuestFilters = {
+  query: '',
+  zone: '',
+  cls: '',
+  mine: false,
+  faction: '',
+  era: '',
+  minLevel: null,
+  maxLevel: null,
+  epic: false,
+  repeatable: false,
+  exp: false,
+  steps: false
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+const bool = (v: unknown): boolean => v === true
+const level = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : null)
+
+/** Filters read back from storage: anything malformed is the default. */
+export function sanitizeQuestFilters(raw: unknown): QuestFilters {
+  if (raw === null || typeof raw !== 'object') return EMPTY_QUEST_FILTERS
+  const r = raw as Record<string, unknown>
+  return {
+    query: str(r.query),
+    zone: str(r.zone),
+    cls: str(r.cls),
+    mine: bool(r.mine),
+    faction: str(r.faction),
+    era: str(r.era),
+    minLevel: level(r.minLevel),
+    maxLevel: level(r.maxLevel),
+    epic: bool(r.epic),
+    repeatable: bool(r.repeatable),
+    exp: bool(r.exp),
+    steps: bool(r.steps)
+  }
+}
+
+/** Is any filter narrowing the list (the search box aside)? */
+export function questFiltersActive(f: QuestFilters): boolean {
+  return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && f[k] !== EMPTY_QUEST_FILTERS[k])
+}
+
+const eraKey = (tag: string | undefined): string => (tag === undefined || tag.trim() === '' ? NO_ERA : tag.trim().toLowerCase())
+
+function levelMatches(q: QuestEntry, f: QuestFilters): boolean {
+  if (f.minLevel === null && f.maxLevel === null) return true
+  if (q.minLevel === undefined) return false
+  return (f.minLevel === null || q.minLevel >= f.minLevel) && (f.maxLevel === null || q.minLevel <= f.maxLevel)
+}
+
+function facetsMatch(q: QuestEntry, f: QuestFilters): boolean {
+  if (f.zone !== '' && q.startZone !== f.zone) return false
+  if (f.era !== '' && eraKey(q.eraTag) !== f.era) return false
+  if (f.faction !== '' && !(q.factions ?? []).some((h) => h.name === f.faction)) return false
+  return levelMatches(q, f)
+}
+
+interface RowFacts {
+  epic: boolean
+  detail: QuestDetail | undefined
+}
+
+function flagsMatch(q: QuestEntry, f: QuestFilters, facts: RowFacts): boolean {
+  if (f.epic && !facts.epic) return false
+  if (f.repeatable && q.repeatable !== true) return false
+  if (f.exp && q.expReward !== true) return false
+  return !f.steps || (facts.detail?.steps?.length ?? 0) > 0
+}
+
+function classMatch(q: QuestEntry, f: QuestFilters, myClasses: readonly ClassAbbr[]): boolean {
+  if (f.cls !== '' && !classesMatch(q, [f.cls as ClassAbbr])) return false
+  return !f.mine || classesMatch(q, myClasses)
+}
+
+/** The search: name, giver and zones first; else the first required item or reward it names. */
+function searchHit(q: QuestEntry, needle: string): { match: boolean; item?: string } {
+  if (needle === '') return { match: true }
+  const text = [q.name, q.giver ?? '', q.startZone ?? '', ...(q.relatedZones ?? [])].join('\n').toLowerCase()
+  if (text.includes(needle)) return { match: true }
+  const items = [...(q.rewards ?? []).map((r) => r.name), ...(q.requiredItems ?? [])]
+  const item = items.find((n) => n.toLowerCase().includes(needle))
+  return item === undefined ? { match: false } : { match: true, item }
+}
+
+// ---- the list ---------------------------------------------------------------------------------
+
+export interface QuestBrowseRow {
+  quest: QuestEntry
+  pinned: boolean
+  epic: boolean
+  /** set when the quest is out of era (listed only under the Epic chip): "Dec 8" */
+  lock?: string
+  /** the item the search matched, when it matched no name, giver or zone */
+  hit?: string
+}
+
+export interface QuestBrowseResult {
+  rows: QuestBrowseRow[]
+  /** quests the list could show before any filter: the count line's "of N" */
+  scope: number
+  /** rows listed locked (out-of-era epics) */
+  locked: number
+}
+
+export interface QuestBrowseContext {
+  details: QuestDetailIndex
+  /** pinned quest pages */
+  pins: readonly string[]
+  /** the character's classes, for "My classes" */
+  myClasses: readonly ClassAbbr[]
+  /** the era rule; defaults to `questOutOfEra` at the current era */
+  outOfEra?: (q: QuestEntry) => boolean
+  /** the clock the lock label reads; defaults to the era clock */
+  now?: Date
+}
+
+function byPinThenName(a: QuestBrowseRow, b: QuestBrowseRow): number {
+  if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+  return a.quest.name.localeCompare(b.quest.name, undefined, { sensitivity: 'base' }) || a.quest.page.localeCompare(b.quest.page)
+}
+
+interface BrowseRun {
+  f: QuestFilters
+  ctx: QuestBrowseContext
+  outOfEra: (q: QuestEntry) => boolean
+  now: Date
+  pins: ReadonlySet<string>
+  needle: string
+}
+
+/** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
+function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
+  const { f, ctx } = run
+  const detail = ctx.details[q.page]
+  const epic = isEpicQuest(q, detail)
+  const out = run.outOfEra(q)
+  if (out && !(f.epic && epic)) return undefined
+  if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, ctx.myClasses)) return null
+  const hit = searchHit(q, run.needle)
+  if (!hit.match) return null
+  return {
+    quest: q,
+    pinned: run.pins.has(q.page),
+    epic,
+    ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
+    ...(hit.item === undefined ? {} : { hit: hit.item })
+  }
+}
+
+export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx: QuestBrowseContext): QuestBrowseResult {
+  const run: BrowseRun = {
+    f,
+    ctx,
+    outOfEra: ctx.outOfEra ?? ((q: QuestEntry) => questOutOfEra(q)),
+    now: ctx.now ?? eraNow(),
+    pins: new Set(ctx.pins),
+    needle: f.query.trim().toLowerCase()
+  }
+  const rows: QuestBrowseRow[] = []
+  let scope = 0
+  let locked = 0
+  for (const q of quests) {
+    const row = rowOf(q, run)
+    if (row === undefined) continue
+    scope++
+    if (row === null) continue
+    if (row.lock !== undefined) locked++
+    rows.push(row)
+  }
+  rows.sort(byPinThenName)
+  return { rows, scope, locked }
+}
+
+// ---- facet options ----------------------------------------------------------------------------
+
+export interface QuestFacetOption {
+  value: string
+  label: string
+  count: number
+}
+
+export interface QuestFacets {
+  zones: QuestFacetOption[]
+  eras: QuestFacetOption[]
+  factions: QuestFacetOption[]
+}
+
+function tally(map: Map<string, QuestFacetOption>, value: string, label: string): void {
+  const held = map.get(value)
+  if (held) held.count++
+  else map.set(value, { value, label, count: 1 })
+}
+
+const byLabel = (a: QuestFacetOption, b: QuestFacetOption): number => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+
+/** The filter menus' options with counts, over the quests the list can show (in era). */
+export function questFacets(quests: readonly QuestEntry[], outOfEra: (q: QuestEntry) => boolean = (q) => questOutOfEra(q)): QuestFacets {
+  const zones = new Map<string, QuestFacetOption>()
+  const eras = new Map<string, QuestFacetOption>()
+  const factions = new Map<string, QuestFacetOption>()
+  for (const q of quests) {
+    if (outOfEra(q)) continue
+    if (q.startZone !== undefined && q.startZone !== '') tally(zones, q.startZone, q.startZone)
+    const key = eraKey(q.eraTag)
+    tally(eras, key, key === NO_ERA ? 'No era stated' : (q.eraTag ?? '').trim())
+    for (const name of new Set((q.factions ?? []).map((h) => h.name))) tally(factions, name, name)
+  }
+  return { zones: [...zones.values()].sort(byLabel), eras: [...eras.values()].sort(byLabel), factions: [...factions.values()].sort(byLabel) }
+}

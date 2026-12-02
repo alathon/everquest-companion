@@ -1,0 +1,116 @@
+// quests/QuestStartCard.tsx — "Start here": the zone (level band, Map link), the giver (level, loc
+// in /loc order), what to say (click copies `/say ...`), the words the NPC reacts to, the rewards.
+
+import { type JSX, type ReactNode, useState } from 'react'
+import { Box, Typography } from '@mui/material'
+import type { QuestEntry } from '@shared/types'
+import type { QuestDetail, QuestSayLine } from '@shared/quests/types'
+import { questSayCommand, questStart } from '@shared/quests/questPageView'
+import { copyText } from '../../lib/clipboard'
+import type { QuestTabData } from './questData'
+import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
+import { NameLink, QuestCard, QuestItemButton, bandText } from './questUi'
+
+const dim = { color: 'text.secondary', fontSize: 12 }
+
+function Term({ label, children }: { label: string; children: ReactNode }): JSX.Element {
+  return (
+    <>
+      <Typography component="dt" variant="body2" sx={{ color: 'text.secondary' }}>
+        {label}
+      </Typography>
+      <Typography component="dd" variant="body2" sx={{ m: 0, minWidth: 0 }}>
+        {children}
+      </Typography>
+    </>
+  )
+}
+
+/** One say line as a monospace chip; a click copies the game command. */
+export function SayChip({ line }: { line: QuestSayLine }): JSX.Element {
+  const [copied, setCopied] = useState(false)
+  const copy = (): void => {
+    void copyText(questSayCommand(line.say)).then((ok) => {
+      if (!ok) return
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+  const who = line.npc === undefined ? '' : `To ${line.npc}. `
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={copy}
+      data-testid="quests-say"
+      title={`${who}Click to copy ${questSayCommand(line.say)}${line.reply ? ` · Reply: ${line.reply}` : ''}`}
+      sx={{ display: 'inline-block', bgcolor: 'background.default', color: 'text.primary', border: 1, borderColor: copied ? 'success.main' : 'divider', borderRadius: 1.5, px: 1, py: 0.25, mr: 0.5, my: 0.25, fontSize: 13, fontFamily: 'Consolas, "Cascadia Mono", monospace', cursor: 'pointer' }}
+    >
+      {copied ? '✓ copied' : line.say}
+    </Box>
+  )
+}
+
+function SayLines({ detail }: { detail: QuestDetail | undefined }): JSX.Element {
+  const lines = detail?.sayLines ?? []
+  const keywords = detail?.keywords ?? []
+  if (lines.length === 0 && keywords.length === 0) return <Box component="span" sx={dim}>The page lists no say lines.</Box>
+  return (
+    <>
+      {lines.map((l, i) => (
+        <SayChip key={`${l.say}:${String(i)}`} line={l} />
+      ))}
+      {keywords.length > 0 && (
+        <Box sx={dim} data-testid="quests-keywords">
+          The NPC reacts to: {keywords.map((k) => `[${k}]`).join(' ')}
+        </Box>
+      )}
+    </>
+  )
+}
+
+export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEntry; detail: QuestDetail | undefined; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  const start = questStart(quest, detail, data.npcs)
+  const band = bandText(zoneBandFor(start.zone))
+  const canMap = links.onOpenMap !== undefined && zoneShortFor(start.zone) !== null
+  const rewards = quest.rewards ?? []
+  return (
+    <QuestCard title="Start here" testId="quests-start">
+      <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', gap: '4px 12px', m: 0 }}>
+        <Term label="Zone">
+          {start.zone === undefined ? '?' : <NameLink text={start.zone} onOpen={() => links.onOpenZone(start.zone ?? '')} />}
+          {band !== '' && <Box component="span" sx={{ ...dim, ml: 0.75 }}>{band}</Box>}
+          {canMap && (
+            <Box component="span" sx={{ ml: 0.75, fontSize: 12 }}>
+              <NameLink text="Map" onOpen={() => links.onOpenMap?.(start.zone ?? '')} />
+            </Box>
+          )}
+        </Term>
+        <Term label="Giver">
+          {start.givers.length === 0 ? '?' : start.givers.map((g, i) => (
+            <Box component="span" key={g}>
+              {i > 0 && ', '}
+              <NameLink text={g} onOpen={() => links.onOpenNpc(g)} />
+            </Box>
+          ))}
+          {start.giverLevel !== undefined && <Box component="span" sx={{ ...dim, ml: 0.75 }}>L{start.giverLevel}</Box>}
+          {start.loc !== undefined && <Box component="span" sx={{ ...dim, ml: 0.75 }} title="In /loc order">loc {start.loc}</Box>}
+        </Term>
+        <Term label="Say">
+          <SayLines detail={detail} />
+        </Term>
+        <Term label="Rewards">
+          {rewards.length === 0 ? (
+            <Box component="span" sx={dim}>The page lists no reward item.</Box>
+          ) : (
+            rewards.map((r) => (
+              <Box key={r.name}>
+                <QuestItemButton name={r.name} info={data.items[r.name]} onOpen={links.onOpenItem} />
+              </Box>
+            ))
+          )}
+        </Term>
+      </Box>
+    </QuestCard>
+  )
+}

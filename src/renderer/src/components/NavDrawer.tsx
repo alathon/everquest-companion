@@ -14,6 +14,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import SettingsIcon from '@mui/icons-material/Settings'
 import ShieldMoonIcon from '@mui/icons-material/ShieldMoon'
+import AssignmentIcon from '@mui/icons-material/Assignment'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -176,6 +177,8 @@ const GROUPS: NavGroup[] = [
       // UNLOCKS sits under it: the same dump, read for what is still closed.
       { view: 'unlocks', icon: <LockOpenIcon /> },
       { view: 'posky', icon: <ShieldMoonIcon /> },
+      // QUESTS sits under Plane of Sky, which stays its own tab (owner, 2026-12-02).
+      { view: 'quests', icon: <AssignmentIcon /> },
       // THE SPELLS AREA is research too: what exists, what a mote buys and what you ought to have
       // up. Its log-side counterpart, Buffs, is what is on you RIGHT NOW and sits under Stats/Data.
       // The row is named for the AREA rather than for its landing view — see `NavRow.label`.

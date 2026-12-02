@@ -1,0 +1,244 @@
+// quests/QuestSidePanel.tsx — the detail panel beside a quest (a bottom sheet on a narrow window):
+// an item (tags, sources grouped, the recipe, the quests that reward or need it, the full item
+// card), an NPC (zone, level, class, loc, factions, map and Mobs doors) or a zone (level band, Maps
+// door). Esc closes it.
+
+import { type JSX, type ReactNode, useEffect } from 'react'
+import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
+import { formatQuestLoc, questItemSourceGroups, type QuestSourceGroup } from '@shared/quests/questPageView'
+import { questItemTags } from '@shared/quests/questItemTags'
+import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
+import type { QuestTabData } from './questData'
+import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
+import { ItemTag, NameLink } from './questUi'
+
+export interface QuestPanelTarget {
+  kind: 'item' | 'npc' | 'zone'
+  name: string
+}
+
+export interface QuestSidePanelProps {
+  target: QuestPanelTarget
+  data: QuestTabData
+  links: QuestLinks
+  onClose: () => void
+  /** the app's full item card for this item */
+  onFullItem: (name: string) => void
+}
+
+const dim = { color: 'text.secondary' }
+
+function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <Typography variant="caption" component="h4" sx={{ ...dim, fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Box sx={{ fontSize: 13 }}>{children}</Box>
+    </Box>
+  )
+}
+
+function QuestName({ page, p }: { page: string; p: QuestSidePanelProps }): JSX.Element {
+  const q = p.data.byPage.get(page)
+  return <NameLink text={q?.name ?? page} onOpen={q === undefined ? undefined : () => p.links.onOpenQuest(page)} />
+}
+
+function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: QuestItemSourceRow; p: QuestSidePanelProps }): JSX.Element {
+  const loc = formatQuestLoc(row.loc)
+  const from = row.from
+  let name: ReactNode = from ?? '?'
+  if (from !== undefined && kind === 'questReward') name = <QuestName page={from} p={p} />
+  else if (from !== undefined && (kind === 'dropped' || kind === 'purchased')) name = <NameLink text={from} onOpen={() => p.links.onOpenNpc(from)} />
+  const extra = [row.level === undefined ? undefined : `L${row.level}`, loc === undefined ? undefined : `loc ${loc}`, row.detail].filter((s) => s !== undefined)
+  return (
+    <Box component="li" sx={{ opacity: row.outOfEra === true ? 0.6 : 1 }}>
+      {name}
+      {row.zone !== undefined && (
+        <>
+          {' · '}
+          <NameLink text={row.zone} onOpen={() => p.links.onOpenZone(row.zone ?? '')} />
+        </>
+      )}
+      {extra.length > 0 && <Box component="span" sx={dim}>{` · ${extra.join(' · ')}`}</Box>}
+      {row.outOfEra === true && <Box component="span" sx={dim}> · out of era</Box>}
+    </Box>
+  )
+}
+
+function RecipeLines({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element | null {
+  const recipe = p.data.items[name]?.recipe
+  if (recipe === undefined) return null
+  const head = [recipe.tradeskill, recipe.container === undefined ? undefined : `in ${recipe.container}`, recipe.trivial === undefined ? undefined : `trivial ${String(recipe.trivial)}`]
+  return (
+    <>
+      <Box sx={dim}>{head.filter((s) => s !== undefined).join(' · ')}</Box>
+      <Box component="ul" sx={{ m: 0, pl: 2 }}>
+        {recipe.ingredients.length === 0 && <li>Ingredients not listed.</li>}
+        {recipe.ingredients.map((g) => (
+          <li key={g.item}>
+            {g.count !== undefined && g.count > 1 ? `${String(g.count)}× ` : ''}
+            <NameLink text={g.item} onOpen={() => p.links.onOpenItem(g.item)} />
+          </li>
+        ))}
+      </Box>
+    </>
+  )
+}
+
+function ItemBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
+  const info = p.data.items[name]
+  const groups = questItemSourceGroups(info)
+  return (
+    <>
+      <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+        {questItemTags(info).map((t) => (
+          <ItemTag key={t} tag={t} />
+        ))}
+      </Stack>
+      {info?.flags !== undefined && info.flags.length > 0 && <Typography variant="caption" sx={dim}>{info.flags.join(' · ')}</Typography>}
+      {info?.noPage === true && <Typography variant="body2" sx={{ ...dim, mt: 1 }}>No item page in the app&apos;s data yet.</Typography>}
+      {info === undefined && <Typography variant="body2" sx={{ ...dim, mt: 1 }}>Where this comes from is not in the quest data yet.</Typography>}
+      {groups.map((g) => (
+        <Section key={g.kind} title={g.title}>
+          {g.kind === 'crafted' && <RecipeLines name={name} p={p} />}
+          <Box component="ul" sx={{ m: 0, pl: 2 }}>
+            {g.rows.map((row, i) => (
+              <SourceRow key={`${row.from ?? ''}:${String(i)}`} kind={g.kind} row={row} p={p} />
+            ))}
+            {g.more > 0 && <Box component="li" sx={dim}>+{g.more} more</Box>}
+          </Box>
+        </Section>
+      ))}
+      {info?.usedBy !== undefined && info.usedBy.length > 0 && (
+        <Section title="Needed by">
+          <Box component="ul" sx={{ m: 0, pl: 2 }}>
+            {info.usedBy.map((page) => (
+              <li key={page}>
+                <QuestName page={page} p={p} />
+              </li>
+            ))}
+          </Box>
+        </Section>
+      )}
+      <Button variant="outlined" size="small" sx={{ mt: 1.5 }} onClick={() => p.onFullItem(name)} data-testid="quests-full-item">
+        Full item card
+      </Button>
+    </>
+  )
+}
+
+function Facts({ rows }: { rows: [string, ReactNode][] }): JSX.Element {
+  return (
+    <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', gap: '4px 12px', m: 0, fontSize: 13 }}>
+      {rows.map(([k, v]) => (
+        <Box key={k} sx={{ display: 'contents' }}>
+          <Box component="dt" sx={dim}>
+            {k}
+          </Box>
+          <Box component="dd" sx={{ m: 0 }}>
+            {v}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
+function npcRows(info: QuestNpcInfo, onZone: (zone: string) => void): [string, ReactNode][] {
+  const rows: [string, ReactNode][] = []
+  const zones = info.zones ?? []
+  const loc = formatQuestLoc(info.loc)
+  if (zones.length > 0) rows.push(['Zone', <NameLink key="z" text={zones.join(', ')} onOpen={() => onZone(zones[0])} />])
+  if (info.level !== undefined) rows.push(['Level', info.level])
+  if (info.class !== undefined) rows.push(['Class', info.class])
+  if (loc !== undefined) rows.push(['Loc', loc])
+  if ((info.factions ?? []).length > 0) rows.push(['Factions', (info.factions ?? []).join(', ')])
+  return rows
+}
+
+function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
+  const info = p.data.npcs[name]
+  const zone = info?.zones?.[0]
+  const rows = info === undefined ? [] : npcRows(info, p.links.onOpenZone)
+  const canMap = p.links.onOpenMap !== undefined && zoneShortFor(zone) !== null
+  const none = info?.noPage === true ? "No mob page in the app's data." : 'Nothing known about this NPC yet.'
+  return (
+    <>
+      {rows.length > 0 ? <Facts rows={rows} /> : <Typography variant="body2" sx={dim}>{none}</Typography>}
+      <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+        {canMap && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMap?.(zone ?? '')}>Show on map</Button>}
+        {p.links.onOpenMob !== undefined && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMob?.(name)}>Open in Mobs</Button>}
+      </Stack>
+    </>
+  )
+}
+
+function ZoneBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
+  const band = zoneBandFor(name)
+  const canMap = p.links.onOpenMap !== undefined && zoneShortFor(name) !== null
+  return (
+    <>
+      {band === null ? (
+        <Typography variant="body2" sx={dim}>No mob levels in the data for this zone.</Typography>
+      ) : (
+        <Facts rows={[['Mob levels', `${String(band.typical[0])}-${String(band.typical[1])} (${String(band.n)} mobs in the data)`]]} />
+      )}
+      {canMap && (
+        <Button size="small" variant="outlined" sx={{ mt: 1.5 }} onClick={() => p.links.onOpenMap?.(name)}>
+          Open in Maps
+        </Button>
+      )}
+    </>
+  )
+}
+
+export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
+  const { onClose } = p
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const { kind, name } = p.target
+  return (
+    <Paper
+      role="dialog"
+      aria-label={name}
+      elevation={8}
+      data-testid="quests-panel"
+      sx={{
+        position: 'fixed',
+        zIndex: (t) => t.zIndex.drawer + 1,
+        right: 12,
+        left: { xs: 8, sm: 'auto' },
+        top: { xs: 'auto', sm: 64 },
+        bottom: { xs: 8, sm: 12 },
+        width: { xs: 'auto', sm: 380 },
+        maxHeight: { xs: '70vh', sm: 'none' },
+        overflow: 'auto',
+        px: 2,
+        py: 1.75,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 2.5
+      }}
+    >
+      <IconButton size="small" onClick={onClose} aria-label="Close" sx={{ float: 'right', ml: 1 }}>
+        <CloseIcon fontSize="small" />
+      </IconButton>
+      <Typography variant="caption" sx={dim}>
+        {kind === 'item' ? 'Item' : kind === 'npc' ? 'NPC' : 'Zone'}
+      </Typography>
+      <Typography variant="h6" component="h3" sx={{ fontSize: 17, mb: 0.5 }}>
+        {name}
+      </Typography>
+      {kind === 'item' && <ItemBody name={name} p={p} />}
+      {kind === 'npc' && <NpcBody name={name} p={p} />}
+      {kind === 'zone' && <ZoneBody name={name} p={p} />}
+    </Paper>
+  )
+}

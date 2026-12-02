@@ -21,6 +21,8 @@ import { wikiPageUrl } from '@shared/wiki'
 import { zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import Tooltip from '../../lib/Tooltip'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { CellLink } from '../../lib/CellLink'
+import { useQuestPageLink } from '../../lib/questPageLink'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
 import { MOB_CARD_SLOT_PROPS, MobCard } from '../../lib/hoverCards'
 import { mainMobLookup } from '../timers/mobLookup'
@@ -241,6 +243,8 @@ function QuestLine({
   selfKey?: string
   links: WorkPanelLinks
 }): JSX.Element {
+  // The name opens the quest in the Quests tab when the app published that door; the arrow keeps the wiki.
+  const openPage = useQuestPageLink()
   return (
     <Box sx={{ py: 0.5 }} data-testid="factions-quest">
       <Typography variant="body2" component="div">
@@ -258,6 +262,7 @@ function QuestLine({
         {/* The quest NAME opens its eqlwiki page in the system browser — the item dialog's Source
             idiom exactly: `target="_blank"` becomes `shell.openExternal` through main's
             allowlisted open handler (src/main/security.ts), and eqlwiki.com is on the list. */}
+        {openPage !== null && <CellLink text={quest.name} onOpen={() => openPage(quest.page)} />}
         <Box
           component="a"
           href={wikiPageUrl(quest.page)}
@@ -271,7 +276,7 @@ function QuestLine({
             textUnderlineOffset: 2
           }}
         >
-          {quest.name}
+          {openPage === null ? quest.name : ' ↗'}
         </Box>
         {tone === 'up' && quest.repeatable === true && (
           <Chip
