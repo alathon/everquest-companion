@@ -127,6 +127,7 @@ test('a set filled from the suggestion is named by class codes and kind, numbere
   assert.equal(suggestedSetName(sets, ['CLR'], 'heal'), 'CL:Heal')
   assert.equal(suggestedSetName(sets, ['SHM', 'ENC'], 'buff'), 'SH/EN:Buff')
   assert.equal(suggestedSetName(sets, [], 'heal'), 'Heal')
+  assert.equal(suggestedSetName(sets, ['MAG'], 'pet'), 'MG:Pet', 'the Pet kind, saved from the Suggested pane or the palette (2026-12-01)')
   sets = addSet(sets, suggestedSetName(sets, ['SHM'], 'buff'))
   assert.equal(suggestedSetName(sets, ['SHM'], 'buff'), 'SH:Buff 2')
   sets = addSet(sets, 'sh/en/wz:buff')

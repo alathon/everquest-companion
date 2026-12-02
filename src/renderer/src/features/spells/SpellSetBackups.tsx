@@ -3,13 +3,13 @@
 // "often I save over important spell sets by accident" (fork #13). The app keeps dated copies of
 // the file in its own folder (never the game folder): one each time the pane reads a file whose
 // sets changed, and one on "Back up sets". This lists the picked file's copies and opens one; the
-// Saved spell sets pane then draws that copy's sets. "Restore this copy" (SpellSetRestore.tsx, beta)
-// puts a copy's sets back into the game file.
+// Copies dialog of the Saved Set Workbench (SpellSetCopies.tsx) then draws that copy's sets against
+// the file. "Restore this copy" (SpellSetRestore.tsx, beta) puts a copy's sets back into the game file.
 //
 // The rules are src/shared/spellSetBackups.ts (node-tested); main is main/spellSetBackups.ts.
 
 import { type JSX, useCallback, useEffect, useState } from 'react'
-import { Box, Button, Collapse, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import {
   backupLabel,
   type SpellSetBackupList,
@@ -51,7 +51,6 @@ export default function SpellSetBackups({
   onRestored: (said: string) => void
 }): JSX.Element {
   const [list, setList] = useState<SpellSetBackupList | null>(null)
-  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<string | null>(null)
   const reload = useCallback(() => {
@@ -91,13 +90,8 @@ export default function SpellSetBackups({
         <Button size="small" variant="outlined" disabled={busy} onClick={backUp} data-testid="spell-sets-backup-now">
           Back up sets
         </Button>
-        <Button size="small" disabled={entries.length === 0} onClick={() => setOpen((o) => !o)} data-testid="spell-sets-backups-toggle">
-          {open ? 'Hide copies' : `Copies (${String(entries.length)})`}
-        </Button>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {newest === undefined
-            ? 'No copy kept yet.'
-            : `Newest copy: ${backupLabel(newest)}. A copy is kept by itself whenever your sets change.`}
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="spell-sets-backups-count">
+          {newest === undefined ? 'No copy kept yet.' : `${String(entries.length)} copies. One is kept by itself whenever your sets change.`}
         </Typography>
       </Stack>
       {said !== null && (
@@ -105,7 +99,7 @@ export default function SpellSetBackups({
           {said}
         </Typography>
       )}
-      <Collapse in={open} unmountOnExit>
+      <Box>
         <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mt: 0.5 }}>
           {`The app keeps these copies in its own folder, never in the game folder: the first copy for good, and the newest ${String(list?.kept ?? 0)} after it.`}
         </Typography>
@@ -127,7 +121,7 @@ export default function SpellSetBackups({
             </Stack>
           ))}
         </Stack>
-      </Collapse>
+      </Box>
     </Box>
   )
 }

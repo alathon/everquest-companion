@@ -1,8 +1,8 @@
 /**
  * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13): the tab and
- * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved spell sets
- * pane with its copies.
- * The editor's send, the restore and the overlay are in spellSetsWriteSteps.mts.
+ * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved Set
+ * Workbench with its copies.
+ * The workbench's edits and send, the restore and the overlay are in spellSetsWriteSteps.mts.
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): which spells a suggestion picks, how a name
  * sorts, which slots a write uses are pinned by tests/spellSetSuggest.test.mts,
@@ -82,8 +82,8 @@ export async function stepLinesTab(app: ElectronApplication, page: Page): Promis
   check('1. the Spell sets view mounts', view === 1)
   const panes = await page.$$eval('[data-testid="spell-lines-panes"] [role="tab"]', (els) => els.map((e) => e.textContent ?? '')).catch(() => [])
   check(
-    '1. …with the three panes "Suggested set", "Saved spell sets" and "Spell lines"',
-    panes.join('|') === 'Suggested set|Saved spell sets|Spell lines',
+    '1. …with the three panes "Suggested", "Saved Set Workbench" and "Spell Lines" (owner, 2026-12-01)',
+    panes.join('|') === 'Suggested|Saved Set Workbench|Spell Lines',
     panes.join('|')
   )
   // Level 50, typed: the log names none, and the suggested set is shared with Fill and the overlay.
@@ -162,15 +162,12 @@ async function stepShowRanks(page: Page): Promise<void> {
 }
 
 const PAIR = '[data-testid="spell-suggest-compare-pair"]'
-/** Matched rows first, then yours alone, then the suggestion's alone (pairSavedWithSuggested). */
-const PAIR_ORDER: Record<string, number> = { same: 0, older: 1, yours: 2, suggested: 3 }
 
-/** One side by side row as the screen draws it: its kind, both names, and whether a filled cell is dimmed. */
+/** One diff row as the screen draws it: its kind and both names. */
 interface PairSeen {
   kind: string
   saved: string
   suggested: string
-  dimmed: boolean[]
 }
 
 function pairsSeen(page: Page): Promise<PairSeen[]> {
@@ -179,46 +176,44 @@ function pairsSeen(page: Page): Promise<PairSeen[]> {
       els.map((e) => ({
         kind: e.getAttribute('data-kind') ?? '',
         saved: e.getAttribute('data-saved') ?? '',
-        suggested: e.getAttribute('data-suggested') ?? '',
-        dimmed: [...e.children].filter((c) => c.getAttribute('data-empty') === null).map((c) => Number(getComputedStyle(c).opacity) < 1)
+        suggested: e.getAttribute('data-suggested') ?? ''
       }))
     )
     .catch(() => [])
 }
 
 /**
- * STEP 2d: "Compare a saved set" lays Gamma Heals (Minor Healing, Light Healing, Healing) beside the
- * Heals suggestion (owner, 2026-11-30): each spell once on its side, matched rows first, only the
- * same ones dimmed, an older rung across from its newer one, and the summary line on top.
+ * STEP 2d: the save box and the difference beside the Heals suggestion (owner, 2026-12-01: "Saved to"
+ * a set; "include the DIFF from option C"). Save as new set and Overwrite are there, the name
+ * prefilled; the closest saved set is Gamma Heals (Minor Healing, Light Healing, Healing: older
+ * rungs of the heal line), and only what differs is listed: what would go, come in, or be upgraded.
+ * Which set is closest and how rows pair are unit-tested (spellSetStage.test.mts, spellSetSuggest.test.mts).
  */
 async function stepCompare(app: ElectronApplication, page: Page): Promise<void> {
-  const heals = await suggested(page, 'heal')
-  const picker = '[data-testid="spell-suggest-compare"] [role="combobox"]'
-  const there = await settle(() => countOf(page, picker), (n) => n === 1, { timeoutMs: 15_000 })
-  check('2. "Compare a saved set" is offered once the file\'s sets are read', there === 1)
-  if (there !== 1) return
-  await page.click(picker)
-  // Slot 3 is Gamma Heals (spellSetsFixture.mts); the key ends in the slot whatever the label says.
-  await page.click('li[role="option"][data-value$="|3"]', { timeout: 10_000 })
+  await suggested(page, 'heal')
+  const box = await settle(() => countOf(page, '[data-testid="spell-suggest-save"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  check('2. the Suggested pane has the save box once the file\'s sets are read', box === 1)
+  if (box !== 1) return
+  const name = await page.$eval('[data-testid="spell-suggest-save-name"]', (el) => (el as HTMLInputElement).value).catch(() => '')
+  check('2. …its name prefilled from the classes and kind', name === 'CL:Heal', name)
+  check('2. …with Save as new set and Overwrite', (await countOf(page, '[data-testid="spell-suggest-save-new"]')) === 1 && (await countOf(page, '[data-testid="spell-suggest-overwrite"]')) === 1)
+  const shown = await settle(
+    () => page.$eval('[data-testid="spell-suggest-compare"] [role="combobox"]', (el) => el.textContent ?? '').catch(() => ''),
+    (t) => t !== '',
+    { timeoutMs: 15_000 }
+  )
+  check('2. the closest saved set is picked by default (Gamma Heals, on its older rungs)', shown.startsWith('Gamma Heals'), shown)
   const rows = await settle(() => pairsSeen(page), (r) => r.length > 0, { timeoutMs: 10_000 })
+  check('2. only what differs is listed (no "same" row)', rows.length > 0 && rows.every((r) => r.kind !== 'same'), rows.map((r) => r.kind).join(', '))
   const gamma = FIXTURE_SETS[2].gems.length
   const left = rows.map((r) => r.saved).filter((s) => s !== '')
-  const right = rows.map((r) => r.suggested).filter((s) => s !== '')
-  check('2. the side by side puts each of the saved set\'s spells once on the left', left.length === gamma && new Set(left).size === gamma, left.join(', '))
-  check('2. …and each suggested gem once on the right', right.length === heals.length && right.every((n) => heals.includes(n)), right.join(', '))
-  const order = rows.map((r) => PAIR_ORDER[r.kind] ?? 9)
-  check('2. matched rows first, then yours alone, then the suggestion\'s alone', order.every((o, i) => i === 0 || o >= order[i - 1]), rows.map((r) => r.kind).join(', '))
-  check('2. only the same spells are dimmed', rows.every((r) => r.dimmed.every((d) => d === (r.kind === 'same'))), JSON.stringify(rows))
-  const older = rows.find((r) => r.kind === 'older')
-  check('2. an older rung of the heal line sits across from its newer suggested rung', older !== undefined, rows.map((r) => `${r.saved}|${r.suggested}`).join('; '))
-  const note = await page.$eval('[data-testid="spell-suggest-older"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. …marked "older rung: upgrade to"', note.startsWith('older rung: upgrade to '), note)
+  check('2. …each of the saved set\'s spells at most once', new Set(left).size === left.length && left.length <= gamma, left.join(', '))
+  check('2. an older rung of the heal line is listed as an upgrade', rows.some((r) => r.kind === 'older'), rows.map((r) => `${r.kind}:${r.saved}|${r.suggested}`).join('; '))
   const summary = await page.$eval('[data-testid="spell-suggest-compare-summary"]', (el) => el.textContent ?? '').catch(() => '')
   check('2. the summary line says how many are the same and what only each side has', /^\d+ of \d+ the same; .*\d+ only in yours; \d+ only in the suggestion\.$/.test(summary), summary)
-  const head = await page.$eval('[data-testid="spell-suggest-compare-yours"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. the left column is headed with the saved set\'s name', head.startsWith('Your set: ') && head.includes('Gamma Heals'), head)
-  await reveal(page, '[data-testid="spell-suggest-compare"]')
-  await shoot(app, page, '2-compare-saved-set')
+  check('2. one-click "Overwrite Gamma Heals" is offered', (await page.$eval('[data-testid="spell-suggest-closest-overwrite"]', (el) => el.textContent ?? '').catch(() => '')).includes('Gamma Heals'))
+  await reveal(page, '[data-testid="spell-suggest"]')
+  await shoot(app, page, '2-suggested-save-diff')
 }
 
 /**
@@ -266,28 +261,31 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   return heals
 }
 
-/** STEP 3: the character file's sets listed, the Save Set line, Back up sets and its copies. */
+/** STEP 3: the Saved Set Workbench: the file's sets listed, the first one's gems, the Save Set line, Copies with Back up sets. */
 export async function stepSavedSets(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="spell-lines-pane-sets"]')
   const want = FIXTURE_SETS.map((s) => s.name)
   const listed = await settle(() => attrs(page, '[data-testid="spell-sets-set"]', 'data-set'), (n) => n.length === want.length, { timeoutMs: 20_000 })
   check('3. the character file\'s sets are listed, in the file\'s order', listed.join('|') === want.join('|'), listed.join('|'))
-  const spells = await page.$eval('[data-testid="spell-sets-set"]', (el) => el.textContent ?? '').catch(() => '')
-  check('3. …with spell names from the player\'s spells_us.txt', spells.includes('Courage'), spells)
+  const gems = await attrs(page, '[data-testid="spell-sets-slot"]', 'data-spell')
+  check('3. …the first set is picked, its 14 gems with names from the player\'s spells_us.txt', gems.length === 14 && gems.includes('Courage'), gems.join(', '))
+  check('3. there is no Edit sets step any more (owner, 2026-12-01)', (await countOf(page, '[data-testid="spell-sets-edit"]')) === 0)
+  const status = await page.$eval('[data-testid="spell-sets-status"]', (el) => el.textContent ?? '').catch(() => '')
+  check('3. the bar says the sets match the game file', status === 'All sets match the game file.', status)
+  const palette = await settle(() => countOf(page, '[data-testid="spell-sets-palette-spell"]'), (n) => n > 0, { timeoutMs: 20_000 })
+  check('3. the palette holds the suggested Buffs for Cleric 50', palette > 0, `${String(palette)} spells`)
   const line = await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the grey line names Options > Automations > "Save Set"', line.includes('Options > Automations > "Save Set"'), line)
+  await shoot(app, page, '3-workbench')
+  await page.click('[data-testid="spell-sets-copies"]')
+  await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await page.click('[data-testid="spell-sets-backup-now"]')
   const said = await settle(() => page.$eval('[data-testid="spell-sets-backup-said"]', (el) => el.textContent ?? '').catch(() => ''), (t) => t !== '', { timeoutMs: 10_000 })
-  check('3. Back up sets answers', said !== '', said)
-  const toggle = await settle(
-    () => page.$eval('[data-testid="spell-sets-backups-toggle"]', (el) => el.textContent ?? '').catch(() => ''),
-    (t) => /Copies \([1-9]\d*\)/.test(t),
-    { timeoutMs: 10_000 }
-  )
-  check('3. "Copies (n)" counts at least one copy', /Copies \([1-9]\d*\)/.test(toggle), toggle)
-  await page.click('[data-testid="spell-sets-backups-toggle"]')
+  check('3. Copies: Back up sets answers', said !== '', said)
   const rows = await settle(() => countOf(page, '[data-testid="spell-sets-backup"]'), (n) => n > 0, { timeoutMs: 10_000 })
-  check('3. …and opening it lists a copy', rows > 0, `${String(rows)} rows`)
+  check('3. …and the dialog lists a copy', rows > 0, `${String(rows)} rows`)
   await shoot(app, page, '3-saved-sets-copies')
+  await page.click('[data-testid="spell-sets-copies-close"]')
+  await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 0, { timeoutMs: 5_000 })
   return listed.length === want.length
 }
