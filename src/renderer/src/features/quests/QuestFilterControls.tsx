@@ -45,7 +45,7 @@ function LevelRange({ f, set }: { f: QuestFilters; set: SetFilters }): JSX.Eleme
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
       {box('minLevel', 'Level min')}
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        –
+        -
       </Typography>
       {box('maxLevel', 'Level max')}
     </Stack>

@@ -54,7 +54,7 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
                 {amountText(r.up, r.amount)}
               </Box>
               <Box component="span" sx={{ ...dim, fontSize: 12 }}>
-                {r.have ?? '—'}
+                {r.have ?? '-'}
               </Box>
             </Box>
           ))}

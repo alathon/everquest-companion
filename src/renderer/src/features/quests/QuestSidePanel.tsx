@@ -183,7 +183,7 @@ function ZoneBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.El
       {band === null ? (
         <Typography variant="body2" sx={dim}>No mob levels in the data for this zone.</Typography>
       ) : (
-        <Facts rows={[['Mob levels', `${String(band.typical[0])}–${String(band.typical[1])} (${String(band.n)} mobs in the data)`]]} />
+        <Facts rows={[['Mob levels', `${String(band.typical[0])}-${String(band.typical[1])} (${String(band.n)} mobs in the data)`]]} />
       )}
       {canMap && (
         <Button size="small" variant="outlined" sx={{ mt: 1.5 }} onClick={() => p.links.onOpenMap?.(name)}>

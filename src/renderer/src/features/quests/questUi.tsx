@@ -120,7 +120,7 @@ export function QuestCard({ title, aside, children, testId }: { title: string; a
   )
 }
 
-/** "mobs L12–24" for a zone's typical band, or nothing. */
+/** "mobs L12-24" for a zone's typical band, or nothing. */
 export function bandText(band: { typical: readonly [number, number] } | undefined | null): string {
-  return band ? `mobs L${String(band.typical[0])}–${String(band.typical[1])}` : ''
+  return band ? `mobs L${String(band.typical[0])}-${String(band.typical[1])}` : ''
 }
