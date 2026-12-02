@@ -15,10 +15,10 @@ const planOf = (plan: QuestEntry[], evidence?: QuestEvidence) =>
 
 test('totals: steps done, items still to get, shared steps, zones still to visit', () => {
   const plan = [zimel, fiery, torrid]
-  const g = planOf(plan, ev({ held: { 'bog juice': 1 }, handIns: [{ ts: 1, npc: 'tykar renlin', item: "drom's champagne", count: 4 }] }))
+  const g = planOf(plan, ev({ held: { 'bog juice': 2 }, handIns: [{ ts: 1, npc: 'tykar renlin', item: "drom's champagne", count: 8 }] }))
   const s = questPlanSummary(g, plan, items)
   assert.equal(s.stats.stepsTotal, g.nodes.length)
-  // done: Bunker Cell (hand-in), Drom's Champagne (parent); held: Bog Juice
+  // SoulFire x2: done Bunker Cell (both hand-ins), Drom's Champagne (parent); held: Bog Juice x2
   assert.equal(s.stats.stepsDone, 3)
   const todoItems = g.nodes.filter((n) => n.kind === 'item' && n.state === 'todo')
   assert.equal(s.stats.itemKinds, todoItems.length)
@@ -36,7 +36,7 @@ test('Still to get: item rows with need, have, where and the quests served, by z
   const g = planOf(plan, ev({ held: { 'cloth shirt': 0, 'a spider venom sac': 0 } }))
   const rows = questPlanSummary(g, plan, items).stillToGet
   const sac = rows.find((r) => r.item === 'A Spider Venom Sac')!
-  assert.deepEqual([sac.need, sac.have, sac.where], [1, 0, 'West Commonlands'])
+  assert.deepEqual([sac.need, sac.have, sac.where], [2, 0, 'West Commonlands'])
   assert.deepEqual(sac.for, [ZIMEL, FIERY, TORRID])
   const goo = rows.find((r) => r.item === 'Edible Goo')!
   assert.equal(goo.where, 'No source data')

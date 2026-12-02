@@ -202,6 +202,22 @@ function orderQs(qs: Set<string>, order: readonly string[]): string[] {
   return [...qs].sort((a, b) => rank(a) - rank(b))
 }
 
+/**
+ * Needs multiplied down the graph, parents first: a kid's need is, over every parent edge, the edge's
+ * count times that parent's need (SoulFire x2 in a plan makes Drom's Champagne 4 x 2 = 8).
+ */
+function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
+  for (const n of nodes) {
+    if (!n.parents.length) continue
+    let need = 0
+    for (const pk of n.parents) {
+      const p = must(byKey, pk)
+      need += (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
+    }
+    n.need = Math.max(1, need)
+  }
+}
+
 /** Depth, columns, quests served, states (parents first), then ready (kids first). */
 function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: Walker, sc: StateCtx): number {
   const order = w.input.quests.map((q) => q.page)
@@ -238,6 +254,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const order = parentsFirst(rootAccs, w.map)
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
+  multiplyNeeds(nodes, byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
     ticks: progress.ticks,

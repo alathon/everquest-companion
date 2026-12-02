@@ -99,15 +99,18 @@ export function leafNode(item: string, page: string, ctx: TemplateCtx): TNode {
   return { kind: 'item', key: itemKey(item), page, item, kids: [] }
 }
 
-export function addEdge(parent: TNode, t: TNode, n = 1): void {
-  if (parent === t || parent.kids.some((e) => e.t.key === t.key)) return
-  parent.kids.push({ t, n })
+/** Link a kid; the same item asked for twice sums its counts (a gate or coin is one requirement). */
+export function addEdge(parent: TNode, t: TNode, n = 1, sum = true): void {
+  if (parent === t) return
+  const old = parent.kids.find((e) => e.t.key === t.key)
+  if (!old) parent.kids.push({ t, n })
+  else if (sum && t.kind !== 'gate' && t.kind !== 'coin') old.n += n
 }
 
 /** Quest-wide kids every root carries: the infobox gates, the prerequisite quests, the page's coin. */
 export function addQuestExtras(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): void {
   for (const g of detail?.factionGates ?? []) addEdge(root, gateNode(g, q.page))
-  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx))
+  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx), 1, false)
   const coinOnStep = detail?.steps?.some((s) => s.coin) ?? false
   if (q.coin && !coinOnStep) addEdge(root, coinNode(q.coin, q.page))
 }

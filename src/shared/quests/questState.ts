@@ -72,15 +72,20 @@ export function sinceOf(own: readonly string[], ctx: StateCtx): number {
   return Math.max(0, ...own.map((p) => ctx.since[p] ?? 0))
 }
 
-/** Every item the step gives was handed to its NPC, in the count it needs, after `after` (a Start over). */
-export function handInVerdict(npc: string | undefined, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx, after = 0): Verdict | undefined {
+/**
+ * Every item the step gives was handed to its NPC, in the count it needs (times the node's own need: a
+ * plan needing SoulFire twice needs each of its hand-ins twice), after the quest's last Start over.
+ */
+export function handInVerdict(n: Pick<QuestGraphNode, 'npc' | 'own' | 'need'>, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx): Verdict | undefined {
+  const npc = n.npc
   if (!npc || !gives?.length) return undefined
   const who = npc.toLowerCase()
+  const after = sinceOf(n.own, ctx)
   let ts = 0
   for (const g of gives) {
     const key = ctx.countKey(g.item)
     const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
-    if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1)) return undefined
+    if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1) * Math.max(1, n.need)) return undefined
     ts = Math.max(ts, ...hits.map((h) => h.ts))
   }
   return { state: 'done', why: 'handIn', evidence: { ts, npc } }
@@ -133,7 +138,7 @@ export function nodeVerdict(
   if (tick === false) return { state: 'todo' }
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, ctx) ?? { state: 'todo' }
-  const handIn = n.kind === 'hand' ? handInVerdict(n.npc, gives, ctx, sinceOf(n.own, ctx)) : undefined
+  const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
   return handIn ?? heldVerdict(n, parents, ctx) ?? { state: 'todo' }
 }
 

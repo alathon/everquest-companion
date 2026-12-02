@@ -100,18 +100,31 @@ class StepTree {
   source(item: string, consumer: QuestStep): TNode {
     const makes = (s: QuestStep): boolean => s !== consumer && !!s.receives?.some((r) => lower(r) === lower(item))
     const before = this.steps.filter((s) => makes(s) && s.order < consumer.order)
-    const producer = before.length ? before[before.length - 1] : this.steps.find(makes)
+    const producer = (before.length ? before[before.length - 1] : this.steps.find(makes)) ?? this.handedBack(item, consumer)
     const node = producer && this.nodes.get(producer.id)
     if (!producer || !node) return this.leaf(item)
     this.parented.add(producer.id)
     return node
   }
 
+  /**
+   * No step yields X but an earlier step hands X over: the NPC handed it back (Burning Soul of the Pious
+   * goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is X's producer, so X is
+   * needed once, not once per hand-in.
+   */
+  handedBack(item: string, consumer: QuestStep): QuestStep | undefined {
+    const gave = this.steps.filter(
+      (s) => s.order < consumer.order && this.nodes.get(s.id)?.kind !== 'gate' && this.nodes.has(s.id) && !!s.gives?.some((g) => lower(g.item) === lower(item))
+    )
+    return gave[gave.length - 1]
+  }
+
   wireKids(s: QuestStep): void {
     const node = this.nodes.get(s.id)
     if (!node || node.kind === 'gate') return
+    const given = new Set((s.gives ?? []).map((g) => lower(g.item)))
     for (const g of s.gives ?? []) addEdge(node, this.source(g.item, s), g.count ?? 1)
-    for (const g of s.needs ?? []) addEdge(node, this.source(g.item, s), g.count ?? 1)
+    for (const g of s.needs ?? []) if (!given.has(lower(g.item))) addEdge(node, this.source(g.item, s), g.count ?? 1)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
   }
@@ -195,6 +208,8 @@ function finalRoot(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, 
   const rewards = new Set((q.rewards ?? []).map((r) => lower(r.name)))
   const have = itemsIn(root)
   const missing = (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
+  // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
+  if (root.kind === 'hand' && !root.item && rewards.size) root.item = q.rewards?.[0]?.name
   const isFinal = root.kind === 'hand' && !!root.item && rewards.has(lower(root.item))
   if (isFinal || (!rewards.size && !missing.length)) {
     if (missing.length) root.gives = [...(root.gives ?? []), ...missing]
