@@ -9,7 +9,7 @@ import { type JSX, useCallback, useMemo, useRef } from 'react'
 import { Box, Link, Typography } from '@mui/material'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
-import { questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
+import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { useElementWidth } from './questGraphHooks'
@@ -43,13 +43,13 @@ export interface QuestWhatToDoProps {
 const dim = { color: 'text.secondary', fontSize: 12 }
 const NO_PAGES: readonly string[] = []
 
-/** Click on a node: the panel opens on it; a sub-quest or a recipe also folds open or shut in place. */
+/** Click on a node: the panel opens on it; a sub-quest also folds open or shut in place (a recipe opens from the panel). */
 function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (key: string) => void {
   const { graph, onOpenNode, onPageState } = p
   return useCallback(
     (key: string) => {
       onOpenNode(key)
-      if (graph.byKey.get(key)?.expandable === true) onPageState({ open: toggledOpen(open, key) })
+      if (expandsOnClick(graph.byKey.get(key))) onPageState({ open: toggledOpen(open, key) })
     },
     [graph, open, onOpenNode, onPageState]
   )

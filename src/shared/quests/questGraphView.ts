@@ -180,6 +180,11 @@ export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | '
   return { bring, first }
 }
 
+/** A click on a node folds it open or shut only for a sub-quest; a recipe opens from the panel's button. */
+export function expandsOnClick(n: Pick<QuestGraphNode, 'kind' | 'expandable'> | undefined): boolean {
+  return n?.kind === 'quest' && n.expandable
+}
+
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
 export function questTabOrder(lay: QuestLayout): string[] {
   return [...lay.nodes].sort((a, b) => a.col - b.col || a.row - b.row).map((n) => n.key)

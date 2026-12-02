@@ -219,3 +219,10 @@ test('the list indents only where a node has several kids, never past six levels
   const g2 = { byKey: new Map([...fan, ...leaves].map((n) => [n.key, n])), roots: ['f0'] } as unknown as Parameters<typeof questTree>[0]
   assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 6)
 })
+
+test('a click folds only a sub-quest; a crafted item opens its recipe from the panel button', async () => {
+  const { expandsOnClick } = await import('../src/shared/quests/questGraphView')
+  assert.equal(expandsOnClick({ kind: 'quest', expandable: true }), true)
+  assert.equal(expandsOnClick({ kind: 'item', expandable: true }), false)
+  assert.equal(expandsOnClick(undefined), false)
+})
