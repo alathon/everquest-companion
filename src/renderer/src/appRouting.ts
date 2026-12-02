@@ -183,6 +183,12 @@ export interface AppRouting {
    * want back, so the origin is parked and the Maps tab shows a Back for this arrival alone.
    */
   openMapAt: (focus: MapFocus) => void
+  /**
+   * `openMapZone`, ANCHORED: the Quests tab's zone doors (the zone panel's "Open in Maps", the Start
+   * card's "Map"). The reader drilled from a quest they will want back, so the origin is parked as
+   * `openMapAt` parks it; the other tabs keep the unanchored `openMapZone`.
+   */
+  openMapZoneBack: (zone: ZoneShort) => void
   /** The spell the drilldown should draw, or null. Never bare — a spell page IS its spell. */
   spellName: string | null
   spellNonce: number
@@ -328,6 +334,14 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
     },
     [linkTo]
   )
+  // The zone pick, anchored: the Quests tab's doors want their way back.
+  const openMapZoneBack = useCallback(
+    (zone: ZoneShort) => {
+      saveZoneSelection(onPick(zone))
+      linkTo('maps', true)
+    },
+    [linkTo]
+  )
   // The zone pick first, as above; then the mob to ring, taken once by the Maps view as it mounts.
   const openMapAt = useCallback(
     (focus: MapFocus) => {
@@ -382,9 +396,10 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       clearQuestPageFocus: questPage.clear,
       openGearSearch,
       openMapZone,
-      openMapAt
+      openMapAt,
+      openMapZoneBack
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack]
   )
 }
 

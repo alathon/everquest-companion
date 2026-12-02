@@ -20,7 +20,7 @@ export function QuestsTab({ view, viewKey, routing }: { view: View; viewKey: str
         focusNonce={routing.questPageNonce}
         onFocusConsumed={routing.clearQuestPageFocus}
         onOpenMob={routing.openMob}
-        onOpenMapZone={routing.openMapZone}
+        onOpenMapZone={routing.openMapZoneBack}
         onOpenLoot={routing.openLoot}
       />
     </Suspense>
