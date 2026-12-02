@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-11-17T07:56:13.076Z",
+  "scrapedAt": "2026-12-02T08:16:33.392Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -736,6 +736,7 @@
       "BER",
       "MNK",
       "RNG",
+      "ROG",
       "WAR"
     ],
     "Wind Instruments": [
@@ -4085,6 +4086,11 @@
       {
         "name": "Riposte",
         "level": 25,
+        "kind": "skill"
+      },
+      {
+        "name": "Triple Attack",
+        "level": 46,
         "kind": "skill"
       }
     ],

@@ -5,6 +5,103 @@ The latest patch notes can always be found on the EverQuest Legends official dis
 = Classic Era Patch Notes =
 EverQuest Legends launched on July 28, 2026.  With a Level cap of 50, this is what the wiki will call the "Classic Era". 
 
+== 2026-12-01 - Patch Notes ==
+These patch notes are from the Official EverQuest Legends discord, posted on December 1, 2026
+
+=== Zones and World ===
+* Right-clicking an interactive object, such as a chest, now opens it, just like targeting it and typing /open.
+* The combat animation stance is now active only while you are in combat or have auto attack on. The rest of the time, your character uses the idle, non-ready stance as intended.
+* Rain no longer falls inside buildings or caves.
+* Updated which NPCs count toward [[Dungeon Crawls]] in [[The Plane of Hate]]. NPCs that leave at the change between day and night no longer count, so [[Dungeon Crawl]] progress no longer suddenly jumps.
+* Fixed an issue where NPCs in [[Nektropos Castle]] could pass through doors and other object walls.
+* Fixed an issue where the [[Game Master's]] Table Flip in [[Nektropos Castle]] could hit players on a different floor, such as those waiting in [[Alexa Everling]]'s room.
+* Fixed an issue where NPCs would "ghost" while pathing through players or other NPCs.
+
+=== Quests, NPCs and Loot === 
+* Caster NPCs no longer cast detrimental spells on players through walls.
+* When one of these casters is rooted and can't see its target, it now turns its spells on another nearby enemy it can see and reach.
+* Casters now hold roots and snares in reserve against targets already in melee range, and use them only when no other harmful spell is available.
+* [[Anlut Heavenfall]]'s quest no longer tries to send players to an out-of-era zone, and its dialogue has been updated to match. The quest also no longer requires Wizard as your primary class.
+* [[Keeper of Souls]] in [[the Plane of Sky]] now has a chance to drop the [[Pegasus Feather Cloak]].
+
+=== Spells and Abilities  === 
+* Fixed an issue where Spellblade gave no proc rate bonus for spells with a lower mana cost. The bonus now scales with a spell's cost compared to your total mana:
+** A spell that costs 1/7 of your mana or more gets no bonus.
+** A spell that costs 1/18 of your mana or less gets a +110% bonus.
+* Fixed knockback effects that push the caster, such as Mana Detonation. They now push the caster away from the target instead of always in the same direction.
+* Abilities that cost endurance once again check that you have enough endurance when you use them.
+* Endurance cost modifiers now apply everywhere you spend endurance.
+* The spell display and Actions windows now show the actual endurance cost after modifiers.
+* [[Drain Touch]], the [[Shadow Knight]] reincarnation ability, now correctly works as a lifetap.
+* Healing abilities used while Empowering Invocation is active should no longer kill the player.
+* [[Rituals]] that require a target now work more reliably.
+* Invisibility landing on a group member no longer clears that member as your target.
+* [[Symphonic Aura]] invisibility songs no longer remove cast invisibility spells.
+* Whirl Till You Hurl now shows its upgraded maximum level and effect details.
+* Corrected the AC bonus granted by the [[Iksar]] Reincarnation AA.
+* Fixed the target type for the spell [[Healing Touch]].
+* Fixed an issue where a spell cast by someone else might not appear in the UI if it was cast right after an interrupt.
+
+=== Combat === 
+* Fixed an issue where charmed, feared or berserk players could be attacked or charmed as if they were NPCs, ignoring their normal PvP protections.
+* Fixed an issue where a charmed pet could stay charmed with no owner after its owner died.
+ 
+=== Pets === 
+* Revamped the pet UI ahead of Summoner [[Arte]] integration.
+* The Pet command menu has been updated. Right-clicking any hot button now offers "Add Button" and "Remove Button," along with separate controls for each pet in multi-pet loadouts.
+* Inventory pet pages have been added. Each pet now has its own tab that shows its stats.
+* Block Spell on a pet's buff now adds the spell to the pet's block list, as intended, instead of the player's buff list.
+* Pet limit messages now show how many pets you have and where your pet allowance comes from.
+* Pet toggles (Hold, Taunt, Spell Hold, etc.) are now saved per summoning spell, so a pet gets them back after it is resummoned or recharmed.
+* Fixed an issue where the Pet window would shift out of alignment when resized.
+* Fixed an issue that left too much empty space between the sections of the pet bar.
+* Fixed an issue where Enchanter pets would show the wrong equipment after a weapon was unequipped.
+* Fixed an issue where the pet's target-of-target bar could stop working after zoning.
+
+=== Loadouts === 
+* Hot buttons that become unusable after a loadout swap now get their text, color, and icons back once they become usable again.
+* When a loadout swap reloads the UI, your existing chat now goes back into the windows it belongs in under the new UI's chat filters.
+
+=== Graphics and Display === 
+* Classic spell effects now follow the Spell Particle Density and Opacity options. With spell particles turned off they no longer appear, and lower opacity fades them.
+* Fixed a flickering flash of light from some Classic spell impacts when spell particles were turned off. At lower opacity, the light is now smaller.
+* Classic spell effects now follow the Spell Particle Near Clip and draw distance settings, and no longer fade with zone fog.
+* Classic spell effects now share the same maximum draw distance as they did prior.
+* The light from spell bolts now follows your spell particle filter, density and opacity settings.
+* Filter Beneficial Songs now also works on classic spell effects.
+* Ice Comet now has its proper classic spell graphic.
+* The game now keeps retrying when it can't set up or reset the display, instead of crashing, and can fall back to another display or output.
+
+=== User Interface ===
+* Added the ability to change the [[consider]] colors (Red, Yellow, White, Blue, Light Blue, Green and Gray). You'll find them in Options > Interface > Colors and can edit them like any other color.
+* New [[consider]] colors take effect right away everywhere they're used, with no need to retarget or zone:
+** NPC nameplates
+** The target and extended target windows
+** /con messages
+** The map
+** The tracking window
+* NPC dots on the map and in the [[tracking]] window now use your consider colors.
+* Turning the nameplate "Show Consider Colors" option on or off now updates nameplates right away.
+* A flashing target name now brightens correctly for any NPC whose name is near white, not only even-con NPCs.
+* Empty buff slots and gaps between buffs in the Player, Target, Pet and Buff windows no longer block mouse clicks. Clicks now pass through to the game world and to other UI windows behind them.
+* Runes now display correctly in the Default and Default_Light skins, including Blood Rune and Blood Scar.
+* The Actions window no longer lists unscribed spells from expansions that haven't been released.
+* [[Discipline]] icons in the Actions window now support Alt-click and Ctrl-click like spell icons.
+* Added an Equippable checkbox to the [[Find Item]] window that shows only items your character can wear.
+* Added tooltips to the Far Clip Plane slider and to each setting on the Spell and Environment particle tabs in Options > Display.
+* The experience percentage is now rounded down, so it no longer shows 100% before you actually level or earn an AA.
+* Buff details in the Buff, Pet, Target and Player windows now use the caster's level, so they show accurate values.
+* Spell details for effects without a usable class, such as discipline effects, now use your current level.
+* Spell details now include casting-level boosts, such as the [[bard]]'s [[Jamfest]], in the caster level.
+* Height effects now appear in the spell details.
+* Adjusted the camera during appearance selection so female [[Kerra|Kerrans]] are centered.
+
+=== Bug Fixes ===
+* Fixed an issue where you could try to memorize a spell while feigning death by using the Actions window.
+* Fixed a crash that could occur after your computer went to sleep with the game open.
+* Fixed a crash at startup on some computers that could happen when the default audio output changed while the game was starting.
+* Death messages for deaths caused by spells now include the spell's upgrade suffix.
+
 == 2026-11-17 - Patch Notes ==
 These patch notes are from the Official EverQuest Legends discord, posted on November 17, 2026
 
