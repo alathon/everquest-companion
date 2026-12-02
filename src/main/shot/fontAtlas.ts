@@ -1,6 +1,6 @@
 // fontAtlas.ts — the game's item-window font, drawn on this machine: Arial at 12 px, ClearType, the
 // blue channel (font reader proof of concept, owner 2026-10-21: 0 wrong of 1,903 characters on the
-// fixtures, plans/2026-10-20-screenshot-to-wiki.md). EverQuest draws its text with the player's own
+// fixtures, plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md). EverQuest draws its text with the player's own
 // GDI Arial, so the player's own GDI renders the same glyphs; nothing derived from a font is shipped.
 //
 // gdi32 through koffi (the app's FFI, presenceNative.ts; every call declared once in `loadGdi`),

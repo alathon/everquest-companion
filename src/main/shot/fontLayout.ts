@@ -1,7 +1,7 @@
 // fontLayout.ts — where the text of a game window is, for the font reader (fontReader.ts): each
 // pixel's brightness, the background under thin bright strokes, the ink, its connected pieces, the
 // lines, and each line's cells (runs of text split on wide gaps). Ported from the font reader proof
-// of concept (owner, 2026-10-21; plans/2026-10-20-screenshot-to-wiki.md).
+// of concept (owner, 2026-10-21; plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md).
 //
 // ELECTRON-FREE.
 

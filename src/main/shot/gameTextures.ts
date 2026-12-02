@@ -1,5 +1,5 @@
 // gameTextures.ts — the game's own UI textures, read from the player's install, never shipped
-// (plans/2026-10-20-screenshot-to-wiki.md; the same footing as spells_us.txt in gapSpellFacts.ts).
+// (plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md; the same footing as spells_us.txt in gapSpellFacts.ts).
 //
 // Item icons: `uifiles/default/dragitem<N>.dds`, 256x256, a 6x6 grid of 40 px cells. The grid is
 // column-major (`Vertical=true` in EQUI_DragItems.xml), so icon id = 500 + (N-1)*36 + col*6 + row:

@@ -31,7 +31,7 @@ failure scenario; a separate agent fixed each area.
 
 1-4. Branches merged and retired, trunk model written down (see git history of this file).
 5. Optimization pass 1, then perf-engine (kept snapshot answers, the idle nap back-off): see
-   `../audits/2026-10-20-performance-review.md`.
+   `../../audits/2026-10-20-performance-review.md`.
 7. Code review of everything since `b614e946`: respawn learning (2 bugs, 5 risks), the perf pass
    (lazy overlays could drop the first toast / banner / con card), the rest (EOZ release check text,
    release skill wording). All fixed.

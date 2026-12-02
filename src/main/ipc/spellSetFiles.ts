@@ -1,4 +1,4 @@
-// IPC: the game's saved spell sets (fork #13; docs/community/plans/2026-11-29-spell-sets.md).
+// IPC: the game's saved spell sets (fork #13; docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md).
 //
 // Lists the character files in the game folder (the macro editor's own picker, so the two tabs see
 // the same files), reads each one's `[SpellLoadouts]` section and names the spell ids from the

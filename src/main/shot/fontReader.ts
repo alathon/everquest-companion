@@ -2,7 +2,7 @@
 // text read against the game's own glyphs (fontAtlas.ts), with each cell's fit, so the caller keeps
 // only what matched exactly and OCR reads the rest (fontMerge.ts). The proof of concept read 0 wrong
 // of 1,903 characters on the fixtures where tesseract read 42 wrong (every decimal, rn and III right);
-// plans/2026-10-20-screenshot-to-wiki.md.
+// plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md.
 //
 // Pure and synchronous (0.05-2.5 s a window), so the app runs it on a worker (fontReaderWorker.ts).
 // ELECTRON-FREE.

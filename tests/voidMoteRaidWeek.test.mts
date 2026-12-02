@@ -5,7 +5,7 @@
 // is a special case in which it has an increased chance to drop from minibosses in Fear on
 // subsequent runs after the first each week").
 //
-// Checked against the owner's logs first (plans/2026-11-19-void-mote-ranking.md, 2026-11-23): every
+// Checked against the owner's logs first (plans/DONE/2026-11-19-void-mote-ranking.md, 2026-11-23): every
 // listed dropper was already summed, but Cazic-Thule was counted twice under two spellings; later
 // kills in a week at D4 gave Cazic-Thule 1, 2 and 0 items; Dread, Fright and Terror gave Slime Blood
 // on 8 of 9 later-week D4 kills and on 1 of 15 week-first kills (the owner's own loot lines).

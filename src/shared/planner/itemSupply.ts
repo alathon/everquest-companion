@@ -1,6 +1,6 @@
 // planner/itemSupply.ts — how fast copies of an item come in, as item experience a week of play.
 //
-// The void mote ranking's scarcity half (owner, 2026-11-19; plans/2026-11-19-void-mote-ranking.md).
+// The void mote ranking's scarcity half (owner, 2026-11-19; plans/DONE/2026-11-19-void-mote-ranking.md).
 // Every stated road to a copy is priced the same way and the roads ADD, so one number answers the
 // owner's six factors: kills a week (respawn, spawn share, lockout or raid runs) x the chance a kill
 // drops it x what a copy is worth (+4 from a drop, +0 from a quest) / how hard the mob is.

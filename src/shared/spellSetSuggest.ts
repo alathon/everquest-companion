@@ -4,7 +4,7 @@
 // reading of it (2026-11-29): "he wants to be able to say 'givve me the best Reincarnate buff set'
 // or something and it give me the best for his level", "and also he wants it to recommend so he can
 // manually pick it". So this is a list to memorize by hand. Nothing here, or anywhere in the app,
-// writes a game file. Plan: docs/community/plans/2026-11-29-spell-sets.md.
+// writes a game file. Plan: docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 //
 // NOTHING IS RANKED HERE. Each kind is the shared solvers' answer, asked at the tab's level:
 //

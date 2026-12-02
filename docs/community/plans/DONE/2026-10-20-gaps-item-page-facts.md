@@ -121,7 +121,7 @@ Cross-check, log against the cached pages:
    field stays out and only the category is written, as now.
 5. **Lore and flags: not from the log (owner, 2026-10-21: "lore flags we can't gather here, we'll
    have to wait for the other agent that's building an image ocr tool").** They come from the item
-   window's screenshot, `plans/2026-10-20-screenshot-to-wiki.md`. Kept for that work: Today the statsblock skeleton is
+   window's screenshot, `plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md`. Kept for that work: Today the statsblock skeleton is
    Size/WT, Class, Race. Candidates: an empty first flags line, and `|notes = {{Item Lore Missing}}`
    (the wiki's own marker for unknown lore, 466 pages) so a page made from the copy is listed with
    the others that need a Lore screenshot.

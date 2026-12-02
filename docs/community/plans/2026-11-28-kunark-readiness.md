@@ -333,7 +333,7 @@ the same until launch and changes over by itself.
       a guaranteed fragment, and the chance from mobs level 35+ rises per level above you (or
       the party's highest).
     - Revisit `MOTE_RULES`/`SUPPLY` in `voidMotes.ts`/`itemSupply.ts` and the ranking plan
-      (`2026-11-19-void-mote-ranking.md`). Zone advice could favour higher-con mobs for fragments.
+      (`plans/DONE/2026-11-19-void-mote-ranking.md`). Zone advice could favour higher-con mobs for fragments.
 16. **Add: a Collections view** (the owner's Q4 answer; the request word for word in
     `requirements/collections.md`). Lists of collections; click one to see its items; hover an item
     for the item card; each item marked In collection / Wearing / In bag / In bank / On pet /

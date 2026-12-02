@@ -1,7 +1,7 @@
 // THE GAME'S SAVED SPELL SETS (src/shared/spellSetsFile.ts; fork #13 P0, read only).
 //
 // The fixture is written here from the format measured on 2026-11-29
-// (docs/community/plans/2026-11-29-spell-sets.md), not copied from a player's file: the inuse lines
+// (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md), not copied from a player's file: the inuse lines
 // for every slot first, then each used slot's name and fourteen gems, CRLF, other sections around.
 
 import assert from 'node:assert/strict'

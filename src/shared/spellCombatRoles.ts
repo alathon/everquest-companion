@@ -5,7 +5,7 @@
 // heals. But as a shamen I'm sort of mixed." His sets held nukes and DoTs plus a slow, a malo, a
 // cripple, a dispel, a cure, haste, a regen, a heal and the pet; the suggestion stopped at 5 gems of
 // damage. Requirements: docs/community/requirements/spell-sets.md. Plan:
-// docs/community/plans/2026-11-29-spell-sets.md.
+// docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 //
 // THE GEM ORDER (owner, 2026-11-30: "You can't switch spell sets in combat."). So the set must hold
 // everything a fight needs on its own, and a class with many damage spells must not crowd out the

@@ -1,7 +1,7 @@
 // itemWindow.ts — the game's item window, as OCR read it, turned into the wiki's Item Page lines
 // (owner ask, 2026-10-21: paste a screenshot of the item, get the page's statsblock).
 //
-// The window is not the wiki's layout (plans/2026-10-20-screenshot-to-wiki.md, "First real
+// The window is not the wiki's layout (plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md, "First real
 // screenshot"): two or three columns, long names (`Charisma:`, `SV. Magic:`), the slot as a bare
 // word, the flags as the tooltip prints them. The target is the wiki's recent norm (owner,
 // 2026-10-21, D1; itemVocab.ts): the flag line as the window prints it (`Lore Equipped, No Trade`),

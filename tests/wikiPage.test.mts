@@ -401,7 +401,7 @@ test('a mob page ends known_loot with MONEY DROPS, each coin least to most over 
   assert.match(wikiPageText(kobold, [], {}, { mobCoin: [coin] }), /\| known_loot = \n\n<p><b>MONEY DROPS<\/b><\/p>\n<ul>\n/)
 })
 
-// Owner, 2026-10-20 (plans/2026-10-20-gaps-item-page-facts.md): every fact the game gives goes on
+// Owner, 2026-10-20 (plans/DONE/2026-10-20-gaps-item-page-facts.md): every fact the game gives goes on
 // the copied page. The field order and bullet shape are the wiki's own (measured on the cached
 // item pages: dropsfrom, playercrafted, soldby, foraged; `* [[Tailoring]] (Trivial: 335)`).
 test('a foraged, depot-stored, tradeskill item page lists the forage zones, the tradeskill and their categories', () => {

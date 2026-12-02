@@ -329,7 +329,7 @@ screenshots are being gathered)
 
 ## Built, second round (2026-10-21, `screenshot-to-wiki`)
 
-- Item page facts phase 5 (`plans/2026-10-20-gaps-item-page-facts.md`): a Lore tab on the window
+- Item page facts phase 5 (`plans/DONE/2026-10-20-gaps-item-page-facts.md`): a Lore tab on the window
   means the item has lore (the game draws the tab only then), so the page writes
   `{{Item Lore Missing}}` until the Lore tab is pasted. Slot lists every slot the window prints;
   the window is the only source of Slot. Labels taken from the client's strings
@@ -437,4 +437,4 @@ screenshots are being gathered)
   <grade> Potential pages, item cache of 2026-11-28; `items.json` has them since that day's refresh).
   The layout matches the reader's; no page edit needed.
 - Motes and fragments differ: Mote of Grand Potential 8 / 8 / 128, Fragment 22 / 8 / 256. The
-  void-mote plan's table holds (`plans/2026-11-19-void-mote-ranking.md`, Game facts).
+  void-mote plan's table holds (`plans/DONE/2026-11-19-void-mote-ranking.md`, Game facts).

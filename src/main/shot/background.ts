@@ -1,5 +1,5 @@
 // background.ts — take the window's background out from behind an icon, so the finder sees the icon
-// over black (iconMatch.ts). Two ways, measured on real windows (plans/2026-10-20-screenshot-to-wiki.md):
+// over black (iconMatch.ts). Two ways, measured on real windows (plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md):
 //
 //   flat:    a see-through window over the sky or the ground is close to one colour; the median of
 //            the region's edge is that colour. Malkil's Windstriker, sky and ground: 2nd -> top pair.

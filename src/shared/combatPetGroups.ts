@@ -1,5 +1,5 @@
 // PET GROUPS — the damage meter's third pet layout, "With its owner" (Malkil, 2026-10-20/21;
-// docs/community/plans/2026-10-20-meter-pet-split.md). Each pet whose master is known shares a row
+// docs/community/plans/DONE/2026-10-20-meter-pet-split.md). Each pet whose master is known shares a row
 // with that master: the master on the first line, the pet beneath, both over one shared bar at the
 // pair's length. Everything else stays a row of one.
 //

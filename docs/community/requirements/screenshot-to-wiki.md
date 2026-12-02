@@ -2,7 +2,7 @@
 
 Every request this feature has taken, newest at the bottom. Read it before changing the feature;
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
-The plan is `plans/2026-10-20-screenshot-to-wiki.md`.
+The plan is `plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md`.
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |

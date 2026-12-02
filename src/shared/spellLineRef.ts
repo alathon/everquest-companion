@@ -3,7 +3,7 @@
 // A player's ask (fork issue #13, 2026-11-29): "with reincarnation, it's time consuming finding
 // the most recent buffs, damage spells, etc. ... just a reference with the spell lines showing the
 // most recent spells you can memorize". Requirements: docs/community/requirements/spell-sets.md.
-// Plan: docs/community/plans/2026-11-29-spell-sets.md.
+// Plan: docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 //
 // NOTHING NEW IS DECIDED HERE. "The top castable rung of every line" off the shipped ladders
 // (`UnlockSpell.replaces` and `UnlockSpell.line`, from `spellLines.json`) is the app's one rule,

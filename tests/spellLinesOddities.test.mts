@@ -1,4 +1,4 @@
-// THE SPELL LINE DATA ODDITIES (docs/community/plans/2026-11-29-spell-sets.md, "Open questions",
+// THE SPELL LINE DATA ODDITIES (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md, "Open questions",
 // the bullet "Data oddities P1 found in spellLines.json"), each pinned where it was fixed:
 //
 //   1. Cannibalize in the damage tables  -> a Self spell's decrease is the caster's cost (spellMetrics)

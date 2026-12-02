@@ -3,7 +3,7 @@
 Every request this feature has taken, newest at the bottom. Read it before changing the feature;
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
 
-Plan, measured file format and the in-game tests owed: `../plans/2026-11-29-spell-sets.md`.
+Plan, measured file format and the in-game tests owed: `../plans/BASICALLY_DONE/2026-11-29-spell-sets.md`.
 
 The reporter's words, as filed (fork #13, 2026-11-29): "Is it possible to add a spell set editor?
 The current system is so clunky, I have way too many spell sets saved, and often I save over

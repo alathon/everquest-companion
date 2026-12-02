@@ -1,5 +1,5 @@
 //! What a copied item page can carry beyond where it dropped (owner, 2026-10-20,
-//! plans/2026-10-20-gaps-item-page-facts.md): the zones it was foraged in, and the tradeskill a
+//! plans/DONE/2026-10-20-gaps-item-page-facts.md): the zones it was foraged in, and the tradeskill a
 //! combine of it raised. On the parent test file's corpus.
 
 use super::{feed, module, GapsModule};

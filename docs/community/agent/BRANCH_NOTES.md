@@ -89,7 +89,7 @@ where one exists.
     box hosts it, so another host (the Character tab) is a mount, not a rewrite.
   - Gain = the role model's score at tier+1 minus tier (`roleValuer`, the Gear tab's class picks,
     default dial), or one stat's own points. Read at no banked progress: the dump states `+N` only.
-  - Ranking (owner, 2026-11-19; `plans/2026-11-19-void-mote-ranking.md` has the rules, the
+  - Ranking (owner, 2026-11-19; `plans/DONE/2026-11-19-void-mote-ranking.md` has the rules, the
     measurements and every constant): score = gain x hours of play the mote saves. Hours =
     2^tier / (copies an hour + `moteShare` x ordinary-mote experience an hour at that tier).
   - Copies = `GearRow.supply` (`shared/planner/itemSupply.ts`, built in main by
@@ -587,7 +587,7 @@ where one exists.
 - Archetype AAs are not listed: `classes.json` `aas` has `group: 'archetype'` and no classes. Add them
   only once the data states an archetype or classes.
 - Spell set copies (fork #13): whole character files, byte for byte, in
-  `<userData>/spell-set-backups/`, never the game folder (plans/2026-11-29-spell-sets.md, P0).
+  `<userData>/spell-set-backups/`, never the game folder (plans/BASICALLY_DONE/2026-11-29-spell-sets.md, P0).
   The first copy is never pruned. Any write into a character file's `[SpellLoadouts]` (P2) calls
   `backUpSpellSets({ force: true })` first and refuses on anything but `done: 'made'` (or
   `too-soon` when that second's copy holds the very bytes); a restore takes
@@ -1446,7 +1446,7 @@ where one exists.
   The +0 work-back uses the Tier bar only when y is 2^N and x is below it. Weight rounds up to a
   tenth, so its +0 is mostly `?`. Its `heldWhere` (update rows) does not yet say the tier or `also`
   as the Gaps tab's `heldLine` does.
-- Plan and measurements: `plans/2026-10-20-screenshot-to-wiki.md`. Built on the Gaps tab and its
+- Plan and measurements: `plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md`. Built on the Gaps tab and its
   overlay. Main: `src/main/shot/` (Electron-free) and `src/main/ipc/shotIpc.ts`; the window
   to wiki mapping `src/shared/itemWindow.ts`; UI `features/gaps/ShotPanel.tsx`, kept readings in
   `itemShotsStore.ts` (`eq.gaps.itemShots`); `wikiPage.ts itemPage(f, shot)`.

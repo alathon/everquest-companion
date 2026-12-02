@@ -4,7 +4,7 @@
  * Everything here lands in the staged, throwaway EQ install `stageFixture` made under the temp
  * folder, never in a real game folder and never in the repo:
  *   • `Primitive_freeport_LO1.ini`, a character file with a `[SpellLoadouts]` section in the format
- *     measured on 2026-11-29 (docs/community/plans/2026-11-29-spell-sets.md): every `inuse` line for
+ *     measured on 2026-11-29 (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md): every `inuse` line for
  *     slots 1 to 60 first, then each used slot's name and fourteen gems, CRLF, other sections around
  *     it. One name is longer than the editor's 15-character limit, as if the game had written it.
  *   • `spells_us.txt`, INVENTED rows in the client file's shape (173 caret fields, the class levels in
