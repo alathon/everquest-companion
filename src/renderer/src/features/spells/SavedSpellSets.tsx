@@ -6,7 +6,7 @@
 // mockup: "lets go to B". So there is no "Edit sets" step: the pane IS the editor.
 //
 //   top     the character file, "K of 60", Copies (backups, restore, Copy as text: SpellSetCopies.tsx)
-//   left    find a set, + New, the sets with look-alike tags and ticks to delete several (SpellSetList.tsx)
+//   left    find a set, + New, Copy in, the sets with look-alike tags and ticks to delete several (SpellSetList.tsx)
 //   middle  the unsent bar (SpellSetSendBar.tsx), then the picked set: name, Duplicate, Delete, its
 //           14 gems (SpellSetSlots.tsx)
 //   right   the palette: a suggested kind or all spells (SpellSetPalette.tsx)
@@ -109,7 +109,7 @@ function Workbench({ file, files, staged, names }: WorkbenchProps): JSX.Element 
     <Box data-testid="spell-sets-view">
       <TopRow file={file} files={files} editor={editor} text={text} />
       <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '220px minmax(0, 1fr) minmax(0, 1fr)' } }}>
-        <SpellSetList editor={editor} staged={staged} picked={set?.key ?? null} onPick={pickSet} />
+        <SpellSetList editor={editor} staged={staged} files={files} picked={set?.key ?? null} onPick={pickSet} />
         <Box sx={{ minWidth: 0 }}>
           <SpellSetSendBar editor={editor} />
           {set === undefined ? (

@@ -3,12 +3,14 @@
 // Find a set, "+ New", and the staged sets: name, spell count, a dot when unsent, the look-alike tag
 // ("same" spells as another set, or "≈N" apart: the "I have way too many spell sets saved" half of
 // fork #13), and a box each for deleting several at once. Clicking a set picks it for the middle.
+// "Copy in" adds a set from any character file (or duplicates one of this file's), as the editor
+// page did before 2026-12-01 (`copySources`).
 // Every change is staged (spellSetStageStore.ts) until Send.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Button, Checkbox, Chip, Stack, Typography } from '@mui/material'
-import { addSet, deleteSets } from '@shared/spellSetsEdit'
-import { SPELL_SET_SLOTS } from '@shared/spellSetsFile'
+import { Box, Button, Checkbox, Chip, Menu, MenuItem, Stack, Typography } from '@mui/material'
+import { addSet, copySources, deleteSets } from '@shared/spellSetsEdit'
+import { SPELL_SET_SLOTS, type SpellSetFile } from '@shared/spellSetsFile'
 import { findSets, likenessTags, stagedStatus, type StagedSets } from '@shared/spellSetStage'
 import { SearchField } from '../../lib/SearchField'
 import { TINY_CHIP } from './LoadoutRows'
@@ -17,8 +19,40 @@ import type { SpellSetEditor } from './useSpellSetEditor'
 interface ListProps {
   editor: SpellSetEditor
   staged: StagedSets
+  /** Every character file with sets, for Copy in. */
+  files: readonly SpellSetFile[]
   picked: string | null
   onPick: (key: string) => void
+}
+
+/** "Copy in": a set from another character file (or this one) added as a new set. */
+function CopyIn({ editor, files, onPick, disabled }: { editor: SpellSetEditor; files: readonly SpellSetFile[]; onPick: (key: string) => void; disabled: boolean }): JSX.Element {
+  const [at, setAt] = useState<HTMLElement | null>(null)
+  const sources = useMemo(() => copySources(files, editor.file.file), [files, editor.file.file])
+  return (
+    <>
+      <Button size="small" disabled={disabled || sources.length === 0} onClick={(e) => setAt(e.currentTarget)} data-testid="spell-sets-copy-in" sx={{ mt: 0.5 }}>
+        Copy in ▾
+      </Button>
+      <Menu anchorEl={at} open={at !== null} onClose={() => setAt(null)} slotProps={{ paper: { sx: { maxHeight: 420 } } }}>
+        {sources.map((c) => (
+          <MenuItem
+            key={c.key}
+            data-testid="spell-sets-copy-in-item"
+            onClick={() => {
+              const next = addSet(editor.sets, c.set.name, c.set.gems)
+              editor.edit(() => next)
+              const made = next.at(-1)
+              if (made !== undefined) onPick(made.key)
+              setAt(null)
+            }}
+          >
+            {c.label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  )
 }
 
 /** Delete the ticked sets, or clear the ticks. */
@@ -36,7 +70,7 @@ function CheckedBar({ count, onDelete, onClear }: { count: number; onDelete: () 
   )
 }
 
-export default function SpellSetList({ editor, staged, picked, onPick }: ListProps): JSX.Element {
+export default function SpellSetList({ editor, staged, files, picked, onPick }: ListProps): JSX.Element {
   const [find, setFind] = useState('')
   const [checked, setChecked] = useState<string[]>([])
   const shown = useMemo(() => findSets(editor.sets, find), [editor.sets, find])
@@ -69,6 +103,7 @@ export default function SpellSetList({ editor, staged, picked, onPick }: ListPro
           + New
         </Button>
       </Stack>
+      <CopyIn editor={editor} files={files} onPick={onPick} disabled={full} />
       <CheckedBar
         count={ticks.length}
         onDelete={() => {
