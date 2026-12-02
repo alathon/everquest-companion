@@ -111,7 +111,10 @@ class StepTree {
   source(item: string, consumer: QuestStep): TNode {
     const makes = (s: QuestStep): boolean => s !== consumer && !!s.receives?.some((r) => lower(r) === lower(item))
     const before = this.steps.filter((s) => makes(s) && s.order < consumer.order)
-    const producer = (before.length ? before[before.length - 1] : this.steps.find(makes)) ?? this.handedBack(item, consumer)
+    const made = before.length ? before[before.length - 1] : undefined
+    const back = this.handedBack(item, consumer)
+    // handed over after it was last made: it came back from that hand-in
+    const producer = back && (!made || back.order > made.order) ? back : (made ?? this.steps.find(makes))
     const node = producer && this.nodes.get(producer.id)
     if (!producer || !node) return this.leaf(item)
     this.parented.add(producer.id)
@@ -119,7 +122,7 @@ class StepTree {
   }
 
   /**
-   * No step yields X but an earlier step hands X over: the NPC handed it back (Burning Soul of the Pious
+   * An earlier step hands X over after X was last made (or no step makes it): the NPC handed it back (Burning Soul of the Pious
    * goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is X's producer, so X is
    * needed once, not once per hand-in.
    */

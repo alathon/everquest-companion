@@ -44,3 +44,15 @@ test('a plan multiplies counts down the chain', () => {
   // one quest alone: x4
   assert.equal(must(buildQuestGraph(input([zimel])).byKey, "i:drom's champagne").need, 4)
 })
+
+test('an item looted, handed over, handed back and handed in again is needed once', () => {
+  const steps = [
+    step({ id: 'loot', kind: 'loot', text: 'Loot the soul', receives: ['Burning Soul of the Pestilent'] }),
+    step({ id: 'jot', kind: 'give', text: 'Give to Jotayi', npc: 'Jotayi Ibupran', gives: [{ item: 'Burning Soul of the Pestilent' }] }),
+    step({ id: 'lux', kind: 'give', text: 'Give to Luxio', npc: 'Luxio Nulsis', gives: [{ item: 'Burning Soul of the Pestilent' }], receives: ['Torrid Corruptor'] })
+  ]
+  const q = entry('Pest', { giver: 'Luxio Nulsis', rewards: [{ name: 'Torrid Corruptor' }] })
+  const g = buildQuestGraph(input([q], { details: { Pest: detailWith(steps) }, items: {} }))
+  assert.equal(must(g.byKey, 'i:burning soul of the pestilent').need, 1)
+  assert.ok(must(g.byKey, 'r:Pest').kids.includes('s:Pest:jot'))
+})

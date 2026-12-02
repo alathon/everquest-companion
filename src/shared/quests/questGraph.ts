@@ -209,7 +209,8 @@ function orderQs(qs: Set<string>, order: readonly string[]): string[] {
  */
 function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
   for (const n of nodes) {
-    if (!n.parents.length) continue
+    // a standing or a coin cost is one requirement however many steps ask for it
+    if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
     let need = 0
     for (const pk of n.parents) {
       const p = must(byKey, pk)
