@@ -28,7 +28,7 @@ import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog
 import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStore'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { FIERY, RZ, TORRID, ZIMEL, catalog, details, entry, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+import { FIERY, RZ, TORRID, ZIMEL, catalog, detailWith, details, entry, fiery, input, items, step, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 
@@ -182,7 +182,7 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.equal(questNodeLog(at("i:drom's champagne"), undefined).text, 'Done: the step it feeds is done')
   assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
   assert.equal(questNodeLog(at(RZ), false).tone, 'dim')
-  assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump: type /outputfile faction in game')
+  assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump (type /outputfile faction in game), or tick it yourself')
   assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
   assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
@@ -195,5 +195,17 @@ test('the Done switch: on ticks by hand, off clears a hand tick, off takes back 
   assert.deepEqual(questDoneSwitch({ kind: 'hand', state: 'done' }, undefined), { checked: true, next: false })
   assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'held' }, undefined), { checked: true, next: false })
   assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'todo' }, false), { checked: false, next: true })
-  assert.equal(questDoneSwitch({ kind: 'gate', state: 'met' }, undefined), null)
+})
+
+test('faction gates have the Done switch; a gate naming no faction says to tick it by hand', () => {
+  assert.deepEqual(questDoneSwitch({ kind: 'gate', state: 'met' }, undefined), { checked: true, next: false })
+  assert.deepEqual(questDoneSwitch({ kind: 'gate', state: 'todo' }, undefined), { checked: false, next: true })
+  assert.equal(questNodeLog({ kind: 'gate', state: 'todo', have: 0 }, undefined).text, 'The page names no faction: tick it when you have the standing')
+  // a nameless gate ticked by hand is done, so its parent can turn ready
+  const steps = [step({ id: 'g', kind: 'give', text: 'Give', npc: 'Gus', gives: [{ item: 'Shell' }], receives: ['Hat'], gate: { standing: 'Amiable', text: 'requires Amiable' } })]
+  const q = entry('Nameless', { rewards: [{ name: 'Hat' }] })
+  const progress = { ticks: { 'Nameless|g:@Nameless:Amiable': true }, plan: [], pins: [] }
+  const g = buildQuestGraph(input([q], { details: { Nameless: detailWith(steps) }, progress, evidence: ev({ held: { shell: 1 } }) }))
+  assert.equal(g.byKey.get('g:@Nameless:Amiable')?.state, 'done')
+  assert.equal(g.byKey.get('r:Nameless')?.state, 'ready')
 })

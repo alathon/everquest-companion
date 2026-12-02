@@ -75,7 +75,9 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   return (
     <Section title="Faction gate">
       Needs <b>{n.standing}</b> with {n.faction ?? 'this faction'}.{' '}
-      {mine === undefined ? (
+      {n.faction === undefined ? (
+        <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
+      ) : mine === undefined ? (
         <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
       ) : (
         <>
@@ -180,9 +182,8 @@ function FromLog({ n, ctx }: BodyProps): JSX.Element {
   )
 }
 
-function Done({ n, ctx }: BodyProps): JSX.Element | null {
+function Done({ n, ctx }: BodyProps): JSX.Element {
   const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
-  if (sw === null) return null
   const full = sw.next === true && ticksFull(ctx.progress)
   return (
     <Box sx={{ mt: 1.25 }}>
