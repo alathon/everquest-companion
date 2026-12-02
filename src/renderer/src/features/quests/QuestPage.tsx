@@ -32,7 +32,7 @@ export interface QuestPageProps {
   /** the quest's graph, built in QuestsView (the node panel reads the same one) */
   graph?: QuestGraph
   onOpenNode: (key: string) => void
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
 }
 
 const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 1.5, my: 1.5 }

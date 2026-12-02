@@ -237,7 +237,7 @@ test('states: tick, hand-in, held, standing, parent, and a tick of false over a 
     looted: { 'a spider venom sac': { ts: 50, source: 'a giant spider', zone: 'West Commonlands' } },
     standings: { 'knights of truth': 'Kindly', 'Priests of Life': 'Indifferent' }
   })
-  const g = buildQuestGraph(input([zimel], { evidence, progress: { ticks: { 'i:edible goo': true }, plan: [], pins: [] } }))
+  const g = buildQuestGraph(input([zimel], { evidence, progress: { ticks: { [ZIMEL + '|i:edible goo']: true }, plan: [], pins: [] } }))
   const s = (k: string) => must(g.byKey, k)
   assert.deepEqual([s('i:bunker cell #1').state, s('i:bunker cell #1').why], ['done', 'handIn'])
   assert.deepEqual(s('i:bunker cell #1').evidence, { ts: 100, npc: 'Tykar Renlin' })
@@ -254,7 +254,7 @@ test('states: tick, hand-in, held, standing, parent, and a tick of false over a 
   assert.equal(s('i:token of generosity').state, 'todo')
   assert.equal(s('i:token of generosity').missing, 1)
 
-  const back = buildQuestGraph(input([zimel], { evidence, progress: { ticks: { 'i:bunker cell #1': false }, plan: [], pins: [] } }))
+  const back = buildQuestGraph(input([zimel], { evidence, progress: { ticks: { [ZIMEL + '|i:bunker cell #1']: false }, plan: [], pins: [] } }))
   assert.equal(back.byKey.get('i:bunker cell #1')?.state, 'todo')
   assert.equal(back.byKey.get("i:drom's champagne")?.state, 'todo')
 })
@@ -265,7 +265,7 @@ test('a done or held producer settles everything below it; the hand-in count mus
   const g = buildQuestGraph(input([zimel], { evidence: ev({ held: { note: 1 } }) }))
   assert.equal(g.byKey.get('i:note')?.state, 'held')
   for (const k of ['i:sealed note', 'i:h. k. 102', 'i:bog juice', "i:drom's champagne"]) assert.equal(g.byKey.get(k)?.state, 'done', k)
-  const tick = buildQuestGraph(input([zimel], { progress: { ticks: { [RZ]: true }, plan: [], pins: [] } }))
+  const tick = buildQuestGraph(input([zimel], { progress: { ticks: { [ZIMEL + '|' + RZ]: true }, plan: [], pins: [] } }))
   assert.ok(tick.nodes.every((n) => n.state === 'done'))
 })
 

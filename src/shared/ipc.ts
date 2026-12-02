@@ -1322,6 +1322,8 @@ export const IPC = {
   questProgressGet: 'questProgress:get',
   // renderer -> main: mark one step. Payload: (key: string, value: boolean | null). Resolves to the new state.
   questProgressTick: 'questProgress:tick',
+  // renderer -> main: mark several steps (one per quest page a node serves). Payload: (keys: string[], value: boolean | null). New state.
+  questProgressTicks: 'questProgress:ticks',
   // renderer -> main: add/remove a quest on the plan. Payload: (page: string, mode: 'toggle' | 'remove'). New state.
   questProgressPlan: 'questProgress:plan',
   // renderer -> main: pin/unpin a quest. Payload: (page: string). New state.

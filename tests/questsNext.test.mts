@@ -52,10 +52,10 @@ test('coin ranks last; a done graph has no tiles; the NPC loc joins the where li
   const tiles = questNextSteps(g, ctx, 5)
   assert.deepEqual(tiles.map((t) => t.label), ['Get', 'Coin'])
   assert.equal(tiles[1].where, 'Not tracked from the log')
-  const held = buildQuestGraph(input([q], { npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } }, progress: { ticks: { 'c:Coins:2 gold': true }, plan: [], pins: [] }, evidence: ev({ held: { 'bone chips': 1 } }) }))
+  const held = buildQuestGraph(input([q], { npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } }, progress: { ticks: { 'Coins|c:Coins:2 gold': true }, plan: [], pins: [] }, evidence: ev({ held: { 'bone chips': 1 } }) }))
   const ready = questNextSteps(held, { items, npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } } })
   assert.deepEqual([ready[0].label, ready[0].where], ['Hand in', 'Qeynos (10, -20)'])
-  const done = buildQuestGraph(input([zimel], { progress: { ticks: { [RZ]: true }, plan: [], pins: [] } }))
+  const done = buildQuestGraph(input([zimel], { progress: { ticks: { [ZIMEL + '|' + RZ]: true }, plan: [], pins: [] } }))
   assert.deepEqual(questNextSteps(done, ctx), [])
 })
 

@@ -8,6 +8,7 @@ import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { nodeMoreText, planDots } from '@shared/quests/questGraphView'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
+import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
@@ -22,7 +23,7 @@ export interface QuestNodePanelCtx {
   plan?: readonly string[]
   progress: QuestProgressState
   evidence: QuestEvidence
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
   onToggleOpen: (key: string) => void
 }
 
@@ -162,7 +163,7 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
 }
 
 function FromLog({ n, ctx }: BodyProps): JSX.Element {
-  const line = questNodeLog(n, ctx.progress.ticks[n.key])
+  const line = questNodeLog(n, nodeTickOf(n, ctx.progress.ticks))
   const when = line.ts === undefined ? '' : ` on ${new Date(line.ts).toLocaleString()}`
   return (
     <Section title="From your log">
@@ -178,15 +179,17 @@ function FromLog({ n, ctx }: BodyProps): JSX.Element {
 }
 
 function Done({ n, ctx }: BodyProps): JSX.Element | null {
-  const sw = questDoneSwitch(n, ctx.progress.ticks[n.key])
+  const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
   if (sw === null) return null
+  const full = sw.next === true && ticksFull(ctx.progress)
   return (
     <Box sx={{ mt: 1.25 }}>
       <FormControlLabel
-        control={<Switch checked={sw.checked} onChange={() => ctx.setTick(n.key, sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
+        control={<Switch checked={sw.checked} disabled={full} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
         label="Done"
         sx={{ '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
       />
+      {full && <Box sx={{ ...dim, fontSize: 12 }} data-testid="quest-ticks-full">Too many ticks are stored. Clear some old steps to tick more.</Box>}
     </Box>
   )
 }

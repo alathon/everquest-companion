@@ -1,6 +1,7 @@
 // shared/quests/questState.ts — a graph node's live state from ticks and log evidence (pure).
 //
-// Order: a tick (true = done, false = forced todo, a detected mark taken back); every parent done (or a
+// Order: a tick (true = done, false = forced todo, a detected mark taken back; scoped per quest page,
+// questProgressStore.ts `nodeTickOf`); every parent done (or a
 // held producer) = done; a gate whose standing is reached = met; a give step whose hand-ins the log
 // shows = done; an item held at its need = held. Then, kids first: a hand / kill / combine / talk whose
 // every kid is done, held or met = ready.
@@ -9,6 +10,7 @@ import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { factionNameKey } from '../outputs/factions'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { rewardProvesQuest } from './questItemTags'
+import { nodeTickOf } from './questProgressStore'
 import type { QuestEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
@@ -116,7 +118,7 @@ export function nodeVerdict(
   gives: readonly QuestItemNeed[] | undefined,
   ctx: StateCtx
 ): Verdict {
-  const tick = ctx.ticks[n.key]
+  const tick = nodeTickOf(n, ctx.ticks)
   if (tick === true) return { state: 'done', why: 'tick' }
   if (tick === false) return { state: 'todo' }
   if (parents.length && parents.every(settles)) return parentVerdict(parents)

@@ -25,9 +25,10 @@ import {
   type QuestTreeItem
 } from '../src/shared/quests/questGraphView'
 import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog'
+import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStore'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { FIERY, RZ, TORRID, ZIMEL, catalog, details, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+import { FIERY, RZ, TORRID, ZIMEL, catalog, details, entry, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 
@@ -90,15 +91,47 @@ test('plan entries skip pages the catalog lost; dots follow plan order', () => {
 
 test('old steps: ticks of the quest on screen that no node carries any more, nothing else', () => {
   const g = buildQuestGraph(input([zimel]))
+  const z = (k: string): string => ZIMEL + '|' + k
   const progress = {
-    ticks: { [RZ]: true, ['s:' + ZIMEL + ':gone']: true, ['c:' + ZIMEL + ':5 gold']: false, ['s:' + TORRID + ':x']: true, 'i:some other item': true },
+    ticks: {
+      [z(RZ)]: true,
+      [z('s:' + ZIMEL + ':gone')]: true,
+      [z('c:' + ZIMEL + ':5 gold')]: false,
+      [z('i:some other item')]: true,
+      [TORRID + '|s:' + TORRID + ':x']: true,
+      'i:note': true
+    },
     plan: [],
     pins: []
   }
-  assert.deepEqual(questOldSteps(progress, g, [ZIMEL], details), ['s:' + ZIMEL + ':gone', 'c:' + ZIMEL + ':5 gold'])
-  assert.equal(oldStepLabel('s:' + ZIMEL + ':gone'), 'step gone of ' + ZIMEL)
-  assert.equal(oldStepLabel('c:Q:5 gold'), 'coin 5 gold of Q')
-  assert.equal(oldStepLabel("i:drom's champagne"), "drom's champagne")
+  assert.deepEqual(questOldSteps(progress, g, [ZIMEL]), [z('s:' + ZIMEL + ':gone'), z('c:' + ZIMEL + ':5 gold'), z('i:some other item')])
+  // a readable label, never a raw hash: the step's own line when the page still has it
+  assert.equal(oldStepLabel(z('s:' + ZIMEL + ':gone'), details), 'a step no longer on the page')
+  assert.equal(oldStepLabel(z('s:' + ZIMEL + ':buy'), details), "Buy 4 Drom's Champagne")
+  assert.equal(oldStepLabel('Q|c:Q:5 gold'), 'coin 5 gold')
+  assert.equal(oldStepLabel("Q|i:drom's champagne"), "drom's champagne")
+  assert.equal(oldStepLabel('Q|g:Knights of Truth:Warmly'), 'standing Knights of Truth Warmly')
+})
+
+test('ticks are scoped to a quest page: one quest ticking an item leaves another quest alone', () => {
+  const a = entry('A', { giver: 'Gus', rewards: [{ name: 'Hat' }], requiredItems: ['Crushed Topaz'] })
+  const b = entry('B', { giver: 'Bo', rewards: [{ name: 'Cap' }], requiredItems: ['Crushed Topaz'] })
+  const progress = { ticks: { 'A|i:crushed topaz': true }, plan: [], pins: [] }
+  const ga = buildQuestGraph(input([a], { details: {}, progress }))
+  const gb = buildQuestGraph(input([b], { details: {}, progress }))
+  assert.equal(ga.byKey.get('i:crushed topaz')?.state, 'done')
+  assert.equal(gb.byKey.get('i:crushed topaz')?.state, 'todo')
+  // in a plan the shared node writes one tick per quest page whose steps carry it, and reads any of them
+  const plan = buildQuestGraph(input([a, b], { details: {}, progress, inPlan: new Set(['A', 'B']) }))
+  const topaz = plan.byKey.get('i:crushed topaz')!
+  assert.equal(topaz.state, 'done')
+  assert.deepEqual(nodeTickKeys(topaz), ['A|i:crushed topaz', 'B|i:crushed topaz'])
+  assert.equal(nodeTickOf(topaz, { 'A|i:crushed topaz': false, 'B|i:crushed topaz': true }), true)
+  assert.equal(nodeTickOf(topaz, { 'B|i:crushed topaz': false }), false)
+  // a sub-quest's step ticked on its own page reads ticked inside the quest that opens it
+  const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true }, progress: { ticks: { [ZIMEL + '|i:note']: true }, plan: [], pins: [] } }))
+  assert.equal(open.byKey.get('i:note')?.state, 'done')
+  assert.deepEqual(nodeTickKeys(open.byKey.get('i:note')!), [ZIMEL + '|i:note'])
 })
 
 test('tab order reads the do-first column first, top to bottom', () => {

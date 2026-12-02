@@ -26,7 +26,7 @@ export interface QuestPlanPageProps {
   /** the plan's merged graph, built in QuestsView; null when no plan quest is known */
   routeGraph: RouteGraph | null
   onOpenNode: (key: string) => void
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
   /** back to the list to pick more quests */
   onAddQuests: () => void
 }
@@ -61,7 +61,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const { routeGraph: rg, data, progress, setTick } = p
   const plan = rg?.plan ?? NO_PLAN
   const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items)), [rg, data])
-  const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan, data.details)), [rg, progress, plan, data])
+  const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan)), [rg, progress, plan])
   if (progress.plan.length === 0) {
     return (
       <Box data-testid="quest-plan">
@@ -98,7 +98,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             onOpenNode={p.onOpenNode}
             onOpenQuest={p.links.onOpenQuest}
             oldSteps={oldSteps}
-            onClearOld={(key) => setTick(key, null)}
+            onClearOld={(key) => setTick([key], null)}
           />
           <QuestStillToGet rows={summary.stillToGet} plan={plan} data={data} colors={colors} onOpenItem={p.links.onOpenItem} />
         </>

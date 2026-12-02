@@ -8,7 +8,7 @@
 
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
-import { removeFromPlan, setTick, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
+import { removeFromPlan, setTick, setTicks, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
 import type { QuestProgressState } from '../../shared/quests/types'
 import { getQuestProgress, updateQuestProgress } from '../questProgress'
 import { activeCharId } from '../session'
@@ -27,6 +27,11 @@ export function registerQuestProgressIpc(): void {
   ipcMain.handle(IPC.questProgressTick, (_e, key: unknown, value: unknown) => {
     if (!isText(key) || (value !== null && typeof value !== 'boolean')) return getQuestProgress(activeCharId())
     return write((s) => setTick(s, key, value))
+  })
+  ipcMain.handle(IPC.questProgressTicks, (_e, keys: unknown, value: unknown) => {
+    const ok = Array.isArray(keys) && keys.length <= 50 && keys.every(isText)
+    if (!ok || (value !== null && typeof value !== 'boolean')) return getQuestProgress(activeCharId())
+    return write((s) => setTicks(s, keys as string[], value))
   })
   ipcMain.handle(IPC.questProgressPlan, (_e, page: unknown, mode: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())

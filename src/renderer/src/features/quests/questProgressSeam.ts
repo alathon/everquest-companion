@@ -15,12 +15,13 @@ export interface QuestTabProgress {
   togglePlan: (page: string) => void
   /** pin the quest page to the top of the list, or unpin it */
   togglePin: (page: string) => void
-  /** tick a graph node by hand (true), take a detected mark back (false), or clear (null) */
-  setTick: (key: string, value: boolean | null) => void
+  /** tick a graph node by hand (true), take a detected mark back (false), or clear (null); keys are
+   *  `<page>|<node key>` tick keys (questProgressStore.ts `nodeTickKeys`) */
+  setTick: (keys: readonly string[], value: boolean | null) => void
 }
 
 export function useQuestTabProgress(): QuestTabProgress {
-  const { state, setTick, togglePlan, togglePin } = useQuestProgress()
+  const { state, setTicks, togglePlan, togglePin } = useQuestProgress()
   const evidence = useQuestEvidence()
   return useMemo(
     () => ({
@@ -28,8 +29,8 @@ export function useQuestTabProgress(): QuestTabProgress {
       evidence,
       togglePlan: (page: string) => void togglePlan(page),
       togglePin: (page: string) => void togglePin(page),
-      setTick: (key: string, value: boolean | null) => void setTick(key, value)
+      setTick: (keys: readonly string[], value: boolean | null) => void setTicks(keys, value)
     }),
-    [state, evidence, setTick, togglePlan, togglePin]
+    [state, evidence, setTicks, togglePlan, togglePin]
   )
 }

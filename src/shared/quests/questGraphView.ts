@@ -7,7 +7,8 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from './questGraphTypes'
 import type { QuestLayout } from './questLayout'
-import { orphanTicks } from './questProgressStore'
+import { splitTickKey } from './questProgressStore'
+import { shortTitle } from './questText'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
 
 export type QuestViewMode = 'graph' | 'list'
@@ -109,25 +110,45 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
   return out
 }
 
-/** Keys a quest's own steps can carry: its step, coin and nameless-gate keys, and the items its steps yield. */
-function ownsKey(key: string, pages: readonly string[], items: ReadonlySet<string>): boolean {
-  if (items.has(key)) return true
-  return pages.some((p) => key.startsWith('s:' + p + ':') || key.startsWith('c:' + p + ':') || key.startsWith('g:@' + p + ':'))
+/**
+ * Ticks of the quests on screen that no node on screen honours any more (a page edit moved the steps):
+ * the "Old steps" fold. A tick is `<page>|<node key>`; it is old when its page is on screen and no
+ * node with that key serves that page.
+ */
+export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
+  return Object.keys(progress.ticks).filter((tick) => {
+    const { page, key } = splitTickKey(tick)
+    if (page === undefined || !pages.includes(page)) return false
+    return !(g.byKey.get(key)?.qs.includes(page) ?? false)
+  })
 }
 
-/** Ticks of the quests on screen that match no node any more (a page edit moved the steps): the "Old steps" fold. */
-export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[], details: QuestDetailIndex): string[] {
-  const items = new Set<string>()
-  for (const p of pages) for (const s of details[p]?.steps ?? []) for (const r of s.receives ?? []) items.add('i:' + r.toLowerCase())
-  return orphanTicks(progress, new Set(g.byKey.keys())).filter((k) => ownsKey(k, pages, items))
+/** The step's own line, cut to a readable length. */
+function stepLine(details: QuestDetailIndex, page: string, id: string): string | undefined {
+  const text = details[page]?.steps?.find((s) => s.id === id)?.text
+  return text === undefined ? undefined : shortTitle(text, 60)
 }
 
-/** An old tick's key as a person reads it ("Drom's Champagne", "step st3 of Zimel's Blades"). */
-export function oldStepLabel(key: string): string {
-  if (key.startsWith('i:')) return key.slice(2)
-  const m = /^(s|c|g):@?(.*):([^:]*)$/.exec(key)
-  if (!m) return key
-  return (m[1] === 'c' ? 'coin ' : m[1] === 'g' ? 'standing ' : 'step ') + m[3] + ' of ' + m[2]
+/** An old tick as a person reads it ("Drom's Champagne", "a step no longer on the page"), never a raw hash. */
+export function oldStepLabel(tick: string, details: QuestDetailIndex = {}): string {
+  const { page = '', key } = splitTickKey(tick)
+  const body = key.slice(2)
+  switch (key.slice(0, 2)) {
+    case 'i:':
+      return body
+    case 'r:':
+      return 'the final hand-in'
+    case 'q:':
+      return 'quest ' + body
+    case 'c:':
+      return 'coin ' + body.slice(body.lastIndexOf(':') + 1)
+    case 'g:':
+      return 'standing ' + body.replace(/^@[^:]*:/, '').replace(/:/g, ' ')
+    case 's:':
+      return stepLine(details, page, body.slice(body.lastIndexOf(':') + 1)) ?? 'a step no longer on the page'
+    default:
+      return 'a step no longer on the page'
+  }
 }
 
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */

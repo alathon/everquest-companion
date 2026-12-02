@@ -4,10 +4,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   MAX_QUEST_LIST,
+  MAX_QUEST_TICKS,
   orphanTicks,
   removeFromPlan,
   sanitizeQuestProgress,
   setTick,
+  setTicks,
+  ticksFull,
   togglePin,
   togglePlan
 } from '../src/shared/quests/questProgressStore'
@@ -98,6 +101,7 @@ function fakeBridge(initial: QuestProgressState) {
   const b: QuestProgressBridge = {
     getQuestProgress: () => Promise.resolve(state),
     setQuestTick: (k, v) => Promise.resolve((state = setTick(state, k, v))),
+    setQuestTicks: (ks, v) => Promise.resolve((state = setTicks(state, ks, v))),
     toggleQuestPlan: (p) => Promise.resolve((state = togglePlan(state, p))),
     removeQuestFromPlan: (p) => Promise.resolve((state = removeFromPlan(state, p))),
     toggleQuestPin: (p) => Promise.resolve((state = togglePin(state, p))),
@@ -124,4 +128,15 @@ test('held copy: asked once, writes land, a push updates, a switch drops then re
   assert.equal(store.current(), null)
   await tick()
   assert.deepEqual(store.current()?.ticks, { other: true })
+})
+
+test('several ticks at once; a full store refuses new keys and says so', () => {
+  const s = setTicks(empty(), ['A|i:x', 'B|i:x'], true)
+  assert.deepEqual(s.ticks, { 'A|i:x': true, 'B|i:x': true })
+  assert.deepEqual(setTicks(s, ['A|i:x', 'B|i:x'], null).ticks, {})
+  const many = Object.fromEntries(Array.from({ length: MAX_QUEST_TICKS }, (_, i) => [`k${String(i)}`, true]))
+  const full = { ...empty(), ticks: many }
+  assert.equal(ticksFull(full), true)
+  assert.equal(Object.keys(setTicks(full, ['new'], true).ticks).length, MAX_QUEST_TICKS)
+  assert.equal(ticksFull(s), false)
 })

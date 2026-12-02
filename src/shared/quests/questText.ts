@@ -16,6 +16,15 @@ type Lines = [string, string, string]
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
+/** A long line cut at a word to at most `max` characters, with an ellipsis; short lines as they are. */
+export function shortTitle(text: string, max = 48): string {
+  const t = text.trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max - 1)
+  const at = cut.lastIndexOf(' ')
+  return (at > max / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:.]+$/, '') + '…'
+}
+
 /** The NPC's place line: main zone (+ level for a kill), else the node's own zone. */
 function place(n: QuestGraphNode, ctx: TextCtx, withLevel: boolean): string {
   const npc = n.npc ? ctx.npcs[n.npc] : undefined

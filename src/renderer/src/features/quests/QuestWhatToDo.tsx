@@ -104,7 +104,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       ) : (
         <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
-      {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} onClear={p.onClearOld} />}
+      {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>
   )
 }

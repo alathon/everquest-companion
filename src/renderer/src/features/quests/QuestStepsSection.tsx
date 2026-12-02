@@ -29,7 +29,7 @@ export interface QuestStepsSectionProps {
   /** the side panel on a graph node */
   onOpenNode: (key: string) => void
   /** clear an old tick (null) */
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
   /** the quest's graph as QuestsView built it; built here when absent */
   graph?: QuestGraph
 }
@@ -70,7 +70,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const graph = useOwnGraph(p)
   const { quest, data, progress, setTick } = p
   const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests), [quest, data])
-  const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page], data.details), [progress, graph, quest, data])
+  const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   return (
     <QuestWhatToDo
       title="What to do"
@@ -84,7 +84,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
       onOpenNode={p.onOpenNode}
       onOpenQuest={p.onOpenQuest}
       oldSteps={oldSteps}
-      onClearOld={(key) => setTick(key, null)}
+      onClearOld={(key) => setTick([key], null)}
     />
   )
 }
