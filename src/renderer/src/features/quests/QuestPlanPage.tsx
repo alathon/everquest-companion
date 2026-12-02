@@ -1,0 +1,129 @@
+// quests/QuestPlanPage.tsx — the plan (requirement: several quests in one list / graph): the plan's
+// quests as coloured chips, four totals, the faction-order conflicts, the same "What to do" section
+// over one merged graph (shared steps once, counts summed, a dot per quest served), and "Still to get".
+
+import { type JSX, useMemo } from 'react'
+import { Box, Button, Stack, Typography } from '@mui/material'
+import { questOldSteps } from '@shared/quests/questGraphView'
+import { questPlanSummary } from '@shared/quests/questPlan'
+import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import type { QuestTabData } from './questData'
+import { useQuestColors } from './questColors'
+import type { RouteGraph } from './questGraphHooks'
+import type { QuestPageActions } from './QuestPage'
+import type { QuestLinks } from './questPlaces'
+import { QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
+import { QuestWhatToDo } from './QuestWhatToDo'
+
+export interface QuestPlanPageProps {
+  data: QuestTabData
+  progress: QuestProgressState
+  evidence: QuestEvidence
+  links: QuestLinks
+  /** remove and Start over doors; `loading` until main answers */
+  actions: QuestPageActions
+  /** this page's own state, restored by Back / Forward (the graph's open nodes, view mode, group by zone) */
+  pageState: Readonly<Record<string, unknown>>
+  onPageState: (patch: Record<string, unknown>) => void
+  /** the plan's merged graph, built in QuestsView; null when no plan quest is known */
+  routeGraph: RouteGraph | null
+  onOpenNode: (key: string) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
+  /** back to the list to pick more quests */
+  onAddQuests: () => void
+}
+
+const NO_PLAN: readonly string[] = []
+
+/** The mockup's plan section title and its one-line footer. */
+const PLAN_TITLE = 'The plan'
+const PLAN_FOOT = "A step serving several quests is drawn once, its count summed. Conflicts compare each quest's faction losses with the other quests' faction gates."
+
+function Header({ count, onAdd }: { count: number; onAdd: () => void }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+      <Box>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+          Plan
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="quest-plan-count">
+          {count} {count === 1 ? 'quest' : 'quests'} in one graph. Shared steps appear once.
+        </Typography>
+      </Box>
+      <Button variant="outlined" color="inherit" onClick={onAdd} data-testid="quest-plan-add">
+        ＋ Add quests
+      </Button>
+    </Stack>
+  )
+}
+
+function sparseNote(names: readonly string[]): string | undefined {
+  if (names.length === 0) return undefined
+  return `Built from the page's item list only, in no order: ${names.join(', ')}.`
+}
+
+export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
+  const colors = useQuestColors()
+  const { routeGraph: rg, data, progress, setTick } = p
+  const plan = rg?.plan ?? NO_PLAN
+  const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items)), [rg, data])
+  const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan)), [rg, progress, plan])
+  if (p.actions.loading) {
+    return (
+      <Box data-testid="quest-plan">
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+          Plan
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }} data-testid="quest-plan-loading">
+          Loading your progress…
+        </Typography>
+      </Box>
+    )
+  }
+  if (progress.plan.length === 0) {
+    return (
+      <Box data-testid="quest-plan">
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+          Plan
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }} data-testid="quest-plan-empty">
+          Your plan is empty. Open a quest and press Add to plan.
+        </Typography>
+        <Button variant="outlined" color="inherit" onClick={p.onAddQuests} sx={{ mt: 1.5 }} data-testid="quest-plan-add">
+          ＋ Add quests
+        </Button>
+      </Box>
+    )
+  }
+  const sparse = rg === null ? [] : rg.graph.sparseQuests.map((page) => data.byPage.get(page)?.name ?? page)
+  return (
+    <Box data-testid="quest-plan">
+      <Header count={progress.plan.length} onAdd={p.onAddQuests} />
+      <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.actions.removeFromPlan} onStartOver={p.actions.startOver} />
+      {rg !== null && summary !== null && (
+        <>
+          <QuestPlanStatCards stats={summary.stats} />
+          <QuestPlanConflicts conflicts={summary.conflicts} />
+          <QuestWhatToDo
+            title={PLAN_TITLE}
+            graph={rg.graph}
+            data={data}
+            plan={plan}
+            provenance=""
+            {...(sparseNote(sparse) === undefined ? {} : { sparseNote: sparseNote(sparse) })}
+            pageState={p.pageState}
+            onPageState={p.onPageState}
+            onOpenNode={p.onOpenNode}
+            onOpenQuest={p.links.onOpenQuest}
+            oldSteps={oldSteps}
+            onClearOld={(key) => setTick([key], null)}
+          />
+          <QuestStillToGet rows={summary.stillToGet} plan={plan} data={data} colors={colors} onOpenItem={p.links.onOpenItem} />
+          <Typography variant="caption" component="div" data-testid="quest-plan-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+            {PLAN_FOOT}
+          </Typography>
+        </>
+      )}
+    </Box>
+  )
+}

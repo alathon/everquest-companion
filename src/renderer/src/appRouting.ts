@@ -183,6 +183,12 @@ export interface AppRouting {
    * want back, so the origin is parked and the Maps tab shows a Back for this arrival alone.
    */
   openMapAt: (focus: MapFocus) => void
+  /**
+   * `openMapZone`, ANCHORED: the Quests tab's zone doors (the zone panel's "Open in Maps", the Start
+   * card's "Map"). The reader drilled from a quest they will want back, so the origin is parked as
+   * `openMapAt` parks it; the other tabs keep the unanchored `openMapZone`.
+   */
+  openMapZoneBack: (zone: ZoneShort) => void
   /** The spell the drilldown should draw, or null. Never bare — a spell page IS its spell. */
   spellName: string | null
   spellNonce: number
@@ -228,6 +234,12 @@ export interface AppRouting {
    */
   openFactions: (faction?: string) => void
   clearFactionFocus: () => void
+  /** The quest page (`QuestEntry.page`) the Quests tab should open, or null. */
+  questPage: string | null
+  questPageNonce: number
+  /** Bare is the Quests tab as it stands; with a page, that quest's page, with a Back to the tab the link was on. */
+  openQuestPage: (page?: string) => void
+  clearQuestPageFocus: () => void
 }
 
 /**
@@ -304,6 +316,8 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
   const tradeskill = useFocusSlot<TradeskillFocus>('tradeskills', linkTo)
   // Also published to every faction name that links here (`lib/factionLink.tsx`).
   const faction = useFocusSlot<string>('factions', linkTo)
+  // Also published to every quest name that links here (`lib/questPageLink.tsx`).
+  const questPage = useFocusSlot<string>('quests', linkTo)
   const openGearSearch = useCallback(
     (text: string) => {
       presetSearch('eq.gear.search', text)
@@ -317,6 +331,14 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
     (zone: ZoneShort) => {
       saveZoneSelection(onPick(zone))
       linkTo('maps', false)
+    },
+    [linkTo]
+  )
+  // The zone pick, anchored: the Quests tab's doors want their way back.
+  const openMapZoneBack = useCallback(
+    (zone: ZoneShort) => {
+      saveZoneSelection(onPick(zone))
+      linkTo('maps', true)
     },
     [linkTo]
   )
@@ -368,11 +390,16 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       factionNonce: faction.nonce,
       openFactions: faction.open,
       clearFactionFocus: faction.clear,
+      questPage: questPage.value,
+      questPageNonce: questPage.nonce,
+      openQuestPage: questPage.open,
+      clearQuestPageFocus: questPage.clear,
       openGearSearch,
       openMapZone,
-      openMapAt
+      openMapAt,
+      openMapZoneBack
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, openGearSearch, openMapZone, openMapAt]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack]
   )
 }
 

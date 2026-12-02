@@ -72,6 +72,8 @@
     "src/preload/wikiDrops.ts",
     // …and `lootFrame.ts` (the loot ledger as what a window lacks), likewise.
     "src/preload/lootFrame.ts",
+    // …and `questProgress.ts` (the Quests tab's stored progress), likewise.
+    "src/preload/questProgress.ts",
     // …and `zoneLoot.ts` (the Zone & loot overlay's slice of the overlay bridge), likewise.
     "src/preload/zoneLoot.ts",
     // …and `gapsCharacters.ts` (the Gaps tab's All characters), likewise.

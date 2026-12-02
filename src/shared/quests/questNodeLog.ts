@@ -1,0 +1,61 @@
+// shared/quests/questNodeLog.ts — the node panel's "From your log" line and its Done switch (plan
+// question 14: each mark shows its source; a log-proven step can be unticked, the Sky tab's take-back
+// rule). Pure.
+
+import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTypes'
+
+export interface QuestNodeLogLine {
+  /** ok = a mark stands on it; dim = nothing, or a note */
+  tone: 'ok' | 'dim'
+  text: string
+  /** when the log saw it (the renderer formats the date) */
+  ts?: number
+}
+
+/** Kinds no log line can prove: a kill with no loot, coin, talking, a free-text step. */
+const UNTRACKED = new Set<QuestNodeKind>(['coin', 'talk', 'other'])
+
+const untracked = (n: Pick<QuestGraphNode, 'kind' | 'item'>): boolean => UNTRACKED.has(n.kind) || (n.kind === 'kill' && n.item === undefined)
+
+function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLine {
+  const e = n.evidence ?? {}
+  const count = e.count ?? n.have
+  const head = `Held ×${String(count)}: `
+  if (e.source === 'inventory') return { tone: 'ok', text: head + 'in your bags (inventory)' }
+  const mob = e.source !== undefined && e.source !== 'loot' ? ', looted from ' + e.source + (e.zone ? ' in ' + e.zone : '') : ''
+  return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
+}
+
+type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string }
+
+const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
+  tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
+  handIn: (n) => ({ tone: 'ok', text: 'Handed in to ' + (n.evidence?.npc ?? 'the NPC'), ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
+  held: heldLine,
+  standing: (n) => ({ tone: 'ok', text: 'Your standing: ' + (n.evidence?.standing ?? '?') + ' (faction dump)' }),
+  parent: (n) =>
+    n.evidence?.source === 'held'
+      ? { tone: 'ok', text: `Covered: you hold ${n.evidence.item ?? 'the item'}, which this step goes into` }
+      : { tone: 'ok', text: 'Done: the step it feeds is done' },
+  kids: () => ({ tone: 'ok', text: 'Ready: everything it needs is done or held' })
+}
+
+/** The "From your log" line for a node; `tick` is its stored tick, if any. */
+export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLogLine {
+  if (tick === true) return BY_WHY.tick(n)
+  if (tick === false) return { tone: 'dim', text: 'You marked this not done, so the log mark is set aside' }
+  if (n.why !== undefined) return BY_WHY[n.why](n)
+  if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
+  if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
+  if (untracked(n)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
+  return { tone: 'dim', text: 'Nothing yet' }
+}
+
+/** The Done switch: on for done, held or met; turning it on ticks by hand, turning off a hand tick clears
+ *  it, turning off a mark the log made takes it back. A faction gate has one too: a gate naming no
+ *  faction can only be met by hand, and a dump may be missing or old. */
+export function questDoneSwitch(n: Pick<QuestGraphNode, 'kind' | 'state'>, tick: boolean | undefined): { checked: boolean; next: boolean | null } {
+  const checked = n.state === 'done' || n.state === 'held' || n.state === 'met'
+  if (!checked) return { checked, next: true }
+  return { checked, next: tick === true ? null : false }
+}

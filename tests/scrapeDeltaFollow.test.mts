@@ -49,7 +49,7 @@ test('each follow-up runs only when a change reaches it; the cached readers, ima
   try {
     const of = (c: Partial<Changed>, titles: string[] = []): string[] =>
       followUps(root, { items: false, mobs: false, spells: false, ...c, titles: new Set(titles) }, 'f.json').map((f) => f.script)
-    const always = ['scrape-wiki-files.ts', 'scrape-posky.ts', 'scrape-bosses.ts', 'fetch-wiki-images.mts', 'gen-data-weight.mts']
+    const always = ['scrape-wiki-files.ts', 'scrape-posky.ts', 'scrape-bosses.ts', 'fetch-wiki-images.mts', 'build-quest-pack.mts', 'gen-data-weight.mts']
     assert.deepEqual(of({}), always.map((s) => `scripts/${s}`))
     assert.ok(of({}, ['Shadow Knight']).includes('scripts/scrape-classes.ts'))
     assert.ok(!of({}).includes('scripts/scrape-drop-groups.ts'))

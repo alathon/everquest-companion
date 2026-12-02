@@ -1,0 +1,242 @@
+// quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card): the quests it
+// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item, the
+// sub-quest or recipe expand, the page's line and what to say, "From your log" with its source, and
+// the Done switch (a tick by hand; switching off a mark the log made takes it back).
+
+import { type JSX, type ReactNode } from 'react'
+import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
+import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
+import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
+import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
+import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
+import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
+import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import type { QuestTabData } from './questData'
+import { planColor, useQuestColors } from './questColors'
+import type { QuestLinks } from './questPlaces'
+import { SayChip } from './QuestStartCard'
+import { NameLink, QuestItemButton } from './questUi'
+
+export interface QuestNodePanelCtx {
+  graph: QuestGraph
+  /** the plan's pages on the plan page */
+  plan?: readonly string[]
+  progress: QuestProgressState
+  evidence: QuestEvidence
+  setTick: (keys: readonly string[], value: boolean | null) => void
+  /** true until main answers: the Done switch waits */
+  loading?: boolean
+  onToggleOpen: (key: string) => void
+}
+
+interface BodyProps {
+  n: QuestGraphNode
+  ctx: QuestNodePanelCtx
+  data: QuestTabData
+  links: QuestLinks
+}
+
+const dim = { color: 'text.secondary' }
+
+function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <Typography variant="caption" component="h4" sx={{ ...dim, fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Box sx={{ fontSize: 13 }}>{children}</Box>
+    </Box>
+  )
+}
+
+function Serves({ n, ctx, data, links }: BodyProps): JSX.Element | null {
+  const c = useQuestColors()
+  const dots = planDots(n.qs, ctx.plan)
+  if (ctx.plan === undefined || dots.length === 0) return null
+  const head = `Serves ${String(dots.length)} ${dots.length === 1 ? 'quest' : 'quests'}${n.need > 1 ? ` · needed ×${String(n.need)}` : ''}`
+  return (
+    <Section title={head}>
+      {dots.map((i) => {
+        const page = ctx.plan?.[i] ?? ''
+        return (
+          <Box key={page}>
+            <Box component="i" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', mr: 0.75, bgcolor: planColor(c, i) }} />
+            <NameLink text={data.byPage.get(page)?.name ?? page} onOpen={() => links.onOpenQuest(page)} />
+          </Box>
+        )
+      })}
+    </Section>
+  )
+}
+
+function Gate({ n, ctx }: BodyProps): JSX.Element | null {
+  if (n.kind !== 'gate') return null
+  const mine = standingFor(ctx.evidence.standings, n.faction)
+  return (
+    <Section title="Faction gate">
+      Needs <b>{n.standing}</b> with {n.faction ?? 'this faction'}.{' '}
+      {n.faction === undefined ? (
+        <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
+      ) : mine === undefined ? (
+        <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
+      ) : (
+        <>
+          You: <b>{mine}</b>
+          {n.state === 'met' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
+        </>
+      )}
+    </Section>
+  )
+}
+
+function Npc({ n, data, links }: BodyProps): JSX.Element | null {
+  if (n.npc === undefined) return null
+  const npc = n.npc
+  const info = data.npcs[npc]
+  const zone = info?.zones?.[0]
+  const loc = formatQuestLoc(info?.loc)
+  return (
+    <Section title={n.kind === 'kill' ? 'Kill' : 'NPC'}>
+      <NameLink text={npc} onOpen={() => links.onOpenNpc(npc)} />
+      {zone !== undefined && (
+        <>
+          {' · '}
+          <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
+        </>
+      )}
+      {info?.level !== undefined && <Box component="span" sx={dim}>{` · L${info.level}`}</Box>}
+      {loc !== undefined && <Box component="span" sx={dim}>{` · loc ${loc}`}</Box>}
+    </Section>
+  )
+}
+
+function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  if (k.kind === 'gate') return <Box>{`${k.faction ?? 'Faction'}: ${k.standing ?? ''}`}</Box>
+  if (k.kind === 'coin') return <Box>{k.coin}</Box>
+  if (k.kind === 'quest') {
+    const page = k.quest ?? ''
+    return (
+      <Box>
+        Quest: <NameLink text={data.byPage.get(page)?.name ?? page} onOpen={data.byPage.has(page) ? () => links.onOpenQuest(page) : undefined} />
+      </Box>
+    )
+  }
+  if (k.item === undefined) return <Box>{k.lines[1]}</Box>
+  return (
+    <Box>
+      <QuestItemButton name={k.item} count={count} info={data.items[k.item]} onOpen={links.onOpenItem} />
+    </Box>
+  )
+}
+
+function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
+  if (n.kids.length === 0 || n.kind === 'quest') return null
+  const { bring, first } = questBringSplit(n, ctx.graph.byKey)
+  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} />)
+  return (
+    <>
+      {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
+      {first.length > 0 && <Section title={bring.length > 0 ? 'Before that' : 'First'}>{list(first)}</Section>}
+    </>
+  )
+}
+
+function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
+  if (n.kind === 'quest' && n.quest !== undefined) {
+    const page = n.quest
+    const known = data.byPage.has(page)
+    return (
+      <Section title="Sub-quest">
+        {known ? <NameLink text={`Open ${data.byPage.get(page)?.name ?? page}`} onOpen={() => links.onOpenQuest(page)} /> : <Box component="span" sx={dim}>{page} is not in the quest data.</Box>}
+        <Box sx={{ mt: 0.75 }}>
+          <Button size="small" variant="outlined" onClick={() => ctx.onToggleOpen(n.key)} data-testid="quest-node-expand">
+            {n.open ? 'Collapse' : 'Expand in graph'}
+          </Button>
+        </Box>
+      </Section>
+    )
+  }
+  if (!n.expandable) return null
+  return (
+    <Box sx={{ mt: 1 }}>
+      <Button size="small" variant="outlined" onClick={() => ctx.onToggleOpen(n.key)} data-testid="quest-node-expand">
+        {n.open ? 'Hide recipe' : 'Show recipe in graph'}
+      </Button>
+    </Box>
+  )
+}
+
+function FromLog({ n, ctx }: BodyProps): JSX.Element {
+  const line = questNodeLog(n, nodeTickOf(n, ctx.progress.ticks))
+  const when = line.ts === undefined ? '' : ` on ${new Date(line.ts).toLocaleString()}`
+  return (
+    <Section title="From your log">
+      {line.tone === 'ok' ? (
+        <Box data-testid="quest-node-log" sx={{ font: '12px/1.5 Consolas, "Cascadia Mono", monospace', bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 1.5, px: 1, py: 0.75, color: 'success.light', overflowWrap: 'anywhere' }}>
+          {line.text + when}
+        </Box>
+      ) : (
+        <Box data-testid="quest-node-log" sx={dim}>{line.text}</Box>
+      )}
+    </Section>
+  )
+}
+
+function Done({ n, ctx }: BodyProps): JSX.Element {
+  const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
+  const full = sw.next === true && ticksFull(ctx.progress)
+  return (
+    <Box sx={{ mt: 1.25 }}>
+      <FormControlLabel
+        control={<Switch checked={sw.checked} disabled={full || ctx.loading === true} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
+        label="Done"
+        sx={{ '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
+      />
+      {full && <Box sx={{ ...dim, fontSize: 12 }} data-testid="quest-ticks-full">Too many ticks are stored. Clear some old steps to tick more.</Box>}
+    </Box>
+  )
+}
+
+export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; ctx: QuestNodePanelCtx; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  const n = ctx.graph.byKey.get(nodeKey)
+  if (n === undefined) return <Typography variant="body2" sx={dim}>This step is folded away. Expand its quest to see it.</Typography>
+  const b: BodyProps = { n, ctx, data, links }
+  const sub = [n.lines[0], n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · ')
+  const zone = n.zone
+  return (
+    <Box data-testid="quest-node-panel" data-key={n.key} data-state={n.state}>
+      <Typography variant="body2" sx={{ ...dim, fontSize: 12 }}>{sub}</Typography>
+      <Serves {...b} />
+      {zone !== undefined && (
+        <Section title="Zone">
+          <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
+          {n.how !== undefined && ` · ${n.how}${n.from === undefined ? '' : ` from ${n.from}`}`}
+        </Section>
+      )}
+      <Gate {...b} />
+      <Npc {...b} />
+      <Bring {...b} />
+      {n.item !== undefined && n.kind !== 'quest' && (
+        <Section title="Item">
+          <QuestItemButton name={n.item} info={data.items[n.item]} onOpen={links.onOpenItem} />
+        </Section>
+      )}
+      <Expand {...b} />
+      {n.notes !== undefined && n.notes.length > 0 && (
+        <Section title="Before this, the page says">
+          {n.notes.map((t, i) => (
+            <Box key={`${String(i)}:${t}`} data-testid="quest-node-note">{t}</Box>
+          ))}
+        </Section>
+      )}
+      {n.step !== undefined && n.text !== undefined && <Section title="The page says">{n.text}</Section>}
+      {n.say !== undefined && (
+        <Section title="Say">
+          <SayChip line={{ say: n.say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
+        </Section>
+      )}
+      <FromLog {...b} />
+      <Done {...b} />
+    </Box>
+  )
+}

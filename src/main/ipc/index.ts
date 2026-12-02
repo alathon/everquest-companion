@@ -36,6 +36,7 @@ import { registerGraphicsIpc } from './graphics'
 import { registerKnowledgeIpc } from './knowledge'
 import { registerMapsIpc } from './maps'
 import { registerZoneLootIpc } from './zoneLoot'
+import { registerQuestProgressIpc } from './questProgress'
 import { registerOutputsIpc } from './outputs'
 import { registerPerfIpc } from './perf'
 import { registerPlannerIpc } from './planner'
@@ -117,6 +118,7 @@ export function registerIpc(): void {
   registerAchievementsIpc()
   registerMapsIpc()
   registerZoneLootIpc()
+  registerQuestProgressIpc()
   registerPresenceIpc()
   registerWindowIpc()
   registerToastIpc()

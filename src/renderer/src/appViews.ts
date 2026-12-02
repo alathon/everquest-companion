@@ -17,6 +17,8 @@ export type View =
   // as what each still needs, joined to the factions dump and the Sky quests.
   | 'unlocks'
   | 'posky'
+  // QUESTS (plans/2026-12-01-quests.md): any wiki quest page, where to start, what to fetch.
+  | 'quests'
   | 'alerts'
   | 'leveling'
   // SKILLS (fork #6, 2026-11-19): every skill the log has seen go up, at its newest level.
@@ -123,6 +125,7 @@ export const VIEW_LABELS: Record<View, string> = {
   slayer: 'Achievements',
   unlocks: 'Unlocks',
   posky: 'Plane of Sky',
+  quests: 'Quests',
   alerts: 'Alerts',
   leveling: 'Leveling',
   skills: 'Skills',
@@ -184,6 +187,7 @@ const KNOWN_VIEWS: View[] = [
   'slayer',
   'unlocks',
   'posky',
+  'quests',
   'alerts',
   'leveling',
   'skills',

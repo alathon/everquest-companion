@@ -1,0 +1,149 @@
+// quests/useQuestTabState.ts — where the Quests tab stands and how it got there: the route, the
+// in-tab Back / Forward trail (questHistory.ts) with each page's scroll and page state, the list's
+// filters and how far it is paged.
+//
+// REMEMBERED THREE WAYS. The filters and the route are machine-local storage, so the tab reopens on
+// the last quest with the last search after a restart. The trail, the page state and the scroll
+// are kept for the session in this module, so a trip to the Maps or Mobs tab and back finds the
+// tab exactly as it was left.
+
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { sanitizeQuestFilters, type QuestFilters } from '@shared/quests/questBrowse'
+import { navBack, navForward, navGo, sanitizeRoute, type QuestNav, type QuestRoute } from './questHistory'
+import { PAGE_ROWS } from './QuestBrowse'
+
+const ROUTE_KEY = 'eq.quests.route'
+const FILTERS_KEY = 'eq.quests.filters'
+
+type PageState = Readonly<Record<string, unknown>>
+
+interface Session {
+  nav: QuestNav
+  pageState: PageState
+  scroll: number
+  listScroll: number
+  limit: number
+}
+
+let session: Session | null = null
+
+function readJson(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Storage can be unavailable; the value still holds for this session.
+  }
+}
+
+export interface QuestTabState {
+  nav: QuestNav
+  filters: QuestFilters
+  setFilters: (f: QuestFilters) => void
+  limit: number
+  setLimit: (n: number) => void
+  /** the page on screen's own state (the graph's open nodes, view mode, group by zone): restored by Back / Forward */
+  pageState: PageState
+  patchPageState: (patch: Record<string, unknown>) => void
+  go: (to: QuestRoute) => void
+  /** false when there is nothing behind */
+  back: () => boolean
+  /** false when there is nothing ahead */
+  forward: () => boolean
+}
+
+/** The app's one scroller, the content column (components/MainColumn.tsx). */
+function scrollerOf(root: RefObject<HTMLElement | null>): HTMLElement | null {
+  return root.current?.closest<HTMLElement>('[data-testid="app-content"]') ?? null
+}
+
+/** Keeps the scroller's position as it moves, and puts back a pending one after a render. */
+function useScrollMemory(root: RefObject<HTMLElement | null>, ready: boolean, first: number | null): { last: RefObject<number>; pending: RefObject<number | null> } {
+  const last = useRef(0)
+  const pending = useRef<number | null>(first)
+  useEffect(() => {
+    const el = scrollerOf(root)
+    if (el === null) return
+    const on = (): void => {
+      last.current = el.scrollTop
+    }
+    el.addEventListener('scroll', on, { passive: true })
+    return () => el.removeEventListener('scroll', on)
+  }, [root])
+  useLayoutEffect(() => {
+    if (!ready || pending.current === null) return
+    const el = scrollerOf(root)
+    if (el !== null) el.scrollTop = pending.current
+    last.current = pending.current
+    pending.current = null
+  })
+  return { last, pending }
+}
+
+export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boolean): QuestTabState {
+  const [nav, setNav] = useState<QuestNav>(() => session?.nav ?? { route: sanitizeRoute(readJson(ROUTE_KEY)), back: [], fwd: [] })
+  const [pageState, setPageState] = useState<PageState>(() => session?.pageState ?? {})
+  const [filters, setFiltersState] = useState<QuestFilters>(() => sanitizeQuestFilters(readJson(FILTERS_KEY)))
+  const [limit, setLimit] = useState(() => session?.limit ?? PAGE_ROWS)
+  const { last, pending } = useScrollMemory(root, ready, session?.scroll ?? null)
+  const listScroll = useRef(session?.listScroll ?? 0)
+  // What the callbacks read, so their identities never change.
+  const now = useRef({ nav, pageState, limit })
+  useEffect(() => {
+    now.current = { nav, pageState, limit }
+  }, [nav, pageState, limit])
+  useEffect(() => writeJson(ROUTE_KEY, nav.route), [nav.route])
+  useEffect(
+    () => () => {
+      session = { ...now.current, scroll: last.current, listScroll: listScroll.current }
+    },
+    [last]
+  )
+
+  const apply = useCallback(
+    (next: QuestNav, state: PageState, scroll: number) => {
+      now.current = { ...now.current, nav: next, pageState: state }
+      setNav(next)
+      setPageState(state)
+      pending.current = scroll
+    },
+    [pending]
+  )
+  const go = useCallback(
+    (to: QuestRoute) => {
+      const cur = now.current.nav
+      if (cur.route.kind === 'browse') listScroll.current = last.current
+      const next = navGo(cur, to, { scroll: last.current, pageState: now.current.pageState })
+      if (next !== cur) apply(next, {}, to.kind === 'browse' ? listScroll.current : 0)
+    },
+    [apply, last]
+  )
+  const step = useCallback(
+    (dir: 'back' | 'forward'): boolean => {
+      const here = { scroll: last.current, pageState: now.current.pageState }
+      const r = dir === 'back' ? navBack(now.current.nav, here) : navForward(now.current.nav, here)
+      if (r === null) return false
+      apply(r.nav, r.restore.pageState, r.restore.scroll)
+      return true
+    },
+    [apply, last]
+  )
+  const back = useCallback(() => step('back'), [step])
+  const forward = useCallback(() => step('forward'), [step])
+  const setFilters = useCallback((f: QuestFilters) => {
+    setFiltersState(f)
+    writeJson(FILTERS_KEY, f)
+  }, [])
+  const patchPageState = useCallback((patch: Record<string, unknown>) => setPageState((s) => ({ ...s, ...patch })), [])
+  return useMemo(
+    () => ({ nav, filters, setFilters, limit, setLimit, pageState, patchPageState, go, back, forward }),
+    [nav, filters, setFilters, limit, pageState, patchPageState, go, back, forward]
+  )
+}

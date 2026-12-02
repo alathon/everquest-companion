@@ -8,6 +8,7 @@ import { wikiPageUrl } from '@shared/wiki'
 import { CellLink } from '../../lib/CellLink'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
+import { useQuestPageLink } from '../../lib/questPageLink'
 import { questUseOutcomes, questUseWhere } from '../../lib/itemKnowledgeView'
 import { QuestEraChip } from '../planner/PlannerChips'
 // What the item is on the way to (a race, a class, a deity), drawn under the quest uses.
@@ -92,12 +93,22 @@ function questUseLabel(u: ItemQuestUse): string {
  * The unit is an inline row so the outer wrap keeps working: a rune used by a dozen quests still
  * flows across lines rather than stacking twelve rows.
  */
+/** A catalog quest opens in the Quests tab (plan 2026-12-01-quests F1.5) when the app published the
+ *  door; else a non-Sky use opens its wiki page (owner ask, 2026-10-11); a Sky use keeps the tab door. */
+function useQuestUseDoor(use: ItemQuestUse): { onPage?: () => void; wiki?: string } {
+  const openPage = useQuestPageLink()
+  if (use.source === 'quests' && openPage !== null) {
+    const page = use.page ?? use.quest
+    return { onPage: () => openPage(page) }
+  }
+  return use.source === 'posky' ? {} : { wiki: wikiPageUrl(use.page ?? use.quest) }
+}
+
 function QuestUseChip({ use, links }: { use: ItemQuestUse; links: KnowledgeLinks }): JSX.Element {
   const key = use.poskyKey
   const openQuest = links.onOpenQuest
   const linked = key !== undefined && openQuest !== undefined
-  // A non-Sky use opens its wiki page instead (owner ask, 2026-10-11); a Sky use keeps the tab door.
-  const wiki = use.source === 'posky' ? undefined : wikiPageUrl(use.page ?? use.quest)
+  const { onPage, wiki } = useQuestUseDoor(use)
   const outcomes = questUseOutcomes(use)
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', minWidth: 0 }}>
@@ -107,8 +118,8 @@ function QuestUseChip({ use, links }: { use: ItemQuestUse; links: KnowledgeLinks
         data-testid="loot-quest-use"
         color={use.source === 'posky' ? 'primary' : 'default'}
         label={questUseLabel(use)}
-        clickable={linked || wiki !== undefined}
-        onClick={linked ? () => openQuest(key) : undefined}
+        clickable={linked || onPage !== undefined || wiki !== undefined}
+        onClick={linked ? () => openQuest(key) : onPage}
         {...(wiki !== undefined && { component: 'a', href: wiki, target: '_blank', rel: 'noreferrer', title: 'open on eqlwiki.com' })}
         sx={{ height: 22 }}
       />

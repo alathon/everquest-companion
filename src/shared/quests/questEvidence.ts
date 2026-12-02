@@ -1,0 +1,177 @@
+// shared/quests/questEvidence.ts — the log's and the dumps' evidence for the Quests tab, folded into
+// `QuestEvidence` (types.ts). Pure: the renderer hook (features/quests/useQuestEvidence.ts) feeds it
+// what the app already folds and the graph logic reads the result.
+//
+// Held numbers start from the Sky tab's own reconcile (features/inventory/reconcile.ts rows), which
+// subtracts destroys, auto-sold loot and PLANE OF SKY turn-ins only. Every other hand-in the log
+// proved is taken off here (`heldAfterHandIns`), minus what the Sky ledger already took, so nothing
+// is subtracted twice. A Sky item therefore reads the same in both tabs; a quest item handed in
+// elsewhere stops reading held.
+
+import type { LootEvent, TurnInEvent } from '../types'
+import type { ConsiderFaction } from '../considerFaction'
+import { factionNameKey } from '../outputs/factions'
+import type { QuestEvidence, QuestHandInEvidence, QuestLootEvidence } from './types'
+
+interface Counted {
+  item: string
+  count: number
+}
+
+/** The repo's counting key (renderer/lib/itemName.ts `itemCountKey`), passed in: shared cannot import the renderer. */
+export type ItemKey = (name: string) => string
+
+/** `given` minus `back`, per item key; falls back to `items` (one each) on a row folded before `given` existed. */
+function netGiven(t: TurnInEvent, itemCountKey: ItemKey): Map<string, { item: string; count: number }> {
+  const out = new Map<string, Counted>()
+  const add = (item: string, count: number): void => {
+    const k = itemCountKey(item)
+    const prev = out.get(k)
+    out.set(k, { item: prev?.item ?? item, count: (prev?.count ?? 0) + count })
+  }
+  if (t.given) {
+    for (const g of t.given) add(g.item, g.count)
+    for (const b of t.back ?? []) add(b.item, -b.count)
+  } else {
+    for (const i of t.items) add(i, 1)
+  }
+  return out
+}
+
+/** One entry per item really handed over in each trade (items the NPC handed back are netted out). */
+export function handInsFrom(turnIns: readonly TurnInEvent[], itemCountKey: ItemKey): QuestHandInEvidence[] {
+  const out: QuestHandInEvidence[] = []
+  for (const t of turnIns) {
+    const npc = t.npc.trim().toLowerCase()
+    for (const { item, count } of netGiven(t, itemCountKey).values()) {
+      if (count > 0) out.push({ ts: t.ts, npc, item, count })
+    }
+  }
+  return out
+}
+
+/** The newest loot of each item, by counting key. Sold and destroyed lines still prove it was looted. */
+export function lootedFrom(loot: readonly LootEvent[], itemCountKey: ItemKey): Record<string, QuestLootEvidence> {
+  const out: Record<string, QuestLootEvidence> = {}
+  for (const e of loot) {
+    const k = itemCountKey(e.item)
+    const prev = out[k]
+    if (prev !== undefined && prev.ts >= e.ts) continue
+    out[k] = { ts: e.ts, ...(e.source ? { source: e.source } : {}), ...(e.zone ? { zone: e.zone } : {}) }
+  }
+  return out
+}
+
+/** The reconcile row fields this module reads (a structural slice of `InventoryRow`). */
+export interface HeldRow {
+  key: string
+  log: number
+  inv: number
+  net: number
+  /** what the Sky ledger's turn-ins already took off this row (`InventoryRow.consumed`) */
+  consumed?: number
+}
+
+/** The hand-ins the log holds, for taking off what the Sky ledger did not already discount. */
+export interface HeldHandIns {
+  handIns: readonly QuestHandInEvidence[]
+  itemKey: ItemKey
+  /** the count source already subtracts every hand-over (`handins`): nothing more to take */
+  counted?: boolean
+  /** when the inventory dump was generated; hand-ins before it are already in the dump */
+  dumpAt?: number
+}
+
+/** Hand-ins per item key: all of them, and those after the dump. */
+function handInTotals(x: HeldHandIns): { all: Map<string, number>; after: Map<string, number> } {
+  const all = new Map<string, number>()
+  const after = new Map<string, number>()
+  for (const h of x.handIns) {
+    const k = x.itemKey(h.item)
+    all.set(k, (all.get(k) ?? 0) + h.count)
+    if (x.dumpAt !== undefined && h.ts > x.dumpAt) after.set(k, (after.get(k) ?? 0) + h.count)
+  }
+  return { all, after }
+}
+
+/**
+ * One row's count after the hand-ins the Sky ledger did not discount (it subtracts only Plane of Sky
+ * turn-ins). The loot witness owes every such hand-in; the dump witness owes only those after it was
+ * written, so a dump newer than a hand-in stands as it is. Never more than the reconcile's own `net`.
+ */
+export function heldAfterHandIns(r: HeldRow, from: 'loot' | 'inventory', given: { all: number; after: number; counted: boolean; dumpKnown: boolean }): number {
+  const sky = r.consumed ?? 0
+  const afterDump = Math.max(0, given.after - sky)
+  if (from === 'inventory') return Math.max(0, r.net - afterDump)
+  const fromLoot = given.counted ? r.net : r.net - Math.max(0, given.all - sky)
+  const fromDump = given.dumpKnown && r.inv > 0 ? r.inv - afterDump : 0
+  return Math.max(0, Math.min(r.net, Math.max(fromLoot, fromDump)))
+}
+
+/**
+ * Held counts from the Sky tab's reconcile rows, less the hand-ins it does not see (`heldAfterHandIns`).
+ * `from` says which witness stands behind it: the inventory dump when the count source reads the
+ * dump and the dump holds at least what the log does, otherwise the loot history.
+ */
+export function heldFromRows(
+  rows: readonly HeldRow[],
+  readsDump: boolean,
+  hand?: HeldHandIns
+): { held: Record<string, number>; heldFrom: Record<string, 'loot' | 'inventory'> } {
+  const held: Record<string, number> = {}
+  const heldFrom: Record<string, 'loot' | 'inventory'> = {}
+  const totals = hand ? handInTotals(hand) : { all: new Map<string, number>(), after: new Map<string, number>() }
+  const counted = hand?.counted === true
+  const dumpKnown = readsDump && hand?.dumpAt !== undefined
+  for (const r of rows) {
+    const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
+    const net = heldAfterHandIns(r, from, { all: totals.all.get(r.key) ?? 0, after: totals.after.get(r.key) ?? 0, counted, dumpKnown })
+    if (net <= 0) continue
+    held[r.key] = net
+    heldFrom[r.key] = from
+  }
+  return { held, heldFrom }
+}
+
+const STANDING_WORD: Record<ConsiderFaction, string> = {
+  ally: 'Ally',
+  warmly: 'Warmly',
+  kindly: 'Kindly',
+  amiably: 'Amiable',
+  indifferent: 'Indifferent',
+  apprehensive: 'Apprehensive',
+  dubious: 'Dubious',
+  threatening: 'Threatening',
+  scowls: 'Scowls'
+}
+
+/** The gate word for a /con rung, the words `QuestFactionGate.standing` uses. */
+export function standingWord(tier: ConsiderFaction): string {
+  return STANDING_WORD[tier]
+}
+
+/** Faction rows (name + the rung the Factions tab resolved) to `QuestEvidence.standings`, keyed by `factionNameKey`. */
+export function standingsFrom(rows: readonly { name: string; tier: ConsiderFaction }[]): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const r of rows) out[factionNameKey(r.name)] = standingWord(r.tier)
+  return out
+}
+
+export interface QuestEvidenceInput {
+  held: Record<string, number>
+  heldFrom?: Record<string, 'loot' | 'inventory'>
+  turnIns: readonly TurnInEvent[]
+  loot: readonly LootEvent[]
+  standings: Record<string, string>
+  itemKey: ItemKey
+}
+
+export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
+  return {
+    held: x.held,
+    ...(x.heldFrom ? { heldFrom: x.heldFrom } : {}),
+    handIns: handInsFrom(x.turnIns, x.itemKey),
+    looted: lootedFrom(x.loot, x.itemKey),
+    standings: x.standings
+  }
+}
