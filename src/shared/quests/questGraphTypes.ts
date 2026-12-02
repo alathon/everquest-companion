@@ -1,0 +1,135 @@
+// shared/quests/questGraphTypes.ts — the Quests graph's output shapes (one DAG for a quest or a plan).
+// Types only; the builder is questGraph.ts, the geometry questLayout.ts.
+
+import type { QuestEntry } from '../types'
+import type {
+  QuestDetailIndex,
+  QuestEvidence,
+  QuestItemIndex,
+  QuestNpcIndex,
+  QuestProgressState
+} from './types'
+
+/** hand = give to an NPC, kill, item = get it, gate = a faction standing, quest = a sub-quest, coin, combine;
+ *  talk / other = a step with no item. */
+export type QuestNodeKind = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin' | 'combine' | 'talk' | 'other'
+
+export type QuestNodeState = 'done' | 'held' | 'met' | 'ready' | 'todo'
+
+/** Why a node is not todo: a tick, a logged hand-in, a held count, a standing, a done parent, or (ready) its kids. */
+export type QuestNodeWhy = 'tick' | 'handIn' | 'held' | 'standing' | 'parent' | 'kids'
+
+/** The "From your log" line behind a state. */
+export interface QuestNodeEvidence {
+  ts?: number
+  npc?: string
+  /** a loot's mob, or 'inventory' / 'loot' for a held count, or 'faction' for a standing */
+  source?: string
+  zone?: string
+  count?: number
+  standing?: string
+}
+
+/** How a leaf item is got where the node's zone came from. */
+export type QuestNodeHow = 'Loot' | 'Buy'
+
+/** Kids left out of a node: past the depth limit (sub-quest / recipe recursion) or the fan-out cap. */
+export interface QuestNodeMore {
+  reason: 'depth' | 'fanOut'
+  /** how many kids were cut (0 when a depth cut stopped an expansion before its kids were known) */
+  hidden: number
+}
+
+export interface QuestGraphNode {
+  key: string
+  kind: QuestNodeKind
+  /** the item the node yields (hand / kill / combine / talk) or is (item); the reward a quest node gives */
+  item?: string
+  npc?: string
+  /** quest node: the sub-quest's page */
+  quest?: string
+  faction?: string
+  standing?: string
+  coin?: string
+  container?: string
+  say?: string
+  /** the step's own line, when the node came from a step */
+  text?: string
+  /** the quest step this node was built from (page + id), for the side card */
+  step?: { page: string; id: string }
+  optional?: boolean
+  state: QuestNodeState
+  why?: QuestNodeWhy
+  evidence?: QuestNodeEvidence
+  /** 0 = a root; longest path from a root */
+  depth: number
+  /** maxDepth - depth: 0 is the leftmost column (do first) */
+  col: number
+  /** summed over every parent edge (SoulFire x2 in a plan of Fiery Avenger + Torrid Corruptor) */
+  need: number
+  /** held count of the item (items and producers), from evidence */
+  have: number
+  zone?: string
+  how?: QuestNodeHow
+  from?: string
+  /** quest pages this node serves (its own and every ancestor's), in the order the quests were given */
+  qs: string[]
+  /** quest pages whose own steps carry it */
+  own: string[]
+  kids: string[]
+  /** how many of each kid this node takes, parallel to `kids` (Drom's Champagne x4) */
+  kidCounts: number[]
+  parents: string[]
+  /** kids still todo (ready kids do not count) */
+  missing: number
+  more?: QuestNodeMore
+  /** a quest node or a crafted item that can expand in place */
+  expandable: boolean
+  /** expanded now (`open[key]`) */
+  open: boolean
+  /** built from the page's item list only (no steps) */
+  sparse?: boolean
+  /** the three display lines: kind line, the name line, the place line */
+  lines: [string, string, string]
+  /** the list view's verb line ("Give Note + Testimony to Brother Hayle") */
+  verb: string
+}
+
+export interface QuestGraph {
+  /** parents first (a topological order from the roots) */
+  nodes: QuestGraphNode[]
+  byKey: Map<string, QuestGraphNode>
+  roots: string[]
+  /** each quest's own root node key, by page */
+  questRoots: Record<string, string>
+  maxDepth: number
+  /** true when any quest in view was built from its item list only */
+  sparse: boolean
+  sparseQuests: string[]
+}
+
+export interface QuestGraphOptions {
+  /** nested sub-quest / recipe expansions allowed below a quest (default 3) */
+  depthLimit?: number
+  /** most kids one node shows (default 16) */
+  fanOut?: number
+  /** the held / hand-in key for an item name; pass the renderer's `itemCountKey` (the default matches it) */
+  countKey?: (name: string) => string
+}
+
+export interface QuestGraphInput {
+  /** the quests in view: one for a quest page, the plan's quests for the plan */
+  quests: readonly QuestEntry[]
+  /** any catalog quest by page (sub-quests the graph opens) */
+  catalog: (page: string) => QuestEntry | undefined
+  details: QuestDetailIndex
+  items: QuestItemIndex
+  npcs: QuestNpcIndex
+  /** node key -> expanded (sub-quests, recipes) */
+  open?: Record<string, boolean>
+  /** quest pages in the plan: a sub-quest node for one of them merges inline */
+  inPlan?: ReadonlySet<string>
+  progress?: QuestProgressState
+  evidence?: QuestEvidence
+  options?: QuestGraphOptions
+}

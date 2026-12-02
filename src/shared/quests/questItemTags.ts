@@ -48,5 +48,5 @@ export function questItemSourceLine(info: QuestItemInfo | undefined): string {
   const row = info.sources.find((s) => s.kind === kind)
   const from = row?.from ?? (kind === 'crafted' ? info.recipe?.tradeskill : undefined)
   const more = questItemSourceCount(info, kind) - 1
-  return QUEST_ITEM_TAG_LABEL[kind] + (from ? ' · ' + from : '') + (from && more > 0 ? ' +' + more : '')
+  return QUEST_ITEM_TAG_LABEL[kind] + (from ? ' · ' + from : '') + (from && more > 0 ? ` +${more}` : '')
 }
