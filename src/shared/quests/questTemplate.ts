@@ -37,6 +37,8 @@ export interface TNode {
   from?: string
   /** what the step hands over (the hand-in evidence rule) */
   gives?: QuestItemNeed[]
+  /** a quest root: the quest's reward names */
+  rewards?: string[]
   sparse?: boolean
   kids: TEdge[]
 }
@@ -52,6 +54,14 @@ export const itemKey = (item: string): string => 'i:' + item.toLowerCase()
 export const questKey = (page: string): string => 'q:' + page
 /** Every quest's own root is keyed by its page, never by its reward (48 rewards are shared). */
 export const rootKey = (page: string): string => 'r:' + page
+
+/** Marks a node as quest `q`'s root: keyed by page, carrying the quest's reward names. */
+export function markRoot(root: TNode, q: QuestEntry): TNode {
+  root.key = rootKey(q.page)
+  const names = (q.rewards ?? []).map((r) => r.name)
+  if (names.length) root.rewards = names
+  return root
+}
 
 /** `g:<faction>:<standing>`; a gate naming no faction is kept to its quest (`g:@<page>:<standing>`). */
 export function gateKey(gate: QuestFactionGate, page: string): string {
@@ -118,7 +128,7 @@ export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, c
   }
   for (const g of gives) addEdge(root, leafNode(g.item, q.page, ctx), g.count ?? 1)
   addQuestExtras(root, q, detail, ctx)
-  return root
+  return markRoot(root, q)
 }
 
 const HOW: Partial<Record<QuestStep['kind'], QuestNodeHow>> = { buy: 'Buy', loot: 'Loot', kill: 'Loot' }

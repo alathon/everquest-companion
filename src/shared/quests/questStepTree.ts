@@ -11,6 +11,7 @@ import {
   itemKey,
   leafMetaFrom,
   leafNode,
+  markRoot,
   rootKey,
   sparseTemplate,
   stepNodeKind,
@@ -170,8 +171,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.chainLoose(root)
   addQuestExtras(root, q, detail, ctx)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
-  root.key = rootKey(q.page)
-  return root
+  return markRoot(root, q)
 }
 
 /** Steps that draw no node at all (needs only): the final hand-in to the giver stands in as the root. */

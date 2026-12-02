@@ -32,13 +32,6 @@ function place(n: QuestGraphNode, ctx: TextCtx, withLevel: boolean): string {
   return zone + (withLevel && npc?.level ? ' · L' + npc.level : '')
 }
 
-/** What a kid is called inside its parent's verb line. */
-export function kidLabel(k: QuestGraphNode): string {
-  if (k.kind === 'coin') return k.coin ?? ''
-  if (k.kind === 'quest') return k.item ?? k.quest ?? ''
-  return k.item ?? k.text ?? ''
-}
-
 const HOW_LABEL = { Buy: 'Purchased', Loot: 'Dropped' }
 
 /** "Dropped · Xicotl +2"; a get/buy step's own vendor or mob when our data has no source. */
@@ -55,11 +48,25 @@ function itemLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   return [parts[0] + recipe, (n.item ?? '') + times(n.need), parts.slice(1).join(' · ')]
 }
 
-function handLines(n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]): Lines {
-  const to = n.npc ? 'give to ' + n.npc : 'give'
-  const given = kids.filter((k) => k.kind !== 'gate').map(kidLabel).join(' + ')
-  const name = n.item ?? (given || n.text) ?? ''
-  return [n.depth === 0 ? 'Final: ' + to : 'G' + to.slice(1), name + times(n.need), place(n, ctx, false)]
+/** A quest root's name: its reward, "+N more" when the quest gives several. */
+export function rewardName(n: Pick<QuestGraphNode, 'rewards' | 'item'>): string | undefined {
+  const r = n.rewards ?? []
+  if (!r.length) return n.item
+  return r[0] + (r.length > 1 ? ` +${String(r.length - 1)} more` : '')
+}
+
+/** What the step hands over, by the step's own `gives` (its other kids are things to do first). */
+export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean): string {
+  return (n.gives ?? []).map((g) => g.item + (withCounts ? times(g.count ?? 1) : '')).join(' + ')
+}
+
+const FINAL_MAX = 26
+
+function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
+  const final = n.depth === 0 || n.rewards !== undefined
+  const head = final ? (n.npc && n.npc.length <= FINAL_MAX - 7 ? 'Final: ' + n.npc : 'Final hand-in') : n.npc ? 'Give to ' + n.npc : 'Hand in'
+  const name = (final ? rewardName(n) : undefined) ?? n.item ?? (givenLabel(n, false) || n.text) ?? ''
+  return [head, shortTitle(name) + times(n.need), place(n, ctx, false)]
 }
 
 const nameOf = (n: QuestGraphNode): string => (n.item ?? n.text ?? '') + times(n.need)
@@ -83,12 +90,10 @@ export function nodeLines(n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestG
 
 const talkVerb = (n: QuestGraphNode): string => 'Talk to ' + (n.npc ?? 'the NPC') + (n.say ? ' (say "' + n.say + '")' : '')
 
-function giveVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[]): string {
-  const given = kids
-    .map((k, i) => ({ k, count: n.kidCounts[i] ?? 1 }))
-    .filter(({ k }) => k.kind !== 'gate')
-    .map(({ k, count }) => kidLabel(k) + times(count))
-  if (given.length) return 'Give ' + given.join(' + ') + ' to ' + (n.npc ?? 'the NPC')
+function giveVerb(n: QuestGraphNode): string {
+  const given = givenLabel(n, true)
+  if (given) return 'Give ' + given + ' to ' + (n.npc ?? 'the NPC')
+  if (n.rewards !== undefined && n.npc) return 'Hand in to ' + n.npc + (n.item ? ' for ' + n.item : '')
   return talkVerb(n)
 }
 

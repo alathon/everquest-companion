@@ -151,6 +151,20 @@ export function oldStepLabel(tick: string, details: QuestDetailIndex = {}): stri
   }
 }
 
+/** A node's kids split into what its step hands over (`gives`) and what comes first (the rest). */
+export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): { bring: [QuestGraphNode, number][]; first: [QuestGraphNode, number][] } {
+  const given = new Set((n.gives ?? []).map((g) => g.item.toLowerCase()))
+  const bring: [QuestGraphNode, number][] = []
+  const first: [QuestGraphNode, number][] = []
+  n.kids.forEach((key, i) => {
+    const k = byKey.get(key)
+    if (k === undefined) return
+    const into = k.item !== undefined && given.has(k.item.toLowerCase()) ? bring : first
+    into.push([k, n.kidCounts[i] ?? 1])
+  })
+  return { bring, first }
+}
+
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
 export function questTabOrder(lay: QuestLayout): string[] {
   return [...lay.nodes].sort((a, b) => a.col - b.col || a.row - b.row).map((n) => n.key)

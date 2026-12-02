@@ -5,6 +5,7 @@ import type { QuestEntry } from '../types'
 import type {
   QuestDetailIndex,
   QuestEvidence,
+  QuestItemNeed,
   QuestItemIndex,
   QuestNpcIndex,
   QuestProgressState
@@ -57,6 +58,10 @@ export interface QuestGraphNode {
   say?: string
   /** the step's own line, when the node came from a step */
   text?: string
+  /** what the step hands over (a hand node); its other kids are things to do first, not hand-ins */
+  gives?: QuestItemNeed[]
+  /** a quest root: the quest's reward names, the first is its name line ("+N more" for the rest) */
+  rewards?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

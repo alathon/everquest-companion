@@ -6,7 +6,7 @@
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
@@ -131,13 +131,13 @@ function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data
 
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
+  const { bring, first } = questBringSplit(n, ctx.graph.byKey)
+  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} />)
   return (
-    <Section title={n.kind === 'kill' ? 'First' : 'Bring'}>
-      {n.kids.map((key, i) => {
-        const k = ctx.graph.byKey.get(key)
-        return k === undefined ? null : <Kid key={key} k={k} count={n.kidCounts[i] ?? 1} data={data} links={links} />
-      })}
-    </Section>
+    <>
+      {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
+      {first.length > 0 && <Section title={bring.length > 0 ? 'Before that' : 'First'}>{list(first)}</Section>}
+    </>
   )
 }
 
