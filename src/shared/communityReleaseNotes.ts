@@ -28,6 +28,98 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.62",
+    "date": "2026-12-01",
+    "title": "Saved Set Workbench, save a suggestion as a set, tighter Buff and Combat sets, AA fixes, Kunark switches",
+    "groups": [
+      {
+        "heading": "Spells > Spell sets",
+        "items": [
+          {
+            "text": "Three tabs: Suggested | Saved Set Workbench | Spell Lines. Spell Lines (the newest spell of every line) is its own tab now."
+          },
+          {
+            "text": "Saved Set Workbench replaces the saved sets list and the editor page: your sets on the left (find, + New, delete several), the picked set's gems in the middle, then Send to the game."
+          },
+          {
+            "text": "Suggested can save the shown set as a new set or over one of yours, and lists what to change as swaps, one per row (\"Minor Healing → Healing Light\"), the incoming spell highlighted."
+          },
+          {
+            "text": "Your picks, the compared set and the open tab stay put when you switch tabs."
+          },
+          {
+            "text": "Character files read \"loadout N\" again (the class combo guess was wrong and is gone)."
+          },
+          {
+            "text": "Buff set keeps only buffs lasting 20 minutes or more; shorter ones go to Combat or are listed as left out with the reason. Small illusions like Form of the Bear are left out."
+          },
+          {
+            "text": "Combat adds a damage shield as its last, lowest-priority gem."
+          },
+          {
+            "text": "Restoring the oldest backup no longer deletes that backup."
+          }
+        ]
+      },
+      {
+        "heading": "Alternate Advancement",
+        "items": [
+          {
+            "text": "Turn Summoned is one rank, and a maxed one no longer reads as unowned."
+          },
+          {
+            "text": "Fear Resistance tops out at 4 with Warrior or Monk in your classes, else 3."
+          },
+          {
+            "text": "Ranger's archetype list now matches a player's AA window."
+          },
+          {
+            "text": "Nine reuse timers corrected from the game's AA window."
+          }
+        ]
+      },
+      {
+        "heading": "Rulers of Kunark (switches on by itself December 8)",
+        "items": [
+          {
+            "text": "Leveling guide: the Reincarnation Token card lists the Kunark zones."
+          },
+          {
+            "text": "Bazaar tab notes the Auction House replaces the Bazaar; Auction House listings are not read yet."
+          },
+          {
+            "text": "The reincarnation penalty stops at the level you reincarnated at."
+          },
+          {
+            "text": "+11 note reads \"+11 stats not known yet; shown at +10\"."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Checked against the 12/1 game patch: the spell file's new layout reads right; nothing broke."
+          },
+          {
+            "text": "The wiki data, the tradeskill guides and the developer's route are refreshed to today."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "The spell set editor is still beta: keep a backup before Send, and Send needs EverQuest fully closed."
+          },
+          {
+            "text": "The patch's new death lines with a rank suffix on the spell have not been seen in a log yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.61",
     "date": "2026-11-30",
     "title": "Spell sets tab, a spell set editor (beta), game-accurate spell figures and buff stacking",
