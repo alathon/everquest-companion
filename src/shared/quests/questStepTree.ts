@@ -24,6 +24,16 @@ import type { QuestDetail, QuestFactionGate, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
 
+const itemsOf = (s: QuestStep): string[] =>
+  [...(s.receives ?? []), ...(s.gives ?? []).map((g) => g.item), ...(s.needs ?? []).map((g) => g.item)].map(lower)
+
+/** Two steps belong in one chain: the same NPC, or an item one names that the other names too. */
+function linked(a: QuestStep, b: QuestStep): boolean {
+  if (a.npc && b.npc && lower(a.npc) === lower(b.npc)) return true
+  const mine = new Set(itemsOf(a))
+  return itemsOf(b).some((i) => mine.has(i))
+}
+
 class StepTree {
   readonly nodes = new Map<string, TNode>()
   readonly parented = new Set<string>()
@@ -175,12 +185,17 @@ class StepTree {
     }
   }
 
+  /**
+   * A step nobody consumes: chained to the next step of its part only when the two share an NPC or an
+   * item; otherwise it is a sibling under its part's next hand-in, else the root. ("Any order" lists
+   * were drawn as strict chains: The Worldly Path's kill list 7 deep.)
+   */
   chainLoose(root: TNode): void {
     for (const s of this.steps) {
       const node = this.nodes.get(s.id)
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
-      addEdge(this.nextInPart(s, () => true) ?? root, node)
+      addEdge(this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root, node)
     }
   }
 }

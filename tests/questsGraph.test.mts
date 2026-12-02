@@ -198,10 +198,11 @@ test('no steps: a sparse hand-in to the giver, kids from handIns else requiredIt
   assert.deepEqual(none.roots, ['r:Nothing'])
 })
 
-test('steps with no item links chain in page order within their part; parts feed the final step', () => {
+test("loose steps chain only when they share an NPC or an item; otherwise siblings under the part's hand-in or the root", () => {
   const steps = [
     step({ id: 'hail', part: 'Start', kind: 'talk', text: 'Hail Gus', npc: 'Gus', say: 'ready' }),
     step({ id: 'walk', part: 'Start', kind: 'travel', text: 'Go to the docks' }),
+    step({ id: 'hail2', part: 'Start', kind: 'talk', text: 'Hail Gus again', npc: 'Gus', say: 'done' }),
     step({ id: 'kill', part: 'Fight', kind: 'kill', text: 'Kill the boss', npc: 'Boss' }),
     step({ id: 'end', part: 'End', kind: 'give', text: 'Give the coin', npc: 'Gus', coin: '5 gold', receives: ['Hat'] })
   ]
@@ -213,12 +214,22 @@ test('steps with no item links chain in page order within their part; parts feed
     npc: 'Gus',
     kids: [
       { k: 'coin', n: '' },
-      { k: 'other', n: 'Go to the docks', kids: [{ k: 'talk', n: 'Hail Gus', npc: 'Gus' }] },
+      { k: 'other', n: 'Go to the docks' },
+      { k: 'talk', n: 'Hail Gus again', npc: 'Gus', kids: [{ k: 'talk', n: 'Hail Gus', npc: 'Gus' }] },
       { k: 'kill', n: 'Kill the boss', npc: 'Boss' }
     ]
   })
   assert.equal(g.byKey.get('s:Chain:hail')?.verb, 'Talk to Gus (say "ready")')
   assert.equal(g.byKey.get('s:Chain:walk')?.step?.id, 'walk')
+})
+
+test('an any-order kill list is siblings, not a chain', () => {
+  const kills = Array.from({ length: 7 }, (_, i) => step({ id: 'k' + String(i), part: 'Kills', kind: 'kill', text: 'Kill mob ' + String(i), npc: 'Mob ' + String(i) }))
+  const steps = [...kills, step({ id: 'end', part: 'Kills', kind: 'give', text: 'Report', npc: 'Gus', receives: ['Hat'] })]
+  const q = entry('Path', { rewards: [{ name: 'Hat' }] })
+  const g = buildQuestGraph(input([q], { details: { Path: detailWith(steps) } }))
+  assert.equal(g.maxDepth, 1)
+  assert.equal(g.byKey.get('r:Path')?.kids.length, 7)
 })
 
 test('standing words rank on the con ladder', () => {
