@@ -97,3 +97,42 @@ The usual release checks (`community-release` skill), after Phases 1 and 2.
   - Not diffed: the endurance cost column (no reader takes it).
 - 2026-12-01: sections 2 (death messages with spell suffixes) and 3 (pet limit text) still wait on
   a log written after the patch. Phase 2 (the delta scrape after the owner's wiki edits) not done.
+- 2026-12-01 (evening): sections 2 and 3 checked on the owner's live log after the patch (first
+  post-patch line Dec 01 17:59:32 local; 196,320 lines to 22:44, against the 754,520 before it), run
+  through the engine's own parser (`eqlog::Parser`, a scratch example, not committed). No code
+  change.
+  - Section 2, death lines: none of the 401 post-patch death lines names a spell. All are the old
+    shapes and every one parses: 200 `You have slain X!`, 199 `X has been slain by <name>!`, 2
+    `You have been slain by <mob>!` (both melee). Killers are single names (players, pets, mobs);
+    no `'s`, no rank numeral, nothing split. A spell kill still prints the caster only:
+    `Avatar of Abhorrence has taken 197 damage from Odium IX by <player>.` then
+    `Avatar of Abhorrence has been slain by <player>!`; the owner's own DoT kill prints
+    `You have slain Cleric of Innoruuk!`. Not one `X died.` line after the patch (9 in the last
+    200,000 lines before it, most right after a warder's `Envenomed Breath` tick, a spell with no
+    rank, one a pet killed by a mob's `Searing Arrow`); no such kill happened tonight, so this says
+    nothing yet. The new shape stays
+    unseen: likely a spell death the owner has not taken or seen (his own death to a spell, or a
+    group mate's).
+  - What the parser would do with likely new shapes (synthetic lines through the same parser):
+    `X has been slain by <player>'s Plague IX!` gives killer `<player>'s Plague IX`;
+    `You have been slain by a worry wraith's Anarchy II!` gives killer `a worry wraith's Anarchy II`;
+    `X has been slain by Plague VII!` gives killer `Plague VII`. Each would still count as a kill or
+    death (`respawn::is_counted_kill` is true for a killer not starting with "you"), but would split
+    the killer in the combat world model (`ingest_death` keys on `id_key(killer)`), the death recap
+    and the progression ledger. The fix, once the real line is seen: strip a trailing
+    `'s <spell>` / bare spell name in `classify_death` (`world.rs`), test from the real line.
+  - Section 3, pet limit: no pet limit line after the patch (the owner summoned no second pet). The
+    old text, once before the patch: `You cannot have more than one pet at a time.` (Nov 28, before
+    `You summon a frenzied spirit.`). Nothing in the engine, `src/` or the tests reads it, so the new
+    text breaks nothing. Note only: the engine assumes one pet per owner in two places
+    (`ally_summon.rs` `infer_summon_owner` drops an owner's earlier summon guess;
+    `ingest.rs` retires the previous summoned pet on a new claim, "one pet at a time"). If Kunark
+    brings multiple pets, the new line (count and allowance source) is the one to read.
+  - Other shapes (parser output kinds and unclaimed line shapes, before against after): no family
+    the app relies on moved. Experience 383 lines, 383 `expGain`; loot 489 lines, 490 `loot`;
+    resist, buff fade, cast, AA gain and faction lines in their old shapes. One new line:
+    `Insufficient Endurance to activate this ability!` (53 after, 0 before; the endurance patch).
+    Nothing reads it; `spell_facts.rs` already filters any `Insufficient` line out of emote
+    pairing. A "not enough endurance" alert like the mana one (`alertGroups.ts`) would be new
+    work, not a fix. Every other new unclaimed shape is a spell emote or name from Plane of Hate.
+  - Owner's ruling (2026-12-01): the delta scrape (Phase 2) waits until release prep.
