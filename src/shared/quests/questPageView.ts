@@ -130,18 +130,33 @@ export interface QuestStepsProvenance {
   wikiLink: boolean
   /** a warning-tone note: the steps miss hand-ins the walkthrough names */
   partialNote?: string
+  /** a small note: a review override changed details (hand-ins, gates, say lines) but not the steps */
+  reviewNote?: string
 }
 
-/** Where a quest's steps came from, said honestly (plan D6): a walkthrough reading may miss steps. */
+/** The revision an override was read at (plan F4.8): `reviewRev`, else the page's own. */
+const revOf = (detail: QuestDetail): string => String(detail.reviewRev ?? detail.pageRev ?? '?')
+
+/**
+ * Where a quest's steps came from, said honestly (plan D6, D16, F4.8): a walkthrough reading may miss
+ * steps; an override says who made it (an AI reading, the owner from play, a game log) and at which
+ * page revision.
+ */
 export function questStepsProvenance(detail: QuestDetail | undefined): QuestStepsProvenance {
   const partial = detail?.stepsPartial === true ? { partialNote: 'The walkthrough names more hand-ins than these steps cover. Check the wiki page.' } : {}
   switch (detail?.stepsFrom) {
     case 'checklist':
-      return { text: "From the page's checklist", wikiLink: false, ...partial }
-    case 'walkthrough':
-      return { text: 'Read from the walkthrough. May miss steps: check the wiki page.', wikiLink: true, ...partial }
+    case 'walkthrough': {
+      const review = detail.reviewRev === undefined ? {} : { reviewNote: `Some details AI-read (revision ${String(detail.reviewRev)}).` }
+      const text = detail.stepsFrom === 'checklist' ? "From the page's checklist" : 'Read from the walkthrough. May miss steps: check the wiki page.'
+      return { text, wikiLink: detail.stepsFrom === 'walkthrough', ...partial, ...review }
+    }
     case 'ai':
-      return { text: `AI-read from page revision ${String(detail.pageRev ?? '?')}`, wikiLink: true, ...partial }
+      return { text: `AI-read from the wiki page (revision ${revOf(detail)}). Check the wiki page.`, wikiLink: true, ...partial }
+    case 'owner':
+      return { text: `Set by hand from play (revision ${revOf(detail)}).`, wikiLink: false, ...partial }
+    case 'log':
+      return { text: `Read from a game log (revision ${revOf(detail)}).`, wikiLink: false, ...partial }
     default:
       return { text: '', wikiLink: false, ...partial }
   }
