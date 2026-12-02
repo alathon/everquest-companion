@@ -62,6 +62,8 @@ export interface QuestGraphNode {
   gives?: QuestItemNeed[]
   /** a quest root: the quest's reward names, the first is its name line ("+N more" for the rest) */
   rewards?: string[]
+  /** page lines folded into this step ("Note: ...", "Go to X in Y"): shown in the panel, never as nodes */
+  notes?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

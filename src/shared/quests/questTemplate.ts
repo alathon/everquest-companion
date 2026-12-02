@@ -39,6 +39,8 @@ export interface TNode {
   gives?: QuestItemNeed[]
   /** a quest root: the quest's reward names */
   rewards?: string[]
+  /** page lines folded into this step (notes, travel lines): the panel shows them */
+  notes?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

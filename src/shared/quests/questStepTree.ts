@@ -19,6 +19,7 @@ import {
   type TemplateCtx,
   type TNode
 } from './questTemplate'
+import { foldProse } from './questProse'
 import type { QuestDetail, QuestFactionGate, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
@@ -33,7 +34,8 @@ class StepTree {
   constructor(
     readonly page: string,
     readonly steps: QuestStep[],
-    readonly ctx: TemplateCtx
+    readonly ctx: TemplateCtx,
+    readonly notes: ReadonlyMap<string, string[]> = new Map()
   ) {}
 
   makeNodes(): void {
@@ -71,6 +73,7 @@ class StepTree {
       optional: s.optional,
       container: s.container,
       gives: s.gives,
+      ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
       ...meta,
       kids: []
     }
@@ -207,9 +210,10 @@ function finalRoot(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, 
 
 /** One quest's step tree: from its steps when it has any, else the sparse hand-in to the giver. */
 export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
-  const steps = [...(detail?.steps ?? [])].sort((a, b) => a.order - b.order)
+  const folded = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
+  const steps = folded.steps
   if (!steps.length) return sparseTemplate(q, detail, ctx)
-  const tree = new StepTree(q.page, steps, ctx)
+  const tree = new StepTree(q.page, steps, ctx, folded.notes)
   tree.makeNodes()
   for (const s of steps) tree.wireKids(s)
   const rewards = new Set((q.rewards ?? []).map((r) => lower(r.name)))

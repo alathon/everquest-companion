@@ -199,6 +199,13 @@ export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'
   return parts.filter((s) => s !== '').join(', ')
 }
 
+/** A node's hover text: its three lines in full, and the page's own line when the name was cut. */
+export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'>): string {
+  const lines = n.lines.filter((s) => s !== '')
+  const full = n.text !== undefined && !lines.some((l) => l.startsWith(n.text ?? '')) ? [n.text] : []
+  return [...lines, ...full].join('\n')
+}
+
 /** A name line split from its trailing count ("Drom's Champagne", "×4"), so the count can wear the accent. */
 export function splitCount(line: string): [string, string] {
   const m = /^(.*?)( ×\d+)$/.exec(line)

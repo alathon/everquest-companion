@@ -69,7 +69,7 @@ function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   return [head, shortTitle(name) + times(n.need), place(n, ctx, false)]
 }
 
-const nameOf = (n: QuestGraphNode): string => (n.item ?? n.text ?? '') + times(n.need)
+const nameOf = (n: QuestGraphNode): string => shortTitle(n.item ?? n.text ?? '') + times(n.need)
 
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
@@ -79,7 +79,7 @@ const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: reado
   quest: (n) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + n.item : 'do it first'],
   coin: (n) => ['Coin', n.coin ?? '', ''],
   talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say ? '"' + n.say + '"' : nameOf(n), place(n, ctx, false)],
-  other: (n) => ['Step', n.text ?? '', n.zone ?? ''],
+  other: (n) => ['Step', shortTitle(n.text ?? ''), n.zone ?? ''],
   item: itemLines
 }
 
@@ -105,7 +105,7 @@ const VERBS: Record<QuestNodeKind, (n: QuestGraphNode, kids: readonly QuestGraph
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
   coin: (n) => 'Bring ' + (n.coin ?? ''),
   quest: (n) => 'Quest: ' + (n.quest ?? ''),
-  other: (n) => n.text ?? '',
+  other: (n) => shortTitle(n.text ?? '', 90),
   item: (n) => (n.how ?? 'Get') + ' ' + (n.item ?? '') + times(n.need) + (n.from ? ' from ' + n.from : '')
 }
 

@@ -222,6 +222,13 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         </Section>
       )}
       <Expand {...b} />
+      {n.notes !== undefined && n.notes.length > 0 && (
+        <Section title="Before this, the page says">
+          {n.notes.map((t, i) => (
+            <Box key={`${String(i)}:${t}`} data-testid="quest-node-note">{t}</Box>
+          ))}
+        </Section>
+      )}
       {n.step !== undefined && n.text !== undefined && <Section title="The page says">{n.text}</Section>}
       {n.say !== undefined && (
         <Section title="Say">
