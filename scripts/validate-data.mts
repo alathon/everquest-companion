@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
+import { knownClass } from './sources/questNpcPack'
 import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestNpcIndex } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
@@ -124,6 +125,13 @@ function checkQuestPack(): void {
   const stepNpcs = Object.values(details).flatMap((d) => (d.steps ?? []).flatMap((s) => (s.npc === undefined ? [] : [s.npc])))
   const lost = [...new Set(stepNpcs)].filter((n) => !(n in npcs))
   if (lost.length) fail(`questNpcs: ${String(lost.length)} step NPCs have no record: ${sample(lost)}`)
+  // A step is with one NPC: a header cell that lists several is never a step's `npc`.
+  const listed = [...new Set(stepNpcs)].filter((n) => /,\s/.test(n))
+  if (listed.length) fail(`questDetails: ${String(listed.length)} step NPCs are lists of names: ${sample(listed)}`)
+  const nobody = Object.entries(details).filter(([, d]) => (d.steps ?? []).some((s) => s.kind === 'kill' && s.npc === undefined))
+  if (nobody.length) fail(`questDetails: ${String(nobody.length)} quests have a kill step that names nobody: ${sample(nobody.map(([k]) => k))}`)
+  const classes = Object.keys(npcs).filter((k) => npcs[k].class !== undefined && knownClass(npcs[k].class) === undefined)
+  if (classes.length) fail(`questNpcs: ${String(classes.length)} NPCs have a class that is no class: ${sample(classes)}`)
   const from = (s: string): number => Object.values(details).filter((d) => d.stepsFrom === s).length
   const sourceless = Object.keys(items).filter((k) => items[k].sources.length === 0)
   const pageless = Object.keys(npcs).filter((k) => npcs[k].noPage)

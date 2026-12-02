@@ -119,6 +119,8 @@ export interface QuestDetail {
   prereqQuests?: string[]
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
+  /** the walkthrough names more hand-ins than the steps cover */
+  stepsPartial?: true
 }
 
 /** questDetails.json: keyed by `QuestEntry.page`. A quest with nothing extra has no key. */

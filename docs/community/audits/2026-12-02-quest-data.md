@@ -46,23 +46,24 @@ faction): Warmly 10, Indifferent 7, Kindly 5, Amiable 5, Ally 4, Dubious 1, Appr
 
 ## What the pack holds
 
-### questDetails.json (913 records, 1,314,474 bytes)
+### questDetails.json (913 records, 1,443,362 bytes)
 
 | Field | Quests | Notes |
 | --- | --- | --- |
 | `pageRev` | 913 | from `cache/quests/index.json` |
 | `sayLines` | 773 | 3,813 lines, 3,499 with a speaker, 3,459 with a reply (cut to 140 characters) |
 | `keywords` | 553 | 1,943 keywords |
-| `steps`, from a checklist | 165 | 2,327 steps |
-| `steps`, from the walkthrough | 258 | 350 steps: 274 hand-ins, 27 kills, 24 items to get, 13 loots, 8 combines, 4 purchases |
-| no steps | 490 | 208 with `handIns`, 282 with neither (133 of those have no required item at all) |
-| `handIns` | 550 | 435 entries carry a count; on 100 checklist pages, 242 walkthrough-step pages, 208 others |
-| `mentioned` | 23 | only recipe ingredients of a named item (see below) |
+| `steps`, from a checklist | 165 | 2,600 steps: 1,205 items to get, 725 hand-ins (302 of them stated by a list's lead-in, see "Second pass"), 196 kills, 77 talks, 47 combines, 28 loots, 26 places to go, 13 standings, 7 purchases, 276 lines no rule reads |
+| `steps`, from the walkthrough | 287 | 430 steps: 330 hand-ins, 32 kills, 32 items to get, 20 loots, 11 combines, 5 purchases |
+| no steps | 461 | 188 with `handIns`, 273 with neither |
+| `handIns` | 577 | 441 entries carry a count; on 121 checklist pages, 268 walkthrough-step pages, 188 others |
+| `mentioned` | 24 | only recipe ingredients of a named item (see below) |
 | `checklist` | 165 | the page's lines as [depth, text], long lines cut at 260 characters |
-| `factionGates` | 65 | |
+| `factionGates` | 162 | 168 gates, 27 with a faction: the header rows (65 pages) and sentences worded as a requirement (101 pages), one per faction, the strictest stated |
 | `giverLoc` | 57 | 6 from the header cell, the rest from the `/loc` line above the greeting or the giver's own sentence |
-| `prereqQuests` | 19 | 8 from checklist lines, 11 from a sentence (`After completing [[X]]`, `previous quest, [[X]]`) |
+| `prereqQuests` | 27 | 8 from checklist lines, 19 from a sentence (`After completing [[X]]`, `previous quest, [[X]]`, `This quest follows [[X]]`) |
 | `epic`, `unsolved` | 18, 14 | |
+| `stepsPartial` | 57 | walkthrough pages whose instruction lines state more hand-ins than the steps read (new field, second pass) |
 
 Checklist steps by kind: get 1,221, give 385, other (no rule reads the line) 319, kill 197, talk
 79, craft 49, travel 33, loot 22, faction 15, buy 7.
@@ -74,7 +75,7 @@ Checklist steps by kind: get 1,221, give 385, other (no rule reads the line) 319
 - Short names resolved from the lines above ("Juice", "both Tokens", "to Merko") are taken only
   when one item or NPC fits; otherwise the step keeps its text and names nothing.
 
-### questItems.json (3,774 items, 933,625 bytes)
+### questItems.json (3,777 items, 934,869 bytes)
 
 Every item a quest names: required items (2,409 distinct, 3,586 references), rewards, what steps
 hand over, need or yield, and the ingredients of those items' recipes.
@@ -106,7 +107,7 @@ hand over, need or yield, and the ingredients of those items' recipes.
   an `items.json` record (Idol of Solusek Ro (Quest Version)). 35 step items are in no quest's
   `requiredItems` or rewards.
 
-### questNpcs.json (2,122 names, 310,391 bytes)
+### questNpcs.json (2,138 names, 311,828 bytes)
 
 - 2,060 resolve to a mob page: 1,978 by title, 28 through a redirect or `otherNames`, 54 by the
   in-game name and the quest's zone, a header cell with its note taken off, or a list of names.
@@ -151,7 +152,120 @@ hand over, need or yield, and the ingredients of those items' recipes.
 | 3 | 2 of 25 | a part title with unclosed bold, `Turn them in to [[NPC]] and get ...` |
 | 4 | 1 of 25 | `Turning in [[X]] will result in a reward of [[Y]]` read as two hand-ins |
 
-Each round's faults were fixed before the next; the last round's one fault is fixed too.
+Each round's faults were fixed before the next; the last round's one fault is fixed too. Round 5 is in "Second pass" below.
+
+## Second pass (2026-12-02, after three outside checkers read 36 quests and a reviewer ran all 913 through the graph)
+
+The table rows above carry the numbers after this pass. Where a row's note lists detail the pass did
+not re-measure (the questNpcs.json bullets, the item source table) the pass-one figure stands; the
+record counts and byte sizes in the headings are current. The three files are 2,690,059 bytes
+together: over the 2.5 MB the plan budgeted, mostly the 302 hand-in steps the lead-ins state and the
+longer zone names. The size test's ceiling moved to 3.0 MB with this pass; the owner of the plan
+decides whether the budget moves or the step text shrinks.
+
+### What changed
+
+| Fault found | Rule now |
+| --- | --- |
+| A header cell that lists NPCs (`Xlixinar Arcut, Drixiv Arcut`) became a step's NPC (10 steps, 2 quests) | the cell seeds one name per NPC; a step's `npc` is never a list (`validate-data` fails on one) |
+| A count carried from an earlier part (`2x Sapphire` on the vambraces) | a count is the count of the part that stated it |
+| A list read twice (Trooper Scale Armor's ingredient list, short walkthrough and long) | a later block that only names what one part above named is not read (1 block on 1 page) |
+| A reward read as a hand-in (`Give this back to Dal for your reward, a [[Curscale Buckler]]`) | `for your reward` starts what comes back; the clause in which the NPC hands over (`I will hand you the Partisan pack`) asks for nothing; a name inside a longer required name is not matched |
+| Set pages gave each item its highest count over the pieces | summed over the parts (53 set pages) |
+| A hand-in line read as a faction step (Shadow Knight Epic) | a hand-in verb wins and the standing is the step's `gate`; a standing said in brackets makes no `faction` step |
+| A kill step that names nobody (7) | kind `loot` when it yields something, else `other` (`validate-data` fails on a kill with no NPC) |
+| `Note:` lines as steps | dropped from `steps`, kept in `checklist` |
+| `OR ...` lines as steps of the chain | `optional: true` (32 optional steps in all); not attached to the line before |
+| An archive URL in an NPC's `class` (3) | `class` is kept only when it is class names and roles |
+
+### What is read now that was not
+
+- **Set pages.** 53 pages have two parts or more that are each named after a different reward: the
+  42 Velious class pages (Thurgadin, Skyshrine, Kael) and Armor of the Priest Quests, Crafted Armor
+  Quests, Darkforge Armor Quests, Dreadscale Armor, Incandescent Armor Quests, Ivy Etched Armor
+  Quests, Lambent Armor Quests, Scaled Mystic Armor Quests, ShadowBound Armor Quests, The Etched
+  Stone, Trooper Scale Armor. Detection is by data, not by title: `setParts` in
+  `scripts/sources/questTurnIn.ts` (a part "Boots" counts for the reward "Trooper Scale Boots").
+- **Hand-ins a lead-in states.** 54 pages have a list under `Turn-ins to [[NPC]] in [[Zone]]`, `Turn
+  the following in to [[NPC]]`, `She wants the following four items:`, or over a closing `Hand in all
+  the items` within three lines of the list. 302 `give` steps on 51 quests are written from them: the
+  part's items, the NPC and zone the lead-in names (else the quest's one giver), and the piece when
+  the part is named for a reward (or the quest's one reward when the list has no parts). No step is
+  written when a line of the list named nothing (the list is not known whole) or when the lead-in
+  counts its things and the count is not what was read.
+- **A title's item.** When a title names one item and nothing under it yields it, the last kill,
+  hand-in or combine under it does (`Kill Hayle for the Soul` yields Burning Soul of the Pious). On a
+  line that goes on to a second act (`Give ... to spawn X. Kill X ...`) the yield is on the line's
+  step, which is the first act.
+- **Hand-ins in an item's note** (`[[Icon of the Reverent]] (Give [[Lianna's Flute]] to [[Lianna]] in
+  ...)`), in plain names (an item of the page, or an item page's title of two words or more, written
+  with no link), `the items` (everything the section named and has not handed over), `Zone: Hail X,
+  hand him Y`, and a line whose opening sentence is no act but which goes on to `Give ...`.
+- **Walkthrough lines sentence by sentence.** 594 of 913 pages have bold-only lines, 416 with a
+  hand-in verb in one; 396 quote the game's own `You give / You receive` lines. A bold or numbered
+  line is now read one sentence at a time; "her" is the NPC the line itself named. A hand-in with a
+  thing left unread makes no step (the step's text is written here and must not be less than the
+  page asks for). `You receive [[X]]` lines are not folded into the step before: they follow a say
+  as often as a hand-in.
+- **Gates in sentences** (see the table row). A sentence that names two standings, or says `higher
+  than`, states none.
+- **Zones** are the app's own names where `zoneEntryFor` knows the page's spelling: 763 of 788 step
+  zones. Left as written: Permafrost (8), Felwithe (7), Dalnir (4), Neriak (2), Freeport (2),
+  Qeynos (2).
+
+### What was not done
+
+- **The giver's position from sentences** (`Canloe Nusback is located at -16, 536, 3.`). The check the
+  brief asked for first: where a quest has a `giverLoc` and its giver's mob page has a position, 49
+  of 56 agree within 15 units in the same (y, x) order, none in the other order, 7 match neither.
+  The order is established; the sentence forms were not read for lack of time.
+- **A closing hand-in sentence far from its list** (`Hand the four Runes in and receive a Clay
+  Bracelet`, 27 lines under the list; `Upon turning these 4 items in to Miadera:`; `Deliver the
+  Emissary's head directly to Shazda Asad`; the Sebilis key's `Turn in to [[Xiblin Fizzlebik]]`
+  lines). Only a sentence within three lines of the list is read.
+- **Drop sources in a clause** (`Kill Broon, who drops Broon's Eye`, `randomly looted from Orc
+  Legionnaires`, `(drops Envy & Woe)`).
+- **An `alt` field** for `OR` lines; they are `optional` steps.
+- Steps that are a hand-in with only part of its things read remain on checklist pages (62 `give`
+  steps name no item, 14 no NPC): the step's text is the page's own line there.
+
+### The 36 quests the checkers read
+
+Gone: the joined giver cell, the carried count and the repeated list (Trooper Scale Armor); the
+reward as a hand-in (Curscale Shield, now Full Partisan Pack only); the set-page counts and the
+per-piece hand-ins (Armor of the Priest Quests, Druid Thurgadin, Rogue Kael, Shaman Skyshrine,
+Trooper Scale Armor); the notes' hand-ins to Lianna, Jovan, Ostorm, Genni, Vilissia; Broom Of
+Trilon's four items with Star Ruby; Necromancer Epic's `the items`, Tome of Instruction and the
+hand-in to Ssessthrass; Duster Models' two Scrap Metal; the sentence gates on all nine pages;
+`This quest follows` on The Gnome Take and Duster Models.
+
+Still there, as omissions: the closing sentences of Clay Bracelet Quest, Helm of the Tracker Quest,
+The Summoning of Terror, First Test of Kejaar and the Sebilis key; `Turgan's Note` (never linked);
+Necromancer Epic's `the Head`, `the Symbol` and Symbol of the Apprentice (no item page of that
+name, never linked); McMannus Revenge's and Paw of Opolla's drop clauses; the plain-name hand-ins of
+Lenka's Pouch, The Acolyte (`the 3 Fleshes`), Neonate Cowardice, Eye of Stormhammer. The Acolyte,
+Mining Picks and 55 others carry `stepsPartial`.
+
+### Sample check, round 5 (25 quests, seed 9173, drawn after the fixes above)
+
+3 of 25 had a wrong field: Cromil's Remains (the hand-in that earns the quest read as its own
+step), Shaman Skull Quests (`;You say, '...'` lines read as part names), Bertoxxulous Symbol Quests
+(`handIns` lists what the NPC asks for, which the page then combines in a box; the box is what is
+handed in). The first two are fixed and tested; the third stands (the fallback that reads an NPC's
+asks cannot tell a thing to combine from a thing to hand over). No sample was drawn after those two
+fixes. Omissions seen and left: Earthen Boots Quest had no hand-ins (fixed: a checklist with no
+hand-in of its own takes the page's sentence), Kelorek's Scales (a `;{{box}}` list, not a
+`{{CheckboxList}}`).
+
+### The catalog (`quests.json`, an engine input: not changed, listed)
+
+| Quest | Field | It holds | The page says |
+| --- | --- | --- | --- |
+| Duster Models | `factions` | hits from killing Scrubber IV | those are in the page's Notes, not the quest's reward |
+| The Fiery Avenger | `requiredItems` | Fiery Defender | a `See also` line; not needed |
+| Helm of the Tracker Quest | `requiredItems` | two of the four heads | four heads |
+
+These come from `scripts/sources/questPage.ts`, which reads every item link of the body.
 
 ## Acceptance quests against the mockup's hand-written graphs
 
@@ -194,3 +308,8 @@ mob page states none. The pack is gitignored, so this needs the same kind of com
 | 6 pages | Quest Giver | the giver and a position in one cell (`[[Karam Dragonforge]] (4109, 918)`) | the position on its own row; `quests.json` reads the whole cell as the giver's name |
 | 2 pages | Related NPCs | `Heirophant Oxyn`, `Heirophant Zand` | `Hierophant` |
 | the quest of `[[Groflah Steadirt]] (-211, -884)` | Quest Giver | (-211, -884) | the mob page says (-16, 529): one of the two is wrong |
+| The Fiery Avenger | faction | `Warmly Faction Needed` on the hand-in line and `Amiable with Deepwater Knights is enough` in a later note | one of the two; the pack keeps Warmly |
+| Monk Sash Quests, Necromancer Skullcap Quests, Scarab Armor Quests, Yelinak's Head Quest | faction | two standings for one faction in different places | the one that is true; the pack keeps the stricter |
+| Aviak Chicks | faction | `You must have Amiable faction to complete this quest Completed with indifferent faction` | one of the two |
+| Trooper Scale Armor | checklist | the ingredient list twice (short and long walkthrough) | once |
+| Necromancer Epic Quest | checklist | `the Head`, `Symbol of the Apprentice`, `the Journal` with no link | links to the item pages |

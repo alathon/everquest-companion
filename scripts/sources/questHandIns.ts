@@ -25,6 +25,8 @@ import { stripMarkup, titleKey } from './questPage'
 const SPEAKER_RE = /^[\s:*]*.{2,60}?\s+(?:says?|shouts?|replies|responds|exclaims)\b,?\s*['"](.*)$/i
 /** A word of asking in an NPC's sentence: the item named beside it is what the NPC wants. */
 const ASK_RE = /\b(?:bring|return|fetch|get\w*|give|hand|find|collect|retrieve|need|require|deliver|want|seek|obtain|gather)\w*\b/i
+/** The clause in which the NPC is the one handing over: `I will hand you the Partisan pack.` What it names is not asked for. */
+const TO_PLAYER_RE = /\bI\s+(?:will|shall)\s+(?:hand|give|grant|reward)\s+you\b[^,;.]*?(?=,|;|\.|\b(?:if|when|once)\b|$)/gi
 const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
 const HAND_OVER_RE = /\b(?:hand(?:ing)?|giv(?:e|ing)|turn(?:ing)?[- ]in|bring(?:ing)?|return(?:ing)?|deliver(?:ing)?)\b/i
 
@@ -42,7 +44,7 @@ function askingSentences(wikitext: string): string[] {
   for (const line of wikitext.replace(/\r\n/g, '\n').split('\n')) {
     const said = SPEAKER_RE.exec(stripMarkup(line))
     const bold = BOLD_LINE_RE.exec(line)
-    if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).filter((s) => ASK_RE.test(s)))
+    if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).map((s) => s.replace(TO_PLAYER_RE, ' ')).filter((s) => ASK_RE.test(s)))
     else if (bold) out.push(...stripMarkup(bold[1]).split(/(?<=[.!?])\s+/).filter((s) => HAND_OVER_RE.test(s)))
   }
   return out
@@ -54,7 +56,9 @@ export function speechHandIns(wikitext: string, required: readonly string[]): Qu
   const out: QuestItemNeed[] = []
   for (const item of required) {
     const pattern = spokenName(item)
-    const hit = sentences.map((s) => pattern.exec(s)).find((m) => m !== null)
+    // "the full partisan pack" names [[Full Partisan Pack]], not the [[Partisan Pack]] inside its name.
+    const longer = required.filter((r) => r !== item && r.toLowerCase().includes(item.toLowerCase())).map(spokenName)
+    const hit = sentences.map((s) => pattern.exec(longer.reduce((text, long) => text.replace(new RegExp(long.source, 'gi'), ' '), s))).find((m) => m !== null)
     if (!hit) continue
     const count = hit[1] === undefined ? undefined : numberOf(hit[1])
     out.push(count !== undefined && count > 1 ? { item, count } : { item })
@@ -93,6 +97,8 @@ export interface HandInSources {
   steps: readonly QuestStep[]
   /** the steps are the page's own checklist */
   fromChecklist: boolean
+  /** on a set page: the steps' hand-ins summed over its parts (questTurnIn.ts) */
+  summed?: QuestItemNeed[]
   /** items of checklist blocks whose lead-in says they are handed in */
   turnIns: readonly QuestItemNeed[]
   /** hand-ins the page's own sentences state (questWalkthrough.ts `proseHandIns`) */
@@ -106,7 +112,10 @@ export interface HandInSources {
 /** What the page says is handed over. */
 function handInsOf(src: HandInSources): QuestItemNeed[] {
   const fromSteps = src.steps.flatMap((s) => s.gives ?? [])
-  if (src.fromChecklist) return merged(fromSteps, src.turnIns)
+  if (src.summed !== undefined) return merged(src.summed, src.turnIns)
+  // A checklist that only lists what to obtain: the hand-in is in the page's own sentences (`Hand Joyce the [[Stone Marker]], ...`).
+  const listed = src.fromChecklist ? merged(fromSteps, src.turnIns) : []
+  if (src.fromChecklist) return listed.length > 0 ? listed : merged(src.prose())
   const stated = merged(fromSteps, src.prose())
   return stated.length > 0 ? stated : merged(src.speech())
 }

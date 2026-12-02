@@ -21,6 +21,8 @@ interface KnownItem {
   head: string
   part: string | undefined
   count?: number
+  /** the part whose line stated `count` */
+  countPart: string | undefined
   given: boolean
 }
 
@@ -89,20 +91,52 @@ function readPhrase(text: string): Phrase {
   return { words: words.map(singular), count, plural: all || count !== undefined || singular(last) !== last }
 }
 
+/** The section a part key is in: questSteps.ts writes `block|heading` and, under a top line, `block|heading|line`. */
+const sectionOf = (part: string | undefined): string => (part ?? '').split('|').slice(0, 2).join('|')
+
 export class StepMemory {
   private readonly items: KnownItem[] = []
   private readonly npcs: string[] = []
+  private readonly named: { name: string; words: Set<string> }[] = []
 
-  /** An item a line links: known from here on. The first mention keeps its part and count. */
+  /** An item the page names somewhere (the quest's required items and rewards): a line may write it in full with no link. */
+  noteNamed(name: string): void {
+    const bare = name.replace(SUFFIX_RE, '') || name
+    if (!this.named.some((n) => n.name.toLowerCase() === name.toLowerCase())) this.named.push({ name, words: new Set(contentWords(bare)) })
+  }
+
+  /** The page's item a stretch of plain words spells out: every word of its name and no other. */
+  namedItem(text: string): string | undefined {
+    const words = readPhrase(text).words
+    if (words.length === 0 || words.every((w) => GENERIC.has(w))) return undefined
+    const hits = this.named.filter((n) => sameWords(n.words, words))
+    return hits.length === 1 ? hits[0].name : undefined
+  }
+
+  /** "the items", "all three items": everything the section named and has not handed over, when that is several. */
+  private restOf(part: string | undefined, count: number | undefined): QuestItemNeed[] {
+    // Only inside a checklist's section: a walkthrough has none, and "the items" there is anything above.
+    const open = part?.includes('|') ? this.items.filter((i) => !i.given && sectionOf(i.part) === sectionOf(part)) : []
+    if (open.length < 2 || (count !== undefined && count !== open.length)) return []
+    return open.map((i) => need(i))
+  }
+
+  /**
+   * An item a line links: known from here on. The first mention keeps its part. Its count is the
+   * one stated where it was last introduced: "Acquire a [[Sapphire]]" for the vambraces ends the
+   * "2x [[Sapphire]]" the bracers asked for.
+   */
   noteItem(name: string, part: string | undefined, count?: number): void {
     const key = name.toLowerCase()
     const known = this.items.find((i) => i.name.toLowerCase() === key)
     if (known) {
       known.given = false
+      if (part !== known.countPart) known.count = count
+      known.countPart = part
       return
     }
     const bare = name.replace(SUFFIX_RE, '') || name
-    this.items.push({ name, words: new Set(contentWords(bare)), head: headWord(bare), part, count, given: false })
+    this.items.push({ name, words: new Set(contentWords(bare)), head: headWord(bare), part, count, countPart: part, given: false })
   }
 
   noteNpc(name: string): void {
@@ -118,6 +152,7 @@ export class StepMemory {
   /** The items a short form names, or [] when it names none clearly. */
   resolveItems(text: string, part: string | undefined): QuestItemNeed[] {
     const phrase = readPhrase(text)
+    if (phrase.words.length > 0 && phrase.words.every((w) => w === 'item')) return this.restOf(part, phrase.count)
     if (phrase.words.length === 0 || phrase.words.every((w) => GENERIC.has(w))) return []
     const exact = this.items.find((i) => sameWords(i.words, phrase.words))
     if (exact) return [need(exact, phrase.count)]
@@ -129,8 +164,15 @@ export class StepMemory {
     // "the two livers" after "Collect two [[Barracuda Liver]]" is two of one item. "The 6 scrolls"
     // beside a lone [[Scroll in a Bottle]] is six different things: a stated number the item's own
     // line did not state names no item here.
-    if (!one || (phrase.count !== undefined && phrase.count > 1 && phrase.count !== one.count)) return []
+    if (!one) return this.spelled(text, phrase.count)
+    if (phrase.count !== undefined && phrase.count > 1 && phrase.count !== one.count) return []
     return [need(one)]
+  }
+
+  private spelled(text: string, count: number | undefined): QuestItemNeed[] {
+    const item = this.namedItem(text)
+    if (item === undefined) return []
+    return count !== undefined && count > 1 ? [{ item, count }] : [{ item }]
   }
 
   /** Several items the plural names: one noun is their head word, several words are all in the name. */

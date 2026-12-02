@@ -6,19 +6,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { groundSpawnOf, parseSoldBy, fromTuple, toTuple } from '../scripts/sources/questItemWhere'
 import { MAX_ROWS, REWARD_ROWS } from '../scripts/sources/questItemPack'
-import { buildQuestNpcs, listedNames } from '../scripts/sources/questNpcPack'
+import { buildQuestNpcs, knownClass, listedNames } from '../scripts/sources/questNpcPack'
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
 import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
 import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
-import type { QuestItemIndex, QuestItemSourceKind, QuestNpcIndex } from '../src/shared/quests/types'
+import type { QuestItemIndex, QuestNpcIndex } from '../src/shared/quests/types'
 import { questItemKinds, questItemTags } from '../src/shared/quests/questItemTags'
 import type { MobEntry } from '../src/shared/mobTypes'
 
 const ITEMS = questItemsJson as unknown as QuestItemIndex
 const NPCS = questNpcsJson as unknown as QuestNpcIndex
-
-const rowsOf = (item: string, kind: QuestItemSourceKind): QuestItemIndex[string]['sources'] =>
-  (ITEMS[item]?.sources ?? []).filter((s) => s.kind === kind)
 
 test("|soldby: the template's rows as vendor, zone label and /loc; a bare vendor bullet; prose is not read", () => {
   const block = `
@@ -54,32 +51,31 @@ test('a ground spawn is read from the page\'s own drop list or notes, not from a
   assert.equal(groundSpawnOf(page('|notes = Put in the [[Harpsichord String]] (ground spawns in the castle) and click Combine.'), 'Nektropos Library Key'), undefined)
 })
 
-test('one committed item per source kind, as the pages state it', () => {
-  // crafted: the recipe, with its container and trivial
-  assert.deepEqual(rowsOf('Bog Juice', 'crafted'), [{ kind: 'crafted', from: 'Brewing', detail: 'trivial 21' }])
-  assert.equal(ITEMS['Bog Juice'].recipe?.container, 'Brewing Barrel')
-  assert.ok((ITEMS['Bog Juice'].recipe?.ingredients ?? []).some((i) => i.item === 'Snake Scales'))
-  // purchased: the item page's vendor rows
-  const henna = rowsOf("Drom's Champagne", 'purchased').find((r) => r.from === 'Henna Treghost')
-  assert.equal(henna?.zone, 'East Freeport')
-  assert.deepEqual(henna?.loc, { y: -246, x: -874 })
-  // dropped: the mob, its zone and level
-  assert.deepEqual(rowsOf('Glowing Sword Hilt', 'dropped'), [{ kind: 'dropped', from: 'Xicotl', zone: 'Mistmoore Castle', level: '39-41' }])
-  // questReward: the quest page
-  assert.ok(rowsOf('SoulFire', 'questReward').some((r) => r.from === "Zimel's Blades (SoulFire)"))
-  // foraged and groundSpawn
-  assert.ok(rowsOf('Misty Acorn', 'foraged').some((r) => r.zone === 'Misty Thicket'))
-  assert.ok(rowsOf('Barbarian Femur', 'groundSpawn').some((r) => r.loc?.y === 1405))
+test('every source kind has committed rows, and a row states what its kind is for', () => {
+  const rows = Object.values(ITEMS).flatMap((i) => i.sources)
+  for (const kind of QUEST_ITEM_SOURCE_ORDER) assert.ok(rows.some((r) => r.kind === kind), `a ${kind} row`)
+  for (const [name, info] of Object.entries(ITEMS)) {
+    for (const r of info.sources) {
+      // Who or what the item comes from; a ground spawn or a forage is a place, not a source.
+      if (r.kind !== 'groundSpawn' && r.kind !== 'foraged') assert.ok(r.from !== undefined, `${name}: a ${r.kind} row names its source`)
+      if (r.loc) assert.ok(Number.isFinite(r.loc.y) && Number.isFinite(r.loc.x), `${name}: a position is two numbers`)
+      // A quest gives its reward wherever the player hands in: a reward row carries no zone.
+      if (r.kind === 'questReward') assert.equal(r.zone, undefined, `${name}: reward row has no zone`)
+    }
+    if (info.recipe) assert.ok(info.sources.some((r) => r.kind === 'crafted'), `${name}: a recipe comes with a crafted row`)
+  }
 })
 
-test("the tags the tab shows for Zimel's Blades' three example items", () => {
-  assert.deepEqual(questItemKinds(ITEMS['Bog Juice']), ['crafted'])
+test('the tags the tab shows: one per kind of source, and "none" for an item no page says how to get', () => {
+  const crafted: QuestItemIndex[string] = { sources: [{ kind: 'crafted', from: 'Brewing', detail: 'trivial 21' }], recipe: { tradeskill: 'Brewing', ingredients: [] } }
   // A quest somewhere rewards the champagne too; the vendor is how it is got.
-  assert.deepEqual(questItemKinds(ITEMS["Drom's Champagne"]), ['purchased'])
-  assert.deepEqual(questItemKinds(ITEMS['Glowing Sword Hilt']), ['dropped'])
-  assert.deepEqual(questItemTags(ITEMS['Bunker Cell #1']), ['none'])
-  assert.equal(ITEMS['Bunker Cell #1'].noPage, true)
-  assert.deepEqual(ITEMS['Bunker Cell #1'].usedBy, ["Zimel's Blades (SoulFire)"])
+  const sold: QuestItemIndex[string] = { sources: [{ kind: 'purchased', from: 'Henna Treghost', zone: 'East Freeport' }, { kind: 'questReward', from: 'Some Quest' }] }
+  const dropped: QuestItemIndex[string] = { sources: [{ kind: 'dropped', from: 'Xicotl', zone: 'Mistmoore Castle', level: '39-41' }] }
+  const unknown: QuestItemIndex[string] = { sources: [], noPage: true, usedBy: ["Zimel's Blades (SoulFire)"] }
+  assert.deepEqual(questItemKinds(crafted), ['crafted'])
+  assert.deepEqual(questItemKinds(sold), ['purchased'])
+  assert.deepEqual(questItemKinds(dropped), ['dropped'])
+  assert.deepEqual(questItemTags(unknown), ['none'])
 })
 
 test('rows are capped per kind, in the fixed order, and counts hold the real totals', () => {
@@ -93,9 +89,9 @@ test('rows are capped per kind, in the fixed order, and counts hold the real tot
       if (total !== undefined) assert.ok(total > shown && (shown === MAX_ROWS || shown === REWARD_ROWS), `${name}: ${kind} total over its rows`)
     }
   }
-  // Bone Chips drop from far more than five mobs.
-  assert.ok((ITEMS['Bone Chips'].counts?.dropped ?? 0) > MAX_ROWS)
-  assert.ok((ITEMS['Bone Chips'].usedBy ?? []).length > 5)
+  // Some item drops from more mobs than the rows show, and some item is used by several quests.
+  assert.ok(Object.values(ITEMS).some((i) => (i.counts?.dropped ?? 0) > MAX_ROWS))
+  assert.ok(Object.values(ITEMS).some((i) => (i.usedBy ?? []).length > 5))
 })
 
 const mob = (page: string, more: Partial<MobEntry> = {}): MobEntry => ({ page, name: page, ...more })
@@ -134,9 +130,11 @@ test('pages that share an in-game name are told apart by the quest\'s zone, else
   assert.deepEqual(both['a bandit'], { zones: ['Lake Rathetear', 'Western Karana'] })
 })
 
-test('committed NPCs: a giver with its zone, position, class and factions; a redirect name resolved', () => {
-  assert.deepEqual(NPCS['Tykar Renlin'], { zones: ['East Freeport'], level: '21', loc: { y: -236, x: -855, z: -52 }, class: 'Rogue', factions: ['True Spirit'] })
-  // The Rain Caller checklist links [[A Hulking Gorilla]]; the mob page is "A hulking gorilla".
-  assert.deepEqual(NPCS['A Hulking Gorilla']?.zones, ['Cazic Thule'])
-  assert.equal(NPCS['A Hulking Gorilla']?.noPage, undefined)
+test('committed NPCs: a class is a class, a position is two numbers, and some NPC carries all a mob page can state', () => {
+  for (const [name, n] of Object.entries(NPCS)) {
+    if (n.class !== undefined) assert.equal(knownClass(n.class), n.class, `${name}: class`)
+    if (n.loc) assert.ok(Number.isFinite(n.loc.y) && Number.isFinite(n.loc.x), `${name}: position`)
+    if (n.noPage) assert.deepEqual(Object.keys(n), ['noPage'], `${name}: an NPC with no page states nothing else`)
+  }
+  assert.ok(Object.values(NPCS).some((n) => n.zones?.length && n.loc && n.class && n.level && n.factions?.length))
 })

@@ -25,6 +25,8 @@ export interface ChecklistLine {
   above?: true
   /** the block's lead-in says its lines are things to hand in (`Turn-ins to [[Ulkar Jollkarek]]`) */
   turnIn?: true
+  /** that lead-in's own wikitext: who takes the things, and where */
+  intro?: string
   /** the block the line is in, 0-based */
   block: number
 }
@@ -70,11 +72,14 @@ interface Scan {
   fromAbove: boolean
   /** the nearest heading above a block, taken as its first part when it names one */
   above?: string
-  /** the last line of text before the one being read */
+  /** the last line of text before the one being read, as wikitext */
   before: string
   /** the block's lines are things to hand in (its lead-in said so) */
   turnIn: boolean
+  intro?: string
   ul: number
+  /** lines of text read since the last block closed: its closing sentence stands right under it */
+  since: number
   out: ChecklistLine[]
 }
 
@@ -89,6 +94,27 @@ const MAX_INTRO = 100
 
 const isTurnInIntro = (text: string): boolean => text.length <= MAX_INTRO && TURN_IN_INTRO_RE.test(text)
 
+/**
+ * The sentence that closes a list of things to obtain by saying they are all handed in: `Hand in all
+ * four items`, `Hand the four Runes in and receive a [[Clay Bracelet]]`, `Upon turning these 4 items
+ * in to Miadera:`. It does for the block above it what a lead-in does for the block below.
+ */
+const CLOSING_RE = /\b(?:hand|turn|bring|give)(?:ing)?\b[^.\n]{0,20}\b(?:all|the|these|those)\s+(?:(?:\d+|two|three|four|five|six|seven|eight)\s+)?(?:items|runes|pieces|parts|components|things)\b/i
+const SPEECH_RE = /\b(?:says?|shouts?|tells you)\b,?\s*['"]/i
+/** How far under a block its closing sentence may stand, in lines of text. */
+const CLOSING_WITHIN = 3
+
+function onClosing(s: Scan, line: string): void {
+  const text = shown(line)
+  if (s.since > CLOSING_WITHIN || text.length > MAX_INTRO + 40 || SPEECH_RE.test(text) || !CLOSING_RE.test(text)) return
+  const block = s.out.filter((l) => l.block === s.block)
+  if (block.some((l) => l.turnIn)) return
+  for (const l of block) {
+    l.turnIn = true
+    l.intro = line.trim()
+  }
+}
+
 function openBlock(s: Scan, intro: string): void {
   if (!s.open) {
     s.block += 1
@@ -96,9 +122,15 @@ function openBlock(s: Scan, intro: string): void {
     s.heading = s.above !== undefined && !GENERIC_HEADING_RE.test(s.above) ? s.above : undefined
     s.fromAbove = true
     s.turnIn = false
+    s.intro = undefined
   }
   s.open = true
-  if (isTurnInIntro(intro)) s.turnIn = true
+  if (isTurnInIntro(shown(intro))) leadIn(s, intro)
+}
+
+function leadIn(s: Scan, intro: string): void {
+  s.turnIn = true
+  s.intro = intro.trim()
 }
 
 function onHeading(s: Scan, h: RegExpExecArray): void {
@@ -117,6 +149,7 @@ function onListLine(s: Scan, depth: number, raw: string): void {
   if (s.heading !== undefined) line.heading = s.heading
   if (s.heading !== undefined && s.fromAbove) line.above = true
   if (s.turnIn) line.turnIn = true
+  if (s.turnIn && s.intro !== undefined) line.intro = s.intro
   s.out.push(line)
 }
 
@@ -126,7 +159,7 @@ function onBlockLine(s: Scan, line: string): void {
   const list = LIST_RE.exec(line)
   if (li && s.ul > 0) onListLine(s, Math.max(1, s.ul), li[1])
   else if (list) onListLine(s, list[1].length, list[2])
-  else if (isTurnInIntro(shown(line))) s.turnIn = true
+  else if (isTurnInIntro(shown(line))) leadIn(s, line)
   else {
     const title = partTitle(line)
     if (title === undefined) return
@@ -137,7 +170,7 @@ function onBlockLine(s: Scan, line: string): void {
 
 /** Every checklist line of the page, in page order. */
 export function checklistLines(wikitext: string): ChecklistLine[] {
-  const s: Scan = { open: false, block: -1, fromAbove: false, before: '', turnIn: false, ul: 0, out: [] }
+  const s: Scan = { open: false, block: -1, fromAbove: false, before: '', turnIn: false, ul: 0, since: 99, out: [] }
   for (const line of wikitext.replace(/\r\n/g, '\n').split('\n')) {
     const h = HEADING_RE.exec(line)
     if (h) onHeading(s, h)
@@ -145,12 +178,24 @@ export function checklistLines(wikitext: string): ChecklistLine[] {
     const ends = END_RE.exec(line)
     const text = (ends ? line.slice(0, ends.index) : line).replace(OPEN_RE, '')
     // The lead-in stands on the opener's own line, or on the line of text above it.
-    if (OPEN_RE.test(line)) openBlock(s, h ? '' : shown(text) || s.before)
+    if (OPEN_RE.test(line)) openBlock(s, h ? '' : shown(text) !== '' ? text : s.before)
     if (!h && s.open && text.trim() !== '') onBlockLine(s, text)
-    if (ends) s.open = false
-    if (shown(line) !== '') s.before = shown(line)
+    afterLine(s, line, ends !== null)
   }
   return relativeDepths(s.out)
+}
+
+/** What a line leaves behind for the next: a block closed, the text a lead-in may be, the sentence that may close a list. */
+function afterLine(s: Scan, line: string, ends: boolean): void {
+  const text = shown(line) !== ''
+  if (ends) {
+    s.open = false
+    s.since = 0
+  } else if (!s.open && text) {
+    s.since += 1
+    onClosing(s, line)
+  }
+  if (text) s.before = line
 }
 
 /**

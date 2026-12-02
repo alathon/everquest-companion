@@ -93,7 +93,7 @@ export function headerPrereqs(wikitext: string): string[] {
  * to the [[Cold Iron]] ...`. The link may be an NPC (`At the end of the previous quest, [[Betti
  * Frostweaver]] told you ...`): the caller keeps only the ones that are quest pages.
  */
-const FOLLOWS_RE = /\b(?:after (?:completing|finishing)|previous quest,?|continuation of|follow-?up to|must (?:first )?complete)\s+(?:the\s+)?(?:quest\s+)?\[\[\s*([^\]|#]+?)\s*(?:\|[^\]]*)?\]\]/gi
+const FOLLOWS_RE = /\b(?:after (?:completing|finishing)|previous quest,?|continuation of|follow-?up to|this quest\b[^.[\]]{0,40}?\bfollows|must (?:first )?complete)\s+(?:the\s+)?(?:quest\s+)?\[\[\s*([^\]|#]+?)\s*(?:\|[^\]]*)?\]\]/gi
 
 export function prosePrereqs(wikitext: string): string[] {
   return [...wikitext.matchAll(FOLLOWS_RE)].map((m) => m[1].replace(/_/g, ' ').trim())

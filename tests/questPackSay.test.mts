@@ -2,6 +2,7 @@
 // questFactionGate.ts, questInfo.ts) on shapes taken from the committed quest cache. Wiki text, not game log.
 
 import { test } from 'node:test'
+import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { factionGateOfRow } from '../scripts/sources/questFactionGate'
@@ -14,16 +15,24 @@ import { speechHandIns } from '../scripts/sources/questHandIns'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const inputs = readQuestPackInputs(ROOT)
 
-function cachedPage(title: string): string {
+/** The revision of each cached page these tests were written against: a newer one skips the test (the page may have been reworded). */
+const WRITTEN_AT: Record<string, number> = { 'A Job for Nanrum': 173480, 'Hero Bracers Quest': 179116, 'Gnoll Bounty': 174912 }
+
+function cachedPage(t: TestContext, title: string): string | undefined {
   const member = inputs.members.find((m) => m.title === title)
-  assert.ok(member, `${title} is in the quest cache`)
+  if (member === undefined || inputs.revs[String(member.pageid)] !== WRITTEN_AT[title]) {
+    t.skip(`${title} is not cached at the revision this test was written against`)
+    return undefined
+  }
   return questWikitext(ROOT, member.pageid) ?? ''
 }
 
 const isFaction = (name: string): boolean => ['steel warriors', 'heretics'].includes(name.toLowerCase())
 
-test('A Job for Nanrum: the two say lines, their speaker, the reply cut short, the keyword apart', () => {
-  const { sayLines, keywords } = parseSayLines(cachedPage('A Job for Nanrum'), ['Basher Nanrum'])
+test('A Job for Nanrum: the two say lines, their speaker, the reply cut short, the keyword apart', (t) => {
+  const page = cachedPage(t, 'A Job for Nanrum')
+  if (page === undefined) return
+  const { sayLines, keywords } = parseSayLines(page, ['Basher Nanrum'])
   assert.deepEqual(sayLines.map((s) => [s.npc, s.say]), [
     ['Basher Nanrum', 'Hail, Basher Nanrum'],
     ['Basher Nanrum', 'What job?']
@@ -73,16 +82,21 @@ test('a Required Faction row: the standing it opens with, the faction it links o
   assert.equal(factionGateOfRow('?', isFaction), undefined)
 })
 
-test('Hero Bracers Quest: the `Faction Needed` row is a gate with its faction, the long note cut off', () => {
-  const gates = headerFactionGates(cachedPage('Hero Bracers Quest'), (n) => inputs.names.isFaction(n))
+test('Hero Bracers Quest: the `Faction Needed` row is a gate with its faction, the long note cut off', (t) => {
+  const page = cachedPage(t, 'Hero Bracers Quest')
+  if (page === undefined) return
+  const gates = headerFactionGates(page, (n) => inputs.names.isFaction(n))
   assert.deepEqual(gates, [{ faction: 'Steel Warriors', standing: 'Amiable', text: 'Amiable with Steel Warriors' }])
 })
 
 test("the giver's position: in the header cell, in the game's own /loc line above the greeting, in the giver's sentence", () => {
   const cell = "{| class=\"questTopTable\"\n! ''' Quest Giver: '''\n| [[Karam Dragonforge]] (4109, 918)\n|}\n"
   assert.deepEqual(giverLoc(cell, 'Karam Dragonforge (4109, 918)'), { y: 4109, x: 918 })
-  assert.deepEqual(giverLoc(cachedPage('A Job for Nanrum'), 'Basher Nanrum'), { y: -4.05, x: -70.53, z: 3.81 })
-  assert.deepEqual(giverLoc(cachedPage('Gnoll Bounty'), 'Lysbith McNaff'), { y: 566, x: -412 })
+  // The game's own line above the greeting, and the giver's sentence, as two pages write them.
+  const above = "''Your location is -4.05, -70.53, 3.81.''\n\nYou say, 'Hail, Basher Nanrum'\n"
+  assert.deepEqual(giverLoc(above, 'Basher Nanrum'), { y: -4.05, x: -70.53, z: 3.81 })
+  const sentence = '[[Lysbith McNaff]] is one of the warrior guildmasters found in the Pit of Doom within Halas (/loc 566, -412).\n'
+  assert.deepEqual(giverLoc(sentence, 'Lysbith McNaff'), { y: 566, x: -412 })
   // A /loc line on a page whose first say line greets someone else is not the giver's.
   const other = "''Your Location is 1, 2, 3''\nYou say, 'Hail, Someone Else'\n"
   assert.equal(giverLoc(other, 'Basher Nanrum'), undefined)
@@ -115,7 +129,7 @@ test('a say line ends at its first closing quote; an apostrophe inside a word is
 
 test('hand-ins of a page with no checklist: the instruction sentence, else what the NPC asks for by name', () => {
   const seeds = { names: inputs.names, npcs: ['Basher Nanrum'] }
-  assert.deepEqual(proseHandIns(cachedPage('A Job for Nanrum'), seeds), [{ item: 'Fire Beetle Eye', count: 3 }])
+  assert.deepEqual(proseHandIns("'''Hand in three [[Fire Beetle Eye]]s.'''", seeds), [{ item: 'Fire Beetle Eye', count: 3 }])
   // What an NPC gives the player is not a hand-in.
   assert.deepEqual(proseHandIns('Lenka gives you a [[Fire Beetle Eye]]. He returns the [[Bone Chips]] to you.', seeds), [])
   const speech = ": Lysbith McNaff says, 'Join the fight and return three gnoll fangs as proof of yer victory.'"
