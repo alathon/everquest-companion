@@ -22,3 +22,10 @@ test('the side panel takes focus on open and gives it back on close', () => {
   assert.match(panel, /ref=\{paper\}/)
   assert.match(panel, /before\.focus\(\)/)
 })
+
+test('the plan page titles its section "The plan" and carries the one-line footer', () => {
+  const page = read('src/renderer/src/features/quests/QuestPlanPage.tsx')
+  assert.match(page, /PLAN_TITLE = 'The plan'/)
+  assert.match(page, /title=\{PLAN_TITLE\}/)
+  assert.match(page, /data-testid="quest-plan-foot"/)
+})

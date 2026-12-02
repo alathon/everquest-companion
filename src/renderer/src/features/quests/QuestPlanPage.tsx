@@ -35,6 +35,10 @@ export interface QuestPlanPageProps {
 
 const NO_PLAN: readonly string[] = []
 
+/** The mockup's plan section title and its one-line footer. */
+const PLAN_TITLE = 'The plan'
+const PLAN_FOOT = "A step serving several quests is drawn once, its count summed. Conflicts compare each quest's faction losses with the other quests' faction gates."
+
 function Header({ count, onAdd }: { count: number; onAdd: () => void }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -101,7 +105,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
           <QuestPlanStatCards stats={summary.stats} />
           <QuestPlanConflicts conflicts={summary.conflicts} />
           <QuestWhatToDo
-            title="What to do"
+            title={PLAN_TITLE}
             graph={rg.graph}
             data={data}
             plan={plan}
@@ -115,6 +119,9 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             onClearOld={(key) => setTick([key], null)}
           />
           <QuestStillToGet rows={summary.stillToGet} plan={plan} data={data} colors={colors} onOpenItem={p.links.onOpenItem} />
+          <Typography variant="caption" component="div" data-testid="quest-plan-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+            {PLAN_FOOT}
+          </Typography>
         </>
       )}
     </Box>
