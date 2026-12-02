@@ -41,10 +41,17 @@ export interface AaCombo {
   own: boolean
 }
 
-/** Top ranks a class decides (the rows' own text, Daybreak's notes): [classes, top] pairs, then the rest's top. */
+/**
+ * Top ranks a class decides (the rows' own text, Daybreak's notes, the game's window): [classes, top]
+ * pairs, then the rest's top. Fear Resistance (2026-12-01): 4/4 on the owner's WAR/MNK combos (rank 4
+ * bought as WAR/MNK/ENC; every `/alt list` on WAR + MNK + each other class prints rank 4), 3/3 on
+ * Malkil's RNG/WIZ/MAG (relayed by the owner). Every measured 4 had both WAR and MNK, so which of the
+ * two gives rank 4 is not separated, and the other classes are unmeasured (MEASURED.md).
+ */
 const CLASS_TOPS: Readonly<Record<string, { by: readonly [readonly ClassAbbr[], number][]; rest: number }>> = {
   'Steadfast Will': { by: [[['WAR', 'PAL', 'SHD'], 8], [['RNG', 'MNK'], 7]], rest: 6 },
-  Rampage: { by: [[['WAR', 'BER'], 2]], rest: 1 }
+  Rampage: { by: [[['WAR', 'BER'], 2]], rest: 1 },
+  'Fear Resistance': { by: [[['WAR', 'MNK'], 4]], rest: 3 }
 }
 
 /** Whether these classes can use the row. */

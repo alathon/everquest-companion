@@ -7,6 +7,9 @@
 // below. A class measured only beside WAR and MNK may still have some of those nine as well, unless
 // Daybreak's notes say so (Rampage rank 2: WAR and BER, 2026-10-22; Point Blank Fire: RNG, ROG, MNK,
 // BER, 2026-09-22). Physical Enhancement showed in every combo measured, so it counts for everyone.
+// Malkil's AA window on RNG/WIZ/MAG (relayed by the owner, 2026-12-01; plans/2026-11-25-aa-window/
+// malkil-rng-wiz-mag-2026-12-01-archetype-*.png) splits the Ranger: Finishing Blow, Ambidexterity and
+// Double Riposte (WIZ and MAG were measured without them), none of the other five.
 
 import type { ClassAbbr } from './classCombo'
 
@@ -21,8 +24,8 @@ export const WAR_OR_MNK_UNSPLIT: readonly string[] = [
 /** In every combo measured (20 runs). */
 export const IN_EVERY_RUN: readonly string[] = ['Physical Enhancement']
 
-/** Classes measured without WAR and MNK beside them, so their lists hold none of the nine for sure. */
-const MEASURED_ALONE: ReadonlySet<ClassAbbr> = new Set<ClassAbbr>(['WIZ', 'MAG', 'ENC'])
+/** Classes measured without WAR and MNK beside them, so their lists are whole (none of the nine beyond their own). */
+const MEASURED_ALONE: ReadonlySet<ClassAbbr> = new Set<ClassAbbr>(['WIZ', 'MAG', 'ENC', 'RNG'])
 
 const CASTER = ['Mastery of the Past', 'Spell Casting Deftness', 'Quick Damage', 'Spell Casting Reinforcement', 'Mental Clarity', 'Destructive Fury', 'Fury of Magic', 'Persistent Casting', 'Mnemonic Retention']
 
@@ -36,7 +39,7 @@ export const ARCHETYPE_BY_CLASS: Readonly<Record<ClassAbbr, readonly string[]>> 
   WIZ: [...CASTER, 'Spell Casting Mastery', 'Spell Casting Subtlety', 'Exodus', 'Master of All', "Companion's Discipline"],
   NEC: [...CASTER, 'Spell Casting Mastery', 'Spell Casting Subtlety', 'Mass Group Buff', 'Innate Invis to Undead', 'Mend Companion', 'Pet Affinity', 'Master of All', 'Critical Affliction', 'Destructive Cascade', "Companion's Discipline"],
   PAL: [...CASTER, 'Healing Adept', 'Healing Gift', 'Mass Group Buff', 'Healing Boon'],
-  RNG: [...CASTER, 'Healing Adept', 'Healing Gift', 'Mass Group Buff', 'Innate Camouflage', 'Critical Affliction', 'Destructive Cascade', 'Point Blank Fire'],
+  RNG: [...CASTER, 'Healing Adept', 'Healing Gift', 'Mass Group Buff', 'Innate Camouflage', 'Critical Affliction', 'Destructive Cascade', 'Point Blank Fire', 'Finishing Blow', 'Ambidexterity', 'Double Riposte'],
   ROG: ["Thief's Intuition", 'Point Blank Fire'],
   DRU: [...CASTER, 'Healing Adept', 'Healing Gift', 'Spell Casting Mastery', 'Mass Group Buff', 'Exodus', 'Innate Camouflage', 'Pet Affinity', 'Master of All', 'Healing Boon', 'Critical Affliction', 'Destructive Cascade', "Companion's Discipline"],
   ENC: [...CASTER, 'Spell Casting Mastery', 'Spell Casting Subtlety', 'Mass Group Buff', 'Pet Affinity', 'Master of All', 'Critical Affliction', 'Destructive Cascade', "Companion's Discipline"],

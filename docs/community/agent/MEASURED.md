@@ -574,6 +574,56 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   damage by Turn Summoned I.` (35 casts and 32 hits, Aug 17 to Oct 15, every hit 400, rank 1's value; a crit
   proc reads `... by Infusion of Elemental Light I. (Critical)`); `Malkil's Turn Summoned I spell is
   interrupted.` The player's own forms are `You begin casting Turn Summoned I.` and the reuse line.
+- **Fear Resistance's top depends on the classes** (2026-12-01). Malkil's window on RNG/WIZ/MAG: 3/3
+  (relayed by the owner: "malkil's issue is he is showing 3/4 when he's on RNG/WIZ/MAG"). The owner's
+  WAR/MNK combos: 4/4, rank 4 bought as WAR/MNK/ENC (2026-10-06). Not separated: WAR from MNK (every
+  owned-rank-4 list is WAR + MNK; every Drywrought loadout in its logs has WAR, WAR/SHD/SHM the only one
+  without MNK, never listed), and any class other than RNG, WIZ, MAG without WAR or MNK. Not seen: what
+  an owned rank 4 prints on a combo whose top is 3. Drywrought's 21 runs (11-25 15:44 to 11-29 22:19:
+  WAR/MNK/SHM, WAR + MNK + each of the 13 others, WAR/CLR/MNK at level 9; settled by the owner's `You
+  say` after each 16:02 to 16:07 run, the self `/who` rows, and the class AAs listed, e.g. Unbound
+  Cascade = SHM) all print `This passive ability grants you immunity to most fear spells ...` at cost
+  9. The test character Dataex (rivervale, 2026-11-25, `alt-list-runs-fresh-character-2026-11-25.txt`)
+  prints rank 1 (`additional 25%`, cost 2) on WIZ/MAG, ENC/WIZ, ENC/WAR and ENC/MNK alike: unowned
+  prints rank 1, so a fresh character's list cannot show a top. The deciding check is its AA window
+  (Max on ENC/WIZ, ENC/WAR, ENC/MNK). Across Dataex's four runs no AA's text or cost differs; 36 rows
+  differ only in being listed. Across Drywrought's runs no General AA differs (Pottery Mastery only in
+  the stale 15:44 and 15:59 lists); Archetype ranks are held per loadout: Rampage maxed (rank 2, cost 4)
+  on the SHD, PAL, ENC and SHM loadouts, rank 1 plus next (5, 4) on the others; on the level-9
+  WAR/CLR/MNK (11-26 01:43) Rapid Feign and Double Riposte print all three rank blocks (3, 6, 9). A class swap logs skill lines only, no spell lines.
+- **Malkil's Class tab on RNG/WIZ/MAG** (2026-12-01, relayed by the owner;
+  `plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-class.png`): Cur/Max Companion's Fury 1/1
+  (timer 14), Conjurer's Efficiency 5/5, Elemental Form 1/1 (0), Hunter's Attack Power 26/26, Improved
+  Familiar 1/1 (8), Innate Called Shot 1/1, Mana Burn 1/1 (115), Quick Evacuation 3/3, Strong Root 1/1
+  (105), Turn Summoned 1/1 (112; "Ability Activation ID: 559 - Refresh Time: 0:05:00 - Ability
+  Timer(s): 112", "Requirements: Level: 45, No previous ability requirements"), Unbound Companion,
+  Unbound Destruction, Unbound Strikethrough, Weapon Mastery of the Scout 3/3. Every maximum matches the
+  table; the wiki's timer numbers for Turn Summoned (5), Mana Burn (7) and Strong Root (2) do not.
+- **Malkil's whole window on RNG/WIZ/MAG** (same day, `malkil-rng-wiz-mag-2026-12-01-*.png`, every row
+  in `malkil-rng-wiz-mag-2026-12-01.txt`). General: the owner's WAR/MNK/SHM window's 32 rows and maxima
+  but two, Fear Resistance 3/3 (owner 4/4) and Steadfast Will 7/7 (owner 8/8, a Warrior's). Archetype, 27
+  rows: the measured RNG, WIZ and MAG lists plus Physical Enhancement, Finishing Blow, Ambidexterity
+  and Double Riposte; no Acrobatics, Burst of Power, Improved Bash, Intimidation, Rampage or Healing
+  Boon. WIZ and MAG were listed without those three (Dataex), so they are the Ranger's. Shared rows
+  have the owner's maxima. Timers: Exodus 106, Innate Camouflage 103, Mass Group Buff 1, Mend Companion
+  104, Point Blank Fire 0, Spell Casting Subtlety 0, Gather Party 99, Origin 20, Quick Buff 98 (the
+  owner's: Gather Party 99, Origin 20, Quick Buff 98, Rampage 81, Mass Group Buff 1, Point Blank Fire 0).
+  Special: Banestrike 2/4 and 34 reincarnation rows at /3, the same set as the owner's 11-25 window
+  (Class Reincarnation x16, Race Reincarnation x16, Reincarnation: Completionist), sorted by name here,
+  by id in the owner's; Class Reincarnation: Ranger 3/3 shows a blank cost; a line at rank 2 or more
+  shows timer 90 (Beastlord, Magician, Wizard 2/3), rank 1 none. Neither window lists Race
+  Reincarnation: Drakkin or Race 18, which the owner's `/alt list` prints.
+- **Malkil's Special rank panels** (same day, `malkil-rng-wiz-mag-2026-12-01-special-<line>-<current|next>.png`,
+  text in the transcription): Banestrike rank 2 4%, rank 3 7%; Bard rank 2 6%; Beastlord 6%, 9%; Druid
+  2%, 4%; Magician 6%, 9%; Paladin 3%, 6%; Ranger rank 3 9%; Wizard 4%, 6%; Erudite mana regen 4, 6;
+  Froglok jump 10%/HP regen 1, 20%/2; Iksar HP regen 2/AC 5, 4/10. Every figure is the app's (wiki
+  cells and text). Rank 3 of a class line is the activated rank, refresh 0:02:00, timer 90, with the
+  passive at rank 3's value: Beastlord #26056 (pet +100% proc chance for 30 seconds), Magician #26048
+  (restores the pet's HP, mana and endurance, removes detrimental effects), Ranger #26012 (double chance
+  to hit, always strike through), Wizard #26044 (twincast the next 2 direct damage spells); the app's
+  hotkey cells (wiki and client files) say the same. With Warrior #26000, Monk #26024 and Shaman #26036
+  (owner's window) the seen ids sit 4 apart in class-id order; ids for the other nine are not seen.
+  Wording only: the game says "your pet" where the wiki's Magician row says "your pets".
 - **A free grant is logged up to a second BEFORE its ding** (owner's logs, 2026-11-26): `You have
   gained the ability "Unbound Affliction" at a cost of 0 ability points.` then `Welcome to level 12!`
   in the same second, or the ding one second later (Harm Touch, Unbound Drain). A grant's level is
