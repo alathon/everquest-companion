@@ -657,6 +657,14 @@ where one exists.
     workbench yet (as before).
   - Gone: `SpellSetEditor.tsx`, `SpellSetGems.tsx`, `SpellSetFill.tsx`, the side by side compare in
     `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
+  - Suggested diff as swaps (owner 2026-12-01: "highlight the spell that's being recommended to
+    change"; branch `spell-sets-diff-swaps`): `shared/spellSetSwaps.ts swapsFromPairs` over
+    `pairSavedWithSuggested`'s rows: upgrades (older rung → newer), then yours-only paired with
+    suggestion-only in suggestion order, then adds or drops (never both). One row a spell: names keyed
+    with the rank suffix kept (not `spellCanonKey`, which folds Clarity II onto Clarity). Incoming
+    spell is the highlight; header and the collapsed "K spells already match" line
+    (`sameOpen` in `spellSetsViewPicks`). `diffRowView` / `sameNames` gone; `pairingSummary` kept,
+    unused on screen. `CompareChoice.name` / `SavedSetChoice.name` is the set's own name for the header.
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
 - Combat damage shield (owner 2026-12-01: "damage sheilds can be combat but lower priority";
