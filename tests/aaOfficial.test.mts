@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarkTip, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
+import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
 import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
 import { aaRequirements } from '../src/shared/aaGranted'
 import { aaActivation } from '../src/shared/aaLinks'
@@ -39,7 +39,7 @@ test('Rampage: 2 ranks (notes), rank 2 costs 4 (the game window), rank 2 at leve
   assert.deepEqual([r.ranks, r.cost], [2, '5/4'])
   assert.match(r.text, /Rank 2: Level 40, Warriors and Berserkers\. Requirements: Level 30\.$/)
   assert.deepEqual(fields(r), ['ranks', 'text', 'cost'])
-  assert.equal(aaMarkTip(aaMarks(r, 'ranks')), "Daybreak's 2026-10-22 notes: rank 2 at level 40 for Warriors and Berserkers.")
+  assert.equal(aaMarks(r, 'ranks')[0].tip, "Daybreak's 2026-10-22 notes: rank 2 at level 40 for Warriors and Berserkers.")
   assert.equal(aaPointsSpent(rankAas([spend('Rampage'), spend('Rampage', 2, 4)], {})).unknown, 0, 'rank 2 is priced')
 })
 
@@ -66,12 +66,12 @@ test('Unbound Strikethrough: renamed by the notes, so the log matches it exactly
   assert.equal(ranked.filter((x) => x.unlisted).length, 0)
 })
 
-test('Quick Buff: the four rules, before Requirements, one mark tooltip for the span', () => {
+test('Quick Buff: the four rules, before Requirements, one mark each', () => {
   const r = row('Quick Buff')
   assert.match(r.text, /left\. It cannot be used in combat\. It turns off any invocation and restores it after\. It does not cast lull or pacify spells\. Its timer resets on death\. Requirements: Level 1\.$/)
   const marks = aaMarks(r, 'text')
   assert.equal(marks.length, 4)
-  assert.equal(aaMarkTip(marks), "Daybreak's notes from 2026-05-28 to 2026-09-15 changed this, 4 times.")
+  assert.deepEqual(marks.map((m) => m.date), ['2026-05-28', '2026-07-14', '2026-07-28', '2026-09-15'])
 })
 
 test("Point Blank Fire names its classes; Pottery Mastery keeps the wiki's three ranks", () => {
