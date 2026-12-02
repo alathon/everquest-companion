@@ -6,8 +6,9 @@
 // cannot keep). So the picks live here, one value for the window, read from localStorage on first
 // use and written on every change, the way the group is (spellSetParty.ts): which pane is open, the
 // suggested kind, Simulate upgrade, the saved set being compared, whether "Left out, and why" is
-// open, the reference list's "Only spells in a line" chip, and the character file the Saved spell
-// sets pane shows. The typed level and the Undead box stay where they were (spellLinesPicks.ts, in
+// open, the reference list's "Only spells in a line" chip, the character file the Saved Set
+// Workbench shows (and the Suggested pane saves into), and the workbench palette's source chip. The
+// staged edits themselves are in memory (spellSetStageStore.ts). The typed level and the Undead box stay where they were (spellLinesPicks.ts, in
 // memory, shared with the overlay).
 //
 // A stored value degrades, never errors (JOS-105): anything unreadable reads as the default.
@@ -25,6 +26,10 @@ export type SpellSetsPane = (typeof SPELL_SETS_PANES)[number]
 
 const KINDS = ['buff', 'heal', 'damage', 'pet'] as const satisfies readonly SuggestPaneKind[]
 
+/** The workbench palette's sources: a suggested kind, or every spell the classes cast. */
+export const PALETTE_SOURCES = [...KINDS, 'all'] as const
+export type PaletteSource = (typeof PALETTE_SOURCES)[number]
+
 /** Simulate upgrade's top rank (SPELL_MAX_RANK); a stored tier past it reads as 0. */
 const MAX_TIER = 10
 
@@ -38,13 +43,24 @@ export interface SpellSetsViewPicks {
   compare: string
   /** "Left out, and why" open */
   leftOut: boolean
-  /** the Saved spell sets pane's character file; null = the player's own */
+  /** the Saved Set Workbench's character file; null = the player's own */
   file: string | null
   /** the reference list's "Only spells in a line" chip */
   linesOnly: boolean
+  /** the workbench palette's source chip */
+  palette: PaletteSource
 }
 
-export const DEFAULT_SPELL_SETS_VIEW: SpellSetsViewPicks = { pane: 'lines', kind: null, tier: 0, compare: '', leftOut: false, file: null, linesOnly: false }
+export const DEFAULT_SPELL_SETS_VIEW: SpellSetsViewPicks = {
+  pane: 'lines',
+  kind: null,
+  tier: 0,
+  compare: '',
+  leftOut: false,
+  file: null,
+  linesOnly: false,
+  palette: 'buff'
+}
 
 function oneOf<T extends string>(list: readonly T[], v: unknown): v is T {
   return typeof v === 'string' && (list as readonly string[]).includes(v)
@@ -79,7 +95,8 @@ export function parseSpellSetsView(raw: string | null): SpellSetsViewPicks {
     compare: typeof r.compare === 'string' ? r.compare : d.compare,
     leftOut: typeof r.leftOut === 'boolean' ? r.leftOut : d.leftOut,
     file: isFile(r.file) ? r.file : d.file,
-    linesOnly: typeof r.linesOnly === 'boolean' ? r.linesOnly : d.linesOnly
+    linesOnly: typeof r.linesOnly === 'boolean' ? r.linesOnly : d.linesOnly,
+    palette: oneOf(PALETTE_SOURCES, r.palette) ? r.palette : d.palette
   }
 }
 

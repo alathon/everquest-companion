@@ -1,7 +1,8 @@
 // spells/useSpellSetSuggestInputs.ts - WHAT THE SUGGESTED SPELL SET IS BUILT FROM, IN ONE PLACE (fork #13).
 //
-// Three places ask `suggestSpellSet` for a set: the Spell sets tab (SuggestedSpellSet.tsx), Fill from
-// Suggested set in the editor (SpellSetFill.tsx) and the Spell set overlay's feed
+// Three places ask `suggestSpellSet` for a set: the Spell sets tab (SuggestedSpellSet.tsx), the Saved
+// Set Workbench's palette (SpellSetPalette.tsx; Fill from Suggested set until 2026-12-01) and the
+// Spell set overlay's feed
 // (useSpellSetOverlayFeed.ts). Each used to gather the inputs itself, and they drifted: Fill read no
 // saved-set files, so its "not seen in your spellbook" marks differed; only the tab solved Buffs
 // with the group; the overlay capped a typed level and the others did not. Both hooks here are the
@@ -9,7 +10,7 @@
 //
 // READ ONLY: nothing is written to the game.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { CharacterSnap } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import { levelCapNow } from '@shared/eraScope'
@@ -22,6 +23,7 @@ import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { useSpellSets } from '../leveling/useSpellSets'
 import { useLinesPicks } from './spellLinesPicks'
 import { spellSetLevel } from './spellSetLevel'
+import { useSpellSetFileList } from './spellSetFilesStore'
 import { useLoadoutParty } from './spellSetParty'
 import { useLoadoutViews } from './useLoadoutViews'
 import { useSeenConflicts } from './useSeenConflicts'
@@ -43,21 +45,6 @@ export function useSpellSetLevel(): SpellSetLevel {
     () => ({ level: spellSetLevel(typed, logLevel, cap), mine: spellSetLevel(null, logLevel, cap), cap }),
     [typed, logLevel, cap]
   )
-}
-
-/** The game folder's saved sets, read once per mount (read only): they mark which gems you are known to have. */
-function useSavedSetFiles(): SpellSetFiles | null {
-  const [reply, setReply] = useState<SpellSetFiles | null>(null)
-  useEffect(() => {
-    let live = true
-    void window.eq.spellSetFiles().then((r) => {
-      if (live) setReply(r)
-    })
-    return () => {
-      live = false
-    }
-  }, [])
-  return reply
 }
 
 export interface SpellSetSuggestInputs extends SpellSetLevel {
@@ -82,7 +69,9 @@ export function useSpellSetSuggestInputs(classes: readonly ClassAbbr[], stacking
   const { level, cap } = at
   const { undead } = useLinesPicks()
   const party = useLoadoutParty()
-  const files = useSavedSetFiles()
+  // The game folder's saved sets (read only, one read for the window): they mark which gems you
+  // are known to have, and the Suggested pane compares and saves against them.
+  const files = useSpellSetFileList()
   const me = useModule<CharacterSnap>('character')?.character?.name
   const logSets = useSpellSets()
   const ranks = useObservedSpellRanks()

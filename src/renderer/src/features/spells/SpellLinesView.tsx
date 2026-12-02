@@ -234,7 +234,7 @@ export default function SpellLinesView(): JSX.Element {
   // The open pane outlives the tab (owner, 2026-12-01; spellSetsViewPicks.ts).
   const { pane } = useSpellSetsView()
   return (
-    <Stack sx={{ maxWidth: 900, pb: 4 }} data-testid="spell-lines-view">
+    <Stack sx={{ maxWidth: pane === 'sets' ? 1500 : 900, pb: 4 }} data-testid="spell-lines-view">
       <Tabs
         value={pane}
         onChange={(_e, v: SpellSetsPane) => setSpellSetsView({ pane: v })}

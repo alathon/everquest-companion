@@ -1,6 +1,7 @@
 /**
- * spellSetsWriteSteps.mts — the writing steps of spell-sets.e2e.mts (fork #13, P2, beta): the editor's
- * "Send to game file", "Restore this copy", and the Spell set (beta) overlay's Rank button.
+ * spellSetsWriteSteps.mts — the writing steps of spell-sets.e2e.mts (fork #13, P2, beta): the Saved Set
+ * Workbench's staged edits and "Send to game", "Restore this copy", and the Spell set (beta) overlay's
+ * Rank button.
  *
  * Every write goes to the staged install `stageFixture` made in the temp folder; `guardFolder`
  * proves that before the first click that can write. The file is then read from disk by this spec,
@@ -17,9 +18,10 @@ import { overlayWindow } from './appWindow.mjs'
 import { AFTER_SECTION, allCrlf, BEFORE_SECTION, CHAR_FILE, idOfName, LONG_NAME, readSlots, sectionOf } from './spellSetsFixture.mjs'
 import { attrs, reveal, shoot } from './spellSetsSteps.mjs'
 
-const SET = '[data-testid="spell-set-edit-set"]'
+const SET = '[data-testid="spell-sets-set"]'
+const SLOT = '[data-testid="spell-sets-slot"]'
 const NEW_NAME = 'Omega Buffs'
-/** What a set filled from Heals for a Cleric is called by default (spellSetsEdit.ts suggestedSetName). */
+/** What a set made from the Heals palette for a Cleric is called by default (spellSetsEdit.ts suggestedSetName). */
 const FILLED_NAME = 'CL:Heal'
 
 /**
@@ -39,34 +41,64 @@ export async function guardFolder(app: ElectronApplication, page: Page, installD
   return userData.toLowerCase().startsWith(temp) && installDir.toLowerCase().startsWith(temp) && files.join('|') === CHAR_FILE
 }
 
-/** Rename the first set, delete the second (a set in the middle), fill a new one from Heals. */
+/** The picked gem's index on the workbench, and what each gem holds. */
+async function slots(page: Page): Promise<{ picked: number; spells: string[] }> {
+  const spells = await attrs(page, SLOT, 'data-spell')
+  const on = await attrs(page, SLOT, 'data-selected')
+  return { picked: on.indexOf('1'), spells }
+}
+
+/**
+ * Click an empty gem of the renamed set, then a Heals spell in the palette: it lands there and the
+ * pick moves to the next empty gem (owner, 2026-12-01: click a slot, then a spell). Undo takes it back.
+ */
+async function clickToPlace(page: Page): Promise<void> {
+  await page.click(`${SLOT}[data-gem="3"]`)
+  await page.click('[data-testid="spell-sets-palette-heal"]')
+  const chip = '[data-testid="spell-sets-palette-spell"]:not([disabled])'
+  const usable = await settle(() => countOf(page, chip), (n) => n > 0, { timeoutMs: 10_000 })
+  check('4. the Heals palette offers spells found in spells_us.txt', usable > 0, `${String(usable)} usable`)
+  if (usable === 0) return
+  const name = await page.$eval(chip, (el) => el.getAttribute('data-spell') ?? '').catch(() => '')
+  await page.click(chip)
+  const after = await settle(() => slots(page), (s) => s.spells[3] === name, { timeoutMs: 5_000 })
+  check('4. click a gem, then a palette spell: the spell lands in that gem', after.spells[3] === name, after.spells.join(', '))
+  check('4. …and the pick moves to the next empty gem', after.picked === 4, `picked ${String(after.picked)}`)
+  const faded = await page.$eval(`[data-testid="spell-sets-palette-spell"][data-spell="${name}"]`, (el) => el.getAttribute('data-has')).catch(() => null)
+  check('4. …the placed spell is faded in the palette (already in this set)', faded === '1', String(faded))
+  await page.click('[data-testid="spell-sets-undo"]')
+  const undone = await settle(() => slots(page), (s) => s.spells[3] === '', { timeoutMs: 5_000 })
+  check('4. Undo takes it back', undone.spells[3] === '', undone.spells.join(', '))
+}
+
+/** Rename the first set, place a spell and undo it, delete the second (a set in the middle), make a new one from Heals. */
 async function editSets(app: ElectronApplication, page: Page): Promise<boolean> {
-  await page.click('[data-testid="spell-sets-edit"]')
-  const open = await settle(() => countOf(page, '[data-testid="spell-set-editor"]'), (n) => n === 1, { timeoutMs: 10_000 })
-  check('4. Edit sets opens the editor', open === 1)
-  if (open !== 1) return false
-  await page.fill(`${SET}[data-set="Alpha Buffs"] [data-testid="spell-set-edit-name"]`, NEW_NAME)
-  await page.click(`${SET}[data-set="Beta Damage"] [data-testid="spell-set-edit-delete"]`)
+  await page.click(`${SET}[data-set="Alpha Buffs"]`)
+  await page.fill('[data-testid="spell-sets-name"]', NEW_NAME)
+  await clickToPlace(page)
+  await page.click(`${SET}[data-set="Beta Damage"]`)
+  await settle(() => attrs(page, `${SET}[data-selected="1"]`, 'data-set'), (n) => n[0] === 'Beta Damage', { timeoutMs: 5_000 })
+  await page.click('[data-testid="spell-sets-delete"]')
   const after = await settle(() => attrs(page, SET, 'data-set'), (n) => n.includes(NEW_NAME) && !n.includes('Beta Damage'), { timeoutMs: 5_000 })
-  check('4. rename and delete reach the working copy', after.includes(NEW_NAME) && !after.includes('Beta Damage'), after.join('|'))
-  await page.click('[data-testid="spell-set-edit-fill-open"]')
-  await page.click('[data-testid="spell-set-edit-fill"] .MuiChip-root:has-text("Heals")')
-  await settle(() => page.isEnabled('[data-testid="spell-set-edit-fill-go"]'), (on) => on, { timeoutMs: 10_000 })
-  await page.click('[data-testid="spell-set-edit-fill-go"]')
+  check('4. rename and delete are staged', after.includes(NEW_NAME) && !after.includes('Beta Damage'), after.join('|'))
+  await settle(() => page.isEnabled('[data-testid="spell-sets-palette-new"]'), (on) => on, { timeoutMs: 10_000 })
+  await page.click('[data-testid="spell-sets-palette-new"]')
   const filled = await settle(() => attrs(page, SET, 'data-set'), (n) => n.includes(FILLED_NAME), { timeoutMs: 10_000 })
-  check(`4. Fill from Suggested set into "A new set" adds "${FILLED_NAME}"`, filled.includes(FILLED_NAME), filled.join('|'))
-  const spells = await page.$eval(`${SET}[data-set="${FILLED_NAME}"]`, (el) => el.textContent ?? '').catch(() => '')
-  check('4. …holding spells (ids found in spells_us.txt)', /[1-9]\d* spells/.test(spells), spells)
+  check(`4. "New set from it" on Suggested Heals adds "${FILLED_NAME}"`, filled.includes(FILLED_NAME), filled.join('|'))
+  const count = await page.$eval(`${SET}[data-set="${FILLED_NAME}"]`, (el) => el.getAttribute('data-count') ?? '').catch(() => '')
+  check('4. …holding spells (ids found in spells_us.txt)', Number(count) > 0, count)
+  const bar = await page.$eval('[data-testid="spell-sets-status"]', (el) => el.textContent ?? '').catch(() => '')
+  check('4. the bar counts the unsent changes', bar === '3 unsent changes', bar)
   const problems = await countOf(page, '[data-testid="spell-set-edit-problems"]')
   check(`4. the long name the game wrote is not a problem ("${LONG_NAME}")`, problems === 0)
-  await shoot(app, page, '4a-editor-edited')
+  await shoot(app, page, '4a-workbench-edited')
   return filled.includes(FILLED_NAME)
 }
 
 /** Send and confirm; the pane's answer, or the refusal's words. */
 async function send(app: ElectronApplication, page: Page): Promise<boolean> {
   const enabled = await page.isEnabled('[data-testid="spell-set-edit-send"]')
-  check('4. Send to game file is enabled with changes and no problem', enabled)
+  check('4. Send to game is enabled with changes and no problem', enabled)
   if (!enabled) return false
   await page.click('[data-testid="spell-set-edit-send"]')
   await settle(() => countOf(page, '[data-testid="spell-set-edit-send-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
@@ -105,7 +137,7 @@ function checkSentFile(installDir: string, path: string, healFirst: string | und
   check('4. file: the sections before and after are unchanged', text.startsWith(BEFORE_SECTION + '[SpellLoadouts]') && text.endsWith(AFTER_SECTION))
 }
 
-/** STEP 4: the editor end to end, then the file on disk. */
+/** STEP 4: the workbench end to end, then the file on disk. */
 export async function stepEditAndSend(
   app: ElectronApplication,
   page: Page,
@@ -116,25 +148,24 @@ export async function stepEditAndSend(
   if (!(await send(app, page))) return false
   checkSentFile(staged.installDir, staged.path, heals[0])
   const listed = await settle(() => attrs(page, '[data-testid="spell-sets-set"]', 'data-set'), (n) => n.includes(NEW_NAME), { timeoutMs: 15_000 })
-  check('4. the pane reads the file again and lists the sent sets', listed.includes(NEW_NAME) && listed.includes(FILLED_NAME), listed.join('|'))
+  check('4. the workbench reads the file again and lists the sent sets', listed.includes(NEW_NAME) && listed.includes(FILLED_NAME), listed.join('|'))
+  const bar = await settle(() => page.$eval('[data-testid="spell-sets-status"]', (el) => el.textContent ?? '').catch(() => ''), (t) => t.startsWith('All'), { timeoutMs: 10_000 })
+  check('4. …and nothing is left unsent', bar === 'All sets match the game file.', bar)
   return true
 }
 
 /** STEP 5: "Restore this copy" on the first copy puts the original sets back. */
 export async function stepRestore(app: ElectronApplication, page: Page, path: string, original: Buffer): Promise<void> {
-  const toggle = '[data-testid="spell-sets-backups-toggle"]'
-  await settle(() => page.isEnabled(toggle).catch(() => false), (on) => on, { timeoutMs: 10_000 })
-  const label = await page.$eval(toggle, (el) => el.textContent ?? '').catch(() => '')
-  if (label.startsWith('Copies')) await page.click(toggle)
+  // The send's "Sent." is still on the bar, in the restore's own words: close it first (the Copies
+  // dialog covers the bar), so the answer read below is the restore's.
+  await page.click('[data-testid="spell-sets-written"] button[aria-label="Close"]').catch(() => undefined)
+  await settle(() => countOf(page, '[data-testid="spell-sets-written"]'), (n) => n === 0, { timeoutMs: 5_000 })
+  await page.click('[data-testid="spell-sets-copies"]')
   const row = '[data-testid="spell-sets-backup"][data-copy*="companion-original"]'
   const found = await settle(() => countOf(page, row), (n) => n === 1, { timeoutMs: 10_000 })
   const copies = await attrs(page, '[data-testid="spell-sets-backup"]', 'data-copy')
-  check('5. the copies list holds the first copy (from before the send)', found === 1, copies.join(' | '))
+  check('5. the Copies dialog lists the first copy (from before the send)', found === 1, copies.join(' | '))
   if (found !== 1) return
-  // The send's "Sent." is still on the pane, in the restore's own words: close it, so the answer
-  // read below is the restore's.
-  await page.click('[data-testid="spell-sets-written"] button[aria-label="Close"]').catch(() => undefined)
-  await settle(() => countOf(page, '[data-testid="spell-sets-written"]'), (n) => n === 0, { timeoutMs: 5_000 })
   await page.click(`${row} [data-testid="spell-sets-restore"]`)
   await settle(() => countOf(page, '[data-testid="spell-sets-restore-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await shoot(app, page, '5a-restore-confirm')
@@ -154,8 +185,8 @@ export async function stepRestore(app: ElectronApplication, page: Page, path: st
   const want = original.toString('latin1')
   check('5. file: its [SpellLoadouts] section is the copy\'s, line for line', sectionOf(text) === sectionOf(want))
   check('5. file: …and the whole file is the original byte for byte (other sections untouched)', text === want)
-  const listed = await settle(() => attrs(page, '[data-testid="spell-sets-set"]', 'data-set'), (n) => n.includes('Beta Damage'), { timeoutMs: 15_000 })
-  check('5. the pane lists the restored sets', listed.includes('Beta Damage') && listed.includes('Alpha Buffs'), listed.join('|'))
+  const listed = await settle(() => attrs(page, SET, 'data-set'), (n) => n.includes('Beta Damage'), { timeoutMs: 15_000 })
+  check('5. the workbench lists the restored sets', listed.includes('Beta Damage') && listed.includes('Alpha Buffs'), listed.join('|'))
   // The restore kept a copy of the file as sent first ("so this can be undone"): the list shows it.
   const kept = await page.evaluate(async (f) => {
     const eq = (window as unknown as { eq: { spellSetBackups: (file: string) => Promise<{ entries: unknown[] }> } }).eq
@@ -163,6 +194,8 @@ export async function stepRestore(app: ElectronApplication, page: Page, path: st
   }, CHAR_FILE)
   const shown = await settle(() => countOf(page, '[data-testid="spell-sets-backup"]'), (n) => n === kept, { timeoutMs: 5_000 })
   check('5. the copies list shows the copy the restore kept first', kept > copies.length && shown === kept, `${String(copies.length)} before, ${String(kept)} kept, ${String(shown)} shown`)
+  await page.click('[data-testid="spell-sets-copies-close"]')
+  await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 0, { timeoutMs: 5_000 })
   await reveal(page, '[data-testid="spell-sets-view"]')
   await shoot(app, page, '5b-after-restore')
 }

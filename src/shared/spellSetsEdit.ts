@@ -10,7 +10,7 @@
 import type { ClassAbbr } from './classCombo'
 import { classShortCode } from './classShortCodes'
 import { SPELL_SET_GEMS, SPELL_SET_SLOTS, type SavedSpellSet, type SpellSetFile } from './spellSetsFile'
-import type { SuggestKind } from './spellSetSuggest'
+import type { SuggestPaneKind } from './spellSetSuggest'
 import type { SpellSetToWrite } from './spellSetsWrite'
 
 /** One set in the working copy. `key` is stable across edits; `slot` is the file slot it came from. */
@@ -69,15 +69,16 @@ export function freeSetName(sets: readonly SpellSetDraft[], wanted: string, plai
 
 /** The word a suggested set's kind gives its default name. */
 // The Combat set (the `damage` kind) was `DPS` until the set became Combat (owner, 2026-11-30:
-// "Damage is really combat mode"). `SH/EN/WZ:Combat` is 15, SPELL_SET_NAME_MAX.
-const KIND_WORDS: Readonly<Record<SuggestKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'Combat' }
+// "Damage is really combat mode"). `SH/EN/WZ:Combat` is 15, SPELL_SET_NAME_MAX. Pet: the Spell sets
+// tab's own kind, saved from the Suggested pane or the workbench palette since 2026-12-01.
+const KIND_WORDS: Readonly<Record<SuggestPaneKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'Combat', pet: 'Pet' }
 
 /**
  * The default name of a set filled from the Suggested set: the classes' two-letter codes, a colon,
  * the kind (`SH:Buff`, `SH/EN:Heal`, `WZ:Combat`; owner, 2026-11-30). Taken in the file: `SH:Buff 2`.
  * Three classes and a number still fit SPELL_SET_NAME_MAX. The player can rename it.
  */
-export function suggestedSetName(sets: readonly SpellSetDraft[], classes: readonly ClassAbbr[], kind: SuggestKind): string {
+export function suggestedSetName(sets: readonly SpellSetDraft[], classes: readonly ClassAbbr[], kind: SuggestPaneKind): string {
   const codes = [...new Set(classes.map(classShortCode))]
   const word = KIND_WORDS[kind]
   const full = codes.length === 0 ? word : `${codes.join('/')}:${word}`

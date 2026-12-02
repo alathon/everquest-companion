@@ -1,8 +1,8 @@
 /**
  * spellSetsSteps.mts — the Spells > Spell sets steps of spell-sets.e2e.mts (fork #13): the tab and
- * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved spell sets
- * pane with its copies.
- * The editor's send, the restore and the overlay are in spellSetsWriteSteps.mts.
+ * its three panes, the Suggested set's chips and boxes, a saved set beside it, and the Saved Set
+ * Workbench with its copies.
+ * The workbench's edits and send, the restore and the overlay are in spellSetsWriteSteps.mts.
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): which spells a suggestion picks, how a name
  * sorts, which slots a write uses are pinned by tests/spellSetSuggest.test.mts,
@@ -266,28 +266,31 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   return heals
 }
 
-/** STEP 3: the character file's sets listed, the Save Set line, Back up sets and its copies. */
+/** STEP 3: the Saved Set Workbench: the file's sets listed, the first one's gems, the Save Set line, Copies with Back up sets. */
 export async function stepSavedSets(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="spell-lines-pane-sets"]')
   const want = FIXTURE_SETS.map((s) => s.name)
   const listed = await settle(() => attrs(page, '[data-testid="spell-sets-set"]', 'data-set'), (n) => n.length === want.length, { timeoutMs: 20_000 })
   check('3. the character file\'s sets are listed, in the file\'s order', listed.join('|') === want.join('|'), listed.join('|'))
-  const spells = await page.$eval('[data-testid="spell-sets-set"]', (el) => el.textContent ?? '').catch(() => '')
-  check('3. …with spell names from the player\'s spells_us.txt', spells.includes('Courage'), spells)
+  const gems = await attrs(page, '[data-testid="spell-sets-slot"]', 'data-spell')
+  check('3. …the first set is picked, its 14 gems with names from the player\'s spells_us.txt', gems.length === 14 && gems.includes('Courage'), gems.join(', '))
+  check('3. there is no Edit sets step any more (owner, 2026-12-01)', (await countOf(page, '[data-testid="spell-sets-edit"]')) === 0)
+  const status = await page.$eval('[data-testid="spell-sets-status"]', (el) => el.textContent ?? '').catch(() => '')
+  check('3. the bar says the sets match the game file', status === 'All sets match the game file.', status)
+  const palette = await settle(() => countOf(page, '[data-testid="spell-sets-palette-spell"]'), (n) => n > 0, { timeoutMs: 20_000 })
+  check('3. the palette holds the suggested Buffs for Cleric 50', palette > 0, `${String(palette)} spells`)
   const line = await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the grey line names Options > Automations > "Save Set"', line.includes('Options > Automations > "Save Set"'), line)
+  await shoot(app, page, '3-workbench')
+  await page.click('[data-testid="spell-sets-copies"]')
+  await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await page.click('[data-testid="spell-sets-backup-now"]')
   const said = await settle(() => page.$eval('[data-testid="spell-sets-backup-said"]', (el) => el.textContent ?? '').catch(() => ''), (t) => t !== '', { timeoutMs: 10_000 })
-  check('3. Back up sets answers', said !== '', said)
-  const toggle = await settle(
-    () => page.$eval('[data-testid="spell-sets-backups-toggle"]', (el) => el.textContent ?? '').catch(() => ''),
-    (t) => /Copies \([1-9]\d*\)/.test(t),
-    { timeoutMs: 10_000 }
-  )
-  check('3. "Copies (n)" counts at least one copy', /Copies \([1-9]\d*\)/.test(toggle), toggle)
-  await page.click('[data-testid="spell-sets-backups-toggle"]')
+  check('3. Copies: Back up sets answers', said !== '', said)
   const rows = await settle(() => countOf(page, '[data-testid="spell-sets-backup"]'), (n) => n > 0, { timeoutMs: 10_000 })
-  check('3. …and opening it lists a copy', rows > 0, `${String(rows)} rows`)
+  check('3. …and the dialog lists a copy', rows > 0, `${String(rows)} rows`)
   await shoot(app, page, '3-saved-sets-copies')
+  await page.click('[data-testid="spell-sets-copies-close"]')
+  await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 0, { timeoutMs: 5_000 })
   return listed.length === want.length
 }

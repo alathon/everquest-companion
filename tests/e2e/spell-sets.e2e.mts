@@ -1,6 +1,6 @@
 /**
- * SPELL SETS ON SCREEN (fork #13): Spells > Spell sets, the Suggested set, Saved spell sets with the
- * app's copies, the spell set editor's "Send to game file" (beta), "Restore this copy", and the
+ * SPELL SETS ON SCREEN (fork #13): Spells > Spell sets, the Suggested pane, the Saved Set Workbench with
+ * the app's copies, the workbench's staged edits and "Send to game" (beta), "Restore this copy", and the
  * Spell set (beta) overlay — one launch against a staged install that holds a character file with
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
@@ -10,12 +10,13 @@
  *      Compare a saved set lays Gamma Heals beside the Heals list, the same spells across and dimmed;
  *      what the Loadout tab had (folded in 2026-11-30): the totals panel and stacking line beside
  *      Buffs, the group strip, Simulate upgrade, a Combat gem's figures.
- *   3. Saved spell sets: the file's sets listed with names; the Save Set line; Back up sets, then
- *      Copies (n) lists a copy.
- *   4. Edit sets: rename, delete a set in the middle, Fill from Suggested set into a new set, Send to
- *      game file and confirm; the file on disk read back by this spec (slots 1..n, names, CRLF, the
- *      long game-written name kept, the other sections unchanged).
- *   5. Restore this copy on the first copy: the file is the original again.
+ *   3. Saved Set Workbench: the file's sets listed, the first set's gems with names, the bar, the
+ *      palette; the Save Set line; Copies: Back up sets lists a copy.
+ *   4. The workbench (no Edit sets step): rename, click a gem then a palette spell (it lands, the pick
+ *      moves on, Undo takes it back), delete a set in the middle, New set from it on Suggested Heals,
+ *      Send to game and confirm; the file on disk read back by this spec (slots 1..n, names, CRLF,
+ *      the long game-written name kept, the other sections unchanged).
+ *   5. Copies > Restore this copy on the first copy: the file is the original again.
  *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting.
  *
  * THE GAME CHECK IS REAL: the send and the restore ask main's own process scan (macros/gameRunning.ts)
