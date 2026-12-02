@@ -80,6 +80,7 @@ import { dropObsBridge } from './dropObs'
 import { wikiPublishBridge } from './wikiPublish'
 import { wikiDropsBridge } from './wikiDrops'
 import { lootFrameBridge } from './lootFrame'
+import { questProgressBridge } from './questProgress'
 import { gapsCharactersBridge } from './gapsCharacters'
 import { macrosBridge } from './macros'
 import { presencePrefsBridge } from './presencePrefs'
@@ -205,6 +206,7 @@ const api = {
   ...wikiPublishBridge,
   ...wikiDropsBridge,
   ...lootFrameBridge,
+  ...questProgressBridge,
   ...gapsCharactersBridge,
   ...macrosBridge,
   ...respawnBridge,

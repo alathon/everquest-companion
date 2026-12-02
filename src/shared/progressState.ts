@@ -23,6 +23,7 @@ import type { InventorySource } from './outputs/baseline'
 import type { ExaltPlan } from './planner/types'
 import type { GearSet } from './planner/gearSet'
 import type { WishList } from './planner/wishlist'
+import type { QuestProgressState } from './quests/types'
 import type { SlayerRecord } from './outputs/slayer'
 
 /** Held-item counts keyed by lowercased item name. */
@@ -263,6 +264,13 @@ export interface ProgressState {
    * both halves).
    */
   wishlist?: WishList
+  /**
+   * THE QUESTS TAB's stored progress (shared/quests/types.ts): hand ticks, the plan and the pins.
+   * Character + server scoped by the record it sits in. ADDITIVE and OPTIONAL, the `exaltPlans`
+   * precedent: no schema bump, every reader defaults on a missing key
+   * (`sanitizeQuestProgress`); accessors are src/main/questProgress.ts.
+   */
+  questProgress?: QuestProgressState
   /**
    * WHAT IS LEFT OF THE SLAYER ACHIEVEMENTS, as the last `/outputfile achievements` dump stated
    * it: the open kill counters and the General achievements' open requirements

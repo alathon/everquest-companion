@@ -1317,6 +1317,18 @@ export const IPC = {
   // main -> the Zone & loot overlay: its interact hotkey was pressed. No payload.
   onZoneLootInteract: 'zoneLoot:interact',
 
+  // ---- the Quests tab's stored progress (src/main/ipc/questProgress.ts) ----
+  // renderer -> main: the active character's QuestProgressState. No payload.
+  questProgressGet: 'questProgress:get',
+  // renderer -> main: mark one step. Payload: (key: string, value: boolean | null). Resolves to the new state.
+  questProgressTick: 'questProgress:tick',
+  // renderer -> main: add/remove a quest on the plan. Payload: (page: string, mode: 'toggle' | 'remove'). New state.
+  questProgressPlan: 'questProgress:plan',
+  // renderer -> main: pin/unpin a quest. Payload: (page: string). New state.
+  questProgressPin: 'questProgress:pin',
+  // main -> the main window: the active character's QuestProgressState after a change. Payload: QuestProgressState.
+  onQuestProgress: 'questProgress:changed',
+
   // ---- error harness (renderer -> main, fire-and-forget) ----
   // window.onerror / onunhandledrejection / React ErrorBoundary report here so
   // renderer crashes land in errors.log + dev stdout and never leave a blank window.
