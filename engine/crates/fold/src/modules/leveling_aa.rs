@@ -323,6 +323,22 @@ mod tests {
     }
 
     #[test]
+    fn turn_summoned_i_is_turn_summoned_at_rank_1() {
+        // Malkil's Magician AA (2026-12-01): the cast's numeral is stripped, and its rank kept.
+        let mut seen = Vec::new();
+        let cast =
+            ev(r#"{"kind":"castBegin","seq":1,"ts":1000,"raw":"c","spell":"Turn Summoned I"}"#);
+        assert!(fold_used(&mut seen, &cast));
+        let reuse = ev(r#"{"kind":"aaOwned","seq":1,"ts":2000,"raw":"r","name":"Turn Summoned"}"#);
+        assert!(!fold_used(&mut seen, &reuse));
+        assert_eq!(seen.len(), 1);
+        assert_eq!(
+            (seen[0].name.as_str(), seen[0].rank, seen[0].cast_only),
+            ("Turn Summoned", Some(1), false)
+        );
+    }
+
+    #[test]
     fn the_reuse_line_counts_and_twenty_thousand_of_it_announce_once() {
         let mut seen = Vec::new();
         let reuse = |ts: i64| {

@@ -40,7 +40,8 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Half Elf')), ['name'])
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Drakkin')), ['row'])
   assert.equal(ROWS.get('Race Reincarnation: Race 18')?.aaFix?.placeholder, true)
-  assert.equal(ROWS.get('Turn Summoned'), undefined, 'not changed')
+  assert.deepEqual(fieldsOf(ROWS.get('Turn Summoned')), ['ranks', 'cost'], 'one rank at cost 3 (Malkil, 2026-12-01)')
+  assert.equal(ROWS.get('Fear Resistance'), undefined, 'the game window shows 4/4, as the page says')
 })
 
 test('a removal the page already shows is no row; one it does not show is', () => {

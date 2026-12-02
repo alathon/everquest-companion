@@ -12,7 +12,8 @@ import { aaKey, aaPickHeard, rankAasFrom, type AaLogInput, type AaPicks, type Aa
 import { withGranted } from '../src/shared/aaGranted'
 import { aaBoard, aaCantTell, aaLeft } from '../src/shared/aaBoard'
 import { aaRecommend } from '../src/shared/aaRecommend'
-import { AA_ROWS } from '../src/shared/aaOfficial'
+import { AA_CORRECTIONS, AA_ROWS, applyAaCorrections } from '../src/shared/aaOfficial'
+import { AA_TABLE } from '../src/shared/aaTable.generated'
 import { mergeLeveling } from '../src/shared/logArchive/mergeLeveling'
 import { aaFold } from '../src/shared/aaLogMatch'
 import type { ClassAbbr } from '../src/shared/classCombo'
@@ -268,4 +269,52 @@ test('THE RANK PICKER offers only the picks the order of proof reads: none under
     }
   }
   assert.equal(row(ranks({ list: stale, spends: bought }), 'Combat Fury').source, 'log')
+})
+
+// Malkil (2026-12-01): "Turn Summoned is not autodetecting from the log when it has 1 rank in it". A
+// Magician's every log source, one at a time: the block is the game's own (MAG run, 2026-11-25 16:06:20).
+const TURN: AaListBlock = {
+  id: 559,
+  name: 'Turn Summoned',
+  description: 'Turn Summoned I, when activated, deals 400 damage to your elemental target and has a 5% chance to trigger Infusion of Elemental Light I which critically deals 32000 damage.',
+  cost: 3
+}
+const MAG_LIST: AaListRun = { ts: T, zoneBefore: T - 500, blocks: [TURN] }
+const MAG: ClassAbbr[] = ['MAG', 'ENC']
+/** `You have gained the ability "Turn Summoned" at a cost of 3 ability points.`, long before the list. */
+const BOUGHT: AASpendEvent = { ts: T - 86_400_000, ability: 'Turn Summoned', cost: 3 }
+const turn = (input: Partial<AaLogInput>): AaRanked => row(ranks(input, {}, MAG), 'Turn Summoned')
+
+test('TURN SUMMONED, one rank: the purchase line holds it at 1 of 1, with or without a later list', () => {
+  const alone = turn({ spends: [BOUGHT] })
+  assert.deepEqual([alone.rank, alone.max, alone.source], [1, 1, 'log'])
+  const listed = turn({ spends: [BOUGHT], list: MAG_LIST })
+  assert.deepEqual([listed.rank, listed.max, listed.source, listed.unknown], [1, 1, 'log', undefined])
+})
+
+test("TURN SUMMONED: the list alone prints the same block owned or not, so it can't tell and never sells it", () => {
+  const ranked = ranks({ list: MAG_LIST }, {}, MAG)
+  const r = row(ranked, 'Turn Summoned')
+  assert.deepEqual([r.rank, r.unknown, r.listed], [0, true, undefined])
+  const board = aaBoard(ranked, { classes: MAG, own: true })
+  assert.ok(aaCantTell(board).some((b) => b.r.key === 'Turn Summoned'))
+  assert.ok(!aaRecommend(board, 20).items.some((i) => i.b.r.key === 'Turn Summoned'))
+  // "I have it" settles it.
+  assert.equal(row(ranks({ list: MAG_LIST }, { 'Turn Summoned': 1 }, MAG), 'Turn Summoned').rank, 1)
+})
+
+test('TURN SUMMONED: its cast (`Turn Summoned I`, rank 1) or its reuse timer holds it under the list', () => {
+  const cast = turn({ list: MAG_LIST, activations: [{ ...act('Turn Summoned'), rank: 1 }] })
+  assert.deepEqual([cast.rank, cast.max, cast.source, cast.unknown], [1, 1, 'activated', undefined])
+  const reuse = turn({ list: MAG_LIST, activations: [act('Turn Summoned')] })
+  assert.deepEqual([reuse.rank, reuse.source], [1, 'activated'])
+})
+
+test("THE BUG (before 2026-12-01): on the wiki's three ranks the lone block read as unowned and beat the purchase and the cast", () => {
+  const wiki = applyAaCorrections(AA_TABLE, AA_CORRECTIONS.filter((c) => c.name !== 'Turn Summoned'))
+  const input: AaLogInput = { spends: [BOUGHT], list: MAG_LIST, activations: [{ ...act('Turn Summoned'), rank: 1 }] }
+  const old = rankAasFrom(input, {}, wiki).find((r) => r.key === 'Turn Summoned')
+  // The maxed rank-1 block is also what an unowned three-rank AA prints: "rank 1 is next", so 0, locked.
+  assert.deepEqual([old?.rank, old?.source, old?.listed, old?.max], [0, 'list', true, 3])
+  assert.deepEqual([turn(input).rank, turn(input).max], [1, 1], 'one rank: held, maxed')
 })

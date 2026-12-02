@@ -95,3 +95,21 @@ fn a_ranked_cast_and_a_finishing_blow_reach_the_fold_as_they_always_did() {
         .iter()
         .any(|m| m == "Finishing Blow"));
 }
+
+/// A Magician's Turn Summoned (Malkil, 2026-12-01: "not autodetecting from the log when it has 1 rank
+/// in it"): its purchase, its rank-1 cast and its reuse timer each parse to what the leveling fold
+/// and the app's ranks read. The cast and the hit are as the owner's log shows Malkil's (`Turn Summoned I`).
+#[test]
+fn turn_summoned_bought_cast_and_on_its_timer() {
+    let b = parsed(r#"You have gained the ability "Turn Summoned" at a cost of 3 ability points."#);
+    assert_eq!(b["kind"], "aaSpend");
+    assert_eq!(b["ability"], "Turn Summoned");
+    assert_eq!(b["cost"], 3);
+    assert!(b.get("rank").is_none() || b["rank"].is_null());
+    let c = parsed("You begin casting Turn Summoned I.");
+    assert_eq!(c["kind"], "castBegin");
+    assert_eq!(c["spell"], "Turn Summoned I");
+    let r = parsed("You can use the ability Turn Summoned again in 4 minute(s) 12 seconds.");
+    assert_eq!(r["kind"], "aaOwned");
+    assert_eq!(r["name"], "Turn Summoned");
+}
