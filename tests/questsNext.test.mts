@@ -4,6 +4,7 @@
 // factions, coin; the tile lines; an all-done graph has no tiles.
 
 import { test } from 'node:test'
+import { zoneDisplay } from '../src/shared/quests/questZone'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questNextSteps } from '../src/shared/quests/questNext'
@@ -41,7 +42,7 @@ test('a collapsed sub-quest is "Quest first", ahead of every leaf get', () => {
   const tiles = questNextSteps(g, ctx, 4)
   assert.deepEqual([tiles[0].label, tiles[0].text, tiles[0].where, tiles[0].rank], ['Quest first', ZIMEL, 'gives SoulFire', 0.5])
   assert.deepEqual(tiles.slice(1, 3).map((t) => t.label), ['Kill', 'Kill'])
-  assert.equal(tiles.find((t) => t.key === 'i:burning soul of the pious')?.where, 'Splitpaw Lair')
+  assert.equal(tiles.find((t) => t.key === 'i:burning soul of the pious')?.where, zoneDisplay('Splitpaw Lair'))
   const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true } }))
   assert.ok(!questNextSteps(open, ctx, 50).some((t) => t.label === 'Quest first'))
 })

@@ -6,6 +6,7 @@
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import { itemSourceLine } from './questText'
+import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
 
 export type QuestNextLabel = 'Hand in' | 'Kill' | 'Combine' | 'Talk' | 'Quest first' | 'Get' | 'Faction' | 'Coin' | 'Do'
@@ -32,7 +33,7 @@ const READY_LABEL: Partial<Record<QuestNodeKind, QuestNextLabel>> = { kill: 'Kil
 /** "West Freeport (120, -340)": the NPC's main zone and loc, else the node's zone. */
 export function npcWhere(n: QuestGraphNode, npcs: QuestNpcIndex): string {
   const npc = n.npc ? npcs[n.npc] : undefined
-  const zone = npc?.zones?.[0] ?? n.zone ?? ''
+  const zone = n.zone ?? zoneDisplay(npc?.zones?.[0]) ?? ''
   return zone + (npc?.loc ? ` (${npc.loc.y}, ${npc.loc.x})` : '')
 }
 

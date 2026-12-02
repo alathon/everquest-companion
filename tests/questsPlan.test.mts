@@ -2,6 +2,7 @@
 // several quests (src/shared/quests/questPlan.ts, the mockup's planPage).
 
 import { test } from 'node:test'
+import { zoneDisplay } from '../src/shared/quests/questZone'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questPlanConflicts, questPlanSummary, questZoneGroups } from '../src/shared/quests/questPlan'
@@ -26,7 +27,7 @@ test('totals: steps done, items still to get, shared steps, zones still to visit
   const soulfireSubtree = g.nodes.filter((n) => n.qs.includes(FIERY) && n.qs.includes(TORRID) && n.kind !== 'gate').length
   assert.equal(s.stats.shared, soulfireSubtree)
   assert.ok(s.stats.shared >= 15)
-  assert.ok(s.stats.zonesToVisit.includes('Splitpaw Lair'))
+  assert.ok(s.stats.zonesToVisit.includes(zoneDisplay('Splitpaw Lair')))
   assert.ok(!s.stats.zonesToVisit.includes('Highpass Hold') || g.nodes.some((n) => n.zone === 'Highpass Hold' && n.state !== 'done'))
 })
 

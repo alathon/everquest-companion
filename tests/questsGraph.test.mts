@@ -5,6 +5,7 @@
 // with need 2; cycles stop; the depth cut marks "more"; the no-steps fallback; every state rule.
 
 import { test } from 'node:test'
+import { zoneDisplay } from '../src/shared/quests/questZone'
 import assert from 'node:assert/strict'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import { standingRank } from '../src/shared/quests/questState'
@@ -78,7 +79,7 @@ test('a needs step lends its zone, how and vendor to the leaf it feeds', () => {
 
 test('zones: step NPC main zone, a single-zone drop, a vendor in a zone the graph visits', () => {
   const g = buildQuestGraph(input([zimel]))
-  assert.equal(g.byKey.get(RZ)?.zone, 'Splitpaw Lair')
+  assert.equal(g.byKey.get(RZ)?.zone, zoneDisplay('Splitpaw Lair'))
   const sac = g.byKey.get('i:a spider venom sac')
   assert.deepEqual([sac?.zone, sac?.how, sac?.from], ['West Commonlands', 'Loot', 'a giant spider'])
   // Cloth Shirt: two vendor zones; North Freeport is visited (Valeron, Sir Lucan), Qeynos is not
@@ -90,7 +91,7 @@ test('zones: step NPC main zone, a single-zone drop, a vendor in a zone the grap
 test('display lines and verbs follow the mockup', () => {
   const g = buildQuestGraph(input([zimel]))
   const root = g.byKey.get(RZ)
-  assert.deepEqual(root?.lines, ['Final: Brother Hayle', 'SoulFire', 'Splitpaw Lair'])
+  assert.deepEqual(root?.lines, ['Final: Brother Hayle', 'SoulFire', zoneDisplay('Splitpaw Lair')])
   assert.equal(root?.verb, 'Give Note + Testimony + Glowing Sword Hilt + Brilliant Sword of Faith to Brother Hayle')
   assert.deepEqual(g.byKey.get('i:glowing sword hilt')?.lines, ['Kill Xicotl', 'Glowing Sword Hilt', 'Lake Rathetear · L45'])
   assert.equal(g.byKey.get('i:bunker cell #1')?.verb, "Give Drom's Champagne ×4 to Tykar Renlin")

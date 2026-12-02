@@ -1,7 +1,8 @@
 // shared/quests/questText.ts — a graph node's three display lines and its list verb (the mockup's
 // `nodeText` and `stepVerb`). Pure.
 
-import { questItemSourceLine } from './questItemTags'
+import { questItemSourceCount, questItemSourceLine } from './questItemTags'
+import { zoneDisplay } from './questZone'
 import type { QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
 
@@ -25,21 +26,27 @@ export function shortTitle(text: string, max = 48): string {
   return (at > max / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:.]+$/, '') + '…'
 }
 
-/** The NPC's place line: main zone (+ level for a kill), else the node's own zone. */
+/** The place line: the node's unified zone (+ the NPC's level for a kill). */
 function place(n: QuestGraphNode, ctx: TextCtx, withLevel: boolean): string {
   const npc = n.npc ? ctx.npcs[n.npc] : undefined
-  const zone = npc?.zones?.[0] ?? n.zone ?? ''
+  const zone = n.zone ?? zoneDisplay(npc?.zones?.[0]) ?? ''
   return zone + (withLevel && npc?.level ? ' · L' + npc.level : '')
 }
 
 const HOW_LABEL = { Buy: 'Purchased', Loot: 'Dropped' }
 
-/** "Dropped · Xicotl +2"; a get/buy step's own vendor or mob when our data has no source. */
+/**
+ * "Dropped · Xicotl +2". ONE RULE for how an item is got: the pick the node carries (a step's own vendor
+ * or mob, or the zone rule's vendor in a zone the route visits) wins, so the node, the Next tile, the
+ * list verb and the panel agree; the item's first source otherwise. The other sources are one click
+ * away in the item panel.
+ */
 export function itemSourceLine(n: QuestGraphNode, items: QuestItemIndex): string {
   const info = n.item ? items[n.item] : undefined
-  const line = questItemSourceLine(info)
-  if (!n.from || info?.sources.length) return line
-  return (n.how ? HOW_LABEL[n.how] : 'Get') + ' · ' + n.from
+  if (!n.from) return questItemSourceLine(info)
+  const kind = n.how === 'Buy' ? 'purchased' : 'dropped'
+  const more = info ? questItemSourceCount(info, kind) - 1 : 0
+  return (n.how ? HOW_LABEL[n.how] : 'Get') + ' · ' + n.from + (more > 0 ? ` +${String(more)}` : '')
 }
 
 function itemLines(n: QuestGraphNode, ctx: TextCtx): Lines {
