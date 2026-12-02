@@ -13,6 +13,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg);color:var(--ink)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font:14px/1.5 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--blue)}
@@ -105,12 +106,12 @@ input[type=number]{width:64px}
 .hb:hover{border-color:var(--blue)}
 .graph{position:relative}
 .graph svg{position:absolute;left:0;top:0;pointer-events:none}
-.nd{position:absolute;width:176px;height:54px;border-radius:7px;border:1px solid #3a404c;background:var(--paper);padding:4px 8px;cursor:pointer;text-align:left;overflow:hidden}
+.nd{position:absolute;box-sizing:border-box;width:176px;height:66px;border-radius:7px;border:1px solid #3a404c;background:var(--paper);padding:5px 8px;cursor:pointer;text-align:left;overflow:hidden;font-family:inherit}
 .nd:hover{border-color:#5a6272}
 .nd:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.nd .a{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nd .b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nd .c{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd .a{font-size:11px;line-height:16px;height:16px;padding-right:44px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd .b{font-size:13px;line-height:19px;height:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd .c{font-size:11px;line-height:16px;height:16px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nd .s{position:absolute;right:6px;top:4px;font-size:11px}
 .nd.hand,.nd.kill,.nd.combine{border-left:3px solid var(--blue)}
 .nd.gate{border-style:dashed;border-color:var(--teal)}
@@ -148,8 +149,11 @@ summary{cursor:pointer;font-weight:600}
 .foot{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--dim)}
 .mtop{display:none}
 .zb{position:absolute;border:1px solid;border-radius:14px;pointer-events:none}
-.zb span{position:absolute;left:10px;top:2px;font-size:11px;font-weight:600;white-space:nowrap}
-.qds{position:absolute;right:6px;bottom:5px;display:flex;gap:3px}
+.zl2{position:absolute;font-size:11px;line-height:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.zsvg{position:absolute;left:0;top:0;pointer-events:none}
+.zb span{position:absolute;left:9px;top:3px;font-size:11px;line-height:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 18px)}
+.qds{position:absolute;right:7px;bottom:9px;display:flex;gap:3px}
+.nd.hasd .c{padding-right:38px}
 .qds i,.qdot{display:inline-block;width:8px;height:8px;border-radius:50%}
 .qdot{margin-left:3px;vertical-align:0}
 .hb.plan{border-color:var(--gold);color:var(--gold)}
@@ -355,30 +359,60 @@ function layout(g, grouped) {
 }
 function renderGraph(g, usedBy, opts) {
   const grouped = st.zones, rows = layout(g, grouped);
-  const NW = 176, NH = 54, RH = grouped ? 84 : 64, PAD = 14, PADT = grouped ? 26 : 14;
+  // Node box: 3 fixed-height lines (16 + 19 + 16px) + 10px padding + 2px border = 63px; NH leaves 3px slack.
+  // Zone bubbles pad 8px at the sides and bottom and reserve 22px at the top for their own label, so rows sit
+  // 36px apart and columns at least 22px apart when grouping: two bubbles' paddings can never meet.
+  const NW = 176, NH = 66, BP = 8, BT = 22, RH = grouped ? NH + BT + BP + 6 : NH + 12, PAD = 14, PADT = grouped ? BT + 8 : 14;
   const cols = g.maxD + 1 + (usedBy.length ? 1 : 0);
   const avail = (($('#main') && $('#main').clientWidth) || 1000) - 40;
-  const minGap = grouped ? 34 : 14;
+  const minGap = grouped ? 2 * BP + 8 : 14;
   const CW = Math.max(NW + minGap, Math.min(204, Math.floor((avail - PAD * 2 - NW) / Math.max(1, cols - 1))));
-  const W = PAD * 2 + (cols - 1) * CW + NW, H = PADT + Math.max(rows, usedBy.length) * RH - (RH - NH) + PAD;
+  const W = PAD * 2 + (cols - 1) * CW + NW, H = PADT + Math.max(rows, usedBy.length) * RH - (RH - NH) + PAD + BP;
   const pos = n => ({x: PAD + n.col * CW, y: PADT + n.y * RH});
+  const rootP = g.roots.length ? pos(g.roots[0]) : {x: 0, y: PADT};
+  const usedPos = usedBy.map((u, i) => ({u, x: PAD + (g.maxD + 1) * CW, y: Math.max(PADT, Math.min(H - NH - PAD - BP, rootP.y + Math.round(i - (usedBy.length - 1) / 2) * RH))}));
   let bub = '', paths = '', html = '';
+  window.__bubbles = [];
   if (grouped) {
-    const byZ = {}; g.nodes.forEach(n => { if (n.zone) (byZ[n.zone] = byZ[n.zone] || []).push(n); });
-    Object.entries(byZ).forEach(([z, ns]) => {
-      // cluster nodes of one zone that sit next to each other (adjacent column, within ~1.5 rows)
-      const par = ns.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i]));
-      ns.forEach((a, i) => ns.forEach((b, j) => { if (j > i && Math.abs(a.col - b.col) <= 1 && Math.abs(a.y - b.y) <= 1.5) par[f(i)] = f(j); }));
-      const groups = {}; ns.forEach((n, i) => (groups[f(i)] = groups[f(i)] || []).push(n));
-      Object.values(groups).forEach(gr => {
-        const box = list => { const ps = list.map(pos); return {x1: Math.min(...ps.map(p => p.x)) - 8, y1: Math.min(...ps.map(p => p.y)) - 20, x2: Math.max(...ps.map(p => p.x)) + NW + 8, y2: Math.max(...ps.map(p => p.y)) + NH + 8}; };
-        let b = box(gr);
-        const foreign = g.nodes.some(n => !gr.includes(n) && (() => { const p = pos(n); return p.x + NW / 2 > b.x1 && p.x + NW / 2 < b.x2 && p.y + NH / 2 > b.y1 && p.y + NH / 2 < b.y2; })());
-        const parts = foreign ? gr.map(n => [n]) : [gr];
-        parts.forEach(pt => { const bb = box(pt), c = zTint(z);
-          bub += `<div class="zb" style="left:${bb.x1}px;top:${bb.y1}px;width:${bb.x2 - bb.x1}px;height:${bb.y2 - bb.y1}px;background:rgba(${c},.09);border-color:rgba(${c},.45)"><span style="color:rgb(${c})">${esc(z)}</span></div>`; });
-      });
+    // A zone bubble is the union of its nodes' padded boxes plus "bridges" across the gap between two adjacent
+    // nodes of the same zone (next column over, or next row in the same column). A bridge is only laid when it
+    // crosses no other node and no other zone's bubble, so bubbles can never overlap; padded boxes cannot either,
+    // because rows and columns are spaced wider than two paddings. Each label sits in its own box's top band.
+    const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+    const padded = n => { const p = pos(n); return {x1: p.x - BP, y1: p.y - BT, x2: p.x + NW + BP, y2: p.y + NH + BP, node: true}; };
+    const allRects = g.nodes.map(n => { const p = pos(n); return {n, r: {x1: p.x, y1: p.y, x2: p.x + NW, y2: p.y + NH}}; }).concat(usedPos.map(u => ({n: null, r: {x1: u.x, y1: u.y, x2: u.x + NW, y2: u.y + NH}})));
+    const zoned = g.nodes.filter(n => n.zone);
+    const grp = new Map(zoned.map(n => [n.key, {z: n.zone, ns: [n], rects: [padded(n)]}]));
+    const cands = [];
+    zoned.forEach((a, i) => zoned.forEach((b, j) => {
+      if (j <= i || a.zone !== b.zone) return;
+      const A = padded(a), B = padded(b);
+      if (a.col === b.col && Math.abs(a.y - b.y) <= 1.01) { const [T, U] = A.y1 < B.y1 ? [A, B] : [B, A]; cands.push([Math.abs(a.y - b.y), a, b, {x1: T.x1, x2: T.x2, y1: T.y2 - 12, y2: U.y1 + 12}]); }
+      else if (Math.abs(a.col - b.col) === 1) { const [L, R] = a.col < b.col ? [A, B] : [B, A]; const y1 = Math.max(L.y1, R.y1), y2 = Math.min(L.y2, R.y2);
+        if (y2 - y1 >= 30) cands.push([1 + Math.abs(a.y - b.y), a, b, {x1: L.x2 - 12, x2: R.x1 + 12, y1, y2}]); }
+    }));
+    cands.sort((x, y) => x[0] - y[0]);
+    for (const [, a, b, br] of cands) {
+      const ga = grp.get(a.key), gb = grp.get(b.key); if (ga === gb) continue;
+      const mine = new Set(ga.ns.concat(gb.ns));
+      if (allRects.some(o => !mine.has(o.n) && hit(o.r, br))) continue;
+      if ([...new Set(grp.values())].some(o => o !== ga && o !== gb && o.rects.some(r => hit(r, br)))) continue;
+      const m = {z: ga.z, ns: ga.ns.concat(gb.ns), rects: ga.rects.concat(gb.rects, [br])};
+      m.ns.forEach(n => grp.set(n.key, m));
+    }
+    const groups = [...new Set(grp.values())];
+    const bg = [18, 21, 27], mix = (c, a) => 'rgb(' + c.split(',').map((v, i) => Math.round(bg[i] + a * (+v - bg[i]))).join(',') + ')';
+    let edge = '', fill = '';
+    groups.forEach(gr => {
+      const c = zTint(gr.z), rx = r => r.node ? 12 : 0;
+      gr.rects.forEach(r => { edge += `<rect x="${r.x1 - 1}" y="${r.y1 - 1}" width="${r.x2 - r.x1 + 2}" height="${r.y2 - r.y1 + 2}" rx="${rx(r) && rx(r) + 1}" fill="${mix(c, .5)}"/>`;
+        fill += `<rect x="${r.x1}" y="${r.y1}" width="${r.x2 - r.x1}" height="${r.y2 - r.y1}" rx="${rx(r)}" fill="${mix(c, .1)}"/>`; });
+      const top = gr.rects.filter(r => r.node).sort((p, q) => p.y1 - q.y1 || p.x1 - q.x1)[0];
+      html += `<span class="zl2" style="left:${top.x1 + 9}px;top:${top.y1 + 3}px;max-width:${NW}px;color:rgb(${c})">${esc(gr.z)}</span>`;
+      window.__bubbles.push({z: gr.z, rects: gr.rects, keys: gr.ns.map(n => n.key)});
     });
+    bub = `<svg class="zsvg" width="${W}" height="${H}" data-bubbles="${groups.length}">${edge}${fill}</svg>`;
+    window.__nodeRects = allRects.map(o => ({key: o.n ? o.n.key : 'used', zone: o.n ? o.n.zone : null, r: o.r}));
   }
   g.nodes.forEach(n => {
     const p = pos(n);
@@ -386,16 +420,12 @@ function renderGraph(g, usedBy, opts) {
       paths += `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${['done', 'held', 'met'].includes(n.state) ? '#3f7a4c' : '#3a404c'}" stroke-width="1.5"/>`; });
     const [a, b, c] = nodeText(n);
     const dots = opts.plan ? `<span class="qds">${opts.plan.filter(q => n.qs.has(q)).map(q => `<i style="background:${QCOL[opts.plan.indexOf(q) % QCOL.length]}" title="${esc(q)}"></i>`).join('')}</span>` : '';
-    html += `<button class="nd ${n.node.k} ${n.state}${n.depth === 0 ? ' root' : ''}" style="left:${p.x}px;top:${p.y}px" data-node="${esc(n.key)}" title="${esc(b)}"><div class="a">${esc(a)}</div><div class="b">${esc(b)}</div><div class="c">${esc(c)}</div><span class="s">${ICON[n.state] || ''}</span>${dots}</button>`;
+    html += `<button class="nd ${n.node.k} ${n.state}${n.depth === 0 ? ' root' : ''}${dots ? ' hasd' : ''}" style="left:${p.x}px;top:${p.y}px" data-node="${esc(n.key)}"${n.zone ? ` data-zone="${esc(n.zone)}"` : ''} title="${esc(b)}"><div class="a">${esc(a)}</div><div class="b">${esc(b)}</div><div class="c">${esc(c)}</div><span class="s">${ICON[n.state] || ''}</span>${dots}</button>`;
   });
-  if (usedBy.length) {
-    const rootP = pos(g.roots[0]);
-    usedBy.forEach((u, i) => {
-      const x = PAD + (g.maxD + 1) * CW, y = Math.max(PADT, Math.min(H - NH - PAD, rootP.y + (i - (usedBy.length - 1) / 2) * RH));
-      paths += `<path d="M${rootP.x + NW} ${rootP.y + NH / 2} C${rootP.x + NW + 14} ${rootP.y + NH / 2} ${x - 14} ${y + NH / 2} ${x} ${y + NH / 2}" fill="none" stroke="#6b5a2c" stroke-dasharray="4 3" stroke-width="1.5"/>`;
-      html += `<button class="nd used" style="left:${x}px;top:${y}px" data-quest="${esc(u)}" title="${esc(u)}"><div class="a">Used by</div><div class="b">${esc(u)}</div><div class="c">open quest</div></button>`;
-    });
-  }
+  usedPos.forEach(({u, x, y}) => {
+    paths += `<path d="M${rootP.x + NW} ${rootP.y + NH / 2} C${rootP.x + NW + 14} ${rootP.y + NH / 2} ${x - 14} ${y + NH / 2} ${x} ${y + NH / 2}" fill="none" stroke="#6b5a2c" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+    html += `<button class="nd used" style="left:${x}px;top:${y}px" data-quest="${esc(u)}" title="${esc(u)}"><div class="a">Used by</div><div class="b">${esc(u)}</div><div class="c">open quest</div></button>`;
+  });
   return `<div class="graph" style="width:${W}px;height:${H}px">${bub}<svg width="${W}" height="${H}">${paths}</svg>${html}</div>`;
 }
 function stepVerb(n) {
