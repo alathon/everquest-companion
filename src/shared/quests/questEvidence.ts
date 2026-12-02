@@ -2,8 +2,11 @@
 // `QuestEvidence` (types.ts). Pure: the renderer hook (features/quests/useQuestEvidence.ts) feeds it
 // what the app already folds and the graph logic reads the result.
 //
-// Nothing here decides a count. Held numbers arrive from the Sky tab's own reconcile
-// (features/inventory/reconcile.ts rows), so the two tabs cannot disagree about what you hold.
+// Held numbers start from the Sky tab's own reconcile (features/inventory/reconcile.ts rows), which
+// subtracts destroys, auto-sold loot and PLANE OF SKY turn-ins only. Every other hand-in the log
+// proved is taken off here (`heldAfterHandIns`), minus what the Sky ledger already took, so nothing
+// is subtracted twice. A Sky item therefore reads the same in both tabs; a quest item handed in
+// elsewhere stops reading held.
 
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
@@ -65,23 +68,66 @@ export interface HeldRow {
   log: number
   inv: number
   net: number
+  /** what the Sky ledger's turn-ins already took off this row (`InventoryRow.consumed`) */
+  consumed?: number
+}
+
+/** The hand-ins the log holds, for taking off what the Sky ledger did not already discount. */
+export interface HeldHandIns {
+  handIns: readonly QuestHandInEvidence[]
+  itemKey: ItemKey
+  /** the count source already subtracts every hand-over (`handins`): nothing more to take */
+  counted?: boolean
+  /** when the inventory dump was generated; hand-ins before it are already in the dump */
+  dumpAt?: number
+}
+
+/** Hand-ins per item key: all of them, and those after the dump. */
+function handInTotals(x: HeldHandIns): { all: Map<string, number>; after: Map<string, number> } {
+  const all = new Map<string, number>()
+  const after = new Map<string, number>()
+  for (const h of x.handIns) {
+    const k = x.itemKey(h.item)
+    all.set(k, (all.get(k) ?? 0) + h.count)
+    if (x.dumpAt !== undefined && h.ts > x.dumpAt) after.set(k, (after.get(k) ?? 0) + h.count)
+  }
+  return { all, after }
 }
 
 /**
- * Held counts from the Sky tab's reconcile rows: `net` is exactly the number the Sky tab counts.
+ * One row's count after the hand-ins the Sky ledger did not discount (it subtracts only Plane of Sky
+ * turn-ins). The loot witness owes every such hand-in; the dump witness owes only those after it was
+ * written, so a dump newer than a hand-in stands as it is. Never more than the reconcile's own `net`.
+ */
+export function heldAfterHandIns(r: HeldRow, from: 'loot' | 'inventory', given: { all: number; after: number; counted: boolean; dumpKnown: boolean }): number {
+  const sky = r.consumed ?? 0
+  const afterDump = Math.max(0, given.after - sky)
+  if (from === 'inventory') return Math.max(0, r.net - afterDump)
+  const fromLoot = given.counted ? r.net : r.net - Math.max(0, given.all - sky)
+  const fromDump = given.dumpKnown && r.inv > 0 ? r.inv - afterDump : 0
+  return Math.max(0, Math.min(r.net, Math.max(fromLoot, fromDump)))
+}
+
+/**
+ * Held counts from the Sky tab's reconcile rows, less the hand-ins it does not see (`heldAfterHandIns`).
  * `from` says which witness stands behind it: the inventory dump when the count source reads the
  * dump and the dump holds at least what the log does, otherwise the loot history.
  */
 export function heldFromRows(
   rows: readonly HeldRow[],
-  readsDump: boolean
+  readsDump: boolean,
+  hand?: HeldHandIns
 ): { held: Record<string, number>; heldFrom: Record<string, 'loot' | 'inventory'> } {
   const held: Record<string, number> = {}
   const heldFrom: Record<string, 'loot' | 'inventory'> = {}
+  const totals = hand ? handInTotals(hand) : undefined
   for (const r of rows) {
-    if (r.net <= 0) continue
-    held[r.key] = r.net
-    heldFrom[r.key] = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
+    const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
+    const given = { all: totals?.all.get(r.key) ?? 0, after: totals?.after.get(r.key) ?? 0, counted: hand?.counted === true, dumpKnown: readsDump && hand?.dumpAt !== undefined }
+    const net = heldAfterHandIns(r, from, given)
+    if (net <= 0) continue
+    held[r.key] = net
+    heldFrom[r.key] = from
   }
   return { held, heldFrom }
 }

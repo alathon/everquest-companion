@@ -90,3 +90,24 @@ test('buildQuestEvidence passes standings and held through', () => {
   })
   assert.deepEqual(ev, { held: { a: 1 }, heldFrom: { a: 'loot' }, handIns: [], looted: {}, standings: { f: 'Ally' } })
 })
+
+test('held: a hand-in the Sky ledger did not see comes off a log count; a newer dump stands', () => {
+  const handIns = [{ ts: 100, npc: 'merko', item: 'Glowing Sword Hilt', count: 1 }]
+  const hand = { handIns, itemKey: itemCountKey }
+  // looted once, handed in once: no longer held
+  const looted = [{ key: 'glowing sword hilt', log: 1, inv: 0, net: 1, consumed: 0 }]
+  assert.deepEqual(heldFromRows(looted, false, hand).held, {})
+  // a Sky turn-in the reconcile already took is not taken twice
+  const sky = [{ key: 'glowing sword hilt', log: 2, inv: 0, net: 1, consumed: 1 }]
+  assert.deepEqual(heldFromRows(sky, false, hand).held, { 'glowing sword hilt': 1 })
+  // the handins count source already subtracts every hand-over
+  assert.deepEqual(heldFromRows(looted, false, { ...hand, counted: true }).held, { 'glowing sword hilt': 1 })
+  // a dump written after the hand-in stands as it is; one written before owes it
+  const dumped = [{ key: 'glowing sword hilt', log: 1, inv: 1, net: 1, consumed: 0 }]
+  assert.deepEqual(heldFromRows(dumped, true, { ...hand, dumpAt: 200 }).held, { 'glowing sword hilt': 1 })
+  assert.deepEqual(heldFromRows(dumped, true, { ...hand, dumpAt: 50 }).held, {})
+  assert.deepEqual(heldFromRows(dumped, true, { ...hand, dumpAt: 200 }).heldFrom, { 'glowing sword hilt': 'inventory' })
+  // a second quest needing it reads not held, so its parent is not ready
+  const r = heldFromRows([{ key: 'bone chips', log: 6, inv: 0, net: 6 }], false, { handIns: [{ ts: 1, npc: 'x', item: 'Bone Chips', count: 4 }], itemKey: itemCountKey })
+  assert.deepEqual(r.held, { 'bone chips': 2 })
+})

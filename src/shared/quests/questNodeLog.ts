@@ -22,10 +22,8 @@ function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLin
   const count = e.count ?? n.have
   const head = `Held ×${String(count)}: `
   if (e.source === 'inventory') return { tone: 'ok', text: head + 'in your bags (inventory)' }
-  if (e.source !== undefined && e.source !== 'loot') {
-    return { tone: 'ok', text: head + 'looted from ' + e.source + (e.zone ? ' in ' + e.zone : ''), ...(e.ts ? { ts: e.ts } : {}) }
-  }
-  return { tone: 'ok', text: head + 'looted', ...(e.ts ? { ts: e.ts } : {}) }
+  const mob = e.source !== undefined && e.source !== 'loot' ? ', looted from ' + e.source + (e.zone ? ' in ' + e.zone : '') : ''
+  return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
 }
 
 type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'>
