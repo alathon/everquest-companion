@@ -1,6 +1,6 @@
 # Loot history: stop re-sending it whole on each pickup (step 1 built 2026-11-21)
 
-Read from the code at `e54fdce12`; nothing was built or re-measured. On 2026-11-20 the owner heard
+Read from the code at `e54fdce12`; as of that reading nothing was built or re-measured (the pre-build state; step 1 was built 2026-11-21, per the title). On 2026-11-20 the owner heard
 this explained and had no complaint, so building it is the owner's choice.
 
 ## What happens today

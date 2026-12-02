@@ -2,7 +2,7 @@
 
 Status: Phase 1 BUILT 2026-11-28 (branch `overview-widgets`): every card a widget, the Customize
 checklist, and the first batch (quick wins 1, 2, 5, 9). The 4-column grid with card widths and
-drag and drop BUILT 2026-11-28 (branch `overview-grid`). Both are merged into `main_community`. Phase 2's
+drag and drop BUILT 2026-11-28 (branch `overview-grid`). Both are merged into `main_community`, and so are `overview-phase2` and `overview-batch2` below (merged 2026-11-28). Phase 2's
 first batch BUILT 2026-11-28 (branch `overview-phase2`, built, not seen on screen): widgets added any number of
 times, each with its own saved settings (Bazaar search, Respawn timers, Loot search). The second batch BUILT
 2026-11-28 (branch `overview-batch2`, built, not seen on screen): Pin to Overview on the Loot and Timers tabs, a

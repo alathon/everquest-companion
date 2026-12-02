@@ -62,7 +62,8 @@ settled by a ruling in Phase 0 or tested in Phase 2.
 3. **Version numbers.** MSIX versions are four numbers, the fourth reserved by the Store (0), and
    each submission must be higher than the last. electron-builder turns `0.1.0-test.20` into
    `0.1.0.x` for every test build (it drops the `-test` part), which is why the version rule above
-   moves both channels to plain `0.1.N`.
+   moves both channels to plain `0.1.N`. (Update 2026-12-02: versions have been plain `0.1.N`
+   since 0.1.55; the latest is 0.1.62.)
 4. **Settings live somewhere else.** A packaged app's writes under `%APPDATA%` are virtualized into
    the package's private folder and deleted on uninstall, unlike the NSIS build, which keeps them.
    Two ways out, an owner ruling: accept separate settings (a player moving from the GitHub build

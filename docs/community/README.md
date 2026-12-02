@@ -60,7 +60,7 @@ process is a change to that file in the same commit.
    and conflicts between branches that touched the same files. With the creator no longer active
    on the project and handing changes back no longer a goal, all of it is retired.
 2. **The original is a frozen reference, not something to track.** Its `main` has not moved since
-   2026-09-03 and the trunk is 4,685 commits past it (2026-11-28), so no sync is routine work.
+   2026-09-03 and the trunk is over 5,000 commits past it (2026-12-02), so no sync is routine work.
    `main` and the
    `upstream` remote stay, untouched, so the original can still be read.
 3. **Outside code stays untrusted.** Whatever comes from outside, a pull request on this repo or
@@ -117,8 +117,8 @@ owner's word only (rule 10).
 
 `jmoyers/everquest-companion` (git remote `upstream`) is a frozen reference, not something the
 fork tracks. The creator is no longer active on it: its last release is v1.16.0 (2026-09-04), the
-last commit on its `main` is 2026-09-03, and `main_community` is 4,685 commits past that and 0
-behind (2026-11-28). Nothing is synced from it as routine work, nothing is offered to it, and nothing is ever
+last commit on its `main` is 2026-09-03, and `main_community` is over 5,000 commits past that and 0
+behind (2026-12-02). Nothing is synced from it as routine work, nothing is offered to it, and nothing is ever
 pushed to it (RULES.md, rules 2, 4 and 9). The pull requests and issues the fork opened there
 earlier are left as they are.
 

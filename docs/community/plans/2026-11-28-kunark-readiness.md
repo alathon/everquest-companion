@@ -4,7 +4,7 @@ Status (2026-12-01): P0 items 1-4 and P1 items 6, 7, 9 and 10 are MERGED on `mai
 (2026-11-28 / 11-29; `eraScope.levelCapNow`, `gaps_players.rs KUNARK_LAUNCH_DAY`,
 `shared/expansions.ts`, `statCaps.maxItemTier`); none seen on screen. Item 8 (the token zone list),
 item 20's launch notice and the penalty-by-level rule (item 14's FAQ fact) built on branch
-`kunark-known` (2026-12-01, not merged). What is left waits on launch day: "Launch day (Dec 8)" below.
+`kunark-known` (2026-12-01, merged 2026-12-01). What is left waits on launch day: "Launch day (Dec 8)" below.
 The owner's answers to Q1-Q7 are under "Questions for the owner". Asked by the owner on 2026-11-28:
 what to fix, add, remove, enhance or change because of the game changes since October and the
 Kunark expansion.
@@ -219,7 +219,7 @@ the same until launch and changes over by itself.
        stale.
 8. **Change: the Dungeon Crawler's token zone list follows the date.** The Leveling guide's token
    card (`levelingGuideToken.ts`, from the leveling guide work) listed the classic eight with no date.
-   BUILT on branch `kunark-known` (2026-12-01), not merged, not seen on screen:
+   BUILT on branch `kunark-known` (2026-12-01, merged 2026-12-01), not seen on screen:
    `tokenCrawlZones()` is the classic eight until `KUNARK_LAUNCH`, then the FAQ's Kunark eight,
    spelled as `zones.ts` has them (Chardok, Karnor's Castle, Old Sebilis, Howling Stones, Kaesora,
    City of Mist, Mines of Nurga, Temple of Droga); the card's title and rules line follow (the New
@@ -312,7 +312,7 @@ the same until launch and changes over by itself.
     - The game's Quest Journal tracks the DC task too. See whether `src/shared/questJournal.ts`
       or a journal dump can read it instead of counting crawls ourselves.
 14. **Enhance: reincarnation XP penalty on the Leveling tab.**
-    - BUILT on branch `kunark-known` (2026-12-01), not merged: the FAQ's "for any level previously
+    - BUILT on branch `kunark-known` (2026-12-01, merged 2026-12-01): the FAQ's "for any level previously
       held" in the guide's base rate. `levelingGuideLog.reincarnationsBelowCap`: a reincarnation made
       at a cap below a ding's level (the cap on its day: it needs max level) does not multiply that
       ding; a climb override is cut by the same count. Before launch no ding passes 50, so nothing
@@ -376,7 +376,7 @@ the same until launch and changes over by itself.
     - Look for the player's own AH sale, purchase and parcel lines in the log. Delivery Vouchers
       skip the parcel NPC.
     - Owner to decide the tab's name and scope (Q3).
-    - BUILT on branch `kunark-known` (2026-12-01), not merged: from `KUNARK_LAUNCH` one amber line
+    - BUILT on branch `kunark-known` (2026-12-01, merged 2026-12-01): from `KUNARK_LAUNCH` one amber line
       under the Bazaar tab's caption, "Since Rulers of Kunark (Dec 8) the Auction House replaces the
       Bazaar. This tab reads trade chat only: Auction House listings and sales are not read yet."
       (`shared/bazaarAuctionHouse.ts`). Nothing else changes until the AH lines are seen.
@@ -486,7 +486,7 @@ Answered by the owner on 2026-11-28 (quoted word for word).
       should be defined from this setting. Maybe that's where the red ! warning goes?" An
       Unannounced section, off by default, that can be ticked for research; the red "!" shows beside
       every "current era" display when the setting disagrees with the dates or the log.
-    - Built on branch `expansions-era-2` (not merged, not seen on screen): Preferences >
+    - Built on branch `expansions-era-2` (merged 2026-11-28, not seen on screen): Preferences >
       Expansions > Unannounced (Velious, off by default, tickable; it still counts only once every
       earlier step is in); the red "!" (`components/EraWarning.tsx`, over the one shared
       `shared/eraWarnings.ts eraDisagreements`) beside a row and beside every Current era control
@@ -498,7 +498,7 @@ Answered by the owner on 2026-11-28 (quoted word for word).
 
 - Owner, after testing Preferences > Expansions (2026-11-28, relayed): "No, the kunark needs to be
   UNTICKED until the day, and then it will auto tick for them, they can then turn it off, and it will
-  never auto tick again". Built on branch `expansions-era-3` (not merged, not seen on screen):
+  never auto tick again". Built on branch `expansions-era-3` (merged 2026-11-28, not seen on screen):
   - Prefs are `{ ticked, decided }` (`shared/expansions.ts`). An undecided dated release follows its
     date (unticked before, ticked from the day); a decided one keeps its box. Main records the one
     automatic tick (`autoTickReleased`, into `decided` and `ticked`) at boot and by a timer at the next
