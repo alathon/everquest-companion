@@ -244,7 +244,29 @@ and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-
   import, which puts an NPC's `class` back on `mobs.json`. After `scrape:quests -- --offline`, a
   parser change or `eoz-import.mts` run by hand: run it by hand.
 - `tests/questPackData.test.mts` fails while the committed files are not what the committed inputs
-  build to; `validate-data.mts` checks keys, step ids, kinds and source order.
+  build to; `validate-data.mts` checks keys, step ids, kinds and source order on the hydrated form.
+- Three forms (plan D19: readable in the repo, packed in the build), all in
+  `src/shared/quests/questPackCodec.ts`:
+  - **Committed**: the three files, name-based, one record a line, SLIM. A step has no `order` and
+    no `id` (the loader derives them, `questStepId.ts`; an `id` stays only where the stored text
+    cannot give it, a line cut at 260 characters), an item no `usedBy` (derived from the quests).
+  - **Full**: the contract. `hydrateQuestPack` makes it from the committed files.
+  - **Packed**: what the renderer bundle ships. `scripts/vite/questPackPlugin.ts` (in
+    `electron.vite.config.ts`, renderer only) swaps each file's text for name tables and tuples as
+    it is imported; the e2e bundle is built with the same config.
+- Read the files through `loadQuestPack` (packed or plain) or `hydrateQuestPack` (plain). Never
+  read a field off the raw JSON: it has no step ids and no `usedBy`.
+- Never hand-edit a packed file, never commit one, never write one to disk: it is a build product.
+  Never add compression (no zlib, no base64): the installer compresses, and a packed file must stay
+  plain `JSON.parse` input.
+- To add a field: the contract (`types.ts`), the builder (`scripts/sources/quest*.ts`), a slot in
+  the codec tuple (`questPackDetails.ts` or `questPackItems.ts`: add the key to the known-keys set
+  and a position at the tuple's END, before `extras`; never renumber a slot), a line in the small
+  fixture of `tests/questPackCodec.test.mts`. Skip the codec and the field still ships (it rides in
+  the tuple's `extras` slot by name), only less tightly. The round-trip test over the real files
+  (`unpack(pack(x))` equals `hydrate(x)`) fails when a field is lost.
+- A change to the tuples that an older build could not read bumps `v` (the loader refuses a
+  version it does not know). Packed files live one build long, so a bump needs no migration.
 - A parser change (`scripts/sources/quest*.ts`): run it, read the diff of the three files, commit
   them apart from the code (data and scraper code are separate commits).
 - The item-title gap (Delta procedure, "Known gap") reaches the pack: an item page missing from

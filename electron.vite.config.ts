@@ -1,6 +1,7 @@
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { questPackPlugin } from './scripts/vite/questPackPlugin'
 
 export default defineConfig({
   main: {
@@ -118,7 +119,9 @@ export default defineConfig({
         '@shared': resolve(__dirname, 'src/shared')
       }
     },
-    plugins: [react()],
+    // The Quests tab's three data files ship PACKED (name tables and tuples), not as the readable
+    // JSON the repo holds: scripts/vite/questPackPlugin.ts swaps the text as the file is imported.
+    plugins: [questPackPlugin(), react()],
     build: {
       // Sourcemaps, as above — and the renderer's are the ones that matter most, because its is
       // the bundle a minifier renames and re-lines most aggressively.

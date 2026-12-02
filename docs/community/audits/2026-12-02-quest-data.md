@@ -46,7 +46,7 @@ faction): Warmly 10, Indifferent 7, Kindly 5, Amiable 5, Ally 4, Dubious 1, Appr
 
 ## What the pack holds
 
-### questDetails.json (913 records, 1,443,362 bytes)
+### questDetails.json (913 records, 1,377,332 bytes)
 
 | Field | Quests | Notes |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Checklist steps by kind: get 1,221, give 385, other (no rule reads the line) 319
 - Short names resolved from the lines above ("Juice", "both Tokens", "to Merko") are taken only
   when one item or NPC fits; otherwise the step keeps its text and names nothing.
 
-### questItems.json (3,777 items, 934,869 bytes)
+### questItems.json (3,777 items, 814,946 bytes)
 
 Every item a quest names: required items (2,409 distinct, 3,586 references), rewards, what steps
 hand over, need or yield, and the ingredients of those items' recipes.
@@ -160,8 +160,7 @@ The table rows above carry the numbers after this pass. Where a row's note lists
 not re-measure (the questNpcs.json bullets, the item source table) the pass-one figure stands; the
 record counts and byte sizes in the headings are current. The three files are 2,690,059 bytes
 together: over the 2.5 MB the plan budgeted, mostly the 302 hand-in steps the lead-ins state and the
-longer zone names. The size test's ceiling moved to 3.0 MB with this pass; the owner of the plan
-decides whether the budget moves or the step text shrinks.
+longer zone names. The third pass slimmed the files and packs them in the build: see "Size".
 
 ### What changed
 
@@ -266,6 +265,29 @@ hand-in of its own takes the page's sentence), Kelorek's Scales (a `;{{box}}` li
 | Helm of the Tracker Quest | `requiredItems` | two of the four heads | four heads |
 
 These come from `scripts/sources/questPage.ts`, which reads every item link of the body.
+
+## Size (third pass, 2026-12-02; plan D19)
+
+The committed files stay name-based and readable, without what the loader can derive (a step's
+`order`, its `id` where the rule in `src/shared/quests/questStepId.ts` gives it, an item's
+`usedBy`); every detail gained `pageId`. The renderer build ships a packed form (name tables and
+tuples, `src/shared/quests/questPackCodec.ts`, swapped in by `scripts/vite/questPackPlugin.ts`).
+No compression anywhere: the gzip column is what an installer's compression would make of each.
+
+| Form | questDetails | questItems | questNpcs | Total | gzip |
+| --- | --- | --- | --- | --- | --- |
+| Committed, second pass | 1,443,362 | 934,869 | 311,828 | 2,690,059 | 530,482 |
+| Committed, slim | 1,377,332 | 814,946 | 311,828 | 2,504,106 | 478,792 |
+| Packed (JSON text) | 818,256 | 305,839 | 113,091 | 1,237,186 | 411,064 |
+| Emitted chunk, before | 1,599,684 | 1,075,255 | 359,064 | 3,034,003 | 553,744 |
+| Emitted chunk, packed | 855,298 | 320,945 | 119,085 | 1,295,328 | 419,843 |
+
+An emitted chunk is the file as `JSON.parse("...")` in the bundle, so every quote costs two bytes:
+that is why a chunk is larger than its file, and why tuples (few quotes) gain more there.
+
+Step ids are the second pass's, all 3,030: the loader hashes with the builder's function. 29 steps
+keep their `id` in the file, the ones whose line is cut at 260 characters (the id is the hash of
+the whole line). The size test's ceiling is back at 2.7 MB for the committed files.
 
 ## Acceptance quests against the mockup's hand-written graphs
 

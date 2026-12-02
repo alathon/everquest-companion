@@ -16,9 +16,10 @@
  *  - `Receive [[X]]` on its own line is what the step before it yields (the Warrior Epic's
  *    checklist writes every hand-in that way).
  *  - `id` is a hash of the part and the line's text, so it survives a reorder; a line repeated
- *    word for word in one part gets `-2`, `-3`.
+ *    word for word in one part gets `-2`, `-3`. The hash is src/shared/quests/questStepId.ts, which
+ *    the loader uses too: the committed file holds an id only where the loader's rule would not
+ *    give this one (a line cut at MAX_LINE is hashed whole here), questPack.ts `slimQuestPack`.
  */
-import { createHash } from 'node:crypto'
 import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { isBoldLine, shown } from './questChecklist'
 import { normalizeLine, tokenize } from './questLine'
@@ -27,10 +28,13 @@ import type { QuestNames } from './questNames'
 import { readStepLine } from './questStepLine'
 import type { StepDraft } from './questStepLine'
 import { StepMemory } from './questStepMemory'
+import { stepId } from '../../src/shared/quests/questStepId'
 import { rewardOfPart, setParts, turnInStep } from './questTurnIn'
 import type { TurnInGroup } from './questTurnIn'
 
 /** The longest text a step or a checklist line carries; the page has the rest. */
+export { stepId } from '../../src/shared/quests/questStepId'
+
 export const MAX_LINE = 260
 
 export function clipText(text: string): string {
@@ -64,10 +68,6 @@ export interface StepSeeds {
   givers?: readonly string[]
 }
 
-export function stepId(part: string | undefined, text: string): string {
-  const norm = `${part ?? ''}\n${text}`.toLowerCase().replace(/[^a-z0-9\n]+/g, ' ').trim()
-  return createHash('sha1').update(norm).digest('hex').slice(0, 8)
-}
 
 /** A part's name: the line as shown, without the note, colon or full stop a title may end in. */
 function partName(line: ChecklistLine): string {
