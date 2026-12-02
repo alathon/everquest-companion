@@ -82,7 +82,8 @@ test('TOTAL COST: Packrat "1 for all ranks" over ten ranks is 10; a free rank is
 })
 
 test('TOTAL COST: an unstated price makes a floor; corrected costs are used; Special and removed rows cost nothing', () => {
-  const turn = aaRowCost(row('Turn Summoned'), 2, 3)
+  // No committed row has an unstated price since Turn Summoned was cut to one rank (2026-12-01): its old cell.
+  const turn = aaRowCost({ ...row('Turn Summoned'), ranks: 3, cost: '3/6/?' }, 2, 3)
   assert.deepEqual(turn, { spent: 9, total: 9, unknown: true, next: null })
   assert.equal(aaCostText(turn!, 2, 3), '9 of 9+ pts')
   assert.equal(aaRowCost(row('Rampage'), 1, 2)?.total, 9, 'rank 2 costs 4 (the game window)')

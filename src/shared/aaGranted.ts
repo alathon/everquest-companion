@@ -35,6 +35,8 @@ const LIST = String.raw`(\d+(?:\s*\/\s*\d+)*)`
 const LEVEL = new RegExp(String.raw`^level\s+${LIST}$`, 'i')
 const OTHER_AA = new RegExp(String.raw`^(.+?)\s+(?:at\s+)?(?:level|rank)\s+${LIST}$`, 'i')
 const REQUIRES = new RegExp(String.raw`\bRequires\s+([^.]+?)\s+rank\s+${LIST}`, 'gi')
+/** A sentence of one rank's own requirement: `Rank 2 requires level 59 so not reachable for now.` */
+const PAST_RANK = /\bRank\s+(\d+)\s+requires\b[^.]*\.?/gi
 
 const nums = (list: string): number[] => list.split('/').map((n) => Number(n.trim()))
 
@@ -46,8 +48,10 @@ export function aaRequirements(row: AaTableRow): AaRequirements | null {
   if (at < 0) return out
   const after = row.text.slice(at + 'Requirements:'.length).trim()
   const stop = after.indexOf('.')
-  // A later sentence naming a requirement ("Rank 2 requires level 59") is one this cannot place.
-  if (stop >= 0 && /requir/i.test(after.slice(stop))) return null
+  // A later sentence naming a requirement ("Rank 2 requires level 59") is one this cannot place,
+  // unless its rank is past the row's count: a correction cut that rank (Turn Summoned, aaOfficial.ts).
+  const later = stop < 0 ? '' : after.slice(stop).replace(PAST_RANK, (s, n: string) => (Number(n) > row.ranks ? '' : s))
+  if (/requir/i.test(later)) return null
   for (const clause of (stop < 0 ? after : after.slice(0, stop)).split(',').map((c) => c.trim())) {
     const level = LEVEL.exec(clause)
     const aa = level === null ? OTHER_AA.exec(clause) : null

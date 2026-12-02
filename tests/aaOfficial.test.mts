@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarkTip, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
 import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
+import { aaRequirements } from '../src/shared/aaGranted'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
 
@@ -98,9 +99,34 @@ test("Half Dark Elf: the game's /alt list (2026-11-29, #26148) confirms the wiki
   assert.deepEqual([c?.confirms, c?.source.date], [true, '2026-11-29'])
 })
 
-test('Turn Summoned is left as the wiki has it', () => {
-  const r = row('Turn Summoned')
-  assert.deepEqual([r.ranks, r.cost, r.marks], [3, '3/6/?', undefined])
+test("Turn Summoned (Malkil, 2026-12-01): one rank at cost 3; the wiki's rank 2 needs level 59, past the cap", () => {
+  assert.deepEqual([AA_TABLE.find((r) => r.name === 'Turn Summoned')?.ranks, AA_TABLE.find((r) => r.name === 'Turn Summoned')?.cost], [3, '3/6/?'], 'the wiki cache is untouched')
+  const r = row('Turn Summoned', 'Magician')
+  assert.deepEqual([r.ranks, r.cost, fields(r)], [1, '3', ['ranks', 'cost']])
+  assert.equal(aaMarks(r, 'ranks')[0].date, '2026-12-01')
+  assert.match(aaMarks(r, 'ranks')[0].tip, /level 59/)
+  // A rank-1 holder is maxed: 3 points, nothing left to buy.
+  assert.deepEqual(aaPointsSpent(rankAas([spend('Turn Summoned', undefined, 3)], {})).unknown, 0)
+  assert.equal(rankAas([spend('Turn Summoned', undefined, 3)], {}).find((x) => x.key === 'Turn Summoned')?.max, 1)
+  // Its level reads again: the rank-2 sentence is about a rank the row no longer has.
+  assert.deepEqual(aaRequirements(r)?.levels, [45])
+  assert.equal(aaRequirements({ ...r, ranks: 3 }), null, 'with three ranks the sentence still cannot be placed')
+})
+
+test('a rank cut applies only while the page counts more; a raise never cuts', () => {
+  const c = { name: 'X', source: { by: 'game' as const, date: '2026-12-01', where: 'w' }, tip: 't', maxRanks: 1 }
+  const three: AaTableRow = { section: 'general', name: 'X', ranks: 3, cost: '3/6/?', text: 'x' }
+  assert.equal(applyAaCorrections([three], [c])[0].ranks, 1)
+  assert.deepEqual(applyAaCorrections([{ ...three, ranks: 1 }], [c])[0], { ...three, ranks: 1 }, 'the wiki caught up')
+  const special: AaTableRow = { section: 'special', name: 'X', ranks: 3, cost: '', values: ['1', '2', '3'], text: 'x' }
+  assert.deepEqual(applyAaCorrections([special], [c])[0].values, ['1'])
+  assert.equal(applyAaCorrections([three], [{ ...c, maxRanks: undefined, ranks: 2 }])[0].ranks, 3, 'ranks only raises')
+})
+
+test("Fear Resistance stays 4 ranks (Malkil read 3): the game's window shows 4/4 and the log bought rank 4 at 9", () => {
+  const r = row('Fear Resistance')
+  assert.deepEqual([r.ranks, r.cost, r.marks], [4, '2/4/6/9', undefined])
+  assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game'))
 })
 
 test('a correction the page already holds changes nothing (the wiki caught up)', () => {

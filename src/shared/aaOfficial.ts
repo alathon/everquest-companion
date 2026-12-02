@@ -38,7 +38,10 @@ export interface AaCorrection {
   /** A note for the tab only: a Wiki Gaps row of its own would repeat another (the Special header's). */
   tabOnly?: true
   rename?: string
+  /** Raises the rank count; a wiki count above it stays (the wiki caught up). */
   ranks?: number
+  /** Cuts the rank count: the game sells no rank past it (Turn Summoned, 2026-12-01). */
+  maxRanks?: number
   cost?: string
   /** Words added to the Description, before its `Requirements:` when it has one. */
   append?: string
@@ -78,6 +81,8 @@ const ALT_LIST_1129: AaSource = { by: 'game', date: '2026-11-29', where: "the ga
 const SHOTS_1129: AaSource = { by: 'game', date: '2026-11-29', where: "another player's AA window and chat (screenshots)" }
 /** The client files as datamined for the 2026-11-10 patch (r/EQLegends, "Datamined Details For Reincarnation"). */
 const CLIENT_1110: AaSource = { by: 'client', date: '2026-11-10', where: 'the client files (dbstr_us.txt, spells_us.txt), datamined on r/EQLegends' }
+/** Malkil, a Magician, reading his own AA window (relayed by the owner, 2026-12-01; requirements/alt-advancement.md). */
+const MALKIL_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Magician's AA window (Malkil, relayed by the owner)" }
 
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
@@ -174,7 +179,12 @@ const ENTRIES: readonly AaCorrection[] = [
   { name: 'Reincarnation: Completionist', source: GAME, field: 'text', tip: 'Your AA window and /alt list give rank 1 word for word: melee 1%.', confirms: true, tabOnly: true },
   { name: 'Reincarnation: Completionist', source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows 3/3, rank 3 at 3% melee damage.", confirms: true, tabOnly: true },
   { name: 'Banestrike', source: GAME, field: 'ranks', tip: 'Your AA window shows Banestrike at 1/4: four ranks, cost 0.', confirms: true, tabOnly: true },
-  { name: 'Banestrike', source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows Banestrike at 2/4, cost 0.", confirms: true, tabOnly: true }
+  { name: 'Banestrike', source: SHOTS_1129, field: 'ranks', tip: "Another player's AA window shows Banestrike at 2/4, cost 0.", confirms: true, tabOnly: true },
+  // Turn Summoned: one rank. Malkil's window says so, and the wiki's own text puts rank 2 at level 59,
+  // past the 50 cap and Kunark's 55; every hit of his in the owner's log (Aug 17 to Oct 15) is rank 1's 400.
+  { name: 'Turn Summoned', class: 'Magician', source: MALKIL_1201, tip: "A Magician's AA window shows one rank; the wiki's rank 2 needs level 59.", maxRanks: 1, cost: '3' },
+  // Fear Resistance stays at 4 (Malkil, 2026-12-01, read 3): the owner's window shows 4/4 and the log bought rank 4 at 9.
+  { name: 'Fear Resistance', source: GAME, field: 'ranks', tip: "The game's AA window shows Fear Resistance at 4/4, rank 4 costing 9.", confirms: true, tabOnly: true }
 ]
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES
@@ -193,14 +203,14 @@ function withText(text: string, add: string): string {
 
 type FieldChange = (row: AaRow, c: AaCorrection) => Partial<AaRow> | null
 
-/** A rank count raised, a Special row's rank cells padded with `?` to match. */
+/** A rank count raised or cut, a Special row's rank cells padded with `?` or cut to match. */
 const ranksTo = (row: AaRow, ranks: number): Partial<AaRow> =>
   row.values === undefined ? { ranks } : { ranks, values: Array.from({ length: ranks }, (_, i) => row.values?.[i] ?? '?') }
 
 /** Each field a correction can change: its new values, or null when the row already holds them. */
 const FIELD_CHANGES: readonly (readonly [AaField, FieldChange])[] = [
   ['name', (row, c) => (c.rename !== undefined && row.name !== c.rename ? { name: c.rename } : null)],
-  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks) : null)],
+  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
   ['cost', (row, c) => (c.cost !== undefined && row.cost !== c.cost ? { cost: c.cost } : null)],
   ['text', (row, c) => (c.append !== undefined && c.onPage?.test(row.text) !== true ? { text: withText(row.text, c.append) } : null)],
   ['hk', (row, c) => (c.hkNote !== undefined && c.onPage?.test(row.hk ?? '') !== true ? { hk: row.hk === undefined ? c.hkNote : `${row.hk}. ${c.hkNote}` } : null)]

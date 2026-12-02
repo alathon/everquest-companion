@@ -289,9 +289,19 @@ where one exists.
 - CORRECTIONS (`shared/aaOfficial.ts`): `AA_CORRECTIONS`, a source and date per entry; `AA_ROWS` is the
   table every reader uses (tab, ranks, points, the Best in slot cap). Never hand-edit the generated
   table. A correction the wiki has caught up with changes nothing (`correctionAgrees`). Entry fields:
-  add, rename, ranks, cost, append, removed, `hkNote`, `tabOnly` (no Gaps row), `header` (a table
-  header line as a Gaps row), `confirms` (a second source). A removed row ignores picks, keeps the
-  log's rank, and is out of `aaPointsSpent`.
+  add, rename, ranks (raises only), `maxRanks` (cuts only), cost, append, removed, `hkNote`, `tabOnly`
+  (no Gaps row), `header` (a table header line as a Gaps row), `confirms` (a second source). A removed
+  row ignores picks, keeps the log's rank, and is out of `aaPointsSpent`.
+- RANK COUNT ABOVE THE GAME'S = A MAXED AA READS UNOWNED (Malkil, 2026-12-01): the list prints a maxed
+  AA as one block, the same block an unowned one prints, so on a row with too many ranks the lone
+  rank-1 block reads 0 and, as rung 1, beats the purchase, the cast and the pick. Turn Summoned (wiki
+  3 ranks, game 1) did exactly that. Fix is the row (`maxRanks: 1`, cost 3), not the order of proof:
+  a lone rank-1 block after a refund reads the same (respecs exist), so the log cannot tell the two
+  apart. A one-rank row the list printed is `unknown` until a purchase, use line or pick.
+  `aaRequirements` skips a `Rank N requires ...` sentence when N is past the row's count (Turn
+  Summoned's Lvl reads 45). Fear Resistance stays 4 ranks: the owner's window shows 4/4, the log
+  bought rank 4 at 9 (2026-10-06); `confirms` tags its ranks `game`. Every other row's stated levels
+  are 50 or under (checked 2026-12-01).
 - ARCHETYPE CLASSES (`shared/aaArchetypeClasses.ts`), from `/alt list` runs (MEASURED.md): WAR and MNK
   split by a fresh character's runs; Physical Enhancement read as everyone's (in every combo); a
   class seen only beside WAR and MNK may still have some of the melee nine (`mayApply`), except
