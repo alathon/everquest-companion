@@ -14,8 +14,8 @@ Status, 2026-11-29 re-check of all 55 against the code: 40 fixed, 7 open, 3 wait
 
 - Fixed there: K5 (take-back chip), K1 (the badge hover, its remaining part), B2 (the panel line, its
   remaining part), and C2 once the owner ruled.
-- Still open, all four small-window cut-offs left by analogy to "if no one complained ignore for
-  now": P5, S2, G1, B11.
+- The four small-window cut-offs P5, S2, G1, B11: left until someone reports a bug (owner,
+  2026-12-01: "ignore this until someone reports a bug"). Not open work; do not ask again.
 - C2, owner 2026-11-29 "gold is for me, not group": with "Its own bar" the gold line is you alone.
   Fixed.
 - C4, owner 2026-11-29 "however pet is, should be fine now": settled, no change. Do not ask again.

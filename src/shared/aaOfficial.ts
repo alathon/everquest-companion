@@ -23,7 +23,7 @@ export interface AaSource {
   where: string
 }
 
-export type AaField = 'row' | 'name' | 'ranks' | 'cost' | 'text' | 'hk' | 'removed' | 'header'
+export type AaField = 'row' | 'name' | 'ranks' | 'cost' | 'text' | 'hk' | 'timer' | 'removed' | 'header'
 
 export interface AaCorrection {
   /** The wiki row's name; the new row's name for `add`. */
@@ -52,6 +52,8 @@ export interface AaCorrection {
   confirms?: true
   /** Words added to a Special row's hotkey cell (its activated ability). */
   hkNote?: string
+  /** The game's reuse timer group, the Description's `Ability Timer(s): <n>`: an id AAs share, not a time. */
+  timer?: number
   /** What a `confirms` entry backs: the tab tags that field with this source (aaFactSources). */
   field?: AaField
   /** Not a row: a table header line of the page, what it says and the line it should be. */
@@ -106,6 +108,30 @@ const MALKIL_CLASS_TAB: readonly (readonly [string, string, number])[] = [
 /** Each of those rank counts as a second source: the table already holds every one (checked 2026-12-01). */
 const malkilClassTab = (): AaCorrection[] =>
   MALKIL_CLASS_TAB.map(([name, cls, n]) => ({ name, class: cls, source: MALKIL_RWM_1201, field: 'ranks' as const, tip: `A Ranger/Wizard/Magician's AA window shows ${name} at ${String(n)}/${String(n)}.`, confirms: true as const, tabOnly: true as const }))
+
+/**
+ * The Timer column of the game's AA window where the wiki's `Ability Timer(s)` differs (2026-12-01).
+ * Every other timer either window shows matches the wiki: Gather Party 99, Origin 20, Quick Buff 98,
+ * Mass Group Buff 1, Rampage 81, Spell Casting Subtlety 0, Companion's Fury 14, Elemental Form 0,
+ * Improved Familiar 8, Purify Body 87, Dragon Force 7, Heroic Leap 9, the reincarnation lines 90.
+ */
+const WINDOW_TIMERS: readonly (readonly [string, string | undefined, number, AaSource, string])[] = [
+  // Malkil's window (plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-{archetype-1,class}.png).
+  ['Exodus', undefined, 106, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  ['Innate Camouflage', undefined, 103, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  ['Mend Companion', undefined, 104, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  ['Mana Burn', 'Wizard', 115, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  ['Strong Root', 'Wizard', 105, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  // Its Current Rank panel too: "Ability Activation ID: 559 - Refresh Time: 0:05:00 - Ability Timer(s): 112".
+  ['Turn Summoned', 'Magician', 112, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
+  // The owner's window (plans/2026-11-25-aa-window/aa-window-class.png).
+  ['Cannibalization', 'Shaman', 101, GAME, "A Warrior/Monk/Shaman's"],
+  ['Area Taunt', 'Warrior', 100, GAME, "A Warrior/Monk/Shaman's"],
+  ['War Cry', 'Warrior', 108, GAME, "A Warrior/Monk/Shaman's"]
+]
+
+const windowTimers = (): AaCorrection[] =>
+  WINDOW_TIMERS.map(([name, cls, timer, source, who]) => ({ name, ...(cls === undefined ? {} : { class: cls }), source, timer, tip: `${who} AA window shows ${name} on ability timer ${String(timer)}, not the wiki's number.` }))
 
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
@@ -210,7 +236,8 @@ const ENTRIES: readonly AaCorrection[] = [
   // WAR/MNK window shows 4/4 and the log bought rank 4 at 9; Malkil's RNG/WIZ/MAG window shows 3/3.
   { name: 'Fear Resistance', source: GAME, field: 'ranks', tip: "A Warrior/Monk combo's AA window shows Fear Resistance at 4/4, rank 4 costing 9.", confirms: true, tabOnly: true },
   { name: 'Fear Resistance', source: MALKIL_RWM_1201, field: 'ranks', tip: "A Ranger/Wizard/Magician's AA window shows Fear Resistance at 3/3: the top depends on the classes.", confirms: true, tabOnly: true },
-  ...malkilClassTab()
+  ...malkilClassTab(),
+  ...windowTimers()
 ]
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES
@@ -227,6 +254,9 @@ function withText(text: string, add: string): string {
   return `${text.slice(0, at)} ${add}${text.slice(at)}`
 }
 
+/** The Description's `Ability Timer(s): <n>`. */
+const TIMER = /(Ability Timer\(s\):\s*)(\d+)/i
+
 type FieldChange = (row: AaRow, c: AaCorrection) => Partial<AaRow> | null
 
 /** A rank count raised or cut, a Special row's rank cells padded with `?` or cut to match. */
@@ -239,6 +269,10 @@ const FIELD_CHANGES: readonly (readonly [AaField, FieldChange])[] = [
   ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
   ['cost', (row, c) => (c.cost !== undefined && row.cost !== c.cost ? { cost: c.cost } : null)],
   ['text', (row, c) => (c.append !== undefined && c.onPage?.test(row.text) !== true ? { text: withText(row.text, c.append) } : null)],
+  ['timer', (row, c) => {
+    const m = c.timer === undefined ? null : TIMER.exec(row.text)
+    return m === null || Number(m[2]) === c.timer ? null : { text: row.text.replace(TIMER, `$1${String(c.timer)}`) }
+  }],
   ['hk', (row, c) => (c.hkNote !== undefined && c.onPage?.test(row.hk ?? '') !== true ? { hk: row.hk === undefined ? c.hkNote : `${row.hk}. ${c.hkNote}` } : null)]
 ]
 

@@ -26,7 +26,7 @@ test('the reporter\'s example: Cannibalization is /alt act 47, a Shaman AA', () 
   assert.equal(canni.id, 47)
   assert.equal(activationWho(canni), 'Shaman')
   assert.equal(canni.refresh, '0:03:00')
-  assert.equal(canni.timer, 2)
+  assert.equal(canni.timer, 101, "the game's window (2026-11-25), not the wiki's 2")
   assert.ok(!canni.text.startsWith('Ability Activation ID'))
 })
 

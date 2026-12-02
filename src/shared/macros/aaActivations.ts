@@ -1,5 +1,6 @@
 // macros/aaActivations.ts — the AAs a macro can fire with `/alt act <id>` (fork #12), read from the
-// wiki's AA table the app already ships (aaTable.generated.ts). No new data and no network.
+// wiki's AA table the app already ships (aaTable.generated.ts) as the game corrects it (aaOfficial.ts
+// `AA_ROWS`: a reuse timer number the game's window shows otherwise). No new data and no network.
 //
 // The game's own usage text (eqstr_us.txt, read 2026-11-28): "Usage: /alt act <Ability Activation ID
 // | Name>. Activates an AA by ID (found in its description in the AA window) or by name." So the id
@@ -7,7 +8,8 @@
 // owner, in game (2026-11-28): EQL's AA window does not show the id, whatever that text says, so
 // the wiki's table is where a player finds it.
 
-import { AA_TABLE, type AaSection, type AaTableRow } from '../aaTable.generated'
+import type { AaSection, AaTableRow } from '../aaTable.generated'
+import { AA_ROWS } from '../aaOfficial'
 import { type LineHint } from './validate'
 
 /** An activated AA: its id, and what the wiki's description says around it. */
@@ -63,9 +65,9 @@ export function activationsOf(rows: readonly AaTableRow[]): AaActivation[] {
 
 let cached: AaActivation[] | null = null
 
-/** The shipped table's activated AAs, worked out once. */
+/** The shipped table's activated AAs, corrected by the game, worked out once. */
 export function aaActivations(): AaActivation[] {
-  cached ??= activationsOf(AA_TABLE)
+  cached ??= activationsOf(AA_ROWS)
   return cached
 }
 
