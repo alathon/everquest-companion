@@ -1,6 +1,6 @@
 # Spell sets and the newest spell of each line (fork #13)
 
-Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the bottom.
+Opened 2026-11-29. Requirements: `../../requirements/spell-sets.md`. Status at the bottom.
 
 ## What the game stores (measured on the owner's install, 2026-11-29, files read only)
 

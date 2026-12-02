@@ -2,7 +2,7 @@
 // prices how fast copies of an item come in, `shared/planner/voidMotes.ts` ranks the worn items a
 // Void-Touched Potential could lift, and `features/gear/voidMotePrefs.ts` holds the tab's words.
 // Hand-built pages shaped after the real ones: the rules are what is pinned, not today's corpus.
-// The owner's own examples are tests by name (plans/2026-11-19-void-mote-ranking.md).
+// The owner's own examples are tests by name (plans/DONE/2026-11-19-void-mote-ranking.md).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

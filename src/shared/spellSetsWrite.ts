@@ -1,6 +1,6 @@
 // spellSetsWrite.ts - A CHARACTER FILE'S TEXT WITH ITS `[SpellLoadouts]` SECTION REPLACED (fork #13, P2).
 //
-// The format, measured 2026-11-29 (docs/community/plans/2026-11-29-spell-sets.md): every
+// The format, measured 2026-11-29 (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md): every
 // `SpellLoadout<N>.inuse=` line for N = 1..60 first, in N order; then for each used slot, in slot
 // order, `.name=` and `.slot1=`..`.slot14=` (spell id, `-1` empty). Used slots are 1..n, no gap, in
 // the game's name order, case folded (it re-sorts and renumbers on save). Everything outside the

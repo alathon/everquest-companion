@@ -1,6 +1,6 @@
 // pixels.ts — the few image operations the screenshot reader needs, on plain arrays: no image
 // library, no Electron, so every step runs under node:test. Ported from the 2026-10-20 prototype
-// (plans/2026-10-20-screenshot-to-wiki.md).
+// (plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md).
 
 import { deflateSync } from 'node:zlib'
 

@@ -1,6 +1,6 @@
 // shared/gapForage.ts — a foraged item's page that does not say so (owner, 2026-10-21: "if we can
 // prove it was foraged lets make sure the item copy wiki code gets that information";
-// plans/2026-10-20-gaps-item-page-facts.md, phase 2). The engine serves each KNOWN item the player
+// plans/DONE/2026-10-20-gaps-item-page-facts.md, phase 2). The engine serves each KNOWN item the player
 // foraged as a `forage` row with its forage zones (gaps_craft.rs); main answers what the item's own
 // page states (`|foraged`, `[[Category:Foraged]]`, items.json through gaps:itemForage). An item
 // whose page lacks a zone the log foraged it in, or the category, becomes an Items row whose copy

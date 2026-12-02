@@ -1,6 +1,6 @@
 // spellSetsFile.ts - THE GAME'S SAVED SPELL SETS, READ FROM A CHARACTER FILE (fork #13, P0).
 //
-// Measured on the owner's install, 2026-11-29 (docs/community/plans/2026-11-29-spell-sets.md):
+// Measured on the owner's install, 2026-11-29 (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md):
 // `<Character>_<server>_LO<n>.ini`, section `[SpellLoadouts]`:
 //
 //   SpellLoadout<N>.inuse=1|0        N = 1..60, all written first

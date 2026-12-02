@@ -20,7 +20,7 @@
 // SuggestedSpellSet.tsx, SuggestedBuffSide.tsx); a stored `spellLoadout` view opens this one.
 //
 // NOTHING HERE FILTERS OR SORTS (ruling 4): `spellLineReference` in src/shared does all of it,
-// node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/2026-11-29-spell-sets.md.
+// node-tested in tests/spellLineRef.test.mts. Plan: docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md.
 
 import { type JSX, useEffect, useMemo } from 'react'
 import { Alert, Box, Chip, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'

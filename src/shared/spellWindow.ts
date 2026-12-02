@@ -1,6 +1,6 @@
 // spellWindow.ts — the game's spell display window, as OCR read it, into the wiki's Spell Page fields
 // (owner, 2026-10-21: "if they have spells up lets do it, anything we can get from an image we should
-// be trying to"; plans/2026-10-20-screenshot-to-wiki.md, phase 4).
+// be trying to"; plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md, phase 4).
 //
 // The window (EQUI_SpellDisplayWindow.xml) is one text box, `SDW_SpellDescription`, and the icon. The
 // install's files already state the icon (spells_us.txt field 76), the classes, mana, range, times,

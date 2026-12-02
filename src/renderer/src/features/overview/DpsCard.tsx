@@ -200,7 +200,7 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
   const head = fightScopeOptions(snap?.segments ?? []).head
   const seg = snap?.selected ?? null
   // The glance card draws "With its owner" as "Inside your bar": one bar per owner, the pet inside it,
-  // which is what a quarter-width card has room for (plans/2026-10-20-meter-pet-split.md).
+  // which is what a quarter-width card has room for (plans/DONE/2026-10-20-meter-pet-split.md).
   const combinePetRow = usePetLayout()[0] !== 'separate'
   // WHOSE damage — the app-wide preference (JOS-115), applied here exactly as it is on the Combat
   // tab. `EMPTY_ROSTER` while the first snapshot is in flight makes Group render as Everyone for

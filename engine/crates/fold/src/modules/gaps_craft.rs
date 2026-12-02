@@ -1,6 +1,6 @@
 //! How the player came by an item beyond loot and purchase: the zone it was foraged in and the
 //! tradeskill that made it (owner ask, 2026-10-20: every fact the game gives goes on the copied
-//! wiki page; `plans/2026-10-20-gaps-item-page-facts.md`). A forage files its zone apart from the
+//! wiki page; `plans/DONE/2026-10-20-gaps-item-page-facts.md`). A forage files its zone apart from the
 //! row's `zones` (every way it came), so the page's `|foraged` names only forage zones.
 //!
 //! A combine's line never names its tradeskill, but a skill-up printed in the same second does.

@@ -708,7 +708,7 @@ disagree, RULES.md wins; fix this file.
   several claims), then one implementer per worktree, never two in one worktree.
 - Measure on the real log before believing a tester's cause; replay with parity
   (MEASURED.md, Analysis methods).
-- An issue sweep that worked (2026-11-19, `plans/2026-11-19-issue-sweep.md`): read every comment
+- An issue sweep that worked (2026-11-19, `plans/BASICALLY_DONE/2026-11-19-issue-sweep.md`): read every comment
   the owner left on the issues first; a quick first pass by three different models over all the
   issues; then one evaluator per feature area that checks those claims against the code, measures
   on the owner's log, and writes the plan (the evaluators corrected first-pass claims on every

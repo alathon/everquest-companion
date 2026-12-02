@@ -1,7 +1,7 @@
 // THE `[SpellLoadouts]` WRITER (src/shared/spellSetsWrite.ts; fork #13 P2).
 //
 // Fixtures are written here from the format measured on 2026-11-29
-// (docs/community/plans/2026-11-29-spell-sets.md), not copied from a player's file: every inuse
+// (docs/community/plans/BASICALLY_DONE/2026-11-29-spell-sets.md), not copied from a player's file: every inuse
 // line first, then each used slot's name and fourteen gems in slot order, CRLF, sections around.
 
 import assert from 'node:assert/strict'

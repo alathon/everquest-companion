@@ -1,4 +1,4 @@
-// IPC: screenshot to wiki (owner ask, 2026-10-21; plans/2026-10-20-screenshot-to-wiki.md). The Gaps
+// IPC: screenshot to wiki (owner ask, 2026-10-21; plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md). The Gaps
 // tab pastes a picture; main reads it on this machine (OCR and the game's own font, each in a worker
 // thread, fontMerge.ts; the icon against the install's own icon sheets) and answers the page's
 // fields. No network, no tokens, nothing shipped:

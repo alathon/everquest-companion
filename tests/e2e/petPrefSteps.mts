@@ -211,7 +211,7 @@ function groupShape(page: Page): Promise<GroupShape[]> {
 }
 
 /**
- * THE THIRD PET LAYOUT, "With its owner" (Malkil, 2026-10-21; plans/2026-10-20-meter-pet-split.md),
+ * THE THIRD PET LAYOUT, "With its owner" (Malkil, 2026-10-21; plans/DONE/2026-10-20-meter-pet-split.md),
  * walked through Preferences. Runs after step 16 for the same reason: the live fight carries YOUR
  * damage and a bound pet's, which is exactly a pair. Your pet sits on the line under you, over a
  * shared bar; every row ends in one total box; a pet's line drills into the pet. That grouping keeps

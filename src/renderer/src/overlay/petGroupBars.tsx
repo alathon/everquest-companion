@@ -1,5 +1,5 @@
 // THE "WITH ITS OWNER" LEVEL 1 on the floating damage overlay (Malkil, 2026-10-21;
-// docs/community/plans/2026-10-20-meter-pet-split.md). The same rows the Combat tab draws
+// docs/community/plans/DONE/2026-10-20-meter-pet-split.md). The same rows the Combat tab draws
 // (features/combat/PetGroupRows.tsx), in plain React because this bundle has no MUI: a pair is two
 // lines, master then pet, over one shared bar at the pair's length; anything else is one line.
 // Every bar is its own true length and text never sizes one; every row ends in a total box, the

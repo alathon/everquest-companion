@@ -1,7 +1,7 @@
 # Performance bench scripts, 2026-10-26
 
 The scripts the optimization pass 1 agents measured with (perf-renderer), kept so the re-measurement
-after all changes (plans/2026-10-26-trunk-release-run.md, "Re-run the performance review") can
+after all changes (plans/BASICALLY_DONE/2026-10-26-trunk-release-run.md, "Re-run the performance review") can
 repeat them. Kept here as text, not as files under `scripts/`, because they were throwaway: copy one
 into a scratch folder, fix the import paths to the checkout being measured, and run it with
 `node --import tsx <file> [args]` (Node 24). Results are in

@@ -1,5 +1,5 @@
 // THE "WITH ITS OWNER" LEVEL 1 on the Combat tab (Malkil, 2026-10-21;
-// docs/community/plans/2026-10-20-meter-pet-split.md). A pair is two lines, master then pet, over
+// docs/community/plans/DONE/2026-10-20-meter-pet-split.md). A pair is two lines, master then pet, over
 // one shared bar at the pair's length; anything else is one line. Every bar is its own true length
 // and text never sizes one, so a near-zero pair stays a sliver below the rows that out-damage it.
 // Every row ends in a total box, and the boxes share one column down the list. The overlay draws the

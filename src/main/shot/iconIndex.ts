@@ -1,7 +1,7 @@
 // iconIndex.ts — every item icon in the player's install, as a small vector per icon, for the icon
 // finder (iconMatch.ts). Built from `uifiles/default/dragitem*.dds` on the first paste, cached in
 // userData, rebuilt when the sheets change (count, bytes or newest mtime). Nothing derived from the
-// game's art is shipped or committed (plans/2026-10-20-screenshot-to-wiki.md).
+// game's art is shipped or committed (plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md).
 //
 // The build decodes ~380 sheets (2.6 s in the prototype); it yields after each sheet, so the main
 // process never holds a long task (audits/2026-10-20-performance-review.md).

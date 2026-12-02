@@ -1,5 +1,5 @@
 // PET GROUPS — the damage meter's "With its owner" layout (Malkil, 2026-10-21;
-// docs/community/plans/2026-10-20-meter-pet-split.md), pinned on the synthetic meter fixture.
+// docs/community/plans/DONE/2026-10-20-meter-pet-split.md), pinned on the synthetic meter fixture.
 //
 // What is worth pinning:
 //   * CONSERVATION: grouping moves no damage. Every source appears on exactly one line, and the

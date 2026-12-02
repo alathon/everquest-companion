@@ -4,7 +4,7 @@
 // progress it has banked, at most three are earned a week, and only three can be held. Without one,
 // tier T+1 costs 2^T item experience, by copies of the item or by ordinary motes.
 //
-// WHAT IS RANKED (owner, 2026-11-19; plans/2026-11-19-void-mote-ranking.md): the stat gain times the
+// WHAT IS RANKED (owner, 2026-11-19; plans/DONE/2026-11-19-void-mote-ranking.md): the stat gain times the
 // HOURS OF PLAY the mote saves. The hours are the tier's experience over what two roads bring in
 // together: copies (`itemSupply.ts`: respawn, spawn share, lockout, drop chance, +4 or +0 copies,
 // how hard the mob is) and a share of the ordinary motes (measured on the owner's logs,
