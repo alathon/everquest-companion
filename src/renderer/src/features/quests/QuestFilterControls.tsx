@@ -43,11 +43,11 @@ function LevelRange({ f, set }: { f: QuestFilters; set: SetFilters }): JSX.Eleme
   )
   return (
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-      {box('minLevel', 'Level min')}
+      {box('minLevel', 'Min lvl')}
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         -
       </Typography>
-      {box('maxLevel', 'Level max')}
+      {box('maxLevel', 'Max lvl')}
     </Stack>
   )
 }
@@ -72,27 +72,30 @@ export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: {
   )
 })
 
-function FlagChip({ label, on, onClick, title, testId }: { label: string; on: boolean; onClick: () => void; title?: string; testId: string }): JSX.Element {
-  return (
+function FlagChip({ label, on, onClick, title, testId, disabled = false }: { label: string; on: boolean; onClick: () => void; title?: string; testId: string; disabled?: boolean }): JSX.Element {
+  const chip = (
     <Chip
       label={label}
       size="small"
       variant={on ? 'filled' : 'outlined'}
       color={on ? 'secondary' : 'default'}
       onClick={onClick}
-      title={title}
+      title={disabled ? undefined : title}
+      disabled={disabled}
       data-testid={testId}
       aria-pressed={on}
     />
   )
+  // a disabled chip takes no pointer events: the wrapper carries the reason
+  return disabled ? <span title={title}>{chip}</span> : chip
 }
 
 /** The chips, and a reset when anything narrows the list. */
 export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, active, onClear }: { f: QuestFilters; set: SetFilters; myClasses: readonly ClassAbbr[]; active: boolean; onClear: () => void }): JSX.Element {
-  const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet, so this filters nothing'
+  const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet: play a while and this turns on'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <FlagChip label="My classes" on={f.mine} onClick={() => set({ mine: !f.mine })} title={mineTitle} testId="quests-chip-mine" />
+      <FlagChip label="My classes" on={f.mine} onClick={() => set({ mine: !f.mine })} title={mineTitle} testId="quests-chip-mine" disabled={myClasses.length === 0 && !f.mine} />
       <FlagChip label="Epic quests" on={f.epic} onClick={() => set({ epic: !f.epic })} testId="quests-chip-epic" />
       <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
       <FlagChip label="Gives exp" on={f.exp} onClick={() => set({ exp: !f.exp })} testId="quests-chip-exp" />

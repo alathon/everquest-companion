@@ -180,7 +180,10 @@ function RouteBody({ data, tab, prog, links, myClasses, rg, onOpenNode }: BodyPr
       planCount={prog.progress.plan.length}
       myClasses={myClasses}
       onOpenQuest={links.onOpenQuest}
-      onTogglePin={prog.togglePin}
+      onTogglePin={(page) => {
+        // a toggle while progress is unknown could invert: wait for main's answer
+        if (!prog.loading) prog.togglePin(page)
+      }}
       onOpenPlan={openPlan}
     />
   )

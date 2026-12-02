@@ -174,7 +174,7 @@ test('facets count the in-era quests, alphabetical', () => {
   const facets = questFacets(QUESTS, OUT)
   assert.deepEqual(facets.zones.map((z) => [z.value, z.count]), [['North Freeport', 2], ['Qeynos Hills', 1]])
   assert.deepEqual(facets.factions.map((z) => z.value), ['Freeport Militia', 'Priests of Marr'])
-  assert.deepEqual(facets.eras.map((z) => [z.value, z.count]), [['classic', 2], ['(none)', 1]])
+  assert.deepEqual(facets.eras.map((z) => [z.value, z.count]), [['era:classic', 2], ['(none)', 1]])
 })
 
 test('stored filters are sanitized; active means more than a search', () => {
@@ -229,4 +229,39 @@ test('item sources group in the fixed order; a recipe alone makes a Crafted grou
   })
   assert.deepEqual(groups.map((g) => [g.title, g.rows.length, g.more]), [['Dropped by', 1, 2], ['Sold by', 1, 0], ['Crafted', 0, 0]])
   assert.deepEqual(questItemSourceGroups(undefined), [])
+})
+
+test('search ranks name hits, then giver / zone / step NPC, then item hits; pins stay on top', () => {
+  const qs: QuestEntry[] = [
+    { name: 'Alpha Sash', page: 'Alpha Sash', requiredItems: ['Bone Chips'] },
+    { name: 'Bone Chips Run', page: 'Bone Chips Run' },
+    { name: 'Zed', page: 'Zed', giver: 'Bone Chips Collector' }
+  ]
+  const run = (pins: string[]) => browseQuests(qs, { ...EMPTY_QUEST_FILTERS, query: 'bone chips' }, { details: {}, pins, myClasses: [], outOfEra: () => false }).rows.map((r) => r.quest.page)
+  assert.deepEqual(run([]), ['Bone Chips Run', 'Zed', 'Alpha Sash'])
+  assert.deepEqual(run(['Alpha Sash']), ['Alpha Sash', 'Bone Chips Run', 'Zed'])
+  const steps = { Zed: { steps: [{ id: 'a', order: 0, kind: 'give' as const, text: 'x', npc: 'Merko Quetalis' }] } }
+  assert.deepEqual(browseQuests(qs, { ...EMPTY_QUEST_FILTERS, query: 'merko' }, { details: steps, pins: [], myClasses: [], outOfEra: () => false }).rows.map((r) => r.quest.page), ['Zed'])
+})
+
+test('a search whose hits wait for their era says so, the epics one click away', () => {
+  const qs: QuestEntry[] = [{ name: 'Warrior Epic Quest', page: 'Warrior Epic Quest', eraTag: 'Kunark' }]
+  const r = browseQuests(qs, { ...EMPTY_QUEST_FILTERS, query: 'epic' }, { details: {}, pins: [], myClasses: [], outOfEra: () => true })
+  assert.equal(r.rows.length, 0)
+  assert.equal(r.later?.count, 1)
+  assert.equal(r.later?.epics, 1)
+  assert.match(r.later?.era ?? '', /Kunark/)
+  assert.equal(browseQuests(qs, { ...EMPTY_QUEST_FILTERS }, { details: {}, pins: [], myClasses: [], outOfEra: () => true }).later, undefined)
+})
+
+test('the era filter names eras the app way, tokens of one era merged', () => {
+  const qs: QuestEntry[] = [
+    { name: 'A', page: 'A', eraTag: 'Paineel' },
+    { name: 'B', page: 'B', eraTag: 'Temple' },
+    { name: 'C', page: 'C', eraTag: 'Classic' }
+  ]
+  const facets = questFacets(qs, () => false)
+  assert.equal(facets.eras.length, 1)
+  assert.deepEqual([facets.eras[0].label, facets.eras[0].count], ['Classic', 3])
+  assert.equal(browseQuests(qs, { ...EMPTY_QUEST_FILTERS, era: facets.eras[0].value }, { details: {}, pins: [], myClasses: [], outOfEra: () => false }).rows.length, 3)
 })
