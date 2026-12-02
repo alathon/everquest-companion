@@ -562,6 +562,18 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   parser's `character_key` and drops or tags a death whose killer is the character; `note_hit` skips
   You-to-You hits. The app cannot filter it cheaply: `foldDeaths` has no character name and the
   alert is a bare event trigger. Whether a `You died.` line follows is not seen.
+- **Fear Resistance has 4 ranks; Turn Summoned is used at rank 1** (2026-12-01, for Malkil's report;
+  the owner's archives and live log, read-only). Fear Resistance: the window's 4/4 (above) and four
+  purchase lines, `You have gained the ability "Fear Resistance" at a cost of 2 ability points.`
+  (08-20), `You have improved Fear Resistance 2/3/4 at a cost of 4/6/9 ...` (09-07, 10-02, 10-06; rank
+  4 at shown level 46). Spend check against the window's 810: the deduped paid lines up to the
+  11-25 window sum 754, the unlogged rungs below a logged top 29 at the table's prices, held AAs with
+  no line at all (Combat Fury, Quick Buff, Improved Bash) 21: 804, 6 short (unexplained), and 795 with
+  a 3-rank Fear Resistance; so the sum is not decisive, the window and the purchase lines are. Turn
+  Summoned: `Malkil begins casting Turn Summoned I.` and `Malkil hit <mob> for 400 points of magic
+  damage by Turn Summoned I.` (35 casts and 32 hits, Aug 17 to Oct 15, every hit 400, rank 1's value; a crit
+  proc reads `... by Infusion of Elemental Light I. (Critical)`); `Malkil's Turn Summoned I spell is
+  interrupted.` The player's own forms are `You begin casting Turn Summoned I.` and the reuse line.
 - **A free grant is logged up to a second BEFORE its ding** (owner's logs, 2026-11-26): `You have
   gained the ability "Unbound Affliction" at a cost of 0 ability points.` then `Welcome to level 12!`
   in the same second, or the ding one second later (Harm Touch, Unbound Drain). A grant's level is
