@@ -17,6 +17,9 @@ import { spellCanonKey } from './spellKey'
 import type { LineRef } from './spellLineRef'
 import { addSet, diffWorkingCopy, draftsAsSets, draftsOf, freeSetName, type SpellSetChange, type SpellSetDraft } from './spellSetsEdit'
 import { similarSets, type SpellSetFile } from './spellSetsFile'
+import type { ClassAbbr } from './classCombo'
+import type { UnlockSpell } from './levelUnlocks'
+import { compareSavedSet, type SavedSetChoice, type SpellSetPair } from './spellSetSuggest'
 
 /** Undo steps kept per file. */
 export const STAGE_UNDO_MAX = 100
@@ -177,6 +180,8 @@ export interface SetCloseness {
   name: string
   /** Suggested spells the set already holds. */
   same: number
+  /** The set's older rungs of a suggested spell (`newer`): an upgrade, neither going nor coming in here. */
+  older: number
   /** The set's spells the suggestion does not hold (they would go). */
   out: string[]
   /** The suggestion's spells the set does not hold (they would come in). */
@@ -188,17 +193,99 @@ export interface SetCloseness {
 /**
  * The sets ranked by how close they are to the suggestion, closest first: fewest spells apart, then
  * more held in common, then by name. Spells are compared by name, rank word and apostrophes folded
- * (`spellCanonKey`); an older rung of a suggested spell is a different spell here.
+ * (`spellCanonKey`). `newer` maps an older rung (folded) to the newer spell that replaces it at the
+ * level (`olderRungs`): a set holding Healing is that close to a suggestion of Greater Healing.
  */
-export function closestSets(sets: readonly { key: string; name: string; spells: readonly string[] }[], suggested: readonly string[]): SetCloseness[] {
+export function closestSets(
+  sets: readonly { key: string; name: string; spells: readonly string[] }[],
+  suggested: readonly string[],
+  newer: ReadonlyMap<string, string> = new Map()
+): SetCloseness[] {
   const want = new Map(suggested.map((n) => [spellCanonKey(n), n]))
   const ranked = sets.map((s) => {
     const have = new Map(s.spells.map((n) => [spellCanonKey(n), n]))
-    const out = [...have].filter(([k]) => !want.has(k)).map(([, n]) => n)
-    const inn = [...want].filter(([k]) => !have.has(k)).map(([, n]) => n)
-    return { key: s.key, name: s.name, same: want.size - inn.length, out, in: inn, apart: Math.max(out.length, inn.length) }
+    // Each newer spell is claimed once: two older rungs of one line are one upgrade and one spell that goes.
+    const upgraded = new Set<string>()
+    const covered = new Set<string>()
+    for (const k of have.keys()) {
+      const up = spellCanonKey(newer.get(k) ?? '')
+      if (want.has(k) || !want.has(up) || have.has(up) || covered.has(up)) continue
+      upgraded.add(k)
+      covered.add(up)
+    }
+    const out = [...have].filter(([k]) => !want.has(k) && !upgraded.has(k)).map(([, n]) => n)
+    const inn = [...want].filter(([k]) => !have.has(k) && !covered.has(k)).map(([, n]) => n)
+    const same = [...want.keys()].filter((k) => have.has(k)).length
+    return { key: s.key, name: s.name, same, older: upgraded.size, out, in: inn, apart: Math.max(out.length, inn.length) }
   })
   return ranked.sort((a, b) => a.apart - b.apart || b.same - a.same || a.name.localeCompare(b.name))
+}
+
+/** Each saved spell that is an older rung at the level, folded, to the spell that replaces it (`compareSavedSet`). */
+export function olderRungs(
+  saved: readonly string[],
+  spells: readonly UnlockSpell[],
+  at: { classes: readonly ClassAbbr[]; level: number; cap?: number }
+): Map<string, string> {
+  return new Map(compareSavedSet([...new Set(saved)], spells, at).older.map((o) => [spellCanonKey(o.have), o.newest]))
+}
+
+/** One set the Suggested pane's compare can lay against the suggestion. */
+export interface CompareChoice {
+  /** `<file>|<draft key>` for a set of the file saved into, `<file>|<slot>` for another file's. */
+  key: string
+  label: string
+  spells: string[]
+  /** The staged set's key, for a set of the file saved into: only those can be overwritten. */
+  draftKey?: string
+}
+
+/**
+ * The compare picker's sets: the staged sets of the file the Suggested pane saves into, closest to the
+ * suggestion first (each "N of M same"), then the other character files' saved sets as before
+ * (`savedSetChoices`, the player's own first), so a set on another loadout can still be compared.
+ */
+export function compareChoices(
+  file: string,
+  staged: readonly { key: string; name: string; spells: readonly string[] }[],
+  others: readonly SavedSetChoice[],
+  against: { suggested: readonly string[]; newer?: ReadonlyMap<string, string> }
+): CompareChoice[] {
+  const { suggested, newer } = against
+  const spellsOf = new Map(staged.map((s) => [s.key, [...s.spells]]))
+  const own = closestSets(staged, suggested, newer).map((r) => ({
+    key: `${file}|${r.key}`,
+    label: `${r.name} · ${String(r.same)} of ${String(suggested.length)} same${r.older > 0 ? `, ${String(r.older)} older` : ''}`,
+    spells: spellsOf.get(r.key) ?? [],
+    draftKey: r.key
+  }))
+  return [...own, ...others.filter((c) => !c.key.startsWith(`${file}|`))]
+}
+
+/** The choices that are sets of the file saved into: what "Overwrite" offers, closest first. */
+export function overwriteChoices(choices: readonly CompareChoice[]): CompareChoice[] {
+  return choices.filter((c) => c.draftKey !== undefined)
+}
+
+/** One row of the Suggested pane's difference, in words: a spell that would go, come in, or be upgraded. */
+export interface DiffRowView {
+  mark: '−' | '+' | '↑'
+  tone: 'go' | 'in' | 'up'
+  text: string
+}
+
+/** A compare row that differs, as the diff draws it (a `same` row is not drawn: the summary counts it). */
+export function diffRowView(r: SpellSetPair<{ name: string }>): DiffRowView {
+  const saved = r.saved ?? ''
+  const suggested = r.suggested?.name ?? ''
+  if (r.kind === 'yours') return { mark: '−', tone: 'go', text: saved }
+  if (r.kind === 'older') return { mark: '↑', tone: 'up', text: `${saved} → ${suggested}` }
+  return { mark: '+', tone: 'in', text: suggested }
+}
+
+/** The spells both sides hold, in suggestion order: one dimmed line under the diff (owner, 2026-11-30: "dim them"). */
+export function sameNames(pairs: readonly SpellSetPair<{ name: string }>[]): string[] {
+  return pairs.filter((r) => r.kind === 'same').map((r) => r.suggested?.name ?? r.saved ?? '')
 }
 
 /** One spell in the palette: a name to place, and its icon. */

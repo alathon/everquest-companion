@@ -7,7 +7,8 @@
  *   1. Spells > Spell sets mounts with its three panes; the reference is on its own Spell lines pane.
  *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
  *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting;
- *      Compare a saved set lays Gamma Heals beside the Heals list, the same spells across and dimmed;
+ *      the save box (name prefilled, Save as new set, Overwrite) and the closest saved set's difference
+ *      (Gamma Heals against the Heals list: what would go, come in, or be upgraded);
  *      what the Loadout tab had (folded in 2026-11-30): the totals panel and stacking line beside
  *      Buffs, the group strip, Simulate upgrade, a Combat gem's figures.
  *   3. Saved Set Workbench: the file's sets listed, the first set's gems with names, the bar, the

@@ -162,15 +162,12 @@ async function stepShowRanks(page: Page): Promise<void> {
 }
 
 const PAIR = '[data-testid="spell-suggest-compare-pair"]'
-/** Matched rows first, then yours alone, then the suggestion's alone (pairSavedWithSuggested). */
-const PAIR_ORDER: Record<string, number> = { same: 0, older: 1, yours: 2, suggested: 3 }
 
-/** One side by side row as the screen draws it: its kind, both names, and whether a filled cell is dimmed. */
+/** One diff row as the screen draws it: its kind and both names. */
 interface PairSeen {
   kind: string
   saved: string
   suggested: string
-  dimmed: boolean[]
 }
 
 function pairsSeen(page: Page): Promise<PairSeen[]> {
@@ -179,46 +176,44 @@ function pairsSeen(page: Page): Promise<PairSeen[]> {
       els.map((e) => ({
         kind: e.getAttribute('data-kind') ?? '',
         saved: e.getAttribute('data-saved') ?? '',
-        suggested: e.getAttribute('data-suggested') ?? '',
-        dimmed: [...e.children].filter((c) => c.getAttribute('data-empty') === null).map((c) => Number(getComputedStyle(c).opacity) < 1)
+        suggested: e.getAttribute('data-suggested') ?? ''
       }))
     )
     .catch(() => [])
 }
 
 /**
- * STEP 2d: "Compare a saved set" lays Gamma Heals (Minor Healing, Light Healing, Healing) beside the
- * Heals suggestion (owner, 2026-11-30): each spell once on its side, matched rows first, only the
- * same ones dimmed, an older rung across from its newer one, and the summary line on top.
+ * STEP 2d: the save box and the difference beside the Heals suggestion (owner, 2026-12-01: "Saved to"
+ * a set; "include the DIFF from option C"). Save as new set and Overwrite are there, the name
+ * prefilled; the closest saved set is Gamma Heals (Minor Healing, Light Healing, Healing: older
+ * rungs of the heal line), and only what differs is listed: what would go, come in, or be upgraded.
+ * Which set is closest and how rows pair are unit-tested (spellSetStage.test.mts, spellSetSuggest.test.mts).
  */
 async function stepCompare(app: ElectronApplication, page: Page): Promise<void> {
-  const heals = await suggested(page, 'heal')
-  const picker = '[data-testid="spell-suggest-compare"] [role="combobox"]'
-  const there = await settle(() => countOf(page, picker), (n) => n === 1, { timeoutMs: 15_000 })
-  check('2. "Compare a saved set" is offered once the file\'s sets are read', there === 1)
-  if (there !== 1) return
-  await page.click(picker)
-  // Slot 3 is Gamma Heals (spellSetsFixture.mts); the key ends in the slot whatever the label says.
-  await page.click('li[role="option"][data-value$="|3"]', { timeout: 10_000 })
+  await suggested(page, 'heal')
+  const box = await settle(() => countOf(page, '[data-testid="spell-suggest-save"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  check('2. the Suggested pane has the save box once the file\'s sets are read', box === 1)
+  if (box !== 1) return
+  const name = await page.$eval('[data-testid="spell-suggest-save-name"]', (el) => (el as HTMLInputElement).value).catch(() => '')
+  check('2. …its name prefilled from the classes and kind', name === 'CL:Heal', name)
+  check('2. …with Save as new set and Overwrite', (await countOf(page, '[data-testid="spell-suggest-save-new"]')) === 1 && (await countOf(page, '[data-testid="spell-suggest-overwrite"]')) === 1)
+  const shown = await settle(
+    () => page.$eval('[data-testid="spell-suggest-compare"] [role="combobox"]', (el) => el.textContent ?? '').catch(() => ''),
+    (t) => t !== '',
+    { timeoutMs: 15_000 }
+  )
+  check('2. the closest saved set is picked by default (Gamma Heals, on its older rungs)', shown.startsWith('Gamma Heals'), shown)
   const rows = await settle(() => pairsSeen(page), (r) => r.length > 0, { timeoutMs: 10_000 })
+  check('2. only what differs is listed (no "same" row)', rows.length > 0 && rows.every((r) => r.kind !== 'same'), rows.map((r) => r.kind).join(', '))
   const gamma = FIXTURE_SETS[2].gems.length
   const left = rows.map((r) => r.saved).filter((s) => s !== '')
-  const right = rows.map((r) => r.suggested).filter((s) => s !== '')
-  check('2. the side by side puts each of the saved set\'s spells once on the left', left.length === gamma && new Set(left).size === gamma, left.join(', '))
-  check('2. …and each suggested gem once on the right', right.length === heals.length && right.every((n) => heals.includes(n)), right.join(', '))
-  const order = rows.map((r) => PAIR_ORDER[r.kind] ?? 9)
-  check('2. matched rows first, then yours alone, then the suggestion\'s alone', order.every((o, i) => i === 0 || o >= order[i - 1]), rows.map((r) => r.kind).join(', '))
-  check('2. only the same spells are dimmed', rows.every((r) => r.dimmed.every((d) => d === (r.kind === 'same'))), JSON.stringify(rows))
-  const older = rows.find((r) => r.kind === 'older')
-  check('2. an older rung of the heal line sits across from its newer suggested rung', older !== undefined, rows.map((r) => `${r.saved}|${r.suggested}`).join('; '))
-  const note = await page.$eval('[data-testid="spell-suggest-older"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. …marked "older rung: upgrade to"', note.startsWith('older rung: upgrade to '), note)
+  check('2. …each of the saved set\'s spells at most once', new Set(left).size === left.length && left.length <= gamma, left.join(', '))
+  check('2. an older rung of the heal line is listed as an upgrade', rows.some((r) => r.kind === 'older'), rows.map((r) => `${r.kind}:${r.saved}|${r.suggested}`).join('; '))
   const summary = await page.$eval('[data-testid="spell-suggest-compare-summary"]', (el) => el.textContent ?? '').catch(() => '')
   check('2. the summary line says how many are the same and what only each side has', /^\d+ of \d+ the same; .*\d+ only in yours; \d+ only in the suggestion\.$/.test(summary), summary)
-  const head = await page.$eval('[data-testid="spell-suggest-compare-yours"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. the left column is headed with the saved set\'s name', head.startsWith('Your set: ') && head.includes('Gamma Heals'), head)
-  await reveal(page, '[data-testid="spell-suggest-compare"]')
-  await shoot(app, page, '2-compare-saved-set')
+  check('2. one-click "Overwrite Gamma Heals" is offered', (await page.$eval('[data-testid="spell-suggest-closest-overwrite"]', (el) => el.textContent ?? '').catch(() => '')).includes('Gamma Heals'))
+  await reveal(page, '[data-testid="spell-suggest"]')
+  await shoot(app, page, '2-suggested-save-diff')
 }
 
 /**

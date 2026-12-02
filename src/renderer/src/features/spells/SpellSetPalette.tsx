@@ -144,7 +144,7 @@ function SuggestedActions(p: PaletteProps & { kind: SuggestPaneKind; names: read
     setSaid(missing.length === 0 ? null : `Not in your spell file: ${missing.join(', ')}.`)
     return ids
   }
-  const ready = p.names.length > 0 && p.names.every((n) => p.idOf(n) !== undefined)
+  const ready = p.names.every((n) => p.idOf(n) !== undefined) && p.names.some((n) => typeof p.idOf(n) === 'number')
   return (
     <Box sx={{ mt: 0.75 }}>
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
