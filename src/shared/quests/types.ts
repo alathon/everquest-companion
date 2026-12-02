@@ -109,6 +109,8 @@ export interface QuestDetail {
   factionGates?: QuestFactionGate[]
   steps?: QuestStep[]
   stepsFrom?: QuestStepsFrom
+  /** the walkthrough names more hand-ins than the steps cover */
+  stepsPartial?: true
   /** required items that are really handed over (a subset of `QuestEntry.requiredItems`) */
   handIns?: QuestItemNeed[]
   /** items the page only mentions (ingredients, tips): shown under "Also mentioned" */

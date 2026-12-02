@@ -5,7 +5,9 @@
 
 import { type JSX, useMemo } from 'react'
 import type { QuestEntry } from '@shared/types'
-import type { QuestDetail, QuestEvidence, QuestProgressState, QuestStepsFrom } from '@shared/quests/types'
+import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import { questStepsProvenance } from '@shared/quests/questPageView'
+import { wikiPageUrl } from '@shared/wiki'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questOldSteps, questUsedBy, readQuestGraphState } from '@shared/quests/questGraphView'
@@ -37,15 +39,13 @@ export interface QuestStepsSectionProps {
   graph?: QuestGraph
 }
 
-/** Where the steps came from, as the screen says it (plan D6). */
-function fromText(from: QuestStepsFrom | undefined, rev: number | undefined): string {
-  if (from === 'checklist') return "from the page's checklist"
-  if (from === 'walkthrough') return 'read from the walkthrough'
-  if (from === 'ai') return `AI-read from page revision ${String(rev ?? '?')}`
-  return ''
-}
-
 const SPARSE_NOTE = "Built from the page's item list only, in no order. A Checklist on the wiki page turns this into steps."
+
+/** The sparse note; when the page states no hand-ins the item list may hold items it only mentions. */
+function sparseNoteFor(detail: QuestDetail | undefined): string {
+  if (detail?.handIns !== undefined && detail.handIns.length > 0) return SPARSE_NOTE
+  return "Built from the items the page names (it does not say which are handed in), in no order. A Checklist on the wiki page turns this into steps."
+}
 
 /** The handed-down graph, or one built from the section's own props. */
 function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
@@ -77,6 +77,8 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
   const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
+  const prov = questStepsProvenance(p.detail)
+  const wiki = wikiPageUrl(quest.page)
   return (
     <>
       <QuestWhatToDo
@@ -84,8 +86,10 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         graph={graph}
         data={data}
         usedBy={usedBy}
-        provenance={graph.sparse ? '' : fromText(p.detail?.stepsFrom, p.detail?.pageRev)}
-        {...(graph.sparse ? { sparseNote: SPARSE_NOTE } : {})}
+        provenance={graph.sparse ? '' : prov.text}
+        {...(prov.wikiLink && !graph.sparse && wiki !== undefined ? { provenanceLink: wiki } : {})}
+        {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}
+        {...(graph.sparse ? { sparseNote: sparseNoteFor(p.detail) } : {})}
         pageState={p.pageState}
         onPageState={p.onPageState}
         onOpenNode={p.onOpenNode}

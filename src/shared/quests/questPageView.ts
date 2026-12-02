@@ -123,6 +123,30 @@ export function itemsReceivedBefore(steps: readonly QuestStep[] | undefined, ord
   return out
 }
 
+export interface QuestStepsProvenance {
+  /** the line beside "N of M steps done", or '' */
+  text: string
+  /** the line ends with a link to the wiki page */
+  wikiLink: boolean
+  /** a warning-tone note: the steps miss hand-ins the walkthrough names */
+  partialNote?: string
+}
+
+/** Where a quest's steps came from, said honestly (plan D6): a walkthrough reading may miss steps. */
+export function questStepsProvenance(detail: QuestDetail | undefined): QuestStepsProvenance {
+  const partial = detail?.stepsPartial === true ? { partialNote: 'The walkthrough names more hand-ins than these steps cover. Check the wiki page.' } : {}
+  switch (detail?.stepsFrom) {
+    case 'checklist':
+      return { text: "From the page's checklist", wikiLink: false, ...partial }
+    case 'walkthrough':
+      return { text: 'Read from the walkthrough. May miss steps: check the wiki page.', wikiLink: true, ...partial }
+    case 'ai':
+      return { text: `AI-read from page revision ${String(detail.pageRev ?? '?')}`, wikiLink: true, ...partial }
+    default:
+      return { text: '', wikiLink: false, ...partial }
+  }
+}
+
 /** What a quest with no steps is handed: the page's hand-ins, else the required items not merely mentioned. */
 export function questHandIns(q: QuestEntry, detail: QuestDetail | undefined): QuestItemNeed[] {
   if (detail?.handIns !== undefined && detail.handIns.length > 0) return detail.handIns

@@ -128,7 +128,9 @@ export function giverName(giver: string | undefined): string | undefined {
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
 export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const reward = q.rewards?.[0]?.name
-  const gives: QuestItemNeed[] = detail?.handIns ?? (q.requiredItems ?? []).map((item) => ({ item }))
+  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
+  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
+  const gives: QuestItemNeed[] = detail?.handIns ?? listed.map((item) => ({ item }))
   const root: TNode = {
     kind: 'hand',
     key: rootKey(q.page),
