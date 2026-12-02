@@ -21,6 +21,9 @@ export const questProgressBridge = {
   addQuestToPlan: (page: string): Promise<QuestProgressState> => ipcRenderer.invoke(IPC.questProgressPlan, page, 'add'),
   /** Start a quest over: older hand-ins stop counting for its steps and its ticks clear. */
   startQuestOver: (page: string): Promise<QuestProgressState> => ipcRenderer.invoke(IPC.questProgressStartOver, page),
+  /** Rewrite stored keys through a `{ from: to }` map (title keys to page-id keys, plan D19). */
+  rekeyQuestProgress: (mapping: Readonly<Record<string, string>>): Promise<QuestProgressState> =>
+    ipcRenderer.invoke(IPC.questProgressRekey, { ...mapping }),
   /** Take a quest page off the plan. */
   removeQuestFromPlan: (page: string): Promise<QuestProgressState> =>
     ipcRenderer.invoke(IPC.questProgressPlan, page, 'remove'),

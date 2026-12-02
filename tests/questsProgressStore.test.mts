@@ -7,6 +7,7 @@ import {
   MAX_QUEST_TICKS,
   orphanTicks,
   addToPlan,
+  rekeyQuestProgress,
   removeFromPlan,
   startQuestOver,
   sanitizeQuestProgress,
@@ -98,6 +99,7 @@ test('two characters never share state at the pure level', () => {
 // ---- the renderer's held copy (features/quests/useQuestProgress.ts) ----
 function fakeBridge(initial: QuestProgressState) {
   let state = initial
+  const rekeys: Record<string, string>[] = []
   let push: (s: QuestProgressState) => void = () => undefined
   let switchTo: () => void = () => undefined
   const b: QuestProgressBridge = {
@@ -109,10 +111,11 @@ function fakeBridge(initial: QuestProgressState) {
     startQuestOver: (p) => Promise.resolve((state = startQuestOver(state, p, 1))),
     removeQuestFromPlan: (p) => Promise.resolve((state = removeFromPlan(state, p))),
     toggleQuestPin: (p) => Promise.resolve((state = togglePin(state, p))),
+    rekeyQuestProgress: (m) => (rekeys.push({ ...m }), Promise.resolve((state = rekeyQuestProgress(state, m)))),
     onQuestProgress: (cb) => ((push = cb), () => undefined),
     onCharacter: (cb) => ((switchTo = () => cb(null)), () => undefined)
   }
-  return { b, push: (s: QuestProgressState) => push(s), switchChar: (next: QuestProgressState) => ((state = next), switchTo()) }
+  return { b, rekeys, push: (s: QuestProgressState) => push(s), switchChar: (next: QuestProgressState) => ((state = next), switchTo()) }
 }
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
@@ -159,4 +162,21 @@ test('start over: a since-time for the page, its ticks cleared, others kept; san
 test('add to plan is explicit: a page already there stays, never a toggle', () => {
   const s = addToPlan(addToPlan(empty(), 'A'), 'A')
   assert.deepEqual(s.plan, ['A'])
+})
+
+test('the carry-over to page ids asks main at most once per character, never in a loop', async () => {
+  const f = fakeBridge({ ticks: {}, plan: ['Old Title', 'No Id Page'], pins: [] })
+  const store = createQuestProgressStore(() => f.b)
+  store.subscribe(() => undefined)
+  await tick()
+  assert.equal(await store.rekeyOnce({}), false, 'nothing to carry: not asked, guard not spent')
+  assert.equal(await store.rekeyOnce({ 'Old Title': '#5' }), true)
+  assert.deepEqual(store.current()?.plan, ['#5', 'No Id Page'])
+  // what has no id stays a title; asking again is refused until the character changes
+  assert.equal(await store.rekeyOnce({ 'Old Title': '#5' }), false)
+  assert.equal(f.rekeys.length, 1)
+  f.switchChar({ ticks: {}, plan: ['Other'], pins: [] })
+  await tick()
+  assert.equal(await store.rekeyOnce({ Other: '#6' }), true)
+  assert.equal(f.rekeys.length, 2)
 })

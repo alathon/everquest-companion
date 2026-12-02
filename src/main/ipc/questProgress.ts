@@ -8,7 +8,7 @@
 
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
-import { addToPlan, removeFromPlan, setTick, setTicks, startQuestOver, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
+import { addToPlan, rekeyQuestProgress, removeFromPlan, setTick, setTicks, startQuestOver, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
 import type { QuestProgressState } from '../../shared/quests/types'
 import { getQuestProgress, updateQuestProgress } from '../questProgress'
 import { activeCharId } from '../session'
@@ -21,6 +21,10 @@ function write(edit: (s: QuestProgressState) => QuestProgressState): QuestProgre
 }
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= 300
+
+/** A `{ from: to }` key map from the renderer: a plain object of text to text, bounded. */
+const isKeyMap = (v: unknown): v is Record<string, string> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) && Object.keys(v).length <= 6000 && Object.entries(v).every(([k, t]) => isText(k) && isText(t))
 
 export function registerQuestProgressIpc(): void {
   ipcMain.handle(IPC.questProgressGet, () => getQuestProgress(activeCharId()))
@@ -41,6 +45,10 @@ export function registerQuestProgressIpc(): void {
   ipcMain.handle(IPC.questProgressStartOver, (_e, page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
     return write((s) => startQuestOver(s, page, Date.now()))
+  })
+  ipcMain.handle(IPC.questProgressRekey, (_e, mapping: unknown) => {
+    if (!isKeyMap(mapping)) return getQuestProgress(activeCharId())
+    return write((s) => rekeyQuestProgress(s, mapping))
   })
   ipcMain.handle(IPC.questProgressPin, (_e, page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())

@@ -171,3 +171,29 @@ export function togglePin(state: QuestProgressState, page: string): QuestProgres
 export function orphanTicks(state: QuestProgressState, knownKeys: ReadonlySet<string>): string[] {
   return Object.keys(state.ticks).filter((k) => !knownKeys.has(k))
 }
+
+/**
+ * Rewrite stored keys through a `{ from: to }` map (carrying progress from title keys to page-id keys,
+ * plan D19): plan, pins and start-over times by exact key; tick keys by exact key, else by a map entry
+ * ending in `|` taken as a prefix. Keys that end up equal merge: a list keeps the first place, a tick
+ * true beats false, a start-over keeps the later time. The result is sanitized.
+ */
+export function rekeyQuestProgress(state: QuestProgressState, mapping: Readonly<Record<string, string>>): QuestProgressState {
+  const map = new Map(Object.entries(mapping))
+  const prefixes = [...map].filter(([from]) => from.endsWith('|'))
+  const one = (k: string): string => map.get(k) ?? k
+  const tick = (k: string): string => {
+    const exact = map.get(k)
+    if (exact !== undefined) return exact
+    const hit = prefixes.find(([from]) => k.startsWith(from))
+    return hit === undefined ? k : hit[1] + k.slice(hit[0].length)
+  }
+  const ticks: Record<string, boolean> = {}
+  for (const [k, v] of Object.entries(state.ticks)) {
+    const to = tick(k)
+    ticks[to] = ticks[to] === true || v
+  }
+  const since: Record<string, number> = {}
+  for (const [k, at] of Object.entries(state.since ?? {})) since[one(k)] = Math.max(since[one(k)] ?? 0, at)
+  return sanitizeQuestProgress({ ticks, plan: state.plan.map(one), pins: state.pins.map(one), since })
+}
