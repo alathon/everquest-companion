@@ -15,3 +15,10 @@ test('the Quests tab opens Maps through the anchored zone opener', () => {
   const body = routing.slice(routing.indexOf('const openMapZoneBack'), routing.indexOf('const openMapAt'))
   assert.match(body, /linkTo\('maps', true\)/)
 })
+
+test('the side panel takes focus on open and gives it back on close', () => {
+  const panel = read('src/renderer/src/features/quests/QuestSidePanel.tsx')
+  assert.match(panel, /useDialogFocus\(paper\)/)
+  assert.match(panel, /ref=\{paper\}/)
+  assert.match(panel, /before\.focus\(\)/)
+})

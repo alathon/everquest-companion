@@ -3,7 +3,7 @@
 // card), an NPC (zone, level, class, loc, factions, map and Mobs doors), a zone (level band, Maps
 // door) or a graph step (QuestNodePanel.tsx). Esc closes it.
 
-import { type JSX, type ReactNode, useEffect } from 'react'
+import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, type QuestSourceGroup } from '@shared/quests/questPageView'
@@ -200,8 +200,21 @@ function ZoneBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.El
   )
 }
 
+/** A dialog takes focus when it opens and gives it back to what had it when it closes. */
+function useDialogFocus(ref: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    ref.current?.focus()
+    return () => {
+      if (before !== null && before.isConnected) before.focus()
+    }
+  }, [ref])
+}
+
 export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const { onClose } = p
+  const paper = useRef<HTMLDivElement>(null)
+  useDialogFocus(paper)
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
@@ -213,6 +226,8 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const title = kind === 'node' ? (p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step') : name
   return (
     <Paper
+      ref={paper}
+      tabIndex={-1}
       role="dialog"
       aria-label={title}
       elevation={8}
@@ -231,7 +246,8 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
         py: 1.75,
         border: 1,
         borderColor: 'divider',
-        borderRadius: 2.5
+        borderRadius: 2.5,
+        '&:focus': { outline: 'none' }
       }}
     >
       <IconButton size="small" onClick={onClose} aria-label="Close" sx={{ float: 'right', ml: 1 }}>
