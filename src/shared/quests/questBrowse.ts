@@ -173,6 +173,23 @@ export function questFiltersActive(f: QuestFilters): boolean {
 
 const eraKey = (tag: string | undefined): string => (tag === undefined || tag.trim() === '' ? NO_ERA : tag.trim().toLowerCase())
 
+/** The app's name for an era (the Expansions registry: "Classic", "Rulers of Kunark"). */
+function eraLabel(era: string): string {
+  const x = EXPANSIONS.find((e) => e.era === era)
+  return x?.shortLabel ?? x?.label ?? era
+}
+
+/**
+ * The era a quest's banner names, as the app names eras: every token one era maps to ("Sky", "Temple",
+ * "Paineel" are all Classic) is one option; a token naming no era stays as written.
+ */
+export function questEraFacet(tag: string | undefined): { value: string; label: string } {
+  const key = eraKey(tag)
+  if (key === NO_ERA) return { value: NO_ERA, label: 'No era stated' }
+  const era = eraFromTag(key)
+  return era === null ? { value: key, label: (tag ?? '').trim() } : { value: 'era:' + era, label: eraLabel(era) }
+}
+
 function levelMatches(q: QuestEntry, f: QuestFilters): boolean {
   if (f.minLevel === null && f.maxLevel === null) return true
   if (q.minLevel === undefined) return false
@@ -181,7 +198,8 @@ function levelMatches(q: QuestEntry, f: QuestFilters): boolean {
 
 function facetsMatch(q: QuestEntry, f: QuestFilters): boolean {
   if (f.zone !== '' && q.startZone !== f.zone) return false
-  if (f.era !== '' && eraKey(q.eraTag) !== f.era) return false
+  // a filter stored before eras were merged holds the raw token: it still matches
+  if (f.era !== '' && questEraFacet(q.eraTag).value !== f.era && eraKey(q.eraTag) !== f.era) return false
   if (f.faction !== '' && !(q.factions ?? []).some((h) => h.name === f.faction)) return false
   return levelMatches(q, f)
 }
@@ -203,14 +221,18 @@ function classMatch(q: QuestEntry, f: QuestFilters, myClasses: readonly ClassAbb
   return !f.mine || classesMatch(q, myClasses)
 }
 
-/** The search: name, giver and zones first; else the first required item or reward it names. */
-function searchHit(q: QuestEntry, needle: string): { match: boolean; item?: string } {
-  if (needle === '') return { match: true }
-  const text = [q.name, q.giver ?? '', q.startZone ?? '', ...(q.relatedZones ?? [])].join('\n').toLowerCase()
-  if (text.includes(needle)) return { match: true }
+/**
+ * The search, ranked: 0 = the quest's name, 1 = its giver, zones or a step's NPC ("Merko" finds Zimel's
+ * Blades), 2 = a required item or reward it names (the row says which).
+ */
+function searchHit(q: QuestEntry, needle: string, detail: QuestDetail | undefined): { match: boolean; rank: number; item?: string } {
+  if (needle === '') return { match: true, rank: 0 }
+  if (q.name.toLowerCase().includes(needle)) return { match: true, rank: 0 }
+  const people = [q.giver ?? '', q.startZone ?? '', ...(q.relatedZones ?? []), ...(q.relatedNpcs ?? []), ...(detail?.steps ?? []).map((st) => st.npc ?? '')]
+  if (people.join(' | ').toLowerCase().includes(needle)) return { match: true, rank: 1 }
   const items = [...(q.rewards ?? []).map((r) => r.name), ...(q.requiredItems ?? [])]
   const item = items.find((n) => n.toLowerCase().includes(needle))
-  return item === undefined ? { match: false } : { match: true, item }
+  return item === undefined ? { match: false, rank: 3 } : { match: true, rank: 2, item }
 }
 
 // ---- the list ---------------------------------------------------------------------------------
@@ -223,6 +245,8 @@ export interface QuestBrowseRow {
   lock?: string
   /** the item the search matched, when it matched no name, giver or zone */
   hit?: string
+  /** how the search matched: 0 name, 1 giver / zone / NPC, 2 item (pins still on top) */
+  rank: number
 }
 
 export interface QuestBrowseResult {
@@ -231,6 +255,8 @@ export interface QuestBrowseResult {
   scope: number
   /** rows listed locked (out-of-era epics) */
   locked: number
+  /** a search's hits hidden only because their era is not in yet; `epics` of them the Epic chip shows */
+  later?: { count: number; epics: number; era: string }
 }
 
 export interface QuestBrowseContext {
@@ -247,6 +273,7 @@ export interface QuestBrowseContext {
 
 function byPinThenName(a: QuestBrowseRow, b: QuestBrowseRow): number {
   if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+  if (a.rank !== b.rank) return a.rank - b.rank
   return a.quest.name.localeCompare(b.quest.name, undefined, { sensitivity: 'base' }) || a.quest.page.localeCompare(b.quest.page)
 }
 
@@ -267,15 +294,31 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
   const out = run.outOfEra(q)
   if (out && !(f.epic && epic)) return undefined
   if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, ctx.myClasses)) return null
-  const hit = searchHit(q, run.needle)
+  const hit = searchHit(q, run.needle, detail)
   if (!hit.match) return null
   return {
     quest: q,
     pinned: run.pins.has(q.page),
     epic,
+    rank: hit.rank,
     ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
     ...(hit.item === undefined ? {} : { hit: hit.item })
   }
+}
+
+/** An out-of-era quest the search and filters would list: it waits for its era. */
+function laterHit(q: QuestEntry, run: BrowseRun): { epic: boolean } | null {
+  const detail = run.ctx.details[q.page]
+  const epic = isEpicQuest(q, detail)
+  const f = { ...run.f, epic: false }
+  if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, run.ctx.myClasses)) return null
+  return searchHit(q, run.needle, detail).match ? { epic } : null
+}
+
+function laterSummary(hidden: readonly { q: QuestEntry; epic: boolean }[], showsEpics: boolean): QuestBrowseResult['later'] {
+  if (!hidden.length) return undefined
+  const era = questEraFacet(hidden[0].q.eraTag).label
+  return { count: hidden.length, epics: showsEpics ? 0 : hidden.filter((h) => h.epic).length, era }
 }
 
 export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx: QuestBrowseContext): QuestBrowseResult {
@@ -288,18 +331,24 @@ export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx
     needle: f.query.trim().toLowerCase()
   }
   const rows: QuestBrowseRow[] = []
+  const hidden: { q: QuestEntry; epic: boolean }[] = []
   let scope = 0
   let locked = 0
   for (const q of quests) {
     const row = rowOf(q, run)
-    if (row === undefined) continue
+    if (row === undefined) {
+      const later = run.needle === '' ? null : laterHit(q, run)
+      if (later !== null) hidden.push({ q, epic: later.epic })
+      continue
+    }
     scope++
     if (row === null) continue
     if (row.lock !== undefined) locked++
     rows.push(row)
   }
   rows.sort(byPinThenName)
-  return { rows, scope, locked }
+  const later = laterSummary(hidden, f.epic)
+  return { rows, scope, locked, ...(later === undefined ? {} : { later }) }
 }
 
 // ---- facet options ----------------------------------------------------------------------------
@@ -332,8 +381,8 @@ export function questFacets(quests: readonly QuestEntry[], outOfEra: (q: QuestEn
   for (const q of quests) {
     if (outOfEra(q)) continue
     if (q.startZone !== undefined && q.startZone !== '') tally(zones, q.startZone, q.startZone)
-    const key = eraKey(q.eraTag)
-    tally(eras, key, key === NO_ERA ? 'No era stated' : (q.eraTag ?? '').trim())
+    const era = questEraFacet(q.eraTag)
+    tally(eras, era.value, era.label)
     for (const name of new Set((q.factions ?? []).map((h) => h.name))) tally(factions, name, name)
   }
   return { zones: [...zones.values()].sort(byLabel), eras: [...eras.values()].sort(byLabel), factions: [...factions.values()].sort(byLabel) }

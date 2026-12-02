@@ -17,7 +17,15 @@ import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
 import { QuestFactionsCard, QuestNpcsCard, QuestZonesCard } from './QuestFactCards'
 import { QuestStartCard } from './QuestStartCard'
+import { QuestStartOver } from './QuestStartOver'
 import { QuestStepsSection } from './QuestStepsSection'
+
+export interface QuestPageActions {
+  loading: boolean
+  addToPlan: (page: string) => void
+  removeFromPlan: (page: string) => void
+  startOver: (page: string) => void
+}
 
 export interface QuestPageProps {
   quest: QuestEntry
@@ -25,17 +33,18 @@ export interface QuestPageProps {
   progress: QuestProgressState
   evidence: QuestEvidence
   links: QuestLinks
-  onTogglePlan: (page: string) => void
+  /** plan and Start over doors; `loading` until main answers (the controls wait) */
+  actions: QuestPageActions
   /** this page's own state, restored by Back / Forward (the graph's open nodes, view mode, group by zone) */
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
   /** the quest's graph, built in QuestsView (the node panel reads the same one) */
   graph?: QuestGraph
   onOpenNode: (key: string) => void
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
 }
 
-const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 1.5, my: 1.5 }
+const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, alignItems: 'start', gap: 1.5, my: 1.5 }
 
 function HeaderChips({ quest, epic }: { quest: QuestEntry; epic: boolean }): JSX.Element {
   const classes = questClassesLabel(quest.classes)
@@ -55,8 +64,9 @@ function HeaderChips({ quest, epic }: { quest: QuestEntry; epic: boolean }): JSX
   )
 }
 
-function Header({ quest, epic, inPlan, onTogglePlan }: { quest: QuestEntry; epic: boolean; inPlan: boolean; onTogglePlan: () => void }): JSX.Element {
+function Header({ quest, epic, inPlan, actions }: { quest: QuestEntry; epic: boolean; inPlan: boolean; actions: QuestPageActions }): JSX.Element {
   const wiki = wikiPageUrl(quest.page)
+  const onPlan = (): void => (inPlan ? actions.removeFromPlan(quest.page) : actions.addToPlan(quest.page))
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
       <Box sx={{ minWidth: 0 }}>
@@ -66,8 +76,9 @@ function Header({ quest, epic, inPlan, onTogglePlan }: { quest: QuestEntry; epic
         <HeaderChips quest={quest} epic={epic} />
       </Box>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Button variant="outlined" color={inPlan ? 'success' : 'inherit'} onClick={onTogglePlan} data-testid="quests-plan-toggle">
-          {inPlan ? '✓ In plan' : '＋ Add to plan'}
+        <QuestStartOver name={quest.name} disabled={actions.loading} onConfirm={() => actions.startOver(quest.page)} />
+        <Button variant="outlined" color={inPlan ? 'success' : 'inherit'} disabled={actions.loading} onClick={onPlan} data-testid="quests-plan-toggle">
+          {actions.loading ? 'Loading your progress…' : inPlan ? '✓ In plan' : '＋ Add to plan'}
         </Button>
         {wiki !== undefined && (
           <Link href={wiki} target="_blank" rel="noreferrer" variant="body2" data-testid="quests-wiki" color="secondary">
@@ -127,14 +138,14 @@ function eraNoteText(quest: QuestEntry): string {
 }
 
 export function QuestPage(props: QuestPageProps): JSX.Element {
-  const { quest, data, progress, evidence, links, onTogglePlan } = props
+  const { quest, data, progress, evidence, links, actions } = props
   useMetVersion()
   const detail = data.details[quest.page]
   const epic = isEpicQuest(quest, detail)
   const wiki = wikiPageUrl(quest.page)
   return (
     <Box data-testid="quests-page" data-page={quest.page}>
-      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} onTogglePlan={() => onTogglePlan(quest.page)} />
+      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} actions={actions} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
       <Box sx={GRID}>

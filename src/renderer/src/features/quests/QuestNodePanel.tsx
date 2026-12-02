@@ -6,8 +6,9 @@
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
+import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
@@ -22,7 +23,9 @@ export interface QuestNodePanelCtx {
   plan?: readonly string[]
   progress: QuestProgressState
   evidence: QuestEvidence
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
+  /** true until main answers: the Done switch waits */
+  loading?: boolean
   onToggleOpen: (key: string) => void
 }
 
@@ -72,7 +75,9 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   return (
     <Section title="Faction gate">
       Needs <b>{n.standing}</b> with {n.faction ?? 'this faction'}.{' '}
-      {mine === undefined ? (
+      {n.faction === undefined ? (
+        <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
+      ) : mine === undefined ? (
         <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
       ) : (
         <>
@@ -126,13 +131,13 @@ function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data
 
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
+  const { bring, first } = questBringSplit(n, ctx.graph.byKey)
+  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} />)
   return (
-    <Section title={n.kind === 'kill' ? 'First' : 'Bring'}>
-      {n.kids.map((key, i) => {
-        const k = ctx.graph.byKey.get(key)
-        return k === undefined ? null : <Kid key={key} k={k} count={n.kidCounts[i] ?? 1} data={data} links={links} />
-      })}
-    </Section>
+    <>
+      {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
+      {first.length > 0 && <Section title={bring.length > 0 ? 'Before that' : 'First'}>{list(first)}</Section>}
+    </>
   )
 }
 
@@ -162,7 +167,7 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
 }
 
 function FromLog({ n, ctx }: BodyProps): JSX.Element {
-  const line = questNodeLog(n, ctx.progress.ticks[n.key])
+  const line = questNodeLog(n, nodeTickOf(n, ctx.progress.ticks))
   const when = line.ts === undefined ? '' : ` on ${new Date(line.ts).toLocaleString()}`
   return (
     <Section title="From your log">
@@ -177,16 +182,17 @@ function FromLog({ n, ctx }: BodyProps): JSX.Element {
   )
 }
 
-function Done({ n, ctx }: BodyProps): JSX.Element | null {
-  const sw = questDoneSwitch(n, ctx.progress.ticks[n.key])
-  if (sw === null) return null
+function Done({ n, ctx }: BodyProps): JSX.Element {
+  const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
+  const full = sw.next === true && ticksFull(ctx.progress)
   return (
     <Box sx={{ mt: 1.25 }}>
       <FormControlLabel
-        control={<Switch checked={sw.checked} onChange={() => ctx.setTick(n.key, sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
+        control={<Switch checked={sw.checked} disabled={full || ctx.loading === true} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
         label="Done"
         sx={{ '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
       />
+      {full && <Box sx={{ ...dim, fontSize: 12 }} data-testid="quest-ticks-full">Too many ticks are stored. Clear some old steps to tick more.</Box>}
     </Box>
   )
 }
@@ -216,6 +222,13 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         </Section>
       )}
       <Expand {...b} />
+      {n.notes !== undefined && n.notes.length > 0 && (
+        <Section title="Before this, the page says">
+          {n.notes.map((t, i) => (
+            <Box key={`${String(i)}:${t}`} data-testid="quest-node-note">{t}</Box>
+          ))}
+        </Section>
+      )}
       {n.step !== undefined && n.text !== undefined && <Section title="The page says">{n.text}</Section>}
       {n.say !== undefined && (
         <Section title="Say">

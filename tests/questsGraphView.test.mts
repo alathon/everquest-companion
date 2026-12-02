@@ -25,9 +25,10 @@ import {
   type QuestTreeItem
 } from '../src/shared/quests/questGraphView'
 import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog'
+import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStore'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { FIERY, TORRID, ZIMEL, catalog, details, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+import { FIERY, RZ, TORRID, ZIMEL, catalog, detailWith, details, entry, fiery, input, items, step, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 
@@ -61,7 +62,7 @@ test('steps done counts every node neither todo nor ready', () => {
 test('the indented list: every node once from the reward down, a shared one again only as "shown above"', () => {
   const one = buildQuestGraph(input([zimel]))
   const rows = flat(questTree(one))
-  assert.equal(rows[0].key, 'i:soulfire')
+  assert.equal(rows[0].key, RZ)
   assert.deepEqual(new Set(rows.filter((r) => !r.repeat).map((r) => r.key)), new Set(one.nodes.map((n) => n.key)))
   assert.equal(rows.filter((r) => !r.repeat).length, one.nodes.length)
 
@@ -90,15 +91,47 @@ test('plan entries skip pages the catalog lost; dots follow plan order', () => {
 
 test('old steps: ticks of the quest on screen that no node carries any more, nothing else', () => {
   const g = buildQuestGraph(input([zimel]))
+  const z = (k: string): string => ZIMEL + '|' + k
   const progress = {
-    ticks: { 'i:soulfire': true, ['s:' + ZIMEL + ':gone']: true, ['c:' + ZIMEL + ':5 gold']: false, ['s:' + TORRID + ':x']: true, 'i:some other item': true },
+    ticks: {
+      [z(RZ)]: true,
+      [z('s:' + ZIMEL + ':gone')]: true,
+      [z('c:' + ZIMEL + ':5 gold')]: false,
+      [z('i:some other item')]: true,
+      [TORRID + '|s:' + TORRID + ':x']: true,
+      'i:note': true
+    },
     plan: [],
     pins: []
   }
-  assert.deepEqual(questOldSteps(progress, g, [ZIMEL], details), ['s:' + ZIMEL + ':gone', 'c:' + ZIMEL + ':5 gold'])
-  assert.equal(oldStepLabel('s:' + ZIMEL + ':gone'), 'step gone of ' + ZIMEL)
-  assert.equal(oldStepLabel('c:Q:5 gold'), 'coin 5 gold of Q')
-  assert.equal(oldStepLabel("i:drom's champagne"), "drom's champagne")
+  assert.deepEqual(questOldSteps(progress, g, [ZIMEL]), [z('s:' + ZIMEL + ':gone'), z('c:' + ZIMEL + ':5 gold'), z('i:some other item')])
+  // a readable label, never a raw hash: the step's own line when the page still has it
+  assert.equal(oldStepLabel(z('s:' + ZIMEL + ':gone'), details), 'a step no longer on the page')
+  assert.equal(oldStepLabel(z('s:' + ZIMEL + ':buy'), details), "Buy 4 Drom's Champagne")
+  assert.equal(oldStepLabel('Q|c:Q:5 gold'), 'coin 5 gold')
+  assert.equal(oldStepLabel("Q|i:drom's champagne"), "drom's champagne")
+  assert.equal(oldStepLabel('Q|g:Knights of Truth:Warmly'), 'standing Knights of Truth Warmly')
+})
+
+test('ticks are scoped to a quest page: one quest ticking an item leaves another quest alone', () => {
+  const a = entry('A', { giver: 'Gus', rewards: [{ name: 'Hat' }], requiredItems: ['Crushed Topaz'] })
+  const b = entry('B', { giver: 'Bo', rewards: [{ name: 'Cap' }], requiredItems: ['Crushed Topaz'] })
+  const progress = { ticks: { 'A|i:crushed topaz': true }, plan: [], pins: [] }
+  const ga = buildQuestGraph(input([a], { details: {}, progress }))
+  const gb = buildQuestGraph(input([b], { details: {}, progress }))
+  assert.equal(ga.byKey.get('i:crushed topaz')?.state, 'done')
+  assert.equal(gb.byKey.get('i:crushed topaz')?.state, 'todo')
+  // in a plan the shared node writes one tick per quest page whose steps carry it, and reads any of them
+  const plan = buildQuestGraph(input([a, b], { details: {}, progress, inPlan: new Set(['A', 'B']) }))
+  const topaz = plan.byKey.get('i:crushed topaz')!
+  assert.equal(topaz.state, 'done')
+  assert.deepEqual(nodeTickKeys(topaz), ['A|i:crushed topaz', 'B|i:crushed topaz'])
+  assert.equal(nodeTickOf(topaz, { 'A|i:crushed topaz': false, 'B|i:crushed topaz': true }), true)
+  assert.equal(nodeTickOf(topaz, { 'B|i:crushed topaz': false }), false)
+  // a sub-quest's step ticked on its own page reads ticked inside the quest that opens it
+  const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true }, progress: { ticks: { [ZIMEL + '|i:note']: true }, plan: [], pins: [] } }))
+  assert.equal(open.byKey.get('i:note')?.state, 'done')
+  assert.deepEqual(nodeTickKeys(open.byKey.get('i:note')!), [ZIMEL + '|i:note'])
 })
 
 test('tab order reads the do-first column first, top to bottom', () => {
@@ -106,7 +139,7 @@ test('tab order reads the do-first column first, top to bottom', () => {
   const lay = layoutQuestGraph(g, { availWidth: 1200 })
   const order = questTabOrder(lay)
   assert.equal(order.length, g.nodes.length)
-  assert.equal(order[order.length - 1], 'i:soulfire')
+  assert.equal(order[order.length - 1], RZ)
   const at = order.map((k) => lay.byKey.get(k)!)
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1].col < at[i].col || (at[i - 1].col === at[i].col && at[i - 1].row <= at[i].row))
 })
@@ -144,12 +177,12 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   const at = (k: string) => g.byKey.get(k)!
   assert.deepEqual(questNodeLog(at('i:bunker cell #1'), undefined), { tone: 'ok', text: 'Handed in to Tykar Renlin', ts: 5 })
   assert.equal(questNodeLog(at('i:cloth shirt'), undefined).text, 'Held ×1: in your bags (inventory)')
-  assert.deepEqual(questNodeLog(at('i:a spider venom sac'), undefined), { tone: 'ok', text: 'Held ×1: looted from a giant spider in West Commonlands', ts: 9 })
+  assert.deepEqual(questNodeLog(at('i:a spider venom sac'), undefined), { tone: 'ok', text: 'Held ×1: seen in your log, looted from a giant spider in West Commonlands', ts: 9 })
   assert.equal(questNodeLog(at('g:Knights of Truth:Amiable'), undefined).text, 'Your standing: Ally (faction dump)')
   assert.equal(questNodeLog(at("i:drom's champagne"), undefined).text, 'Done: the step it feeds is done')
-  assert.equal(questNodeLog(at('i:soulfire'), true).text, 'Ticked by hand')
-  assert.equal(questNodeLog(at('i:soulfire'), false).tone, 'dim')
-  assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump: type /outputfile faction in game')
+  assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
+  assert.equal(questNodeLog(at(RZ), false).tone, 'dim')
+  assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump (type /outputfile faction in game), or tick it yourself')
   assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
   assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
@@ -162,5 +195,43 @@ test('the Done switch: on ticks by hand, off clears a hand tick, off takes back 
   assert.deepEqual(questDoneSwitch({ kind: 'hand', state: 'done' }, undefined), { checked: true, next: false })
   assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'held' }, undefined), { checked: true, next: false })
   assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'todo' }, false), { checked: false, next: true })
-  assert.equal(questDoneSwitch({ kind: 'gate', state: 'met' }, undefined), null)
+})
+
+test('faction gates have the Done switch; a gate naming no faction says to tick it by hand', () => {
+  assert.deepEqual(questDoneSwitch({ kind: 'gate', state: 'met' }, undefined), { checked: true, next: false })
+  assert.deepEqual(questDoneSwitch({ kind: 'gate', state: 'todo' }, undefined), { checked: false, next: true })
+  assert.equal(questNodeLog({ kind: 'gate', state: 'todo', have: 0 }, undefined).text, 'The page names no faction: tick it when you have the standing')
+  // a nameless gate ticked by hand is done, so its parent can turn ready
+  const steps = [step({ id: 'g', kind: 'give', text: 'Give', npc: 'Gus', gives: [{ item: 'Shell' }], receives: ['Hat'], gate: { standing: 'Amiable', text: 'requires Amiable' } })]
+  const q = entry('Nameless', { rewards: [{ name: 'Hat' }] })
+  const progress = { ticks: { 'Nameless|g:@Nameless:Amiable': true }, plan: [], pins: [] }
+  const g = buildQuestGraph(input([q], { details: { Nameless: detailWith(steps) }, progress, evidence: ev({ held: { shell: 1 } }) }))
+  assert.equal(g.byKey.get('g:@Nameless:Amiable')?.state, 'done')
+  assert.equal(g.byKey.get('r:Nameless')?.state, 'ready')
+})
+
+test('the list indents only where a node has several kids, never past six levels', () => {
+  const chain = Array.from({ length: 12 }, (_, i) => ({ key: 'n' + String(i), kids: i < 11 ? ['n' + String(i + 1)] : [] }))
+  const g = { byKey: new Map(chain.map((n) => [n.key, n])), roots: ['n0'] } as unknown as Parameters<typeof questTree>[0]
+  assert.ok(flat(questTree(g)).every((r) => r.level === 0), 'an only child stays level with its parent')
+  const fan = Array.from({ length: 12 }, (_, i) => ({ key: 'f' + String(i), kids: i < 11 ? ['f' + String(i + 1), 'leaf' + String(i)] : [] }))
+  const leaves = Array.from({ length: 12 }, (_, i) => ({ key: 'leaf' + String(i), kids: [] }))
+  const g2 = { byKey: new Map([...fan, ...leaves].map((n) => [n.key, n])), roots: ['f0'] } as unknown as Parameters<typeof questTree>[0]
+  assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 6)
+})
+
+test('a click folds only a sub-quest; a crafted item opens its recipe from the panel button', async () => {
+  const { expandsOnClick } = await import('../src/shared/quests/questGraphView')
+  assert.equal(expandsOnClick({ kind: 'quest', expandable: true }), true)
+  assert.equal(expandsOnClick({ kind: 'item', expandable: true }), false)
+  assert.equal(expandsOnClick(undefined), false)
+})
+
+test('a clicked node scrolls clear of the side panel; one already in view stays put', async () => {
+  const { scrollToShow } = await import('../src/shared/quests/questGraphView')
+  // pane 0..1000 in the window, panel from 876: a node at x 1100 in a scrolled-0 pane moves left of it
+  const s = scrollToShow({ boxX: 1100, boxW: 176, scrollLeft: 0, paneLeft: 0, paneRight: 1000, panelLeft: 876 })
+  assert.ok(1100 - s + 176 <= 876 - 12)
+  assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 0, paneLeft: 0, paneRight: 1000, panelLeft: 876 }), 0)
+  assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 400, paneLeft: 0, paneRight: 1000, panelLeft: Number.POSITIVE_INFINITY }), 88)
 })

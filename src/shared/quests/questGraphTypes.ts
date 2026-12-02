@@ -5,6 +5,7 @@ import type { QuestEntry } from '../types'
 import type {
   QuestDetailIndex,
   QuestEvidence,
+  QuestItemNeed,
   QuestItemIndex,
   QuestNpcIndex,
   QuestProgressState
@@ -28,6 +29,8 @@ export interface QuestNodeEvidence {
   zone?: string
   count?: number
   standing?: string
+  /** a held parent's item that covers this step (source 'held') */
+  item?: string
 }
 
 /** How a leaf item is got where the node's zone came from. */
@@ -55,6 +58,14 @@ export interface QuestGraphNode {
   say?: string
   /** the step's own line, when the node came from a step */
   text?: string
+  /** what the step hands over (a hand node); its other kids are things to do first, not hand-ins */
+  gives?: QuestItemNeed[]
+  /** a quest root: the quest's reward names, the first is its name line ("+N more" for the rest) */
+  rewards?: string[]
+  /** page lines folded into this step ("Note: ...", "Go to X in Y"): shown in the panel, never as nodes */
+  notes?: string[]
+  /** every item the step yields, when it yields more than one (a kill dropping two) */
+  yields?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
@@ -102,6 +113,8 @@ export interface QuestGraph {
   roots: string[]
   /** each quest's own root node key, by page */
   questRoots: Record<string, string>
+  /** every root of each quest (an armour set has one per piece; the first is `questRoots`) */
+  questRootKeys: Record<string, string[]>
   maxDepth: number
   /** true when any quest in view was built from its item list only */
   sparse: boolean

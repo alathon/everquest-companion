@@ -5,13 +5,17 @@ import { type JSX, type ReactNode, useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestSayLine } from '@shared/quests/types'
-import { questSayCommand, questStart } from '@shared/quests/questPageView'
+import { capList, questSayCommand, questStart } from '@shared/quests/questPageView'
 import { copyText } from '../../lib/clipboard'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { NameLink, QuestCard, QuestItemButton, bandText } from './questUi'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
+
+/** Say lines and keywords shown before "+N more"; rewards likewise. */
+const START_CAP = 6
+const REWARD_CAP = 8
 
 function Term({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
@@ -51,20 +55,50 @@ export function SayChip({ line }: { line: QuestSayLine }): JSX.Element {
   )
 }
 
+/** "+N more" that expands a capped list in place. */
+function MoreButton({ more, onClick }: { more: number; onClick: () => void }): JSX.Element | null {
+  if (more === 0) return null
+  return (
+    <Box component="button" type="button" onClick={onClick} data-testid="quests-more" sx={{ bgcolor: 'transparent', border: 0, p: 0, ml: 0.5, cursor: 'pointer', color: 'secondary.main', font: 'inherit', fontSize: 12, '&:hover': { textDecoration: 'underline' } }}>
+      +{more} more
+    </Box>
+  )
+}
+
 function SayLines({ detail }: { detail: QuestDetail | undefined }): JSX.Element {
-  const lines = detail?.sayLines ?? []
-  const keywords = detail?.keywords ?? []
-  if (lines.length === 0 && keywords.length === 0) return <Box component="span" sx={dim}>The page lists no say lines.</Box>
+  const [allSay, setAllSay] = useState(false)
+  const [allKeys, setAllKeys] = useState(false)
+  const lines = capList(detail?.sayLines ?? [], START_CAP, allSay)
+  const keywords = capList(detail?.keywords ?? [], START_CAP, allKeys)
+  if (lines.shown.length === 0 && keywords.shown.length === 0) return <Box component="span" sx={dim}>The page lists no say lines.</Box>
   return (
     <>
-      {lines.map((l, i) => (
+      {lines.shown.map((l, i) => (
         <SayChip key={`${l.say}:${String(i)}`} line={l} />
       ))}
-      {keywords.length > 0 && (
+      <MoreButton more={lines.more} onClick={() => setAllSay(true)} />
+      {keywords.shown.length > 0 && (
         <Box sx={dim} data-testid="quests-keywords">
-          The NPC reacts to: {keywords.map((k) => `[${k}]`).join(' ')}
+          The NPC reacts to: {keywords.shown.map((k) => `[${k}]`).join(' ')}
+          <MoreButton more={keywords.more} onClick={() => setAllKeys(true)} />
         </Box>
       )}
+    </>
+  )
+}
+
+function Rewards({ quest, data, links }: { quest: QuestEntry; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  const [all, setAll] = useState(false)
+  const rewards = capList(quest.rewards ?? [], REWARD_CAP, all)
+  if (rewards.shown.length === 0) return <Box component="span" sx={dim}>The page lists no reward item.</Box>
+  return (
+    <>
+      {rewards.shown.map((r) => (
+        <Box key={r.name}>
+          <QuestItemButton name={r.name} info={data.items[r.name]} onOpen={links.onOpenItem} />
+        </Box>
+      ))}
+      <MoreButton more={rewards.more} onClick={() => setAll(true)} />
     </>
   )
 }
@@ -73,12 +107,11 @@ export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEnt
   const start = questStart(quest, detail, data.npcs)
   const band = bandText(zoneBandFor(start.zone))
   const canMap = links.onOpenMap !== undefined && zoneShortFor(start.zone) !== null
-  const rewards = quest.rewards ?? []
   return (
     <QuestCard title="Start here" testId="quests-start">
       <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', gap: '4px 12px', m: 0 }}>
         <Term label="Zone">
-          {start.zone === undefined ? '?' : <NameLink text={start.zone} onOpen={() => links.onOpenZone(start.zone ?? '')} />}
+          {start.zone === undefined ? <Box component="span" sx={dim}>Not stated</Box> : <NameLink text={start.zone} onOpen={() => links.onOpenZone(start.zone ?? '')} />}
           {band !== '' && <Box component="span" sx={{ ...dim, ml: 0.75 }}>{band}</Box>}
           {canMap && (
             <Box component="span" sx={{ ml: 0.75, fontSize: 12 }}>
@@ -87,7 +120,7 @@ export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEnt
           )}
         </Term>
         <Term label="Giver">
-          {start.givers.length === 0 ? '?' : start.givers.map((g, i) => (
+          {start.givers.length === 0 ? <Box component="span" sx={dim}>Not stated</Box> : start.givers.map((g, i) => (
             <Box component="span" key={g}>
               {i > 0 && ', '}
               <NameLink text={g} onOpen={() => links.onOpenNpc(g)} />
@@ -100,15 +133,7 @@ export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEnt
           <SayLines detail={detail} />
         </Term>
         <Term label="Rewards">
-          {rewards.length === 0 ? (
-            <Box component="span" sx={dim}>The page lists no reward item.</Box>
-          ) : (
-            rewards.map((r) => (
-              <Box key={r.name}>
-                <QuestItemButton name={r.name} info={data.items[r.name]} onOpen={links.onOpenItem} />
-              </Box>
-            ))
-          )}
+          <Rewards quest={quest} data={data} links={links} />
         </Term>
       </Box>
     </QuestCard>

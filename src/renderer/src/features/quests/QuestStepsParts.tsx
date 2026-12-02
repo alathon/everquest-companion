@@ -6,6 +6,7 @@ import { type JSX, memo } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { QuestNextTile } from '@shared/quests/questNext'
 import { oldStepLabel, planDots, type QuestViewMode } from '@shared/quests/questGraphView'
+import type { QuestDetailIndex } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
@@ -101,14 +102,14 @@ export function QuestGraphLegend({ zones, colors: c }: { zones: boolean; colors:
 }
 
 /** Ticks on steps the wiki page no longer lists, each with a clear button. */
-export function QuestOldSteps({ keys, onClear }: { keys: readonly string[]; onClear: (key: string) => void }): JSX.Element | null {
+export function QuestOldSteps({ keys, details, onClear }: { keys: readonly string[]; details: QuestDetailIndex; onClear: (key: string) => void }): JSX.Element | null {
   if (keys.length === 0) return null
   return (
     <Box component="details" data-testid="quest-old-steps" sx={{ mt: 1, fontSize: 13, '& summary': { cursor: 'pointer', ...dim } }}>
       <summary>Old steps ({keys.length}): ticks on steps the wiki page no longer lists</summary>
       {keys.map((k) => (
         <Stack key={k} direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
-          <Typography variant="body2" sx={{ fontSize: 13 }}>{oldStepLabel(k)}</Typography>
+          <Typography variant="body2" sx={{ fontSize: 13 }}>{oldStepLabel(k, details)}</Typography>
           <Button size="small" onClick={() => onClear(k)} data-testid="quest-old-step-clear">
             Clear
           </Button>

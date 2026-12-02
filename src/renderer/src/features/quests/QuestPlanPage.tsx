@@ -10,6 +10,7 @@ import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import type { RouteGraph } from './questGraphHooks'
+import type { QuestPageActions } from './QuestPage'
 import type { QuestLinks } from './questPlaces'
 import { QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
@@ -19,19 +20,24 @@ export interface QuestPlanPageProps {
   progress: QuestProgressState
   evidence: QuestEvidence
   links: QuestLinks
-  onTogglePlan: (page: string) => void
+  /** remove and Start over doors; `loading` until main answers */
+  actions: QuestPageActions
   /** this page's own state, restored by Back / Forward (the graph's open nodes, view mode, group by zone) */
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
   /** the plan's merged graph, built in QuestsView; null when no plan quest is known */
   routeGraph: RouteGraph | null
   onOpenNode: (key: string) => void
-  setTick: (key: string, value: boolean | null) => void
+  setTick: (keys: readonly string[], value: boolean | null) => void
   /** back to the list to pick more quests */
   onAddQuests: () => void
 }
 
 const NO_PLAN: readonly string[] = []
+
+/** The mockup's plan section title and its one-line footer. */
+const PLAN_TITLE = 'The plan'
+const PLAN_FOOT = "A step serving several quests is drawn once, its count summed. Conflicts compare each quest's faction losses with the other quests' faction gates."
 
 function Header({ count, onAdd }: { count: number; onAdd: () => void }): JSX.Element {
   return (
@@ -61,7 +67,19 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const { routeGraph: rg, data, progress, setTick } = p
   const plan = rg?.plan ?? NO_PLAN
   const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items)), [rg, data])
-  const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan, data.details)), [rg, progress, plan, data])
+  const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan)), [rg, progress, plan])
+  if (p.actions.loading) {
+    return (
+      <Box data-testid="quest-plan">
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+          Plan
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }} data-testid="quest-plan-loading">
+          Loading your progress…
+        </Typography>
+      </Box>
+    )
+  }
   if (progress.plan.length === 0) {
     return (
       <Box data-testid="quest-plan">
@@ -81,13 +99,13 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   return (
     <Box data-testid="quest-plan">
       <Header count={progress.plan.length} onAdd={p.onAddQuests} />
-      <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.onTogglePlan} />
+      <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.actions.removeFromPlan} onStartOver={p.actions.startOver} />
       {rg !== null && summary !== null && (
         <>
           <QuestPlanStatCards stats={summary.stats} />
           <QuestPlanConflicts conflicts={summary.conflicts} />
           <QuestWhatToDo
-            title="What to do"
+            title={PLAN_TITLE}
             graph={rg.graph}
             data={data}
             plan={plan}
@@ -98,9 +116,12 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             onOpenNode={p.onOpenNode}
             onOpenQuest={p.links.onOpenQuest}
             oldSteps={oldSteps}
-            onClearOld={(key) => setTick(key, null)}
+            onClearOld={(key) => setTick([key], null)}
           />
           <QuestStillToGet rows={summary.stillToGet} plan={plan} data={data} colors={colors} onOpenItem={p.links.onOpenItem} />
+          <Typography variant="caption" component="div" data-testid="quest-plan-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+            {PLAN_FOOT}
+          </Typography>
         </>
       )}
     </Box>

@@ -8,7 +8,7 @@
 
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
-import { removeFromPlan, setTick, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
+import { addToPlan, removeFromPlan, setTick, setTicks, startQuestOver, togglePin, togglePlan } from '../../shared/quests/questProgressStore'
 import type { QuestProgressState } from '../../shared/quests/types'
 import { getQuestProgress, updateQuestProgress } from '../questProgress'
 import { activeCharId } from '../session'
@@ -28,9 +28,19 @@ export function registerQuestProgressIpc(): void {
     if (!isText(key) || (value !== null && typeof value !== 'boolean')) return getQuestProgress(activeCharId())
     return write((s) => setTick(s, key, value))
   })
+  ipcMain.handle(IPC.questProgressTicks, (_e, keys: unknown, value: unknown) => {
+    if (!Array.isArray(keys) || keys.length > 50 || !keys.every(isText)) return getQuestProgress(activeCharId())
+    if (value !== null && typeof value !== 'boolean') return getQuestProgress(activeCharId())
+    return write((s) => setTicks(s, keys, value))
+  })
   ipcMain.handle(IPC.questProgressPlan, (_e, page: unknown, mode: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())
+    if (mode === 'add') return write((s) => addToPlan(s, page))
     return write((s) => (mode === 'remove' ? removeFromPlan(s, page) : togglePlan(s, page)))
+  })
+  ipcMain.handle(IPC.questProgressStartOver, (_e, page: unknown) => {
+    if (!isText(page)) return getQuestProgress(activeCharId())
+    return write((s) => startQuestOver(s, page, Date.now()))
   })
   ipcMain.handle(IPC.questProgressPin, (_e, page: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())

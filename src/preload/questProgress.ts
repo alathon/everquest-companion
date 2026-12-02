@@ -12,8 +12,15 @@ export const questProgressBridge = {
   /** Mark a step: true = done by hand, false = a detected mark taken back, null = clear. */
   setQuestTick: (key: string, value: boolean | null): Promise<QuestProgressState> =>
     ipcRenderer.invoke(IPC.questProgressTick, key, value),
+  /** Mark several steps at once (a node serving several quest pages): same values as `setQuestTick`. */
+  setQuestTicks: (keys: readonly string[], value: boolean | null): Promise<QuestProgressState> =>
+    ipcRenderer.invoke(IPC.questProgressTicks, [...keys], value),
   /** Add a quest page to the plan (or take it off when it is there). */
   toggleQuestPlan: (page: string): Promise<QuestProgressState> => ipcRenderer.invoke(IPC.questProgressPlan, page, 'toggle'),
+  /** Add a quest page to the plan; one already there stays (never a toggle). */
+  addQuestToPlan: (page: string): Promise<QuestProgressState> => ipcRenderer.invoke(IPC.questProgressPlan, page, 'add'),
+  /** Start a quest over: older hand-ins stop counting for its steps and its ticks clear. */
+  startQuestOver: (page: string): Promise<QuestProgressState> => ipcRenderer.invoke(IPC.questProgressStartOver, page),
   /** Take a quest page off the plan. */
   removeQuestFromPlan: (page: string): Promise<QuestProgressState> =>
     ipcRenderer.invoke(IPC.questProgressPlan, page, 'remove'),

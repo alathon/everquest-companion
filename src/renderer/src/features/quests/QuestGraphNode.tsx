@@ -7,7 +7,7 @@ import { type JSX, memo } from 'react'
 import { Box } from '@mui/material'
 import type { QuestGraphNode, QuestNodeState } from '@shared/quests/questGraphTypes'
 import type { QuestLayoutNode } from '@shared/quests/questLayout'
-import { nodeMoreText, questNodeName, splitCount } from '@shared/quests/questGraphView'
+import { nodeMoreText, questNodeName, questNodeTitle, splitCount } from '@shared/quests/questGraphView'
 import { planColor, type QuestColors } from './questColors'
 
 const LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
@@ -68,7 +68,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
       type="button"
       onClick={() => onClick(n.key)}
       aria-label={questNodeName(n)}
-      title={n.lines[1]}
+      title={questNodeTitle(n)}
       data-testid="quest-node"
       data-key={n.key}
       data-kind={n.kind}

@@ -3,9 +3,9 @@
 // file only draws it.
 
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { Box, Button, Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
-import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestFilters } from '@shared/quests/questBrowse'
+import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestBrowseResult, type QuestFilters } from '@shared/quests/questBrowse'
 import { SearchField } from '../../lib/SearchField'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestBrowseList } from './QuestBrowseList'
@@ -59,6 +59,24 @@ function EmptyLine({ total }: { total: number }): JSX.Element {
   )
 }
 
+/** A search's hits that wait for their era: said in one line, the epics one click away. */
+function LaterLine({ later, onShowEpics }: { later: NonNullable<QuestBrowseResult['later']>; onShowEpics: () => void }): JSX.Element {
+  const n = later.count
+  return (
+    <Typography variant="caption" component="div" data-testid="quests-later" sx={{ color: 'text.secondary', mb: 0.75 }}>
+      {n} more {n === 1 ? 'arrives' : 'arrive'} with {later.era}.
+      {later.epics > 0 && (
+        <>
+          {' '}
+          <Link component="button" type="button" onClick={onShowEpics} color="secondary" sx={{ verticalAlign: 'baseline', fontSize: 'inherit' }} data-testid="quests-later-epics">
+            Turn on Epic quests to see {later.epics === 1 ? 'it' : 'them'}
+          </Link>
+        </>
+      )}
+    </Typography>
+  )
+}
+
 export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { filters, onFilters, onLimit } = p
   const met = useMetVersion()
@@ -105,6 +123,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       <Typography variant="caption" component="div" data-testid="quests-count" sx={{ color: 'text.secondary', my: 0.75 }}>
         {result.rows.length} of {result.scope} quests
       </Typography>
+      {result.later !== undefined && <LaterLine later={result.later} onShowEpics={() => set({ epic: true })} />}
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} />
       ) : (

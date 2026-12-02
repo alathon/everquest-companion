@@ -22,20 +22,21 @@ function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLin
   const count = e.count ?? n.have
   const head = `Held ×${String(count)}: `
   if (e.source === 'inventory') return { tone: 'ok', text: head + 'in your bags (inventory)' }
-  if (e.source !== undefined && e.source !== 'loot') {
-    return { tone: 'ok', text: head + 'looted from ' + e.source + (e.zone ? ' in ' + e.zone : ''), ...(e.ts ? { ts: e.ts } : {}) }
-  }
-  return { tone: 'ok', text: head + 'looted', ...(e.ts ? { ts: e.ts } : {}) }
+  const mob = e.source !== undefined && e.source !== 'loot' ? ', looted from ' + e.source + (e.zone ? ' in ' + e.zone : '') : ''
+  return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
 }
 
-type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'>
+type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string }
 
 const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
   handIn: (n) => ({ tone: 'ok', text: 'Handed in to ' + (n.evidence?.npc ?? 'the NPC'), ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
   held: heldLine,
   standing: (n) => ({ tone: 'ok', text: 'Your standing: ' + (n.evidence?.standing ?? '?') + ' (faction dump)' }),
-  parent: () => ({ tone: 'ok', text: 'Done: the step it feeds is done' }),
+  parent: (n) =>
+    n.evidence?.source === 'held'
+      ? { tone: 'ok', text: `Covered: you hold ${n.evidence.item ?? 'the item'}, which this step goes into` }
+      : { tone: 'ok', text: 'Done: the step it feeds is done' },
   kids: () => ({ tone: 'ok', text: 'Ready: everything it needs is done or held' })
 }
 
@@ -44,16 +45,17 @@ export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLo
   if (tick === true) return BY_WHY.tick(n)
   if (tick === false) return { tone: 'dim', text: 'You marked this not done, so the log mark is set aside' }
   if (n.why !== undefined) return BY_WHY[n.why](n)
-  if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump: type /outputfile faction in game' }
+  if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
+  if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
   if (untracked(n)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }
 }
 
-/** The Done switch: on for done or held; turning it on ticks by hand, turning off a hand tick clears it,
- *  turning off a mark the log made takes it back. Gates have none (their standing decides). */
-export function questDoneSwitch(n: Pick<QuestGraphNode, 'kind' | 'state'>, tick: boolean | undefined): { checked: boolean; next: boolean | null } | null {
-  if (n.kind === 'gate') return null
-  const checked = n.state === 'done' || n.state === 'held'
+/** The Done switch: on for done, held or met; turning it on ticks by hand, turning off a hand tick clears
+ *  it, turning off a mark the log made takes it back. A faction gate has one too: a gate naming no
+ *  faction can only be met by hand, and a dump may be missing or old. */
+export function questDoneSwitch(n: Pick<QuestGraphNode, 'kind' | 'state'>, tick: boolean | undefined): { checked: boolean; next: boolean | null } {
+  const checked = n.state === 'done' || n.state === 'held' || n.state === 'met'
   if (!checked) return { checked, next: true }
   return { checked, next: tick === true ? null : false }
 }

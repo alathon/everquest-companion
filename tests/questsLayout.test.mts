@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { layoutQuestGraph, type LayoutGraph, type QuestLayout, type Rect } from '../src/shared/quests/questLayout'
 import { rectsHit, zoneBubbles } from '../src/shared/quests/questBubbles'
-import { input, zimel } from './questsGraphFixtures.mts'
+import { RZ, input, zimel } from './questsGraphFixtures.mts'
 
 const box = (n: { x: number; y: number; w: number; h: number }): Rect => ({ x1: n.x, y1: n.y, x2: n.x + n.w, y2: n.y + n.h })
 
@@ -18,14 +18,14 @@ test("Zimel's Blades: reward on the right, leaves on the left, parents at their 
   const g = buildQuestGraph(input([zimel]))
   const l = layoutQuestGraph(g, { availWidth: 1200 })
   const at = (k: string) => l.byKey.get(k)!
-  const root = at('i:soulfire')
+  const root = at(RZ)
   assert.ok(l.nodes.every((n) => n.x <= root.x))
   assert.equal(at("i:drom's champagne").col, 0)
   assert.ok(at("i:drom's champagne").x < at('i:bunker cell #1').x)
   // a single-kid parent sits on its kid's row
   assert.equal(at('i:sealed note').row, at('i:h. k. 102').row)
   // edges run kid right-middle -> parent left-middle
-  const e = l.edges.find((x) => x.from === 'i:note' && x.to === 'i:soulfire')!
+  const e = l.edges.find((x) => x.from === 'i:note' && x.to === RZ)!
   assert.deepEqual([e.x1, e.y1, e.x2, e.y2], [at('i:note').x + 176, at('i:note').y + 33, root.x, root.y + 33])
   assert.equal(l.edges.length, g.nodes.reduce((s, n) => s + n.kids.length, 0))
   assert.ok(l.width >= root.x + 176 && l.height >= Math.max(...l.nodes.map((n) => n.y + n.h)))
@@ -35,7 +35,7 @@ test("Zimel's Blades: reward on the right, leaves on the left, parents at their 
 test('the used-by column sits right of the root and never stacks two boxes', () => {
   const g = buildQuestGraph(input([zimel]))
   const l = layoutQuestGraph(g, { usedBy: ['The Fiery Avenger', 'The Torrid Corruptor', 'Third', 'Fourth'] })
-  const root = l.byKey.get('i:soulfire')!
+  const root = l.byKey.get(RZ)!
   assert.equal(l.usedBy.length, 4)
   for (const u of l.usedBy) assert.ok(u.x > root.x + root.w)
   assert.equal(new Set(l.usedBy.map((u) => u.y)).size, 4)
@@ -71,6 +71,41 @@ test('the bridge guards: no bridge across a foreign node or a foreign bubble', (
   const below = { key: 'y', x: 20, y: 121, w: 176, h: 66, col: 0, row: 1 }
   const out = zoneBubbles([A, B, below], z({ a: 'Z', b: 'Z', y: 'Y' }), [], m)
   assert.equal(out.filter((b) => b.zone === 'Z').length, 2)
+})
+
+test('rows are as many as the tallest column, not the leaf count; the top row is 0', () => {
+  // a chain: one row
+  const chain: LayoutGraph = {
+    nodes: [
+      { key: 'r', kids: ['a'], col: 3 },
+      { key: 'a', kids: ['b'], col: 2 },
+      { key: 'b', kids: ['c'], col: 1 },
+      { key: 'c', kids: [], col: 0 }
+    ],
+    roots: ['r'],
+    maxDepth: 3
+  }
+  const lc = layoutQuestGraph(chain)
+  assert.deepEqual(lc.nodes.map((n) => n.row), [0, 0, 0, 0])
+  // two quests: Y takes five leaves, X takes one step that takes five leaves (the Druid Epic band)
+  const leaves = (p: string, col: number) => Array.from({ length: 5 }, (_, i) => ({ key: p + i, kids: [], col }))
+  const two: LayoutGraph = {
+    nodes: [
+      { key: 'Y', kids: ['y0', 'y1', 'y2', 'y3', 'y4'], col: 2 },
+      { key: 'X', kids: ['a'], col: 2 },
+      { key: 'a', kids: ['x0', 'x1', 'x2', 'x3', 'x4'], col: 1 },
+      ...leaves('y', 1),
+      ...leaves('x', 0)
+    ],
+    roots: ['Y', 'X'],
+    maxDepth: 2
+  }
+  const l = layoutQuestGraph(two)
+  const tallest = Math.max(...[0, 1, 2].map((c) => two.nodes.filter((n) => n.col === c).length))
+  const rows = Math.max(...l.nodes.map((n) => n.row)) + 1
+  assert.ok(rows <= tallest, `rows ${String(rows)} within the tallest column ${String(tallest)}`)
+  assert.equal(Math.min(...l.nodes.filter((n) => n.col === 0).map((n) => n.row)), 0, 'the first column starts at the top')
+  assert.ok(l.height <= 14 + tallest * 78 + 14)
 })
 
 /** Seeded PRNG (mulberry32), so a failure replays. */

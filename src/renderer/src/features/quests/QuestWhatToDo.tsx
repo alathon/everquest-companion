@@ -6,10 +6,10 @@
 // = the width decides: the list when narrow, the only view on a phone) and `zones`.
 
 import { type JSX, useCallback, useMemo, useRef } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box, Link, Typography } from '@mui/material'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
-import { questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
+import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { useElementWidth } from './questGraphHooks'
@@ -24,8 +24,12 @@ export interface QuestWhatToDoProps {
   /** the plan's pages on the plan page (dots, colours, 4 tiles); undefined on a quest page */
   plan?: readonly string[]
   usedBy?: readonly string[]
-  /** where the steps came from ("from the page's checklist"), or '' */
+  /** where the steps came from ("From the page's checklist"), or '' */
   provenance: string
+  /** the wiki page the provenance line points at (a walkthrough reading may miss steps) */
+  provenanceLink?: string
+  /** a warning-tone note (the steps miss hand-ins the walkthrough names) */
+  warnNote?: string
   /** said when steps were built from an item list only */
   sparseNote?: string
   pageState: Readonly<Record<string, unknown>>
@@ -39,13 +43,13 @@ export interface QuestWhatToDoProps {
 const dim = { color: 'text.secondary', fontSize: 12 }
 const NO_PAGES: readonly string[] = []
 
-/** Click on a node: the panel opens on it; a sub-quest or a recipe also folds open or shut in place. */
+/** Click on a node: the panel opens on it; a sub-quest also folds open or shut in place (a recipe opens from the panel). */
 function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (key: string) => void {
   const { graph, onOpenNode, onPageState } = p
   return useCallback(
     (key: string) => {
       onOpenNode(key)
-      if (graph.byKey.get(key)?.expandable === true) onPageState({ open: toggledOpen(open, key) })
+      if (expandsOnClick(graph.byKey.get(key))) onPageState({ open: toggledOpen(open, key) })
     },
     [graph, open, onOpenNode, onPageState]
   )
@@ -70,6 +74,14 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
             {count.done} of {count.total} steps done
             {p.provenance !== '' && ` · ${p.provenance}`}
+            {p.provenanceLink !== undefined && (
+              <>
+                {' '}
+                <Link href={p.provenanceLink} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-steps-wiki">
+                  Wiki page ↗
+                </Link>
+              </>
+            )}
           </Box>
         </Typography>
         <QuestModeToggles
@@ -80,6 +92,11 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onZones={(on) => onPageState({ zones: on })}
         />
       </Box>
+      {p.warnNote !== undefined && (
+        <Box data-testid="quest-steps-partial" sx={{ bgcolor: '#3a2a17', border: 1, borderColor: '#6b4a1f', color: '#f3d9ae', borderLeft: 3, borderLeftColor: 'warning.main', borderRadius: 1.5, px: 1.5, py: 1, my: 1, fontSize: 13 }}>
+          {p.warnNote}
+        </Box>
+      )}
       {p.sparseNote !== undefined && (
         <Box data-testid="quest-sparse" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: 3, borderLeftColor: 'primary.main', borderRadius: 1.5, px: 1.5, py: 1, my: 1, fontSize: 13 }}>
           {p.sparseNote}
@@ -104,7 +121,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       ) : (
         <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
-      {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} onClear={p.onClearOld} />}
+      {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>
   )
 }

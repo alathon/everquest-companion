@@ -4,11 +4,12 @@
 // factions, coin; the tile lines; an all-done graph has no tiles.
 
 import { test } from 'node:test'
+import { zoneDisplay } from '../src/shared/quests/questZone'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questNextSteps } from '../src/shared/quests/questNext'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { ZIMEL, detailWith, entry, input, items, npcs, step, torrid, zimel } from './questsGraphFixtures.mts'
+import { RZ, ZIMEL, detailWith, entry, input, items, npcs, step, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ctx = { items, npcs }
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
@@ -41,7 +42,7 @@ test('a collapsed sub-quest is "Quest first", ahead of every leaf get', () => {
   const tiles = questNextSteps(g, ctx, 4)
   assert.deepEqual([tiles[0].label, tiles[0].text, tiles[0].where, tiles[0].rank], ['Quest first', ZIMEL, 'gives SoulFire', 0.5])
   assert.deepEqual(tiles.slice(1, 3).map((t) => t.label), ['Kill', 'Kill'])
-  assert.equal(tiles.find((t) => t.key === 'i:burning soul of the pious')?.where, 'Splitpaw Lair')
+  assert.equal(tiles.find((t) => t.key === 'i:burning soul of the pious')?.where, zoneDisplay('Splitpaw Lair'))
   const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true } }))
   assert.ok(!questNextSteps(open, ctx, 50).some((t) => t.label === 'Quest first'))
 })
@@ -52,10 +53,10 @@ test('coin ranks last; a done graph has no tiles; the NPC loc joins the where li
   const tiles = questNextSteps(g, ctx, 5)
   assert.deepEqual(tiles.map((t) => t.label), ['Get', 'Coin'])
   assert.equal(tiles[1].where, 'Not tracked from the log')
-  const held = buildQuestGraph(input([q], { npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } }, progress: { ticks: { 'c:Coins:2 gold': true }, plan: [], pins: [] }, evidence: ev({ held: { 'bone chips': 1 } }) }))
+  const held = buildQuestGraph(input([q], { npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } }, progress: { ticks: { 'Coins|c:Coins:2 gold': true }, plan: [], pins: [] }, evidence: ev({ held: { 'bone chips': 1 } }) }))
   const ready = questNextSteps(held, { items, npcs: { Gus: { zones: ['Qeynos'], loc: { y: 10, x: -20 } } } })
   assert.deepEqual([ready[0].label, ready[0].where], ['Hand in', 'Qeynos (10, -20)'])
-  const done = buildQuestGraph(input([zimel], { progress: { ticks: { 'i:soulfire': true }, plan: [], pins: [] } }))
+  const done = buildQuestGraph(input([zimel], { progress: { ticks: { [ZIMEL + '|' + RZ]: true }, plan: [], pins: [] } }))
   assert.deepEqual(questNextSteps(done, ctx), [])
 })
 

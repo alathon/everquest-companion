@@ -1,10 +1,12 @@
 // shared/quests/questNext.ts — the Next / Then tiles over a quest graph (the mockup's `nextSteps`). Pure.
 //
 // Ranked: ready hand-ins / kills first (0), then sub-quests to do first (0.5), then leaf gets ranked by
-// how close their parent is to ready (1 + todo siblings / 10, deeper first), factions (2), coin (2.5).
+// how close their parent is to ready (1 + todo siblings / 10, deeper first), free-text steps (1.95),
+// factions (2), coin (2.5).
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import { itemSourceLine } from './questText'
+import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
 
 export type QuestNextLabel = 'Hand in' | 'Kill' | 'Combine' | 'Talk' | 'Quest first' | 'Get' | 'Faction' | 'Coin' | 'Do'
@@ -31,7 +33,7 @@ const READY_LABEL: Partial<Record<QuestNodeKind, QuestNextLabel>> = { kill: 'Kil
 /** "West Freeport (120, -340)": the NPC's main zone and loc, else the node's zone. */
 export function npcWhere(n: QuestGraphNode, npcs: QuestNpcIndex): string {
   const npc = n.npc ? npcs[n.npc] : undefined
-  const zone = npc?.zones?.[0] ?? n.zone ?? ''
+  const zone = n.zone ?? zoneDisplay(npc?.zones?.[0]) ?? ''
   return zone + (npc?.loc ? ` (${npc.loc.y}, ${npc.loc.x})` : '')
 }
 
@@ -60,7 +62,8 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
     case 'talk':
       return tile(n, n.kind === 'talk' ? 'Talk' : 'Hand in', r, [n.verb, npcWhere(n, ctx.npcs)])
     case 'other':
-      return tile(n, 'Do', r, [n.verb, n.zone ?? ''])
+      // a free-text step ranks below every item, kill and hand-in (it is often prose)
+      return tile(n, 'Do', Math.max(r, 1.95), [n.verb, n.zone ?? ''])
     default:
       return tile(n, 'Get', r, [(n.item ?? '') + times(n.need), itemSourceLine(n, ctx.items)])
   }

@@ -37,6 +37,14 @@ export interface TNode {
   from?: string
   /** what the step hands over (the hand-in evidence rule) */
   gives?: QuestItemNeed[]
+  /** a quest root: the quest's reward names */
+  rewards?: string[]
+  /** page lines folded into this step (notes, travel lines): the panel shows them */
+  notes?: string[]
+  /** every item the step yields, when it yields more than one (a kill dropping two) */
+  yields?: string[]
+  /** a quest root: the quest's other roots (each piece of an armour set) */
+  alsoRoots?: TNode[]
   sparse?: boolean
   kids: TEdge[]
 }
@@ -50,6 +58,16 @@ export interface TemplateCtx {
 
 export const itemKey = (item: string): string => 'i:' + item.toLowerCase()
 export const questKey = (page: string): string => 'q:' + page
+/** Every quest's own root is keyed by its page, never by its reward (48 rewards are shared). */
+export const rootKey = (page: string): string => 'r:' + page
+
+/** Marks a node as quest `q`'s root: keyed by page, carrying the quest's reward names. */
+export function markRoot(root: TNode, q: QuestEntry): TNode {
+  root.key = rootKey(q.page)
+  const names = (q.rewards ?? []).map((r) => r.name)
+  if (names.length) root.rewards = names
+  return root
+}
 
 /** `g:<faction>:<standing>`; a gate naming no faction is kept to its quest (`g:@<page>:<standing>`). */
 export function gateKey(gate: QuestFactionGate, page: string): string {
@@ -64,7 +82,10 @@ export function coinNode(text: string, page: string): TNode {
   return { kind: 'coin', key: 'c:' + page + ':' + text, page, coin: text, kids: [] }
 }
 
-/** The quest an item comes from when another quest's reward is its only way in. */
+/**
+ * The quest an item comes from when another quest's reward is its only way in. Never the quest itself,
+ * and never a sibling page that hands out the same reward (the Become PvP pages pointed at each other).
+ */
 export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): string | undefined {
   const kinds = questItemKinds(ctx.items[item])
   if (!kinds.length) {
@@ -73,7 +94,10 @@ export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): str
   }
   const info = ctx.items[item]
   if (kinds.length !== 1 || kinds[0] !== 'questReward') return undefined
-  return info.sources.find((s) => s.kind === 'questReward' && s.from && s.from !== page)?.from
+  const from = info.sources.flatMap((s) => (s.kind === 'questReward' && s.from ? [s.from] : []))
+  if (from.includes(page)) return undefined
+  const own = new Set((ctx.catalog(page)?.rewards ?? []).map((r) => r.name.toLowerCase()))
+  return from.find((p) => !(ctx.catalog(p)?.rewards ?? []).some((r) => own.has(r.name.toLowerCase())))
 }
 
 /** A leaf for an item: a collapsed quest node when another quest's reward is its only way in. */
@@ -83,15 +107,18 @@ export function leafNode(item: string, page: string, ctx: TemplateCtx): TNode {
   return { kind: 'item', key: itemKey(item), page, item, kids: [] }
 }
 
-export function addEdge(parent: TNode, t: TNode, n = 1): void {
-  if (parent === t || parent.kids.some((e) => e.t.key === t.key)) return
-  parent.kids.push({ t, n })
+/** Link a kid; the same item asked for twice sums its counts (a gate or coin is one requirement). */
+export function addEdge(parent: TNode, t: TNode, n = 1, sum = true): void {
+  if (parent === t) return
+  const old = parent.kids.find((e) => e.t.key === t.key)
+  if (!old) parent.kids.push({ t, n })
+  else if (sum && t.kind !== 'gate' && t.kind !== 'coin') old.n += n
 }
 
 /** Quest-wide kids every root carries: the infobox gates, the prerequisite quests, the page's coin. */
 export function addQuestExtras(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): void {
   for (const g of detail?.factionGates ?? []) addEdge(root, gateNode(g, q.page))
-  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx))
+  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx), 1, false)
   const coinOnStep = detail?.steps?.some((s) => s.coin) ?? false
   if (q.coin && !coinOnStep) addEdge(root, coinNode(q.coin, q.page))
 }
@@ -100,23 +127,31 @@ function prereqNode(p: string, page: string, ctx: TemplateCtx): TNode {
   return { kind: 'quest', key: questKey(p), page, quest: p, item: ctx.catalog(p)?.rewards?.[0]?.name, kids: [] }
 }
 
+/** The giver an NPC line names: the first one, its parenthesised position stripped ("Groflah Steadirt (-211, -884)"). */
+export function giverName(giver: string | undefined): string | undefined {
+  const first = giver?.replace(/\s*\([^)]*\)/g, '').split(/,\s*|\s+or\s+/)[0]?.trim()
+  return first === undefined || first === '' ? undefined : first
+}
+
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
 export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const reward = q.rewards?.[0]?.name
-  const gives: QuestItemNeed[] = detail?.handIns ?? (q.requiredItems ?? []).map((item) => ({ item }))
+  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
+  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
+  const gives: QuestItemNeed[] = detail?.handIns ?? listed.map((item) => ({ item }))
   const root: TNode = {
     kind: 'hand',
-    key: reward ? itemKey(reward) : 's:' + q.page + ':final',
+    key: rootKey(q.page),
     page: q.page,
     item: reward,
-    npc: q.giver?.split(/,\s*/)[0],
+    npc: giverName(q.giver),
     gives,
     sparse: true,
     kids: []
   }
   for (const g of gives) addEdge(root, leafNode(g.item, q.page, ctx), g.count ?? 1)
   addQuestExtras(root, q, detail, ctx)
-  return root
+  return markRoot(root, q)
 }
 
 const HOW: Partial<Record<QuestStep['kind'], QuestNodeHow>> = { buy: 'Buy', loot: 'Loot', kill: 'Loot' }

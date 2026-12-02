@@ -12,7 +12,10 @@ import type { QuestProgressState } from '../../../../shared/quests/types'
 export interface QuestProgressBridge {
   getQuestProgress: () => Promise<QuestProgressState>
   setQuestTick: (key: string, value: boolean | null) => Promise<QuestProgressState>
+  setQuestTicks: (keys: readonly string[], value: boolean | null) => Promise<QuestProgressState>
   toggleQuestPlan: (page: string) => Promise<QuestProgressState>
+  addQuestToPlan: (page: string) => Promise<QuestProgressState>
+  startQuestOver: (page: string) => Promise<QuestProgressState>
   removeQuestFromPlan: (page: string) => Promise<QuestProgressState>
   toggleQuestPin: (page: string) => Promise<QuestProgressState>
   onQuestProgress: (cb: (s: QuestProgressState) => void) => () => void
@@ -24,7 +27,10 @@ export interface QuestProgressStore {
   /** The held copy, or null before the first answer for this character. */
   current: () => QuestProgressState | null
   setTick: (key: string, value: boolean | null) => Promise<void>
+  setTicks: (keys: readonly string[], value: boolean | null) => Promise<void>
   togglePlan: (page: string) => Promise<void>
+  addToPlan: (page: string) => Promise<void>
+  startOver: (page: string) => Promise<void>
   removeFromPlan: (page: string) => Promise<void>
   togglePin: (page: string) => Promise<void>
 }
@@ -100,7 +106,10 @@ export function createQuestProgressStore(bridge: () => QuestProgressBridge): Que
     },
     current: () => held,
     setTick: (key, value) => write((b) => b.setQuestTick(key, value)),
+    setTicks: (keys, value) => write((b) => b.setQuestTicks(keys, value)),
     togglePlan: (page) => write((b) => b.toggleQuestPlan(page)),
+    addToPlan: (page) => write((b) => b.addQuestToPlan(page)),
+    startOver: (page) => write((b) => b.startQuestOver(page)),
     removeFromPlan: (page) => write((b) => b.removeQuestFromPlan(page)),
     togglePin: (page) => write((b) => b.toggleQuestPin(page))
   }
@@ -113,7 +122,13 @@ export interface UseQuestProgress {
   state: QuestProgressState | null
   /** true = done by hand, false = a detected mark taken back, null = clear */
   setTick: (key: string, value: boolean | null) => Promise<void>
+  /** several tick keys at once (a node serving several quest pages) */
+  setTicks: (keys: readonly string[], value: boolean | null) => Promise<void>
   togglePlan: (page: string) => Promise<void>
+  /** add explicitly (never a toggle that could invert while the state is unknown) */
+  addToPlan: (page: string) => Promise<void>
+  /** start a quest over: older hand-ins stop counting, its ticks clear */
+  startOver: (page: string) => Promise<void>
   removeFromPlan: (page: string) => Promise<void>
   togglePin: (page: string) => Promise<void>
 }
@@ -124,7 +139,10 @@ export function useQuestProgress(): UseQuestProgress {
   return {
     state,
     setTick: store.setTick,
+    setTicks: store.setTicks,
     togglePlan: store.togglePlan,
+    addToPlan: store.addToPlan,
+    startOver: store.startOver,
     removeFromPlan: store.removeFromPlan,
     togglePin: store.togglePin
   }

@@ -109,6 +109,8 @@ export interface QuestDetail {
   factionGates?: QuestFactionGate[]
   steps?: QuestStep[]
   stepsFrom?: QuestStepsFrom
+  /** the walkthrough names more hand-ins than the steps cover */
+  stepsPartial?: true
   /** required items that are really handed over (a subset of `QuestEntry.requiredItems`) */
   handIns?: QuestItemNeed[]
   /** items the page only mentions (ingredients, tips): shown under "Also mentioned" */
@@ -205,6 +207,8 @@ export interface QuestProgressState {
   plan: string[]
   /** quest pages pinned to the top of the list */
   pins: string[]
+  /** quest page -> epoch ms of its last "Start over": older hand-ins do not count for its steps */
+  since?: Record<string, number>
 }
 
 export const EMPTY_QUEST_PROGRESS: QuestProgressState = { ticks: {}, plan: [], pins: [] }

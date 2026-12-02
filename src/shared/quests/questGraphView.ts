@@ -7,7 +7,8 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from './questGraphTypes'
 import type { QuestLayout } from './questLayout'
-import { orphanTicks } from './questProgressStore'
+import { splitTickKey } from './questProgressStore'
+import { shortTitle } from './questText'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
 
 export type QuestViewMode = 'graph' | 'list'
@@ -58,23 +59,38 @@ export function questStepCount(g: QuestGraph): { done: number; total: number } {
   return { done: g.nodes.filter((n) => !OPEN_STATES.has(n.state)).length, total: g.nodes.length }
 }
 
+/** A quest counts as done when every one of its roots is (an armour set: every piece). */
+export function questDone(g: QuestGraph, page: string): boolean {
+  const keys = g.questRootKeys[page] ?? []
+  return keys.length > 0 && keys.every((k) => {
+    const n = g.byKey.get(k)
+    return n !== undefined && !OPEN_STATES.has(n.state)
+  })
+}
+
 /** One row of the indented list; a node already listed shows again only as "(shown above)". */
 export interface QuestTreeItem {
   key: string
   repeat: boolean
+  /** how far the row is indented: an only child stays level with its parent, at most QUEST_TREE_MAX_LEVEL */
+  level: number
   kids: QuestTreeItem[]
 }
+
+/** The deepest indent the list uses (a phone shows the list only, so depth must not run off it). */
+export const QUEST_TREE_MAX_LEVEL = 6
 
 /** The graph as an indented tree from its roots, each node expanded once. */
 export function questTree(g: QuestGraph): QuestTreeItem[] {
   const shown = new Set<string>()
-  const visit = (key: string): QuestTreeItem => {
-    if (shown.has(key)) return { key, repeat: true, kids: [] }
+  const visit = (key: string, level: number): QuestTreeItem => {
+    if (shown.has(key)) return { key, repeat: true, level, kids: [] }
     shown.add(key)
     const kids = g.byKey.get(key)?.kids ?? []
-    return { key, repeat: false, kids: kids.map(visit) }
+    const next = kids.length > 1 ? Math.min(QUEST_TREE_MAX_LEVEL, level + 1) : level
+    return { key, repeat: false, level, kids: kids.map((k) => visit(k, next)) }
   }
-  return g.roots.map(visit)
+  return g.roots.map((k) => visit(k, 0))
 }
 
 /** Quest pages that need this quest's reward (the item's own list, else the catalog's required items), at most `max`. */
@@ -109,25 +125,85 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
   return out
 }
 
-/** Keys a quest's own steps can carry: its step, coin and nameless-gate keys, and the items its steps yield. */
-function ownsKey(key: string, pages: readonly string[], items: ReadonlySet<string>): boolean {
-  if (items.has(key)) return true
-  return pages.some((p) => key.startsWith('s:' + p + ':') || key.startsWith('c:' + p + ':') || key.startsWith('g:@' + p + ':'))
+/**
+ * Ticks of the quests on screen that no node on screen honours any more (a page edit moved the steps):
+ * the "Old steps" fold. A tick is `<page>|<node key>`; it is old when its page is on screen and no
+ * node with that key serves that page.
+ */
+export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
+  return Object.keys(progress.ticks).filter((tick) => {
+    const { page, key } = splitTickKey(tick)
+    if (page === undefined || !pages.includes(page)) return false
+    return !(g.byKey.get(key)?.qs.includes(page) ?? false)
+  })
 }
 
-/** Ticks of the quests on screen that match no node any more (a page edit moved the steps): the "Old steps" fold. */
-export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[], details: QuestDetailIndex): string[] {
-  const items = new Set<string>()
-  for (const p of pages) for (const s of details[p]?.steps ?? []) for (const r of s.receives ?? []) items.add('i:' + r.toLowerCase())
-  return orphanTicks(progress, new Set(g.byKey.keys())).filter((k) => ownsKey(k, pages, items))
+/** The step's own line, cut to a readable length. */
+function stepLine(details: QuestDetailIndex, page: string, id: string): string | undefined {
+  const text = details[page]?.steps?.find((s) => s.id === id)?.text
+  return text === undefined ? undefined : shortTitle(text, 60)
 }
 
-/** An old tick's key as a person reads it ("Drom's Champagne", "step st3 of Zimel's Blades"). */
-export function oldStepLabel(key: string): string {
-  if (key.startsWith('i:')) return key.slice(2)
-  const m = /^(s|c|g):@?(.*):([^:]*)$/.exec(key)
-  if (!m) return key
-  return (m[1] === 'c' ? 'coin ' : m[1] === 'g' ? 'standing ' : 'step ') + m[3] + ' of ' + m[2]
+/** An old tick as a person reads it ("Drom's Champagne", "a step no longer on the page"), never a raw hash. */
+export function oldStepLabel(tick: string, details: QuestDetailIndex = {}): string {
+  const { page = '', key } = splitTickKey(tick)
+  const body = key.slice(2)
+  switch (key.slice(0, 2)) {
+    case 'i:':
+      return body
+    case 'r:':
+      return 'the final hand-in'
+    case 'q:':
+      return 'quest ' + body
+    case 'c:':
+      return 'coin ' + body.slice(body.lastIndexOf(':') + 1)
+    case 'g:':
+      return 'standing ' + body.replace(/^@[^:]*:/, '').replace(/:/g, ' ')
+    case 's:':
+      return stepLine(details, page, body.slice(body.lastIndexOf(':') + 1)) ?? 'a step no longer on the page'
+    default:
+      return 'a step no longer on the page'
+  }
+}
+
+/** A node's kids split into what its step hands over (`gives`) and what comes first (the rest). */
+export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): { bring: [QuestGraphNode, number][]; first: [QuestGraphNode, number][] } {
+  const given = new Set((n.gives ?? []).map((g) => g.item.toLowerCase()))
+  const bring: [QuestGraphNode, number][] = []
+  const first: [QuestGraphNode, number][] = []
+  n.kids.forEach((key, i) => {
+    const k = byKey.get(key)
+    if (k === undefined) return
+    const into = k.item !== undefined && given.has(k.item.toLowerCase()) ? bring : first
+    into.push([k, n.kidCounts[i] ?? 1])
+  })
+  return { bring, first }
+}
+
+/** A click on a node folds it open or shut only for a sub-quest; a recipe opens from the panel's button. */
+export function expandsOnClick(n: Pick<QuestGraphNode, 'kind' | 'expandable'> | undefined): boolean {
+  return n?.kind === 'quest' && n.expandable
+}
+
+/** Where the side panel covers the graph pane, in window pixels; and the clicked node's box in the pane. */
+export interface ScrollFit {
+  boxX: number
+  boxW: number
+  scrollLeft: number
+  paneLeft: number
+  paneRight: number
+  /** the panel's left edge, or Infinity when no panel covers the pane */
+  panelLeft: number
+}
+
+/** The pane's scroll that shows a clicked node clear of the side panel (the pane's own scroll otherwise). */
+export function scrollToShow(f: ScrollFit, gap = 12): number {
+  const right = Math.min(f.paneRight, f.panelLeft) - gap
+  const nodeLeft = f.paneLeft + f.boxX - f.scrollLeft
+  const nodeRight = nodeLeft + f.boxW
+  if (nodeRight > right) return Math.max(0, f.scrollLeft + (nodeRight - right))
+  if (nodeLeft < f.paneLeft + gap) return Math.max(0, f.boxX - gap)
+  return f.scrollLeft
 }
 
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
@@ -153,6 +229,13 @@ export function nodeMoreText(more: QuestNodeMore | undefined): string {
 export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'>): string {
   const parts = [...n.lines, nodeMoreText(n.more), QUEST_STATE_WORD[n.state]]
   return parts.filter((s) => s !== '').join(', ')
+}
+
+/** A node's hover text: its three lines in full, and the page's own line when the name was cut. */
+export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'>): string {
+  const lines = n.lines.filter((s) => s !== '')
+  const full = n.text !== undefined && !lines.some((l) => l.startsWith(n.text ?? '')) ? [n.text] : []
+  return [...lines, ...full].join('\n')
 }
 
 /** A name line split from its trailing count ("Drom's Champagne", "×4"), so the count can wear the accent. */

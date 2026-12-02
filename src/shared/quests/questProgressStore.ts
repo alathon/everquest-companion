@@ -46,11 +46,43 @@ function cleanTicks(raw: unknown): Record<string, boolean> {
   return out
 }
 
+function cleanSince(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return out
+  let n = 0
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const key = cleanKey(k)
+    if (key === null || typeof v !== 'number' || !Number.isFinite(v) || v <= 0 || n >= MAX_QUEST_LIST) continue
+    out[key] = v
+    n++
+  }
+  return out
+}
+
 /** Whatever the file held (or the renderer sent), as a valid state. Anything unusable reads as empty. */
 export function sanitizeQuestProgress(raw: unknown): QuestProgressState {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ticks: {}, plan: [], pins: [] }
   const r = raw as Record<string, unknown>
-  return { ticks: cleanTicks(r.ticks), plan: cleanList(r.plan), pins: cleanList(r.pins) }
+  const since = cleanSince(r.since)
+  return { ticks: cleanTicks(r.ticks), plan: cleanList(r.plan), pins: cleanList(r.pins), ...(Object.keys(since).length ? { since } : {}) }
+}
+
+/**
+ * Start a quest over: from `at` on, older hand-ins no longer count for its steps, and its hand ticks
+ * are cleared. (A repeatable quest, or one begun again.)
+ */
+export function startQuestOver(state: QuestProgressState, page: string, at: number): QuestProgressState {
+  const p = cleanKey(page)
+  if (p === null || !Number.isFinite(at) || at <= 0) return { ...state }
+  const ticks = Object.fromEntries(Object.entries(state.ticks).filter(([k]) => splitTickKey(k).page !== p))
+  return { ...state, ticks, since: { ...state.since, [p]: at } }
+}
+
+/** Add a quest to the plan (at the end); a page already there stays where it is. */
+export function addToPlan(state: QuestProgressState, page: string): QuestProgressState {
+  const p = cleanKey(page)
+  if (p === null || state.plan.includes(p) || state.plan.length >= MAX_QUEST_LIST) return { ...state }
+  return { ...state, plan: [...state.plan, p] }
 }
 
 /**
@@ -66,6 +98,51 @@ export function setTick(state: QuestProgressState, key: string, value: boolean |
   }
   if (!(k in state.ticks) && Object.keys(state.ticks).length >= MAX_QUEST_TICKS) return { ...state, ticks: { ...state.ticks } }
   return { ...state, ticks: { ...state.ticks, [k]: value } }
+}
+
+/** Mark several steps at once (one node serving several quests writes one tick per quest page). */
+export function setTicks(state: QuestProgressState, keys: readonly string[], value: boolean | null): QuestProgressState {
+  let s: QuestProgressState = { ...state, ticks: { ...state.ticks } }
+  for (const k of keys) s = setTick(s, k, value)
+  return s
+}
+
+/** True when a new tick would be refused: the store is at its cap. */
+export function ticksFull(state: QuestProgressState): boolean {
+  return Object.keys(state.ticks).length >= MAX_QUEST_TICKS
+}
+
+// ---- tick keys: `<page>|<node key>` ----------------------------------------------------------
+// A node key alone is shared by every quest needing that item (380 keys across the catalog), so a
+// tick is scoped to a quest page. WRITE: one tick per page whose own steps carry the node (`own`).
+// READ: the node is ticked when the tick for any page it serves (`qs`) is set; true wins over false.
+
+const SEP = '|'
+
+export function questTickKey(page: string, key: string): string {
+  return page + SEP + key
+}
+
+/** The tick keys a Done switch writes for a node. */
+export function nodeTickKeys(n: { key: string; own: readonly string[] }): string[] {
+  return n.own.map((p) => questTickKey(p, n.key))
+}
+
+/** A node's tick: true when any page it serves ticked it, else false when any took it back, else none. */
+export function nodeTickOf(n: { key: string; qs: readonly string[] }, ticks: Readonly<Partial<Record<string, boolean>>>): boolean | undefined {
+  let out: boolean | undefined
+  for (const p of n.qs) {
+    const t = ticks[questTickKey(p, n.key)]
+    if (t === true) return true
+    if (t === false) out = false
+  }
+  return out
+}
+
+/** A tick key split into its page and node key (no page: a key from before ticks were scoped). */
+export function splitTickKey(tick: string): { page?: string; key: string } {
+  const i = tick.indexOf(SEP)
+  return i < 0 ? { key: tick } : { page: tick.slice(0, i), key: tick.slice(i + 1) }
 }
 
 function toggled(list: readonly string[], page: string): string[] {

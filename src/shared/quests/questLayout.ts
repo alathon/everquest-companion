@@ -79,24 +79,38 @@ export interface QuestLayout {
 
 type LNode = LayoutGraph['nodes'][number]
 
-/** Rows from the leaves up; grouped mode visits kids zone by zone. */
+/**
+ * Rows from the leaves up, with a next-free row PER COLUMN (one global leaf counter made the graph as
+ * tall as its leaf count). A parent sits at its kids' mean, a leaf level with its previous sibling,
+ * never above its column's next free row. Shifted so the top row is 0; grouped mode visits kids zone
+ * by zone.
+ */
 export function assignRows(g: LayoutGraph, grouped: boolean): Map<string, number> {
   const byKey = new Map(g.nodes.map((n) => [n.key, n]))
   const row = new Map<string, number>()
+  const nextFree = new Map<number, number>()
   const done = new Set<string>()
   const zKey = (k: string): string => byKey.get(k)?.zone ?? '~'
-  let leaf = 0
-  const visit = (key: string): void => {
+  const visit = (key: string, hint: number): void => {
     const n = byKey.get(key)
     if (!n || done.has(key)) return
     done.add(key)
     const kids = grouped ? [...n.kids].sort((a, b) => zKey(a).localeCompare(zKey(b))) : n.kids
-    kids.forEach(visit)
+    let h = hint
+    for (const k of kids) {
+      visit(k, h)
+      if (row.has(k)) h = row.get(k) ?? h
+    }
     const placed = n.kids.flatMap((k) => (row.has(k) ? [row.get(k) ?? 0] : []))
-    row.set(key, placed.length ? placed.reduce((s, y) => s + y, 0) / placed.length : leaf++)
+    const want = placed.length ? placed.reduce((s, y) => s + y, 0) / placed.length : hint
+    const r = Math.max(want, nextFree.get(n.col) ?? 0)
+    row.set(key, r)
+    nextFree.set(n.col, r + 1)
   }
-  g.roots.forEach(visit)
-  g.nodes.forEach((n) => visit(n.key))
+  g.roots.forEach((k) => visit(k, 0))
+  g.nodes.forEach((n) => visit(n.key, 0))
+  const top = row.size ? Math.min(...row.values()) : 0
+  for (const [k, r] of row) row.set(k, r - top)
   pushApart(g.nodes, row)
   return row
 }
