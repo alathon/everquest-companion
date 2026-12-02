@@ -3,12 +3,14 @@
 // side panel for an item, an NPC or a zone, and the app's full item card.
 //
 // PROGRESS COMES THROUGH ONE SEAM (questProgressSeam.ts); everything below takes it as props.
+// THE GRAPH IS BUILT HERE (questGraphHooks.ts), once per page, so the page and the node panel agree.
 
 import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { resolvedClasses } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
+import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
 import { noteBack } from '../../lib/navReturn'
@@ -21,6 +23,7 @@ import { QuestPage } from './QuestPage'
 import { QuestPlanPage } from './QuestPlanPage'
 import { QuestSidePanel, type QuestPanelTarget } from './QuestSidePanel'
 import { useQuestData, type QuestTabData } from './questData'
+import { useRouteGraph, type RouteGraph } from './questGraphHooks'
 import { BROWSE, type QuestSnapshot } from './questHistory'
 import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
@@ -116,14 +119,30 @@ interface BodyProps {
   prog: QuestTabProgress
   links: QuestLinks
   myClasses: readonly ClassAbbr[]
+  rg: RouteGraph | null
+  onOpenNode: (key: string) => void
 }
 
 /** What the route puts on screen below the nav row. */
-function RouteBody({ data, tab, prog, links, myClasses }: BodyProps): JSX.Element {
+function RouteBody({ data, tab, prog, links, myClasses, rg, onOpenNode }: BodyProps): JSX.Element {
   const route = tab.nav.route
   const openPlan = (): void => tab.go({ kind: 'plan' })
   if (route.kind === 'plan') {
-    return <QuestPlanPage data={data} progress={prog.progress} evidence={prog.evidence} links={links} onTogglePlan={prog.togglePlan} pageState={tab.pageState} onPageState={tab.patchPageState} />
+    return (
+      <QuestPlanPage
+        data={data}
+        progress={prog.progress}
+        evidence={prog.evidence}
+        links={links}
+        onTogglePlan={prog.togglePlan}
+        pageState={tab.pageState}
+        onPageState={tab.patchPageState}
+        routeGraph={rg}
+        onOpenNode={onOpenNode}
+        setTick={prog.setTick}
+        onAddQuests={() => tab.go(BROWSE)}
+      />
+    )
   }
   if (route.kind === 'quest') {
     const quest = data.byPage.get(route.page)
@@ -144,6 +163,9 @@ function RouteBody({ data, tab, prog, links, myClasses }: BodyProps): JSX.Elemen
         onTogglePlan={prog.togglePlan}
         pageState={tab.pageState}
         onPageState={tab.patchPageState}
+        onOpenNode={onOpenNode}
+        setTick={prog.setTick}
+        {...(rg === null ? {} : { graph: rg.graph })}
       />
     )
   }
@@ -183,6 +205,23 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   useArrival(props, tab.go)
   useQuestKeys(tab, originBack)
   const closePanel = useCallback(() => setPanel(null), [])
+  const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)
+  const openNode = useCallback((key: string) => setPanel({ kind: 'node', name: key }), [])
+  const { pageState, patchPageState } = tab
+  const nodeCtx = useMemo(
+    () =>
+      rg === null
+        ? undefined
+        : {
+            graph: rg.graph,
+            ...(rg.plan === undefined ? {} : { plan: rg.plan }),
+            progress: prog.progress,
+            evidence: prog.evidence,
+            setTick: prog.setTick,
+            onToggleOpen: (key: string) => patchPageState({ open: toggledOpen(readQuestGraphState(pageState).open, key) })
+          },
+    [rg, prog, pageState, patchPageState]
+  )
   // A panel and the item card belong to the page they were opened on.
   const route = tab.nav.route
   useEffect(() => {
@@ -203,8 +242,8 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
         onForward={() => void tab.forward()}
         onOpenPlan={() => tab.go({ kind: 'plan' })}
       />
-      {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} />}
-      {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} />}
+      {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} rg={rg} onOpenNode={openNode} />}
+      {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} {...(nodeCtx === undefined ? {} : { nodeCtx })} />}
       {fullItem !== null && <ItemDrillDown item={fullItem} onClose={() => setFullItem(null)} onOpenLoot={props.onOpenLoot} />}
     </Box>
   )

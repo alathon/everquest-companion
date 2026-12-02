@@ -1,7 +1,7 @@
 // quests/QuestSidePanel.tsx — the detail panel beside a quest (a bottom sheet on a narrow window):
 // an item (tags, sources grouped, the recipe, the quests that reward or need it, the full item
-// card), an NPC (zone, level, class, loc, factions, map and Mobs doors) or a zone (level band, Maps
-// door). Esc closes it.
+// card), an NPC (zone, level, class, loc, factions, map and Mobs doors), a zone (level band, Maps
+// door) or a graph step (QuestNodePanel.tsx). Esc closes it.
 
 import { type JSX, type ReactNode, useEffect } from 'react'
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
@@ -10,11 +10,13 @@ import { formatQuestLoc, questItemSourceGroups, type QuestSourceGroup } from '@s
 import { questItemTags } from '@shared/quests/questItemTags'
 import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
+import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink } from './questUi'
 
 export interface QuestPanelTarget {
-  kind: 'item' | 'npc' | 'zone'
+  kind: 'item' | 'npc' | 'zone' | 'node'
+  /** the item, NPC or zone name; a node's graph key */
   name: string
 }
 
@@ -25,7 +27,11 @@ export interface QuestSidePanelProps {
   onClose: () => void
   /** the app's full item card for this item */
   onFullItem: (name: string) => void
+  /** the graph on screen, for a node target */
+  nodeCtx?: QuestNodePanelCtx
 }
+
+const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step' }
 
 const dim = { color: 'text.secondary' }
 
@@ -204,10 +210,11 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   const { kind, name } = p.target
+  const title = kind === 'node' ? (p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step') : name
   return (
     <Paper
       role="dialog"
-      aria-label={name}
+      aria-label={title}
       elevation={8}
       data-testid="quests-panel"
       sx={{
@@ -231,14 +238,15 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
         <CloseIcon fontSize="small" />
       </IconButton>
       <Typography variant="caption" sx={dim}>
-        {kind === 'item' ? 'Item' : kind === 'npc' ? 'NPC' : 'Zone'}
+        {KIND_LABEL[kind]}
       </Typography>
       <Typography variant="h6" component="h3" sx={{ fontSize: 17, mb: 0.5 }}>
-        {name}
+        {title}
       </Typography>
       {kind === 'item' && <ItemBody name={name} p={p} />}
       {kind === 'npc' && <NpcBody name={name} p={p} />}
       {kind === 'zone' && <ZoneBody name={name} p={p} />}
+      {kind === 'node' && p.nodeCtx !== undefined && <QuestNodeBody nodeKey={name} ctx={p.nodeCtx} data={p.data} links={p.links} />}
     </Paper>
   )
 }

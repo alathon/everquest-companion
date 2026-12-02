@@ -1,0 +1,189 @@
+// shared/quests/questGraphView.ts — what the "What to do" section reads off a quest graph beyond the
+// graph itself: the page state it keeps (open nodes, view mode, group by zone), the view mode a width
+// allows, the done count, the indented list (the mockup's `renderTree`), the used-by column, plan
+// dots, the old-steps list, tab order and node naming. Pure; the renderer may not filter or sort the
+// graph's own types.
+
+import type { QuestEntry } from '../types'
+import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from './questGraphTypes'
+import type { QuestLayout } from './questLayout'
+import { orphanTicks } from './questProgressStore'
+import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
+
+export type QuestViewMode = 'graph' | 'list'
+
+/** Below this the graph is not offered (a phone); below the narrow width the list is the default. */
+export const QUEST_PHONE_WIDTH = 600
+export const QUEST_NARROW_WIDTH = 900
+
+/** The section's own part of the page state, which Back / Forward restores. */
+export interface QuestGraphPageState {
+  open: Record<string, boolean>
+  /** absent = the width decides */
+  mode?: QuestViewMode
+  zones: boolean
+}
+
+function readOpen(raw: unknown): Record<string, boolean> {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out: Record<string, boolean> = {}
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (v === true) out[k] = true
+  return out
+}
+
+/** The page state read back: anything malformed is the default. */
+export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
+  const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
+  return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
+}
+
+/** `open` with one node folded open or shut (shut nodes leave no key behind). */
+export function toggledOpen(open: Readonly<Record<string, boolean>>, key: string): Record<string, boolean> {
+  const next = Object.fromEntries(Object.entries(open).filter(([k]) => k !== key))
+  if (!open[key]) next[key] = true
+  return next
+}
+
+/** The view a width shows: the saved pick, else list when narrow; only the list on a phone. 0 = not measured yet. */
+export function questViewMode(saved: QuestViewMode | undefined, width: number): { mode: QuestViewMode; graphAllowed: boolean } {
+  const w = width > 0 ? width : QUEST_NARROW_WIDTH
+  if (w < QUEST_PHONE_WIDTH) return { mode: 'list', graphAllowed: false }
+  return { mode: saved ?? (w < QUEST_NARROW_WIDTH ? 'list' : 'graph'), graphAllowed: true }
+}
+
+const OPEN_STATES = new Set<QuestNodeState>(['todo', 'ready'])
+
+/** "N of M steps done": nodes neither todo nor ready. */
+export function questStepCount(g: QuestGraph): { done: number; total: number } {
+  return { done: g.nodes.filter((n) => !OPEN_STATES.has(n.state)).length, total: g.nodes.length }
+}
+
+/** One row of the indented list; a node already listed shows again only as "(shown above)". */
+export interface QuestTreeItem {
+  key: string
+  repeat: boolean
+  kids: QuestTreeItem[]
+}
+
+/** The graph as an indented tree from its roots, each node expanded once. */
+export function questTree(g: QuestGraph): QuestTreeItem[] {
+  const shown = new Set<string>()
+  const visit = (key: string): QuestTreeItem => {
+    if (shown.has(key)) return { key, repeat: true, kids: [] }
+    shown.add(key)
+    const kids = g.byKey.get(key)?.kids ?? []
+    return { key, repeat: false, kids: kids.map(visit) }
+  }
+  return g.roots.map(visit)
+}
+
+/** Quest pages that need this quest's reward (the item's own list, else the catalog's required items), at most `max`. */
+export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], max = 5): string[] {
+  const out: string[] = []
+  const add = (page: string): void => {
+    if (page !== quest.page && !out.includes(page) && out.length < max) out.push(page)
+  }
+  const needing = (name: string): string[] => quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
+  for (const r of quest.rewards ?? []) {
+    const listed = items[r.name]?.usedBy
+    ;(listed?.length ? listed : needing(r.name.toLowerCase())).forEach(add)
+  }
+  return out
+}
+
+/** The plan's quests that the catalog still knows, in plan order. */
+export function questPlanEntries(plan: readonly string[], byPage: ReadonlyMap<string, QuestEntry>): QuestEntry[] {
+  return plan.flatMap((p) => {
+    const q = byPage.get(p)
+    return q === undefined ? [] : [q]
+  })
+}
+
+/** Plan indexes (colour slots) of the plan quests a step serves, in plan order. */
+export function planDots(qs: readonly string[], plan: readonly string[] | undefined): number[] {
+  if (plan === undefined) return []
+  const out: number[] = []
+  plan.forEach((p, i) => {
+    if (qs.includes(p)) out.push(i)
+  })
+  return out
+}
+
+/** Keys a quest's own steps can carry: its step, coin and nameless-gate keys, and the items its steps yield. */
+function ownsKey(key: string, pages: readonly string[], items: ReadonlySet<string>): boolean {
+  if (items.has(key)) return true
+  return pages.some((p) => key.startsWith('s:' + p + ':') || key.startsWith('c:' + p + ':') || key.startsWith('g:@' + p + ':'))
+}
+
+/** Ticks of the quests on screen that match no node any more (a page edit moved the steps): the "Old steps" fold. */
+export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[], details: QuestDetailIndex): string[] {
+  const items = new Set<string>()
+  for (const p of pages) for (const s of details[p]?.steps ?? []) for (const r of s.receives ?? []) items.add('i:' + r.toLowerCase())
+  return orphanTicks(progress, new Set(g.byKey.keys())).filter((k) => ownsKey(k, pages, items))
+}
+
+/** An old tick's key as a person reads it ("Drom's Champagne", "step st3 of Zimel's Blades"). */
+export function oldStepLabel(key: string): string {
+  if (key.startsWith('i:')) return key.slice(2)
+  const m = /^(s|c|g):@?(.*):([^:]*)$/.exec(key)
+  if (!m) return key
+  return (m[1] === 'c' ? 'coin ' : m[1] === 'g' ? 'standing ' : 'step ') + m[3] + ' of ' + m[2]
+}
+
+/** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
+export function questTabOrder(lay: QuestLayout): string[] {
+  return [...lay.nodes].sort((a, b) => a.col - b.col || a.row - b.row).map((n) => n.key)
+}
+
+export const QUEST_STATE_WORD: Record<QuestNodeState, string> = {
+  done: 'done',
+  held: 'held',
+  met: 'met',
+  ready: 'ready to do',
+  todo: 'to do'
+}
+
+/** What a cut node says about the kids it does not show. */
+export function nodeMoreText(more: QuestNodeMore | undefined): string {
+  if (more === undefined) return ''
+  return more.reason === 'fanOut' ? `+${String(more.hidden)} more` : 'more on its own page'
+}
+
+/** A node button's accessible name: its three lines, what it hides, and its state. */
+export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'>): string {
+  const parts = [...n.lines, nodeMoreText(n.more), QUEST_STATE_WORD[n.state]]
+  return parts.filter((s) => s !== '').join(', ')
+}
+
+/** A name line split from its trailing count ("Drom's Champagne", "×4"), so the count can wear the accent. */
+export function splitCount(line: string): [string, string] {
+  const m = /^(.*?)( ×\d+)$/.exec(line)
+  return m ? [m[1], m[2].trim()] : [line, '']
+}
+
+/** A stable colour slot for a zone name, out of `n`. */
+export function zoneTintIndex(zone: string, n: number): number {
+  let h = 0
+  for (const ch of zone) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0
+  return n > 0 ? h % n : 0
+}
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
+
+function rgbOf(hex: string): [number, number, number] | null {
+  const m = HEX.exec(hex.trim())
+  if (!m) return null
+  const six = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1]
+  const v = Number.parseInt(six, 16)
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
+}
+
+/** `fg` laid over `bg` at opacity `a`, as an opaque hex (bubbles overlap their own bridges without darkening). */
+export function mixHex(bg: string, fg: string, a: number): string {
+  const b = rgbOf(bg)
+  const f = rgbOf(fg)
+  if (!b || !f) return fg
+  const t = Math.min(1, Math.max(0, a))
+  const ch = (i: number): string => Math.round(b[i] + t * (f[i] - b[i])).toString(16).padStart(2, '0')
+  return '#' + ch(0) + ch(1) + ch(2)
+}
