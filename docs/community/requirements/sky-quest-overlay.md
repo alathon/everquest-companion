@@ -5,7 +5,7 @@ nothing listed here is removed or narrowed without the owner's word (RULES.md, r
 
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |
-| 2026-10-16 | owner | A Quest overlay that shows quests, their steps, the items needed, zones and turn-ins. Start with Plane of Sky only. | open (Sky first, rows below; other quests and steps not started) |
+| 2026-10-16 | owner | A Quest overlay that shows quests, their steps, the items needed, zones and turn-ins. Start with Plane of Sky only. | built for Plane of Sky (rows below); other quests are tracked in [quests.md](quests.md) |
 | 2026-10-16 | owner | The Sky Quest overlay makes it easier to gather items for quests and hand them in. It lists the quests in the Sky tab's favorites. | built (the quests starred on the Sky tab; a quest that "Favorites only" shows just because it needs a starred item is not listed) |
 | 2026-10-16 | owner | Each quest is one row, like a row on the Quests tab but a single line with less text where possible. | built (one line), then the items moved to their own indented line by the owner's later ask (row below) |
 | 2026-10-16 | owner | Each row shows the class, the reward, the turn-in NPC, the required items and whether you have each, and a sign that the quest is ready to turn in. | built (READY in green, else how many items are held; class code; reward, or the quest name when the data names none; the NPC; each item ticked when held, with have/need when more than one is needed. Unlocked, a row opens the quest on the Sky tab) |
