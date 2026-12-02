@@ -50,6 +50,8 @@ export interface TemplateCtx {
 
 export const itemKey = (item: string): string => 'i:' + item.toLowerCase()
 export const questKey = (page: string): string => 'q:' + page
+/** Every quest's own root is keyed by its page, never by its reward (48 rewards are shared). */
+export const rootKey = (page: string): string => 'r:' + page
 
 /** `g:<faction>:<standing>`; a gate naming no faction is kept to its quest (`g:@<page>:<standing>`). */
 export function gateKey(gate: QuestFactionGate, page: string): string {
@@ -106,7 +108,7 @@ export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, c
   const gives: QuestItemNeed[] = detail?.handIns ?? (q.requiredItems ?? []).map((item) => ({ item }))
   const root: TNode = {
     kind: 'hand',
-    key: reward ? itemKey(reward) : 's:' + q.page + ':final',
+    key: rootKey(q.page),
     page: q.page,
     item: reward,
     npc: q.giver?.split(/,\s*/)[0],

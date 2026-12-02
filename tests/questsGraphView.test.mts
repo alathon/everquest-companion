@@ -27,7 +27,7 @@ import {
 import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { FIERY, TORRID, ZIMEL, catalog, details, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+import { FIERY, RZ, TORRID, ZIMEL, catalog, details, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 
@@ -61,7 +61,7 @@ test('steps done counts every node neither todo nor ready', () => {
 test('the indented list: every node once from the reward down, a shared one again only as "shown above"', () => {
   const one = buildQuestGraph(input([zimel]))
   const rows = flat(questTree(one))
-  assert.equal(rows[0].key, 'i:soulfire')
+  assert.equal(rows[0].key, RZ)
   assert.deepEqual(new Set(rows.filter((r) => !r.repeat).map((r) => r.key)), new Set(one.nodes.map((n) => n.key)))
   assert.equal(rows.filter((r) => !r.repeat).length, one.nodes.length)
 
@@ -91,7 +91,7 @@ test('plan entries skip pages the catalog lost; dots follow plan order', () => {
 test('old steps: ticks of the quest on screen that no node carries any more, nothing else', () => {
   const g = buildQuestGraph(input([zimel]))
   const progress = {
-    ticks: { 'i:soulfire': true, ['s:' + ZIMEL + ':gone']: true, ['c:' + ZIMEL + ':5 gold']: false, ['s:' + TORRID + ':x']: true, 'i:some other item': true },
+    ticks: { [RZ]: true, ['s:' + ZIMEL + ':gone']: true, ['c:' + ZIMEL + ':5 gold']: false, ['s:' + TORRID + ':x']: true, 'i:some other item': true },
     plan: [],
     pins: []
   }
@@ -106,7 +106,7 @@ test('tab order reads the do-first column first, top to bottom', () => {
   const lay = layoutQuestGraph(g, { availWidth: 1200 })
   const order = questTabOrder(lay)
   assert.equal(order.length, g.nodes.length)
-  assert.equal(order[order.length - 1], 'i:soulfire')
+  assert.equal(order[order.length - 1], RZ)
   const at = order.map((k) => lay.byKey.get(k)!)
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1].col < at[i].col || (at[i - 1].col === at[i].col && at[i - 1].row <= at[i].row))
 })
@@ -147,8 +147,8 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.deepEqual(questNodeLog(at('i:a spider venom sac'), undefined), { tone: 'ok', text: 'Held ×1: looted from a giant spider in West Commonlands', ts: 9 })
   assert.equal(questNodeLog(at('g:Knights of Truth:Amiable'), undefined).text, 'Your standing: Ally (faction dump)')
   assert.equal(questNodeLog(at("i:drom's champagne"), undefined).text, 'Done: the step it feeds is done')
-  assert.equal(questNodeLog(at('i:soulfire'), true).text, 'Ticked by hand')
-  assert.equal(questNodeLog(at('i:soulfire'), false).tone, 'dim')
+  assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
+  assert.equal(questNodeLog(at(RZ), false).tone, 'dim')
   assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump: type /outputfile faction in game')
   assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')

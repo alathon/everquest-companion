@@ -21,7 +21,8 @@ import {
   torrid,
   treeOf,
   zimel,
-  type TreeShape
+  type TreeShape,
+  RZ
 } from './questsGraphFixtures.mts'
 
 const H = (n: string, npc: string, kids?: TreeShape[]): TreeShape => ({ k: 'hand', n, npc, ...(kids ? { kids } : {}) })
@@ -51,11 +52,11 @@ const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [
 
 test("Zimel's Blades as flat steps reproduces the graphs.js tree", () => {
   const g = buildQuestGraph(input([zimel]))
-  assert.deepEqual(g.roots, ['i:soulfire'])
-  assert.deepEqual(treeOf(g, 'i:soulfire'), ZIMEL_TREE)
+  assert.deepEqual(g.roots, [RZ])
+  assert.deepEqual(treeOf(g, RZ), ZIMEL_TREE)
   assert.equal(g.byKey.get("i:drom's champagne")?.need, 4)
   assert.equal(g.sparse, false)
-  assert.equal(g.questRoots[ZIMEL], 'i:soulfire')
+  assert.equal(g.questRoots[ZIMEL], RZ)
   // parents first, depth = longest path, col = maxDepth - depth
   const seen = new Set<string>()
   for (const n of g.nodes) {
@@ -77,7 +78,7 @@ test('a needs step lends its zone, how and vendor to the leaf it feeds', () => {
 
 test('zones: step NPC main zone, a single-zone drop, a vendor in a zone the graph visits', () => {
   const g = buildQuestGraph(input([zimel]))
-  assert.equal(g.byKey.get('i:soulfire')?.zone, 'Splitpaw Lair')
+  assert.equal(g.byKey.get(RZ)?.zone, 'Splitpaw Lair')
   const sac = g.byKey.get('i:a spider venom sac')
   assert.deepEqual([sac?.zone, sac?.how, sac?.from], ['West Commonlands', 'Loot', 'a giant spider'])
   // Cloth Shirt: two vendor zones; North Freeport is visited (Valeron, Sir Lucan), Qeynos is not
@@ -88,7 +89,7 @@ test('zones: step NPC main zone, a single-zone drop, a vendor in a zone the grap
 
 test('display lines and verbs follow the mockup', () => {
   const g = buildQuestGraph(input([zimel]))
-  const root = g.byKey.get('i:soulfire')
+  const root = g.byKey.get(RZ)
   assert.deepEqual(root?.lines, ['Final: give to Brother Hayle', 'SoulFire', 'Splitpaw Lair'])
   assert.equal(root?.verb, 'Give Note + Testimony + Glowing Sword Hilt + Brilliant Sword of Faith to Brother Hayle')
   assert.deepEqual(g.byKey.get('i:glowing sword hilt')?.lines, ['Kill Xicotl', 'Glowing Sword Hilt', 'Lake Rathetear · L45'])
@@ -113,8 +114,8 @@ test('The Torrid Corruptor: SoulFire is a quest node that opens Zimel\'s Blades 
   assert.equal(buildQuestGraph(input([torrid, zimel], { items: {} })).byKey.get('q:' + ZIMEL)?.kind, 'quest')
 
   const open = buildQuestGraph(input([torrid], { open: { ['q:' + ZIMEL]: true } }))
-  assert.deepEqual(open.byKey.get('q:' + ZIMEL)?.kids, ['i:soulfire'])
-  assert.deepEqual(treeOf(open, 'i:soulfire'), ZIMEL_TREE)
+  assert.deepEqual(open.byKey.get('q:' + ZIMEL)?.kids, [RZ])
+  assert.deepEqual(treeOf(open, RZ), ZIMEL_TREE)
   assert.deepEqual(open.byKey.get('i:note')?.own, [ZIMEL])
   assert.deepEqual(open.byKey.get('i:note')?.qs, [TORRID, ZIMEL])
 })
@@ -124,14 +125,14 @@ test('a plan of SoulFire + Fiery Avenger + Torrid Corruptor shares the SoulFire 
   const g = buildQuestGraph(input(plan, { inPlan: new Set(plan.map((q) => q.page)) }))
   const soul = g.nodes.filter((n) => n.item === 'SoulFire')
   assert.equal(soul.length, 1)
-  assert.equal(soul[0].key, 'i:soulfire')
+  assert.equal(soul[0].key, RZ)
   assert.equal(soul[0].kind, 'hand')
   assert.equal(soul[0].need, 2)
   assert.deepEqual(soul[0].lines[1], 'SoulFire ×2')
-  assert.deepEqual([...soul[0].parents].sort(), ['i:fiery avenger', 'i:torrid corruptor'])
+  assert.deepEqual([...soul[0].parents].sort(), ['r:' + FIERY, 'r:' + TORRID])
   assert.deepEqual(soul[0].qs, [ZIMEL, FIERY, TORRID])
-  assert.deepEqual(g.roots, ['i:fiery avenger', 'i:torrid corruptor'])
-  assert.equal(g.questRoots[ZIMEL], 'i:soulfire')
+  assert.deepEqual(g.roots, ['r:' + FIERY, 'r:' + TORRID])
+  assert.equal(g.questRoots[ZIMEL], RZ)
   assert.equal(g.byKey.has('q:' + ZIMEL), false)
   assert.deepEqual(g.sparseQuests, [FIERY])
   // Fiery Defender's only way in is the Paladin epic: a collapsed quest node
@@ -166,10 +167,10 @@ test('the depth cut marks "more" past three nested sub-quests', () => {
   const open = Object.fromEntries(pages.map((p) => ['q:' + p, true]))
   const byPage = new Map(quests.map((q) => [q.page, q]))
   const g = buildQuestGraph(input([quests[0]], { details, items, open, catalog: (p) => byPage.get(p) }))
-  assert.ok(g.byKey.has('i:r3'))
+  assert.ok(g.byKey.has('r:Q3'))
   assert.deepEqual(g.byKey.get('q:Q4')?.more, { reason: 'depth', hidden: 0 })
   assert.deepEqual(g.byKey.get('q:Q4')?.kids, [])
-  assert.equal(g.byKey.has('i:r4'), false)
+  assert.equal(g.byKey.has('r:Q4'), false)
   const shallow = buildQuestGraph(input([quests[0]], { details, items, open, catalog: (p) => byPage.get(p), options: { depthLimit: 1 } }))
   assert.deepEqual(shallow.byKey.get('q:Q2')?.more?.reason, 'depth')
 })
@@ -178,7 +179,7 @@ test('the fan-out cap keeps the first kids and counts the rest', () => {
   const many = Array.from({ length: 20 }, (_, i) => 'Item ' + i)
   const q = entry('Big', { giver: 'Giver', rewards: [{ name: 'Prize' }], requiredItems: many })
   const g = buildQuestGraph(input([q], { details: {}, options: { fanOut: 5 } }))
-  const root = g.byKey.get('i:prize')
+  const root = g.byKey.get('r:Big')
   assert.equal(root?.kids.length, 5)
   assert.deepEqual(root?.more, { reason: 'fanOut', hidden: 15 })
 })
@@ -186,15 +187,15 @@ test('the fan-out cap keeps the first kids and counts the rest', () => {
 test('no steps: a sparse hand-in to the giver, kids from handIns else requiredItems', () => {
   const g = buildQuestGraph(input([fiery]))
   assert.equal(g.sparse, true)
-  const root = g.byKey.get('i:fiery avenger')
+  const root = g.byKey.get('r:' + FIERY)
   assert.deepEqual([root?.kind, root?.npc, root?.sparse], ['hand', 'Irontoe Brewmaster', true])
   assert.deepEqual(root?.kids, ['q:' + ZIMEL, 'q:Paladin Epic Quest'])
   const bare = entry('Bare', { giver: 'Gus, Other Npc', rewards: [{ name: 'Hat' }], requiredItems: ['Bone Chips'], coin: '2 gold' })
   const b = buildQuestGraph(input([bare]))
-  assert.deepEqual(b.byKey.get('i:hat')?.kids, ['i:bone chips', 'c:Bare:2 gold'])
-  assert.equal(b.byKey.get('i:hat')?.npc, 'Gus')
+  assert.deepEqual(b.byKey.get('r:Bare')?.kids, ['i:bone chips', 'c:Bare:2 gold'])
+  assert.equal(b.byKey.get('r:Bare')?.npc, 'Gus')
   const none = buildQuestGraph(input([entry('Nothing')]))
-  assert.deepEqual(none.roots, ['s:Nothing:final'])
+  assert.deepEqual(none.roots, ['r:Nothing'])
 })
 
 test('steps with no item links chain in page order within their part; parts feed the final step', () => {
@@ -206,7 +207,7 @@ test('steps with no item links chain in page order within their part; parts feed
   ]
   const q = entry('Chain', { rewards: [{ name: 'Hat' }] })
   const g = buildQuestGraph(input([q], { details: { Chain: detailWith(steps) } }))
-  assert.deepEqual(treeOf(g, 'i:hat'), {
+  assert.deepEqual(treeOf(g, 'r:Chain'), {
     k: 'hand',
     n: 'Hat',
     npc: 'Gus',
@@ -264,7 +265,7 @@ test('a done or held producer settles everything below it; the hand-in count mus
   const g = buildQuestGraph(input([zimel], { evidence: ev({ held: { note: 1 } }) }))
   assert.equal(g.byKey.get('i:note')?.state, 'held')
   for (const k of ['i:sealed note', 'i:h. k. 102', 'i:bog juice', "i:drom's champagne"]) assert.equal(g.byKey.get(k)?.state, 'done', k)
-  const tick = buildQuestGraph(input([zimel], { progress: { ticks: { 'i:soulfire': true }, plan: [], pins: [] } }))
+  const tick = buildQuestGraph(input([zimel], { progress: { ticks: { [RZ]: true }, plan: [], pins: [] } }))
   assert.ok(tick.nodes.every((n) => n.state === 'done'))
 })
 
@@ -272,8 +273,8 @@ test('held counts use the count key and must reach the summed need', () => {
   const plan = [zimel, fiery, torrid]
   const one = ev({ held: { soulfire: 1 } })
   const g = buildQuestGraph(input(plan, { inPlan: new Set(plan.map((q) => q.page)), evidence: one }))
-  assert.equal(g.byKey.get('i:soulfire')?.state, 'todo')
-  assert.equal(g.byKey.get('i:soulfire')?.have, 1)
+  assert.equal(g.byKey.get(RZ)?.state, 'todo')
+  assert.equal(g.byKey.get(RZ)?.have, 1)
   const plus = buildQuestGraph(input([zimel], { evidence: ev({ held: { 'bog juice': 1 } }), options: { countKey: (n) => n.toLowerCase() + '!' } }))
   assert.equal(plus.byKey.get('i:bog juice')?.state, 'todo')
 })

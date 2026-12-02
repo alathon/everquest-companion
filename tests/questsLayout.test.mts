@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { layoutQuestGraph, type LayoutGraph, type QuestLayout, type Rect } from '../src/shared/quests/questLayout'
 import { rectsHit, zoneBubbles } from '../src/shared/quests/questBubbles'
-import { input, zimel } from './questsGraphFixtures.mts'
+import { RZ, input, zimel } from './questsGraphFixtures.mts'
 
 const box = (n: { x: number; y: number; w: number; h: number }): Rect => ({ x1: n.x, y1: n.y, x2: n.x + n.w, y2: n.y + n.h })
 
@@ -18,14 +18,14 @@ test("Zimel's Blades: reward on the right, leaves on the left, parents at their 
   const g = buildQuestGraph(input([zimel]))
   const l = layoutQuestGraph(g, { availWidth: 1200 })
   const at = (k: string) => l.byKey.get(k)!
-  const root = at('i:soulfire')
+  const root = at(RZ)
   assert.ok(l.nodes.every((n) => n.x <= root.x))
   assert.equal(at("i:drom's champagne").col, 0)
   assert.ok(at("i:drom's champagne").x < at('i:bunker cell #1').x)
   // a single-kid parent sits on its kid's row
   assert.equal(at('i:sealed note').row, at('i:h. k. 102').row)
   // edges run kid right-middle -> parent left-middle
-  const e = l.edges.find((x) => x.from === 'i:note' && x.to === 'i:soulfire')!
+  const e = l.edges.find((x) => x.from === 'i:note' && x.to === RZ)!
   assert.deepEqual([e.x1, e.y1, e.x2, e.y2], [at('i:note').x + 176, at('i:note').y + 33, root.x, root.y + 33])
   assert.equal(l.edges.length, g.nodes.reduce((s, n) => s + n.kids.length, 0))
   assert.ok(l.width >= root.x + 176 && l.height >= Math.max(...l.nodes.map((n) => n.y + n.h)))
@@ -35,7 +35,7 @@ test("Zimel's Blades: reward on the right, leaves on the left, parents at their 
 test('the used-by column sits right of the root and never stacks two boxes', () => {
   const g = buildQuestGraph(input([zimel]))
   const l = layoutQuestGraph(g, { usedBy: ['The Fiery Avenger', 'The Torrid Corruptor', 'Third', 'Fourth'] })
-  const root = l.byKey.get('i:soulfire')!
+  const root = l.byKey.get(RZ)!
   assert.equal(l.usedBy.length, 4)
   for (const u of l.usedBy) assert.ok(u.x > root.x + root.w)
   assert.equal(new Set(l.usedBy.map((u) => u.y)).size, 4)

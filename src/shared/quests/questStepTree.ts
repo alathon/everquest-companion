@@ -11,6 +11,7 @@ import {
   itemKey,
   leafMetaFrom,
   leafNode,
+  rootKey,
   sparseTemplate,
   stepNodeKind,
   type TemplateCtx,
@@ -168,6 +169,8 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.forwardNeeds(root)
   tree.chainLoose(root)
   addQuestExtras(root, q, detail, ctx)
+  // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
+  root.key = rootKey(q.page)
   return root
 }
 
@@ -176,7 +179,7 @@ function syntheticRoot(q: QuestEntry): TNode {
   const reward = q.rewards?.[0]?.name
   return {
     kind: 'hand',
-    key: reward ? itemKey(reward) : 's:' + q.page + ':final',
+    key: rootKey(q.page),
     page: q.page,
     item: reward,
     npc: q.giver?.split(/,\s*/)[0],

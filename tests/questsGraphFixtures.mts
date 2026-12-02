@@ -14,6 +14,8 @@ import type { QuestGraph, QuestGraphInput } from '../src/shared/quests/questGrap
 export const ZIMEL = "Zimel's Blades (SoulFire)"
 export const TORRID = 'The Torrid Corruptor'
 export const FIERY = 'The Fiery Avenger'
+/** Zimel's Blades' own root (every quest root is keyed by its page). */
+export const RZ = 'r:' + ZIMEL
 
 let seq = 0
 export function step(s: Omit<QuestStep, 'id' | 'order'> & { id?: string }): QuestStep {
