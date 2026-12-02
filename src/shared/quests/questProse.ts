@@ -22,6 +22,13 @@ function isLendingTravel(s: QuestStep): boolean {
   return s.kind === 'travel' && !!s.npc && !s.gives?.length && !s.receives?.length && !s.needs?.length
 }
 
+/** A step with a travel line's zone, and its NPC when the step talks or hands to someone. */
+function withLend(s: QuestStep, lend: Pick<QuestStep, 'zone' | 'npc'>): QuestStep {
+  const npc = s.npc ?? (NPC_KINDS.has(s.kind) ? lend.npc : undefined)
+  const zone = s.zone ?? lend.zone
+  return { ...s, ...(npc === undefined ? {} : { npc }), ...(zone === undefined ? {} : { zone }) }
+}
+
 export interface FoldedSteps {
   steps: QuestStep[]
   /** step id -> the folded lines that came before it (or after the last step) */
@@ -40,9 +47,7 @@ export function foldProse(steps: readonly QuestStep[]): FoldedSteps {
       if (isLendingTravel(s)) lend = { zone: s.zone, npc: s.npc }
       continue
     }
-    const npc = s.npc ?? (NPC_KINDS.has(s.kind) ? lend.npc : undefined)
-    const zone = s.zone ?? lend.zone
-    out.push({ ...s, ...(npc === undefined ? {} : { npc }), ...(zone === undefined ? {} : { zone }) })
+    out.push(withLend(s, lend))
     if (held.length) notes.set(s.id, held)
     held = []
     lend = {}

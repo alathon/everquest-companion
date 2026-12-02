@@ -206,7 +206,7 @@ function useDialogFocus(ref: RefObject<HTMLDivElement | null>): void {
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
     ref.current?.focus()
     return () => {
-      if (before !== null && before.isConnected) before.focus()
+      if (before?.isConnected === true) before.focus()
     }
   }, [ref])
 }

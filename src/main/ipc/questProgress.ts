@@ -29,9 +29,9 @@ export function registerQuestProgressIpc(): void {
     return write((s) => setTick(s, key, value))
   })
   ipcMain.handle(IPC.questProgressTicks, (_e, keys: unknown, value: unknown) => {
-    const ok = Array.isArray(keys) && keys.length <= 50 && keys.every(isText)
-    if (!ok || (value !== null && typeof value !== 'boolean')) return getQuestProgress(activeCharId())
-    return write((s) => setTicks(s, keys as string[], value))
+    if (!Array.isArray(keys) || keys.length > 50 || !keys.every(isText)) return getQuestProgress(activeCharId())
+    if (value !== null && typeof value !== 'boolean') return getQuestProgress(activeCharId())
+    return write((s) => setTicks(s, keys, value))
   })
   ipcMain.handle(IPC.questProgressPlan, (_e, page: unknown, mode: unknown) => {
     if (!isText(page)) return getQuestProgress(activeCharId())

@@ -120,11 +120,12 @@ export function heldFromRows(
 ): { held: Record<string, number>; heldFrom: Record<string, 'loot' | 'inventory'> } {
   const held: Record<string, number> = {}
   const heldFrom: Record<string, 'loot' | 'inventory'> = {}
-  const totals = hand ? handInTotals(hand) : undefined
+  const totals = hand ? handInTotals(hand) : { all: new Map<string, number>(), after: new Map<string, number>() }
+  const counted = hand?.counted === true
+  const dumpKnown = readsDump && hand?.dumpAt !== undefined
   for (const r of rows) {
     const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
-    const given = { all: totals?.all.get(r.key) ?? 0, after: totals?.after.get(r.key) ?? 0, counted: hand?.counted === true, dumpKnown: readsDump && hand?.dumpAt !== undefined }
-    const net = heldAfterHandIns(r, from, given)
+    const net = heldAfterHandIns(r, from, { all: totals.all.get(r.key) ?? 0, after: totals.after.get(r.key) ?? 0, counted, dumpKnown })
     if (net <= 0) continue
     held[r.key] = net
     heldFrom[r.key] = from

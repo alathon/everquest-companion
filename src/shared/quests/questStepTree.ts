@@ -20,7 +20,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
-import type { QuestDetail, QuestFactionGate, QuestStep } from './types'
+import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
 
@@ -152,6 +152,15 @@ class StepTree {
     return rewarding.length ? rewarding[rewarding.length - 1] : drawn[drawn.length - 1]
   }
 
+  /** The root step (the last piece when there are several) and the pieces; all marked parented. */
+  pickRoots(rewards: Set<string>): { pieces: QuestStep[]; rootStep: QuestStep | undefined } {
+    const found = this.pieceSteps(rewards)
+    const pieces = found.length > 1 ? found : []
+    const rootStep = pieces.length ? pieces[pieces.length - 1] : this.rootStep(rewards)
+    for (const p of [...pieces, ...(rootStep ? [rootStep] : [])]) this.parented.add(p.id)
+    return { pieces, rootStep }
+  }
+
   /** Final steps that each yield a different reward and feed no other step (an armour set's pieces). */
   pieceSteps(rewards: Set<string>): QuestStep[] {
     const byReward = new Map<string, QuestStep>()
@@ -220,50 +229,65 @@ function itemsIn(root: TNode): Set<string> {
   return out
 }
 
+/** One quest's own inputs, as the root builders take them. */
+interface QuestIn {
+  q: QuestEntry
+  detail: QuestDetail | undefined
+  ctx: TemplateCtx
+}
+
+/** Hand-ins the page states that no node of the tree names. */
+function missingHandIns(root: TNode, detail: QuestDetail | undefined): QuestItemNeed[] {
+  const have = itemsIn(root)
+  return (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
+}
+
+/** `missing` joins `to` as kids and as what it gives. */
+function addHandIns(to: TNode, missing: readonly QuestItemNeed[], x: QuestIn): void {
+  if (missing.length) to.gives = [...(to.gives ?? []), ...missing]
+  for (const g of missing) addEdge(to, leafNode(g.item, x.q.page, x.ctx), g.count ?? 1)
+}
+
 /**
  * The quest's final hand-in. A root that is not a hand-in yielding a reward is wrapped in the hand-in to
  * the giver; hand-ins the page states (`detail.handIns`) that no step carries join that final hand-in.
  * Found by the review: 53 step quests dropped hand-ins their own page names.
  */
-function finalRoot(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
-  const rewards = new Set((q.rewards ?? []).map((r) => lower(r.name)))
-  const have = itemsIn(root)
-  const missing = (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
+function finalRoot(root: TNode, x: QuestIn): TNode {
+  const rewards = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
+  const missing = missingHandIns(root, x.detail)
   // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
-  if (root.kind === 'hand' && !root.item && rewards.size) root.item = q.rewards?.[0]?.name
-  const isFinal = root.kind === 'hand' && !!root.item && rewards.has(lower(root.item))
+  if (root.kind === 'hand' && !root.item && rewards.size) root.item = x.q.rewards?.[0]?.name
+  const isFinal = root.kind === 'hand' && rewards.has(lower(root.item ?? ''))
   if (isFinal || (!rewards.size && !missing.length)) {
-    if (missing.length) root.gives = [...(root.gives ?? []), ...missing]
-    for (const g of missing) addEdge(root, leafNode(g.item, q.page, ctx), g.count ?? 1)
+    addHandIns(root, missing, x)
     return root
   }
-  const wrap = syntheticRoot(q)
-  wrap.gives = missing
+  const wrap = syntheticRoot(x.q)
   addEdge(wrap, root)
-  for (const g of missing) addEdge(wrap, leafNode(g.item, q.page, ctx), g.count ?? 1)
+  addHandIns(wrap, missing, x)
+  wrap.gives ??= []
   return wrap
 }
 
 /** One quest's step tree: from its steps when it has any, else the sparse hand-in to the giver. */
 export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const folded = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
-  const steps = folded.steps
-  if (!steps.length) return sparseTemplate(q, detail, ctx)
-  const tree = new StepTree(q.page, steps, ctx, folded.notes)
+  if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
+  const tree = new StepTree(q.page, folded.steps, ctx, folded.notes)
   tree.makeNodes()
-  for (const s of steps) tree.wireKids(s)
-  const rewards = new Set((q.rewards ?? []).map((r) => lower(r.name)))
-  const pieces = tree.pieceSteps(rewards)
-  const rootStep = pieces.length > 1 ? pieces[pieces.length - 1] : tree.rootStep(rewards)
+  for (const s of folded.steps) tree.wireKids(s)
+  const { pieces, rootStep } = tree.pickRoots(new Set((q.rewards ?? []).map((r) => lower(r.name))))
+  const multi = pieces.length > 1
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
-  for (const p of [...(pieces.length > 1 ? pieces : []), ...(rootStep ? [rootStep] : [])]) tree.parented.add(p.id)
   tree.forwardNeeds(first)
   tree.chainLoose(first)
-  const root = pieces.length > 1 ? first : finalRoot(first, q, detail, ctx)
+  const x: QuestIn = { q, detail, ctx }
+  const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
   markRoot(root, q)
-  if (pieces.length > 1) markPieces(root, pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []), q, detail, ctx)
+  if (multi) markPieces(root, pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []), x)
   return root
 }
 
@@ -271,11 +295,11 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
  * A page with several pieces (an armour set): each final step that yields a DIFFERENT reward and feeds no
  * other step is a root of its own, named by its own piece; the quest is done when every root is.
  */
-function markPieces(root: TNode, others: TNode[], q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): void {
+function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
   root.rewards = root.item ? [root.item] : root.rewards
   root.alsoRoots = others.map((t) => {
-    addQuestExtras(t, q, detail, ctx)
-    t.key = rootKey(q.page) + '#' + lower(t.item ?? t.stepId ?? '')
+    addQuestExtras(t, x.q, x.detail, x.ctx)
+    t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
     t.rewards = t.item ? [t.item] : undefined
     return t
   })

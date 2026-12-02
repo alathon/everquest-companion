@@ -46,7 +46,7 @@ export interface StateInput {
 
 export function makeStateCtx(x: StateInput): StateCtx {
   const standings = new Map(Object.entries(x.evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
-  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map(), since: x.since ?? {} }
+  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map<string, string>(), since: x.since ?? {} }
 }
 
 interface Verdict {

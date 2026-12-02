@@ -130,7 +130,7 @@ function prereqNode(p: string, page: string, ctx: TemplateCtx): TNode {
 /** The giver an NPC line names: the first one, its parenthesised position stripped ("Groflah Steadirt (-211, -884)"). */
 export function giverName(giver: string | undefined): string | undefined {
   const first = giver?.replace(/\s*\([^)]*\)/g, '').split(/,\s*|\s+or\s+/)[0]?.trim()
-  return first ? first : undefined
+  return first === undefined || first === '' ? undefined : first
 }
 
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
