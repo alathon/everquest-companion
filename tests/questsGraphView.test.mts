@@ -226,3 +226,12 @@ test('a click folds only a sub-quest; a crafted item opens its recipe from the p
   assert.equal(expandsOnClick({ kind: 'item', expandable: true }), false)
   assert.equal(expandsOnClick(undefined), false)
 })
+
+test('a clicked node scrolls clear of the side panel; one already in view stays put', async () => {
+  const { scrollToShow } = await import('../src/shared/quests/questGraphView')
+  // pane 0..1000 in the window, panel from 876: a node at x 1100 in a scrolled-0 pane moves left of it
+  const s = scrollToShow({ boxX: 1100, boxW: 176, scrollLeft: 0, paneLeft: 0, paneRight: 1000, panelLeft: 876 })
+  assert.ok(1100 - s + 176 <= 876 - 12)
+  assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 0, paneLeft: 0, paneRight: 1000, panelLeft: 876 }), 0)
+  assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 400, paneLeft: 0, paneRight: 1000, panelLeft: Number.POSITIVE_INFINITY }), 88)
+})

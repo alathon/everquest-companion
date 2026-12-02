@@ -185,6 +185,27 @@ export function expandsOnClick(n: Pick<QuestGraphNode, 'kind' | 'expandable'> | 
   return n?.kind === 'quest' && n.expandable
 }
 
+/** Where the side panel covers the graph pane, in window pixels; and the clicked node's box in the pane. */
+export interface ScrollFit {
+  boxX: number
+  boxW: number
+  scrollLeft: number
+  paneLeft: number
+  paneRight: number
+  /** the panel's left edge, or Infinity when no panel covers the pane */
+  panelLeft: number
+}
+
+/** The pane's scroll that shows a clicked node clear of the side panel (the pane's own scroll otherwise). */
+export function scrollToShow(f: ScrollFit, gap = 12): number {
+  const right = Math.min(f.paneRight, f.panelLeft) - gap
+  const nodeLeft = f.paneLeft + f.boxX - f.scrollLeft
+  const nodeRight = nodeLeft + f.boxW
+  if (nodeRight > right) return Math.max(0, f.scrollLeft + (nodeRight - right))
+  if (nodeLeft < f.paneLeft + gap) return Math.max(0, f.boxX - gap)
+  return f.scrollLeft
+}
+
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
 export function questTabOrder(lay: QuestLayout): string[] {
   return [...lay.nodes].sort((a, b) => a.col - b.col || a.row - b.row).map((n) => n.key)

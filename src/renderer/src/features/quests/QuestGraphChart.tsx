@@ -3,14 +3,15 @@
 // chart extends as far down as it needs); it scrolls sideways only when the layout is wider than the
 // pane. A "Used by" column right of the reward opens the quests that need it.
 
-import { type JSX, memo, useMemo } from 'react'
+import { type JSX, type RefObject, memo, useEffect, useMemo, useRef } from 'react'
 import { Box } from '@mui/material'
 import type { QuestGraph, QuestNodeState } from '@shared/quests/questGraphTypes'
-import { layoutQuestGraph, type QuestLayoutEdge, type QuestLayoutUsed } from '@shared/quests/questLayout'
-import { planDots, questTabOrder } from '@shared/quests/questGraphView'
+import { layoutQuestGraph, type QuestLayout, type QuestLayoutEdge, type QuestLayoutUsed } from '@shared/quests/questLayout'
+import { planDots, questTabOrder, scrollToShow } from '@shared/quests/questGraphView'
 import type { QuestColors } from './questColors'
 import { QuestGraphBubbles } from './QuestGraphBubbles'
 import { QuestGraphNodeBox } from './QuestGraphNode'
+import { QUEST_PANEL_ROOM, useQuestPanelView } from './questPanelContext'
 
 export interface QuestGraphChartProps {
   graph: QuestGraph
@@ -87,13 +88,31 @@ function UsedByBox({ u, name, colors: c, onOpen }: { u: QuestLayoutUsed; name: s
   )
 }
 
+/** On a panel opening on a node, scroll the pane so that node sits left of the panel. */
+function useKeepInView(pane: RefObject<HTMLDivElement | null>, lay: QuestLayout, nodeKey: string | null): void {
+  useEffect(() => {
+    const el = pane.current
+    const box = nodeKey === null ? undefined : lay.byKey.get(nodeKey)
+    if (el === null || box === undefined) return
+    const r = el.getBoundingClientRect()
+    const wide = window.innerWidth >= 600
+    const panelLeft = wide ? window.innerWidth - QUEST_PANEL_ROOM : Number.POSITIVE_INFINITY
+    el.scrollLeft = scrollToShow({ boxX: box.x, boxW: box.w, scrollLeft: el.scrollLeft, paneLeft: r.left, paneRight: r.right, panelLeft })
+  }, [pane, lay, nodeKey])
+}
+
 export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartProps): JSX.Element {
   const { graph, width, grouped, usedBy, colors: c } = p
   const lay = useMemo(() => layoutQuestGraph(graph, { availWidth: width > 0 ? width - 2 : 1000, grouped, usedBy }), [graph, width, grouped, usedBy])
   const order = useMemo(() => questTabOrder(lay), [lay])
+  const pane = useRef<HTMLDivElement>(null)
+  const panel = useQuestPanelView()
+  useKeepInView(pane, lay, panel.nodeKey)
+  // with the panel open, room on the right so the last column can scroll clear of it
+  const room = panel.open && lay.width > width - QUEST_PANEL_ROOM ? QUEST_PANEL_ROOM : 0
   return (
-    <Box data-testid="quest-graph" sx={{ overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
-      <Box sx={{ position: 'relative', width: lay.width, height: lay.height }}>
+    <Box ref={pane} data-testid="quest-graph" sx={{ overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
+      <Box sx={{ position: 'relative', width: lay.width + room, height: lay.height }}>
         <QuestGraphBubbles bubbles={lay.bubbles} width={lay.width} height={lay.height} colors={c} />
         <Edges edges={lay.edges} graph={graph} colors={c} width={lay.width} height={lay.height} />
         {order.map((key) => {
