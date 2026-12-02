@@ -223,7 +223,13 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
-  const sc = makeStateCtx(progress.ticks, input.evidence ?? EMPTY_QUEST_EVIDENCE, input.options?.countKey ?? defaultCountKey)
+  const sc = makeStateCtx({
+    ticks: progress.ticks,
+    evidence: input.evidence ?? EMPTY_QUEST_EVIDENCE,
+    countKey: input.options?.countKey ?? defaultCountKey,
+    items: input.items,
+    rootOf: new Map(Object.entries(questRoots).map(([page, key]) => [key, page]))
+  })
   const maxDepth = settle(nodes, byKey, w, sc)
   assignZones(nodes, input.items, input.npcs)
   const textCtx = { items: input.items, npcs: input.npcs, standingOf: (f: string | undefined) => standingOf(f, sc) }

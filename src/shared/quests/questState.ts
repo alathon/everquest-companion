@@ -8,7 +8,8 @@
 import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { factionNameKey } from '../outputs/factions'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
-import type { QuestEvidence, QuestItemNeed } from './types'
+import { rewardProvesQuest } from './questItemTags'
+import type { QuestEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
 export function standingRank(word: string | undefined): number {
@@ -24,15 +25,23 @@ export interface StateCtx {
   countKey: (name: string) => string
   /** faction, by the dump's join key (factionNameKey) -> standing word */
   standings: Map<string, string>
+  /** item data, for the reward-proof rule */
+  items: QuestItemIndex
+  /** a quest's root node key -> its page */
+  rootOf: Map<string, string>
 }
 
-export function makeStateCtx(
-  ticks: Record<string, boolean>,
-  evidence: QuestEvidence,
+export interface StateInput {
+  ticks: Record<string, boolean>
+  evidence: QuestEvidence
   countKey: (name: string) => string
-): StateCtx {
-  const standings = new Map(Object.entries(evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
-  return { ticks, evidence, countKey, standings }
+  items?: QuestItemIndex
+  rootOf?: Map<string, string>
+}
+
+export function makeStateCtx(x: StateInput): StateCtx {
+  const standings = new Map(Object.entries(x.evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
+  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map() }
 }
 
 interface Verdict {
@@ -72,8 +81,16 @@ export function heldCount(item: string | undefined, ctx: StateCtx): number {
   return item ? (ctx.evidence.held[ctx.countKey(item)] ?? 0) : 0
 }
 
-function heldVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
+/** A quest's own top root held: only a reward that proves the quest (rewardProvesQuest) counts. */
+function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): boolean {
+  const page = ctx.rootOf.get(n.key)
+  if (page === undefined || parents.length > 0 || !n.item) return true
+  return rewardProvesQuest(ctx.items[n.item], page)
+}
+
+function heldVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined {
   if (!n.item || n.kind === 'gate' || n.kind === 'coin' || n.have < n.need) return undefined
+  if (!rootHeldProves(n, parents, ctx)) return undefined
   const key = ctx.countKey(n.item)
   const loot = ctx.evidence.looted[key]
   const from = ctx.evidence.heldFrom?.[key]
@@ -86,6 +103,12 @@ function heldVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
 
 const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
 
+/** Every parent done or held: covered. A held parent is named, so the panel can say what covers it. */
+function parentVerdict(parents: readonly QuestGraphNode[]): Verdict {
+  const held = parents.find((p) => p.state === 'held')
+  return held?.item ? { state: 'done', why: 'parent', evidence: { source: 'held', item: held.item } } : { state: 'done', why: 'parent' }
+}
+
 /** A node's state before the ready pass; its parents are already decided. */
 export function nodeVerdict(
   n: QuestGraphNode,
@@ -96,10 +119,10 @@ export function nodeVerdict(
   const tick = ctx.ticks[n.key]
   if (tick === true) return { state: 'done', why: 'tick' }
   if (tick === false) return { state: 'todo' }
-  if (parents.length && parents.every(settles)) return { state: 'done', why: 'parent' }
+  if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n.npc, gives, ctx) : undefined
-  return handIn ?? heldVerdict(n, ctx) ?? { state: 'todo' }
+  return handIn ?? heldVerdict(n, parents, ctx) ?? { state: 'todo' }
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])

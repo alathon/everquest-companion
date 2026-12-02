@@ -28,6 +28,8 @@ export interface QuestNodeEvidence {
   zone?: string
   count?: number
   standing?: string
+  /** a held parent's item that covers this step (source 'held') */
+  item?: string
 }
 
 /** How a leaf item is got where the node's zone came from. */

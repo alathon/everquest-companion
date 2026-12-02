@@ -35,7 +35,10 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   handIn: (n) => ({ tone: 'ok', text: 'Handed in to ' + (n.evidence?.npc ?? 'the NPC'), ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
   held: heldLine,
   standing: (n) => ({ tone: 'ok', text: 'Your standing: ' + (n.evidence?.standing ?? '?') + ' (faction dump)' }),
-  parent: () => ({ tone: 'ok', text: 'Done: the step it feeds is done' }),
+  parent: (n) =>
+    n.evidence?.source === 'held'
+      ? { tone: 'ok', text: `Covered: you hold ${n.evidence.item ?? 'the item'}, which this step goes into` }
+      : { tone: 'ok', text: 'Done: the step it feeds is done' },
   kids: () => ({ tone: 'ok', text: 'Ready: everything it needs is done or held' })
 }
 

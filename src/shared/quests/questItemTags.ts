@@ -41,6 +41,20 @@ export function questItemSourceCount(info: QuestItemInfo, kind: QuestItemSourceK
   return Math.max(info.counts?.[kind] ?? 0, info.sources.filter((s) => s.kind === kind).length)
 }
 
+const NO_TRADE = /no[ -]?(drop|trade)/i
+
+/**
+ * Holding this quest's reward proves the quest was done (the Sky tab's rewardInference.ts rule):
+ * the item is NO DROP / No Trade, nothing drops, sells, crafts, forages or spawns it, and no other
+ * quest rewards it. Anything less (no data, a tradeable reward, a second way in) proves nothing.
+ */
+export function rewardProvesQuest(info: QuestItemInfo | undefined, page: string): boolean {
+  if (!info || !(info.flags ?? []).some((f) => NO_TRADE.test(f))) return false
+  for (const k of QUEST_ITEM_SOURCE_ORDER) if (k !== 'questReward' && questItemSourceCount(info, k) > 0) return false
+  const rewards = info.sources.filter((s) => s.kind === 'questReward')
+  return rewards.every((s) => s.from === page) && questItemSourceCount(info, 'questReward') <= Math.max(1, rewards.length)
+}
+
 /** "Dropped · Xicotl +2", "Crafted · Brewing", "No source data": the first kind's first row. */
 export function questItemSourceLine(info: QuestItemInfo | undefined): string {
   const kind = questItemKinds(info)[0]
