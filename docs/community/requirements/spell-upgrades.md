@@ -4,6 +4,8 @@ Every request this feature has taken, newest at the bottom. Read it before chang
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19). Rows
 before 2026-10-10 were gathered that day from agent notes and the branch history.
 
+See also: [spell-sets.md](spell-sets.md). The Upgrades, Spellbook and New at this level asks are here; the Loadout was combined into Spells > Spell sets on 2026-11-30 (row below), so rows said "built in the Loadout" describe what is now in that screen.
+
 | Date | Asked by | The ask | Status |
 | --- | --- | --- | --- |
 | 2026-09-10 | owner | A Spells area: spellbook, which upgrades are worth buying, and a loadout. | built (behind UNRELEASED until the telemetry deploy) |
