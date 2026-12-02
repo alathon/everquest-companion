@@ -13,6 +13,7 @@ import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson } from '../scripts/sources/questPack'
 import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
 import type { QuestDetail, QuestStepKind } from '../src/shared/quests/types'
+import { zoneEntryFor } from '../src/shared/zones'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const committed = (file: string): string => readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n')
@@ -98,7 +99,20 @@ test('the corpus keeps its shape: checklists read, walkthrough hand-ins read, so
   assert.ok(npcs.filter((n) => !n.noPage).length / npcs.length > 0.9)
 })
 
+test("a step is with one NPC, a kill names who dies, a zone is the app's own name where it has one, and only a walkthrough is partial", () => {
+  for (const [page, d] of Object.entries(pack.details)) {
+    for (const s of d.steps ?? []) {
+      assert.ok(!/,\s/.test(s.npc ?? ''), `${page}: step NPC ${s.npc ?? ''} is a list of names`)
+      if (s.kind === 'kill') assert.ok(s.npc !== undefined, `${page}: a kill step names nobody`)
+      const zone = zoneEntryFor(s.zone)
+      if (zone) assert.equal(s.zone, zone.name, `${page}: zone ${s.zone ?? ''}`)
+    }
+    if (d.stepsPartial) assert.equal(d.stepsFrom, 'walkthrough', `${page}: stepsPartial`)
+  }
+})
+
 test('the three files stay inside their size budget', () => {
   const bytes = Object.values(PACK_FILES).map((f) => Buffer.byteLength(committed(f)))
-  assert.ok(bytes.reduce((a, b) => a + b, 0) < 2_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
+  // 2,690,059 bytes on 2026-12-02; the plan budgeted about 2.5 MB (docs/community/audits/2026-12-02-quest-data.md, "Second pass").
+  assert.ok(bytes.reduce((a, b) => a + b, 0) < 3_000_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
 })

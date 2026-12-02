@@ -101,7 +101,7 @@ export function numberOf(word: string): number | undefined {
 /** A number that labels the thing instead of counting it: `ring 9 [[Coldain Hero's Insignia Ring]]`, `page 24`, `#2`. */
 const LABEL = String.raw`(?<!\b(?:ring|page|pg\.?|part|step|level|lvl|island|isle|shawl|badge|tier|rank|number|no\.?|room|floor|test|quest|book)\s)(?<![#.\d])`
 const COUNT_BEFORE_RE = new RegExp(
-  String.raw`(?:^|[\s(])${LABEL}(\d{1,4})\s*x?\s*$|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:\(\d+\))?\s*(?:of\s+)?(?:the\s+)?$`,
+  String.raw`(?:^|[\s(])${LABEL}(\d{1,4})\s*x?\s*$|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:\(\d+\))?\s*(?:(?:pieces|stacks|bottles|flasks|vials)\s+)?(?:of\s+)?(?:the\s+)?$`,
   'i'
 )
 const COUNT_AFTER_RE = /^s?\s*\(?\s*x\s*(\d{1,4})\b/i

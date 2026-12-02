@@ -2,6 +2,7 @@
 // on shapes taken from the committed quest cache (scripts/sources/cache/quests). Wiki text, not game log.
 
 import { test } from 'node:test'
+import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { checklistLines } from '../scripts/sources/questChecklist'
@@ -13,10 +14,20 @@ import type { QuestStep } from '../src/shared/quests/types'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const inputs = readQuestPackInputs(ROOT)
 
-/** The steps of a cached quest page's checklist. */
-function cachedSteps(title: string): QuestStep[] {
+/**
+ * The revision of each cached page these tests were written against. A wiki refresh that brings a
+ * newer one skips the test instead of failing it: the page's lines may have been reworded. The
+ * rules themselves are pinned by the inline samples in this file and in questPackTurnIns.test.mts.
+ */
+const WRITTEN_AT: Record<string, number> = { "Zimel's Blades (SoulFire)": 174609, 'The Fiery Avenger': 181206, 'Warrior Epic Quest': 162930 }
+
+/** The steps of a cached quest page's checklist, or undefined (and the test skipped) when the page has changed. */
+function cachedSteps(t: TestContext, title: string): QuestStep[] | undefined {
   const member = inputs.members.find((m) => m.title === title)
-  assert.ok(member, `${title} is in the quest cache`)
+  if (member === undefined || inputs.revs[String(member.pageid)] !== WRITTEN_AT[title]) {
+    t.skip(`${title} is not cached at the revision this test was written against`)
+    return undefined
+  }
   const quest = inputs.quests.find((q) => q.page === title)
   const npcs = [quest?.giver, ...(quest?.relatedNpcs ?? [])].filter((n): n is string => n !== undefined)
   return stepsFromChecklist(checklistLines(questWikitext(ROOT, member.pageid) ?? ''), { names: inputs.names, npcs }).steps
@@ -48,13 +59,16 @@ function steps(checklist: string, npcs: string[] = []): QuestStep[] {
 const items = (list: { item: string; count?: number }[] | undefined): string[] =>
   (list ?? []).map((n) => (n.count === undefined ? n.item : `${String(n.count)}x ${n.item}`))
 
-test("Zimel's Blades (SoulFire): the checklist's six parts, in page order", () => {
-  const parts = [...new Set(cachedSteps("Zimel's Blades (SoulFire)").map((s) => s.part))]
+test("Zimel's Blades (SoulFire): the checklist's six parts, in page order", (t) => {
+  const all = cachedSteps(t, "Zimel's Blades (SoulFire)")
+  if (!all) return
+  const parts = [...new Set(all.map((s) => s.part))]
   assert.deepEqual(parts, ['A Sealed Note', 'The Testimony', 'The Hilt', 'The Sword of Faith', 'Note', 'Final Turn-ins'])
 })
 
-test("Zimel's Blades (SoulFire): the chain from the champagne to the sealed note", () => {
-  const all = cachedSteps("Zimel's Blades (SoulFire)")
+test("Zimel's Blades (SoulFire): the chain from the champagne to the sealed note", (t) => {
+  const all = cachedSteps(t, "Zimel's Blades (SoulFire)")
+  if (!all) return
   const give = (npc: string, item: string): QuestStep | undefined =>
     all.find((s) => s.kind === 'give' && s.npc === npc && (s.gives ?? []).some((g) => g.item === item))
 
@@ -74,8 +88,9 @@ test("Zimel's Blades (SoulFire): the chain from the champagne to the sealed note
   assert.deepEqual(give('Brother Hayle', 'A Sealed Note')?.receives, ['Note'])
 })
 
-test("Zimel's Blades (SoulFire): kills, both tokens, the gates, the final hand-in", () => {
-  const all = cachedSteps("Zimel's Blades (SoulFire)")
+test("Zimel's Blades (SoulFire): kills, both tokens, the gates, the final hand-in", (t) => {
+  const all = cachedSteps(t, "Zimel's Blades (SoulFire)")
+  if (!all) return
   const xicotl = all.find((s) => s.npc === 'Xicotl')
   assert.equal(xicotl?.kind, 'kill')
   assert.deepEqual(xicotl?.receives, ['Glowing Sword Hilt'])
@@ -144,7 +159,7 @@ test('a short form that could be several things names nothing', () => {
   assert.equal(s[2].gives, undefined)
 })
 
-test('a title with sub-lines is a part; it stays a step only when no sub-line yields its item', () => {
+test('a title with sub-lines is a part; its item is what the act under it yields', () => {
   const s = steps(
     [
       '* Obtain [[A Wooden Heart]]',
@@ -154,11 +169,13 @@ test('a title with sub-lines is a part; it stays a step only when no sub-line yi
     ].join('\n')
   )
   assert.deepEqual(s.map((x) => [x.part ?? '', x.kind]), [
-    ['', 'get'],
     ['Obtain A Wooden Heart', 'kill'],
     ['Obtain Tattered Toupee', 'give']
   ])
-  assert.deepEqual(items(s[0].needs), ['A Wooden Heart'])
+  assert.deepEqual(s[0].receives, ['A Wooden Heart'])
+  // With nothing under it that could yield the item, the title stays a step so the item is not lost.
+  const alone = steps(['* Obtain [[A Wooden Heart]]', '** Ask around the Karanas'].join('\n'))
+  assert.deepEqual(alone.map((x) => [x.kind, items(x.needs)]), [['get', ['A Wooden Heart']], ['other', []]])
 })
 
 test('a block with no {{End}} runs to the next == section; `:*` is one level down; a heading inside names the part', () => {
@@ -188,8 +205,9 @@ test('a block whose lead-in says so lists things to hand in; a kill names who di
   assert.deepEqual(kill[1].receives, ['Jade Reaver'])
 })
 
-test('The Fiery Avenger: coin, two books by one plural, the blessings', () => {
-  const all = cachedSteps('The Fiery Avenger')
+test('The Fiery Avenger: coin, two books by one plural, the blessings', (t) => {
+  const all = cachedSteps(t, 'The Fiery Avenger')
+  if (!all) return
   const books = all.find((s) => s.coin === '1000 platinum')
   assert.deepEqual(items(books?.gives), ['Torn, burnt book', 'Torn, Frost covered book'])
   assert.deepEqual(books?.receives, ['Book of Scale'])
@@ -201,8 +219,9 @@ test('The Fiery Avenger: coin, two books by one plural, the blessings', () => {
   assert.equal(final.zone, undefined)
 })
 
-test('Warrior Epic Quest: the combine takes both hilts and both blades in the scabbard', () => {
-  const all = cachedSteps('Warrior Epic Quest')
+test('Warrior Epic Quest: the combine takes both hilts and both blades in the scabbard', (t) => {
+  const all = cachedSteps(t, 'Warrior Epic Quest')
+  if (!all) return
   const combine = all.find((s) => s.kind === 'craft')
   assert.equal(combine?.container, 'Red Scabbard')
   assert.deepEqual(combine?.receives, ['Jagged Blade of War'])

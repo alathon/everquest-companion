@@ -13,16 +13,20 @@
  * So a step that yields `[[Soulfire]]` and the reward box `{{:SoulFire}}` name one item.
  */
 import type { QuestEntry } from '../../src/shared/types'
-import type { QuestDetail, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
+import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { checklistLines } from './questChecklist'
 import { splitHandIns, speechHandIns } from './questHandIns'
 import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs } from './questInfo'
 import type { QuestNames } from './questNames'
+import { listedNames } from './questNpcPack'
+import { zoneEntryFor } from '../../src/shared/zones'
 import { titleKey } from './questPage'
 import { parseSayLines } from './questSay'
 import { stepsFromChecklist } from './questSteps'
 import type { StepSeeds } from './questSteps'
-import { proseHandIns, stepsFromWalkthrough } from './questWalkthrough'
+import { summedHandIns } from './questTurnIn'
+import { proseFactionGates, strictestGates } from './questProseGate'
+import { proseHandIns, statedHandIns, stepsFromWalkthrough } from './questWalkthrough'
 
 export interface DetailContext {
   names: QuestNames
@@ -55,6 +59,8 @@ function canonStep(s: QuestStep, canon: Canon): QuestStep {
   if (s.needs) out.needs = canonNeeds(s.needs, canon)
   if (s.receives) out.receives = [...new Set(s.receives.map(canon))]
   if (s.container !== undefined) out.container = canon(s.container)
+  // The app's own name for the zone where it knows the page's spelling ("Plane of Air" is its Plane of Sky).
+  if (s.zone !== undefined) out.zone = zoneEntryFor(s.zone)?.name ?? s.zone
   return out
 }
 
@@ -66,6 +72,8 @@ interface StepsRead {
   checklistText: string[]
   prereq: string[]
   turnIns: QuestItemNeed[]
+  /** a page of several pieces, one part each (questTurnIn.ts) */
+  setPage?: boolean
 }
 
 function readSteps(wikitext: string, seeds: StepSeeds): StepsRead {
@@ -73,7 +81,7 @@ function readSteps(wikitext: string, seeds: StepSeeds): StepsRead {
   if (lines.length > 0) {
     const r = stepsFromChecklist(lines, seeds)
     const stepsFrom = r.steps.length > 0 ? 'checklist' : undefined
-    return { steps: r.steps, stepsFrom, checklist: r.checklist, checklistText: r.checklistText, prereq: r.prereq, turnIns: r.turnIns }
+    return { steps: r.steps, stepsFrom, checklist: r.checklist, checklistText: r.checklistText, prereq: r.prereq, turnIns: r.turnIns, setPage: r.setPage }
   }
   const steps = stepsFromWalkthrough(wikitext, seeds)
   return { steps, stepsFrom: steps.length > 0 ? 'walkthrough' : undefined, checklistText: [], prereq: [], turnIns: [] }
@@ -98,17 +106,52 @@ function put<K extends keyof QuestDetail>(d: QuestDetail, key: K, value: QuestDe
   d[key] = value
 }
 
+/** What may follow a name in a header cell: `Jemoz Lerkarson (loc: 59, 350, -27.81)`, `Marlyn McMerin Loc: -3813, 1668`. */
+const CELL_NOTE_RE = /\s*(?:\(.*|\bLoc:.*)$/i
+
+/**
+ * The NPCs a header cell names, one name each: the cell as written when it is a mob page, else its
+ * listed members (`Xlixinar Arcut, Drixiv Arcut`). A step's NPC is one NPC, never the cell.
+ */
+export function cellNpcs(cell: string | undefined, isNpc: (name: string) => boolean): string[] {
+  if (cell === undefined || /^various$/i.test(cell.trim())) return []
+  if (isNpc(cell)) return [cell]
+  return listedNames(cell.replace(CELL_NOTE_RE, '')).filter((n) => /[a-z]{3}/i.test(n) && !/^(?:various|others?)$/i.test(n))
+}
+
+/**
+ * The quest's gates: the header's rows and the page's own sentences, one per faction, the strictest
+ * stated. A step's gate for the same faction counts when it is stricter (the page said both).
+ */
+function questGates(wikitext: string, read: StepsRead, steps: readonly QuestStep[], isFaction: (name: string) => boolean): QuestFactionGate[] {
+  const own = [...headerFactionGates(wikitext, isFaction), ...proseFactionGates(wikitext, isFaction, new Set(read.checklistText))]
+  const factions = new Set(own.map((g) => g.faction?.toLowerCase()))
+  const onSteps = steps.flatMap((s) => (s.gate?.faction !== undefined && factions.has(s.gate.faction.toLowerCase()) ? [s.gate] : []))
+  return strictestGates([...own, ...onSteps]).gates
+}
+
+/** The walkthrough's instruction lines state more hand-ins than the steps read from it. */
+function isPartial(wikitext: string, read: StepsRead): boolean {
+  if (read.stepsFrom !== 'walkthrough') return false
+  return statedHandIns(wikitext) > read.steps.filter((s) => s.kind === 'give').length
+}
+
 export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailContext): QuestDetail {
-  const npcs = [q.giver, ...(q.relatedNpcs ?? [])].filter((n): n is string => n !== undefined && !/^various$/i.test(n))
-  const seeds: StepSeeds = { names: ctx.names, npcs, rewards: (q.rewards ?? []).map((r) => r.name) }
+  const isNpc = (name: string): boolean => ctx.names.isNpc(name)
+  const givers = cellNpcs(q.giver, isNpc)
+  const npcs = [...new Set([...givers, ...(q.relatedNpcs ?? []).flatMap((n) => cellNpcs(n, isNpc))])]
+  const rewards = (q.rewards ?? []).map((r) => r.name)
+  const items = [...(q.requiredItems ?? []), ...rewards]
+  const seeds: StepSeeds = { names: ctx.names, npcs, rewards, items, givers, giver: givers.length === 1 ? givers[0] : undefined }
   const canon = canonFor(q, ctx)
   const read = readSteps(wikitext, seeds)
   const steps = read.steps.map((s) => canonStep(s, canon))
-  const say = parseSayLines(wikitext, npcs, (name) => ctx.names.isNpc(name))
+  const say = parseSayLines(wikitext, npcs, isNpc)
   const split = splitHandIns({
     required: q.requiredItems ?? [],
     steps,
     fromChecklist: read.checklist !== undefined,
+    summed: read.setPage === true ? summedHandIns(steps) : undefined,
     turnIns: canonNeeds(read.turnIns, canon) ?? [],
     ingredientsOf: ctx.ingredientsOf,
     prose: () => canonNeeds(proseHandIns(wikitext, seeds), canon) ?? [],
@@ -121,7 +164,7 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   put(d, 'giverLoc', giverLoc(wikitext, q.giver))
   put(d, 'sayLines', say.sayLines)
   put(d, 'keywords', say.keywords)
-  put(d, 'factionGates', headerFactionGates(wikitext, (name) => ctx.names.isFaction(name)))
+  put(d, 'factionGates', questGates(wikitext, read, steps, (name) => ctx.names.isFaction(name)))
   put(d, 'steps', steps)
   put(d, 'stepsFrom', read.stepsFrom)
   put(d, 'handIns', split.handIns)
@@ -129,5 +172,6 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   put(d, 'checklist', read.checklist)
   put(d, 'prereqQuests', prereq)
   put(d, 'unsolved', isUnsolved(wikitext))
+  if (isPartial(wikitext, read)) d.stepsPartial = true
   return d
 }

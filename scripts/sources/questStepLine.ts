@@ -23,7 +23,8 @@ import type { QuestFactionGate, QuestItemNeed, QuestStepKind } from '../../src/s
 import { countAround, display, linksIn, locIn, normalizeLine, tokenize, withoutMarks } from './questLine'
 import type { LineLink } from './questLine'
 import { factionGateIn } from './questFactionGate'
-import { firstSentence, itemLike, known, M, MARK_G, npcLike, prereqIn, re, scope, zoneIn } from './questStepShared'
+import { mobAtStart, splitLead, splitZone } from './questStepLead'
+import { coinOf, firstSentence, itemLike, itemPage, known, M, MARK_G, npcLike, prereqIn, re, scope, zoneIn } from './questStepShared'
 import type { Fields, Line, LineContext, StepDraft } from './questStepShared'
 
 export type { LineContext, StepDraft }
@@ -36,7 +37,7 @@ type Verb = QuestStepKind | 'bare' | 'receive' | 'make'
 
 const VERBS: [RegExp, Verb][] = [
   [/^(?:talk to,? and kill|find and kill|kill|slay|defeat|hunt)\b/i, 'kill'],
-  [/^(?:turn in in|turn in|turn|hand in|hand over|hand|give|deliver|bring|take|trade)\b/i, 'give'],
+  [/^(?:turn in in|turn in|turn|hand in|hand over|hand|give|deliver|bring|take|trade|offer)\b/i, 'give'],
   [/^(?:say|tell|ask|hail|talk to|talk with|talk|speak with|speak to|speak)\b/i, 'talk'],
   [/^(?:loot|pick up|retrieve|grab)\b/i, 'loot'],
   [/^(?:purchase|buy)\b/i, 'buy'],
@@ -48,30 +49,10 @@ const VERBS: [RegExp, Verb][] = [
 ]
 
 const NUMBER_TWICE_RE = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*\(\d{1,3}\)/gi
-const OPTIONAL_RE = /^\W*optional\b\W*/i
+/** `(optional) Hail ...`, and `OR Kill [[Kazen Fecae]]`: another way to do the line before, not a step of the chain. */
+const OPTIONAL_RE = /^\W*(?:optional|or)\b\W*/i
 const FILLER_RE = /^(?:\d{1,2}[.)]\s+)?(?:(?:then|next|now|finally|first|also|afterwards?|lastly)\b[,:]?\s*)?/i
-const GO_RE = /^(?:return|go back|head back|go|head|travel|run)\s+(?:back\s+)?to\b|^(?:find|locate|seek out)\b/i
-const THEN_ACT_RE = /(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+(?:then\s+)?)(?=(?:give|hand|turn in|kill|say|tell|ask|loot)\b)/i
-
-const PLACE_LEAD_RE = /^(?:in|at)\s+[^,.;]{3,60},\s*(?=(?:give|hand|turn in|kill|say|tell|ask|loot)\b)/i
-
-/** `Return to [[NPC]] and give them ...`: the act is what follows; the lead-in names who. */
-function splitLead(line: Line, body: string): string {
-  const place = PLACE_LEAD_RE.exec(body)
-  if (place) return body.slice(place[0].length)
-  const go = GO_RE.exec(body)
-  if (!go) return body
-  const at = THEN_ACT_RE.exec(body)
-  if (!at) return body
-  // Who the lead-in names: its linked NPC, else a short name the page used before ("Return to Davorre and give him ...").
-  const lead = body.slice(go[0].length, at.index).trim()
-  const npc = linksIn(lead, line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
-  line.leadNpc = npc?.target ?? line.ctx.memory.npcAtStart(lead)?.name
-  line.ledIn = true
-  return body.slice(at.index + at[0].length)
-}
-
-const BARE_RE = re(`^(?:\\d{1,4}\\s*x?\\s+)?(?:(?:a|an|the|some)\\s+)?(?:[A-Z][a-z]+\\s+)?${M}`, '')
+const BARE_RE = re(`^(?:\\d{1,4}\\s*x?\\s+)?(?:(?:[Aa]n?|[Tt]he|[Ss]ome)\\s+)?(?:[A-Z][a-z]+\\s+)?${M}`, '')
 const BARE_TAIL_RE = /^\s*(?:$|[(:,.;-]|x\s*\d|from\b|s\b)/i
 
 /** `2x [[Enchanted Platinum Bar]]`, `A [[Star Ruby]] may be purchased ...`: a line that opens with an item. */
@@ -94,7 +75,7 @@ function verbOf(line: Line, body: string): { verb: Verb; rest: string } {
 
 // ---- what a step yields -----------------------------------------------------------------------
 
-const RECEIVE = String.raw`\(?\s*\bto\s+(?:receive|recieve|receieve|get|obtain|loot|yield|make|create|acquire|produce|form)\b|\brewards?\s+you\b(?:\s+with)?|\b(?:will\s+)?results?\s+in\b|\b(?:will\s+)?(?:gets?|earns?|grants?|nets?)\s+you\b|[,.;:–-]["']?\s*(?:and\s+|you\s+|then\s+)?(?:receive|recieve|receieve)s?\b:?|\b(?:and|then|you|you'll|will)\s+(?:receive|recieve|receieve|get back)s?\b|\brec(?:ei|ie)ve:|\bin (?:exchange|return) for\b|\b(?:he|she|they|and)\s+(?:will\s+)?(?:give|hand|return)s?\s+(?:you|it|them)\b(?:\s+back)?|\b(?:and\s+)?you(?:'ll| will)?\s+get\b`
+const RECEIVE = String.raw`\(?\s*\bto\s+(?:receive|recieve|receieve|get|obtain|loot|yield|make|create|acquire|produce|form)\b|\brewards?\s+you\b(?:\s+with)?|\b(?:will\s+)?results?\s+in\b|\b(?:will\s+)?(?:gets?|earns?|grants?|nets?)\s+you\b|[,.;:–-]["']?\s*(?:and\s+|you\s+|then\s+)?(?:receive|recieve|receieve)s?\b:?|\b(?:and|then|you|you'll|will)\s+(?:receive|recieve|receieve|get back)s?\b|\brec(?:ei|ie)ve:|\bin (?:exchange|return) for\b|\b(?:for|as)\s+(?:your|a|the)\s+(?:final\s+)?reward\b|\b(?:he|she|they|and)\s+(?:will\s+)?(?:give|hand|return)s?\s+(?:you|it|them)\b(?:\s+back)?|\b(?:and\s+)?you(?:'ll| will)?\s+get\b`
 const FOR_LINK = String.raw`\bfor\s+(?:a\s+|an\s+|the\s+|your\s+)?(?:\w+\s+of\s+)?(?=\uE000)`
 const RECEIVE_RE = re(RECEIVE)
 const GIVE_RECEIVE_RE = re(String.raw`${RECEIVE}|\band\s+get\b|${FOR_LINK}`)
@@ -119,22 +100,39 @@ function itemsIn(line: Line, text: string | undefined): string[] {
   return [...new Set(out)]
 }
 
+/** A yield written with no link: the page's own item, spelled out (`for the Symbol of the Apprentice`). */
+function plainYield(line: Line, tail: string): string | undefined {
+  const stop = tail.search(YIELD_STOP_RE)
+  const dash = tail.indexOf(' -- ')
+  const seg = (stop < 0 ? tail : tail.slice(0, stop)).slice(0, dash < 0 ? undefined : dash)
+  return seg.includes(M[0]) ? undefined : (line.ctx.memory.namedItem(seg) ?? itemPage(line.ctx.names, seg))
+}
+
+function yieldsOf(line: Line, tail: string | undefined): string[] {
+  const linked = itemsIn(line, tail)
+  const plain = linked.length === 0 && tail !== undefined ? plainYield(line, tail) : undefined
+  return plain === undefined ? linked : [plain]
+}
+
+const PLAIN_FOR_RE = /\bfor\s+(?:a|an|the|your)\s+(?=[A-Z])/
+
+/** `Give the Head to Kazen Fecae for the Symbol of the Apprentice`: cut at "for" only when a page item follows it. */
+function plainFor(line: Line, rest: string): { head: string; tail: string } | undefined {
+  const m = PLAIN_FOR_RE.exec(rest)
+  if (!m) return undefined
+  const tail = rest.slice(m.index + m[0].length)
+  return plainYield(line, tail) === undefined ? undefined : { head: rest.slice(0, m.index), tail }
+}
+
 // ---- what a step takes ------------------------------------------------------------------------
 
-const COIN_RE = /^(?:a\s+)?(\d[\d,]*)\s*(pp|gp|sp|cp|plat|platinum|gold|silver|copper)\b/i
-const COIN_UNIT: Record<string, string> = { pp: 'platinum', plat: 'platinum', gp: 'gold', sp: 'silver', cp: 'copper' }
-const PIECE_SPLIT_RE = /\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+plus\s+)\s*/i
+const PIECE_SPLIT_RE = /\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+\+\s+|\s+plus\s+)\s*/i
 
 interface Things {
   items: QuestItemNeed[]
   coin?: string
-}
-
-function coinOf(plain: string): string | undefined {
-  const m = COIN_RE.exec(plain)
-  if (!m) return undefined
-  const unit = m[2].toLowerCase()
-  return `${m[1].replace(/,/g, '')} ${COIN_UNIT[unit] ?? unit}`
+  /** a piece named nothing known */
+  unread?: boolean
 }
 
 /** The linked items of one piece, with the count written beside each. */
@@ -149,6 +147,16 @@ function linkedItems(line: Line, piece: string): QuestItemNeed[] {
   return out
 }
 
+/** A piece that names a thing (`a ruby`, `the two notes`), not a trailing clause (`looted from the bats`). */
+const NAMED_THING_RE = /^(?:the|a|an|your|his|her|both|all|this|\d+x?|two|three|four|five|six)\s+(?:[\w`'-]+\s*){1,4}$/i
+
+/** A piece with no link: a short form of what the checklist named, else an item page's title written out. */
+function resolved(line: Line, plain: string): QuestItemNeed[] {
+  const known = line.ctx.memory.resolveItems(plain, line.ctx.part)
+  const page = known.length === 0 ? itemPage(line.ctx.names, plain) : undefined
+  return page === undefined ? known : [{ item: page }]
+}
+
 /** One piece of a hand-in list: coin, linked items, or a short form the checklist named before. */
 function readThing(line: Line, piece: string, into: Things): void {
   const plain = withoutMarks(piece)
@@ -158,13 +166,16 @@ function readThing(line: Line, piece: string, into: Things): void {
     return
   }
   const linked = linkedItems(line, piece)
-  const found = linked.length > 0 ? linked : line.ctx.memory.resolveItems(plain, line.ctx.part)
+  const found = linked.length > 0 ? linked : resolved(line, plain)
+  if (found.length === 0 && NAMED_THING_RE.test(plain.trim())) into.unread = true
   for (const need of found) if (!into.items.some((i) => i.item === need.item)) into.items.push(need)
 }
 
 function thingsOf(line: Line, text: string): Things {
   const into: Things = { items: [] }
-  for (const piece of text.split(PIECE_SPLIT_RE)) if (piece.trim()) readThing(line, piece.trim(), into)
+  // `10,000 gold` is one number, not two pieces.
+  const whole = text.replace(/(\d),(?=\d{3}\b)/g, '$1')
+  for (const piece of whole.split(PIECE_SPLIT_RE)) if (piece.trim()) readThing(line, piece.trim(), into)
   return into
 }
 
@@ -193,7 +204,8 @@ function plainNpc(line: Line, words: string): string | undefined {
     const npc = line.ctx.memory.resolveNpc(parts.slice(0, n).join(' '))
     if (npc) return npc
   }
-  return undefined
+  // A name the checklist has not used, written in full: a mob page of exactly that name, and no place.
+  return mobAtStart(line, words)
 }
 
 /** The first `to <NPC>` of a stretch: the NPC and where the phrase starts. */
@@ -273,12 +285,13 @@ function clip(text: string): string {
 }
 
 function readGive(line: Line, rest: string): Fields {
-  const cut = splitAtReceive(rest, GIVE_RECEIVE_RE)
+  const marked = splitAtReceive(rest, GIVE_RECEIVE_RE)
+  const cut = marked.tail === undefined ? (plainFor(line, rest) ?? marked) : marked
   const who = findReceiver(line, cut.head)
   const things = readThings(line, clip(who.things))
-  const receives = itemsIn(line, cut.tail)
+  const receives = yieldsOf(line, cut.tail)
   if (who.npc === undefined && things.items.length === 0 && things.coin === undefined) return { kind: 'other', receives }
-  return { kind: 'give', npc: who.npc, gives: things.items, coin: things.coin, receives }
+  return { kind: 'give', npc: who.npc, gives: things.items, coin: things.coin, receives, unread: things.unread }
 }
 
 const KILLED_RE = re(String.raw`^(?:(?:the|a|an)\s+)*(?:\[\d+\]\s*)?${M}`)
@@ -372,12 +385,32 @@ function readGet(line: Line, rest: string, kind: 'get' | 'buy'): Fields {
 
 const LEAD_COUNT_RE = /^(\d{1,4})\s*x?\s+/i
 
+/** The note of an item line that says the item is had by handing something over: `(Give 1 [[Bar]] to [[Ostorm]].)`. */
+const HOW_GIVE_RE = /[(:–-]\s*(?:(?:obtained|received|acquired|gotten)\s+(?:by|from)\s+)?(?:give|giving|hand|handing|trade|trading|turn in|turning in)\s+(?!in\b)/i
+const EACH_RE = /\b(?:for|per)\s+each\b/i
+
+/**
+ * `[[Icon of the Reverent]] (Give [[Lianna's Flute]] to [[Lianna]] in the [[Rathe Mountains]] ...)`:
+ * the hand-in that yields the line's item. Only with an NPC and a named thing; `for each bar needed`
+ * multiplies what is handed over by the number of the item wanted.
+ */
+function howGiven(line: Line, rest: string, needs: QuestItemNeed[]): Fields | undefined {
+  const how = HOW_GIVE_RE.exec(rest)
+  if (!how || needs.length !== 1) return undefined
+  const note = rest.slice(how.index + how[0].length)
+  const g = readGive(line, note)
+  if (g.kind !== 'give' || g.npc === undefined || !g.gives?.length || g.gives.some((x) => x.item === needs[0].item)) return undefined
+  const times = EACH_RE.test(note) ? (needs[0].count ?? 1) : 1
+  const gives = g.gives.map((x) => (times > 1 ? { item: x.item, count: (x.count ?? 1) * times } : x))
+  return { kind: 'give', npc: g.npc, gives, coin: g.coin, receives: [needs[0].item], wanted: needs }
+}
+
 /** A line that opens with an item: the item is what the step needs. */
 function readBare(line: Line, rest: string): Fields {
   const lead = LEAD_COUNT_RE.exec(rest)
   const needs = needsIn(line, rest)
   if (lead && needs.length > 0 && needs[0].count === undefined && Number(lead[1]) > 1) needs[0].count = Number(lead[1])
-  return { kind: 'get', npc: fromNpc(line, rest), needs }
+  return howGiven(line, rest, needs) ?? { kind: 'get', npc: fromNpc(line, rest), needs }
 }
 
 /** `in the [[Shiny Tin Bowl]]`; not `in the [[Droga Jail]] Pottery Wheel`, where the link is part of a longer name. */
@@ -404,7 +437,7 @@ function readMake(line: Line, rest: string): Fields {
 }
 
 function readReceive(line: Line, rest: string): Fields {
-  return { kind: 'other', receiveOnly: true, receives: itemsIn(line, rest) }
+  return { kind: 'other', receiveOnly: true, receives: yieldsOf(line, rest) }
 }
 
 /** The longest line no rule reads whose "to receive" is still taken at its word. */
@@ -421,7 +454,9 @@ function readOther(line: Line, rest: string): Fields {
 function readTravel(line: Line, rest: string): Fields {
   const here = rest.search(/,|\bthen\b|\bbuy\b|\bkill\b|\bgive\b/i)
   const npc = linksIn(here < 0 ? rest : rest.slice(0, here), line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
-  return { kind: 'travel', npc: npc?.target, receives: itemsIn(line, splitAtReceive(rest, RECEIVE_RE).tail) }
+  // `Return to Shazda Asad`: a short name the page used before.
+  const plain = npc ? undefined : line.ctx.memory.npcAtStart(rest.replace(/^(?:the|a|an)\s+/i, ''))?.name
+  return { kind: 'travel', npc: npc?.target ?? plain, receives: itemsIn(line, splitAtReceive(rest, RECEIVE_RE).tail) }
 }
 
 function readByVerb(line: Line, verb: Verb, rest: string): Fields {
@@ -457,12 +492,14 @@ function readByVerb(line: Line, verb: Verb, rest: string): Fields {
 /** What the line named, kept for the lines after it. */
 function remember(line: Line, f: Fields): void {
   const { names, memory, part } = line.ctx
-  const counts = new Map((f.needs ?? []).map((n) => [n.item, n.count]))
+  const counts = new Map([...(f.needs ?? []), ...(f.wanted ?? [])].map((n) => [n.item, n.count]))
   for (const link of line.tok.links) {
     if (link.target === f.npc || (names.isNpc(link.target) && !names.isItem(link.target))) memory.noteNpc(link.target)
     else if (itemLike(names, link)) memory.noteItem(link.target, part, counts.get(link.target))
   }
   if (f.npc !== undefined) memory.noteNpc(f.npc)
+  // What a line yields in plain words is known from here on too ("the Symbol", one line later).
+  for (const r of f.receives ?? []) memory.noteItem(r, part, counts.get(r))
   for (const g of f.gives ?? []) memory.markGiven(g.item)
 }
 
@@ -474,10 +511,33 @@ function headingLike(f: Fields): boolean {
   return f.kind === 'get' && f.npc === undefined && (f.receives ?? []).length === 0
 }
 
-function settle(f: Fields, gate: QuestFactionGate | undefined): QuestStepKind {
-  const empty = (f.needs ?? []).length === 0 && f.npc === undefined && (f.receives ?? []).length === 0
-  if (gate !== undefined && empty && (f.kind === 'get' || f.kind === 'other' || f.kind === 'travel')) return 'faction'
-  if ((f.kind === 'get' || f.kind === 'buy') && empty) return 'other'
+/** The standing is said in passing, inside brackets (`Collect 6 reports ... (turn in is KINDLY or better)`): the line is not about it. */
+function inBrackets(text: string, gate: QuestFactionGate): boolean {
+  const before = text.slice(0, Math.max(0, text.indexOf(gate.text)))
+  return (before.match(/\(/g) ?? []).length > (before.match(/\)/g) ?? []).length
+}
+
+interface Settled {
+  gate: QuestFactionGate | undefined
+  verb: Verb
+  text: string
+}
+
+const isEmpty = (f: Fields): boolean => (f.needs ?? []).length === 0 && f.npc === undefined && (f.receives ?? []).length === 0
+const ABOUT_STANDING = new Set<QuestStepKind>(['get', 'other', 'travel'])
+
+/** A line that reads as nothing but a standing to have is a `faction` step. */
+function isFactionStep(f: Fields, s: Settled): boolean {
+  return s.gate !== undefined && !inBrackets(s.text, s.gate) && isEmpty(f) && ABOUT_STANDING.has(f.kind)
+}
+
+function settle(f: Fields, s: Settled): QuestStepKind {
+  // A hand-in is a hand-in whatever standing its line asks for; the standing is the step's gate.
+  if (s.verb === 'give' && s.gate !== undefined) return 'give'
+  // Nobody to kill named: what the line says is what to loot, if anything.
+  if (f.kind === 'kill' && f.npc === undefined) return (f.receives ?? []).length > 0 ? 'loot' : 'other'
+  if (isFactionStep(f, s)) return 'faction'
+  if ((f.kind === 'get' || f.kind === 'buy') && isEmpty(f)) return 'other'
   return f.kind
 }
 
@@ -491,6 +551,37 @@ function tidy(d: StepDraft): StepDraft {
   return out as unknown as StepDraft
 }
 
+interface Read {
+  verb: Verb
+  f: Fields
+}
+
+function readBody(line: Line, body: string): Read {
+  const { verb, rest } = verbOf(line, body)
+  return { verb, f: readByVerb(line, verb, rest) }
+}
+
+const LATER_GIVE_RE = /[.!]\s+((?:give|hand in|hand|turn in)\b[^.]*)/i
+
+/**
+ * `Go to Duriek. Open trade window ... Give the [[Ghoulbane]], the [[Soul Leech]] ...`: a line whose
+ * opening sentence is no act of its own, and which goes on to a hand-in, is that hand-in. Whoever the
+ * opening sent the player to is who takes it.
+ */
+function laterGive(line: Line, whole: string, first: Read): Read | undefined {
+  const { f } = first
+  const idle = (f.kind === 'other' || f.kind === 'travel') && (f.receives ?? []).length === 0
+  const later = idle ? LATER_GIVE_RE.exec(whole) : null
+  if (!later) return undefined
+  // "him" is whoever the sentences before named: the NPC the opening read, else the last one they link.
+  const names = line.ctx.names
+  const linked = linksIn(whole.slice(0, later.index), line.tok.links).filter((l) => names.isNpc(l.target) && !names.isItem(l.target) && !names.isZone(l.target))
+  line.leadNpc ??= f.npc ?? linked.at(-1)?.target
+  line.ledIn = true
+  const give = readBody(line, later[1])
+  return give.f.kind === 'give' ? give : undefined
+}
+
 /** Read one checklist line. `ctx.memory` learns what the line named. */
 export function readStepLine(raw: string, ctx: LineContext): StepDraft {
   const asShown = tokenize(normalizeLine(raw))
@@ -498,19 +589,19 @@ export function readStepLine(raw: string, ctx: LineContext): StepDraft {
   const tok = { t: asShown.t.replace(NUMBER_TWICE_RE, '$1'), links: asShown.links }
   const line: Line = { tok, ctx }
   const optional = OPTIONAL_RE.test(tok.t)
-  const body = splitLead(line, scope(tok.t.replace(OPTIONAL_RE, '').replace(FILLER_RE, '')))
-  const { verb, rest } = verbOf(line, body)
-  const f = readByVerb(line, verb, rest)
+  const whole = splitZone(line, tok.t.replace(OPTIONAL_RE, '').replace(FILLER_RE, ''))
+  const first = readBody(line, splitLead(line, scope(whole)))
+  const { verb, f } = laterGive(line, whole, first) ?? first
   const text = display(asShown.t, asShown.links)
   const gate = factionGateIn(tok, ctx.names)
-  const kind = settle(f, gate)
+  const kind = settle(f, { gate, verb, text })
   const prereq = prereqIn(line)
   remember(line, f)
   return tidy({
     ...f,
     kind,
     text,
-    zone: zoneIn(line, f),
+    zone: line.zoneLead ?? zoneIn(line, f),
     loc: locIn(firstSentence(text)),
     gate,
     prereq,

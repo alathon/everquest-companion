@@ -106,9 +106,21 @@ function infoOf(m: MobEntry): QuestNpcInfo {
   if (m.level) info.level = m.level
   const l = m.loc?.[0]
   if (l) info.loc = l.z === undefined ? { y: l.ns, x: l.ew } : { y: l.ns, x: l.ew, z: l.z }
-  if (m.class) info.class = m.class
+  const cls = knownClass(m.class)
+  if (cls !== undefined) info.class = cls
   if (m.factions?.length) info.factions = m.factions
   return info
+}
+
+const CLASS_WORDS = new Set(
+  'warrior cleric paladin ranger shadow knight shadowknight druid monk bard rogue shaman necromancer wizard magician enchanter gm guildmaster merchant shopkeeper banker guard quest npc or'.split(' ')
+)
+
+/** A mob page's class when it is one: class names and roles only. A cell that carries a link or a note is dropped. */
+export function knownClass(cls: string | undefined): string | undefined {
+  const text = cls?.trim() ?? ''
+  const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean)
+  return words.length > 0 && /^[A-Za-z ,()]+$/.test(text) && words.every((w) => CLASS_WORDS.has(w)) ? text : undefined
 }
 
 /** What several pages of one name all state: their zones together; level and class when the same on each. */

@@ -29,6 +29,10 @@ export interface StepDraft {
   receiveOnly?: boolean
   /** the line opened with a lead-in that says where or to whom ("Return to Davorre and ...") */
   ledIn?: boolean
+  /** a thing the line hands over named nothing this reader knows: `gives` is not the whole hand-in */
+  unread?: boolean
+  /** the item the line is for, when the line is how to get it (`[[Icon]] (Give [[Flute]] to [[Lianna]])`) */
+  wanted?: QuestItemNeed[]
   /** reads as a heading when sub-lines follow it (plain words, a bare item, "Obtain X") */
   headingLike: boolean
 }
@@ -44,6 +48,8 @@ export interface Line {
   ctx: LineContext
   /** the NPC a lead-in names ("Return to [[Dorian G`Wyn]] and give them ...") */
   leadNpc?: string
+  /** the zone the line opens with (`Skyshrine: Hail Oglard, ...`) */
+  zoneLead?: string
   /** the line had a lead-in, read or not: its "him" is whoever that names, nobody else */
   ledIn?: boolean
 }
@@ -63,6 +69,31 @@ export function known(names: QuestNames, t: string): boolean {
 export const itemLike = (names: QuestNames, l: LineLink): boolean => names.isItem(l.target) || !known(names, l.target)
 /** A mob page, or a name no list knows. */
 export const npcLike = (names: QuestNames, l: LineLink): boolean => names.isNpc(l.target) || !known(names, l.target)
+
+const ARTICLE_RE = /^\s*(?:(?:the|a|an|your|his|her|this|that)\s+)+/i
+
+/**
+ * An item page's title written out with no link (`for the Symbol of the Apprentice`): two words at
+ * least, and a page that is an item and nothing else. One word (`Head`, `Note`) is too easily just a word.
+ */
+export function itemPage(names: QuestNames, text: string): string | undefined {
+  const name = text.replace(ARTICLE_RE, '').replace(/[\s.,;:!]+$/, '').trim()
+  if (name.split(/\s+/).length < 2 || !names.isItem(name)) return undefined
+  return names.isNpc(name) || names.isZone(name) || names.isQuest(name) ? undefined : name
+}
+
+// ---- coin --------------------------------------------------------------------------------------
+
+const COIN_RE = /^(?:a\s+)?(\d[\d,]*)\s*(pp|gp|sp|cp|plat|platinum|gold|silver|copper)\b/i
+const COIN_UNIT: Record<string, string> = { pp: 'platinum', plat: 'platinum', gp: 'gold', sp: 'silver', cp: 'copper' }
+
+/** `500pp`, `10 gold`: a coin amount as words, or undefined. */
+export function coinOf(plain: string): string | undefined {
+  const m = COIN_RE.exec(plain)
+  if (!m) return undefined
+  const unit = m[2].toLowerCase()
+  return `${m[1].replace(/,/g, '')} ${COIN_UNIT[unit] ?? unit}`
+}
 
 // ---- how much of a line is one step ------------------------------------------------------------
 
@@ -129,7 +160,7 @@ export function zoneIn(line: Line, taken: Fields): string | undefined {
   const first = firstSentence(line.tok.t)
   const outside = first.replace(/\([^)]*\)?/g, ' ')
   if (taken.kind === 'travel') return zoneOf(line, taken, firstClause(outside))
-  return zoneOf(line, taken, outside) ?? (taken.kind === 'get' ? zoneOf(line, taken, first) : undefined)
+  return zoneOf(line, taken, outside) ?? (taken.kind === 'get' || taken.wanted !== undefined ? zoneOf(line, taken, first) : undefined)
 }
 
 /** A line's first clause: up to its first comma, "and", "then" or second act. */
