@@ -209,3 +209,13 @@ test('faction gates have the Done switch; a gate naming no faction says to tick 
   assert.equal(g.byKey.get('g:@Nameless:Amiable')?.state, 'done')
   assert.equal(g.byKey.get('r:Nameless')?.state, 'ready')
 })
+
+test('the list indents only where a node has several kids, never past six levels', () => {
+  const chain = Array.from({ length: 12 }, (_, i) => ({ key: 'n' + String(i), kids: i < 11 ? ['n' + String(i + 1)] : [] }))
+  const g = { byKey: new Map(chain.map((n) => [n.key, n])), roots: ['n0'] } as unknown as Parameters<typeof questTree>[0]
+  assert.ok(flat(questTree(g)).every((r) => r.level === 0), 'an only child stays level with its parent')
+  const fan = Array.from({ length: 12 }, (_, i) => ({ key: 'f' + String(i), kids: i < 11 ? ['f' + String(i + 1), 'leaf' + String(i)] : [] }))
+  const leaves = Array.from({ length: 12 }, (_, i) => ({ key: 'leaf' + String(i), kids: [] }))
+  const g2 = { byKey: new Map([...fan, ...leaves].map((n) => [n.key, n])), roots: ['f0'] } as unknown as Parameters<typeof questTree>[0]
+  assert.equal(Math.max(...flat(questTree(g2)).map((r) => r.level)), 6)
+})

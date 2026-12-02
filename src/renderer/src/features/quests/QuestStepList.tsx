@@ -38,7 +38,7 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: QuestStepListProps }): 
   const sub = [n.lines[0], n.lines[2]].filter((s) => s !== '').join(' · ')
   return (
     <Box component="li" sx={{ my: 0.5 }}>
-      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={ROW}>
+      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, pl: `${String(item.level * 14)}px` }}>
         {item.repeat ? (
           <>
             <Box component="span" aria-hidden sx={{ width: 16, flex: 'none', textAlign: 'center', color: 'text.secondary' }}>↑</Box>
@@ -54,14 +54,15 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: QuestStepListProps }): 
           </>
         )}
       </Box>
-      {item.kids.length > 0 && <TreeList items={item.kids} p={p} top={false} />}
+      {item.kids.length > 0 && <TreeList items={item.kids} p={p} />}
     </Box>
   )
 }
 
-function TreeList({ items, p, top }: { items: readonly QuestTreeItem[]; p: QuestStepListProps; top: boolean }): JSX.Element {
+/** Rows indent by their own level (an only child stays level with its parent, at most six steps in). */
+function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: QuestStepListProps }): JSX.Element {
   return (
-    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, ...(top ? {} : { pl: '14px', borderLeft: 1, borderColor: 'divider' }) }}>
+    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
       {items.map((it, i) => (
         <TreeItem key={`${it.key}:${String(i)}`} item={it} p={p} />
       ))}
@@ -103,7 +104,7 @@ export const QuestStepList = memo(function QuestStepList(p: QuestStepListProps):
     <Box data-testid="quest-list" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5, fontSize: 14 }}>
       {p.grouped
         ? questZoneGroups(p.graph).map((g) => <ZoneGroup key={g.zone ?? ''} group={g} p={p} />)
-        : <TreeList items={questTree(p.graph)} p={p} top />}
+        : <TreeList items={questTree(p.graph)} p={p} />}
     </Box>
   )
 })

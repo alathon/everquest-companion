@@ -72,19 +72,25 @@ export function questDone(g: QuestGraph, page: string): boolean {
 export interface QuestTreeItem {
   key: string
   repeat: boolean
+  /** how far the row is indented: an only child stays level with its parent, at most QUEST_TREE_MAX_LEVEL */
+  level: number
   kids: QuestTreeItem[]
 }
+
+/** The deepest indent the list uses (a phone shows the list only, so depth must not run off it). */
+export const QUEST_TREE_MAX_LEVEL = 6
 
 /** The graph as an indented tree from its roots, each node expanded once. */
 export function questTree(g: QuestGraph): QuestTreeItem[] {
   const shown = new Set<string>()
-  const visit = (key: string): QuestTreeItem => {
-    if (shown.has(key)) return { key, repeat: true, kids: [] }
+  const visit = (key: string, level: number): QuestTreeItem => {
+    if (shown.has(key)) return { key, repeat: true, level, kids: [] }
     shown.add(key)
     const kids = g.byKey.get(key)?.kids ?? []
-    return { key, repeat: false, kids: kids.map(visit) }
+    const next = kids.length > 1 ? Math.min(QUEST_TREE_MAX_LEVEL, level + 1) : level
+    return { key, repeat: false, level, kids: kids.map((k) => visit(k, next)) }
   }
-  return g.roots.map(visit)
+  return g.roots.map((k) => visit(k, 0))
 }
 
 /** Quest pages that need this quest's reward (the item's own list, else the catalog's required items), at most `max`. */
