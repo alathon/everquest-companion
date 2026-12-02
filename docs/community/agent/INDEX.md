@@ -11,7 +11,7 @@ measured fact, an owner ruling), add it to the right file below on a work branch
 | [../RULES.md](../RULES.md) | Always, first. The binding rules. |
 | [WORKFLOW.md](WORKFLOW.md) | Before any branch, merge, gate, build or push. Environment, traps, owner rulings. |
 | [BRANCH_NOTES.md](BRANCH_NOTES.md) | Before changing a feature. Design laws, traps, open items per feature area. |
-| [../requirements/](../requirements/) | Before changing a feature. What was asked (rule 19). One file per feature area; most are named after the retired branch that built the feature. A new request goes in its area's file; a new area gets a new file. |
+| [../requirements/](../requirements/) | Before changing a feature. What was asked (rule 19); [../requirements/README.md](../requirements/README.md) maps every file to its tab and feature folder. One file per feature area; most are named after the retired branch that built the feature. A new request goes in its area's file; a new area gets a new file. |
 | [MEASURED.md](MEASURED.md) | Before reasoning about game mechanics or mining a log. |
 | [DATA_REFRESH.md](DATA_REFRESH.md) | Before any wiki scrape or data top-up, and before pulling the two tradeskill guides. |
 | [../wiki-usage/README.md](../wiki-usage/README.md) | Before any wiki read, by hand or by script: every request goes in the ledger. |

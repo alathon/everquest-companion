@@ -2,7 +2,7 @@
 
 Which expansions count as the current era, and when the era moves. Newest at the bottom. Nothing
 listed here is removed or narrowed without the owner's word (RULES.md, rule 19). The era rules
-themselves are in `plans/2026-10-18-scrape-rebaseline.md`; the Kunark work in
+themselves are in `plans/BASICALLY_DONE/2026-10-18-scrape-rebaseline.md`; the Kunark work in
 `plans/2026-11-28-kunark-readiness.md` (items 7 and 10, Q1).
 
 | Date | Asked by | The ask | Status |
