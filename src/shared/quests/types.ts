@@ -1,0 +1,237 @@
+// shared/quests/types.ts — the Quests tab's data contract (plan: docs/community/plans/2026-12-01-quests.md).
+//
+// Three renderer data files hold what the tab shows beyond `QuestEntry` (quests.json is an engine
+// input and keeps its shape): questDetails.json, questItems.json, questNpcs.json under
+// `src/renderer/src/data/eqlegends/`. All three are built offline from the committed wiki caches
+// (`scripts/build-quest-pack.mts`, zero wiki requests) and are read only by the Quests tab.
+//
+// Types only: no value import, so the node runner, main and the renderer can all load it.
+
+/** A position as the wiki writes it, in the game's `/loc` order (y, x). */
+export interface QuestLoc {
+  y: number
+  x: number
+  z?: number
+}
+
+/** Where a set of steps came from; the screen says so (plan D6). */
+export type QuestStepsFrom =
+  /** the page's own `{{CheckboxList}}` / Checklist section */
+  | 'checklist'
+  /** rule-read from the walkthrough (numbered lists, `;Heading` parts, hand-in sentences) */
+  | 'walkthrough'
+  /** an AI reading of the page at `pageRev` (plan Q4); never shown against a newer revision */
+  | 'ai'
+
+export type QuestStepKind =
+  | 'talk' // say something to an NPC
+  | 'give' // hand items (or coin) to an NPC
+  | 'kill' // kill a named mob (usually to loot `receives`)
+  | 'loot' // loot or pick up from a place, no named mob
+  | 'get' // obtain an item any way (the page says only "obtain X")
+  | 'buy'
+  | 'craft' // a combine
+  | 'faction' // reach a standing
+  | 'travel'
+  | 'other'
+
+export interface QuestItemNeed {
+  item: string
+  /** absent means 1 */
+  count?: number
+}
+
+/** A standing a step or the whole quest requires, in the game's words. */
+export interface QuestFactionGate {
+  /** absent when the page names no faction ("requires Amiable") */
+  faction?: string
+  /** Ally, Warmly, Kindly, Amiable, Indifferent, Apprehensive, Dubious, Threatening, Scowls */
+  standing: string
+  /** the page's own words for the requirement */
+  text: string
+}
+
+/** One thing to do. Flat on purpose: the graph links a step that `receives` X to the step that `gives` X. */
+export interface QuestStep {
+  /** stable across page edits that only reorder: a short hash of `part` + normalized `text` */
+  id: string
+  /** the checklist's top level or the walkthrough's `;Heading` ("The Hilt") */
+  part?: string
+  /** position on the page, 0-based */
+  order: number
+  /** steps sharing a number can be done in any order; absent when the page does not say */
+  group?: number
+  optional?: boolean
+  kind: QuestStepKind
+  /** the page's line, markup stripped */
+  text: string
+  /** the NPC handed to, spoken to or killed (the wiki page title form) */
+  npc?: string
+  zone?: string
+  loc?: QuestLoc
+  /** items handed over at this step */
+  gives?: QuestItemNeed[]
+  /** items this step yields ("to receive", "to loot") */
+  receives?: string[]
+  /** items the step tells the player to obtain, with no hand-in ("Obtain Cloth Shirt") */
+  needs?: QuestItemNeed[]
+  gate?: QuestFactionGate
+  /** what to say at this step, without quotes */
+  say?: string
+  /** a coin cost stated in the step, as words ("50 platinum") */
+  coin?: string
+  /** a container the combine happens in, for `craft` */
+  container?: string
+}
+
+/** One exchange of the start conversation. */
+export interface QuestSayLine {
+  /** the NPC spoken to, when the page names one before the line */
+  npc?: string
+  /** the player's words, without quotes */
+  say: string
+  /** the NPC's reply, markup stripped, cut to one or two sentences */
+  reply?: string
+}
+
+/** Everything the tab shows for one quest page beyond its `QuestEntry`. Every field optional. */
+export interface QuestDetail {
+  /** wiki page revision the detail was read from */
+  pageRev?: number
+  /** era tag Epics / EpicQuests, or a `<Class> Epic Quest` page */
+  epic?: boolean
+  /** the giver's position when the infobox or the page states one */
+  giverLoc?: QuestLoc
+  sayLines?: QuestSayLine[]
+  /** the NPC's bracketed `[keywords]`, shown apart as "the NPC reacts to" */
+  keywords?: string[]
+  /** quest-wide gates (the infobox's Required / Minimum Faction rows) */
+  factionGates?: QuestFactionGate[]
+  steps?: QuestStep[]
+  stepsFrom?: QuestStepsFrom
+  /** required items that are really handed over (a subset of `QuestEntry.requiredItems`) */
+  handIns?: QuestItemNeed[]
+  /** items the page only mentions (ingredients, tips): shown under "Also mentioned" */
+  mentioned?: string[]
+  /** the wiki's own checklist lines as [depth, text], depth 1 = a part */
+  checklist?: [number, string][]
+  /** quests this one needs first, by wiki page title */
+  prereqQuests?: string[]
+  /** the page carries `{{Unsolved}}` */
+  unsolved?: boolean
+}
+
+/** questDetails.json: keyed by `QuestEntry.page`. A quest with nothing extra has no key. */
+export type QuestDetailIndex = Record<string, QuestDetail>
+
+export type QuestItemSourceKind = 'dropped' | 'purchased' | 'crafted' | 'questReward' | 'foraged' | 'groundSpawn'
+
+/** The fixed order sources are listed and tagged in. */
+export const QUEST_ITEM_SOURCE_ORDER: readonly QuestItemSourceKind[] = [
+  'dropped',
+  'purchased',
+  'crafted',
+  'questReward',
+  'foraged',
+  'groundSpawn'
+]
+
+/** One place an item comes from, exactly as our data states it. */
+export interface QuestItemSourceRow {
+  kind: QuestItemSourceKind
+  /** the mob, the vendor, the tradeskill, or the quest page */
+  from?: string
+  zone?: string
+  /** a mob's level text as stated ("36-40") */
+  level?: string
+  loc?: QuestLoc
+  /** price, drop note, trivial: short, as stated */
+  detail?: string
+  /** the row is out of the current data era (`MobEntry.outOfEra`) */
+  outOfEra?: true
+}
+
+export interface QuestItemRecipe {
+  tradeskill?: string
+  container?: string
+  trivial?: number
+  ingredients: QuestItemNeed[]
+}
+
+/** What the tab knows about one item a quest names. */
+export interface QuestItemInfo {
+  /** at most a handful per kind, in `QUEST_ITEM_SOURCE_ORDER`; `counts` holds the real totals */
+  sources: QuestItemSourceRow[]
+  counts?: Partial<Record<QuestItemSourceKind, number>>
+  recipe?: QuestItemRecipe
+  /** quest pages that need this item */
+  usedBy?: string[]
+  /** the name is not an item page in our data (a Wiki Gaps row) */
+  noPage?: true
+  /** NO DROP / LORE and the like, as the item page states them */
+  flags?: string[]
+}
+
+/** questItems.json: keyed by the item name as quest pages write it. */
+export type QuestItemIndex = Record<string, QuestItemInfo>
+
+/** What the tab knows about one NPC a quest names (giver, related NPC, step NPC). */
+export interface QuestNpcInfo {
+  /** home zones from the mob page, first is the main one */
+  zones?: string[]
+  /** level text as stated */
+  level?: string
+  loc?: QuestLoc
+  class?: string
+  factions?: string[]
+  /** the name has no mob page in our data */
+  noPage?: true
+}
+
+/** questNpcs.json: keyed by the NPC name as quest pages write it. */
+export type QuestNpcIndex = Record<string, QuestNpcInfo>
+
+// ---------------------------------------------------------------------------------------------
+// Progress: what the player has done. Stored per character + server; evidence is read from the log.
+// ---------------------------------------------------------------------------------------------
+
+/** What the app stores per character + server for the Quests tab. */
+export interface QuestProgressState {
+  /** graph node key -> true (done by hand) or false (a detected mark taken back) */
+  ticks: Record<string, boolean>
+  /** quest pages in the plan, in the order added */
+  plan: string[]
+  /** quest pages pinned to the top of the list */
+  pins: string[]
+}
+
+export const EMPTY_QUEST_PROGRESS: QuestProgressState = { ticks: {}, plan: [], pins: [] }
+
+/** One hand-in the log proved: `You complete the trade with <NPC>.` and what the trade took. */
+export interface QuestHandInEvidence {
+  ts: number
+  npc: string
+  item: string
+  count: number
+}
+
+/** The newest loot of an item, for the "From your log" line. */
+export interface QuestLootEvidence {
+  ts: number
+  source?: string
+  zone?: string
+}
+
+/** What the log and the dumps say, already folded; keys are `itemCountKey` item names and lower-cased NPC names. */
+export interface QuestEvidence {
+  /** held now: loot history minus sold / destroyed / handed in, or the inventory dump when newer */
+  held: Record<string, number>
+  /** where each held count came from, for the evidence line */
+  heldFrom?: Record<string, 'loot' | 'inventory'>
+  handIns: QuestHandInEvidence[]
+  looted: Record<string, QuestLootEvidence>
+  /** faction name -> standing word, from the faction dump and consider lines */
+  standings: Record<string, string>
+}
+
+export const EMPTY_QUEST_EVIDENCE: QuestEvidence = { held: {}, handIns: [], looted: {}, standings: {} }
