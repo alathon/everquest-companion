@@ -5,6 +5,16 @@ first: `docs/community/RULES.md`, then `agent/INDEX.md`. Requirements rows (2026
 `requirements/wiki-scraper-fixes.md`, `scrape-delta-tool.md`, `catch_all.md`, `slayer-tab.md`,
 `faction-tab.md`, `map-improvements.md`, `map-waypoints.md`, `gear-progression-plan.md`.
 
+Status (2026-12-02): the re-baseline was done 2026-10-18 and everything below that was open then is
+long merged and pushed; "release test.27" is long past (builds are now 0.1.N, latest 0.1.62). The
+delta tool covers every data file (`scripts/community/wiki-delta.sh`, the `wiki-delta` skill,
+`agent/DATA_REFRESH.md`), and deltas have run since (latest `delta-2026-12-01`). Left: the next
+delta before the wiki's ~90-day change feed runs out (about 2027-03-01, counted from the latest
+delta; the 2027-01-16 date below was the limit from the 2026-10-18 baseline), then one per release
+(RELEASING.md); the owner's two wiki edits (restore Sulgar; the Clockwork Merchant `|name`); the
+Archetype and Special AAs in New at this level, which wait on the wiki stating their classes. The
+rest of this file is the 2026-10-17/18 record.
+
 ## Owner rulings (binding for this work)
 
 - **Era rule.** (1) A thing whose wiki page is in the current era, or states no era, is in.

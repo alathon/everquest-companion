@@ -1,5 +1,5 @@
 // THE IDS EVERY INSTALL IS MATCHED ON. The name players see is EQ Legends Companion CE; these stayed
-// "test" on purpose when it changed (docs/community/plans/2026-11-19-own-project.md, Part 2). A tidy
+// "test" on purpose when it changed (docs/community/plans/BASICALLY_DONE/2026-11-19-own-project.md, Part 2). A tidy
 // that "finishes the rename" here strands players:
 //   - appId makes the GUID the installer finds the existing install by;
 //   - executableName keeps the exe, the uninstaller and the player's shortcuts where they are;
