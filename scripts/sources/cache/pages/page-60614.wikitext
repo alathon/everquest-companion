@@ -63,7 +63,7 @@ Personalized
 |}
 
 
-===Random Bits of Details==
+==Random Bits of Details==
 When starting a Dungeon Crawl, you simply select it on the right side of the instance selector; you can choose "Normal" or "Dungeon Crawl". Instance starts like normal with a zone-in, and warm-up phase for mobs.
 
 [[File:dungeon_crawl_tracker_0.png|thumb|Dungeon Crawl Tracker]]

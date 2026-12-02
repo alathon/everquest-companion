@@ -2504,3 +2504,9 @@ Gretta_Mottle
 Tarbul_Earthstrider
 Spirit_of_Bih`Li
 Pegasus_Feather_Cloak
+Feathered_Leggings
+Cell_Key
+Irslak_the_Wretched
+Ruined_Sword_Hilt
+Initiate_Sirlis
+Niltoth_the_Unholy

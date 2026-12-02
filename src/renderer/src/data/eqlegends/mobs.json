@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-01T08:21:11.380Z",
+  "scrapedAt": "2026-12-02T08:16:15.676Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -41316,6 +41316,9 @@
       "zones": [
         "The Estate of Unrest"
       ],
+      "drops": [
+        "Fungus Eye"
+      ],
       "loc": [
         {
           "ns": 658.76,
@@ -41325,7 +41328,8 @@
       ],
       "image": "?",
       "commonDrops": [
-        "Amanita Phalloide"
+        "Amanita Phalloide",
+        "Bloodstone"
       ],
       "noImage": true
     },
@@ -64890,7 +64894,11 @@
         "Rusty Sheer Blade",
         "Tarnished Shan`Tok"
       ],
-      "image": "npc_a_withering_skeleton.png"
+      "image": "npc_a_withering_skeleton.png",
+      "commonDrops": [
+        "Tarnished Sheer Blade",
+        "Rusty Shan`Tok"
+      ]
     },
     {
       "page": "A Wizened Herb Collector",
@@ -112071,7 +112079,8 @@
         "-",
         "-"
       ],
-      "image": "npc_Dar_Collector_Reokare.png"
+      "image": "npc_Dar_Collector_Reokare.png",
+      "class": "Warrior"
     },
     {
       "page": "Dar Ghoul Knight",
@@ -176833,6 +176842,7 @@
         "Avian Key",
         "Black Silk Cape",
         "Pegasus Feather Cloak",
+        "Feathered Leggings",
         "Ceramic Mask",
         "Cracked Leather Eyepatch",
         "Fine Velvet Cloak",
@@ -192789,7 +192799,8 @@
       "factionAmounts": [
         "-2"
       ],
-      "image": "Lord_Rikantus_Everling.png"
+      "image": "Lord_Rikantus_Everling.png",
+      "class": "Necromancer"
     },
     {
       "page": "Lord Searfire",
@@ -207416,7 +207427,8 @@
       "image": "npc_nerbilik.png",
       "relatedQuests": [
         "HEHE Meat Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Nerissa Clothspinner",
