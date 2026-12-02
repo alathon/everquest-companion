@@ -1,16 +1,17 @@
-// quests/QuestStepsSection.tsx — "What to do" on a quest page. FOR NOW a plain grouped checklist:
-// the page's parts as headers, each step's text, its NPC and zone as links, what it hands over,
-// yields and needs as item buttons; with no steps, what to hand the giver. The step graph replaces
-// this body (plan Q2); the props are the seam it plugs into and stay as they are.
+// quests/QuestStepsSection.tsx — "What to do" on a quest page: the quest's step graph (built once in
+// QuestsView and handed down, so the node panel reads the same nodes), where its steps came from, the
+// quests that need its reward, and the ticks a page edit left behind. The section itself is
+// QuestWhatToDo, which the plan page shares.
 
-import type { JSX } from 'react'
-import { Box, Typography } from '@mui/material'
+import { type JSX, useMemo } from 'react'
 import type { QuestEntry } from '@shared/types'
-import type { QuestDetail, QuestEvidence, QuestItemNeed, QuestProgressState, QuestStep, QuestStepsFrom } from '@shared/quests/types'
-import { itemsReceivedBefore, questGivers, questHandIns, questStepParts } from '@shared/quests/questPageView'
+import type { QuestDetail, QuestEvidence, QuestProgressState, QuestStepsFrom } from '@shared/quests/types'
+import { buildQuestGraph } from '@shared/quests/questGraph'
+import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import { questOldSteps, questUsedBy, readQuestGraphState } from '@shared/quests/questGraphView'
+import { itemCountKey } from '../../lib/itemName'
 import type { QuestTabData } from './questData'
-import { SayChip } from './QuestStartCard'
-import { NameLink, QuestItemButton } from './questUi'
+import { QuestWhatToDo } from './QuestWhatToDo'
 
 export interface QuestStepsSectionProps {
   quest: QuestEntry
@@ -22,9 +23,16 @@ export interface QuestStepsSectionProps {
   onOpenNpc: (name: string) => void
   onOpenZone: (zone: string) => void
   onOpenQuest: (page: string) => void
+  /** the page's own state (open nodes, view mode, group by zone), restored by Back / Forward */
+  pageState: Readonly<Record<string, unknown>>
+  onPageState: (patch: Record<string, unknown>) => void
+  /** the side panel on a graph node */
+  onOpenNode: (key: string) => void
+  /** clear an old tick (null) */
+  setTick: (key: string, value: boolean | null) => void
+  /** the quest's graph as QuestsView built it; built here when absent */
+  graph?: QuestGraph
 }
-
-const dim = { color: 'text.secondary', fontSize: 12 }
 
 /** Where the steps came from, as the screen says it (plan D6). */
 function fromText(from: QuestStepsFrom | undefined, rev: number | undefined): string {
@@ -34,130 +42,49 @@ function fromText(from: QuestStepsFrom | undefined, rev: number | undefined): st
   return ''
 }
 
-function ItemRun({ label, items, earlier, p }: { label: string; items: readonly QuestItemNeed[]; earlier?: ReadonlySet<string>; p: QuestStepsSectionProps }): JSX.Element | null {
-  if (items.length === 0) return null
-  return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.5 }}>
-      <Box component="span" sx={{ ...dim, mr: 0.5 }}>
-        {label}
-      </Box>
-      {items.map((n) => (
-        <QuestItemButton key={n.item} name={n.item} count={n.count} info={p.data.items[n.item]} fromThisQuest={earlier?.has(n.item) === true} onOpen={p.onOpenItem} />
-      ))}
-    </Box>
-  )
-}
+const SPARSE_NOTE = "Built from the page's item list only, in no order. A Checklist on the wiki page turns this into steps."
 
-function StepWhere({ step, p }: { step: QuestStep; p: QuestStepsSectionProps }): JSX.Element | null {
-  if (step.npc === undefined && step.zone === undefined && step.gate === undefined && step.coin === undefined) return null
-  return (
-    <Box sx={dim}>
-      {step.npc !== undefined && <NameLink text={step.npc} onOpen={() => p.onOpenNpc(step.npc ?? '')} />}
-      {step.npc !== undefined && step.zone !== undefined && ' · '}
-      {step.zone !== undefined && <NameLink text={step.zone} onOpen={() => p.onOpenZone(step.zone ?? '')} />}
-      {step.gate !== undefined && ` · needs ${step.gate.faction ?? 'faction'} ${step.gate.standing}`}
-      {step.coin !== undefined && ` · ${step.coin}`}
-    </Box>
-  )
-}
-
-function StepRow({ step, p }: { step: QuestStep; p: QuestStepsSectionProps }): JSX.Element {
-  const earlier = itemsReceivedBefore(p.detail?.steps, step.order)
-  const received = (step.receives ?? []).map((item) => ({ item }))
-  return (
-    <Box component="li" data-testid="quests-step" sx={{ display: 'flex', gap: 1, py: 0.5, listStyle: 'none' }}>
-      <Box component="span" sx={{ color: 'text.disabled', width: 16, flex: 'none', textAlign: 'center' }}>
-        ○
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2">
-          {step.text}
-          {step.optional === true && <Box component="span" sx={{ ...dim, ml: 0.75 }}>optional</Box>}
-        </Typography>
-        <StepWhere step={step} p={p} />
-        {step.say !== undefined && <SayChip line={{ say: step.say, ...(step.npc === undefined ? {} : { npc: step.npc }) }} />}
-        <ItemRun label="Give" items={step.gives ?? []} earlier={earlier} p={p} />
-        <ItemRun label="Get" items={step.needs ?? []} earlier={earlier} p={p} />
-        <ItemRun label="Receive" items={received} p={p} />
-      </Box>
-    </Box>
-  )
-}
-
-function NoSteps({ p }: { p: QuestStepsSectionProps }): JSX.Element {
-  const handIns = questHandIns(p.quest, p.detail)
-  const mentioned = (p.detail?.mentioned ?? []).map((item) => ({ item }))
-  const giver = questGivers(p.quest)[0]
-  return (
-    <>
-      <Typography variant="body2" sx={{ mb: 0.5 }}>
-        Hand these to {giver === undefined ? 'the quest giver' : <NameLink text={giver} onOpen={() => p.onOpenNpc(giver)} />}:
-      </Typography>
-      {handIns.length === 0 ? (
-        <Typography variant="body2" sx={dim}>
-          The page names no items to hand in.
-        </Typography>
-      ) : (
-        <ItemRun label="" items={handIns} p={p} />
-      )}
-      {mentioned.length > 0 && (
-        <Box sx={{ mt: 1 }}>
-          <ItemRun label="Also mentioned" items={mentioned} p={p} />
-        </Box>
-      )}
-      <Typography variant="caption" component="div" sx={{ ...dim, mt: 1 }}>
-        The page lists no steps, so these come from its item list in no set order.
-      </Typography>
-    </>
-  )
-}
-
-function PrereqLine({ p }: { p: QuestStepsSectionProps }): JSX.Element | null {
-  const pre = p.detail?.prereqQuests ?? []
-  if (pre.length === 0) return null
-  return (
-    <Typography variant="body2" sx={{ mb: 1 }}>
-      Do first:{' '}
-      {pre.map((page, i) => (
-        <Box component="span" key={page}>
-          {i > 0 && ', '}
-          <NameLink text={p.data.byPage.get(page)?.name ?? page} onOpen={p.data.byPage.has(page) ? () => p.onOpenQuest(page) : undefined} />
-        </Box>
-      ))}
-    </Typography>
+/** The handed-down graph, or one built from the section's own props. */
+function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
+  const { graph, quest, data, progress, evidence, pageState } = p
+  const rawOpen = pageState.open
+  return useMemo(
+    () =>
+      graph ??
+      buildQuestGraph({
+        quests: [quest],
+        catalog: (page) => data.byPage.get(page),
+        details: data.details,
+        items: data.items,
+        npcs: data.npcs,
+        open: readQuestGraphState({ open: rawOpen }).open,
+        progress,
+        evidence,
+        options: { countKey: itemCountKey }
+      }),
+    [graph, quest, data, progress, evidence, rawOpen]
   )
 }
 
 export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
-  const parts = questStepParts(p.detail?.steps)
-  const from = fromText(p.detail?.stepsFrom, p.detail?.pageRev)
+  const graph = useOwnGraph(p)
+  const { quest, data, progress, setTick } = p
+  const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests), [quest, data])
+  const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page], data.details), [progress, graph, quest, data])
   return (
-    <Box component="section" data-testid="quests-steps" sx={{ my: 2 }}>
-      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600, mb: 1 }}>
-        What to do
-        {from !== '' && <Box component="span" sx={{ ...dim, ml: 1, fontWeight: 400 }}>{from}</Box>}
-      </Typography>
-      <Box sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5 }}>
-        <PrereqLine p={p} />
-        {parts.length === 0 ? (
-          <NoSteps p={p} />
-        ) : (
-          parts.map((part, i) => (
-            <Box key={part.part ?? `part-${String(i)}`} sx={{ mb: 1 }}>
-              {part.part !== undefined && (
-                <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600, color: 'primary.main' }}>
-                  {part.part}
-                </Typography>
-              )}
-              <Box component="ul" sx={{ m: 0, p: 0 }}>
-                {part.steps.map((s) => (
-                  <StepRow key={s.id} step={s} p={p} />
-                ))}
-              </Box>
-            </Box>
-          ))
-        )}
-      </Box>
-    </Box>
+    <QuestWhatToDo
+      title="What to do"
+      graph={graph}
+      data={data}
+      usedBy={usedBy}
+      provenance={graph.sparse ? '' : fromText(p.detail?.stepsFrom, p.detail?.pageRev)}
+      {...(graph.sparse ? { sparseNote: SPARSE_NOTE } : {})}
+      pageState={p.pageState}
+      onPageState={p.onPageState}
+      onOpenNode={p.onOpenNode}
+      onOpenQuest={p.onOpenQuest}
+      oldSteps={oldSteps}
+      onClearOld={(key) => setTick(key, null)}
+    />
   )
 }

@@ -1,0 +1,166 @@
+// QUESTS GRAPH VIEW — what the "What to do" section reads off a graph (src/shared/quests/questGraphView.ts)
+// and the node panel's "From your log" line and Done switch (questNodeLog.ts).
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { buildQuestGraph } from '../src/shared/quests/questGraph'
+import { layoutQuestGraph } from '../src/shared/quests/questLayout'
+import {
+  mixHex,
+  nodeMoreText,
+  oldStepLabel,
+  planDots,
+  questNodeName,
+  questOldSteps,
+  questPlanEntries,
+  questStepCount,
+  questTabOrder,
+  questTree,
+  questUsedBy,
+  questViewMode,
+  readQuestGraphState,
+  splitCount,
+  toggledOpen,
+  zoneTintIndex,
+  type QuestTreeItem
+} from '../src/shared/quests/questGraphView'
+import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog'
+import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
+import type { QuestEvidence } from '../src/shared/quests/types'
+import { FIERY, TORRID, ZIMEL, catalog, details, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+
+const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
+
+const flat = (items: readonly QuestTreeItem[]): QuestTreeItem[] => items.flatMap((i) => [i, ...flat(i.kids)])
+
+test('page state reads back defensively and folds a node open or shut', () => {
+  assert.deepEqual(readQuestGraphState({}), { open: {}, zones: false })
+  assert.deepEqual(readQuestGraphState({ open: { a: true, b: false, c: 'yes' }, mode: 'list', zones: true }), { open: { a: true }, mode: 'list', zones: true })
+  assert.deepEqual(readQuestGraphState({ open: [1], mode: 'grid', zones: 1 }), { open: {}, zones: false })
+  assert.deepEqual(toggledOpen({ a: true }, 'b'), { a: true, b: true })
+  assert.deepEqual(toggledOpen({ a: true, b: true }, 'a'), { b: true })
+})
+
+test('view mode: list only on a phone, list by default when narrow, the saved pick otherwise', () => {
+  assert.deepEqual(questViewMode('graph', 480), { mode: 'list', graphAllowed: false })
+  assert.deepEqual(questViewMode(undefined, 700), { mode: 'list', graphAllowed: true })
+  assert.deepEqual(questViewMode('graph', 700), { mode: 'graph', graphAllowed: true })
+  assert.deepEqual(questViewMode(undefined, 1200), { mode: 'graph', graphAllowed: true })
+  assert.deepEqual(questViewMode('list', 1200), { mode: 'list', graphAllowed: true })
+  // not measured yet: the wide default, never the phone's
+  assert.equal(questViewMode(undefined, 0).graphAllowed, true)
+})
+
+test('steps done counts every node neither todo nor ready', () => {
+  const g = buildQuestGraph(input([zimel], { evidence: ev({ handIns: [{ ts: 1, npc: 'tykar renlin', item: "drom's champagne", count: 4 }], held: { 'bog juice': 1 } }) }))
+  const c = questStepCount(g)
+  assert.equal(c.total, g.nodes.length)
+  assert.equal(c.done, 3)
+})
+
+test('the indented list: every node once from the reward down, a shared one again only as "shown above"', () => {
+  const one = buildQuestGraph(input([zimel]))
+  const rows = flat(questTree(one))
+  assert.equal(rows[0].key, 'i:soulfire')
+  assert.deepEqual(new Set(rows.filter((r) => !r.repeat).map((r) => r.key)), new Set(one.nodes.map((n) => n.key)))
+  assert.equal(rows.filter((r) => !r.repeat).length, one.nodes.length)
+
+  const plan = [fiery, torrid]
+  // SoulFire is a sub-quest node both quests need
+  const g = buildQuestGraph(input(plan, { inPlan: new Set(plan.map((q) => q.page)), open: { ['q:' + ZIMEL]: true } }))
+  const all = flat(questTree(g))
+  const soul = all.filter((r) => r.key === 'q:' + ZIMEL)
+  assert.equal(soul.length, 2)
+  assert.deepEqual(soul.map((r) => r.repeat), [false, true])
+  assert.deepEqual(soul[1].kids, [])
+})
+
+test('used by: the item list when it has one, else the catalog quests requiring the reward; never itself', () => {
+  assert.deepEqual(questUsedBy(zimel, items, [...catalog.values()]), [FIERY])
+  const listed = { ...items, SoulFire: { ...items.SoulFire, usedBy: [TORRID, ZIMEL, FIERY, 'D', 'E', 'F', 'G'] } }
+  assert.deepEqual(questUsedBy(zimel, listed, [...catalog.values()]), [TORRID, FIERY, 'D', 'E', 'F'])
+  assert.deepEqual(questUsedBy(torrid, items, [...catalog.values()]), [])
+})
+
+test('plan entries skip pages the catalog lost; dots follow plan order', () => {
+  assert.deepEqual(questPlanEntries([ZIMEL, 'Gone', FIERY], catalog).map((q) => q.page), [ZIMEL, FIERY])
+  assert.deepEqual(planDots([TORRID, ZIMEL], [ZIMEL, FIERY, TORRID]), [0, 2])
+  assert.deepEqual(planDots([ZIMEL], undefined), [])
+})
+
+test('old steps: ticks of the quest on screen that no node carries any more, nothing else', () => {
+  const g = buildQuestGraph(input([zimel]))
+  const progress = {
+    ticks: { 'i:soulfire': true, ['s:' + ZIMEL + ':gone']: true, ['c:' + ZIMEL + ':5 gold']: false, ['s:' + TORRID + ':x']: true, 'i:some other item': true },
+    plan: [],
+    pins: []
+  }
+  assert.deepEqual(questOldSteps(progress, g, [ZIMEL], details), ['s:' + ZIMEL + ':gone', 'c:' + ZIMEL + ':5 gold'])
+  assert.equal(oldStepLabel('s:' + ZIMEL + ':gone'), 'step gone of ' + ZIMEL)
+  assert.equal(oldStepLabel('c:Q:5 gold'), 'coin 5 gold of Q')
+  assert.equal(oldStepLabel("i:drom's champagne"), "drom's champagne")
+})
+
+test('tab order reads the do-first column first, top to bottom', () => {
+  const g = buildQuestGraph(input([zimel]))
+  const lay = layoutQuestGraph(g, { availWidth: 1200 })
+  const order = questTabOrder(lay)
+  assert.equal(order.length, g.nodes.length)
+  assert.equal(order[order.length - 1], 'i:soulfire')
+  const at = order.map((k) => lay.byKey.get(k)!)
+  for (let i = 1; i < at.length; i++) assert.ok(at[i - 1].col < at[i].col || (at[i - 1].col === at[i].col && at[i - 1].row <= at[i].row))
+})
+
+test('a node names itself by its lines, what it hides and its state; the count splits off its name', () => {
+  const n = { lines: ['Purchased · Bartender Jak', "Drom's Champagne ×4", 'Highpass Hold'], state: 'ready', more: { reason: 'fanOut', hidden: 3 } } as Pick<QuestGraphNode, 'lines' | 'state' | 'more'>
+  assert.equal(questNodeName(n), "Purchased · Bartender Jak, Drom's Champagne ×4, Highpass Hold, +3 more, ready to do")
+  assert.equal(questNodeName({ lines: ['Coin', '5 gold', ''], state: 'todo' }), 'Coin, 5 gold, to do')
+  assert.deepEqual(splitCount("Drom's Champagne ×4"), ["Drom's Champagne", '×4'])
+  assert.deepEqual(splitCount('Note'), ['Note', ''])
+  assert.equal(nodeMoreText({ reason: 'depth', hidden: 0 }), 'more on its own page')
+})
+
+test('zone tints are stable slots; colours mix as opaque hex', () => {
+  const a = zoneTintIndex('West Freeport', 8)
+  assert.equal(a, zoneTintIndex('West Freeport', 8))
+  assert.ok(a >= 0 && a < 8)
+  assert.equal(mixHex('#000000', '#ffffff', 0.5), '#808080')
+  assert.equal(mixHex('#0f1115', '#fff', 0), '#0f1115')
+  assert.equal(mixHex('#0f1115', 'rgba(1,2,3,1)', 0.5), 'rgba(1,2,3,1)')
+})
+
+test('From your log: the mark and its source, or what the log cannot see', () => {
+  const g = buildQuestGraph(
+    input([zimel], {
+      evidence: ev({
+        handIns: [{ ts: 5, npc: 'tykar renlin', item: "drom's champagne", count: 4 }],
+        held: { 'cloth shirt': 1, 'a spider venom sac': 1 },
+        heldFrom: { 'cloth shirt': 'inventory', 'a spider venom sac': 'loot' },
+        looted: { 'a spider venom sac': { ts: 9, source: 'a giant spider', zone: 'West Commonlands' } },
+        standings: { 'Knights of Truth': 'Ally' }
+      })
+    })
+  )
+  const at = (k: string) => g.byKey.get(k)!
+  assert.deepEqual(questNodeLog(at('i:bunker cell #1'), undefined), { tone: 'ok', text: 'Handed in to Tykar Renlin', ts: 5 })
+  assert.equal(questNodeLog(at('i:cloth shirt'), undefined).text, 'Held ×1: in your bags (inventory)')
+  assert.deepEqual(questNodeLog(at('i:a spider venom sac'), undefined), { tone: 'ok', text: 'Held ×1: looted from a giant spider in West Commonlands', ts: 9 })
+  assert.equal(questNodeLog(at('g:Knights of Truth:Amiable'), undefined).text, 'Your standing: Ally (faction dump)')
+  assert.equal(questNodeLog(at("i:drom's champagne"), undefined).text, 'Done: the step it feeds is done')
+  assert.equal(questNodeLog(at('i:soulfire'), true).text, 'Ticked by hand')
+  assert.equal(questNodeLog(at('i:soulfire'), false).tone, 'dim')
+  assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump: type /outputfile faction in game')
+  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
+  assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
+  assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
+})
+
+test('the Done switch: on ticks by hand, off clears a hand tick, off takes back a log mark; gates have none', () => {
+  assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'todo' }, undefined), { checked: false, next: true })
+  assert.deepEqual(questDoneSwitch({ kind: 'hand', state: 'ready' }, undefined), { checked: false, next: true })
+  assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'done' }, true), { checked: true, next: null })
+  assert.deepEqual(questDoneSwitch({ kind: 'hand', state: 'done' }, undefined), { checked: true, next: false })
+  assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'held' }, undefined), { checked: true, next: false })
+  assert.deepEqual(questDoneSwitch({ kind: 'item', state: 'todo' }, false), { checked: false, next: true })
+  assert.equal(questDoneSwitch({ kind: 'gate', state: 'met' }, undefined), null)
+})

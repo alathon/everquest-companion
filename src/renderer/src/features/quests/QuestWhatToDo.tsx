@@ -1,0 +1,110 @@
+// quests/QuestWhatToDo.tsx — the "What to do" section a quest page and the plan share (the mockup's
+// `graphSection`): "N of M steps done", where the steps came from, the Next / Then tiles, Group by
+// zone and Graph | List, the graph or the list, the legend, and the old-steps fold.
+//
+// PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
+// = the width decides: the list when narrow, the only view on a phone) and `zones`.
+
+import { type JSX, useCallback, useMemo, useRef } from 'react'
+import { Box, Typography } from '@mui/material'
+import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import { questNextSteps } from '@shared/quests/questNext'
+import { questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
+import type { QuestTabData } from './questData'
+import { useQuestColors } from './questColors'
+import { useElementWidth } from './questGraphHooks'
+import { QuestGraphChart } from './QuestGraphChart'
+import { QuestStepList } from './QuestStepList'
+import { QuestGraphLegend, QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+
+export interface QuestWhatToDoProps {
+  title: string
+  graph: QuestGraph
+  data: QuestTabData
+  /** the plan's pages on the plan page (dots, colours, 4 tiles); undefined on a quest page */
+  plan?: readonly string[]
+  usedBy?: readonly string[]
+  /** where the steps came from ("from the page's checklist"), or '' */
+  provenance: string
+  /** said when steps were built from an item list only */
+  sparseNote?: string
+  pageState: Readonly<Record<string, unknown>>
+  onPageState: (patch: Record<string, unknown>) => void
+  onOpenNode: (key: string) => void
+  onOpenQuest: (page: string) => void
+  oldSteps?: readonly string[]
+  onClearOld?: (key: string) => void
+}
+
+const dim = { color: 'text.secondary', fontSize: 12 }
+const NO_PAGES: readonly string[] = []
+
+/** Click on a node: the panel opens on it; a sub-quest or a recipe also folds open or shut in place. */
+function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (key: string) => void {
+  const { graph, onOpenNode, onPageState } = p
+  return useCallback(
+    (key: string) => {
+      onOpenNode(key)
+      if (graph.byKey.get(key)?.expandable === true) onPageState({ open: toggledOpen(open, key) })
+    },
+    [graph, open, onOpenNode, onPageState]
+  )
+}
+
+export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
+  const ref = useRef<HTMLElement>(null)
+  const width = useElementWidth(ref)
+  const colors = useQuestColors()
+  const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
+  const { mode, graphAllowed } = questViewMode(st.mode, width)
+  const count = questStepCount(p.graph)
+  const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
+  const onNode = useNodeClick(p, st.open)
+  const { onPageState, data } = p
+  const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
+  return (
+    <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
+          {p.title}{' '}
+          <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
+            {count.done} of {count.total} steps done
+            {p.provenance !== '' && ` · ${p.provenance}`}
+          </Box>
+        </Typography>
+        <QuestModeToggles
+          mode={mode}
+          graphAllowed={graphAllowed}
+          zones={st.zones}
+          onMode={(m: QuestViewMode) => onPageState({ mode: m })}
+          onZones={(on) => onPageState({ zones: on })}
+        />
+      </Box>
+      {p.sparseNote !== undefined && (
+        <Box data-testid="quest-sparse" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: 3, borderLeftColor: 'primary.main', borderRadius: 1.5, px: 1.5, py: 1, my: 1, fontSize: 13 }}>
+          {p.sparseNote}
+        </Box>
+      )}
+      <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
+      {mode === 'graph' ? (
+        <>
+          <QuestGraphChart
+            graph={p.graph}
+            width={width}
+            grouped={st.zones}
+            usedBy={p.usedBy ?? NO_PAGES}
+            usedByName={usedByName}
+            plan={p.plan}
+            colors={colors}
+            onNode={onNode}
+            onOpenQuest={p.onOpenQuest}
+          />
+          <QuestGraphLegend zones={st.zones} colors={colors} />
+        </>
+      ) : (
+        <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
+      )}
+      {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} onClear={p.onClearOld} />}
+    </Box>
+  )
+}

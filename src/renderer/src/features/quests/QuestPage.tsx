@@ -7,6 +7,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Link,
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { isEpicQuest, questClassesLabel, questLockLabel } from '@shared/quests/questBrowse'
 import { questOutOfEra } from '@shared/questEra'
 import { eraNow } from '@shared/eraScope'
@@ -28,6 +29,10 @@ export interface QuestPageProps {
   /** this page's own state, restored by Back / Forward (the graph's open nodes, view mode, group by zone) */
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
+  /** the quest's graph, built in QuestsView (the node panel reads the same one) */
+  graph?: QuestGraph
+  onOpenNode: (key: string) => void
+  setTick: (key: string, value: boolean | null) => void
 }
 
 const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 1.5, my: 1.5 }
@@ -121,7 +126,8 @@ function eraNoteText(quest: QuestEntry): string {
   return lock === 'Out of era' ? 'Out of era on this server, per your Expansions settings.' : `Out of era: opens with its expansion on ${lock}.`
 }
 
-export function QuestPage({ quest, data, progress, evidence, links, onTogglePlan }: QuestPageProps): JSX.Element {
+export function QuestPage(props: QuestPageProps): JSX.Element {
+  const { quest, data, progress, evidence, links, onTogglePlan } = props
   useMetVersion()
   const detail = data.details[quest.page]
   const epic = isEpicQuest(quest, detail)
@@ -149,6 +155,11 @@ export function QuestPage({ quest, data, progress, evidence, links, onTogglePlan
         onOpenNpc={links.onOpenNpc}
         onOpenZone={links.onOpenZone}
         onOpenQuest={links.onOpenQuest}
+        pageState={props.pageState}
+        onPageState={props.onPageState}
+        onOpenNode={props.onOpenNode}
+        setTick={props.setTick}
+        {...(props.graph === undefined ? {} : { graph: props.graph })}
       />
       <FromTheWiki detail={detail} wiki={wiki} />
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
