@@ -140,6 +140,10 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     at 33. Still missed: Odium (filed as a Curse-line debuff, not a DoT), Spirit of the Puma (proc
     buff), Form of the Bear (self illusion), Tortoises Healing (24 s snare HoT; regen takes a minute
     or more). The Loadout tab's combat set (`spellCombatSet.ts`) is unchanged.
+  - Damage shield (2026-12-01, branch `spell-sets-combat-ds`; owner: "damage sheilds can be combat
+    but lower priority"): Combat's last role, after pet, outside the room round 1 leaves for the
+    roles; the shields the Buff set leaves out as short (1 to 20 minutes at the level), most per hit
+    at the level, then newest. DRU 50 Legacy of Spike, MAG 50 Shield of Lava.
   - DoT kinds (2026-11-30, branch `spell-sets-dots`; owner: "for DOT's you want to put all the
     highest ones you have from different lines, like i do (disease, poison, curse)", "yes odium is
     a DOT"): Combat's round 1 holds the best DoT of each kind (counter laid on, else the client's
@@ -437,3 +441,8 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   formula, else the page; 2 minutes a level below 10) and an illusion worth under 40 are left out
   with the reason. WAR/MNK/SHM at 50: Alacrity, Chloroplast and Form of the Bear out; Resist Cold,
   Fire and Poison in; Combat keeps Alacrity (Haste) and Chloroplast (Regen). Not yet seen on screen.
+- 2026-12-01: damage shields in Combat on branch `spell-sets-combat-ds` (owner: "damage sheilds
+  can be combat but lower priority"): the last role, after pet, a gem only when round 1 and the
+  other roles have theirs; ahead of damage round 2. `spellCombatRoles.ts shieldRole`. DRU 50 Legacy
+  of Spike, MAG 50 Shield of Lava, RNG 50 Shield of Brambles; NEC, CLR, SHM unchanged. Not yet seen
+  on screen.

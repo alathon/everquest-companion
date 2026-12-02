@@ -10,12 +10,17 @@
 // cure kinds. The DoT kinds take only the room the roles leave, so a class with many damage spells
 // still gets every role before any later damage pick. Checked against the owner's own WAR/SHM/MNK
 // sets at 50 and 33.
+//
+// THE DAMAGE SHIELD (owner, 2026-12-01: "damage sheilds can be combat but lower priority"): the
+// shields the Buff set leaves out as short (under 20 minutes at the level) are the last role, after
+// the pet, and take a gem only when round 1 and every other role have theirs.
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { UnlockSpell } from '../src/shared/levelUnlocks'
 import type { SpellResistTable } from '../src/shared/resistTypes'
 import type { LineRefPick } from '../src/shared/spellLineRef'
+import { stackView, type StackSpellView } from '../src/shared/spellStack'
 import { buildLevelUnlocks, resetLevelUnlocksCache } from '../src/main/data/levelUnlocks'
 import { combatGemOrder, combatRoles, dotKind } from '../src/shared/spellCombatRoles'
 import { spellCanonKey } from '../src/shared/spellKey'
@@ -158,6 +163,7 @@ const row = (name: string, category: LineRefPick['category'], gainedAt = 10, lin
 ]
 const grant = (key: string, amount: number): NonNullable<UnlockSpell['grants']>[number] =>
   ({ key, amount, percent: false, line: '' }) as never
+const AT50 = { taken: new Set<string>(), level: 50 }
 
 test('one cure gem prefers poison; the other cure kinds come after every damage pick', () => {
   const spells = [
@@ -166,7 +172,7 @@ test('one cure gem prefers poison; the other cure kinds come after every damage 
     spell('Remove Curse', { grants: [grant('CURSE_COUNTER', -4)] })
   ]
   const rows = new Map([row('Cure Disease', 'other'), row('Cure Poison', 'other'), row('Remove Curse', 'other')])
-  const r = combatRoles(spells, rows, { heal: [], hot: [] }, new Set())
+  const r = combatRoles(spells, rows, { heal: [], hot: [] }, AT50)
   assert.deepEqual(r.first.map((g) => `${g.name}: ${g.why}`), ['Cure Poison: Cure poison'])
   assert.deepEqual(r.later.map((g) => g.why), ['Cure disease', 'Remove curse'])
 })
@@ -179,7 +185,7 @@ test('no role for a blind, a short heal over time, a pet buff or a damage spell 
     spell('Bug Slow', { grants: [grant('HASTE', -30)] })
   ]
   const rows = new Map([row('Flash', 'debuff'), row('Snare HoT', 'hot'), row('Pet Haste', 'buff'), row('Bug Slow', 'debuff')])
-  assert.deepEqual(combatRoles(spells, rows, { heal: [], hot: [] }, new Set(['Bug Slow'])), { first: [], later: [] })
+  assert.deepEqual(combatRoles(spells, rows, { heal: [], hot: [] }, { ...AT50, taken: new Set(['Bug Slow']) }), { first: [], low: [], later: [] })
 })
 
 test("the regen rule's minute is spellMetrics' one copy: a minute or more, or no known length, is a regen", () => {
@@ -188,7 +194,7 @@ test("the regen rule's minute is spellMetrics' one copy: a minute or more, or no
   const spells = [spell('Minute HoT', { durationMs: 60_000 }), spell('Permanent HoT', {}), spell('Short HoT', { durationMs: 54_000 })]
   for (const s of spells) {
     const rows = new Map([row(s.name, 'hot')])
-    const r = combatRoles([s], rows, { heal: [], hot: [] }, new Set())
+    const r = combatRoles([s], rows, { heal: [], hot: [] }, AT50)
     assert.deepEqual(r.first.map((g) => g.why), s.name === 'Short HoT' ? [] : ['Regen'], s.name)
   }
 })
@@ -225,4 +231,95 @@ test('the gem order: round 1 (one DoT per kind), the roles, the later rounds, th
   assert.deepEqual(combatGemOrder(damage, roles, 6), ['DD1', 'Poison1', 'Curse', 'AE1', 'Slow', 'Heal', 'Unnamed1', 'DD2', 'Poison2', 'Unnamed2', 'Cure disease'])
   // No room at all still keeps the best DoT in round 1, as before.
   assert.deepEqual(combatGemOrder(damage, roles, 2).slice(0, 3), ['DD1', 'Poison1', 'AE1'])
+})
+
+// ---- the damage shield (owner, 2026-12-01) ------------------------------------------------------
+
+test('a druid at 50: Legacy of Spike, its best shield, is the last role, after the heal and before damage round 2', () => {
+  const gems = combat(['DRU'], 50)
+  const at = gems.findIndex((g) => g.why.startsWith('Damage shield'))
+  assert.equal(`${gems[at]?.name}: ${gems[at]?.why}`, 'Legacy of Spike: Damage shield, 24 per hit')
+  assert.equal(gems[at - 1]?.why, 'Heal')
+  assert.equal(gems[at + 1]?.why, 'DD #2')
+  // Shield of Thorns ties on 24 and is the older rung; Thorncoat (permanent) stays a Buff.
+  assert.equal(gems.filter((g) => g.why.startsWith('Damage shield')).length, 1)
+  const buffs = suggestSpellSet(REAL, ['DRU'] as never, 50, { kind: 'buff' }).gems.map((g) => g.name)
+  assert.ok(!buffs.includes('Legacy of Spike'), 'a shield is in one set, not both')
+})
+
+test('a magician at 50: Shield of Lava straight after the pet', () => {
+  const gems = combat(['MAG'], 50)
+  const pet = gems.findIndex((g) => g.why === 'Pet')
+  assert.equal(`${gems[pet + 1]?.name}: ${gems[pet + 1]?.why}`, 'Shield of Lava: Damage shield, 25 per hit')
+})
+
+test('no shield gem without a short shield: a necromancer (Banshee Aura is permanent, a Buff), a cleric (Divine Barrier lasts 18 s), a shaman', () => {
+  for (const cls of ['NEC', 'CLR', 'SHM']) {
+    assert.deepEqual(combat([cls], 50).filter((g) => g.why.startsWith('Damage shield')), [], cls)
+  }
+})
+
+test('the shield takes no room from round 1 or the roles: with no gem left it is the first one cut', () => {
+  const damage = [
+    { gem: 'DD1', tab: 'dd', place: 1 },
+    { gem: 'Poison1', tab: 'dot', place: 1, kind: 'poison' as const },
+    { gem: 'Curse', tab: 'dot', place: 2, kind: 'curse' as const },
+    { gem: 'DD2', tab: 'dd', place: 2 }
+  ]
+  const roles = { first: ['Slow', 'Pet'], low: ['DS'], later: [] }
+  assert.deepEqual(combatGemOrder(damage, roles), ['DD1', 'Poison1', 'Curse', 'Slow', 'Pet', 'DS', 'DD2'])
+  // Five gems: both DoT kinds and both roles keep theirs; the shield is past the count.
+  assert.deepEqual(combatGemOrder(damage, roles, 5).slice(0, 5), ['DD1', 'Poison1', 'Curse', 'Slow', 'Pet'])
+  assert.deepEqual(combatGemOrder(damage, roles, 6).slice(0, 6), ['DD1', 'Poison1', 'Curse', 'Slow', 'Pet', 'DS'])
+})
+
+test("which shields are Combat's: under the Buff set's 20 minutes and a minute or more; the most per hit at the level, then the newest", () => {
+  const shield = (name: string, amount: number, durationMs: number | undefined, extra: Partial<UnlockSpell> = {}): UnlockSpell =>
+    spell(name, { spellType: 'Beneficial', grants: [grant('DAMAGE_SHIELD', amount)], ...(durationMs === undefined ? {} : { durationMs }), ...extra })
+  const spells = [
+    shield('Old Shield', 20, 900_000),
+    shield('New Shield', 20, 900_000),
+    shield('Weak Shield', 12, 900_000),
+    shield('Coat', 40, undefined),
+    shield('Long Shield', 40, 3_600_000),
+    shield('Barrier', 40, 18_000),
+    shield('Pet Shield', 40, 900_000, { targetType: 'Pet' })
+  ]
+  const rows = new Map([
+    row('Old Shield', 'buff', 40),
+    row('New Shield', 'buff', 45),
+    row('Weak Shield', 'buff', 48),
+    row('Coat', 'buff'),
+    row('Long Shield', 'buff'),
+    row('Barrier', 'buff'),
+    row('Pet Shield', 'buff')
+  ])
+  const r = combatRoles(spells, rows, { heal: [], hot: [] }, AT50)
+  assert.deepEqual(r.first, [])
+  assert.deepEqual(r.low.map((g) => `${g.name}: ${g.why}`), ['New Shield: Damage shield, 20 per hit'])
+  // A ramp is read at the level asked.
+  const ramp = spell('Ramp Shield', {
+    spellType: 'Beneficial',
+    durationMs: 900_000,
+    grants: [{ key: 'DAMAGE_SHIELD', amount: 7, percent: false, line: '', ramp: { loAmount: 7, loLevel: 19, hiAmount: 9, hiLevel: 24 } }] as never
+  })
+  const one = new Map([row('Ramp Shield', 'buff')])
+  assert.equal(combatRoles([ramp], one, { heal: [], hot: [] }, { ...AT50, level: 30 }).low[0]?.why, 'Damage shield, 9 per hit')
+})
+
+test("with the client's row, its SPA 59 slot and length decide: a shield the page misses, and none where the row has no slot", () => {
+  // Formula 3 runs level x 30 ticks up to the value: 150 ticks, 15 minutes, at 50.
+  const view = (name: string, effect: number, base: number): StackSpellView =>
+    stackView({ id: 1, name, goodEffect: true, targetType: 5, durationFormula: 3, durationValue: 150, slots: [{ slot: 1, effect, base, limit: 0, calc: 100, max: 0 }] })
+  const spells = [
+    spell('Client Shield', { spellType: 'Beneficial' }),
+    spell('Page Only', { spellType: 'Beneficial', durationMs: 900_000, grants: [grant('DAMAGE_SHIELD', 30)] })
+  ]
+  const rows = new Map([row('Client Shield', 'buff'), row('Page Only', 'buff')])
+  const views = new Map([
+    ['Client Shield', view('Client Shield', 59, -22)],
+    ['Page Only', view('Page Only', 1, 10)]
+  ])
+  const r = combatRoles(spells, rows, { heal: [], hot: [] }, { ...AT50, views })
+  assert.deepEqual(r.low.map((g) => `${g.name}: ${g.why}`), ['Client Shield: Damage shield, 22 per hit'])
 })

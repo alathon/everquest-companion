@@ -19,7 +19,10 @@
 //      take only the gems the roles leave: a combo with five kinds keeps its heal and pet, and the
 //      kinds whose best DoT ranks lower lead step 3 instead.
 //   2. THE ROLES, in this order, one gem each: slow, malo, cripple, dispel, cure, haste, regen,
-//      heal, pet. A role the classes cannot cast at the level is skipped.
+//      heal, pet, then the damage shield. A role the classes cannot cast at the level is skipped.
+//      The damage shield is the lowest (owner, 2026-12-01: "damage sheilds can be combat but lower
+//      priority"): it takes no room from round 1's DoT kinds or any role above it, so it holds a
+//      gem only when one is left after them.
 //   3. DAMAGE ROUNDS 2 AND ON - the rest of `combatSet`'s breadth-first picks, as before; a kind
 //      round 1 had no room for leads them, and a second DoT of a placed kind waits its turn.
 //   4. THE OTHER CURES - one cure gem sits in step 2 (poison first, then disease, then curse);
@@ -40,6 +43,16 @@
 //   REGEN    a heal over time lasting a minute or more       best: the HoT table's order, else newest
 //   HEAL     a direct heal                                   best: the heal table's order, else newest
 //   PET      a pet summon (not a spell cast on the pet)      best: the newest
+//   DS       a damage shield lasting 1 to 20 minutes         best: the most per hit, then newest
+//
+// THE DAMAGE SHIELD (owner, 2026-12-01). Since the Buff set keeps only what lasts 20 minutes at the
+// level (`spellSetBuffSide.ts`), the 15-minute shields (Shield of Thorns, Legacy of Spike, Shield of
+// Lava) were in neither set. The shield is read off the client row's damage-shield slot (SPA 59)
+// where a stacking view was passed, else the page's `Increase Damage Shield by N` grant (the
+// catalog's `DAMAGE_SHIELD`, ramp read at the level). Its length is `durationMsAt`'s, the Buff set's
+// own reading, so a shield is in one set or the other, never both: a permanent or unknown length
+// (the Coat line, Banshee Aura) stays a Buff, under a minute (Divine Barrier, a bard song) is not a
+// shield one keeps up. The gem says "Damage shield, 24 per hit".
 //
 // THE DoT KIND (step 1) is read off the row the same way, first fact that answers:
 //
@@ -58,14 +71,18 @@
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
 import type { LineRefPick } from './spellLineRef'
-import type { SpellStatGrant, SpellStatKey } from './spellStats'
+import { rampAt, type SpellStatGrant, type SpellStatKey } from './spellStats'
+import type { StackSpellView } from './spellStack'
+import { calcSpellValue } from './spellCalc'
 // The regen rule's minute is spellMetrics' (one copy); an unknown length lasts, as it does there.
-import { regenLasts, ticksOf } from './spellMetrics'
+import { durationMsAt, regenLasts, ticksOf } from './spellMetrics'
+// The Buff set's floor (one copy): a shield it keeps is not a Combat gem.
+import { buffKeepFloorMs } from './spellSetBuffSide'
 
-export type CombatRole = 'slow' | 'malo' | 'cripple' | 'dispel' | 'cure' | 'haste' | 'regen' | 'heal' | 'pet'
+export type CombatRole = 'slow' | 'malo' | 'cripple' | 'dispel' | 'cure' | 'haste' | 'regen' | 'heal' | 'pet' | 'ds'
 
-/** The roles in gem order (step 2 above). */
-export const COMBAT_ROLE_ORDER: readonly CombatRole[] = ['slow', 'malo', 'cripple', 'dispel', 'cure', 'haste', 'regen', 'heal', 'pet']
+/** The roles in gem order (step 2 above); the damage shield last, outside the room the others keep. */
+export const COMBAT_ROLE_ORDER: readonly CombatRole[] = ['slow', 'malo', 'cripple', 'dispel', 'cure', 'haste', 'regen', 'heal', 'pet', 'ds']
 
 const ROLE_WORD: Readonly<Record<CombatRole, string>> = {
   slow: 'Slow',
@@ -76,7 +93,8 @@ const ROLE_WORD: Readonly<Record<CombatRole, string>> = {
   haste: 'Haste',
   regen: 'Regen',
   heal: 'Heal',
-  pet: 'Pet'
+  pet: 'Pet',
+  ds: 'Damage shield'
 }
 
 /** The cure kinds in the order the one step-2 cure gem prefers them, with the gem's words. */
@@ -100,10 +118,24 @@ export interface RoleGem {
   why: string
 }
 
-/** The role gems: one per role in role order (step 2), and the other cure kinds (step 4). */
+/**
+ * The role gems: one per role in role order (step 2), the damage shield apart (`low`: after them,
+ * holding no room round 1 must leave), and the other cure kinds (step 4).
+ */
 export interface CombatRoles {
   first: RoleGem[]
+  low: RoleGem[]
   later: RoleGem[]
+}
+
+/**
+ * What the roles are read against: `taken` (the damage picks, left out), the level the set is for,
+ * and the client's stacking rows when the caller has them (by name).
+ */
+export interface CombatRolesAt {
+  taken: ReadonlySet<string>
+  level: number
+  views?: ReadonlyMap<string, StackSpellView>
 }
 
 /** A candidate for a role: higher `worth` is better; `cure` orders the cure kinds. */
@@ -170,13 +202,45 @@ function helpRole(s: UnlockSpell): RoleHit | undefined {
   return haste > 0 ? { role: 'haste', worth: haste } : undefined
 }
 
+/** The client's damage-shield effect (SPA 59). */
+const SPA_DAMAGE_SHIELD = 59
+
+/** A damage shield this short is not one kept up in a fight: Divine Barrier (18 s), a bard song. */
+const SHIELD_MIN_MS = 60_000
+
+/**
+ * The damage a hit returns at the level: the client row's SPA 59 slot when a view was passed (the
+ * view then decides: no slot, no shield), else the page's grant with its ramp read at the level.
+ */
+function shieldPerHit(s: UnlockSpell, view: StackSpellView | undefined, level: number): number | undefined {
+  if (view !== undefined) {
+    const slot = view.effects.find((e) => e[0] === SPA_DAMAGE_SHIELD)
+    return slot === undefined ? undefined : Math.abs(calcSpellValue(slot[1], slot[3], slot[4], level))
+  }
+  const g = (s.grants ?? []).find((x) => x.key === 'DAMAGE_SHIELD' && x.amount > 0)
+  if (g === undefined) return undefined
+  return g.ramp === undefined ? g.amount : rampAt(g.ramp, level)
+}
+
+/** A damage shield the Buff set leaves out as short (the block at the top), or undefined. */
+function shieldRole(s: UnlockSpell, pick: LineRefPick, at: CombatRolesAt): RoleHit | undefined {
+  if (s.spellType === 'Detrimental' || s.targetType === 'Pet') return undefined
+  const view = at.views?.get(s.name)
+  const perHit = shieldPerHit(s, view, at.level)
+  if (perHit === undefined || perHit <= 0) return undefined
+  const client = view === undefined ? undefined : { formula: view.buffDurationFormula, value: view.buffDuration }
+  const ms = durationMsAt(client, s.durationMs, at.level)
+  if (ms === undefined || ms < SHIELD_MIN_MS || ms >= buffKeepFloorMs(at.level)) return undefined
+  return { role: 'ds', worth: perHit * 1000 + pick.gainedAt, why: `Damage shield, ${String(Math.round(perHit))} per hit` }
+}
+
 /** The one role a listed row plays in a fight, with its worth, or undefined for none. */
-function roleOf(s: UnlockSpell, pick: LineRefPick, tables: Tables): RoleHit | undefined {
+function roleOf(s: UnlockSpell, pick: LineRefPick, tables: Tables, at: CombatRolesAt): RoleHit | undefined {
   const cat = pick.category
   if (/cancel magic|dispel/i.test(pick.line ?? '') && cat !== 'nuke' && cat !== 'dot') return { role: 'dispel', worth: pick.gainedAt }
   if (cat === 'debuff') return debuffRole(s)
   if (cat === 'heal' || cat === 'hot' || cat === 'pet') return castRole(s, pick, tables)
-  return helpRole(s)
+  return helpRole(s) ?? shieldRole(s, pick, at)
 }
 
 function gemOf(pick: LineRefPick, r: RoleHit): RoleGem {
@@ -192,12 +256,17 @@ function gemOf(pick: LineRefPick, r: RoleHit): RoleGem {
 }
 
 /** Every listed row that plays a role, by role. */
-function candidates(spells: readonly UnlockSpell[], rows: ReadonlyMap<string, LineRefPick>, tables: Tables, taken: ReadonlySet<string>): Map<CombatRole, Candidate[]> {
+function candidates(
+  spells: readonly UnlockSpell[],
+  rows: ReadonlyMap<string, LineRefPick>,
+  tables: Tables,
+  at: CombatRolesAt
+): Map<CombatRole, Candidate[]> {
   const byName = new Map(spells.map((s) => [s.name, s] as const))
   const cands = new Map<CombatRole, Candidate[]>()
   for (const [name, pick] of rows) {
     const s = byName.get(name)
-    const r = s === undefined || taken.has(name) ? undefined : roleOf(s, pick, tables)
+    const r = s === undefined || at.taken.has(name) ? undefined : roleOf(s, pick, tables, at)
     if (r === undefined) continue
     cands.set(r.role, [...(cands.get(r.role) ?? []), { gem: gemOf(pick, r), worth: r.worth, cure: r.cure ?? 0 }])
   }
@@ -217,26 +286,29 @@ function otherCures(ranked: readonly Candidate[]): RoleGem[] {
 }
 
 /**
- * The role gems for the Lines tab's rows: `taken` (the damage picks) are left out. `tables` are the
- * heal and HoT tables' row names in their ranked order, so a heal is chosen by the same figure the
- * Heals set uses.
+ * The role gems for the Lines tab's rows: `at.taken` (the damage picks) are left out. `tables` are
+ * the heal and HoT tables' row names in their ranked order, so a heal is chosen by the same figure
+ * the Heals set uses. `at.level` (and `at.views`, the client rows, when the caller has them) is what
+ * a damage shield is read at.
  */
 export function combatRoles(
   spells: readonly UnlockSpell[],
   rows: ReadonlyMap<string, LineRefPick>,
   tables: Tables,
-  taken: ReadonlySet<string>
+  at: CombatRolesAt
 ): CombatRoles {
-  const cands = candidates(spells, rows, tables, taken)
+  const cands = candidates(spells, rows, tables, at)
   const first: RoleGem[] = []
+  const low: RoleGem[] = []
   const later: RoleGem[] = []
   for (const role of COMBAT_ROLE_ORDER) {
     const ranked = [...(cands.get(role) ?? [])].sort((a, b) => a.cure - b.cure || b.worth - a.worth || a.gem.name.localeCompare(b.gem.name))
     if (ranked.length === 0) continue
-    first.push(ranked[0].gem)
+    if (role === 'ds') low.push(ranked[0].gem)
+    else first.push(ranked[0].gem)
     if (role === 'cure') later.push(...otherCures(ranked))
   }
-  return { first, later }
+  return { first, low, later }
 }
 
 // ---- the DoT kinds (step 1) ----------------------------------------------------------------------
@@ -304,14 +376,19 @@ function round1Marks<T>(damage: readonly DamageSlot<T>[], dotRoom: number): { fi
 
 /**
  * The combat set's gem order (the block at the top): damage round 1 (the best DD, the best DoT of
- * each kind, the best AE), the role gems, the later damage rounds, the other cures.
+ * each kind, the best AE), the role gems, the damage shield (`low`), the later damage rounds, the
+ * other cures. `low` takes no room from round 1: it holds a gem only when one is left.
  *
  * THE ROLES STILL FIT (owner, 2026-11-30: "You can't switch spell sets in combat."). With `gems`
  * given, round 1 takes only the DoT kinds that leave room for every step-2 role gem; a kind that
  * does not fit leads the later rounds. So a combo with five DoT kinds keeps its heal and pet, and
  * the kinds it keeps are the ones whose best DoT ranks highest. Without `gems`, every kind is placed.
  */
-export function combatGemOrder<T>(damage: readonly DamageSlot<T>[], roles: { first: readonly T[]; later: readonly T[] }, gems?: number): T[] {
+export function combatGemOrder<T>(
+  damage: readonly DamageSlot<T>[],
+  roles: { first: readonly T[]; low?: readonly T[]; later: readonly T[] },
+  gems?: number
+): T[] {
   const others = damage.filter((d) => d.tab !== 'dot' && d.place === 1).length
   const { first, kindFirst } = round1Marks(damage, gems === undefined ? Number.MAX_SAFE_INTEGER : gems - others - roles.first.length)
   const tabAt = (d: DamageSlot<T>): number => {
@@ -321,5 +398,5 @@ export function combatGemOrder<T>(damage: readonly DamageSlot<T>[], roles: { fir
   const round1 = damage.filter((_, i) => first[i]).sort((a, b) => tabAt(a) - tabAt(b))
   const waiting = damage.filter((_, i) => !first[i] && kindFirst[i])
   const rest = damage.filter((_, i) => !first[i] && !kindFirst[i])
-  return [...round1.map((d) => d.gem), ...roles.first, ...[...waiting, ...rest].map((d) => d.gem), ...roles.later]
+  return [...round1.map((d) => d.gem), ...roles.first, ...(roles.low ?? []), ...[...waiting, ...rest].map((d) => d.gem), ...roles.later]
 }

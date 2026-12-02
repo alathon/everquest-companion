@@ -659,6 +659,18 @@ where one exists.
     `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
+- Combat damage shield (owner 2026-12-01: "damage sheilds can be combat but lower priority";
+  branch `spell-sets-combat-ds`): role `ds`, in `CombatRoles.low`, placed after `first` (pet) and
+  before damage round 2. `low` is left out of round 1's DoT room, so it never cuts a DoT kind or a
+  role; with no gem left it is the first trimmed. Reason: lowest priority, yet ahead of extra damage.
+  - A shield: SPA 59 slot of `views` when passed (the view decides), else the page's `DAMAGE_SHIELD`
+    grant, ramp at the level. Length `durationMsAt` (view formula, else page), kept only from
+    `SHIELD_MIN_MS` (1 min) to under `buffKeepFloorMs`: one set or the other, never both. Permanent or
+    unknown (Coat line, Banshee Aura) stay Buffs; Divine Barrier and bard songs (18 s) are none.
+  - Best: per hit at the level x1000 + gained level (Legacy of Spike over Shield of Thorns, both 24).
+    Figure in `why` ("Damage shield, 24 per hit"); `GemFigures` unchanged (no DS metric exists).
+  - TRAP: the Combat pane fetches no views (`useSpellSetSuggestInputs(classes, false)`), the overlay
+    feed does; where page and client lengths straddle 20 min the two could differ. None seen.
 - Buff stacking without the client spell file: the shared-stat guess has measured exceptions in
   `spellStackSeen.ts` (frenzy line with STR/DEX/AGI and both AC lines; Inner Fire with the Shaman AC
   line), from Drywrought's log and the client stacking check agreeing. With the client file the
@@ -680,7 +692,7 @@ where one exists.
     No all-buff value floor works: Agility 22 and resists 20 are kept by the owner.
   - Dropped ones join `left` with `reason` and empty `beatenBy`; `RejectRow` prints the reason.
   - The existing 3-minute `DEFAULT_MIN_BUFF_MS` in `loadoutCandidates` still applies to every side.
-  - Open (owner): damage shields (15 min at 50) now leave Buffs and have no Combat role.
+  - Damage shields (15 min at 50) leave Buffs; ruled 2026-12-01, Combat's last role (above).
 
 ## Factions, Achievements and Unlocks tabs (was faction-tab, slayer-tab, unlocks-tab)
 

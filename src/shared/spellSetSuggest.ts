@@ -15,8 +15,8 @@
 //   HEALS   - `bestSpellsAt` (the Leveling tab's ranking) spent by `combatSet` over heal and HoT,
 //   COMBAT    and over DD, DoT and AE: the best of each table before any second pick. Combat's first
 //             damage round holds the best DoT of each kind (poison, disease, curse ...), then the
-//             other jobs a fight needs (slow, malo, cripple, dispel, cure, haste, regen, heal, pet;
-//             `spellCombatRoles.ts` holds the rule).
+//             other jobs a fight needs (slow, malo, cripple, dispel, cure, haste, regen, heal, pet,
+//             then a damage shield if a gem is left; `spellCombatRoles.ts` holds the rule).
 //
 // Two things are added, both from the Lines tab:
 //
@@ -292,7 +292,14 @@ function onlyListed(
   return { dd: keep('dd'), dot: keep('dot'), aoe: keep('aoe'), heal: keep('heal'), hot: keep('hot') }
 }
 
-type CastContext = PickContext & { which: readonly BestSpellTab[]; undead: boolean; roles: boolean; gems: number }
+type CastContext = PickContext & {
+  which: readonly BestSpellTab[]
+  undead: boolean
+  roles: boolean
+  gems: number
+  /** The client's stacking rows (by name), when passed: a damage shield's SPA 59 and length. */
+  views?: ReadonlyMap<string, StackSpellView>
+}
 
 function suggestCasts(
   spells: readonly UnlockSpell[],
@@ -337,10 +344,12 @@ function pickCasts(
   if (!ctx.roles) return { gems, tabs }
   // Combat: the other jobs a fight needs, after the first damage round (spellCombatRoles.ts).
   const names = (t: BestSpellTab): string[] => tabs[t].shown.map((r) => r.name)
-  const roles = combatRoles(spells, ctx.rows, { heal: names('heal'), hot: names('hot') }, new Set(gems.map((g) => g.name)))
+  const at = { taken: new Set(gems.map((g) => g.name)), level, ...(ctx.views === undefined ? {} : { views: ctx.views }) }
+  const roles = combatRoles(spells, ctx.rows, { heal: names('heal'), hot: names('hot') }, at)
   const strip = ({ role: _role, ...g }: RoleGem): SuggestedGem => g
   const placed = set.picks.map((p, i) => ({ gem: gems[i], tab: p.tab, place: p.place, ...(kinds[i] === undefined ? {} : { kind: kinds[i] }) }))
-  return { gems: combatGemOrder(placed, { first: roles.first.map(strip), later: roles.later.map(strip) }, ctx.gems), tabs }
+  const order = { first: roles.first.map(strip), low: roles.low.map(strip), later: roles.later.map(strip) }
+  return { gems: combatGemOrder(placed, order, ctx.gems), tabs }
 }
 
 /** Older rung (case folded) -> its hint against the newer listed rung, for each one the log saw beat it. */
@@ -382,6 +391,7 @@ function pickAll(
     undead: query.undead === true,
     roles: kind === 'damage',
     gems: query.gems,
+    ...(query.views === undefined ? {} : { views: query.views }),
     simulate
   })
   return { side: null, all }
