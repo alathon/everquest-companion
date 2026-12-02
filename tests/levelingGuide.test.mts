@@ -29,7 +29,7 @@ import {
   type GuideData,
   type LevelRow
 } from '../src/shared/levelingGuide'
-import { TOKEN_CRAWL_ZONES, tokenZones } from '../src/shared/levelingGuideToken'
+import { CLASSIC_TOKEN_CRAWL_ZONES, tokenZones } from '../src/shared/levelingGuideToken'
 import { bandAlternates } from '../src/shared/levelingGuideAlternates'
 import { setEraClock } from '../src/shared/eraScope'
 import devRouteJson from '../src/renderer/src/data/levelingDevRoute.json'
@@ -331,7 +331,7 @@ test('token: fastest version per zone, the fastest five starred, hours per token
     ['The Ruins of Old Guk', 1, 90],
     ['New Sebilis Expedition 4 (Refined)', 30, 5]
   ])
-  assert.equal(zones.length, TOKEN_CRAWL_ZONES.length)
+  assert.equal(zones.length, CLASSIC_TOKEN_CRAWL_ZONES.length)
   assert.deepEqual(
     zones.filter((z) => z.pick).map((z) => z.zone),
     ['Permafrost Keep', "Nagafen's Lair", 'Kedge Keep', 'The Plane of Fear', 'The Plane of Hate']

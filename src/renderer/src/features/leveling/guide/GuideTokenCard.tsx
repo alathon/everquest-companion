@@ -1,12 +1,13 @@
-// leveling/guide/GuideTokenCard.tsx — where a Dungeon Crawler's Reincarnation Token comes from until
-// Rulers of Kunark (Dec 8, 2026): the eight zones, the developer's average run per zone when the
-// developer's route is shown, the fastest five starred. Sources: the patch notes, the FAQ, and the
-// developer's log (a New Sebilis crawl logged no task update). The zone list is `TOKEN_CRAWL_ZONES`.
+// leveling/guide/GuideTokenCard.tsx — where a Dungeon Crawler's Reincarnation Token comes from: the
+// eight zones, the developer's average run per zone when the developer's route is shown, the fastest
+// five starred. Sources: the patch notes, the FAQ, and the developer's log (a New Sebilis crawl logged
+// no task update). The zone list follows the date (`tokenCrawlZones`): the classic eight until Rulers
+// of Kunark (Dec 8, 2026), the Kunark FAQ's eight from that day, with the words to match.
 
 import { memo, useMemo, type JSX } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { formatGuideHours, zoneKind, type CrawlRow } from '@shared/levelingGuide'
-import { TOKEN_CRAWLS, TOKEN_CRAWL_ZONES, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
+import { KUNARK_TOKEN_CRAWL_ZONES, TOKEN_CRAWLS, tokenCrawlZones, tokenRulesText, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
 import { isHiddenZone } from '@shared/levelingGuideZones'
 import type { PlayerCrawls } from '@shared/levelingGuideClimbs'
 
@@ -56,7 +57,10 @@ function GuideTokenCard({
   hidden: readonly string[]
 }): JSX.Element {
   const isHidden = (zone: string): boolean => isHiddenZone(zone, hidden)
-  const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden)), [dc, hidden])
+  // Today's eight, read at render so the card moves over at midnight on Dec 8 (a new array then).
+  const list = tokenCrawlZones()
+  const kunark = list === KUNARK_TOKEN_CRAWL_ZONES
+  const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden), list), [dc, hidden, list])
   const timed = dc.length > 0
   const w = mine === null ? WHO.dev : WHO.mine
   const how = mine === null ? 'Run time is from entering the crawl to its reward line.' : crawlNote(mine)
@@ -64,13 +68,10 @@ function GuideTokenCard({
     <Paper variant="outlined" sx={{ p: 1.5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, minWidth: 0 }} data-testid="guide-token-card">
       <Box>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-          Reincarnation token: {TOKEN_CRAWLS} Dungeon Crawls in these {TOKEN_CRAWL_ZONES.length} zones
+          Reincarnation token: {TOKEN_CRAWLS} Dungeon Crawls in these {list.length} {kunark ? 'Kunark ' : ''}zones
         </Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Until Rulers of Kunark (Dec 8), a Dungeon Crawler&apos;s Reincarnation Token takes {TOKEN_CRAWLS} crawls in
-          these zones. No weekly limit, but you must use the token you hold before the next one starts. New Sebilis does
-          not count. They must be {TOKEN_CRAWLS} different zones: running the same zone again does not count toward the
-          token (the FAQ: &quot;5 of 8&quot;, and players report having to fill in other zones).
+        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-token-rules">
+          {tokenRulesText(kunark)}
         </Typography>
       </Box>
       <Box sx={{ overflowX: 'auto' }}>
