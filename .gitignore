@@ -76,6 +76,10 @@ scripts/sources/cache/items/
 # RENDERED-PAGE cache (sources/renderCache.ts): Plane of Sky and boss pages as the wiki renders
 # them, by revision. Megabytes of HTML, rebuilt by the next run like the item and mob caches.
 scripts/sources/cache/rendered/
+# The quest AI review's scratch (scripts/quest-review.mts): work files for the reader and judge
+# subagents, their outputs, the run state, the log witness. The results are committed under
+# scripts/sources/quest-review/; this folder is emptied by every collect.
+scripts/sources/cache/quest-review/
 # The wiki's GitHub data pack and its compare reports (scripts/eoz-compare.mts): ~4 MB, re-fetched
 # only when its manifest's sha256 changes.
 scripts/sources/cache/eoz/
