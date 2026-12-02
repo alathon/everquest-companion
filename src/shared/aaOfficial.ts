@@ -83,6 +83,29 @@ const SHOTS_1129: AaSource = { by: 'game', date: '2026-11-29', where: "another p
 const CLIENT_1110: AaSource = { by: 'client', date: '2026-11-10', where: 'the client files (dbstr_us.txt, spells_us.txt), datamined on r/EQLegends' }
 /** Malkil, a Magician, reading his own AA window (relayed by the owner, 2026-12-01; requirements/alt-advancement.md). */
 const MALKIL_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Magician's AA window (Malkil, relayed by the owner)" }
+/** Malkil's window on his RNG/WIZ/MAG combo (owner, 2026-12-01: "he is showing 3/4 when he's on RNG/WIZ/MAG"). */
+const MALKIL_RWM_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Ranger/Wizard/Magician's AA window (Malkil, relayed by the owner)" }
+/** Malkil's window, Class tab, on RNG/WIZ/MAG: Cur/Max of each class AA (plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-class.png). */
+const MALKIL_CLASS_TAB: readonly (readonly [string, string, number])[] = [
+  ["Companion's Fury", 'Magician', 1],
+  ["Conjurer's Efficiency", 'Magician', 5],
+  ['Elemental Form', 'Magician', 1],
+  ["Hunter's Attack Power", 'Ranger', 26],
+  ['Improved Familiar', 'Wizard', 1],
+  ['Innate Called Shot', 'Ranger', 1],
+  ['Mana Burn', 'Wizard', 1],
+  ['Quick Evacuation', 'Wizard', 3],
+  ['Strong Root', 'Wizard', 1],
+  ['Turn Summoned', 'Magician', 1],
+  ['Unbound Companion', 'Magician', 3],
+  ['Unbound Destruction', 'Wizard', 3],
+  ['Unbound Strikethrough', 'Ranger', 3],
+  ['Weapon Mastery of the Scout', 'Ranger', 3]
+]
+
+/** Each of those rank counts as a second source: the table already holds every one (checked 2026-12-01). */
+const malkilClassTab = (): AaCorrection[] =>
+  MALKIL_CLASS_TAB.map(([name, cls, n]) => ({ name, class: cls, source: MALKIL_RWM_1201, field: 'ranks' as const, tip: `A Ranger/Wizard/Magician's AA window shows ${name} at ${String(n)}/${String(n)}.`, confirms: true as const, tabOnly: true as const }))
 
 const STRIKE_AS_ONE =
   // The game's own text (#2261); the level is Daybreak's notes'.
@@ -183,8 +206,11 @@ const ENTRIES: readonly AaCorrection[] = [
   // Turn Summoned: one rank. Malkil's window says so, and the wiki's own text puts rank 2 at level 59,
   // past the 50 cap and Kunark's 55; every hit of his in the owner's log (Aug 17 to Oct 15) is rank 1's 400.
   { name: 'Turn Summoned', class: 'Magician', source: MALKIL_1201, tip: "A Magician's AA window shows one rank; the wiki's rank 2 needs level 59.", maxRanks: 1, cost: '3' },
-  // Fear Resistance stays at 4 (Malkil, 2026-12-01, read 3): the owner's window shows 4/4 and the log bought rank 4 at 9.
-  { name: 'Fear Resistance', source: GAME, field: 'ranks', tip: "The game's AA window shows Fear Resistance at 4/4, rank 4 costing 9.", confirms: true, tabOnly: true }
+  // Fear Resistance: the row keeps 4; the top depends on the classes (aaBoard.ts CLASS_TOPS). The owner's
+  // WAR/MNK window shows 4/4 and the log bought rank 4 at 9; Malkil's RNG/WIZ/MAG window shows 3/3.
+  { name: 'Fear Resistance', source: GAME, field: 'ranks', tip: "A Warrior/Monk combo's AA window shows Fear Resistance at 4/4, rank 4 costing 9.", confirms: true, tabOnly: true },
+  { name: 'Fear Resistance', source: MALKIL_RWM_1201, field: 'ranks', tip: "A Ranger/Wizard/Magician's AA window shows Fear Resistance at 3/3: the top depends on the classes.", confirms: true, tabOnly: true },
+  ...malkilClassTab()
 ]
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES

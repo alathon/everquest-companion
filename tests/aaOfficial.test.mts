@@ -123,10 +123,12 @@ test('a rank cut applies only while the page counts more; a raise never cuts', (
   assert.equal(applyAaCorrections([three], [{ ...c, maxRanks: undefined, ranks: 2 }])[0].ranks, 3, 'ranks only raises')
 })
 
-test("Fear Resistance stays 4 ranks (Malkil read 3): the game's window shows 4/4 and the log bought rank 4 at 9", () => {
+test("Fear Resistance keeps 4 ranks in the table; both windows back its ranks (4/4 WAR/MNK, 3/3 RNG/WIZ/MAG)", () => {
   const r = row('Fear Resistance')
   assert.deepEqual([r.ranks, r.cost, r.marks], [4, '2/4/6/9', undefined])
-  assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game'))
+  const ranks = aaFactSources(r).filter((f) => f.field === 'ranks' && f.by === 'game')
+  assert.equal(ranks.length, 2)
+  assert.ok(ranks.some((f) => f.tip.includes('3/3')) && ranks.some((f) => f.tip.includes('4/4')))
 })
 
 test('a correction the page already holds changes nothing (the wiki caught up)', () => {
@@ -190,4 +192,17 @@ test('Banestrike: four ranks, as both AA windows show (1/4 and 2/4)', () => {
 
 test('a plain wiki row gets only its wiki tag', () => {
   assert.deepEqual(tags(row('Adamant Will')), ['text:wiki'])
+})
+
+test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the table, each tagged with his window", () => {
+  const seen: [string, string, number][] = [
+    ["Companion's Fury", 'Magician', 1], ["Conjurer's Efficiency", 'Magician', 5], ['Elemental Form', 'Magician', 1], ["Hunter's Attack Power", 'Ranger', 26],
+    ['Improved Familiar', 'Wizard', 1], ['Innate Called Shot', 'Ranger', 1], ['Mana Burn', 'Wizard', 1], ['Quick Evacuation', 'Wizard', 3], ['Strong Root', 'Wizard', 1],
+    ['Turn Summoned', 'Magician', 1], ['Unbound Companion', 'Magician', 3], ['Unbound Destruction', 'Wizard', 3], ['Unbound Strikethrough', 'Ranger', 3], ['Weapon Mastery of the Scout', 'Ranger', 3]
+  ]
+  for (const [name, cls, n] of seen) {
+    const r = row(name, cls)
+    assert.equal(r.ranks, n, name)
+    assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game' && f.tip.includes(`${String(n)}/${String(n)}`)), name)
+  }
 })

@@ -18,7 +18,7 @@ test('every name in the map is a wiki Archetype row, and every wiki Archetype ro
 
 test("each class has exactly the run's list (MEASURED.md counts), no name twice", () => {
   const counts = Object.fromEntries(Object.entries(ARCHETYPE_BY_CLASS).map(([c, names]) => [c, names.length]))
-  assert.deepEqual(counts, { WAR: 6, MNK: 6, SHM: 19, SHD: 13, WIZ: 14, NEC: 19, PAL: 13, RNG: 16, ROG: 2, DRU: 21, ENC: 17, MAG: 16, BRD: 12, BST: 17, BER: 2, CLR: 17 })
+  assert.deepEqual(counts, { WAR: 6, MNK: 6, SHM: 19, SHD: 13, WIZ: 14, NEC: 19, PAL: 13, RNG: 19, ROG: 2, DRU: 21, ENC: 17, MAG: 16, BRD: 12, BST: 17, BER: 2, CLR: 17 })
   for (const [c, names] of Object.entries(ARCHETYPE_BY_CLASS)) assert.equal(new Set(names).size, names.length, c)
   assert.equal(WAR_OR_MNK_UNSPLIT.length, 9)
   // The fresh character's ENC WAR and ENC MNK runs, less ENC WIZ.
@@ -52,4 +52,18 @@ test('My classes on the owner\'s WAR/SHM/MNK: the shaman list and the ten; a ran
   const rogue = archetypeRows(rows, ['ROG', 'BER'])
   assert.deepEqual(rogue.mine.map((r) => r.row.name).sort(), ['Exodus', 'Physical Enhancement', 'Point Blank Fire', 'Rampage', "Thief's Intuition"])
   assert.equal(rogue.mayApply.length, 7, 'the other seven of the melee nine, under May apply')
+})
+
+test("MALKIL'S RNG/WIZ/MAG window (2026-12-01): exactly its 27 Archetype rows are his, nothing left under May apply", () => {
+  const window = [
+    'Ambidexterity', "Companion's Discipline", 'Critical Affliction', 'Destructive Cascade', 'Destructive Fury', 'Double Riposte', 'Exodus', 'Finishing Blow',
+    'Fury of Magic', 'Healing Adept', 'Healing Gift', 'Innate Camouflage', 'Mass Group Buff', 'Master of All', 'Mastery of the Past', 'Mend Companion',
+    'Mental Clarity', 'Mnemonic Retention', 'Persistent Casting', 'Pet Affinity', 'Physical Enhancement', 'Point Blank Fire', 'Quick Damage',
+    'Spell Casting Deftness', 'Spell Casting Mastery', 'Spell Casting Reinforcement', 'Spell Casting Subtlety'
+  ]
+  const rows = archetypeRows(aaSectionRows(rankAas([], {}), 'archetype'), ['RNG', 'WIZ', 'MAG'])
+  assert.deepEqual(rows.mine.map((r) => r.row.name).sort(), [...window].sort())
+  assert.equal(rows.mayApply.length, 0)
+  for (const name of ['Acrobatics', 'Burst of Power', 'Improved Bash', 'Intimidation', 'Rampage']) assert.equal(archetypeFit(name, ['RNG']), 'other', name)
+  assert.equal(archetypeFit('Rampage', ['RNG', 'SHM']), 'mayApply', 'the Shaman is still measured only beside WAR and MNK')
 })

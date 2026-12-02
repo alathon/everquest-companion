@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { withGranted } from '../src/shared/aaGranted'
-import { rankAas, type AaPicks, type AaRanked } from '../src/shared/aaRanks'
+import { rankAas, rankAasFrom, type AaPicks, type AaRanked } from '../src/shared/aaRanks'
 import { AA_WIKI_ORDER, aaBoard, aaComboMax, aaFit, aaJumpView, aaLeft, aaPlanDelta, aaSearchGroups, aaSortGroups, aaSpent, aaStartLevel, aaTabCount, aaTabGroups, aaWithinLevel, type AaBoardRow, type AaCombo } from '../src/shared/aaBoard'
 import { aaNotForPoints, aaRecFit, aaRecommend } from '../src/shared/aaRecommend'
 import { aaSigned, aaStatTotals } from '../src/shared/aaStats'
@@ -296,4 +296,29 @@ test('A JUMP to a row the level filter or the scope hides widens just enough to 
   const v2 = aaJumpView(planned, war, cleric, { scope: 'usable', maxLevel: 20 })
   assert.deepEqual(v2, { scope: 'all', maxLevel: 20 })
   assert.ok(shows(war, planned, cleric, v2))
+})
+
+test("FEAR RESISTANCE's top by combo (2026-12-01): 4 with WAR or MNK, 3 on Malkil's RNG/WIZ/MAG; a log rank 4 is kept", () => {
+  const rwm: AaCombo = { classes: ['RNG', 'WIZ', 'MAG'], own: true }
+  // Malkil: 3 ranks bought on RNG/WIZ/MAG, his window 3/3. The app showed 3/4 and sold rank 4 at 9.
+  const malkil = find(logBoard(climb('Fear Resistance', 3), rwm), 'Fear Resistance')
+  assert.deepEqual([malkil.r.rank, malkil.max, malkil.buyable, malkil.cost?.next, malkil.cost?.total], [3, 3, false, null, 12])
+  // The owner's WAR/MNK/ENC (rank 4 bought there, 2026-10-06) and each of WAR and MNK alone: 4.
+  for (const classes of [['WAR', 'MNK', 'ENC'], ['WAR', 'SHD', 'SHM'], ['MNK', 'WIZ', 'MAG']] as ClassAbbr[][]) {
+    const b = find(logBoard(climb('Fear Resistance', 3), { classes, own: true }), 'Fear Resistance')
+    assert.deepEqual([b.max, b.buyable, b.cost?.next], [4, true, 9], classes.join('/'))
+  }
+  // Drywrought's log rank 4 stands on any combo: never fewer than the log proves.
+  const held = find(logBoard(climb('Fear Resistance', 4), rwm), 'Fear Resistance')
+  assert.deepEqual([held.r.rank, held.max, held.buyable], [4, 4, false])
+  // No classes known: the row's own 4.
+  assert.equal(find(logBoard([], { classes: [], own: true }), 'Fear Resistance').max, 4)
+})
+
+test("MALKIL'S APP (2026-12-01): his `/alt list` prints Fear Resistance's rank 3 once; on RNG/WIZ/MAG that reads 3/3, not 3/4", () => {
+  const block = { id: 12, name: 'Fear Resistance', description: 'This passive ability grants you an additional 75% chance to resist most fear spells and increases the chance of breaking fear earlier.', cost: 6 }
+  const list = { ts: T, blocks: [block], zoneBefore: null }
+  const rwm: ClassAbbr[] = ['RNG', 'WIZ', 'MAG']
+  const b = find(aaBoard(withGranted(rankAasFrom({ spends: [], list }, {}), { level: 50, classes: rwm }), { classes: rwm, own: true }), 'Fear Resistance')
+  assert.deepEqual([b.r.rank, b.r.source, b.max, b.buyable], [3, 'list', 3, false])
 })
