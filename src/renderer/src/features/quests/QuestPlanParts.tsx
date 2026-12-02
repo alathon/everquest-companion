@@ -8,6 +8,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import type { QuestConflict, QuestPlanStats, QuestStillToGetRow } from '@shared/quests/questPlan'
 import type { QuestTabData } from './questData'
 import { planColor, type QuestColors } from './questColors'
+import { QuestStartOver } from './QuestStartOver'
 import { PlanDotRow } from './QuestStepsParts'
 import { NameLink, QuestItemButton } from './questUi'
 
@@ -22,9 +23,10 @@ export interface QuestPlanChipsProps {
   colors: QuestColors
   onOpen: (page: string) => void
   onRemove: (page: string) => void
+  onStartOver: (page: string) => void
 }
 
-export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove }: QuestPlanChipsProps): JSX.Element {
+export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, onStartOver }: QuestPlanChipsProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', my: 1.25 }}>
       {pages.map((page) => {
@@ -35,6 +37,7 @@ export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove }:
             {i >= 0 && <Box component="i" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', display: 'inline-block', bgcolor: planColor(colors, i) }} />}
             <NameLink text={name} onOpen={i >= 0 ? () => onOpen(page) : undefined} />
             {i < 0 && <Box component="span" sx={dim}>no longer in the quest data</Box>}
+            {i >= 0 && <QuestStartOver name={name} compact onConfirm={() => onStartOver(page)} />}
             <IconButton size="small" onClick={() => onRemove(page)} aria-label={`Remove ${name} from the plan`} data-testid="quest-plan-remove" sx={{ width: 22, height: 22, '&:hover': { color: 'error.main' } }}>
               <CloseIcon sx={{ fontSize: 14 }} />
             </IconButton>

@@ -6,7 +6,9 @@ import {
   MAX_QUEST_LIST,
   MAX_QUEST_TICKS,
   orphanTicks,
+  addToPlan,
   removeFromPlan,
+  startQuestOver,
   sanitizeQuestProgress,
   setTick,
   setTicks,
@@ -103,6 +105,8 @@ function fakeBridge(initial: QuestProgressState) {
     setQuestTick: (k, v) => Promise.resolve((state = setTick(state, k, v))),
     setQuestTicks: (ks, v) => Promise.resolve((state = setTicks(state, ks, v))),
     toggleQuestPlan: (p) => Promise.resolve((state = togglePlan(state, p))),
+    addQuestToPlan: (p) => Promise.resolve((state = addToPlan(state, p))),
+    startQuestOver: (p) => Promise.resolve((state = startQuestOver(state, p, 1))),
     removeQuestFromPlan: (p) => Promise.resolve((state = removeFromPlan(state, p))),
     toggleQuestPin: (p) => Promise.resolve((state = togglePin(state, p))),
     onQuestProgress: (cb) => ((push = cb), () => undefined),
@@ -139,4 +143,20 @@ test('several ticks at once; a full store refuses new keys and says so', () => {
   assert.equal(ticksFull(full), true)
   assert.equal(Object.keys(setTicks(full, ['new'], true).ticks).length, MAX_QUEST_TICKS)
   assert.equal(ticksFull(s), false)
+})
+
+test('start over: a since-time for the page, its ticks cleared, others kept; sanitized', () => {
+  const s = setTicks(empty(), ['A|i:x', 'A|r:A', 'B|i:x'], true)
+  const t = startQuestOver(s, 'A', 1000)
+  assert.deepEqual(t.ticks, { 'B|i:x': true })
+  assert.deepEqual(t.since, { A: 1000 })
+  assert.deepEqual(startQuestOver(t, 'A', 2000).since, { A: 2000 })
+  assert.deepEqual(sanitizeQuestProgress({ ...t, since: { A: 1000, B: 'x', C: -1, D: Number.NaN } }).since, { A: 1000 })
+  assert.equal('since' in sanitizeQuestProgress({ ticks: {} }), false)
+  assert.deepEqual(startQuestOver(t, '', 5), t)
+})
+
+test('add to plan is explicit: a page already there stays, never a toggle', () => {
+  const s = addToPlan(addToPlan(empty(), 'A'), 'A')
+  assert.deepEqual(s.plan, ['A'])
 })

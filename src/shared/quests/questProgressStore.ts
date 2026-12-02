@@ -46,11 +46,43 @@ function cleanTicks(raw: unknown): Record<string, boolean> {
   return out
 }
 
+function cleanSince(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return out
+  let n = 0
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const key = cleanKey(k)
+    if (key === null || typeof v !== 'number' || !Number.isFinite(v) || v <= 0 || n >= MAX_QUEST_LIST) continue
+    out[key] = v
+    n++
+  }
+  return out
+}
+
 /** Whatever the file held (or the renderer sent), as a valid state. Anything unusable reads as empty. */
 export function sanitizeQuestProgress(raw: unknown): QuestProgressState {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ticks: {}, plan: [], pins: [] }
   const r = raw as Record<string, unknown>
-  return { ticks: cleanTicks(r.ticks), plan: cleanList(r.plan), pins: cleanList(r.pins) }
+  const since = cleanSince(r.since)
+  return { ticks: cleanTicks(r.ticks), plan: cleanList(r.plan), pins: cleanList(r.pins), ...(Object.keys(since).length ? { since } : {}) }
+}
+
+/**
+ * Start a quest over: from `at` on, older hand-ins no longer count for its steps, and its hand ticks
+ * are cleared. (A repeatable quest, or one begun again.)
+ */
+export function startQuestOver(state: QuestProgressState, page: string, at: number): QuestProgressState {
+  const p = cleanKey(page)
+  if (p === null || !Number.isFinite(at) || at <= 0) return { ...state }
+  const ticks = Object.fromEntries(Object.entries(state.ticks).filter(([k]) => splitTickKey(k).page !== p))
+  return { ...state, ticks, since: { ...state.since, [p]: at } }
+}
+
+/** Add a quest to the plan (at the end); a page already there stays where it is. */
+export function addToPlan(state: QuestProgressState, page: string): QuestProgressState {
+  const p = cleanKey(page)
+  if (p === null || state.plan.includes(p) || state.plan.length >= MAX_QUEST_LIST) return { ...state }
+  return { ...state, plan: [...state.plan, p] }
 }
 
 /**

@@ -134,7 +134,7 @@ function RouteBody({ data, tab, prog, links, myClasses, rg, onOpenNode }: BodyPr
         progress={prog.progress}
         evidence={prog.evidence}
         links={links}
-        onTogglePlan={prog.togglePlan}
+        actions={prog}
         pageState={tab.pageState}
         onPageState={tab.patchPageState}
         routeGraph={rg}
@@ -160,7 +160,7 @@ function RouteBody({ data, tab, prog, links, myClasses, rg, onOpenNode }: BodyPr
         progress={prog.progress}
         evidence={prog.evidence}
         links={links}
-        onTogglePlan={prog.togglePlan}
+        actions={prog}
         pageState={tab.pageState}
         onPageState={tab.patchPageState}
         onOpenNode={onOpenNode}
@@ -218,6 +218,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
             progress: prog.progress,
             evidence: prog.evidence,
             setTick: prog.setTick,
+            loading: prog.loading,
             onToggleOpen: (key: string) => patchPageState({ open: toggledOpen(readQuestGraphState(pageState).open, key) })
           },
     [rg, prog, pageState, patchPageState]

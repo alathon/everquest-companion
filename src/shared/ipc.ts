@@ -1324,10 +1324,12 @@ export const IPC = {
   questProgressTick: 'questProgress:tick',
   // renderer -> main: mark several steps (one per quest page a node serves). Payload: (keys: string[], value: boolean | null). New state.
   questProgressTicks: 'questProgress:ticks',
-  // renderer -> main: add/remove a quest on the plan. Payload: (page: string, mode: 'toggle' | 'remove'). New state.
+  // renderer -> main: add/remove a quest on the plan. Payload: (page: string, mode: 'toggle' | 'remove' | 'add'). New state.
   questProgressPlan: 'questProgress:plan',
   // renderer -> main: pin/unpin a quest. Payload: (page: string). New state.
   questProgressPin: 'questProgress:pin',
+  // renderer -> main: start a quest over (older hand-ins stop counting, its ticks clear). Payload: (page: string). New state.
+  questProgressStartOver: 'questProgress:startOver',
   // main -> the main window: the active character's QuestProgressState after a change. Payload: QuestProgressState.
   onQuestProgress: 'questProgress:changed',
 

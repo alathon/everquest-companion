@@ -24,6 +24,8 @@ export interface QuestNodePanelCtx {
   progress: QuestProgressState
   evidence: QuestEvidence
   setTick: (keys: readonly string[], value: boolean | null) => void
+  /** true until main answers: the Done switch waits */
+  loading?: boolean
   onToggleOpen: (key: string) => void
 }
 
@@ -185,7 +187,7 @@ function Done({ n, ctx }: BodyProps): JSX.Element | null {
   return (
     <Box sx={{ mt: 1.25 }}>
       <FormControlLabel
-        control={<Switch checked={sw.checked} disabled={full} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
+        control={<Switch checked={sw.checked} disabled={full || ctx.loading === true} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
         label="Done"
         sx={{ '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
       />

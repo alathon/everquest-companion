@@ -10,9 +10,15 @@ import { useQuestProgress } from './useQuestProgress'
 export interface QuestTabProgress {
   /** empty until main answers for this character, and again right after a character switch */
   progress: QuestProgressState
+  /** true until main answers: plan, pin and tick controls wait, the screen says it is loading */
+  loading: boolean
   evidence: QuestEvidence
-  /** add the quest page to the plan, or take it out */
-  togglePlan: (page: string) => void
+  /** add the quest page to the plan (explicit: never inverts while the state is unknown) */
+  addToPlan: (page: string) => void
+  /** take the quest page off the plan */
+  removeFromPlan: (page: string) => void
+  /** start a quest over: hand-ins before now stop counting for it, its ticks clear */
+  startOver: (page: string) => void
   /** pin the quest page to the top of the list, or unpin it */
   togglePin: (page: string) => void
   /** tick a graph node by hand (true), take a detected mark back (false), or clear (null); keys are
@@ -21,16 +27,19 @@ export interface QuestTabProgress {
 }
 
 export function useQuestTabProgress(): QuestTabProgress {
-  const { state, setTicks, togglePlan, togglePin } = useQuestProgress()
+  const { state, setTicks, addToPlan, removeFromPlan, startOver, togglePin } = useQuestProgress()
   const evidence = useQuestEvidence()
   return useMemo(
     () => ({
       progress: state ?? EMPTY_QUEST_PROGRESS,
+      loading: state === null,
       evidence,
-      togglePlan: (page: string) => void togglePlan(page),
+      addToPlan: (page: string) => void addToPlan(page),
+      removeFromPlan: (page: string) => void removeFromPlan(page),
+      startOver: (page: string) => void startOver(page),
       togglePin: (page: string) => void togglePin(page),
       setTick: (keys: readonly string[], value: boolean | null) => void setTicks(keys, value)
     }),
-    [state, evidence, setTicks, togglePlan, togglePin]
+    [state, evidence, setTicks, addToPlan, removeFromPlan, startOver, togglePin]
   )
 }

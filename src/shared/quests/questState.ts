@@ -31,6 +31,8 @@ export interface StateCtx {
   items: QuestItemIndex
   /** a quest's root node key -> its page */
   rootOf: Map<string, string>
+  /** quest page -> its last "Start over": hand-ins before it do not count for its steps */
+  since: Readonly<Record<string, number>>
 }
 
 export interface StateInput {
@@ -39,11 +41,12 @@ export interface StateInput {
   countKey: (name: string) => string
   items?: QuestItemIndex
   rootOf?: Map<string, string>
+  since?: Readonly<Record<string, number>>
 }
 
 export function makeStateCtx(x: StateInput): StateCtx {
   const standings = new Map(Object.entries(x.evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
-  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map() }
+  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map(), since: x.since ?? {} }
 }
 
 interface Verdict {
@@ -64,14 +67,19 @@ function gateVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
   return { state: 'met', why: 'standing', evidence: { standing: mine, source: 'faction' } }
 }
 
-/** Every item the step gives was handed to its NPC, in the count it needs. */
-export function handInVerdict(npc: string | undefined, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx): Verdict | undefined {
+/** The newest "Start over" of the quests whose own steps carry the node (0 = never). */
+export function sinceOf(own: readonly string[], ctx: StateCtx): number {
+  return Math.max(0, ...own.map((p) => ctx.since[p] ?? 0))
+}
+
+/** Every item the step gives was handed to its NPC, in the count it needs, after `after` (a Start over). */
+export function handInVerdict(npc: string | undefined, gives: readonly QuestItemNeed[] | undefined, ctx: StateCtx, after = 0): Verdict | undefined {
   if (!npc || !gives?.length) return undefined
   const who = npc.toLowerCase()
   let ts = 0
   for (const g of gives) {
     const key = ctx.countKey(g.item)
-    const hits = ctx.evidence.handIns.filter((h) => h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
+    const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
     if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1)) return undefined
     ts = Math.max(ts, ...hits.map((h) => h.ts))
   }
@@ -123,7 +131,7 @@ export function nodeVerdict(
   if (tick === false) return { state: 'todo' }
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, ctx) ?? { state: 'todo' }
-  const handIn = n.kind === 'hand' ? handInVerdict(n.npc, gives, ctx) : undefined
+  const handIn = n.kind === 'hand' ? handInVerdict(n.npc, gives, ctx, sinceOf(n.own, ctx)) : undefined
   return handIn ?? heldVerdict(n, parents, ctx) ?? { state: 'todo' }
 }
 

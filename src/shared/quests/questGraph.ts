@@ -228,7 +228,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     evidence: input.evidence ?? EMPTY_QUEST_EVIDENCE,
     countKey: input.options?.countKey ?? defaultCountKey,
     items: input.items,
-    rootOf: new Map(Object.entries(questRoots).map(([page, key]) => [key, page]))
+    rootOf: new Map(Object.entries(questRoots).map(([page, key]) => [key, page])),
+    since: progress.since ?? {}
   })
   const maxDepth = settle(nodes, byKey, w, sc)
   assignZones(nodes, input.items, input.npcs)
