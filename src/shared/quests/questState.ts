@@ -6,6 +6,7 @@
 // every kid is done, held or met = ready.
 
 import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
+import { factionNameKey } from '../outputs/factions'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import type { QuestEvidence, QuestItemNeed } from './types'
 
@@ -21,7 +22,7 @@ export interface StateCtx {
   ticks: Partial<Record<string, boolean>>
   evidence: QuestEvidence
   countKey: (name: string) => string
-  /** lower-cased faction -> standing word */
+  /** faction, by the dump's join key (factionNameKey) -> standing word */
   standings: Map<string, string>
 }
 
@@ -30,7 +31,7 @@ export function makeStateCtx(
   evidence: QuestEvidence,
   countKey: (name: string) => string
 ): StateCtx {
-  const standings = new Map(Object.entries(evidence.standings).map(([f, s]) => [f.toLowerCase(), s]))
+  const standings = new Map(Object.entries(evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
   return { ticks, evidence, countKey, standings }
 }
 
@@ -42,7 +43,7 @@ interface Verdict {
 
 /** The faction a gate needs, as the player stands with it now (undefined when the dump says nothing). */
 export function standingOf(faction: string | undefined, ctx: StateCtx): string | undefined {
-  return faction ? ctx.standings.get(faction.toLowerCase()) : undefined
+  return faction ? ctx.standings.get(factionNameKey(faction)) : undefined
 }
 
 function gateVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {
