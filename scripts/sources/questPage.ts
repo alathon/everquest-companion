@@ -194,6 +194,12 @@ function topTableFields(body: string): Record<string, string> {
   return fields
 }
 
+/** The header table's rows as lowercased label -> raw value cell, or null when the page has no such table. */
+export function topTableRows(wikitext: string): Record<string, string> | null {
+  const m = TOP_TABLE_RE.exec(wikitext)
+  return m ? topTableFields(m[1]) : null
+}
+
 export function parseTopTable(wikitext: string): QuestTopTable | null {
   const m = TOP_TABLE_RE.exec(wikitext)
   if (!m) return null

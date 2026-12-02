@@ -10,6 +10,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
+import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestNpcIndex } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -75,6 +77,61 @@ function checkQuests(): void {
   if (both.length) note(`quests: ${String(both.length)} list an item as both turn-in and reward: ${sample(both)}`)
 }
 
+const STEP_KINDS = new Set(['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other'])
+const STEPS_FROM = new Set(['checklist', 'walkthrough', 'ai'])
+const STANDINGS = new Set(['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls'])
+
+/** One quest's detail record: its steps' ids, kinds and gates. The problems found, as text. */
+function detailProblems(d: QuestDetail): string[] {
+  const steps = d.steps ?? []
+  const out: string[] = []
+  if (new Set(steps.map((s) => s.id)).size !== steps.length) out.push('a step id repeats')
+  if (steps.some((s, i) => s.order !== i)) out.push('step order is not 0..n')
+  if (steps.some((s) => !STEP_KINDS.has(s.kind))) out.push('an unknown step kind')
+  if ((d.stepsFrom !== undefined) !== steps.length > 0 || (d.stepsFrom !== undefined && !STEPS_FROM.has(d.stepsFrom))) out.push('stepsFrom does not go with steps')
+  const gates = [...(d.factionGates ?? []), ...steps.flatMap((s) => (s.gate ? [s.gate] : []))]
+  if (gates.some((g) => !STANDINGS.has(g.standing))) out.push('an unknown standing')
+  return out
+}
+
+/** One item record: source kinds from the closed list, in the fixed order, a total only where rows were left out. */
+function itemProblems(info: QuestItemInfo, questPages: Set<string>): string[] {
+  const order = info.sources.map((s) => QUEST_ITEM_SOURCE_ORDER.indexOf(s.kind))
+  const out: string[] = []
+  if (order.includes(-1)) out.push('an unknown source kind')
+  if (order.some((o, i) => i > 0 && o < order[i - 1])) out.push('sources out of the fixed order')
+  for (const [kind, total] of Object.entries(info.counts ?? {})) {
+    if (total <= info.sources.filter((s) => s.kind === kind).length) out.push(`counts.${kind} is not over its rows`)
+  }
+  if ((info.usedBy ?? []).some((q) => !questPages.has(q))) out.push('usedBy names no quest')
+  return out
+}
+
+/** The Quests tab's three files (scripts/build-quest-pack.mts) against quests.json and each other. */
+function checkQuestPack(): void {
+  const dir = 'src/renderer/src/data/eqlegends'
+  const { quests } = read(`${dir}/quests.json`) as { quests: { page: string }[] }
+  const details = read(`${dir}/questDetails.json`) as QuestDetailIndex
+  const items = read(`${dir}/questItems.json`) as QuestItemIndex
+  const npcs = read(`${dir}/questNpcs.json`) as QuestNpcIndex
+  const pages = new Set(quests.map((q) => q.page))
+  const orphans = Object.keys(details).filter((k) => !pages.has(k))
+  if (orphans.length) fail(`questDetails: ${String(orphans.length)} keys are no quest of quests.json: ${sample(orphans)}`)
+  const badDetails = Object.entries(details).flatMap(([k, d]) => detailProblems(d).map((p) => `${k}: ${p}`))
+  if (badDetails.length) fail(`questDetails: ${sample(badDetails)}`)
+  const badItems = Object.entries(items).flatMap(([k, i]) => itemProblems(i, pages).map((p) => `${k}: ${p}`))
+  if (badItems.length) fail(`questItems: ${sample(badItems)}`)
+  const stepNpcs = Object.values(details).flatMap((d) => (d.steps ?? []).flatMap((s) => (s.npc === undefined ? [] : [s.npc])))
+  const lost = [...new Set(stepNpcs)].filter((n) => !(n in npcs))
+  if (lost.length) fail(`questNpcs: ${String(lost.length)} step NPCs have no record: ${sample(lost)}`)
+  const from = (s: string): number => Object.values(details).filter((d) => d.stepsFrom === s).length
+  const sourceless = Object.keys(items).filter((k) => items[k].sources.length === 0)
+  const pageless = Object.keys(npcs).filter((k) => npcs[k].noPage)
+  note(`quest pack: ${String(Object.keys(details).length)} details (steps from a checklist ${String(from('checklist'))}, from the walkthrough ${String(from('walkthrough'))}); ` +
+    `${String(Object.keys(items).length)} items, ${String(sourceless.length)} with no source: ${sample(sourceless)}; ` +
+    `${String(Object.keys(npcs).length)} NPCs, ${String(pageless.length)} with no mob page: ${sample(pageless)}`)
+}
+
 function checkSpells(clientFile: string | undefined): void {
   const { spells } = read('src/main/data/spells.json') as SpellDbFile
   const names = spells.map((s) => s.name)
@@ -131,5 +188,6 @@ const argv = process.argv.slice(2)
 const at = argv.indexOf('--client-spells')
 checkFactions(checkMobs(checkItems()))
 checkQuests()
+checkQuestPack()
 checkSpells(at === -1 ? undefined : argv[at + 1])
 process.exitCode = failed ? 1 : 0
