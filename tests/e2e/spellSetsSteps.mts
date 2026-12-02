@@ -161,22 +161,22 @@ async function stepShowRanks(page: Page): Promise<void> {
   check('2. unticking Show ranks stores the shared setting (off)', stored === 'off', String(stored))
 }
 
-const PAIR = '[data-testid="spell-suggest-compare-pair"]'
+const SWAP = '[data-testid="spell-suggest-swap"]'
 
-/** One diff row as the screen draws it: its kind and both names. */
-interface PairSeen {
+/** One swap row as the screen draws it: its kind, the spell that goes and the one that comes in. */
+interface SwapSeen {
   kind: string
-  saved: string
-  suggested: string
+  out: string
+  in: string
 }
 
-function pairsSeen(page: Page): Promise<PairSeen[]> {
+function swapsSeen(page: Page): Promise<SwapSeen[]> {
   return page
-    .$$eval(PAIR, (els) =>
+    .$$eval(SWAP, (els) =>
       els.map((e) => ({
         kind: e.getAttribute('data-kind') ?? '',
-        saved: e.getAttribute('data-saved') ?? '',
-        suggested: e.getAttribute('data-suggested') ?? ''
+        out: e.getAttribute('data-out') ?? '',
+        in: e.getAttribute('data-in') ?? ''
       }))
     )
     .catch(() => [])
@@ -186,8 +186,10 @@ function pairsSeen(page: Page): Promise<PairSeen[]> {
  * STEP 2d: the save box and the difference beside the Heals suggestion (owner, 2026-12-01: "Saved to"
  * a set; "include the DIFF from option C"). Save as new set and Overwrite are there, the name
  * prefilled; the closest saved set is Gamma Heals (Minor Healing, Light Healing, Healing: older
- * rungs of the heal line), and only what differs is listed: what would go, come in, or be upgraded.
- * Which set is closest and how rows pair are unit-tested (spellSetStage.test.mts, spellSetSuggest.test.mts).
+ * rungs of the heal line), and the difference is a list of swaps (owner, 2026-12-01: "highlight the
+ * spell that's being recommended to change"): one change a row, an older rung to its newer rung
+ * first, no spell on two rows. Which set is closest and how rows pair are unit-tested
+ * (spellSetStage.test.mts, spellSetSuggest.test.mts, spellSetSwaps.test.mts).
  */
 async function stepCompare(app: ElectronApplication, page: Page): Promise<void> {
   await suggested(page, 'heal')
@@ -203,14 +205,17 @@ async function stepCompare(app: ElectronApplication, page: Page): Promise<void> 
     { timeoutMs: 15_000 }
   )
   check('2. the closest saved set is picked by default (Gamma Heals, on its older rungs)', shown.startsWith('Gamma Heals'), shown)
-  const rows = await settle(() => pairsSeen(page), (r) => r.length > 0, { timeoutMs: 10_000 })
-  check('2. only what differs is listed (no "same" row)', rows.length > 0 && rows.every((r) => r.kind !== 'same'), rows.map((r) => r.kind).join(', '))
+  const rows = await settle(() => swapsSeen(page), (r) => r.length > 0, { timeoutMs: 10_000 })
+  const brief = rows.map((r) => `${r.kind}:${r.out}|${r.in}`).join('; ')
+  check('2. the difference is a list of changes (upgrade, swap, add or drop)', rows.length > 0 && rows.every((r) => ['upgrade', 'swap', 'add', 'drop'].includes(r.kind)), brief)
   const gamma = FIXTURE_SETS[2].gems.length
-  const left = rows.map((r) => r.saved).filter((s) => s !== '')
-  check('2. …each of the saved set\'s spells at most once', new Set(left).size === left.length && left.length <= gamma, left.join(', '))
-  check('2. an older rung of the heal line is listed as an upgrade', rows.some((r) => r.kind === 'older'), rows.map((r) => `${r.kind}:${r.saved}|${r.suggested}`).join('; '))
-  const summary = await page.$eval('[data-testid="spell-suggest-compare-summary"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. the summary line says how many are the same and what only each side has', /^\d+ of \d+ the same; .*\d+ only in yours; \d+ only in the suggestion\.$/.test(summary), summary)
+  const outs = rows.map((r) => r.out).filter((s) => s !== '')
+  check('2. …each of the saved set\'s spells at most once', new Set(outs).size === outs.length && outs.length <= gamma, outs.join(', '))
+  const named = [...outs, ...rows.map((r) => r.in).filter((s) => s !== '')]
+  check('2. …and no spell on two rows', new Set(named).size === named.length, brief)
+  check('2. an older rung of the heal line is listed first, as an upgrade to its newer rung', rows[0]?.kind === 'upgrade' && rows[0].in !== '', brief)
+  const header = await page.$eval('[data-testid="spell-suggest-swaps-header"]', (el) => el.textContent ?? '').catch(() => '')
+  check('2. the header says how many spells to change in which set', /^To match the suggestion, change \d+ spells? in Gamma Heals:$/.test(header), header)
   check('2. one-click "Overwrite Gamma Heals" is offered', (await page.$eval('[data-testid="spell-suggest-closest-overwrite"]', (el) => el.textContent ?? '').catch(() => '')).includes('Gamma Heals'))
   await reveal(page, '[data-testid="spell-suggest"]')
   await shoot(app, page, '2-suggested-save-diff')

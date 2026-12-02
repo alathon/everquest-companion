@@ -6,9 +6,9 @@
 // cannot keep). So the picks live here, one value for the window, read from localStorage on first
 // use and written on every change, the way the group is (spellSetParty.ts): which pane is open, the
 // suggested kind, Simulate upgrade, the saved set being compared, whether "Left out, and why" is
-// open, the reference list's "Only spells in a line" chip, the character file the Saved Set
-// Workbench shows (and the Suggested pane saves into), and the workbench palette's source chip. The
-// staged edits themselves are in memory (spellSetStageStore.ts). The typed level and the Undead box stay where they were (spellLinesPicks.ts, in
+// open, whether the diff's "spells already match" line is open, the reference list's "Only spells
+// in a line" chip, the character file the Saved Set Workbench shows (and the Suggested pane saves
+// into), and the workbench palette's source chip. The staged edits themselves are in memory (spellSetStageStore.ts). The typed level and the Undead box stay where they were (spellLinesPicks.ts, in
 // memory, shared with the overlay).
 //
 // A stored value degrades, never errors (JOS-105): anything unreadable reads as the default.
@@ -43,6 +43,8 @@ export interface SpellSetsViewPicks {
   compare: string
   /** "Left out, and why" open */
   leftOut: boolean
+  /** the Suggested diff's "K spells already match" line open */
+  sameOpen: boolean
   /** the Saved Set Workbench's character file; null = the player's own */
   file: string | null
   /** the reference list's "Only spells in a line" chip */
@@ -57,6 +59,7 @@ export const DEFAULT_SPELL_SETS_VIEW: SpellSetsViewPicks = {
   tier: 0,
   compare: '',
   leftOut: false,
+  sameOpen: false,
   file: null,
   linesOnly: false,
   palette: 'buff'
@@ -94,6 +97,7 @@ export function parseSpellSetsView(raw: string | null): SpellSetsViewPicks {
     tier: isTier(r.tier) ? r.tier : d.tier,
     compare: typeof r.compare === 'string' ? r.compare : d.compare,
     leftOut: typeof r.leftOut === 'boolean' ? r.leftOut : d.leftOut,
+    sameOpen: typeof r.sameOpen === 'boolean' ? r.sameOpen : d.sameOpen,
     file: isFile(r.file) ? r.file : d.file,
     linesOnly: typeof r.linesOnly === 'boolean' ? r.linesOnly : d.linesOnly,
     palette: oneOf(PALETTE_SOURCES, r.palette) ? r.palette : d.palette

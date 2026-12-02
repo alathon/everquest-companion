@@ -19,7 +19,7 @@ import { addSet, diffWorkingCopy, draftsAsSets, draftsOf, freeSetName, type Spel
 import { similarSets, type SpellSetFile } from './spellSetsFile'
 import type { ClassAbbr } from './classCombo'
 import type { UnlockSpell } from './levelUnlocks'
-import { compareSavedSet, type SavedSetChoice, type SpellSetPair } from './spellSetSuggest'
+import { compareSavedSet, type SavedSetChoice } from './spellSetSuggest'
 
 /** Undo steps kept per file. */
 export const STAGE_UNDO_MAX = 100
@@ -235,6 +235,8 @@ export interface CompareChoice {
   /** `<file>|<draft key>` for a set of the file saved into, `<file>|<slot>` for another file's. */
   key: string
   label: string
+  /** The set's own name, for the diff's header. */
+  name: string
   spells: string[]
   /** The staged set's key, for a set of the file saved into: only those can be overwritten. */
   draftKey?: string
@@ -255,6 +257,7 @@ export function compareChoices(
   const spellsOf = new Map(staged.map((s) => [s.key, [...s.spells]]))
   const own = closestSets(staged, suggested, newer).map((r) => ({
     key: `${file}|${r.key}`,
+    name: r.name,
     label: `${r.name} · ${String(r.same)} of ${String(suggested.length)} same${r.older > 0 ? `, ${String(r.older)} older` : ''}`,
     spells: spellsOf.get(r.key) ?? [],
     draftKey: r.key
@@ -265,27 +268,6 @@ export function compareChoices(
 /** The choices that are sets of the file saved into: what "Overwrite" offers, closest first. */
 export function overwriteChoices(choices: readonly CompareChoice[]): CompareChoice[] {
   return choices.filter((c) => c.draftKey !== undefined)
-}
-
-/** One row of the Suggested pane's difference, in words: a spell that would go, come in, or be upgraded. */
-export interface DiffRowView {
-  mark: '−' | '+' | '↑'
-  tone: 'go' | 'in' | 'up'
-  text: string
-}
-
-/** A compare row that differs, as the diff draws it (a `same` row is not drawn: the summary counts it). */
-export function diffRowView(r: SpellSetPair<{ name: string }>): DiffRowView {
-  const saved = r.saved ?? ''
-  const suggested = r.suggested?.name ?? ''
-  if (r.kind === 'yours') return { mark: '−', tone: 'go', text: saved }
-  if (r.kind === 'older') return { mark: '↑', tone: 'up', text: `${saved} → ${suggested}` }
-  return { mark: '+', tone: 'in', text: suggested }
-}
-
-/** The spells both sides hold, in suggestion order: one dimmed line under the diff (owner, 2026-11-30: "dim them"). */
-export function sameNames(pairs: readonly SpellSetPair<{ name: string }>[]): string[] {
-  return pairs.filter((r) => r.kind === 'same').map((r) => r.suggested?.name ?? r.saved ?? '')
 }
 
 /** One spell in the palette: a name to place, and its icon. */

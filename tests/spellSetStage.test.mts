@@ -10,8 +10,6 @@ import type { SpellSetFile } from '../src/shared/spellSetsFile'
 import {
   closestSets,
   compareChoices,
-  sameNames,
-  diffRowView,
   overwriteChoices,
   duplicateSet,
   findSets,
@@ -202,31 +200,19 @@ test("the Suggested pane's compare: the file saved into, closest first and overw
     { key: 'new:1', name: 'CL:Heal', spells: ['A', 'B'] }
   ]
   const others = [
-    { key: 'Pat_oggok_LO1.ini|1', label: 'Old', spells: ['A', 'X', 'Y'] },
-    { key: 'Kim_oggok_LO2.ini|4', label: 'Kim (loadout 2): Heals', spells: ['B'] }
+    { key: 'Pat_oggok_LO1.ini|1', label: 'Old', name: 'Old', spells: ['A', 'X', 'Y'] },
+    { key: 'Kim_oggok_LO2.ini|4', label: 'Kim (loadout 2): Heals', name: 'Heals', spells: ['B'] }
   ]
   const choices = compareChoices('Pat_oggok_LO1.ini', staged, others, { suggested: ['A', 'B'] })
   assert.deepEqual(
-    choices.map((c) => [c.key, c.label, c.draftKey ?? '-']),
+    choices.map((c) => [c.key, c.label, c.name, c.draftKey ?? '-']),
     [
-      ['Pat_oggok_LO1.ini|new:1', 'CL:Heal · 2 of 2 same', 'new:1'],
-      ['Pat_oggok_LO1.ini|slot:1', 'Old · 1 of 2 same', 'slot:1'],
-      ['Kim_oggok_LO2.ini|4', 'Kim (loadout 2): Heals', '-']
+      ['Pat_oggok_LO1.ini|new:1', 'CL:Heal · 2 of 2 same', 'CL:Heal', 'new:1'],
+      ['Pat_oggok_LO1.ini|slot:1', 'Old · 1 of 2 same', 'Old', 'slot:1'],
+      ['Kim_oggok_LO2.ini|4', 'Kim (loadout 2): Heals', 'Heals', '-']
     ],
     "the file's own sets come from the staged copy (with its new set), not the file as read"
   )
   assert.deepEqual(choices[1].spells, ['A', 'X', 'Y'])
   assert.deepEqual(overwriteChoices(choices).map((c) => c.draftKey), ['new:1', 'slot:1'], 'only the file saved into can be overwritten')
-})
-
-test('a diff row in words: what would go, come in, or be upgraded', () => {
-  assert.deepEqual(diffRowView({ kind: 'yours', saved: 'Resist Cold' }), { mark: '−', tone: 'go', text: 'Resist Cold' })
-  assert.deepEqual(diffRowView({ kind: 'suggested', suggested: { name: 'Alacrity' } }), { mark: '+', tone: 'in', text: 'Alacrity' })
-  assert.deepEqual(diffRowView({ kind: 'older', saved: 'Healing', suggested: { name: 'Greater Healing' } }), { mark: '↑', tone: 'up', text: 'Healing → Greater Healing' })
-  const pairs = [
-    { kind: 'same' as const, saved: 'stamina', suggested: { name: 'Stamina' } },
-    { kind: 'yours' as const, saved: 'Resist Cold' },
-    { kind: 'same' as const, saved: 'Strength', suggested: { name: 'Strength' } }
-  ]
-  assert.deepEqual(sameNames(pairs), ['Stamina', 'Strength'], 'the spells both hold, as the suggestion names them, for the dimmed line')
 })

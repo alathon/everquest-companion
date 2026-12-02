@@ -226,7 +226,7 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
       send is refused as changed since read; Undo all then loads the newer read.
     - Suggested: name (prefilled `CL:Heal`) + Save as new set, Overwrite (the file's sets closest
       first), "Saved as" to rename after; the closest set of that file against the suggestion (−
-      would go, + would come in, ↑ older rung, the same ones on one dimmed line) with "Overwrite
+      would go, + would come in, ↑ older rung, the same ones on one dimmed line; a list of swaps since 2026-12-01, Status) with "Overwrite
       <set>". It replaced the side by side compare; its picker keeps the stored choice and still
       lists every character file's sets.
     - Deviations from the mockup: the save box sits above the gem list, not beside it (the Buffs
@@ -446,3 +446,9 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   other roles have theirs; ahead of damage round 2. `spellCombatRoles.ts shieldRole`. DRU 50 Legacy
   of Spike, MAG 50 Shield of Lava, RNG 50 Shield of Brambles; NEC, CLR, SHM unchanged. Not yet seen
   on screen.
+- 2026-12-01: the Suggested pane's closest-set diff as a list of swaps on branch
+  `spell-sets-diff-swaps` (owner: "perhaps highlight the spell that's being recommended to change"):
+  one change a row, "your spell → suggested spell", older rungs first, then plain pairs in suggestion
+  order, then add / drop; the incoming spell highlighted; no spell twice; header "To match the
+  suggestion, change N spells in <set>:"; shared spells on one collapsed line. `spellSetSwaps.ts`.
+  Seen in the hidden-window probe; not yet seen by the owner.
