@@ -1,18 +1,22 @@
 /**
  * `QuestEntry.requiredItems` is every item link of a page's body: turn-ins, recipe ingredients
- * and items named in a tip, mixed. This splits it. PURE.
+ * and items named in a tip, mixed. This says which is which, where the page does. PURE.
  *
  *   handIns    items the page says to hand over:
- *              - on a page with a checklist, what its steps hand over (`gives`), nothing else;
- *              - on a page without one, what the walkthrough's instruction lines hand over and the
+ *              - on a page with a checklist: what its steps hand over (`gives`), and the items of
+ *                a block whose lead-in says they are handed in (`Turn-ins to [[Ulkar Jollkarek]]`);
+ *              - on a page without one: what the walkthrough's instruction lines hand over and the
  *                linked items of any sentence that tells the player to hand them over (`Bring him
  *                some [[Dwarven Ale]].`), questWalkthrough.ts;
- *              - where those name none, a required item the NPC asks for by name in its own line
- *                (`... getted Nanrum three fire beetle eyes ...`).
- *   mentioned  the required items left over: not handed in, and not part of any step.
- *
- * On a page with no checklist where nothing says which items are handed over, neither list is
- * written: the split is unknown, and the tab shows `requiredItems` as it always did.
+ *              - where those name none: a required item an NPC asks for by name in its own line
+ *                (`... getted Nanrum three fire beetle eyes ...`), or a bold instruction names
+ *                (`Upon handing him a Sabertooth Cub Canine ...`).
+ *   mentioned  a required item that is not handed in or part of any step, and is an ingredient
+ *              of another item the quest names (Bottle, of Bog Juice). Only that: an item with no
+ *              such evidence is in neither list, its role unknown, and the tab shows it with
+ *              `requiredItems` as it always did. (Calling the whole remainder "only mentioned" was
+ *              measured wrong on 4 of 25 sampled pages, 2026-12-02: a hand-in the page words
+ *              without a link, or in a sentence no rule reads, landed there.)
  */
 import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { numberOf } from './questLine'
@@ -21,6 +25,8 @@ import { stripMarkup, titleKey } from './questPage'
 const SPEAKER_RE = /^[\s:*]*.{2,60}?\s+(?:says?|shouts?|replies|responds|exclaims)\b,?\s*['"](.*)$/i
 /** A word of asking in an NPC's sentence: the item named beside it is what the NPC wants. */
 const ASK_RE = /\b(?:bring|return|fetch|get\w*|give|hand|find|collect|retrieve|need|require|deliver|want|seek|obtain|gather)\w*\b/i
+const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
+const HAND_OVER_RE = /\b(?:hand(?:ing)?|giv(?:e|ing)|turn(?:ing)?[- ]in|bring(?:ing)?|return(?:ing)?|deliver(?:ing)?)\b/i
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -30,13 +36,21 @@ function spokenName(item: string): RegExp {
   return new RegExp(String.raw`(?:\b(\w+)\s+)?\b${escapeRe(bare)}(?:e?s)?\b`, 'i')
 }
 
-/** Required items an NPC's own line asks for, with the number said before the name. */
-export function speechHandIns(wikitext: string, required: readonly string[]): QuestItemNeed[] {
-  const sentences: string[] = []
+/** The sentences that ask for something: an NPC's own lines, and bold instructions to hand something over. */
+function askingSentences(wikitext: string): string[] {
+  const out: string[] = []
   for (const line of wikitext.replace(/\r\n/g, '\n').split('\n')) {
     const said = SPEAKER_RE.exec(stripMarkup(line))
-    if (said) sentences.push(...said[1].split(/(?<=[.!?])\s+/).filter((s) => ASK_RE.test(s)))
+    const bold = BOLD_LINE_RE.exec(line)
+    if (said) out.push(...said[1].split(/(?<=[.!?])\s+/).filter((s) => ASK_RE.test(s)))
+    else if (bold) out.push(...stripMarkup(bold[1]).split(/(?<=[.!?])\s+/).filter((s) => HAND_OVER_RE.test(s)))
   }
+  return out
+}
+
+/** Required items an NPC's line asks for, or a bold instruction says to hand over, with the number said before the name. */
+export function speechHandIns(wikitext: string, required: readonly string[]): QuestItemNeed[] {
+  const sentences = askingSentences(wikitext)
   const out: QuestItemNeed[] = []
   for (const item of required) {
     const pattern = spokenName(item)
@@ -53,12 +67,12 @@ export interface HandInSplit {
   mentioned?: string[]
 }
 
-/** The items the steps hand over, each once with its highest count, in step order. */
-function givenBySteps(steps: readonly QuestStep[]): QuestItemNeed[] {
+/** Several lists as one, each item once with its highest count, in first-seen order and spelling. */
+function merged(...lists: readonly (readonly QuestItemNeed[])[]): QuestItemNeed[] {
   const out = new Map<string, QuestItemNeed>()
-  for (const g of steps.flatMap((s) => s.gives ?? [])) {
-    const prev = out.get(titleKey(g.item))
-    if (!prev || (g.count ?? 1) > (prev.count ?? 1)) out.set(titleKey(g.item), g)
+  for (const n of lists.flat()) {
+    const prev = out.get(titleKey(n.item))
+    if (!prev || (n.count ?? 1) > (prev.count ?? 1)) out.set(titleKey(n.item), prev ? { ...n, item: prev.item } : n)
   }
   return [...out.values()]
 }
@@ -77,39 +91,33 @@ function namedBySteps(steps: readonly QuestStep[]): Set<string> {
 export interface HandInSources {
   required: readonly string[]
   steps: readonly QuestStep[]
-  /** the steps are the page's own checklist: the whole quest, not the lines a walkthrough happened to set in bold */
+  /** the steps are the page's own checklist */
   fromChecklist: boolean
+  /** items of checklist blocks whose lead-in says they are handed in */
+  turnIns: readonly QuestItemNeed[]
   /** hand-ins the page's own sentences state (questWalkthrough.ts `proseHandIns`) */
   prose: () => QuestItemNeed[]
   /** hand-ins the NPC's lines ask for (`speechHandIns`) */
   speech: () => QuestItemNeed[]
+  /** the ingredients of an item's recipes (items.json), [] when it has none */
+  ingredientsOf: (item: string) => readonly string[]
 }
 
-/** Two lists as one, each item once with its highest count. */
-function merged(a: readonly QuestItemNeed[], b: readonly QuestItemNeed[]): QuestItemNeed[] {
-  const out = new Map<string, QuestItemNeed>()
-  for (const n of [...a, ...b]) {
-    const prev = out.get(titleKey(n.item))
-    if (!prev || (n.count ?? 1) > (prev.count ?? 1)) out.set(titleKey(n.item), prev ? { ...n, item: prev.item } : n)
-  }
-  return [...out.values()]
-}
-
-/** What the page says is handed over: a checklist's own hand-ins; else the walkthrough's, then the NPC's asking. */
+/** What the page says is handed over. */
 function handInsOf(src: HandInSources): QuestItemNeed[] {
-  const fromSteps = givenBySteps(src.steps)
-  if (src.fromChecklist) return fromSteps
+  const fromSteps = src.steps.flatMap((s) => s.gives ?? [])
+  if (src.fromChecklist) return merged(fromSteps, src.turnIns)
   const stated = merged(fromSteps, src.prose())
-  return stated.length > 0 ? stated : src.speech()
+  return stated.length > 0 ? stated : merged(src.speech())
 }
 
-/** Split a quest's required items; nothing when no source says what is handed over. */
+/** Split a quest's required items. */
 export function splitHandIns(src: HandInSources): HandInSplit {
   const handIns = handInsOf(src)
-  // Without a checklist and without one stated hand-in, the rest cannot be called "only mentioned".
-  if (handIns.length === 0 && !src.fromChecklist) return {}
   const taken = new Set([...handIns.map((h) => titleKey(h.item)), ...namedBySteps(src.steps)])
-  const mentioned = src.required.filter((r) => !taken.has(titleKey(r)))
+  // What a named item is made of: every required item, hand-in and step item, one recipe level down.
+  const parts = new Set([...src.required, ...handIns.map((h) => h.item)].flatMap((item) => src.ingredientsOf(item)).map(titleKey))
+  const mentioned = src.required.filter((r) => !taken.has(titleKey(r)) && parts.has(titleKey(r)))
   const out: HandInSplit = {}
   if (handIns.length > 0) out.handIns = handIns
   if (mentioned.length > 0) out.mentioned = mentioned

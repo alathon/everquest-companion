@@ -3,8 +3,8 @@
  *
  * The lines are the wiki editors' own shorthand. Read on the 165 quests whose page carries a
  * `{{CheckboxList}}` (2026-12-02), 2,327 steps: an item to get 1,221 (most of them a bare
- * `2x [[Enchanted Platinum Bar]]`), a hand-in 383, a kill 197, a talk 79, a combine 49, a place to
- * go 33, a loot 22, a standing 15, a purchase 7, and 321 lines no rule reads. Each reader below
+ * `2x [[Enchanted Platinum Bar]]`), a hand-in 385, a kill 197, a talk 79, a combine 49, a place to
+ * go 33, a loot 22, a standing 15, a purchase 7, and 319 lines no rule reads. Each reader below
  * takes one shape:
  *
  *   Turn in 4x [[Drom's Champagne]] to [[Tykar Renlin]] in East Freeport (to receive [[Bunker Cell #1]])
@@ -49,8 +49,8 @@ const VERBS: [RegExp, Verb][] = [
 
 const NUMBER_TWICE_RE = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*\(\d{1,3}\)/gi
 const OPTIONAL_RE = /^\W*optional\b\W*/i
-const FILLER_RE = /^(?:then|next|now|finally|first|also|afterwards?|lastly)\b[,:]?\s*/i
-const GO_RE = /^(?:return|go back|head back|go|head|travel|run)\s+(?:back\s+)?to\b|^(?:find|locate)\b/i
+const FILLER_RE = /^(?:\d{1,2}[.)]\s+)?(?:(?:then|next|now|finally|first|also|afterwards?|lastly)\b[,:]?\s*)?/i
+const GO_RE = /^(?:return|go back|head back|go|head|travel|run)\s+(?:back\s+)?to\b|^(?:find|locate|seek out)\b/i
 const THEN_ACT_RE = /(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+(?:then\s+)?)(?=(?:give|hand|turn in|kill|say|tell|ask|loot)\b)/i
 
 const PLACE_LEAD_RE = /^(?:in|at)\s+[^,.;]{3,60},\s*(?=(?:give|hand|turn in|kill|say|tell|ask|loot)\b)/i
@@ -59,11 +59,15 @@ const PLACE_LEAD_RE = /^(?:in|at)\s+[^,.;]{3,60},\s*(?=(?:give|hand|turn in|kill
 function splitLead(line: Line, body: string): string {
   const place = PLACE_LEAD_RE.exec(body)
   if (place) return body.slice(place[0].length)
-  if (!GO_RE.test(body)) return body
+  const go = GO_RE.exec(body)
+  if (!go) return body
   const at = THEN_ACT_RE.exec(body)
   if (!at) return body
-  const npc = linksIn(body.slice(0, at.index), line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
-  if (npc) line.leadNpc = npc.target
+  // Who the lead-in names: its linked NPC, else a short name the page used before ("Return to Davorre and give him ...").
+  const lead = body.slice(go[0].length, at.index).trim()
+  const npc = linksIn(lead, line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
+  line.leadNpc = npc?.target ?? line.ctx.memory.npcAtStart(lead)?.name
+  line.ledIn = true
   return body.slice(at.index + at[0].length)
 }
 
@@ -90,10 +94,10 @@ function verbOf(line: Line, body: string): { verb: Verb; rest: string } {
 
 // ---- what a step yields -----------------------------------------------------------------------
 
-const RECEIVE = String.raw`\(?\s*\bto\s+(?:receive|recieve|receieve|get|obtain|loot|yield|make|create|acquire)\b|[,.;:–-]["']?\s*(?:and\s+|you\s+|then\s+)?(?:receive|recieve|receieve)s?\b:?|\b(?:and|then|you|you'll|will)\s+(?:receive|recieve|receieve|get back)s?\b|\brec(?:ei|ie)ve:|\bin (?:exchange|return) for\b|\b(?:he|she|they|and)\s+(?:will\s+)?(?:give|hand|return)s?\s+(?:you|it|them)\b(?:\s+back)?`
+const RECEIVE = String.raw`\(?\s*\bto\s+(?:receive|recieve|receieve|get|obtain|loot|yield|make|create|acquire|produce|form)\b|\brewards?\s+you\b(?:\s+with)?|\b(?:will\s+)?results?\s+in\b|\b(?:will\s+)?(?:gets?|earns?|grants?|nets?)\s+you\b|[,.;:–-]["']?\s*(?:and\s+|you\s+|then\s+)?(?:receive|recieve|receieve)s?\b:?|\b(?:and|then|you|you'll|will)\s+(?:receive|recieve|receieve|get back)s?\b|\brec(?:ei|ie)ve:|\bin (?:exchange|return) for\b|\b(?:he|she|they|and)\s+(?:will\s+)?(?:give|hand|return)s?\s+(?:you|it|them)\b(?:\s+back)?|\b(?:and\s+)?you(?:'ll| will)?\s+get\b`
 const FOR_LINK = String.raw`\bfor\s+(?:a\s+|an\s+|the\s+|your\s+)?(?:\w+\s+of\s+)?(?=\uE000)`
 const RECEIVE_RE = re(RECEIVE)
-const GIVE_RECEIVE_RE = re(`${RECEIVE}|${FOR_LINK}`)
+const GIVE_RECEIVE_RE = re(String.raw`${RECEIVE}|\band\s+get\b|${FOR_LINK}`)
 const KILL_RECEIVE_RE = re(String.raw`${RECEIVE}|(?:,\s*|\band\s+|\bthen\s+)?\bloots?\b|${FOR_LINK}`)
 const TALK_RECEIVE_RE = re(String.raw`${RECEIVE}|\b(?:and|to)\s+(?:get|acquire)\b`)
 /** Where the things a step yields stop: a note in brackets, a spawn, a second sentence. */
@@ -236,7 +240,8 @@ function afterPlace(line: Line, text: string): string {
 /** Who takes a hand-in and which stretch names the things: `Give [[NPC]] X`, `Give him X`, `Give X to [[NPC]]`. */
 function findReceiver(line: Line, head: string): Receiver {
   const h = head.replace(/^\s*to\s+(?=\uE000)/i, '').trim()
-  const pronoun = /^(?:him|her|them(?!\s+to\b))\b\s*/i.exec(h)
+  // "Give them the X": them is who takes it. "Turn them in to [[NPC]]": them is what is handed over.
+  const pronoun = /^(?:him|her|them(?!\s+(?:to|in|into|back|all)\b))\b\s*/i.exec(h)
   if (pronoun) return { npc: line.leadNpc, things: h.slice(pronoun[0].length) }
   const first = markAt(h)
   if (first) {
@@ -276,9 +281,15 @@ function readGive(line: Line, rest: string): Fields {
   return { kind: 'give', npc: who.npc, gives: things.items, coin: things.coin, receives }
 }
 
+const KILLED_RE = re(String.raw`^(?:(?:the|a|an)\s+)*(?:\[\d+\]\s*)?${M}`)
+
 function readKill(line: Line, rest: string): Fields {
   const cut = splitAtReceive(rest, KILL_RECEIVE_RE)
-  return { kind: 'kill', npc: firstNpc(line, cut.head), receives: itemsIn(line, cut.tail) }
+  // The link right after the verb is who dies, whatever else carries the name (`Kill [[Cazic-Thule]]`: a god and a zone).
+  const direct = KILLED_RE.exec(cut.head)
+  const named = direct ? line.tok.links[Number(direct[1])] : undefined
+  const npc = named && !line.ctx.names.isItem(named.target) ? named.target : firstNpc(line, cut.head)
+  return { kind: 'kill', npc, receives: itemsIn(line, cut.tail) }
 }
 
 const QUOTE_RES = [/"([^"]{2,90})"/, /(?:^|[\s(,])'([^']{2,90})'(?=$|[\s),.])/]
@@ -406,8 +417,10 @@ function readOther(line: Line, rest: string): Fields {
   return { kind: 'other', receives: plain ? itemsIn(line, cut.tail) : [] }
 }
 
+/** `Find [[Lord Grimrot]] in ...`: who to go to is named before the line moves on (`Run to Rivervale and buy ... then kill the [[Master Brewer]]` names nobody to go to). */
 function readTravel(line: Line, rest: string): Fields {
-  const npc = linksIn(rest, line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
+  const here = rest.search(/,|\bthen\b|\bbuy\b|\bkill\b|\bgive\b/i)
+  const npc = linksIn(here < 0 ? rest : rest.slice(0, here), line.tok.links).find((l) => line.ctx.names.isNpc(l.target))
   return { kind: 'travel', npc: npc?.target, receives: itemsIn(line, splitAtReceive(rest, RECEIVE_RE).tail) }
 }
 
@@ -502,6 +515,7 @@ export function readStepLine(raw: string, ctx: LineContext): StepDraft {
     gate,
     prereq,
     optional: optional ? true : undefined,
+    ledIn: line.ledIn ? true : undefined,
     headingLike: headingLike({ ...f, kind })
   })
 }

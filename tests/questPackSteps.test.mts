@@ -176,6 +176,18 @@ test('a block with no {{End}} runs to the next == section; `:*` is one level dow
   assert.deepEqual(s.checklist, [[1, 'Cloth Shirt x2'], [2, 'from Altunic Jartin']])
 })
 
+test('a block whose lead-in says so lists things to hand in; a kill names who dies even when a zone shares the name', () => {
+  const wt = 'Turn-ins to [[Altunic Jartin]] in North Freeport.{{CheckboxList}}\n*[[Token of Bravery]]\n:*3x [[Cloth Shirt]]\n{{End}}\n'
+  const r = stepsFromChecklist(checklistLines(wt), { names: NAMES, npcs: [] })
+  assert.deepEqual(r.turnIns, [{ item: 'Cloth Shirt', count: 3 }])
+  const prose = stepsFromChecklist(checklistLines('{{CheckboxList}}\n* [[Cloth Shirt]]\n{{End}}\n'), { names: NAMES, npcs: [] })
+  assert.deepEqual(prose.turnIns, [])
+  const kill = steps("* Kill [[Neh'Ashiir]] and Loot The [[Torch of the Elements]]\n* Combine the [[Cloth Shirt]] with the [[Tiny Key]] to produce the [[Jade Reaver]]")
+  assert.equal(kill[0].npc, "Neh'Ashiir")
+  assert.deepEqual(items(kill[1].needs), ['Cloth Shirt', 'Tiny Key'])
+  assert.deepEqual(kill[1].receives, ['Jade Reaver'])
+})
+
 test('The Fiery Avenger: coin, two books by one plural, the blessings', () => {
   const all = cachedSteps('The Fiery Avenger')
   const books = all.find((s) => s.coin === '1000 platinum')

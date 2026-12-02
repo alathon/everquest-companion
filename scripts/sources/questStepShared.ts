@@ -4,7 +4,7 @@
  * quests it says to do first. PURE.
  */
 import type { QuestFactionGate, QuestItemNeed, QuestLoc, QuestStepKind } from '../../src/shared/quests/types'
-import { linksIn, MARK } from './questLine'
+import { MARK } from './questLine'
 import type { LineLink, LineTokens } from './questLine'
 import type { QuestNames } from './questNames'
 import type { StepMemory } from './questStepMemory'
@@ -27,6 +27,8 @@ export interface StepDraft {
   prereq?: string[]
   /** a bare `Receive [[X]]` line: what the step before it yields */
   receiveOnly?: boolean
+  /** the line opened with a lead-in that says where or to whom ("Return to Davorre and ...") */
+  ledIn?: boolean
   /** reads as a heading when sub-lines follow it (plain words, a bare item, "Obtain X") */
   headingLike: boolean
 }
@@ -42,6 +44,8 @@ export interface Line {
   ctx: LineContext
   /** the NPC a lead-in names ("Return to [[Dorian G`Wyn]] and give them ...") */
   leadNpc?: string
+  /** the line had a lead-in, read or not: its "him" is whoever that names, nobody else */
+  ledIn?: boolean
 }
 
 export type Fields = Partial<StepDraft> & { kind: QuestStepKind }
@@ -90,17 +94,32 @@ export function scope(whole: string): string {
 
 const IN_PLACE_RE = /\b(?:in|at)\s+(?:the\s+)?(?=[A-Z])/g
 
-function zoneOf(line: Line, taken: Fields, text: string): string | undefined {
+const AFTER_IN_RE = /\bin\s+(?:the\s+)?$/i
+
+/** The first zone link of a stretch. A name that is also a mob's (`Najena`) is the zone when "in" stands before it. */
+function zoneLink(line: Line, taken: Fields, text: string): string | undefined {
   const names = line.ctx.names
   const used = new Set([taken.npc, taken.container, ...(taken.receives ?? [])])
-  const link = linksIn(text, line.tok.links).find((l) => names.isZone(l.target) && !names.isNpc(l.target) && !used.has(l.target))
-  if (link) return link.target
+  for (const m of text.matchAll(MARK_G)) {
+    const target = line.tok.links[Number(m[1])].target
+    if (!names.isZone(target) || used.has(target)) continue
+    if (!names.isNpc(target) || AFTER_IN_RE.test(text.slice(0, m.index))) return target
+  }
+  return undefined
+}
+
+function zoneOf(line: Line, taken: Fields, text: string): string | undefined {
+  const link = zoneLink(line, taken, text)
+  if (link !== undefined) return link
   for (const m of text.matchAll(IN_PLACE_RE)) {
-    const zone = names.zoneAtStart(text.slice(m.index + m[0].length, m.index + m[0].length + 60))
+    const zone = line.ctx.names.zoneAtStart(text.slice(m.index + m[0].length, m.index + m[0].length + 60))
     if (zone) return zone
   }
   return undefined
 }
+
+/** Where a line that only sends the player somewhere stops being about that place: `Run to Rivervale and buy ... then ...`. */
+const NEXT_CLAUSE_RE = /,|\band\b|\bthen\b|\bbuy\b|\bkill\b/i
 
 /** The zone a line states: its first zone link, else a zone name written after "in". */
 export function zoneIn(line: Line, taken: Fields): string | undefined {
@@ -109,7 +128,14 @@ export function zoneIn(line: Line, taken: Fields): string | undefined {
   // only a line that is an item and its source reads the brackets ("[[Icon]] (drops in [[Befallen]])").
   const first = firstSentence(line.tok.t)
   const outside = first.replace(/\([^)]*\)?/g, ' ')
+  if (taken.kind === 'travel') return zoneOf(line, taken, firstClause(outside))
   return zoneOf(line, taken, outside) ?? (taken.kind === 'get' ? zoneOf(line, taken, first) : undefined)
+}
+
+/** A line's first clause: up to its first comma, "and", "then" or second act. */
+function firstClause(text: string): string {
+  const end = text.search(NEXT_CLAUSE_RE)
+  return end < 0 ? text : text.slice(0, end)
 }
 
 // ---- what comes first --------------------------------------------------------------------------

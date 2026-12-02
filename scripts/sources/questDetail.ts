@@ -16,7 +16,7 @@ import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { checklistLines } from './questChecklist'
 import { splitHandIns, speechHandIns } from './questHandIns'
-import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved } from './questInfo'
+import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs } from './questInfo'
 import type { QuestNames } from './questNames'
 import { titleKey } from './questPage'
 import { parseSayLines } from './questSay'
@@ -30,6 +30,8 @@ export interface DetailContext {
   rev?: number
   /** an item page's title for a name in any spelling, or undefined when it is no item page */
   itemTitle: (name: string) => string | undefined
+  /** the ingredients of an item's recipes (items.json), [] when it has none */
+  ingredientsOf: (name: string) => readonly string[]
 }
 
 type Canon = (name: string) => string
@@ -60,17 +62,21 @@ interface StepsRead {
   steps: QuestStep[]
   stepsFrom?: 'checklist' | 'walkthrough'
   checklist?: [number, string][]
+  /** the checklist's lines in full, for telling whether it names an item in plain words */
+  checklistText: string[]
   prereq: string[]
+  turnIns: QuestItemNeed[]
 }
 
 function readSteps(wikitext: string, seeds: StepSeeds): StepsRead {
   const lines = checklistLines(wikitext)
   if (lines.length > 0) {
     const r = stepsFromChecklist(lines, seeds)
-    return { steps: r.steps, stepsFrom: r.steps.length > 0 ? 'checklist' : undefined, checklist: r.checklist, prereq: r.prereq }
+    const stepsFrom = r.steps.length > 0 ? 'checklist' : undefined
+    return { steps: r.steps, stepsFrom, checklist: r.checklist, checklistText: r.checklistText, prereq: r.prereq, turnIns: r.turnIns }
   }
   const steps = stepsFromWalkthrough(wikitext, seeds)
-  return { steps, stepsFrom: steps.length > 0 ? 'walkthrough' : undefined, prereq: [] }
+  return { steps, stepsFrom: steps.length > 0 ? 'walkthrough' : undefined, checklistText: [], prereq: [], turnIns: [] }
 }
 
 /**
@@ -78,9 +84,9 @@ function readSteps(wikitext: string, seeds: StepSeeds): StepsRead {
  * THREE RESONANCE CRYSTALS"): an item the checklist's text names is part of the quest, not "only
  * mentioned".
  */
-function notInChecklist(mentioned: string[] | undefined, checklist: [number, string][] | undefined): string[] | undefined {
-  if (!mentioned || !checklist) return mentioned
-  const text = checklist.map(([, line]) => line.toLowerCase()).join('\n')
+function notInChecklist(mentioned: string[] | undefined, checklist: readonly string[]): string[] | undefined {
+  if (!mentioned || checklist.length === 0) return mentioned
+  const text = checklist.join('\n').toLowerCase()
   const bare = (item: string): string => item.toLowerCase().replace(/^(?:a|an|the)\s+/, '').replace(/\s*\([^)]*\)\s*$/, '')
   return mentioned.filter((item) => !text.includes(bare(item)))
 }
@@ -103,10 +109,12 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
     required: q.requiredItems ?? [],
     steps,
     fromChecklist: read.checklist !== undefined,
+    turnIns: canonNeeds(read.turnIns, canon) ?? [],
+    ingredientsOf: ctx.ingredientsOf,
     prose: () => canonNeeds(proseHandIns(wikitext, seeds), canon) ?? [],
     speech: () => speechHandIns(wikitext, q.requiredItems ?? [])
   })
-  const prereq = [...new Set([...headerPrereqs(wikitext), ...read.prereq])].filter((p) => titleKey(p) !== titleKey(q.page))
+  const prereq = [...new Set([...headerPrereqs(wikitext), ...prosePrereqs(wikitext), ...read.prereq])].filter((p) => titleKey(p) !== titleKey(q.page))
   const d: QuestDetail = {}
   put(d, 'pageRev', ctx.rev)
   put(d, 'epic', isEpic(q.page, q.eraTag))
@@ -117,7 +125,7 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   put(d, 'steps', steps)
   put(d, 'stepsFrom', read.stepsFrom)
   put(d, 'handIns', split.handIns)
-  put(d, 'mentioned', notInChecklist(split.mentioned, read.checklist))
+  put(d, 'mentioned', notInChecklist(split.mentioned, read.checklistText))
   put(d, 'checklist', read.checklist)
   put(d, 'prereqQuests', prereq)
   put(d, 'unsolved', isUnsolved(wikitext))

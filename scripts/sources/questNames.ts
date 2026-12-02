@@ -118,7 +118,8 @@ export function buildQuestNames(src: QuestNameSources): QuestNames {
       const words = text.trim().replace(/^the\s+/i, '').split(/\s+/).filter(Boolean).slice(0, MAX_ZONE_WORDS)
       for (let n = words.length; n > 0; n--) {
         const cand = words.slice(0, n).join(' ').replace(/[.,;:)]+$/, '')
-        if (cand && isZone(cand)) return cand
+        // "Neriak 3rd Gate" is not "Neriak": a number or an ordinal after the name is part of a longer one.
+        if (cand && isZone(cand)) return /^(?:\d|first|second|third|fourth)/i.test(words[n] ?? '') ? undefined : cand
       }
       return undefined
     }

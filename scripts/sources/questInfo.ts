@@ -3,7 +3,9 @@
  * its giver stands, whether it is an epic, whether the wiki marks it unsolved. PURE.
  *
  * Measured on the cached quest pages (2026-12-02):
- *  - `Required Faction` 64 pages, `Minimum Faction` 3, `Faction Needed` 1 (questFactionGate.ts).
+ *  - Header rows that name a faction requirement: `Required Faction` 61, `Minimum Faction` 5,
+ *    `Faction` 3, `Faction Needed` 2, `Faction required to start quest` 2, `Primary Faction` 1; 65
+ *    of them state one standing and become a gate (questFactionGate.ts).
  *  - The giver's position in the header cell on 6 pages: `[[Karam Dragonforge]] (4109, 918)`,
  *    `[[Marlyn McMerin]] Loc: -3813, 1668, -102`, `(loc: 59, 350, -27.81)`.
  *  - `Your Location is -4.05, -70.53, 3.81` (the game's own `/loc` line, pasted) on 24 pages. It is
@@ -82,6 +84,19 @@ export function headerPrereqs(wikitext: string): string[] {
   const rows = topTableRows(wikitext) ?? {}
   const cell = Object.entries(rows).find(([label]) => label.includes('related quest'))?.[1]
   return cell !== undefined && ORDER_RE.test(stripMarkup(cell)) ? linkTargets(cell) : []
+}
+
+/**
+ * A page's own sentence that it follows another quest, the link right after the words:
+ * `After completing [[The Mudtoes]] ...`, `Following from the end of the previous quest,
+ * [[Something is Wrrrong]]...`, `This is a continuation of the [[Aviak Chicks]] quest`, `a follow-up
+ * to the [[Cold Iron]] ...`. The link may be an NPC (`At the end of the previous quest, [[Betti
+ * Frostweaver]] told you ...`): the caller keeps only the ones that are quest pages.
+ */
+const FOLLOWS_RE = /\b(?:after (?:completing|finishing)|previous quest,?|continuation of|follow-?up to|must (?:first )?complete)\s+(?:the\s+)?(?:quest\s+)?\[\[\s*([^\]|#]+?)\s*(?:\|[^\]]*)?\]\]/gi
+
+export function prosePrereqs(wikitext: string): string[] {
+  return [...wikitext.matchAll(FOLLOWS_RE)].map((m) => m[1].replace(/_/g, ' ').trim())
 }
 
 const EPIC_TAGS = new Set(['epics', 'epicquests'])

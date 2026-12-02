@@ -19,7 +19,7 @@
  *    word for word in one part gets `-2`, `-3`.
  */
 import { createHash } from 'node:crypto'
-import type { QuestStep } from '../../src/shared/quests/types'
+import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { isBoldLine, shown } from './questChecklist'
 import type { ChecklistLine } from './questChecklist'
 import type { QuestNames } from './questNames'
@@ -37,8 +37,12 @@ export function clipText(text: string): string {
 export interface StepsResult {
   steps: QuestStep[]
   checklist: [number, string][]
+  /** every checklist line in full (`checklist` clips the long ones) */
+  checklistText: string[]
   /** quest pages a line says to complete first */
   prereq: string[]
+  /** the items of blocks whose lead-in says they are handed in (`Turn-ins to [[NPC]]`, `She wants the following`) */
+  turnIns: QuestItemNeed[]
 }
 
 export interface StepSeeds {
@@ -124,7 +128,7 @@ function uniqueId(b: Build, part: string | undefined, text: string): string {
 }
 
 function toStep(b: Build, d: StepDraft, part: string | undefined): QuestStep {
-  const { headingLike: _h, receiveOnly: _r, prereq: _p, text, kind, ...rest } = d
+  const { headingLike: _h, receiveOnly: _r, prereq: _p, ledIn: _l, text, kind, ...rest } = d
   const step: QuestStep = { id: uniqueId(b, part, text), order: b.steps.length, kind, text: clipText(text) }
   if (part !== undefined) step.part = part
   return { ...step, ...rest }
@@ -185,5 +189,7 @@ export function stepsFromChecklist(lines: readonly ChecklistLine[], seeds: StepS
   const checklist = lines.map((l): [number, string] => [l.depth, clipText(shown(l.raw))])
   const prereq = [...new Set(nodes.flatMap((n) => n.draft.prereq ?? []))]
   const rewards = new Set((seeds.rewards ?? []).map((r) => r.toLowerCase()))
-  return { steps: buildSteps(nodes, rewards), checklist, prereq }
+  // Under a lead-in that says so, a line that is an item is an item to hand in.
+  const turnIns = nodes.flatMap((n, i) => (n.line.turnIn && n.draft.kind === 'get' && !isTitle(nodes, i) ? (n.draft.needs ?? []) : []))
+  return { steps: buildSteps(nodes, rewards), checklist, checklistText: lines.map((l) => shown(l.raw)), prereq, turnIns }
 }

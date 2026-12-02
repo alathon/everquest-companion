@@ -25,8 +25,9 @@ import { stepId } from './questSteps'
 import type { StepSeeds } from './questSteps'
 
 const REWARD_HEADING_RE = /^(?!.*\bwalkthrough\b).*\brewards?\b/i
-const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*$/
-const NUMBERED_RE = /^\s*#(?![#:*])\s*(.+)$/
+const BOLD_LINE_RE = /^\s*'''([^']+(?:'{1,2}[^']+)*)'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/i
+/** A numbered line: the wiki's `#` list, or a number the editor typed (`2. Give [[Puab's Token]] to ...`). */
+const NUMBERED_RE = /^\s*(?:#(?![#:*])|\d{1,2}[.)]\s)\s*(.+)$/
 const SPEAKER_RE = /^[\s:*]*(.{2,60}?)\s+(?:says?|shouts?|replies|responds|exclaims)\b,?\s*['"]/i
 const PART_RE = /^\s*;\s*(.+)$/
 const FACBLOCK_OPEN_RE = /<div[^>]*facblock/i
@@ -72,7 +73,13 @@ interface Walk {
 
 function addStep(w: Walk, text: string): void {
   const d = readStepLine(text, { names: w.seeds.names, memory: w.memory, part: w.part })
-  if (d.kind === 'give' && d.npc === undefined) d.npc = w.speaker
+  // A hand-in that names nobody is to the NPC who spoke last. One that says where to go first
+  // ("Return to Davorre and give him ...") names its own, read or not.
+  if (d.kind === 'give' && d.npc === undefined && !d.ledIn) d.npc = w.speaker
+  pushStep(w, d)
+}
+
+function pushStep(w: Walk, d: StepDraft): void {
   const said = describe(d)
   if (said === undefined) return
   const id = stepId(w.part, said)
@@ -80,7 +87,7 @@ function addStep(w: Walk, text: string): void {
   w.seen.add(id)
   // No zone or position: in a walkthrough's sentence they belong to whatever its last clause is about
   // (`Hand [[Nultal Malfoot]] 4 [[Skunk Scent Gland]]s, looted from ... the [[Butcherblock Mountains]]`).
-  const { headingLike: _h, receiveOnly: _r, prereq: _p, text: _t, loc: _l, zone: _z, ...rest } = d
+  const { headingLike: _h, receiveOnly: _r, prereq: _p, ledIn: _i, text: _t, loc: _l, zone: _z, ...rest } = d
   const step: QuestStep = { ...rest, id, order: w.steps.length, text: said }
   if (w.part !== undefined) step.part = w.part
   w.steps.push(step)
@@ -104,6 +111,26 @@ function walkLine(w: Walk, line: string): void {
   }
   const instruction = BOLD_LINE_RE.exec(line)?.[1] ?? NUMBERED_RE.exec(line)?.[1]
   if (instruction !== undefined) addStep(w, instruction)
+  else if (line.includes('[[')) for (const sentence of line.replace(/^[\s:;*#']+/, '').split(SENTENCE_RE)) proseGive(w, sentence)
+}
+
+/**
+ * A sentence of the walkthrough's prose that is a whole hand-in by itself: `Go back to [[The Kerran
+ * Sha`rr]] and give them the [[Heretic Insurrection Orders]].` Kept only when the NPC is a linked
+ * mob page and every item a linked item page: prose has no short forms this reader trusts.
+ */
+function proseGive(w: Walk, sentence: string): void {
+  const names = w.seeds.names
+  const text = normalizeLine(sentence)
+  const forms = [text, ...handInForms(text)]
+  for (const form of forms) {
+    const d = readStepLine(form, { names, memory: new StepMemory(), part: w.part })
+    const gives = d.gives ?? []
+    if (d.kind !== 'give' || d.npc === undefined || !names.isNpc(d.npc) || gives.length === 0) continue
+    if (!gives.every((g) => names.isItem(g.item))) continue
+    pushStep(w, d)
+    return
+  }
 }
 
 /** The walkthrough's own text: every section but the rewards, the header table off. */
@@ -124,20 +151,30 @@ export function stepsFromWalkthrough(wikitext: string, seeds: StepSeeds): QuestS
 }
 
 /** The verb of an instruction to hand something over (not `gives`, `gave`, `returned`: those tell what an NPC did). */
-const HAND_IN_RE = /\b(?:hand(?:ing)?(?:\s+(?:in|over))?|giv(?:e|ing)|turn(?:ing)?\s+in|bring(?:ing)?|return(?:ing)?(?!\s+to\b)|deliver(?:ing)?)\b/gi
+const HAND_IN_RE = /\b(?:hand(?:ing)?(?:\s+(?:in|over))?|giv(?:e|ing)|turn(?:ing)?[\s-]in(?:\s+of)?|bring(?:ing)?|return(?:ing)?(?!\s+to\b)|deliver(?:ing)?)\b/gi
 /** What may stand right before that verb: the sentence's start, or a word that keeps the player as the one acting. */
-const ACTOR_RE = /(?:^|[.;:,(]\s*|\b(?:to|and|then|must|should|can|may|you|now|next|upon|after|once|when|by|simply|just|please)\s+)$/i
+const ACTOR_RE = /(?:^|[.;:,(]\s*|\b(?:to|and|then|must|should|can|may|you|now|next|upon|after|once|when|by|simply|just|please|(?:up)?on the)\s+)$/i
+/** Before the verb: the sentence warns against the hand-in (`Garuc is not pleased if you give him ...`). */
+const WARNING_RE = /\b(?:not|never|don't|do not|cannot|can't|won't|avoid|warning|instead of)\b/i
 /** After the verb: the thing goes to the player, so it is no hand-in. */
 const TO_PLAYER_RE = /^\s*(?:you|back|it back|out)\b|\b(?:to|for)\s+you\b/i
 const SENTENCE_RE = /(?<=[.!?])\s+(?=[A-Z'[])/
 
+/** A sentence re-read from each of its hand-in verbs on, as `Give ...`: the verb the player acts by, not one about the NPC. */
+function handInForms(text: string): string[] {
+  const out: string[] = []
+  for (const verb of text.matchAll(HAND_IN_RE)) {
+    const before = text.slice(0, verb.index)
+    const after = text.slice(verb.index + verb[0].length)
+    if (ACTOR_RE.test(before) && !WARNING_RE.test(before) && !TO_PLAYER_RE.test(after)) out.push(`Give ${after}`)
+  }
+  return out
+}
+
 /** The hand-in a sentence states, read from its first hand-in verb that has one (`Return to X and give ...`: the second). */
 function handInOf(sentence: string, seeds: StepSeeds): QuestItemNeed[] {
-  const text = normalizeLine(sentence)
-  for (const verb of text.matchAll(HAND_IN_RE)) {
-    const after = text.slice(verb.index + verb[0].length)
-    if (!ACTOR_RE.test(text.slice(0, verb.index)) || TO_PLAYER_RE.test(after)) continue
-    const d = readStepLine(`Give ${after}`, { names: seeds.names, memory: new StepMemory(), part: undefined })
+  for (const form of handInForms(normalizeLine(sentence))) {
+    const d = readStepLine(form, { names: seeds.names, memory: new StepMemory(), part: undefined })
     if (d.kind === 'give' && d.gives?.length) return d.gives
   }
   return []

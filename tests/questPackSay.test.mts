@@ -97,6 +97,22 @@ test('a Related Quests row of bare links states no order; epic and unsolved are 
   assert.equal(isUnsolved('== Walkthrough ==\nSolved.'), false)
 })
 
+test('what comes back, and what a page warns against handing over, are not hand-ins', () => {
+  const seeds = { names: inputs.names, npcs: ['Yetarr'] }
+  // The reward of a turn-in is named in the same sentence.
+  const reward = "'''Turning in the [[Head of the Royal Scribe]] will result in a reward of [[Coldain Skin Gloves]].'''"
+  assert.deepEqual(proseHandIns(reward, seeds), [{ item: 'Head of the Royal Scribe' }])
+  assert.deepEqual(proseHandIns('Give him 2 gold and you get a [[Bag of Bread Loaves]] (LORE NO DROP.)', seeds), [])
+  assert.deepEqual(proseHandIns('Garuc is not pleased if you give him [[Busted Prayer Beads]]:', seeds), [])
+  // "Return to X" is a trip; the hand-in is the verb after it.
+  assert.deepEqual(proseHandIns('Return to [[Yetarr]] and give him the [[Head of the Huntsman]].', seeds), [{ item: 'Head of the Huntsman' }])
+})
+
+test('a say line ends at its first closing quote; an apostrophe inside a word is not one', () => {
+  const wt = "You say, 'I willin ta test.'  (Note: The phrase \"I'm willing to test\" also works.)\nYou say, 'Who are the Teir'Dal?'\nYou Say: Brother Trintle Attacked Brother Estle.\n"
+  assert.deepEqual(parseSayLines(wt, []).sayLines.map((s) => s.say), ['I willin ta test.', "Who are the Teir'Dal?", 'Brother Trintle Attacked Brother Estle.'])
+})
+
 test('hand-ins of a page with no checklist: the instruction sentence, else what the NPC asks for by name', () => {
   const seeds = { names: inputs.names, npcs: ['Basher Nanrum'] }
   assert.deepEqual(proseHandIns(cachedPage('A Job for Nanrum'), seeds), [{ item: 'Fire Beetle Eye', count: 3 }])

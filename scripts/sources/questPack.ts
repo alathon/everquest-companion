@@ -54,7 +54,8 @@ function detailsOf(inp: QuestPackInputs, missing: string[]): QuestDetailIndex {
     const detail: QuestDetail = buildQuestDetail(q, wikitext, {
       names: inp.names,
       rev: inp.revs[String(pageid)],
-      itemTitle: (name) => findItem(inp.items, inp.names, name)?.page
+      itemTitle: (name) => findItem(inp.items, inp.names, name)?.page,
+      ingredientsOf: (name) => (findItem(inp.items, inp.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
     })
     if (detail.prereqQuests) {
       const pre = [...new Set(detail.prereqQuests.map(questTitle).filter((p): p is string => p !== undefined && p !== q.page))]

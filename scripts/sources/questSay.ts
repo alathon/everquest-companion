@@ -12,7 +12,7 @@
  * off: a leading `:`, `;` or `*`, bold or italic quotes, `<i>`, a `<span>`, double quotes, a
  * missing comma, a trailing full stop or `<br>`. The line under it names the speaker before
  * `says`; an emote (`Telin Darkforest scratches the coin ...`) gives no reply. Read: 3,813 say
- * lines on 773 quests, 3,459 with a reply, 3,498 with a speaker the header or a mob page names.
+ * lines on 773 quests, 3,459 with a reply, 3,499 with a speaker the header or a mob page names.
  *
  * `[keywords]` are the bracketed words of the NPC's own lines, kept apart from the say lines: a
  * keyword is what the NPC reacts to, not always what starts the quest.
@@ -21,14 +21,14 @@ import type { QuestSayLine } from '../../src/shared/quests/types'
 import { stripMarkup, titleKey } from './questPage'
 
 /** The longest reply kept; the page has the rest. */
-export const MAX_REPLY = 160
+export const MAX_REPLY = 140
 /** A second sentence is kept while the two together stay within this. */
-const TWO_SENTENCES = 120
+const TWO_SENTENCES = 100
 /** The most say lines kept for one page (the longest pages paste whole conversations for a dozen quests). */
 export const MAX_SAY_LINES = 60
 
 const DECOR_RE = /^[\s:;*#]+/
-const SAY_RE = /^you say\b,?\s*(.*)$/i
+const SAY_RE = /^you say\b[,:]?\s*(.*)$/i
 const SPEAKER_RE = /^(.{2,60}?)\s+(?:says?|shouts?|replies|responds|exclaims|whispers)\b,?\s*(?:to you,?\s*)?['"](.*)$/i
 const KEYWORD_RE = /(?<!\[)\[([^[\]]{2,60})\](?!\])/g
 
@@ -46,9 +46,10 @@ function quoted(text: string): string {
   const t = text.trim()
   const open = t[0]
   if (open !== "'" && open !== '"') return t
-  // A single quote may be an apostrophe inside the words, so the last one closes; a double quote
-  // closes at once (`You say "Hail, X", "How ...?" and "I can ..."` is three sayings: the first is taken).
-  const close = open === '"' ? t.indexOf(open, 1) : t.lastIndexOf(open)
+  // The first closing quote ends it: what follows is the editor's note (`'I willin ta test.' (Note:
+  // The phrase "I'm willing ..." also works)`) or a second saying. A single quote with a letter
+  // after it is an apostrophe inside the words (`Teir'Dal`), not the end.
+  const close = open === '"' ? t.indexOf(open, 1) : t.slice(1).search(/'(?![A-Za-z])/) + 1
   return (close > 0 ? t.slice(1, close) : t.slice(1)).trim()
 }
 
