@@ -24,6 +24,8 @@ const IMAGES = 'resources/wiki-images'
 /** The drop-group pages scrape-drop-groups.ts read: the Gaps tab's missing-drop check. */
 const DROP_GROUP_PAGES = 'scripts/sources/cache/drop-groups/pages.json'
 const DROP_GROUPS = 'src/renderer/src/data/eqlegends/dropGroups.json'
+/** The quest pack (build-quest-pack.mts writes questItems.json and questNpcs.json beside it). */
+const QUEST_PACK = 'src/renderer/src/data/eqlegends/questDetails.json'
 
 /** The closing report's files this stage keeps current (refreshed, or nothing behind them changed). */
 export const FOLLOWED = [
@@ -34,7 +36,8 @@ export const FOLLOWED = [
   DROP_GROUPS,
   'src/main/data/pageEra.json',
   'src/renderer/src/data/eqlegends/mobRaces.json',
-  'src/renderer/src/data/eqlegends/mobFactions.json'
+  'src/renderer/src/data/eqlegends/mobFactions.json',
+  QUEST_PACK
 ]
 
 /** What the run changed: every ns0 title it read or a log row named, and which DBs moved. */
@@ -87,6 +90,8 @@ export function followUps(root: string, c: Changed, fresh: string, wiki: WikiFee
   }
   if (c.spells) out.push({ file: 'engine/crates/eqlog/data/spell-overlay.json', script: 'scripts/gen-engine-spell-overlay.mts' })
   out.push({ file: IMAGES, script: 'scripts/fetch-wiki-images.mts' })
+  // The Quests tab's three files are derived from quests.json, items.json, mobs.json and the caches: rebuilt after every fold.
+  out.push({ file: QUEST_PACK, script: 'scripts/build-quest-pack.mts' })
   out.push({ file: 'src/main/data/dataWeight.generated.json', script: 'scripts/gen-data-weight.mts', node: ['--expose-gc'] })
   return out
 }

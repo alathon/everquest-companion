@@ -1,0 +1,212 @@
+// The quest pack's step reader (scripts/sources/questChecklist.ts, questSteps.ts, questStepLine.ts)
+// on shapes taken from the committed quest cache (scripts/sources/cache/quests). Wiki text, not game log.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { checklistLines } from '../scripts/sources/questChecklist'
+import { buildQuestNames } from '../scripts/sources/questNames'
+import { questWikitext, readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { stepsFromChecklist } from '../scripts/sources/questSteps'
+import type { QuestStep } from '../src/shared/quests/types'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const inputs = readQuestPackInputs(ROOT)
+
+/** The steps of a cached quest page's checklist. */
+function cachedSteps(title: string): QuestStep[] {
+  const member = inputs.members.find((m) => m.title === title)
+  assert.ok(member, `${title} is in the quest cache`)
+  const quest = inputs.quests.find((q) => q.page === title)
+  const npcs = [quest?.giver, ...(quest?.relatedNpcs ?? [])].filter((n): n is string => n !== undefined)
+  return stepsFromChecklist(checklistLines(questWikitext(ROOT, member.pageid) ?? ''), { names: inputs.names, npcs }).steps
+}
+
+const NAMES = buildQuestNames({
+  itemTitles: ['token of generosity', 'token of bravery', 'cloth shirt', 'scroll in a bottle', 'coldain hero\'s insignia ring', 'jade reaver', 'enchanted clay', 'torch of the elements', 'a sparkling sapphire', 'tiny key', 'pawn\'s khukri', 'a wooden heart', 'tattered toupee', 'crate of tonic'],
+  items: {},
+  mobs: [
+    { page: 'Altunic Jartin', name: 'Altunic Jartin' },
+    { page: 'Merko Quetalis', name: 'Merko Quetalis' },
+    { page: 'Guard Willia', name: 'Guard Willia' },
+    { page: 'Kinlo Strongarm', name: 'Kinlo Strongarm', zones: ['North Kaladim'] },
+    { page: "Neh'Ashiir", name: "Neh'Ashiir", zones: ['City of Mist'] },
+    { page: 'Toxdil', name: 'Toxdil' },
+    { page: 'Arch Duke Xog', name: 'Arch Duke Xog' },
+    { page: 'Seneschal Aldikar', name: 'Seneschal Aldikar' },
+    { page: 'Sanfyrd Featherhead', name: 'Sanfyrd Featherhead' },
+    { page: 'A treant', name: 'a treant' }
+  ],
+  redirects: [],
+  questPages: []
+})
+
+function steps(checklist: string, npcs: string[] = []): QuestStep[] {
+  return stepsFromChecklist(checklistLines(`{{CheckboxList}}\n${checklist}\n{{End}}\n`), { names: NAMES, npcs }).steps
+}
+
+const items = (list: { item: string; count?: number }[] | undefined): string[] =>
+  (list ?? []).map((n) => (n.count === undefined ? n.item : `${String(n.count)}x ${n.item}`))
+
+test("Zimel's Blades (SoulFire): the checklist's six parts, in page order", () => {
+  const parts = [...new Set(cachedSteps("Zimel's Blades (SoulFire)").map((s) => s.part))]
+  assert.deepEqual(parts, ['A Sealed Note', 'The Testimony', 'The Hilt', 'The Sword of Faith', 'Note', 'Final Turn-ins'])
+})
+
+test("Zimel's Blades (SoulFire): the chain from the champagne to the sealed note", () => {
+  const all = cachedSteps("Zimel's Blades (SoulFire)")
+  const give = (npc: string, item: string): QuestStep | undefined =>
+    all.find((s) => s.kind === 'give' && s.npc === npc && (s.gives ?? []).some((g) => g.item === item))
+
+  const tykar = give('Tykar Renlin', "Drom's Champagne")
+  assert.deepEqual(items(tykar?.gives), ["4x Drom's Champagne"])
+  assert.deepEqual(tykar?.receives, ['Bunker Cell #1'])
+  assert.equal(tykar?.zone, 'East Freeport')
+
+  // "Turn in Juice, Goo, and Bunker Cell #1": the short names are the part's own items.
+  const prisoner = give('a prisoner', 'Bunker Cell #1')
+  assert.deepEqual(items(prisoner?.gives), ['Bog Juice', 'Edible Goo', 'Bunker Cell #1'])
+  assert.deepEqual(prisoner?.receives, ['H. K. 102'])
+
+  const kiolna = give('Assistant Kiolna', 'H. K. 102')
+  assert.deepEqual(kiolna?.receives, ['A Sealed Note'])
+  // The sealed note is handed over in another part, written without its link.
+  assert.deepEqual(give('Brother Hayle', 'A Sealed Note')?.receives, ['Note'])
+})
+
+test("Zimel's Blades (SoulFire): kills, both tokens, the gates, the final hand-in", () => {
+  const all = cachedSteps("Zimel's Blades (SoulFire)")
+  const xicotl = all.find((s) => s.npc === 'Xicotl')
+  assert.equal(xicotl?.kind, 'kill')
+  assert.deepEqual(xicotl?.receives, ['Glowing Sword Hilt'])
+  assert.equal(xicotl?.zone, 'Mistmoore Castle')
+
+  // "Turn in both Tokens to Merko to spawn Guard Willia": two items, a short NPC name, and a spawn is no item.
+  const tokens = all.find((s) => s.text.startsWith('Turn in both Tokens'))
+  assert.equal(tokens?.npc, 'Merko Quetalis')
+  assert.deepEqual(items(tokens?.gives), ['Token of Generosity', 'Token of Bravery'])
+  assert.equal(tokens?.receives, undefined)
+
+  const altunic = all.find((s) => s.npc === 'Altunic Jartin')
+  assert.deepEqual(altunic?.gate, { standing: 'Amiable', text: 'requires Amiable' })
+  const truth = all.find((s) => s.kind === 'faction' && s.gate?.faction === 'Knights of Truth')
+  assert.equal(truth?.gate?.standing, 'Warmly')
+  assert.equal(all.find((s) => s.gate?.faction === 'Priests of Life')?.gate?.standing, 'Warmly')
+
+  const last = all[all.length - 1]
+  assert.equal(last.npc, 'Brother Hayle')
+  assert.deepEqual(items(last.gives), ['Note', 'Testimony', 'Glowing Sword Hilt', 'Brilliant Sword of Faith'])
+  assert.equal(new Set(all.map((s) => s.id)).size, all.length, 'step ids are unique')
+  assert.deepEqual(all.map((s) => s.order), all.map((_s, i) => i))
+})
+
+test('a `Receive [[X]]` line is what the hand-in above it yields', () => {
+  const s = steps("* Turn in your newbie note to [[Arch Duke Xog]]\n* Receive [[Pawn's Khukri]]")
+  assert.equal(s.length, 1)
+  assert.equal(s[0].kind, 'give')
+  assert.deepEqual(s[0].receives, ["Pawn's Khukri"])
+})
+
+test('`Give [[NPC]] in <Zone> the <item>`: the NPC, where it stands, the item by its short name', () => {
+  const s = steps('* Kill a black reaver, loot a [[Jade Reaver]].\n* Give [[Kinlo Strongarm]] in North Kaladim the Jade Reaver to receive [[Enchanted Clay]].')
+  assert.equal(s[1].npc, 'Kinlo Strongarm')
+  assert.equal(s[1].zone, 'North Kaladim')
+  assert.deepEqual(items(s[1].gives), ['Jade Reaver'])
+  assert.deepEqual(s[1].receives, ['Enchanted Clay'])
+})
+
+test('a number that labels an item is not a count; a stated count is', () => {
+  const s = steps("* Give [[Seneschal Aldikar]] your ring 9 [[Coldain Hero's Insignia Ring]]\n* Give 4x [[Cloth Shirt]] to [[Altunic Jartin]]")
+  assert.deepEqual(items(s[0].gives), ["Coldain Hero's Insignia Ring"])
+  assert.deepEqual(items(s[1].gives), ['4x Cloth Shirt'])
+})
+
+test('the sentence after a kill that starts with Loot is its yield; a longer line stops at its first sentence', () => {
+  const s = steps("* Kill [[Neh'Ashiir]] in the City of Mist. Loot the [[Torch of the Elements]].\n* Kill [[Guard Willia]]. He is level 30. Bring a [[Cloth Shirt]].")
+  assert.deepEqual(s[0].receives, ['Torch of the Elements'])
+  assert.equal(s[0].zone, 'City of Mist')
+  assert.equal(s[1].npc, 'Guard Willia')
+  assert.equal(s[1].receives, undefined)
+})
+
+test('what the NPC hands back is a yield, not part of the hand-in', () => {
+  const s = steps('* Find [[Toxdil]] behind the hidden wall and give him [[A Sparkling Sapphire]], and he will give you a [[Tiny Key]]')
+  assert.equal(s[0].npc, 'Toxdil')
+  assert.deepEqual(items(s[0].gives), ['A Sparkling Sapphire'])
+  assert.deepEqual(s[0].receives, ['Tiny Key'])
+})
+
+test('a short form that could be several things names nothing', () => {
+  // "the 6 scrolls" beside one linked scroll is six different things; "the items" is no name at all.
+  const s = steps('* Pick up [[Scroll in a Bottle]]\n* Give the 6 scrolls to [[Altunic Jartin]]\n* Give the items to [[Merko Quetalis]]')
+  assert.equal(s[1].gives, undefined)
+  assert.equal(s[1].npc, 'Altunic Jartin')
+  assert.equal(s[2].gives, undefined)
+})
+
+test('a title with sub-lines is a part; it stays a step only when no sub-line yields its item', () => {
+  const s = steps(
+    [
+      '* Obtain [[A Wooden Heart]]',
+      '** Loot from either [[a treant]] (Karanas),',
+      '* Obtain [[Tattered Toupee]]',
+      '** Turn in [[Crate of Tonic]] to [[Sanfyrd Featherhead]] (to receive [[Tattered Toupee]])'
+    ].join('\n')
+  )
+  assert.deepEqual(s.map((x) => [x.part ?? '', x.kind]), [
+    ['', 'get'],
+    ['Obtain A Wooden Heart', 'kill'],
+    ['Obtain Tattered Toupee', 'give']
+  ])
+  assert.deepEqual(items(s[0].needs), ['A Wooden Heart'])
+})
+
+test('a block with no {{End}} runs to the next == section; `:*` is one level down; a heading inside names the part', () => {
+  const wt = [
+    '== Checklist =={{CheckboxList}}',
+    '==== The Shirt ====',
+    '* [[Cloth Shirt]] x2',
+    ':* from [[Altunic Jartin]]',
+    '== Walkthrough ==',
+    '* [[Token of Bravery]] is not a checklist line'
+  ].join('\n')
+  const lines = checklistLines(wt)
+  assert.deepEqual(lines.map((l) => [l.depth, l.heading]), [[1, 'The Shirt'], [2, 'The Shirt']])
+  const s = stepsFromChecklist(lines, { names: NAMES, npcs: [] })
+  assert.deepEqual(s.checklist, [[1, 'Cloth Shirt x2'], [2, 'from Altunic Jartin']])
+})
+
+test('a block whose lead-in says so lists things to hand in; a kill names who dies even when a zone shares the name', () => {
+  const wt = 'Turn-ins to [[Altunic Jartin]] in North Freeport.{{CheckboxList}}\n*[[Token of Bravery]]\n:*3x [[Cloth Shirt]]\n{{End}}\n'
+  const r = stepsFromChecklist(checklistLines(wt), { names: NAMES, npcs: [] })
+  assert.deepEqual(r.turnIns, [{ item: 'Cloth Shirt', count: 3 }])
+  const prose = stepsFromChecklist(checklistLines('{{CheckboxList}}\n* [[Cloth Shirt]]\n{{End}}\n'), { names: NAMES, npcs: [] })
+  assert.deepEqual(prose.turnIns, [])
+  const kill = steps("* Kill [[Neh'Ashiir]] and Loot The [[Torch of the Elements]]\n* Combine the [[Cloth Shirt]] with the [[Tiny Key]] to produce the [[Jade Reaver]]")
+  assert.equal(kill[0].npc, "Neh'Ashiir")
+  assert.deepEqual(items(kill[1].needs), ['Cloth Shirt', 'Tiny Key'])
+  assert.deepEqual(kill[1].receives, ['Jade Reaver'])
+})
+
+test('The Fiery Avenger: coin, two books by one plural, the blessings', () => {
+  const all = cachedSteps('The Fiery Avenger')
+  const books = all.find((s) => s.coin === '1000 platinum')
+  assert.deepEqual(items(books?.gives), ['Torn, burnt book', 'Torn, Frost covered book'])
+  assert.deepEqual(books?.receives, ['Book of Scale'])
+  const final = all[all.length - 1]
+  assert.equal(final.npc, 'Inte Akera')
+  assert.deepEqual(items(final.gives), ["Miragul's Head", "Miragul's Robe", 'Blessing of Nobility', 'Blessing of Sacrifice'])
+  assert.equal(final.gate?.faction, 'Deepwater Knights')
+  // The bracketed advice names Kerra Isle; that is not where the hand-in is.
+  assert.equal(final.zone, undefined)
+})
+
+test('Warrior Epic Quest: the combine takes both hilts and both blades in the scabbard', () => {
+  const all = cachedSteps('Warrior Epic Quest')
+  const combine = all.find((s) => s.kind === 'craft')
+  assert.equal(combine?.container, 'Red Scabbard')
+  assert.deepEqual(combine?.receives, ['Jagged Blade of War'])
+  assert.deepEqual(items(combine?.needs), ['Jeweled Dragon Head Hilt', 'Finely Crafted Dragon Head Hilt', 'Ancient Sword Blade', 'Ancient Blade'])
+  const rebreathers = all.find((s) => s.npc === 'Denken Strongpick')
+  assert.ok(items(rebreathers?.gives).includes('2x Rebreather'))
+})

@@ -37,6 +37,7 @@ nowhere, and closes with any wiki-derived file it left stale and the command tha
 | `bosses.json` | always | `scrape-bosses.ts`: every portrait it has is kept; only a target with none is looked up, through the render cache; a changed boss page is also named |
 | `cache/files/files.json`, `mobs.json` `noImage` | always | `scrape-wiki-files.ts --fresh <changed File: titles>` (50 a request), else `--offline`; re-marks every mob whose page names no image or one the wiki lacks |
 | `cache/pages/`, `src/main/data/wikiPages.json` | always | every read page no DB takes is kept raw; the index is rebuilt from the caches, zero requests (next section) |
+| `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
 
 A script missing from the checkout it runs in is named stale.
 
@@ -218,6 +219,39 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
   8,098 records reproduced exactly, 2,372 gained the field, appended last in the record; the delta
   folds it from the parser like every other field. And 2026-11-10 for `sells` (a merchant page's
   `{{:Item}}` titles under `|items_sold`): all 8,098 reproduced, 1,009 merchant records gained it.
+
+## The quest pack (since 2026-12-02)
+
+The Quests tab's data beyond `quests.json`: `src/renderer/src/data/eqlegends/questDetails.json`
+(steps, say lines, faction gates, hand-ins, per quest page), `questItems.json` (where each item a
+quest names comes from), `questNpcs.json` (zone, level, position of each NPC a quest names). Types:
+`src/shared/quests/types.ts`. Three files because `quests.json` and `items.json` are engine inputs
+and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-data.md`.
+
+- `npm run build:quest-pack` (`scripts/build-quest-pack.mts`, parsers `scripts/sources/quest*.ts`).
+  Zero requests: it imports no network code. Deterministic: unchanged inputs write nothing.
+  `--check` writes nothing and exits 1 when a file would change.
+- Inputs, all committed: `quests.json`, `items.json`, `mobs.json`, `spells.json`, `wikiPages.json`,
+  the quest cache (`cache/quests/`: wikitext, `index.json` revisions, `item-titles.json`), the
+  redirect list, and `scripts/sources/cache/quest-pack/item-where.json`.
+- `item-where.json` is an extract of the item cache: each item page's `|soldby` rows (vendor, zone,
+  position; not in `items.json`) and its ground-spawn sentence. The item cache is gitignored, so the
+  script re-reads the extract only where the tree has `scripts/sources/cache/items` (the delta's work
+  tree, by junction; the main clone) or with `--item-cache=<dir>`; elsewhere it builds from the
+  committed extract and says so. Commit the extract with the data.
+- When: after anything rewrites `quests.json`, `items.json` or `mobs.json`. The delta does it
+  (`sources/deltaFollow.ts`, before the byte ledger) and `wiki-delta.sh` again after the second pack
+  import, which puts an NPC's `class` back on `mobs.json`. After `scrape:quests -- --offline`, a
+  parser change or `eoz-import.mts` run by hand: run it by hand.
+- `tests/questPackData.test.mts` fails while the committed files are not what the committed inputs
+  build to; `validate-data.mts` checks keys, step ids, kinds and source order.
+- A parser change (`scripts/sources/quest*.ts`): run it, read the diff of the three files, commit
+  them apart from the code (data and scraper code are separate commits).
+- The item-title gap (Delta procedure, "Known gap") reaches the pack: an item page missing from
+  `cache/quests/item-titles.json` is not in `requiredItems`; where a checklist step names it the
+  pack still carries it, marked `noPage` only when `items.json` has no record either.
+- Not in the pack: walkthrough prose (owner decision pending), AI-read steps (plan Q4), the Eye of
+  Zomm pack's NPC positions (measured in the audit).
 
 ## The two tradeskill guides (since 2026-11-20)
 

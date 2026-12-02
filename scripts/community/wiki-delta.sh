@@ -115,6 +115,10 @@ say "delta --titles-from-compare $allpages $extra"
 run npx tsx scripts/scrape-delta.mts --titles-from-compare $allpages $extra || { cleanup_tree; die "the delta failed; branch $branch kept for a look"; }
 say "pack import (after the delta)"
 run npx tsx scripts/eoz-import.mts --data-weight || { cleanup_tree; die "the pack import after the delta failed; branch $branch kept for a look"; }
+# The delta's own follow-up built the quest pack before the second import put the pack's fields
+# (an NPC's class) back on mobs.json: build it once more, from the files as they now stand.
+say "quest pack (questDetails / questItems / questNpcs .json, offline)"
+run npx tsx scripts/build-quest-pack.mts || die "the quest pack build failed"
 say "data-diff"
 run npx tsx scripts/data-diff.mts || die "data-diff failed"
 say "validate-data"
