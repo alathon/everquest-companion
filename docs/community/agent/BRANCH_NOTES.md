@@ -289,9 +289,17 @@ where one exists.
 - CORRECTIONS (`shared/aaOfficial.ts`): `AA_CORRECTIONS`, a source and date per entry; `AA_ROWS` is the
   table every reader uses (tab, ranks, points, the Best in slot cap). Never hand-edit the generated
   table. A correction the wiki has caught up with changes nothing (`correctionAgrees`). Entry fields:
-  add, rename, ranks (raises only), `maxRanks` (cuts only), cost, append, removed, `hkNote`, `tabOnly`
-  (no Gaps row), `header` (a table header line as a Gaps row), `confirms` (a second source). A removed
-  row ignores picks, keeps the log's rank, and is out of `aaPointsSpent`.
+  add, rename, ranks (raises only), `maxRanks` (cuts only), cost, append, removed, `hkNote`, `timer`,
+  `tabOnly` (no Gaps row), `header` (a table header line as a Gaps row), `confirms` (a second source). A
+  removed row ignores picks, keeps the log's rank, and is out of `aaPointsSpent`.
+- TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
+  shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
+  `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
+  "ability timer N" (`aaActivation`), the Gaps row ("ability timer 5" to "112") and the macros list
+  (`aaActivations()` reads `AA_ROWS` since this) all carry the game's. Nothing keys on the number: the
+  reuse line `You can use the ability X again in ...` is matched by NAME (`classify_aa_owned`, `aaOwned`),
+  the Timers tab is mob respawns, and no AA-to-group lookup exists. The wiki's numbers are small (2, 3,
+  5, 7) where the game's are 100+; 9 corrected (MEASURED.md).
 - RANK COUNT ABOVE THE GAME'S = A MAXED AA READS UNOWNED (Malkil, 2026-12-01): the list prints a maxed
   AA as one block, the same block an unowned one prints, so on a row with too many ranks the lone
   rank-1 block reads 0 and, as rung 1, beats the purchase, the cast and the pick. Turn Summoned (wiki

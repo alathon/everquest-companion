@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarkTip, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
 import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
 import { aaRequirements } from '../src/shared/aaGranted'
+import { aaActivation } from '../src/shared/aaLinks'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
 import type { AASpendEvent } from '../src/shared/types'
 
@@ -102,7 +103,7 @@ test("Half Dark Elf: the game's /alt list (2026-11-29, #26148) confirms the wiki
 test("Turn Summoned (Malkil, 2026-12-01): one rank at cost 3; the wiki's rank 2 needs level 59, past the cap", () => {
   assert.deepEqual([AA_TABLE.find((r) => r.name === 'Turn Summoned')?.ranks, AA_TABLE.find((r) => r.name === 'Turn Summoned')?.cost], [3, '3/6/?'], 'the wiki cache is untouched')
   const r = row('Turn Summoned', 'Magician')
-  assert.deepEqual([r.ranks, r.cost, fields(r)], [1, '3', ['ranks', 'cost']])
+  assert.deepEqual([r.ranks, r.cost, fields(r)], [1, '3', ['ranks', 'cost', 'timer']], 'and its timer, 112 (the test below)')
   assert.equal(aaMarks(r, 'ranks')[0].date, '2026-12-01')
   assert.match(aaMarks(r, 'ranks')[0].tip, /level 59/)
   // A rank-1 holder is maxed: 3 points, nothing left to buy.
@@ -205,4 +206,28 @@ test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the 
     assert.equal(r.ranks, n, name)
     assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game' && f.tip.includes(`${String(n)}/${String(n)}`)), name)
   }
+})
+
+test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability Timer(s); the refresh stays", () => {
+  const fixed: [string, string | undefined, number, number][] = [
+    ['Exodus', undefined, 3, 106], ['Innate Camouflage', undefined, 2, 103], ['Mend Companion', undefined, 2, 104],
+    ['Mana Burn', 'Wizard', 7, 115], ['Strong Root', 'Wizard', 2, 105], ['Turn Summoned', 'Magician', 5, 112],
+    ['Cannibalization', 'Shaman', 2, 101], ['Area Taunt', 'Warrior', 2, 100], ['War Cry', 'Warrior', 3, 108]
+  ]
+  for (const [name, cls, wiki, game] of fixed) {
+    const page = AA_TABLE.find((r) => r.name === name && (cls === undefined || r.class === cls))
+    assert.equal(aaActivation(page?.text ?? '')?.timer, wiki, `${name}: the wiki cache is untouched`)
+    const r = row(name, cls)
+    assert.equal(aaActivation(r.text)?.timer, game, name)
+    assert.equal(aaActivation(r.text)?.refresh, aaActivation(page?.text ?? '')?.refresh, `${name}: the refresh is the wiki's`)
+    assert.equal(r.text.replace(/Ability Timer\(s\): \d+/, ''), (page?.text ?? '').replace(/Ability Timer\(s\): \d+/, ''), `${name}: nothing else changes`)
+    assert.ok(aaMarks(r, 'timer').length === 1, name)
+  }
+  assert.match(row('Turn Summoned', 'Magician').text, /^Ability Activation ID: 559 - Refresh Time: 0:05:00 - Ability Timer\(s\): 112\. /, 'his Current Rank panel')
+  // The timers both windows show as the wiki has them: no mark.
+  for (const name of ['Gather Party', 'Origin', 'Quick Buff', 'Mass Group Buff', 'Rampage', 'Spell Casting Subtlety', "Companion's Fury", 'Elemental Form', 'Improved Familiar', 'Purify Body', 'Dragon Force', 'Heroic Leap']) {
+    assert.equal(aaMarks(row(name), 'timer').length, 0, name)
+  }
+  const plain: AaTableRow[] = [{ section: 'general', name: 'Exodus', ranks: 1, cost: '1', text: 'Ability Activation ID: 43 - Refresh Time: 1:12:00 - Ability Timer(s): 106. x' }]
+  assert.deepEqual(applyAaCorrections(plain)[0], plain[0], 'the wiki caught up: no change')
 })

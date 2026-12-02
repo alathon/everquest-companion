@@ -613,6 +613,16 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   by id in the owner's; Class Reincarnation: Ranger 3/3 shows a blank cost; a line at rank 2 or more
   shows timer 90 (Beastlord, Magician, Wizard 2/3), rank 1 none. Neither window lists Race
   Reincarnation: Drakkin or Race 18, which the owner's `/alt list` prints.
+- **AA window Timer column against the wiki's `Ability Timer(s)`** (2026-12-01; both windows' screenshots
+  read again). The number is a shared reuse-timer group, not a duration (the refresh is). Differ, game
+  over wiki, now `aaOfficial.ts` `WINDOW_TIMERS`: Malkil's Exodus 106 (3), Innate Camouflage 103 (2),
+  Mend Companion 104 (2), Mana Burn 115 (7), Strong Root 105 (2), Turn Summoned 112 (5, also its Current
+  Rank panel); the owner's 11-25 Class tab (`aa-window-class.png`) Cannibalization 101 (2), Area Taunt
+  100 (2), War Cry 108 (3). Match: Gather Party 99, Origin 20, Quick Buff 98, Mass Group Buff 1, Rampage
+  81, Spell Casting Subtlety 0, Companion's Fury 14, Elemental Form 0, Improved Familiar 8, Purify Body
+  87, Dragon Force 7, Heroic Leap 9, the reincarnation lines 90. Point Blank Fire shows 0 in both
+  windows; the wiki's row has no activation line (a toggle), so nothing to correct. `/alt list` prints
+  no timer. Not seen: the other classes' activated AAs (their wiki numbers stand unchecked).
 - **Malkil's Special rank panels** (same day, `malkil-rng-wiz-mag-2026-12-01-special-<line>-<current|next>.png`,
   text in the transcription): Banestrike rank 2 4%, rank 3 7%; Bard rank 2 6%; Beastlord 6%, 9%; Druid
   2%, 4%; Magician 6%, 9%; Paladin 3%, 6%; Ranger rank 3 9%; Wizard 4%, 6%; Erudite mana regen 4, 6;

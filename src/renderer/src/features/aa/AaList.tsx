@@ -191,7 +191,7 @@ function AaLine({ b, classes, setPick, showClass }: { b: AaBoardRow; classes: re
       >
         <Typography variant="body2" noWrap sx={{ fontWeight: 500, ...dim, ...(b.r.row.removed === undefined ? {} : { textDecoration: 'line-through' }) }}>
           {b.r.key}
-          <Mark b={b} fields={['row', 'name', 'text', 'hk', 'removed']} />
+          <Mark b={b} fields={['row', 'name', 'text', 'hk', 'timer', 'removed']} />
           {showClass && b.r.row.class !== undefined && <Box component="small" sx={{ ml: 0.75, color: 'text.disabled' }}>{b.r.row.class}</Box>}
           <NotForNote b={b} classes={classes} />
         </Typography>

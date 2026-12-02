@@ -29,7 +29,7 @@ export function Mark({ b, fields }: { b: AaBoardRow; fields: readonly AaField[] 
   )
 }
 
-const FACT_WORD: Partial<Record<AaField, string>> = { text: 'description', hk: 'hotkey', ranks: 'ranks', cost: 'cost', name: 'name' }
+const FACT_WORD: Partial<Record<AaField, string>> = { text: 'description', hk: 'hotkey', timer: 'timer', ranks: 'ranks', cost: 'cost', name: 'name' }
 const BY_WORD: Record<AaFactSource['by'], string> = { wiki: 'wiki', game: 'game', client: 'client files', notes: "Daybreak's notes" }
 
 /** Each fact of the row tagged with what states it (wiki, game, client files), its reason on hover. */

@@ -40,7 +40,12 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Half Elf')), ['name'])
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Drakkin')), ['row'])
   assert.equal(ROWS.get('Race Reincarnation: Race 18')?.aaFix?.placeholder, true)
-  assert.deepEqual(fieldsOf(ROWS.get('Turn Summoned')), ['ranks', 'cost'], 'one rank at cost 3 (Malkil, 2026-12-01)')
+  assert.deepEqual(fieldsOf(ROWS.get('Turn Summoned')), ['ranks', 'cost', 'timer'], 'one rank at cost 3, timer 112 (Malkil, 2026-12-01)')
+  const timer = ROWS.get('Turn Summoned')?.aaFix?.issues.find((i) => i.field === 'timer')
+  assert.deepEqual([timer?.says, timer?.should], ['ability timer 5', 'ability timer 112'])
+  assert.match(ROWS.get('Turn Summoned')?.aaFix?.wikitext ?? '', /Ability Timer\(s\): 112\. /)
+  assert.deepEqual(fieldsOf(ROWS.get('War Cry')), ['timer'], "the owner's window: 108, the page's 3")
+  assert.equal(ROWS.get('Gather Party'), undefined, 'timer 99 in both windows, as the page says')
   assert.equal(ROWS.get('Fear Resistance'), undefined, 'the game window shows 4/4, as the page says')
 })
 
