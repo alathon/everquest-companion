@@ -610,8 +610,10 @@ where one exists.
   choose between (`foldSpellsByName`, its one caller); a restored subject ("Someone's") does not
   split them. `levelUnlocks.test.mts` fails on a two-spell pair under one name: rename one in the
   corrections. Nothing downstream folds by name.
-- Spell sets e2e (2026-11-30, branch `spell-sets-e2e`): `npm run test:e2e -- spell-sets` (about 15 s)
-  drives Lines, the suggested set (Undead, Show ranks), Saved spell sets, Back up, Edit sets, Send
+- Spell sets e2e (2026-11-30, branch `spell-sets-e2e`; steps 2 to 5 rewritten 2026-12-01 for the
+  workbench, not yet run): `npm run test:e2e -- spell-sets` (about 15 s)
+  drives Lines, the suggested set (Undead, Show ranks, the save box and diff), the workbench (click to
+  place, Undo, delete, New set from it), Copies with Back up, Send
   (file checked on disk: 1..n, CRLF, a long game name kept), Restore and the overlay's Rank button
   against a fake EQ folder and temp userData. The game-running check (`macros/gameRunning.ts`) has
   no seam: with EverQuest open, the send and restore steps fail as refused. It found two bugs: the
@@ -627,9 +629,34 @@ where one exists.
   (pane, kind, tier, compare key, Left out open, linesOnly, Saved pane file). A new pick on this tab
   goes there, not in `useState`. Typed level and Undead stay in `spellLinesPicks.ts` (in memory,
   the overlay reads them).
-- Spell sets panes (owner 2026-12-01): Suggested set (`lines`), Saved spell sets (`sets`), Spell
-  lines (`ref`, the reference list). `SpellLinesView.tsx usePanePicks` draws the classes and level on
-  `lines` and `ref` only. Keep the panes short: the owner finds long explainers "too much information".
+- Spell sets panes (owner 2026-12-01): Suggested (`lines`), Saved Set Workbench (`sets`), Spell
+  Lines (`ref`, the reference list); the words are the owner's, the ids stay. `SpellLinesView.tsx
+  usePanePicks` draws the classes and level on `lines` and `ref` only (the palette shows them in one
+  line with "change"). Keep the panes short: the owner finds long explainers "too much information";
+  one line of help per area at most.
+- Saved Set Workbench (owner 2026-12-01, design B; branch `spell-sets-workbench`):
+  `SavedSpellSets.tsx` (layout, top row), `SpellSetList.tsx` (left), `SpellSetSlots.tsx` (middle,
+  drag payload `application/x-eq-spell-set`), `SpellSetPalette.tsx` (right), `SpellSetCopies.tsx`
+  (dialog around the unchanged `SpellSetBackups` / `SpellSetRestore`), `SpellSetSendBar.tsx` (the
+  one unsent bar, also on Suggested via `SuggestedSave.tsx SuggestedSaveBar`). Rules are
+  `shared/spellSetStage.ts` (stage, undo, rebase, `placeSpell` / `nextGemSlot`, `swapGems`,
+  `closestSets` with `olderRungs`, `compareChoices`, `likenessTags`), tests
+  `spellSetStage.test.mts`, `spellSetStageStore.test.mts`.
+  - Staged state: `spellSetStageStore.ts`, per file name, in memory (not localStorage: draft keys
+    `new:K` and ids are only good against the read they began from). `useSpellSetEditor` reads it;
+    `editor.file` is the BASE (its stamp is what a send carries). A new read with other bytes and
+    nothing staged starts over; with changes staged it is held as `newer` and the send is refused
+    (`changed-since-read`, never a merge); Undo all takes `newer`.
+  - One read of the files per window: `spellSetFilesStore.ts` (refresh on each reader's mount,
+    `reloadSpellSetFiles` after a send or restore). `useSpellSetSuggestInputs` reads it too.
+  - Ids for names: `useSpellIdsFor.ts` (`spellIdLookup` `exact`, 20 a call); found ids cached for
+    the window, a name not found is null for that reader only. TRAP (probe, 2026-12-01): caching the
+    nulls kept the palette greyed after the spell file gained the names.
+  - Target file of a Suggested save = the workbench's (`useWorkbenchFile`, stored pick, else your
+    own character's file). A file with no sets is not listed by main, so a new character has no
+    workbench yet (as before).
+  - Gone: `SpellSetEditor.tsx`, `SpellSetGems.tsx`, `SpellSetFill.tsx`, the side by side compare in
+    `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
 - Combat set (2026-11-30, branch `spell-sets-combat`): `shared/spellCombatRoles.ts` fills the
   suggested set's roles after damage round 1; kind id `damage`, every visible word "Combat".
 - Buff stacking without the client spell file: the shared-stat guess has measured exceptions in

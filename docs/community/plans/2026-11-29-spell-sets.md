@@ -198,9 +198,37 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
     `[ \ ] ^ _` and accented letters not measured); the gem picker uses the Lines tab's classes, not
     the character file's (no file names its classes); a set with all gems empty can be sent; a
     "fill" puts the suggestion first and empties the rest.
-  - Not built: drag and drop of gems or sets; undo; a per-gem level check ("you cannot memorize this
-    at your level"); the macro editor's original/last copies in the game folder (the copies live in
-    the app's folder instead, P0).
+  - Not built: drag and drop of sets; a per-gem level check ("you cannot memorize this at your
+    level"); the macro editor's original/last copies in the game folder (the copies live in the
+    app's folder instead, P0). Drag and drop of gems and undo: built 2026-12-01 (next bullet).
+  - 2026-12-01, the Saved Set Workbench and Suggested save (branch `spell-sets-workbench`; owner:
+    "there are just way to many steps to go through", picked the clickable mockup's design B "since
+    i can see the diff to the recommendation in 1 spot", "name the tabs Suggested | Saved Set
+    Workbench | Spell Lines", "under Suggested, include the DIFF from option C"):
+    - Panes renamed; ids `lines` / `sets` / `ref` kept.
+    - The `sets` pane is the editor: file picker, "K of 60", Copies (dialog: Back up sets, copies,
+      View, Restore, Copy as text); sets left (find, + New, Copy in from any character file,
+      look-alike tags, ticks, Delete N sets);
+      the picked set middle (name and counter, Duplicate, Delete, 14 gems: click to pick, x to empty,
+      drag to swap); the palette right (Suggested Buffs / Heals / Combat / Pet from the same
+      `suggestSpellSet` inputs, or All spells: the Spell Lines list at the level plus, with a search
+      of 2+ letters, the classes' spells in spells_us.txt). Click a gem then a spell (or drop one): it
+      lands and the pick moves to the next empty gem; a spell already in the set moves (one gem a
+      spell, as the game's bar). New set from it / Fill "<set>" with it for a suggested kind.
+    - Staged: every edit (and every save from Suggested) is held per character file in memory
+      (`spellSetStageStore.ts`) with Undo (a typed name is one step), Undo all, and one sticky bar
+      "N unsent changes / Send to game" on both panes; Send is the old confirm and main's write path,
+      unchanged. A file the game changed under staged edits keeps the edits and the old stamp, so the
+      send is refused as changed since read; Undo all then loads the newer read.
+    - Suggested: name (prefilled `CL:Heal`) + Save as new set, Overwrite (the file's sets closest
+      first), "Saved as" to rename after; the closest set of that file against the suggestion (−
+      would go, + would come in, ↑ older rung, the same ones on one dimmed line) with "Overwrite
+      <set>". It replaced the side by side compare; its picker keeps the stored choice and still
+      lists every character file's sets.
+    - Deviations from the mockup: the save box sits above the gem list, not beside it (the Buffs
+      totals panel already takes the side); the left panel keeps the editor's Copy in (a set from
+      any character file), which the mockup did not draw; a restore still writes at once behind its
+      own confirm (the mockup staged it); the staged sets are lost on a restart (in memory, as asked).
 
 ## In-game tests (owner)
 
@@ -396,8 +424,13 @@ Opened 2026-11-29. Requirements: `../requirements/spell-sets.md`. Status at the 
   different tab?"; a pane, since side by side would crush both). Classes and level drawn on the
   Suggested set and Spell lines panes (one value each, shared); not above the pane tabs, since
   Saved spell sets reads no level. Suggested set explainers cut to one line each. Not yet seen on
-  screen. The Saved spell sets pane's look and the editor workflow wait on the owner's pick of the
-  clickable mockups (2026-12-01).
+  screen. The Saved spell sets pane's look and the editor workflow waited on the owner's pick of the
+  clickable mockups (2026-12-01): design B, built on branch `spell-sets-workbench`.
+- 2026-12-01: the Saved Set Workbench and Suggested save on branch `spell-sets-workbench` (P2
+  above, last bullet): panes Suggested | Saved Set Workbench | Spell Lines, no Edit sets step, edits
+  staged with Undo until Send, the closest set's diff and one-click save on Suggested. Seen in the
+  hidden-window probe (fake EQ folder, temp userData); not yet seen by the owner; in-game tests (a)
+  to (d) still owed.
 - 2026-12-01: the Buff set keeps what you put up and keep, on branch `spell-sets-buff-duration`
   (owner: haste and regen "more like combat buffs"; Form of the Bear "only gives 1 hp"). Buffs only
   (`spellSetBuffSide.ts`): a buff lasting under 20 minutes cast at the level (`durationMsAt`: client
