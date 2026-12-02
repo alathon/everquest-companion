@@ -62,8 +62,16 @@ class Walker {
     return this.templates.get(page)
   }
 
+  /** The root of an in-plan quest a quest node stands for: the piece yielding its item, else the first. */
+  mergedRoot(t: TNode): TNode | undefined {
+    const root = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
+    if (!root || !t.item) return root
+    const want = t.item.toLowerCase()
+    return [root, ...(root.alsoRoots ?? [])].find((r) => r.item?.toLowerCase() === want) ?? root
+  }
+
   walk(t: TNode, sub: number): Acc | null {
-    const merged = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
+    const merged = this.mergedRoot(t)
     if (merged) return this.walk(merged, sub)
     if (this.stack.has(t.key)) return null
     let n = this.map.get(t.key)
@@ -215,10 +223,15 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
   const questRoots: Record<string, string> = {}
+  const questRootKeys: Record<string, string[]> = {}
   for (const q of input.quests) {
     const root = w.template(q.page, q)
-    const acc = root ? w.walk(root, 0) : null
-    if (acc) questRoots[q.page] = acc.key
+    const accs = root ? [root, ...(root.alsoRoots ?? [])].map((r) => w.walk(r, 0)) : []
+    const keys = accs.flatMap((a) => (a ? [a.key] : []))
+    if (keys.length) {
+      questRoots[q.page] = keys[0]
+      questRootKeys[q.page] = keys
+    }
   }
   const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
   const order = parentsFirst(rootAccs, w.map)
@@ -230,7 +243,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     evidence: input.evidence ?? EMPTY_QUEST_EVIDENCE,
     countKey: input.options?.countKey ?? defaultCountKey,
     items: input.items,
-    rootOf: new Map(Object.entries(questRoots).map(([page, key]) => [key, page])),
+    rootOf: new Map(Object.entries(questRootKeys).flatMap(([page, keys]) => keys.map((key) => [key, page] as const))),
     since: progress.since ?? {}
   })
   const maxDepth = settle(nodes, byKey, w, sc)
@@ -248,6 +261,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     byKey,
     roots: rootAccs.map((a) => a.key),
     questRoots,
+    questRootKeys,
     maxDepth,
     sparse: sparseQuests.length > 0,
     sparseQuests

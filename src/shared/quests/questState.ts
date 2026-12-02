@@ -95,6 +95,8 @@ export function heldCount(item: string | undefined, ctx: StateCtx): number {
 function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): boolean {
   const page = ctx.rootOf.get(n.key)
   if (page === undefined || parents.length > 0 || !n.item) return true
+  // One root standing for several rewards (an armour set drawn as one quest): one piece proves nothing.
+  if ((n.rewards?.length ?? 1) > 1) return false
   return rewardProvesQuest(ctx.items[n.item], page)
 }
 

@@ -39,6 +39,8 @@ export interface TNode {
   gives?: QuestItemNeed[]
   /** a quest root: the quest's reward names */
   rewards?: string[]
+  /** a quest root: the quest's other roots (each piece of an armour set) */
+  alsoRoots?: TNode[]
   sparse?: boolean
   kids: TEdge[]
 }
@@ -112,6 +114,12 @@ function prereqNode(p: string, page: string, ctx: TemplateCtx): TNode {
   return { kind: 'quest', key: questKey(p), page, quest: p, item: ctx.catalog(p)?.rewards?.[0]?.name, kids: [] }
 }
 
+/** The giver an NPC line names: the first one, its parenthesised position stripped ("Groflah Steadirt (-211, -884)"). */
+export function giverName(giver: string | undefined): string | undefined {
+  const first = giver?.replace(/\s*\([^)]*\)/g, '').split(/,\s*|\s+or\s+/)[0]?.trim()
+  return first ? first : undefined
+}
+
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
 export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const reward = q.rewards?.[0]?.name
@@ -121,7 +129,7 @@ export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, c
     key: rootKey(q.page),
     page: q.page,
     item: reward,
-    npc: q.giver?.split(/,\s*/)[0],
+    npc: giverName(q.giver),
     gives,
     sparse: true,
     kids: []

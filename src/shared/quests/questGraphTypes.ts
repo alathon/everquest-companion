@@ -109,6 +109,8 @@ export interface QuestGraph {
   roots: string[]
   /** each quest's own root node key, by page */
   questRoots: Record<string, string>
+  /** every root of each quest (an armour set has one per piece; the first is `questRoots`) */
+  questRootKeys: Record<string, string[]>
   maxDepth: number
   /** true when any quest in view was built from its item list only */
   sparse: boolean
