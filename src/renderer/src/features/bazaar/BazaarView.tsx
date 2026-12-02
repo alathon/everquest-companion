@@ -13,6 +13,7 @@ import { type JSX, memo, useCallback, useDeferredValue, useEffect, useMemo, useR
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import { itemTierKey } from '@shared/itemStats'
 import { rowWatchChip } from '@shared/bazaarWatch'
+import { auctionHouseNote } from '@shared/bazaarAuctionHouse'
 import { factsAsked, questNamesOf, type FactsFilter } from '@shared/bazaarFacts'
 import { offersCsv, offersOf } from '@shared/bazaarCsv'
 import { DEFAULT_BAZAAR_SEARCH, DEFAULT_BAZAAR_SORT, bazaarSavedSearchOf } from '@shared/bazaarSavedSearch'
@@ -307,6 +308,7 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
     if (ctl.popular && next.key !== 'volume') setCtl({ ...ctl, popular: false })
   }
   const filtered = narrowed(ctl, facts)
+  const ahNote = auctionHouseNote()
 
   return (
     <Stack spacing={2} sx={{ p: 2 }} data-testid="bazaar-view">
@@ -315,6 +317,11 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
         {sum.days > 0 ? `: ${sum.offers} offers over ${sum.days} days` : ''}. Prices are daily medians; a
         seller repeating an offer in a day counts once.
       </Typography>
+      {ahNote !== null && (
+        <Typography variant="body2" sx={{ color: 'warning.main' }} data-testid="bazaar-auction-house-note">
+          {ahNote}
+        </Typography>
+      )}
       <BazaarControls
         state={ctl}
         set={set}

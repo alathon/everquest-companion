@@ -27,7 +27,8 @@
 // BASE RATE: a climb's levels times (1 + 0.1 x reincarnations before it), capped at x4, with each
 // XP sample inside an XP event divided by the event's boost. The penalty is assumed to apply to
 // every climb after a reincarnation; a loadout of never-reincarnated race and classes levels at
-// base (FAQ) and needs the per-climb override of Part B2.
+// base (FAQ) and needs the per-climb override of Part B2. It stops at the level held: a reincarnation
+// made at 50 does not slow dings 51-55 after Rulers of Kunark (`reincarnationsBelowCap`, the FAQ).
 //
 // VISITS (owner, 2026-11-29: "we need to see the "best""; levelingGuideRate.ts): every row is also
 // kept visit by visit (`GuideData.visits`), a visit being one stay in one zone, a zone line to the
@@ -44,6 +45,7 @@ import { reincarnations } from './reincarnationClimbs'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
 import { lastAtOrBefore, levelLookup, levelSpans, type LevelSpan } from './levelingGuideSpans'
 import { floorOf } from './progressionFloors'
+import { maxCharacterLevel } from './planner/statCaps'
 
 /** A gap longer than this between two activity samples is not active time. */
 export const ACTIVE_GAP_MS = 10 * 60_000
@@ -119,6 +121,28 @@ export function reincarnationsBefore(found: readonly { ts: number; rank: number 
     // strictly before: a ding in the reincarnation's own second is the old climb's
     const i = lastAtOrBefore(ts, t - 1)
     return i >= 0 ? (counts[i] ?? 0) : Math.max(0, (counts[0] ?? 1) - 1)
+  }
+}
+
+/**
+ * THE PENALTY STOPS AT THE LEVEL HELD (Kunark FAQ, plans/2026-11-28-kunark/sources.md: "Applies to any
+ * class for any level previously held before reincarnating (e.g. reinc cleric at 50, cap -> 55:
+ * modifier until 50)"). A reincarnation needs the level cap, so the level it was made at is the cap on
+ * its day (50, 55 from Rulers of Kunark): of the reincarnations before `t`, how many were made at a cap
+ * below `level`, which therefore do not slow that ding. Caps only rise, so those are a prefix of the
+ * record, and the count is the reincarnation count at the last of them (the unrecorded ones before the
+ * record's first came earlier still). Before Rulers of Kunark no ding passes 50 and every
+ * reincarnation was made at 50, so this is 0 and nothing changes.
+ */
+export function reincarnationsBelowCap(found: readonly { ts: number; rank: number | null }[]): (t: number, level: number) => number {
+  const counts: number[] = []
+  for (const r of found) counts.push(Math.max(r.rank ?? 1, (counts.at(-1) ?? 0) + 1))
+  return (t, level) => {
+    let n = 0
+    for (let i = 0; i < found.length && (found[i]?.ts ?? Infinity) < t; i++) {
+      if (maxCharacterLevel(new Date(found[i]?.ts ?? 0)) < level) n = counts[i] ?? 0
+    }
+    return n
   }
 }
 
@@ -372,7 +396,7 @@ function levelRows(
   input: GuideLogInput,
   w: Where,
   timed: Timed,
-  climbs: { reinc: readonly number[]; done: (t: number) => number }
+  climbs: { reinc: readonly number[]; done: (t: number) => number; belowCap: (t: number, level: number) => number }
 ): { rows: LevelRow[]; visits: LevelVisitRow[]; measured: number; unstated: number } {
   const { reinc } = climbs
   let unstated = 0
@@ -390,7 +414,8 @@ function levelRows(
     const parts = (split ?? []).filter((p) => p[0] !== ELSEWHERE)
     if (parts.length === 0) continue
     measured++
-    const rank = input.climbRanks?.[climbAt(reinc, ding.ts)] ?? climbs.done(ding.ts)
+    // a reincarnation made at a lower cap does not slow a ding past it (`reincarnationsBelowCap`)
+    const rank = Math.max(0, (input.climbRanks?.[climbAt(reinc, ding.ts)] ?? climbs.done(ding.ts)) - climbs.belowCap(ding.ts, ding.level))
     const factor = reincarnationMultiplier(rank) / (input.rate === 'next' ? (input.nextClimb ?? 1) : 1)
     const level = (raw: number, evBase: number): number => (input.rate === 'raw' ? raw : evBase * factor)
     addParts(acc, parts, ding.level, level)
@@ -517,7 +542,8 @@ export function guideFromLog(input: GuideLogInput): GuideLog {
   const gaps = activeGaps(snap, own).filter((g) => win === undefined || (g.ts >= win.from && g.ts <= win.to))
   const done = reincarnationsBefore(found)
   const boost = xpBoosts(snap)
-  const lv = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost, own }, { reinc, done })
+  const belowCap = reincarnationsBelowCap(found)
+  const lv = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost, own }, { reinc, done, belowCap })
   const { gold, motes, visits } = farmRows(input, w, gaps, levelSpans(input.dings, reinc, snap))
   const first = snap.expTs[0]
   const { rows: levels, measured, unstated } = lv

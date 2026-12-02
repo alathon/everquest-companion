@@ -96,7 +96,13 @@ test('stats at +11 are held at +10 (not extrapolated); the tier itself stays +11
   assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent")
   assert.equal(statsHeldAtKnownMax(10), false)
   assert.equal(statsHeldAtKnownMax(11), true)
-  assert.equal(PLUS11_STATS_NOTE, '+11 stats unknown until Kunark; shown at +10')
+  assert.equal(PLUS11_STATS_NOTE, '+11 stats not known yet; shown at +10')
+  assert.doesNotMatch(PLUS11_STATS_NOTE, /until Kunark/, 'a +11 reads only after launch, so the note never says "until Kunark"')
+  on(DEC_7_LATE, () => {
+    // before launch a +11 is held at +10, so nothing says +11 at all
+    assert.deepEqual(normalizeUpgradeState({ full: 11, fraction: 0 }), { full: 10, fraction: 0 })
+    assert.ok(!delevel('AC: 60<br>', 11).notes.includes(PLUS11_STATS_NOTE), 'no +11 note before Rulers of Kunark')
+  })
   on(DEC_9, () => {
     const s10 = { full: 10, fraction: 0 }
     const s11 = { full: 11, fraction: 0 }

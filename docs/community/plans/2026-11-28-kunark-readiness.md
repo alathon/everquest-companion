@@ -1,9 +1,21 @@
 # Rulers of Kunark readiness (plan, 2026-11-28)
 
-Status: plan, with item 7 (era flip by date, Preferences > Expansions) and item 10 (Firiona Vie)
-built on branch `expansions-era` (2026-11-28, not merged, not seen on screen). The owner's answers
-to Q1-Q6 are under "Questions for the owner". Asked by the owner on 2026-11-28: what to fix, add,
-remove, enhance or change because of the game changes since October and the Kunark expansion.
+Status (2026-12-01): P0 items 1-4 and P1 items 6, 7, 9 and 10 are MERGED on `main_community`
+(2026-11-28 / 11-29; `eraScope.levelCapNow`, `gaps_players.rs KUNARK_LAUNCH_DAY`,
+`shared/expansions.ts`, `statCaps.maxItemTier`); none seen on screen. Item 8 (the token zone list),
+item 20's launch notice and the penalty-by-level rule (item 14's FAQ fact) built on branch
+`kunark-known` (2026-12-01, not merged). What is left waits on launch day: "Launch day (Dec 8)" below.
+The owner's answers to Q1-Q7 are under "Questions for the owner". Asked by the owner on 2026-11-28:
+what to fix, add, remove, enhance or change because of the game changes since October and the
+Kunark expansion.
+
+- **Owner ruling, 2026-12-01 (word for word):** "Do what we can that we are aware of for kunark
+  sure, but some stuff we won't know until that day the 8th. i don't have early access or
+  anything." So: build only what the sources state as fact and that can switch on by date from
+  `KUNARK_LAUNCH`, so a build shipped before Dec 8 behaves the same until launch. Anything that
+  needs log lines or data only visible after launch (new message shapes, Auction House lines,
+  Collections lines, new zones' mobs and loot, pet numbering) stays planned, with what to check on
+  the 8th; formats are not guessed.
 
 - Sources, word for word and per page: [2026-11-28-kunark/sources.md](2026-11-28-kunark/sources.md)
   (owner's pastes, rulers-of-kunark, Artes, Producer's Letter, Nektropos news, patch notes 10-13
@@ -43,7 +55,7 @@ remove, enhance or change because of the game changes since October and the Kuna
      a second alert)
    - the Gaps "drops from anything" list, `src/shared/gapDrops.ts:54`
 
-   BUILT on branch `kunark-fragments` (2026-11-29), not seen on screen. One shared test,
+   MERGED (branch `kunark-fragments`, 2026-11-29), not seen on screen. One shared test,
    `xpOverlay.ts` `isFragment` / new `isMoteOrFragment`; fragments are never added to motes. The
    Motes card lists fragment tiers as "Major frag" with a Fragments line and "(+N frag)" on the
    zone line; zone history has a fragments goal and a Frags/hr column (Leveling > Stats, and the
@@ -57,7 +69,7 @@ remove, enhance or change because of the game changes since October and the Kuna
      Ayr'Haeth. Check the owner's current `/alt list`.
    - Keep the `Drakkin` row (`aaOfficial.ts:117`) until the game's own list drops it.
 
-   BUILT on branch `kunark-checks` (2026-11-29): `HDE` added to `RACE_CODES` (eqstr_us.txt 16111;
+   MERGED (branch `kunark-checks`, 2026-11-29): `HDE` added to `RACE_CODES` (eqstr_us.txt 16111;
    racedata race 994 `HDM`/`HDF`; dbstr `994^11^Half Dark Elf`), `DRK` kept; no other list enumerates
    race codes. Race 18: not Ayr'Haeth (dbstr 994 says Ayr Haeth IS Half Dark Elf, already its own AA
    line). The next code after `HDE` is `DTM` (eqstr 16112, racedata race 995, unnamed); the
@@ -65,7 +77,7 @@ remove, enhance or change because of the game changes since October and the Kuna
 3. **Check: disciplines upgrade with motes (11-10).** Confirm the spell upgrade planner and the
    exaltation audit read a discipline's `+N` / numeral the way they read a spell's. Not yet checked.
 
-   CHECKED and BUILT on branch `kunark-checks` (2026-11-29): the readers are name-agnostic
+   CHECKED and MERGED (branch `kunark-checks`, 2026-11-29): the readers are name-agnostic
    (`parseSpellRank`/`spellLineKey`, the audit's trailing roman) and read every classes.json discipline
    with a numeral like a spell (pinned). The gap was the witness: a discipline is used with `You
    activate Skull Bash.` (`aaActivate`), which `observedSpellRanks` ignored; it now counts one with a
@@ -78,7 +90,7 @@ remove, enhance or change because of the game changes since October and the Kuna
    `src/renderer/src/features/bosses/weekClears.ts` / `lockout.ts` do not count a no-loot rejoin
    kill as a new clear.
 
-   CHECKED on branch `kunark-checks` (2026-11-29), no change: the week is one lock per boss per
+   CHECKED (branch `kunark-checks`, merged 2026-11-29), no change: the week is one lock per boss per
    difficulty (`tierLocks` reads the run's `lastCreditedTs` in the week), so a second kill only moves
    the rung's date; the tally counts bosses with a lock, and the engine's kills fold adds the kill to
    the same tier run (count and credited, both true kills). Pinned in `tests/bossWeekClears.test.mts`.
@@ -106,7 +118,7 @@ the same until launch and changes over by itself.
    - the tier bands `'lvl 36-50'` / `'lvl 51+'` in `src/shared/planner/tierWeights.ts:140`
    - `moteGradeCap = min(10, floor(level/5))` `src/shared/zoneAdvice.ts:241`: is grade 11 a
      thing at 55? Unknown; leave it clamped until the log shows one.
-   - BUILT on branch `kunark-level-cap` (2026-11-29), not merged, not seen on screen:
+   - MERGED (branch `kunark-level-cap`, 2026-11-29), not seen on screen:
      - `eraScope.levelCapNow()`: `maxCharacterLevel()` on the app's clock (tests stand on
        `TEST_DAY`), read at each use so a running app flips at midnight. `planHorizon` lost
        `LEVEL_CAP`; `SUPPLY.levelCap` is a getter; BiS `DEFAULT_LEVEL`/`DEFAULT_BIS_PREFS` became
@@ -120,11 +132,13 @@ the same until launch and changes over by itself.
      - Left as they are: the tier bands `lvl 36-50`/`lvl 51+` (buckets of an item's drop level for
        the stat-budget model, not the player cap; moving them would reshuffle every BiS score on the
        day); `moteGradeCap`.
-     - Not in this item's list, still at 50: `levelingGuide.ts LEVEL_CAP` (the leveling guide's
-       range text, climbs and "Reached 50" in `GuideClimbs.tsx`, `levelingGuideLog.ts`).
-7. **Change: the era flip follows the date.** BUILT on branch `expansions-era` (2026-11-28; the
-   owner's Q1 answer, word for word in `requirements/expansions-era.md`). Not merged, not seen on
-   screen.
+     - The leveling guide followed separately (merged 2026-11-29): `levelingGuide.guideLevelCap()` /
+       `atCapColumn()` read `levelCapNow`; climbs and the log's drop-from-cap split judge each ding
+       by its own day's cap. Checked 2026-12-01: no hard-coded 50 left as a level cap in `src/` or
+       the engine (the 50s left are AA unspent points, list caps and comments).
+7. **Change: the era flip follows the date.** MERGED (branches `expansions-era`, `-2`, `-3`,
+   `era-live-joins`, `kunark-midnight`, 2026-11-28 / 11-29; the owner's Q1 answer, word for word in
+   `requirements/expansions-era.md`). Not seen on screen.
    - Built:
      - One registry, `src/shared/expansions.ts`: Base game (Classic, `EQL_LAUNCH` 2026-07-28),
        Nektropos Castle (2026-10-22; Lake Nerius, Nektropos Castle, Nektropos Undercrofts), Rulers of
@@ -203,8 +217,18 @@ the same until launch and changes over by itself.
      - Epics: `Epics`/`EpicQuests` map to kunark in `TAG_ERA`, so they come into era with Kunark
        (the FAQ says epics ship at launch). The quests are reworked, so their old wiki text may be
        stale.
-8. **Change: the Dungeon Crawler's token zone list follows the date.** Needed only if item 13 is
-   built.
+8. **Change: the Dungeon Crawler's token zone list follows the date.** The Leveling guide's token
+   card (`levelingGuideToken.ts`, from the leveling guide work) listed the classic eight with no date.
+   BUILT on branch `kunark-known` (2026-12-01), not merged, not seen on screen:
+   `tokenCrawlZones()` is the classic eight until `KUNARK_LAUNCH`, then the FAQ's Kunark eight,
+   spelled as `zones.ts` has them (Chardok, Karnor's Castle, Old Sebilis, Howling Stones, Kaesora,
+   City of Mist, Mines of Nurga, Temple of Droga); the card's title and rules line follow (the New
+   Sebilis finding is dropped from launch). Server date, not the Expansions boxes. Token counting
+   reads the task lines, not the list, so it is unchanged.
+   - Check on Dec 8: the names the zone lines give the Kunark crawls (each zone is revamped); whether
+     New Sebilis counts; whether the classic eight still count (the FAQ also says "a set of Classic
+     or Kunark dungeon crawls"). The `Dungeon Crawler's Reincarnation Token` `has been updated` line
+     settles each.
 9. **Change: +11 on items, date-switched.**
    - `ITEM_MAX_TIER = 10` `src/shared/itemStats.ts:508`; `ITEM_UPGRADE_STATE_COUNT = 1024`
      (2^10) `src/shared/itemUpgrade.ts:67`.
@@ -220,7 +244,7 @@ the same until launch and changes over by itself.
      "+10" text is in `voidMotePrefs.ts`.
    - `itemUpgrade.ts:280` weight formula stays non-negative at +11 (goes negative from +12;
      clamped).
-   - BUILT on branch `kunark-plus11` (2026-11-29), not merged, not seen on screen:
+   - MERGED (branch `kunark-plus11`, 2026-11-29), not seen on screen:
      - `statCaps.maxItemTier(now)` (10, then 11 from `KUNARK_LAUNCH`) and `eraScope.itemMaxTierNow()`
        (the app's clock, read at use; tests stand on `TEST_DAY`, +10). `ITEM_MAX_TIER` is gone: the
        date-aware cap clamps tiers (`normalizeUpgradeState`, `statesAt`, the slider, the item
@@ -248,7 +272,7 @@ the same until launch and changes over by itself.
        - Not changed, tier-related: `itemDelevel.ts TIER_BAR` comment "at the cap `Tier: 10/10`" (a
          `Tier: 11/11` bar is not read for a fraction anyway); `D4_DROP_TIER`/extraction tiers in
          `planner/rules.ts` (below +5, unaffected).
-   - CHANGED on branch `plus11-safe` (2026-11-29; owner: "i have no idea what level 11 gear will be",
+   - CHANGED on branch `plus11-safe` (merged 2026-11-29; owner: "i have no idea what level 11 gear will be",
      and on void motes "no idea, kunark isn't out"): the two guesses above are undone.
      - Stats at +11 are NOT extrapolated. The tier stays +11 (tier row, slider max,
        `normalizeUpgradeState`, the +11 exaltation row); the stat maths reads
@@ -256,15 +280,16 @@ the same until launch and changes over by itself.
        `effectiveLevel`, `totalProgression`, every scaling rule, Weight, Accuracy, the synthetic SV VOID,
        `scaleStatBlock`, `gearScale.scaleGearStats` (gear table, BiS, compare, character sheet),
        `tierBonusPct` (100% at +11) and `itemDelevel` (a +11 window worked back with +10's rules).
-       Where +11 shows, `PLUS11_STATS_NOTE` "+11 stats unknown until Kunark; shown at +10" (item window,
-       Simulate upgrade, gear compare, delevel notes).
+       Where +11 shows, `PLUS11_STATS_NOTE` (item window, Simulate upgrade, gear compare, delevel
+       notes). Reworded on `kunark-known` (2026-12-01) to "+11 stats not known yet; shown at +10": a +11
+       reads only from launch, so "until Kunark" was always wrong where it showed.
      - The Bazaar's glued `+115k` follows the line's own date (`bazaar_words.item_tier_cap(day)`, from
        `gaps_players.rs KUNARK_LAUNCH_DAY`): +1 at 15k on a line before 2026-12-08, as it always read;
        +11 at 5k from launch day. Old logs read the old way (cargo `tier_price_tests` for both dates,
        `bazaar_tests::a_glued_plus_115k_reads_by_the_line_date`).
      - Void motes unchanged: they already lift nothing past +10.
-10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). BUILT on branch
-    `expansions-era`: the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
+10. **Change: Firiona Vie.** It is gone (Tomar's Terrorfields replaces it). MERGED (branch
+    `expansions-era`, 2026-11-28): the zone row stays for old logs and gets `goneFrom: KUNARK_LAUNCH`
     (`src/shared/zones.ts`); `zoneTravel.ts zoneInEra` refuses it from that date. Left: Tomar's
     Terrorfields has no zone row yet (item 22: short name from the log or the map files).
 11. **Release before Dec 8** so players have the switches (owner's word only, RULES 10).
@@ -287,6 +312,12 @@ the same until launch and changes over by itself.
     - The game's Quest Journal tracks the DC task too. See whether `src/shared/questJournal.ts`
       or a journal dump can read it instead of counting crawls ourselves.
 14. **Enhance: reincarnation XP penalty on the Leveling tab.**
+    - BUILT on branch `kunark-known` (2026-12-01), not merged: the FAQ's "for any level previously
+      held" in the guide's base rate. `levelingGuideLog.reincarnationsBelowCap`: a reincarnation made
+      at a cap below a ding's level (the cap on its day: it needs max level) does not multiply that
+      ding; a climb override is cut by the same count. Before launch no ding passes 50, so nothing
+      changes. Left: the next-climb rate and `levelingGuideMeasure` are not cut by level; per class
+      and race highest levels (the FAQ tracks each) are not modelled.
     - Rule: +10% XP needed per reincarnation, capped at +300%. It applies only up to the highest
       level that class (and race) held before, a mixed loadout levels at its slowest member,
       and it never applies to AAs. It is not tracked per loadout.
@@ -345,6 +376,10 @@ the same until launch and changes over by itself.
     - Look for the player's own AH sale, purchase and parcel lines in the log. Delivery Vouchers
       skip the parcel NPC.
     - Owner to decide the tab's name and scope (Q3).
+    - BUILT on branch `kunark-known` (2026-12-01), not merged: from `KUNARK_LAUNCH` one amber line
+      under the Bazaar tab's caption, "Since Rulers of Kunark (Dec 8) the Auction House replaces the
+      Bazaar. This tab reads trade chat only: Auction House listings and sales are not read yet."
+      (`shared/bazaarAuctionHouse.ts`). Nothing else changes until the AH lines are seen.
 21. **Check: auto-collect.** Collections can take a looted item straight into the collection. The
     loot line may read differently, and the item leaves `/outputfile inventory`, which "owned"
     checks (BIS, Gaps) read. Needs one auto-collected loot line.
@@ -367,6 +402,26 @@ the same until launch and changes over by itself.
 24. **Data: a wiki delta after launch**, then the scrapes that feed era, respawns, quests,
     factions (Legion of Cabilis is already in the data) and the unlock rules (Iksar may pick
     New Sebilis or Cabilis; the app has no race-to-city map, so nothing changes in code).
+
+## Launch day (Dec 8): what to check, and what waits on it
+
+Left on purpose (owner ruling 2026-12-01): each needs a line or data only the live game shows.
+
+- Token zones (item 8): the Kunark crawls' zone-line names, New Sebilis, the classic eight.
+- Several pets (item 17): a log with 2-3 pets summoned, commanded one by one, buffed, zoned; how
+  numbered pets print. The engine's one-summoned-pet law (`world.rs retire_prior_summoned`) stays.
+- Artes (item 18): the activation line; the wiki's Arte list for `classes.json`.
+- +11 (item 9 Left, item 19): a +11 item window (stats, the slot's name, the raid item's name) and a
+  +11 spell link (XI or `+11`?).
+- Auction House (item 20): sale, purchase, parcel and Delivery Voucher lines; then the Bazaar rework.
+- Collections (items 16, 21): how the game exposes them; one auto-collected loot line.
+- Zones (item 22): short names of Tomar's Terrorfields, the merged Cabilis / Vekin Palace, Veksar,
+  Chardok B, from the zone lines and the map files; then the era banner tokens (`TAG_ERA`) and
+  `PAGE_ERA` from the post-launch wiki delta (item 24).
+- Raid roster (item 23): Karnor's Castle, Chardok, Veeshan's Peak, Venril Sathir as the wiki gets
+  pages; a new difficulty tier if one shows.
+- Mote grade 11 (`zoneAdvice moteGradeCap`): the sources state none; stays clamped at 10 until a log
+  shows one.
 
 ## Checked, no change needed
 
