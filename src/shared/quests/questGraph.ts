@@ -172,6 +172,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     gives: t.gives,
     rewards: t.rewards,
     notes: t.notes,
+    yields: t.yields,
     step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
     optional: t.optional,
     state: 'todo',

@@ -41,6 +41,8 @@ export interface TNode {
   rewards?: string[]
   /** page lines folded into this step (notes, travel lines): the panel shows them */
   notes?: string[]
+  /** every item the step yields, when it yields more than one (a kill dropping two) */
+  yields?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean
@@ -80,7 +82,10 @@ export function coinNode(text: string, page: string): TNode {
   return { kind: 'coin', key: 'c:' + page + ':' + text, page, coin: text, kids: [] }
 }
 
-/** The quest an item comes from when another quest's reward is its only way in. */
+/**
+ * The quest an item comes from when another quest's reward is its only way in. Never the quest itself,
+ * and never a sibling page that hands out the same reward (the Become PvP pages pointed at each other).
+ */
 export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): string | undefined {
   const kinds = questItemKinds(ctx.items[item])
   if (!kinds.length) {
@@ -89,7 +94,10 @@ export function rewardQuestOf(item: string, page: string, ctx: TemplateCtx): str
   }
   const info = ctx.items[item]
   if (kinds.length !== 1 || kinds[0] !== 'questReward') return undefined
-  return info.sources.find((s) => s.kind === 'questReward' && s.from && s.from !== page)?.from
+  const from = info.sources.flatMap((s) => (s.kind === 'questReward' && s.from ? [s.from] : []))
+  if (from.includes(page)) return undefined
+  const own = new Set((ctx.catalog(page)?.rewards ?? []).map((r) => r.name.toLowerCase()))
+  return from.find((p) => !(ctx.catalog(p)?.rewards ?? []).some((r) => own.has(r.name.toLowerCase())))
 }
 
 /** A leaf for an item: a collapsed quest node when another quest's reward is its only way in. */

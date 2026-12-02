@@ -69,18 +69,28 @@ export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean
 
 const FINAL_MAX = 26
 
+/** A root with no reward, hand-in or line: "Talk to <giver>", else the quest's page. */
+function rootFallback(n: QuestGraphNode): string {
+  if (n.npc) return 'Talk to ' + n.npc
+  return n.key.startsWith('r:') ? n.key.slice(2) : ''
+}
+
 function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   const final = n.depth === 0 || n.rewards !== undefined
   const head = final ? (n.npc && n.npc.length <= FINAL_MAX - 7 ? 'Final: ' + n.npc : 'Final hand-in') : n.npc ? 'Give to ' + n.npc : 'Hand in'
-  const name = (final ? rewardName(n) : undefined) ?? n.item ?? (givenLabel(n, false) || n.text) ?? ''
+  const name = (final ? rewardName(n) : undefined) ?? n.item ?? (givenLabel(n, false) || n.text) ?? rootFallback(n)
   return [head, shortTitle(name) + times(n.need), place(n, ctx, false)]
 }
+
+/** A kill's name line: every item it drops ("Miragul's Robe + Miragul's Head"), else the step's line. */
+const killName = (n: QuestGraphNode): string =>
+  n.yields && n.yields.length > 1 ? shortTitle(n.yields.join(' + ')) + times(n.need) : nameOf(n)
 
 const nameOf = (n: QuestGraphNode): string => shortTitle(n.item ?? n.text ?? '') + times(n.need)
 
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
-  kill: (n, ctx) => ['Kill ' + (n.npc ?? ''), nameOf(n), place(n, ctx, true)],
+  kill: (n, ctx) => [n.npc ? 'Kill ' + n.npc : 'Kill', killName(n), place(n, ctx, true)],
   combine: (n) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n), n.zone ?? ''],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), 'You: ' + (ctx.standingOf(n.faction) ?? '?')],
   quest: (n) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + n.item : 'do it first'],
@@ -107,7 +117,7 @@ function giveVerb(n: QuestGraphNode): string {
 const VERBS: Record<QuestNodeKind, (n: QuestGraphNode, kids: readonly QuestGraphNode[]) => string> = {
   hand: giveVerb,
   talk: talkVerb,
-  kill: (n) => 'Kill ' + (n.npc ?? '') + (n.item ? ' for ' + n.item : ''),
+  kill: (n) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.join(' + ') : n.item ? ' for ' + n.item : ''),
   combine: (n) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + (n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
   coin: (n) => 'Bring ' + (n.coin ?? ''),

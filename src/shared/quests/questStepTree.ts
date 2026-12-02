@@ -84,6 +84,7 @@ class StepTree {
       container: s.container,
       gives: s.gives,
       ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
+      ...((s.receives?.length ?? 0) > 1 ? { yields: s.receives } : {}),
       ...meta,
       kids: []
     }
@@ -133,8 +134,13 @@ class StepTree {
     const node = this.nodes.get(s.id)
     if (!node || node.kind === 'gate') return
     const given = new Set((s.gives ?? []).map((g) => lower(g.item)))
-    for (const g of s.gives ?? []) addEdge(node, this.source(g.item, s), g.count ?? 1)
-    for (const g of s.needs ?? []) if (!given.has(lower(g.item))) addEdge(node, this.source(g.item, s), g.count ?? 1)
+    const link = (item: string, n: number): void => {
+      const src = this.source(item, s)
+      // a step yielding two items (a kill dropping both) is one kid, not one per item
+      addEdge(node, src, n, !(src.yields && src.yields.length > 1))
+    }
+    for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
+    for (const g of s.needs ?? []) if (!given.has(lower(g.item))) link(g.item, g.count ?? 1)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
   }

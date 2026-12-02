@@ -64,6 +64,8 @@ export interface QuestGraphNode {
   rewards?: string[]
   /** page lines folded into this step ("Note: ...", "Go to X in Y"): shown in the panel, never as nodes */
   notes?: string[]
+  /** every item the step yields, when it yields more than one (a kill dropping two) */
+  yields?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
