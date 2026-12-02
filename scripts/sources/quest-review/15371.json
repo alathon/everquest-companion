@@ -1,0 +1,161 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The chance of a Rat Shaped Ring is not stated, and the page does not say which kill grants it. Milea's location is written as East Karana while the zone link is Eastern Plains of Karana. The good-version route (Guard Elias does the work) is noted in one line only and is not written as steps.",
+  "override": {
+    "giverLoc": {
+      "x": -450,
+      "y": 357
+    },
+    "steps": [
+      {
+        "id": "799c06b1",
+        "kind": "talk",
+        "npc": "Rihtur Fullome",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Rihtur Fullome and ask about the soldier, Nerissa and his plans",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "e8a3c068",
+        "kind": "kill",
+        "npc": "Milea Clothspinner",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Find Milea Clothspinner in East Karana and kill her; loot Monogrammed Cloth",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "id": "6db7eb3d",
+        "kind": "other",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Or complete The Clothspinner Sisters (good) quest to receive Monogrammed Cloth"
+      },
+      {
+        "gives": [
+          {
+            "item": "Monogrammed Cloth"
+          }
+        ],
+        "id": "aa0657ad",
+        "kind": "give",
+        "npc": "Rihtur Fullome",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return to Rihtur Fullome and hand him the Monogrammed Cloth"
+      },
+      {
+        "id": "0cfe8f4c",
+        "kind": "loot",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Small chance of a Rat Shaped Ring from the minor item reward"
+      }
+    ]
+  },
+  "page": "The Clothspinner Sisters (evil)",
+  "pageRev": 126143,
+  "pageid": 15371,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -450,
+      "y": 357
+    },
+    "handIns": [
+      {
+        "item": "Monogrammed Cloth"
+      }
+    ],
+    "page": "The Clothspinner Sisters (evil)",
+    "pageRev": 126143,
+    "prereqQuests": [],
+    "problems": [
+      "The chance of a Rat Shaped Ring is not stated, and the page does not say which kill grants it.",
+      "Milea's location is written as East Karana while the zone link is Eastern Plains of Karana.",
+      "The good-version route (Guard Elias does the work) is noted in one line only and is not written as steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Rihtur Fullome",
+        "part": "Walkthrough",
+        "text": "Hail Rihtur Fullome and ask about the soldier, Nerissa and his plans",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "kill",
+        "npc": "Milea Clothspinner",
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Find Milea Clothspinner in East Karana and kill her; loot Monogrammed Cloth",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "kind": "other",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Or complete The Clothspinner Sisters (good) quest to receive Monogrammed Cloth"
+      },
+      {
+        "gives": [
+          {
+            "item": "Monogrammed Cloth"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rihtur Fullome",
+        "part": "Walkthrough",
+        "text": "Return to Rihtur Fullome and hand him the Monogrammed Cloth"
+      },
+      {
+        "kind": "loot",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Small chance of a Rat Shaped Ring from the minor item reward"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill Milea Clothspinner, loot Monogrammed Cloth, hand it to Rihtur Fullome; mark the good-quest route as optional."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "3ed4bba35cbd",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill Milea Clothspinner, loot Monogrammed Cloth, hand it to Rihtur Fullome; mark the good-quest route as optional."
+}

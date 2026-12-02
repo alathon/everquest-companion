@@ -1,0 +1,20 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page or not in our data; the rules stand.",
+  "page": "Clay Bracelet Quest",
+  "pageRev": 169652,
+  "pageid": 15098,
+  "reason": "format",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "872a6af94be0",
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "count 4 of \"Rune of Clay\": not on the page near it"
+    ]
+  },
+  "verdict": "flagged"
+}

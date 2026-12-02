@@ -1,0 +1,223 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist lists each Wolf Caller piece with its chain armor and 3 gems as turn-ins to Asteinnon Fe`Dhar in Skyshrine; the parser's give steps match the page. The reader only dropped the get lines.",
+  "page": "Shaman Skyshrine Armor Quests",
+  "pageRev": 157009,
+  "pageid": 15740,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Ally",
+        "text": "Ally faction is required for all Skyshrine armor quests."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Unadorned Chain Coif"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Onyx Sapphire"
+      },
+      {
+        "item": "Unadorned Chain Tunic"
+      },
+      {
+        "count": 3,
+        "item": "Black Marble"
+      },
+      {
+        "item": "Unadorned Chain Sleeves"
+      },
+      {
+        "count": 3,
+        "item": "Jaundice Gem"
+      },
+      {
+        "item": "Unadorned Chain Bracer"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Opal"
+      },
+      {
+        "item": "Unadorned Chain Gauntlets"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Lava Ruby"
+      },
+      {
+        "item": "Unadorned Chain Leggings"
+      },
+      {
+        "count": 3,
+        "item": "Chipped Onyx Sapphire"
+      },
+      {
+        "item": "Unadorned Chain Boots"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Flame Emerald"
+      }
+    ],
+    "page": "Shaman Skyshrine Armor Quests",
+    "pageRev": 157009,
+    "prereqQuests": [],
+    "problems": [
+      "The line 'Set Totals (1 bracer)' under the intro is unclear.",
+      "Gem and chain sources are given for the quest as a whole, not per piece; the page does not say which NPC drops which gem.",
+      "The Ally requirement names no faction.",
+      "The walkthrough says other resources put the NPCs in a library at the bottom of the staircase; the page itself places them at the top."
+    ],
+    "steps": [
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Gems are dropped by various NPCs in Velketor's Labyrinth, Siren's Grotto, Cobalt Scar and The Wakening Land; unadorned chain armor drops at random in the Halls of Testing inside the Temple of Veeshan"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Coif"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Onyx Sapphire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Helm",
+        "receives": [
+          "Wolf Caller's Helm"
+        ],
+        "text": "Give the Unadorned Chain Coif and 3x Crushed Onyx Sapphire to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Tunic"
+          },
+          {
+            "count": 3,
+            "item": "Black Marble"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Breastplate",
+        "receives": [
+          "Wolf Caller's Breastplate"
+        ],
+        "text": "Give the Unadorned Chain Tunic and 3x Black Marble to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Sleeves"
+          },
+          {
+            "count": 3,
+            "item": "Jaundice Gem"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Vambraces",
+        "receives": [
+          "Wolf Caller's Vambraces"
+        ],
+        "text": "Give the Unadorned Chain Sleeves and 3x Jaundice Gem to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Bracer"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Opal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Bracer",
+        "receives": [
+          "Wolf Caller's Bracer"
+        ],
+        "text": "Give the Unadorned Chain Bracer and 3x Crushed Opal to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Gauntlets"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Lava Ruby"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Gauntlets",
+        "receives": [
+          "Wolf Caller's Gauntlets"
+        ],
+        "text": "Give the Unadorned Chain Gauntlets and 3x Crushed Lava Ruby to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Leggings"
+          },
+          {
+            "count": 3,
+            "item": "Chipped Onyx Sapphire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Greaves",
+        "receives": [
+          "Wolf Caller's Greaves"
+        ],
+        "text": "Give the Unadorned Chain Leggings and 3x Chipped Onyx Sapphire to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      },
+      {
+        "gives": [
+          {
+            "item": "Unadorned Chain Boots"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Flame Emerald"
+          }
+        ],
+        "kind": "give",
+        "npc": "Asteinnon Fe`Dhar",
+        "part": "Wolf Caller's Boots",
+        "receives": [
+          "Wolf Caller's Boots"
+        ],
+        "text": "Give the Unadorned Chain Boots and 3x Crushed Flame Emerald to Asteinnon Fe`Dhar",
+        "zone": "Skyshrine"
+      }
+    ],
+    "wikiFix": "Add a source line under each Wolf Caller piece naming the gem and chain drop, and name the faction behind the Ally requirement."
+  },
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "2a75e5777028",
+  "verdict": "agrees"
+}

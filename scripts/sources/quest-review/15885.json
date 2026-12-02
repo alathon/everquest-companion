@@ -1,0 +1,139 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's walkthrough has two hand-ins: the four items to Miadera Shadowfyre for the Mundane Mask, then the Mundane Mask to the Avatar of Terror in the next room east for the Terror Forged Mask; the checklist lists only the four gets. Miadera is at (1130, 535) in Paineel. The Avatar of Terror is not in our data so it is left as text only.",
+  "override": {
+    "giverLoc": {
+      "x": 535,
+      "y": 1130
+    },
+    "handIns": [
+      {
+        "item": "Eye of Urd"
+      },
+      {
+        "item": "Basalt Drake Scales"
+      },
+      {
+        "item": "Lens of Lord Soptyvr"
+      },
+      {
+        "item": "Widowmistress Hair"
+      },
+      {
+        "item": "Mundane Mask"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1ad5caa0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Eye of Urd"
+          }
+        ],
+        "npc": "An urd ghoul wizard",
+        "order": 0,
+        "text": "Eye of Urd from An urd ghoul wizard (in Lower Guk)",
+        "zone": "Lower Guk"
+      },
+      {
+        "id": "3ab8bf35",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Basalt Drake Scales"
+          }
+        ],
+        "order": 1,
+        "text": "Basalt Drake Scales (in Rathe Mountains)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "80679139",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lens of Lord Soptyvr"
+          }
+        ],
+        "npc": "Lord Soptyvr",
+        "order": 2,
+        "text": "Lens of Lord Soptyvr from Lord Soptyvr (in Gorge of King Xorbb)",
+        "zone": "Gorge of King Xorbb"
+      },
+      {
+        "id": "2081e517",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "npc": "The Widowmistress",
+        "order": 3,
+        "text": "Widowmistress Hair from The Widowmistress (in Najena)",
+        "zone": "Najena"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Urd"
+          },
+          {
+            "item": "Basalt Drake Scales"
+          },
+          {
+            "item": "Lens of Lord Soptyvr"
+          },
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "id": "d86112f0",
+        "kind": "give",
+        "npc": "Miadera Shadowfyre",
+        "order": 4,
+        "receives": [
+          "Mundane Mask"
+        ],
+        "text": "Turn in the Eye of Urd, Basalt Drake Scales, Lens of Lord Soptyvr and Widowmistress Hair to Miadera Shadowfyre",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mundane Mask"
+          }
+        ],
+        "id": "1dae9e0e",
+        "kind": "give",
+        "order": 5,
+        "receives": [
+          "Terror Forged Mask"
+        ],
+        "text": "Take the Mundane Mask into the next room behind you (east) and hand it to the Avatar of Terror"
+      }
+    ]
+  },
+  "page": "The Summoning of Terror",
+  "pageRev": 180506,
+  "pageid": 15885,
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "ec934040f22f",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add Checklist lines: Give the four items to [[Miadera Shadowfyre]] (to receive [[Mundane Mask]]); Give [[Mundane Mask]] to [[Avatar of Terror]] in the next room east (to receive [[Terror Forged Mask]])."
+}

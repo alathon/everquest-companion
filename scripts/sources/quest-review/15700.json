@@ -1,0 +1,141 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page has a 'Bad Take For Rogues' and a 'Good Take For Rogues' version of the Gnome Take with different rewards, but names neither reward ('a minor item', 'a better item').",
+  "override": {
+    "giverLoc": {
+      "x": 193,
+      "y": 563
+    },
+    "steps": [
+      {
+        "id": "062043bc",
+        "kind": "talk",
+        "npc": "Jeet",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Scrubber Key"
+        ],
+        "say": "I will collect the gnome profit",
+        "text": "Ask Jeet to collect the gnome profit (after Rat Patrol)",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scrubber Key"
+          }
+        ],
+        "id": "1c48df62",
+        "kind": "give",
+        "npc": "Clockwork Scrubber",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Take"
+        ],
+        "say": "628",
+        "text": "Give the Scrubber Key to the clockwork scrubber that answers 628",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gnome Take"
+          }
+        ],
+        "id": "e35a5f7e",
+        "kind": "give",
+        "npc": "Jeet",
+        "order": 2,
+        "text": "Give Gnome Take to Jeet",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "The Gnome Take",
+  "pageRev": 173180,
+  "pageid": 15700,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must have Amiable faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 193,
+      "y": 563
+    },
+    "handIns": [
+      {
+        "item": "Scrubber Key"
+      },
+      {
+        "item": "Gnome Take"
+      }
+    ],
+    "page": "The Gnome Take",
+    "pageRev": 173180,
+    "prereqQuests": [
+      "Rat Patrol"
+    ],
+    "problems": [
+      "The page has a 'Bad Take For Rogues' and a 'Good Take For Rogues' version of the Gnome Take with different rewards, but names neither reward ('a minor item', 'a better item')."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jeet",
+        "part": "Walkthrough",
+        "receives": [
+          "Scrubber Key"
+        ],
+        "say": "I will collect the gnome profit",
+        "text": "Ask Jeet to collect the gnome profit (after Rat Patrol)",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scrubber Key"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clockwork Scrubber",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Take"
+        ],
+        "say": "628",
+        "text": "Give the Scrubber Key to the clockwork scrubber that answers 628",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gnome Take"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jeet",
+        "part": "Walkthrough",
+        "text": "Hand Jeet the Gnome Take",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Name the minor and better reward items, and list the two Gnome Take versions as separate items with their hand-in results."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "7a5d5b2b6688",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the minor and better reward items, and list the two Gnome Take versions as separate items with their hand-in results."
+}

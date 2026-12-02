@@ -1,0 +1,117 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The walkthrough has the two talk steps and says Broon drops Broon's Eye; the checklist parser read the eye as a get. The reward line reads 'You receive the .' with no item, so none is written.",
+  "override": {
+    "steps": [
+      {
+        "id": "a7881efa",
+        "kind": "talk",
+        "npc": "Brenzl McMannus",
+        "order": 0,
+        "say": "mother",
+        "text": "Ask Brenzl McMannus about their mother",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "id": "bf47bd4c",
+        "kind": "talk",
+        "npc": "Einhorst McMannus",
+        "order": 1,
+        "say": "Helsa",
+        "text": "Ask Einhorst McMannus about Helsa"
+      },
+      {
+        "id": "5f5bb28e",
+        "kind": "kill",
+        "npc": "Broon",
+        "order": 2,
+        "receives": [
+          "Broon's Eye"
+        ],
+        "text": "Broon's Eye",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Broon's Eye"
+          }
+        ],
+        "id": "d4ee4401",
+        "kind": "give",
+        "npc": "Einhorst McMannus",
+        "order": 3,
+        "text": "Turn in Broon's Eye to Einhorst McMannus."
+      }
+    ]
+  },
+  "page": "McMannus Revenge",
+  "pageRev": 165364,
+  "pageid": 59172,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Broon's Eye"
+      }
+    ],
+    "page": "McMannus Revenge",
+    "pageRev": 165364,
+    "prereqQuests": [],
+    "problems": [
+      "The reward line 'You receive the .' names no item, so no reward is written."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Brenzl McMannus",
+        "part": "Walkthrough",
+        "say": "mother",
+        "text": "Ask Brenzl McMannus about their mother",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Einhorst McMannus",
+        "part": "Walkthrough",
+        "say": "Helsa",
+        "text": "Ask Einhorst McMannus about Helsa"
+      },
+      {
+        "kind": "kill",
+        "npc": "Broon",
+        "part": "Checklist",
+        "receives": [
+          "Broon's Eye"
+        ],
+        "text": "Kill Broon at the base of the ramp into the canyon and loot Broon's Eye",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Broon's Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Einhorst McMannus",
+        "part": "Checklist",
+        "text": "Turn in Broon's Eye to Einhorst McMannus"
+      }
+    ],
+    "wikiFix": "Name the reward in the 'You receive the .' line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "3e4529956d9f",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward in the 'You receive the .' line, and add checklist lines: Say 'mother' to [[Brenzl McMannus]]; Say 'Helsa' to [[Einhorst McMannus]]; Kill [[Broon]] (drops [[Broon's Eye]])."
+}

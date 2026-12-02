@@ -1,0 +1,20 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page or not in our data; the rules stand.",
+  "page": "Crushbone Shoulderpads Quest",
+  "pageRev": 124226,
+  "pageid": 15398,
+  "reason": "format",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "3e54465f0ebd",
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "zone \"Faydwer\": not in our data"
+    ]
+  },
+  "verdict": "flagged"
+}

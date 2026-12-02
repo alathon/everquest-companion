@@ -1,0 +1,132 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say which shardwurm mobs drop the claw. Relik's position (-4900, -3510) is given without labels.",
+  "override": {
+    "giverLoc": {
+      "x": -3510,
+      "y": -4900
+    },
+    "steps": [
+      {
+        "id": "83b23cc7",
+        "kind": "talk",
+        "npc": "Relik",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am here to help.",
+        "text": "Hail Relik and say you are here to help",
+        "zone": "Great Divide"
+      },
+      {
+        "id": "be95b2e9",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Shardwurm Claw"
+          }
+        ],
+        "order": 1,
+        "receives": [
+          "Shardwurm Claw"
+        ],
+        "text": "Loot Shardwurm Claw"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Shardwurm Claw"
+          }
+        ],
+        "id": "81eec143",
+        "kind": "give",
+        "npc": "Relik",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Coldain Velium-Pick"
+        ],
+        "text": "Give 4 Shardwurm Claws to Relik"
+      }
+    ]
+  },
+  "page": "Mining Picks",
+  "pageRev": 31617,
+  "pageid": 15784,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -3510,
+      "y": -4900
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Shardwurm Claw"
+      }
+    ],
+    "page": "Mining Picks",
+    "pageRev": 31617,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say which shardwurm mobs drop the claw.",
+      "Relik's position (-4900, -3510) is given without labels."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Relik",
+        "part": "Walkthrough",
+        "say": "I am here to help.",
+        "text": "Hail Relik and say you are here to help",
+        "zone": "Great Divide"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Shardwurm Claw"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Shardwurm Claw"
+        ],
+        "text": "Loot 4 Shardwurm Claws from various shardwurm mobs"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Shardwurm Claw"
+          }
+        ],
+        "kind": "give",
+        "npc": "Relik",
+        "part": "Walkthrough",
+        "receives": [
+          "Coldain Velium-Pick"
+        ],
+        "text": "Give 4 Shardwurm Claws to Relik"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: loot 4 Shardwurm Claw, hand them to Relik for the Coldain Velium-Pick, and name the mobs that drop the claw."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "f18c72c7675d",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: loot 4 Shardwurm Claw, hand them to Relik for the Coldain Velium-Pick, and name the mobs that drop the claw."
+}

@@ -1,0 +1,112 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Dill says he may offer a weapon 'should we have any to spare'; no weapon is named on the page. The page says Dill rewards every two hatchets but does not say how many hand-ins finish the quest.",
+  "override": {
+    "steps": [
+      {
+        "id": "2d305c31",
+        "kind": "talk",
+        "npc": "Dill Fireshine",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will hunt the orc pawns",
+        "text": "Ask Dill Fireshine for the orc pawn hunt",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "7c827a91",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Orc Hatchet"
+        ],
+        "text": "Loot Orc Hatchets from orc hatchetmen and orc pawns in Greater Faydark",
+        "zone": "Greater Faydark"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Orc Hatchet"
+          }
+        ],
+        "id": "609b7bb6",
+        "kind": "give",
+        "npc": "Dill Fireshine",
+        "order": 2,
+        "text": "Give 2x Orc Hatchet to Dill Fireshine",
+        "zone": "Kelethin"
+      }
+    ]
+  },
+  "page": "Orc Hatchets",
+  "pageRev": 31023,
+  "pageid": 15487,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must have Amiable faction to complete this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Orc Hatchet"
+      }
+    ],
+    "page": "Orc Hatchets",
+    "pageRev": 31023,
+    "prereqQuests": [],
+    "problems": [
+      "Dill says he may offer a weapon 'should we have any to spare'; no weapon is named on the page.",
+      "The page says Dill rewards every two hatchets but does not say how many hand-ins finish the quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dill Fireshine",
+        "part": "Walkthrough",
+        "say": "I will hunt the orc pawns",
+        "text": "Ask Dill Fireshine for the orc pawn hunt",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Orc Hatchet"
+        ],
+        "text": "Loot Orc Hatchets from orc hatchetmen and orc pawns in Greater Faydark",
+        "zone": "Greater Faydark"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Orc Hatchet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dill Fireshine",
+        "part": "Walkthrough",
+        "text": "Hand Dill Fireshine 2 Orc Hatchets",
+        "zone": "Kelethin"
+      }
+    ],
+    "wikiFix": "Name the weapon reward, and say whether the hand-in repeats for every two hatchets or ends the quest."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "27276bda2dc7",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the weapon reward, and say whether the hand-in repeats for every two hatchets or ends the quest."
+}

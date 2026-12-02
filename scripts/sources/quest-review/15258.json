@@ -1,0 +1,152 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Drekon's dialogue sends you to Sanfyrd Montop as scrapyard operator, but the scrap hand-in is to Sanfyrd Featherhead. The reward items are not named in the walkthrough text. Sanfyrd says he buys scrap metal in loads of four, while this quest hands in two; the page does not say whether that is the quest count.",
+  "override": {
+    "giverLoc": {
+      "x": -475,
+      "y": 866
+    },
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Daily Log"
+          }
+        ],
+        "id": "d9894847",
+        "kind": "give",
+        "npc": "Drekon Vebnebber",
+        "order": 0,
+        "text": "Give Daily Log to Drekon Vebnebber",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "efa29dc3",
+        "kind": "kill",
+        "npc": "Duster V",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Kill Duster V (or its placeholder Scrubber IV or Cleaner X); loot Scrap Metal",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "7acfb914",
+        "kind": "kill",
+        "npc": "Duster X",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Kill Duster X, which spawns after the Daily Log hand-in; loot Scrap Metal",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Scrap Metal"
+          }
+        ],
+        "id": "7506ad27",
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "order": 3,
+        "text": "Give 2x Scrap Metal to Sanfyrd Featherhead",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Duster Models",
+  "pageRev": 30565,
+  "pageid": 15258,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -475,
+      "y": 866
+    },
+    "handIns": [
+      {
+        "item": "Daily Log"
+      },
+      {
+        "count": 2,
+        "item": "Scrap Metal"
+      }
+    ],
+    "page": "Duster Models",
+    "pageRev": 30565,
+    "prereqQuests": [
+      "Series C Black Boxes"
+    ],
+    "problems": [
+      "Drekon's dialogue sends you to Sanfyrd Montop as scrapyard operator, but the scrap hand-in is to Sanfyrd Featherhead.",
+      "The reward items are not named in the walkthrough text.",
+      "Sanfyrd says he buys scrap metal in loads of four, while this quest hands in two; the page does not say whether that is the quest count."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Daily Log"
+          }
+        ],
+        "kind": "give",
+        "npc": "Drekon Vebnebber",
+        "part": "Walkthrough",
+        "text": "Give Drekon Vebnebber a Daily Log",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "kill",
+        "npc": "Duster V",
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Kill Duster V (or its placeholder Scrubber IV or Cleaner X); loot Scrap Metal",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "kill",
+        "npc": "Duster X",
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Kill Duster X, which spawns after the Daily Log hand-in; loot Scrap Metal",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Scrap Metal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "part": "Walkthrough",
+        "text": "Hand the two Scrap Metal to Sanfyrd Featherhead",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Use one name for the scrapyard operator, and add a Checklist section: the Daily Log hand-in, two Scrap Metal kills, and the Scrap Metal hand-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "daa0baa6643f",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Use one name for the scrapyard operator, and add a Checklist section: the Daily Log hand-in, two Scrap Metal kills, and the Scrap Metal hand-in."
+}

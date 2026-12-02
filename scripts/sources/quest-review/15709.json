@@ -1,0 +1,19 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page checklist (short walkthrough) is what the parser read; the page says the note from Xlixinar and Drixiv is not required except for the vambraces, so the Illegible Note steps from the long walkthrough are optional extras, not missing steps.",
+  "page": "Trooper Scale Armor",
+  "pageRev": 156970,
+  "pageid": 15709,
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "f4634bc23186",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "verdict": "agrees"
+}

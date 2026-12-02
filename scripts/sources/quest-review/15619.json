@@ -1,0 +1,219 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The heads are dropped by named kills (checklist notes and walkthrough), not found as items; the walkthrough also has the Hail/outrider dialogue and the final return for the Helm, which the checklist parser dropped. The page never names the turn-in NPC; Tunarean Earthmelder gave the task.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Frostgiant Overseers Head"
+      },
+      {
+        "item": "Kallis' Head"
+      },
+      {
+        "item": "Smashed Protector of Zek's Head"
+      },
+      {
+        "item": "Bloody Protector of Zek's Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "cf4152ff",
+        "kind": "talk",
+        "npc": "Tunarean Earthmelder",
+        "order": 0,
+        "say": "I am an outrider.",
+        "text": "Hail Tunarean Earthmelder and say you are an outrider",
+        "zone": "Plane of Growth"
+      },
+      {
+        "id": "c7ace01a",
+        "kind": "kill",
+        "npc": "Frostgiant Overseer",
+        "order": 1,
+        "part": "Kill all three and collect their heads. The heads are named",
+        "receives": [
+          "Frostgiant Overseers Head"
+        ],
+        "text": "Frostgiant Overseers Head",
+        "zone": "The Wakening Land"
+      },
+      {
+        "id": "7eb64fda",
+        "kind": "kill",
+        "npc": "Kallis Stormcaller",
+        "order": 2,
+        "part": "Kill all three and collect their heads. The heads are named",
+        "receives": [
+          "Kallis' Head"
+        ],
+        "text": "Kallis' Head (dropped by Kallis Stormcaller)",
+        "zone": "The Wakening Land"
+      },
+      {
+        "id": "e4a5077b",
+        "kind": "kill",
+        "npc": "a Protector of Zek",
+        "order": 3,
+        "part": "Kill all three and collect their heads. The heads are named",
+        "receives": [
+          "Smashed Protector of Zek's Head"
+        ],
+        "text": "Smashed Protector of Zek's Head (dropped by a Protector of Zek)"
+      },
+      {
+        "id": "249d5fbd",
+        "kind": "kill",
+        "npc": "a Protector of Zek",
+        "order": 4,
+        "part": "Kill all three and collect their heads. The heads are named",
+        "receives": [
+          "Bloody Protector of Zek's Head"
+        ],
+        "text": "Bloody Protector of Zek's Head (dropped by a Protector of Zek)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostgiant Overseers Head"
+          },
+          {
+            "item": "Kallis' Head"
+          },
+          {
+            "item": "Smashed Protector of Zek's Head"
+          },
+          {
+            "item": "Bloody Protector of Zek's Head"
+          }
+        ],
+        "id": "11eb60a7",
+        "kind": "give",
+        "npc": "Tunarean Earthmelder",
+        "order": 5,
+        "receives": [
+          "Helm of the Tracker"
+        ],
+        "text": "Bring all four heads back for the Helm of the Tracker"
+      }
+    ]
+  },
+  "page": "Helm of the Tracker Quest",
+  "pageRev": 31287,
+  "pageid": 15619,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "A faction level of at least Indifferent is sufficient for the turn in."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Frostgiant Overseers Head"
+      },
+      {
+        "item": "Kallis' Head"
+      },
+      {
+        "item": "Smashed Protector of Zek's Head"
+      },
+      {
+        "item": "Bloody Protector of Zek's Head"
+      }
+    ],
+    "page": "Helm of the Tracker Quest",
+    "pageRev": 31287,
+    "prereqQuests": [],
+    "problems": [
+      "The text says 'Kill all three' but lists four heads, and the named kills are the overseer, Kallis and two protectors (four kills).",
+      "The page does not say who receives the heads; Tunarean Earthmelder is assumed because he asked for them.",
+      "Which protectors count is given only as 'the protectors whose names are capitalized'; no names are written."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tunarean Earthmelder",
+        "part": "Walkthrough",
+        "say": "I am an outrider.",
+        "text": "Hail Tunarean Earthmelder and say you are an outrider",
+        "zone": "Plane of Growth"
+      },
+      {
+        "kind": "kill",
+        "npc": "Frostgiant Overseer",
+        "part": "Walkthrough",
+        "receives": [
+          "Frostgiant Overseers Head"
+        ],
+        "text": "Kill the Frostgiant Overseer who spawns in front of Kael",
+        "zone": "The Wakening Land"
+      },
+      {
+        "kind": "kill",
+        "npc": "Kallis Stormcaller",
+        "part": "Walkthrough",
+        "receives": [
+          "Kallis' Head"
+        ],
+        "text": "Kill Kallis in the arena near the Vindicator",
+        "zone": "The Wakening Land"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Protector of Zek",
+        "part": "Walkthrough",
+        "receives": [
+          "Smashed Protector of Zek's Head"
+        ],
+        "text": "Kill a Protector of Zek with a capitalized name for the smashed head"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Protector of Zek",
+        "part": "Walkthrough",
+        "receives": [
+          "Bloody Protector of Zek's Head"
+        ],
+        "text": "Kill the other Protector of Zek with a capitalized name for the bloody head"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostgiant Overseers Head"
+          },
+          {
+            "item": "Kallis' Head"
+          },
+          {
+            "item": "Smashed Protector of Zek's Head"
+          },
+          {
+            "item": "Bloody Protector of Zek's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tunarean Earthmelder",
+        "part": "Walkthrough",
+        "receives": [
+          "Helm of the Tracker"
+        ],
+        "text": "Bring all four heads back for the Helm of the Tracker"
+      }
+    ],
+    "wikiFix": "State the number of kills needed and name the turn-in NPC in the checklist."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "c57926332609",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the turn-in NPC: Give [[Frostgiant Overseers Head]], [[Kallis' Head]], [[Smashed Protector of Zek's Head]] and [[Bloody Protector of Zek's Head]] to [[Tunarean Earthmelder]] (to receive [[Helm of the Tracker]]). Fix 'Kill all three' to say four heads."
+}

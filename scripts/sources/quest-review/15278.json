@@ -1,0 +1,193 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is called only an anklet in dialogue; the page never names the item. The zone for the Feerrott kill is written as Feerrott water and the zone link is The Feerrott.",
+  "override": {
+    "giverLoc": {
+      "x": -412,
+      "y": -240
+    },
+    "handIns": [
+      {
+        "item": "Algae Covered Flesh"
+      },
+      {
+        "item": "Swollen Flesh"
+      },
+      {
+        "item": "Waterlogged Flesh"
+      }
+    ],
+    "steps": [
+      {
+        "id": "dede7112",
+        "kind": "talk",
+        "npc": "Gapeers Johhanis",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will do this for you.",
+        "text": "Hail Gapeers Johhanis in Rivervale and agree to find three special samples",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "ed40bd72",
+        "kind": "kill",
+        "npc": "a zombie sailor",
+        "order": 1,
+        "receives": [
+          "Algae Covered Flesh"
+        ],
+        "text": "Kill a zombie sailor",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "ab3cc4ad",
+        "kind": "kill",
+        "npc": "a drowned caravan guard",
+        "order": 2,
+        "receives": [
+          "Swollen Flesh"
+        ],
+        "text": "Kill a drowned caravan guard",
+        "zone": "The Feerrott"
+      },
+      {
+        "id": "9a9d7b4b",
+        "kind": "kill",
+        "npc": "a drowned citizen",
+        "order": 3,
+        "receives": [
+          "Waterlogged Flesh"
+        ],
+        "text": "Kill a drowned citizen",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Algae Covered Flesh"
+          },
+          {
+            "item": "Swollen Flesh"
+          },
+          {
+            "item": "Waterlogged Flesh"
+          }
+        ],
+        "id": "34ae8110",
+        "kind": "give",
+        "npc": "Gapeers Johhanis",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand the three fleshes to Gapeers Johhanis"
+      }
+    ]
+  },
+  "page": "The Acolyte",
+  "pageRev": 158874,
+  "pageid": 15278,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Priests of Mischief",
+        "standing": "Amiable",
+        "text": "Requires Amiable faction with Priests of Mischief."
+      }
+    ],
+    "giverLoc": {
+      "x": -412,
+      "y": -240
+    },
+    "handIns": [
+      {
+        "item": "Algae Covered Flesh"
+      },
+      {
+        "item": "Swollen Flesh"
+      },
+      {
+        "item": "Waterlogged Flesh"
+      }
+    ],
+    "page": "The Acolyte",
+    "pageRev": 158874,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is called only an anklet in dialogue; the page never names the item.",
+      "The zone for the Feerrott kill is written as Feerrott water and the zone link is The Feerrott."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gapeers Johhanis",
+        "part": "Walkthrough",
+        "say": "I will do this for you.",
+        "text": "Hail Gapeers Johhanis in Rivervale and agree to find three special samples",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "kill",
+        "npc": "a zombie sailor",
+        "part": "Walkthrough",
+        "receives": [
+          "Algae Covered Flesh"
+        ],
+        "text": "Kill a zombie sailor around the sunken ship offshore; loot Algae Covered Flesh",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "kill",
+        "npc": "a drowned caravan guard",
+        "part": "Walkthrough",
+        "receives": [
+          "Swollen Flesh"
+        ],
+        "text": "Kill a drowned caravan guard in Feerrott water; loot Swollen Flesh",
+        "zone": "The Feerrott"
+      },
+      {
+        "kind": "kill",
+        "npc": "a drowned citizen",
+        "part": "Walkthrough",
+        "receives": [
+          "Waterlogged Flesh"
+        ],
+        "text": "Kill a drowned citizen in the West Freeport sewers (via the secret wall south of the Freeport West yard); loot Waterlogged Flesh",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Algae Covered Flesh"
+          },
+          {
+            "item": "Swollen Flesh"
+          },
+          {
+            "item": "Waterlogged Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gapeers Johhanis",
+        "part": "Walkthrough",
+        "text": "Hand the three fleshes to Gapeers Johhanis"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: three kills with their zones, then the hand-in of the three fleshes to Gapeers Johhanis, and name the anklet reward."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "18668a15ccd8",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: three kills with their zones, then the hand-in of the three fleshes to Gapeers Johhanis, and name the anklet reward."
+}

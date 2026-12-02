@@ -1,0 +1,20 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page or not in our data; the rules stand.",
+  "page": "Broom Of Trilon Quest",
+  "pageRev": 169590,
+  "pageid": 15093,
+  "reason": "format",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "5f03a80e5627",
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "npc \"Magician\": not in our data"
+    ]
+  },
+  "verdict": "flagged"
+}

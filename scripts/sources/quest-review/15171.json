@@ -1,0 +1,32 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Checklist lines say 'the Symbol', 'receive Symbol of the Serpent', 'the items' and leave out what is handed over and received at each step; the walkthrough supplies them, plus the 10 gold to the thunder spirit princess. The unnamed mini-bosses are written without an NPC name; the Venenzi location is given two ways, so giverLoc is left to the parser.",
+  "page": "Necromancer Epic Quest",
+  "pageRev": 162925,
+  "pageid": 15171,
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "788c7c54723c",
+  "signals": [
+    "proseSteps"
+  ],
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "item \"Head\": not in our data",
+      "item \"Symbol of the Apprentice\": not in our data",
+      "item \"Twisted Symbol of the Apprentice\": not in our data",
+      "item \"Symbol of the Serpent\": not in our data",
+      "item \"Refined Mainsi Herb\": not in our data",
+      "item \"Symbol of Testing\": not in our data",
+      "item \"Journal\": not in our data",
+      "item \"Prepared Regents Box\": not in our data"
+    ]
+  },
+  "verdict": "flagged",
+  "wikiFix": "In each checklist line name the item given and received (e.g. Give [[Symbol of the Apprentice]] to [[Venenzi Oberzendi]] (to receive Twisted Symbol of the Apprentice)); add a line Give 10 gold to [[a thunder spirit princess]]; name the mini-bosses (Lord of Ire, Lord of Loathing, Master of Spite); use one spelling for Refined Manisi/Mainsi Herb and Prepared Regents/Reagents Box; state one Venenzi location."
+}

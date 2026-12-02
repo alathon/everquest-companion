@@ -1,0 +1,480 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Drop and ground-spawn items are stated in parentheses, so drops are loot steps; Turgan's Note is a ground spawn handed to Turgan for the Icon of the Reliant, which the parser lacks.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Enchanted Platinum Bar"
+      },
+      {
+        "item": "Icon of the Penitent"
+      },
+      {
+        "item": "Ingot of the Penitent"
+      },
+      {
+        "item": "Magnetized Platinum Bar"
+      },
+      {
+        "item": "Tumpy Tonic"
+      },
+      {
+        "item": "Icon of the Fervent"
+      },
+      {
+        "item": "Ingot of the Fervent"
+      },
+      {
+        "item": "Vulcanized Platinum Bar"
+      },
+      {
+        "item": "Turgan's Note"
+      },
+      {
+        "item": "Icon of the Reliant"
+      },
+      {
+        "item": "Ingot of the Reliant"
+      },
+      {
+        "item": "Galvanized Platinum Bar"
+      },
+      {
+        "item": "Icon of the Ardent"
+      },
+      {
+        "item": "Ingot of the Ardent"
+      },
+      {
+        "item": "Icon of the Constant"
+      },
+      {
+        "item": "Ingot of the Constant"
+      },
+      {
+        "item": "Lianna's Flute"
+      },
+      {
+        "item": "Ingot of the Reverent"
+      },
+      {
+        "item": "Icon of the Reverent"
+      }
+    ],
+    "steps": [
+      {
+        "id": "04857862",
+        "kind": "loot",
+        "npc": "Maugarim",
+        "order": 0,
+        "part": "Greaves of the Penitent",
+        "receives": [
+          "Icon of the Penitent"
+        ],
+        "text": "Icon of the Penitent (Drops off of Maugarim, an Erudite Shadow Knight, in Kerra Island. Semi-rare spawn on the Tiger/Heretic Necromancer Isle.",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "373d9528",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ingot of the Penitent"
+          }
+        ],
+        "order": 1,
+        "part": "Greaves of the Penitent",
+        "text": "Ingot of the Penitent (Ground spawn in the Upper Guk Scryer Room, roughly 200, -500. Inside the eastern pillar of water.)",
+        "zone": "Upper Guk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "id": "35585799",
+        "kind": "give",
+        "npc": "Ostorm",
+        "order": 2,
+        "part": "Greaves of the Penitent",
+        "receives": [
+          "Magnetized Platinum Bar"
+        ],
+        "text": "Magnetized Platinum Bar (Give 1 Enchanted Platinum Bar to Ostorm.)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Icon of the Penitent"
+          },
+          {
+            "item": "Ingot of the Penitent"
+          },
+          {
+            "item": "Magnetized Platinum Bar"
+          }
+        ],
+        "id": "c284e90b",
+        "kind": "give",
+        "npc": "Blaize the Radiant",
+        "order": 3,
+        "part": "Greaves of the Penitent",
+        "receives": [
+          "Greaves of the Penitent"
+        ],
+        "text": "Give Icon of the Penitent, Ingot of the Penitent, Magnetized Platinum Bar to Blaize the Radiant"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tumpy Tonic"
+          }
+        ],
+        "id": "52019b8e",
+        "kind": "give",
+        "npc": "Jovan",
+        "order": 4,
+        "part": "Vambraces of the Fervent",
+        "receives": [
+          "Icon of the Fervent"
+        ],
+        "text": "Icon of the Fervent (Obtained by trading a Tumpy Tonic to Jovan in the Lumberyards of Highpass Hold.)",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "0458adc8",
+        "kind": "loot",
+        "npc": "Gull Skytalon",
+        "order": 5,
+        "part": "Vambraces of the Fervent",
+        "receives": [
+          "Ingot of the Fervent"
+        ],
+        "text": "Ingot of the Fervent (Drops from Gull Skytalon on Aviak Island in the Ocean of Tears.)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "id": "ff1e3cdf",
+        "kind": "give",
+        "npc": "Vilissia",
+        "order": 6,
+        "part": "Vambraces of the Fervent",
+        "receives": [
+          "Vulcanized Platinum Bar"
+        ],
+        "text": "Vulcanized Platinum Bar (Give 1 Enchanted Platinum Bar to Vilissia.)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Icon of the Fervent"
+          },
+          {
+            "item": "Ingot of the Fervent"
+          },
+          {
+            "item": "Vulcanized Platinum Bar"
+          }
+        ],
+        "id": "792ca8a8",
+        "kind": "give",
+        "npc": "Blaize the Radiant",
+        "order": 7,
+        "part": "Vambraces of the Fervent",
+        "receives": [
+          "Vambraces of the Fervent"
+        ],
+        "text": "Give Icon of the Fervent, Ingot of the Fervent, Vulcanized Platinum Bar to Blaize the Radiant"
+      },
+      {
+        "id": "1b23e6f4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "order": 8,
+        "part": "Boots of the Reliant",
+        "text": "Enchanted Platinum Bar"
+      },
+      {
+        "id": "af1ec63b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Turgan's Note"
+          }
+        ],
+        "order": 9,
+        "part": "Boots of the Reliant",
+        "text": "Take Turgan's Note from the ground spawn in a burnt hut (1700, 1100)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Turgan's Note"
+          }
+        ],
+        "id": "405431e1",
+        "kind": "give",
+        "npc": "Turgan",
+        "order": 10,
+        "part": "Boots of the Reliant",
+        "receives": [
+          "Icon of the Reliant"
+        ],
+        "text": "Icon of the Reliant (Turgan's Note is a ground spawn, inside of a burnt hut in Kithicor Woods, at 1700, 1100. Give the note to Turgan in Lake Rathetear at 3641.08, 149.10.)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "cf9b7a32",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ingot of the Reliant"
+          }
+        ],
+        "order": 11,
+        "part": "Boots of the Reliant",
+        "text": "Ingot of the Reliant (Ground spawn on a tree stump in Kithicor. Jump off of the adjacent fallen tree onto the stump at -90, 3300.)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Enchanted Platinum Bar"
+          },
+          {
+            "item": "Icon of the Reliant"
+          },
+          {
+            "item": "Ingot of the Reliant"
+          }
+        ],
+        "id": "bfc8b0ef",
+        "kind": "give",
+        "npc": "Blaize the Radiant",
+        "order": 12,
+        "part": "Boots of the Reliant",
+        "receives": [
+          "Boots of the Reliant"
+        ],
+        "text": "Give Enchanted Platinum Bar, Icon of the Reliant, Ingot of the Reliant to Blaize the Radiant"
+      },
+      {
+        "gives": [
+          {
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "id": "ec7ab2e5",
+        "kind": "give",
+        "npc": "Genni",
+        "order": 13,
+        "part": "Gauntlets of the Ardent",
+        "receives": [
+          "Galvanized Platinum Bar"
+        ],
+        "text": "Galvanized Platinum Bar (Give 1 Enchanted Platinum Bar to Genni.)"
+      },
+      {
+        "id": "bb2a85a5",
+        "kind": "loot",
+        "npc": "Boondin Babbinsbort",
+        "order": 14,
+        "part": "Gauntlets of the Ardent",
+        "receives": [
+          "Icon of the Ardent"
+        ],
+        "text": "Icon of the Ardent (Drops off of Boondin Babbinsbort, a gnome necromancer, on the third floor of Befallen.)",
+        "zone": "Befallen"
+      },
+      {
+        "id": "5a9a3071",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ingot of the Ardent"
+          }
+        ],
+        "order": 15,
+        "part": "Gauntlets of the Ardent",
+        "text": "Ingot of the Ardent (Ground spawn in Everfrost Peaks at 2984, -5716. You'll most likely need Enduring Breath to get to it. It's very hard to see and blends into the river floor.)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Galvanized Platinum Bar"
+          },
+          {
+            "item": "Icon of the Ardent"
+          },
+          {
+            "item": "Ingot of the Ardent"
+          }
+        ],
+        "id": "a46b4b57",
+        "kind": "give",
+        "npc": "Blaize the Radiant",
+        "order": 16,
+        "part": "Gauntlets of the Ardent",
+        "receives": [
+          "Gauntlets of the Ardent"
+        ],
+        "text": "Give Galvanized Platinum Bar, Icon of the Ardent, Ingot of the Ardent to Blaize the Radiant"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "id": "5fa6d137",
+        "kind": "give",
+        "npc": "Genni",
+        "order": 17,
+        "part": "Chestplate of the Constant",
+        "receives": [
+          "Galvanized Platinum Bar"
+        ],
+        "text": "2x Galvanized Platinum Bar (Give 1 Enchanted Platinum Bar to Genni for each bar needed.)"
+      },
+      {
+        "id": "ec767e36",
+        "kind": "loot",
+        "npc": "Sludge Dankmire",
+        "order": 18,
+        "part": "Chestplate of the Constant",
+        "receives": [
+          "Icon of the Constant"
+        ],
+        "text": "Icon of the Constant (Drops off of Sludge Dankmire in the well on the fourth level of Clan Runnyeye.)",
+        "zone": "Clan Runnyeye"
+      },
+      {
+        "id": "efaf52e5",
+        "kind": "loot",
+        "npc": "Dwigus Lowater",
+        "order": 19,
+        "part": "Chestplate of the Constant",
+        "receives": [
+          "Ingot of the Constant"
+        ],
+        "text": "Ingot of the Constant (Drops off of Dwigus Lowater in Dagnor's Cauldron on the island.)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Galvanized Platinum Bar"
+          },
+          {
+            "item": "Icon of the Constant"
+          },
+          {
+            "item": "Ingot of the Constant"
+          }
+        ],
+        "id": "5426a23b",
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "order": 20,
+        "part": "Chestplate of the Constant",
+        "receives": [
+          "Chestplate of the Constant"
+        ],
+        "text": "Give 2x Galvanized Platinum Bar, Icon of the Constant, Ingot of the Constant to Gavel the Temperant"
+      },
+      {
+        "id": "5464ae40",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "order": 21,
+        "part": "Bracers of the Reverent",
+        "text": "2x Enchanted Platinum Bar"
+      },
+      {
+        "id": "b2c80285",
+        "kind": "loot",
+        "npc": "Regis the Reverent",
+        "order": 22,
+        "part": "Bracers of the Reverent",
+        "receives": [
+          "Ingot of the Reverent"
+        ],
+        "text": "Ingot of the Reverent (drops off of Regis the Reverent in North Karana.)",
+        "zone": "North Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lianna's Flute"
+          }
+        ],
+        "id": "a7be4f32",
+        "kind": "give",
+        "npc": "Lianna",
+        "order": 23,
+        "part": "Bracers of the Reverent",
+        "receives": [
+          "Icon of the Reverent"
+        ],
+        "text": "Icon of the Reverent (Give Lianna's Flute to Lianna in the Rathe Mountains (3989.64, 1477.37 ) in order to receive the Icon of the Reverent.)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          },
+          {
+            "item": "Ingot of the Reverent"
+          },
+          {
+            "item": "Icon of the Reverent"
+          }
+        ],
+        "id": "c87c922f",
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "order": 24,
+        "part": "Bracers of the Reverent",
+        "receives": [
+          "Bracers of the Reverent"
+        ],
+        "text": "Give 2x Enchanted Platinum Bar, Ingot of the Reverent, Icon of the Reverent to Gavel the Temperant"
+      }
+    ]
+  },
+  "page": "Armor of the Priest Quests",
+  "pageRev": 175006,
+  "pageid": 15091,
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "a8608fbdef67",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "For Icon of the Reliant, list Turgan's Note as its own item and add the Give to Turgan. Mark drops as loot steps and state which armor each Blaize or Gavel turn-in yields."
+}

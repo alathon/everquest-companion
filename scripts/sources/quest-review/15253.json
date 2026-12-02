@@ -1,0 +1,25 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page or not in our data; the rules stand.",
+  "page": "Eye of Stormhammer",
+  "pageRev": 200896,
+  "pageid": 15253,
+  "reason": "format",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "fccbdb310597",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "zone \"Kelethin\": not in our data",
+      "quest \"Clockwork Cleaner\": not in our data"
+    ]
+  },
+  "verdict": "flagged"
+}
