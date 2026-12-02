@@ -1,0 +1,123 @@
+# Quest AI review
+
+Plan: `../plans/2026-12-01-quests.md`, "Q4 (revised 2026-12-02)" (D9 to D18). Asks: `../requirements/quests.md`.
+Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`).
+
+- Rules first. A quest page goes to an AI reader only when a deterministic need signal says the
+  rules may have misread it (D18); every other in-era page gets a `rules` stamp, no model.
+- Haiku reads; a reading that only ADDS to the rules (and names only what the page states)
+  becomes an override at once. Sonnet judges only a reading that CONTRADICTS the rules.
+- An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
+  (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
+  When the rules catch up, the override retires to a stamp. Owner and log overrides are never
+  dropped silently: a moved revision lists them for a re-check.
+- No script calls a model. No network, zero wiki requests. The app never calls a model.
+
+## Before
+
+- The delta is merged and `npm run build:quest-pack` has run (the cache and the pack are current).
+- Any checkout: the quest cache and the pack are committed. Work in a branch off `main_community`.
+
+## The loop
+
+```
+bash scripts/community/quest-review.sh prepare            # current eras; prints batches, tokens, the next step
+#  spawn one Haiku subagent per batch in scripts/sources/cache/quest-review/todo/BATCHES.json
+bash scripts/community/quest-review.sh compare            # schema, D14 validation, compare; additive -> override
+#  spawn one Sonnet subagent per batch in scripts/sources/cache/quest-review/judge/BATCHES.json
+bash scripts/community/quest-review.sh finish             # collect + build:quest-pack + validate-data + tests
+git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/renderer/src/data/eqlegends/quest*.json   # by name, with the data commit
+```
+
+- `prepare` flags: `--era=classic|nektropos|kunark|current` (default current: classic and
+  Nektropos today, Kunark from `KUNARK_LAUNCH`), `--pages="A,B"` (titles or pageids; read even
+  without a signal), `--limit=N` (neediest first: no steps, partial steps, prose steps),
+  `--audit=N` (default 20 signal-free pages by a seeded shuffle, `--seed=`), `--fresh` (drop an
+  open run). It refuses while a run is open (`run.json`).
+- A page whose revision is unchanged but whose rules moved is compared again against its stored
+  `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
+- Subagents: one per batch (about 10 pages / 120 KB of wikitext for readers, 6 for judges);
+  several at once within the session's size guideline. Prompt to wrap around the brief:
+
+  > You are a reader for the EQ Legends Companion quest review. Read
+  > `scripts/sources/quest-review/READER.md` (JUDGE.md for a judge) and follow it exactly. Your
+  > work files: <the batch's files>. For each, write the JSON it asks for to its `outPath`
+  > (`finalPath` for a judge) with the Write tool. Read nothing else, edit nothing else, no web,
+  > no outside knowledge of EverQuest. Reply with one line per page.
+
+- `compare` and `collect` never throw a run away: a missing or malformed output flags the page
+  and the rules stand; a flagged page with no stored review is picked again by the next `prepare`.
+- The step is optional for a release: skipped, a changed page shows its rule-read version.
+
+## The report (`collect` / `finish`)
+
+- Counts: read, agreed, overrides (additive / judged), retired, flagged, stamps; need signals;
+  the audit's error rate and, per wrong audit page, the differences ("signal to add?").
+- `retired: <page>`: the rules now agree; the override became a stamp.
+- Every LIVE override: page, by, reason, revision, note, its eqlwiki edit link, then `wikiFix`.
+  Hand these to the owner as the wiki edit list, the edit link above each suggested text.
+- `owner overrides to re-check`: owner or log overrides whose page moved; not applied until
+  re-stamped (`owner --keep`) or rewritten.
+- `Patterns worth a parser rule`: live overrides grouped by the signals that picked them and by
+  reason, most common first. A common pattern is a parser fix, not a pile of overrides.
+
+## Kunark ahead of the date
+
+`bash scripts/community/quest-review.sh prepare --era=kunark --audit=0`, then the same loop. The
+data ships and stays hidden by the era rule until Kunark is in (D13).
+
+## Owner overrides (D15) and the log witness (D17)
+
+- Write a JSON file: `{ "override": { <fields: steps, handIns, factionGates, prereqQuests,
+  giverLoc, sayLines> }, "reason": "contradiction", "note": "...", "wikiFix": "..." }`, then
+  `bash scripts/community/quest-review.sh owner --page="The Fiery Avenger" --file=<path>`.
+  Validated like an AI override (names on the page and in our data). It REPLACES the page's AI
+  review file: state every field you want overridden.
+- Page moved: `owner --page="..." --keep` re-validates it against the new page and re-stamps it.
+- `by: "log"` with `evidence` (log lines) for an override the owner's log proves. The log export
+  (F4.9) will write `scripts/sources/cache/quest-review/witness/<pageid>.json`; `compare` puts it
+  in the judge file, a judge reading resting on it is stored `by: "log"`. Evidence may hold only NPC
+  dialogue, the player's own says, trade, loot, task and faction lines; chat is refused.
+- Trust on screen and in the pack: log, then owner, then AI, then the rules.
+
+## Into the pack
+
+`applyQuestReviews(details, reviews, revs)` (`scripts/sources/questReviewStore.ts`) is the pack
+builder's step: the override's fields replace the rule-read ones, `reviewRev` set, `stepsFrom`
+`ai` / `owner` / `log` when steps are overridden. Stale (revision, or AI rules hash) and retired
+overrides are skipped and counted.
+
+## File map
+
+- `scripts/community/quest-review.sh`: the one entry (`npm run quest:review -- <stage>`).
+- `scripts/quest-review.mts`: the stages' CLI.
+- `scripts/sources/questReviewSchema.ts`: reader / judge / owner / witness shapes and checkers.
+- `scripts/sources/questReviewValidate.ts`: D14 names-on-page and in-data, counts, log evidence filter.
+- `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, `rulesHash`.
+- `scripts/sources/questReviewSignals.ts`: the seven need signals.
+- `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
+- `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.
+- `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
+- `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `owner`.
+- `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
+- `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
+- `scripts/sources/quest-review/<pageid>.json`: the store (committed). `READER.md`, `JUDGE.md`: the briefs.
+- `scripts/sources/cache/quest-review/{todo,out,judge,final,witness}/`, `run.json`: scratch (gitignored;
+  `collect` empties all but `witness/`).
+- `docs/community/ai-usage/ledger.jsonl`: one line per run.
+- `tests/questReview*.test.mts`: recorded outputs, no model.
+
+## When something goes wrong
+
+- A reader wrote malformed JSON: `compare` prints `flagged: <page>: reader output malformed: ...`.
+  Hand that page alone to a new reader (`prepare --pages="<page>" --fresh` after this run's
+  `finish`), or leave it: the rules stand and the next run picks it again.
+- Validation rejected a name: the override is not written; the flag lists `item "X": not on the page`
+  or `not in our data`. An additive reading is flagged; a judged one stays on the rules. Not on
+  the page = the subagent invented or "corrected" it. Not in our data = a page with no item or mob
+  page here: a Wiki Gaps row, or an owner override once the name is real.
+- The cache is behind the pack, or the data moved mid-run: `compare` flags `the page or the
+  rules moved since prepare`. Run `npm run build:quest-pack`, then `prepare --fresh`.
+- An override will not retire: the rules still read the page differently. `status` shows it
+  live; the report's `wikiFix` is the page edit that retires it, or a parser rule (see Patterns).
+  An owner override never retires by itself: rewrite or delete its file.

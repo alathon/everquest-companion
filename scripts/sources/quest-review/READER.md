@@ -1,0 +1,95 @@
+# Quest page reader (brief for a Haiku subagent)
+
+You read EverQuest Legends wiki quest pages into JSON for the EQ Legends Companion. A script
+compares your reading with what our parser read; the page is the only truth you have.
+
+## Your input
+
+You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each holds:
+
+- `page`, `pageid`, `pageRev`: the wiki page and its revision. Copy `page` and `pageRev` into your output.
+- `wikitext`: the page's text (infobox and instruction sections; furniture removed). Your only source.
+- `signals` and `why`: why the page was picked (for example `uncoveredHandIn: a hand-in sentence
+  names L.S. Pouch, which no step carries`). Look there first; read the whole text all the same.
+- `rules`: what our parser read. For reference only: do NOT copy it; read the page yourself.
+- `catalog`: the quest's infobox data. `links`: every `[[link]]` target on the page.
+- `outPath`: the one file you write for this page.
+
+## Your output: one JSON object per page, written to its `outPath`
+
+```
+{
+  "page": "<copied>", "pageRev": <copied number>,
+  "steps": [ {
+      "kind": "talk|give|kill|loot|get|buy|craft|faction|travel|other",
+      "part": "<the page's section or checklist heading the step sits under>",
+      "text": "<the step in a few words>",
+      "npc": "<NPC talked to, handed to or killed>", "zone": "<zone>",
+      "gives": [ { "item": "<item>", "count": <number> } ],
+      "receives": [ "<item the step yields>" ],
+      "needs": [ { "item": "<item to obtain, no hand-in>", "count": <number> } ],
+      "gate": { "faction": "<faction>", "standing": "<Ally|Warmly|Kindly|Amiable|Indifferent|Apprehensive|Dubious|Threatening|Scowls>", "text": "<the page's words>" },
+      "coin": "<coin cost as words, e.g. 50 platinum>", "say": "<what to say, no quotes>",
+      "optional": true } ],
+  "handIns": [ { "item": "<item really handed to an NPC>", "count": <number> } ],
+  "factionGates": [ { "faction": "...", "standing": "...", "text": "..." } ],
+  "prereqQuests": [ "<quest page title this quest needs first>" ],
+  "giverLoc": { "y": <number>, "x": <number> },
+  "problems": [ "<one line: what on the page is ambiguous, contradictory or missing>" ],
+  "wikiFix": "<one line: what to change on the page so a parser could read it>"
+}
+```
+
+- `page`, `pageRev`, `steps`, `handIns`, `factionGates`, `prereqQuests`, `problems` are required
+  (use `[]` when the page states none). Every other key is optional: leave it out, never `null`.
+- No other keys. `kind` and `standing` take only the values listed.
+- Steps in page order. `count` only when the page states a number above 1 (`4x`, `three`).
+- `factionGates` are quest-wide requirements; a requirement for one step goes in that step's `gate`.
+  `faction` may be left out when the page names none ("requires Amiable").
+- `giverLoc` only when the page gives the giver's position; the wiki writes `/loc` order (y, x).
+- `wikiFix` only when you have a concrete suggestion (for example "Add a Checklist section: ...").
+
+## Worked example (Zimel's Blades (SoulFire), part of its checklist)
+
+```
+* The [[Testimony]]
+** Turn in Cloth Shirt to [[Altunic Jartin]] (requires Amiable) in East Commons (to receive [[Token of Generosity]])
+* The Hilt
+** Kill [[Xicotl]] in Mistmoore Castle (to loot [[Glowing Sword Hilt]])
+* The Sword of Faith
+** Obtain '''warmly''' faction with [[Knights of Truth]] (see [[Fabian's Strings]])
+* Final Turn-ins
+** Turn in [[Note]], [[Testimony]], [[Glowing Sword Hilt]], [[Brilliant Sword of Faith]] to [[Brother Hayle]] (to receive [[Soulfire]])
+```
+
+reads as these steps (the other lines of the page follow the same way):
+
+```
+{ "kind": "give", "part": "The Testimony", "text": "Turn in Cloth Shirt to Altunic Jartin", "npc": "Altunic Jartin", "zone": "East Commons",
+  "gives": [ { "item": "Cloth Shirt" } ], "receives": [ "Token of Generosity" ],
+  "gate": { "standing": "Amiable", "text": "requires Amiable" } },
+{ "kind": "kill", "part": "The Hilt", "text": "Kill Xicotl", "npc": "Xicotl", "zone": "Mistmoore Castle", "receives": [ "Glowing Sword Hilt" ] },
+{ "kind": "faction", "part": "The Sword of Faith", "text": "Obtain warmly faction with Knights of Truth",
+  "gate": { "faction": "Knights of Truth", "standing": "Warmly", "text": "Obtain warmly faction with Knights of Truth" } },
+{ "kind": "give", "part": "Final Turn-ins", "text": "Final turn-in to Brother Hayle", "npc": "Brother Hayle",
+  "gives": [ { "item": "Note" }, { "item": "Testimony" }, { "item": "Glowing Sword Hilt" }, { "item": "Brilliant Sword of Faith" } ],
+  "receives": [ "Soulfire" ] }
+```
+
+and those four items go in `handIns` too, with Cloth Shirt. `Fabian's Strings` is only a tip
+("see ..."), not a quest that must be done first, so it is not in `prereqQuests`.
+
+## Rules
+
+1. Read ONLY the `wikitext` you were given. Never use outside knowledge of EverQuest (no memory
+   of other wikis, guides or the old game): this server differs, and anything not on the page is
+   rejected by the checker.
+2. Write every name exactly as the page writes it: the link target (`[[Target|label]]` -> Target)
+   or the plain words. Keep the page's "A", "An", "The". Never invent or "correct" a name.
+3. A count only when the page states it. A coin cost only when the page states it.
+4. When the page is ambiguous, contradicts itself or leaves something out, say so in `problems`
+   and do not guess. Two readings of one line: write the plainer one and name the other in `problems`.
+5. Dialogue is evidence: an NPC saying "bring me three bat wings" is a hand-in of 3 Bat Wing (as linked).
+6. Write only the files named in `outPath`, with the Write tool, as plain JSON (no comments, no
+   trailing commas, no Markdown fence). Read no other file, edit nothing, no web, no commands.
+7. When you finish, reply with one line per page: the page and `written`, or the reason you could not.

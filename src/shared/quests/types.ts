@@ -22,6 +22,10 @@ export type QuestStepsFrom =
   | 'walkthrough'
   /** an AI reading of the page at `pageRev` (plan Q4); never shown against a newer revision */
   | 'ai'
+  /** a hand-written override (plan D15), keyed to `reviewRev` like an AI one */
+  | 'owner'
+  /** read from the player's own game log at data-build time (plan D17) */
+  | 'log'
 
 export type QuestStepKind =
   | 'talk' // say something to an NPC
@@ -109,6 +113,8 @@ export interface QuestDetail {
   factionGates?: QuestFactionGate[]
   steps?: QuestStep[]
   stepsFrom?: QuestStepsFrom
+  /** the page revision an applied review override was read from (plan Q4: scripts/sources/quest-review/) */
+  reviewRev?: number
   /** required items that are really handed over (a subset of `QuestEntry.requiredItems`) */
   handIns?: QuestItemNeed[]
   /** items the page only mentions (ingredients, tips): shown under "Also mentioned" */
