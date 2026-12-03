@@ -30,6 +30,8 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
       "needs": [ { "item": "<item to obtain, no hand-in>", "count": <number> } ],
       "gate": { "faction": "<faction>", "standing": "<Ally|Warmly|Kindly|Amiable|Indifferent|Apprehensive|Dubious|Threatening|Scowls>", "text": "<the page's words>" },
       "coin": "<coin cost as words, e.g. 50 platinum>", "say": "<what to say, no quotes>",
+      "factions": [ { "faction": "<faction>", "up": true, "amount": <signed number> } ],
+      "warn": "<a danger the page states for this step, in its own words>",
       "optional": true } ],
   "handIns": [ { "item": "<item really handed to an NPC>", "count": <number> } ],
   "factionGates": [ { "faction": "...", "standing": "...", "text": "..." } ],
@@ -48,6 +50,13 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   `faction` may be left out when the page names none ("requires Amiable").
 - `giverLoc` only when the page gives the giver's position; the wiki writes `/loc` order (y, x).
 - `wikiFix` only when you have a concrete suggestion (for example "Add a Checklist section: ...").
+- `factions`: the standing changes THIS step causes, from the game's receipt lines the page pastes
+  under it (`Your faction standing with [[Storm Guard]] got better.`): `up` true for better, false
+  for worse; `amount` only when the line states a number (`has been adjusted by -30` is `-30`). A
+  receipt you cannot tie to one step: leave it out (the app shows it as "at some step").
+- `warn`: a danger the page states for this step, at most 100 characters, copied from the page's
+  own words: "The pirate will attack you if in wolf form". A danger only in the page's own words, never
+  advice ("bring a group", "use sneak"); leave it out when the page states none.
 
 ## Worked example (Zimel's Blades (SoulFire), part of its checklist)
 
@@ -76,7 +85,23 @@ reads as these steps (the other lines of the page follow the same way):
   "receives": [ "Soulfire" ] }
 ```
 
-and those four items go in `handIns` too, with Cloth Shirt. `Fabian's Strings` is only a tip
+and those four items go in `handIns` too, with Cloth Shirt.
+
+A turn-in with its receipt lines, and a danger the page states for a step:
+
+```
+'''Hand [[Byzar Bloodforge]] 4 [[RunnyEye Warbeads]].'''
+* Your faction standing with [[Storm Guard]] got better.
+* Your faction standing with [[Craknek Warriors]] has been adjusted by -10.
+
+'''Say 'map' to the bloody gnome captive.''' NOTE: The pirate will attack you if in wolf form!
+```
+
+```
+{ "kind": "give", "text": "Hand 4 RunnyEye Warbeads to Byzar Bloodforge", "npc": "Byzar Bloodforge", "gives": [ { "item": "RunnyEye Warbeads", "count": 4 } ],
+  "factions": [ { "faction": "Storm Guard", "up": true }, { "faction": "Craknek Warriors", "up": false, "amount": -10 } ] },
+{ "kind": "talk", "text": "Say map to the bloody gnome captive", "say": "map", "warn": "The pirate will attack you if in wolf form" }
+``` `Fabian's Strings` is only a tip
 ("see ..."), not a quest that must be done first, so it is not in `prereqQuests`.
 
 ## Rules
@@ -91,6 +116,8 @@ and those four items go in `handIns` too, with Cloth Shirt. `Fabian's Strings` i
    the others in `text` or `problems`; never "Zone A, Zone B".
 4. A count only when the page states the number in the same sentence or list line as the item, or
    in the line that introduces that list ("Hand in the four runes:"). A coin cost only when stated.
+   A faction `amount` only when the receipt line states it, signed as the line says (worse is negative).
+   Never copy a kill's faction hits from `rules` (they come from our mob data, not the page).
 5. When the page is ambiguous, contradicts itself or leaves something out, say so in `problems`
    and do not guess. Two readings of one line: write the plainer one and name the other in `problems`.
 6. Dialogue is evidence: an NPC saying "bring me three bat wings" is a hand-in of 3 Bat Wing (as linked).

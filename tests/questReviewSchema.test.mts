@@ -52,3 +52,13 @@ test('an owner override and a witness file have closed shapes too', () => {
   assert.equal(checkWitness({ page: 'X', steps: [{ npc: 'A', offered: [{ item: 'B', count: 2 }], factions: [{ faction: 'F', line: 'l' }] }], lines: ['x'] }).ok, true)
   assert.deepEqual(faults(checkWitness({ steps: [{ said: 'hail' }] })), ['steps[0].said: expected a list, got "hail"'])
 })
+
+test("a reader step may state faction changes and a warn; an amount is a whole number other than 0, nothing else rides", () => {
+  const r = lenkaReading()
+  r.steps[1].factions = [{ faction: 'Steel Warriors', up: true, amount: 5 }, { faction: 'Freeport Militia', up: false }]
+  r.steps[1].warn = 'Lenka attacks anyone in wolf form'
+  assert.equal(checkReaderOutput(r).ok, true)
+  const bad = lenkaReading() as unknown as { steps: Record<string, unknown>[] }
+  bad.steps[1].factions = [{ faction: 'Steel Warriors', up: true, amount: 0 }, { faction: 'Freeport Militia', from: 'mob', up: false }]
+  assert.deepEqual(faults(checkReaderOutput(bad)), ['steps[1].factions[0].amount: expected a whole number other than 0, got number', 'steps[1].factions[1].from: unknown key'])
+})

@@ -65,3 +65,23 @@ test('factionWordNoGate: a standing in a faction sentence with no gate read', ()
   assert.deepEqual(signals(`${CLEAN}She kindly thanks you.\n`, GIVE), [], 'a standing word in plain prose is no signal')
   assert.deepEqual(signals(`${CLEAN}* Your faction standing with [[Steel Warriors]] got better.\n`, GIVE), [], 'a faction hit line is no gate')
 })
+
+test('getNeverHandedIn: a get step whose item no step hands in or combines (not a reward, not an ingredient)', () => {
+  const rules: QuestDetail = { steps: [{ id: 'g', order: 0, kind: 'get', text: 'Obtain Fish Scales', needs: [{ item: 'Fish Scales' }] }, ...(GIVE.steps ?? [])], handIns: GIVE.handIns }
+  assert.ok(signals(CLEAN, rules).includes('getNeverHandedIn'))
+  const handed: QuestDetail = { ...rules, steps: [...(rules.steps ?? []), { id: 'h', order: 2, kind: 'give', text: 'Give Fish Scales to Lenka', npc: 'Lenka Stoutheart', gives: [{ item: 'Fish Scales' }] }] }
+  assert.ok(!signals(CLEAN, handed).includes('getNeverHandedIn'))
+  assert.ok(!signals(CLEAN, rules, { ...QUEST, rewards: [{ name: 'Fish Scales' }] }).includes('getNeverHandedIn'), 'obtaining the reward is the end')
+  const ingredientsOf = (n: string): string[] => (n === 'L.S. Pouch' ? ['Fish Scales'] : [])
+  assert.ok(!needSignals({ catalog: QUEST, rules, wikitext: CLEAN, names: NAMES, ingredientsOf }).signals.includes('getNeverHandedIn'), 'combined into an item the quest names')
+})
+
+test('factionHitNoStep: the catalog states changes, two or more give / kill steps, and none carries one from the page', () => {
+  const two: QuestDetail = { steps: [...(GIVE.steps ?? []), { id: 'k', order: 1, kind: 'kill', text: 'Kill a rat', npc: 'Bronto Thudfoot', factions: [{ faction: 'Rats', up: false, from: 'mob' }] }], handIns: GIVE.handIns }
+  const hit: QuestEntry = { ...QUEST, factions: [{ name: 'Steel Warriors', up: true }] }
+  assert.ok(signals(CLEAN, two, hit).includes('factionHitNoStep'), "a mob's hits are not the page's")
+  assert.ok(!signals(CLEAN, GIVE, hit).includes('factionHitNoStep'), 'one hand-in: the catalog rule carries it')
+  const carried: QuestDetail = { ...two, steps: two.steps?.map((s) => (s.kind === 'give' ? { ...s, factions: [{ faction: 'Steel Warriors', up: true }] } : s)) }
+  assert.ok(!signals(CLEAN, carried, hit).includes('factionHitNoStep'))
+  assert.ok(!signals(CLEAN, two).includes('factionHitNoStep'), 'no catalog hits')
+})

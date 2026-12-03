@@ -192,8 +192,9 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
 - Known gap (2026-10-20 run): the quest scraper tells items by `cache/quests/item-titles.json`, a
   category listing cached once and never refreshed by the delta, so a quest linking a moved or new
   item page loses that requirement (Armor of Ro Quests lost `A Dark Cauldron`, now `Dark Cauldron`).
-  Proposed: the delta adds the item pages it folds to that list and drops the ones it removes,
-  or the owner approves a re-list of the item categories. Owner to decide.
+  Proposed: the delta adds the item pages it folds to that list and drops the ones it removes.
+  The re-list scrape is dropped (2026-12-02): the quest pack resolves item names through the
+  redirect cache and `items.json` records, so the gap stays only in quests.json's `requiredItems`.
 - New quest pages (since 2026-10-23, `deltaQuests.ts` `namesQuestCategory`): a read page on no list
   whose own text links a category the full scrape walks (ends in Quest(s), not Quest Items) joins
   `quest-pages.json` and quests.json; unknown pages are read in the quest window too. Before it, the
@@ -271,9 +272,14 @@ and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-
   version it does not know). Packed files live one build long, so a bump needs no migration.
 - A parser change (`scripts/sources/quest*.ts`): run it, read the diff of the three files, commit
   them apart from the code (data and scraper code are separate commits).
-- The item-title gap (Delta procedure, "Known gap") reaches the pack: an item page missing from
-  `cache/quests/item-titles.json` is not in `requiredItems`; where a checklist step names it the
-  pack still carries it, marked `noPage` only when `items.json` has no record either.
+- The item-title gap (Delta procedure, "Known gap") does not reach the pack's own resolution: an
+  item name is an item page through `item-titles.json`, the redirect cache and the `items.json`
+  records, and a link's `#fragment` is cut first (`Bunker Cell #1` is page `Bunker Cell`, a
+  redirect; the item record then carries `page`). It still reaches quests.json's `requiredItems`
+  (an engine input, the scraper's list); a checklist step that names such an item is in the pack.
+- Step faction changes and dangers (plan D20, `scripts/sources/questStepFacts.ts`) are read from
+  inputs the build already has: the quest cache, quests.json's `factions` / `repeatStep`, and
+  mobs.json's `factions` / `factionAmounts` for a kill. No new input, no new extract.
 - Not in the pack: walkthrough prose (owner decision pending), AI-read steps (plan Q4), the Eye of
   Zomm pack's NPC positions (measured in the audit).
 

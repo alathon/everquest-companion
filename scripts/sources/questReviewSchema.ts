@@ -26,6 +26,10 @@ export interface ReaderStep {
   coin?: string
   say?: string
   optional?: boolean
+  /** standing changes the page states for this step (plan D20): its receipt lines; `amount` signed, only when stated */
+  factions?: { faction: string; up: boolean; amount?: number }[]
+  /** a danger the page states for this step, in a few of its own words (at most 120 characters); never advice */
+  warn?: string
 }
 
 /** The fields a review may state; an absent field is no claim, an empty list is "none". */
@@ -112,6 +116,9 @@ const num: Check = (v, p, f) => {
 const posInt: Check = (v, p, f) => {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) f.push(`${p}: expected a whole number of 1 or more, got ${show(v)}`)
 }
+const nonZeroInt: Check = (v, p, f) => {
+  if (typeof v !== 'number' || !Number.isInteger(v) || v === 0) f.push(`${p}: expected a whole number other than 0, got ${show(v)}`)
+}
 const bool: Check = (v, p, f) => {
   if (typeof v !== 'boolean') f.push(`${p}: expected true or false, got ${show(v)}`)
 }
@@ -156,6 +163,7 @@ const need = obj({ item: [str, 'req'], count: [posInt, 'opt'] })
 const gate = obj({ faction: [str, 'opt'], standing: [oneOf(STANDINGS), 'req'], text: [str, 'req'] })
 const loc = obj({ y: [num, 'req'], x: [num, 'req'], z: [num, 'opt'] })
 const sayLine = obj({ npc: [str, 'opt'], say: [str, 'req'], reply: [str, 'opt'] })
+const stepFaction = obj({ faction: [str, 'req'], up: [bool, 'req'], amount: [nonZeroInt, 'opt'] })
 const step = obj({
   kind: [oneOf(STEP_KINDS), 'req'],
   part: [str, 'opt'],
@@ -168,7 +176,9 @@ const step = obj({
   gate: [gate, 'opt'],
   coin: [str, 'opt'],
   say: [str, 'opt'],
-  optional: [bool, 'opt']
+  optional: [bool, 'opt'],
+  factions: [arr(stepFaction), 'opt'],
+  warn: [str, 'opt']
 })
 const fields = obj({
   steps: [arr(step), 'opt'],

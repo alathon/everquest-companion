@@ -137,3 +137,52 @@ test('rulesHash: stable under key order, blind to the revisions, moved by conten
   assert.notEqual(rulesHash({ ...RULES, prereqQuests: [] }), a)
   assert.match(a, /^[0-9a-f]{12}$/)
 })
+
+// ---- a step's faction changes and danger (plan D20) ---------------------------------------------
+
+const FAC_RULES: QuestDetail = {
+  steps: [
+    { id: 'a', order: 0, kind: 'give', text: 'Give Bone Chips to Lashun', npc: 'Lashun Novashine', gives: [{ item: 'Bone Chips' }], factions: [{ faction: 'Priests of Life', up: true }] },
+    { id: 'b', order: 1, kind: 'kill', text: 'Kill a gnoll', npc: 'a gnoll', factions: [{ faction: 'Sabertooths of Blackburrow', up: false, amount: -5, from: 'mob' }] }
+  ]
+}
+const facReading = (): ReadingFields => ({
+  steps: [
+    { kind: 'give', text: 'Give Bone Chips to Lashun', npc: 'Lashun Novashine', gives: [{ item: 'Bone Chips' }] },
+    { kind: 'kill', text: 'Kill a gnoll', npc: 'a gnoll' }
+  ]
+})
+
+test("factions: a reading that states none makes no claim; a kill's hits from our mob data are no reading of the page", () => {
+  assert.deepEqual(compareReading(facReading(), FAC_RULES).differences, [])
+})
+
+test('factions: a change or an amount the rules lack is additive; another direction or amount, or a dropped rule change, contradicts', () => {
+  const add = facReading()
+  add.steps![1].factions = [{ faction: 'Guards of Qeynos', up: true }]
+  add.steps![0].factions = [{ faction: 'Priests of Life', up: true, amount: 5 }]
+  const diffs = compareReading(add, FAC_RULES).differences
+  assert.equal(diffs.length, 2, diffs.map((d) => d.what).join('\n'))
+  assert.ok(allAdditive({ differences: diffs, pairs: new Map() }))
+  const other = facReading()
+  other.steps![0].factions = [{ faction: 'Priests of Life', up: false }]
+  assert.equal(one(compareReading(other, FAC_RULES).differences).additive, false)
+  const dropped = facReading()
+  dropped.steps![0].factions = [{ faction: 'Bloodsabers', up: false }]
+  const d = compareReading(dropped, FAC_RULES).differences
+  assert.deepEqual(d.map((x) => x.additive).sort(), [false, true], 'adds Bloodsabers, drops Priests of Life')
+})
+
+test('warn: one the rules lack is additive; other words for a warn the rules have are text, no difference', () => {
+  const w = facReading()
+  w.steps![1].warn = 'The gnoll will attack you'
+  assert.equal(one(compareReading(w, FAC_RULES).differences).additive, true)
+  const rules: QuestDetail = { steps: FAC_RULES.steps!.map((s) => (s.kind === 'kill' ? { ...s, warn: 'It will attack you' } : s)) }
+  assert.deepEqual(compareReading(w, rules).differences, [])
+})
+
+test("rulesHash: a step's factions and warn are outside it (settled on the final steps whoever read them)", () => {
+  const bare: QuestDetail = { steps: FAC_RULES.steps!.map(({ factions: _f, ...s }) => s) }
+  assert.equal(rulesHash(FAC_RULES), rulesHash(bare))
+  assert.equal(rulesHash({ steps: [{ ...bare.steps![0], warn: 'x' }, bare.steps![1]] }), rulesHash(bare))
+})

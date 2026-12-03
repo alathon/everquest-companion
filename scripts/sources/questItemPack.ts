@@ -46,9 +46,11 @@ export interface ItemPackSources {
   names: QuestNames
 }
 
-/** A record of items.json for a name in any spelling: as written, `+N` off, through a redirect. */
+/** A record of items.json for a name in any spelling: as written, `+N` off, a `#fragment` off, through a redirect. */
 export function findItem(items: Record<string, ItemRecord>, names: QuestNames, name: string): ItemRecord | undefined {
-  for (const cand of [name, names.redirect(name)]) {
+  const hash = name.indexOf('#')
+  const page = hash > 0 ? name.slice(0, hash).trim() : name
+  for (const cand of [name, page, names.redirect(name)]) {
     const hit = items[sourceItemKey(cand)] ?? items[titleKey(cand)]
     if (hit) return hit
   }
@@ -221,7 +223,16 @@ function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: num
   if (Object.keys(counts).length > 0) info.counts = counts
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name)) info.noPage = true
+  const page = info.noPage ? undefined : linkPage(l, name, rec)
+  if (page !== undefined) info.page = page
   return rec ? { ...info, ...pageFacts(rec) } : info
+}
+
+/** A link with a #fragment is no page title: the page it lands on, for the link. Undefined for a page title. */
+function linkPage(l: Lookups, name: string, rec: ItemRecord | undefined): string | undefined {
+  if (!name.includes('#')) return undefined
+  const page = rec?.page ?? l.src.names.redirect(name)
+  return page === name ? undefined : page
 }
 
 /** What the item's own page adds: its first recipe, and the flags that bear on a quest. */

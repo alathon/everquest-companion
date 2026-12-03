@@ -547,7 +547,7 @@
 "Bunch of Optic Nerves": {"sources":[{"kind":"dropped","from":"An Evil Eye (Beholder's Maze)","zone":"Gorge of King Xorbb","level":"18 - 20? (lt blue to lvl 27)"},{"kind":"dropped","from":"An Evil Eye (Eastern Karana)","zone":"Eastern Plains of Karana","level":"17-19"},{"kind":"dropped","from":"An Evil Eye (Runnyeye)","zone":"Runnyeye Citadel","level":"30+"},{"kind":"dropped","from":"An Evil Eye prisoner","zone":"RunnyEye Citadel","level":"31"},{"kind":"dropped","from":"King Xorbb","zone":"Gorge of King Xorbb","level":"35"}],"counts":{"dropped":9},"flags":["Quest"]},
 "Bundle of Staves": {"sources":[],"flags":["Lore Item","No Trade"]},
 "Bunker Battle Blade": {"sources":[{"kind":"questReward","from":"Corrupt Guards"},{"kind":"questReward","from":"The Test of the Green and Blue"}],"flags":["Lore Item","No Drop"]},
-"Bunker Cell #1": {"sources":[],"noPage":true},
+"Bunker Cell #1": {"sources":[],"page":"Bunker Cell No 1","flags":["No Trade","Quest"]},
 "Burin": {"sources":[{"kind":"crafted","from":"Fletching","detail":"trivial 135"}],"recipe":{"tradeskill":"Fletching","container":"Fletching Kit","trivial":135,"ingredients":[{"item":"Ulthork Tusks"},{"item":"Swordfish Tooth"},{"item":"Molkor Hide"}]},"flags":["Lore Item","No Drop"]},
 "Burlap Coldain Prayer Shawl": {"sources":[{"kind":"questReward","from":"Coldain Prayer Shawl Quests"}],"flags":["Lore Item","No Drop"]},
 "Burning Embers": {"sources":[{"kind":"dropped","from":"Gylton","zone":"Burning Woods","level":"41","outOfEra":true},{"kind":"dropped","from":"Nezekezena","zone":"Burning Woods","level":"51","outOfEra":true},{"kind":"dropped","from":"Phurzikon","zone":"Burning Woods","level":"47","outOfEra":true}],"flags":["No Drop"]},

@@ -307,8 +307,8 @@ the whole line). The size test's ceiling is back at 2.7 MB for the committed fil
 
 | Gap | What | Requests |
 | --- | --- | --- |
-| Item titles | re-list the four item categories into `item-titles.json` (DATA_REFRESH "Known gap"); `requiredItems` gains items whose pages moved or are new | about 25 |
-| NPCs with no page | title lookup of the 62 names (some are spelled differently on the wiki) | 2 |
+| Item titles | DROPPED 2026-12-02: the pack already resolves item names through the redirect cache and `items.json` records (`questNames.ts`, `findItem`); the one miss was a link with a `#fragment` (`Bunker Cell #1`), now read as its page. Step items marked `noPage`: 17 before, 16 after, all true wiki gaps: Blessing of Nobility, Blessing of Sacrifice, Head, Journal, Kerran Fish Oil, Prepared Regents Box, Razortooth (item), Redblade's Legacy, Refined Mainsi Herb, Rikfeer the Arcane, Scrrrumptious Fish Meat, Scrubber Key, Symbol of Testing, Symbol of the Apprentice, Symbol of the Serpent, Twisted Symbol of the Apprentice. quests.json's `requiredItems` (engine input) is unchanged | 0 |
+| NPCs with no page | DROPPED 2026-12-02: an NPC name now also finds its mob by the in-game name without the article or the hyphen (`questNpcPack.ts looseName`: Cazic-Thule, Ancient Cyclops, Orc Legionnaire, sarnak revealer); 64 to 60 `noPage`, the rest are group names, items named as givers and pages the wiki lacks (Neuven F'Lok, Tascar Tissleplay, a peasant woman) | 0 |
 
 Closable with no request: the Eye of Zomm pack has a position for 27 of the 349 quest NPCs whose
 mob page states none. The pack is gitignored, so this needs the same kind of committed extract as

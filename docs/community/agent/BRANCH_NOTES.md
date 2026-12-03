@@ -1833,6 +1833,12 @@ Laws
   needs, not from rewards.
 - `pageId` is the wiki's page id (it survives a page rename); `pageRev` the revision read.
 - quests.json and items.json are engine inputs. The quest pack never writes them.
+- A step's `factions` and `warn` (D20) are set by rule on the FINAL steps, after any override
+  (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent. A kill's
+  mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
+  stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- An item link with a `#fragment` is its page (`questNames.ts pageKey`); the step keeps the page's
+  spelling and `QuestItemInfo.page` names the page to link.
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
 
@@ -1842,6 +1848,8 @@ Traps
 - In a tuple `0` means absent and ids count from 1; a value that can be 0 uses `null` for absent.
 - A field the codec does not know rides by name in `extras`: nothing is lost, but it hides a
   forgotten codec update, so check the packed size when adding a field.
+- Step facts cost size: 2026-12-02 committed 2.53 to 2.61 MB (budget test 2.7 MB), packed 1.25 to
+  1.28 MB. The mob hits on kills are most of it.
 - An enum word outside the codec's list is kept as a string. Append new words to the END.
 - Flags are true-only. Do not write `false` into a detail, a step or a row.
 - The plugin matches by path `/src/renderer/src/data/eqlegends/<file>` and sits in the renderer

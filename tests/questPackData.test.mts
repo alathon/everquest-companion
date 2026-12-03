@@ -15,7 +15,7 @@ import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
 import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
-import type { QuestDetail, QuestStepKind } from '../src/shared/quests/types'
+import type { QuestDetail, QuestStep, QuestStepKind } from '../src/shared/quests/types'
 import { zoneEntryFor } from '../src/shared/zones'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -151,4 +151,32 @@ test('the three files stay inside their size budget', () => {
   const bytes = Object.values(PACK_FILES).map((f) => Buffer.byteLength(committed(f)))
   // The slim files: 2,503,642 bytes on 2026-12-02 (docs/community/audits/2026-12-02-quest-data.md, "Size").
   assert.ok(bytes.reduce((a, b) => a + b, 0) < 2_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
+})
+
+
+const factionKey = (n: string): string => n.toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+/** One change's faults: a mob's on a kill only; a page-read one named by the page's receipts (`stated`; null for an override, checked by D14); the amount signed as the direction. */
+function hitFaults(page: string, s: QuestStep, stated: ReadonlySet<string> | null): string[] {
+  return (s.factions ?? []).flatMap((f) => [
+    ...(f.from === 'mob' && s.kind !== 'kill' ? [`${page}: a mob's change on a ${s.kind} step`] : []),
+    ...(f.from !== 'mob' && stated && !stated.has(factionKey(f.faction)) ? [`${page}: ${f.faction} is no change the page states`] : []),
+    ...(f.amount !== undefined && f.amount > 0 !== f.up ? [`${page}: ${f.faction} amount ${String(f.amount)}`] : [])
+  ])
+}
+
+/** A kill is a kill whoever read the page (rules, AI, owner): every hit its mob's record lists rides on it. */
+function killFaults(page: string, s: QuestStep): string[] {
+  const mob = s.kind === 'kill' && s.npc !== undefined ? (pack.npcs[s.npc]?.factions ?? []) : []
+  return mob.filter((f) => !(s.factions ?? []).some((h) => factionKey(h.faction) === factionKey(f))).map((f) => `${page}: kill ${s.npc ?? ''} lacks its mob's ${f}`)
+}
+
+test("a step's faction changes (D20): a page-read one is a change the page states, a mob's is on a kill, every kill carries its mob's; a warn is short", () => {
+  const quests = new Map(inputs.quests.map((q) => [q.page, q]))
+  const faults = Object.entries(pack.details).flatMap(([page, d]) => {
+    const ruleRead = d.stepsFrom === 'checklist' || d.stepsFrom === 'walkthrough'
+    const stated = ruleRead ? new Set((quests.get(page)?.factions ?? []).map((h) => factionKey(h.name))) : null
+    return (d.steps ?? []).flatMap((s) => [...hitFaults(page, s, stated), ...killFaults(page, s), ...(s.warn !== undefined && (s.warn === '' || s.warn.length > 120) ? [`${page}: warn "${s.warn}"`] : [])])
+  })
+  assert.deepEqual(faults, [])
 })
