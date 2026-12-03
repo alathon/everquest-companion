@@ -287,6 +287,18 @@ test('the Permanent chip shows for a class with a permanent buff of its own, not
   assert.equal(hasPermanentBuffs(REAL.spells, [], 50), false)
 })
 
+test('the Permanent chip reads the client rows the split reads: a buff the spell file makes permanent shows the chip', () => {
+  // Review 2026-12-03: the split put such a buff under Permanent only, while the chip read the page
+  // alone and stayed hidden, so the buff was shown nowhere (Illusion: Dark Elf, formula 50, page 36 min).
+  const alacrity = REAL.spells.find((x) => x.name === 'Alacrity')
+  assert.ok(alacrity !== undefined && alacrity.permanent !== true, 'the page gives Alacrity a time')
+  const view = { id: 170, name: 'Alacrity', goodEffect: true, targetType: 5, buffDurationFormula: 50, buffDuration: 0, isBardSong: false, unstackableDot: false, effects: [] } as never
+  assert.equal(hasPermanentBuffs([alacrity], ['ENC'] as never, 50), false, 'the page alone: no chip')
+  assert.equal(hasPermanentBuffs([alacrity], ['ENC'] as never, 50, new Map([['Alacrity', view]])), true, 'formula 50: the chip')
+  const perm = suggestSpellSet({ spells: [alacrity], skills: {} }, ['ENC'] as never, 50, { kind: 'permanent', views: new Map([['Alacrity', view]]) })
+  assert.deepEqual(perm.gems.map((g) => g.name), ['Alacrity'], '…and the Permanent set holds it')
+})
+
 for (const [classes, level] of [[SHAMAN_TRIO, 50], [['PAL', 'CLR', 'DRU'] as never, 45], [['ENC', 'WIZ', 'MAG'] as never, 40]] as const) {
   test(`${(classes as string[]).join('/')} at ${String(level)}: Buffs holds no permanent buff; Permanent holds only them`, () => {
     const buffs = suggestSpellSet(REAL, classes, level, { kind: 'buff' })

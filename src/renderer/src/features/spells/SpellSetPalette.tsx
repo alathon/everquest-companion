@@ -113,7 +113,7 @@ function usePaletteSpells(source: PaletteSource, classes: readonly ClassAbbr[], 
   const kind: SuggestPaneKind | null = source === 'all' ? null : source
   const { data, level, cap, query } = useSpellSetSuggestInputs(classes, isBuffKind(kind))
   const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
-  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level), [data.spells, classes, level])
+  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level, query.views), [data.spells, classes, level, query.views])
   const usable = (kind === 'pet' && !hasPet) || (kind === 'permanent' && !hasPermanent) ? 'buff' : kind
   const suggested = useMemo(
     () => (usable === null || classes.length === 0 ? null : suggestSpellSet(data, classes, level, { ...query, kind: usable })),
