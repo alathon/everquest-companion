@@ -10,6 +10,8 @@
 //   looted    the served `loot` history (read through the same rows hook).
 //   inventory the last export's own counts and date (the rows' `inv`, `inventorySource`), so a count
 //             can say which witness it is (plan D25, shared/quests/questHeld.ts).
+//   sales     this launch's sales to merchants (useQuestSales.ts, plan D31), taken off the held count
+//             too: an item sold away no longer reads held.
 //   standings the Factions tab's own rows (`useFactionData`: dump + log receipts), each standing
 //             number resolved to its /con rung word by `factionTier`.
 // The pure folds are shared/quests/questEvidence.ts.
@@ -25,6 +27,7 @@ import { useFactionData } from '../factions/useFactionRows'
 import { factionTier } from '../factions/factionTiers'
 import { useInventoryRows } from '../posky/useProgress'
 import { settleRefusals } from '../posky/turnInCelebration'
+import { useQuestSales } from './useQuestSales'
 
 const EMPTY_TRADES: TurnInEvent[] = []
 const posky = getPoskyData()
@@ -34,6 +37,7 @@ export function useQuestEvidence(): QuestEvidence {
   const { lootHistory, inventoryRows, countSource, inventoryInfo } = useInventoryRows()
   const turnInsRaw = useModule<TurnInSnap>('turnins')
   const factions = useFactionData()
+  const sales = useQuestSales()
 
   const trades = useMemo(() => settleRefusals(turnInsRaw ?? EMPTY_TRADES, posky.quests), [turnInsRaw])
   // `log` and `handins` never read the dump, so a count under them is the loot history's.
@@ -41,8 +45,8 @@ export function useQuestEvidence(): QuestEvidence {
   const dumpAt = inventoryInfo?.generatedAt
   const held = useMemo(() => {
     const handIns = handInsFrom(trades, itemCountKey)
-    return heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, counted: countSource === 'handins', ...(dumpAt === undefined ? {} : { dumpAt }) })
-  }, [inventoryRows, readsDump, trades, countSource, dumpAt])
+    return heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, counted: countSource === 'handins', sales, ...(dumpAt === undefined ? {} : { dumpAt }) })
+  }, [inventoryRows, readsDump, trades, countSource, dumpAt, sales])
   const inventory = useMemo(() => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump), [inventoryRows, inventoryInfo, readsDump])
   const standings = useMemo(
     () => standingsFrom((factions.rows ?? []).map((r) => ({ name: r.name, tier: factionTier(r.standing) }))),

@@ -7,6 +7,7 @@ import { Box, Button, Stack, Typography } from '@mui/material'
 import { questOldSteps } from '@shared/quests/questGraphView'
 import { questPlanSummary } from '@shared/quests/questPlan'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import { useDontCareFactions } from '../factions/useDontCareFactions'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import type { RouteGraph } from './questGraphHooks'
@@ -66,7 +67,8 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const colors = useQuestColors()
   const { routeGraph: rg, data, progress, setTick } = p
   const plan = rg?.plan ?? NO_PLAN
-  const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items)), [rg, data])
+  const ignored = useDontCareFactions().keys
+  const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items, ignored)), [rg, data, ignored])
   const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan)), [rg, progress, plan])
   if (p.actions.loading) {
     return (

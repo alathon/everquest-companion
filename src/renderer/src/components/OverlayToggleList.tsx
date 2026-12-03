@@ -62,6 +62,8 @@ export const OVERLAY_MENU_ROWS: readonly (readonly [OverlayKind, string])[] = [
   ['conCard', 'Resists, drops and level when you con'],
   ['mapPins', 'Tracked map points over the game map'],
   ['skyQuests', 'Starred Plane of Sky quests and the items they need'],
+  // The quest overlay (owner, 2026-12-02, plan D30).
+  ['quests', 'Next steps of your Quests tab plan, with their marks'],
   ['xp', 'XP per hour, next level, motes per hour'],
   // The one-line overlay (owner, 2026-11-27).
   ['statLine', 'One line of the stats you pick'],

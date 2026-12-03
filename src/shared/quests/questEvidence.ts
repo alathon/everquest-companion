@@ -7,6 +7,11 @@
 // proved is taken off here (`heldAfterHandIns`), minus what the Sky ledger already took, so nothing
 // is subtracted twice. A Sky item therefore reads the same in both tabs; a quest item handed in
 // elsewhere stops reading held.
+//
+// SALES TO A MERCHANT (plan D31) come off too (`sales`): the launch's sale lines that main books
+// (questLootLines.ts), all of them under the loot witness, those after the export under the dump
+// witness. Before them an item sold away still read held. The ledger is the launch's only, so a sale
+// from before a restart is still not seen until the next inventory export.
 
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
@@ -80,16 +85,23 @@ export interface HeldHandIns {
   counted?: boolean
   /** when the inventory dump was generated; hand-ins before it are already in the dump */
   dumpAt?: number
+  /** items sold to a merchant this launch (plan D31): taken off under every count source */
+  sales?: readonly { item: string; count: number; ts: number }[]
 }
 
-/** Hand-ins per item key: all of them, and those after the dump. */
-function handInTotals(x: HeldHandIns): { all: Map<string, number>; after: Map<string, number> } {
+interface Totals {
+  all: Map<string, number>
+  after: Map<string, number>
+}
+
+/** Counts per item key: all of them, and those after the dump. */
+function totalsOf(rows: readonly { item: string; count: number; ts: number }[], itemKey: ItemKey, dumpAt: number | undefined): Totals {
   const all = new Map<string, number>()
   const after = new Map<string, number>()
-  for (const h of x.handIns) {
-    const k = x.itemKey(h.item)
+  for (const h of rows) {
+    const k = itemKey(h.item)
     all.set(k, (all.get(k) ?? 0) + h.count)
-    if (x.dumpAt !== undefined && h.ts > x.dumpAt) after.set(k, (after.get(k) ?? 0) + h.count)
+    if (dumpAt !== undefined && h.ts > dumpAt) after.set(k, (after.get(k) ?? 0) + h.count)
   }
   return { all, after }
 }
@@ -99,13 +111,29 @@ function handInTotals(x: HeldHandIns): { all: Map<string, number>; after: Map<st
  * turn-ins). The loot witness owes every such hand-in; the dump witness owes only those after it was
  * written, so a dump newer than a hand-in stands as it is. Never more than the reconcile's own `net`.
  */
-export function heldAfterHandIns(r: HeldRow, from: 'loot' | 'inventory', given: { all: number; after: number; counted: boolean; dumpKnown: boolean }): number {
+export function heldAfterHandIns(
+  r: HeldRow,
+  from: 'loot' | 'inventory',
+  given: { all: number; after: number; counted: boolean; dumpKnown: boolean; soldAll?: number; soldAfter?: number }
+): number {
   const sky = r.consumed ?? 0
+  const soldAll = given.soldAll ?? 0
+  const soldAfter = given.soldAfter ?? 0
   const afterDump = Math.max(0, given.after - sky)
-  if (from === 'inventory') return Math.max(0, r.net - afterDump)
-  const fromLoot = given.counted ? r.net : r.net - Math.max(0, given.all - sky)
-  const fromDump = given.dumpKnown && r.inv > 0 ? r.inv - afterDump : 0
+  if (from === 'inventory') return Math.max(0, r.net - afterDump - soldAfter)
+  const fromLoot = (given.counted ? r.net : r.net - Math.max(0, given.all - sky)) - soldAll
+  const fromDump = given.dumpKnown && r.inv > 0 ? r.inv - afterDump - soldAfter : 0
   return Math.max(0, Math.min(r.net, Math.max(fromLoot, fromDump)))
+}
+
+const NO_TOTALS: Totals = { all: new Map(), after: new Map() }
+
+/** One row's hand-in and sale counts, as `heldAfterHandIns` takes them. */
+function rowGiven(key: string, given: Totals, sold: Totals, dumpAt: number | undefined): { all: number; after: number; soldAll: number; soldAfter: number } {
+  const soldAll = sold.all.get(key) ?? 0
+  // with no dump date, every sale this launch is after whatever the dump holds
+  const soldAfter = dumpAt === undefined ? soldAll : (sold.after.get(key) ?? 0)
+  return { all: given.all.get(key) ?? 0, after: given.after.get(key) ?? 0, soldAll, soldAfter }
 }
 
 /**
@@ -120,12 +148,13 @@ export function heldFromRows(
 ): { held: Record<string, number>; heldFrom: Record<string, 'loot' | 'inventory'> } {
   const held: Record<string, number> = {}
   const heldFrom: Record<string, 'loot' | 'inventory'> = {}
-  const totals = hand ? handInTotals(hand) : { all: new Map<string, number>(), after: new Map<string, number>() }
+  const given = hand ? totalsOf(hand.handIns, hand.itemKey, hand.dumpAt) : NO_TOTALS
+  const sold = hand?.sales ? totalsOf(hand.sales, hand.itemKey, hand.dumpAt) : NO_TOTALS
   const counted = hand?.counted === true
   const dumpKnown = readsDump && hand?.dumpAt !== undefined
   for (const r of rows) {
     const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
-    const net = heldAfterHandIns(r, from, { all: totals.all.get(r.key) ?? 0, after: totals.after.get(r.key) ?? 0, counted, dumpKnown })
+    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, given, sold, hand?.dumpAt), counted, dumpKnown })
     if (net <= 0) continue
     held[r.key] = net
     heldFrom[r.key] = from

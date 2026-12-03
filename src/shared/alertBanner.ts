@@ -198,7 +198,11 @@ const CELEBRATED_SIGNAL: Record<AppSignal, boolean> = {
   bazaarWatch: false,
   respawnSoon: false,
   // The Alt. Adv. nav row's '!' is a badge, not a card.
-  aaPointsUnspent: false
+  aaPointsUnspent: false,
+  // The quest item warning (plan D31): the banner is the news, no card.
+  questItemKeep: false,
+  questItemOffer: false,
+  questItemLost: false
 }
 
 const isCelebrated = (t: AlertTriggerPrimitive): boolean => t.type === 'app' && CELEBRATED_SIGNAL[t.signal]

@@ -11,7 +11,7 @@ import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
-import { NO_MARKS, type QuestNodeMarks } from '@shared/quests/questMarks'
+import { caredHurts, NO_MARKS, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { zoneTint } from './QuestGraphBubbles'
@@ -51,7 +51,7 @@ function StateIcon({ n, m }: { n: QuestGraphNode; m: QuestMarkColors }): JSX.Ele
 /** A row: the Done box beside the row's button (never inside it), so a tick does not open the panel. */
 function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number | string; children: ReactNode }): JSX.Element {
   const marks = p.marks.get(n.key) ?? NO_MARKS
-  const stripe = marks.danger !== undefined ? `3px dashed ${p.m.danger}` : marks.hurts.length > 0 ? `3px solid ${p.m.hurts}` : undefined
+  const stripe = marks.danger !== undefined ? `3px dashed ${p.m.danger}` : caredHurts(marks).length > 0 ? `3px solid ${p.m.hurts}` : undefined
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pl }}>
       <Box sx={{ width: QUEST_DONE_BOX, flex: 'none', display: 'flex' }}>

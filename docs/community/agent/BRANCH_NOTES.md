@@ -1782,6 +1782,11 @@ Laws
   from one palette; every palette colour is >= 4.5:1 on every node ground (test). Picks live in
   localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
   (`questMarkColors.ts`) so a pick repaints every node at once.
+- Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
+  localStorage `eq.factionsDontCare`, `factionNameKey`s), matched past spelling (`factionSquash`:
+  pages run names together); a click on a quest page writes the Factions tab's own key when it knows
+  one (`ignoreToggleKey`). An ignored LOSS keeps its mark (`ignored`, dimmed, "(ignored)") but is not
+  loud, not in "lowers", not a conflict; a NEED is never ignored; raises unchanged.
 - A step hurt counts in the plan's "Order matters" conflicts (`questPlanConflicts` reads catalog
   hits and step hurts). The overlay (D30) reuses `questOpenSteps` / `questStepLacks` /
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
@@ -1802,7 +1807,10 @@ Traps
   is an engine input and is not changed for it; `questPageView.ts` cleans the name.
 - A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
   fan out; a compaction pass broke the bubble rules and was reverted). Open.
-- Items sold to a vendor or traded to a player still read as held: no evidence line for them yet.
+- Items sold to a merchant THIS LAUNCH come off the held count (plan D31, `heldFromRows` `sales`); a
+  sale from before a restart still reads held until the next inventory export (the engine's `crafting`
+  `sold` rows keep only a total and the newest time, so they cannot be windowed). Items traded to a
+  player still read held: no evidence line for them yet.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
@@ -1876,6 +1884,66 @@ Traps
   count): the files change at every wiki refresh.
 - The item, mob and EoZ caches are gitignored; `|soldby` and ground-spawn text ride in the committed
   extract `scripts/sources/cache/quest-pack/item-where.json`, rewritten when a tree has the cache.
+
+## Quest overlay (plan D30; requirements/quests.md) — built 2026-12-02, seen in e2e screenshots only
+
+Kind `quests`, off by default, Overlay menu "Quests" (World & loot). Own spot: top-right, left of the
+Zone & loot column, 300 wide, at most half the screen tall; not in `METER_KINDS`; hot zone `chrome`.
+
+Laws
+- The overlay derives nothing. `features/quests/QuestOverlayPublisher.tsx` (main window, lazy, mounted
+  by AppCelebrations only while the overlay is open) builds the plan graph with `useRouteGraph`
+  (the tab's own), turns `questOpenSteps` into rows (`shared/quests/questOverlay.ts`), adds hops
+  (`questOverlayZones.ts`), writes `eq.questOverlay.rows` only on change. The overlay reads it and
+  sorts / filters through `questOverlayView.ts`.
+- A tick is a request, not a write: the overlay writes `eq.questOverlay.tick` (row key, value, a
+  nonce); the publisher sends it through the progress seam's `setTick` only if its own Done box for
+  that row still says the same (`questOverlayTickWrite`). One store, so tab and overlay agree; main's
+  push redraws both.
+- A row ticked from the overlay stays listed, struck, while the publisher lives (newest 5,
+  `QUEST_OVERLAY_RECENT_MAX`), so a slip can be unticked there. Other done steps are not listed.
+- Ready hides a row only for a KNOWN lack (item short, standing not reached, sub-quest);
+  coin and a standing with no dump stay, with "?" (a needs diamond already wearing "?" covers it).
+- Closest zone: here first (`hops` 0, also with no graph), then hops over the map files' zone
+  graph (`zoneTravel.zoneHops`, the port search's walk, era-gated, 12 hops), then by name; no zone
+  last. No map files: here, then names.
+- Sort and Ready live in the overlay's config `questOverlay: { sort, ready }`
+  (`applyQuestOverlayKnobs`); absent = Next, Ready off.
+- No character is main's `getCharacter` (null), not the character module (it waits for the engine).
+
+Traps
+- The overlay re-reads its storage key after attaching the `storage` listener: a write between the
+  first render and the effect fires at nobody, and an unchanging payload then stays unseen (the e2e
+  caught it on the empty-plan line).
+- Measured 2026-12-02 (e2e fixture, one quest planned): the overlay window ~44 MB private / 14 MB
+  JS heap, like the toast and con-card windows; the quest data and the evidence readers load in
+  the MAIN window while it is open (the tab's own cost, paid once).
+- e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
+  hidden overlay window never answers `page.screenshot`).
+
+## Quest item warning (plan D31; requirements/quests.md) — built 2026-12-02, proven in e2e only
+
+Laws
+- Tracked = in the Quests tab plan. Need = `questPlanItemNeeds` (open steps' summed counts, done
+  steps out); have = the evidence's held. Keep fires when the count before the loot was short; Offer
+  while have <= need; Lost when have < need after it (`questItemWarning`). Words and banner
+  templates in `shared/quests/questLootWarn.ts`.
+- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0):
+  `questItemKeep` (volume 0.35, green), `questItemOffer` (alwaysPlay, red), `questItemLost` (orange).
+- Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
+  last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
+  count they change. Offers and sales come from main: an app-owned raw alert
+  (`main/questLootWatch.ts`, live lines only, `QUEST_MERCHANT_LINE_REGEX`). No engine change.
+- A sale states no count: its coin over the same merchant's fresh per-one offer when it divides, else
+  1 (`saleCount`). Coin at 10 per step, declared in `questLootLines.ts`.
+- The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily only while the plan holds a quest
+  (AppCelebrations): it then loads the quest data and the evidence readers in the main window.
+
+Traps
+- The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
+  character switch.
+- Ground pickups write no line the repo has a sample of; forage (`You have scrounged up`) is not read.
+- e2e: the three moments and the overlay's count are steps of `tests/e2e/quest-overlay.e2e.mts`.
 
 ## Open items with no feature area yet
 

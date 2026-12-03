@@ -10,6 +10,11 @@
 //   helps   each faction the step raises
 //   danger  `QuestStep.warn`, the page's own words
 //
+// IGNORED FACTIONS (plan D32: "some factions don't matter, like vox/naggy"): the player's don't-care
+// marks, the Factions tab's own set (keyed by `factionNameKey`). A loss on one stays a mark, flagged
+// `ignored`, so it is still said (dimmed, "(ignored)"), but it is not loud, not in "This plan lowers"
+// and not a faction-order conflict. A NEED is never ignored; raises are unchanged.
+//
 // A mark appears only when the data is there: no `factions`, no `warn`, no gate, no mark.
 
 import type { QuestEntry, QuestFactionHit } from '../types'
@@ -38,6 +43,8 @@ export interface QuestFactionMark {
   fromMob: boolean
   /** hurts only: the highest standing a gate in the same graph needs with this faction */
   neededAt?: string
+  /** hurts only: the player marked this faction don't care (plan D32): said, never loud */
+  ignored?: true
 }
 
 export interface QuestNodeMarks {
@@ -48,6 +55,60 @@ export interface QuestNodeMarks {
 }
 
 export const NO_MARKS: QuestNodeMarks = { needs: [], hurts: [], helps: [] }
+
+/** No faction ignored. */
+export const NO_IGNORED: ReadonlySet<string> = new Set()
+
+/**
+ * A faction name folded past spelling: the join key (`factionNameKey`), no leading "the", letters and
+ * digits only. Quest pages run names together (`TempleofSolusekRo`, `KnightsofTruth`) or tack on a
+ * stray "+"; the Factions tab keys by the dump's spelling. 99 of the 295 step faction names in the
+ * 2026-12-02 data miss the join key alone; this fold matches 47 of them.
+ */
+export function factionSquash(name: string): string {
+  return factionNameKey(name).replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+}
+
+const squashed = new WeakMap<ReadonlySet<string>, Set<string>>()
+
+/** The don't-care set folded by `factionSquash`, once per set (the store hands out a new set per toggle). */
+function squashedSet(ignored: ReadonlySet<string>): Set<string> {
+  let s = squashed.get(ignored)
+  if (s === undefined) squashed.set(ignored, (s = new Set([...ignored].map(factionSquash))))
+  return s
+}
+
+/** The player's don't-care mark for a faction name (the set holds `factionNameKey`s; matched past spelling). */
+export const isIgnored = (ignored: ReadonlySet<string>, faction: string): boolean => ignored.size > 0 && (ignored.has(factionNameKey(faction)) || squashedSet(ignored).has(factionSquash(faction)))
+
+/**
+ * The key a click on `faction` flips in the shared don't-care set: the stored key that already
+ * matches it (so a click cares again), else the spelling the Factions tab keys it by when one of
+ * `known` (its dump rows, the catalog's receipt names, as join keys) matches past spelling, else the
+ * name's own join key. So a faction ignored from a quest page shows ticked on the Factions tab.
+ */
+/** The Factions tab's spellings a page's name may stand for: its dump rows (the standings' keys) and
+ *  the catalog's receipt names, as join keys (`ignoreToggleKey`'s `known`). */
+export function knownFactionKeys(standings: Readonly<Record<string, string>>, quests: readonly Pick<QuestEntry, 'factions'>[]): string[] {
+  const out = new Set(Object.keys(standings))
+  for (const q of quests) for (const f of q.factions ?? []) out.add(factionNameKey(f.name))
+  return [...out]
+}
+
+export function ignoreToggleKey(faction: string, ignored: ReadonlySet<string>, known: Iterable<string>): string {
+  const sq = factionSquash(faction)
+  for (const k of ignored) if (factionSquash(k) === sq) return k
+  const own = factionNameKey(faction)
+  for (const k of known) if (k !== own && factionSquash(k) === sq) return k
+  return own
+}
+
+export interface QuestMarkCtx {
+  /** `graphNeeds(g)`, computed once per graph by the caller */
+  needed?: ReadonlyMap<string, string>
+  /** the factions the player marked don't care, by `factionNameKey` */
+  ignored?: ReadonlySet<string>
+}
 
 type Standings = Readonly<Record<string, string>>
 
@@ -73,8 +134,10 @@ export function graphNeeds(g: Pick<QuestGraph, 'nodes'>): Map<string, string> {
 
 type MarkNode = Pick<QuestGraphNode, 'kids' | 'factions' | 'warn'>
 
-/** The marks a node carries; `needed` is `graphNeeds(g)`, computed once per graph by the caller. */
-export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, needed: ReadonlyMap<string, string> = new Map()): QuestNodeMarks {
+/** The marks a node carries (`ctx`: the graph's needs, the ignored factions). */
+export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
+  const needed = ctx.needed ?? new Map<string, string>()
+  const ignored = ctx.ignored ?? NO_IGNORED
   const needs: QuestNeedMark[] = []
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
@@ -84,7 +147,8 @@ export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standi
   }
   const mark = (f: NonNullable<MarkNode['factions']>[number]): QuestFactionMark => {
     const at = f.up ? undefined : needed.get(factionNameKey(f.faction))
-    return { faction: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }), fromMob: f.from === 'mob', ...(at === undefined ? {} : { neededAt: at }) }
+    const quiet = !f.up && isIgnored(ignored, f.faction)
+    return { faction: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }), fromMob: f.from === 'mob', ...(at === undefined ? {} : { neededAt: at }), ...(quiet ? { ignored: true as const } : {}) }
   }
   const fs = n.factions ?? []
   const out: QuestNodeMarks = { needs, hurts: fs.filter((f) => !f.up).map(mark), helps: fs.filter((f) => f.up).map(mark) }
@@ -95,8 +159,11 @@ export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standi
 /** Any mark at all. */
 export const marksAny = (m: QuestNodeMarks): boolean => m.needs.length > 0 || m.hurts.length > 0 || m.helps.length > 0 || m.danger !== undefined
 
-/** A mark the player must not miss: a faction lowered, a danger, or a standing not reached. */
-export const marksLoud = (m: QuestNodeMarks): boolean => m.hurts.length > 0 || m.danger !== undefined || m.needs.some((x) => x.state === 'unmet')
+/** The losses the player cares about (not marked don't care). */
+export const caredHurts = (m: QuestNodeMarks): QuestFactionMark[] => m.hurts.filter((x) => x.ignored !== true)
+
+/** A mark the player must not miss: a faction they care about lowered, a danger, or a standing not reached. */
+export const marksLoud = (m: QuestNodeMarks): boolean => caredHurts(m).length > 0 || m.danger !== undefined || m.needs.some((x) => x.state === 'unmet')
 
 const amt = (a: number | undefined): string => (a === undefined ? '' : ` (${a > 0 ? '+' : ''}${String(a)})`)
 
@@ -109,7 +176,7 @@ export function needWords(x: QuestNeedMark): string {
 /** "Lowers Knights of Truth (-15); Warmly with it is needed at another step". */
 export function factionWords(x: QuestFactionMark, up: boolean): string {
   const elsewhere = x.neededAt === undefined ? '' : `; ${x.neededAt} with it is needed at another step`
-  return `${up ? 'Raises' : 'Lowers'} ${x.faction}${amt(x.amount)}${x.fromMob ? " (the mob's faction)" : ''}${elsewhere}`
+  return `${up ? 'Raises' : 'Lowers'} ${x.faction}${amt(x.amount)}${x.fromMob ? " (the mob's faction)" : ''}${x.ignored === true ? ' (ignored)' : ''}${elsewhere}`
 }
 
 /** Every mark in words, loud ones first: the node's hover, the list row, the overlay. */
@@ -139,17 +206,20 @@ export function questUnpinnedHits(q: Pick<QuestEntry, 'factions'>, steps: readon
   return { lowers: left.filter((f) => !f.up), raises: left.filter((f) => f.up) }
 }
 
-/** "lowers Priests of Life (-25), Knights of Truth; raises Dismal Rage", or ''. */
-export function unpinnedWords(h: QuestUnpinnedHits): string {
-  const list = (fs: QuestFactionHit[]): string => fs.map((f) => (f.label ?? f.name) + amt(f.amount)).join(', ')
+/** "lowers Priests of Life (-25), Knights of Truth; raises Dismal Rage", or ''; an ignored loss says "(ignored)". */
+export function unpinnedWords(h: QuestUnpinnedHits, ignored: ReadonlySet<string> = NO_IGNORED): string {
+  const list = (fs: QuestFactionHit[]): string => fs.map((f) => (f.label ?? f.name) + amt(f.amount) + (!f.up && isIgnored(ignored, f.name) ? ' (ignored)' : '')).join(', ')
   return [h.lowers.length > 0 ? `lowers ${list(h.lowers)}` : '', h.raises.length > 0 ? `raises ${list(h.raises)}` : ''].filter((s) => s !== '').join('; ')
 }
 
 // ---- the plan's one line ----------------------------------------------------------------------
 
 export interface QuestFactionSummary {
-  /** factions lowered anywhere in the graph (steps, then the quests' unpinned hits), each once */
+  /** factions lowered anywhere in the graph (steps, then the quests' unpinned hits), each once,
+   *  leaving out the factions the player ignores */
   lowers: string[]
+  /** the lowered factions the player ignores (plan D32): said apart, so a click can care again */
+  ignoredLowers: string[]
   /** each faction a gate needs, at its highest standing, with the player's */
   needs: QuestNeedMark[]
   /** per quest, the hits no step carries */
@@ -159,12 +229,19 @@ export interface QuestFactionSummary {
 }
 
 /** One line summing a graph's faction cost and needs; `who` is "This plan" or "This quest". */
-export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: readonly QuestEntry[]; details: QuestDetailIndex; standings: Standings; who: string }): QuestFactionSummary {
+export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: readonly QuestEntry[]; details: QuestDetailIndex; standings: Standings; who: string; ignored?: ReadonlySet<string> }): QuestFactionSummary {
   const { g, quests, details, standings, who } = x
+  const ignored = x.ignored ?? NO_IGNORED
   const lowers = new Map<string, string>()
-  for (const n of g.nodes) for (const f of n.factions ?? []) if (!f.up && !lowers.has(factionNameKey(f.faction))) lowers.set(factionNameKey(f.faction), f.faction)
+  const quiet = new Map<string, string>()
+  const add = (name: string, shown: string): void => {
+    const k = factionSquash(name)
+    const into = isIgnored(ignored, name) ? quiet : lowers
+    if (!into.has(k)) into.set(k, shown)
+  }
+  for (const n of g.nodes) for (const f of n.factions ?? []) if (!f.up) add(f.faction, f.faction)
   const unpinned = quests.map((q) => ({ page: q.page, hits: questUnpinnedHits(q, details[q.page]?.steps) })).filter((u) => u.hits.lowers.length + u.hits.raises.length > 0)
-  for (const u of unpinned) for (const f of u.hits.lowers) if (!lowers.has(factionNameKey(f.name))) lowers.set(factionNameKey(f.name), f.label ?? f.name)
+  for (const u of unpinned) for (const f of u.hits.lowers) add(f.name, f.label ?? f.name)
   const needs = [...graphNeeds(g).entries()].map(([k, standing]) => {
     const faction = g.nodes.find((n) => n.kind === 'gate' && n.faction !== undefined && factionNameKey(n.faction) === k)?.faction ?? k
     const mine = standingFor(standings, faction)
@@ -174,7 +251,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
     lowers.size > 0 ? `${who} lowers: ${[...lowers.values()].join(', ')}.` : '',
     needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (you: ${x.mine ?? '?'})`).join(', ')}.` : ''
   ]
-  return { lowers: [...lowers.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }
+  return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }
 }
 
 // ---- badges: one per mark kind, the same on the node, the list row and the overlay ---------------
@@ -189,6 +266,8 @@ export interface QuestMarkBadge {
   need?: QuestNeedState
   /** each mark in words (the hover, the list row) */
   words: string[]
+  /** hurts only: every loss is on a faction the player ignores, so the icon is drawn dimmed */
+  quiet?: true
 }
 
 const NEED_ORDER: QuestNeedState[] = ['unmet', 'unknown', 'met']
@@ -197,7 +276,7 @@ const NEED_ORDER: QuestNeedState[] = ['unmet', 'unknown', 'met']
 export function questMarkBadges(m: QuestNodeMarks): QuestMarkBadge[] {
   const out: QuestMarkBadge[] = []
   if (m.danger !== undefined) out.push({ kind: 'danger', count: 1, words: [`Danger: ${m.danger}`] })
-  if (m.hurts.length > 0) out.push({ kind: 'hurts', count: m.hurts.length, words: m.hurts.map((x) => factionWords(x, false)) })
+  if (m.hurts.length > 0) out.push({ kind: 'hurts', count: m.hurts.length, words: m.hurts.map((x) => factionWords(x, false)), ...(caredHurts(m).length === 0 ? { quiet: true as const } : {}) })
   if (m.needs.length > 0) {
     const need = NEED_ORDER.find((s) => m.needs.some((x) => x.state === s)) ?? 'unknown'
     out.push({ kind: 'needs', count: m.needs.length, need, words: m.needs.map(needWords) })
@@ -219,6 +298,10 @@ export interface QuestMarkLine {
   /** needs only: this need's own state */
   need?: QuestNeedState
   words: string
+  /** a loss on a faction the player ignores: drawn dimmed */
+  quiet?: true
+  /** the faction the line is about (lowers / raises / needs with a named faction): the click target */
+  faction?: string
 }
 
 /** One line per mark, loud first (a list row, the panel, the overlay). */
@@ -226,13 +309,24 @@ export function questMarkLines(m: QuestNodeMarks): QuestMarkLine[] {
   return questMarkBadges(m).flatMap((b) =>
     b.words.map((words, i) => {
       const need = b.kind === 'needs' ? m.needs[i]?.state : undefined
-      return { kind: b.kind, words, ...(need === undefined ? {} : { need }) }
+      const mark = b.kind === 'hurts' ? m.hurts[i] : b.kind === 'helps' ? m.helps[i] : undefined
+      const faction = b.kind === 'needs' ? m.needs[i]?.faction : mark?.faction
+      return { kind: b.kind, words, ...(need === undefined ? {} : { need }), ...(mark?.ignored === true ? { quiet: true as const } : {}), ...(faction === undefined ? {} : { faction }) }
     })
   )
 }
 
 /** Every node's marks, by key (one `graphNeeds` pass for the whole graph). */
-export function questGraphMarks(g: Pick<QuestGraph, 'nodes' | 'byKey'>, standings: Standings): Map<string, QuestNodeMarks> {
-  const needed = graphNeeds(g)
-  return new Map(g.nodes.map((n) => [n.key, questNodeMarks(n, g, standings, needed)]))
+export function questGraphMarks(g: Pick<QuestGraph, 'nodes' | 'byKey'>, standings: Standings, ignored: ReadonlySet<string> = NO_IGNORED): Map<string, QuestNodeMarks> {
+  const ctx = { needed: graphNeeds(g), ignored }
+  return new Map(g.nodes.map((n) => [n.key, questNodeMarks(n, g, standings, ctx)]))
+}
+
+/** Every faction the graph's steps lower or raise and the quests' unpinned hits name, each once by
+ *  name, sorted (the legend's "Factions in this plan" list, where a click ignores or cares again). */
+export function questGraphFactions(g: Pick<QuestGraph, 'nodes'>, quests: readonly QuestEntry[]): string[] {
+  const out = new Map<string, string>()
+  for (const q of quests) for (const f of q.factions ?? []) if (!out.has(factionSquash(f.name))) out.set(factionSquash(f.name), f.name)
+  for (const n of g.nodes) for (const f of n.factions ?? []) if (!out.has(factionSquash(f.faction))) out.set(factionSquash(f.faction), f.faction)
+  return [...out.values()].sort((a, b) => a.localeCompare(b))
 }

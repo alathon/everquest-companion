@@ -43,6 +43,7 @@ import type { TargetStatus } from '../features/bosses/bossStatus'
 import { useQuestTurnInWatch } from '../features/posky/useProgress'
 import { SkyOverlayFeed } from '../features/posky/useSkyOverlayFeed'
 import { useOverlayOpen } from '../lib/useOverlayOpen'
+import { useQuestProgress } from '../features/quests/useQuestProgress'
 // The canonical `Class::Name` quest key — the same one the tracker keys its rows on, so the
 // toast's anchor and the accordion it opens are the same string by construction.
 import { questKey } from '../features/posky/keys'
@@ -171,6 +172,33 @@ function SpellSetOverlayFeedGate(): JSX.Element | null {
   )
 }
 
+const LazyQuestOverlayPublisher = lazy(() => import('../features/quests/QuestOverlayPublisher'))
+
+/** The quest overlay's rows (owner, 2026-12-02, plan D30): the Quests tab plan's open steps, worked
+ *  out as the tab works them, only while that overlay is open (the quest data loads then). */
+function QuestOverlayFeedGate(): JSX.Element | null {
+  if (!useOverlayOpen('quests')) return null
+  return (
+    <Suspense fallback={null}>
+      <LazyQuestOverlayPublisher />
+    </Suspense>
+  )
+}
+
+const LazyQuestItemWatcher = lazy(() => import('../features/quests/QuestItemWatcher'))
+
+/** The quest item warning (owner, 2026-12-02, plan D31: tracked quests only): loads the quest data
+ *  and the evidence only while the Quests tab plan holds a quest. */
+function QuestItemWatchGate(): JSX.Element | null {
+  const planned = (useQuestProgress().state?.plan.length ?? 0) > 0
+  if (!planned) return null
+  return (
+    <Suspense fallback={null}>
+      <LazyQuestItemWatcher />
+    </Suspense>
+  )
+}
+
 /**
  * The celebration surface, mounted once by App and rendering only its own snackbars.
  *
@@ -211,6 +239,8 @@ export default function AppCelebrations(): JSX.Element {
       <UnreleasedSlayerOverlayFeed />
       <SkyOverlayFeedGate />
       <SpellSetOverlayFeedGate />
+      <QuestOverlayFeedGate />
+      <QuestItemWatchGate />
       <UnreleasedGlobalPaste />
     </>
   )

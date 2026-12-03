@@ -101,6 +101,23 @@ function allGraph(revision: number): Promise<ZoneGraph | null> {
   return pendingGraph
 }
 
+/** The whole zone graph (null until it arrives, or with no map files): the quest overlay's
+ *  "closest zone" sort walks it (plan D30), the same graph the port search above does. */
+export function useZoneGraph(): ZoneGraph | null {
+  const [graph, setGraph] = useState<ZoneGraph | null>(null)
+  const revision = useMapsRevision()
+  useEffect(() => {
+    let alive = true
+    void allGraph(revision).then((g) => {
+      if (alive) setGraph(g)
+    })
+    return () => {
+      alive = false
+    }
+  }, [revision])
+  return graph
+}
+
 /**
  * `stem` is the map-file stem (`commons`) and `zoneName` the bestiary's long name
  * (`West Commonlands`). They are the SAME ZONE in two dialects and this hook needs both: ports and

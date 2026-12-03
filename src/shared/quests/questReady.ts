@@ -10,7 +10,7 @@
 //   step      a sub-quest to do first
 
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
-import { graphNeeds, needState, questNodeMarks, type QuestNodeMarks } from './questMarks'
+import { graphNeeds, needState, NO_IGNORED, questNodeMarks, type QuestNodeMarks } from './questMarks'
 import { standingFor } from './questPageView'
 
 export type QuestLackKind = 'item' | 'standing' | 'coin' | 'step'
@@ -72,8 +72,8 @@ export interface QuestOpenStep {
  * The open steps (todo or ready, faction gates aside: a gate shows as its step's `needs`) as one
  * flat list in "what is next" order: ready first, then do-first columns first, then by zone and verb.
  */
-export function questOpenSteps(g: QuestGraph, standings: Readonly<Record<string, string>>): QuestOpenStep[] {
-  const needed = graphNeeds(g)
+export function questOpenSteps(g: QuestGraph, standings: Readonly<Record<string, string>>, ignored: ReadonlySet<string> = NO_IGNORED): QuestOpenStep[] {
+  const ctx = { needed: graphNeeds(g), ignored }
   return g.nodes
     .filter((n) => (n.state === 'todo' || n.state === 'ready') && n.kind !== 'gate')
     .map((n) => ({
@@ -83,7 +83,7 @@ export function questOpenSteps(g: QuestGraph, standings: Readonly<Record<string,
       qs: n.qs,
       col: n.col,
       state: n.state,
-      marks: questNodeMarks(n, g, standings, needed),
+      marks: questNodeMarks(n, g, standings, ctx),
       lacks: questStepLacks(n, g, standings)
     }))
     .sort((a, b) => Number(b.state === 'ready') - Number(a.state === 'ready') || a.col - b.col || (a.zone ?? '~').localeCompare(b.zone ?? '~') || a.verb.localeCompare(b.verb))

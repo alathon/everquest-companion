@@ -16,7 +16,7 @@ import type { QuestLayoutNode } from '@shared/quests/questLayout'
 import { mixHex, nodeMoreText, questNodeName, questNodeTitle, splitCount } from '@shared/quests/questGraphView'
 import { questNodeHave } from '@shared/quests/questHeld'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
-import { NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
+import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
@@ -102,7 +102,7 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
     placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)),
-    hurts: marks.hurts.length > 0,
+    hurts: caredHurts(marks).length > 0,
     danger: marks.danger !== undefined
   }
 }
