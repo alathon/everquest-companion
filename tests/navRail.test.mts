@@ -24,6 +24,7 @@ import { NAV_TEXT_STEPS, navMenuMetrics } from '../src/shared/navMenu'
 const src = (rel: string): string => readFileSync(new URL(rel, import.meta.url), 'utf8')
 const NAV = src('../src/renderer/src/components/NavDrawer.tsx')
 const ROWS = src('../src/renderer/src/components/NavRows.tsx')
+const TOGGLE = src('../src/renderer/src/components/NavRailToggle.tsx')
 const VIEWS = src('../src/renderer/src/appViews.ts')
 
 /** The views `BETA_VIEWS` lists, read out of the source (appViews.ts is renderer code). */
@@ -120,12 +121,22 @@ test('the rail reads the same fold the expanded menu writes, and never writes it
 test('the collapse button says what a press does, and the nav keeps its names', () => {
   assert.equal(railToggleLabel(false), 'Collapse menu to icons')
   assert.equal(railToggleLabel(true), 'Expand menu')
-  assert.match(NAV, /aria-expanded=\{!rail\}/)
-  assert.match(NAV, /aria-controls=\{NAV_ID\}/)
+  assert.match(TOGGLE, /aria-expanded=\{!rail\}/)
+  assert.match(TOGGLE, /aria-controls=\{NAV_ID\}/)
   assert.match(NAV, /<Box component="nav" id=\{NAV_ID\} aria-label="Main menu"/)
   // The feedback link and every heading carry an explicit name, so the rail drops only text.
   assert.match(NAV, /aria-label=\{FEEDBACK_LABEL\}/)
   assert.match(ROWS, /'aria-label': group\.heading/)
+})
+
+test('the collapse button takes no sidebar row: it sits in the title bar, out of the drag region', () => {
+  // Owner, 2026-12-02: "is there a way it doesn't have to take up an entire row itself?"
+  const bar = src('../src/renderer/src/components/TitleBar.tsx')
+  assert.ok(bar.indexOf('<NavRailToggle />') > 0 && bar.indexOf('<NavRailToggle />') < bar.indexOf('EQ Legends Companion CE'), 'left of the app name')
+  assert.match(TOGGLE, /data-no-drag/)
+  assert.match(TOGGLE, /WebkitAppRegion: 'no-drag'/)
+  assert.match(TOGGLE, /useBoolPref\(NAV_RAIL_KEY, NAV_RAIL_DEFAULT\)/)
+  assert.doesNotMatch(NAV, /nav-rail-toggle|RailHead/, 'no button left in the drawer')
 })
 
 test('rail hover text is the app Tooltip, quick, and the same wrapper in both modes', () => {
