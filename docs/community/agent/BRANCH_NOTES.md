@@ -2754,6 +2754,45 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - No new storage key and no new line key: eq.combat.chartHidden still holds out/pet/group/inc,
   absent = nothing hidden.
 
+## Damage meters: the pet layouts, and one player's pets in one bar (2026-12-02, requirements/meter-pet-split.md)
+
+- **Three layouts, one key** (`eq.combat.petLayout`, `combatPrefs.PetLayout`): `nested` "Inside your
+  bar" (your `pet` rows fold into your level-1 bar, `petRows.meterSources`, and come back as line
+  items in your drill), `separate` "Its own bar", `grouped` "With its owner" (`groupedPanel` over the
+  separate list, `shared/combatPetGroups.petGroupRows`). Every damage meter builds its rows with
+  `petRows.meterPanel`: the Combat tab (`SegmentPanel`), the overlay (`overlay/meterBars.tsx`), the
+  Overview card (`DpsCard`, which draws `grouped` as `nested`). The healing meter never reads them.
+  Only YOUR `pet` rows fold under Inside your bar; a group-mate's `allyPet` row keeps its own bar there.
+- **Pets together** (`eq.combat.petsTogether`, '1'/'0', absent = off; `combatPrefs.readPetsTogether`,
+  hook `usePetPack(selfName)`): a switch under the layout buttons, not a fourth layout. It is the
+  `pack` argument of `meterPanel` (null = off, and off returns exactly the old panel; pinned against a
+  frozen copy of the old builder in tests/combatPetPacks.test.mts). On, `shared/combatPetPacks.packPets`
+  turns each owner's 2+ pets into one source row: id `pets:you` (kind `pet`, named for your character,
+  "Your Pets" until the name is known) or `allypets:<charmerKey>` (kind `allyPet`, named for the
+  owner's row, else for the `Pet (X) - Owner` label). One pet keeps its own row. A pack has no
+  skills; its figures are the members' summed (resist rate from the members' categories).
+- Level 1 folds your pets into your bar BEFORE packing (so your bar sums the pets themselves, and a
+  pack's empty categories never feed the fold's resist rate). A drill on a pack is level 2 with
+  `members` set and `pets` empty: `panelTotals` adds `pets` to the subject, and the pack's own total
+  is already the sum. A pet opened from a pack has the pack as `parent` (Back goes to the pack); the
+  pack's parent is your row under Inside your bar, else none.
+- Copy: `formatDrillText(..., { members })` lists the pack's pets; a pack row prints its name
+  without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
+  `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
+  pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
+- Engine fact (2026-12-02): your second summoned pet's claim retires the first
+  (`world.rs WorldModel::retire_prior_summoned`, called from `claim`; `ingest.rs` drops the name from
+  the routing index via `sync_pet_names`). The first pet's earlier damage stays on its own `pet:<id>`
+  row, its later swings are no longer yours (e2e step 15 pins it). A charmed pet and a summoned one
+  coexist. A group mate's leader-line binds are keyed by pet name, so two of theirs coexist; a second
+  SUMMON GUESS for one owner drops the earlier guess (`ally_summon.rs infer_summon_owner`). So until
+  Kunark's lines are seen (readiness plan item 17), "Malkil's Pets" for your own pets is a retired
+  pet and its successor in one fight.
+- e2e: `petsTogetherSteps.mts` (combat-dashboard step 18) uses the fight steps 14-15 leave (Vebarn
+  retired, Gonekn bound); with `EQ_E2E_SHOT_DIR` set it saves three pictures. The Preferences example
+  holds two pets since 2026-12-02: `PREVIEW_SHAPE` is nested 2 bars, separate 4, grouped 2 rows of 4
+  lines (switch off).
+
 ## Sky Cleanup hand-set count (upstream #73, requirements/sky-cleanup-count.md)
 
 - The Cleanup row's Held cell is `HandCountCell` (ItemOverrides.tsx), the same control the quest

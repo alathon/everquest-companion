@@ -52,6 +52,7 @@
 
 import { flattenSkills, type SkillRow } from './dashboardData'
 import { combinedRate, petGroupRows, type PetGroupRow } from '../../../../shared/combatPetGroups'
+import { packById, packHolding, packPets, type PackedSources, type PetPackOpts } from '../../../../shared/combatPetPacks'
 import type { SourceView } from '@shared/combat'
 
 /** The synthetic line item that stands for ONE pet inside your breakdown. */
@@ -297,6 +298,12 @@ export type MeterPanel =
       parent: SourceView | null
       /** the pets nested into `rows` — empty unless `subject` is you and the preference is on. */
       pets: SourceView[]
+      /**
+       * Set only when `subject` is one owner's pets taken together ("Malkil's Pets",
+       * shared/combatPetPacks.ts): the pets `rows` lists. Not in `pets`, because `subject`'s own
+       * figures are already their sum and the headline adds `pets` to it (`panelTotals`).
+       */
+      members?: SourceView[]
       rows: OwnRow[]
     }
 
@@ -419,13 +426,45 @@ export function groupedPanel(panel: MeterPanel, on: boolean): MeterPanel {
   return on && panel.level === 1 ? { ...panel, groups: petGroupRows(panel.sources) } : panel
 }
 
-export function meterPanel(entities: SourceView[], combine: boolean, drill: MeterDrill | null): MeterPanel {
-  const subject = drill ? resolveSubject(entities, drill) : undefined
-  if (!subject) return { level: 1, sources: meterSources(entities, combine) }
+/**
+ * `pack` is the "<Owner>'s Pets" switch (shared/combatPetPacks.ts): null is off, and off builds
+ * exactly what this built before it existed. On, each owner with two or more pets in the list has
+ * them as one row at level 1, in every layout:
+ *   - Inside your bar: your pets are already in your bar, so level 1 changes only for a group
+ *     mate's pets (which have bars of their own in this layout today); your drill lists one
+ *     "Malkil's Pets" line instead of one line per pet.
+ *   - Its own bar: one "Malkil's Pets" bar instead of a bar per pet.
+ *   - With its owner (`groupedPanel` over this): the pair's second line is "Malkil's Pets".
+ * A pack's drill lists its pets (`members`), and a pet opened from there has the pack as its parent.
+ */
+export function meterPanel(
+  entities: SourceView[],
+  combine: boolean,
+  drill: MeterDrill | null,
+  pack: PetPackOpts | null = null
+): MeterPanel {
+  const packed = packPets(entities, pack)
+  const findable = packed.packs.length > 0 ? [...entities, ...packed.packs.map((p) => p.source)] : entities
+  const subject = drill ? resolveSubject(findable, drill) : undefined
+  // Level 1 folds your pets into your bar FIRST, so your bar sums the pets themselves; packing then
+  // finds only the pets still standing as rows of their own.
+  if (!subject) return { level: 1, sources: packPets(meterSources(entities, combine), pack).sources }
+  return drilledPanel(entities, packed, combine, subject)
+}
+
+/** Level 2: one source's list, or one pack's pets. */
+function drilledPanel(entities: SourceView[], packed: PackedSources, combine: boolean, subject: SourceView): MeterPanel {
   // Pets nest into YOUR row only: a pet inside a pet would be a fiction, and an enemy's row in
   // the Incoming direction has no pets of yours in it at all.
-  const nestable = combine ? petSources(entities) : []
+  const nestable = combine ? petSources(packed.sources) : []
+  const inYours = nestable.some((p) => p.id === subject.id)
+  const own = packById(packed, subject.id)
+  if (own) {
+    const parent = inYours ? selfSource(entities) : null
+    return { level: 2, subject, parent, pets: [], members: own.members, rows: nestedRows(subject, own.members) }
+  }
   const pets = subject.kind === 'you' ? nestable : []
-  const parent = subject.kind === 'pet' && nestable.some((p) => p.id === subject.id) ? selfSource(entities) : null
+  const holder = packHolding(packed, subject.id)
+  const parent = holder ? holder.source : subject.kind === 'pet' && inYours ? selfSource(entities) : null
   return { level: 2, subject, parent, pets, rows: nestedRows(subject, pets) }
 }
