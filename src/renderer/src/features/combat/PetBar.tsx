@@ -13,6 +13,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { Bar, KIND_COLOR } from './combatShared'
 import { formatNum, formatRate } from '../../lib/formatRate'
 import type { PetRow } from './petRows'
+import { isPetPackId } from '@shared/combatPetGroups'
 
 export function PetBar({
   pet,
@@ -34,7 +35,8 @@ export function PetBar({
         <>
           {pet.name}
           <Typography component="span" variant="caption" sx={{ ml: 0.75, color: 'text.secondary', fontWeight: 400 }}>
-            pet{pet.hits > 0 ? ` · ${pet.hits} hits` : ''}
+            {isPetPackId(pet.id) ? 'pets' : 'pet'}
+            {pet.hits > 0 ? ` · ${pet.hits} hits` : ''}
           </Typography>
           {onDrill && (
             <ChevronRightIcon sx={{ fontSize: 13, ml: 0.25, mb: '-2px', color: 'text.disabled' }} />

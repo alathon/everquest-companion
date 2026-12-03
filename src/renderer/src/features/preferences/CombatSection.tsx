@@ -20,8 +20,11 @@
 import { type JSX } from 'react'
 import { FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import BarChartIcon from '@mui/icons-material/BarChart'
-import { usePetLayout } from '../combat/useCombatPrefs'
+import { usePetLayout, usePetPack, usePetsTogether } from '../combat/useCombatPrefs'
 import { PET_LAYOUTS, type PetLayout } from '../combat/combatPrefs'
+import { useModule } from '../../lib/useModule'
+import { petsLabel } from '@shared/combatPetPacks'
+import type { CharacterSnap } from '@shared/types'
 import { useSelfMeterNameToggle } from '../combat/useSelfMeterName'
 import { PetLayoutPreview } from './PetLayoutPreview'
 import { MeterScopeSetting } from './MeterScopeSetting'
@@ -64,8 +67,41 @@ const LAYOUT_HINT: Record<PetLayout, string> = {
     'Each pet sits on the line under its owner, grouped by a shared bar, with the pair’s total on the right. A group-mate’s pet joins its owner once they have typed /pet who leader near you. The Overview card shows your pet inside your bar.'
 }
 
+/**
+ * ONE PLAYER'S PETS IN ONE BAR (owner, 2026-12-02: "add a toggle to group a player's pets together
+ * in a single bar on the meter as "<player's name>'s Pets""). Off by default. It rides on all three
+ * layouts (petRows.meterPanel says how), so it is a switch under them, not a fourth button.
+ */
+const TOGETHER_HINT: Record<PetLayout, string> = {
+  nested:
+    'Your pets are inside your bar already: opened, your bar lists them as one row, and that row opens to each pet. A group-mate’s pets share one bar.',
+  separate: 'One bar for each player’s pets instead of one bar per pet; click it for each pet.',
+  grouped: 'The line under each player is all their pets in one; click it for each pet.'
+}
+
+function PetsTogetherSetting({ layout, label }: { layout: PetLayout; label: string }): JSX.Element {
+  const [on, setOn] = usePetsTogether()
+  return (
+    <Stack spacing={0.25}>
+      <FormControlLabel
+        control={
+          <Switch size="small" checked={on} data-testid="pref-pets-together" onChange={(e) => setOn(e.target.checked)} />
+        }
+        label={<Typography variant="body2">Group a player’s pets in one bar</Typography>}
+      />
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {on
+          ? `${TOGETHER_HINT[layout]} Your pets’ row reads “${label}”. A player with only one pet keeps the pet’s own row.`
+          : 'Each pet has its own row, as the layout above draws it.'}
+      </Typography>
+    </Stack>
+  )
+}
+
 function PetLayoutSetting(): JSX.Element {
   const [layout, setLayout] = usePetLayout()
+  const selfName = useModule<CharacterSnap>('character')?.character?.name ?? null
+  const pack = usePetPack(selfName)
   return (
     <Stack spacing={1}>
       <ToggleButtonGroup
@@ -89,7 +125,8 @@ function PetLayoutSetting(): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {LAYOUT_HINT[layout]}
       </Typography>
-      <PetLayoutPreview layout={layout} />
+      <PetsTogetherSetting layout={layout} label={petsLabel(selfName)} />
+      <PetLayoutPreview layout={layout} pack={pack} />
     </Stack>
   )
 }
@@ -143,7 +180,7 @@ export function combatSection(): PrefSection {
         id: 'combine-pet',
         label: 'Where your pet’s damage shows',
         keywords:
-          'pet pets combine merge damage breakdown solo meter drill charm nest source zoom default level owner master group grouped stacked together party leader chart graph line',
+          'pet pets combine merge damage breakdown solo meter drill charm nest source zoom default level owner master group grouped stacked together party leader chart graph line multiple several two kunark bifurcation summoner arte one bar',
         content: <PetLayoutSetting />
       },
       {

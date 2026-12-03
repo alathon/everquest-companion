@@ -32,6 +32,26 @@ export function charmerKeyOf(id: string): string | null {
   return cut <= 0 ? null : rest.slice(0, cut)
 }
 
+/** The row id of "<you>'s Pets", your pets taken together (shared/combatPetPacks.ts). */
+export const OWN_PETS_ID = 'pets:you'
+const ALLY_PETS = 'allypets:'
+
+/** The row id of a group mate's pets taken together, keyed by the charmer like an ally-pet row. */
+export function allyPetsId(charmerKey: string): string {
+  return `${ALLY_PETS}${charmerKey}`
+}
+
+/** Whether a row id is one owner's pets taken together, rather than one source. */
+export function isPetPackId(id: string): boolean {
+  return id === OWN_PETS_ID || id.startsWith(ALLY_PETS)
+}
+
+/** The charmer behind an ally-pet row or a group mate's pets taken together. */
+function ownerKeyOf(id: string): string | null {
+  if (!id.startsWith(ALLY_PETS)) return charmerKeyOf(id)
+  return id.length > ALLY_PETS.length ? id.slice(ALLY_PETS.length) : null
+}
+
 /** One line of a group row: a source, the name it shows there, and its own bar width. */
 export interface PetGroupLine {
   source: SourceView
@@ -58,7 +78,7 @@ export interface PetGroupRow {
 function masterIdOf(s: SourceView, sources: SourceView[], selfId: string | null): string | null {
   if (s.kind === 'pet') return selfId
   if (s.kind !== 'allyPet') return null
-  const key = charmerKeyOf(s.id)
+  const key = ownerKeyOf(s.id)
   if (key === null) return null
   const master = sources.find((m) => (m.kind === 'member' || m.kind === 'other') && memberKeyOf(m.id) === key)
   return master?.id ?? null

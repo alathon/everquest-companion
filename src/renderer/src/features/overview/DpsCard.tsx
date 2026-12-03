@@ -62,11 +62,12 @@ import { LIVE_SELECTION, fightScopeOptions, meterDrill, type Drill } from '../co
 import { DrillCrumb, MeterRows, crumbOf } from '../combat/MeterRows'
 import { meterPanel, panelRate, panelTotals, type MeterPanel } from '../combat/petRows'
 import { scopeRate, scopeSources, scopeTotals } from '../combat/meterScope'
-import { useMeterScope, usePetLayout } from '../combat/useCombatPrefs'
+import { useMeterScope, usePetLayout, usePetPack } from '../combat/useCombatPrefs'
 import { useModule } from '../../lib/useModule'
 import { selfMeterLabel, withSelfLabel } from '../combat/selfMeterLabel'
 import { useShowSelfName } from '../combat/useSelfMeterName'
 import type { CharacterSnap } from '@shared/types'
+import type { PetPackOpts } from '@shared/combatPetPacks'
 import { useDrillMemory } from '../combat/useDrillMemory'
 import { AbilityExpandProvider } from '../combat/abilityExpand'
 import type { CombatFocus } from '../combat/combatFocus'
@@ -122,9 +123,15 @@ interface CardBody {
   view: ScopedView
 }
 
-function cardBody(v: ScopedView, combine: boolean, drill: Drill | null, selfLabel: string | null): CardBody {
-  const rows = withSelfLabel(v.rows, selfLabel)
-  const panel = meterPanel(rows, combine, meterDrill(drill))
+/** How the rows are named and gathered: your row's label, and "<Owner>'s Pets" (null when off). */
+interface RowLook {
+  selfLabel: string | null
+  pack: PetPackOpts | null
+}
+
+function cardBody(v: ScopedView, combine: boolean, drill: Drill | null, look: RowLook): CardBody {
+  const rows = withSelfLabel(v.rows, look.selfLabel)
+  const panel = meterPanel(rows, combine, meterDrill(drill), look.pack)
   const { total } = panelTotals(panel, v.total, v.dps)
   const dps = panelRate(panel, v.dps)
   return { panel, view: { rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps } }
@@ -237,7 +244,9 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
   // exactly how the headline came to describe the fight while the rows described a drill.
   const selfName = selfCharName(useModule<CharacterSnap>('character'))
   const selfLabel = selfMeterLabel(selfName, useShowSelfName())
-  const body = seg ? cardBody(scopedView(seg, meterScope, roster), combinePetRow, drill, selfLabel) : null
+  // "<Owner>'s Pets" (combatPrefs.PETS_TOGETHER_KEY): the card follows it like the other meters.
+  const pack = usePetPack(selfName)
+  const body = seg ? cardBody(scopedView(seg, meterScope, roster), combinePetRow, drill, { selfLabel, pack }) : null
 
   return (
     // The link down is offered even with nothing to show: "there are no fights" is a thing the

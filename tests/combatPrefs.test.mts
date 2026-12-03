@@ -40,7 +40,9 @@ import {
   DPS_LINE_KEYS,
   HIDDEN_LINES_KEY,
   COMBAT_TAB_SCOPE_KEY,
+  DEFAULT_PETS_TOGETHER,
   METER_SCOPE_KEY,
+  PETS_TOGETHER_KEY,
   NO_DRILL,
   PET_LAYOUTS,
   abilityKey,
@@ -48,14 +50,17 @@ import {
   parseDrillMemory,
   parseHiddenLines,
   petDrawnApart,
+  petPackOpts,
   readCombatTabScope,
   readMeterScope,
   readPetLayout,
+  readPetsTogether,
   serializeDrillMemory,
   serializeHiddenLines,
   toggleHiddenLine,
   withAbility,
   withDrill,
+  writePetsTogether,
   type DrillMemory
 } from '../src/renderer/src/features/combat/combatPrefs'
 import { METER_SCOPES } from '../src/shared/roster'
@@ -136,6 +141,21 @@ test('only Its own bar draws the pet apart on the chart', () => {
   // An install that never chose a layout keeps the summed line.
   assert.equal(petDrawnApart(readPetLayout(null, null)), false)
   assert.equal(petDrawnApart(readPetLayout(null, '0')), true, 'the old switch turned off is Its own bar')
+})
+
+test("one player's pets in one bar is OFF by default, and a stored answer comes back (owner, 2026-12-02)", () => {
+  assert.equal(PETS_TOGETHER_KEY, 'eq.combat.petsTogether')
+  assert.equal(DEFAULT_PETS_TOGETHER, false)
+  // An untouched install, and anything unreadable, is the default: nobody's meter moves.
+  for (const raw of [null, '', 'true', 'yes', '2']) assert.equal(readPetsTogether(raw), false, String(raw))
+  // What the switch writes is what it reads back.
+  assert.equal(readPetsTogether(writePetsTogether(true)), true)
+  assert.equal(readPetsTogether(writePetsTogether(false)), false)
+  assert.deepEqual([writePetsTogether(true), writePetsTogether(false)], ['1', '0'])
+  // Off hands the row builder nothing; on hands it your name for your own pets' row.
+  assert.equal(petPackOpts(false, 'Malkil'), null)
+  assert.deepEqual(petPackOpts(true, 'Malkil'), { selfName: 'Malkil' })
+  assert.deepEqual(petPackOpts(true, null), { selfName: null })
 })
 
 // ── JOS-116: where you had drilled to ────────────────────────────────────────────────────
