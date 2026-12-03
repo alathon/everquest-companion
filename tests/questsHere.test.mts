@@ -87,3 +87,12 @@ test('remembered with the list\'s other filters, and it counts as one', () => {
   assert.equal(sanitizeQuestFilters({}).hereOnly, false)
   assert.equal(questFiltersActive({ ...EMPTY_QUEST_FILTERS, hereOnly: true }), true)
 })
+
+test('"N more arrive with Kunark" counts only quests the Zone I\'m in filter would keep', () => {
+  const index = questZoneIndex(DATA)
+  const on = { ...EMPTY_QUEST_FILTERS, hereOnly: true, query: 'step' }
+  const later = { ...ctx, outOfEra: (x: QuestEntry): boolean => x.page.startsWith('Step'), hereQuests: questsHere(index, 'West Freeport') }
+  // both Step quests wait for their era; only Step Zone has anything in West Freeport
+  assert.equal(browseQuests(DATA.quests, on, later).later?.count, 1)
+  assert.equal(browseQuests(DATA.quests, { ...on, hereOnly: false }, later).later?.count, 2)
+})
