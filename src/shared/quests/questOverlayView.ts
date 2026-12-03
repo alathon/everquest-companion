@@ -6,7 +6,7 @@
 //   Next          one list in the plan's order (questOpenSteps: ready first, do-first columns first)
 //   Closest zone  zone groups: the player's zone first, then by how many zones away where the map
 //                 files connect them (`hops`), then the rest by zone name; a step with no zone last
-//   Ready         on, a step is hidden while it lacks something the app KNOWS is missing (an item not
+//   Ready         on (the default since 2026-12-02), a step is hidden while it lacks something the app KNOWS is missing (an item not
 //                 held at its count, a standing not reached, a sub-quest not done). Coin and a
 //                 standing with no faction export cannot be judged: such a step stays, marked "?"
 //                 (`questStepReady(lacks, false)`). A step ticked from the overlay stays too.
@@ -127,10 +127,11 @@ export interface QuestOverlayKnobs {
   status: boolean
 }
 
-/** The overlay's stored switches with their defaults: Next, Ready off, Focus off, Status on (owner,
- *  2026-12-02: the section "which the player can enable/disable"; it is silent and small). */
+/** The overlay's stored switches with their defaults: Next; Ready ON (owner, 2026-12-02, "as in
+ *  available to get, sure"); Focus off ("Show all by default"); Status on (the section "which the
+ *  player can enable/disable"; it is silent and small). A stored pick stands. */
 export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown } | undefined): QuestOverlayKnobs {
-  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready === true, focus: raw?.focus === true, status: raw?.status !== false }
+  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready !== false, focus: raw?.focus === true, status: raw?.status !== false }
 }
 
 /** The line the body shows when it has no row to draw; '' when it has rows. */

@@ -274,3 +274,11 @@ test('the Status switch: kept as a boolean, on when never touched', () => {
   assert.equal(readQuestOverlayKnobs({ status: false }).status, false)
   assert.equal(readQuestOverlayKnobs({}).focus, false, 'Focus starts off: show all by default')
 })
+
+test('Ready starts on for a player who never touched it; a stored choice stands (owner: "as in available to get, sure")', () => {
+  assert.equal(readQuestOverlayKnobs(undefined).ready, true)
+  assert.equal(readQuestOverlayKnobs({ sort: 'zone' }).ready, true, 'a sort pick is no Ready pick')
+  assert.equal(readQuestOverlayKnobs({ ready: false }).ready, false)
+  assert.equal(readQuestOverlayKnobs({ ready: true }).ready, true)
+  assert.equal(readQuestOverlayKnobs({ ready: 'no' }).ready, true, 'a value it cannot hold is the default')
+})
