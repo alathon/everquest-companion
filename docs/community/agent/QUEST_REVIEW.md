@@ -102,6 +102,34 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   dialogue, the player's own says, trade, loot, task and faction lines; chat is refused.
 - Trust on screen and in the pack: log, then owner, then AI, then the rules.
 
+## Names our data spells otherwise (2026-12-02)
+
+A reader writes a name as the page does (`bandage` for the item `Bandages`, `Mistmoore`,
+`TempleofSolusekRo`). The pack resolves it with no model (`scripts/sources/questResolve.ts`), the same
+way for rule-read and override steps:
+
+- Order: exact, case (MediaWiki's title folding, so before a redirect), the redirect cache, a link's
+  `#fragment`, a leading a / an / the, the last word singular or plural (items and NPCs only), spacing
+  and punctuation ignored (zones and factions only, as `zoneKey` / `factionNameKey` fold them). The
+  first step that finds anything decides; two different records at that step is AMBIGUOUS and the
+  name stays unresolved.
+- Items and NPCs keep the page's spelling on the step (D14, and step ids stay put); the record's facts
+  ride on the name's info: `QuestItemInfo.page` / `QuestNpcInfo.page` name the page found, sources,
+  zone and position come from it. An NPC found by a looser spelling (page title with the article off,
+  a plural) counts only when the quest's zones settle ONE page, a single page too (`Mammoths` is not
+  the Surefall Glade `Mammoth`).
+- Zones and factions are rewritten to the table's spelling (`withResolvedNames`, questPack.ts): a zone
+  to the zone table's name (`zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost
+  Peaks`), a faction to the spelling with spaces the mob pages use most, so a hit meets the player's
+  standing. Two hits that fold onto one spelling on a step merge (the page's entry first, an amount
+  from either).
+- The step zone is inside `rulesHash`: the fold moved 9 rule hashes when it came in (rule zones
+  `Permafrost` and `Dalnir`, the mob catalog's spellings); `prepare` re-compares those with no model.
+  `compare` keys factions spacing-insensitively, so a reading's `TempleofSolusekRo` meets the pack's
+  `Temple of Solusek Ro`.
+- What is left: `npx tsx scripts/quest-unresolved.mts` (wiki gap / generic / ambiguous / spell / not an
+  NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list.
+
 ## When `rulesHash`'s definition changes
 
 `rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, step `id` or
@@ -137,6 +165,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `owner`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
+- `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; `scripts/quest-unresolved.mts`: what is left.
 - `scripts/sources/quest-review/<pageid>.json`: the store (committed). `READER.md`, `JUDGE.md`: the briefs.
 - `scripts/sources/cache/quest-review/{todo,out,judge,final,witness}/`, `run.json`: scratch (gitignored;
   `collect` empties all but `witness/`).

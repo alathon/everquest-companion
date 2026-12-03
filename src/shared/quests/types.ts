@@ -199,7 +199,8 @@ export interface QuestItemInfo {
   /** NO DROP / LORE and the like, as the item page states them */
   flags?: string[]
   /** the item's wiki page when the name as the quest writes it is no page title: a link with a
-   *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`). Link to this. */
+   *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`), or a
+   *  looser spelling (`bandage` is `Bandages`: scripts/sources/questResolve.ts). Link to this. */
   page?: string
 }
 
@@ -217,6 +218,9 @@ export interface QuestNpcInfo {
   factions?: string[]
   /** the name has no mob page in our data */
   noPage?: true
+  /** the mob page the name stands for when the quest spells it otherwise (`barkeep`, `gnolls`: a
+   *  leading article or a plural, scripts/sources/questResolve.ts). Link to this. */
+  page?: string
 }
 
 /** questNpcs.json: keyed by the NPC name as quest pages write it. */

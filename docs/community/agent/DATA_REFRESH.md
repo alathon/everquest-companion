@@ -248,6 +248,9 @@ and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-
   parser change or `eoz-import.mts` run by hand: run it by hand.
 - `tests/questPackData.test.mts` fails while the committed files are not what the committed inputs
   build to; `validate-data.mts` checks keys, step ids, kinds and source order on the hydrated form.
+- `npx tsx scripts/quest-unresolved.mts`: the item, NPC, zone and faction names the pack does not
+  resolve, split (wiki gap, generic, ambiguous, spell, not an NPC, place); a Wiki Gaps list after a
+  refresh. Offline, no model.
 - Three forms (plan D19: readable in the repo, packed in the build), all in
   `src/shared/quests/questPackCodec.ts`:
   - **Committed**: the three files, name-based, one record a line, SLIM. A step has no `order` and

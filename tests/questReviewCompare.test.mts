@@ -173,6 +173,14 @@ test('factions: a change or an amount the rules lack is additive; another direct
   assert.deepEqual(d.map((x) => x.additive).sort(), [false, true], 'adds Bloodsabers, drops Priests of Life')
 })
 
+test("factions: a run-together spelling (the reader's) and the pack's spelling with spaces are one faction", () => {
+  const run = facReading()
+  run.steps![0].factions = [{ faction: 'PriestsofLife', up: true }]
+  run.factionGates = [{ faction: 'KnightsofTruth', standing: 'Warmly', text: 'warmly' }]
+  const rules: QuestDetail = { ...FAC_RULES, factionGates: [{ faction: 'Knights of Truth', standing: 'Warmly', text: 'warmly with Knights of Truth' }] }
+  assert.deepEqual(compareReading(run, rules).differences, [])
+})
+
 test('warn: one the rules lack is additive; other words for a warn the rules have are text, no difference', () => {
   const w = facReading()
   w.steps![1].warn = 'The gnoll will attack you'

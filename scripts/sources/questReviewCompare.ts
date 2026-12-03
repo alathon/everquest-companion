@@ -35,6 +35,9 @@ interface Where {
 }
 
 const k = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
+/** A faction's key: spaces and punctuation ignored, so the pack's spelling (`Temple of Solusek Ro`,
+ *  questResolve.ts) meets a reading's run-together one (`TempleofSolusekRo`). */
+const fk = (s: string | undefined): string => k(s).replace(/[^a-z0-9]/g, '')
 const add = (out: Out, d: Difference): void => {
   out.push(d)
 }
@@ -80,10 +83,12 @@ function compareNames(at: Where, read: readonly string[], rules: readonly string
 }
 
 const gateText = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${g.faction}` : ''}`
+/** A gate as compareValue sees it: the faction by its key, so a spelling alone is no difference. */
+const gateKey = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${fk(g.faction)}` : ''}`
 
 function compareGates(read: readonly QuestFactionGate[], rules: readonly QuestFactionGate[], out: Out): void {
-  const a = new Map(read.map((g) => [k(g.faction), g]))
-  const b = new Map(rules.map((g) => [k(g.faction), g]))
+  const a = new Map(read.map((g) => [fk(g.faction), g]))
+  const b = new Map(rules.map((g) => [fk(g.faction), g]))
   for (const [key, g] of a) {
     const r = b.get(key)
     if (!r) add(out, { field: 'factionGates', change: 'extra', additive: true, what: `gate ${gateText(g)} the rules lack` })
@@ -128,14 +133,14 @@ const hitText = (f: StepFaction): string => `${f.faction} ${f.up ? 'up' : 'down'
 function compareFactions(label: string, s: Step, r: Step, out: Out): void {
   const read = pageFactions(s)
   if (read.length === 0) return
-  const rules = new Map(pageFactions(r).map((f) => [k(f.faction), f]))
+  const rules = new Map(pageFactions(r).map((f) => [fk(f.faction), f]))
   for (const f of read) {
-    const g = rules.get(k(f.faction))
+    const g = rules.get(fk(f.faction))
     if (!g) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}faction ${hitText(f)} the rules lack` })
     else if (f.up !== g.up || (f.amount !== undefined && g.amount !== undefined && f.amount !== g.amount)) add(out, { field: 'steps', change: 'different', additive: false, what: `${label}faction ${hitText(f)} against the rules' ${hitText(g)}` })
     else if (f.amount !== undefined && g.amount === undefined) add(out, { field: 'steps', change: 'different', additive: true, what: `${label}faction ${hitText(f)}: an amount the rules lack` })
   }
-  const stated = new Set(read.map((f) => k(f.faction)))
+  const stated = new Set(read.map((f) => fk(f.faction)))
   for (const [key, g] of rules) if (!stated.has(key)) add(out, { field: 'steps', change: 'missing', additive: false, what: `${label}drops faction ${hitText(g)}` })
 }
 
@@ -206,7 +211,9 @@ function comparePair(s: Step, r: Step, out: Out): void {
   const label = `step "${r.text.slice(0, 50)}": `
   if (s.kind !== r.kind) add(out, { field: 'steps', change: 'different', additive: LOOSE_KINDS.has(r.kind), what: `${label}kind ${s.kind} against the rules' ${r.kind}` })
   compareValue(`${label}npc `, s.npc, r.npc, out)
-  compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+  if ((s.gate ? gateKey(s.gate) : undefined)?.toLowerCase() !== (r.gate ? gateKey(r.gate) : undefined)?.toLowerCase()) {
+    compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+  }
   compareValue(`${label}say `, s.say, r.say, out)
   compareValue(`${label}coin `, s.coin, r.coin, out)
   compareStepItems(label, s, r, out)
