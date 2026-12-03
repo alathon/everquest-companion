@@ -25,7 +25,7 @@ import { PET_LAYOUTS, type PetLayout } from '../combat/combatPrefs'
 import { useModule } from '../../lib/useModule'
 import { petsLabel } from '@shared/combatPetPacks'
 import type { CharacterSnap } from '@shared/types'
-import { useSelfMeterNameToggle } from '../combat/useSelfMeterName'
+import { useSelfMeterNameToggle, useShowSelfName } from '../combat/useSelfMeterName'
 import { PetLayoutPreview } from './PetLayoutPreview'
 import { MeterScopeSetting } from './MeterScopeSetting'
 import { ResistEvidenceSetting } from './ResistEvidenceSetting'
@@ -102,6 +102,7 @@ function PetLayoutSetting(): JSX.Element {
   const [layout, setLayout] = usePetLayout()
   const selfName = useModule<CharacterSnap>('character')?.character?.name ?? null
   const pack = usePetPack(selfName)
+  const showName = useShowSelfName()
   return (
     <Stack spacing={1}>
       <ToggleButtonGroup
@@ -125,7 +126,7 @@ function PetLayoutSetting(): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {LAYOUT_HINT[layout]}
       </Typography>
-      <PetsTogetherSetting layout={layout} label={petsLabel(selfName)} />
+      <PetsTogetherSetting layout={layout} label={petsLabel(showName ? selfName : null)} />
       <PetLayoutPreview layout={layout} pack={pack} />
     </Stack>
   )
