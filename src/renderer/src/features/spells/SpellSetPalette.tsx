@@ -14,10 +14,10 @@ import type { ClassAbbr } from '@shared/classCombo'
 import type { SpellIdRow } from '@shared/macros/spellIds'
 import { spellCanonKey } from '@shared/spellKey'
 import { spellLineReference } from '@shared/spellLineRef'
-import { hasPetBuffs } from '@shared/spellSetBuffSide'
+import { hasPermanentBuffs, hasPetBuffs } from '@shared/spellSetBuffSide'
 import { addSet, fillSet, suggestedIds, suggestedSetName, type SpellSetDraft } from '@shared/spellSetsEdit'
 import { paletteFromReference, paletteWithMore, type PaletteSpell } from '@shared/spellSetStage'
-import { suggestPaneKinds, suggestSpellSet, type SuggestPaneKind } from '@shared/spellSetSuggest'
+import { isBuffKind, suggestPaneKinds, suggestSpellSet, type SuggestPaneKind } from '@shared/spellSetSuggest'
 import { SearchField } from '../../lib/SearchField'
 import SpellIcon from './SpellIcon'
 import { DRAG_TYPE } from './SpellSetSlots'
@@ -111,9 +111,10 @@ function PaletteChip({ p, id, has, onPick }: { p: PaletteSpell; id: number | nul
 /** The suggested set of one kind, or every spell of the classes, as palette spells. */
 function usePaletteSpells(source: PaletteSource, classes: readonly ClassAbbr[], search: string, iconOf: (name: string) => number | undefined) {
   const kind: SuggestPaneKind | null = source === 'all' ? null : source
-  const { data, level, cap, query } = useSpellSetSuggestInputs(classes, kind === 'buff' || kind === 'pet')
+  const { data, level, cap, query } = useSpellSetSuggestInputs(classes, isBuffKind(kind))
   const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
-  const usable = kind === 'pet' && !hasPet ? 'buff' : kind
+  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level), [data.spells, classes, level])
+  const usable = (kind === 'pet' && !hasPet) || (kind === 'permanent' && !hasPermanent) ? 'buff' : kind
   const suggested = useMemo(
     () => (usable === null || classes.length === 0 ? null : suggestSpellSet(data, classes, level, { ...query, kind: usable })),
     [data, classes, level, query, usable]
@@ -127,7 +128,7 @@ function usePaletteSpells(source: PaletteSource, classes: readonly ClassAbbr[], 
     if (suggested !== null) return suggested.gems.map((g) => ({ name: g.name, iconId: g.iconId }))
     return ref === null ? [] : paletteWithMore(paletteFromReference(ref, search), more)
   }, [suggested, ref, search, more])
-  return { kind: usable, hasPet, level, spells }
+  return { kind: usable, hasPet, hasPermanent, level, spells }
 }
 
 /** "New set from it" and "Fill <set> with it", for a suggested kind. */
@@ -190,11 +191,11 @@ function SuggestedActions(p: PaletteProps & { kind: SuggestPaneKind; names: read
 export default function SpellSetPalette(p: PaletteProps): JSX.Element {
   const source = useSpellSetsView().palette
   const [search, setSearch] = useState('')
-  const { kind, hasPet, level, spells } = usePaletteSpells(source, p.classes, search, p.iconOf)
+  const { kind, hasPet, hasPermanent, level, spells } = usePaletteSpells(source, p.classes, search, p.iconOf)
   const names = useMemo(() => spells.map((s) => s.name), [spells])
   const idOf = useSpellIdsFor(names, p.classes)
   const inSet = new Set((p.set?.gems ?? []).map((g) => (g === null ? '' : spellCanonKey(p.editor.nameOf(g)))))
-  const chips = [...suggestPaneKinds(hasPet).map((k) => ({ id: k.kind, label: `Suggested ${k.label}` })), { id: 'all' as PaletteSource, label: 'All spells' }]
+  const chips = [...suggestPaneKinds(hasPet, hasPermanent).map((k) => ({ id: k.kind, label: `Suggested ${k.label}` })), { id: 'all' as PaletteSource, label: 'All spells' }]
   const shown = kind ?? 'all'
   return (
     <Box data-testid="spell-sets-palette" sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1, minWidth: 0 }}>

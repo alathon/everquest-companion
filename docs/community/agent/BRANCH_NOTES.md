@@ -560,6 +560,13 @@ where one exists.
   solvers it calls. Simulate upgrade (`SuggestQuery.simulate`) moves figures and totals only, never
   the picks, so Copy as text / Fill / the overlay never claim a simulated rank. A stored
   `spellLoadout` view or Spells tab opens `spellLines` (`RETIRED_VIEWS`, appViews.ts).
+- Permanent set (fork #15, 2026-12-02): `SuggestPaneKind` `permanent`, chip after Buffs when
+  `hasPermanentBuffs`. Permanent = `isPermanentBuff` (`spellSetBuffSide.ts`): the client formula
+  (50/51) where a spell file answered, a finite one overrules the page; else `UnlockSpell.permanent`
+  (main `levelUnlocks.ts`, the page's `durationText`). LAW: Buffs and Permanent are ONE
+  `buildLoadout` solve over the same pool (party included), split after; never solve Permanent
+  apart, or a timed gem may be one a kept permanent blocks. Each side's left-out list and totals are
+  its own; the group sits with Buffs. Not on the overlay (`SuggestKind` stays three).
 - Buff set grants (`grantsOf`): stat lines re-read at the character's level (the catalog's
   `grants` are a reading at the gain level), per-tick regens, and one `MELEE_PROC` grant for
   `UnlockSpell.proc`. `MELEE_PROC` is never parsed by `parseStatLine` and never totalled.
@@ -2217,6 +2224,17 @@ Traps
   never fills it. Each taken fire logs one `data-server fire ... taken by the app` line, so a
   `/who all` in a city writes hundreds of dev.log lines. Last listing and the list live in
   `eq.who.last` / `eq.friends` (main window localStorage).
+
+## Session start: login or New session press (fork #16, 2026-12-02; requirements/xp-overlay.md)
+
+- `sessionStartOf(snap, mark)` = the later of the last login and the newest app-wide session mark
+  (`newestSessionMark`). Every `resolveSlice` / `availableSlices` / `resolveSliceId` call that can
+  land on `session` or `zoneSession` must pass the mark (`sessionMark`), or that surface disagrees
+  with the others: today `useTimesliceOn`, `XpOverlay`, `useStatLineValues`, `useOverviewSession`.
+- A press stamped past the newest log line still offers `Session` (empty range until the log
+  moves), so a window on `Zone + Session` does not drop to `All` on the press.
+- The XP overlay's title-bar New session is the same press as the Loot bar's and the zone meter's.
+  Marks are app-wide (not per character) and not stored: a relaunch goes back to the login.
 
 ## Stat line overlay (owner, 2026-11-27; plans/2026-11-27-overview-widgets.md)
 

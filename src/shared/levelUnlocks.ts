@@ -109,6 +109,13 @@ export interface UnlockSpell {
   /** the DB's illusion flag, so `type:illusion` can be answered here too */
   illusion?: boolean
   /**
+   * The page's duration reads `Permanent` (62 rows, all Self: Yaulp, Rage, Divine Might, the Shielding
+   * ladder, the druid coats). Such a buff stays until death or a zone (buffTypes.ts `permanent`), so
+   * the Spell sets tab's Permanent set holds it (fork #15). The client's own duration formula wins
+   * where a spell file answered (`spellSetBuffSide.ts isPermanentBuff`). `true` or absent.
+   */
+  permanent?: true
+  /**
    * WHAT THE SPELL IS WORTH (JOS-391), read off the effect lines MAIN-SIDE at the LOWEST level
    * any class gains it (`shared/spellMetrics.ts`).
    *

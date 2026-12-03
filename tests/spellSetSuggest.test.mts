@@ -323,8 +323,9 @@ test('ranks: the compare names an upgraded older rung as older, with the upgrade
 })
 
 test('ranks: a buff names its rank only where the rank moved its value (a percent stat has no rate)', () => {
+  // Greater Shielding lasts until death: the Permanent set's (fork #15).
   const stat = suggestSpellSet({ spells: [real('Greater Shielding')], skills: {} }, ['WIZ'] as never, 50, {
-    kind: 'buff',
+    kind: 'permanent',
     ranks: seen({ 'Greater Shielding': 4 })
   })
   assert.match(stat.gems[0].why, /, rank IV seen$/)

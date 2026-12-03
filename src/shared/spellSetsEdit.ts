@@ -70,8 +70,9 @@ export function freeSetName(sets: readonly SpellSetDraft[], wanted: string, plai
 /** The word a suggested set's kind gives its default name. */
 // The Combat set (the `damage` kind) was `DPS` until the set became Combat (owner, 2026-11-30:
 // "Damage is really combat mode"). `SH/EN/WZ:Combat` is 15, SPELL_SET_NAME_MAX. Pet: the Spell sets
-// tab's own kind, saved from the Suggested pane or the workbench palette since 2026-12-01.
-const KIND_WORDS: Readonly<Record<SuggestPaneKind, string>> = { buff: 'Buff', heal: 'Heal', damage: 'Combat', pet: 'Pet' }
+// tab's own kind, saved from the Suggested pane or the workbench palette since 2026-12-01. Permanent
+// (fork #15) is `Perm`: `SH/EN/WZ:Perm` is 13.
+const KIND_WORDS: Readonly<Record<SuggestPaneKind, string>> = { buff: 'Buff', permanent: 'Perm', heal: 'Heal', damage: 'Combat', pet: 'Pet' }
 
 /**
  * The default name of a set filled from the Suggested set: the classes' two-letter codes, a colon,

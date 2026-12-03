@@ -212,7 +212,7 @@ test('the XP overlay reads and writes the app-wide selection, not a config key o
   assert.doesNotMatch(overlay, /xpZoneScope|xpBasis/, 'the overlay grew its persisted copy back')
   // And applied through `resolveSlice`, so the caption, the rates and the mote rows cannot end up
   // on different memberships.
-  assert.match(overlay, /resolveSlice\(\{ snap: prog, bounds, id, zoneScope \}\)/)
+  assert.match(overlay, /resolveSlice\(\{ snap: prog, bounds, id, zoneScope(, sessionMark)? \}\)/)
   // Drawn only while the slice names a zone — the same rule as the in-app control.
   assert.match(overlay, /slice\.zoneName !== null && \(\s*<TierToggle/)
   // The SLICE is still this window's own persisted business, and that is deliberate, not an

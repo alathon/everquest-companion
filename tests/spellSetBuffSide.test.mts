@@ -13,11 +13,19 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
-import { BUFF_KEEP_MINUTES, ILLUSION_MIN_WORTH, buffKeepFloorMs, hasPetBuffs } from '../src/shared/spellSetBuffSide'
+import {
+  BUFF_KEEP_MINUTES,
+  ILLUSION_MIN_WORTH,
+  buffKeepFloorMs,
+  hasPermanentBuffs,
+  hasPetBuffs,
+  isPermanentBuff
+} from '../src/shared/spellSetBuffSide'
 import { durationMsAt } from '../src/shared/spellMetrics'
 import { DEFAULT_STAT_WEIGHTS, loadoutCandidates } from '../src/shared/spellLoadout'
 import { isUtilityBuff } from '../src/shared/spellLineRef'
 import { spellSetOverlayPayload } from '../src/shared/spellSetOverlay'
+import { suggestedSetName } from '../src/shared/spellSetsEdit'
 import {
   SUGGEST_PANE_KINDS,
   gemFiguresText,
@@ -33,9 +41,11 @@ const SHAMAN_TRIO = ['SHM', 'WAR', 'MNK'] as never
 const GROUP: PartyMember[] = [{ name: 'Bob', classes: ['SHM'] }]
 const petNames = new Set(REAL.spells.filter((s) => /^(summoned )?pet$/i.test(s.targetType?.trim() ?? '')).map((s) => s.name))
 
-test('the chips: Buffs, Heals, Combat, then Pet only when the classes have a pet buff', () => {
-  assert.deepEqual(SUGGEST_PANE_KINDS.map((k) => k.label), ['Buffs', 'Heals', 'Combat', 'Pet'])
+test('the chips: Buffs, Permanent when the classes have one, Heals, Combat, then Pet only when the classes have a pet buff', () => {
+  assert.deepEqual(SUGGEST_PANE_KINDS.map((k) => k.label), ['Buffs', 'Permanent', 'Heals', 'Combat', 'Pet'])
   assert.deepEqual(suggestPaneKinds(false).map((k) => k.kind), ['buff', 'heal', 'damage'])
+  assert.deepEqual(suggestPaneKinds(true, true).map((k) => k.kind), ['buff', 'permanent', 'heal', 'damage', 'pet'])
+  assert.deepEqual(suggestPaneKinds(false, true).map((k) => k.kind), ['buff', 'permanent', 'heal', 'damage'])
   assert.equal(hasPetBuffs(REAL.spells, NEC_TRIO, 22), true)
   assert.equal(hasPetBuffs(REAL.spells, ['CLR'] as never, 50), false)
   assert.equal(hasPetBuffs(REAL.spells, [], 50), false)
@@ -192,9 +202,12 @@ test('WAR/MNK/SHM at 50: haste and regen leave Buffs as short, with the minutes,
     const ms = REAL.spells.find((x) => x.name === g)?.durationMs
     assert.ok(ms === undefined || ms >= 20 * MIN, `${g} lasts 20 minutes or more`)
   }
-  for (const kept of ['Talisman of Altuna', 'Rage', 'Strength', 'Guardian', 'Spirit of Bih`Li', 'Resist Magic']) {
-    assert.ok(names.includes(kept), `${kept} is a buff you keep up (Rage: permanent)`)
+  for (const kept of ['Talisman of Altuna', 'Strength', 'Guardian', 'Spirit of Bih`Li', 'Resist Magic']) {
+    assert.ok(names.includes(kept), `${kept} is a buff you keep up`)
   }
+  // Rage lasts until death (fork #15): the Permanent set's, beside the same stacking solve.
+  assert.ok(!names.includes('Rage'))
+  assert.ok(suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'permanent' }).gems.some((g) => g.name === 'Rage'))
   const left = new Map(s.buffs?.left.map((r) => [r.name, r] as const))
   assert.equal(left.get('Alacrity')?.reason, 'short: 11 min')
   assert.equal(left.get('Chloroplast')?.reason, 'short: 16 min')
@@ -229,10 +242,10 @@ test('Form of the Bear: an illusion whose stats are a rider (WIS +5, 1 HP a tick
   assert.deepEqual(bear.grants.map((g) => [g.key, g.amount]), [['WIS', 5], ['HP_REGEN', 1]])
 })
 
-test('an illusion worth a buff stays: Lich for a necromancer, a wolf form for a druid', () => {
-  const nec = suggestSpellSet(REAL, ['NEC'] as never, 50, { kind: 'buff' })
+test('an illusion worth a buff stays: Lich for a necromancer, a wolf form for a druid (both permanent: the Permanent set)', () => {
+  const nec = suggestSpellSet(REAL, ['NEC'] as never, 50, { kind: 'permanent' })
   assert.ok(nec.gems.some((g) => g.name === 'Lich'), 'Lich: 20 mana a tick')
-  const dru = suggestSpellSet(REAL, ['DRU'] as never, 50, { kind: 'buff', gems: 99 })
+  const dru = suggestSpellSet(REAL, ['DRU'] as never, 50, { kind: 'permanent', gems: 99 })
   assert.ok(dru.gems.some((g) => /Wolf/.test(g.name)), 'a wolf form: run speed and attack')
 })
 
@@ -240,4 +253,74 @@ test("the rule is the Buff set's: the Pet set keeps a short pet buff", () => {
   const pet = suggestSpellSet(REAL, ['MAG'] as never, 30, { kind: 'pet', gems: 99 })
   assert.ok(pet.gems.some((g) => g.name === 'Expedience'), 'Expedience (12 minutes) on the pet')
   assert.ok(!pet.buffs?.left.some((r) => r.reason !== undefined))
+})
+
+// THE PERMANENT SET (fork #15, TrukkD 2026-12-02): "a new Suggested Set called "Permanent Buffs" ...
+// all the permanent buffs that are usually cast only after a death"; "they are recommended over other
+// non permanent buffs that should be applied in a 14 spell slot quick buff blast". One solve, split:
+// a permanent buff is a Permanent gem and never a Buffs gem.
+
+const permNames = new Set(REAL.spells.filter((s) => s.permanent === true).map((s) => s.name))
+
+test('the catalog marks the self buffs the page calls Permanent (62 rows less the NPC-only Fire Elemental Aura), and nothing timed', () => {
+  assert.equal(permNames.size, 61)
+  for (const n of ['Yaulp', 'Rage', 'Divine Might', 'Valor of Marr', 'Instrument of Nife', 'Thistlecoat', 'Arch Shielding']) {
+    assert.ok(permNames.has(n), `${n} is permanent`)
+  }
+  for (const n of ['Shield of Thistles', 'Spirit of Wolf', 'Inner Fire', 'Strength']) assert.ok(!permNames.has(n), `${n} is timed`)
+})
+
+test('permanent: the client formula wins where a spell file answered, else the page', () => {
+  const rage = REAL.spells.find((s) => s.name === 'Rage')
+  const cand = loadoutCandidates(REAL.spells, ['SHM'] as never, DEFAULT_STAT_WEIGHTS, { level: 50 }).find((c) => c.name === 'Rage')
+  assert.ok(cand !== undefined && rage !== undefined)
+  assert.equal(isPermanentBuff(cand, rage, 50), true, 'the page says Permanent')
+  const view = (formula: number, value: number) => ({ ...cand, view: { buffDurationFormula: formula, buffDuration: value, effects: [] } }) as never
+  assert.equal(isPermanentBuff(view(50, 0), rage, 50), true, 'formula 50 is permanent')
+  assert.equal(isPermanentBuff(view(3, 270), rage, 50), false, 'a finite client formula overrules the page')
+})
+
+test('the Permanent chip shows for a class with a permanent buff of its own, not for a warrior', () => {
+  assert.equal(hasPermanentBuffs(REAL.spells, SHAMAN_TRIO, 50), true)
+  assert.equal(hasPermanentBuffs(REAL.spells, ['PAL', 'CLR', 'DRU'] as never, 45), true)
+  assert.equal(hasPermanentBuffs(REAL.spells, ['WAR'] as never, 50), false)
+  assert.equal(hasPermanentBuffs(REAL.spells, [], 50), false)
+})
+
+for (const [classes, level] of [[SHAMAN_TRIO, 50], [['PAL', 'CLR', 'DRU'] as never, 45], [['ENC', 'WIZ', 'MAG'] as never, 40]] as const) {
+  test(`${(classes as string[]).join('/')} at ${String(level)}: Buffs holds no permanent buff; Permanent holds only them`, () => {
+    const buffs = suggestSpellSet(REAL, classes, level, { kind: 'buff' })
+    const perm = suggestSpellSet(REAL, classes, level, { kind: 'permanent' })
+    assert.equal(perm.label, 'Permanent')
+    assert.ok(perm.gems.length > 0, 'a permanent buff to suggest')
+    for (const g of buffs.gems) assert.ok(!permNames.has(g.name), `${g.name} is not a Buffs gem`)
+    for (const g of perm.gems) assert.ok(permNames.has(g.name), `${g.name} is permanent`)
+    for (const r of buffs.buffs?.left ?? []) assert.ok(!permNames.has(r.name), `${r.name} is not on Buffs' left-out list`)
+    for (const r of perm.buffs?.left ?? []) assert.ok(permNames.has(r.name), `${r.name} is on Permanent's left-out list`)
+    assert.ok(perm.buffs !== undefined && perm.buffs.group.length === 0)
+  })
+}
+
+test('one solve: the two sets together are what the stacking solver keeps, with nothing in both', () => {
+  const buffs = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'buff', gems: 60 })
+  const perm = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'permanent', gems: 60 })
+  const b = new Set(buffs.gems.map((g) => g.name))
+  for (const g of perm.gems) assert.ok(!b.has(g.name))
+  assert.ok(perm.gems.some((g) => g.name === 'Rage'), 'Rage, the reporter\'s example, is a Permanent gem')
+  // A buff Rage beats in the stacking contest is left out of Buffs, named with what beat it.
+  const left = buffs.buffs?.left.find((r) => r.beatenBy === 'Rage')
+  assert.ok(left === undefined || !b.has(left.name))
+})
+
+test('the group: what a group-mate keeps up on you sits with Buffs, never with Permanent', () => {
+  const perm = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'permanent', party: GROUP })
+  assert.equal(perm.buffs?.group.length, 0)
+})
+
+test('the overlay never receives the Permanent set; a saved Permanent set is named Perm', () => {
+  const perm = suggestSpellSet(REAL, SHAMAN_TRIO, 50, { kind: 'permanent' })
+  const payload = spellSetOverlayPayload(SHAMAN_TRIO, 50, [perm])
+  assert.deepEqual(Object.keys(payload.sets).sort(), ['buff', 'damage', 'heal'])
+  for (const k of ['buff', 'damage', 'heal'] as const) assert.equal(payload.sets[k].gems.length, 0)
+  assert.equal(suggestedSetName([], ['SHM', 'WAR', 'MNK'] as never, 'permanent'), 'SH/WR/MK:Perm')
 })

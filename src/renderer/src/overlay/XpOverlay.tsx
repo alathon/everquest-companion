@@ -68,6 +68,7 @@ import type {
 } from '@shared/types'
 import {
   availableSlices,
+  newestSessionMark,
   resolveSlice,
   resolveSliceId,
   sliceLabel,
@@ -84,10 +85,13 @@ import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
 // this window's own bridge. MUI-free by that file's own law, which is what lets this bundle import
 // a module that lives under `features/`.
 import { useScopeSelection } from '../features/timeslice/useScopeSelection'
+// THE APP-WIDE SESSION MARKS (JOS-322) — the Loot bar's and the zone meter's New session, the same
+// main-held list; MUI-free like the hook above.
+import { useSessionMarks } from '../features/timeslice/useSessionMarks'
 import { dataBounds } from '../features/leveling/zoneBands'
 // The two definitions of the two hours, imported and never re-worded (JOS-249 / JOS-261).
 import { BASIS_TITLE } from '../features/leveling/rangeStatsRows'
-import { OverlayHeader } from './OverlayHeader'
+import { OverlayHeader, type OverlayHeaderAction } from './OverlayHeader'
 import type { OverlaySelectRow } from './OverlaySelect'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { TextScaleStepper } from './TextScaleStepper'
@@ -429,15 +433,16 @@ function sliceRows(
   snap: ProgressionSnap,
   ids: SliceId[],
   bounds: ReturnType<typeof dataBounds>,
-  zoneScope: ZoneScope
+  scope: { zoneScope: ZoneScope; sessionMark: number | null }
 ): OverlaySelectRow[] {
+  const { zoneScope, sessionMark } = scope
   return ids.map((id) => ({
     value: id,
     label: sliceLabel(id),
     rate: '',
     // The disambiguation line the popup already draws: the slice's own sentence-form wording, so
     // 'Zone' says which zone and 'Session' says what a session is measured from.
-    timing: resolveSlice({ snap, bounds, id, zoneScope }).caption,
+    timing: resolveSlice({ snap, bounds, id, zoneScope, sessionMark }).caption,
     live: false
   }))
 }
@@ -454,18 +459,42 @@ function useXpSlice(
   prog: ProgressionSnap,
   bounds: ReturnType<typeof dataBounds>,
   config: OverlayConfig | null,
-  zoneScope: ZoneScope
+  scope: { zoneScope: ZoneScope; sessionMark: number | null }
 ): { id: SliceId; slice: Timeslice } {
+  const { zoneScope, sessionMark } = scope
   // ABSENT means `zoneSession` — and `resolveSliceId` then degrades it to `All` on a record that
   // cannot define one, which is the same fallback the tab's control performs. The SLICE is still
   // this window's own persisted knob (shared/types.ts states why); the MEMBERSHIP is not, since
   // JOS-332 — it arrives as an argument, out of the one selection main holds for every window.
-  const id = resolveSliceId(config?.xpSlice ?? 'zoneSession', prog, bounds)
+  const id = resolveSliceId(config?.xpSlice ?? 'zoneSession', prog, bounds, sessionMark)
   const slice = useMemo(
-    () => resolveSlice({ snap: prog, bounds, id, zoneScope }),
-    [prog, bounds, id, zoneScope]
+    () => resolveSlice({ snap: prog, bounds, id, zoneScope, sessionMark }),
+    [prog, bounds, id, zoneScope, sessionMark]
   )
   return { id, slice }
+}
+
+/**
+ * THE TITLE-BAR "NEW SESSION" (fork #16, a Reddit comment the owner filed 2026-12-02: "I would enjoy
+ * being able to have a button that says start new session or log. Fresh so I can start tracking my
+ * motes/xp from that point. With out having to start a fresh log then relog").
+ *
+ * The SAME app-wide mark the Loot bar's and the zone meter's button press (src/main/sessionMarks.ts):
+ * one click, one instant, and the loot ledger, the meter and this window's `Session` all start
+ * there (`sessionStartOf` takes the later of the press and the login). A window on a slice that is
+ * not a session one moves to `Session`, so the press shows. Unlocked only, like the meter's.
+ */
+function useXpNewSession(id: SliceId, patch: (p: Partial<OverlayConfig>) => void): OverlayHeaderAction {
+  const { press } = useSessionMarks(window.eqOverlay)
+  return {
+    label: 'New session',
+    glyph: '⚑',
+    onClick: () => {
+      void press().then(() => {
+        if (id !== 'session' && id !== 'zoneSession') patch({ xpSlice: 'session' })
+      }, () => undefined)
+    }
+  }
 }
 
 export default function XpOverlay(): JSX.Element {
@@ -492,10 +521,14 @@ export default function XpOverlay(): JSX.Element {
   // window: its bounds, its lock, its alpha, its text size, its row checklist and its slice.
   const { zoneScope, basis, setZoneScope, setBasis } = useScopeSelection(window.eqOverlay)
   const bounds = useMemo(() => dataBounds(prog, NO_EXTRA), [prog])
-  const available = useMemo(() => availableSlices(prog, bounds), [prog, bounds])
+  // The newest New session press starts `Session` too (fork #16), read before the slice is.
+  const { marks } = useSessionMarks(window.eqOverlay)
+  const sessionMark = newestSessionMark(marks)
+  const available = useMemo(() => availableSlices(prog, bounds, sessionMark), [prog, bounds, sessionMark])
   // The scope both knobs describe, resolved together (see `useXpSlice`) — so the caption and every
   // number below travel with the same slice AND the same membership by construction.
-  const { id, slice } = useXpSlice(prog, bounds, config, zoneScope)
+  const { id, slice } = useXpSlice(prog, bounds, config, { zoneScope, sessionMark })
+  const newSession = useXpNewSession(id, patch)
   // Merchant sales credited to where their items dropped (shared/coinAttribution.ts). The move
   // touches the coin columns only, and only the coin row reads them, so with that row off the
   // snapshot goes through as it is (quick review 2026-11-12) and a slice or basis flip never re-runs it.
@@ -536,7 +569,8 @@ export default function XpOverlay(): JSX.Element {
         tail={view.level === null ? undefined : `lvl ${view.level}${view.levelCue ? ` ${view.levelCue}` : ''}`}
         tailTitle={view.levelTitle}
         iconAccentBg={ACCENT_BG}
-        select={{ rows: sliceRows(prog, available, bounds, zoneScope), value: id, onChange: (v) => patch({ xpSlice: v as SliceId }), accent: ACCENT }}
+        select={{ rows: sliceRows(prog, available, bounds, { zoneScope, sessionMark }), value: id, onChange: (v) => patch({ xpSlice: v as SliceId }), accent: ACCENT }}
+        action={newSession}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
 

@@ -96,6 +96,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | whats-new.md | What's new page | `whatsnew` |
 | wiki-scraper-fixes.md | Wiki scraper corrections | - (scripts) |
 | wiki-traffic.md | The app never reads the wiki on its own | - (main) |
+| xp-overlay.md | XP overlay (and the New session press it shares) | `overlays`, `timeslice` |
 | zone-history.md | Maps: your best zones | `maps` |
 | zone-loot-overlay.md | Zone and loot overlay | `overlays`, `loot` |
 

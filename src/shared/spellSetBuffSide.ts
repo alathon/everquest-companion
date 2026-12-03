@@ -41,6 +41,17 @@
 //     (the wolf forms, Lich, Call of Bones). No value floor for every buff could do it: Agility (22)
 //     and the resist buffs (20) score below Form of the Bear and the owner keeps them.
 //
+// THE PERMANENT SET (fork #15, TrukkD 2026-12-02: "a new Suggested Set called "Permanent Buffs" ...
+// all the permanent buffs that are usually cast only after a death. Spells like the Damage Shields,
+// Attribute buffs (Yaulp, Rage, etc.) Procs (Instrument of Nife, divine might, etc.) Haste (Valor of
+// Marr)"; "they are recommended over other non permanent buffs that should be applied in a 14 spell
+// slot quick buff blast"). In EQ Legends 62 self buffs last until death or a zone (the page reads
+// `Permanent`; the client's formula 50 or 51). The Buffs and Permanent sets are ONE solve: the kept
+// set is what stands on you, so a timed buff never takes a gem a permanent one blocks, nor the other
+// way round. The kept set is then split: a permanent buff is a Permanent gem, never a Buffs gem, so
+// Buffs spends its 14 gems on the timed buffs. Each set's left-out list is its own buffs; each set's
+// totals are its own gems (the group's share sits with Buffs).
+//
 // Pure: no React, no Electron. Tests: tests/spellSetBuffSide.test.mts.
 
 import type { ClassAbbr } from './classCombo'
@@ -95,9 +106,10 @@ export interface SuggestedBuffSide {
 }
 
 export interface BuffSideQuery extends PickContext {
-  side: 'self' | 'pet'
+  /** `self` is the Buffs set (timed buffs), `permanent` the Permanent set: one solve, split (see the header). */
+  side: 'self' | 'pet' | 'permanent'
   views?: ReadonlyMap<string, StackSpellView>
-  /** The group-mates (`readParty`); absent or empty for a solo player. Only the self side reads it. */
+  /** The group-mates (`readParty`); absent or empty for a solo player. The Pet side does not read it. */
   party?: readonly PartyMember[]
   /** Simulate upgrade: the totals read every buff at least at this rank. The picks do not move. */
   simulate?: number
@@ -134,6 +146,18 @@ function isIllusion(c: LoadoutCandidate, s: UnlockSpell | undefined): boolean {
 /** "11", "16", "2.5": minutes to one decimal, a trailing .0 dropped. */
 function minutesText(ms: number): string {
   return String(Math.round(ms / 6000) / 10)
+}
+
+/**
+ * Whether a buff lasts until death or a zone when cast at `level`: the client's duration formula
+ * where a spell file answered (50 and 51 are permanent; a finite formula is not), else the page's
+ * `Permanent`.
+ */
+export function isPermanentBuff(c: LoadoutCandidate, s: UnlockSpell | undefined, level: number): boolean {
+  const client = c.view === undefined ? undefined : { formula: c.view.buffDurationFormula, value: c.view.buffDuration }
+  const ms = durationMsAt(client, s?.durationMs, level)
+  if (ms !== undefined) return ms === Number.POSITIVE_INFINITY
+  return s?.permanent === true
 }
 
 /** Why a buff may not be a Buff gem though nothing beats it, or undefined when it may (see the header). */
@@ -174,7 +198,7 @@ function pool(
   tierOf?: (name: string) => number
 ): { cands: LoadoutCandidate[]; casters: ReadonlyMap<string, readonly string[]> } {
   const { spells, classes, level } = at
-  const party = q.side === 'self' ? (q.party ?? []) : []
+  const party = q.side === 'pet' ? [] : (q.party ?? [])
   const query = { level, views: q.views, ...(tierOf === undefined ? {} : { tierOf }) }
   const p = partyCandidates(spells, classes, party, { weights: DEFAULT_STAT_WEIGHTS, query })
   const onPet = q.side === 'pet'
@@ -228,15 +252,24 @@ export function suggestBuffSide(
   const hints = hintsByNewer(buffBeats(all, q))
   const { standing, dropped } = keptUp(all.filter((c) => admits(c, q, casters)), { spells, level, side: q.side })
   const set = buildLoadout(standing, { worn: level, cast: level, seen: q.seen })
-  const party = q.side === 'self' ? (q.party ?? []) : []
+  const party = q.side === 'pet' ? [] : (q.party ?? [])
   const groups = keepByCaster(set.keep, casters, party)
+  // Buffs and Permanent are one solve, split here (see the header); the Pet set is not split.
+  const byName = new Map(spells.map((s) => [s.name, s] as const))
+  const permanent = (name: string, c?: LoadoutCandidate): boolean => {
+    const cand = c ?? all.find((x) => x.name === name)
+    return cand !== undefined && isPermanentBuff(cand, byName.get(name), level)
+  }
+  const ours = (name: string, c?: LoadoutCandidate): boolean =>
+    q.side === 'pet' || permanent(name, c) === (q.side === 'permanent')
   const toGem = (c: LoadoutCandidate, caster: string): SuggestedGem => {
     const rank = base !== null && base.get(c.name) !== c.score ? tierOf(c.name) : 0
     const also = (casters.get(c.name) ?? []).filter((n) => n !== caster && n !== SELF_CASTER)
     return gemOf(c, q, { rank, upgrade: hints.get(c.name), also })
   }
-  const mine = groups.find((g) => g.caster === SELF_CASTER)?.rows ?? []
-  const others = groups.filter((g) => g.caster !== SELF_CASTER)
+  const mine = (groups.find((g) => g.caster === SELF_CASTER)?.rows ?? []).filter((c) => ours(c.name, c))
+  // A group-mate's buffs on you sit with Buffs: a permanent buff is Self, so no one else casts it.
+  const others = q.side === 'permanent' ? [] : groups.filter((g) => g.caster !== SELF_CASTER)
   // Simulate upgrade moves the totals only: the picks stay what the ranks the log saw give.
   const sim = q.simulate ?? 0
   const lifted =
@@ -254,9 +287,21 @@ export function suggestBuffSide(
       read: set.read,
       provenOptimal: set.provenOptimal,
       group: others.map((g) => ({ caster: g.caster, gems: g.rows.map((c) => toGem(c, g.caster)) })),
-      left: [...set.rejected, ...dropped].map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
+      left: [...set.rejected, ...dropped].filter((r) => ours(r.name)).map((r) => (party.length === 0 ? r : { ...r, casters: [...(casters.get(r.name) ?? [])] }))
     }
   }
+}
+
+/**
+ * Whether these classes have a permanent buff of their own at this level (not a pet's, not
+ * situational): the Permanent chip shows when so. No spell file is read here: the page's word.
+ */
+export function hasPermanentBuffs(spells: readonly UnlockSpell[], classes: readonly ClassAbbr[], level: number): boolean {
+  if (classes.length === 0) return false
+  const byName = new Map(spells.map((s) => [s.name, s] as const))
+  return loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level }).some(
+    (c) => c.pet !== true && !isUtilityBuff(c) && isPermanentBuff(c, byName.get(c.name), level)
+  )
 }
 
 /** Whether these classes have a buff that lands on a pet at this level: the Pet chip shows when so. */

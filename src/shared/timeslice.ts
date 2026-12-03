@@ -226,7 +226,15 @@ export function isSliceId(v: unknown): v is SliceId {
 }
 
 /**
- * THE MOST RECENT LOGIN THE LOG STATES, or null when it states none.
+ * THE MOST RECENT LOGIN THE LOG STATES, or the player's newest New session press when that is later;
+ * null when there is neither.
+ *
+ * THE PRESS (fork #16, a Reddit comment the owner filed 2026-12-02: "a button that says start new
+ * session ... so I can start tracking my motes/xp from that point. With out having to start a fresh
+ * log then relog"). `mark` is the newest app-wide session mark (`src/main/sessionMarks.ts`, the Loot
+ * bar's and the meters' New session), so `Session` and `Zone + Session` start at the press as well
+ * as at a login, whichever came last. Marks are not stored (empty at every launch), so a relaunch
+ * goes back to the login.
  *
  * `offlineEnd` is the instant the absence ended — the "Welcome to EverQuest Legends!" line — and
  * the column is ascending and disjoint by construction, so the newest row's end is the newest
@@ -236,9 +244,16 @@ export function isSliceId(v: unknown): v is SliceId {
  * The capped column (`OFFLINE_CAP`) can in principle drop its oldest rows; it never drops its
  * newest, which is the only one this reads.
  */
-export function sessionStartOf(snap: ProgressionSnap): number | null {
+export function sessionStartOf(snap: ProgressionSnap, mark?: number | null): number | null {
   const n = snap.offlineEnd.length
-  return n > 0 ? snap.offlineEnd[n - 1] : null
+  const login = n > 0 ? snap.offlineEnd[n - 1] : null
+  if (mark === undefined || mark === null || !Number.isFinite(mark)) return login
+  return login === null ? mark : Math.max(login, mark)
+}
+
+/** The newest of the app-wide session marks (ascending), or null with none pressed. */
+export function newestSessionMark(marks: readonly number[]): number | null {
+  return marks.length > 0 ? marks[marks.length - 1] : null
 }
 
 /** The zone the log last named, or null before the first zone line. */
@@ -251,6 +266,16 @@ export function currentZoneOf(snap: ProgressionSnap): { key: string; name: strin
 }
 
 /**
+ * Whether a session boundary cuts the record. One at or before its first instant describes the whole
+ * record. A press stamped past the newest line is still a session: empty until the log catches up
+ * (`clamp`).
+ */
+function sessionInRecord(session: number | null, bounds: RecordBounds | null, mark?: number | null): boolean {
+  if (session === null || bounds === null || session <= bounds.lo) return false
+  return session <= bounds.hi || session === mark
+}
+
+/**
  * Which presets THIS record can actually offer, in the order the control renders them.
  *
  * A preset is withheld when it could only restate another one (`session` with no logout in the
@@ -258,13 +283,12 @@ export function currentZoneOf(snap: ProgressionSnap): { key: string; name: strin
  * duration rung longer than the record). `all` and `custom` are always in the list, so the
  * control can never come up empty and the default is available to every character.
  */
-export function availableSlices(snap: ProgressionSnap, bounds: RecordBounds | null): SliceId[] {
+export function availableSlices(snap: ProgressionSnap, bounds: RecordBounds | null, mark?: number | null): SliceId[] {
   const out: SliceId[] = ['all']
-  const session = sessionStartOf(snap)
+  const session = sessionStartOf(snap, mark)
   const zone = currentZoneOf(snap)
   const spanMs = bounds ? bounds.hi - bounds.lo : 0
-  // A session boundary at or before the first instant of the record describes the whole record.
-  const hasSession = session !== null && bounds !== null && session > bounds.lo && session <= bounds.hi
+  const hasSession = sessionInRecord(session, bounds, mark)
   if (hasSession) out.push('session')
   if (zone) out.push('zone')
   if (hasSession && zone) out.push('zoneSession')
@@ -279,8 +303,8 @@ export function availableSlices(snap: ProgressionSnap, bounds: RecordBounds | nu
 /** The picked id if this record can offer it, else `all`. A character switch can shrink the
  *  record under the current pick, and the answer must degrade to the honest slice rather than to
  *  one the log cannot define. */
-export function resolveSliceId(id: SliceId, snap: ProgressionSnap, bounds: RecordBounds | null): SliceId {
-  return availableSlices(snap, bounds).includes(id) ? id : 'all'
+export function resolveSliceId(id: SliceId, snap: ProgressionSnap, bounds: RecordBounds | null, mark?: number | null): SliceId {
+  return availableSlices(snap, bounds, mark).includes(id) ? id : 'all'
 }
 
 export interface ResolveSliceArgs {
@@ -307,6 +331,11 @@ export interface ResolveSliceArgs {
    * about where, so a membership for it would be a setting with no subject.
    */
   zoneScope?: ZoneScope | null
+  /**
+   * The newest New session press (`newestSessionMark`), read by `session` and `zoneSession` only:
+   * the session starts at the later of it and the last login (`sessionStartOf`). Absent: the login.
+   */
+  sessionMark?: number | null
 }
 
 /** The whole-record range: the identity every other slice narrows. */
@@ -395,7 +424,7 @@ function rangeFor(args: ResolveSliceArgs): SliceRange {
   const { snap, bounds, id, custom } = args
   const whole = wholeRange(bounds)
   if (id === 'session' || id === 'zoneSession') {
-    const session = sessionStartOf(snap)
+    const session = sessionStartOf(snap, args.sessionMark)
     return session === null ? whole : clamp({ t0: session, t1: whole.t1 }, bounds)
   }
   if (id === 'custom') return custom ? clamp(custom, bounds) : whole

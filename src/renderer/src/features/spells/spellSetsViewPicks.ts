@@ -24,7 +24,7 @@ export const SPELL_SETS_VIEW_KEY = 'eq.spells.setsView'
 export const SPELL_SETS_PANES = ['lines', 'sets', 'ref'] as const
 export type SpellSetsPane = (typeof SPELL_SETS_PANES)[number]
 
-const KINDS = ['buff', 'heal', 'damage', 'pet'] as const satisfies readonly SuggestPaneKind[]
+const KINDS = ['buff', 'permanent', 'heal', 'damage', 'pet'] as const satisfies readonly SuggestPaneKind[]
 
 /** The workbench palette's sources: a suggested kind, or every spell the classes cast. */
 export const PALETTE_SOURCES = [...KINDS, 'all'] as const

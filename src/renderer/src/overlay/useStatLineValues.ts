@@ -10,13 +10,14 @@ import type { BuffTimersSnap } from '@shared/buffTimers'
 import { EMPTY_RESPAWN_SNAP, type RespawnSnap } from '@shared/respawn'
 import { EMPTY_ROSTER } from '@shared/roster'
 import { buffsRunningOut, respawnsHere } from '@shared/overviewCards'
-import { resolveSlice, resolveSliceId } from '@shared/timeslice'
+import { newestSessionMark, resolveSlice, resolveSliceId } from '@shared/timeslice'
 import { attributeSales } from '@shared/coinAttribution'
 import type { StatLineId } from '@shared/statLine'
 import type { XpRowId } from '@shared/xpOverlay'
 import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
 import { dataBounds } from '../features/leveling/zoneBands'
 import { useScopeSelection } from '../features/timeslice/useScopeSelection'
+import { useSessionMarks } from '../features/timeslice/useSessionMarks'
 import { useBuffAllow } from '../features/buffs/useBuffAllow'
 import { fmtDuration } from '../features/buffs/format'
 import { useSecondsClock } from '../lib/useSecondsClock'
@@ -63,10 +64,12 @@ function useProgressValues(ids: readonly StatLineId[]): Values {
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT, lootOn)
   const who = useOverlayModule<CharacterSnap>('character', NO_CHARACTER)
   const { zoneScope, basis } = useScopeSelection(window.eqOverlay)
+  // The newest New session press starts the session too (fork #16; `sessionStartOf`).
+  const mark = newestSessionMark(useSessionMarks(window.eqOverlay).marks)
   const slice = useMemo(() => {
     const bounds = dataBounds(prog, NO_EXTRA)
-    return resolveSlice({ snap: prog, bounds, id: resolveSliceId('zoneSession', prog, bounds), zoneScope })
-  }, [prog, zoneScope])
+    return resolveSlice({ snap: prog, bounds, id: resolveSliceId('zoneSession', prog, bounds, mark), zoneScope, sessionMark: mark })
+  }, [prog, zoneScope, mark])
   return useMemo(() => {
     const zone = zoneValue(who.zone)
     if (!progOn) return { zone }

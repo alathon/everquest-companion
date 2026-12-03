@@ -12,6 +12,8 @@
 //   PET       that can all stand at once under the game's stacking rules (the player's own spell
 //             file when it answered), best score first. Pet buffs are their own set (Pet): they sit
 //             on the pet, not on the bar's owner.
+//   PERMANENT - the buffs that last until death or a zone (Yaulp, Rage, Shielding, the coats; fork
+//             #15): the Buffs solve, split, so Buffs spends its gems on timed buffs.
 //   HEALS   - `bestSpellsAt` (the Leveling tab's ranking) spent by `combatSet` over heal and HoT,
 //   COMBAT    and over DD, DoT and AE: the best of each table before any second pick. Combat's first
 //             damage round holds the best DoT of each kind (poison, disease, curse ...), then the
@@ -109,17 +111,34 @@ export const SUGGEST_KINDS: readonly { kind: SuggestKind; label: string }[] = [
 ]
 
 /**
- * The Spell sets tab's chips: the three kinds, then Pet, the buffs that land on your pet (the
- * Loadout tab's Pet pane, owner 2026-11-15). Pet is the tab's own: the overlay and Fill offer the
- * three, so `SuggestKind` (their stored pick and their set names) stays three.
+ * The Spell sets tab's chips: Buffs, Permanent (the buffs that last until death or a zone, fork #15;
+ * `spellSetBuffSide.ts` holds the split), Heals, Combat, then Pet, the buffs that land on your pet
+ * (the Loadout tab's Pet pane, owner 2026-11-15). Permanent and Pet are the tab's own: the overlay
+ * offers the three, so `SuggestKind` (its stored pick) stays three.
  */
-export type SuggestPaneKind = SuggestKind | 'pet'
+export type SuggestPaneKind = SuggestKind | 'permanent' | 'pet'
 
-export const SUGGEST_PANE_KINDS: readonly { kind: SuggestPaneKind; label: string }[] = [...SUGGEST_KINDS, { kind: 'pet', label: 'Pet' }]
+const PERMANENT_KIND = { kind: 'permanent', label: 'Permanent' } as const
+const PET_KIND = { kind: 'pet', label: 'Pet' } as const
 
-/** The chips to draw: Pet only when the classes have a pet buff (`hasPetBuffs`), as the Loadout's Pet tab was. */
-export function suggestPaneKinds(pet: boolean): readonly { kind: SuggestPaneKind; label: string }[] {
-  return pet ? SUGGEST_PANE_KINDS : SUGGEST_KINDS
+export const SUGGEST_PANE_KINDS: readonly { kind: SuggestPaneKind; label: string }[] = [
+  SUGGEST_KINDS[0],
+  PERMANENT_KIND,
+  ...SUGGEST_KINDS.slice(1),
+  PET_KIND
+]
+
+/**
+ * The chips to draw: Pet only when the classes have a pet buff (`hasPetBuffs`), as the Loadout's Pet
+ * tab was; Permanent only when they have a permanent buff of their own (`hasPermanentBuffs`).
+ */
+export function suggestPaneKinds(pet: boolean, permanent = false): readonly { kind: SuggestPaneKind; label: string }[] {
+  return SUGGEST_PANE_KINDS.filter((k) => (k.kind !== 'pet' || pet) && (k.kind !== 'permanent' || permanent))
+}
+
+/** The kinds the buff solver answers (stacking rows, totals, the left-out list). */
+export function isBuffKind(kind: SuggestPaneKind | null): kind is 'buff' | 'permanent' | 'pet' {
+  return kind === 'buff' || kind === 'permanent' || kind === 'pet'
 }
 
 
@@ -381,8 +400,8 @@ function pickAll(
   const { kind } = query
   const ctx = pickContext(spells, classes, level, { cap: query.cap, ranks: query.ranks })
   const simulate = query.simulate ?? 0
-  if (kind === 'buff' || kind === 'pet') {
-    const side = suggestBuffSide(spells, classes, level, { ...ctx, side: kind === 'pet' ? 'pet' : 'self', views: query.views, party: query.party, simulate, seen: query.seen })
+  if (isBuffKind(kind)) {
+    const side = suggestBuffSide(spells, classes, level, { ...ctx, side: kind === 'buff' ? 'self' : kind, views: query.views, party: query.party, simulate, seen: query.seen })
     return { side, all: side.gems }
   }
   const all = suggestCasts(spells, classes, level, {

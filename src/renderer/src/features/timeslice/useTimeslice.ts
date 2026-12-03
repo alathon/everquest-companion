@@ -62,6 +62,7 @@ import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { ProgressionSnap } from '@shared/types'
 import {
   availableSlices,
+  newestSessionMark,
   resolveSlice,
   resolveSliceId,
   sameTimeslice,
@@ -242,12 +243,14 @@ export function useTimesliceOn(
   const { marks, press } = useSessionMarks(window.eq)
 
   const bounds = useMemo(() => dataBounds(prog, extraTs), [prog, extraTs])
-  const available = useMemo(() => availableSlices(prog, bounds), [prog, bounds])
+  // The newest press also starts `Session` (fork #16; `sessionStartOf`).
+  const mark = newestSessionMark(marks)
+  const available = useMemo(() => availableSlices(prog, bounds, mark), [prog, bounds, mark])
   // A pick the record can no longer define degrades to `all` rather than to a window the log
   // cannot fill — the `resolveTimescale` rule this absorbs, over a wider id space. The surface's
   // own opening goes through the very same degrade, so a log with no logout in it cannot open the
   // Leveling tab on a `Zone + Session` this record could not define.
-  const id = resolveSliceId(pickedId ?? initialId, prog, bounds)
+  const id = resolveSliceId(pickedId ?? initialId, prog, bounds, mark)
   const custom = pickedCustom
   // The split is derived from the marks on every read (JOS-436), never stored: that is what makes
   // "the segment I am browsing" and "the segment that is accruing" the same list. Not memoized —
@@ -259,8 +262,8 @@ export function useTimesliceOn(
   const segmentIndex = id === 'custom' ? pickedSegment : null
   const customCaption = segments.find((s) => s.n === segmentIndex)?.caption ?? null
   const resolved = useMemo(
-    () => resolveSlice({ snap: prog, bounds, id, custom, customCaption, zoneScope }),
-    [prog, bounds, id, custom, customCaption, zoneScope]
+    () => resolveSlice({ snap: prog, bounds, id, custom, customCaption, zoneScope, sessionMark: mark }),
+    [prog, bounds, id, custom, customCaption, zoneScope, mark]
   )
   // ONE IDENTITY PER ANSWER (the 2026-11-06 renderer pass). `prog` moves every second lines
   // arrive and `bounds` is rebuilt from it, so the memo above re-resolves per push; when what it

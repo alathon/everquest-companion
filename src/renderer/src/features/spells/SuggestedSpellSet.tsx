@@ -31,6 +31,7 @@ import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Stack, Typography
 import type { ClassAbbr } from '@shared/classCombo'
 import {
   gemFiguresText,
+  isBuffKind,
   suggestSpellSet,
   suggestPaneKinds,
   suggestedSetText,
@@ -45,7 +46,7 @@ import SpellIcon from './SpellIcon'
 import { setLinesUndead } from './spellLinesPicks'
 import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 import { useSpellSetShowRanks } from './useSpellSetShowRanks'
-import { hasPetBuffs } from '@shared/spellSetBuffSide'
+import { hasPermanentBuffs, hasPetBuffs } from '@shared/spellSetBuffSide'
 import { BuffSideDetails, SetControls, WithTotals } from './SuggestedBuffSide'
 import { useLoadoutGroup } from './useLoadoutGroup'
 import { casterChipSx, paintOf } from './partyPaint'
@@ -183,7 +184,8 @@ function SuggestedList({
 }
 
 const BLURB: Record<SuggestPaneKind, string> = {
-  buff: 'The best buffs that stack together, with their totals. Pet buffs are under Pet.',
+  buff: 'The best timed buffs that stack together, with their totals. Buffs that last until you die or zone are under Permanent; pet buffs under Pet.',
+  permanent: 'Your buffs that last until you die or zone: cast once after a death. They stack with the Buffs set; the totals are these alone.',
   pet: 'Buffs for your pet, solved apart from yours and not in your totals.',
   heal: 'The best direct heal and heal over time first, then the next best.',
   damage: 'Everything a fight needs (no set switch in combat): damage first, then slow, malo, cripple, dispel, cure, haste, regen, heal, pet.'
@@ -200,9 +202,10 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
   const paint = (caster: string): string => paintOf(group.colorOf(caster))
   // The same inputs Fill and the overlay's feed use (useSpellSetSuggestInputs.ts): level, cap, the
   // known spells, the stacking rows, the seen pairs, the Undead box and the group.
-  const { data, level, cap, query } = useSpellSetSuggestInputs(classes, picked === 'buff' || picked === 'pet')
+  const { data, level, cap, query } = useSpellSetSuggestInputs(classes, isBuffKind(picked))
   const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
-  const kind = picked === 'pet' && !hasPet ? null : picked
+  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level), [data.spells, classes, level])
+  const kind = (picked === 'pet' && !hasPet) || (picked === 'permanent' && !hasPermanent) ? null : picked
   const set = useMemo(
     () => (kind === null ? null : suggestSpellSet(data, classes, level, { ...query, kind, simulate: tier })),
     [data, classes, level, kind, query, tier]
@@ -214,7 +217,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>
           Suggested set
         </Typography>
-        {suggestPaneKinds(hasPet).map((k) => (
+        {suggestPaneKinds(hasPet, hasPermanent).map((k) => (
           <Chip
             key={k.kind}
             size="small"
@@ -224,6 +227,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
             variant={kind === k.kind ? 'filled' : 'outlined'}
             onClick={() => setKind(kind === k.kind ? null : k.kind)}
             {...(k.kind === 'pet' ? { title: 'The buffs that land on your pet, solved apart from yours.' } : {})}
+            {...(k.kind === 'permanent' ? { title: 'The buffs that last until you die or zone (Yaulp, Shielding, the coats ...), kept out of Buffs so its gems go to timed buffs.' } : {})}
           />
         ))}
         <FormControlLabel

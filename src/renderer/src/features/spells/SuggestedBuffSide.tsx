@@ -28,6 +28,7 @@ import { setSpellSetsView, useSpellSetsView } from './spellSetsViewPicks'
 /** What the slider moves, per kind: never the picks. */
 const SLIDER_NOTE: Record<SuggestPaneKind, string> = {
   buff: 'the totals move (buff stats grow 3% a rank); the picks stay what your ranks give',
+  permanent: 'the totals move (buff stats grow 3% a rank); the picks stay what your ranks give',
   pet: 'the totals move (buff stats grow 3% a rank); the picks stay what your ranks give',
   heal: 'the healing figures move; the picks stay what your ranks give',
   damage: 'the damage figures move; the picks stay what your ranks give'

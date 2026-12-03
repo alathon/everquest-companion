@@ -187,6 +187,15 @@ test('motes: no loot is a zero, never a rate over nothing; no zone line means no
   assert.equal(noZone.zone, null)
 })
 
+test('motes and coin: a New session press later than the login starts the count there (fork #16)', () => {
+  const press = T0 - 30 * MIN
+  const view = motesCard({ ...ARGS, sessionMark: press })
+  assert.equal(view.session.count, 2, 'only the two lake motes after the press')
+  const before = motesCard({ ...ARGS, sessionMark: T0 - 5 * HOUR })
+  assert.equal(before.session.count, 4, 'a press before the login changes nothing')
+  assert.equal(coinCard({ ...ARGS, sessionMark: press }).session.count, 500)
+})
+
 // Kunark readiness P0 #1 (2026-11-29): Fragments of Potential beside the motes, never added to them.
 test('motes: fragments are their own half, by tier, per hour and in this zone, never added to the motes', () => {
   const loot: LootEvent[] = [
