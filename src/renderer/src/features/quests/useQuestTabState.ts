@@ -9,7 +9,7 @@
 
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sanitizeQuestFilters, type QuestFilters } from '@shared/quests/questBrowse'
-import { navBack, navForward, navGo, sanitizeRoute, type QuestNav, type QuestRoute } from './questHistory'
+import { navArrive, navBack, navForward, navGo, sameRoute, sanitizeRoute, type QuestNav, type QuestRoute } from './questHistory'
 import { PAGE_ROWS } from './QuestBrowse'
 
 const ROUTE_KEY = 'eq.quests.route'
@@ -53,6 +53,8 @@ export interface QuestTabState {
   pageState: PageState
   patchPageState: (patch: Record<string, unknown>) => void
   go: (to: QuestRoute) => void
+  /** open a page a link from another tab asked for, on a fresh trail (questHistory.ts `navArrive`) */
+  arrive: (to: QuestRoute) => void
   /** false when there is nothing behind */
   back: () => boolean
   /** false when there is nothing ahead */
@@ -125,6 +127,18 @@ export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boo
     },
     [apply, last]
   )
+  const arrive = useCallback(
+    (to: QuestRoute) => {
+      const cur = now.current.nav
+      if (cur.route.kind === 'browse') listScroll.current = last.current
+      const next = navArrive(cur, to)
+      if (next === cur) return
+      // the page already on screen keeps its state and scroll; only its trail goes
+      const same = sameRoute(cur.route, to)
+      apply(next, same ? now.current.pageState : {}, same ? last.current : 0)
+    },
+    [apply, last]
+  )
   const step = useCallback(
     (dir: 'back' | 'forward'): boolean => {
       const here = { scroll: last.current, pageState: now.current.pageState }
@@ -143,7 +157,7 @@ export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boo
   }, [])
   const patchPageState = useCallback((patch: Record<string, unknown>) => setPageState((s) => ({ ...s, ...patch })), [])
   return useMemo(
-    () => ({ nav, filters, setFilters, limit, setLimit, pageState, patchPageState, go, back, forward }),
-    [nav, filters, setFilters, limit, pageState, patchPageState, go, back, forward]
+    () => ({ nav, filters, setFilters, limit, setLimit, pageState, patchPageState, go, arrive, back, forward }),
+    [nav, filters, setFilters, limit, pageState, patchPageState, go, arrive, back, forward]
   )
 }

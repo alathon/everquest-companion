@@ -38,6 +38,15 @@ export function navGo(nav: QuestNav, to: QuestRoute, here: Omit<QuestSnapshot, '
   return { route: to, back: capped([...nav.back, { route: nav.route, ...here }]), fwd: [] }
 }
 
+/**
+ * A link from another tab opens `to` on a fresh trail: the session keeps the page last seen in this
+ * tab, and pushing it would send Back (mouse, Alt+Left) there instead of to the tab the link came from.
+ */
+export function navArrive(nav: QuestNav, to: QuestRoute): QuestNav {
+  if (sameRoute(nav.route, to) && nav.back.length === 0 && nav.fwd.length === 0) return nav
+  return { route: to, back: [], fwd: [] }
+}
+
 /** Step back; null when there is nowhere to go. `restore` is the snapshot to put on screen. */
 export function navBack(nav: QuestNav, here: Omit<QuestSnapshot, 'route'>): { nav: QuestNav; restore: QuestSnapshot } | null {
   const restore = nav.back[nav.back.length - 1]
