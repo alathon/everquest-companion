@@ -254,6 +254,8 @@ where one exists.
 - Race lines: the game says `Race Reincarnation: <race>`, the wiki `Class Reincarnation: <race>`;
   the row key is the game's form. A race purchase line states no rank, so a race's rank counts the
   reincarnations into it (`reincarnationClimbs.reincarnations`, same re-log guard as the climbs).
+  The wiki took the game's name on 2026-12-03; both spellings are read (`aaOfficial.ts` `aaRaceOf` /
+  `aaGameName`), and the rename correction is a no-op on a page that already says Race Reincarnation.
 - Soft cap (`reincarnationCap.ts`): no reincarnation in the log = hard 510; else 510 + 10 a
   reincarnation before Rulers of Kunark, 11 from it, + 5 a Human rank, + 3 a Half Elf rank, a point
   above counting `SOFT_CAP_OVER` 0.2. A reincarnation before the log began is not counted.
@@ -911,6 +913,13 @@ where one exists.
   of the row button in its right gutter, expanded only; the foot is `NavHiddenFoot`; the Preferences
   boxes are in `NavMenuSetting` (`TabsShown`), fed by `NAV_TABS` from NavDrawer.tsx. `NEVER_HIDDEN`
   is `['preferences']`; Preferences and the GitHub link take no `hide` prop.
+- The eye's size is `--nav-eye` (`navMenuMetrics().eyePx`, 3/4 of the icon) and its gutter
+  `--nav-eye-col` (eye + `EYE_GAP` 4px each side), the right padding of a hideable row
+  (`NAV_ROW_HIDEABLE_SX`). Change the icon ratio and the eye follows.
+- Where the app opens: `appLanding.ts` `startView` = `landingView(loadStoredView(), rows, hidden,
+  'overview')`: the remembered tab (`eq.view`, as always) unless gone or hidden, else `frontDoor`
+  (Overview, or the first visible tab when Overview is hidden). A spell page closed with nothing
+  parked goes to `frontDoorView()`. `loadView` is gone; `loadStoredView` returns null for unknown.
 
 ## The TEST build identity (was test-neutering)
 
@@ -1851,6 +1860,12 @@ Laws
   (`QuestPlanButton.tsx`, `QuestPlanContext` from QuestsView): browse rows, next-in-chain boxes, the
   "All done" list, quest-first nodes and their panel; explicit add / remove, held while loading.
   The star is the PIN, not the plan.
+- "Zone I'm in" (filter `hereOnly`, `questHere.ts`): the browse list keeps quests with SOMETHING in the
+  player's zone: start zone or giver's home, a step's zone (or its NPC's home when it names none), a
+  related NPC's home, an in-era source of a needed item. `questZoneIndex` is built once per data load
+  (zone -> page -> counts); `questsHere` is a lookup. `zoneIdentity` = the zone table's name (aliases one
+  zone), cached. The zone is the character module's through `questOverlayHere`, live; unknown zone =
+  the filter does nothing and the chip is disabled; rows carry `here` (the "why" label).
 - Next in chain (`questNextChain.ts`): each final step's reward users as "Next: uses this reward"
   boxes (layout option `next`, one block per source at its final step's row, blocks pushed down, a
   shared box once with an edge from each source); the plan page skips planned quests; out-of-era
@@ -1879,6 +1894,7 @@ Laws
   quest's FIRST reward (`questRewardItem`, `QuestItemCardOn`); no reward item, no card. The used-by
   box's "Open <quest>" title sits on the box, the name carries `title=""` (one hover at a time).
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
+- Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
@@ -1897,6 +1913,16 @@ Traps
   sale from before a restart reads held until the next inventory export, and that is decided, not open
   (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
   traded to a player still read held: no evidence line for them yet.
+- "Open in Tradeskills" (owner, 2026-12-03; `QuestRecipeDoor.tsx`): on the item panel's Crafted line
+  and on a combine or crafted step's panel; opens `openTradeskills({ tradeskill, item })`. Shown only
+  when `shared/tradeskillItemDoor.ts` finds a book recipe that MAKES the item (book key, else a wiki
+  page title such as "Embalming Fluid (Item)"); 258 of 319 crafted quest items link; of the 61 left, 57
+  are Non-Tradeskill quest combines, 1 names a quest as its skill, 3 are plurals the book spells
+  singular ("Muffins", "Tumpy Tonics", "ogre swills"), left unlinked rather than guessed. The book is
+  fetched only once such a panel is open. The panel itself is parked in `lib/navReturn` on unmount
+  (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
+  panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
+  the quest.
 - e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
   bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
   defined`). Inline the code.
@@ -2029,6 +2055,10 @@ Laws
   every open step, indent = levels of feeders under it (capped). No ancestor/context rows are drawn;
   "(shown above)" repeats only while nothing narrows the list. The payload shape did not change for
   this (the order is the overlay's view), so no version bump. Folded quests: `questOverlay.collapsed`.
+  The header's "N not ready" is its own button (never the fold): it adds the quest to
+  `questOverlay.revealed`, and `questOverlayTreeView` then draws that quest's held-back steps in
+  place, dimmed, stepped in as with Ready off (Ready stays on for the others; not under Focus).
+  `usePrunePlanPages` drops folded / opened pages that left the plan, once the payload has its tree.
 - This zone (`questOverlay.here`): a row is here when the publisher's `hops` is 0 (map-table names)
   or the names agree (`questRowHere`); live through the payload's zone; the foot counts steps with no
   zone; the title bar says "N here of M".

@@ -17,14 +17,16 @@ export function applyQuestOverlayKnobs(kind: OverlayKind, next: OverlayConfig): 
   const o: unknown = next.questOverlay
   delete next.questOverlay
   if (kind !== 'quests' || typeof o !== 'object' || o === null) return
-  const { sort, ready, focus, status, here, collapsed } = o as Record<string, unknown>
+  const { sort, ready, focus, status, here, collapsed, revealed } = o as Record<string, unknown>
+  const pages = (v: unknown): string[] => (Array.isArray(v) ? v.filter((p): p is string => typeof p === 'string' && p !== '').slice(0, 100) : [])
   next.questOverlay = {
     ...(sort === 'zone' || sort === 'next' ? { sort } : {}),
     ...(typeof ready === 'boolean' ? { ready } : {}),
     ...(typeof focus === 'boolean' ? { focus } : {}),
     ...(typeof status === 'boolean' ? { status } : {}),
     ...(typeof here === 'boolean' ? { here } : {}),
-    ...(Array.isArray(collapsed) ? { collapsed: collapsed.filter((p): p is string => typeof p === 'string' && p !== '').slice(0, 100) } : {})
+    ...(Array.isArray(collapsed) ? { collapsed: pages(collapsed) } : {}),
+    ...(Array.isArray(revealed) ? { revealed: pages(revealed) } : {})
   }
 }
 

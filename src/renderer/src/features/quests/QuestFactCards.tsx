@@ -20,7 +20,8 @@ import { useQuestMarkColors } from './questMarkColors'
 import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail } from '@shared/quests/types'
-import { questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
+import { factionSearchName, questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
+import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
@@ -48,7 +49,12 @@ function amountText(up: boolean, amount: number | undefined): string {
   return amount > 0 ? `+${String(amount)}` : String(amount)
 }
 
-function GateLine({ row }: { row: QuestGateRow }): JSX.Element {
+/** A faction a quest names, as the app's usual link to the Factions tab (the dump's own spelling searched). */
+export function QuestFactionName({ name, standings }: { name: string; standings: Readonly<Record<string, string>> }): JSX.Element {
+  return <FactionLink name={name} openAs={factionSearchName(standings, name)} />
+}
+
+function GateLine({ row, standings }: { row: QuestGateRow; standings: Readonly<Record<string, string>> }): JSX.Element {
   const mark = row.met === null ? '?' : row.met ? '✓' : '✗'
   const color = row.met === null ? 'text.secondary' : row.met ? 'success.main' : 'warning.main'
   return (
@@ -56,7 +62,7 @@ function GateLine({ row }: { row: QuestGateRow }): JSX.Element {
       <Box component="span" sx={{ color, fontWeight: 700, mr: 0.75 }}>
         {mark}
       </Box>
-      {row.gate.faction ?? 'Faction'} <b>{row.gate.standing}</b>{' '}
+      {row.gate.faction === undefined ? 'Faction' : <QuestFactionName name={row.gate.faction} standings={standings} />} <b>{row.gate.standing}</b>{' '}
       <Box component="span" sx={dim}>
         (you: {row.have ?? '?'})
       </Box>
@@ -80,7 +86,9 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: '3px 12px', fontSize: 13, alignItems: 'center' }}>
           {receipt.map((r) => (
             <Box key={`${r.name}:${String(r.up)}`} sx={{ display: 'contents' }} data-testid="quests-receipt">
-              <span>{r.name}</span>
+              <span>
+                <QuestFactionName name={r.name} standings={standings} />
+              </span>
               <Box component="span" sx={{ color: r.up ? 'success.main' : 'error.main', fontVariantNumeric: 'tabular-nums' }}>
                 {amountText(r.up, r.amount)}
               </Box>
@@ -97,7 +105,7 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
             Needs
           </Typography>
           {gates.map((g) => (
-            <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} />
+            <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} />
           ))}
         </>
       )}

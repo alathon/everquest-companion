@@ -1,6 +1,7 @@
 // quests/QuestsView.tsx — THE QUESTS TAB (plans/2026-12-01-quests.md, Q1): the list, a quest's
 // page and the plan, with the tab's own Back / Forward between pages (Alt+Left / Alt+Right), the
-// side panel for an item, an NPC or a zone, and the app's full item card.
+// side panel for an item, an NPC or a zone (it comes back with a Back from another tab:
+// useQuestPanel.ts), and the app's full item card.
 //
 // PROGRESS COMES THROUGH ONE SEAM (questProgressSeam.ts); everything below takes it as props.
 // THE GRAPH IS BUILT HERE (questGraphHooks.ts), once per page, so the page and the node panel agree.
@@ -10,6 +11,7 @@ import { Box, CircularProgress, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { resolvedClasses } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
+import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
 import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
 import { ticksFull } from '@shared/quests/questProgressStore'
 import type { NavBack } from '../../appRouting'
@@ -30,6 +32,7 @@ import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
 import { QuestStepContext } from './questStepContext'
+import { useQuestPanel } from './useQuestPanel'
 import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
 
@@ -43,6 +46,7 @@ export interface QuestsViewProps {
   onOpenMob?: (t: MobTarget) => void
   onOpenMapZone?: (zone: ZoneShort) => void
   onOpenLoot?: (item: string) => void
+  onOpenTradeskills?: (door: TradeskillItemDoor) => void
 }
 
 /** The classes the app believes this character runs, for "My classes". */
@@ -51,9 +55,9 @@ function useMyClasses(): readonly ClassAbbr[] {
   return useMemo(() => (current === null ? [] : resolvedClasses(current)), [current])
 }
 
-/** The doors a name opens: the panel, another quest in this tab, the Maps and Mobs tabs. */
+/** The doors a name opens: the panel, another quest in this tab, the Maps, Mobs and Tradeskills tabs. */
 function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t: QuestPanelTarget | null) => void): QuestLinks {
-  const { onOpenMapZone, onOpenMob } = props
+  const { onOpenMapZone, onOpenMob, onOpenTradeskills } = props
   const { go } = tab
   return useMemo(
     () => ({
@@ -69,9 +73,10 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
               if (short !== null) onOpenMapZone(short)
             }
           }),
-      ...(onOpenMob === undefined ? {} : { onOpenMob: (mob: string) => onOpenMob({ mob }) })
+      ...(onOpenMob === undefined ? {} : { onOpenMob: (mob: string) => onOpenMob({ mob }) }),
+      ...(onOpenTradeskills === undefined ? {} : { onOpenTradeskills })
     }),
-    [go, setPanel, onOpenMapZone, onOpenMob]
+    [go, setPanel, onOpenMapZone, onOpenMob, onOpenTradeskills]
   )
 }
 
@@ -207,7 +212,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const tab = useQuestTabState(rootRef, !data.loading)
   const prog = useQuestTabProgress(data)
   const myClasses = useMyClasses()
-  const [panel, setPanel] = useState<QuestPanelTarget | null>(null)
+  const [panel, setPanel] = useQuestPanel(tab.nav.route)
   const [fullItem, setFullItem] = useState<string | null>(null)
   const links = useQuestLinks(props, tab, setPanel)
   const appNav = props.nav
@@ -219,9 +224,9 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   }, [appNav])
   useArrival(props, tab.go)
   useQuestKeys(tab, originBack)
-  const closePanel = useCallback(() => setPanel(null), [])
+  const closePanel = useCallback(() => setPanel(null), [setPanel])
   const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)
-  const openNode = useCallback((key: string) => setPanel({ kind: 'node', name: key }), [])
+  const openNode = useCallback((key: string) => setPanel({ kind: 'node', name: key }), [setPanel])
   const { pageState, patchPageState } = tab
   const nodeCtx = useMemo(
     () =>
@@ -238,12 +243,11 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
           },
     [rg, prog, pageState, patchPageState]
   )
-  // A panel and the item card belong to the page they were opened on.
+  // The item card belongs to the page it was opened on (the panel too: useQuestPanel.ts).
   const route = tab.nav.route
   useEffect(() => {
-    closePanel()
     setFullItem(null)
-  }, [route, closePanel])
+  }, [route])
   const nameOf = (s: QuestSnapshot): string => (s.route.kind === 'quest' ? (data.byPage.get(s.route.page)?.name ?? s.route.page) : s.route.kind === 'plan' ? 'Plan' : 'Quests')
   const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null }), [panel])
   const { progress, setTick, loading, evidence } = prog

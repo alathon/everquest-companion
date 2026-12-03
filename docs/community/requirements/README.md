@@ -32,7 +32,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | buff-durations.md | Buffs tab: durations table | `buffs` |
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
-| collections.md | Collections (waits on the game's output after 2026-12-08) | - (not started) |
+| collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
 | competitor-quick-wins.md | Death recap, friends online, map heading arrow, swing timer | `combat`, `maps`, `overlays` |
 | con-card-standing.md | The /con card: colour, faction, resists | `mobs` |
 | cursor-ring.md | Cursor ring overlay | `preferences`, `overlays` |
@@ -73,7 +73,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | pet-rules.md | Which mobs are pets and group members | `combat` |
 | preferences.md | Preferences screens | `preferences` |
 | quest-wiki-links.md | Wiki links for quests | `posky`, `loot`, `mobs` |
-| quests.md | Quests area (Quests tab, epics, steps) | `posky` (Quests work is on another session's branch) |
+| quests.md | Quests area (Quests tab, epics, steps, quest overlay) | `quests` |
 | reincarnation-leveling.md | Reincarnation stats in Leveling | `leveling` |
 | respawn-alert.md | Alert before respawn | `alerts` |
 | respawn-first-sight.md | Respawn timing from first sight | `alerts`, `mobs` |

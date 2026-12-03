@@ -90,8 +90,24 @@ function FlagChip({ label, on, onClick, title, testId, disabled = false }: { lab
   return disabled ? <span title={title}>{chip}</span> : chip
 }
 
+/** "Zone I'm in" (owner, relayed 2026-12-02: "you can add a 'zone I'm in' to the app's Quests tab"):
+ *  names the zone while on; disabled, with the reason, while the app does not know the zone. */
+function HereChip({ on, here, onClick }: { on: boolean; here: string | undefined; onClick: () => void }): JSX.Element {
+  const known = here !== undefined
+  return (
+    <FlagChip
+      label={on && known ? `In ${here}` : "Zone I'm in"}
+      on={on && known}
+      onClick={onClick}
+      title={known ? `Quests with something to do in ${here}: the giver is there, or a step is` : 'The app does not know your zone yet: it reads it from your log when you zone'}
+      testId="quests-chip-here"
+      disabled={!known}
+    />
+  )
+}
+
 /** The chips, and a reset when anything narrows the list. */
-export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, active, onClear, notInGame = 0 }: { f: QuestFilters; set: SetFilters; myClasses: readonly ClassAbbr[]; active: boolean; onClear: () => void; /** rows the default hides (questBrowse `notInGame`) */ notInGame?: number }): JSX.Element {
+export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, active, onClear, notInGame = 0, here }: { f: QuestFilters; set: SetFilters; myClasses: readonly ClassAbbr[]; active: boolean; onClear: () => void; /** rows the default hides (questBrowse `notInGame`) */ notInGame?: number; /** the player's zone; undefined while unknown */ here?: string }): JSX.Element {
   const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet: play a while and this turns on'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
@@ -99,6 +115,7 @@ export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, 
       <FlagChip label="Epic quests" on={f.epic} onClick={() => set({ epic: !f.epic })} testId="quests-chip-epic" />
       <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
       <FlagChip label="Gives exp" on={f.exp} onClick={() => set({ exp: !f.exp })} testId="quests-chip-exp" />
+      <HereChip on={f.hereOnly} here={here} onClick={() => set({ hereOnly: !f.hereOnly })} />
       <FlagChip label="Has steps" on={f.steps} onClick={() => set({ steps: !f.steps })} title="Quests whose wiki page lists its steps" testId="quests-chip-steps" />
       <FlagChip label={notInGame > 0 ? `Show not in game (${String(notInGame)})` : 'Show not in game'} on={f.showWikiDeleted === true} onClick={() => set({ showWikiDeleted: f.showWikiDeleted !== true })} title="Also list the pages the wiki marks for deletion with a reason (most are no longer in game); remembered" testId="quests-chip-not-in-game" />
       {active && (

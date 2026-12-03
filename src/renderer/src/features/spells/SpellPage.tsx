@@ -48,6 +48,7 @@ import { useBackTarget } from '../../appBack'
 import { GrantsSection, UpgradeSection } from './SpellUpgradePanel'
 import SpellItemsSection from './SpellItemsSection'
 import { OutOfEraChip } from '../leveling/UnlockList'
+import { frontDoorView } from '../../appLanding'
 
 /**
  * THE ONE RUNG OF THE LADDER, as a row: the level its class gains it at, the name, and when YOU
@@ -356,8 +357,9 @@ export function SpellDrill({
       onClose={() => {
         routing.clearSpellFocus()
         // A spell page has no browse surface of its own to fall back to, so a Back with nothing
-        // parked lands on the app's front door rather than on a tab that was never in the journey.
-        routing.selectView('overview')
+        // parked lands on the app's front door rather than on a tab that was never in the journey:
+        // Overview, or the first visible tab when the player hid it (appLanding.ts).
+        routing.selectView(frontDoorView())
       }}
     />
   )

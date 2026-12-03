@@ -1,5 +1,5 @@
 // quests/QuestSidePanel.tsx — the detail panel beside a quest (a bottom sheet on a narrow window):
-// an item (tags, sources grouped, the recipe, the quests that reward or need it, the full item
+// an item (tags, sources grouped, the recipe with its door to the Tradeskills tab, the quests that reward or need it, the full item
 // card), an NPC (zone, level, class, loc, factions, map and Mobs doors), a zone (level band, Maps
 // door) or a graph step (QuestNodePanel.tsx). Esc closes it.
 
@@ -11,6 +11,7 @@ import { questItemTags } from '@shared/quests/questItemTags'
 import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
+import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink } from './questUi'
 
@@ -79,7 +80,10 @@ function RecipeLines({ name, p }: { name: string; p: QuestSidePanelProps }): JSX
   const head = [recipe.tradeskill, recipe.container === undefined ? undefined : `in ${recipe.container}`, recipe.trivial === undefined ? undefined : `trivial ${String(recipe.trivial)}`]
   return (
     <>
-      <Box sx={dim}>{head.filter((s) => s !== undefined).join(' · ')}</Box>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <Box sx={dim}>{head.filter((s) => s !== undefined).join(' · ')}</Box>
+        <QuestRecipeDoor item={name} skill={recipe.tradeskill} links={p.links} />
+      </Stack>
       <Box component="ul" sx={{ m: 0, pl: 2 }}>
         {recipe.ingredients.length === 0 && <li>Ingredients not listed.</li>}
         {recipe.ingredients.map((g) => (

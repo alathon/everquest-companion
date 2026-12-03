@@ -1,5 +1,6 @@
 // quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card): the quests it
-// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item, the
+// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item (a
+// crafted one with "Open in Tradeskills", QuestRecipeDoor.tsx), the
 // sub-quest or recipe expand, the page's line and what to say, "From your log" with its source, and
 // the Done switch (a tick by hand; switching off a mark the log made takes it back).
 
@@ -18,8 +19,10 @@ import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
+import { QuestFactionName } from './QuestFactCards'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
+import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton } from './questUi'
 
@@ -94,7 +97,7 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   const mine = standingFor(ctx.evidence.standings, n.faction)
   return (
     <Section title="Faction gate">
-      Needs <b>{n.standing}</b> with {n.faction ?? 'this faction'}.{' '}
+      Needs <b>{n.standing}</b> with {n.faction === undefined ? 'this faction' : <QuestFactionName name={n.faction} standings={ctx.evidence.standings} />}.{' '}
       {n.faction === undefined ? (
         <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
       ) : mine === undefined ? (
@@ -130,8 +133,8 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   )
 }
 
-function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks }): JSX.Element {
-  if (k.kind === 'gate') return <Box>{`${k.faction ?? 'Faction'}: ${k.standing ?? ''}`}</Box>
+function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks; standings: Readonly<Record<string, string>> }): JSX.Element {
+  if (k.kind === 'gate') return <Box>{k.faction === undefined ? 'Faction' : <QuestFactionName name={k.faction} standings={standings} />}{`: ${k.standing ?? ''}`}</Box>
   if (k.kind === 'coin') return <Box>{k.coin}</Box>
   if (k.kind === 'quest') {
     const page = k.quest ?? ''
@@ -152,7 +155,7 @@ function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
   const { bring, first } = questBringSplit(n, ctx.graph.byKey)
-  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} />)
+  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />)
   return (
     <>
       {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
@@ -196,6 +199,24 @@ function HaveLine({ n, ctx }: BodyProps): JSX.Element | null {
       Have <b>{n.have}</b> of {n.need}
       {w.caption !== '' && <Box component="span" sx={dim}>{` · ${w.caption}`}</Box>}
     </Box>
+  )
+}
+
+/** The step's item, with "Open in Tradeskills" for a combine or a crafted item the Tradeskills tab makes. */
+function ItemSection(b: BodyProps): JSX.Element | null {
+  const { n, data, links } = b
+  if (n.item === undefined || n.kind === 'quest') return null
+  const info = data.items[n.item]
+  return (
+    <Section title="Item">
+      <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} />
+      <HaveLine {...b} />
+      {(n.kind === 'combine' || info?.recipe !== undefined) && (
+        <Box sx={{ mt: 0.75 }}>
+          <QuestRecipeDoor item={n.item} skill={info?.recipe?.tradeskill} links={links} />
+        </Box>
+      )}
+    </Section>
   )
 }
 
@@ -251,12 +272,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
       <PanelNote note={n.note} />
       <Npc {...b} />
       <Bring {...b} />
-      {n.item !== undefined && n.kind !== 'quest' && (
-        <Section title="Item">
-          <QuestItemButton name={n.item} info={data.items[n.item]} onOpen={links.onOpenItem} />
-          <HaveLine {...b} />
-        </Section>
-      )}
+      <ItemSection {...b} />
       <Expand {...b} />
       {n.notes !== undefined && n.notes.length > 0 && (
         <Section title="Before this, the page says">

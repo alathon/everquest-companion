@@ -9,8 +9,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { buildQuestOverlayPayload, parseQuestOverlay, questOverlayRows, type QuestOverlayRow } from '../src/shared/quests/questOverlay'
-import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTree, questOverlayTreeView, type QuestOverlayTreeRow } from '../src/shared/quests/questOverlayTree'
-import { questOverlayView, questRowHere } from '../src/shared/quests/questOverlayView'
+import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTree, questOverlayTreeView, questTreePages, type QuestOverlayTreeRow } from '../src/shared/quests/questOverlayTree'
+import { prunedPages, questOverlayView, questRowHere, readQuestOverlayKnobs } from '../src/shared/quests/questOverlayView'
+import { applyQuestOverlayKnobs } from '../src/main/storeSkyQuestsKnob'
+import type { OverlayConfig } from '../src/shared/types'
 import { NO_MARKS } from '../src/shared/quests/questMarks'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
 import { input, torrid, zimel, ZIMEL, TORRID } from './questsGraphFixtures.mts'
@@ -187,4 +189,30 @@ test('the payload: the tree rides along versioned; an older payload (no tree) an
   const odd = parseQuestOverlay(JSON.stringify({ v: 3, loaded: true, plan: 1, rows, tree: [{ key: 'x', kind: 'galaxy', level: 1, quest: 'Q' }, { key: 'y', kind: 'step', level: -1, quest: 'Q' }, ...tree] }))
   assert.deepEqual(odd.tree, tree, 'a row of a kind this build does not know is skipped')
   assert.ok(rows.some((r) => r.for !== undefined), 'a step says what it is for (the Closest zone sort\'s second line)')
+})
+
+test('"N not ready" opened on one quest shows its held-back steps in place, dimmed; the others stay Ready-only', () => {
+  const two = [...TREE, t('q:R', 0, 'quest', 'R'), t('Rfinal', 1, 'step', 'R'), t('r1', 2, 'step', 'R'), t('r2', 2, 'step', 'R')]
+  const rows = [...ROWS, row({ key: 'r1', state: 'ready' }), row({ key: 'r2', lacks: LACK }), row({ key: 'Rfinal', lacks: LACK })]
+  const shut = questOverlayTreeView(two, rows, { ready: true, focus: false })
+  assert.deepEqual(kinds(shut.lines), ['quest:q:Q!4', 'step:a1', 'then:A', 'step:b1', 'then:B', 'quest:q:R!2', 'step:r1', 'then:Rfinal'])
+  const open = questOverlayTreeView(two, rows, { ready: true, focus: false, revealed: new Set(['Q']) })
+  assert.deepEqual(kinds(open.lines), ['quest:q:Q!4', 'step:a1', 'step:a2', 'then:A', 'step:A', 'then:Final', 'step:b1', 'then:B', 'step:B', 'then:Final', 'step:Final', 'quest:q:R!2', 'step:r1', 'then:Rfinal'])
+  assert.equal(open.lines[0]?.revealed, true)
+  assert.equal(open.lines.find((l) => l.tree.key === 'q:R')?.revealed, undefined, 'the other quest is untouched')
+  assert.ok(open.lines.find((l) => l.tree.key === 'a2')?.row?.lacks.length === 1, 'drawn with what it lacks (dimmed)')
+  assert.equal(open.hidden, shut.hidden, 'the foot still counts every held-back step')
+  assert.deepEqual(kinds(questOverlayTreeView(two, rows, { ready: true, focus: true, revealed: new Set(['Q']) }).lines).filter((k) => k.startsWith('step')).length, 3, 'Focus is unchanged by it')
+})
+
+test('remembered opened quests: kept on the quest overlay only, pruned when a quest leaves the plan', () => {
+  const cfg = { open: true, locked: false, bgAlpha: 0.8, questOverlay: { revealed: ['Q', 7, ''], collapsed: ['R'] } } as unknown as OverlayConfig
+  applyQuestOverlayKnobs('quests', cfg)
+  assert.deepEqual(cfg.questOverlay, { revealed: ['Q'], collapsed: ['R'] })
+  assert.deepEqual(readQuestOverlayKnobs({ revealed: ['Q'] }).revealed, ['Q'])
+  const list = ['Q', 'Gone']
+  assert.deepEqual(prunedPages(list, new Set(['Q', 'R'])), ['Q'])
+  const same = ['Q']
+  assert.equal(prunedPages(same, new Set(['Q'])), same, 'nothing left the plan: the same list, no write')
+  assert.deepEqual([...questTreePages(TREE)], ['Q'])
 })

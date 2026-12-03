@@ -48,13 +48,15 @@ test('all four sections are read, every class table with its class', () => {
 
 test('a Special row keeps one value per rank and its hotkey', () => {
   const by = new Map(of('special').map((r) => [r.name, r]))
-  assert.deepEqual(by.get('Class Reincarnation: Human')?.values, ['5', '10', '15'])
-  assert.deepEqual(by.get('Class Reincarnation: Half Elf')?.values, ['3', '6', '9'])
+  // The page names its race rows as the game does since 2026-12-03 (Class Reincarnation: <race> before).
+  assert.deepEqual(by.get('Race Reincarnation: Human')?.values, ['5', '10', '15'])
+  assert.deepEqual(by.get('Race Reincarnation: Half Elf')?.values, ['3', '6', '9'])
+  assert.equal(by.get('Class Reincarnation: Human'), undefined)
   assert.deepEqual(by.get('Banestrike')?.values, ['2', '4', '7%', '10%'])
   assert.equal(by.get('Banestrike')?.ranks, 4)
-  assert.match(by.get('Class Reincarnation: Halfling')?.text ?? '', /^This passive ability will mitigate/)
+  assert.match(by.get('Race Reincarnation: Halfling')?.text ?? '', /^This passive ability will mitigate/)
   assert.match(by.get('Class Reincarnation: Bard')?.hk ?? '', /^Fading Memories:/)
-  assert.equal(by.get('Class Reincarnation: Human')?.hk, undefined)
+  assert.equal(by.get('Race Reincarnation: Human')?.hk, undefined)
   assert.ok(of('special').every((r) => r.cost === '' && r.values?.length === r.ranks))
 })
 

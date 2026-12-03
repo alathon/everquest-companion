@@ -58,9 +58,18 @@ export interface NavMenuMetrics {
   iconPx: number
   /** The icon's column: the icon and the 16px gap before the label. */
   iconCol: number
+  /** The hide eye at a row's right end (owner, 2026-12-02): it follows the row's icon, at 3:4. */
+  eyePx: number
+  /** The row's right gutter that holds the eye: the eye with `EYE_GAP` either side of it. */
+  eyeCol: number
 }
+
+/** Space between the eye and the menu's right edge (or its scrollbar), and between it and the
+ *  row's content, px (owner, 2026-12-02: it sat flush against the edge). */
+export const EYE_GAP = 4
 
 export function navMenuMetrics(textPx: number, rowPx: number): NavMenuMetrics {
   const iconPx = Math.round(textPx * 1.5)
-  return { textPx, rowPx, iconPx, iconCol: iconPx + 16 }
+  const eyePx = Math.round(iconPx * 0.75)
+  return { textPx, rowPx, iconPx, iconCol: iconPx + 16, eyePx, eyeCol: eyePx + EYE_GAP * 2 }
 }

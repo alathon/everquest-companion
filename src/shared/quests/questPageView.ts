@@ -198,6 +198,18 @@ export function standingFor(standings: Readonly<Record<string, string>>, faction
   return undefined
 }
 
+/**
+ * What the Factions tab should search for when a quest names a faction: the dump's own spelling when
+ * the dump holds it (matched as `standingFor` matches), else the page's name through the alias table.
+ */
+export function factionSearchName(standings: Readonly<Record<string, string>>, faction: string): string {
+  const key = factionNameKey(faction)
+  for (const name of Object.keys(standings)) if (factionNameKey(name) === key) return name
+  const squashed = squashFactionName(questFactionName(faction))
+  for (const name of Object.keys(standings)) if (squashFactionName(questFactionName(name)) === squashed) return name
+  return questFactionName(faction)
+}
+
 export interface QuestGateRow {
   gate: QuestFactionGate
   /** the player's standing, when the dump or the log states it */

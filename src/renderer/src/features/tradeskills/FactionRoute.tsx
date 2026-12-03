@@ -58,6 +58,7 @@ import OutputKindLine from '../../components/OutputKindLine'
 import questsJson from '../../data/eqlegends/quests.json'
 import { CellLink } from '../../lib/CellLink'
 import { FactionLink } from '../../lib/factionLink'
+import { useQuestPageLink } from '../../lib/questPageLink'
 import { Tooltip } from '../../lib/Tooltip'
 import { useFactionData } from '../factions/useFactionRows'
 import { EraChip } from '../planner/PlannerChips'
@@ -263,13 +264,23 @@ function Changes({ label, changes, id }: { label: string; changes: readonly Fact
   )
 }
 
-/** The quest: its wiki page, who takes the turn-in, where, and from what level, as far as the page says. */
+/**
+ * The quest: its name opens it in the Quests tab when the app published that door (the Factions tab's
+ * quest rows do the same, audit 2026-12-03) with a ↗ for its wiki page; who takes the turn-in, where,
+ * and from what level, as far as the page says.
+ */
 function QuestLine({ turnIn }: { turnIn: TurnIn }): JSX.Element {
+  const openPage = useQuestPageLink()
   return (
     <Typography variant="caption" sx={{ color: 'text.primary', display: 'block' }} data-testid="tradeskill-faction-quest-line">
       Quest:{' '}
+      {openPage !== null && (
+        <span title="Open in the Quests tab" data-testid="tradeskill-faction-quest-open">
+          <CellLink text={turnIn.quest} onOpen={() => openPage(turnIn.page)} />
+        </span>
+      )}
       <a href={wikiPageUrl(turnIn.page)} target="_blank" rel="noreferrer" title={QUEST_LINK_TIP} style={{ color: 'inherit' }} onClick={keepRow} data-testid="tradeskill-faction-quest">
-        {turnIn.quest}
+        {openPage === null ? turnIn.quest : ' ↗'}
       </a>
       {turnIn.giver !== undefined && (
         <>

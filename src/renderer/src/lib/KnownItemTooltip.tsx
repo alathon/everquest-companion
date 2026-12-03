@@ -56,7 +56,7 @@
 
 import { type JSX, type ReactNode, useEffect, useState, type ReactElement } from 'react'
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
-import type { ItemKnowledge, ItemRecipeUse } from '@shared/types'
+import type { ItemKnowledge, ItemQuestUse, ItemRecipeUse } from '@shared/types'
 import { tradeskillOf } from '@shared/tradeskills'
 import { questWikiUrl } from '@shared/wiki'
 import { CellLink } from './CellLink'
@@ -67,6 +67,7 @@ import { nameUpgrade } from '../features/loot/itemUpgradeSim'
 import { Tooltip } from './Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from './clickThroughHover'
 import { useTradeskillLink } from './tradeskillLink'
+import { useQuestPageLink } from './questPageLink'
 
 /** How many quest uses / recipes the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
@@ -245,6 +246,38 @@ function RecipeHow({ use, depth }: { use: ItemRecipeUse; depth: number }): JSX.E
 }
 
 /**
+ * A quest use's name. A catalog quest (`source: 'quests'`) opens in the Quests tab when the app
+ * published that door, with a ↗ beside it for the wiki: the Factions tab's quest rows and the Loot
+ * drill-down's chips do the same (audit 2026-12-03). Otherwise the name opens the quest's wiki page.
+ * Either click stays off any row the card hangs from.
+ */
+function QuestUseName({ use }: { use: ItemQuestUse }): JSX.Element {
+  const openPage = useQuestPageLink()
+  const wiki = (text: string): JSX.Element => (
+    <Box
+      component="a"
+      href={questWikiUrl(use)}
+      target="_blank"
+      rel="noreferrer"
+      title="open on eqlwiki.com"
+      onClick={(e) => e.stopPropagation()}
+      sx={{ color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
+    >
+      {text}
+    </Box>
+  )
+  if (use.source !== 'quests' || openPage === null) return wiki(use.quest)
+  return (
+    <>
+      <span title="Open in the Quests tab" data-testid="item-card-quest-link">
+        <CellLink text={use.quest} onOpen={() => openPage(use.page ?? use.quest)} />
+      </span>
+      {wiki(' ↗')}
+    </>
+  )
+}
+
+/**
  * "What it's for" — the block BELOW the hairline. Quest uses first (they're the reason an item
  * is notable at all), then the recipes that consume it, which is the honest answer for the big
  * family of QUEST-ITEM-flagged tradeskill components. Renders nothing when we know nothing:
@@ -269,18 +302,7 @@ function WhatItsFor({ data, depth }: { data: ItemKnowledge; depth: number }): JS
             return (
               <Box key={`${u.source}:${u.page ?? ''}:${u.quest}:${u.role ?? ''}`} sx={{ mt: 0.25 }}>
                 <Typography component="div" sx={{ color: EQ_ITEM_COLORS.text, fontSize: 11, lineHeight: 1.4 }}>
-                  {/* The name opens the quest's wiki page; the click stays off any row the card hangs from. */}
-                  <Box
-                    component="a"
-                    href={questWikiUrl(u)}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="open on eqlwiki.com"
-                    onClick={(e) => e.stopPropagation()}
-                    sx={{ color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 2 }}
-                  >
-                    {u.quest}
-                  </Box>
+                  <QuestUseName use={u} />
                   {u.role === 'reward' && (
                     <Box component="span" sx={{ color: EQ_ITEM_COLORS.label }}> · reward</Box>
                   )}
