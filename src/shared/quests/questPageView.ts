@@ -241,6 +241,20 @@ export function questReceiptRows(q: QuestEntry, standings: Readonly<Record<strin
   })
 }
 
+/**
+ * The folded Factions panel's header words (coordinator's idea, 2026-12-02, so a folded panel never
+ * hides what matters): needs not met first ("2 needs not met", `unmet` set), else how many factions it
+ * lowers that the player cares about ("lowers 3"), else how many lines it holds ("9"), else ''.
+ */
+export function questFactionsSummary(receipt: readonly QuestReceiptRow[], gates: readonly QuestGateRow[], ignored: (faction: string) => boolean): { text: string; unmet: boolean } {
+  const unmet = gates.filter((g) => g.met === false).length
+  if (unmet > 0) return { text: `${String(unmet)} ${unmet === 1 ? 'need' : 'needs'} not met`, unmet: true }
+  const lowers = receipt.filter((r) => !r.up && !ignored(r.name)).length
+  if (lowers > 0) return { text: `lowers ${String(lowers)}`, unmet: false }
+  const all = receipt.length + gates.length
+  return { text: all > 0 ? String(all) : '', unmet: false }
+}
+
 // ---- item sources -----------------------------------------------------------------------------
 
 const GROUP_TITLE: Record<QuestItemSourceKind, string> = {

@@ -18,22 +18,19 @@
  * Run: `npm run test:e2e -- quests`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the quest page
  * (graph, list, legend) to look at; nothing asserts on them.
  */
-import { copyFileSync, mkdirSync, utimesSync } from 'node:fs'
+import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNote, stepRowPlan } from './questsSteps.mjs'
 
-const QUEST = "Zimel's Blades (SoulFire)"
-const SEARCH = 'input[data-testid="quests-search"]'
 const ROW = '[data-testid="quests-row"]'
-const NODE = '[data-testid="quest-node"]'
 const TICK_KEY = 'i:spider venom sac'
 const LOOT_KEY = 'i:glowing sword hilt'
 const LOOT_LINE = "--You have looted a Glowing Sword Hilt from Xicotl's corpse.--"
 
-const nodeSel = (key: string): string => `${NODE}[data-key="${key}"]`
 const rowCount = (page: Page): Promise<number> => page.evaluate((s) => document.querySelectorAll(s).length, ROW)
 const stateOf = (page: Page, key: string): Promise<string | null> =>
   page.evaluate((s) => document.querySelector(s)?.getAttribute('data-state') ?? null, nodeSel(key))
@@ -50,25 +47,6 @@ async function openTab(page: Page): Promise<boolean> {
   return check('the Quests tab mounts from the nav and lists quests', shown && rows > 0, `rows=${String(rows)}`)
 }
 
-async function openQuest(page: Page, name: string): Promise<boolean> {
-  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
-  await page.fill(SEARCH, name)
-  const page_ = await settle(
-    () => page.evaluate((n) => document.querySelector(`[data-testid="quests-row"][data-page="${n.replace(/"/g, '\\"')}"]`) !== null, name),
-    (found) => found,
-    { timeoutMs: 15_000 }
-  )
-  if (!page_) return false
-  await page.evaluate((n) => {
-    const row = document.querySelector(`[data-testid="quests-row"][data-page="${n.replace(/"/g, '\\"')}"]`)
-    ;(row?.querySelector('button.MuiButtonBase-root:not([data-testid])') as HTMLElement | null)?.click()
-  }, name)
-  return page.waitForSelector('[data-testid="quests-page"]', { timeout: 15_000 }).then(
-    () => true,
-    () => false
-  )
-}
-
 async function stepSearch(page: Page): Promise<void> {
   const total = await rowCount(page)
   const totalText = await countText(page)
@@ -76,47 +54,6 @@ async function stepSearch(page: Page): Promise<void> {
   const narrowed = await settle(() => countText(page), (t) => t !== totalText, { timeoutMs: 15_000 })
   const rows = await rowCount(page)
   check('typing in the search narrows the list', narrowed !== totalText && rows > 0 && rows < total, `${totalText} -> ${narrowed}`)
-}
-
-const ROW_PLAN = '[data-testid="quests-row-plan"]'
-const ROW_QUEST = 'Rain Caller Quest'
-const planCount = (page: Page): Promise<number> =>
-  page.evaluate(() => Number(/Plan \((\d+)\)/.exec(document.querySelector('[data-testid="quests-open-plan"]')?.textContent ?? '')?.[1] ?? '0'))
-const rowPlanned = (page: Page, quest: string): Promise<string | null> =>
-  page.evaluate(([q, b]) => document.querySelector(`[data-testid="quests-row"][data-page="${q.replace(/"/g, '\\"')}"] ${b}`)?.getAttribute('data-planned') ?? null, [quest, ROW_PLAN] as const)
-
-/** Owner, relayed 2026-12-02: add a quest to the plan straight from its row (the star is the pin, not
- *  the plan): the header's count rises, the quest page's button reads "In plan", and the row takes it
- *  back out. Pictures of a few rows (one planned, one pinned, one neither). */
-async function stepRowPlan(page: Page): Promise<void> {
-  await page.fill(SEARCH, ROW_QUEST.split(' ')[0] ?? '')
-  const there = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v !== null, { timeoutMs: 15_000 })
-  if (!check('a browse row carries the plan button, not planned', there === 'false', String(there))) return
-  const before = await planCount(page)
-  await page.click(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`)
-  const on = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'true', { timeoutMs: 10_000 })
-  const after = await settle(() => planCount(page), (n) => n === before + 1, { timeoutMs: 10_000 })
-  const stayed = (await page.$('[data-testid="quests-browse"]')) !== null
-  check("the row's plan button adds the quest without opening it, and the header's Plan count rises", on === 'true' && after === before + 1 && stayed, `${String(before)} -> ${String(after)}, still on the list ${String(stayed)}`)
-  const label = await page.getAttribute(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`, 'aria-label')
-  check("the button's accessible name names the quest", (label ?? '').includes(ROW_QUEST), String(label))
-  // a second row pinned, for the picture: one planned, one pinned, one neither
-  const other = await page.evaluate((q) => [...document.querySelectorAll('[data-testid="quests-row"]')].map((r) => r.getAttribute('data-page')).find((x) => x !== null && x !== q) ?? null, ROW_QUEST)
-  if (other !== null) await page.click(`[data-testid="quests-row"][data-page="${other.replace(/"/g, '\\"')}"] [data-testid="quests-pin"]`)
-  await page.mouse.move(0, 0)
-  await shoot(page, 'browse-rows-plan-pin', '[data-testid="quests-list"]')
-  if (other !== null) await page.click(`[data-testid="quests-row"][data-page="${other.replace(/"/g, '\\"')}"] [data-testid="quests-pin"]`)
-  if (await openQuest(page, ROW_QUEST)) {
-    const btn = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-plan-toggle"]')?.textContent ?? ''), (t) => t.includes('In plan'), { timeoutMs: 10_000 })
-    check(`the quest page's own button reads "In plan"`,btn.includes('In plan'), btn)
-    await page.click('[data-testid="quests-to-list"]')
-  }
-  await page.fill(SEARCH, ROW_QUEST.split(' ')[0] ?? '')
-  await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'true', { timeoutMs: 10_000 })
-  await page.click(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`)
-  const off = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'false', { timeoutMs: 10_000 })
-  const back = await settle(() => planCount(page), (n) => n === before, { timeoutMs: 10_000 })
-  check('the row takes it back out of the plan and the count falls', off === 'false' && back === before, `${String(back)}`)
 }
 
 async function stepPage(page: Page): Promise<void> {
@@ -170,22 +107,6 @@ async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
   await page.mouse.move(0, 0)
   await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
-}
-
-/** A screenshot for a person to look at, only when `EQ_E2E_SHOTS` names a folder (never asserted on). */
-async function shoot(page: Page, name: string, selector?: string): Promise<void> {
-  const dir = process.env.EQ_E2E_SHOTS
-  if (dir === undefined || dir === '') return
-  mkdirSync(dir, { recursive: true })
-  // a clip of the element's box, not an element shot: that waits for the element to be still, and
-  // the graph pane re-measures its width for a while after it mounts
-  const el = selector === undefined ? null : await page.$(selector)
-  await el?.scrollIntoViewIfNeeded().catch(() => undefined)
-  const box = (await el?.boundingBox()) ?? undefined
-  const clip = box === undefined ? undefined : { x: Math.max(0, box.x), y: Math.max(0, box.y), width: box.width, height: box.height }
-  const take = (): Promise<unknown> => page.screenshot({ path: join(dir, `${name}.png`), timeout: 15_000, ...(clip === undefined ? {} : { clip }) })
-  // a hidden window now and then misses a frame: one more try before giving up on a picture
-  await take().catch(() => take()).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
 }
 
 const DONE_BOX = '[data-testid="quest-done-box"]'
@@ -339,47 +260,6 @@ async function stepHide(page: Page): Promise<void> {
   await clickBox(page, key ?? '')
 }
 
-const hideOn = (page: Page): Promise<string | null> => page.evaluate(() => document.querySelector('[data-testid="quest-hide-done"]')?.getAttribute('aria-pressed') ?? null)
-
-/** Owner, relayed 2026-12-02: Hide complete stays on for every quest page once switched on (one
- *  app-wide choice): another quest's page and the plan page open with it on. */
-async function stepHideCarries(page: Page): Promise<void> {
-  const other = await openQuest(page, 'The Torrid Corruptor')
-  const there = other ? await settle(() => hideOn(page), (v) => v !== null, { timeoutMs: 15_000 }) : null
-  check('Hide complete carries from one quest page to another', there === 'true', String(there))
-  await page.click('[data-testid="quests-nav-plan"]')
-  const plan = await settle(() => hideOn(page), (v) => v !== null, { timeoutMs: 15_000 })
-  check('…and to the plan page', plan === 'true', String(plan))
-}
-
-const NOTE_QUESTS = ['Odus Pearls', "Rohand's Brandy", "Guard Shilster's Stout", 'Marr Minnows for Palon', 'Corrupt Guards']
-const noteNode = (page: Page): Promise<string | null> =>
-  page.evaluate(() => document.querySelector('[data-testid="quest-node-marks"] [data-mark="note"]')?.closest('[data-testid="quest-node"]')?.getAttribute('data-key') ?? null)
-
-/** A step's quiet note (round 3): the small "i" on the node, its words in the node's hover, a "Note"
- *  line in the step's panel, the legend names it. */
-async function stepNote(page: Page): Promise<void> {
-  let key: string | null = null
-  for (const q of NOTE_QUESTS) {
-    if (!(await openQuest(page, q))) continue
-    key = await settle(() => noteNode(page), (k) => k !== null, { timeoutMs: 5_000 })
-    if (key !== null) break
-  }
-  if (!check('a quest with a step note draws the small "i" on that node', key !== null)) return
-  const title = await page.getAttribute(nodeSel(key ?? ''), 'title')
-  check("the note's words are in the node's hover", (title ?? '').includes('Note: '), String(title))
-  check('the note mark is in the legend', (await page.$('[data-testid="quest-legend-entry"][data-mark="note"]')) !== null)
-  const loud = await page.evaluate((s) => document.querySelector(s)?.closest('[data-testid="quest-node-box"]')?.getAttribute('data-loud') ?? null, nodeSel(key ?? ''))
-  check('a note alone never highlights the node', loud === null, String(loud))
-  await page.mouse.move(0, 0)
-  await shoot(page, 'node-note-mark', '[data-testid="quest-steps"]')
-  await page.click(nodeSel(key ?? ''))
-  const line = await page.waitForSelector('[data-testid="quest-node-note-line"]', { timeout: 10_000 }).then(() => true, () => false)
-  check(`the step's panel has a "Note" line`, line)
-  await shoot(page, 'node-note-panel', '[data-testid="quests-view"]')
-  await page.keyboard.press('Escape')
-}
-
 async function stepRelaunch(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
   // The tab reopens on the page it was left on (a quest), so it is not necessarily the list.
@@ -503,6 +383,7 @@ async function main(): Promise<void> {
       await stepHide(page)
       await stepLog(page, log)
       await stepNote(page)
+      await stepFold(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()

@@ -144,13 +144,15 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
       <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} actions={actions} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
+      {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as
+          three short headers beside it rather than leaving a gap (one column on a narrow window). */}
       <Box sx={GRID}>
         <QuestStartCard quest={quest} detail={detail} data={data} links={links} />
-        <QuestFactionsCard quest={quest} detail={detail} standings={evidence.standings} />
-      </Box>
-      <Box sx={{ ...GRID, mt: 0 }}>
-        <QuestZonesCard quest={quest} detail={detail} links={links} />
-        <QuestNpcsCard quest={quest} detail={detail} data={data} links={links} />
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
+          <QuestFactionsCard quest={quest} detail={detail} standings={evidence.standings} />
+          <QuestZonesCard quest={quest} detail={detail} links={links} />
+          <QuestNpcsCard quest={quest} detail={detail} data={data} links={links} />
+        </Box>
       </Box>
       <QuestStepsSection
         quest={quest}

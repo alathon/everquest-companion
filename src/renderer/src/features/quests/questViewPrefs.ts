@@ -3,7 +3,7 @@
 // plan page, now and after a restart (owner, relayed 2026-12-02, of Hide complete).
 
 import { useSyncExternalStore } from 'react'
-import { QUEST_VIEW_PREFS_KEY, readQuestViewPrefs, writeQuestViewPrefs, type QuestViewPrefs } from '@shared/quests/questViewPrefs'
+import { QUEST_VIEW_PREFS_KEY, readQuestViewPrefs, writeQuestViewPrefs, type QuestFactPanel, type QuestViewPrefs } from '@shared/quests/questViewPrefs'
 
 function load(): QuestViewPrefs {
   try {
@@ -36,4 +36,9 @@ export function setQuestViewPrefs(patch: Partial<QuestViewPrefs>): void {
 
 export function useQuestViewPrefs(): QuestViewPrefs {
   return useSyncExternalStore(subscribe, snapshot)
+}
+
+/** Open or fold one of the quest page's fact panels, for every quest page. */
+export function setQuestPanelOpen(panel: QuestFactPanel, open: boolean): void {
+  setQuestViewPrefs({ open: { ...snapshot().open, [panel]: open } })
 }
