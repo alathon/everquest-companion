@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url'
 import { assertCorpusFloor } from './corpusFloor.mts'
 import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from '../scripts/sources/questPack'
-import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { questWikitext, readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { rulesHash } from '../scripts/sources/questReviewCompare'
 import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
@@ -186,4 +187,23 @@ test("a step's faction changes (D20): a page-read one is a change the page state
     return (d.steps ?? []).flatMap((s) => [...hitFaults(page, s, stated), ...killFaults(page, s), ...(s.warn !== undefined && (s.warn === '' || s.warn.length > 120) ? [`${page}: warn "${s.warn}"`] : [])])
   })
   assert.deepEqual(faults, [])
+})
+
+test("the wiki's {{Delete}} tag: on exactly the pages whose cached text carries one, kept over any override, outside every rulesHash", () => {
+  const idOf = new Map(inputs.members.map((m) => [m.title, m.pageid]))
+  const tagged = inputs.quests.flatMap((q) => {
+    const id = idOf.get(q.page)
+    const text = id === undefined ? null : questWikitext(ROOT, id)
+    return text !== null && /{{s*deletes*[|}]/i.test(text.replace(/<!--[sS]*?-->/g, '')) ? [q.page] : []
+  })
+  const read = Object.entries(rulesPack.details).filter(([, d]) => d.wikiDeleted !== undefined).map(([page]) => page)
+  assert.ok(tagged.length > 0, 'the cache holds tagged pages (2026-12-02: 17)')
+  assert.deepEqual(read.sort(), tagged.sort())
+  for (const page of read) assert.equal(pack.details[page].wikiDeleted, rulesPack.details[page].wikiDeleted, `${page}: an override keeps the tag`)
+  // Adding the field moved no hash: every page hashes as it would without it (the 913 stored-review keys stand).
+  const moved = Object.entries(rulesPack.details).filter(([, d]) => {
+    const { wikiDeleted: _d, ...rest } = d
+    return rulesHash(d) !== rulesHash(rest)
+  })
+  assert.deepEqual(moved.map(([page]) => page), [])
 })

@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compare, prepare } from '../scripts/sources/questReviewRun'
+import { compare, prepare, sortPages } from '../scripts/sources/questReviewRun'
 import { auditSize } from '../scripts/sources/questReviewSelect'
 import { writeReview } from '../scripts/sources/questReviewStore'
 import { loadCorpus, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
@@ -44,6 +44,18 @@ test('a moved rulesHash at the same revision re-compares the stored reading: no 
     console.log = log
     rmSync(work, { recursive: true, force: true })
   }
+})
+
+test('a page the wiki tags {{Delete}} goes to no reader unless --pages names it', () => {
+  const c = loadCorpus(ROOT)
+  const tagged = Object.keys(c.rules).filter((p) => c.rules[p].wikiDeleted !== undefined)
+  assert.ok(tagged.length > 0)
+  // no stored review: each would be read (a need signal) or stamped; none is read
+  const s = sortPages(c, tagged, new Set(), new Map())
+  assert.deepEqual(s.read.map((p) => p.page), [])
+  assert.equal(s.wikiDeleted.length + s.stamp.length + s.skipped.length, tagged.length)
+  const named = sortPages(c, [tagged[0]], new Set([tagged[0]]), new Map())
+  assert.deepEqual(named.read.map((p) => p.page), [tagged[0]])
 })
 
 test('the audit adds at most 10% of the pages selected, at least 5', () => {

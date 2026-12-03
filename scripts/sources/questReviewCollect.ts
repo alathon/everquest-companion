@@ -167,7 +167,7 @@ function eraLine(c: Corpus, label: string, eras: readonly ReviewEra[], reviews: 
   const full = s.read.reduce((n, p) => n + p.fullBytes, 0)
   const adds = NEW_SIGNALS.map((x) => `${x} ${String(addedBy(s.read, x))}`)
   return [
-    `${label} (${eras.join(', ')}): ${String(pages.length)} quest pages; up to date ${String(s.current)}; to read ${String(s.read.length)}; stored reading to compare again ${String(s.reuse.length)}; rules stamps due ${String(s.stamp.length)}; owner/log to re-check ${String(s.recheck.length)}`,
+    `${label} (${eras.join(', ')}): ${String(pages.length)} quest pages; up to date ${String(s.current)}; to read ${String(s.read.length)}; stored reading to compare again ${String(s.reuse.length)}; rules stamps due ${String(s.stamp.length)}; owner/log to re-check ${String(s.recheck.length)}; wiki {{Delete}} left unread ${String(s.wikiDeleted.length)}`,
     `   pages a signal alone adds: ${adds.join(', ')}`,
     `   signals: ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}`,
     `   reader wikitext: ${String(Math.round(bytes / 1024))} KB trimmed of ${String(Math.round(full / 1024))} KB (~${String(Math.ceil(bytes / 4))} of ~${String(Math.ceil(full / 4))} tokens, before the work files' own fields); at least ${String(Math.ceil(s.read.length / 10))} batches (prepare gives the real split)`

@@ -60,6 +60,10 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   `--audit=N` (signal-free pages by a seeded shuffle, `--seed=`: N, default 20, but no more than
   10% of the pages selected, at least 5), `--fresh` (drop an open run). It refuses while a run is
   open (`run.json`).
+- A page the wiki tags `{{Delete}}` (`wikiDeleted`, hidden on screen by default) goes to no reader or
+  audit unless `--pages` names it (2026-12-02); `prepare` lists them, `status` counts them ("wiki
+  {{Delete}} left unread"). A stored reading is still compared again and a stamp still written, no
+  model. 14 of the 17 such pages carry an AI override from the first review; they were left alone.
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
 - Except a Sonnet ruling (2026-12-02): a judged review's `reading` is the READER's, so `compare`
@@ -182,8 +186,8 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
 
 ## When `rulesHash`'s definition changes
 
-`rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, step `id` or
-`order`), so a change to how the files store a detail does not move it. When the definition itself
+`rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, `wikiDeleted`, step `id`
+or `order`), so a change to how the files store a detail does not move it. When the definition itself
 changes, run `bash scripts/community/quest-review.sh rehash` once and commit the re-stamped files:
 every review at the page's current revision takes the new hash, no model. A flagged review with no
 stored reading is left alone and listed with the `prepare --pages=...` command that reads it again.

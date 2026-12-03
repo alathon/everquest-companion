@@ -5,7 +5,7 @@
  *   steps, checklist   questChecklist.ts + questSteps.ts (a `{{CheckboxList}}`), else
  *                      questWalkthrough.ts (bold and numbered instruction lines)
  *   sayLines, keywords questSay.ts
- *   factionGates, giverLoc, epic, unsolved, prereqQuests   questInfo.ts
+ *   factionGates, giverLoc, epic, unsolved, prereqQuests, wikiDeleted   questInfo.ts
  *   handIns, mentioned questHandIns.ts
  *
  * Item names are written one way per quest: the spelling the catalog entry already uses for that
@@ -17,7 +17,7 @@ import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '..
 import { checklistLines } from './questChecklist'
 import { handedCombines } from './questCombine'
 import { splitHandIns, speechHandIns } from './questHandIns'
-import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs } from './questInfo'
+import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs, wikiDeletedReason } from './questInfo'
 import type { QuestNames } from './questNames'
 import { listedNames } from './questNpcPack'
 import { zoneEntryFor } from '../../src/shared/zones'
@@ -180,5 +180,7 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   put(d, 'prereqQuests', prereq)
   put(d, 'unsolved', isUnsolved(wikitext))
   if (isPartial(wikitext, read)) d.stepsPartial = true
+  // the cached page as it is: no trim has run on `wikitext`, so the {{Delete}} tag is still there
+  put(d, 'wikiDeleted', wikiDeletedReason(wikitext))
   return d
 }

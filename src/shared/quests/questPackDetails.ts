@@ -44,7 +44,7 @@ const UP = 1
 const DOWN = 2
 const FROM_MOB = 1
 
-const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial'])
+const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial', 'wikiDeleted'])
 const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn', 'note'])
 
 interface Tables {
@@ -113,7 +113,7 @@ const flagsOf = (d: SlimQuestDetail): number => (d.epic ? EPIC : 0) | (d.unsolve
 
 /**
  * `[pageId, pageRev, flags, stepsFrom, giverLoc, sayLines, keywords, factionGates, steps, handIns,
- * mentioned, checklist, prereqQuests, extras]`. The checklist is flat: depth, text, depth, text.
+ * mentioned, checklist, prereqQuests, wikiDeleted, extras]`. The checklist is flat: depth, text, depth, text.
  */
 function packDetail(d: SlimQuestDetail, t: Tables): Cell[] {
   return trimmed([
@@ -130,6 +130,7 @@ function packDetail(d: SlimQuestDetail, t: Tables): Cell[] {
     t.items.idsOf(d.mentioned),
     d.checklist?.flatMap(([depth, text]): Cell[] => [depth, text]) ?? 0,
     t.quests.idsOf(d.prereqQuests),
+    d.wikiDeleted ?? 0,
     extrasOf(d, DETAIL_KEYS)
   ])
 }
@@ -232,9 +233,10 @@ function unpackDetail(d: readonly Cell[], n: Names): SlimQuestDetail {
       ['checklist', checklist],
       ['prereqQuests', namesOf(n.quests, d[12])],
       ['unsolved', flag(d[2], UNSOLVED)],
-      ['stepsPartial', flag(d[2], PARTIAL)]
+      ['stepsPartial', flag(d[2], PARTIAL)],
+      ['wikiDeleted', str(d[13])]
     ]),
-    ...extrasIn(d[13])
+    ...extrasIn(d[14])
   }
 }
 

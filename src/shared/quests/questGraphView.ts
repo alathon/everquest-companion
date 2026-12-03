@@ -9,6 +9,7 @@ import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from '
 import type { QuestLayout } from './questLayout'
 import { splitTickKey } from './questProgressStore'
 import { shortTitle } from './questText'
+import { questIsWikiDeleted } from './questWikiDeleted'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
 
 export type QuestViewMode = 'graph' | 'list'
@@ -95,11 +96,16 @@ export function questTree(g: QuestGraph): QuestTreeItem[] {
   return g.roots.map((k) => visit(k, 0))
 }
 
-/** Quest pages that need this quest's reward (the item's own list, else the catalog's required items), at most `max`. */
-export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], max = 5): string[] {
+const QUEST_USED_BY_MAX = 5
+
+/**
+ * Quest pages that need this quest's reward (the item's own list, else the catalog's required items), at
+ * most 5. A page the wiki tags {{Delete}} (`details`) is never offered as the next quest.
+ */
+export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], details: QuestDetailIndex = {}): string[] {
   const out: string[] = []
   const add = (page: string): void => {
-    if (page !== quest.page && !out.includes(page) && out.length < max) out.push(page)
+    if (page !== quest.page && !out.includes(page) && out.length < QUEST_USED_BY_MAX && !questIsWikiDeleted(details[page])) out.push(page)
   }
   const needing = (name: string): string[] => quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
   for (const r of quest.rewards ?? []) {
