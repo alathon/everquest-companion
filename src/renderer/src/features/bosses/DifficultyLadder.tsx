@@ -33,7 +33,11 @@
 // 4. THE BASE RUNG IS CLICKABLE IN THE WEEK VIEW (section 2a). When a credited open-world/unknown
 //    kill of this target landed this week, BossView hands the d0 rung a `canMark` gate and an
 //    `onMark` toggle: an OPEN rung then wears a dashed border as an affordance hint and marks
-//    itself cleared on click, stopping propagation so the card's mob page stays shut. A
+//    itself cleared on click, stopping propagation so the card's mob page stays shut. The dashed
+//    border IS the hint: an open rung carries no `title` here either (rule 3 — it used to say
+//    "Click to mark this difficulty cleared this week" as a browser tooltip, which surfaced only
+//    in a week with a credited open-world/unknown kill and so went unseen until 2026-12-03); the
+//    words live on `aria-label` for a screen reader, with `role="button"`, and draw nothing. A
 //    hand-marked rung draws as an ordinary solid-green rung — `data-manual="1"` is a test tell,
 //    not a visual one (owner ruling 2).
 
@@ -108,7 +112,9 @@ function Rung({
       data-cleared={rung.cleared ? '1' : '0'}
       data-manual={rung.manual ? '1' : undefined}
       data-can-mark={clickable ? '1' : undefined}
-      title={rungTitle(rung) ?? (clickable ? 'Click to mark this difficulty cleared this week' : undefined)}
+      title={rungTitle(rung)}
+      role={clickable ? 'button' : undefined}
+      aria-label={clickable && !rung.cleared ? 'Mark this difficulty cleared this week' : undefined}
       onClick={onClick}
       sx={rungSx(rung, size, clickable)}
     >
