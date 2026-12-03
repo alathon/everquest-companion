@@ -1,20 +1,187 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "The reading names what is not on the page or not in our data; the rules stand.",
+  "note": "The checklist lists only the four rune sources; the walkthrough has the hail and say with Joyce, the four kills that drop a rune each, and the hand-in of all four runes to Joyce for the Clay Bracelet. The parser kept the checklist as gets and dropped the hand-in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Rune of Clay"
+      }
+    ],
+    "sayLines": [
+      {
+        "npc": "Joyce",
+        "reply": "I will make you a clay bracelet, but you will need to bring me the proper components. I will need each of the four runes of clay.",
+        "say": "I am interested in the bracelet"
+      }
+    ],
+    "steps": [
+      {
+        "id": "274228af",
+        "kind": "talk",
+        "npc": "Joyce",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested in the bracelet",
+        "text": "Hail Joyce and say you are interested in the bracelet"
+      },
+      {
+        "id": "9fe8ca3c",
+        "kind": "kill",
+        "npc": "Findlegrob",
+        "order": 1,
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Rune of Clay (Top) - From Findlegrob in Rathe Mountains",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "5f92bc59",
+        "kind": "kill",
+        "npc": "Bindlegrob",
+        "order": 2,
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Rune of Clay (Right) - From Bindlegrob in Rathe Mountains",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "f4d572e6",
+        "kind": "kill",
+        "npc": "Sindlegrob",
+        "order": 3,
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Rune of Clay (Left) - From Sindlegrob in Rathe Mountains",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "6eb6a077",
+        "kind": "kill",
+        "npc": "a goblin headmaster",
+        "order": 4,
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Rune of Clay (Bottom) - From A Goblin Headmaster in Ocean of Tears",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rune of Clay"
+          }
+        ],
+        "id": "5b114001",
+        "kind": "give",
+        "npc": "Joyce",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Clay Bracelet"
+        ],
+        "text": "Hand the four Runes of Clay to Joyce and receive a Clay Bracelet; the receiving player turns in last"
+      }
+    ]
+  },
   "page": "Clay Bracelet Quest",
   "pageRev": 169652,
   "pageid": 15098,
-  "reason": "format",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "872a6af94be0",
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Rune of Clay"
+      }
+    ],
+    "page": "Clay Bracelet Quest",
+    "pageRev": 169652,
+    "prereqQuests": [],
+    "problems": [
+      "The Findlegrob and Bindlegrob location lines are cut off mid-sentence ('near Lake Rathe zone in', 'south-east of zone'), so the zone is not fully named.",
+      "The checklist writes 'A Goblin Headmaster' with a capital A; the walkthrough and infobox write 'a goblin headmaster'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "say": "I am interested in the bracelet",
+        "text": "Hail Joyce and say you are interested in the bracelet"
+      },
+      {
+        "kind": "kill",
+        "npc": "Findlegrob",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Kill Findlegrob in Rathe Mountains (north) and loot a Rune of Clay (top)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Bindlegrob",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Kill Bindlegrob in Rathe Mountains and loot a Rune of Clay (right)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Sindlegrob",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Kill Sindlegrob in Rathe Mountains and loot a Rune of Clay (left)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin headmaster",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Clay"
+        ],
+        "text": "Find and kill a goblin headmaster in Ocean of Tears (Island #9) and loot a Rune of Clay (bottom)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rune of Clay"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "receives": [
+          "Clay Bracelet"
+        ],
+        "text": "Hand the four Runes of Clay to Joyce and receive a Clay Bracelet; the receiving player turns in last"
+      }
+    ],
+    "wikiFix": "Finish the cut-off location sentences so they name the zone and hut, for example 'Findlegrob is in the north of Rathe Mountains near the Lake Rathe zone line.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "97b122e0ce02",
   "validation": {
-    "ok": false,
-    "unmatched": [
-      "count 4 of \"Rune of Clay\": not on the page near it"
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 4 of \"Rune of Clay\": not stated with it on the page, dropped"
     ]
   },
-  "verdict": "flagged"
+  "verdict": "override",
+  "wikiFix": "Add to the Checklist: Give [[Rune of Clay]] x4 to [[Joyce]] (to receive [[Clay Bracelet]]). Finish the cut-off location sentences for Findlegrob, Sindlegrob and Bindlegrob, and use one capitalization for 'a goblin headmaster'."
 }
