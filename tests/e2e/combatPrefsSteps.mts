@@ -83,7 +83,8 @@ export async function setPetLayout(page: Page, layout: PetLayout, back: string):
     { timeoutMs: 8_000 }
   )
   // The example meter under the control redraws for the choice (owner, 2026-10-21): its sample is
-  // Kyle, you and your pet, so nested draws 2 bars, separate 3, and grouped 2 rows of 3 lines.
+  // Kyle, you and your two pets, so nested draws 2 bars, separate 4, and grouped 2 rows of 4 lines
+  // (the opened bar under nested is pet lines, not meter rows).
   const want = PREVIEW_SHAPE[layout]
   const got = await settle(() => previewShape(page), (s) => s === want, { timeoutMs: 8_000 })
   check(`the example under the pet layout control shows the ${layout} layout`, got === want, `${got}, want ${want}`)
@@ -125,7 +126,9 @@ export async function checkBoxColumn(page: Page, where: string, within = ''): Pr
   check(`the box column on ${where} is as wide as its widest total needs`, Math.abs(col.widths[0] - fit) <= 2, `${String(col.widths[0])} px, text needs ${fit.toFixed(1)}`)
 }
 
-const PREVIEW_SHAPE: Record<PetLayout, string> ={ nested: 'bars 2', separate: 'bars 3', grouped: 'rows 2 lines 3' }
+// Kyle, you and two pets of yours (two since 2026-12-02, so the pets-together switch has something
+// to gather), with that switch off.
+const PREVIEW_SHAPE: Record<PetLayout, string> = { nested: 'bars 2', separate: 'bars 4', grouped: 'rows 2 lines 4' }
 
 /** What the example meter in Preferences draws: plain bars, or grouped rows and their lines. */
 function previewShape(page: Page): Promise<string> {

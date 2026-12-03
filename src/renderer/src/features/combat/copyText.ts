@@ -27,7 +27,7 @@
 // The layout primitives every block shares live in copyTable.ts.
 
 import type { SegmentView, SourceView } from '@shared/combat'
-import { petGroupPrintLines, type PetGroupPrintLine, type PetGroupRow } from '../../../../shared/combatPetGroups'
+import { isPetPackId, petGroupPrintLines, type PetGroupPrintLine, type PetGroupRow } from '../../../../shared/combatPetGroups'
 import { flattenSkills, type MobBreakdown, type SkillRow, type TargetDetail } from './dashboardData'
 import { defenseHeadlineParts, defenseRowText, defenseRows, riposteLine, ripostesTakenLine } from './defenseRows'
 import { landEvidence } from './landEvidence'
@@ -59,7 +59,8 @@ const APPROX_NOTE = '~ = estimated: this fight kept only a sample of its events.
  */
 function sourceName(e: SourceView, selfLabel: string | null = null): string {
   if (e.kind === 'you' && selfLabel) return selfLabel
-  return e.kind === 'pet' ? `${e.name} (pet)` : e.name
+  // "Malkil's Pets" already says what it is.
+  return e.kind === 'pet' && !isPetPackId(e.id) ? `${e.name} (pet)` : e.name
 }
 
 /**
@@ -301,7 +302,7 @@ function skillTable(rows: SkillRow[], a: string): string[] {
  * would invent an observation.
  */
 function petCells(r: Extract<OwnRow, { kind: 'pet' }>, width: number): string[] {
-  const cells = [`${r.pet.name} (pet)`, formatNum(r.pet.total), String(r.pet.hits)]
+  const cells = [isPetPackId(r.pet.id) ? r.pet.name : `${r.pet.name} (pet)`, formatNum(r.pet.total), String(r.pet.hits)]
   while (cells.length < width) cells.push('')
   return cells
 }
@@ -352,15 +353,19 @@ function entityStats(entity: SourceView): string[] {
  * plus that pet (`petRows.panelTotals`) and the table holds the pet's row, so the paste states that
  * figure first and then names whose the hits and rates beneath it are. With no pet nested the two
  * are one number and the block is `formatEntityText`'s.
+ *
+ * `members` is set when the subject is one owner's pets taken together ("Malkil's Pets",
+ * `MeterPanel.members`): the subject's figures are already their sum, so the block states them once
+ * and its table lists the pets, as the panel does.
  */
 export function formatDrillText(
   seg: SegmentView,
   entity: SourceView,
   pets: SourceView[],
-  shown: { selfLabel: string | null; total: number; dps: number }
+  shown: { selfLabel: string | null; total: number; dps: number; members?: SourceView[] }
 ): string {
   const { selfLabel } = shown
-  if (pets.length === 0) return formatEntityText(seg, entity, pets, selfLabel)
+  if (pets.length === 0) return formatEntityText(seg, entity, shown.members ?? [], selfLabel)
   const who = pets.length > 1 ? 'With pets' : 'With pet'
   const lead = statLines([who, formatNum(shown.total), formatRate(shown.dps)])
   return entityBlock(seg, entity, pets, { selfLabel, lead, stats: [sourceName(entity, selfLabel), ...entityStats(entity)] })

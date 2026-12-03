@@ -30,16 +30,21 @@ import {
   LEGACY_PET_ROW_KEY,
   METER_SCOPE_KEY,
   PET_LAYOUT_KEY,
+  PETS_TOGETHER_KEY,
   parseHiddenLines,
+  petPackOpts,
   readCombatTabScope,
   readMeterScope,
   readPetLayout,
+  readPetsTogether,
   serializeHiddenLines,
   toggleHiddenLine,
+  writePetsTogether,
   type ChartLineKey,
   type PetLayout
 } from './combatPrefs'
 import type { MeterScope } from '@shared/roster'
+import type { PetPackOpts } from '@shared/combatPetPacks'
 
 const listeners = new Set<() => void>()
 
@@ -166,6 +171,23 @@ export function usePetLayout(): [PetLayout, (v: PetLayout) => void] {
     notifyAll()
   }, [])
   return [value, set]
+}
+
+/**
+ * ONE OWNER'S PETS IN ONE BAR (combatPrefs.PETS_TOGETHER_KEY). Read by the same three meters as the
+ * layout; only Preferences > Combat writes it.
+ */
+export function usePetsTogether(): [boolean, (v: boolean) => void] {
+  const [raw, setRaw] = useRawPref(PETS_TOGETHER_KEY)
+  const set = useCallback((v: boolean) => setRaw(writePetsTogether(v)), [setRaw])
+  return [readPetsTogether(raw), set]
+}
+
+/** The switch as the row builder takes it, with your character's name for your own pets' row.
+ *  Memoised so a meter's own `useMemo` over the panel does not churn. */
+export function usePetPack(selfName: string | null): PetPackOpts | null {
+  const [on] = usePetsTogether()
+  return useMemo(() => petPackOpts(on, selfName), [on, selfName])
 }
 
 /**

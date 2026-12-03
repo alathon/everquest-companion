@@ -21,7 +21,8 @@ import { type DamageCategory, type SegmentView, type SourceView } from '@shared/
 import { formatNum as fmt, formatRate } from '../lib/formatRate'
 import { type FlatSkill, type SkillRow } from '../features/combat/dashboardData'
 import { groupedPanel, laneDps, meterPanel, type MeterPanel, type OwnRow, type PetRow } from '../features/combat/petRows'
-import { usePetLayout } from '../features/combat/useCombatPrefs'
+import { usePetLayout, usePetPack } from '../features/combat/useCombatPrefs'
+import { isPetPackId } from '../../../shared/combatPetGroups'
 import { PetGroupBars } from './petGroupBars'
 import { useOverlayModule } from './useOverlayModule'
 import { selfMeterLabel, withSelfLabel } from '../features/combat/selfMeterLabel'
@@ -255,7 +256,7 @@ function PetLine({ pet, pct, onDrill }: { pet: PetRow; pct: number; onDrill?: ()
       label={
         <>
           {pet.name}
-          <span style={{ color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}> ·pet</span>
+          <span style={{ color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}>{isPetPackId(pet.id) ? ' ·pets' : ' ·pet'}</span>
         </>
       }
       right={`${formatRate(pet.dps)} · ${fmt(pet.total)}`}
@@ -401,9 +402,11 @@ export function MeterBars({
   // shape `meterPanel` takes, which is why this surface needs no translation where the Combat tab
   // and the Overview card each call `dashboardData.meterDrill` on their richer union.
   // "With its owner" regroups level 1 over the separate list (petRows.groupedPanel).
+  // "<Owner>'s Pets" rides on every layout (combatPrefs.PETS_TOGETHER_KEY), the same key again.
+  const pack = usePetPack(selfName)
   const panel = useMemo(
-    () => groupedPanel(meterPanel(entities, petLayout === 'nested', drill), petLayout === 'grouped'),
-    [entities, petLayout, drill]
+    () => groupedPanel(meterPanel(entities, petLayout === 'nested', drill, pack), petLayout === 'grouped'),
+    [entities, petLayout, drill, pack]
   )
   const dur = fmtDur(seg?.durationSec ?? 0)
 

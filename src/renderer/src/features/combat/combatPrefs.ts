@@ -17,6 +17,7 @@
 import { isMeterScope } from '../../../../shared/roster'
 import type { MeterScope } from '@shared/roster'
 import type { TimelineMarkerKind } from '@shared/combat'
+import type { PetPackOpts } from '@shared/combatPetPacks'
 import type { Drill } from './dashboardData'
 
 // ── whose damage (JOS-115) ───────────────────────────────────────────────────────────────
@@ -96,6 +97,31 @@ export function readPetLayout(raw: string | null, legacy: string | null): PetLay
  *  owner, 2026-11-29: "gold is for me, not group"). */
 export function petDrawnApart(layout: PetLayout): boolean {
   return layout === 'separate'
+}
+
+/**
+ * ONE OWNER'S PETS IN ONE BAR, "Malkil's Pets" (owner, 2026-12-02, for Kunark's several pets per
+ * player; shared/combatPetPacks.ts). A switch beside the layout, not a fourth layout: it applies in
+ * all three. OFF by default and for an absent or unreadable value, so nobody's meter moves.
+ */
+export const PETS_TOGETHER_KEY = 'eq.combat.petsTogether'
+export const DEFAULT_PETS_TOGETHER = false
+
+/** The stored switch: '1' on, '0' off, anything else the default. */
+export function readPetsTogether(raw: string | null): boolean {
+  if (raw === '1') return true
+  if (raw === '0') return false
+  return DEFAULT_PETS_TOGETHER
+}
+
+/** …and back, '1'/'0' like every one-bit view pref. */
+export function writePetsTogether(on: boolean): string {
+  return on ? '1' : '0'
+}
+
+/** What the row builder takes (`petRows.meterPanel`'s `pack`): null while the switch is off. */
+export function petPackOpts(on: boolean, selfName: string | null): PetPackOpts | null {
+  return on ? { selfName } : null
 }
 
 // ── where you had drilled to (JOS-116) ───────────────────────────────────────────────────

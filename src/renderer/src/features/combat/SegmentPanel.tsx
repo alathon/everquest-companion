@@ -23,7 +23,7 @@ import { DrillCrumb, MeterRows, crumbOf } from './MeterRows'
 import { SegmentHeader } from './SegmentHeader'
 import { groupedPanel, meterPanel, panelRate, panelTotals, type MeterPanel } from './petRows'
 import { scopeHealing, scopeRate, scopeSources, scopeTotals } from './meterScope'
-import { usePetLayout } from './useCombatPrefs'
+import { usePetLayout, usePetPack } from './useCombatPrefs'
 import { useModule } from '../../lib/useModule'
 import { selfMeterLabel, withSelfLabel } from './selfMeterLabel'
 import { useShowSelfName } from './useSelfMeterName'
@@ -372,9 +372,13 @@ export function SegmentBody({
   // is an OUTGOING idea: the Incoming direction lists enemies, and none of them owns a pet of
   // yours, so the preference is folded into the `combine` argument rather than tested downstream.
   // Grouping likewise, applied over the separate list (petRows.groupedPanel).
+  // "<Owner>'s Pets" (combatPrefs.PETS_TOGETHER_KEY) rides on every layout; null while it is off.
+  // Not gated on `out`: the Incoming list holds enemies, never a pet row with an owner, so it packs
+  // nothing (and a ternary here would push this function past its complexity ceiling).
+  const pack = usePetPack(selfName)
   const out = mode === 'out'
   const panel = groupedPanel(
-    meterPanel(scoped, out && petLayout === 'nested', meterDrill(drill)),
+    meterPanel(scoped, out && petLayout === 'nested', meterDrill(drill), pack),
     out && petLayout === 'grouped'
   )
   // …and the SAME panel decides the header's figures, so the number over the rows can never
@@ -407,7 +411,7 @@ export function SegmentBody({
       // row regardless of the subject's `.name`, keeping `copyText` a pure function of its args.
       // The SAME pets the body nests into this list — `MeterPanel.pets` IS what was nested, so the
       // clipboard can no longer drop a row the reader can see on screen.
-      return formatDrillText(seg, panel.subject, panel.pets, { selfLabel, total: head.total, dps: head.dps })
+      return formatDrillText(seg, panel.subject, panel.pets, { selfLabel, total: head.total, dps: head.dps, members: panel.members })
     }
     return d.targetDetail && d.targetName
       ? formatTargetText(seg, d.targetName, d.targetDetail)
