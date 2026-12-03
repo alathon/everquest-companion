@@ -911,6 +911,13 @@ where one exists.
   of the row button in its right gutter, expanded only; the foot is `NavHiddenFoot`; the Preferences
   boxes are in `NavMenuSetting` (`TabsShown`), fed by `NAV_TABS` from NavDrawer.tsx. `NEVER_HIDDEN`
   is `['preferences']`; Preferences and the GitHub link take no `hide` prop.
+- The eye's size is `--nav-eye` (`navMenuMetrics().eyePx`, 3/4 of the icon) and its gutter
+  `--nav-eye-col` (eye + `EYE_GAP` 4px each side), the right padding of a hideable row
+  (`NAV_ROW_HIDEABLE_SX`). Change the icon ratio and the eye follows.
+- Where the app opens: `appLanding.ts` `startView` = `landingView(loadStoredView(), rows, hidden,
+  'overview')`: the remembered tab (`eq.view`, as always) unless gone or hidden, else `frontDoor`
+  (Overview, or the first visible tab when Overview is hidden). A spell page closed with nothing
+  parked goes to `frontDoorView()`. `loadView` is gone; `loadStoredView` returns null for unknown.
 
 ## The TEST build identity (was test-neutering)
 

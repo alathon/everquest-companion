@@ -25,6 +25,7 @@ import {
   GROUP_HEADING_TEXT_SX,
   NAV_GROUP_INDENT,
   NAV_ICON_SX,
+  NAV_ROW_HIDEABLE_SX,
   NAV_ROW_SX,
   NAV_ROW_WRAP_SX,
   NAV_TEXT_SX,
@@ -122,6 +123,12 @@ export function navRowLabel(row: NavRow): string {
   return row.label ?? VIEW_LABELS[row.view]
 }
 
+/** The row button's metrics: the rail's centred icon, or the menu row, with the eye's gutter. */
+function rowSx(rail: boolean, hideable: boolean): typeof RAIL_ROW_SX | typeof NAV_ROW_SX | typeof NAV_ROW_HIDEABLE_SX {
+  if (rail) return RAIL_ROW_SX
+  return hideable ? NAV_ROW_HIDEABLE_SX : NAV_ROW_SX
+}
+
 /** One nav row. `data-testid="nav-<view>"` is the stable handle the e2e clicks. A tab in
  *  `BETA_VIEWS` reads "Quests (beta)" and is named "Quests, beta" (owner, 2026-12-02).
  *
@@ -145,6 +152,7 @@ export function NavRowButton({
   if (show === 'hidden') return null
   const label = navRowLabel(row)
   const beta = isBetaView(row.view)
+  const hideable = hide !== undefined && canHide(row.view)
   const button = (
     <RailTip rail={rail} title={navRowTip(label, beta)}>
       <ListItemButton
@@ -153,7 +161,7 @@ export function NavRowButton({
         aria-label={navRowName(label, beta)}
         selected={rowHolds(row, view)}
         onClick={() => onSelect(row.opens ? row.opens() : row.view)}
-        sx={rail ? RAIL_ROW_SX : NAV_ROW_SX}
+        sx={rowSx(rail, hideable)}
       >
         <ListItemIcon sx={rail ? RAIL_ICON_SX : NAV_ICON_SX}>{row.icon}</ListItemIcon>
         {!rail && <ListItemText primary={beta ? <BetaLabel label={label} view={row.view} /> : label} sx={NAV_TEXT_SX} />}
@@ -161,7 +169,7 @@ export function NavRowButton({
       </ListItemButton>
     </RailTip>
   )
-  if (hide === undefined || !canHide(row.view)) return button
+  if (!hideable) return button
   return (
     <Box sx={NAV_ROW_WRAP_SX}>
       {button}

@@ -81,7 +81,8 @@ function rows(page: Page): Promise<RowFacts[]> {
 async function stepNav(page: Page): Promise<void> {
   check('the Tradeskills nav row is present', (await countOf(page, NAV)) === 1)
   const placed = await page.evaluate(() => {
-    const ids = [...document.querySelectorAll('[data-testid^="nav-"]')].map((e) => e.getAttribute('data-testid'))
+    // Rows only: not the hide eyes (`nav-hide-*`) or "(beta)" marks the menu has carried since 2026-12-02.
+    const ids = [...document.querySelectorAll('.MuiDrawer-paper .MuiListItemButton-root[data-testid^="nav-"]')].map((e) => e.getAttribute('data-testid'))
     const paper = document.querySelector<HTMLElement>('.MuiDrawer-paper')
     return {
       afterMaps: ids.indexOf('nav-tradeskills') === ids.indexOf('nav-maps') + 1,

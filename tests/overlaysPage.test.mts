@@ -32,7 +32,7 @@ test('the Overlays row wears the title bar Overlay button icon', () => {
 test('overlays is a view the build can restore, named Overlays', () => {
   assert.match(VIEWS, /\| 'overlays'/, 'a member of the View union')
   assert.match(VIEWS, /overlays: 'Overlays',/, 'named once in VIEW_LABELS')
-  const known = VIEWS.slice(VIEWS.indexOf('const KNOWN_VIEWS'), VIEWS.indexOf('export function loadView'))
+  const known = VIEWS.slice(VIEWS.indexOf('const KNOWN_VIEWS'), VIEWS.indexOf('export function loadStoredView'))
   assert.match(known, /'overlays',/, 'in KNOWN_VIEWS, so a restart lands back on it')
 })
 

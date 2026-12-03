@@ -6,11 +6,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { EYE_GAP, NAV_TEXT_STEPS, navMenuMetrics } from '../src/shared/navMenu'
 import {
   NAV_HIDDEN_KEY,
   NEVER_HIDDEN,
   canHide,
+  frontDoor,
   groupShown,
+  landingView,
+  viewHidden,
   hiddenRows,
   readHiddenTabs,
   rowShow,
@@ -83,7 +87,6 @@ test('the eye is the expanded menu only, beside the row button, and every surfac
   assert.match(rows, /if \(!groupShown\(group\.rows, hide\.hidden, view\)\) return null/)
   const eye = src('../src/renderer/src/components/NavHideEye.tsx')
   assert.match(eye, /position: 'absolute'/)
-  assert.match(eye, /width: 16/, 'the row button’s own right gutter, clear of "(beta)" and the AA "!"')
   const drawer = src('../src/renderer/src/components/NavDrawer.tsx')
   assert.match(drawer, /const hide = useNavHidden\(\)/)
   assert.match(drawer, /<NavRowButton row=\{PREFERENCES\} view=\{view\} rail=\{rail\} onSelect=\{onSelect\} \/>/, 'Preferences takes no hide')
@@ -91,4 +94,67 @@ test('the eye is the expanded menu only, beside the row button, and every surfac
   assert.match(prefs, /useNavHidden\(\)/)
   assert.match(prefs, /NAV_TABS\.map/)
   assert.match(src('../src/renderer/src/components/NavHiddenFoot.tsx'), /if \(list\.length === 0\) return null/)
+})
+
+// ---- the eye's size and gap (owner, 2026-12-02: size it like the row; not flush to the edge) ----
+
+test('the eye follows the row icon at every text size, with a gap either side', () => {
+  let last = 0
+  for (const textPx of NAV_TEXT_STEPS) {
+    const m = navMenuMetrics(textPx, 28)
+    assert.equal(m.eyePx, Math.round(m.iconPx * 0.75))
+    assert.ok(m.eyePx > last, 'a bigger text size draws a bigger eye')
+    last = m.eyePx
+    assert.equal(m.eyeCol, m.eyePx + 2 * EYE_GAP)
+  }
+  assert.ok(EYE_GAP >= 3, 'a visible gap from the menu edge and its scrollbar')
+  const eye = src('../src/renderer/src/components/NavHideEye.tsx')
+  assert.match(eye, /width: 'var\(--nav-eye\)'/)
+  assert.match(eye, /'& svg': \{ fontSize: 'var\(--nav-eye\)' \}/)
+  assert.match(eye, /right: `\$\{String\(EYE_GAP\)\}px`/)
+  // The hideable row reserves the eye's column as its right padding, so "(beta)" and the AA "!"
+  // end before it whether or not the eye shows.
+  assert.match(src('../src/renderer/src/components/navSx.ts'), /NAV_ROW_HIDEABLE_SX = \{ \.\.\.NAV_ROW_SX, pr: 'var\(--nav-eye-col\)' \}/)
+})
+
+// ---- where the app opens (owner, 2026-12-02: Overview stays hideable) ---------------------------
+
+const MENU = [
+  { view: 'overview' },
+  { view: 'combat' },
+  { view: 'gear', area: ['gear', 'planner'] },
+  { view: 'maps' }
+] as const
+
+test('with nothing hidden, startup is what it was: the remembered tab, else Overview', () => {
+  assert.equal(landingView('maps', MENU, [], 'overview'), 'maps')
+  assert.equal(landingView('planner', MENU, [], 'overview'), 'planner')
+  assert.equal(landingView(null, MENU, [], 'overview'), 'overview')
+  // A view under no row (Preferences) is never hidden, so it is reopened as before.
+  assert.equal(landingView('preferences', MENU, ['overview'], 'overview'), 'preferences')
+})
+
+test('Overview hidden: the last page; gone or hidden too: the first visible tab; all hidden: Overview', () => {
+  assert.equal(landingView('maps', MENU, ['overview'], 'overview'), 'maps', 'the last page the player had open')
+  assert.equal(landingView(null, MENU, ['overview'], 'overview'), 'combat', 'nothing remembered (or gone)')
+  assert.equal(landingView('maps', MENU, ['overview', 'maps'], 'overview'), 'combat', 'the last page is hidden too')
+  assert.equal(landingView('maps', MENU, ['overview', 'combat', 'maps'], 'overview'), 'gear', 'in menu order')
+  assert.equal(landingView('planner', MENU, ['overview', 'gear'], 'overview'), 'combat', 'an area tab under a hidden row')
+  assert.equal(landingView('maps', MENU, ['overview', 'combat', 'gear', 'maps'], 'overview'), 'overview', 'every tab hidden')
+})
+
+test('a remembered page the player hid is not reopened; Overview, when shown, is the front door', () => {
+  assert.equal(landingView('maps', MENU, ['maps'], 'overview'), 'overview')
+  assert.equal(frontDoor(MENU, [], 'overview'), 'overview')
+  assert.equal(frontDoor(MENU, ['overview', 'combat'], 'overview'), 'gear')
+  assert.equal(viewHidden('planner', MENU, ['gear']), true)
+  assert.equal(viewHidden('planner', MENU, ['maps']), false)
+})
+
+test('startup and a spell page closed with nothing parked both use the front door', () => {
+  assert.match(src('../src/renderer/src/App.tsx'), /useState<View>\(startView\)/)
+  const landing = src('../src/renderer/src/appLanding.ts')
+  assert.match(landing, /landingView\(loadStoredView\(\), rows\(\), readHidden\(\), DEFAULT_VIEW\)/)
+  assert.match(src('../src/renderer/src/features/spells/SpellPage.tsx'), /routing\.selectView\(frontDoorView\(\)\)/)
+  assert.doesNotMatch(src('../src/renderer/src/features/spells/SpellPage.tsx'), /selectView\('overview'\)/)
 })
