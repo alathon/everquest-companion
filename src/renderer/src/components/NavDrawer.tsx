@@ -1,17 +1,7 @@
 import type { JSX } from 'react'
-import {
-  Box,
-  Collapse,
-  Divider,
-  Drawer,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography
-} from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import { Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
+import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
+import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
 import SettingsIcon from '@mui/icons-material/Settings'
 import ShieldMoonIcon from '@mui/icons-material/ShieldMoon'
 import AssignmentIcon from '@mui/icons-material/Assignment'
@@ -43,94 +33,17 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import UpdateChip from './UpdateChip'
 import AaNavBadge from '../features/aa/AaNavBadge'
 import { useNavMenu } from './useNavMenu'
-import {
-  BETA_MARK_SX,
-  BETA_NAME_SX,
-  GROUP_HEADING_SX,
-  GROUP_HEADING_TEXT_SX,
-  NAV_GROUP_INDENT,
-  NAV_ICON_SX,
-  NAV_ROW_SX,
-  NAV_TEXT_SX,
-  NAV_WIDTH,
-  navVars
-} from './navSx'
+import { NAV_ICON_SX, NAV_ROW_SX, NAV_TEXT_SX, NAV_WIDTH, RAIL_HEAD_SX, RAIL_ICON_SX, RAIL_PAPER_SX, RAIL_ROW_SX, navVars } from './navSx'
+import { NavGroupSection, NavRowButton, RailTip, type NavGroup, type NavRow } from './NavRows'
 import { useBoolPref } from '../features/combat/useCombatPrefs'
 import { NEW_ISSUE_URL } from '@shared/issueLink'
+import { NAV_RAIL_DEFAULT, NAV_RAIL_KEY, navRailWidth, railToggleLabel } from '@shared/navRail'
 import type { PrefsRouting } from '../appRouting'
-import {
-  GEAR_AREA_VIEWS,
-  SPELL_AREA_LABEL,
-  SPELL_AREA_VIEWS,
-  VIEW_LABELS,
-  isBetaView,
-  loadGearTab,
-  loadSpellTab,
-  type View
-} from '../appViews'
-import { BETA_WORD, navRowName } from '@shared/navRail'
+import { GEAR_AREA_VIEWS, SPELL_AREA_LABEL, SPELL_AREA_VIEWS, loadGearTab, loadSpellTab, type View } from '../appViews'
 
 export const DRAWER_WIDTH = NAV_WIDTH
 
-/** A row is a view + an icon. The LABEL is not a field: it comes from `VIEW_LABELS`, the one
- *  place a tab is named, because a drill's Back button now says those names too (navOrigin.ts). */
-interface NavRow {
-  view: View
-  icon: JSX.Element
-  /** trailing state chip, when a row has one to state */
-  badge?: JSX.Element
-  /**
-   * ONE ROW, SEVERAL VIEWS (JOS-324). A row whose destination is an AREA rather than a single
-   * view lists every view drawn inside it here, and reads `selected` while ANY of them is up —
-   * so the drawer keeps agreeing with the screen when the in-area tab bar moves you sideways.
-   * Absent ⇒ the ordinary rule, and the ordinary rule is still the one nearly every row follows.
-   */
-  area?: readonly View[]
-  /**
-   * Which view the row OPENS, when that is not simply `view`. The gear row opens the area at the
-   * tab you last stood on (appViews.ts `loadGearTab`) — a function rather than a value because
-   * that answer is read from localStorage at CLICK time, not at module load.
-   */
-  opens?: () => View
-  /**
-   * What the ROW is called, when that is not what its landing view is called.
-   *
-   * Absent for every row but one, and the exception earns it: the Spells area's first tab is the
-   * Spellbook, so `VIEW_LABELS.spells` reads "Spellbook" — the right word for a tab and the wrong
-   * one for a row that also leads to Upgrades and Loadout. The gear row does not need this because
-   * its area and its first tab happen to share a word.
-   *
-   * It is NOT a licence to rename tabs from here: `VIEW_LABELS` is still the one place a VIEW is
-   * named, and this names an AREA, which is a different thing that had no home until now.
-   */
-  label?: string
-}
-
-/* NO "beta" CHIP ANY MORE (owner, 2026-11-28: "everything's beta lol"). Gear and Spells wore the
- * last two; the `badge` slot stays for a row with live state to state (the AA row's count).
- * Since 2026-12-02 a tab in `BETA_VIEWS` (appViews.ts) carries a quiet "(beta)" in its label
- * instead: text, not a chip, and data, not a row field. */
-
-/** The name, then a smaller, dimmer "(beta)". The name never wraps or shrinks; the mark clips. */
-function BetaLabel({ label, view }: { label: string; view: View }): JSX.Element {
-  return (
-    <Box component="span" sx={{ display: 'flex', alignItems: 'baseline', minWidth: 0 }}>
-      <Box component="span" sx={BETA_NAME_SX}>
-        {label}
-      </Box>
-      <Box component="span" data-testid={`nav-${view}-beta`} aria-hidden sx={BETA_MARK_SX}>
-        ({BETA_WORD})
-      </Box>
-    </Box>
-  )
-}
-/** A heading over a run of rows. `id` is the testid suffix (`nav-group-<id>`) and the tail of the
- *  fold's storage key, stable while the heading copy is free to change. */
-interface NavGroup {
-  id: string
-  heading: string
-  rows: NavRow[]
-}
+/* The row and heading components, and the NavRow / NavGroup shapes, live in NavRows.tsx. */
 
 // Row ORDER is the nav's order. Overview leads, ungrouped: it is the at-a-glance landing surface.
 //
@@ -239,83 +152,84 @@ const groupOpenKey = (id: string): string => `eq.nav.open.${id}`
 /** Bottom-aligned, outside GROUPS — it is not a feature view and never moves. */
 const PREFERENCES: NavRow = { view: 'preferences', icon: <SettingsIcon /> }
 
-/** One nav row. `data-testid="nav-<view>"` is the stable handle the e2e clicks. A tab in
- *  `BETA_VIEWS` reads "Quests (beta)" and is named "Quests, beta" (owner, 2026-12-02). */
-function NavRowButton({
-  row,
-  view,
-  onSelect
-}: {
-  row: NavRow
-  view: View
-  onSelect: (v: View) => void
-}): JSX.Element {
-  const label = row.label ?? VIEW_LABELS[row.view]
-  const beta = isBetaView(row.view)
+/** The link row's name, drawn expanded and the hover text in the rail. */
+const FEEDBACK_LABEL = 'Open GitHub issue'
+/** The nav element's id, which the collapse button names as what it controls. */
+const NAV_ID = 'eq-main-nav'
+
+/**
+ * The collapse button (owner, 2026-12-02), in a slim bar at the head of the menu: right-aligned
+ * while expanded, centred in the rail. The bar sticks to the top while the rows scroll, so the
+ * button is always in reach (the open menu is taller than the default window, expanded or not).
+ * It sits outside the `nav` it controls, names it in `aria-controls`, and its name says what a
+ * press does. Icon-only in both modes, so its tooltip shows in both.
+ */
+function RailHead({ rail, onToggle }: { rail: boolean; onToggle: () => void }): JSX.Element {
+  const label = railToggleLabel(rail)
   return (
-    <ListItemButton
-      data-testid={`nav-${row.view}`}
-      aria-label={navRowName(label, beta)}
-      selected={row.area ? row.area.includes(view) : view === row.view}
-      onClick={() => onSelect(row.opens ? row.opens() : row.view)}
-      sx={NAV_ROW_SX}
-    >
-      <ListItemIcon sx={NAV_ICON_SX}>{row.icon}</ListItemIcon>
-      <ListItemText primary={beta ? <BetaLabel label={label} view={row.view} /> : label} sx={NAV_TEXT_SX} />
-      {row.badge}
-    </ListItemButton>
+    <Box sx={{ ...RAIL_HEAD_SX, justifyContent: rail ? 'center' : 'flex-end', pr: rail ? 0 : 1 }}>
+      <RailTip rail title={label}>
+        <IconButton
+          size="small"
+          data-testid="nav-rail-toggle"
+          aria-label={label}
+          aria-expanded={!rail}
+          aria-controls={NAV_ID}
+          onClick={onToggle}
+          sx={{ p: 0.25, color: 'text.secondary' }}
+        >
+          {rail ? <KeyboardDoubleArrowRightIcon fontSize="small" /> : <KeyboardDoubleArrowLeftIcon fontSize="small" />}
+        </IconButton>
+      </RailTip>
+    </Box>
   )
 }
 
-/**
- * One heading and the rows it folds. THE FOLD IS THE USER'S (owner ask, 2026-09-12: "maybe I
- * don't care about stats or config so I don't want to see it"): it persists per group across
- * restarts and, through `useBoolPref`, across windows. A collapsed group is never forced open by
- * navigation - a deep link into a hidden row would otherwise undo a choice the user made on
- * purpose - so instead the heading itself reads `selected` while one of its hidden rows is the
- * view on screen, and the drawer still agrees with the screen.
- *
- * `Collapse` keeps the rows mounted, so every `nav-<view>` testid exists whether or not it is
- * visible; the e2e clicks land on a fresh userData where every group is open.
- */
-function NavGroupSection({
-  group,
+/** The bottom block: Open GitHub issue, Preferences, and the update chip. */
+function NavFoot({
   view,
-  onSelect
+  rail,
+  onSelect,
+  prefs
 }: {
-  group: NavGroup
   view: View
+  rail: boolean
   onSelect: (v: View) => void
+  prefs: PrefsRouting
 }): JSX.Element {
-  const [open, setOpen] = useBoolPref(groupOpenKey(group.id), true)
-  const holdsView = group.rows.some((r) => (r.area ? r.area.includes(view) : r.view === view))
   return (
-    <>
-      <ListItemButton
-        dense
-        data-testid={`nav-group-${group.id}`}
-        aria-expanded={open}
-        selected={!open && holdsView}
-        onClick={() => setOpen(!open)}
-        sx={GROUP_HEADING_SX}
-      >
-        <Typography sx={{ color: 'text.secondary', ...GROUP_HEADING_TEXT_SX }}>
-          {group.heading}
-        </Typography>
-        <Box sx={{ ml: 'auto', display: 'flex', color: 'text.secondary' }}>
-          {open ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
-        </Box>
-      </ListItemButton>
-      <Collapse in={open}>
-        {/* Indented 4px under the heading (owner, 2026-11-26); Overview and Preferences, which
-            sit under no heading, are not. */}
-        <List component="div" disablePadding sx={{ pl: NAV_GROUP_INDENT }}>
-          {group.rows.map((row) => (
-            <NavRowButton key={row.view} row={row} view={view} onSelect={onSelect} />
-          ))}
-        </List>
-      </Collapse>
-    </>
+    <Box sx={{ mt: 'auto' }}>
+      <Divider />
+      <List disablePadding>
+        {/* Reports go to this project's GitHub issues (RULES.md rule 20). A link, not a view, so
+            the row has no `selected` state; it opens in the player's browser. */}
+        <RailTip rail={rail} title={FEEDBACK_LABEL}>
+          <ListItemButton
+            component="a"
+            href={NEW_ISSUE_URL}
+            target="_blank"
+            rel="noreferrer"
+            data-testid="nav-feedback"
+            aria-label={FEEDBACK_LABEL}
+            sx={rail ? RAIL_ROW_SX : NAV_ROW_SX}
+          >
+            <ListItemIcon sx={rail ? RAIL_ICON_SX : NAV_ICON_SX}>
+              <GitHubIcon />
+            </ListItemIcon>
+            {!rail && <ListItemText primary={FEEDBACK_LABEL} sx={NAV_TEXT_SX} />}
+          </ListItemButton>
+        </RailTip>
+        <NavRowButton row={PREFERENCES} view={view} rail={rail} onSelect={onSelect} />
+      </List>
+      {/* …and directly beneath it, the AMBIENT update affordance (Task #60):
+          a gold "Restart to update" chip when a build is downloaded and
+          staged, otherwise a muted "checked 2h ago" line. Never a nag —
+          ignoring it just means apply-on-quit does the work silently.
+          That muted line is also where the app states the version you are
+          running, so it carries the patch-notes icon (JOS-254). In the rail
+          it keeps only its icons (`UpdateChip`'s `rail`). */}
+      <UpdateChip rail={rail} onWhatsNew={() => prefs.openSection('whatsnew')} />
+    </Box>
   )
 }
 
@@ -327,6 +241,14 @@ function NavGroupSection({
  * Frameless: the drawer is a normal in-flow child (no fixed OS bar above it), so it fills
  * the space under the title bar — `position: relative` + `height: 100%` keeps it inside
  * the flex row.
+ *
+ * COLLAPSIBLE TO AN ICON RAIL (owner, 2026-12-02: "also make the sidebar colapsable to the icons
+ * with over text"). The choice is `eq.nav.rail` in renderer localStorage, like the folds, so it
+ * holds across restarts; absent is expanded. The width changes at once, with no animation: the
+ * content column is a flex sibling and takes the freed width in one layout, so a view that measures
+ * itself (Combat, Maps, the Quests graph) resizes once rather than on every frame of a slide.
+ * Before this the drawer was always 220px wide at every window size (the window's minimum is
+ * 900px); nothing auto-hid or overlaid it, and nothing does now.
  */
 export default function NavDrawer({
   view,
@@ -342,19 +264,23 @@ export default function NavDrawer({
   prefs: PrefsRouting
 }): JSX.Element {
   const menu = useNavMenu()
+  const [rail, setRail] = useBoolPref(NAV_RAIL_KEY, NAV_RAIL_DEFAULT)
+  const width = rail ? navRailWidth(menu.iconPx) : DRAWER_WIDTH
   return (
     <Drawer
       variant="permanent"
+      data-rail={rail ? 'true' : 'false'}
       sx={{
-        width: DRAWER_WIDTH,
+        width,
         flexShrink: 0,
         '& .MuiDrawer-paper': {
-          width: DRAWER_WIDTH,
+          width,
           boxSizing: 'border-box',
           position: 'relative',
           height: '100%',
           borderTop: 'none',
           overflowY: 'auto',
+          ...(rail ? RAIL_PAPER_SX : {}),
           ...navVars(menu)
         }
       }}
@@ -362,43 +288,20 @@ export default function NavDrawer({
       {/* The paper scrolls, and only when the menu does not fit (owner, 2026-11-28: "always allow a
           scrollbar but only if it needs it"). MUI's paper already does this; it is stated here so
           a restyle cannot take it away. The bottom block scrolls with the rows, as it always has. */}
-      <List>
-        <NavRowButton row={OVERVIEW} view={view} onSelect={onSelect} />
-        {GROUPS.map((group) => (
-          <NavGroupSection key={group.id} group={group} view={view} onSelect={onSelect} />
-        ))}
-        {/* THE CHARACTER SHEET (JOS-45) USED TO HAVE A ROW HERE, and JOS-324 moved it INTO the gear
-            area: it is now the area's last TAB. */}
-      </List>
-
-      {/* Bottom-aligned Preferences (Task #55) — replaces the old update-channel block. */}
-      <Box sx={{ mt: 'auto' }}>
-        <Divider />
-        <List disablePadding>
-          {/* Reports go to this project's GitHub issues (RULES.md rule 20). A link, not a view, so
-              the row has no `selected` state; it opens in the player's browser. */}
-          <ListItemButton
-            component="a"
-            href={NEW_ISSUE_URL}
-            target="_blank"
-            rel="noreferrer"
-            data-testid="nav-feedback"
-            sx={NAV_ROW_SX}
-          >
-            <ListItemIcon sx={NAV_ICON_SX}>
-              <GitHubIcon />
-            </ListItemIcon>
-            <ListItemText primary="Open GitHub issue" sx={NAV_TEXT_SX} />
-          </ListItemButton>
-          <NavRowButton row={PREFERENCES} view={view} onSelect={onSelect} />
+      <RailHead rail={rail} onToggle={() => setRail(!rail)} />
+      <Box component="nav" id={NAV_ID} aria-label="Main menu" sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+        {/* No top padding: the head bar above stands where it was. */}
+        <List sx={{ pt: 0 }}>
+          <NavRowButton row={OVERVIEW} view={view} rail={rail} onSelect={onSelect} />
+          {GROUPS.map((group) => (
+            <NavGroupSection key={group.id} group={group} foldKey={groupOpenKey(group.id)} view={view} rail={rail} onSelect={onSelect} />
+          ))}
+          {/* THE CHARACTER SHEET (JOS-45) USED TO HAVE A ROW HERE, and JOS-324 moved it INTO the gear
+              area: it is now the area's last TAB. */}
         </List>
-        {/* …and directly beneath it, the AMBIENT update affordance (Task #60):
-            a gold "Restart to update" chip when a build is downloaded and
-            staged, otherwise a muted "checked 2h ago" line. Never a nag —
-            ignoring it just means apply-on-quit does the work silently.
-            That muted line is also where the app states the version you are
-            running, so it carries the patch-notes icon (JOS-254). */}
-        <UpdateChip onWhatsNew={() => prefs.openSection('whatsnew')} />
+
+        {/* Bottom-aligned Preferences (Task #55) — replaces the old update-channel block. */}
+        <NavFoot view={view} rail={rail} onSelect={onSelect} prefs={prefs} />
       </Box>
     </Drawer>
   )

@@ -6,6 +6,7 @@
 // The sizes are CSS variables set once on each rail's root by `navVars`; a row reads them.
 
 import { navPx, type NavMenuMetrics } from '@shared/navMenu'
+import { RAIL_SCROLLBAR } from '@shared/navRail'
 
 /** The menu's width, px. */
 export const NAV_WIDTH = 220
@@ -37,6 +38,39 @@ export const BETA_MARK_SX = {
   textOverflow: 'clip',
   minWidth: 0,
   flexShrink: 1
+} as const
+
+/** The icon rail (owner, 2026-12-02): a row is its icon, centred, at the menu's own row height. */
+export const RAIL_ROW_SX = { minHeight: 'var(--nav-row)', py: 0, px: 0, justifyContent: 'center', position: 'relative' } as const
+export const RAIL_ICON_SX = { minWidth: 0, '& .MuiSvgIcon-root': { fontSize: 'var(--nav-icon)' } } as const
+/** A row's badge in the rail: on the icon's top right corner, a little smaller. */
+export const RAIL_BADGE_SX = {
+  position: 'absolute',
+  top: 0,
+  right: 1,
+  transform: 'scale(0.8)',
+  transformOrigin: 'top right'
+} as const
+/** An open group's heading in the rail: a thin line between runs of icons. */
+export const RAIL_DIVIDER_SX = { minHeight: 13, mt: 0.5, py: 0, px: 1.25 } as const
+/** The rail's paper: no sideways scroll, and a thin scrollbar with a gutter on both edges so the
+ *  icons stay centred whether or not it scrolls (`RAIL_SCROLLBAR`, counted in `navRailWidth`). */
+export const RAIL_PAPER_SX = {
+  overflowX: 'hidden',
+  scrollbarGutter: 'stable both-edges',
+  '&::-webkit-scrollbar': { width: RAIL_SCROLLBAR },
+  '&::-webkit-scrollbar-thumb': { borderWidth: 1 }
+} as const
+/** The slim bar at the menu's head that holds the collapse button; it stays put while rows scroll. */
+export const RAIL_HEAD_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: 24,
+  position: 'sticky',
+  top: 0,
+  zIndex: 1,
+  bgcolor: 'background.paper',
+  flexShrink: 0
 } as const
 
 /** Rows under a group heading sit this far in (owner, 2026-11-26). */

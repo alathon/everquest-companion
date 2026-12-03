@@ -291,7 +291,51 @@ function QuietChip({
   )
 }
 
-export function UpdateChip({ onWhatsNew }: { onWhatsNew: () => void }): JSX.Element {
+/**
+ * THE ICON RAIL (owner, 2026-12-02: the sidebar collapses to icons). The chip keeps only its icons,
+ * centred: "Restart to update" is the gold restart icon, still the one loud state and still a click
+ * to install; downloading is the hairline bar alone; any other state is the patch-notes door. The
+ * words are native titles, by this file's rule, and the full line returns when the menu expands.
+ */
+function RailChip({
+  ready,
+  tip,
+  percent,
+  notes,
+  onInstall
+}: {
+  ready: boolean
+  tip: string
+  percent: number | null
+  notes: JSX.Element
+  onInstall: () => void
+}): JSX.Element {
+  if (percent !== null) {
+    return (
+      <Box sx={{ px: 1, pt: 1, pb: 1.25 }} data-testid="update-chip-downloading" title={`Downloading update · ${String(percent)}%`}>
+        <LinearProgress variant="determinate" value={percent} sx={{ height: 2, borderRadius: 1, '& .MuiLinearProgress-bar': { bgcolor: GOLD } }} />
+      </Box>
+    )
+  }
+  if (!ready) return <Box sx={{ display: 'flex', justifyContent: 'center', pt: 0.75, pb: 1 }}>{notes}</Box>
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', pt: 0.75, pb: 1 }}>
+      <Box
+        component="button"
+        type="button"
+        data-testid="update-chip-ready"
+        aria-label="Restart to update"
+        title={tip}
+        onClick={onInstall}
+        sx={{ display: 'flex', p: 0.5, border: 1, borderColor: 'rgba(217,178,95,0.55)', borderRadius: 1.5, bgcolor: 'rgba(217,178,95,0.10)', color: GOLD, cursor: 'pointer' }}
+      >
+        <RestartAltIcon fontSize="small" />
+      </Box>
+    </Box>
+  )
+}
+
+export function UpdateChip({ onWhatsNew, rail = false }: { onWhatsNew: () => void; rail?: boolean }): JSX.Element {
   const [status, setStatus] = useState<UpdateStatus>({ state: 'idle' })
   const [version, setVersion] = useState<string>('')
   const [now, setNow] = useState(() => Date.now())
@@ -346,6 +390,18 @@ export function UpdateChip({ onWhatsNew }: { onWhatsNew: () => void }): JSX.Elem
     const t = setTimeout(() => setGlow(false), GLOW_MS)
     return () => clearTimeout(t)
   }, [ready])
+
+  if (rail) {
+    return (
+      <RailChip
+        ready={ui.kind === 'ready'}
+        tip={ui.kind === 'ready' ? readyChipTip(ui.version, status.autoUpdateOff === true) : ''}
+        percent={ui.kind === 'downloading' ? ui.percent : null}
+        notes={<NotesButton onOpen={onWhatsNew} />}
+        onInstall={() => void window.eq.installUpdate()}
+      />
+    )
+  }
 
   if (ui.kind === 'ready') {
     return (
