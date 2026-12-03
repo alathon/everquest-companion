@@ -1,6 +1,12 @@
 // quests/QuestBrowseList.tsx — the result rows: pin star, name with its mini labels and a subtitle
-// (rewards, or "Item: X" when the search hit an item), start zone and giver, level, classes. On a
-// narrow window a row keeps the name and the level, as the mockup's phone layout does.
+// (rewards, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
+// plan button. On a narrow window a row keeps the name, the level and the plan button, as the
+// mockup's phone layout does.
+//
+// TWO CONTROLS, TWO JOBS. The star PINS a quest to the top of this list (Malkil's ask); it is not the
+// plan. The plan button at the row's end (owner, relayed 2026-12-02: add a quest to "my quests I'm
+// working on" straight from the row) is the quest page's own "＋ Add to plan" / "✓ In plan" button in
+// the same words: the same explicit add / remove, held back while progress is still loading.
 
 import { type JSX, memo } from 'react'
 import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
@@ -10,7 +16,7 @@ import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrow
 import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
 
-const OUTER = '32px minmax(0,1fr)'
+const OUTER = '32px minmax(0,1fr) auto'
 const COLUMNS = { xs: 'minmax(0,1fr) 48px', sm: 'minmax(0,2.2fr) minmax(0,1.6fr) 56px minmax(0,1fr)' }
 const WIDE_ONLY = { display: { xs: 'none', sm: 'block' } }
 
@@ -32,6 +38,9 @@ function HeaderRow(): JSX.Element {
           Classes
         </Typography>
       </Box>
+      <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: PLAN_WIDTH }}>
+        Plan
+      </Typography>
     </Box>
   )
 }
@@ -46,7 +55,41 @@ function subtitle(row: QuestBrowseRow): string {
   return (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name).join(', ')
 }
 
-const Row = memo(function Row({ row, onOpen, onTogglePin }: { row: QuestBrowseRow; onOpen: (page: string) => void; onTogglePin: (page: string) => void }): JSX.Element {
+/** Wide enough for "＋ Add to plan", so the button never changes the row's columns when it flips. */
+const PLAN_WIDTH = 104
+
+/** The quest page's plan button, in its words, on a row: never opens the quest. */
+function PlanButton({ name, planned, busy, onClick }: { name: string; planned: boolean; busy: boolean; onClick: () => void }): JSX.Element {
+  return (
+    <Button
+      size="small"
+      variant={planned ? 'contained' : 'outlined'}
+      color={planned ? 'success' : 'inherit'}
+      disabled={busy}
+      onClick={onClick}
+      aria-pressed={planned}
+      aria-label={planned ? `${name}: in plan. Remove from plan` : `Add ${name} to plan`}
+      title={planned ? 'In your plan: click to remove it from the plan' : 'Add to plan: the quests you are working on'}
+      data-testid="quests-row-plan"
+      data-planned={planned ? 'true' : 'false'}
+      sx={{ minWidth: PLAN_WIDTH, py: 0.1, px: 1, fontSize: 12, whiteSpace: 'nowrap', textTransform: 'none', boxShadow: 'none' }}
+    >
+      {planned ? '✓ In plan' : '＋ Add to plan'}
+    </Button>
+  )
+}
+
+interface RowProps {
+  row: QuestBrowseRow
+  planned: boolean
+  /** progress has not arrived: a click now could be lost or inverted */
+  busy: boolean
+  onOpen: (page: string) => void
+  onTogglePin: (page: string) => void
+  onTogglePlan: (page: string, planned: boolean) => void
+}
+
+const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onTogglePlan }: RowProps): JSX.Element {
   const q = row.quest
   const dim = { fontSize: 12, color: 'text.secondary' }
   return (
@@ -54,8 +97,9 @@ const Row = memo(function Row({ row, onOpen, onTogglePin }: { row: QuestBrowseRo
       <IconButton
         size="small"
         onClick={() => onTogglePin(q.page)}
-        aria-label={row.pinned ? `Unpin ${q.name}` : `Pin ${q.name} to the top`}
-        title={row.pinned ? 'Unpin from the top of the list' : 'Pin to the top of the list'}
+        aria-label={row.pinned ? `Unpin ${q.name} from the top of the list` : `Pin ${q.name}: keep it at the top of the list`}
+        aria-pressed={row.pinned}
+        title={row.pinned ? 'Pinned: click to unpin it from the top of the list' : 'Pin: keep this quest at the top of the list (not the plan)'}
         data-testid="quests-pin"
         sx={{ color: row.pinned ? 'primary.main' : 'text.disabled' }}
       >
@@ -88,6 +132,7 @@ const Row = memo(function Row({ row, onOpen, onTogglePin }: { row: QuestBrowseRo
           </Typography>
         </Box>
       </ButtonBase>
+      <PlanButton name={q.name} planned={planned} busy={busy} onClick={() => onTogglePlan(q.page, planned)} />
     </Box>
   )
 })
@@ -98,15 +143,21 @@ export interface QuestBrowseListProps {
   onShowMore: () => void
   onOpen: (page: string) => void
   onTogglePin: (page: string) => void
+  /** the plan's quest pages */
+  plan: ReadonlySet<string>
+  /** progress has not arrived yet: the plan buttons wait */
+  planBusy: boolean
+  /** add (planned false) or remove (planned true): explicit, never a blind toggle */
+  onTogglePlan: (page: string, planned: boolean) => void
 }
 
-export function QuestBrowseList({ rows, limit, onShowMore, onOpen, onTogglePin }: QuestBrowseListProps): JSX.Element {
+export function QuestBrowseList({ rows, limit, onShowMore, onOpen, onTogglePin, plan, planBusy, onTogglePlan }: QuestBrowseListProps): JSX.Element {
   return (
     <>
       <Box data-testid="quests-list" sx={{ border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
         <HeaderRow />
         {rows.slice(0, limit).map((row) => (
-          <Row key={row.quest.page} row={row} onOpen={onOpen} onTogglePin={onTogglePin} />
+          <Row key={row.quest.page} row={row} planned={plan.has(row.quest.page)} busy={planBusy} onOpen={onOpen} onTogglePin={onTogglePin} onTogglePlan={onTogglePlan} />
         ))}
       </Box>
       {rows.length > limit && (

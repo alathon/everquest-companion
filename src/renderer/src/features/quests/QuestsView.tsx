@@ -180,6 +180,14 @@ function RouteBody({ data, tab, prog, links, myClasses, rg, onOpenNode }: BodyPr
       limit={tab.limit}
       onLimit={tab.setLimit}
       pins={prog.progress.pins}
+      plan={prog.progress.plan}
+      planBusy={prog.loading}
+      onTogglePlan={(page, planned) => {
+        // explicit operations, and none while progress is unknown (the quest page's button waits too)
+        if (prog.loading) return
+        if (planned) prog.removeFromPlan(page)
+        else prog.addToPlan(page)
+      }}
       planCount={prog.progress.plan.length}
       myClasses={myClasses}
       onOpenQuest={links.onOpenQuest}

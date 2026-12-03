@@ -78,6 +78,47 @@ async function stepSearch(page: Page): Promise<void> {
   check('typing in the search narrows the list', narrowed !== totalText && rows > 0 && rows < total, `${totalText} -> ${narrowed}`)
 }
 
+const ROW_PLAN = '[data-testid="quests-row-plan"]'
+const ROW_QUEST = 'Rain Caller Quest'
+const planCount = (page: Page): Promise<number> =>
+  page.evaluate(() => Number(/Plan \((\d+)\)/.exec(document.querySelector('[data-testid="quests-open-plan"]')?.textContent ?? '')?.[1] ?? '0'))
+const rowPlanned = (page: Page, quest: string): Promise<string | null> =>
+  page.evaluate(([q, b]) => document.querySelector(`[data-testid="quests-row"][data-page="${q.replace(/"/g, '\\"')}"] ${b}`)?.getAttribute('data-planned') ?? null, [quest, ROW_PLAN] as const)
+
+/** Owner, relayed 2026-12-02: add a quest to the plan straight from its row (the star is the pin, not
+ *  the plan): the header's count rises, the quest page's button reads "In plan", and the row takes it
+ *  back out. Pictures of a few rows (one planned, one pinned, one neither). */
+async function stepRowPlan(page: Page): Promise<void> {
+  await page.fill(SEARCH, ROW_QUEST.split(' ')[0] ?? '')
+  const there = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v !== null, { timeoutMs: 15_000 })
+  if (!check('a browse row carries the plan button, not planned', there === 'false', String(there))) return
+  const before = await planCount(page)
+  await page.click(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`)
+  const on = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'true', { timeoutMs: 10_000 })
+  const after = await settle(() => planCount(page), (n) => n === before + 1, { timeoutMs: 10_000 })
+  const stayed = (await page.$('[data-testid="quests-browse"]')) !== null
+  check("the row's plan button adds the quest without opening it, and the header's Plan count rises", on === 'true' && after === before + 1 && stayed, `${String(before)} -> ${String(after)}, still on the list ${String(stayed)}`)
+  const label = await page.getAttribute(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`, 'aria-label')
+  check("the button's accessible name names the quest", (label ?? '').includes(ROW_QUEST), String(label))
+  // a second row pinned, for the picture: one planned, one pinned, one neither
+  const other = await page.evaluate((q) => [...document.querySelectorAll('[data-testid="quests-row"]')].map((r) => r.getAttribute('data-page')).find((x) => x !== null && x !== q) ?? null, ROW_QUEST)
+  if (other !== null) await page.click(`[data-testid="quests-row"][data-page="${other.replace(/"/g, '\\"')}"] [data-testid="quests-pin"]`)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'browse-rows-plan-pin', '[data-testid="quests-list"]')
+  if (other !== null) await page.click(`[data-testid="quests-row"][data-page="${other.replace(/"/g, '\\"')}"] [data-testid="quests-pin"]`)
+  if (await openQuest(page, ROW_QUEST)) {
+    const btn = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-plan-toggle"]')?.textContent ?? ''), (t) => t.includes('In plan'), { timeoutMs: 10_000 })
+    check(`the quest page's own button reads "In plan"`,btn.includes('In plan'), btn)
+    await page.click('[data-testid="quests-to-list"]')
+  }
+  await page.fill(SEARCH, ROW_QUEST.split(' ')[0] ?? '')
+  await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'true', { timeoutMs: 10_000 })
+  await page.click(`[data-testid="quests-row"][data-page="${ROW_QUEST}"] ${ROW_PLAN}`)
+  const off = await settle(() => rowPlanned(page, ROW_QUEST), (v) => v === 'false', { timeoutMs: 10_000 })
+  const back = await settle(() => planCount(page), (n) => n === before, { timeoutMs: 10_000 })
+  check('the row takes it back out of the plan and the count falls', off === 'false' && back === before, `${String(back)}`)
+}
+
 async function stepPage(page: Page): Promise<void> {
   if (!check('opening a quest shows its page', await openQuest(page, QUEST))) return
   const start = await page.$('[data-testid="quests-start"]')
@@ -407,6 +448,7 @@ async function main(): Promise<void> {
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepSearch(page)
+      await stepRowPlan(page)
       await stepPage(page)
       await stepPlan(page)
       await stepTick(page)

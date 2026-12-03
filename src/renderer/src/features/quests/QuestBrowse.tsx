@@ -24,6 +24,11 @@ export interface QuestBrowseProps {
   limit: number
   onLimit: (n: number) => void
   pins: readonly string[]
+  /** the plan's quest pages (the row's plan button) */
+  plan: readonly string[]
+  /** progress has not arrived: the plan buttons wait */
+  planBusy: boolean
+  onTogglePlan: (page: string, planned: boolean) => void
   planCount: number
   myClasses: readonly ClassAbbr[]
   onOpenQuest: (page: string) => void
@@ -88,6 +93,8 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   }, [quests, met])
   const deferred = useDeferredValue(filters)
   const { pins, myClasses } = p
+  const planPages = p.plan
+  const planSet = useMemo(() => new Set(planPages), [planPages])
   const result = useMemo(() => {
     void met
     return browseQuests(quests, deferred, { details, pins, myClasses })
@@ -127,7 +134,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} />
       ) : (
-        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} />
+        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
         Quests from eqlwiki.com quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.
