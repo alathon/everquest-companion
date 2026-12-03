@@ -37,7 +37,9 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.deepEqual(fieldsOf(ROWS.get('Unbound Strikethrough')), ['name'])
   assert.deepEqual(fieldsOf(ROWS.get('Quick Buff')), ['text', 'text', 'text', 'text'])
   assert.equal(ROWS.get('Pottery Mastery'), undefined, 'the game window shows 3/3, as the page says')
-  assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Half Elf')), ['name'])
+  // The page names its race rows as the game does since 2026-12-03: no rename row is left.
+  assert.equal(ROWS.get('Race Reincarnation: Half Elf'), undefined)
+  assert.ok(!NO_LOG.some((r) => r.aaFix?.issues.some((i) => i.field === 'name' && /Reincarnation/.test(i.should)) === true), 'no race rename')
   assert.deepEqual(fieldsOf(ROWS.get('Race Reincarnation: Drakkin')), ['row'])
   assert.equal(ROWS.get('Race Reincarnation: Race 18')?.aaFix?.placeholder, true)
   assert.deepEqual(fieldsOf(ROWS.get('Turn Summoned')), ['ranks', 'cost', 'timer'], 'one rank at cost 3, timer 112 (Malkil, 2026-12-01)')
@@ -47,6 +49,19 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.deepEqual(fieldsOf(ROWS.get('War Cry')), ['timer'], "the owner's window: 108, the page's 3")
   assert.equal(ROWS.get('Gather Party'), undefined, 'timer 99 in both windows, as the page says')
   assert.equal(ROWS.get('Fear Resistance'), undefined, 'the game window shows 4/4, as the page says')
+})
+
+test('a page that still spells a race row Class Reincarnation (as until 2026-12-03) gets its rename row', () => {
+  const old: AaTableRow[] = [
+    { section: 'special', name: 'Class Reincarnation: Half Dark Elf', ranks: 3, cost: '', values: ['10%', '20', '30'], text: 'This passive ability will increase the range of your tracking and map awareness by 10%.' },
+    { section: 'special', name: 'Class Reincarnation: Monk', ranks: 3, cost: '', values: ['1', '2', '3'], text: 'x', hk: 'Y: z. Refresh 2:00' }
+  ]
+  const rows = byName(aaGapRows([], old))
+  const r = rows.get('Race Reincarnation: Half Dark Elf')
+  assert.equal(r?.aaFix?.wikiName, 'Class Reincarnation: Half Dark Elf')
+  assert.deepEqual(r?.aaFix?.issues.map((i) => [i.field, i.says, i.should]), [['name', 'Class Reincarnation: Half Dark Elf', 'Race Reincarnation: Half Dark Elf']])
+  assert.equal(r?.aaFix?.issues[0].evidence.length, 2, "the game's window, then the /alt list (#26148)")
+  assert.equal(rows.get('Class Reincarnation: Monk'), undefined, 'a class row keeps its name')
 })
 
 test('a removal the page already shows is no row; one it does not show is', () => {

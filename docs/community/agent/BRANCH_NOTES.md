@@ -254,6 +254,8 @@ where one exists.
 - Race lines: the game says `Race Reincarnation: <race>`, the wiki `Class Reincarnation: <race>`;
   the row key is the game's form. A race purchase line states no rank, so a race's rank counts the
   reincarnations into it (`reincarnationClimbs.reincarnations`, same re-log guard as the climbs).
+  The wiki took the game's name on 2026-12-03; both spellings are read (`aaOfficial.ts` `aaRaceOf` /
+  `aaGameName`), and the rename correction is a no-op on a page that already says Race Reincarnation.
 - Soft cap (`reincarnationCap.ts`): no reincarnation in the log = hard 510; else 510 + 10 a
   reincarnation before Rulers of Kunark, 11 from it, + 5 a Human rank, + 3 a Half Elf rank, a point
   above counting `SOFT_CAP_OVER` 0.2. A reincarnation before the log began is not counted.
