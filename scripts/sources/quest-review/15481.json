@@ -1,8 +1,100 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page; the rules stand.",
   "page": "Incandescent Mask quest",
   "pageRev": 31011,
   "pageid": 15481,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Glowing Mask"
+      },
+      {
+        "item": "Rune of Fortune"
+      }
+    ],
+    "page": "Incandescent Mask quest",
+    "pageRev": 31011,
+    "prereqQuests": [],
+    "problems": [
+      "The reward on turn-in is not stated",
+      "Buying the Mizr N`Mar rune is said to raise faction with 'beta neutral', but no receipt line gives the faction or amount",
+      "'caverns of Guk' is not linked to a zone; the text says 'Madam Serena' and the link is 'Madame Serena'"
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Mask"
+        ],
+        "text": "Loot a Glowing Mask from a skeleton monk or a froglok scryer in the caverns of Guk"
+      },
+      {
+        "kind": "loot",
+        "npc": "Enynti",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Loot a Rune of Fortune from Enynti in the Chasm below Castle Mistmoore",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "coin": "50 gold",
+        "kind": "buy",
+        "npc": "Mizr N`Mar",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Buy a Rune of Fortune from Mizr N`Mar in the Neriak City Library",
+        "zone": "Neriak"
+      },
+      {
+        "coin": "50 gold",
+        "kind": "buy",
+        "npc": "Madame Serena",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Buy a Rune of Fortune from Madame Serena in Qeynos",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Glowing Mask"
+          },
+          {
+            "item": "Rune of Fortune"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sultin",
+        "part": "Walkthrough",
+        "text": "Give Sultin the Glowing Mask and all three Runes of Fortune",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Add the Incandescent Mask reward and its receipt lines under the Sultin hand-in, and link the caverns of Guk to a zone."
+  },
+  "reason": "format",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "item \"Rune of Fortune\": not on the page"
+    ],
+    "unresolved": [
+      "count 3 of \"Rune of Fortune\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "flagged"
 }

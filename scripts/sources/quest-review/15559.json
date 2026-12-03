@@ -1,8 +1,183 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Mayor Gubbin and Merchants of Rivervale receipt lines are marked (?) on the page, so their +5 is unconfirmed. The coin and xp lines (7 copper per hand-in, 1% xp every 3 turn-ins) are rates, not a step's coin or reward, and are not recorded.",
+  "override": {
+    "giverLoc": {
+      "x": -177,
+      "y": -49
+    },
+    "handIns": [
+      {
+        "item": "Carrot Stew"
+      }
+    ],
+    "prereqQuests": [
+      "Reebo's Carrots"
+    ],
+    "steps": [
+      {
+        "id": "a82f984e",
+        "kind": "talk",
+        "npc": "Blinza Toepopal",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Find Blinza Toepopal in Rivervale",
+        "warn": "Be aware however, that a high level rogue trainer, Rueppy Kutpurse stands near Blinza.",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "8dd9e546",
+        "kind": "talk",
+        "npc": "Blinza Toepopal",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Carrot Stew"
+        ],
+        "say": "I will take the stew.",
+        "text": "Take the Carrot Stew from Blinza Toepopal",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Carrot Stew"
+          }
+        ],
+        "id": "6ed8c5a6",
+        "kind": "give",
+        "npc": "Deputy Lowmot",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Deliver Carrot Stew to Deputy Lowmot",
+        "zone": "Rivervale"
+      }
+    ]
+  },
   "page": "Jillin's Stew",
   "pageRev": 198781,
   "pageid": 15559,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -177,
+      "y": -49
+    },
+    "handIns": [
+      {
+        "item": "Carrot Stew"
+      }
+    ],
+    "page": "Jillin's Stew",
+    "pageRev": 198781,
+    "prereqQuests": [
+      "Reebo's Carrots"
+    ],
+    "problems": [
+      "The Mayor Gubbin and Merchants of Rivervale receipt lines are marked (?) on the page, so their +5 is unconfirmed.",
+      "The coin and xp lines (7 copper per hand-in, 1% xp every 3 turn-ins) are rates, not a step's coin or reward, and are not recorded."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Blinza Toepopal",
+        "part": "Walkthrough",
+        "text": "Find Blinza Toepopal in Rivervale",
+        "warn": "Be aware however, that a high level rogue trainer, Rueppy Kutpurse stands near Blinza.",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Blinza Toepopal",
+        "part": "Walkthrough",
+        "receives": [
+          "Carrot Stew"
+        ],
+        "say": "I will take the stew.",
+        "text": "Take the Carrot Stew from Blinza Toepopal",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Carrot Stew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Deputy Lowmot",
+        "part": "Walkthrough",
+        "text": "Deliver Carrot Stew to Deputy Lowmot",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "784b91d38c96",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Carrot Stew\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

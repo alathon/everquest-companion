@@ -12,7 +12,7 @@ import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
-import { caredHurts, NO_MARKS, type QuestNodeMarks } from '@shared/quests/questMarks'
+import { caredHurts, NO_MARKS, noteWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { QuestItemText } from './QuestItemText'
@@ -62,7 +62,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
       <Box sx={{ width: QUEST_DONE_BOX, flex: 'none', display: 'flex' }}>
         <QuestDoneCheck node={n} color={p.m.done} />
       </Box>
-      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }), ...(questNodeFinished(n.state) ? DIM_ROW : {}) }}>
+      <Box component="button" type="button" onClick={() => p.onNode(n.key)} title={marks.note === undefined ? undefined : noteWords(marks.note)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }), ...(questNodeFinished(n.state) ? DIM_ROW : {}) }}>
         {children}
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>

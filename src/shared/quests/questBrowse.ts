@@ -4,6 +4,11 @@
 //
 // ERA: a quest out of era (`questOutOfEra`, the Factions tab's rule) is not listed, except an epic
 // under the "Epic quests" chip, which is listed locked with the day its era opens.
+//
+// WIKI DELETED: a page whose `{{Delete}}` tag gives a reason (`questHiddenByDefault`, questWikiDeleted.ts)
+// is out of scope, like an out-of-era quest, unless `showWikiDeleted` is on ("Show not in game", owner
+// 2026-12-02): not listed, not counted in `scope`, not in the facet counts. A pinned one stays listed; a
+// bare `{{Delete}}` stays listed (the UI marks it).
 
 import type { ClassAbbr } from '../classCombo'
 import { eraNow } from '../eraScope'
@@ -12,6 +17,7 @@ import { eraFromTag } from '../planner/era'
 import { questOutOfEra } from '../questEra'
 import type { QuestEntry } from '../types'
 import type { QuestDetail, QuestDetailIndex } from './types'
+import { questHiddenByDefault, questWikiDeletedHasReason, questWikiDeletedLabel, questWikiDeletedReason } from './questWikiDeleted'
 
 // ---- classes ----------------------------------------------------------------------------------
 
@@ -123,6 +129,8 @@ export interface QuestFilters {
   repeatable: boolean
   exp: boolean
   steps: boolean
+  /** "Show not in game": list the pages whose {{Delete}} tag gives a reason; absent / false hides them (the default). A bare tag is always listed */
+  showWikiDeleted?: boolean
 }
 
 export const NO_ERA = '(none)'
@@ -139,7 +147,8 @@ export const EMPTY_QUEST_FILTERS: QuestFilters = {
   epic: false,
   repeatable: false,
   exp: false,
-  steps: false
+  steps: false,
+  showWikiDeleted: false
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -162,13 +171,15 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
     epic: bool(r.epic),
     repeatable: bool(r.repeatable),
     exp: bool(r.exp),
-    steps: bool(r.steps)
+    steps: bool(r.steps),
+    showWikiDeleted: bool(r.showWikiDeleted)
   }
 }
 
-/** Is any filter narrowing the list (the search box aside)? */
+/** Is any filter narrowing the list (the search box aside)? "Show not in game" widens it, so it does
+ *  not count: it is a view choice, remembered, and "Clear filters" leaves it alone (QuestBrowse.tsx). */
 export function questFiltersActive(f: QuestFilters): boolean {
-  return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && f[k] !== EMPTY_QUEST_FILTERS[k])
+  return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && k !== 'showWikiDeleted' && f[k] !== EMPTY_QUEST_FILTERS[k])
 }
 
 const eraKey = (tag: string | undefined): string => (tag === undefined || tag.trim() === '' ? NO_ERA : tag.trim().toLowerCase())
@@ -247,6 +258,8 @@ export interface QuestBrowseRow {
   hit?: string
   /** how the search matched: 0 name, 1 giver / zone / NPC, 2 item (pins still on top) */
   rank: number
+  /** the wiki tags the page {{Delete}}: the mark's words and its hover (`questGoneMark`) */
+  gone?: QuestGoneMark
 }
 
 export interface QuestBrowseResult {
@@ -257,6 +270,8 @@ export interface QuestBrowseResult {
   locked: number
   /** a search's hits hidden only because their era is not in yet; `epics` of them the Epic chip shows */
   later?: { count: number; epics: number; era: string }
+  /** rows the filters and search would list that are hidden only because their {{Delete}} tag gives a reason ("Show not in game" lists them); absent when none */
+  notInGame?: number
 }
 
 export interface QuestBrowseContext {
@@ -286,6 +301,28 @@ interface BrowseRun {
   needle: string
 }
 
+export interface QuestGoneMark {
+  /** "No longer in game" / "Marked for deletion on the wiki" */
+  label: string
+  /** the hover: the wiki's reason, or that it gives none */
+  hover: string
+}
+
+/** The quiet mark a page the wiki tags {{Delete}} wears wherever it shows (browse row, quest page, Plan
+ *  chip), hidden by default or not; undefined for a live page. */
+export function questGoneMark(detail: QuestDetail | undefined): QuestGoneMark | undefined {
+  const label = questWikiDeletedLabel(detail)
+  if (label === undefined) return undefined
+  const hover = questWikiDeletedHasReason(detail) ? `The wiki marks this page for deletion: ${questWikiDeletedReason(detail) ?? ''}` : 'The wiki marks this page for deletion (it gives no reason)'
+  return { label, hover }
+}
+
+/** The row's mark, when the page carries one. */
+function goneMark(detail: QuestDetail | undefined): Pick<QuestBrowseRow, 'gone'> {
+  const gone = questGoneMark(detail)
+  return gone === undefined ? {} : { gone }
+}
+
 /** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
 function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
   const { f, ctx } = run
@@ -293,22 +330,26 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
   const epic = isEpicQuest(q, detail)
   const out = run.outOfEra(q)
   if (out && !(f.epic && epic)) return undefined
+  const pinned = run.pins.has(q.page)
+  if (!pinned && !f.showWikiDeleted && questHiddenByDefault(detail)) return undefined
   if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, ctx.myClasses)) return null
   const hit = searchHit(q, run.needle, detail)
   if (!hit.match) return null
   return {
     quest: q,
-    pinned: run.pins.has(q.page),
+    pinned,
     epic,
     rank: hit.rank,
     ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
-    ...(hit.item === undefined ? {} : { hit: hit.item })
+    ...(hit.item === undefined ? {} : { hit: hit.item }),
+    ...goneMark(detail)
   }
 }
 
 /** An out-of-era quest the search and filters would list: it waits for its era. */
 function laterHit(q: QuestEntry, run: BrowseRun): { epic: boolean } | null {
   const detail = run.ctx.details[q.page]
+  if (!run.f.showWikiDeleted && questHiddenByDefault(detail)) return null
   const epic = isEpicQuest(q, detail)
   const f = { ...run.f, epic: false }
   if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, run.ctx.myClasses)) return null
@@ -319,6 +360,12 @@ function laterSummary(hidden: readonly { q: QuestEntry; epic: boolean }[], shows
   if (!hidden.length) return undefined
   const era = questEraFacet(hidden[0].q.eraTag).label
   return { count: hidden.length, epics: showsEpics ? 0 : hidden.filter((h) => h.epic).length, era }
+}
+
+/** A page hidden by default (a {{Delete}} tag with a reason) that only the default hides: "Show not in game" would list it (era, filters and search pass). */
+function hiddenNotInGame(q: QuestEntry, run: BrowseRun): boolean {
+  if (run.f.showWikiDeleted === true || !questHiddenByDefault(run.ctx.details[q.page])) return false
+  return Boolean(rowOf(q, { ...run, f: { ...run.f, showWikiDeleted: true } }))
 }
 
 export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx: QuestBrowseContext): QuestBrowseResult {
@@ -334,9 +381,11 @@ export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx
   const hidden: { q: QuestEntry; epic: boolean }[] = []
   let scope = 0
   let locked = 0
+  let notInGame = 0
   for (const q of quests) {
     const row = rowOf(q, run)
     if (row === undefined) {
+      if (hiddenNotInGame(q, run)) notInGame++
       const later = run.needle === '' ? null : laterHit(q, run)
       if (later !== null) hidden.push({ q, epic: later.epic })
       continue
@@ -348,7 +397,7 @@ export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx
   }
   rows.sort(byPinThenName)
   const later = laterSummary(hidden, f.epic)
-  return { rows, scope, locked, ...(later === undefined ? {} : { later }) }
+  return { rows, scope, locked, ...(later === undefined ? {} : { later }), ...(notInGame > 0 ? { notInGame } : {}) }
 }
 
 // ---- facet options ----------------------------------------------------------------------------
@@ -373,13 +422,20 @@ function tally(map: Map<string, QuestFacetOption>, value: string, label: string)
 
 const byLabel = (a: QuestFacetOption, b: QuestFacetOption): number => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
 
-/** The filter menus' options with counts, over the quests the list can show (in era). */
-export function questFacets(quests: readonly QuestEntry[], outOfEra: (q: QuestEntry) => boolean = (q) => questOutOfEra(q)): QuestFacets {
+/** What the facet counts leave out beside the era rule: the {{Delete}} pages hidden by default (a reason given), unless "Show not in game" is on. */
+export interface QuestFacetScope {
+  details?: QuestDetailIndex
+  showWikiDeleted?: boolean
+}
+
+/** The filter menus' options with counts, over the quests the list can show (in era; a {{Delete}} page with a reason only with `showWikiDeleted`). */
+export function questFacets(quests: readonly QuestEntry[], outOfEra: (q: QuestEntry) => boolean = (q) => questOutOfEra(q), scope: QuestFacetScope = {}): QuestFacets {
   const zones = new Map<string, QuestFacetOption>()
   const eras = new Map<string, QuestFacetOption>()
   const factions = new Map<string, QuestFacetOption>()
   for (const q of quests) {
     if (outOfEra(q)) continue
+    if (scope.showWikiDeleted !== true && questHiddenByDefault(scope.details?.[q.page])) continue
     if (q.startZone !== undefined && q.startZone !== '') tally(zones, q.startZone, q.startZone)
     const era = questEraFacet(q.eraTag)
     tally(eras, era.value, era.label)

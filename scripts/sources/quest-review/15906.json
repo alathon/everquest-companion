@@ -1,8 +1,163 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page writes the quest in prose: hail and ask Ghobber (warmly or better, -500 standing), then recharge with Hendi (Amiable needed). The Amiable gate is on the Hendi step, not the whole quest. Page also says 2000+ standing is needed for the ring, with no matching standing word.",
+  "override": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Squad Ring"
+      }
+    ],
+    "prereqQuests": [
+      "Orc Belts"
+    ],
+    "steps": [
+      {
+        "id": "002dc700",
+        "kind": "talk",
+        "npc": "Marshal Ghobber",
+        "order": 0,
+        "say": "Hail, Marshal Ghobber",
+        "text": "Find Marshal Ghobber at the ground level of the bank in Rivervale and say 'Hail, Marshal Ghobber'",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "amount": -500,
+            "faction": "Guardians of the Vale",
+            "up": false
+          }
+        ],
+        "gate": {
+          "faction": "Guardians of the Vale",
+          "standing": "Warmly",
+          "text": "warmly or better faction standing with Marshal Ghobber"
+        },
+        "id": "f1c58071",
+        "kind": "talk",
+        "npc": "Marshal Ghobber",
+        "order": 1,
+        "receives": [
+          "Squad Ring"
+        ],
+        "say": "Am I one with the Wall?",
+        "text": "Say 'Am I one with the Wall?' to Marshal Ghobber and receive the Squad Ring",
+        "zone": "Rivervale"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable faction needed to recharge."
+        },
+        "gives": [
+          {
+            "item": "Squad Ring"
+          }
+        ],
+        "id": "a4b8a7ab",
+        "kind": "give",
+        "npc": "Hendi Mrubble",
+        "order": 2,
+        "receives": [
+          "Squad Ring"
+        ],
+        "text": "Give the Squad Ring to Hendi Mrubble to recharge it",
+        "warn": "Does not work at indifferent faction. She takes the ring and keeps it."
+      }
+    ]
+  },
   "page": "Wall Squad Ring",
   "pageRev": 154290,
   "pageid": 15906,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -203.77,
+      "y": 126.28
+    },
+    "handIns": [
+      {
+        "item": "Squad Ring"
+      }
+    ],
+    "page": "Wall Squad Ring",
+    "pageRev": 154290,
+    "prereqQuests": [
+      "Orc Belts"
+    ],
+    "problems": [
+      "The ring needs 2000+ standing with Guardians of the Vale; no standing word carries that number, so the Warmly gate is the only one written.",
+      "The page says Hendi gives the ring back at Amiable, but at Indifferent she 'takes the ring and keeps it'; the step records both.",
+      "The page does not name Hendi Mrubble's zone.",
+      "Deputy Budo's quest is written as 'Orc Belts' in plain words, not as a link."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Marshal Ghobber",
+        "part": "To Obtain the Ring",
+        "say": "Hail, Marshal Ghobber",
+        "text": "Find Marshal Ghobber at the ground level of the bank in Rivervale and say 'Hail, Marshal Ghobber'",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "amount": -500,
+            "faction": "Guardians of the Vale",
+            "up": false
+          }
+        ],
+        "gate": {
+          "faction": "Guardians of the Vale",
+          "standing": "Warmly",
+          "text": "warmly or better faction standing with Marshal Ghobber"
+        },
+        "kind": "talk",
+        "npc": "Marshal Ghobber",
+        "part": "To Obtain the Ring",
+        "receives": [
+          "Squad Ring"
+        ],
+        "say": "Am I one with the Wall?",
+        "text": "Say 'Am I one with the Wall?' to Marshal Ghobber and receive the Squad Ring",
+        "zone": "Rivervale"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable faction needed to recharge."
+        },
+        "gives": [
+          {
+            "item": "Squad Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hendi Mrubble",
+        "part": "To Recharge the Ring",
+        "receives": [
+          "Squad Ring"
+        ],
+        "text": "Give the Squad Ring to Hendi Mrubble to recharge it",
+        "warn": "Does not work at indifferent faction. She takes the ring and keeps it."
+      }
+    ],
+    "wikiFix": "Link Orc Belts, and name Hendi Mrubble's zone in the recharge line."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "e0e001dadca4",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Say 'Hail, Marshal Ghobber'; say 'Am I one with the Wall?' (warmly or better) to receive Squad Ring; give Squad Ring to Hendi Mrubble (Amiable) to recharge. Link Orc Belts; name Hendi's zone; reconcile '2000+ standing' with 'warmly'."
 }

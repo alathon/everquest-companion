@@ -1,8 +1,74 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Temple of Life Cleric",
   "pageRev": 31949,
   "pageid": 15950,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -678,
+      "y": -59
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Temple of Life Cleric",
+    "pageRev": 31949,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where a tattered note comes from."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Jahnda",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Priestess Jahnda",
+        "zone": "Temple of Life (Cleric and Paladin) Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where a tattered note comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "191365538204",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Temple of Life (Cleric and Paladin) Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

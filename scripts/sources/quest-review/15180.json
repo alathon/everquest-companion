@@ -1,8 +1,122 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Acumen Mask Quest",
   "pageRev": 123596,
   "pageid": 15180,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Glowing Mask"
+      },
+      {
+        "item": "Patch of Shadow"
+      },
+      {
+        "item": "Darkbone Skull"
+      },
+      {
+        "item": "Bonechipped Mask"
+      }
+    ],
+    "page": "Acumen Mask Quest",
+    "pageRev": 123596,
+    "prereqQuests": [],
+    "problems": [
+      "The dialogue names 'a skeletal monk' and 'a darkbone skeleton' where the checklist names 'a skeleton monk' and 'a greater dark bone'; the checklist names are used.",
+      "The dialogue names 'the shadowed men' as the Patch of Shadow source; the checklist names 'a shadowed man'.",
+      "The Patch of Shadow step names no zone.",
+      "The note mentions a shadowed man eyepatch and a multiquest with three no-drop items; neither is in the checklist."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Glowing Mask"
+          }
+        ],
+        "npc": "a skeleton monk",
+        "part": "Checklist",
+        "text": "Glowing Mask from a skeleton monk (or A Froglok Scryer)",
+        "zone": "Upper Guk"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Patch of Shadow"
+          }
+        ],
+        "npc": "a shadowed man",
+        "part": "Checklist",
+        "text": "Patch of Shadow from a shadowed man"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Darkbone Skull"
+          }
+        ],
+        "npc": "a greater dark bone",
+        "part": "Checklist",
+        "text": "Darkbone Skull from a greater dark bone",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bonechipped Mask"
+          }
+        ],
+        "npc": "A Goblin Headmaster",
+        "part": "Checklist",
+        "text": "Bonechipped Mask from A Goblin Headmaster",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Mask"
+          },
+          {
+            "item": "Patch of Shadow"
+          },
+          {
+            "item": "Darkbone Skull"
+          },
+          {
+            "item": "Bonechipped Mask"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vilissia",
+        "part": "Dialogue",
+        "receives": [
+          "Acumen Mask"
+        ],
+        "text": "Hand Vilissia the four items for an Acumen Mask",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Give the Patch of Shadow step a zone, and make the dialogue's NPC names match the checklist."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "7aa2656c30f7",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

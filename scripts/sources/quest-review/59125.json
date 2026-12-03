@@ -1,8 +1,115 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The checklist holds only the kill; the turn-in to kerran tseq appears only in the walkthrough and is written here as step 2. The page carries a delete tag: Duplicate page and wrong spelling.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Heretics' Toy"
+      }
+    ],
+    "steps": [
+      {
+        "id": "8b4e1139",
+        "kind": "kill",
+        "npc": "abandoned heretic pet",
+        "order": 0,
+        "part": "Heretics' Toy",
+        "receives": [
+          "Heretics' Toy"
+        ],
+        "text": "Locate and Kill abandoned heretic pet",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Heretics' Toy"
+          }
+        ],
+        "id": "6d1c4392",
+        "kind": "give",
+        "npc": "kerran tseq",
+        "order": 1,
+        "part": "Heretics' Toy",
+        "receives": [
+          "Kerran Toy"
+        ],
+        "text": "Give the Heretics' Toy to kerran tseq in Kerra Island, receive Kerran Toy",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
   "page": "Heretic Toy",
   "pageRev": 164922,
   "pageid": 59125,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Heretics' Toy"
+      }
+    ],
+    "page": "Heretic Toy",
+    "pageRev": 164922,
+    "prereqQuests": [],
+    "problems": [
+      "The checklist holds only the kill; the turn-in to kerran tseq appears only in the walkthrough and is written here as step 2.",
+      "The page carries a delete tag: Duplicate page and wrong spelling."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "abandoned heretic pet",
+        "part": "Heretics' Toy",
+        "receives": [
+          "Heretics' Toy"
+        ],
+        "text": "Locate and kill an abandoned heretic pet (a structure just east of the Druid Rings) to loot a Heretics' Toy",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Heretics' Toy"
+          }
+        ],
+        "kind": "give",
+        "npc": "kerran tseq",
+        "part": "Heretics' Toy",
+        "receives": [
+          "Kerran Toy"
+        ],
+        "text": "Give the Heretics' Toy to kerran tseq in Kerra Island, receive Kerran Toy",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Add a checklist line: Give Heretics' Toy to kerran tseq in Kerra Island (Kerra Isle faction +20), so the turn-in is in the checklist."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "0676462cdf31",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Give Heretics' Toy to kerran tseq in Kerra Island (Kerra Isle faction +20), so the turn-in is in the checklist."
 }

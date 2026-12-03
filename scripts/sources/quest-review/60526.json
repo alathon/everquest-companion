@@ -1,8 +1,124 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Required Faction reads 'Unknown' in the infobox and the walkthrough states no faction gate. The kill step names no single NPC; the Related NPCs list a domesticated hatchling and a crab spiderling. The notes say the page was completed as a Froglok with unknown faction requirements.",
+  "override": {
+    "steps": [
+      {
+        "id": "e012e946",
+        "kind": "talk",
+        "npc": "Exterminator Galub",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Exterminator Galub",
+        "zone": "The Rathe Mountains"
+      },
+      {
+        "id": "ac07b6c5",
+        "kind": "kill",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Spiderling Eye"
+        ],
+        "text": "Kill hatchlings for their eyes",
+        "zone": "The Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Eye"
+          }
+        ],
+        "id": "36010571",
+        "kind": "give",
+        "npc": "Exterminator Galub",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand 4 Spiderling Eyes to Exterminator Galub",
+        "zone": "The Rathe Mountains"
+      }
+    ]
+  },
   "page": "Rathe Mountains Spiders",
   "pageRev": 176242,
   "pageid": 60526,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Spiderling Eye"
+      }
+    ],
+    "page": "Rathe Mountains Spiders",
+    "pageRev": 176242,
+    "prereqQuests": [],
+    "problems": [
+      "Required Faction reads 'Unknown' in the infobox and the walkthrough states no faction gate.",
+      "The kill step names no single NPC; the Related NPCs list a domesticated hatchling and a crab spiderling.",
+      "The notes say the page was completed as a Froglok with unknown faction requirements."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Exterminator Galub",
+        "part": "Walkthrough",
+        "text": "Talk to Exterminator Galub",
+        "zone": "The Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Spiderling Eye"
+        ],
+        "text": "Kill hatchlings for their eyes",
+        "zone": "The Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Exterminator Galub",
+        "part": "Walkthrough",
+        "text": "Hand 4 Spiderling Eyes to Exterminator Galub",
+        "zone": "The Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Replace 'Unknown' in Required Faction with the faction or 'None', and add a Checklist section: talk to Exterminator Galub; kill hatchlings for Spiderling Eyes; hand 4 to Exterminator Galub."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "5e570f0314cf",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Exterminator Galub\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Replace 'Unknown' in Required Faction with the faction or 'None', and add a Checklist section: talk to Exterminator Galub; kill hatchlings for Spiderling Eyes; hand 4 to Exterminator Galub."
 }

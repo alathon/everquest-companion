@@ -285,12 +285,13 @@ function stable(v: unknown): unknown {
 
 /**
  * A short stable hash of what the rules READ from the page: sorted keys, and none of the derived
- * or volatile fields (`pageId`, `pageRev`, `reviewRev`, a step's `id` and `order`), so a change to
+ * or volatile fields (`pageId`, `pageRev`, `reviewRev`, `wikiDeleted`, a step's `id` and `order`), so a change to
  * how the files store the detail does not send every page back for review. Changing this
  * definition: run `quest-review.sh rehash` once (it re-stamps the store with no model).
  */
 export function rulesHash(detail: QuestDetail): string {
-  const { pageRev: _p, reviewRev: _r, pageId: _i, steps, ...rest } = detail
+  // `wikiDeleted` (the wiki's {{Delete}} tag) is no reading of the quest: outside it like `pageRev`, so adding it moved no hash.
+  const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, steps, ...rest } = detail
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
   // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.

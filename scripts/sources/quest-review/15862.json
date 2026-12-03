@@ -1,8 +1,58 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Paladins of the Underfoot",
   "pageRev": 31773,
   "pageid": 15862,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 133,
+      "y": 1337
+    },
+    "handIns": [
+      {
+        "item": "Folded Parchment"
+      }
+    ],
+    "page": "Guild Summons - Paladins of the Underfoot",
+    "pageRev": 31773,
+    "prereqQuests": [],
+    "problems": [
+      "The reward guild tunic is not named on the page; the reply says only 'Here is our guild tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Folded Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Datur Nightseer",
+        "part": "Walkthrough",
+        "text": "Hand Datur Nightseer your Folded Parchment",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "0a132d2ce048",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

@@ -1,8 +1,168 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is named only as 'a low-level piece of armor'; the offer names a rawhide tunic, rawhide leggings or leather gloves. The loot line names a snow orc trooper and a snow orc shaman as the source; the step names no single NPC.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Wrath Orc Wristbands"
+      }
+    ],
+    "prereqQuests": [
+      "Cindl's Polar Bear Collection"
+    ],
+    "steps": [
+      {
+        "id": "1ae5f139",
+        "kind": "talk",
+        "npc": "Cindl",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What second job?",
+        "text": "Ask Cindl about the second job"
+      },
+      {
+        "id": "5768e2ac",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Wrath Orc Wristbands"
+        ],
+        "text": "Loot Wrath Orc Wristbands from a snow orc trooper or shaman",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Wrath Orc Wristbands"
+          }
+        ],
+        "id": "646b8d2c",
+        "kind": "give",
+        "npc": "Cindl",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "low-level piece of armor"
+        ],
+        "text": "Hand in two Wrath Orc Wristbands to Cindl for the reward"
+      }
+    ]
+  },
   "page": "Cindl's Wristband Collection",
   "pageRev": 174730,
   "pageid": 15326,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Wrath Orc Wristbands"
+      }
+    ],
+    "page": "Cindl's Wristband Collection",
+    "pageRev": 174730,
+    "prereqQuests": [
+      "Cindl's Polar Bear Collection"
+    ],
+    "problems": [
+      "The reward is named only as 'a low-level piece of armor'; the offer names a rawhide tunic, rawhide leggings or leather gloves.",
+      "The loot line names a snow orc trooper and a snow orc shaman as the source; the step names no single NPC."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Cindl",
+        "part": "Walkthrough",
+        "say": "What second job?",
+        "text": "Ask Cindl about the second job"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Wrath Orc Wristbands"
+        ],
+        "text": "Loot Wrath Orc Wristbands from a snow orc trooper or shaman",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Wrath Orc Wristbands"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cindl",
+        "part": "Walkthrough",
+        "receives": [
+          "low-level piece of armor"
+        ],
+        "text": "Hand in two Wrath Orc Wristbands to Cindl for the reward"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: loot two Wrath Orc Wristbands in Everfrost Peaks, hand them to Cindl, and name the reward item."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "224c84635b1e",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"low-level piece of armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: loot two Wrath Orc Wristbands in Everfrost Peaks, hand them to Cindl, and name the reward item."
 }

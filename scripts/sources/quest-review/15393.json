@@ -1,8 +1,147 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the Busted Prayer Beads come from; the kill line does not name them. The kill line says West Karanas; the infobox names Western Plains of Karana as the related zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "f2a89c78",
+        "kind": "talk",
+        "npc": "Suuspa Clanim",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Brother Trintle Attacked Brother Estle",
+        "text": "Tell Suuspa Clanim that Brother Trintle attacked Brother Estle",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "3ec0344c",
+        "kind": "kill",
+        "npc": "Brother Trintle",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Brother Trintle",
+        "zone": "West Karanas"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Prayer Beads"
+          }
+        ],
+        "id": "02b41649",
+        "kind": "give",
+        "npc": "Suuspa Clanim",
+        "order": 2,
+        "text": "Give Busted Prayer Beads to Suuspa Clanim",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Brother Trintle (Quest)",
   "pageRev": 30835,
   "pageid": 15393,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Busted Prayer Beads"
+      }
+    ],
+    "page": "Brother Trintle (Quest)",
+    "pageRev": 30835,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Busted Prayer Beads come from; the kill line does not name them.",
+      "The kill line says West Karanas; the infobox names Western Plains of Karana as the related zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Suuspa Clanim",
+        "part": "Walkthrough",
+        "say": "Brother Trintle Attacked Brother Estle",
+        "text": "Tell Suuspa Clanim that Brother Trintle attacked Brother Estle",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Brother Trintle",
+        "part": "Walkthrough",
+        "text": "Kill Brother Trintle",
+        "zone": "West Karanas"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Prayer Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Suuspa Clanim",
+        "part": "Walkthrough",
+        "text": "Turn in Busted Prayer Beads to Suuspa Clanim",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Tell Suuspa Clanim (North Qeynos) that Brother Trintle attacked Brother Estle; kill Brother Trintle in West Karanas; get the Busted Prayer Beads from him (if so); turn them in to Suuspa Clanim."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "077c008018bb",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"West Karanas\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Tell Suuspa Clanim (North Qeynos) that Brother Trintle attacked Brother Estle; kill Brother Trintle in West Karanas; get the Busted Prayer Beads from him (if so); turn them in to Suuspa Clanim."
 }

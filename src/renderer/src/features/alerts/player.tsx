@@ -49,7 +49,7 @@ import {
 import { cooldownOver } from '@shared/alertCooldown'
 import { playSound } from './soundCache'
 import { currentVoicePrefs, loadVoicePrefs, speak, speechPlan } from '../../lib/speech'
-import { audioIdentity, coalesceAudio, type AudioWindow } from './audioThrottle'
+import { alertGain, audioIdentity, coalesceAudio, type AudioWindow } from './audioThrottle'
 import { previewDef, previewFiring } from './preview'
 
 // ---- shared, module-level alert state (so fireAppSignal works outside React) ----
@@ -98,8 +98,7 @@ export function currentDefs(): AlertDef[] {
 
 /** Effective volume for an alert: globalVolume × (alert.volume ?? 1), clamped. */
 function effectiveVolume(def: AlertDef): number {
-  const v = (def.volume ?? 1) * prefs.globalVolume
-  return Math.max(0, Math.min(1, v))
+  return alertGain(def.volume, prefs.globalVolume)
 }
 
 /**
@@ -168,6 +167,10 @@ export function playAlertNow(
   const voice = currentVoicePrefs()
   const plan = speechPlan(def, firing ?? null, prefs.muted)
   if (!plan.sound && !plan.speak) return
+  // A volume of 0 is a silent alert (the quest item alerts ship so): nothing to hear, so it neither
+  // plays nor takes the coalescing window from an alert that would be heard.
+  const gain = effectiveVolume(def)
+  if (gain <= 0) return
   // The plan is resolved FIRST because the throttle folds by what would be heard, not by which
   // def is speaking: two alerts pointed at one sound with nothing to say are one audio alert,
   // and two alerts with different voice lines are two things to hear (JOS-347).
@@ -177,7 +180,6 @@ export function playAlertNow(
   })
   audioWindow = gate.window
   if (!gate.play) return
-  const gain = effectiveVolume(def)
   // One channel or the other, never both (JOS-362): a plan carries a sound or an utterance. WHICH
   // VOICE says it is `voice` — the live prefs copy, read at firing time — and nothing off the def:
   // a stored `speech.voiceId` is ignored, so changing the preference changes every alert at once.

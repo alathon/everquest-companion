@@ -5,17 +5,22 @@
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
-// `zones`.
+// `zones`. Hide complete is NOT page state: one app-wide choice, remembered across restarts (owner,
+// relayed 2026-12-02; questViewPrefs.ts).
 
-import { type JSX, useCallback, useMemo, useRef } from 'react'
+import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
 import { Box, Link, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
+import { questNextInChain, questNextUndrawn, type QuestNextLink } from '@shared/quests/questNextChain'
+import { questOutOfEra } from '@shared/questEra'
+import { QuestNextList } from './QuestNextList'
 import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
 import { useQuestColors, type QuestColors } from './questColors'
 import { useHideComplete } from './useHideComplete'
+import { setQuestViewPrefs, useQuestViewPrefs } from './questViewPrefs'
 import { useElementWidth } from './questGraphHooks'
 import { QuestPlanFactions } from './QuestFactionCare'
 import { QuestFactionLine } from './QuestFactionLine'
@@ -30,7 +35,6 @@ export interface QuestWhatToDoProps {
   data: QuestTabData
   /** the plan's pages on the plan page (dots, colours, 4 tiles); undefined on a quest page */
   plan?: readonly string[]
-  usedBy?: readonly string[]
   /** the quests the graph is built for (the faction line: what they lower and need) */
   quests?: readonly QuestEntry[]
   /** a short caution beside the step count ("May miss steps"), or '' (where the steps came from is
@@ -52,6 +56,21 @@ export interface QuestWhatToDoProps {
 
 const dim = { color: 'text.secondary', fontSize: 12 }
 const NO_PAGES: readonly string[] = []
+const NO_QUESTS: readonly QuestEntry[] = []
+
+/** The next quests in the chain after each final step (questNextChain.ts): on the plan page, those not
+ *  already planned; out-of-era quests are never offered; "+N more" opens in place (this page only). */
+function useNextInChain(p: QuestWhatToDoProps): { links: QuestNextLink[]; expand: (via: string) => void } {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  const { graph, data, plan } = p
+  const sources = p.quests ?? NO_QUESTS
+  const links = useMemo(
+    () => questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded }),
+    [sources, graph, data, plan, expanded]
+  )
+  const expand = useCallback((via: string) => setExpanded((s) => new Set([...s, via])), [])
+  return { links, expand }
+}
 
 /** Click on a node: the panel opens on it; a sub-quest also folds open or shut in place (a recipe opens from the panel). */
 function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (key: string) => void {
@@ -74,32 +93,42 @@ interface StepsPaneProps {
   colors: QuestColors
   onNode: (key: string) => void
   usedByName: (page: string) => string
+  /** the next quests in the chain (questNextChain.ts) */
+  next: readonly QuestNextLink[]
+  onExpandNext: (via: string) => void
 }
 
 /** The graph or the list, less the finished steps under "Hide complete" (useHideComplete: a step
  *  finished while it is on waits a few seconds, drawn finished, before it leaves), the quiet line
  *  that says how many are hidden with the way back, and "All done" when nothing is left to draw. */
-function StepsPane({ p, hideDone, grouped, mode, width, colors, onNode, usedByName }: StepsPaneProps): JSX.Element {
+function StepsPane({ p, hideDone, grouped, mode, width, colors, onNode, usedByName, next, onExpandNext }: StepsPaneProps): JSX.Element {
   const { shown, hidden } = useHideComplete(p.graph, hideDone)
+  const allDone = shown.nodes.length === 0
+  // what the graph cannot draw beside a final step: all of it in the List view, the hidden ones here
+  const undrawn = useMemo(() => questNextUndrawn(next, mode === 'graph' && !allDone ? shown.byKey : null), [next, mode, allDone, shown])
+  const list = (title?: string): JSX.Element => <QuestNextList links={undrawn} byPage={p.data.byPage} onOpenQuest={p.onOpenQuest} onExpand={onExpandNext} {...(title === undefined ? {} : { title })} />
   return (
     <>
       {hidden > 0 && (
         <Box data-testid="quest-hidden-line" data-hidden={hidden} sx={{ ...dim, mb: 0.75 }}>
           {hidden} finished {hidden === 1 ? 'step' : 'steps'} hidden ·{' '}
-          <Link component="button" type="button" color="secondary" onClick={() => p.onPageState({ hideDone: false })} data-testid="quest-hidden-show" sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
+          <Link component="button" type="button" color="secondary" onClick={() => setQuestViewPrefs({ hideComplete: false })} data-testid="quest-hidden-show" sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
             show
           </Link>
         </Box>
       )}
-      {shown.nodes.length === 0 ? (
-        <Box data-testid="quest-all-hidden" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5, fontWeight: 600 }}>
-          All done
+      {allDone ? (
+        // never a dead end: what the reward leads to, with the plan button (owner, relayed 2026-12-02)
+        <Box data-testid="quest-all-hidden" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5 }}>
+          <Box sx={{ fontWeight: 600 }}>All done</Box>
+          {list()}
         </Box>
       ) : mode === 'graph' ? (
-        <QuestGraphChart graph={shown} width={width} grouped={grouped} usedBy={p.usedBy ?? NO_PAGES} usedByName={usedByName} plan={p.plan} colors={colors} onNode={onNode} onOpenQuest={p.onOpenQuest} />
+        <QuestGraphChart graph={shown} width={width} grouped={grouped} next={next} usedByName={usedByName} onExpandNext={onExpandNext} plan={p.plan} colors={colors} onNode={onNode} onOpenQuest={p.onOpenQuest} />
       ) : (
         <QuestStepList graph={shown} grouped={grouped} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
+      {!allDone && undrawn.length > 0 && list('Next in chain')}
     </>
   )
 }
@@ -109,10 +138,12 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
+  const hideDone = useQuestViewPrefs().hideComplete
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
   const onNode = useNodeClick(p, st.open)
+  const next = useNextInChain(p)
   const { onPageState, data } = p
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   return (
@@ -122,10 +153,10 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           mode={mode}
           graphAllowed={graphAllowed}
           zones={st.zones}
-          hideDone={st.hideDone}
+          hideDone={hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
-          onHideDone={(on) => onPageState({ hideDone: on })}
+          onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -160,7 +191,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       )}
       {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} />}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
-      <StepsPane p={p} hideDone={st.hideDone} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} />
+      <StepsPane p={p} hideDone={hideDone} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} next={next.links} onExpandNext={next.expand} />
       <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}

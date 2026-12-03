@@ -1,8 +1,140 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Lizardman mystics drop the bag and dolls in both The Feerrott and Rathe Mountains; the kill step names no single zone. The Related NPCs row says 'a lizardman mystic' while the drop line links 'Lizardman mystic'; the link target is used.",
+  "override": {
+    "steps": [
+      {
+        "id": "c2fab6d7",
+        "kind": "talk",
+        "npc": "Zulort",
+        "order": 0,
+        "part": "Initiate Symbol",
+        "say": "i bedder shaman",
+        "text": "Ask Zulort to make you a better shaman",
+        "zone": "Oggok"
+      },
+      {
+        "id": "fc43b874",
+        "kind": "kill",
+        "npc": "Lizardman mystic",
+        "order": 1,
+        "part": "Initiate Symbol",
+        "receives": [
+          "Mystic Doll",
+          "Allize Volew Medicine Bag"
+        ],
+        "text": "Kill lizardman mystics in The Feerrott or Rathe Mountains for a Mystic Doll and an Allize Volew Medicine Bag"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Mystic Doll"
+          },
+          {
+            "item": "Allize Volew Medicine Bag"
+          }
+        ],
+        "id": "d5a22204",
+        "kind": "give",
+        "npc": "Zulort",
+        "order": 2,
+        "part": "Initiate Symbol",
+        "receives": [
+          "Initiate Symbol of Rallos Zek"
+        ],
+        "text": "Turn in three Mystic Dolls and an Allize Volew Medicine Bag to Zulort",
+        "zone": "Oggok"
+      }
+    ]
+  },
   "page": "Rallos Zek Symbol Quests",
   "pageRev": 30727,
   "pageid": 15339,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Mystic Doll"
+      },
+      {
+        "item": "Allize Volew Medicine Bag"
+      }
+    ],
+    "page": "Rallos Zek Symbol Quests",
+    "pageRev": 30727,
+    "prereqQuests": [
+      "Froglock Tadpole Fleshies"
+    ],
+    "problems": [
+      "Lizardman mystics drop the bag and dolls in both The Feerrott and Rathe Mountains; the kill step names no single zone.",
+      "The Related NPCs row says 'a lizardman mystic' while the drop line links 'Lizardman mystic'; the link target is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Zulort",
+        "part": "Initiate Symbol",
+        "say": "i bedder shaman",
+        "text": "Ask Zulort to make you a better shaman",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lizardman mystic",
+        "part": "Initiate Symbol",
+        "receives": [
+          "Mystic Doll",
+          "Allize Volew Medicine Bag"
+        ],
+        "text": "Kill lizardman mystics in The Feerrott or Rathe Mountains for a Mystic Doll and an Allize Volew Medicine Bag"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Mystic Doll"
+          },
+          {
+            "item": "Allize Volew Medicine Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zulort",
+        "part": "Initiate Symbol",
+        "receives": [
+          "Initiate Symbol of Rallos Zek"
+        ],
+        "text": "Turn in three Mystic Dolls and an Allize Volew Medicine Bag to Zulort",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: complete Froglock Tadpole Fleshies; talk to Zulort; kill lizardman mystics for a Mystic Doll and an Allize Volew Medicine Bag; turn in three dolls and the bag to Zulort."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "4a66b91f2bc8",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: complete Froglock Tadpole Fleshies; talk to Zulort; kill lizardman mystics for a Mystic Doll and an Allize Volew Medicine Bag; turn in three dolls and the bag to Zulort."
 }

@@ -23,7 +23,8 @@ import { NO_MARKS, type QuestNodeMarks } from './questMarks'
 import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import { npcZone } from './questZone'
-import type { QuestNpcIndex } from './types'
+import type { QuestDetailIndex, QuestNpcIndex } from './types'
+import { questIsWikiDeleted } from './questWikiDeleted'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -52,6 +53,12 @@ export interface QuestOverlayRow {
   box: QuestDoneBox | null
   /** zones between the player's zone and the step's (0 = here); absent when unknown */
   hops?: number
+  /** steps that can be done at the same time share this key (Focus counts them as one): the page's
+   *  any-order number, else the step they all lead to (siblings under one hand-in) */
+  set?: string
+  /** a quest it serves is a page the wiki marks for deletion ("No longer in game"): a planned quest is
+   *  never hidden, it is marked */
+  gone?: true
 }
 
 export interface QuestOverlayPayload {
@@ -80,8 +87,10 @@ export interface QuestOverlayRowsInput {
   npcs: QuestNpcIndex
   /** node keys ticked from the overlay this session, newest last */
   recent: readonly string[]
-  /** the factions the player marked don't care (plan D32): their losses are not loud */
+  /** the factions the player marked don't care (plan D32): their losses are not marked */
   ignored?: ReadonlySet<string>
+  /** quest pages the wiki marks for deletion (`questIsWikiDeleted`): their rows wear a mark */
+  gone?: ReadonlySet<string>
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -90,10 +99,19 @@ function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
   return loc === undefined ? n.npc : `${n.npc} (${String(loc.y)}, ${String(loc.x)})`
 }
 
+/** The key a step shares with the steps that can be done at the same time (Malkil: "a way to show which
+ *  steps are concurrent with each other"): the page's any-order group, else the first step it leads to. */
+export function questConcurrentKey(n: Pick<QuestGraphNode, 'group' | 'step' | 'parents'>): string | undefined {
+  if (n.group !== undefined && n.step !== undefined) return `g:${n.step.page}:${String(n.group)}`
+  const [parent] = n.parents
+  return parent === undefined ? undefined : `p:${parent}`
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
+  const set = questConcurrentKey(n)
   return {
     key: n.key,
     verb: n.verb,
@@ -103,8 +121,15 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(npc === undefined ? {} : { npc }),
+    ...(set === undefined ? {} : { set }),
+    ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
+}
+
+/** The pages among `pages` the wiki marks for deletion (a plan's quests): their overlay rows wear the mark. */
+export function questWikiDeletedPages(pages: readonly string[], details: QuestDetailIndex): Set<string> {
+  return new Set(pages.filter((p) => questIsWikiDeleted(details[p])))
 }
 
 /** The plan's open steps as overlay rows ("what is next" order), then the recent ticks still done. */
@@ -154,7 +179,8 @@ function readMarks(v: unknown): QuestNodeMarks {
     helps: arr(v.helps).filter(isObj) as unknown as QuestNodeMarks['helps']
   }
   const danger = str(v.danger)
-  return danger === undefined ? m : { ...m, danger }
+  const note = str(v.note)
+  return { ...m, ...(danger === undefined ? {} : { danger }), ...(note === undefined ? {} : { note }) }
 }
 
 function readBox(v: unknown): QuestDoneBox | null {
@@ -175,13 +201,17 @@ function readRow(v: unknown): QuestOverlayRow | null {
   const state = typeof v.state === 'string' && STATES.has(v.state) ? (v.state as QuestOverlayRow['state']) : 'todo'
   const lacks = arr(v.lacks).filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
   const row: QuestOverlayRow = { key, verb, quests: strs(v.quests), state, marks: readMarks(v.marks), lacks, box: readBox(v.box) }
-  const zone = str(v.zone)
-  if (zone !== undefined) row.zone = zone
-  const count = str(v.count)
-  if (count !== undefined) row.count = count
+  return withOptional(row, v)
+}
+
+/** The row's optional fields, each kept only as a value it can hold. */
+function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
+  for (const k of ['zone', 'count', 'npc', 'set'] as const) {
+    const t = str(v[k])
+    if (t !== undefined) row[k] = t
+  }
   if (v.short === true) row.short = true
-  const npc = str(v.npc)
-  if (npc !== undefined) row.npc = npc
+  if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   return row
 }

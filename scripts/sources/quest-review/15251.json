@@ -1,8 +1,161 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The heads Furtog asks for are not named as an item, so the hand-in has no item name. The reward is 'sometimes an Ogre War Maul' and the page does not say when, so no reward is written. The walkthrough says 'his brother' without a name; Goob Mudtoe is taken from the line that names Boog and Goob. The Craknek Warriors receipt says it 'could not possibly get any worse' and states no change, so it is left out of the step's factions. The end note says the page still needs missing dialogues and faction hits.",
+  "override": {
+    "steps": [
+      {
+        "id": "96c08b79",
+        "kind": "talk",
+        "npc": "Furtog Ogrebane",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will go searching for the Mudtoes.",
+        "text": "Hail Furtog Ogrebane and say 'I will go searching for the Mudtoes.'",
+        "zone": "Kaladim"
+      },
+      {
+        "id": "53949be6",
+        "kind": "talk",
+        "npc": "Glorin Binfurr",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What of the Mudtoes?",
+        "text": "Find Glorin Binfurr at the end of the docks in Butcherblock and ask 'What of the Mudtoes?'",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "66aff826",
+        "kind": "kill",
+        "npc": "Boog Mudtoe",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A tattered note"
+        ],
+        "text": "Kill Boog Mudtoe on the island across from Erollisi for his head and a tattered note",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "063fbe30",
+        "kind": "kill",
+        "npc": "Goob Mudtoe",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Kill the brother Mudtoe on the island with Gornit the Giant for his head",
+        "warn": "He is a shaman and casts root a lot, so you have to be careful attacking him.",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "id": "f3ef0ee8",
+        "kind": "give",
+        "npc": "Furtog Ogrebane",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Take the Mudtoe heads back to Furtog Ogrebane",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "page": "The Mudtoes",
   "pageRev": 30551,
   "pageid": 15251,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "The Mudtoes",
+    "pageRev": 30551,
+    "prereqQuests": [],
+    "problems": [
+      "The heads Furtog asks for are not named as an item, so the hand-in has no item name.",
+      "The reward is 'sometimes an Ogre War Maul' and the page does not say when, so no reward is written.",
+      "The walkthrough says 'his brother' without a name; Goob Mudtoe is taken from the line that names Boog and Goob.",
+      "The Craknek Warriors receipt says it 'could not possibly get any worse' and states no change, so it is left out of the step's factions.",
+      "The end note says the page still needs missing dialogues and faction hits."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Furtog Ogrebane",
+        "part": "Walkthrough",
+        "say": "I will go searching for the Mudtoes.",
+        "text": "Hail Furtog Ogrebane and say 'I will go searching for the Mudtoes.'",
+        "zone": "Kaladim"
+      },
+      {
+        "kind": "talk",
+        "npc": "Glorin Binfurr",
+        "part": "Walkthrough",
+        "say": "What of the Mudtoes?",
+        "text": "Find Glorin Binfurr at the end of the docks in Butcherblock and ask 'What of the Mudtoes?'",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Boog Mudtoe",
+        "part": "Walkthrough",
+        "receives": [
+          "A tattered note"
+        ],
+        "text": "Kill Boog Mudtoe on the island across from Erollisi for his head and a tattered note",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "kill",
+        "npc": "Goob Mudtoe",
+        "part": "Walkthrough",
+        "text": "Kill the brother Mudtoe on the island with Gornit the Giant for his head",
+        "warn": "He is a shaman and casts root a lot, so you have to be careful attacking him.",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Furtog Ogrebane",
+        "part": "Walkthrough",
+        "text": "Take the Mudtoe heads back to Furtog Ogrebane",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Name the Mudtoe head item in the 'Take their heads back' line and state when the Ogre War Maul is given."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "a7cb01e476f4",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Mudtoe head item in the 'Take their heads back' line and state when the Ogre War Maul is given."
 }

@@ -1,8 +1,192 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The letter has no item name on the page; it is only called 'letter'. The page has a second section, 'Nektulos Forest to North Freeport', with no infobox or walkthrough steps; it is not read as steps.",
+  "override": {
+    "giverLoc": {
+      "x": -322,
+      "y": -89
+    },
+    "handIns": [
+      {
+        "item": "letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "de87c45d",
+        "kind": "talk",
+        "npc": "Tascar Tissleplay",
+        "order": 0,
+        "part": "Felwithe to Kelethin",
+        "receives": [
+          "letter"
+        ],
+        "say": "what mail",
+        "text": "Hail Tascar and say 'what mail', 'I am interested', then 'I will deliver to Kelethin' to get the letter",
+        "zone": "Felwithe"
+      },
+      {
+        "id": "513223bb",
+        "kind": "travel",
+        "order": 1,
+        "part": "Felwithe to Kelethin",
+        "text": "Run the path from Felwithe to Kelethin, take the first lift up and cross the bridge to the Bard's Guildhall",
+        "warn": "the aggressive orcs and black wolves can be lethal at these levels",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "letter"
+          }
+        ],
+        "id": "49ea1e3b",
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "order": 2,
+        "part": "Felwithe to Kelethin",
+        "text": "Hand the letter to Jakum Webdancer in the Bard's Guildhall",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "5f8e227c",
+        "kind": "travel",
+        "order": 3,
+        "part": "Felwithe to Kelethin",
+        "text": "Take the lift back down and follow the path back to Felwithe",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
   "page": "Bard Mail",
   "pageRev": 31689,
   "pageid": 15820,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -322,
+      "y": -89
+    },
+    "handIns": [
+      {
+        "item": "letter"
+      }
+    ],
+    "page": "Bard Mail",
+    "pageRev": 31689,
+    "prereqQuests": [],
+    "problems": [
+      "The letter has no item name on the page; it is only called 'letter'.",
+      "The page has a second section, 'Nektulos Forest to North Freeport', with no infobox or walkthrough steps; it is not read as steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tascar Tissleplay",
+        "part": "Felwithe to Kelethin",
+        "receives": [
+          "letter"
+        ],
+        "say": "what mail",
+        "text": "Hail Tascar and say 'what mail', 'I am interested', then 'I will deliver to Kelethin' to get the letter",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "travel",
+        "part": "Felwithe to Kelethin",
+        "text": "Run the path from Felwithe to Kelethin, take the first lift up and cross the bridge to the Bard's Guildhall",
+        "warn": "the aggressive orcs and black wolves can be lethal at these levels",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "part": "Felwithe to Kelethin",
+        "text": "Hand the letter to Jakum Webdancer in the Bard's Guildhall",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "travel",
+        "part": "Felwithe to Kelethin",
+        "text": "Take the lift back down and follow the path back to Felwithe",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Name the letter item in the Tascar step, since the Jakum step hands it in."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"letter\": not in our data",
+      "zone \"Kelethin\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the letter item in the Tascar step, since the Jakum step hands it in."
 }

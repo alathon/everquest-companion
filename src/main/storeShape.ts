@@ -115,6 +115,8 @@ export interface StoreShape {
   alertAaPointsSeed?: boolean
   /** True once the quest item warning's three alerts were seeded (src/main/alertQuestItemSeed.ts). */
   alertQuestItemSeed?: boolean
+  /** True once the first build's quest item alerts were made silent (owner 2026-12-02: sound is opt-in). */
+  alertQuestItemQuiet?: boolean
   /**
    * WHICH SOUND PACK IS YOURS, AND WHICH SHIPPED ONES YOU THREW AWAY (JOS-273;
    * shared/soundPacks.ts). Two keys, both absent for almost everybody: the default-pack

@@ -1,8 +1,67 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Shrine of Bertoxxulous Shadowknight",
   "pageRev": 31961,
   "pageid": 15956,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -310,
+      "y": 415
+    },
+    "handIns": [
+      {
+        "item": "Stained Cloth Note"
+      }
+    ],
+    "page": "Guild Summons - Shrine of Bertoxxulous Shadowknight",
+    "pageRev": 31961,
+    "prereqQuests": [],
+    "problems": [
+      "The NPC's reply is 'Begone!' and the page gives no step or outcome after it; no reward is named.",
+      "The reward tunic is not named on the page."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Cloth Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sragg Bloodheart",
+        "part": "Walkthrough",
+        "text": "Hand Sragg Bloodheart your Stained Cloth Note",
+        "zone": "Qeynos Catacombs"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "74fe415eaff2",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

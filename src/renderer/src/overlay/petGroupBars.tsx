@@ -9,7 +9,7 @@ import type { JSX } from 'react'
 import type { OverlayDrill } from '@shared/types'
 import type { PetGroupLine, PetGroupRow } from '@shared/combatPetGroups'
 import { formatNum as fmt, formatRate } from '../lib/formatRate'
-import { KIND_COLOR, KIND_SUFFIX } from './meterBars'
+import { KIND_COLOR, kindSuffix } from './meterBars'
 
 /** The pair's third colour: the shared bar and every row's total box. The Combat tab's copy matches. */
 const GROUP_COLOR = '#4a4366'
@@ -64,7 +64,7 @@ function Line({
         <span style={{ color: 'rgba(255,255,255,0.55)', width: 12, flexShrink: 0, textAlign: 'right' }}>{rank ?? ''}</span>
         <span style={{ fontWeight: 600, flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {line.label}
-          {rank !== null && (KIND_SUFFIX[e.kind] ?? '')}
+          {rank !== null && kindSuffix(e)}
         </span>
         {pair && (
           <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>

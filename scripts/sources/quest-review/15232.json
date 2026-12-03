@@ -1,8 +1,47 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Poison Sales",
   "pageRev": 30513,
   "pageid": 15232,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Giant Wasp Venom Sac"
+      }
+    ],
+    "page": "Poison Sales",
+    "pageRev": 30513,
+    "prereqQuests": [],
+    "problems": [
+      "The page names Giant Wasp Venom as what he makes, but no line says the turn-in gives it.",
+      "No step says where to get the Giant Wasp Venom Sacs; a giant wasp is listed only as a related NPC.",
+      "The dialogue calls him Cinium Darkblade; the heading and infobox say Conium Darkblade.",
+      "The position (-263, -826) has two numbers and no stated order, so it is not written as giverLoc."
+    ],
+    "steps": [
+      {
+        "coin": "30 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Giant Wasp Venom Sac"
+          }
+        ],
+        "kind": "give",
+        "npc": "Conium Darkblade",
+        "part": "Walkthrough",
+        "text": "Hand Conium 3 Giant Wasp Venom Sacs and 30 gold",
+        "zone": "Dagnor's Cauldron"
+      }
+    ],
+    "wikiFix": "Write the giver position as a three-number /loc (y, x, z) like the other quest pages."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "27875902c2fa",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

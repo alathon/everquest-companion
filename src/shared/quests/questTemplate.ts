@@ -46,6 +46,10 @@ export interface TNode {
   /** the standing changes the step causes, and a danger the page states for it (plan D20) */
   factions?: QuestStepFaction[]
   warn?: string
+  /** a plain tip the page states for the step, no danger (`QuestStep.note`) */
+  note?: string
+  /** steps of one quest sharing this number can be done in any order (`QuestStep.group`) */
+  group?: number
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

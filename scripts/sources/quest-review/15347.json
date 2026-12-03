@@ -1,8 +1,96 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where to get Froglok Meat; the infobox lists frogloks (any) as related NPCs, but no step names them.",
+  "override": {
+    "steps": [
+      {
+        "coin": "10 gold",
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Froglok Meat"
+          }
+        ],
+        "id": "70b172aa",
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "order": 0,
+        "receives": [
+          "Grobb Oven Mittens"
+        ],
+        "text": "Give 3x Froglok Meat and 10 gold to Carver Cagrek",
+        "zone": "Grobb"
+      }
+    ]
+  },
   "page": "Oven Mittens",
   "pageRev": 30743,
   "pageid": 15347,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Froglok Meat"
+      }
+    ],
+    "page": "Oven Mittens",
+    "pageRev": 30743,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where to get Froglok Meat; the infobox lists frogloks (any) as related NPCs, but no step names them."
+    ],
+    "steps": [
+      {
+        "coin": "10 gold",
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Froglok Meat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "part": "Walkthrough",
+        "receives": [
+          "Grobb Oven Mittens"
+        ],
+        "text": "Hand Carver Cagrek 3 Froglok Meat and 10 gold",
+        "zone": "Grobb"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "274bec2ff442",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

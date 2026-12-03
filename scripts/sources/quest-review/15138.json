@@ -1,8 +1,70 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in is any one of four scrolls (Cannibalize III, Cripple, Spirit of Scale, Talisman of Jasinth); the step has no way to say one-of, so gives and handIns are left empty. The page says the reward is a random selection from the four scrolls, so receives may be incomplete as a single choice.",
+  "override": {
+    "steps": [
+      {
+        "id": "cf3b837c",
+        "kind": "give",
+        "npc": "Alex McDarnin",
+        "order": 0,
+        "part": "Dialogue",
+        "receives": [
+          "Cannibalize III",
+          "Cripple",
+          "Spirit of Scale",
+          "Talisman of Jasinth"
+        ],
+        "text": "Hand one of the four spell scrolls to Alex McDarnin",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Shaman Spells (Good)",
   "pageRev": 178171,
   "pageid": 15138,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Shaman Spells (Good)",
+    "pageRev": 178171,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in is any one of four scrolls (Cannibalize III, Cripple, Spirit of Scale, Talisman of Jasinth); the step has no way to say one-of, so gives and handIns are left empty.",
+      "The page says the reward is a random selection from the four scrolls, so receives may be incomplete as a single choice."
+    ],
+    "steps": [
+      {
+        "kind": "give",
+        "npc": "Alex McDarnin",
+        "part": "Dialogue",
+        "receives": [
+          "Cannibalize III",
+          "Cripple",
+          "Spirit of Scale",
+          "Talisman of Jasinth"
+        ],
+        "text": "Hand one of the four spell scrolls to Alex McDarnin",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "60e24cf202c8",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Cannibalize III\": not in our data",
+      "item \"Cripple\": not in our data",
+      "item \"Spirit of Scale\": not in our data",
+      "item \"Talisman of Jasinth\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

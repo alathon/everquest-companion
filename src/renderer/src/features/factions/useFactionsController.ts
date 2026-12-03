@@ -270,9 +270,10 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       wished: wishKeys,
       dontCare: dontCare.keys,
       onToggleDontCare: dontCare.toggle,
+      dontCareBlocked: dontCare.blocked,
       raisable: raisedFactionKeys()
     }),
-    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle]
+    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked]
   )
   const joins = useMemo<DeriveJoins>(
     () => ({ maps: kept(GEAR_MAPS, [gearIndex.rows], () => gearMaps(gearIndex.rows)), wishKeys }),

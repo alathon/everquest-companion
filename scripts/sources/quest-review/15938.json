@@ -1,8 +1,116 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note names the guild master 'Welgon Steelherder', spelled differently from the giver 'Weligon Steelherder'. The page says the guild tunic is used for Fisherman Convert but does not say whether this quest needs that one first.",
+  "override": {
+    "steps": [
+      {
+        "id": "b37d9420",
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Weligon Steelherder",
+        "text": "Hail Weligon Steelherder",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "8b69a3a3",
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "order": 1,
+        "text": "Give a tattered note to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ]
+  },
   "page": "Guild Summons - Deepwater Paladin",
   "pageRev": 31925,
   "pageid": 15938,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -395,
+      "y": -1041
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Deepwater Paladin",
+    "pageRev": 31925,
+    "prereqQuests": [],
+    "problems": [
+      "The note names the guild master 'Welgon Steelherder', spelled differently from the giver 'Weligon Steelherder'.",
+      "The page says the guild tunic is used for Fisherman Convert but does not say whether this quest needs that one first."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "say": "Hail, Weligon Steelherder",
+        "text": "Hail Weligon Steelherder",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "text": "Hand Weligon Steelherder a tattered note",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "8d4265f06203",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

@@ -1,8 +1,111 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Page is marked Broken and says the quest is no longer active. The dialogue asks for a Frightling skull and proof of Bilewretch's death; the final line asks only for a wing dropped by Bloodboil. The page does not name the wing item or say who it is handed to; Talisyn is assumed. The walkthrough names no reward and does not name the zone for Bloodboil.",
+  "override": {
+    "handIns": [
+      {
+        "item": "wing"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7d858f32",
+        "kind": "talk",
+        "npc": "Talisyn Stormwing",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am sure",
+        "text": "Agree to help Talisyn Stormwing"
+      },
+      {
+        "id": "b3eba65f",
+        "kind": "loot",
+        "npc": "Bloodboil",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "wing"
+        ],
+        "text": "Obtain the wing dropped by Bloodboil (uncommon drop)"
+      },
+      {
+        "gives": [
+          {
+            "item": "wing"
+          }
+        ],
+        "id": "e2400ad5",
+        "kind": "give",
+        "npc": "Talisyn Stormwing",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Bring the wing back to Talisyn Stormwing for the reward"
+      }
+    ]
+  },
   "page": "Bloodboil Quest",
   "pageRev": 31701,
   "pageid": 15826,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "wing"
+      }
+    ],
+    "page": "Bloodboil Quest",
+    "pageRev": 31701,
+    "prereqQuests": [],
+    "problems": [
+      "Page is marked Broken and says the quest is no longer active.",
+      "The dialogue asks for a Frightling skull and proof of Bilewretch's death; the final line asks only for a wing dropped by Bloodboil.",
+      "The page does not name the wing item or say who it is handed to; Talisyn is assumed.",
+      "The walkthrough names no reward and does not name the zone for Bloodboil."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Talisyn Stormwing",
+        "part": "Walkthrough",
+        "say": "I am sure",
+        "text": "Agree to help Talisyn Stormwing"
+      },
+      {
+        "kind": "loot",
+        "npc": "Bloodboil",
+        "part": "Walkthrough",
+        "receives": [
+          "wing"
+        ],
+        "text": "Obtain the wing dropped by Bloodboil (uncommon drop)"
+      },
+      {
+        "gives": [
+          {
+            "item": "wing"
+          }
+        ],
+        "kind": "give",
+        "npc": "Talisyn Stormwing",
+        "part": "Walkthrough",
+        "text": "Bring the wing back to Talisyn Stormwing for the reward"
+      }
+    ],
+    "wikiFix": "Mark the page as no longer active and add a Checklist section giving the wing's item name, the NPC it goes to, and the reward."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "ea7d653bcc3a",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"wing\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Mark the page as no longer active and add a Checklist section giving the wing's item name, the NPC it goes to, and the reward."
 }

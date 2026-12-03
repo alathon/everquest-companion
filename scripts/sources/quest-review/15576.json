@@ -1,8 +1,140 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in takes one of four scrolls, and the reward is one of four scrolls; receives lists all four as alternatives. The guild tower's zone is not named; only the coordinates are given. The disambiguation lines at the top name other Necromancer Words pages; they are not read as steps.",
+  "override": {
+    "giverLoc": {
+      "x": 790,
+      "y": 325
+    },
+    "handIns": [
+      {
+        "item": "Splurt"
+      },
+      {
+        "item": "Defoliation"
+      },
+      {
+        "item": "Convergence"
+      },
+      {
+        "item": "Thrall of Bones"
+      }
+    ],
+    "steps": [
+      {
+        "id": "16f3a308",
+        "kind": "talk",
+        "npc": "Izarod Fristan",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "Hail, Izarod Fristan",
+        "text": "Hail Izarod Fristan"
+      },
+      {
+        "id": "1a30c18b",
+        "kind": "talk",
+        "npc": "Izarod Fristan",
+        "order": 1,
+        "part": "Dialogue",
+        "say": "What scrolls?",
+        "text": "Ask Izarod Fristan about the scrolls"
+      },
+      {
+        "id": "edc8fa6c",
+        "kind": "give",
+        "npc": "Izarod Fristan",
+        "order": 2,
+        "part": "Dialogue",
+        "receives": [
+          "Sacrifice",
+          "Scent of Terris",
+          "Minion of Shadows",
+          "Shadowbond"
+        ],
+        "text": "Turn in one of Splurt, Defoliation, Convergence or Thrall of Bones"
+      }
+    ]
+  },
   "page": "Necromancer Spells (Cabilis)",
   "pageRev": 31201,
   "pageid": 15576,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 790,
+      "y": 325
+    },
+    "handIns": [
+      {
+        "item": "Splurt"
+      },
+      {
+        "item": "Defoliation"
+      },
+      {
+        "item": "Convergence"
+      },
+      {
+        "item": "Thrall of Bones"
+      }
+    ],
+    "page": "Necromancer Spells (Cabilis)",
+    "pageRev": 31201,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in takes one of four scrolls, and the reward is one of four scrolls; receives lists all four as alternatives.",
+      "The guild tower's zone is not named; only the coordinates are given.",
+      "The disambiguation lines at the top name other Necromancer Words pages; they are not read as steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Izarod Fristan",
+        "part": "Dialogue",
+        "say": "Hail, Izarod Fristan",
+        "text": "Hail Izarod Fristan"
+      },
+      {
+        "kind": "talk",
+        "npc": "Izarod Fristan",
+        "part": "Dialogue",
+        "say": "What scrolls?",
+        "text": "Ask Izarod Fristan about the scrolls"
+      },
+      {
+        "kind": "give",
+        "npc": "Izarod Fristan",
+        "part": "Dialogue",
+        "receives": [
+          "Sacrifice",
+          "Scent of Terris",
+          "Minion of Shadows",
+          "Shadowbond"
+        ],
+        "text": "Turn in one of Splurt, Defoliation, Convergence or Thrall of Bones"
+      }
+    ],
+    "wikiFix": "Name the zone of the necromancer guild tower in the walkthrough line that gives the coordinates."
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b21f6fccd67d",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Scent of Terris\": not in our data",
+      "item \"Minion of Shadows\": not in our data",
+      "item \"Shadowbond\": not in our data",
+      "item \"Splurt\": not in our data",
+      "item \"Defoliation\": not in our data",
+      "item \"Convergence\": not in our data",
+      "item \"Thrall of Bones\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone of the necromancer guild tower in the walkthrough line that gives the coordinates."
 }

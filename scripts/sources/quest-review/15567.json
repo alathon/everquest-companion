@@ -1,8 +1,133 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where to get Honey Mead Trumpy wanders between Fish's Ale and the Docks; the page gives a position for each without a zone link",
+  "override": {
+    "giverLoc": {
+      "x": -260.72,
+      "y": -309.1
+    },
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Honey Mead"
+          }
+        ],
+        "id": "c0075b35",
+        "kind": "give",
+        "npc": "Trumpy Irontoe (NPC)",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Give Trumpy Irontoe 4 Honey Mead",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Honey Mead for Trumpy",
   "pageRev": 173217,
   "pageid": 15567,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -260.72,
+      "y": -309.1
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Honey Mead"
+      }
+    ],
+    "page": "Honey Mead for Trumpy",
+    "pageRev": 173217,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where to get Honey Mead",
+      "Trumpy wanders between Fish's Ale and the Docks; the page gives a position for each without a zone link"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Honey Mead"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trumpy Irontoe (NPC)",
+        "part": "Walkthrough",
+        "text": "Give Trumpy Irontoe 4 Honey Mead",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a line that says where to get Honey Mead."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c88c1d421aef",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a line that says where to get Honey Mead."
 }

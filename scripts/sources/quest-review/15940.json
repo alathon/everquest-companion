@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Temple of Divine Light Paladin",
   "pageRev": 31929,
   "pageid": 15940,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -41,
+      "y": -643
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Temple of Divine Light Paladin",
+    "pageRev": 31929,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where a tattered note comes from."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Depnar Bulrious",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Depnar Bulrious",
+        "zone": "Temple of Light (Cleric and Paladin) Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where a tattered note comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "745250192ab8",
-  "verdict": "rules"
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "zone \"Temple of Light (Cleric and Paladin) Guild Hall\": not on the page"
+    ],
+    "unresolved": []
+  },
+  "verdict": "agrees"
 }

@@ -18,8 +18,10 @@ import { useQuestStepView } from './questStepContext'
 export interface IgnoredFactions {
   /** the don't-care set, by `factionNameKey` */
   ignored: ReadonlySet<string>
-  /** flip one faction (by any spelling the name key folds) */
+  /** flip one faction (by any spelling the name key folds); does nothing while `blocked` */
   toggle: (faction: string) => void
+  /** why the marks cannot change now (no character yet, useDontCareFactions); null when they can */
+  blocked: string | null
 }
 
 function useKnownFactionKeys(): string[] {
@@ -29,9 +31,9 @@ function useKnownFactionKeys(): string[] {
 }
 
 export function useIgnoredFactions(): IgnoredFactions {
-  const { keys, toggle } = useDontCareFactions()
+  const { keys, toggle, blocked } = useDontCareFactions()
   const known = useKnownFactionKeys()
-  return { ignored: keys, toggle: (faction: string) => toggle(ignoreToggleKey(faction, keys, known)) }
+  return { ignored: keys, blocked, toggle: (faction: string) => toggle(ignoreToggleKey(faction, keys, known)) }
 }
 
 /** The Factions tab's hover words for the same click (FactionReceipt.tsx `hitTitle`). */
@@ -39,21 +41,26 @@ export const careTitle = (ignored: boolean): string => (ignored ? 'click: I care
 
 const LINKISH = { display: 'inline', p: 0, m: 0, border: 0, bgcolor: 'transparent', font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'left', textDecorationLine: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: '2px', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } } as const
 
-/** A faction's name (or a whole line about it) as the ignore toggle. */
+/** A faction's name (or a whole line about it) as the ignore toggle. With no character yet it does
+ *  nothing and its hover says why (aria-disabled, not `disabled`, so the hover still shows). */
 export function FactionCareButton({ faction, care, children }: { faction: string; care: IgnoredFactions; children?: ReactNode }): JSX.Element {
   const off = isIgnored(care.ignored, faction)
+  const title = care.blocked ?? careTitle(off)
   return (
     <Box
       component="button"
       type="button"
-      onClick={() => care.toggle(faction)}
-      title={careTitle(off)}
-      aria-label={`${faction}: ${careTitle(off)}`}
+      onClick={() => {
+        if (care.blocked === null) care.toggle(faction)
+      }}
+      title={title}
+      aria-label={`${faction}: ${title}`}
       aria-pressed={off}
+      aria-disabled={care.blocked !== null}
       data-testid="quest-faction-care"
       data-faction={faction}
       data-ignored={off ? 'true' : 'false'}
-      sx={{ ...LINKISH, ...(off ? { color: 'text.disabled' } : {}) }}
+      sx={{ ...LINKISH, ...(off ? { color: 'text.disabled' } : {}), ...(care.blocked !== null ? { cursor: 'default', textDecorationLine: 'none' } : {}) }}
     >
       {children ?? faction}
     </Box>

@@ -16,6 +16,7 @@ import { needSignals } from './questReviewSignals'
 import { readQuestReviews, readReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
+import { questHiddenByDefault } from '../../src/shared/quests/questWikiDeleted'
 import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
 import type { Corpus, RunPage, RunState } from './questReviewWork'
 
@@ -35,6 +36,8 @@ export interface Sorted {
   recheck: string[]
   current: number
   skipped: string[]
+  /** pages whose {{Delete}} tag gives a reason (hidden on screen by default) that would go to a reader: left unread unless `--pages` names them */
+  wikiDeleted: string[]
 }
 
 function resolvePages(c: Corpus, names: readonly string[]): { pages: string[]; unknown: string[] } {
@@ -55,7 +58,7 @@ function runPage(ctx: PageContext, era: ReviewEra, sig: ReturnType<typeof needSi
 }
 
 export function sortPages(c: Corpus, candidates: readonly string[], forced: ReadonlySet<string>, reviews: ReadonlyMap<number, QuestReview>): Sorted {
-  const s: Sorted = { read: [], reuse: [], stamp: [], recheck: [], current: 0, skipped: [] }
+  const s: Sorted = { read: [], reuse: [], stamp: [], recheck: [], current: 0, skipped: [], wikiDeleted: [] }
   const day = today()
   for (const page of candidates) {
     const ctx = pageContext(c, page, { signals: [], audit: false, today: day })
@@ -69,6 +72,8 @@ export function sortPages(c: Corpus, candidates: readonly string[], forced: Read
     if (plan === 'current') s.current++
     else if (plan === 'recheck') s.recheck.push(page)
     else if (plan === 'reuse') s.reuse.push({ ...rp, reused: true })
+    // a {{Delete}} page with a reason is hidden by default on screen: no reader for it unless named; a bare tag is read like any other (2026-12-02)
+    else if (plan === 'read' && questHiddenByDefault(ctx.rules) && !forced.has(page)) s.wikiDeleted.push(page)
     else if (plan === 'read') s.read.push(rp)
     else s.stamp.push(rp)
   }
@@ -131,6 +136,7 @@ function printPrepare(run: RunState, s: Sorted, batches: readonly Batch[]): void
   console.log(`up to date ${String(s.current)}; to read ${String(run.pages.filter((p) => !p.reused).length)} (audit ${String(run.pages.filter((p) => p.audit).length)}); stored reading compared again ${String(s.reuse.length)}; rules stamps ${String(run.stamps.length)}; owner/log overrides to re-check ${String(s.recheck.length)}`)
   console.log(`need signals: ${Object.entries(run.signalCounts).map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}`)
   for (const sk of s.skipped) console.log(`skipped: ${sk}`)
+  if (s.wikiDeleted.length) console.log(`left unread, their {{Delete}} tag gives a reason (name one with --pages to read it): ${s.wikiDeleted.join(', ')}`)
   for (const b of batches) console.log(`batch ${String(b.n)}: ${String(b.files.length)} pages, wikitext ${kb(b.wikitextBytes)} (whole pages ${kb(b.fullWikitextBytes)}), work files ${kb(b.fileBytes)}, ~${String(b.tokens)} tokens`)
   const bud = run.budget
   console.log(`run input: ${String(bud.readers)} pages in ${String(bud.batches)} batches, ~${String(bud.tokens)} tokens (whole pages would be ~${String(bud.fullTokens)}); wikitext ${kb(bud.wikitextBytes)} of ${kb(bud.fullWikitextBytes)}`)
@@ -147,7 +153,7 @@ export function prepare(root: string, opts: PrepareOptions, c: Corpus = loadCorp
   const signalCounts = countSignals(s.read)
   const ranked = [...s.read].sort((a, b) => needRank(c.rules[a.page]) - needRank(c.rules[b.page]) || (a.page < b.page ? -1 : 1))
   const read = opts.limit === undefined ? ranked : ranked.slice(0, opts.limit)
-  const audit = opts.pages ? [] : seededShuffle(s.stamp, opts.seed).slice(0, auditSize(opts.audit, read.length)).map((p) => ({ ...p, audit: true }))
+  const audit = opts.pages ? [] : seededShuffle(s.stamp.filter((p) => !questHiddenByDefault(c.rules[p.page])), opts.seed).slice(0, auditSize(opts.audit, read.length)).map((p) => ({ ...p, audit: true }))
   const auditIds = new Set(audit.map((p) => p.pageid))
   const toRead = [...read, ...audit]
   const batches = writeReaderFiles(c, toRead, s.reuse, reviews)

@@ -1,8 +1,641 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page is three chained quests (Initiate, Disciple, Warden). The parser listed hand-ins only and in the wrong order (the brew came last, the Warden candlestick step and the kill/loot steps were missing). The symbol receipts come from the Quick List because the 'You receive .' lines name no item. Fire goblin zone: Quick List says Solusek A, walkthrough Lavastorm Mountains and Solusek's Eye; Lavastorm Mountains used.",
+  "override": {
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "ec7bff3b",
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "optional": true,
+        "order": 0,
+        "text": "Give 4x Bone Chips to Yeolarn Bronzeleaf",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "3d506681",
+        "kind": "kill",
+        "npc": "a rancorous ghast",
+        "order": 1,
+        "receives": [
+          "Putrescent Heart"
+        ],
+        "text": "Kill a rancorous ghast between 8pm and 6am to collect 4 Putrescent Hearts",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Putrescent Heart"
+          }
+        ],
+        "id": "b9f04a76",
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 2,
+        "receives": [
+          "Initiate Symbol of Tunare"
+        ],
+        "text": "Give 4x Putrescent Heart to Yeolarn Bronzeleaf",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "c3dc3194",
+        "kind": "kill",
+        "npc": "Larik Z`Vole",
+        "order": 3,
+        "receives": [
+          "Larik Z`Vole's Head"
+        ],
+        "text": "Kill Larik Z`Vole and loot his head",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "8e97f138",
+        "kind": "kill",
+        "npc": "a dark elf courier",
+        "order": 4,
+        "receives": [
+          "Teir`Dal Courier's Head",
+          "Teir`Dal Crate"
+        ],
+        "text": "Kill a dark elf courier and loot his head and the crate",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Initiate Symbol of Tunare"
+          },
+          {
+            "item": "Larik Z`Vole's Head"
+          },
+          {
+            "item": "Teir`Dal Courier's Head"
+          },
+          {
+            "item": "Teir`Dal Crate"
+          }
+        ],
+        "id": "e40a837f",
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 5,
+        "receives": [
+          "Disciple Symbol of Tunare"
+        ],
+        "text": "Give Initiate Symbol of Tunare, Larik Z`Vole's Head, Teir`Dal Courier's Head, Teir`Dal Crate to Yeolarn Bronzeleaf",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "fba373f2",
+        "kind": "talk",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 6,
+        "receives": [
+          "Black Stone Candlestick"
+        ],
+        "say": "I am ready to become a Warden of Tunare.",
+        "text": "Say to Yeolarn Bronzeleaf that you are ready to become a Warden",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "983dec50",
+        "kind": "kill",
+        "npc": "gnolls",
+        "order": 7,
+        "receives": [
+          "White Hellebore"
+        ],
+        "text": "Kill gnolls in Splitpaw Lair and loot White Hellebore",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "id": "8df4e949",
+        "kind": "kill",
+        "npc": "fire goblins",
+        "order": 8,
+        "receives": [
+          "Pouch of Red Dust"
+        ],
+        "text": "Kill fire goblins in Lavastorm Mountains and loot Pouch of Red Dust",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "id": "f2efc1ed",
+        "kind": "kill",
+        "npc": "a werebat",
+        "order": 9,
+        "receives": [
+          "Thick Caustic Fluid"
+        ],
+        "text": "Kill a werebat in The Estate of Unrest and loot Thick Caustic Fluid",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Stone Candlestick"
+          }
+        ],
+        "id": "fce161c0",
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "order": 10,
+        "receives": [
+          "Magical Suspension Fluid"
+        ],
+        "text": "Give Black Stone Candlestick to Trilani Parlone",
+        "zone": "Erudin Palace"
+      },
+      {
+        "id": "835ea309",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Magical Suspension Fluid"
+          },
+          {
+            "item": "White Hellebore"
+          },
+          {
+            "item": "Pouch of Red Dust"
+          },
+          {
+            "item": "Thick Caustic Fluid"
+          }
+        ],
+        "order": 11,
+        "receives": [
+          "Divinatory concoction"
+        ],
+        "text": "Make Magical Suspension Fluid"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Divinatory concoction"
+          }
+        ],
+        "id": "eb806b59",
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "order": 12,
+        "receives": [
+          "Powder of Unanimation"
+        ],
+        "text": "Give Divinatory concoction to Trilani Parlone",
+        "zone": "Erudin Palace"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Disciple Symbol of Tunare"
+          },
+          {
+            "item": "Powder of Unanimation"
+          }
+        ],
+        "id": "10d35f60",
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 13,
+        "receives": [
+          "Warden Symbol of Tunare"
+        ],
+        "text": "Give Disciple Symbol of Tunare, Powder of Unanimation to Yeolarn Bronzeleaf",
+        "zone": "Northern Felwithe"
+      }
+    ]
+  },
   "page": "Tunare Symbol Quests",
   "pageRev": 172118,
   "pageid": 15127,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "count": 4,
+        "item": "Putrescent Heart"
+      },
+      {
+        "item": "Initiate Symbol of Tunare"
+      },
+      {
+        "item": "Larik Z`Vole's Head"
+      },
+      {
+        "item": "Teir`Dal Courier's Head"
+      },
+      {
+        "item": "Teir`Dal Crate"
+      },
+      {
+        "item": "Black Stone Candlestick"
+      },
+      {
+        "item": "Divinatory concoction"
+      },
+      {
+        "item": "Disciple Symbol of Tunare"
+      },
+      {
+        "item": "Powder of Unanimation"
+      }
+    ],
+    "page": "Tunare Symbol Quests",
+    "pageRev": 172118,
+    "prereqQuests": [],
+    "problems": [
+      "The Quick List marks the Bone Chips hand-in optional; the walkthrough does not, so it is marked optional here.",
+      "The source of Bone Chips is not stated; decaying skeletons are named only as where the forces gather.",
+      "The Disciple and Warden 'You receive .' lines name no item; the symbols are taken from the Quick List.",
+      "The Quick List says it is unknown whether a lower faction still lets Yeolarn accept both heads and the crate; the walkthrough is silent.",
+      "Pouch of Red Dust drops in Lavastorm Mountains and Solusek's Eye; the step uses Lavastorm Mountains only.",
+      "Thick Caustic Fluid can also come from A Dark Offerer in Mistmoore Castle; that alternative is not a separate step."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "optional": true,
+        "part": "Initiate Symbol of Tunare",
+        "text": "Hand Yeolarn Bronzeleaf 4 Bone Chips",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Putrescent Heart"
+          }
+        ],
+        "npc": "a rancorous ghast",
+        "part": "Initiate Symbol of Tunare",
+        "text": "Kill rancorous ghasts at night for 4 Putrescent Hearts",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Putrescent Heart"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Initiate Symbol of Tunare",
+        "receives": [
+          "Initiate Symbol of Tunare"
+        ],
+        "text": "Hand Yeolarn Bronzeleaf 4 Putrescent Hearts",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "kill",
+        "npc": "Larik Z`Vole",
+        "part": "Disciple Symbol of Tunare",
+        "receives": [
+          "Larik Z`Vole's Head"
+        ],
+        "text": "Kill Larik Z`Vole at the Haunted Shrine for his head",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "kill",
+        "npc": "a dark elf courier",
+        "part": "Disciple Symbol of Tunare",
+        "receives": [
+          "Teir`Dal Courier's Head",
+          "Teir`Dal Crate"
+        ],
+        "text": "Kill the dark elf courier before he reaches the Teir'Dal camp",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Initiate Symbol of Tunare"
+          },
+          {
+            "item": "Larik Z`Vole's Head"
+          },
+          {
+            "item": "Teir`Dal Courier's Head"
+          },
+          {
+            "item": "Teir`Dal Crate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Disciple Symbol of Tunare",
+        "receives": [
+          "Disciple Symbol of Tunare"
+        ],
+        "text": "Hand Yeolarn Bronzeleaf the Initiate Symbol, both heads and the crate",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "talk",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Black Stone Candlestick"
+        ],
+        "say": "I am ready to become a Warden of Tunare.",
+        "text": "Ask Yeolarn Bronzeleaf to make you a Warden",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "kill",
+        "npc": "gnolls",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "White Hellebore"
+        ],
+        "text": "Kill gnolls in Splitpaw Lair for White Hellebore",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "kind": "kill",
+        "npc": "fire goblins",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Pouch of Red Dust"
+        ],
+        "text": "Kill fire goblins in Lavastorm Mountains for Pouch of Red Dust",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "A werebat",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Thick Caustic Fluid"
+        ],
+        "text": "Kill werebats in The Estate of Unrest for Thick Caustic Fluid",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Stone Candlestick"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Magical Suspension Fluid"
+        ],
+        "text": "Give Trilani Parlone the Black Stone Candlestick",
+        "zone": "Erudin Palace"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Magical Suspension Fluid"
+          },
+          {
+            "item": "White Hellebore"
+          },
+          {
+            "item": "Pouch of Red Dust"
+          },
+          {
+            "item": "Thick Caustic Fluid"
+          }
+        ],
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Divinatory concoction"
+        ],
+        "text": "Brew the reagents in a brew barrel",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Divinatory concoction"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Powder of Unanimation"
+        ],
+        "text": "Give Trilani Parlone the Divinatory concoction",
+        "zone": "Erudin Palace"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Disciple Symbol of Tunare"
+          },
+          {
+            "item": "Powder of Unanimation"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Warden Symbol of Tunare",
+        "receives": [
+          "Warden Symbol of Tunare"
+        ],
+        "text": "Give Yeolarn Bronzeleaf the Disciple Symbol and the Powder of Unanimation",
+        "zone": "Felwithe"
+      }
+    ],
+    "wikiFix": "Name the item in the two 'You receive .' lines, and make the Bone Chips hand-in optional in the Walkthrough as well as the Quick List, or drop the tag."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "6de70ac35194",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"gnolls\": not in our data",
+      "npc \"fire goblins\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the two 'You receive .' lines (Disciple and Warden symbols). Make the Bone Chips hand-in optional in the walkthrough as well as the Quick List. Give the fire goblin zone once (Solusek A versus Lavastorm Mountains)."
 }

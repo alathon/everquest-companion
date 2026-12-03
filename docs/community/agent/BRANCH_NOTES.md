@@ -743,10 +743,11 @@ where one exists.
 - Factions: open: give `loadFactionsNow` its perf seam.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
-  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage. Trap:
-  the old machine key `eq.factionsDontCare` is the carry-over source and the no-character set;
-  never delete it, and never treat a missing character entry as "no marks" (absent = not seen yet,
-  gets the machine copy; present, even empty, = the guard).
+  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
+  no character the set is empty and read-only (`blocked` is the hover, toggles greyed), never a
+  shared list (owner 2026-12-02). Trap: the old machine key `eq.factionsDontCare` is FROZEN: read
+  only by the one-time migration (to the characters known at the first run, stamped in
+  `eq.factionsDontCare.migrated`), never written, never deleted; do not bring back a fallback to it.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -1786,7 +1787,8 @@ Laws
   the list row, the panel and the overlay read it; a mark shows only when the data is there. Hits
   the catalog states that no step carries are "At some step of this quest" (`questUnpinnedHits`),
   on the quest page and the final step's panel, never pinned to a step.
-- Loud marks read from the node itself, never from the Done box corner: lowers = a bar along the
+- Marked (highlighted) marks read from the node itself, never from the Done box corner (never call a
+  visual mark "loud": owner 2026-12-02 read it as sound): lowers = a bar along the
   node's bottom edge + a solid down triangle; danger = a dashed ring OUTSIDE the node (2 px, offset
   2, inside the 12 px row gap) + an octagon; needs = a diamond (filled met, ! not met, ? unknown);
   raises = a hollow up triangle. Badges sit bottom right, left of the plan dots. Node size and the
@@ -1816,6 +1818,26 @@ Laws
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
+- Round 3 (2026-12-02, branch `quests-r3-ui`): Hide complete and the quest page's folding panels
+  (Factions, Related zones, NPCs; folded by default, Start here always open) are ONE app-wide choice
+  each (`questViewPrefs.ts`, `eq.quests.viewPrefs`), never page state. A step's quiet `note` is a
+  round neutral "i" (`note` in `questMarks.ts` / `questLegend.ts`): words in the hovers and a "Note"
+  line in the panel, never highlighted (`marksLoud` ignores it). "Add to plan" is ONE control
+  (`QuestPlanButton.tsx`, `QuestPlanContext` from QuestsView): browse rows, next-in-chain boxes, the
+  "All done" list, quest-first nodes and their panel; explicit add / remove, held while loading.
+  The star is the PIN, not the plan.
+- Next in chain (`questNextChain.ts`): each final step's reward users as "Next: uses this reward"
+  boxes (layout option `next`, one block per source at its final step's row, blocks pushed down, a
+  shared box once with an edge from each source); the plan page skips planned quests; out-of-era
+  quests are never offered; 5 per source then "+N more" (21 quests exceed 5 in the 2026-12-02 data).
+  What the graph cannot draw (List view, Hide complete took the final step, "All done") is the
+  `QuestNextList`.
+- Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, trunk's `questWikiDeleted.ts`): a tag
+  WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
+  `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a
+  bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
+  rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
+  itself.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 
 Traps
@@ -1832,9 +1854,9 @@ Traps
 - A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
   fan out; a compaction pass broke the bubble rules and was reverted). Open.
 - Items sold to a merchant THIS LAUNCH come off the held count (plan D31, `heldFromRows` `sales`); a
-  sale from before a restart still reads held until the next inventory export (the engine's `crafting`
-  `sold` rows keep only a total and the newest time, so they cannot be windowed). Items traded to a
-  player still read held: no evidence line for them yet.
+  sale from before a restart reads held until the next inventory export, and that is decided, not open
+  (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
+  traded to a player still read held: no evidence line for them yet.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
@@ -1888,6 +1910,14 @@ Laws
   `scripts/quest-unresolved.mts`.
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
+- `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the
+  RAW cached page (`questInfo.ts wikiDeletedReason`: first tag, any case, first unnamed parameter, markup
+  off, 160 characters; "Marked for deletion on the wiki" when bare; not in a comment or `<nowiki>`). Only a
+  tag that GIVES a reason is hidden by default (`questHiddenByDefault`; owner 2026-12-02, split by the
+  coordinator): `questBrowse.ts showWikiDeleted` gates list, count, search and facets, `questUsedBy`
+  never offers one, `prepare` reads none unless `--pages` names it. A bare tag stays listed and is
+  reviewed, with the mark. Bare vs reason is told in ONE place (`questWikiDeletedHasReason`). The plan,
+  the overlay, pins and prerequisites keep every tagged page, with the mark (`questWikiDeleted.ts`).
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
@@ -1933,8 +1963,15 @@ Laws
 - Closest zone: here first (`hops` 0, also with no graph), then hops over the map files' zone
   graph (`zoneTravel.zoneHops`, the port search's walk, era-gated, 12 hops), then by name; no zone
   last. No map files: here, then names.
-- Sort and Ready live in the overlay's config `questOverlay: { sort, ready }`
-  (`applyQuestOverlayKnobs`); absent = Next, Ready off.
+- Sort, Ready, Focus and Status live in the overlay's config `questOverlay: { sort, ready, focus,
+  status }` (`applyQuestOverlayKnobs`); only a touched switch is written; absent = Next, Ready ON
+  (owner 2026-12-02), Focus off, Status on (`readQuestOverlayKnobs`). A `ready: false` written by the
+  first build's sort clicks reads as a choice.
+- Focus (`questFocusRows`): the current step and the next two in draw order after Ready; rows sharing
+  `set` (`questConcurrentKey`: the page's any-order `group`, else the first parent) count as one step
+  and are bracketed (`together`). No shipped step has a `group` yet: siblings under one hand-in do it.
+- Status section (`questOverlayStatus.tsx`): the newest 2 quest item lines of the last 10 minutes
+  from `eq.questItemLog`; empty takes no room.
 - No character is main's `getCharacter` (null), not the character module (it waits for the engine).
 
 Traps
@@ -1954,8 +1991,18 @@ Laws
   steps out); have = the evidence's held. Keep fires when the count before the loot was short; Offer
   while have <= need; Lost when have < need after it (`questItemWarning`). Words and banner
   templates in `shared/quests/questLootWarn.ts`.
-- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0):
-  `questItemKeep` (volume 0.35, green), `questItemOffer` (alwaysPlay, red), `questItemLost` (orange).
+- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0),
+  SILENT by default (owner 2026-12-02: "this better be opt in"): volume 0 (the Alerts row says
+  "off"); a sound is the player's volume slider. The first build's sounding ones were silenced once
+  (`silenceQuestItemAlertsOnce`, flag `alertQuestItemQuiet`; a volume the seed never had stands; a
+  full-volume offer / loss cannot be told from the seed and was silenced). A zero-gain alert neither
+  plays nor takes the coalescing window (`alertGain`, player.tsx). The banner shows the Offer only
+  by default (`CELEBRATED_SIGNAL` keeps Keep and Lost off screen).
+- Each warned moment is ALSO one line in `eq.questItemLog` (`questItemLog.ts`, this launch and
+  character; cleared at main window start and on a character switch), written only while an enabled
+  alert listens, in its banner colour: the Event log overlay merges it into the engine's feed by time
+  (`eventLogRows`; the engine has no door for renderer rows) and the Quests overlay's Status reads it.
+  "Don't warn on every loot": a loot the plan already has enough of writes and fires nothing.
 - Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
   last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
   count they change. Offers and sales come from main: an app-owned raw alert
@@ -1969,7 +2016,9 @@ Traps
 - The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
   character switch.
 - Ground pickups write no line the repo has a sample of; forage (`You have scrounged up`) is not read.
-- e2e: the three moments and the overlay's count are steps of `tests/e2e/quest-overlay.e2e.mts`.
+- e2e: the three moments, the overlay's count, the Status section, the Event log lines and the
+  silent seed are steps of `tests/e2e/quest-overlay.e2e.mts`.
+- A main window reload clears the quest item lines while the engine's Event log rows stay (dev only).
 
 ## Open items with no feature area yet
 
@@ -2909,14 +2958,39 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
-- Engine fact (2026-12-02): your second summoned pet's claim retires the first
-  (`world.rs WorldModel::retire_prior_summoned`, called from `claim`; `ingest.rs` drops the name from
-  the routing index via `sync_pet_names`). The first pet's earlier damage stays on its own `pet:<id>`
-  row, its later swings are no longer yours (e2e step 15 pins it). A charmed pet and a summoned one
-  coexist. A group mate's leader-line binds are keyed by pet name, so two of theirs coexist; a second
-  SUMMON GUESS for one owner drops the earlier guess (`ally_summon.rs infer_summon_owner`). So until
-  Kunark's lines are seen (readiness plan item 17), "Malkil's Pets" for your own pets is a retired
-  pet and its successor in one fight.
+- Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
+  first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
+  `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
+  first pet's earlier damage stays on its own `pet:<id>` row, its later swings are no longer yours
+  (e2e step 15 pins it). A charmed pet and a summoned one coexist. A group mate's leader-line binds
+  are keyed by pet name, so two of theirs coexist.
+- **Several summoned pets from launch day, a best guess** (branch `pets-several-summoned`,
+  2026-12-02; owner, relayed: "make your best guess. We'll fix it on go-live day."; readiness plan
+  item 17 has the launch-day checklist):
+  - The switch: `combat/petcap.rs several_pets(raw)`, the line's own stamp on or after
+    `gaps_players.rs KUNARK_LAUNCH_DAY` (the date `player_level_cap` and the +11 tier read). Set on
+    `WorldModel` and `SummonWatch` at the top of `ingest_event`, before every line; a line with no
+    readable stamp (test JSON) keeps the old rule. Never a wall clock, so replay and live agree.
+  - The cap: `KUNARK_SUMMONED_PET_CAP` = 3 (Artes page: Summoner Arte, one pet from each of three
+    pet classes; the client's limit line carries the number as a blank). Past it a claim retires the
+    summoned pet seen least lately: `Instance.acted_ts` (claim, repeat claim, and from launch every
+    swing, miss or resist routed to it, `routing.rs out_source` -> `note_pet_acted`, a no-op before
+    launch). `world/succession.rs retire_beyond_cap`.
+  - What retires a pet from launch: its death line (that pet only), the cap, an `Epoch` reset. A zone
+    keeps every summoned pet. No dismissal line is parsed and your own death clears no pet, so
+    neither retires one. The same name claimed again is the same instance (one row), counted as seen.
+  - Group mates (`ally_summon.rs`): `waiting` holds each caster's casts (one before launch, a new one
+    replacing it; up to 3 from it, oldest dropped). A guess spends the oldest cast that finished
+    before the pet first acted; a leader line spends one; `end_guesses_past_cap` keeps an owner's
+    newest 2 guesses before adding one (before launch: drops them all, as before).
+  - Proof that before launch nothing moved: `fold/tests/pets_several_fixtures.rs` (every fixture log
+    re-dated to the eve reads the same rows; re-dated into launch, none differs, as none re-summons:
+    `RESUMMONS` is empty) and a one-off byte diff of all 141 fixture logs' full combat views before
+    and after the change (identical). Scenarios: `fold/tests/pets_several.rs`.
+  - Not built: the buff module's pet slots (`modules/buffs.rs` keeps one summoned key, so pet buff
+    timers still follow one pet); numbered pet names; the "only one charm" rule as a cap (a charm is
+    never counted). The pack row (`pets:you`, `allypets:*`) carries no kind word anywhere
+    (`EntityRow.KindChip` `id`, `overlay/meterBars.kindSuffix`, `PetBar`, `PetLine`).
 - e2e: `petsTogetherSteps.mts` (combat-dashboard step 18) uses the fight steps 14-15 leave (Vebarn
   retired, Gonekn bound); with `EQ_E2E_SHOT_DIR` set it saves three pictures. The Preferences example
   holds two pets since 2026-12-02: `PREVIEW_SHAPE` is nested 2 bars, separate 4, grouped 2 rows of 4
@@ -5119,3 +5193,27 @@ test that failed before the fix.
   owner's current log: 58 of 59 completions found, times as measured (Kedge 19.4 min).
 - `tokenZones(dc, hidden)`: a hidden zone is listed but never in the fastest five; crawl names
   match with " - Solo/Group" stripped too.
+
+## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
+
+- **Where:** Research > Collections (`features/collections/`: `CollectionsTab` view check, `CollectionsView`
+  page, `CollectionCase` case/cells/mannequin, `CollectionsParts`, `useCollections`, `collectionsPrefs`).
+  Logic in `src/shared/collections/` (`catalogue.ts` parse + layout + `layoutProblems`, `held.ts` the dump
+  join, `search.ts`, `view.ts` every count and filter); tests `tests/collectionsCatalogue.test.mts`. Main:
+  `ipc/collections.ts` (`IPC.collectionsCatalogue`); the bridge method sits in `preload/achievements.ts`
+  (index.ts is at its line ceiling).
+- **Source:** the install's `Resources/Collection*.txt` (game patch 2026-11-30), read at run time and kept
+  by the five files' mtimes. Owner's source question (read the install, or copy at build time) is open;
+  only `ipc/collections.ts` changes if the answer is the copy.
+- **Design law: slots come from the data.** `collectionLayout` places every page and draws only the spots
+  and rack slots some item filled; never a list of every EQ slot (owner 2026-12-02, after the mockup drew
+  Charm and Ammo, which no collection item uses). `layoutProblems` checks both directions; keep the test.
+  On the 2026-11-30 files: 14 body spots (no second ear, wrist or ring), rack Primary/Secondary/Range.
+- **Design law: join by game item id.** The dump's ID column is the collection file's item id; a `+N` item
+  keeps its base id. Socketed rows (`containment: 'socket'`) are not copies. Name only when the row has no id.
+- **Design law: the character in play only** (owner: one character per server, no item moves between
+  servers). The tab is keyed by character in `App.tsx`.
+- The renderer draws views from `shared/collections/view.ts`; the no-domain-munging lint rule rejects a
+  `.filter`/`.reduce` over collection types in `features/collections/`.
+- Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
+  names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.

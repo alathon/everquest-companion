@@ -1,6 +1,11 @@
 // EventLogOverlay (Task #59) — the 'events' overlay kind: a live, reverse-chronological feed of
 // alerts firing, notable loot, and quest completions.
 //
+// THE QUEST ITEM WARNING'S LINES ride along (owner, relayed 2026-12-02: the warning is "a message in
+// the Event log"): the main window writes them to the storage this window shares with it
+// (shared/quests/questItemLog.ts), and `eventLogRows` merges them into the feed by time. They are
+// renderer-made, and the engine's feed has no door for a renderer-made row (main/ipc/alerts.ts).
+//
 // It is a sibling of OverlayMeter in the SAME overlay.html bundle (kind read from `?kind=`), so
 // it shares all the per-kind machinery: persisted `overlays.events` config, drag/resize, the
 // bg-alpha slider, and the lock (pin) semantics. Styling deliberately mirrors the meter — plain
@@ -57,6 +62,9 @@ import { heldPicture } from '@shared/mobPicture'
 import { hiddenKeep, screenshotLabel } from './feedGapTags'
 import { SHOT_CAPTURE_ACTION } from './shotCaptureAction'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
+import { EMPTY_QUEST_ITEM_LOG, eventLogRows, parseQuestItemLog, QUEST_ITEM_LOG_KEY } from '@shared/quests/questItemLog'
+import { QuestItemFeedRow } from './feedQuestItemRow'
+import { useSharedStorage } from './useSharedStorage'
 
 const GOLD = '#d9b25f'
 
@@ -401,7 +409,8 @@ export default function EventLogOverlay(): JSX.Element {
   const rows = useEventFeed()
   const { locked, bgAlpha, textScale, hovering, patch, toggleLock, onEnter, onLeave, dragRegion, noDrag } =
     useOverlayChrome()
-  const feed = useTradeskillFilter(newestFirst(rows))
+  const quest = useSharedStorage(QUEST_ITEM_LOG_KEY, parseQuestItemLog, EMPTY_QUEST_ITEM_LOG)
+  const feed = eventLogRows(useTradeskillFilter(newestFirst(rows)), quest)
 
   return (
     <div
@@ -446,7 +455,7 @@ export default function EventLogOverlay(): JSX.Element {
             Watching for alerts, notable loot, considers and quest completions…
           </div>
         ) : (
-          feed.map((e) => <Row key={e.id} e={e} interactive={!locked} />)
+          feed.map((r) => (r.kind === 'quest' ? <QuestItemFeedRow key={`q:${r.q.id}`} q={r.q} /> : <Row key={r.e.id} e={r.e} interactive={!locked} />))
         )}
       </OverlayContent>
 

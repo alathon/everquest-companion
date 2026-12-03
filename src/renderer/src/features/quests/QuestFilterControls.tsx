@@ -91,7 +91,7 @@ function FlagChip({ label, on, onClick, title, testId, disabled = false }: { lab
 }
 
 /** The chips, and a reset when anything narrows the list. */
-export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, active, onClear }: { f: QuestFilters; set: SetFilters; myClasses: readonly ClassAbbr[]; active: boolean; onClear: () => void }): JSX.Element {
+export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, active, onClear, notInGame = 0 }: { f: QuestFilters; set: SetFilters; myClasses: readonly ClassAbbr[]; active: boolean; onClear: () => void; /** rows the default hides (questBrowse `notInGame`) */ notInGame?: number }): JSX.Element {
   const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet: play a while and this turns on'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
@@ -100,6 +100,7 @@ export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, 
       <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
       <FlagChip label="Gives exp" on={f.exp} onClick={() => set({ exp: !f.exp })} testId="quests-chip-exp" />
       <FlagChip label="Has steps" on={f.steps} onClick={() => set({ steps: !f.steps })} title="Quests whose wiki page lists its steps" testId="quests-chip-steps" />
+      <FlagChip label={notInGame > 0 ? `Show not in game (${String(notInGame)})` : 'Show not in game'} on={f.showWikiDeleted === true} onClick={() => set({ showWikiDeleted: f.showWikiDeleted !== true })} title="Also list the pages the wiki marks for deletion with a reason (most are no longer in game); remembered" testId="quests-chip-not-in-game" />
       {active && (
         <Button size="small" onClick={onClear} data-testid="quests-clear-filters">
           Clear filters

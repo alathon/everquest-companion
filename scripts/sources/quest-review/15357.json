@@ -1,8 +1,216 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Step 2 has two identical receipt blocks (after the potion and after the ten gold); the page does not say whether they are one change or two, so the step carries them once. Serna asks for three shark bones before she gives the powder; the walkthrough never shows them handed in and they are not linked, so they are not in gives. The infobox names West Freeport as the related zone; the walkthrough says North Freeport.",
+  "override": {
+    "giverLoc": {
+      "x": -693,
+      "y": -156
+    },
+    "steps": [
+      {
+        "id": "ca52414d",
+        "kind": "talk",
+        "npc": "Tonmerk Plorsin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Inert Potion"
+        ],
+        "say": "I will pick up a reagent",
+        "text": "Ask Tonmerk Plorsin to pick up a reagent; receive the Inert Potion",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "10 gold",
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "id": "fef500f3",
+        "kind": "give",
+        "npc": "Serna Tasknon",
+        "order": 1,
+        "receives": [
+          "Shark Powder"
+        ],
+        "text": "Give Inert Potion to Serna Tasknon",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shark Powder"
+          }
+        ],
+        "id": "88c2f02c",
+        "kind": "give",
+        "npc": "Tonmerk Plorsin",
+        "order": 2,
+        "receives": [
+          "Smite"
+        ],
+        "text": "Give Shark Powder to Tonmerk Plorsin",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
   "page": "Errand for Tonmerk",
   "pageRev": 179954,
   "pageid": 15357,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -693,
+      "y": -156
+    },
+    "handIns": [
+      {
+        "item": "Inert Potion"
+      },
+      {
+        "item": "Shark Powder"
+      }
+    ],
+    "page": "Errand for Tonmerk",
+    "pageRev": 179954,
+    "prereqQuests": [],
+    "problems": [
+      "Step 2 has two identical receipt blocks (after the potion and after the ten gold); the page does not say whether they are one change or two, so the step carries them once.",
+      "Serna asks for three shark bones before she gives the powder; the walkthrough never shows them handed in and they are not linked, so they are not in gives.",
+      "The infobox names West Freeport as the related zone; the walkthrough says North Freeport."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tonmerk Plorsin",
+        "part": "Walkthrough",
+        "receives": [
+          "Inert Potion"
+        ],
+        "say": "I will pick up a reagent",
+        "text": "Ask Tonmerk Plorsin to pick up a reagent; receive the Inert Potion",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "10 gold",
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "kind": "give",
+        "npc": "Serna Tasknon",
+        "part": "Walkthrough",
+        "receives": [
+          "Shark Powder"
+        ],
+        "text": "Give Inert Potion and 10 gold to Serna Tasknon in North Freeport",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shark Powder"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tonmerk Plorsin",
+        "part": "Walkthrough",
+        "receives": [
+          "Smite"
+        ],
+        "text": "Give Shark Powder to Tonmerk Plorsin in North Qeynos",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Inert Potion and 10 gold to Serna Tasknon (North Freeport) for Shark Powder; Shark Powder to Tonmerk Plorsin (North Qeynos) for Smite; and say whether the three shark bones are needed."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b7a9201bd1dd",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Smite\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Inert Potion and 10 gold to Serna Tasknon (North Freeport) for Shark Powder; Shark Powder to Tonmerk Plorsin (North Qeynos) for Smite; and say whether the three shark bones are needed."
 }

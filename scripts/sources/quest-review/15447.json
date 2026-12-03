@@ -1,8 +1,93 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Related NPCs says None, but the walkthrough names Whysia Flock, who shares the spawn and appears at night.",
+  "override": {
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Prayer Beads"
+          }
+        ],
+        "id": "300164a9",
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "order": 0,
+        "text": "Give Prayer Beads to Tyokan Mekase",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "100 gold",
+        "id": "c6a3b3bc",
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "order": 1,
+        "receives": [
+          "Prayer Beads"
+        ],
+        "text": "Give 100 gold to Tyokan Mekase",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Recharge Prayer Beads",
   "pageRev": 168531,
   "pageid": 15447,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Prayer Beads"
+      }
+    ],
+    "page": "Recharge Prayer Beads",
+    "pageRev": 168531,
+    "prereqQuests": [],
+    "problems": [
+      "Related NPCs says None, but the walkthrough names Whysia Flock, who shares the spawn and appears at night."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Prayer Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "part": "Walkthrough",
+        "text": "Hand Tyokan Mekase your used Prayer Beads",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "100 gold",
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "part": "Walkthrough",
+        "receives": [
+          "Prayer Beads"
+        ],
+        "text": "Hand Tyokan Mekase 100 gold coins",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "5ccde41cf937",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

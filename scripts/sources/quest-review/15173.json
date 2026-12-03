@@ -1,8 +1,73 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in is one of four scrolls (Death Pact, Upheaval, Yaulp IV, Reckoning); the page does not say which is required, so no hand-in item is listed. The walkthrough says the reward is a random one of the four listed scrolls; no reward item is named. Related zones and related NPCs are 'Various'; the hand-in names no zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "f1b6dc5c",
+        "kind": "talk",
+        "npc": "Brinaa Darkpact",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "I wish to help in the search.",
+        "text": "Tell Brinaa Darkpact you wish to help in the search"
+      },
+      {
+        "id": "a54b29e5",
+        "kind": "give",
+        "npc": "Brinaa Darkpact",
+        "order": 1,
+        "part": "Dialogue",
+        "text": "Hand in one of the requested spells to Brinaa Darkpact"
+      }
+    ]
+  },
   "page": "Cleric Spells (Evil)",
   "pageRev": 178175,
   "pageid": 15173,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2330,
+      "y": 2790
+    },
+    "handIns": [],
+    "page": "Cleric Spells (Evil)",
+    "pageRev": 178175,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in is one of four scrolls (Death Pact, Upheaval, Yaulp IV, Reckoning); the page does not say which is required, so no hand-in item is listed.",
+      "The walkthrough says the reward is a random one of the four listed scrolls; no reward item is named.",
+      "Related zones and related NPCs are 'Various'; the hand-in names no zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Brinaa Darkpact",
+        "part": "Dialogue",
+        "say": "I wish to help in the search.",
+        "text": "Tell Brinaa Darkpact you wish to help in the search"
+      },
+      {
+        "kind": "give",
+        "npc": "Brinaa Darkpact",
+        "part": "Dialogue",
+        "text": "Hand in one of the requested spells to Brinaa Darkpact"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per scroll (Death Pact, Reckoning, Upheaval, Yaulp IV) giving its hand-in and stating that the reward is a random one of the four."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "63ca352ffd1e",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per scroll (Death Pact, Reckoning, Upheaval, Yaulp IV) giving its hand-in and stating that the reward is a random one of the four."
 }

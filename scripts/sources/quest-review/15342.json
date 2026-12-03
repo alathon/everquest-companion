@@ -1,8 +1,127 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward line names no items, only vendor values, so no receives is set for the Gobbler's reward. The Gobbler's position is given as -325, -125 with no label; read as /loc order like the giver position.",
+  "override": {
+    "giverLoc": {
+      "x": -240,
+      "y": 200
+    },
+    "steps": [
+      {
+        "id": "ee12a5a5",
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Preserved Leg"
+        ],
+        "say": "I will deliver froglok legs",
+        "text": "Ask Chef Dooga to deliver froglok legs",
+        "zone": "Oggok"
+      },
+      {
+        "id": "4a50daa9",
+        "kind": "travel",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Go to The Gobbler on the west side of the southern section, at -325, -125",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Neriak Ogre",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Preserved Leg"
+          }
+        ],
+        "id": "c9c39ca4",
+        "kind": "give",
+        "npc": "The Gobbler",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Preserved Leg to The Gobbler",
+        "zone": "Neriak"
+      }
+    ]
+  },
   "page": "Preserved Meat Delivery",
   "pageRev": 178936,
   "pageid": 15342,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -240,
+      "y": 200
+    },
+    "handIns": [
+      {
+        "item": "Preserved Leg"
+      }
+    ],
+    "page": "Preserved Meat Delivery",
+    "pageRev": 178936,
+    "prereqQuests": [],
+    "problems": [
+      "The reward line names no items, only vendor values, so no receives is set for the Gobbler's reward.",
+      "The Gobbler's position is given as -325, -125 with no label; read as /loc order like the giver position."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "receives": [
+          "Preserved Leg"
+        ],
+        "say": "I will deliver froglok legs",
+        "text": "Ask Chef Dooga to deliver froglok legs",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Go to The Gobbler on the west side of the southern section, at -325, -125",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Neriak Ogre",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Preserved Leg"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Gobbler",
+        "part": "Walkthrough",
+        "text": "Hand the Preserved Leg to The Gobbler",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b316078b8d21",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

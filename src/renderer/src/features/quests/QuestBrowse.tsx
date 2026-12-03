@@ -24,6 +24,11 @@ export interface QuestBrowseProps {
   limit: number
   onLimit: (n: number) => void
   pins: readonly string[]
+  /** the plan's quest pages (the row's plan button) */
+  plan: readonly string[]
+  /** progress has not arrived: the plan buttons wait */
+  planBusy: boolean
+  onTogglePlan: (page: string, planned: boolean) => void
   planCount: number
   myClasses: readonly ClassAbbr[]
   onOpenQuest: (page: string) => void
@@ -82,12 +87,15 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const met = useMetVersion()
   // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
   const { quests, details } = p.data
+  const showWikiDeleted = filters.showWikiDeleted === true
   const facets = useMemo(() => {
     void met
-    return questFacets(quests)
-  }, [quests, met])
+    return questFacets(quests, undefined, { details, showWikiDeleted })
+  }, [quests, details, showWikiDeleted, met])
   const deferred = useDeferredValue(filters)
   const { pins, myClasses } = p
+  const planPages = p.plan
+  const planSet = useMemo(() => new Set(planPages), [planPages])
   const result = useMemo(() => {
     void met
     return browseQuests(quests, deferred, { details, pins, myClasses })
@@ -99,7 +107,8 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
     },
     [filters, onFilters, onLimit]
   )
-  const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query }), [set, filters.query])
+  // "Show not in game" is a remembered view choice, not a narrowing filter: Clear leaves it alone
+  const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query, showWikiDeleted: filters.showWikiDeleted === true }), [set, filters.query, filters.showWikiDeleted])
   return (
     <Box data-testid="quests-browse">
       <Header planCount={p.planCount} onOpenPlan={p.onOpenPlan} />
@@ -114,7 +123,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
         sx={{ width: '100%', '& input': { fontSize: 16 } }}
       />
       <QuestFilterRow f={filters} facets={facets} set={set} />
-      <QuestFlagChips f={filters} set={set} myClasses={p.myClasses} active={questFiltersActive(filters)} onClear={clear} />
+      <QuestFlagChips f={filters} set={set} myClasses={p.myClasses} active={questFiltersActive(filters)} onClear={clear} notInGame={result.notInGame ?? 0} />
       {filters.epic && result.locked > 0 && (
         <Box data-testid="quests-epics-note" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: 3, borderLeftColor: 'primary.main', borderRadius: 1.5, px: 1.5, py: 1, mt: 1, fontSize: 13 }}>
           {EPICS_ARRIVE}
@@ -127,7 +136,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} />
       ) : (
-        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} />
+        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
         Quests from eqlwiki.com quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.

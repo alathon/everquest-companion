@@ -1,8 +1,82 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page's Edit note says Guard Frandan probably takes nothing and the give may not be a quest at all; the walkthrough line 'returns nothing' is read as the give step, so the two contradict. The giants that carry the odd items are not placed in a zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "23dcd0d8",
+        "kind": "talk",
+        "npc": "Guard Frandan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "what odd items",
+        "text": "Hail Guard Frandan and ask what odd items are"
+      },
+      {
+        "gives": [
+          {
+            "item": "Kromdul Toothpick"
+          }
+        ],
+        "id": "734d593c",
+        "kind": "give",
+        "npc": "Guard Frandan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Kromdul Toothpick to Guard Frandan"
+      }
+    ]
+  },
   "page": "Odd Items",
   "pageRev": 31609,
   "pageid": 15780,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Kromdul Toothpick"
+      }
+    ],
+    "page": "Odd Items",
+    "pageRev": 31609,
+    "prereqQuests": [],
+    "problems": [
+      "The page's Edit note says Guard Frandan probably takes nothing and the give may not be a quest at all; the walkthrough line 'returns nothing' is read as the give step, so the two contradict.",
+      "The giants that carry the odd items are not placed in a zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guard Frandan",
+        "part": "Walkthrough",
+        "say": "what odd items",
+        "text": "Hail Guard Frandan and ask what odd items are"
+      },
+      {
+        "gives": [
+          {
+            "item": "Kromdul Toothpick"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Frandan",
+        "part": "Walkthrough",
+        "text": "Give Kromdul Toothpick to Guard Frandan"
+      }
+    ],
+    "wikiFix": "Replace the Edit paragraph with one line saying whether Guard Frandan takes the Kromdul Toothpick, or remove the give step."
+  },
+  "reason": "contradiction",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9f1fa7f16a6c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the Edit paragraph with one line saying whether Guard Frandan takes the Kromdul Toothpick, or remove the give step."
 }

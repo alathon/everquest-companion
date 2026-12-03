@@ -1,8 +1,64 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - The Fell Blade",
   "pageRev": 32041,
   "pageid": 15996,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Fell Blade Guild Note"
+      }
+    ],
+    "page": "Guild Summons - The Fell Blade",
+    "pageRev": 32041,
+    "prereqQuests": [],
+    "problems": [
+      "The note says to take it to Sern Adolia, but the hand-in line and the reply come from Mandaril Dark Knife; read as Mandaril, and no step says to speak to Sern Adolia.",
+      "The page gives no location for Mandaril Dark Knife; the zone Paineel is the infobox start zone."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fell Blade Guild Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mandaril Dark Knife",
+        "part": "Walkthrough",
+        "text": "Hand the Fell Blade Guild Note to Mandaril Dark Knife",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Make the note and the hand-in name the same NPC, and give the hand-in NPC's zone in a Checklist line."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "c01c40513896",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

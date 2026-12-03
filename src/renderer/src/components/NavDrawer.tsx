@@ -23,6 +23,7 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import HandymanIcon from '@mui/icons-material/Handyman'
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
 import ConstructionIcon from '@mui/icons-material/Construction'
+import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
 import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
@@ -171,6 +172,8 @@ const GROUPS: NavGroup[] = [
       { view: 'maps', icon: <MapIcon /> },
       // TRADESKILLS sits under Maps: the wiki's recipes, and where their materials come from.
       { view: 'tradeskills', icon: <ConstructionIcon /> },
+      // COLLECTIONS sits under Tradeskills: the game's Collections book and what you hold of it.
+      { view: 'collections', icon: <CollectionsBookmarkIcon /> },
       { view: 'bosses', icon: <EmojiEventsIcon /> },
       // SLAYER sits under Raid Targets: both are lists of things to go and kill.
       { view: 'slayer', icon: <MilitaryTechIcon /> },

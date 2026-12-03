@@ -1,8 +1,172 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The hand-in line gives two alternative sets (Crushbone: 2 shoulderpads, belt, Silk Swatch; Deathfist: 2 shoulderpads, slashed belt, 10 gold). The parser merged both into one step with 10 gold. Linadian's dialogue says the Crushbone set also costs ten gold but the hand-in line does not, so coin is left off the Crushbone step. Zone left out (Kelethin or West Freeport).",
+  "override": {
+    "giverLoc": {
+      "x": -545,
+      "y": -142
+    },
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Crushbone Shoulderpads"
+          },
+          {
+            "item": "Crushbone Belt"
+          },
+          {
+            "item": "Silk Swatch"
+          }
+        ],
+        "id": "516cdecc",
+        "kind": "give",
+        "npc": "Linadian",
+        "optional": true,
+        "order": 0,
+        "text": "Give 2x Crushbone Shoulderpads, Crushbone Belt, Silk Swatch, 2x Deathfist Shoulderpads, Deathfist Slashed Belt and 10 gold to Linadian"
+      },
+      {
+        "coin": "10 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Deathfist Shoulderpads"
+          },
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "id": "d4f59b02",
+        "kind": "give",
+        "npc": "Linadian",
+        "optional": true,
+        "order": 1,
+        "text": "Alternatively hand Linadian 2 Deathfist Shoulderpads, a Deathfist Slashed Belt and 10 gold pieces"
+      }
+    ]
+  },
   "page": "Orc Vest",
   "pageRev": 172124,
   "pageid": 15399,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -545,
+      "y": -142
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Crushbone Shoulderpads"
+      },
+      {
+        "item": "Crushbone Belt"
+      },
+      {
+        "item": "Silk Swatch"
+      }
+    ],
+    "page": "Orc Vest",
+    "pageRev": 172124,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in line joins two sets with 'alternatively': this step reads the Crushbone set; the Deathfist set (2 Deathfist Shoulderpads, a Deathfist Slashed Belt and 10 gold pieces) is not a step.",
+      "The required faction names no faction: the walkthrough says presumably Kelethin Merchants and says Dubious is not high enough.",
+      "The walkthrough gives West Freeport as an alternative giver zone; this step is tied to Greater Faydark."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Crushbone Shoulderpads"
+          },
+          {
+            "item": "Crushbone Belt"
+          },
+          {
+            "item": "Silk Swatch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Linadian",
+        "part": "Walkthrough",
+        "text": "Hand Linadian 2 Crushbone Shoulderpads, a Crushbone Belt and a Silk Swatch",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Split the hand-in into two Checklist lines, one per set, each with its own zone and receipts, and name the faction the gate needs."
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "6371ceb2539c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Split the hand-in into two Checklist lines, one per set. Say whether the Crushbone set also needs 10 gold (dialogue says yes, hand-in line says no). Say which set is handed in at which Linadian (Kelethin or West Freeport)."
 }

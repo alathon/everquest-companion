@@ -1,8 +1,155 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward line reads 'Take this reward for a job well done' and names no item. The walkthrough does not name the zone for the goblin watchers; Lake of Ill Omen is the infobox's related zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "662f2067",
+        "kind": "talk",
+        "npc": "Captain Gideen",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What goblin watchers?",
+        "text": "Hail Captain Gideen and ask 'What goblin watchers?'",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "0efe4f8b",
+        "kind": "kill",
+        "npc": "a goblin watcher",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Watcher Signal Torch"
+        ],
+        "text": "Kill goblin watchers for Watcher Signal Torches",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Watcher Signal Torch"
+          }
+        ],
+        "id": "5f0bf8fa",
+        "kind": "give",
+        "npc": "Captain Gideen",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in three Watcher Signal Torches to Captain Gideen",
+        "zone": "Warsliks Woods"
+      }
+    ]
+  },
   "page": "Watcher Torches",
   "pageRev": 30831,
   "pageid": 15391,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Watcher Signal Torch"
+      }
+    ],
+    "page": "Watcher Torches",
+    "pageRev": 30831,
+    "prereqQuests": [],
+    "problems": [
+      "The reward line reads 'Take this reward for a job well done' and names no item.",
+      "The walkthrough does not name the zone for the goblin watchers; Lake of Ill Omen is the infobox's related zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Captain Gideen",
+        "part": "Walkthrough",
+        "say": "What goblin watchers?",
+        "text": "Hail Captain Gideen and ask 'What goblin watchers?'",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin watcher",
+        "part": "Walkthrough",
+        "receives": [
+          "Watcher Signal Torch"
+        ],
+        "text": "Kill goblin watchers for Watcher Signal Torches",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Watcher Signal Torch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Gideen",
+        "part": "Walkthrough",
+        "text": "Hand in three Watcher Signal Torches to Captain Gideen",
+        "zone": "Warsliks Woods"
+      }
+    ],
+    "wikiFix": "Name the reward item in the 'Take this reward' line, and the zone the goblin watchers are in."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "168abfde8c52",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item in the 'Take this reward' line, and the zone the goblin watchers are in."
 }

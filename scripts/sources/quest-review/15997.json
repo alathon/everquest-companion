@@ -1,8 +1,141 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The flyer's note block is headed 'a tattered note reads' though the item is a Recruitment Flyer. The NPC's dialogue has '[young Steel Warriors]' in square brackets.",
+  "override": {
+    "steps": [
+      {
+        "id": "8420543e",
+        "kind": "talk",
+        "npc": "Ebon Strongbear",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Ebon Strongbear",
+        "text": "Say hail to Ebon Strongbear",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Recruitment Flyer"
+          }
+        ],
+        "id": "f200cd83",
+        "kind": "give",
+        "npc": "Ebon Strongbear",
+        "order": 1,
+        "receives": [
+          "this tunic"
+        ],
+        "text": "Give Recruitment Flyer to Ebon Strongbear",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Guild Summons - Hall of Steel",
   "pageRev": 32043,
   "pageid": 15997,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -511,
+      "y": 72
+    },
+    "handIns": [
+      {
+        "item": "Recruitment Flyer"
+      }
+    ],
+    "page": "Guild Summons - Hall of Steel",
+    "pageRev": 32043,
+    "prereqQuests": [],
+    "problems": [
+      "The flyer's note block is headed 'a tattered note reads' though the item is a Recruitment Flyer.",
+      "The NPC's dialogue has '[young Steel Warriors]' in square brackets."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ebon Strongbear",
+        "part": "Walkthrough",
+        "say": "Hail, Ebon Strongbear",
+        "text": "Say hail to Ebon Strongbear",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Recruitment Flyer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ebon Strongbear",
+        "part": "Walkthrough",
+        "receives": [
+          "this tunic"
+        ],
+        "text": "Hand your Recruitment Flyer to Ebon Strongbear",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Change 'a tattered note reads:' to 'Recruitment Flyer reads:' in the note block under the hand-in."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "750b57fdda73",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"this tunic\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Change 'a tattered note reads:' to 'Recruitment Flyer reads:' in the note block under the hand-in."
 }

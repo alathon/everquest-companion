@@ -2,17 +2,71 @@
 // your standing, and the "Needs" gates checked against it) and its Related zones / NPCs cards.
 // The receipt is drawn here rather than through `factions/FactionReceipt.tsx`: that line carries
 // the don't-care toggle and has no column for the player's standing.
+//
+// FOLDED BY DEFAULT (owner, relayed 2026-12-02: "the Factions, Related zones and NPCs panels should be
+// collapsed by default; the user expands one if they want. Start here stays open"). Each is a real
+// disclosure (a button with aria-expanded, opening in place), and each panel's choice holds on every
+// quest page and after a restart (questViewPrefs.ts). A folded header still says what matters: the
+// Factions one its unmet needs (with the needs mark), else what it lowers, else its count; the other
+// two their counts (the summary is the coordinator's idea, questFactionsSummary).
 
-import type { JSX } from 'react'
-import { Box, Typography } from '@mui/material'
+import { type JSX, type ReactNode, useId } from 'react'
+import { Box, ButtonBase, Typography } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import type { QuestFactPanel } from '@shared/quests/questViewPrefs'
+import { isIgnored } from '@shared/quests/questMarks'
+import { useDontCareFactions } from '../factions/useDontCareFactions'
+import { QuestMarkIcon } from './QuestMarkIcons'
+import { useQuestMarkColors } from './questMarkColors'
+import { setQuestPanelOpen, useQuestViewPrefs } from './questViewPrefs'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail } from '@shared/quests/types'
-import { questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
+import { questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
-import { NameLink, QuestCard, bandText } from './questUi'
+import { NameLink, bandText } from './questUi'
 
 const dim = { color: 'text.secondary' }
+
+/** A fact panel that folds: the header is the disclosure button, the body opens in place under it. */
+function FoldCard({ panel, title, aside, summary, unmet = false, testId, children }: { panel: QuestFactPanel; title: string; aside?: string; summary: string; unmet?: boolean; testId: string; children: ReactNode }): JSX.Element {
+  const open = useQuestViewPrefs().open[panel]
+  const m = useQuestMarkColors()
+  const body = useId()
+  return (
+    <Box data-testid={testId} data-open={open ? 'true' : 'false'} sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, minWidth: 0 }}>
+      <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 600, m: 0 }}>
+        <ButtonBase
+          onClick={() => setQuestPanelOpen(panel, !open)}
+          aria-expanded={open}
+          aria-controls={body}
+          data-testid={`${testId}-toggle`}
+          sx={{ width: '100%', justifyContent: 'flex-start', gap: 0.75, px: 1.75, py: 1.1, borderRadius: 2, font: 'inherit', textAlign: 'left', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }}
+        >
+          <ExpandMoreIcon fontSize="small" sx={{ color: 'text.secondary', transform: open ? 'none' : 'rotate(-90deg)', transition: 'transform 120ms' }} />
+          <span>{title}</span>
+          {summary !== '' && (
+            <Box component="span" data-testid={`${testId}-summary`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 400, color: unmet ? m.needs : 'text.secondary' }}>
+              {'· '}
+              {unmet && <QuestMarkIcon kind="needs" need="unmet" color={m.needs} size={13} />}
+              {summary}
+            </Box>
+          )}
+          {open && aside !== undefined && (
+            <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 'auto', fontWeight: 400 }}>
+              {aside}
+            </Typography>
+          )}
+        </ButtonBase>
+      </Typography>
+      {open && (
+        <Box id={body} sx={{ px: 1.75, pb: 1.5 }}>
+          {children}
+        </Box>
+      )}
+    </Box>
+  )
+}
 
 function amountText(up: boolean, amount: number | undefined): string {
   if (amount === undefined) return up ? 'up' : 'down'
@@ -39,8 +93,10 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
   const receipt = questReceiptRows(quest, standings)
   const gates = questGateRows(detail, standings)
   const noStandings = Object.keys(standings).length === 0
+  const ignored = useDontCareFactions().keys
+  const summary = questFactionsSummary(receipt, gates, (f) => isIgnored(ignored, f))
   return (
-    <QuestCard title="Factions" aside="from the page's receipts" testId="quests-factions">
+    <FoldCard panel="factions" title="Factions" aside="from the page's receipts" summary={summary.text} unmet={summary.unmet} testId="quests-factions">
       {receipt.length === 0 ? (
         <Typography variant="body2" sx={dim}>
           The page lists no faction changes.
@@ -75,14 +131,14 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
           Type /outputfile faction in game to see your standing here.
         </Typography>
       )}
-    </QuestCard>
+    </FoldCard>
   )
 }
 
 export function QuestZonesCard({ quest, detail, links }: { quest: QuestEntry; detail: QuestDetail | undefined; links: QuestLinks }): JSX.Element {
   const zones = questRelatedZones(quest, detail)
   return (
-    <QuestCard title="Related zones" testId="quests-zones">
+    <FoldCard panel="zones" title="Related zones" summary={String(zones.length)} testId="quests-zones">
       {zones.length === 0 ? (
         <Typography variant="body2" sx={dim}>
           None listed.
@@ -97,14 +153,14 @@ export function QuestZonesCard({ quest, detail, links }: { quest: QuestEntry; de
           </Typography>
         ))
       )}
-    </QuestCard>
+    </FoldCard>
   )
 }
 
 export function QuestNpcsCard({ quest, detail, data, links }: { quest: QuestEntry; detail: QuestDetail | undefined; data: QuestTabData; links: QuestLinks }): JSX.Element {
   const npcs = questRelatedNpcs(quest, detail)
   return (
-    <QuestCard title="NPCs" testId="quests-npcs">
+    <FoldCard panel="npcs" title="NPCs" summary={String(npcs.length)} testId="quests-npcs">
       {npcs.length === 0 ? (
         <Typography variant="body2" sx={dim}>
           None listed.
@@ -123,6 +179,6 @@ export function QuestNpcsCard({ quest, detail, data, links }: { quest: QuestEntr
           )
         })
       )}
-    </QuestCard>
+    </FoldCard>
   )
 }

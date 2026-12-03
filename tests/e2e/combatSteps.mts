@@ -61,6 +61,7 @@ import {
   playPull
 } from './gameplay.mjs'
 import type { FixtureLog } from './logFixture.mjs'
+import { KUNARK_LAUNCH } from '../../src/shared/planner/statCaps'
 
 const TOGGLE = '[data-testid="direction-toggle"]'
 
@@ -717,6 +718,17 @@ export async function stepPetAnswersWhoLeads(page: Page, log: FixtureLog): Promi
     () => snapshot(page).then((s) => String(petRowFor(s, PET_NAME)?.total ?? -1)),
     { timeoutMs: 10_000 }
   )
+  // From Rulers of Kunark the engine keeps several summoned pets (engine combat/petcap.rs, read off
+  // each line's date), and the harness stamps these lines with today's: from launch day the first
+  // pet stays yours beside its successor and its later swing is yours too.
+  if (Date.now() >= KUNARK_LAUNCH.getTime()) {
+    check(
+      'from Rulers of Kunark the first pet stays yours beside its successor — several pets at once',
+      held === String(PET_BOUND_DAMAGE + PET_RETIRED_DAMAGE),
+      `${held} of ${String(PET_BOUND_DAMAGE + PET_RETIRED_DAMAGE)}`
+    )
+    return
+  }
   check(
     `the retired pet keeps its ${String(PET_BOUND_DAMAGE)} and earns nothing more — one pet at a time`,
     held === String(PET_BOUND_DAMAGE),

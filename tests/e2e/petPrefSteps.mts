@@ -39,23 +39,35 @@ const ROW = '[data-testid="meter-row"]'
  * word, so '229' is exact and '21.7k' is exact to its own printed precision — which is why the
  * comparison below is a tolerance derived from that precision rather than an equality.
  */
-function parseTotal(text: string): number | null {
-  const m = /^([\d.]+)([kM]?)$/.exec(text.trim())
+/** A printed total: its value, and what one unit of its last printed digit is worth (`1.2k` -> 1200, 100). */
+interface Printed {
+  value: number
+  step: number
+}
+
+function parseTotal(text: string): Printed | null {
+  const m = /^(\d+)(?:\.(\d+))?([kM]?)$/.exec(text.trim())
   if (!m) return null
-  const n = Number(m[1])
-  if (!Number.isFinite(n)) return null
-  return n * (m[2] === 'k' ? 1_000 : m[2] === 'M' ? 1_000_000 : 1)
+  const unit = m[3] === 'k' ? 1_000 : m[3] === 'M' ? 1_000_000 : 1
+  const decimals = m[2]?.length ?? 0
+  const value = Number(`${m[1]}.${m[2] ?? '0'}`) * unit
+  if (!Number.isFinite(value)) return null
+  return { value, step: unit / 10 ** decimals }
 }
 
 /** …read off the live DOM, once it has stopped moving. */
-async function headlineTotal(page: Page): Promise<number | null> {
+async function headlineTotal(page: Page): Promise<Printed | null> {
   const text = await settleStable(() => page.textContent(TOTAL).then((t) => t ?? ''), { timeoutMs: 10_000 })
   return parseTotal(text)
 }
 
-/** How close two totals have to be to count as the same printed number, given k/M rounding. */
-function near(got: number, want: number): boolean {
-  return Math.abs(got - want) <= Math.max(0.5, want * 0.005)
+/**
+ * The printed total states `want`: it is `want` rounded to the precision it was printed at, so the
+ * two differ by at most half a unit of the last printed digit (`1.2k` covers 1150 to 1250). A flat
+ * percentage is wrong here: 0.5% of 1168 is 6, and the screen rightly prints 1168 as `1.2k`.
+ */
+function near(got: Printed, want: number): boolean {
+  return Math.abs(got.value - want) <= got.step / 2 + 1e-6
 }
 
 /** Your row and every pet row the engine attributed in the selected fight. */
@@ -109,7 +121,7 @@ async function drillYou(page: Page): Promise<{ ok: boolean; where: string }> {
  * un-drilled would make every total below a level-1 reading and the comparison meaningless, and
  * "the drill you left stays drilled" is JOS-116's promise that this ticket must not break.
  */
-async function totalUnderDrill(page: Page, what: string): Promise<number | null> {
+async function totalUnderDrill(page: Page, what: string): Promise<Printed | null> {
   const still = await settle(() => drilled(page), (d) => d, { timeoutMs: 15_000 })
   if (!check(`the You drill survives ${what} (JOS-116)`, still)) return null
   return headlineTotal(page)
@@ -142,8 +154,8 @@ export async function stepPetPreferenceMovesTheYouLine(page: Page): Promise<void
   if (!check('the drilled You line states a total', folded !== null)) return
   check(
     'pet folded in ⇒ the You line covers you AND your pet',
-    near(folded as number, combined),
-    `${String(folded)} of ${String(Math.round(combined))}`
+    near(folded as Printed, combined),
+    `${String(folded?.value)} of ${String(Math.round(combined))}`
   )
 
   // 2. MOVE THE PET OUT, from Preferences, exactly as a user does — the Combat tab unmounts on the
@@ -155,9 +167,9 @@ export async function stepPetPreferenceMovesTheYouLine(page: Page): Promise<void
   check(
     'THE DEFECT: moving the pet out RECALCULATES the You line — it is yours alone now',
     near(separate, totals.you),
-    `${String(separate)} of ${String(Math.round(totals.you))} (it used to keep ${String(Math.round(combined))})`
+    `${String(separate.value)} of ${String(Math.round(totals.you))} (it used to keep ${String(Math.round(combined))})`
   )
-  check('…and it is a different number from the folded one, without re-selecting the fight', separate !== folded)
+  check('…and it is a different number from the folded one, without re-selecting the fight', separate.value !== folded?.value)
 
   // 3. AND BACK. The other direction is a claim of its own: a headline that only ever shrinks
   //    would pass step 2 while still being wrong.
@@ -168,7 +180,7 @@ export async function stepPetPreferenceMovesTheYouLine(page: Page): Promise<void
   check(
     '…and folding it back in restores the combined total, in the same render',
     near(again, combined),
-    `${String(again)} of ${String(Math.round(combined))}`
+    `${String(again.value)} of ${String(Math.round(combined))}`
   )
 
   // 4. The way out still works from here — a headline that follows the drill must not have made

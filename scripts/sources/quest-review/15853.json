@@ -1,8 +1,92 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Ranjor's zone is not named; the page gives only coordinates (308.29, -169.40, 27.00). The reward line is blank: 'You also receive the .' The quest giver is 'A tattered note', an item in the inventory, not an NPC; the note goes to Ranjor.",
+  "override": {
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "id": "1d24f1ab",
+        "kind": "give",
+        "npc": "Ranjor",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hand the tattered note to Ranjor"
+      }
+    ]
+  },
   "page": "Newbie Quest: Troll Warrior",
   "pageRev": 31755,
   "pageid": 15853,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "page": "Newbie Quest: Troll Warrior",
+    "pageRev": 31755,
+    "prereqQuests": [],
+    "problems": [
+      "Ranjor's zone is not named; the page gives only coordinates (308.29, -169.40, 27.00).",
+      "The reward line is blank: 'You also receive the .'",
+      "The quest giver is 'A tattered note', an item in the inventory, not an NPC; the note goes to Ranjor."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ranjor",
+        "part": "Walkthrough",
+        "text": "Hand the tattered note to Ranjor"
+      }
+    ],
+    "wikiFix": "Name the item after 'You also receive the' and give Ranjor's zone next to his coordinates."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item after 'You also receive the' and give Ranjor's zone next to his coordinates."
 }

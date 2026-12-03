@@ -106,3 +106,14 @@ test('rulesHash: a note is outside it, as a warn is', () => {
   assert.equal(rulesHash({ steps: [step({ note: 'Duggin Scumber is a fast runner.' })] }), rulesHash(bare))
   assert.equal(rulesHash({ steps: [step({ warn: 'The skeleton is kill-on-sight' })] }), rulesHash(bare))
 })
+
+test('a warning an editor wrote for players is a danger: beware, be careful, sees through invisibility (owner, 2026-12-02)', () => {
+  assert.equal(triageWarn('BEWARE! Lvl 40 "a killer shark"s see invis and dispel!').kind, 'danger')
+  assert.equal(triageWarn('Be VERY careful of the roaming Wizard lady, Nostahla Westfend outside').kind, 'danger')
+  assert.equal(triageWarn('The undead in the Plane of Hate will see through sneak/hide and normal invis').kind, 'danger')
+  assert.equal(triageWarn('Beware the zombies, they come out at night').kind, 'danger')
+  // an NPC saying it is the quest's own text, not a warning to the player
+  assert.deepEqual(triageWarn('Beware, for I shall not forgive you a second time'), { kind: 'drop', why: 'dialogue' })
+  // a plain tip stays a quiet note
+  assert.equal(triageWarn('Duggin Scumber is a fast runner.').kind, 'note')
+})

@@ -7,7 +7,7 @@
 import type { JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { graphNeeds, questMarkLines, questNodeMarks, questUnpinnedHits, unpinnedWords } from '@shared/quests/questMarks'
+import { graphNeeds, questNodeMarks, questPanelMarkLines, questUnpinnedHits, unpinnedWords } from '@shared/quests/questMarks'
 import type { QuestEvidence } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { FactionCareButton, useIgnoredFactions } from './QuestFactionCare'
@@ -30,7 +30,8 @@ export function QuestPanelMarks({ n, graph, evidence, data }: { n: QuestGraphNod
   const m = useQuestMarkColors()
   const care = useIgnoredFactions()
   const marks = questNodeMarks(n, graph, evidence.standings, { needed: graphNeeds(graph), ignored: care.ignored })
-  const lines = questMarkLines(marks)
+  // the note has its own "Note" line in the panel (QuestNodePanel), not one under "Faction and danger"
+  const lines = questPanelMarkLines(marks)
   const unpinned = unpinnedFor(n, graph, data, care.ignored)
   if (lines.length === 0 && unpinned.length === 0) return null
   return (

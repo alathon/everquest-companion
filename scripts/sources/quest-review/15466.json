@@ -1,8 +1,142 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the reward; the infobox lists Wooden Shield but no walkthrough line gives it. The raider kills are 'on the plains outside of Firiona Vie'; the zone is the related zone from the infobox (Lake of Ill Omen), not a zone the walkthrough names. Captain Keatar sends the player after 'goblin raiders' while the related NPCs are 'a goblin watcher, a goblin hunter, a goblin outrider, others'; the page does not say which of these count.",
+  "override": {
+    "steps": [
+      {
+        "id": "c13e0d74",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Red Headband (Kunark)"
+        ],
+        "text": "Kill goblin raiders on the plains outside Firiona Vie (at least four)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Red Headband (Kunark)"
+          }
+        ],
+        "id": "f38d7403",
+        "kind": "give",
+        "npc": "Captain Keatar",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand 4 Red Headbands to Captain Keatar",
+        "warn": "if you don't hand in all four headbands at once he will eat them.",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Goblin Raiders",
   "pageRev": 30981,
   "pageid": 15466,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 3320,
+      "y": -3440
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Red Headband (Kunark)"
+      }
+    ],
+    "page": "Goblin Raiders",
+    "pageRev": 30981,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the reward; the infobox lists Wooden Shield but no walkthrough line gives it.",
+      "The raider kills are 'on the plains outside of Firiona Vie'; the zone is the related zone from the infobox (Lake of Ill Omen), not a zone the walkthrough names.",
+      "Captain Keatar sends the player after 'goblin raiders' while the related NPCs are 'a goblin watcher, a goblin hunter, a goblin outrider, others'; the page does not say which of these count."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Red Headband (Kunark)"
+        ],
+        "text": "Kill goblin raiders on the plains outside Firiona Vie (at least four)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Red Headband (Kunark)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Keatar",
+        "part": "Walkthrough",
+        "text": "Hand 4 Red Headbands to Captain Keatar",
+        "warn": "if you don't hand in all four headbands at once he will eat them.",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill four goblin raiders, hand in four Red Headband (Kunark) to Captain Keatar, and name the reward."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "cf780b68b077",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill four goblin raiders, hand in four Red Headband (Kunark) to Captain Keatar, and name the reward."
 }

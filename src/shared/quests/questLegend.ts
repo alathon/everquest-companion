@@ -7,7 +7,7 @@
 import { mixHex } from './questGraphView'
 
 /** Every mark the legend names: the step kinds, the states, and the faction / danger marks. */
-export type QuestMarkId = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin' | 'done' | 'held' | 'ready' | 'needs' | 'hurts' | 'helps' | 'danger'
+export type QuestMarkId = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin' | 'done' | 'held' | 'ready' | 'needs' | 'hurts' | 'helps' | 'danger' | 'note'
 
 /** How a mark is drawn. Fixed per mark: only its colour can change. */
 export type QuestMarkShape =
@@ -37,6 +37,8 @@ export type QuestMarkShape =
   | 'triangleUp'
   /** an octagon with !, and a dashed ring outside the node */
   | 'octagon'
+  /** a small hollow circle with i: a quiet note, never marked on the node itself */
+  | 'info'
 
 export interface QuestLegendEntry {
   id: QuestMarkId
@@ -60,13 +62,14 @@ export const QUEST_LEGEND: readonly QuestLegendEntry[] = [
   { id: 'needs', label: 'needs standing', group: 'faction', shape: 'diamond', hint: 'The step needs a faction standing: filled when you have it, ! when you do not, ? when unknown' },
   { id: 'hurts', label: 'lowers faction', group: 'faction', shape: 'triangleDown', hint: 'The step lowers a faction' },
   { id: 'helps', label: 'raises faction', group: 'faction', shape: 'triangleUp', hint: 'The step raises a faction' },
-  { id: 'danger', label: 'danger', group: 'faction', shape: 'octagon', hint: 'The page warns of a danger at this step' }
+  { id: 'danger', label: 'danger', group: 'faction', shape: 'octagon', hint: 'The page warns of a danger at this step' },
+  { id: 'note', label: 'note', group: 'faction', shape: 'info', hint: 'A tip the page gives for this step (no danger): hover the step or open it to read it' }
 ]
 
 export const QUEST_LEGEND_GROUPS: readonly { id: QuestLegendEntry['group']; title: string }[] = [
   { id: 'step', title: 'Steps' },
   { id: 'state', title: 'State' },
-  { id: 'faction', title: 'Faction and danger' }
+  { id: 'faction', title: 'Faction, danger, note' }
 ]
 
 /** The legend in its three groups, in order. */
@@ -106,7 +109,8 @@ export const QUEST_MARK_DEFAULTS: QuestMarkColors = {
   needs: '#ff79c6',
   hurts: '#ff5c6c',
   helps: '#c3e88d',
-  danger: '#ff8a3d'
+  danger: '#ff8a3d',
+  note: '#c8cdd6'
 }
 
 /** The dark theme's node grounds (theme.ts `background.paper`, and the done / reward tints over it). */

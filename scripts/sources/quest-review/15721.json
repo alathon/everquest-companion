@@ -1,8 +1,118 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The first walkthrough sentence is garbled: 'wants 5 gp and three s. In return, he gives you .' leaves the reward blank. The page never names the coif handed over in the first step; it is written as 'the coif', so the name Shestar's Unfinished Coif is taken from the combine line. The page does not say which forge to use; the combine line says any forge.",
+  "override": {
+    "steps": [
+      {
+        "coin": "5 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Loose Scale"
+          }
+        ],
+        "id": "fa0f225f",
+        "kind": "give",
+        "npc": "Trooper Shestar",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Shestar's Unfinished Coif"
+        ],
+        "text": "Give Trooper Shestar 3 scaled wolf scales and 5 gold",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "a2e17964",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Shestar's Unfinished Coif"
+          },
+          {
+            "count": 3,
+            "item": "Loose Scale"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Shestar's Scaled Coif"
+        ],
+        "text": "In any forge, combine Shestar's Unfinished Coif with 3 Loose Scale to create Shestar's Scaled Coif",
+        "warn": "Giving the coif to Shestar after crafting it causes you to lose the coif with no dialog."
+      }
+    ]
+  },
   "page": "Shestar's Scaled Coif Quest",
   "pageRev": 31491,
   "pageid": 15721,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Loose Scale"
+      }
+    ],
+    "page": "Shestar's Scaled Coif Quest",
+    "pageRev": 31491,
+    "prereqQuests": [],
+    "problems": [
+      "The first walkthrough sentence is garbled: 'wants 5 gp and three s. In return, he gives you .' leaves the reward blank.",
+      "The page never names the coif handed over in the first step; it is written as 'the coif', so the name Shestar's Unfinished Coif is taken from the combine line.",
+      "The page does not say which forge to use; the combine line says any forge."
+    ],
+    "steps": [
+      {
+        "coin": "5 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Loose Scale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Shestar",
+        "part": "Walkthrough",
+        "receives": [
+          "Shestar's Unfinished Coif"
+        ],
+        "text": "Give Trooper Shestar 3 scaled wolf scales and 5 gold",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Shestar's Unfinished Coif"
+          },
+          {
+            "count": 3,
+            "item": "Loose Scale"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Shestar's Scaled Coif"
+        ],
+        "text": "In any forge, combine Shestar's Unfinished Coif with 3 Loose Scale to create Shestar's Scaled Coif",
+        "warn": "Giving the coif to Shestar after crafting it causes you to lose the coif with no dialog."
+      }
+    ],
+    "wikiFix": "Rewrite the first walkthrough sentence as: Give Trooper Shestar 3 Loose Scale and 5 gold to receive Shestar's Unfinished Coif."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "7d91cd42617e",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Rewrite the first walkthrough sentence as: Give Trooper Shestar 3 Loose Scale and 5 gold to receive Shestar's Unfinished Coif."
 }

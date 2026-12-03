@@ -7,6 +7,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import {
+  questConcurrentKey,
+  questWikiDeletedPages,
   EMPTY_QUEST_OVERLAY,
   QUEST_OVERLAY_RECENT_MAX,
   buildQuestOverlayPayload,
@@ -27,6 +29,8 @@ import {
   questOverlayStripe,
   questOverlayTail,
   questOverlayView,
+  questFocusRows,
+  readQuestOverlayKnobs,
   readQuestOverlaySort
 } from '../src/shared/quests/questOverlayView'
 import { questOverlayHere, withQuestOverlayHops } from '../src/shared/quests/questOverlayZones'
@@ -117,7 +121,7 @@ test('the recent list keeps the newest few and drops an untick', () => {
   assert.deepEqual(questOverlayRecent(['a', 'b'], 'a', false), ['b'])
 })
 
-test('loud rows: a danger beats a faction lowered for the stripe; a quiet step has none', () => {
+test('marked rows: a danger beats a faction lowered for the stripe; an unmarked step has none', () => {
   const list = rows()
   const willia = list.find((r) => r.verb.includes('Guard Willia') || r.marks.danger !== undefined)
   assert.equal(willia === undefined ? null : questOverlayStripe(willia.marks), 'danger')
@@ -259,4 +263,81 @@ test('the sort and Ready picks: kept on the quest overlay only, as values it can
   assert.equal('questOverlay' in c, false, 'another kind never grows it')
   assert.equal(readQuestOverlaySort('zone'), 'zone')
   assert.equal(readQuestOverlaySort(undefined), 'next')
+})
+
+test('the Status switch: kept as a boolean, on when never touched', () => {
+  const cfg = (o: unknown): OverlayConfig => ({ open: true, locked: false, bgAlpha: 0.8, questOverlay: o } as OverlayConfig)
+  const a = cfg({ status: false, focus: true })
+  applyQuestOverlayKnobs('quests', a)
+  assert.deepEqual(a.questOverlay, { status: false, focus: true })
+  const b = cfg({ status: 'off', focus: 1 })
+  applyQuestOverlayKnobs('quests', b)
+  assert.deepEqual(b.questOverlay, {})
+  assert.equal(readQuestOverlayKnobs(undefined).status, true, 'silent and small: on by default')
+  assert.equal(readQuestOverlayKnobs({ status: false }).status, false)
+  assert.equal(readQuestOverlayKnobs({}).focus, false, 'Focus starts off: show all by default')
+})
+
+test('Ready starts on for a player who never touched it; a stored choice stands (owner: "as in available to get, sure")', () => {
+  assert.equal(readQuestOverlayKnobs(undefined).ready, true)
+  assert.equal(readQuestOverlayKnobs({ sort: 'zone' }).ready, true, 'a sort pick is no Ready pick')
+  assert.equal(readQuestOverlayKnobs({ ready: false }).ready, false)
+  assert.equal(readQuestOverlayKnobs({ ready: true }).ready, true)
+  assert.equal(readQuestOverlayKnobs({ ready: 'no' }).ready, true, 'a value it cannot hold is the default')
+})
+
+test('Focus: the current step and the next two; steps that go together count as one and are bracketed', () => {
+  const rs = [
+    row({ key: 'a', state: 'ready' }),
+    row({ key: 'b1', set: 'p:x', state: 'ready' }),
+    row({ key: 'c' }),
+    row({ key: 'b2', set: 'p:x' }),
+    row({ key: 'd' }),
+    row({ key: 'e' }),
+    row({ key: 'z', state: 'done' })
+  ]
+  const v = questOverlayView(rs, { sort: 'next', ready: false, focus: true })
+  const drawn = v.groups.flatMap((g) => g.rows)
+  assert.deepEqual(drawn.map((r) => r.key), ['a', 'b1', 'b2', 'c', 'z'], 'a, the b pair as one step, c; then the row ticked here')
+  assert.deepEqual(drawn.map((r) => r.together ?? ''), ['', 'first', 'last', '', ''])
+  assert.equal(drawn[1]?.togetherSize, 2)
+  assert.equal(v.later, 2, 'd and e')
+  assert.equal(questOverlayHiddenText(v.hidden, v.later), '2 more after these')
+  const off = questOverlayView(rs, { sort: 'next', ready: false })
+  assert.equal(off.groups[0]?.rows.length, rs.length, 'off: everything, as before')
+  assert.equal(off.later, 0)
+  assert.equal(off.groups[0]?.rows.some((r) => 'together' in r), false, 'no brackets with Focus off')
+})
+
+test('Focus after Ready, and in the Closest zone sort', () => {
+  const lack = [{ kind: 'item' as const, label: 'Bat Wing 0 / 1' }]
+  const rs = [row({ key: 'a', lacks: lack }), row({ key: 'b', zone: 'Qeynos' }), row({ key: 'c', zone: 'Here' }), row({ key: 'd', zone: 'Qeynos' }), row({ key: 'e', zone: 'Far' })]
+  const v = questOverlayView(rs, { sort: 'zone', ready: true, focus: true, here: 'Here' })
+  assert.deepEqual(v.groups.flatMap((g) => g.rows.map((r) => r.key)), ['c', 'e', 'b'], 'here, then by name (no hops known): Far, Qeynos')
+  assert.equal(v.groups[0]?.label, 'Here · here', 'the closest zone first')
+  assert.equal(v.groups.flatMap((g) => g.rows).length, 3, 'three steps')
+  assert.equal(v.hidden, 1, 'Ready hid a')
+  assert.equal(v.later, 1)
+  assert.equal(questOverlayHiddenText(v.hidden, v.later), '1 more after these · 1 more not ready')
+  assert.equal(questFocusRows([]).length, 0)
+})
+
+test('the concurrency key: the page\'s any-order number, else the step the siblings lead to', () => {
+  assert.equal(questConcurrentKey({ group: 2, step: { page: 'Q', id: 's' }, parents: ['h'] }), 'g:Q:2')
+  assert.equal(questConcurrentKey({ parents: ['h', 'k'] }), 'p:h')
+  assert.equal(questConcurrentKey({ parents: [] }), undefined, 'a final step goes with nothing')
+  // on the real graph: the prisoner's three hand-ins (Bog Juice, Edible Goo, the cell from Tykar) go together
+  const prisoner = rows().filter((r) => r.set !== undefined && r.set.includes('h. k. 102'))
+  assert.ok(prisoner.length >= 2, prisoner.map((r) => r.key).join(','))
+})
+
+test('a planned quest the wiki marks for deletion is never hidden: its overlay rows wear the mark', () => {
+  const d: QuestDetailIndex = { ...details, [ZIMEL]: { ...details[ZIMEL], wikiDeleted: 'No longer in game' } }
+  const g = buildQuestGraph(input([zimel], { details: d, npcs, progress: { ...EMPTY_QUEST_PROGRESS, plan: [zimel.page] }, evidence: EMPTY_QUEST_EVIDENCE }))
+  const gone = questWikiDeletedPages([zimel.page], d)
+  assert.deepEqual([...gone], [ZIMEL])
+  const marked = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [], gone })
+  assert.ok(marked.length > 0 && marked.every((r) => r.gone === true))
+  assert.ok(parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows: marked }))).rows.every((r) => r.gone === true))
+  assert.ok(questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [] }).every((r) => r.gone === undefined))
 })

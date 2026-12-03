@@ -2,23 +2,28 @@
 // warning (drops, pickup, vendor offered to buy) so the user doesn't accidently sell somethihng they
 // need"; "(fro tracked quests only)"). It renders nothing. It builds the plan's graph exactly as the
 // Quests tab does, reads what the plan still needs (shared/quests/questLootWarn.ts) and, for each new
-// thing the log says happened to such an item, fires one of three app-signal alerts through the
-// Alerts tab's own machinery (its sound, banner, history and on/off):
+// thing the log says happened to such an item, writes one line for the Event log and the Quests
+// overlay's Status section (owner, 2026-12-02: "a message in the Event log"; questItemLogStore.ts) and
+// fires one of three app-signal alerts through the Alerts tab's own machinery (its on/off, its banner,
+// its history, and a sound only if the player turned one on: they ship silent):
 //   a loot, an auto-sale on loot, a destroy   the loot module's new rows (the Sky reconcile's input,
 //                                             so the held count already includes them)
 //   a merchant's offer                        main's push (main/questLootWatch.ts), before any sale
 //   a sale to a merchant                      the launch's sales ledger (useQuestSales.ts), already
 //                                             taken off the held count by the evidence
-// Only rows newer than the last look and at most two minutes old are news: a replay never warns.
+// Only rows newer than the last look and at most two minutes old are news: a replay never warns. An
+// item the plan already has enough of is no news at all: no line, no alert (questItemWarning).
 //
 // AppCelebrations mounts it lazily only while the plan holds a quest; with an empty plan nothing loads.
 
 import { type JSX, useEffect, useMemo, useRef } from 'react'
-import type { LootSnap } from '@shared/types'
+import type { CharacterSnap, LootSnap } from '@shared/types'
+import { questItemAlertFor, questItemLogEntry } from '@shared/quests/questItemLog'
 import { freshRows, lootItemEvent, NO_MARK, questItemWarning, questPlanItemNeeds, saleItemEvent, QUEST_ITEM_LIVE_MS, type QuestItemEvent, type QuestItemNeed } from '@shared/quests/questLootWarn'
 import { itemCountKey } from '../../lib/itemName'
 import { useModule } from '../../lib/useModule'
-import { fireAppSignal } from '../alerts/player'
+import { currentDefs, fireAppSignal } from '../alerts/player'
+import { resetQuestItemLogFor, writeQuestItemLine } from './questItemLogStore'
 import { useQuestData } from './questData'
 import { useRouteGraph } from './questGraphHooks'
 import type { QuestRoute } from './questHistory'
@@ -28,9 +33,29 @@ import { useQuestSales } from './useQuestSales'
 const PLAN_ROUTE: QuestRoute = { kind: 'plan' }
 const NO_PAGE_STATE: Readonly<Record<string, unknown>> = {}
 
+/** The character the lines belong to (`name|server`), read when a line is written. */
+let who: string | undefined
+let seq = 0
+
 function warn(ev: QuestItemEvent, needs: ReadonlyMap<string, QuestItemNeed>): void {
   const w = questItemWarning(ev, needs.get(itemCountKey(ev.item)))
-  if (w !== null) fireAppSignal(w.signal, w.text, w.captures)
+  if (w === null) return
+  // The Alerts tab's switch is the warning's off switch: with no enabled alert, no line either.
+  const alert = questItemAlertFor(currentDefs(), w.signal)
+  if (alert === null) return
+  const now = Date.now()
+  writeQuestItemLine(questItemLogEntry(w, alert, now, seq++), who)
+  fireAppSignal(w.signal, w.text, w.captures)
+}
+
+/** Keep `who` on the log's character, and empty the list when it changes. */
+function useLogCharacter(): void {
+  const c = useModule<CharacterSnap>('character')?.character
+  const key = c === null || c === undefined ? undefined : `${c.name}|${c.server}`
+  useEffect(() => {
+    who = key
+    if (key !== undefined) resetQuestItemLogFor(key)
+  }, [key])
 }
 
 /** What the plan still needs, once the data and the progress are in; null until then. */
@@ -56,6 +81,7 @@ function useFreshRows<T extends { ts: number }>(rows: readonly T[] | null, needs
 }
 
 function QuestItemWatcher(): null {
+  useLogCharacter()
   const needs = usePlanNeeds()
   const loot = useModule<LootSnap>('loot')
   const sales = useQuestSales()

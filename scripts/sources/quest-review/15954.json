@@ -1,8 +1,68 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Shrine of Bertoxxulous Necromancer",
   "pageRev": 31957,
   "pageid": 15954,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -445,
+      "y": 301
+    },
+    "handIns": [
+      {
+        "item": "Blood Stained Note (Guild Summons)"
+      }
+    ],
+    "page": "Guild Summons - Shrine of Bertoxxulous Necromancer",
+    "pageRev": 31957,
+    "prereqQuests": [],
+    "problems": [
+      "The note text under the Hand line is headed 'a tattered note reads:' although the item handed in is the Blood Stained Note.",
+      "The reward tunic is not named on the page; the reply says only 'here is your tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blood Stained Note (Guild Summons)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lyris Moonbane",
+        "part": "Walkthrough",
+        "text": "Hand Lyris Moonbane your Blood Stained Note",
+        "zone": "Qeynos Catacombs"
+      }
+    ],
+    "wikiFix": "Change the note heading under the Hand line from 'a tattered note reads:' to 'Blood Stained Note reads:'."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "a519f2c7190d",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

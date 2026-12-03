@@ -1,8 +1,141 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says you may turn in up to four ears at once; it gives no count, so the turn-in step has none. The spawn line (33.27, -304.73, -10.25) does not name Captain Bosec, so no giverLoc is set. The page does not name the zone of the Pickclaw goblins. The page's own note asks for the quest mobs' /loc and the list of rewards; neither is on the page.",
+  "override": {
+    "steps": [
+      {
+        "id": "c5056602",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Left Goblin Ear"
+        ],
+        "text": "Kill Pickclaw goblins for their Left Goblin Ears"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Left Goblin Ear"
+          }
+        ],
+        "id": "ca7bfc32",
+        "kind": "give",
+        "npc": "Captain Bosec",
+        "order": 1,
+        "text": "Give Left Goblin Ear to Captain Bosec",
+        "zone": "High Keep"
+      }
+    ]
+  },
   "page": "Left Goblin Ears",
   "pageRev": 169338,
   "pageid": 15365,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Left Goblin Ear"
+      }
+    ],
+    "page": "Left Goblin Ears",
+    "pageRev": 169338,
+    "prereqQuests": [],
+    "problems": [
+      "The page says you may turn in up to four ears at once; it gives no count, so the turn-in step has none.",
+      "The spawn line (33.27, -304.73, -10.25) does not name Captain Bosec, so no giverLoc is set.",
+      "The page does not name the zone of the Pickclaw goblins.",
+      "The page's own note asks for the quest mobs' /loc and the list of rewards; neither is on the page."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Left Goblin Ear"
+        ],
+        "text": "Kill Pickclaw goblins for their Left Goblin Ears"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Left Goblin Ear"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Bosec",
+        "part": "Walkthrough",
+        "text": "Turn in a Left Goblin Ear to Captain Bosec",
+        "zone": "High Keep"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Kill Pickclaw goblins for Left Goblin Ears (zone)' and '* Turn in up to four Left Goblin Ears to Captain Bosec', with the faction lines under the turn-in."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "78aa14f08c21",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Kill Pickclaw goblins for Left Goblin Ears (zone)' and '* Turn in up to four Left Goblin Ears to Captain Bosec', with the faction lines under the turn-in."
 }

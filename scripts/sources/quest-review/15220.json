@@ -1,8 +1,163 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The loot step is tied to Faydwer, not one zone; the Crushbone, Greater Faydark and Lesser Faydark zones are all related. Canloe's dialogue promises a reward for every two orc legionnaire shoulder pads, but the page does not say how to turn them in or whether they belong to this quest.",
+  "override": {
+    "steps": [
+      {
+        "id": "f8b472e5",
+        "kind": "talk",
+        "npc": "Canloe Nusback",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am ready to serve Kaladim",
+        "text": "Say you are ready to serve Kaladim to Canloe Nusback",
+        "zone": "Kaladim"
+      },
+      {
+        "id": "75405ea4",
+        "kind": "loot",
+        "npc": "Orc Centurion (Crushbone)",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Crushbone Belt"
+        ],
+        "text": "Loot Crushbone Belts from Crushbone orc centurions around Faydwer"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "amount": 2,
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crushbone Belt"
+          }
+        ],
+        "id": "9307f131",
+        "kind": "give",
+        "npc": "Canloe Nusback",
+        "order": 2,
+        "text": "Give Crushbone Belt to Canloe Nusback",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "page": "Crushbone Belts",
   "pageRev": 125998,
   "pageid": 15220,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 536,
+      "y": -16
+    },
+    "handIns": [
+      {
+        "item": "Crushbone Belt"
+      }
+    ],
+    "page": "Crushbone Belts",
+    "pageRev": 125998,
+    "prereqQuests": [],
+    "problems": [
+      "The loot step is tied to Faydwer, not one zone; the Crushbone, Greater Faydark and Lesser Faydark zones are all related.",
+      "Canloe's dialogue promises a reward for every two orc legionnaire shoulder pads, but the page does not say how to turn them in or whether they belong to this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Canloe Nusback",
+        "part": "Walkthrough",
+        "say": "I am ready to serve Kaladim",
+        "text": "Say you are ready to serve Kaladim to Canloe Nusback",
+        "zone": "Kaladim"
+      },
+      {
+        "kind": "loot",
+        "npc": "Orc Centurion (Crushbone)",
+        "part": "Walkthrough",
+        "receives": [
+          "Crushbone Belt"
+        ],
+        "text": "Loot Crushbone Belts from Crushbone orc centurions around Faydwer"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "amount": 2,
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crushbone Belt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Canloe Nusback",
+        "part": "Walkthrough",
+        "text": "Hand a Crushbone Belt to Canloe Nusback",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Loot Crushbone Belts from Orc Centurions around Faydwer; hand one to Canloe Nusback (Kaladim)."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "f773a456c569",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Loot Crushbone Belts from Orc Centurions around Faydwer; hand one to Canloe Nusback (Kaladim)."
 }
