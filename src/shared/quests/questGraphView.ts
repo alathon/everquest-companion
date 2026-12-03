@@ -146,12 +146,13 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
 /**
  * Ticks of the quests on screen that no node on screen honours any more (a page edit moved the steps):
  * the "Old steps" fold. A tick is `<page>|<node key>`; it is old when its page is on screen and no
- * node with that key serves that page.
+ * node with that key serves that page, and no planned quest's root stands in for it (`alsoTicks`).
  */
 export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
+  const standIns = new Set(g.nodes.flatMap((n) => n.alsoTicks ?? []))
   return Object.keys(progress.ticks).filter((tick) => {
     const { page, key } = splitTickKey(tick)
-    if (page === undefined || !pages.includes(page)) return false
+    if (page === undefined || !pages.includes(page) || standIns.has(tick)) return false
     return !(g.byKey.get(key)?.qs.includes(page) ?? false)
   })
 }

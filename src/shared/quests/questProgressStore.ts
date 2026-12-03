@@ -123,16 +123,16 @@ export function questTickKey(page: string, key: string): string {
   return page + SEP + key
 }
 
-/** The tick keys a Done switch writes for a node. */
-export function nodeTickKeys(n: { key: string; own: readonly string[] }): string[] {
-  return n.own.map((p) => questTickKey(p, n.key))
+/** The tick keys a Done switch writes for a node (and the sub-quest ticks a planned root stands in for). */
+export function nodeTickKeys(n: { key: string; own: readonly string[]; alsoTicks?: readonly string[] }): string[] {
+  return [...n.own.map((p) => questTickKey(p, n.key)), ...(n.alsoTicks ?? [])]
 }
 
 /** A node's tick: true when any page it serves ticked it, else false when any took it back, else none. */
-export function nodeTickOf(n: { key: string; qs: readonly string[] }, ticks: Readonly<Partial<Record<string, boolean>>>): boolean | undefined {
+export function nodeTickOf(n: { key: string; qs: readonly string[]; alsoTicks?: readonly string[] }, ticks: Readonly<Partial<Record<string, boolean>>>): boolean | undefined {
   let out: boolean | undefined
-  for (const p of n.qs) {
-    const t = ticks[questTickKey(p, n.key)]
+  for (const k of [...n.qs.map((p) => questTickKey(p, n.key)), ...(n.alsoTicks ?? [])]) {
+    const t = ticks[k]
     if (t === true) return true
     if (t === false) out = false
   }

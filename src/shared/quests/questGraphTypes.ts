@@ -98,6 +98,11 @@ export interface QuestGraphNode {
   qs: string[]
   /** quest pages whose own steps carry it */
   own: string[]
+  /**
+   * In a plan, the tick keys (`<page>|q:<quest>`) of the sub-quest nodes this quest's root replaced
+   * (a planned quest merges inline): read and written with the node's own ticks.
+   */
+  alsoTicks?: string[]
   kids: string[]
   /** how many of each kid this node takes, parallel to `kids` (Drom's Champagne x4) */
   kidCounts: number[]
