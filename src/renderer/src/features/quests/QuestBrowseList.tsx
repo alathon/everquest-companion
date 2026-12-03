@@ -13,6 +13,7 @@ import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
+import { questHereWhy } from '@shared/quests/questHere'
 import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
 import { QuestPlanButton, QUEST_PLAN_BUTTON_WIDTH } from './QuestPlanButton'
@@ -66,6 +67,7 @@ function RowLabels({ row }: { row: QuestBrowseRow }): JSX.Element {
       {q.repeatable === true && <MiniLabel label="Repeatable" />}
       {q.expReward === true && <MiniLabel label="Exp" title="The page says it gives experience" />}
       {row.gone !== undefined && <MiniLabel label={row.gone.label} tone="lock" title={row.gone.hover} />}
+      {row.here !== undefined && <MiniLabel label={questHereWhy(row.here)} title="What this quest has in your zone" />}
     </>
   )
 }

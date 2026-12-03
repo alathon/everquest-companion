@@ -46,6 +46,23 @@ export async function stepTree(overlay: Page, shoot: Shoot): Promise<void> {
   const order = await feedersAbove(overlay)
   check('"then" lines name what the steps lead to, and a feeder is always above the step it feeds', order.thens > 0 && order.ok === order.checked, `${String(order.thens)} then lines; ${String(order.ok)} of ${String(order.checked)} below`)
   await shoot(overlay, 'order-next-ready')
+  await stepReveal(overlay, shoot)
+}
+
+/** Owner, 2026-12-02: a click on the quest header's "N not ready" shows that quest's held-back steps in
+ *  place, dimmed (Ready stays on), without folding the quest; a second click hides them again. */
+async function stepReveal(overlay: Page, shoot: Shoot): Promise<void> {
+  const NR = '[data-testid="quest-overlay-quest-not-ready"]'
+  const before = await countOf(overlay, ROW)
+  await overlay.click(NR)
+  const shown = await settle(() => countOf(overlay, ROW), (n) => n > before, { timeoutMs: 10_000 })
+  const open = await attr(overlay, NR, 'data-revealed')
+  const folded = await attr(overlay, '[data-testid="quest-overlay-quest"]', 'data-collapsed')
+  check(`the header's "N not ready" shows that quest's held-back steps in place, without folding it`, shown > before && open === 'true' && folded === 'false' && (await attr(overlay, OVERLAY, 'data-ready')) === 'true', `${String(before)} -> ${String(shown)}; revealed ${String(open)}; folded ${String(folded)}`)
+  await shoot(overlay, 'order-revealed')
+  await overlay.click(NR)
+  const back = await settle(() => countOf(overlay, ROW), (n) => n === before, { timeoutMs: 10_000 })
+  check('…and a second click hides them again', back === before, `${String(back)} of ${String(before)}`)
 }
 
 /** With Ready off every open step shows in doing order, the not-ready ones in place, stepped in. */

@@ -19,28 +19,50 @@ import { QuestOverlayRowLine, TreeIndent, TWO_LINES } from './questOverlayRow'
 const DIM = 'rgba(255,255,255,0.5)'
 const ACCENT = '#e2c96b'
 
-function QuestHeader({ line, onToggle, interactive }: { line: QuestOverlayTreeLine; onToggle: (page: string) => void; interactive: boolean }): JSX.Element {
+/** The header's "N not ready": its own target, apart from the fold (owner, 2026-12-02): a click shows
+ *  this quest's held-back steps in place, dimmed; again hides them. Only while the overlay takes clicks. */
+function NotReadyButton({ line, onReveal, interactive }: { line: QuestOverlayTreeLine; onReveal: (page: string) => void; interactive: boolean }): JSX.Element {
   const t = line.tree
-  const folded = line.collapsed === true
+  const open = line.revealed === true
+  const n = String(line.notReady ?? 0)
   return (
     <button
       type="button"
-      data-testid="quest-overlay-quest"
-      data-quest={t.quest}
-      data-collapsed={folded ? 'true' : 'false'}
-      aria-expanded={!folded}
-      aria-label={`${t.verb ?? t.quest}: ${folded ? 'show its steps' : 'fold its steps'}`}
+      data-testid="quest-overlay-quest-not-ready"
+      data-revealed={open ? 'true' : 'false'}
+      aria-pressed={open}
+      aria-label={open ? `Hide the ${n} steps of ${t.verb ?? t.quest} that are not ready` : `Show the ${n} steps of ${t.verb ?? t.quest} that are not ready`}
       disabled={!interactive}
-      onClick={() => onToggle(t.quest)}
-      style={{ display: 'flex', alignItems: 'center', gap: 4, width: '100%', font: 'inherit', fontSize: 10, fontWeight: 700, color: ACCENT, background: 'rgba(226,201,107,0.08)', border: 'none', borderTop: '1px solid rgba(226,201,107,0.25)', padding: '3px 4px', textAlign: 'left', cursor: interactive ? 'pointer' : 'default' }}
+      onClick={() => onReveal(t.quest)}
+      style={{ flexShrink: 0, font: 'inherit', fontSize: 10, fontStyle: 'italic', color: open ? ACCENT : DIM, background: 'transparent', border: 'none', borderBottom: interactive ? `1px dotted ${open ? ACCENT : DIM}` : 'none', padding: '0 2px', cursor: interactive ? 'pointer' : 'default' }}
     >
-      <span aria-hidden style={{ width: 9, flexShrink: 0 }}>{folded ? '▸' : '▾'}</span>
-      <span style={{ ...TWO_LINES, flexGrow: 1, minWidth: 0 }}>{t.verb ?? t.quest}</span>
-      {line.notReady !== undefined && (
-        <span data-testid="quest-overlay-quest-not-ready" style={{ flexShrink: 0, fontWeight: 400, fontStyle: 'italic', color: DIM }}>{`${String(line.notReady)} not ready`}</span>
-      )}
-      {t.total !== undefined && <span style={{ flexShrink: 0, fontWeight: 400, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`${String(t.done ?? 0)}/${String(t.total)}`}</span>}
+      {open ? `${n} not ready: hide` : `${n} not ready`}
     </button>
+  )
+}
+
+function QuestHeader({ line, onToggle, onReveal, interactive }: { line: QuestOverlayTreeLine; onToggle: (page: string) => void; onReveal: (page: string) => void; interactive: boolean }): JSX.Element {
+  const t = line.tree
+  const folded = line.collapsed === true
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(226,201,107,0.08)', borderTop: '1px solid rgba(226,201,107,0.25)', padding: '0 4px 0 0' }}>
+      <button
+        type="button"
+        data-testid="quest-overlay-quest"
+        data-quest={t.quest}
+        data-collapsed={folded ? 'true' : 'false'}
+        aria-expanded={!folded}
+        aria-label={`${t.verb ?? t.quest}: ${folded ? 'show its steps' : 'fold its steps'}`}
+        disabled={!interactive}
+        onClick={() => onToggle(t.quest)}
+        style={{ display: 'flex', alignItems: 'center', gap: 4, flexGrow: 1, minWidth: 0, font: 'inherit', fontSize: 10, fontWeight: 700, color: ACCENT, background: 'transparent', border: 'none', padding: '3px 4px', textAlign: 'left', cursor: interactive ? 'pointer' : 'default' }}
+      >
+        <span aria-hidden style={{ width: 9, flexShrink: 0 }}>{folded ? '▸' : '▾'}</span>
+        <span style={{ ...TWO_LINES, flexGrow: 1, minWidth: 0 }}>{t.verb ?? t.quest}</span>
+      </button>
+      {line.notReady !== undefined && <NotReadyButton line={line} onReveal={onReveal} interactive={interactive} />}
+      {t.total !== undefined && <span style={{ flexShrink: 0, fontSize: 10, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`${String(t.done ?? 0)}/${String(t.total)}`}</span>}
+    </div>
   )
 }
 
@@ -72,15 +94,17 @@ export interface QuestTreeListProps {
   interactive: boolean
   onTick: (row: QuestOverlayRow) => void
   onToggleQuest: (page: string) => void
+  /** the header's "N not ready": show or hide that quest's held-back steps */
+  onRevealQuest: (page: string) => void
 }
 
-export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest }: QuestTreeListProps): JSX.Element {
+export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, onRevealQuest }: QuestTreeListProps): JSX.Element {
   let stripe = 0
   return (
     <div data-testid="quest-overlay-tree">
       {lines.map((l, i) => {
         const id = `${l.kind}:${l.tree.key}:${String(i)}`
-        if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} interactive={interactive} />
+        if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} onReveal={onRevealQuest} interactive={interactive} />
         if (l.kind === 'then') return <ThenLine key={id} line={l} />
         if (l.row === undefined || l.kind === 'repeat') return <RepeatLine key={id} line={l} />
         return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} />

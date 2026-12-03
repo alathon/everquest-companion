@@ -1858,6 +1858,12 @@ Laws
   (`QuestPlanButton.tsx`, `QuestPlanContext` from QuestsView): browse rows, next-in-chain boxes, the
   "All done" list, quest-first nodes and their panel; explicit add / remove, held while loading.
   The star is the PIN, not the plan.
+- "Zone I'm in" (filter `hereOnly`, `questHere.ts`): the browse list keeps quests with SOMETHING in the
+  player's zone: start zone or giver's home, a step's zone (or its NPC's home when it names none), a
+  related NPC's home, an in-era source of a needed item. `questZoneIndex` is built once per data load
+  (zone -> page -> counts); `questsHere` is a lookup. `zoneIdentity` = the zone table's name (aliases one
+  zone), cached. The zone is the character module's through `questOverlayHere`, live; unknown zone =
+  the filter does nothing and the chip is disabled; rows carry `here` (the "why" label).
 - Next in chain (`questNextChain.ts`): each final step's reward users as "Next: uses this reward"
   boxes (layout option `next`, one block per source at its final step's row, blocks pushed down, a
   shared box once with an edge from each source); the plan page skips planned quests; out-of-era
@@ -2014,6 +2020,10 @@ Laws
   every open step, indent = levels of feeders under it (capped). No ancestor/context rows are drawn;
   "(shown above)" repeats only while nothing narrows the list. The payload shape did not change for
   this (the order is the overlay's view), so no version bump. Folded quests: `questOverlay.collapsed`.
+  The header's "N not ready" is its own button (never the fold): it adds the quest to
+  `questOverlay.revealed`, and `questOverlayTreeView` then draws that quest's held-back steps in
+  place, dimmed, stepped in as with Ready off (Ready stays on for the others; not under Focus).
+  `usePrunePlanPages` drops folded / opened pages that left the plan, once the payload has its tree.
 - This zone (`questOverlay.here`): a row is here when the publisher's `hops` is 0 (map-table names)
   or the names agree (`questRowHere`); live through the payload's zone; the foot counts steps with no
   zone; the title bar says "N here of M".
