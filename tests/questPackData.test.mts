@@ -13,6 +13,7 @@ import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from '../scripts/sources/questPack'
 import { questWikitext, readQuestPackInputs } from '../scripts/sources/questPackInputs'
 import { rulesHash } from '../scripts/sources/questReviewCompare'
+import { QUEST_WIKI_DELETED_DEFAULT, questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
@@ -194,11 +195,15 @@ test("the wiki's {{Delete}} tag: on exactly the pages whose cached text carries 
   const tagged = inputs.quests.flatMap((q) => {
     const id = idOf.get(q.page)
     const text = id === undefined ? null : questWikitext(ROOT, id)
-    return text !== null && /{{s*deletes*[|}]/i.test(text.replace(/<!--[sS]*?-->/g, '')) ? [q.page] : []
+    return text !== null && /\{\{\s*delete\s*[|}]/i.test(text.replace(/<!--[\s\S]*?-->/g, '')) ? [q.page] : []
   })
   const read = Object.entries(rulesPack.details).filter(([, d]) => d.wikiDeleted !== undefined).map(([page]) => page)
   assert.ok(tagged.length > 0, 'the cache holds tagged pages (2026-12-02: 17)')
   assert.deepEqual(read.sort(), tagged.sort())
+  // the split (2026-12-02: 13 with a reason, hidden by default; 4 bare, listed with the mark): a bare tag holds the default words
+  const bare = read.filter((page) => !questHiddenByDefault(rulesPack.details[page]))
+  for (const page of bare) assert.equal(rulesPack.details[page].wikiDeleted, QUEST_WIKI_DELETED_DEFAULT, page)
+  assert.ok(bare.length > 0 && bare.length < read.length, 'both kinds are in the cache')
   for (const page of read) assert.equal(pack.details[page].wikiDeleted, rulesPack.details[page].wikiDeleted, `${page}: an override keeps the tag`)
   // Adding the field moved no hash: every page hashes as it would without it (the 913 stored-review keys stand).
   const moved = Object.entries(rulesPack.details).filter(([, d]) => {

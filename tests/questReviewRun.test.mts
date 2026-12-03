@@ -12,6 +12,7 @@ import { compare, prepare, sortPages } from '../scripts/sources/questReviewRun'
 import { auditSize } from '../scripts/sources/questReviewSelect'
 import { writeReview } from '../scripts/sources/questReviewStore'
 import { loadCorpus, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
+import { questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { lenkaReading } from './questReviewFixtures.mts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -46,16 +47,19 @@ test('a moved rulesHash at the same revision re-compares the stored reading: no 
   }
 })
 
-test('a page the wiki tags {{Delete}} goes to no reader unless --pages names it', () => {
+test('a {{Delete}} page with a reason goes to no reader unless --pages names it; a bare tag is read like any other', () => {
   const c = loadCorpus(ROOT)
-  const tagged = Object.keys(c.rules).filter((p) => c.rules[p].wikiDeleted !== undefined)
-  assert.ok(tagged.length > 0)
+  const hidden = Object.keys(c.rules).filter((p) => questHiddenByDefault(c.rules[p]))
+  const bare = Object.keys(c.rules).filter((p) => c.rules[p].wikiDeleted !== undefined && !questHiddenByDefault(c.rules[p]))
+  assert.ok(hidden.length > 0)
   // no stored review: each would be read (a need signal) or stamped; none is read
-  const s = sortPages(c, tagged, new Set(), new Map())
+  const s = sortPages(c, hidden, new Set(), new Map())
   assert.deepEqual(s.read.map((p) => p.page), [])
-  assert.equal(s.wikiDeleted.length + s.stamp.length + s.skipped.length, tagged.length)
-  const named = sortPages(c, [tagged[0]], new Set([tagged[0]]), new Map())
-  assert.deepEqual(named.read.map((p) => p.page), [tagged[0]])
+  assert.equal(s.wikiDeleted.length + s.stamp.length + s.skipped.length, hidden.length)
+  const named = sortPages(c, [hidden[0]], new Set([hidden[0]]), new Map())
+  assert.deepEqual(named.read.map((p) => p.page), [hidden[0]])
+  // a bare tag is never set aside: read (a need signal) or stamped as usual
+  assert.deepEqual(sortPages(c, bare, new Set(), new Map()).wikiDeleted, [])
 })
 
 test('the audit adds at most 10% of the pages selected, at least 5', () => {

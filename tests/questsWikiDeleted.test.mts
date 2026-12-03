@@ -1,12 +1,20 @@
 // questsWikiDeleted — quest pages the wiki tags {{Delete}} (QuestDetail.wikiDeleted): the mark's words
-// (shared/quests/questWikiDeleted.ts), hidden from the browse list, its counts and facets unless
-// "Show not in game" is on (questBrowse.ts `showWikiDeleted`), never offered under "Used by"
-// (questGraphView.ts `questUsedBy`). Owner, 2026-12-02: hide by default, with a toggle to show them.
+// (shared/quests/questWikiDeleted.ts); a tag that GIVES a reason is hidden from the browse list, its
+// counts and facets unless "Show not in game" is on (questBrowse.ts `showWikiDeleted`) and never offered
+// under "Used by" (questGraphView.ts `questUsedBy`); a bare tag stays listed, marked. Owner, 2026-12-02:
+// hide by default, with a toggle to show them; the coordinator's split: bare tags stay visible.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, sanitizeQuestFilters, type QuestFilters } from '../src/shared/quests/questBrowse'
 import { questUsedBy } from '../src/shared/quests/questGraphView'
-import { QUEST_WIKI_DELETED_DEFAULT, questIsWikiDeleted, questWikiDeletedLabel, questWikiDeletedReason } from '../src/shared/quests/questWikiDeleted'
+import {
+  QUEST_WIKI_DELETED_DEFAULT,
+  questHiddenByDefault,
+  questIsWikiDeleted,
+  questWikiDeletedHasReason,
+  questWikiDeletedLabel,
+  questWikiDeletedReason
+} from '../src/shared/quests/questWikiDeleted'
 import type { QuestDetailIndex, QuestItemIndex } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 
@@ -17,13 +25,16 @@ const QUESTS: QuestEntry[] = [
   quest('Become PvP (Qeynos)', { startZone: 'Qeynos Catacombs', factions: [{ name: 'Priests of Life', up: false }], requiredItems: ['Token'] }),
   quest('Heretic Toy', { requiredItems: ['Token'] }),
   quest('Next Quest', { requiredItems: ['Token'] }),
+  quest('Badge Quests', { requiredItems: ['Token'] }),
   quest('Kunark Gone', { eraTag: 'Kunark' })
 ]
 
 const DETAILS: QuestDetailIndex = {
   'Become PvP (Qeynos)': { wikiDeleted: 'No longer in game' },
   'Heretic Toy': { wikiDeleted: 'Duplicate page and wrong spelling' },
-  'Kunark Gone': { wikiDeleted: QUEST_WIKI_DELETED_DEFAULT }
+  // a bare {{Delete}}: no reason given, so it stays listed with the mark
+  'Badge Quests': { wikiDeleted: QUEST_WIKI_DELETED_DEFAULT },
+  'Kunark Gone': { wikiDeleted: 'No longer in game' }
 }
 
 const OUT = (q: QuestEntry): boolean => q.eraTag === 'Kunark'
@@ -44,39 +55,49 @@ test('the mark: "No longer in game" when the reason says so, else "Marked for de
   assert.equal(questWikiDeletedLabel(undefined), undefined)
   assert.equal(questWikiDeletedReason(DETAILS['Heretic Toy']), 'Duplicate page and wrong spelling')
   assert.equal(questWikiDeletedReason(undefined), undefined)
-  assert.equal(questIsWikiDeleted(DETAILS['Heretic Toy']), true)
-  assert.equal(questIsWikiDeleted({}), false)
 })
 
-test('by default the list, its count and a search leave tagged pages out, and say how many hid', () => {
+test('a tag with a reason is hidden by default; a bare tag is marked but not hidden', () => {
+  assert.deepEqual(
+    [DETAILS['Heretic Toy'], DETAILS['Badge Quests'], {}, undefined].map((d) => [questIsWikiDeleted(d), questWikiDeletedHasReason(d), questHiddenByDefault(d)]),
+    [
+      [true, true, true],
+      [true, false, false],
+      [false, false, false],
+      [false, false, false]
+    ]
+  )
+})
+
+test('by default the list, its count and a search leave reasoned tags out, keep a bare tag, and say how many hid', () => {
   const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, ctx)
-  assert.deepEqual(pages(r), ['Live Quest', 'Next Quest'])
-  assert.equal(r.scope, 2)
+  assert.deepEqual(pages(r), ['Badge Quests', 'Live Quest', 'Next Quest'])
+  assert.equal(r.scope, 3)
   assert.equal(r.notInGame, 2)
   const searched = browseQuests(QUESTS, f({ query: 'pvp' }), ctx)
   assert.deepEqual(pages(searched), [])
   assert.equal(searched.notInGame, 1, 'the search hit is hidden, and counted for the chip')
-  assert.equal(searched.later, undefined, 'an out-of-era tagged page is not "arriving later"')
-  assert.equal(browseQuests(QUESTS, f({ query: 'live' }), ctx).notInGame, undefined, 'absent when none hid')
+  assert.equal(browseQuests(QUESTS, f({ query: 'gone' }), ctx).later, undefined, 'an out-of-era hidden page is not "arriving later"')
+  assert.equal(browseQuests(QUESTS, f({ query: 'badge' }), ctx).notInGame, undefined, 'a bare tag is no hidden row')
 })
 
 test('"Show not in game" lists them, counts them, and the era rule still holds', () => {
   const r = browseQuests(QUESTS, f({ showWikiDeleted: true }), ctx)
-  assert.deepEqual(pages(r), ['Become PvP (Qeynos)', 'Heretic Toy', 'Live Quest', 'Next Quest'])
-  assert.equal(r.scope, 4)
+  assert.deepEqual(pages(r), ['Badge Quests', 'Become PvP (Qeynos)', 'Heretic Toy', 'Live Quest', 'Next Quest'])
+  assert.equal(r.scope, 5)
   assert.equal(r.notInGame, undefined)
 })
 
-test('a pinned tagged page stays listed: the player chose it', () => {
+test('a pinned hidden-by-default page stays listed: the player chose it', () => {
   const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, { ...ctx, pins: ['Heretic Toy'] })
-  assert.deepEqual(pages(r), ['Heretic Toy', 'Live Quest', 'Next Quest'])
+  assert.deepEqual(pages(r), ['Badge Quests', 'Heretic Toy', 'Live Quest', 'Next Quest'])
   assert.equal(r.rows[0].quest.page, 'Heretic Toy')
 })
 
-test('facets count tagged pages only with the toggle; without the details they cannot tell', () => {
+test('facets count reasoned tags only with the toggle; without the details they cannot tell', () => {
   const zones = (show: boolean): string[] => questFacets(QUESTS, OUT, { details: DETAILS, showWikiDeleted: show }).zones.map((z) => `${z.value} ${String(z.count)}`)
-  assert.deepEqual(zones(false), ['Qeynos Hills 2'])
-  assert.deepEqual(zones(true), ['Qeynos Catacombs 1', 'Qeynos Hills 3'])
+  assert.deepEqual(zones(false), ['Qeynos Hills 3'])
+  assert.deepEqual(zones(true), ['Qeynos Catacombs 1', 'Qeynos Hills 4'])
   assert.deepEqual(questFacets(QUESTS, OUT, { details: DETAILS }).factions.map((x) => x.value), ['Guards of Qeynos'])
   assert.equal(questFacets(QUESTS, OUT).zones.length, 2, 'no details: every in-era quest, as before')
 })
@@ -89,9 +110,9 @@ test('the toggle is stored, defaults off, is cleared with the filters, and widen
   assert.equal(questFiltersActive(f({ showWikiDeleted: true })), false)
 })
 
-test('"Used by" never offers a tagged page as the next quest', () => {
-  const items: QuestItemIndex = { Token: { sources: [], usedBy: ['Become PvP (Qeynos)', 'Heretic Toy', 'Next Quest'] } }
-  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS, DETAILS), ['Next Quest'])
-  assert.deepEqual(questUsedBy(QUESTS[0], {}, QUESTS, DETAILS), ['Next Quest'], 'the catalog fallback too')
-  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS), ['Become PvP (Qeynos)', 'Heretic Toy', 'Next Quest'], 'no details: as before')
+test('"Used by" never offers a reasoned tag as the next quest; a bare tag is still offered', () => {
+  const items: QuestItemIndex = { Token: { sources: [], usedBy: ['Become PvP (Qeynos)', 'Heretic Toy', 'Badge Quests', 'Next Quest'] } }
+  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS, DETAILS), ['Badge Quests', 'Next Quest'])
+  assert.deepEqual(questUsedBy(QUESTS[0], {}, QUESTS, DETAILS), ['Next Quest', 'Badge Quests'], 'the catalog fallback too')
+  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS), ['Become PvP (Qeynos)', 'Heretic Toy', 'Badge Quests', 'Next Quest'], 'no details: as before')
 })

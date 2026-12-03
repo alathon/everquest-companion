@@ -1884,10 +1884,12 @@ Laws
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
 - `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the
   RAW cached page (`questInfo.ts wikiDeletedReason`: first tag, any case, first unnamed parameter, markup
-  off, 160 characters; "Marked for deletion on the wiki" when bare; not in a comment or `<nowiki>`). Hidden
-  by default (owner 2026-12-02): `questBrowse.ts showWikiDeleted` gates list, count, search and facets,
-  `questUsedBy` never offers one; the plan, the overlay, pins and prerequisites keep it, with the mark
-  (`questWikiDeleted.ts`). `prepare` sends none to a reader unless `--pages` names it.
+  off, 160 characters; "Marked for deletion on the wiki" when bare; not in a comment or `<nowiki>`). Only a
+  tag that GIVES a reason is hidden by default (`questHiddenByDefault`; owner 2026-12-02, split by the
+  coordinator): `questBrowse.ts showWikiDeleted` gates list, count, search and facets, `questUsedBy`
+  never offers one, `prepare` reads none unless `--pages` names it. A bare tag stays listed and is
+  reviewed, with the mark. Bare vs reason is told in ONE place (`questWikiDeletedHasReason`). The plan,
+  the overlay, pins and prerequisites keep every tagged page, with the mark (`questWikiDeleted.ts`).
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
