@@ -73,7 +73,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const graph = useOwnGraph(p)
   const colors = useQuestColors()
   const { quest, data, progress, setTick } = p
-  const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests), [quest, data])
+  const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests, data.details), [quest, data])
   const quests = useMemo(() => [quest], [quest])
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])

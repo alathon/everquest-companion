@@ -82,10 +82,11 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const met = useMetVersion()
   // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
   const { quests, details } = p.data
+  const showWikiDeleted = filters.showWikiDeleted === true
   const facets = useMemo(() => {
     void met
-    return questFacets(quests)
-  }, [quests, met])
+    return questFacets(quests, undefined, { details, showWikiDeleted })
+  }, [quests, details, showWikiDeleted, met])
   const deferred = useDeferredValue(filters)
   const { pins, myClasses } = p
   const result = useMemo(() => {

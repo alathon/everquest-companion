@@ -14,8 +14,10 @@
  *    warrior guildmasters ... (/loc 566, -412)`).
  *  - `Related Quests` rows on 4 pages, all bare links: none states an order, so none is a prerequisite.
  *  - `{{Unsolved}}` on 15 pages.
+ *  - `{{Delete}}` / `{{delete|reason}}` on 17 pages (`wikiDeletedReason`).
  */
 import type { QuestFactionGate, QuestLoc } from '../../src/shared/quests/types'
+import { QUEST_WIKI_DELETED_DEFAULT } from '../../src/shared/quests/questWikiDeleted'
 import { factionGateOfRow } from './questFactionGate'
 import { linkTargets, stripMarkup, titleKey, topTableRows } from './questPage'
 
@@ -109,4 +111,42 @@ export function isEpic(page: string, eraTag: string | undefined): boolean {
 
 export function isUnsolved(wikitext: string): boolean {
   return /\{\{\s*Unsolved\b/i.test(wikitext)
+}
+
+/** The page's first `{{Delete}}` / `{{delete|reason}}`; an unclosed one runs to the end of its line (Rat Teeth: `{{delete|... quest]]`). */
+const DELETE_RE = /\{\{\s*delete\s*(?:\|([^\n]*?))?\s*(?:\}\}|$)/im
+const DELETE_REASON_MAX = 160
+
+/** The template's parameters split at `|` outside a `[[link|label]]`. */
+function templateParams(inner: string): string[] {
+  const out: string[] = []
+  let depth = 0
+  let cur = ''
+  for (let i = 0; i < inner.length; i++) {
+    const two = inner.slice(i, i + 2)
+    if (two === '[[' || two === ']]') {
+      depth = Math.max(0, depth + (two === '[[' ? 1 : -1))
+      cur += two
+      i++
+    } else if (inner[i] === '|' && depth === 0) {
+      out.push(cur)
+      cur = ''
+    } else cur += inner[i]
+  }
+  return [...out, cur]
+}
+
+/**
+ * The wiki's `{{Delete}}` tag (QuestDetail.wikiDeleted): its first unnamed parameter, markup stripped and
+ * cut at 160 characters; `QUEST_WIKI_DELETED_DEFAULT` when it gives none; undefined when the page has no
+ * tag. Read from the cached page as it is, before any trim. A tag inside a comment or `<nowiki>` is no tag.
+ * Measured 2026-12-02: 17 pages (9 `{{Delete|No longer in game}}`, 4 bare, 4 other reasons, one unclosed).
+ */
+export function wikiDeletedReason(wikitext: string): string | undefined {
+  const text = wikitext.replace(/<!--[\s\S]*?(?:-->|$)/g, ' ').replace(/<nowiki\s*>[\s\S]*?(?:<\/nowiki\s*>|$)/gi, ' ')
+  const m = DELETE_RE.exec(text)
+  if (!m) return undefined
+  const first = templateParams(m[1] ?? '').find((p) => !/^\s*[\w ]+\s*=/.test(p)) ?? ''
+  const reason = stripMarkup(first).replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim().slice(0, DELETE_REASON_MAX).trim()
+  return reason === '' ? QUEST_WIKI_DELETED_DEFAULT : reason
 }

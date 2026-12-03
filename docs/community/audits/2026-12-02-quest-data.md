@@ -335,6 +335,9 @@ mob page states none. The pack is gitignored, so this needs the same kind of com
 | Aviak Chicks | faction | `You must have Amiable faction to complete this quest Completed with indifferent faction` | one of the two |
 | Trooper Scale Armor | checklist | the ingredient list twice (short and long walkthrough) | once |
 | Necromancer Epic Quest | checklist | `the Head`, `Symbol of the Apprentice`, `the Journal` with no link | links to the item pages |
+| Plane of Sky Keys | `{{Delete}}` | a bare `{{Delete}}` followed by `Not relevant in EQ Legends. The boss of each island just drops the key for the next island.` | the reason inside the tag (`{{Delete|Not relevant in EQ Legends}}`), or no tag: for the owner. Bare, the app keeps it listed with the mark "Marked for deletion on the wiki" (2026-12-02) |
+| Qeynos Badge Quests, Evil Research, Vkjor's Major Task | `{{Delete}}` | a bare `{{Delete}}`, no reason | a reason, or no tag if the quest is live: for the owner. The app keeps them listed with the mark (2026-12-02) |
+| Rat Teeth | `{{Delete}}` | `{{delete|This quest was replaced with the revamped Fang Tooth quest]]` (never closed) | `}}` in place of `]]` |
 
 ## Names our data does not resolve (2026-12-02, after the first full AI review)
 

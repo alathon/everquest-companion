@@ -96,7 +96,14 @@ function detailProblems(d: QuestDetail): string[] {
   const gates = [...(d.factionGates ?? []), ...steps.flatMap((s) => (s.gate ? [s.gate] : []))]
   if (gates.some((g) => !STANDINGS.has(g.standing))) out.push('an unknown standing')
   out.push(...steps.flatMap((s) => stepFactProblems(s)))
+  out.push(...wikiDeletedProblems(d.wikiDeleted))
   return out
+}
+
+/** The wiki's {{Delete}} reason (questInfo.ts wikiDeletedReason): a non-empty one-line string of at most 160 characters. */
+function wikiDeletedProblems(del: unknown): string[] {
+  if (del === undefined) return []
+  return typeof del === 'string' && del.trim() !== '' && del.length <= 160 && !del.includes('\n') ? [] : ['a wikiDeleted that is not a non-empty one-line string of at most 160 characters']
 }
 
 /** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a short one-line warn that is a danger, a short one-line note. */
@@ -172,7 +179,7 @@ function checkQuestPack(): void {
   const from = (s: string): number => Object.values(details).filter((d) => d.stepsFrom === s).length
   const sourceless = Object.keys(items).filter((k) => items[k].sources.length === 0)
   const pageless = Object.keys(npcs).filter((k) => npcs[k].noPage)
-  note(`quest pack: ${String(Object.keys(details).length)} details (steps from a checklist ${String(from('checklist'))}, from the walkthrough ${String(from('walkthrough'))}); ` +
+  note(`quest pack: ${String(Object.keys(details).length)} details (steps from a checklist ${String(from('checklist'))}, from the walkthrough ${String(from('walkthrough'))}; wiki {{Delete}} ${String(Object.values(details).filter((d) => d.wikiDeleted !== undefined).length)}); ` +
     `${String(Object.keys(items).length)} items, ${String(sourceless.length)} with no source: ${sample(sourceless)}; ` +
     `${String(Object.keys(npcs).length)} NPCs, ${String(pageless.length)} with no mob page: ${sample(pageless)}`)
 }
