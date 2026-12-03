@@ -198,8 +198,10 @@ function withResolvedNames(details: QuestDetailIndex, fold: NameFold): QuestDeta
 export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = []): QuestPack {
   const missing: string[] = []
   const facts: FactsOf = new Map()
-  const applied = applyQuestReviews(detailsOf(inp, missing, facts), reviews, inp.revs)
   const fold = nameFold(inp)
+  // Folded before the overrides are applied, so the rules an override is checked against (`rulesHash`)
+  // are the rules `prepare` and `status` see: the same names on both sides.
+  const applied = applyQuestReviews(withResolvedNames(detailsOf(inp, missing, facts), fold), reviews, inp.revs)
   const settled = withResolvedNames(settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
   // again after the kills: a mob page's own faction spelling folds the same way
