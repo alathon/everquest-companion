@@ -13,7 +13,7 @@ import { resetQuestMarkColors, setQuestMarkColor, useQuestMarkColors } from './q
 import { QuestMarkIcon, type QuestMarkIconKind } from './QuestMarkIcons'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
-const ICON: Partial<Record<QuestLegendEntry['shape'], QuestMarkIconKind>> = { diamond: 'needs', triangleDown: 'hurts', triangleUp: 'helps', octagon: 'danger' }
+const ICON: Partial<Record<QuestLegendEntry['shape'], QuestMarkIconKind>> = { diamond: 'needs', triangleDown: 'hurts', triangleUp: 'helps', octagon: 'danger', info: 'note' }
 
 /** A small node drawn with the mark's real look. */
 function NodeSample({ e, color, c }: { e: QuestLegendEntry; color: string; c: QuestColors }): JSX.Element {

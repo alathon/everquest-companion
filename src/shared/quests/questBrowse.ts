@@ -17,7 +17,7 @@ import { eraFromTag } from '../planner/era'
 import { questOutOfEra } from '../questEra'
 import type { QuestEntry } from '../types'
 import type { QuestDetail, QuestDetailIndex } from './types'
-import { questHiddenByDefault } from './questWikiDeleted'
+import { questHiddenByDefault, questWikiDeletedHasReason, questWikiDeletedLabel, questWikiDeletedReason } from './questWikiDeleted'
 
 // ---- classes ----------------------------------------------------------------------------------
 
@@ -176,7 +176,8 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
   }
 }
 
-/** Is any filter narrowing the list (the search box aside)? "Show not in game" widens it, so it does not count. */
+/** Is any filter narrowing the list (the search box aside)? "Show not in game" widens it, so it does
+ *  not count: it is a view choice, remembered, and "Clear filters" leaves it alone (QuestBrowse.tsx). */
 export function questFiltersActive(f: QuestFilters): boolean {
   return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && k !== 'showWikiDeleted' && f[k] !== EMPTY_QUEST_FILTERS[k])
 }
@@ -257,6 +258,8 @@ export interface QuestBrowseRow {
   hit?: string
   /** how the search matched: 0 name, 1 giver / zone / NPC, 2 item (pins still on top) */
   rank: number
+  /** the wiki tags the page {{Delete}}: the mark's words and its hover (`questGoneMark`) */
+  gone?: QuestGoneMark
 }
 
 export interface QuestBrowseResult {
@@ -298,6 +301,28 @@ interface BrowseRun {
   needle: string
 }
 
+export interface QuestGoneMark {
+  /** "No longer in game" / "Marked for deletion on the wiki" */
+  label: string
+  /** the hover: the wiki's reason, or that it gives none */
+  hover: string
+}
+
+/** The quiet mark a page the wiki tags {{Delete}} wears wherever it shows (browse row, quest page, Plan
+ *  chip), hidden by default or not; undefined for a live page. */
+export function questGoneMark(detail: QuestDetail | undefined): QuestGoneMark | undefined {
+  const label = questWikiDeletedLabel(detail)
+  if (label === undefined) return undefined
+  const hover = questWikiDeletedHasReason(detail) ? `The wiki marks this page for deletion: ${questWikiDeletedReason(detail) ?? ''}` : 'The wiki marks this page for deletion (it gives no reason)'
+  return { label, hover }
+}
+
+/** The row's mark, when the page carries one. */
+function goneMark(detail: QuestDetail | undefined): Pick<QuestBrowseRow, 'gone'> {
+  const gone = questGoneMark(detail)
+  return gone === undefined ? {} : { gone }
+}
+
 /** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
 function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
   const { f, ctx } = run
@@ -316,7 +341,8 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
     epic,
     rank: hit.rank,
     ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
-    ...(hit.item === undefined ? {} : { hit: hit.item })
+    ...(hit.item === undefined ? {} : { hit: hit.item }),
+    ...goneMark(detail)
   }
 }
 

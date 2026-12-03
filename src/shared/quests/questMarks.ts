@@ -9,6 +9,8 @@
 //           elsewhere in the same graph (the quest or the whole plan) needs that faction
 //   helps   each faction the step raises
 //   danger  `QuestStep.warn`, the page's own words
+//   note    `QuestStep.note`, a plain tip the page states (no danger): a small neutral "i", in words
+//           in the hovers and the panel; never highlighted, no bar, no stripe, never counted as marked
 //
 // IGNORED FACTIONS (plan D32: "some factions don't matter, like vox/naggy"): the player's don't-care
 // marks, the Factions tab's own set (keyed by `factionNameKey`). A loss on one stays a mark, flagged
@@ -53,6 +55,8 @@ export interface QuestNodeMarks {
   hurts: QuestFactionMark[]
   helps: QuestFactionMark[]
   danger?: string
+  /** a plain tip the page states for the step (no danger) */
+  note?: string
 }
 
 export const NO_MARKS: QuestNodeMarks = { needs: [], hurts: [], helps: [] }
@@ -140,7 +144,7 @@ export function graphNeeds(g: Pick<QuestGraph, 'nodes'>): Map<string, string> {
   return out
 }
 
-type MarkNode = Pick<QuestGraphNode, 'kids' | 'factions' | 'warn'>
+type MarkNode = Pick<QuestGraphNode, 'kids' | 'factions' | 'warn' | 'note'>
 
 /** The marks a node carries (`ctx`: the graph's needs, the ignored factions). */
 export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
@@ -159,13 +163,16 @@ export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standi
     return { faction: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }), fromMob: f.from === 'mob', ...(at === undefined ? {} : { neededAt: at }), ...(quiet ? { ignored: true as const } : {}) }
   }
   const fs = n.factions ?? []
-  const out: QuestNodeMarks = { needs, hurts: fs.filter((f) => !f.up).map(mark), helps: fs.filter((f) => f.up).map(mark) }
-  if (n.warn !== undefined && n.warn !== '') out.danger = n.warn
-  return out
+  return { needs, hurts: fs.filter((f) => !f.up).map(mark), helps: fs.filter((f) => f.up).map(mark), ...wordMarks(n) }
+}
+
+/** The page's own words on the step: a danger, a quiet note; each only when stated. */
+function wordMarks(n: Pick<MarkNode, 'warn' | 'note'>): Pick<QuestNodeMarks, 'danger' | 'note'> {
+  return { ...(n.warn !== undefined && n.warn !== '' ? { danger: n.warn } : {}), ...(n.note !== undefined && n.note !== '' ? { note: n.note } : {}) }
 }
 
 /** Any mark at all. */
-export const marksAny = (m: QuestNodeMarks): boolean => m.needs.length > 0 || m.hurts.length > 0 || m.helps.length > 0 || m.danger !== undefined
+export const marksAny = (m: QuestNodeMarks): boolean => m.needs.length > 0 || m.hurts.length > 0 || m.helps.length > 0 || m.danger !== undefined || m.note !== undefined
 
 /** The losses the player cares about (not marked don't care). */
 export const caredHurts = (m: QuestNodeMarks): QuestFactionMark[] => m.hurts.filter((x) => x.ignored !== true)
@@ -193,9 +200,13 @@ export function questMarkWords(m: QuestNodeMarks): string[] {
     ...(m.danger === undefined ? [] : [`Danger: ${m.danger}`]),
     ...m.hurts.map((x) => factionWords(x, false)),
     ...m.needs.map(needWords),
-    ...m.helps.map((x) => factionWords(x, true))
+    ...m.helps.map((x) => factionWords(x, true)),
+    ...(m.note === undefined ? [] : [noteWords(m.note)])
   ]
 }
+
+/** "Note: Duggin Scumber is a fast runner." */
+export const noteWords = (note: string): string => `Note: ${note}`
 
 // ---- hits the catalog states that no step carries -------------------------------------------
 
@@ -264,7 +275,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
 
 // ---- badges: one per mark kind, the same on the node, the list row and the overlay ---------------
 
-export type QuestMarkKind = 'danger' | 'hurts' | 'needs' | 'helps'
+export type QuestMarkKind = 'danger' | 'hurts' | 'needs' | 'helps' | 'note'
 
 export interface QuestMarkBadge {
   kind: QuestMarkKind
@@ -280,7 +291,7 @@ export interface QuestMarkBadge {
 
 const NEED_ORDER: QuestNeedState[] = ['unmet', 'unknown', 'met']
 
-/** The step's marks as badges, loud first: danger, lowers, needs, raises. */
+/** The step's marks as badges, the ones that matter first: danger, lowers, needs, raises, then the quiet note. */
 export function questMarkBadges(m: QuestNodeMarks): QuestMarkBadge[] {
   const out: QuestMarkBadge[] = []
   if (m.danger !== undefined) out.push({ kind: 'danger', count: 1, words: [`Danger: ${m.danger}`] })
@@ -290,6 +301,7 @@ export function questMarkBadges(m: QuestNodeMarks): QuestMarkBadge[] {
     out.push({ kind: 'needs', count: m.needs.length, need, words: m.needs.map(needWords) })
   }
   if (m.helps.length > 0) out.push({ kind: 'helps', count: m.helps.length, words: m.helps.map((x) => factionWords(x, true)) })
+  if (m.note !== undefined) out.push({ kind: 'note', count: 1, words: [noteWords(m.note)] })
   return out
 }
 
@@ -322,6 +334,12 @@ export function questMarkLines(m: QuestNodeMarks): QuestMarkLine[] {
       return { kind: b.kind, words, ...(need === undefined ? {} : { need }), ...(mark?.ignored === true ? { quiet: true as const } : {}), ...(faction === undefined ? {} : { faction }) }
     })
   )
+}
+
+/** The panel's "Faction and danger" lines: every mark but the note, which has its own "Note" line there. */
+export function questPanelMarkLines(m: QuestNodeMarks): QuestMarkLine[] {
+  const { note: _note, ...rest } = m
+  return questMarkLines(rest)
 }
 
 /** Every node's marks, by key (one `graphNeeds` pass for the whole graph). */

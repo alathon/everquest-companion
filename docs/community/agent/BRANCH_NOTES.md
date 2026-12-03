@@ -1780,7 +1780,8 @@ Laws
   the list row, the panel and the overlay read it; a mark shows only when the data is there. Hits
   the catalog states that no step carries are "At some step of this quest" (`questUnpinnedHits`),
   on the quest page and the final step's panel, never pinned to a step.
-- Loud marks read from the node itself, never from the Done box corner: lowers = a bar along the
+- Marked (highlighted) marks read from the node itself, never from the Done box corner (never call a
+  visual mark "loud": owner 2026-12-02 read it as sound): lowers = a bar along the
   node's bottom edge + a solid down triangle; danger = a dashed ring OUTSIDE the node (2 px, offset
   2, inside the 12 px row gap) + an octagon; needs = a diamond (filled met, ! not met, ? unknown);
   raises = a hollow up triangle. Badges sit bottom right, left of the plan dots. Node size and the
@@ -1810,6 +1811,26 @@ Laws
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
+- Round 3 (2026-12-02, branch `quests-r3-ui`): Hide complete and the quest page's folding panels
+  (Factions, Related zones, NPCs; folded by default, Start here always open) are ONE app-wide choice
+  each (`questViewPrefs.ts`, `eq.quests.viewPrefs`), never page state. A step's quiet `note` is a
+  round neutral "i" (`note` in `questMarks.ts` / `questLegend.ts`): words in the hovers and a "Note"
+  line in the panel, never highlighted (`marksLoud` ignores it). "Add to plan" is ONE control
+  (`QuestPlanButton.tsx`, `QuestPlanContext` from QuestsView): browse rows, next-in-chain boxes, the
+  "All done" list, quest-first nodes and their panel; explicit add / remove, held while loading.
+  The star is the PIN, not the plan.
+- Next in chain (`questNextChain.ts`): each final step's reward users as "Next: uses this reward"
+  boxes (layout option `next`, one block per source at its final step's row, blocks pushed down, a
+  shared box once with an edge from each source); the plan page skips planned quests; out-of-era
+  quests are never offered; 5 per source then "+N more" (21 quests exceed 5 in the 2026-12-02 data).
+  What the graph cannot draw (List view, Hide complete took the final step, "All done") is the
+  `QuestNextList`.
+- Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, trunk's `questWikiDeleted.ts`): a tag
+  WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
+  `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a
+  bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
+  rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
+  itself.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 
 Traps
@@ -1826,9 +1847,9 @@ Traps
 - A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
   fan out; a compaction pass broke the bubble rules and was reverted). Open.
 - Items sold to a merchant THIS LAUNCH come off the held count (plan D31, `heldFromRows` `sales`); a
-  sale from before a restart still reads held until the next inventory export (the engine's `crafting`
-  `sold` rows keep only a total and the newest time, so they cannot be windowed). Items traded to a
-  player still read held: no evidence line for them yet.
+  sale from before a restart reads held until the next inventory export, and that is decided, not open
+  (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
+  traded to a player still read held: no evidence line for them yet.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
@@ -1935,8 +1956,15 @@ Laws
 - Closest zone: here first (`hops` 0, also with no graph), then hops over the map files' zone
   graph (`zoneTravel.zoneHops`, the port search's walk, era-gated, 12 hops), then by name; no zone
   last. No map files: here, then names.
-- Sort and Ready live in the overlay's config `questOverlay: { sort, ready }`
-  (`applyQuestOverlayKnobs`); absent = Next, Ready off.
+- Sort, Ready, Focus and Status live in the overlay's config `questOverlay: { sort, ready, focus,
+  status }` (`applyQuestOverlayKnobs`); only a touched switch is written; absent = Next, Ready ON
+  (owner 2026-12-02), Focus off, Status on (`readQuestOverlayKnobs`). A `ready: false` written by the
+  first build's sort clicks reads as a choice.
+- Focus (`questFocusRows`): the current step and the next two in draw order after Ready; rows sharing
+  `set` (`questConcurrentKey`: the page's any-order `group`, else the first parent) count as one step
+  and are bracketed (`together`). No shipped step has a `group` yet: siblings under one hand-in do it.
+- Status section (`questOverlayStatus.tsx`): the newest 2 quest item lines of the last 10 minutes
+  from `eq.questItemLog`; empty takes no room.
 - No character is main's `getCharacter` (null), not the character module (it waits for the engine).
 
 Traps
@@ -1956,8 +1984,18 @@ Laws
   steps out); have = the evidence's held. Keep fires when the count before the loot was short; Offer
   while have <= need; Lost when have < need after it (`questItemWarning`). Words and banner
   templates in `shared/quests/questLootWarn.ts`.
-- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0):
-  `questItemKeep` (volume 0.35, green), `questItemOffer` (alwaysPlay, red), `questItemLost` (orange).
+- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0),
+  SILENT by default (owner 2026-12-02: "this better be opt in"): volume 0 (the Alerts row says
+  "off"); a sound is the player's volume slider. The first build's sounding ones were silenced once
+  (`silenceQuestItemAlertsOnce`, flag `alertQuestItemQuiet`; a volume the seed never had stands; a
+  full-volume offer / loss cannot be told from the seed and was silenced). A zero-gain alert neither
+  plays nor takes the coalescing window (`alertGain`, player.tsx). The banner shows the Offer only
+  by default (`CELEBRATED_SIGNAL` keeps Keep and Lost off screen).
+- Each warned moment is ALSO one line in `eq.questItemLog` (`questItemLog.ts`, this launch and
+  character; cleared at main window start and on a character switch), written only while an enabled
+  alert listens, in its banner colour: the Event log overlay merges it into the engine's feed by time
+  (`eventLogRows`; the engine has no door for renderer rows) and the Quests overlay's Status reads it.
+  "Don't warn on every loot": a loot the plan already has enough of writes and fires nothing.
 - Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
   last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
   count they change. Offers and sales come from main: an app-owned raw alert
@@ -1971,7 +2009,9 @@ Traps
 - The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
   character switch.
 - Ground pickups write no line the repo has a sample of; forage (`You have scrounged up`) is not read.
-- e2e: the three moments and the overlay's count are steps of `tests/e2e/quest-overlay.e2e.mts`.
+- e2e: the three moments, the overlay's count, the Status section, the Event log lines and the
+  silent seed are steps of `tests/e2e/quest-overlay.e2e.mts`.
+- A main window reload clears the quest item lines while the engine's Event log rows stay (dev only).
 
 ## Open items with no feature area yet
 

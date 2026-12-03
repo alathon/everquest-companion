@@ -10,7 +10,7 @@ import { questStepsProvenance } from '@shared/quests/questPageView'
 import { wikiPageUrl } from '@shared/wiki'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
-import { questOldSteps, questUsedBy, readQuestGraphState } from '@shared/quests/questGraphView'
+import { questOldSteps, readQuestGraphState } from '@shared/quests/questGraphView'
 import { questAlsoMentioned, questItemsNeeded } from '@shared/quests/questPlan'
 import { itemCountKey } from '../../lib/itemName'
 import type { QuestTabData } from './questData'
@@ -73,7 +73,6 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const graph = useOwnGraph(p)
   const colors = useQuestColors()
   const { quest, data, progress, setTick } = p
-  const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests, data.details), [quest, data])
   const quests = useMemo(() => [quest], [quest])
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
@@ -86,7 +85,6 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         title="What to do"
         graph={graph}
         data={data}
-        usedBy={usedBy}
         quests={quests}
         caution={graph.sparse ? '' : prov.caution}
         {...(wiki === undefined ? {} : { wikiLink: wiki })}

@@ -25,7 +25,6 @@ export interface QuestGraphPageState {
   mode?: QuestViewMode
   zones: boolean
   /** "Hide complete": finished steps leave the graph and the list (questHide.ts) */
-  hideDone: boolean
 }
 
 function readOpen(raw: unknown): Record<string, boolean> {
@@ -38,7 +37,7 @@ function readOpen(raw: unknown): Record<string, boolean> {
 /** The page state read back: anything malformed is the default. */
 export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
   const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
-  return { open: readOpen(ps.open), zones: ps.zones === true, hideDone: ps.hideDone === true, ...(mode === undefined ? {} : { mode }) }
+  return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
 }
 
 /** `open` with one node folded open or shut (shut nodes leave no key behind). */
@@ -103,13 +102,23 @@ const QUEST_USED_BY_MAX = 5
  * most 5. A page the wiki tags {{Delete}} with a reason (`details`, `questHiddenByDefault`) is never offered as the next quest.
  */
 export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], details: QuestDetailIndex = {}): string[] {
+  return usedByUpTo({ quest, items, quests, details, max: QUEST_USED_BY_MAX })
+}
+
+/** Every quest page that needs this quest's reward, by the same rule, uncapped: the next-in-chain list
+ *  (questNextChain.ts) shows five per quest itself, then "+N more". */
+export function questUsedByAll(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], details: QuestDetailIndex = {}): string[] {
+  return usedByUpTo({ quest, items, quests, details, max: Number.POSITIVE_INFINITY })
+}
+
+function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number }): string[] {
   const out: string[] = []
   const add = (page: string): void => {
-    if (page !== quest.page && !out.includes(page) && out.length < QUEST_USED_BY_MAX && !questHiddenByDefault(details[page])) out.push(page)
+    if (page !== x.quest.page && !out.includes(page) && out.length < x.max && !questHiddenByDefault(x.details[page])) out.push(page)
   }
-  const needing = (name: string): string[] => quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
-  for (const r of quest.rewards ?? []) {
-    const listed = items[r.name]?.usedBy
+  const needing = (name: string): string[] => x.quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
+  for (const r of x.quest.rewards ?? []) {
+    const listed = x.items[r.name]?.usedBy
     ;(listed?.length ? listed : needing(r.name.toLowerCase())).forEach(add)
   }
   return out

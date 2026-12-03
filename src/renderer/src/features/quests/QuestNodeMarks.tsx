@@ -28,9 +28,14 @@ export const QuestRowMarks = memo(function QuestRowMarks({ marks, colors }: { ma
   if (lines.length === 0) return null
   return (
     <Box component="span" data-testid="quest-row-marks" sx={{ display: 'inline-flex', flexWrap: 'wrap', gap: '2px 10px', ml: 1, verticalAlign: 'baseline' }}>
-      {lines.map((l, i) => (
-        <QuestMarkChip key={`${l.kind}:${String(i)}`} kind={l.kind} color={colors[l.kind]} text={l.words} quiet={l.quiet === true} {...(l.need === undefined ? {} : { need: l.need })} />
-      ))}
+      {lines.map((l, i) =>
+        // the quiet note is the small "i" only; its words are its hover (and the row's)
+        l.kind === 'note' ? (
+          <QuestMarkChip key={`${l.kind}:${String(i)}`} kind="note" color={colors.note} title={l.words} />
+        ) : (
+          <QuestMarkChip key={`${l.kind}:${String(i)}`} kind={l.kind} color={colors[l.kind]} text={l.words} quiet={l.quiet === true} {...(l.need === undefined ? {} : { need: l.need })} />
+        )
+      )}
     </Box>
   )
 })

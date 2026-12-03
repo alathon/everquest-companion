@@ -1,0 +1,42 @@
+// The Quests tab's app-wide view choices (owner, relayed 2026-12-02, of Hide complete: once switched
+// on it stays on for every quest page): one stored value, read back safely, never page state. And the
+// quest page's fact panels (owner, relayed 2026-12-02: collapsed by default, one choice per panel).
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { DEFAULT_QUEST_VIEW_PREFS, readQuestViewPrefs, withPanelOpen, writeQuestViewPrefs } from '../src/shared/quests/questViewPrefs'
+import { questFactionsSummary, type QuestGateRow, type QuestReceiptRow } from '../src/shared/quests/questPageView'
+import { readQuestGraphState } from '../src/shared/quests/questGraphView'
+
+test('Hide complete: off by default, kept as one value, junk reads as the default', () => {
+  assert.equal(readQuestViewPrefs(null).hideComplete, false)
+  assert.equal(readQuestViewPrefs(writeQuestViewPrefs({ ...DEFAULT_QUEST_VIEW_PREFS, hideComplete: true })).hideComplete, true)
+  assert.equal(readQuestViewPrefs('{"hideComplete":"yes"}').hideComplete, false)
+  assert.equal(readQuestViewPrefs('not json').hideComplete, false)
+  assert.equal(readQuestViewPrefs('[true]').hideComplete, false)
+})
+
+test('a page\'s own state no longer carries it, so Back / Forward cannot switch it per page', () => {
+  assert.equal('hideDone' in readQuestGraphState({ hideDone: true }), false)
+})
+
+test('the fact panels: folded by default, one remembered choice per panel', () => {
+  assert.deepEqual(readQuestViewPrefs(null).open, { factions: false, zones: false, npcs: false })
+  const p = withPanelOpen(DEFAULT_QUEST_VIEW_PREFS, 'factions', true)
+  assert.deepEqual(readQuestViewPrefs(writeQuestViewPrefs(p)).open, { factions: true, zones: false, npcs: false })
+  assert.equal(readQuestViewPrefs(writeQuestViewPrefs(p)).hideComplete, false, 'the other choice untouched')
+  assert.deepEqual(readQuestViewPrefs('{"open":{"zones":"yes","npcs":true}}').open, { factions: false, zones: false, npcs: true })
+  assert.deepEqual(readQuestViewPrefs('{"hideComplete":true}').open, DEFAULT_QUEST_VIEW_PREFS.open, 'an older store: panels folded')
+})
+
+const gate = (met: boolean | null, faction = 'Knights of Truth'): QuestGateRow => ({ gate: { faction, standing: 'Warmly', text: '' }, met })
+const hit = (name: string, up: boolean): QuestReceiptRow => ({ name, up })
+const none = (): boolean => false
+
+test('the folded Factions header: needs not met first, else what it lowers that you care about, else the count', () => {
+  assert.deepEqual(questFactionsSummary([hit('A', false)], [gate(false), gate(false, 'B'), gate(true, 'C')], none), { text: '2 needs not met', unmet: true })
+  assert.deepEqual(questFactionsSummary([hit('A', false)], [gate(false)], none), { text: '1 need not met', unmet: true })
+  assert.deepEqual(questFactionsSummary([hit('A', false), hit('B', false), hit('C', true)], [gate(true)], none), { text: 'lowers 2', unmet: false })
+  assert.deepEqual(questFactionsSummary([hit('Lady Vox', false), hit('C', true)], [gate(null)], (f) => f === 'Lady Vox'), { text: '3', unmet: false }, 'an ignored loss is not counted as lowered')
+  assert.deepEqual(questFactionsSummary([], [], none), { text: '', unmet: false })
+})

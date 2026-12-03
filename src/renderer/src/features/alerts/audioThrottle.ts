@@ -165,3 +165,16 @@ export function coalesceAudio(
   }
   return { play: true, window: { at: window.at, heard: [...window.heard, heard] } }
 }
+
+/**
+ * The gain an alert plays at: the global volume times its own (absent = 1), clamped to 0..1.
+ *
+ * ZERO MEANS NOTHING IS HEARD, AND NOTHING IS PLAYED (owner, 2026-12-02: "this better be opt in").
+ * The quest item alerts ship at volume 0 so they show without a sound; a zero-gain firing must not
+ * open the coalescing window either, or a silent "Keep" note would swallow a real buff-fade sound
+ * that shares its pack sound for the next 1.5 s. The player gates on `> 0` before `coalesceAudio`.
+ */
+export function alertGain(volume: number | undefined, globalVolume: number): number {
+  const v = (volume ?? 1) * globalVolume
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0
+}

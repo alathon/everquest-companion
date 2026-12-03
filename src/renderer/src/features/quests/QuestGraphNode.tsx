@@ -24,6 +24,7 @@ import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { questHeldWords } from './questHeldUi'
 import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
+import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
 
 const LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
@@ -89,6 +90,24 @@ function Dots({ dots, plan, colors }: { dots: readonly number[]; plan: readonly 
   )
 }
 
+/** px the place line leaves free for a quest-first node's plan button */
+const PLAN_CHIP_ROOM = 88
+
+/** A quest-first node's sub-quest page, when it names one: such a node carries the plan button. */
+const questFirst = (n: QuestGraphNode): string | undefined => (n.kind === 'quest' ? n.quest : undefined)
+
+/** A quest to do first can join the plan from its node, without opening it (owner, relayed
+ *  2026-12-02): the shared plan button, a sibling of the node's button like the Done box. */
+function QuestFirstPlan({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  const page = questFirst(n)
+  if (page === undefined) return null
+  return (
+    <Box sx={{ position: 'absolute', right: 6, bottom: 5 }}>
+      <QuestPlanToggle page={page} name={n.lines[1] === '' ? page : n.lines[1]} compact testId="quest-node-plan" />
+    </Box>
+  )
+}
+
 /** What the node draws, worked out once: name and count, the hover and the accessible name, the room
  *  the badge row and plan dots take on the place line, and which loud marks it wears. */
 function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev: QuestEvidence) {
@@ -105,7 +124,7 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
     title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, ...words].filter((s) => s !== '').join('\n'),
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
-    placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)),
+    placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM),
     hurts: caredHurts(marks).length > 0,
     danger: marks.danger !== undefined
   }
@@ -167,11 +186,12 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
             {badge}
           </Box>
         )}
-        <QuestNodeBadges marks={marks} colors={m} right={v.dotsRoom > 0 ? v.dotsRoom : 6} />
+        <QuestNodeBadges marks={marks} colors={m} right={(v.dotsRoom > 0 ? v.dotsRoom : 6) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM)} />
         <Dots dots={dots} plan={plan} colors={c} />
         {v.hurts && <Box component="span" aria-hidden data-testid="quest-node-hurts-bar" sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, bgcolor: m.hurts }} />}
       </Box>
       <QuestDoneCheck node={n} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
+      <QuestFirstPlan n={n} />
     </Box>
   )
 })

@@ -18,22 +18,19 @@
  * Run: `npm run test:e2e -- quests`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the quest page
  * (graph, list, legend) to look at; nothing asserts on them.
  */
-import { copyFileSync, mkdirSync, utimesSync } from 'node:fs'
+import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan } from './questsSteps.mjs'
 
-const QUEST = "Zimel's Blades (SoulFire)"
-const SEARCH = 'input[data-testid="quests-search"]'
 const ROW = '[data-testid="quests-row"]'
-const NODE = '[data-testid="quest-node"]'
 const TICK_KEY = 'i:spider venom sac'
 const LOOT_KEY = 'i:glowing sword hilt'
 const LOOT_LINE = "--You have looted a Glowing Sword Hilt from Xicotl's corpse.--"
 
-const nodeSel = (key: string): string => `${NODE}[data-key="${key}"]`
 const rowCount = (page: Page): Promise<number> => page.evaluate((s) => document.querySelectorAll(s).length, ROW)
 const stateOf = (page: Page, key: string): Promise<string | null> =>
   page.evaluate((s) => document.querySelector(s)?.getAttribute('data-state') ?? null, nodeSel(key))
@@ -48,25 +45,6 @@ async function openTab(page: Page): Promise<boolean> {
   )
   const rows = await settle(() => rowCount(page), (n) => n > 0, { timeoutMs: 30_000 })
   return check('the Quests tab mounts from the nav and lists quests', shown && rows > 0, `rows=${String(rows)}`)
-}
-
-async function openQuest(page: Page, name: string): Promise<boolean> {
-  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
-  await page.fill(SEARCH, name)
-  const page_ = await settle(
-    () => page.evaluate((n) => document.querySelector(`[data-testid="quests-row"][data-page="${n.replace(/"/g, '\\"')}"]`) !== null, name),
-    (found) => found,
-    { timeoutMs: 15_000 }
-  )
-  if (!page_) return false
-  await page.evaluate((n) => {
-    const row = document.querySelector(`[data-testid="quests-row"][data-page="${n.replace(/"/g, '\\"')}"]`)
-    ;(row?.querySelector('button.MuiButtonBase-root:not([data-testid])') as HTMLElement | null)?.click()
-  }, name)
-  return page.waitForSelector('[data-testid="quests-page"]', { timeout: 15_000 }).then(
-    () => true,
-    () => false
-  )
 }
 
 async function stepSearch(page: Page): Promise<void> {
@@ -129,22 +107,6 @@ async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
   await page.mouse.move(0, 0)
   await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
-}
-
-/** A screenshot for a person to look at, only when `EQ_E2E_SHOTS` names a folder (never asserted on). */
-async function shoot(page: Page, name: string, selector?: string): Promise<void> {
-  const dir = process.env.EQ_E2E_SHOTS
-  if (dir === undefined || dir === '') return
-  mkdirSync(dir, { recursive: true })
-  // a clip of the element's box, not an element shot: that waits for the element to be still, and
-  // the graph pane re-measures its width for a while after it mounts
-  const el = selector === undefined ? null : await page.$(selector)
-  await el?.scrollIntoViewIfNeeded().catch(() => undefined)
-  const box = (await el?.boundingBox()) ?? undefined
-  const clip = box === undefined ? undefined : { x: Math.max(0, box.x), y: Math.max(0, box.y), width: box.width, height: box.height }
-  const take = (): Promise<unknown> => page.screenshot({ path: join(dir, `${name}.png`), timeout: 15_000, ...(clip === undefined ? {} : { clip }) })
-  // a hidden window now and then misses a frame: one more try before giving up on a picture
-  await take().catch(() => take()).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
 }
 
 const DONE_BOX = '[data-testid="quest-done-box"]'
@@ -289,6 +251,9 @@ async function stepHide(page: Page): Promise<void> {
     await new Promise((r) => setTimeout(r, 5_500))
     check('unticked within the wait, the step stays', await nodeThere(page, slip))
   }
+  await stepHideCarries(page)
+  if (!(await openQuest(page, QUEST))) return
+  await page.waitForSelector('[data-testid="quest-hidden-show"]', { timeout: 10_000 })
   await page.click('[data-testid="quest-hidden-show"]')
   const back = await settle(() => nodeThere(page, key ?? ''), (t) => t, { timeoutMs: 5_000 })
   check('"show" turns Hide complete off and brings the steps back', back && (await hiddenCount(page)) === 0)
@@ -393,6 +358,14 @@ function stageFactionDump(log: FixtureLog): void {
   utimesSync(at, now, now)
 }
 
+/** The folded panels at a narrow width, for a person to look at (one column); only with EQ_E2E_SHOTS. */
+async function shootNarrow(app: ElectronApplication, page: Page): Promise<void> {
+  if ((process.env.EQ_E2E_SHOTS ?? '') === '') return
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(640, 1100)))
+  if (await openQuest(page, 'The Torrid Corruptor')) await shoot(page, 'quest-page-folded-narrow', '[data-testid="quests-page"]')
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-copy.log')
@@ -407,8 +380,11 @@ async function main(): Promise<void> {
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepSearch(page)
+      await stepQuestFirstNode(page)
+      await stepRowPlan(page)
       await stepPage(page)
       await stepPlan(page)
+      await stepNextInChain(page)
       await stepTick(page)
       await stepDoneBox(page)
       await stepLegend(page)
@@ -416,6 +392,10 @@ async function main(): Promise<void> {
       await stepItemHover(page)
       await stepHide(page)
       await stepLog(page, log)
+      await stepNote(page)
+      await stepFold(page)
+      await shootNarrow(first.app, page)
+      await stepNotInGame(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()

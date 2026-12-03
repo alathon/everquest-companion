@@ -3,6 +3,7 @@
 // table (item, need, have with where the count came from, where, which quests), with one line under it
 // about the inventory export (plan D25: said once, never per row).
 
+import { questGoneMark, type QuestGoneMark } from '@shared/quests/questBrowse'
 import type { JSX } from 'react'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -31,6 +32,16 @@ export interface QuestPlanChipsProps {
   onStartOver: (page: string) => void
 }
 
+/** A planned quest the wiki marks for deletion keeps its place in the plan, marked. */
+function PlanGoneMark({ mark }: { mark: QuestGoneMark | undefined }): JSX.Element | null {
+  if (mark === undefined) return null
+  return (
+    <Box component="span" data-testid="quest-plan-not-in-game" title={mark.hover} sx={{ color: 'warning.main', fontSize: 11 }}>
+      {mark.label}
+    </Box>
+  )
+}
+
 export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, onStartOver }: QuestPlanChipsProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', my: 1.25 }}>
@@ -42,6 +53,7 @@ export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, o
             {i >= 0 && <Box component="i" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', display: 'inline-block', bgcolor: planColor(colors, i) }} />}
             <NameLink text={name} onOpen={i >= 0 ? () => onOpen(page) : undefined} />
             {i < 0 && <Box component="span" sx={dim}>no longer in the quest data</Box>}
+            <PlanGoneMark mark={questGoneMark(data.details[page])} />
             {i >= 0 && <QuestStartOver name={name} compact onConfirm={() => onStartOver(page)} />}
             <IconButton size="small" onClick={() => onRemove(page)} aria-label={`Remove ${name} from the plan`} data-testid="quest-plan-remove" sx={{ width: 22, height: 22, '&:hover': { color: 'error.main' } }}>
               <CloseIcon sx={{ fontSize: 14 }} />

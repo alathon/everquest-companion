@@ -73,6 +73,10 @@ export interface QuestGraphNode {
   factions?: QuestStepFaction[]
   /** a danger the page states for the step, in the page's words (plan D20) */
   warn?: string
+  /** a plain tip the page states for the step, no danger (`QuestStep.note`): said quietly, never marked */
+  note?: string
+  /** the page numbers this step with others of its quest that can be done in any order (`QuestStep.group`) */
+  group?: number
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

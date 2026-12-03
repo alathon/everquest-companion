@@ -5,7 +5,7 @@
 // hide by default, with a toggle to show them; the coordinator's split: bare tags stay visible.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, sanitizeQuestFilters, type QuestFilters } from '../src/shared/quests/questBrowse'
+import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, questGoneMark, sanitizeQuestFilters, type QuestFilters } from '../src/shared/quests/questBrowse'
 import { questUsedBy } from '../src/shared/quests/questGraphView'
 import {
   QUEST_WIKI_DELETED_DEFAULT,
@@ -102,7 +102,7 @@ test('facets count reasoned tags only with the toggle; without the details they 
   assert.equal(questFacets(QUESTS, OUT).zones.length, 2, 'no details: every in-era quest, as before')
 })
 
-test('the toggle is stored, defaults off, is cleared with the filters, and widens rather than narrows', () => {
+test('the toggle is stored, defaults off, and widens rather than narrows (a remembered view choice: Clear filters leaves it alone)', () => {
   assert.equal(EMPTY_QUEST_FILTERS.showWikiDeleted, false)
   assert.equal(sanitizeQuestFilters({}).showWikiDeleted, false)
   assert.equal(sanitizeQuestFilters({ showWikiDeleted: 'yes' }).showWikiDeleted, false)
@@ -115,4 +115,14 @@ test('"Used by" never offers a reasoned tag as the next quest; a bare tag is sti
   assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS, DETAILS), ['Badge Quests', 'Next Quest'])
   assert.deepEqual(questUsedBy(QUESTS[0], {}, QUESTS, DETAILS), ['Next Quest', 'Badge Quests'], 'the catalog fallback too')
   assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS), ['Become PvP (Qeynos)', 'Heretic Toy', 'Badge Quests', 'Next Quest'], 'no details: as before')
+})
+
+test('the mark wherever a tagged page shows: hidden by default or not, with the reason (or its absence) as the hover', () => {
+  assert.deepEqual(questGoneMark(DETAILS['Heretic Toy']), { label: 'Marked for deletion on the wiki', hover: 'The wiki marks this page for deletion: Duplicate page and wrong spelling' })
+  assert.deepEqual(questGoneMark(DETAILS['Become PvP (Qeynos)']), { label: 'No longer in game', hover: 'The wiki marks this page for deletion: No longer in game' })
+  assert.deepEqual(questGoneMark(DETAILS['Badge Quests']), { label: 'Marked for deletion on the wiki', hover: 'The wiki marks this page for deletion (it gives no reason)' })
+  assert.equal(questGoneMark(undefined), undefined)
+  const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, ctx)
+  assert.equal(r.rows.find((x) => x.quest.page === 'Badge Quests')?.gone?.label, 'Marked for deletion on the wiki', 'a bare tag: listed and marked')
+  assert.equal(r.rows.find((x) => x.quest.page === 'Live Quest')?.gone, undefined)
 })
