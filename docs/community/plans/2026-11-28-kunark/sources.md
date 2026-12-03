@@ -102,3 +102,50 @@ URLs to read:
 - 10-29: Nektropos quest rework; Plimptos & Lady Sileniu Everling respawn reduced; quests find items in Equipment Storage.
 - 11-3: AA activation reqs when deleveled fixed.
 - 11-4: LoH/HT cooldown fix; Nektropos invis rules (undead see normal invis, living see IVU; some named see all).
+
+# Re-read 2026-12-02 (owner's paste of rulers-of-kunark, plus three news pages)
+
+## rulers-of-kunark (FAQ "Last Updated: November 9, 2026")
+- Same facts as the 11-28 read. New: Reincarnation also gives "exclusive titles"; Collections rewards
+  are "titles, cosmetics, and conveniences" (the FAQ said cosmetic, no power).
+- FAQ: Kunark is not a remake; every zone revamped; Veeshan's Peak new encounters; content levels 1-55;
+  active subscription required; Standard/Premium upgrade by paying the difference.
+- Editions table (owner's paste; a plain fetch does not see it, JS-rendered). "**" = available at launch.
+  | Row | Standard $19.99 | Premium $34.99 | Deluxe $49.99 |
+  | --- | --- | --- | --- |
+  | Reincarnation early access | - | yes | yes |
+  | Collection system | - | Kunark | Kunark + Classic |
+  | Auction House slots | 50 | 75 | 100 |
+  | Reincarnation Token | - | 2 | 3 |
+  | Race Unlock Token | - | 1 | 1 |
+  | Class Unlock Token | - | - | 1 |
+  | Kunark Curio Crate | - | (cell blank in paste) | (cell blank in paste) |
+  | AA XP Potions | - | 2 | 5 |
+  | Epic Weapon Ornamentation | - | - | (cell blank in paste; the epics page says Deluxe) |
+  | Delivery Vouchers | - | 5 | 10 |
+  | Alias Slots | - | - | 1 |
+- The Overthere: "the dark elf outpost on their edge has new purpose".
+
+## news/eql-kunark-epics (published 2026-12-02)
+- Epics come with Kunark, "rebuilt so you can see them through": the multi-day choke points are
+  reworked (no specifics). Beastlord and Berserker epics are new at Kunark.
+- Epic weapons and their spells "adjusted for EverQuest Legends"; upgradable like other gear "all the
+  way to +11".
+- List: Bard Singing Short Sword; Beastlord Claw of the Savage Spirit; Berserker Kerasian Axe of Ire;
+  Cleric Water Sprinkler of Nem Ankh; Druid Nature Walker's Scimitar; Enchanter Staff of the Serpent;
+  Magician Orb of Mastery; Monk Celestial Fists; Necromancer Scythe of the Shadowed Soul; Paladin
+  Fiery Defender; Ranger Earthcaller & Swiftwind; Rogue Ragebringer; Shadow Knight Innoruk's Curse;
+  Shaman Spear of Fate; Warrior Blade of Strategy, Blade of Tactics & Jagged Blade of War; Wizard
+  Staff of the Four.
+- Epic Weapon Ornamentation (Deluxe): pick any one epic's look, worn at once, no epic needed. Earned
+  epics take regular ornamentation tokens.
+- Not stated: quest NPCs, zones, levels, steps, stats, procs, epic spell names, loadout rules.
+
+## news/eql-artes-kunark-feature (published 2026-11-24), re-read
+- Nothing new against the 11-24 summary above. No pet command text or game message text.
+
+## news/eql-kunark-producers-letter (published 2026-11-09), re-read
+- Adds: each reincarnation cycle takes longer; Warsliks Woods named; Tomar's Terrorfields "the
+  drolvarg do not share it"; Veeshan's Peak and Karnor's Castle reworked endgame raids; every +11
+  item gains a new exaltation slot "with its own new effect"; factions to be introduced "over the
+  coming weeks". No AH fees, durations or slot counts; no log or chat changes stated.

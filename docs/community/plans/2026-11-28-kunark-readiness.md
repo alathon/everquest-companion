@@ -423,6 +423,48 @@ Left on purpose (owner ruling 2026-12-01): each needs a line or data only the li
 - Mote grade 11 (`zoneAdvice moteGradeCap`): the sources state none; stays clamped at 10 until a log
   shows one.
 
+## Re-read 2026-12-02 (rulers-of-kunark, epics, Artes, Producer's Letter)
+
+Sources in `2026-11-28-kunark/sources.md` under "Re-read 2026-12-02". Checked against the code; no
+code change, nothing new is both stated and date-switchable.
+
+- Epics: the wiki data already has 18 of the 19 weapons the epics page lists (`items.json`, eraTag
+  `Epics` / `EpicQuests`, so they come into era with Kunark through `TAG_ERA`). The page's spellings
+  "Innoruk's Curse" and "Nature Walker's Scimitar" are the data's `Innoruuk's Curse` and
+  `Nature Walkers Scimitar`. Missing: the Beastlord's Claw of the Savage Spirit (no wiki page yet;
+  the post-launch delta, item 24). The Berserker's Kerasian Axe of Ire is already on the wiki.
+- Epics to +11: no item rule excludes an epic from upgrades, so the +11 date switch (item 9) covers
+  them. Epic quest steps are reworked: the quests work (`plans/2026-12-01-quests.md`) reads them
+  from the wiki after launch; old epic quest text may be stale.
+- Edition table: Auction House slots 50 / 75 / 100 (Standard / Premium / Deluxe) is the listing
+  count for the Bazaar rework (item 20); Reincarnation Tokens 2 / 3 from the editions are "shop
+  tokens" (the hold-1 limit is for the earned ones only).
+- Not modelled, left until a log shows them: Race Unlock and Class Unlock tokens, AA XP Potions (a
+  log line for the potion's buff), Alias Slots.
+- Collections rewards include "conveniences" (Producer's Letter, rulers page), not only cosmetics.
+  Item 16 does not depend on the rewards.
+- Zones named are all in `zones.ts` already (Cabilis East/West, Chardok, Karnor's Castle, The Field
+  of Bone, The Overthere, Warslik's Woods) except Tomar's Terrorfields (item 22).
+
+## Game client already holds Kunark (2026-12-02)
+
+The 2026-11-30 patch shipped Kunark's client data before launch: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md)
+(read only from the owner's install). It changes what can be built before Dec 8:
+
+- Collections (item 16): the whole catalogue (2 books, 5 chapters, 64 pages, 341 items with game
+  item ids) is in `Resources/Collection*.txt`; chapter completion is in `/outputfile achievements`;
+  owned-where marks join `/outputfile inventory` by item id. Only "In collection" per item waits on
+  launch. Candidate for its own plan.
+- Auction House (item 20): the seller's sale line (`Your Auction House listing of %1 x%2 sold for %3
+  platinum. After commission, %4 platinum ...`), listing lines, slot limit and commission text are
+  known. The parser waits on one logged line. Candidate for its own plan with the Bazaar rework.
+- Artes (item 18): three Artes are named (Triumvirate, Summoner, Unyielding) with their activation
+  lines; Bifurcation and Anchored are invocations; the pet-limit lines are known. Effects and
+  numbered pet names still wait (item 17).
+- +11 (item 9): "beyond potential mote" (eqstr 15534) is the likely +11 material; item modifier
+  levels Normal / Awakened / Adaptive / Fused / Refined.
+- Q6 is partly answered by this: the text exists; whether and how it is logged is the launch check.
+
 ## Checked, no change needed
 
 - Haste cap rules already cover 51-59 (`statCaps.ts:48`).
