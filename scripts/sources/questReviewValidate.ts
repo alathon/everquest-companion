@@ -9,6 +9,11 @@
  *   - A count above 1 must be stated with the item (questReviewText.ts `countStated`); one that is
  *     not is DROPPED from that entry and listed in `unresolved`, never a rejection.
  *   - A zone is one place: a comma list ("The Feerrott, Rathe Mountains") is checked part by part.
+ *   - A step's faction change (D20) names a faction ON THE PAGE (hard, like any name); its amount
+ *     must carry the direction's sign and be stated in a line naming the faction, else it is dropped
+ *     and listed. A step's `warn` is the page's own words (`warnFault`: every word of four or more
+ *     letters is on the page) of at most WARN_MAX characters; one that is not is dropped and listed,
+ *     never a rejection.
  *
  * Also the evidence filter for a log override: only NPC dialogue, the player's own says, trade,
  * loot, task and faction lines may be quoted, never another player's chat. PURE.
@@ -19,7 +24,8 @@ import { zoneEntryFor } from '../../src/shared/zones'
 import type { QuestNames } from './questNames'
 import { titleKey } from './questPage'
 import type { ReaderStep, ReadingFields, Witness } from './questReviewSchema'
-import { countStated, nameCore, onPage, pageHaystack, pageLines } from './questReviewText'
+import { countStated, nameCore, normText, onPage, pageHaystack, pageLines, statesNumber } from './questReviewText'
+import { WARN_MAX } from './questStepFacts'
 import type { PageLine } from './questReviewText'
 
 export { nameCore, normText, onPage, pageHaystack } from './questReviewText'
@@ -70,6 +76,7 @@ export function namesIn(f: ReadingFields): Named[] {
     ...named('npc', steps.map((s) => s.npc)),
     ...named('zone', steps.flatMap((s) => zoneParts(s.zone))),
     ...named('faction', steps.map((s) => s.gate?.faction)),
+    ...named('faction', steps.flatMap((s) => (s.factions ?? []).map((x) => x.faction))),
     ...named('item', (f.handIns ?? []).map((h) => h.item)),
     ...named('faction', (f.factionGates ?? []).map((g) => g.faction)),
     ...named('quest', f.prereqQuests ?? []),
@@ -94,16 +101,50 @@ function keptCounts(list: readonly QuestItemNeed[] | undefined, lines: readonly 
   })
 }
 
-function stepCounts(s: ReaderStep, lines: readonly PageLine[], dropped: Set<string>): ReaderStep {
+type StepFaction = NonNullable<ReaderStep['factions']>[number]
+
+/** A faction change with its amount dropped where the page does not state it with the faction, or its sign is not the direction's. */
+function keptAmount(x: StepFaction, lines: readonly PageLine[], dropped: Set<string>): StepFaction {
+  if (x.amount === undefined) return x
+  const signed = x.amount > 0 === x.up
+  if (signed && lines.some((l) => onPage(normText(l.text), x.faction) && statesNumber(l.text, Math.abs(x.amount ?? 0)))) return x
+  dropped.add(`amount ${String(x.amount)} of faction "${x.faction}": ${signed ? 'not stated with it on the page' : 'its sign is not the direction'}, dropped`)
+  return { faction: x.faction, up: x.up }
+}
+
+/** The page's words, for `warnFault`. */
+export function pageWords(wikitext: string, extra: readonly string[] = []): Set<string> {
+  return new Set(pageHaystack(wikitext, extra).trim().split(' '))
+}
+
+/**
+ * Why a reader's `warn` cannot stand, or undefined (D20, D14): longer than WARN_MAX, or a word of
+ * four or more letters the page does not hold (a plural `s` / `es` either way counts as the same
+ * word). A danger is the page's own words; one made of others is an invention.
+ */
+export function warnFault(warn: string, words: ReadonlySet<string>): string | undefined {
+  if (warn.length > WARN_MAX) return `longer than ${String(WARN_MAX)} characters`
+  const has = (w: string): boolean => words.has(w) || words.has(`${w}s`) || words.has(`${w}es`) || (w.endsWith('s') && words.has(w.slice(0, -1))) || (w.endsWith('es') && words.has(w.slice(0, -2)))
+  const missing = normText(warn).trim().split(' ').filter((w) => w.length >= 4 && !has(w))
+  return missing.length > 0 ? `not the page's words (${missing.slice(0, 3).join(', ')})` : undefined
+}
+
+function stepCounts(s: ReaderStep, lines: readonly PageLine[], dropped: Set<string>, words: ReadonlySet<string>): ReaderStep {
   const out = { ...s }
   if (s.gives) out.gives = keptCounts(s.gives, lines, dropped)
   if (s.needs) out.needs = keptCounts(s.needs, lines, dropped)
+  if (s.factions) out.factions = s.factions.map((x) => keptAmount(x, lines, dropped))
+  const fault = s.warn === undefined ? undefined : warnFault(s.warn, words)
+  if (fault !== undefined) {
+    dropped.add(`warn "${String(s.warn).slice(0, 60)}": ${fault}, dropped`)
+    delete out.warn
+  }
   return out
 }
 
-function withStatedCounts(f: ReadingFields, lines: readonly PageLine[], dropped: Set<string>): ReadingFields {
+function withStatedCounts(f: ReadingFields, lines: readonly PageLine[], dropped: Set<string>, words: ReadonlySet<string>): ReadingFields {
   const out: ReadingFields = { ...f }
-  if (f.steps) out.steps = f.steps.map((s) => stepCounts(s, lines, dropped))
+  if (f.steps) out.steps = f.steps.map((s) => stepCounts(s, lines, dropped, words))
   if (f.handIns) out.handIns = keptCounts(f.handIns, lines, dropped)
   return out
 }
@@ -117,7 +158,7 @@ export function validateReading(f: ReadingFields, ctx: ValidateContext): Checked
     if (!onPage(hay, name)) unmatched.add(`${kind} "${name}": not on the page`)
     else if (!ctx.resolves[kind](name)) unresolved.add(`${kind} "${name}": not in our data`)
   }
-  const fields = withStatedCounts(f, pageLines(ctx.wikitext, extra), unresolved)
+  const fields = withStatedCounts(f, pageLines(ctx.wikitext, extra), unresolved, pageWords(ctx.wikitext, extra))
   return { validation: { ok: unmatched.size === 0, unmatched: [...unmatched], unresolved: [...unresolved] }, fields }
 }
 
@@ -130,7 +171,7 @@ function ruleNames(d: QuestDetail): { items: string[]; npcs: string[]; factions:
   const steps = d.steps ?? []
   const items = [...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item)), ...steps.flatMap((s) => s.receives ?? []), ...(d.handIns ?? []).map((h) => h.item), ...(d.mentioned ?? [])]
   const npcs = [...steps.map((s) => s.npc), ...(d.sayLines ?? []).map((l) => l.npc)].filter((n): n is string => n !== undefined)
-  const factions = [...steps.map((s) => s.gate?.faction), ...(d.factionGates ?? []).map((g) => g.faction)].filter((n): n is string => n !== undefined)
+  const factions = [...steps.flatMap((s) => [s.gate?.faction, ...(s.factions ?? []).map((x) => x.faction)]), ...(d.factionGates ?? []).map((g) => g.faction)].filter((n): n is string => n !== undefined)
   return { items, npcs, factions }
 }
 

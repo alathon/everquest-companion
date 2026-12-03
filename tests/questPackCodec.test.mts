@@ -42,8 +42,9 @@ const SMALL: QuestPackFiles = {
       steps: [
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }] },
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }], optional: true },
-        { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { standing: 'Amiable', text: 'requires Amiable' }, coin: '50 platinum', say: 'here' },
-        { id: 'abcd1234', kind: 'craft', text: 'Words no checklist line holds', container: 'Forge', receives: [] }
+        { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { standing: 'Amiable', text: 'requires Amiable' }, coin: '50 platinum', say: 'here', factions: [{ faction: 'Steel Warriors', up: true, amount: 10 }, { faction: 'Craknek Warriors', up: false }], warn: 'The guards attack anyone in wolf form' },
+        { id: 'abcd1234', kind: 'craft', text: 'Words no checklist line holds', container: 'Forge', receives: [] },
+        { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }] }
       ],
       handIns: [{ item: 'Cloth Shirt', count: 2 }],
       mentioned: ['Thread'],
@@ -66,7 +67,8 @@ const SMALL: QuestPackFiles = {
       flags: ['NO DROP']
     },
     'Old Coin': { sources: [] },
-    Hilt: { sources: [], noPage: true }
+    Hilt: { sources: [], noPage: true },
+    'Bunker Cell #1': { sources: [], page: 'Bunker Cell No 1', flags: ['NO DROP'] }
   },
   npcs: {
     Merko: { zones: ['North Kaladim', 'South Kaladim'], level: '30', loc: { y: 1, x: 2, z: 0 }, class: 'Warrior', factions: ['Steel Warriors'] },
@@ -105,7 +107,7 @@ test('a step id is its part and text: unchanged by a reorder or an edit elsewher
 test('hydrate fills step order and id, derives usedBy, changes nothing else, and is idempotent', () => {
   const full = hydrateQuestPack(SMALL)
   const steps = full.details['The Hilt'].steps ?? []
-  assert.deepEqual(steps.map((s) => s.order), [0, 1, 2, 3])
+  assert.deepEqual(steps.map((s) => s.order), [0, 1, 2, 3, 4])
   assert.deepEqual(steps.map((s) => s.id), stepIdsOf(SMALL.details['The Hilt'].steps ?? []))
   assert.equal(steps[1].id, `${steps[0].id}-2`)
   // An id the file states is kept: the builder left it because the stored text cannot give it.
@@ -135,6 +137,10 @@ test('the packed form round-trips every field of a small pack, through JSON text
   assert.equal(text.split('Give the shirts to Merko').length - 1, 1)
   assert.equal(text.split('Words no checklist line holds').length - 1, 1)
   assert.ok(!text.includes('"kind"') && !text.includes('"text"'), 'no property names in the records')
+  // a step's faction changes and warn have their own slots: nothing rides in extras
+  const tuples = JSON.stringify(packed.details.d)
+  assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"'), 'factions and warn are packed, not carried by name')
+  assert.ok(!JSON.stringify(packed.items).includes('"page"'), 'an item page is packed, not carried by name')
 })
 
 test('the round trip over the real files: unpack(pack(x)) is hydrate(x)', () => {

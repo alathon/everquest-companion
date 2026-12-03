@@ -9,7 +9,7 @@
 // NPCs: the names in record order, zone and faction tables, `words` for class and level.
 
 import type { Cell } from './questPackCells'
-import { enumOf, extrasIn, extrasOf, list, nameOf, namesOf, NameTable, num, packLoc, packNeeds, record, trimmed, unpackLoc, unpackNeeds } from './questPackCells'
+import { enumOf, extrasIn, extrasOf, list, nameOf, namesOf, NameTable, num, packLoc, packNeeds, record, str, trimmed, unpackLoc, unpackNeeds } from './questPackCells'
 import { QUEST_ITEM_SOURCE_ORDER } from './types'
 import type { QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestNpcIndex, QuestNpcInfo } from './types'
 
@@ -38,7 +38,7 @@ export interface PackedNpcs {
 }
 
 const SOURCE = enumOf<QuestItemSourceKind>(QUEST_ITEM_SOURCE_ORDER)
-const ITEM_KEYS = new Set(['sources', 'counts', 'recipe', 'usedBy', 'noPage', 'flags'])
+const ITEM_KEYS = new Set(['sources', 'counts', 'recipe', 'usedBy', 'noPage', 'flags', 'page'])
 const NPC_KEYS = new Set(['zones', 'level', 'loc', 'class', 'factions', 'noPage'])
 
 interface ItemTables {
@@ -76,9 +76,9 @@ function packCounts(counts: QuestItemInfo['counts']): Cell {
   return QUEST_ITEM_SOURCE_ORDER.flatMap((kind) => (counts[kind] === undefined ? [] : [SOURCE.id(kind), counts[kind]]))
 }
 
-/** `[sources, counts, recipe, flags, noPage, extras]`. */
+/** `[sources, counts, recipe, flags, noPage, page, extras]`. */
 function packItem(info: QuestItemInfo, t: ItemTables): Cell[] {
-  return trimmed([info.sources.map((r) => packRow(r, t)), packCounts(info.counts), packRecipe(info.recipe, t), t.words.idsOf(info.flags), info.noPage ? 1 : 0, extrasOf(info, ITEM_KEYS)])
+  return trimmed([info.sources.map((r) => packRow(r, t)), packCounts(info.counts), packRecipe(info.recipe, t), t.words.idsOf(info.flags), info.noPage ? 1 : 0, info.page ?? 0, extrasOf(info, ITEM_KEYS)])
 }
 
 /** questItems.json, with or without `usedBy`, as its shipped form. */
@@ -134,9 +134,10 @@ function unpackItem(r: readonly Cell[], n: ItemNames): QuestItemInfo {
       ['counts', unpackCounts(r[1])],
       ['recipe', unpackRecipe(r[2], n)],
       ['noPage', r[4] === 1 ? true : undefined],
-      ['flags', namesOf(n.words, r[3])]
+      ['flags', namesOf(n.words, r[3])],
+      ['page', str(r[5])]
     ]),
-    ...extrasIn(r[5])
+    ...extrasIn(r[6])
   }
 }
 

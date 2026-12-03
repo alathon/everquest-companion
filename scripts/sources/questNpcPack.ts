@@ -59,21 +59,36 @@ function namedNpcs(src: NpcPackSources): Map<string, Use[]> {
 interface MobIndex {
   byTitle: Map<string, MobEntry>
   byName: Map<string, MobEntry[]>
+  /** by `looseName`: the fallback when neither the title nor the in-game name answers */
+  byLoose: Map<string, MobEntry[]>
 }
+
+/**
+ * A name with its leading article off and hyphens read as spaces: `Ancient Cyclops` is the in-game
+ * `an ancient cyclops`, `Cazic-Thule` the in-game `Cazic Thule` (its own title redirects to a lore page).
+ */
+export const looseName = (name: string): string =>
+  titleKey(name)
+    .replace(/^(?:an?|the) /, '')
+    .replace(/-/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 function indexMobs(src: NpcPackSources): MobIndex {
   const byTitle = new Map<string, MobEntry>()
   const byName = new Map<string, MobEntry[]>()
+  const byLoose = new Map<string, MobEntry[]>()
   for (const m of src.mobs) {
     byTitle.set(titleKey(m.page), m)
     byName.set(titleKey(m.name), [...(byName.get(titleKey(m.name)) ?? []), m])
+    byLoose.set(looseName(m.name), [...(byLoose.get(looseName(m.name)) ?? []), m])
   }
   for (const m of src.mobs) for (const other of m.otherNames ?? []) if (!byTitle.has(titleKey(other))) byTitle.set(titleKey(other), m)
   for (const r of src.redirects) {
     const to = byTitle.get(titleKey(r.to))
     if (to && !byTitle.has(titleKey(r.from))) byTitle.set(titleKey(r.from), to)
   }
-  return { byTitle, byName }
+  return { byTitle, byName, byLoose }
 }
 
 const mobZoneKeys = (m: MobEntry): string[] => [...(m.zones ?? []), ...(m.categoryZones ?? [])].map((z) => zoneKey(z))
@@ -85,7 +100,8 @@ function candidates(ix: MobIndex, name: string): MobEntry[] {
   const sameName = ix.byName.get(key) ?? []
   // A page titled exactly so, with no sibling of the same in-game name, is the answer.
   if (titled && sameName.every((m) => m === titled)) return [titled]
-  return [...new Set([...(titled ? [titled] : []), ...sameName])]
+  const found = [...new Set([...(titled ? [titled] : []), ...sameName])]
+  return found.length > 0 ? found : (ix.byLoose.get(looseName(name)) ?? [])
 }
 
 /** The one page the quests' zones pick out of several, or undefined. */
@@ -182,6 +198,22 @@ export function buildQuestNpcs(src: NpcPackSources): QuestNpcIndex {
   const out: QuestNpcIndex = {}
   for (const name of [...named.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
     out[name] = resolveNpc(ix, name, named.get(name) ?? [])
+  }
+  return out
+}
+
+/**
+ * The ONE mob page each NPC name of the quests stands for, by the same reading as `buildQuestNpcs`
+ * (title or redirect, else the in-game name settled by the quests' zones). A name that several pages
+ * share unsettled, or a cell listing several NPCs, has no entry: its kill states no faction hits.
+ */
+export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
+  const ix = indexMobs(src)
+  const out = new Map<string, MobEntry>()
+  for (const [name, uses] of namedNpcs(src)) {
+    const pages = pagesFor(ix, name)
+    const page = pages.length === 1 ? pages[0] : pages.length > 1 ? pickByZone(pages, uses) : undefined
+    if (page) out.set(name, page)
   }
   return out
 }

@@ -69,6 +69,15 @@ function mobZoneKeys(src: QuestNameSources): Set<string> {
   return out
 }
 
+/**
+ * A link's page key: a `#fragment` names a place on the page, not another page (MediaWiki):
+ * `[[Bunker Cell #1]]` is page `Bunker Cell`, which redirects to `Bunker Cell No 1`.
+ */
+export function pageKey(name: string): string {
+  const hash = name.indexOf('#')
+  return titleKey(hash > 0 ? name.slice(0, hash) : name)
+}
+
 /** A page no DB keys whose own categories file it with the items ("A Tattered Note": Book, Quest Items). */
 const ITEM_CATEGORY_RE = /\bitems?$|^book$/i
 
@@ -88,7 +97,7 @@ export function buildQuestNames(src: QuestNameSources): QuestNames {
   const quests = new Set([...src.questPages].map(titleKey))
   const others = otherKeys(src)
   const via = (set: Set<string>, name: string): boolean => {
-    const key = titleKey(name)
+    const key = pageKey(name)
     if (set.has(key)) return true
     const to = redirects.get(key)
     return to !== undefined && set.has(titleKey(to))
@@ -113,7 +122,7 @@ export function buildQuestNames(src: QuestNameSources): QuestNames {
     isFaction,
     isQuest,
     isOther,
-    redirect: (name) => redirects.get(titleKey(name)) ?? name,
+    redirect: (name) => redirects.get(pageKey(name)) ?? name,
     zoneAtStart: (text) => {
       const words = text.trim().replace(/^the\s+/i, '').split(/\s+/).filter(Boolean).slice(0, MAX_ZONE_WORDS)
       for (let n = words.length; n > 0; n--) {

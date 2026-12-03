@@ -14,7 +14,7 @@ import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
-import type { QuestDetail, QuestItemInfo } from '../src/shared/quests/types'
+import type { QuestDetail, QuestItemInfo, QuestStep } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -94,6 +94,20 @@ function detailProblems(d: QuestDetail): string[] {
   if ((d.stepsFrom !== undefined) !== steps.length > 0 || (d.stepsFrom !== undefined && !STEPS_FROM.has(d.stepsFrom))) out.push('stepsFrom does not go with steps')
   const gates = [...(d.factionGates ?? []), ...steps.flatMap((s) => (s.gate ? [s.gate] : []))]
   if (gates.some((g) => !STANDINGS.has(g.standing))) out.push('an unknown standing')
+  out.push(...steps.flatMap((s) => stepFactProblems(s)))
+  return out
+}
+
+/** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a short one-line warn. */
+function stepFactProblems(s: QuestStep): string[] {
+  const out: string[] = []
+  const hits = s.factions ?? []
+  if (s.factions !== undefined && hits.length === 0) out.push('an empty factions list')
+  if (hits.some((f) => f.faction.trim() === '')) out.push('a faction change names no faction')
+  if (hits.some((f) => f.amount !== undefined && (f.amount === 0 || f.amount > 0 !== f.up))) out.push("a faction amount whose sign is not its direction")
+  if (hits.some((f) => f.from !== undefined && (f.from !== 'mob' || s.kind !== 'kill'))) out.push("a mob's faction change on a step that is no kill")
+  if (new Set(hits.map((f) => f.faction.toLowerCase())).size !== hits.length) out.push('a faction twice on one step')
+  if (s.warn !== undefined && (s.warn.trim() === '' || s.warn.length > 120 || s.warn.includes('\n'))) out.push('a warn that is empty, longer than 120 characters or more than one line')
   return out
 }
 

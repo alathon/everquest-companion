@@ -198,6 +198,9 @@ export interface QuestItemInfo {
   noPage?: true
   /** NO DROP / LORE and the like, as the item page states them */
   flags?: string[]
+  /** the item's wiki page when the name as the quest writes it is no page title: a link with a
+   *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`). Link to this. */
+  page?: string
 }
 
 /** questItems.json: keyed by the item name as quest pages write it. */

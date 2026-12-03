@@ -11,7 +11,7 @@
 import type { Cell } from './questPackCells'
 import { enumOf, extrasIn, extrasOf, list, nameOf, namesOf, NameTable, num, packLoc, packNeeds, record, str, trimmed, unpackLoc, unpackNeeds } from './questPackCells'
 import { stepIdsOf } from './questStepId'
-import type { QuestDetail, QuestFactionGate, QuestSayLine, QuestStep, QuestStepKind, QuestStepsFrom } from './types'
+import type { QuestDetail, QuestFactionGate, QuestSayLine, QuestStep, QuestStepFaction, QuestStepKind, QuestStepsFrom } from './types'
 
 /** A step as the committed file holds it: `order` is its position, `id` is derived at load unless the file states one. */
 export type SlimQuestStep = Omit<QuestStep, 'id' | 'order'> & Partial<Pick<QuestStep, 'id' | 'order'>>
@@ -40,9 +40,12 @@ const EPIC = 1
 const UNSOLVED = 2
 const PARTIAL = 4
 const OPTIONAL = 1
+const UP = 1
+const DOWN = 2
+const FROM_MOB = 1
 
 const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial'])
-const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container'])
+const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn'])
 
 interface Tables {
   items: NameTable
@@ -62,12 +65,15 @@ function packGate(g: QuestFactionGate | undefined, t: Tables): Cell {
   return g === undefined ? 0 : trimmed([STANDINGS.id(g.standing), g.text, t.factions.id(g.faction)])
 }
 
+/** `[faction, 1 up | 2 down, amount, 1 from the mob]`; the amount `null` when unstated. */
+const packFaction = (f: QuestStepFaction, t: Tables): Cell => trimmed([t.factions.id(f.faction), f.up ? UP : DOWN, f.amount ?? null, f.from === 'mob' ? FROM_MOB : 0])
+
 /** `[npc, say, reply]`. */
 const packSay = (s: QuestSayLine, t: Tables): Cell => trimmed([t.npcs.id(s.npc), s.say, s.reply ?? 0])
 
 /**
  * `[kind, text, part, npc, gives, receives, needs, zone, flags, gate, say, coin, container, loc,
- * group, id, extras]`. `text` is a position in `lines`, counted from 1, when the step is that
+ * group, id, factions, warn, extras]`. `text` is a position in `lines`, counted from 1, when the step is that
  * checklist line. `id` is held only when it is not `derived`, the id the loader's rule gives.
  */
 function packStep(s: SlimQuestStep, t: Tables, lines: ReadonlyMap<string, number>, derived: string): Cell[] {
@@ -88,6 +94,8 @@ function packStep(s: SlimQuestStep, t: Tables, lines: ReadonlyMap<string, number
     packLoc(s.loc),
     s.group ?? null,
     s.id === undefined || s.id === derived ? 0 : s.id,
+    s.factions?.map((f) => packFaction(f, t)) ?? 0,
+    s.warn ?? 0,
     extrasOf(s, STEP_KEYS)
   ])
 }
@@ -145,6 +153,16 @@ function unpackGate(c: Cell | undefined, n: Names): QuestFactionGate | undefined
   ])
 }
 
+function unpackFaction(c: Cell, n: Names): QuestStepFaction {
+  const f = list(c) ?? []
+  return record<QuestStepFaction>([
+    ['faction', nameOf(n.factions, f[0]) ?? ''],
+    ['up', f[1] === UP],
+    ['amount', num(f[2])],
+    ['from', f[3] === FROM_MOB ? 'mob' : undefined]
+  ])
+}
+
 function unpackSay(c: Cell, n: Names): QuestSayLine {
   const s = list(c) ?? []
   return record<QuestSayLine>([
@@ -174,9 +192,11 @@ function unpackStep(c: Cell, n: Names, lines: readonly string[]): SlimQuestStep 
       ['gate', unpackGate(s[9], n)],
       ['say', str(s[10])],
       ['coin', str(s[11])],
-      ['container', nameOf(n.items, s[12])]
+      ['container', nameOf(n.items, s[12])],
+      ['factions', list(s[16])?.map((f) => unpackFaction(f, n))],
+      ['warn', str(s[17])]
     ]),
-    ...extrasIn(s[16])
+    ...extrasIn(s[18])
   }
 }
 

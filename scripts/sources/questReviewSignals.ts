@@ -18,18 +18,23 @@
  *   stepsPartial        the rules say their steps are partial
  *   unsolved            the page carries `{{Unsolved}}`
  *   factionWordNoGate   a standing word in a faction sentence, and no gate read
+ *   getNeverHandedIn    a get / needs step whose item no step hands in or combines, that is no
+ *                       reward and no recipe ingredient of an item the quest names (the hand-in
+ *                       step is missing: five real fixes in the trial of 2026-12-02)
+ *   factionHitNoStep    the catalog states faction changes, the quest has two or more give / kill
+ *                       steps, and no step carries one from the page (questStepFacts.ts tied none)
  */
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail } from '../../src/shared/quests/types'
 import type { QuestNames } from './questNames'
 import { linkTargets } from './questPage'
 import type { WikiSection } from './questPage'
-import { isBareStep } from './questReviewCompare'
+import { isBareStep, pageFactions } from './questReviewCompare'
 import { cleanWikitext, pageSections } from './questReviewTrim'
 import type { PageSections } from './questReviewTrim'
 import { nameCore, normText, onPage, pageHaystack } from './questReviewText'
 
-export const SIGNALS = ['proseSteps', 'uncoveredHandIn', 'unaccountedItems', 'walkthroughNoSteps', 'stepsPartial', 'unsolved', 'factionWordNoGate'] as const
+export const SIGNALS = ['proseSteps', 'uncoveredHandIn', 'unaccountedItems', 'walkthroughNoSteps', 'stepsPartial', 'unsolved', 'factionWordNoGate', 'getNeverHandedIn', 'factionHitNoStep'] as const
 export type NeedSignal = (typeof SIGNALS)[number]
 
 export interface SignalInput {
@@ -135,6 +140,34 @@ function noStepsGap(scan: PageSections, inp: SignalInput, missing: readonly stri
   return fallbackGap([{ heading: '', text: scan.lead }, ...scan.body], inp, missing)
 }
 
+/** Items a get / needs step sends the player for that no step hands in or combines. */
+export function neverHandedIn(inp: Pick<SignalInput, 'catalog' | 'rules' | 'ingredientsOf'>): string[] {
+  const steps = inp.rules.steps ?? []
+  const wanted = steps.flatMap((s) => [...(s.needs ?? []).map((n) => n.item), ...(s.kind === 'get' && !s.needs ? (s.receives ?? []) : [])])
+  if (wanted.length === 0) return []
+  const crafts = steps.filter((s) => s.kind === 'craft').flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item))
+  const named = [...(inp.catalog.requiredItems ?? []), ...(inp.catalog.rewards ?? []).map((r) => r.name), ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item).concat(s.receives ?? []))]
+  const used = new Set([...steps.flatMap((s) => (s.gives ?? []).map((n) => n.item)), ...crafts, ...(inp.catalog.rewards ?? []).map((r) => r.name), ...named.flatMap((n) => inp.ingredientsOf?.(n) ?? [])].map(nameCore))
+  return [...new Set(wanted.filter((i) => !used.has(nameCore(i))))]
+}
+
+/** The catalog states changes, two or more give / kill steps, and none carries one from the page. */
+export function factionHitNoStep(inp: Pick<SignalInput, 'catalog' | 'rules'>): boolean {
+  const steps = inp.rules.steps ?? []
+  if ((inp.catalog.factions ?? []).length === 0) return false
+  if (steps.filter((s) => s.kind === 'give' || s.kind === 'kill').length < 2) return false
+  return !steps.some((s) => pageFactions(s).length > 0)
+}
+
+/** The two signals of 2026-12-02 (D20, D26), as [signal, why]. */
+function stepFactSignals(inp: SignalInput): [NeedSignal, string][] {
+  const out: [NeedSignal, string][] = []
+  const unused = neverHandedIn(inp)
+  if (unused.length > 0) out.push(['getNeverHandedIn', `a step sends the player for ${unused.slice(0, 5).join(', ')}, which no step hands in or combines`])
+  if (factionHitNoStep(inp)) out.push(['factionHitNoStep', `the page states faction changes (${(inp.catalog.factions ?? []).slice(0, 4).map((h) => h.name).join(', ')}) that no step carries`])
+  return out
+}
+
 export function needSignals(inp: SignalInput): SignalResult {
   const scan = pageSections(inp.wikitext)
   const lead: WikiSection = { heading: '', text: `${scan.infobox}\n${scan.lead}` }
@@ -157,6 +190,7 @@ export function needSignals(inp: SignalInput): SignalResult {
   if (inp.rules.unsolved === true) hit('unsolved', 'the page carries {{Unsolved}}')
   const faction = hasGate(inp.rules) ? [] : factionSentences([lead, ...scan.body, ...scan.notes])
   if (faction.length > 0) hit('factionWordNoGate', `a standing in a faction sentence and no gate read: "${faction[0].slice(0, 100)}"`)
+  for (const [s, why] of stepFactSignals(inp)) hit(s, why)
   out.inNotes = noteHandIns.length > 0 || (faction.length > 0 && factionSentences(scan.notes).length > 0)
   return out
 }
