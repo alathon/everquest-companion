@@ -114,12 +114,15 @@ export interface SessionArgs {
   bounds: RecordBounds | null
   /** Which hour the rates divide by: the one the Leveling tab and the XP overlay use. */
   basis: RateBasis
+  /** The newest New session press (`newestSessionMark`); the session starts at it when later than the login. */
+  sessionMark?: number | null
 }
 
 /** The two slices both cards read: the session, and the session in the zone you are in. */
 function sessionSlices(args: SessionArgs): { session: Timeslice; zone: Timeslice | null } {
-  const session = resolveSlice({ snap: args.prog, bounds: args.bounds, id: 'session' })
-  const zone = resolveSlice({ snap: args.prog, bounds: args.bounds, id: 'zoneSession' })
+  const at = { snap: args.prog, bounds: args.bounds, sessionMark: args.sessionMark }
+  const session = resolveSlice({ ...at, id: 'session' })
+  const zone = resolveSlice({ ...at, id: 'zoneSession' })
   return { session, zone: zone.zoneKey === null ? null : zone }
 }
 

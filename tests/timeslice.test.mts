@@ -45,6 +45,7 @@ import {
   availableSlices,
   currentZoneOf,
   inSlice,
+  newestSessionMark,
   resolveSlice,
   resolveSliceId,
   sessionStartOf,
@@ -426,4 +427,50 @@ test('the ledger filter and the stats query agree about which rows are in the sl
     const counted = rows.reduce((n, r) => n + r.events, 0)
     assert.equal(counted, ledger.length, `${id}: the two sides admit the same rows`)
   }
+})
+
+// ── a New session press starts the session too (fork #16) ─────────────────────────────
+// "a button that says start new session ... so I can start tracking my motes/xp from that point.
+// With out having to start a fresh log then relog" (a Reddit comment the owner filed, 2026-12-02).
+
+test('a press later than the login starts the session; an older press changes nothing', () => {
+  const { snap, login, hi } = twoSessionSnap()
+  const press = login + 3 * HOUR
+  assert.equal(sessionStartOf(snap, press), press)
+  assert.equal(sessionStartOf(snap, login - HOUR), login, 'a press before the relog: the login wins')
+  assert.equal(sessionStartOf(snap, null), login)
+  const bounds = { lo: T0, hi }
+  const s = resolveSlice({ snap, bounds, id: 'session', sessionMark: press })
+  assert.equal(s.range.t0, press)
+  assert.equal(s.range.t1, hi + TAIL_MS)
+  const z = resolveSlice({ snap, bounds, id: 'zoneSession', sessionMark: press })
+  assert.equal(z.range.t0, press)
+  assert.equal(z.zoneKey, 'lower guk')
+})
+
+test('a log with no logout in it offers Session once a press is made', () => {
+  const snap = emptySnap()
+  addZone(snap, T0, 'Befallen')
+  for (let m = 0; m < 120; m++) addPull(snap, T0 + m * MIN, 1)
+  const bounds = { lo: T0, hi: snap.lastTs }
+  assert.ok(!availableSlices(snap, bounds).includes('session'), 'no logout, no press: no Session')
+  const press = T0 + HOUR
+  assert.ok(availableSlices(snap, bounds, press).includes('session'))
+  assert.ok(availableSlices(snap, bounds, press).includes('zoneSession'))
+  assert.equal(resolveSliceId('zoneSession', snap, bounds, press), 'zoneSession')
+  assert.equal(resolveSliceId('zoneSession', snap, bounds), 'all')
+})
+
+test('a press past the newest line keeps Session offered: an empty range that fills as the log moves', () => {
+  const { snap, hi } = twoSessionSnap()
+  const bounds = { lo: T0, hi }
+  const press = hi + 5 * MIN
+  assert.ok(availableSlices(snap, bounds, press).includes('session'), 'the window does not drop to All on a press')
+  const s = resolveSlice({ snap, bounds, id: 'session', sessionMark: press })
+  assert.equal(s.range.t1 - s.range.t0, 0)
+})
+
+test('newestSessionMark: the last of the ascending marks, null with none', () => {
+  assert.equal(newestSessionMark([]), null)
+  assert.equal(newestSessionMark([1, 5, 9]), 9)
 })

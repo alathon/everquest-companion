@@ -49,7 +49,10 @@ test('the look-alikes the log and the engine show blocking are not listed', () =
 })
 
 test("without the client file, the owner's WAR/SHM/MNK buff sets keep the frenzy beside the stat buffs", () => {
-  const at = (level: number): string[] => suggestSpellSet(REAL, ['WAR', 'SHM', 'MNK'] as never, level, { kind: 'buff' }).gems.map((g) => g.name)
+  // The frenzy lasts until death, so since fork #15 it is a Permanent gem; Buffs and Permanent are one
+  // stacking solve, so what both sets hold stands together.
+  const at = (level: number): string[] =>
+    (['buff', 'permanent'] as const).flatMap((kind) => suggestSpellSet(REAL, ['WAR', 'SHM', 'MNK'] as never, level, { kind }).gems.map((g) => g.name))
   const fifty = at(50)
   for (const n of ['Rage', 'Strength', 'Dexterity', 'Agility']) assert.ok(fifty.includes(n), `${n} at 50: ${fifty.join(', ')}`)
   const thirty3 = at(33)
