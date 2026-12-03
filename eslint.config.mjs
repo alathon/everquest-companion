@@ -211,6 +211,11 @@ const IGNORES = [
   'src/shared/dataServer/protocol.generated.ts',
   // Cargo's build directory. Gitignored too; both lists need it.
   'engine/target/**',
+  // A plan's clickable mockup (docs/community/plans/<plan>/mockup/): a static page and its data
+  // scripts, kept as a record of what the owner approved. Never built, never shipped, in no
+  // tsconfig, so the typed lint cannot parse it (2026-12-03: graphs.js and qdata.js of the quests
+  // mockup turned `npm run lint` red the day after they were committed).
+  'docs/community/plans/**/mockup/**',
 ]
 
 /** The factoring layer. Numbers argued in the header; since 2026-10-17 the three size bars carry
