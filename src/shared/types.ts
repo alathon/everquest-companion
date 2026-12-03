@@ -288,9 +288,11 @@ export interface OverlayConfig {
   lineStats?: StatLineId[]
   /** The Zone & loot overlay's chips, folds, hidden and pinned mobs (shared/zoneLoot.ts). */
   zoneLoot?: ZoneLootConfig
-  /** The quest overlay's sort, 'next' (the plan's order) or 'zone', and its Ready switch (hide steps
-   *  that lack something known) (plan D30). Absent means Next, Ready off. */
-  questOverlay?: { sort?: 'next' | 'zone'; ready?: boolean }
+  /** The quest overlay's sort, 'next' (the plan's order) or 'zone', its Ready switch (hide steps that
+   *  lack something known), Focus (the current step and the next two) and Status (the newest quest
+   *  item events) (plan D30). Each written only once the player touches it; absent means the default
+   *  (shared/quests/questOverlayView.ts `readQuestOverlayKnobs`). */
+  questOverlay?: { sort?: 'next' | 'zone'; ready?: boolean; focus?: boolean; status?: boolean }
   // THE XP WINDOW'S DENOMINATOR AND ITS TIER MEMBERSHIP USED TO BE TWO MORE KEYS HERE (`xpBasis`,
   // JOS-288; `xpZoneScope`, JOS-291) AND THEY ARE GONE (JOS-332).
   //

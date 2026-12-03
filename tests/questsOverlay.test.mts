@@ -27,6 +27,7 @@ import {
   questOverlayStripe,
   questOverlayTail,
   questOverlayView,
+  readQuestOverlayKnobs,
   readQuestOverlaySort
 } from '../src/shared/quests/questOverlayView'
 import { questOverlayHere, withQuestOverlayHops } from '../src/shared/quests/questOverlayZones'
@@ -259,4 +260,17 @@ test('the sort and Ready picks: kept on the quest overlay only, as values it can
   assert.equal('questOverlay' in c, false, 'another kind never grows it')
   assert.equal(readQuestOverlaySort('zone'), 'zone')
   assert.equal(readQuestOverlaySort(undefined), 'next')
+})
+
+test('the Status switch: kept as a boolean, on when never touched', () => {
+  const cfg = (o: unknown): OverlayConfig => ({ open: true, locked: false, bgAlpha: 0.8, questOverlay: o } as OverlayConfig)
+  const a = cfg({ status: false, focus: true })
+  applyQuestOverlayKnobs('quests', a)
+  assert.deepEqual(a.questOverlay, { status: false, focus: true })
+  const b = cfg({ status: 'off', focus: 1 })
+  applyQuestOverlayKnobs('quests', b)
+  assert.deepEqual(b.questOverlay, {})
+  assert.equal(readQuestOverlayKnobs(undefined).status, true, 'silent and small: on by default')
+  assert.equal(readQuestOverlayKnobs({ status: false }).status, false)
+  assert.equal(readQuestOverlayKnobs({}).focus, false, 'Focus starts off: show all by default')
 })

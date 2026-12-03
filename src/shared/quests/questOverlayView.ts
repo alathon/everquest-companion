@@ -112,9 +112,25 @@ export function questOverlayTail(v: Pick<QuestOverlayView, 'open' | 'shown' | 'h
   return ready && v.hidden > 0 ? `${String(v.open - v.hidden)} of ${String(v.open)}` : `${String(v.open)} to do`
 }
 
-/** The stored sort and Ready picks, rebuilt rather than trusted (absent: Next, Ready off). */
+/** The stored sort, rebuilt rather than trusted (absent: Next). */
 export function readQuestOverlaySort(v: unknown): QuestOverlaySort {
   return v === 'zone' ? 'zone' : 'next'
+}
+
+export interface QuestOverlayKnobs {
+  sort: QuestOverlaySort
+  /** hide steps that lack something known */
+  ready: boolean
+  /** the current step and the next two only */
+  focus: boolean
+  /** the Status section: the newest quest item events */
+  status: boolean
+}
+
+/** The overlay's stored switches with their defaults: Next, Ready off, Focus off, Status on (owner,
+ *  2026-12-02: the section "which the player can enable/disable"; it is silent and small). */
+export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown } | undefined): QuestOverlayKnobs {
+  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready === true, focus: raw?.focus === true, status: raw?.status !== false }
 }
 
 /** The line the body shows when it has no row to draw; '' when it has rows. */

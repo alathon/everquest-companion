@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
-import { appendQuestItemLog, EMPTY_QUEST_ITEM_LOG, eventLogRows, freshQuestItemLog, parseQuestItemLog, QUEST_ITEM_LOG_MAX, questItemAlertFor, questItemLogEntry, type QuestItemLogEntry } from '../src/shared/quests/questItemLog'
+import { appendQuestItemLog, EMPTY_QUEST_ITEM_LOG, eventLogRows, freshQuestItemLog, parseQuestItemLog, QUEST_ITEM_LOG_MAX, QUEST_STATUS_MAX, QUEST_STATUS_MAX_AGE_MS, questItemAlertFor, questItemLogEntry, questStatusChangeAt, questStatusLines, type QuestItemLogEntry } from '../src/shared/quests/questItemLog'
 import { questItemWarning, questPlanItemNeeds, type QuestItemEvent, type QuestItemNeed } from '../src/shared/quests/questLootWarn'
 import { ALERT_BANNER_COLOR_HEX } from '../src/shared/alertBanner'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
@@ -104,4 +104,35 @@ test('the Event log: the quest lines merged into the feed by time, newest first'
   assert.deepEqual(rows.map((r) => (r.kind === 'feed' ? `f${String(r.e.ts)}` : `q${String(r.q.ts)}`)), ['q60', 'f50', 'q40', 'f30', 'q20', 'f10'])
   assert.deepEqual(eventLogRows(feed, EMPTY_QUEST_ITEM_LOG).map((r) => r.kind), ['feed', 'feed', 'feed'])
   assert.equal(eventLogRows([], log).length, 3)
+})
+
+test('the Status section: the newest two, newest first, none older than ten minutes', () => {
+  const now = 10_000_000
+  const log = { entries: [entry(now - 11 * 60_000, 'old'), entry(now - 5_000, 'b'), entry(now - 60_000, 'a'), entry(now - 1_000, 'c')] }
+  assert.deepEqual(questStatusLines(log, now).map((e) => e.line), ['c', 'b'])
+  assert.deepEqual(questStatusLines({ entries: [entry(now - 11 * 60_000)] }, now), [], 'stale: empty, so the section takes no room')
+  assert.deepEqual(questStatusLines(EMPTY_QUEST_ITEM_LOG, now), [])
+  assert.equal(QUEST_STATUS_MAX, 2)
+  assert.equal(QUEST_STATUS_MAX_AGE_MS, 10 * 60_000)
+  const shown = questStatusLines(log, now)
+  assert.equal(questStatusChangeAt(shown), now - 5_000 + QUEST_STATUS_MAX_AGE_MS + 1, 'the timer wakes when the older shown line leaves')
+  assert.equal(questStatusChangeAt([]), null)
+  assert.deepEqual(questStatusLines(log, now + QUEST_STATUS_MAX_AGE_MS - 2_000).map((e) => e.line), ['c'], 'nearly ten minutes on, one left')
+})
+
+test('the three moments read as the owner\'s examples in the Status section', () => {
+  const now = 5_000
+  let log = EMPTY_QUEST_ITEM_LOG
+  const moments: [QuestItemEvent, QuestItemNeed][] = [
+    [loot(), need(2, 4)],
+    [{ kind: 'offered', item: 'Bat Wing', merchant: 'Olva' }, need(2, 4)],
+    [{ kind: 'sold', item: 'Bat Wing', count: 1 }, need(1, 4)]
+  ]
+  moments.forEach(([ev, n], i) => {
+    const w = questItemWarning(ev, n)
+    assert.ok(w)
+    log = appendQuestItemLog(log, questItemLogEntry(w, questItemAlertFor(DEFS, w.signal) ?? {}, now + i, i), 'Kam|freeport')
+  })
+  assert.deepEqual(questStatusLines(log, now + 10).map((e) => e.line), ['Sold: Bat Wing, now 1 of 4', 'Needed: Bat Wing offered to a merchant'])
+  assert.deepEqual(questStatusLines(log, now + 10).map((e) => e.color), [ALERT_BANNER_COLOR_HEX.orange, ALERT_BANNER_COLOR_HEX.red])
 })

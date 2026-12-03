@@ -9,8 +9,9 @@
 // with it (shared/quests/questOverlay.ts); this file reads them, follows the `storage` event, and
 // sorts and filters them through shared/quests/questOverlayView.ts. A tick is a request written back
 // to that storage; the main window sends it through the tab's write door, so the two never disagree.
-// The sort and Ready picks live in this window's own saved config (`questSort`, `questReady`), like
-// the Sky quest overlay's Icons chip. The legend colours are the tab's (`eq.questMarkColors`).
+// The sort, Ready, Focus and Status picks live in this window's own saved config (`questOverlay`), like
+// the Sky quest overlay's Icons chip. The legend colours are the tab's (`eq.questMarkColors`). The
+// Status section at the foot shows the newest quest item events (questOverlayStatus.tsx).
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
@@ -31,13 +32,15 @@ import {
   questOverlayHiddenText,
   questOverlayTail,
   questOverlayView,
-  readQuestOverlaySort,
+  readQuestOverlayKnobs,
+  type QuestOverlayKnobs,
   type QuestOverlaySort,
   type QuestOverlayView as QuestOverlayViewT
 } from '@shared/quests/questOverlayView'
 import { OverlayHeader } from './OverlayHeader'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
+import { QuestOverlayStatus } from './questOverlayStatus'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useSharedStorage } from './useSharedStorage'
@@ -77,8 +80,11 @@ function Segment({ on, testid, aria, onClick, children }: { on: boolean; testid:
   )
 }
 
-/** The two switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
-function QuestTools({ sort, ready, set, noDrag }: { sort: QuestOverlaySort; ready: boolean; set: (v: { sort?: QuestOverlaySort; ready?: boolean }) => void; noDrag: React.CSSProperties }): JSX.Element {
+type KnobPatch = Partial<QuestOverlayKnobs>
+
+/** The switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
+function QuestTools({ k, set, noDrag }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties }): JSX.Element {
+  const { sort, ready } = k
   return (
     <div style={{ ...noDrag, display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
       <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
@@ -92,6 +98,11 @@ function QuestTools({ sort, ready, set, noDrag }: { sort: QuestOverlaySort; read
       <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
         <Segment on={ready} testid="quest-overlay-ready" aria={ready ? 'Show every open step' : 'Show only steps you are ready for'} onClick={() => set({ ready: !ready })}>
           Ready
+        </Segment>
+      </span>
+      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
+        <Segment on={k.status} testid="quest-overlay-status-toggle" aria={k.status ? 'Hide the quest item status' : 'Show the quest item status'} onClick={() => set({ status: !k.status })}>
+          Status
         </Segment>
       </span>
     </div>
@@ -153,11 +164,12 @@ export default function QuestOverlay(): JSX.Element {
   const payload = useSharedStorage(QUEST_OVERLAY_KEY, parseQuestOverlay, EMPTY_QUEST_OVERLAY)
   const m = useSharedStorage(QUEST_MARK_COLORS_KEY, readMarkColors, DEFAULT_COLORS)
   const { locked, bgAlpha, textScale, hovering, patch, toggleLock, capture, dragRegion, noDrag, config } = useOverlayChrome()
-  const knobs = config?.questOverlay
-  const sort = readQuestOverlaySort(knobs?.sort)
-  const ready = knobs?.ready === true
-  const set = (v: { sort?: QuestOverlaySort; ready?: boolean }): void => {
-    patch({ questOverlay: { sort, ready, ...v } })
+  const stored = config?.questOverlay
+  const k = readQuestOverlayKnobs(stored)
+  const { sort, ready } = k
+  // Only what the player touched is written: an untouched switch keeps following its default.
+  const set = (v: KnobPatch): void => {
+    patch({ questOverlay: { ...stored, ...v } })
   }
   const view = questOverlayView(payload.rows, { sort, ready, ...(payload.zone === undefined ? {} : { here: payload.zone }) })
 
@@ -166,6 +178,7 @@ export default function QuestOverlay(): JSX.Element {
       data-testid="quest-overlay"
       data-sort={sort}
       data-ready={ready ? 'true' : 'false'}
+      data-status={k.status ? 'true' : 'false'}
       style={{
         width: '100%',
         height: '100%',
@@ -189,11 +202,12 @@ export default function QuestOverlay(): JSX.Element {
         iconAccentBg={ACCENT_BG}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
-      {!locked && <QuestTools sort={sort} ready={ready} set={set} noDrag={noDrag} />}
+      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
         <QuestList payload={payload} view={view} sort={sort} m={m} interactive={!locked} />
       </OverlayContent>
+      {k.status && <QuestOverlayStatus />}
 
       {!locked && <QuestFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>
