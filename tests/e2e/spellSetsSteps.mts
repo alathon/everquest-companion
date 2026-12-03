@@ -112,14 +112,18 @@ async function suggested(page: Page, kind: 'buff' | 'heal' | 'damage'): Promise<
   return attrs(page, GEM, 'data-spell')
 }
 
-/** STEP 2a: the three chips each reach a list. Returns the Heals list (Fill puts the same in). */
+/** STEP 2a: the chips, in order, and three of them each reach a list. Returns the Heals list (Fill puts the same in). */
 async function stepChips(page: Page): Promise<string[]> {
-  const chips = await countOf(page, '[data-testid^="spell-suggest-"][class*="MuiChip"]')
-  // A cleric has no pet buff, so no Pet chip (it shows for classes that have one).
-  check('2. the Suggested set has its Buffs / Heals / Combat chips, and no Pet chip for a cleric', chips === 3, `${String(chips)} chips`)
-  // The `damage` kind is the Combat set (owner, 2026-11-30): its id stays, its word is Combat.
-  const word = await page.$eval('[data-testid="spell-suggest-damage"]', (el) => el.textContent ?? '').catch(() => '')
-  check('2. the third chip reads Combat', word.trim() === 'Combat', word)
+  const chips = await page.$$eval('[data-testid^="spell-suggest-"][class*="MuiChip"]', (els) =>
+    els.map((el) => `${el.getAttribute('data-testid') ?? ''}=${(el.textContent ?? '').trim()}`)
+  )
+  // Fork #15 (2026-12-02): Permanent sits after Buffs when the classes have a permanent buff of
+  // their own; a cleric at 50 has Yaulp, so it shows. A cleric has no pet buff, so no Pet chip
+  // (it shows for classes that have one). The `damage` kind is the Combat set (owner, 2026-11-30):
+  // its id stays, its word is Combat.
+  const want = ['spell-suggest-buff=Buffs', 'spell-suggest-permanent=Permanent', 'spell-suggest-heal=Heals', 'spell-suggest-damage=Combat']
+  check('2. a cleric\'s Suggested set has exactly Buffs / Permanent / Heals / Combat, in that order', chips.join('|') === want.join('|'), chips.join(', '))
+  check('2. …and no Pet chip for a cleric', (await countOf(page, '[data-testid="spell-suggest-pet"]')) === 0)
   const buffs = await suggested(page, 'buff')
   check('2. Buffs reaches a list of gems', buffs.length > 0, buffs.slice(0, 3).join(', '))
   const heals = await suggested(page, 'heal')
