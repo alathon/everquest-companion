@@ -50,7 +50,7 @@ const SMALL: QuestPackFiles = {
       mentioned: ['Thread'],
       prereqQuests: ['The Blade', 'A Quest With No Record']
     },
-    'The Blade': { pageId: 8, unsolved: true, stepsPartial: true }
+    'The Blade': { pageId: 8, unsolved: true, stepsPartial: true, wikiDeleted: 'No longer in game' }
   },
   items: {
     'Cloth Shirt': {
@@ -143,6 +143,8 @@ test('the packed form round-trips every field of a small pack, through JSON text
   assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"') && !tuples.includes('"note"'), 'factions, warn and note are packed, not carried by name')
   assert.ok(!JSON.stringify(packed.items).includes('"page"'), 'an item page is packed, not carried by name')
   assert.ok(!JSON.stringify(packed.npcs).includes('"page"'), 'an NPC page is packed, not carried by name')
+  assert.ok(!tuples.includes('"wikiDeleted"') && tuples.includes('"No longer in game"'), 'the {{Delete}} reason has its own slot')
+  assert.equal(unpackQuestData(packed).details['The Blade'].wikiDeleted, 'No longer in game')
 })
 
 test('the round trip over the real files: unpack(pack(x)) is hydrate(x)', () => {
