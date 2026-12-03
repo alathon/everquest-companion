@@ -1,7 +1,9 @@
 # Collections tab (plan, 2026-12-02)
 
-Status (2026-12-02): plan and mockup only (owner: "plan plus a PoC clickable mockup only. No app
-code yet"). Mockup: https://claude.ai/artifact/RK1cKZsPNTR4fyobxWiXFf (private to the owner).
+Status (2026-12-02): BUILT on branch `collections-tab` after the owner's go ("ok have it built"): C1
+(the catalogue reader, the data-derived layout with its check, the dump join, the tab as mockup v5).
+Not seen on screen by the owner yet. Earlier: plan and mockup only (owner: "plan plus a PoC
+clickable mockup only. No app code yet"). Mockup: https://claude.ai/artifact/RK1cKZsPNTR4fyobxWiXFf (private to the owner).
 Nothing built in the app. Asks word for word: [../requirements/collections.md](../requirements/collections.md).
 Kunark context: [2026-11-28-kunark-readiness.md](2026-11-28-kunark-readiness.md) item 16; client
 facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).

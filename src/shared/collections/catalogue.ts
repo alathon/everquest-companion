@@ -87,6 +87,17 @@ const num = (s: string | undefined): number => {
 
 export const EMPTY_CATALOGUE: CollectionCatalogue = { books: [], chapters: [], pages: [], items: [] }
 
+/** What main answers: the catalogue, where it was read, and which files were not there. */
+export interface CollectionsPayload {
+  catalogue: CollectionCatalogue
+  /** the `Resources` folder read; null when no file could be read */
+  dir: string | null
+  /** the newest of the five files' mtimes (ISO), when the game wrote them */
+  writtenAt: string | null
+  /** file names that were not found or not readable */
+  missing: readonly string[]
+}
+
 /** The five tables joined. A slot no page lists, or a page row naming no slot, is left out. */
 export function parseCollectionCatalogue(files: CollectionFiles): CollectionCatalogue {
   const books = parseCaretTable(files.books).map((r) => ({ id: num(r[0]), title: (r[1] ?? '').trim() }))

@@ -73,6 +73,11 @@ export function heldByItem(catalogue: CollectionCatalogue, rows: Iterable<Owners
   return out
 }
 
+/** `heldByItem` over the ownership payload's `[key, rows]` entries. */
+export function heldByItemFromEntries(catalogue: CollectionCatalogue, entries: readonly (readonly [string, readonly OwnershipRow[]])[]): Map<number, HeldCopy[]> {
+  return heldByItem(catalogue, entries.flatMap(([, rows]) => rows))
+}
+
 /** Where an item counts as held: its first copy in `HELD_ORDER`, or null when none. */
 export function heldPlace(copies: readonly HeldCopy[] | undefined): HeldPlace | null {
   return copies && copies.length > 0 ? copies[0].place : null
