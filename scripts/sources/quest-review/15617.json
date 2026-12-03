@@ -1,8 +1,147 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Jondin's dialogue says to gather three piles of bone chips; the Combine line says 2x Bone Chips. This reading uses the Combine line.",
+  "override": {
+    "steps": [
+      {
+        "id": "50494947",
+        "kind": "talk",
+        "npc": "Jondin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will gather bone chips",
+        "text": "Say you will gather bone chips to Jondin",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "90f467d5",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Pile of Granite Pebbles"
+          },
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          },
+          {
+            "item": "Forging Hammer"
+          }
+        ],
+        "order": 1,
+        "receives": [
+          "Bone Granite Powder"
+        ],
+        "text": "Make Bone Granite Powder"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bone Granite Powder"
+          }
+        ],
+        "id": "40e36134",
+        "kind": "give",
+        "npc": "Jondin",
+        "order": 2,
+        "text": "Give Bone Granite Powder to Jondin",
+        "zone": "Cabilis"
+      }
+    ]
+  },
   "page": "Bone Granite Powder Quest",
   "pageRev": 31283,
   "pageid": 15617,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bone Granite Powder"
+      }
+    ],
+    "page": "Bone Granite Powder Quest",
+    "pageRev": 31283,
+    "prereqQuests": [],
+    "problems": [
+      "Jondin's dialogue says to gather three piles of bone chips; the Combine line says 2x Bone Chips. This reading uses the Combine line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jondin",
+        "part": "Walkthrough",
+        "say": "I will gather bone chips",
+        "text": "Say you will gather bone chips to Jondin",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Pile of Granite Pebbles"
+          },
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          },
+          {
+            "item": "Forging Hammer"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Bone Granite Powder"
+        ],
+        "text": "Combine Pile of Granite Pebbles, 2 Bone Chips and Forging Hammer in a Forge to make Bone Granite Powder"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bone Granite Powder"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jondin",
+        "part": "Walkthrough",
+        "text": "Give Bone Granite Powder to Jondin",
+        "zone": "Cabilis"
+      }
+    ],
+    "wikiFix": "Change Jondin's line 'three piles of bone chips' to two, to match the Combine line (or change the Combine line to three)."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c7666c2247f1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Change Jondin's line 'three piles of bone chips' to two, to match the Combine line (or change the Combine line to three)."
 }

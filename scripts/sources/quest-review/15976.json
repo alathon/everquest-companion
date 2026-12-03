@@ -1,8 +1,115 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough names no item given after the hand-in; the NPC only says 'Thanks'.",
+  "override": {
+    "steps": [
+      {
+        "id": "a234ad26",
+        "kind": "talk",
+        "npc": "Nexvok Thirod",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Nexvok Thirod",
+        "text": "Say hail to Nexvok Thirod",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "760f2548",
+        "kind": "give",
+        "npc": "Nexvok Thirod",
+        "order": 1,
+        "text": "Give a tattered note to Nexvok Thirod",
+        "zone": "East Freeport"
+      }
+    ]
+  },
   "page": "Guild Summons - Dismal Rage Wizard",
   "pageRev": 32001,
   "pageid": 15976,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -248,
+      "y": -51
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Dismal Rage Wizard",
+    "pageRev": 32001,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names no item given after the hand-in; the NPC only says 'Thanks'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Nexvok Thirod",
+        "part": "Walkthrough",
+        "say": "Hail, Nexvok Thirod",
+        "text": "Say hail to Nexvok Thirod",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nexvok Thirod",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Nexvok Thirod",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "ca16f266e4be",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

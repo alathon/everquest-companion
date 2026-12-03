@@ -134,3 +134,15 @@ unknown (item 17).
   this creature as you are in a raid.`) are older; not Kunark.
 </content>
 </invoke>
+
+## Edition items and achievements (added 2026-12-02)
+
+- `dbstr_us.txt` type 41, 2158261-2158268, "Rulers of Kunark Bundle" items: 40-slot 100% weight
+  reduction container (Kunark Curio Crate); a token to choose a primary class to unlock; a token to
+  choose a race to unlock; a token to choose one class epic weapon as an ornamentation; AA XP potion
+  "grants a bonus AA point for every AA you earn, for a limited number of AAs"; the Delivery Voucher.
+- `Resources/Achievements/AchievementsClient.txt`: one achievement per collection chapter,
+  20001001-20001005, `Collections: <chapter>`, "Complete every page of <chapter> in the <book>
+  Collections book." No reward column. `CollectionPages.txt` gives pages no achievement.
+- Pet items: `/pet inventory check` (eqstr 10034) lists the pet's equipped items; 10032 is the empty
+  reply. Not in the owner's log yet.

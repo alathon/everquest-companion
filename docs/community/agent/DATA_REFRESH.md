@@ -283,6 +283,9 @@ and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-
 - Step faction changes and dangers (plan D20, `scripts/sources/questStepFacts.ts`) are read from
   inputs the build already has: the quest cache, quests.json's `factions` / `repeatStep`, and
   mobs.json's `factions` / `factionAmounts` for a kill. No new input, no new extract.
+- A page's `{{Delete}}` tag (`QuestDetail.wikiDeleted`, 2026-12-02) is read from the cached page as it
+  is. A refresh that adds or drops the tag on a page changes that one record and no review key
+  (`rulesHash` leaves it out). 2026-12-02: 17 pages, committed details +774 bytes, packed +542.
 - Not in the pack: walkthrough prose (owner decision pending), AI-read steps (plan Q4), the Eye of
   Zomm pack's NPC positions (measured in the audit).
 

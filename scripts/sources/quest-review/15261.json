@@ -1,8 +1,187 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Sentinel Creot's level is 'approx level 10, possibly higher' in Quest Stage 1 but 'a level 10 paladin' in the note above it. Shazda Asad is placed in 'Kerra Isle' in the walkthrough and location line, but the infobox start zone is 'Kerra Island'. The Kerra Isle faction receipt (+20) sits in the Quest Completed section; it is tied here to the turn-in step.",
+  "override": {
+    "giverLoc": {
+      "x": 396,
+      "y": -255
+    },
+    "handIns": [
+      {
+        "item": "Sentinel Creot's Head"
+      }
+    ],
+    "prereqQuests": [
+      "First Test of Kejaar"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": -300,
+            "faction": "High Guard of Erudin",
+            "up": false
+          },
+          {
+            "amount": -45,
+            "faction": "High Council of Erudin",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -225,
+            "faction": "Merchants of Erudin",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Kerra of Barren Coast",
+            "up": true
+          }
+        ],
+        "id": "138823fa",
+        "kind": "kill",
+        "npc": "Sentinel Creot",
+        "order": 0,
+        "part": "Quest Stage 1",
+        "receives": [
+          "Sentinel Creot's Head"
+        ],
+        "text": "Claim the head of Sentinel Creot in Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sentinel Creot's Head"
+          }
+        ],
+        "id": "50580549",
+        "kind": "give",
+        "npc": "Shazda Asad",
+        "order": 1,
+        "part": "Quest Stage 2",
+        "receives": [
+          "Sejah Ghulam Bracer"
+        ],
+        "text": "Give Creot's head to Shazda Asad",
+        "zone": "Kerra Isle"
+      }
+    ]
+  },
   "page": "Second Test of Kejaar",
   "pageRev": 164705,
   "pageid": 15261,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent faction is sufficient to receive the reward for this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 396,
+      "y": -255
+    },
+    "handIns": [
+      {
+        "item": "Sentinel Creot's Head"
+      }
+    ],
+    "page": "Second Test of Kejaar",
+    "pageRev": 164705,
+    "prereqQuests": [
+      "First Test of Kejaar"
+    ],
+    "problems": [
+      "Sentinel Creot's level is 'approx level 10, possibly higher' in Quest Stage 1 but 'a level 10 paladin' in the note above it.",
+      "Shazda Asad is placed in 'Kerra Isle' in the walkthrough and location line, but the infobox start zone is 'Kerra Island'.",
+      "The Kerra Isle faction receipt (+20) sits in the Quest Completed section; it is tied here to the turn-in step."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": -300,
+            "faction": "High Guard of Erudin",
+            "up": false
+          },
+          {
+            "amount": -45,
+            "faction": "High Council of Erudin",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -225,
+            "faction": "Merchants of Erudin",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Kerra of Barren Coast",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Sentinel Creot",
+        "part": "Quest Stage 1",
+        "receives": [
+          "Sentinel Creot's Head"
+        ],
+        "text": "Claim the head of Sentinel Creot in Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sentinel Creot's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shazda Asad",
+        "part": "Quest Stage 2",
+        "receives": [
+          "Sejah Ghulam Bracer"
+        ],
+        "text": "Give Creot's head to Shazda Asad",
+        "zone": "Kerra Isle"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "7ff295bfe076",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

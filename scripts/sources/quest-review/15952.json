@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Shrine of Bertoxxulous Enchanter",
   "pageRev": 31953,
   "pageid": 15952,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -389,
+      "y": 393
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Shrine of Bertoxxulous Enchanter",
+    "pageRev": 31953,
+    "prereqQuests": [],
+    "problems": [
+      "The reward tunic is not named on the page; the reply says only 'here is your tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reania Jukle",
+        "part": "Walkthrough",
+        "text": "Hand Reania Jukle a tattered note",
+        "zone": "Qeynos Catacombs"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "5eacc11d62a9",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

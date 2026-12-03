@@ -1,8 +1,100 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is 'a low level gem' with no item name. The Scrap Metal Quest gives the compactor only 'sometimes'; the page does not say whether that quest is needed first.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tinmizer's Fabulous Compactor"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9a02849a",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Tinmizer's Fabulous Compactor"
+        ],
+        "text": "Sometimes get Tinmizer's Fabulous Compactor from the Scrap Metal Quest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tinmizer's Fabulous Compactor"
+          }
+        ],
+        "id": "a72624b4",
+        "kind": "give",
+        "npc": "Kozyn Gigglephizz",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "a low level gem"
+        ],
+        "text": "Give Tinmizer's Fabulous Compactor to Kozyn Gigglephizz",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
   "page": "Tinmizer's Fabulous Compactor (Quest)",
   "pageRev": 31839,
   "pageid": 15895,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Tinmizer's Fabulous Compactor"
+      }
+    ],
+    "page": "Tinmizer's Fabulous Compactor (Quest)",
+    "pageRev": 31839,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is 'a low level gem' with no item name.",
+      "The Scrap Metal Quest gives the compactor only 'sometimes'; the page does not say whether that quest is needed first."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Tinmizer's Fabulous Compactor"
+        ],
+        "text": "Sometimes get Tinmizer's Fabulous Compactor from the Scrap Metal Quest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tinmizer's Fabulous Compactor"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kozyn Gigglephizz",
+        "part": "Walkthrough",
+        "receives": [
+          "a low level gem"
+        ],
+        "text": "Give Tinmizer's Fabulous Compactor to Kozyn Gigglephizz",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Name the gem in the reward line, for example 'Give it to Kozyn Gigglephizz for [[gem name]]'."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "ba2924b35932",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Tinmizer's Fabulous Compactor\": not in our data",
+      "item \"a low level gem\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the gem in the reward line, for example 'Give it to Kozyn Gigglephizz for [[gem name]]'."
 }

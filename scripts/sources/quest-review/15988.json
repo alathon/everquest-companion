@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Marsheart's Chords",
   "pageRev": 32025,
   "pageid": 15988,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 571,
+      "y": -146
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Marsheart's Chords",
+    "pageRev": 32025,
+    "prereqQuests": [],
+    "problems": [
+      "The reward guild tunic is not named on the page; the reply says only 'here's your guild tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Caskin Marsheart",
+        "part": "Walkthrough",
+        "text": "Give a tattered note to Caskin Marsheart",
+        "zone": "North Freeport"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "5113260808fa",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

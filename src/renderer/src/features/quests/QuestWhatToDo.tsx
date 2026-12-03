@@ -65,7 +65,7 @@ function useNextInChain(p: QuestWhatToDoProps): { links: QuestNextLink[]; expand
   const { graph, data, plan } = p
   const sources = p.quests ?? NO_QUESTS
   const links = useMemo(
-    () => questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded }),
+    () => questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded }),
     [sources, graph, data, plan, expanded]
   )
   const expand = useCallback((via: string) => setExpanded((s) => new Set([...s, via])), [])

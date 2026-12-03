@@ -1,8 +1,56 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page gives no reward or completion; the riddle for each god is dialogue, not steps. The page itself says it does not know whether the riddles lead anywhere useful.",
+  "override": {
+    "steps": [
+      {
+        "id": "24660e1b",
+        "kind": "talk",
+        "npc": "Madame Serena",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I follow XXXXX",
+        "text": "Say 'I follow' a god's name to Madame Serena by the docks and hear her riddle",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Madame Serena Quest",
   "pageRev": 30969,
   "pageid": 15460,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Madame Serena Quest",
+    "pageRev": 30969,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives no reward or completion; the riddle for each god is dialogue, not steps.",
+      "The page itself says it does not know whether the riddles lead anywhere useful."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Madame Serena",
+        "part": "Walkthrough",
+        "say": "I follow XXXXX",
+        "text": "Say 'I follow' a god's name to Madame Serena by the docks and hear her riddle",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line: say I follow [god] to Madame Serena, and note that there is no reward."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line: say I follow [god] to Madame Serena, and note that there is no reward."
 }

@@ -1,8 +1,63 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Temple of Marr Paladin",
   "pageRev": 32031,
   "pageid": 15991,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Temple of Marr Paladin",
+    "pageRev": 32031,
+    "prereqQuests": [],
+    "problems": [
+      "The code block under the hand-in line is empty (<code></code>), so the note's text is only the prose line above it.",
+      "The walkthrough names no reward tunic: the NPC says only 'this tunic' is worn, and the reward name is in the infobox data only."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gygus Remnara",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Gygus Remnara",
+        "zone": "Temple of Marr"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the line: * Hand [[a tattered note]] to [[Gygus Remnara]] in the Temple of Marr, and fill the empty <code> block under the hand-in line with the note text."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "428886c9492c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Temple of Marr\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

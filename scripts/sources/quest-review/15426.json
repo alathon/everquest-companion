@@ -1,8 +1,142 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is random: the page names only Rusty Weapons (often), Gnome Glow Rod (unusual) and Tinmizer's Fabulous Compactor (occasional), so the receives list may be incomplete.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "scrap metal"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "scrap metal"
+          }
+        ],
+        "id": "0424eed6",
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Weapons",
+          "Gnome Glow Rod",
+          "Tinmizer's Fabulous Compactor"
+        ],
+        "text": "Give scrap metal to Sanfyrd four at a time",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
   "page": "Scrap Metal Quest",
   "pageRev": 178015,
   "pageid": 15426,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "scrap metal"
+      }
+    ],
+    "page": "Scrap Metal Quest",
+    "pageRev": 178015,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is random: the page names only Rusty Weapons (often), Gnome Glow Rod (unusual) and Tinmizer's Fabulous Compactor (occasional), so the receives list may be incomplete."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "scrap metal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Weapons",
+          "Gnome Glow Rod",
+          "Tinmizer's Fabulous Compactor"
+        ],
+        "text": "Give scrap metal to Sanfyrd four at a time",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "ea4d6dffc933",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Rusty Weapons\": not in our data",
+      "item \"Tinmizer's Fabulous Compactor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

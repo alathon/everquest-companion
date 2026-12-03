@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import {
   questConcurrentKey,
+  questWikiDeletedPages,
   EMPTY_QUEST_OVERLAY,
   QUEST_OVERLAY_RECENT_MAX,
   buildQuestOverlayPayload,
@@ -328,4 +329,15 @@ test('the concurrency key: the page\'s any-order number, else the step the sibli
   // on the real graph: the prisoner's three hand-ins (Bog Juice, Edible Goo, the cell from Tykar) go together
   const prisoner = rows().filter((r) => r.set !== undefined && r.set.includes('h. k. 102'))
   assert.ok(prisoner.length >= 2, prisoner.map((r) => r.key).join(','))
+})
+
+test('a planned quest the wiki marks for deletion is never hidden: its overlay rows wear the mark', () => {
+  const d: QuestDetailIndex = { ...details, [ZIMEL]: { ...details[ZIMEL], wikiDeleted: 'No longer in game' } }
+  const g = buildQuestGraph(input([zimel], { details: d, npcs, progress: { ...EMPTY_QUEST_PROGRESS, plan: [zimel.page] }, evidence: EMPTY_QUEST_EVIDENCE }))
+  const gone = questWikiDeletedPages([zimel.page], d)
+  assert.deepEqual([...gone], [ZIMEL])
+  const marked = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [], gone })
+  assert.ok(marked.length > 0 && marked.every((r) => r.gone === true))
+  assert.ok(parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows: marked }))).rows.every((r) => r.gone === true))
+  assert.ok(questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [] }).every((r) => r.gone === undefined))
 })

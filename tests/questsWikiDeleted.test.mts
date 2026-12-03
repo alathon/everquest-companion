@@ -1,57 +1,128 @@
-// Pages the wiki tags {{Delete}} (owner, relayed 2026-12-02: OK to hide them by default, "as long as
-// there is a (show not in game) or something so they can toggle them on"): the two helpers, the browse
-// list hiding them out of scope by default and listing them marked under "Show not in game", the choice
-// read back from storage and kept by "Clear filters", and the overlay row's mark for a planned one.
-
+// questsWikiDeleted — quest pages the wiki tags {{Delete}} (QuestDetail.wikiDeleted): the mark's words
+// (shared/quests/questWikiDeleted.ts); a tag that GIVES a reason is hidden from the browse list, its
+// counts and facets unless "Show not in game" is on (questBrowse.ts `showWikiDeleted`) and never offered
+// under "Used by" (questGraphView.ts `questUsedBy`); a bare tag stays listed, marked. Owner, 2026-12-02:
+// hide by default, with a toggle to show them; the coordinator's split: bare tags stay visible.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { browseQuests, EMPTY_QUEST_FILTERS, questFiltersActive, sanitizeQuestFilters } from '../src/shared/quests/questBrowse'
-import { questIsWikiDeleted, questWikiDeletedLabel, questWikiDeletedPages } from '../src/shared/quests/questWikiDeleted'
-import { buildQuestGraph } from '../src/shared/quests/questGraph'
-import { questOverlayRows, parseQuestOverlay, buildQuestOverlayPayload } from '../src/shared/quests/questOverlay'
-import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS, type QuestDetailIndex } from '../src/shared/quests/types'
+import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, questGoneMark, sanitizeQuestFilters, type QuestFilters } from '../src/shared/quests/questBrowse'
+import { questUsedBy } from '../src/shared/quests/questGraphView'
+import {
+  QUEST_WIKI_DELETED_DEFAULT,
+  questHiddenByDefault,
+  questIsWikiDeleted,
+  questWikiDeletedHasReason,
+  questWikiDeletedLabel,
+  questWikiDeletedReason
+} from '../src/shared/quests/questWikiDeleted'
+import type { QuestDetailIndex, QuestItemIndex } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
-import { details as baseDetails, input, npcs, zimel, ZIMEL } from './questsGraphFixtures.mts'
 
-const q = (page: string): QuestEntry => ({ name: page, page })
-const quests = [q('Become PvP (Erudin)'), q('Old Thing'), q('Bat Wing Soup')]
-const details: QuestDetailIndex = { 'Become PvP (Erudin)': { wikiDeleted: 'No longer in game' }, 'Old Thing': { wikiDeleted: 'Marked for deletion on the wiki' } }
-const ctx = { details, pins: [], myClasses: [], outOfEra: (): boolean => false }
+const quest = (page: string, over: Partial<QuestEntry> = {}): QuestEntry => ({ name: page, page, eraTag: 'Classic', startZone: 'Qeynos Hills', ...over })
 
-test('the helpers: the mark\'s words from the page\'s reason', () => {
-  assert.equal(questIsWikiDeleted(details['Become PvP (Erudin)']), true)
-  assert.equal(questIsWikiDeleted(undefined), false)
-  assert.equal(questIsWikiDeleted({ wikiDeleted: '' }), false)
-  assert.equal(questWikiDeletedLabel(details['Become PvP (Erudin)']), 'No longer in game')
-  assert.equal(questWikiDeletedLabel(details['Old Thing']), 'Marked for deletion on the wiki')
-  assert.equal(questWikiDeletedLabel({ wikiDeleted: 'This quest is no longer in the game since 2025' }), 'No longer in game')
-  assert.equal(questWikiDeletedLabel(undefined), '')
+const QUESTS: QuestEntry[] = [
+  quest('Live Quest', { rewards: [{ name: 'Token' }], factions: [{ name: 'Guards of Qeynos', up: true }] }),
+  quest('Become PvP (Qeynos)', { startZone: 'Qeynos Catacombs', factions: [{ name: 'Priests of Life', up: false }], requiredItems: ['Token'] }),
+  quest('Heretic Toy', { requiredItems: ['Token'] }),
+  quest('Next Quest', { requiredItems: ['Token'] }),
+  quest('Badge Quests', { requiredItems: ['Token'] }),
+  quest('Kunark Gone', { eraTag: 'Kunark' })
+]
+
+const DETAILS: QuestDetailIndex = {
+  'Become PvP (Qeynos)': { wikiDeleted: 'No longer in game' },
+  'Heretic Toy': { wikiDeleted: 'Duplicate page and wrong spelling' },
+  // a bare {{Delete}}: no reason given, so it stays listed with the mark
+  'Badge Quests': { wikiDeleted: QUEST_WIKI_DELETED_DEFAULT },
+  'Kunark Gone': { wikiDeleted: 'No longer in game' }
+}
+
+const OUT = (q: QuestEntry): boolean => q.eraTag === 'Kunark'
+const ctx = { details: DETAILS, pins: [] as string[], myClasses: [] as never[], outOfEra: OUT, now: new Date(2026, 11, 2) }
+const f = (over: Partial<QuestFilters>): QuestFilters => ({ ...EMPTY_QUEST_FILTERS, ...over })
+const pages = (r: ReturnType<typeof browseQuests>): string[] => r.rows.map((x) => x.quest.page).sort()
+
+test('the mark: "No longer in game" when the reason says so, else "Marked for deletion on the wiki"; the reason is the hover', () => {
+  const label = (wikiDeleted: string): string | undefined => questWikiDeletedLabel({ wikiDeleted })
+  assert.equal(label('No longer in game'), 'No longer in game')
+  assert.equal(label('not present in game'), 'No longer in game')
+  assert.equal(label('Not in game anymore'), 'No longer in game')
+  assert.equal(label('Removed in the revamp'), 'No longer in game')
+  assert.equal(label('Duplicate page and wrong spelling'), 'Marked for deletion on the wiki')
+  assert.equal(label('quest was revamped, and this one is no longer valid a new page has been made for the updated quest'), 'Marked for deletion on the wiki')
+  assert.equal(label(QUEST_WIKI_DELETED_DEFAULT), 'Marked for deletion on the wiki')
+  assert.equal(questWikiDeletedLabel({}), undefined)
+  assert.equal(questWikiDeletedLabel(undefined), undefined)
+  assert.equal(questWikiDeletedReason(DETAILS['Heretic Toy']), 'Duplicate page and wrong spelling')
+  assert.equal(questWikiDeletedReason(undefined), undefined)
 })
 
-test('hidden by default, out of scope: the header count follows', () => {
-  const off = browseQuests(quests, EMPTY_QUEST_FILTERS, ctx)
-  assert.deepEqual(off.rows.map((r) => r.quest.page), ['Bat Wing Soup'])
-  assert.equal(off.scope, 1, '"1 of 1 quests"')
-  const on = browseQuests(quests, { ...EMPTY_QUEST_FILTERS, showWikiDeleted: true }, ctx)
-  assert.equal(on.scope, 3)
-  assert.deepEqual(on.rows.find((r) => r.quest.page === 'Become PvP (Erudin)')?.gone, { label: 'No longer in game', reason: 'No longer in game' })
-  assert.equal(on.rows.find((r) => r.quest.page === 'Bat Wing Soup')?.gone, undefined)
+test('a tag with a reason is hidden by default; a bare tag is marked but not hidden', () => {
+  assert.deepEqual(
+    [DETAILS['Heretic Toy'], DETAILS['Badge Quests'], {}, undefined].map((d) => [questIsWikiDeleted(d), questWikiDeletedHasReason(d), questHiddenByDefault(d)]),
+    [
+      [true, true, true],
+      [true, false, false],
+      [false, false, false],
+      [false, false, false]
+    ]
+  )
 })
 
-test('the choice: read back from storage, never counted as narrowing, kept by Clear filters', () => {
+test('by default the list, its count and a search leave reasoned tags out, keep a bare tag, and say how many hid', () => {
+  const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, ctx)
+  assert.deepEqual(pages(r), ['Badge Quests', 'Live Quest', 'Next Quest'])
+  assert.equal(r.scope, 3)
+  assert.equal(r.notInGame, 2)
+  const searched = browseQuests(QUESTS, f({ query: 'pvp' }), ctx)
+  assert.deepEqual(pages(searched), [])
+  assert.equal(searched.notInGame, 1, 'the search hit is hidden, and counted for the chip')
+  assert.equal(browseQuests(QUESTS, f({ query: 'gone' }), ctx).later, undefined, 'an out-of-era hidden page is not "arriving later"')
+  assert.equal(browseQuests(QUESTS, f({ query: 'badge' }), ctx).notInGame, undefined, 'a bare tag is no hidden row')
+})
+
+test('"Show not in game" lists them, counts them, and the era rule still holds', () => {
+  const r = browseQuests(QUESTS, f({ showWikiDeleted: true }), ctx)
+  assert.deepEqual(pages(r), ['Badge Quests', 'Become PvP (Qeynos)', 'Heretic Toy', 'Live Quest', 'Next Quest'])
+  assert.equal(r.scope, 5)
+  assert.equal(r.notInGame, undefined)
+})
+
+test('a pinned hidden-by-default page stays listed: the player chose it', () => {
+  const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, { ...ctx, pins: ['Heretic Toy'] })
+  assert.deepEqual(pages(r), ['Badge Quests', 'Heretic Toy', 'Live Quest', 'Next Quest'])
+  assert.equal(r.rows[0].quest.page, 'Heretic Toy')
+})
+
+test('facets count reasoned tags only with the toggle; without the details they cannot tell', () => {
+  const zones = (show: boolean): string[] => questFacets(QUESTS, OUT, { details: DETAILS, showWikiDeleted: show }).zones.map((z) => `${z.value} ${String(z.count)}`)
+  assert.deepEqual(zones(false), ['Qeynos Hills 3'])
+  assert.deepEqual(zones(true), ['Qeynos Catacombs 1', 'Qeynos Hills 4'])
+  assert.deepEqual(questFacets(QUESTS, OUT, { details: DETAILS }).factions.map((x) => x.value), ['Guards of Qeynos'])
+  assert.equal(questFacets(QUESTS, OUT).zones.length, 2, 'no details: every in-era quest, as before')
+})
+
+test('the toggle is stored, defaults off, and widens rather than narrows (a remembered view choice: Clear filters leaves it alone)', () => {
+  assert.equal(EMPTY_QUEST_FILTERS.showWikiDeleted, false)
+  assert.equal(sanitizeQuestFilters({}).showWikiDeleted, false)
+  assert.equal(sanitizeQuestFilters({ showWikiDeleted: 'yes' }).showWikiDeleted, false)
   assert.equal(sanitizeQuestFilters({ showWikiDeleted: true }).showWikiDeleted, true)
-  assert.equal('showWikiDeleted' in sanitizeQuestFilters({ showWikiDeleted: 'yes' }), false)
-  assert.equal(questFiltersActive({ ...EMPTY_QUEST_FILTERS, showWikiDeleted: true }), false)
+  assert.equal(questFiltersActive(f({ showWikiDeleted: true })), false)
 })
 
-test('a planned quest the wiki marks is never hidden: its overlay rows wear the mark', () => {
-  const d: QuestDetailIndex = { ...baseDetails, [ZIMEL]: { ...baseDetails[ZIMEL], wikiDeleted: 'No longer in game' } }
-  const g = buildQuestGraph(input([zimel], { details: d, progress: { ...EMPTY_QUEST_PROGRESS, plan: [zimel.page] }, evidence: EMPTY_QUEST_EVIDENCE }))
-  const gone = questWikiDeletedPages([zimel.page], d)
-  assert.deepEqual([...gone], [ZIMEL])
-  const rows = questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [], gone })
-  assert.ok(rows.length > 0 && rows.every((r) => r.gone === true))
-  const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows })))
-  assert.ok(back.rows.every((r) => r.gone === true))
-  assert.ok(questOverlayRows({ graph: g, standings: {}, ticks: {}, full: false, loading: false, npcs, recent: [] }).every((r) => r.gone === undefined))
+test('"Used by" never offers a reasoned tag as the next quest; a bare tag is still offered', () => {
+  const items: QuestItemIndex = { Token: { sources: [], usedBy: ['Become PvP (Qeynos)', 'Heretic Toy', 'Badge Quests', 'Next Quest'] } }
+  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS, DETAILS), ['Badge Quests', 'Next Quest'])
+  assert.deepEqual(questUsedBy(QUESTS[0], {}, QUESTS, DETAILS), ['Next Quest', 'Badge Quests'], 'the catalog fallback too')
+  assert.deepEqual(questUsedBy(QUESTS[0], items, QUESTS), ['Become PvP (Qeynos)', 'Heretic Toy', 'Badge Quests', 'Next Quest'], 'no details: as before')
+})
+
+test('the mark wherever a tagged page shows: hidden by default or not, with the reason (or its absence) as the hover', () => {
+  assert.deepEqual(questGoneMark(DETAILS['Heretic Toy']), { label: 'Marked for deletion on the wiki', hover: 'The wiki marks this page for deletion: Duplicate page and wrong spelling' })
+  assert.deepEqual(questGoneMark(DETAILS['Become PvP (Qeynos)']), { label: 'No longer in game', hover: 'The wiki marks this page for deletion: No longer in game' })
+  assert.deepEqual(questGoneMark(DETAILS['Badge Quests']), { label: 'Marked for deletion on the wiki', hover: 'The wiki marks this page for deletion (it gives no reason)' })
+  assert.equal(questGoneMark(undefined), undefined)
+  const r = browseQuests(QUESTS, EMPTY_QUEST_FILTERS, ctx)
+  assert.equal(r.rows.find((x) => x.quest.page === 'Badge Quests')?.gone?.label, 'Marked for deletion on the wiki', 'a bare tag: listed and marked')
+  assert.equal(r.rows.find((x) => x.quest.page === 'Live Quest')?.gone, undefined)
 })

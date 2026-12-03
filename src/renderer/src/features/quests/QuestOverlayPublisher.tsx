@@ -22,10 +22,10 @@ import {
   questOverlayRecent,
   questOverlayRows,
   questOverlayTickWrite,
+  questWikiDeletedPages,
   type QuestOverlayRow
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
-import { questWikiDeletedPages } from '@shared/quests/questWikiDeleted'
 import { useModule } from '../../lib/useModule'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'

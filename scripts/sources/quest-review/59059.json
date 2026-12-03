@@ -1,8 +1,114 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist says only Return to Urkath Greyface; Stage 2 says give him the Skunk Scent Gland, and the completion text gives Worn Leather Shoulderpads and Kerra Isle +20.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Skunk Scent Gland"
+      }
+    ],
+    "steps": [
+      {
+        "id": "672e2b55",
+        "kind": "kill",
+        "npc": "a skunk",
+        "order": 0,
+        "part": "Skunk Scent Gland",
+        "receives": [
+          "Skunk Scent Gland"
+        ],
+        "text": "Locate and Kill a skunk",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skunk Scent Gland"
+          }
+        ],
+        "id": "2d041a85",
+        "kind": "give",
+        "npc": "Urkath Greyface",
+        "order": 1,
+        "part": "Skunk Scent Gland",
+        "receives": [
+          "Worn Leather Shoulderpads"
+        ],
+        "text": "Return to Urkath Greyface"
+      }
+    ]
+  },
   "page": "Skunk Scent Gland (quest)",
   "pageRev": 164120,
   "pageid": 59059,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Skunk Scent Gland"
+      }
+    ],
+    "page": "Skunk Scent Gland (quest)",
+    "pageRev": 164120,
+    "prereqQuests": [],
+    "problems": [
+      "The checklist's second line says only Return to Urkath Greyface; the hand-in is taken from the walkthrough's Stage 2 (give the gland) and written as step 2."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a skunk",
+        "part": "Skunk Scent Gland",
+        "receives": [
+          "Skunk Scent Gland"
+        ],
+        "text": "Locate and kill a skunk to loot a Skunk Scent Gland",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skunk Scent Gland"
+          }
+        ],
+        "kind": "give",
+        "npc": "Urkath Greyface",
+        "part": "Skunk Scent Gland",
+        "receives": [
+          "Worn Leather Shoulderpads"
+        ],
+        "text": "Return to Urkath Greyface and give him the Skunk Scent Gland, receive Worn Leather Shoulderpads",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Change the checklist's return line to a give: Give the Skunk Scent Gland to Urkath Greyface in Kerra Island (Kerra Isle +20)."
+  },
+  "reason": "format",
   "reviewedAt": "2026-12-03",
   "rulesHash": "d9a556ea5680",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the checklist return line to: Give [[Skunk Scent Gland]] to [[Urkath Greyface]] (to receive [[Worn Leather Shoulderpads]])."
 }

@@ -1,8 +1,105 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Required Faction row lists seven standings 'at all/some steps' (Dubious through Ally) with no single standing, so no faction gate is written The Summary says 'Deliver the responses' but the walkthrough hands in three items by name The Starts In row says Finishing the quest Call for Aid; the Summary does not name the three items",
+  "override": {
+    "prereqQuests": [
+      "Call for Aid"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 200,
+            "faction": "Nerius Trade Association",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Curt Dismissal"
+          },
+          {
+            "item": "Exorbitant Commission"
+          },
+          {
+            "item": "Ordination of Might"
+          }
+        ],
+        "id": "2c154e1a",
+        "kind": "give",
+        "npc": "Dorian G`Wyn",
+        "order": 0,
+        "text": "Deliver the responses back to Dorian in Lake Nerius",
+        "zone": "Lake Nerius"
+      }
+    ]
+  },
   "page": "Unfortunate news",
   "pageRev": 200095,
   "pageid": 72742,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Curt Dismissal"
+      },
+      {
+        "item": "Exorbitant Commission"
+      },
+      {
+        "item": "Ordination of Might"
+      }
+    ],
+    "page": "Unfortunate news",
+    "pageRev": 200095,
+    "prereqQuests": [
+      "Call for Aid"
+    ],
+    "problems": [
+      "The Required Faction row lists seven standings 'at all/some steps' (Dubious through Ally) with no single standing, so no faction gate is written",
+      "The Summary says 'Deliver the responses' but the walkthrough hands in three items by name",
+      "The Starts In row says Finishing the quest Call for Aid; the Summary does not name the three items"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 200,
+            "faction": "Nerius Trade Association",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Curt Dismissal"
+          },
+          {
+            "item": "Exorbitant Commission"
+          },
+          {
+            "item": "Ordination of Might"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dorian G`Wyn",
+        "part": "Summary",
+        "text": "Deliver the responses back to Dorian in Lake Nerius",
+        "zone": "Lake Nerius"
+      }
+    ],
+    "wikiFix": "Change the Required Faction row to one standing per step, or name the step that needs each one, and name the three items in the Summary line."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "28c314b72da6",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the Required Faction row to one standing per step, or name the step that needs each one, and name the three items in the Summary line."
 }

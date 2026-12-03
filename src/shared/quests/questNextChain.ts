@@ -4,7 +4,8 @@
 // related quests"). Pure.
 //
 // One list for the plan page and a quest page: for each source quest (the plan's quests, or the one
-// quest), every catalog quest that needs its reward (`questUsedBy`, uncapped), minus the source itself,
+// quest), every catalog quest that needs its reward (`questUsedBy`: uncapped, and never a page the wiki
+// tags {{Delete}} with a reason), minus the source itself,
 // minus the quests already in the plan (on the plan page they are already drawn), minus what the era
 // rule hides (an out-of-era quest is not listed in the tab, so it is not offered either). A quest two
 // sources lead to is ONE box, linked to both. Each source shows at most QUEST_NEXT_SHOWN boxes, then
@@ -12,7 +13,7 @@
 
 import type { QuestEntry } from '../types'
 import { questUsedBy } from './questGraphView'
-import type { QuestItemIndex } from './types'
+import type { QuestDetailIndex, QuestItemIndex } from './types'
 
 /** Boxes shown per source quest before "+N more". */
 export const QUEST_NEXT_SHOWN = 5
@@ -35,6 +36,8 @@ export interface QuestNextInput {
   roots: Readonly<Record<string, string>>
   items: QuestItemIndex
   quests: readonly QuestEntry[]
+  /** the quest details: `questUsedBy` never offers a page the wiki tags {{Delete}} with a reason */
+  details?: QuestDetailIndex
   byPage: ReadonlyMap<string, QuestEntry>
   /** quest pages left out (the plan's, on the plan page) */
   skip: ReadonlySet<string>
@@ -50,7 +53,7 @@ export function questNextAll(x: Omit<QuestNextInput, 'expanded'>): QuestNextLink
   for (const src of x.sources) {
     const root = x.roots[src.page]
     if (root === undefined) continue
-    for (const page of questUsedBy(src, x.items, x.quests, Number.POSITIVE_INFINITY)) {
+    for (const page of questUsedBy(src, x.items, x.quests, x.details, Number.POSITIVE_INFINITY)) {
       const q = x.byPage.get(page)
       if (q === undefined || x.skip.has(page) || x.outOfEra(q)) continue
       const link = out.get(page)

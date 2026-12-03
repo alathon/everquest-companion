@@ -1,8 +1,63 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "A Job for Nanrum",
   "pageRev": 173480,
   "pageid": 15613,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -70.53,
+      "y": -4.05
+    },
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Fire Beetle Eye"
+      }
+    ],
+    "page": "A Job for Nanrum",
+    "pageRev": 173480,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is random 'shinies' of low-level gems and vendor items; the page names none of them.",
+      "The position line reads 'Your location is', so it is taken as the spot where the giver stands."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Grobb Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Basher Nanrum",
+        "part": "Walkthrough",
+        "text": "Hand three Fire Beetle Eyes to Basher Nanrum"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "3f58d845baef",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

@@ -23,7 +23,8 @@ import { NO_MARKS, type QuestNodeMarks } from './questMarks'
 import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import { npcZone } from './questZone'
-import type { QuestNpcIndex } from './types'
+import type { QuestDetailIndex, QuestNpcIndex } from './types'
+import { questIsWikiDeleted } from './questWikiDeleted'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -124,6 +125,11 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
+}
+
+/** The pages among `pages` the wiki marks for deletion (a plan's quests): their overlay rows wear the mark. */
+export function questWikiDeletedPages(pages: readonly string[], details: QuestDetailIndex): Set<string> {
+  return new Set(pages.filter((p) => questIsWikiDeleted(details[p])))
 }
 
 /** The plan's open steps as overlay rows ("what is next" order), then the recent ticks still done. */

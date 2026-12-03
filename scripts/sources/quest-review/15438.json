@@ -1,8 +1,30 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "The Test of the Green and Blue",
   "pageRev": 125478,
   "pageid": 15438,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -675,
+      "y": 662
+    },
+    "handIns": [],
+    "page": "The Test of the Green and Blue",
+    "pageRev": 125478,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked Does Not Exist (removed from live), so its dialogue is not a current step and no step is written.",
+      "The infobox says West Freeport, but the walkthrough says Cain Darkmoore is in East Freeport.",
+      "The Clan Deathfist belt bounty and the green-and-blue test are dialogue only; the page gives no live step for them."
+    ],
+    "steps": [],
+    "wikiFix": "Put the removed dialogue under a Removed heading and make the Freeport zone match the infobox (West or East)."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "a98eb0914f20",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

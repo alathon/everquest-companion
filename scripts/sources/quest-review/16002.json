@@ -1,8 +1,81 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page checks 'Indifferent or above' but names no faction, so the gate has no faction. Minimum level and related zones are blank, and classes is '?'.",
+  "override": {
+    "steps": [
+      {
+        "id": "dac98517",
+        "kind": "talk",
+        "npc": "Vesagar Nekio",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I require healing",
+        "text": "Hail Vesagar Nekio and ask for healing",
+        "zone": "East Freeport"
+      },
+      {
+        "coin": "10 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "If Indifferent or Above"
+        },
+        "id": "32054a4e",
+        "kind": "give",
+        "npc": "Vesagar Nekio",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Lay 10 gold on Vesagar Nekio's palm for the healing",
+        "zone": "East Freeport"
+      }
+    ]
+  },
   "page": "Healing (Dismal Rage)",
   "pageRev": 32053,
   "pageid": 16002,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Healing (Dismal Rage)",
+    "pageRev": 32053,
+    "prereqQuests": [],
+    "problems": [
+      "The page checks 'Indifferent or above' but names no faction, so the gate has no faction.",
+      "Minimum level and related zones are blank, and classes is '?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vesagar Nekio",
+        "part": "Walkthrough",
+        "say": "I require healing",
+        "text": "Hail Vesagar Nekio and ask for healing",
+        "zone": "East Freeport"
+      },
+      {
+        "coin": "10 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "If Indifferent or Above"
+        },
+        "kind": "give",
+        "npc": "Vesagar Nekio",
+        "part": "Walkthrough",
+        "text": "Lay 10 gold on Vesagar Nekio's palm for the healing",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "a31f7475d883",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

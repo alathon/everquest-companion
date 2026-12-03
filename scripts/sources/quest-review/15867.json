@@ -1,8 +1,68 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Stormguard",
   "pageRev": 31783,
   "pageid": 15867,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 300,
+      "y": 73
+    },
+    "handIns": [
+      {
+        "item": "Recruitment Letter"
+      }
+    ],
+    "page": "Guild Summons - Stormguard",
+    "pageRev": 31783,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Recruitment Letter comes from.",
+      "The location is a skybox overlooking the Kaladim Warrior's Guild arena, not a named zone."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Recruitment Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Furtog Ogrebane",
+        "part": "Walkthrough",
+        "text": "Hand Recruitment Letter to Furtog Ogrebane",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a line saying where the Recruitment Letter comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "e61d531ec6fd",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

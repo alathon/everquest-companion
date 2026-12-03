@@ -1,8 +1,133 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Speak the gift aloud' is not tied to a named NPC or say line; the step is read as the Kirvil Snowstring hand-in. Archivist Tyriele's location is not given; Iceclad Ocean is the start zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "911cbe4b",
+        "kind": "talk",
+        "npc": "Archivist Tyriele",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Lost Gift Box"
+        ],
+        "say": "find who this belonged to",
+        "text": "Hail Archivist Tyriele and ask her to find who the gift belonged to",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lost Gift Box"
+          }
+        ],
+        "id": "cfaa207f",
+        "kind": "give",
+        "npc": "Kirvil Snowstring",
+        "order": 1,
+        "receives": [
+          "Discarded Packaging"
+        ],
+        "text": "Give Lost Gift Box to Kirvil Snowstring",
+        "zone": "Thurgadin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Discarded Packaging"
+          }
+        ],
+        "id": "3e3e048a",
+        "kind": "give",
+        "npc": "Archivist Tyriele",
+        "order": 2,
+        "receives": [
+          "Chapter II, Of Bards and Bitter Winters",
+          "Holiday Gift"
+        ],
+        "text": "Give Discarded Packaging to Archivist Tyriele",
+        "zone": "Iceclad Ocean"
+      }
+    ]
+  },
   "page": "The Unnamed Gift",
   "pageRev": 32067,
   "pageid": 16009,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Lost Gift Box"
+      },
+      {
+        "item": "Discarded Packaging"
+      }
+    ],
+    "page": "The Unnamed Gift",
+    "pageRev": 32067,
+    "prereqQuests": [],
+    "problems": [
+      "'Speak the gift aloud' is not tied to a named NPC or say line; the step is read as the Kirvil Snowstring hand-in.",
+      "Archivist Tyriele's location is not given; Iceclad Ocean is the start zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Archivist Tyriele",
+        "part": "Walkthrough",
+        "receives": [
+          "Lost Gift Box"
+        ],
+        "say": "find who this belonged to",
+        "text": "Hail Archivist Tyriele and ask her to find who the gift belonged to",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lost Gift Box"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kirvil Snowstring",
+        "part": "Walkthrough",
+        "receives": [
+          "Discarded Packaging"
+        ],
+        "text": "Hand the Lost Gift Box to Kirvil Snowstring at the Thurgadin Bar",
+        "zone": "Thurgadin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Discarded Packaging"
+          }
+        ],
+        "kind": "give",
+        "npc": "Archivist Tyriele",
+        "part": "Walkthrough",
+        "receives": [
+          "Chapter II, Of Bards and Bitter Winters",
+          "Holiday Gift"
+        ],
+        "text": "Give the Discarded Packaging to Archivist Tyriele",
+        "zone": "Iceclad Ocean"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Archivist Tyriele; give the Lost Gift Box to Kirvil Snowstring in Thurgadin; give the Discarded Packaging to Archivist Tyriele."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "84629175e237",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Archivist Tyriele; give the Lost Gift Box to Kirvil Snowstring in Thurgadin; give the Discarded Packaging to Archivist Tyriele."
 }

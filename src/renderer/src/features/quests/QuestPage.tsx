@@ -5,7 +5,7 @@
 // 2026-12-02: "i'm thining just a single link saysing View on Wiki for this section"): every quest
 // with a checklist also has steps, which the graph and list already show.
 
-import { questIsWikiDeleted, questWikiDeletedLabel } from '@shared/quests/questWikiDeleted'
+import { questGoneMark } from '@shared/quests/questBrowse'
 import type { JSX, ReactNode } from 'react'
 import { Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
@@ -52,6 +52,7 @@ const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 
 
 function HeaderChips({ quest, epic, detail }: { quest: QuestEntry; epic: boolean; detail: QuestDetail | undefined }): JSX.Element {
   const classes = questClassesLabel(quest.classes)
+  const gone = questGoneMark(detail)
   const chip = (label: string, gold = false): JSX.Element => (
     <Chip key={label} label={label} size="small" variant="outlined" color={gold ? 'primary' : 'default'} />
   )
@@ -64,9 +65,7 @@ function HeaderChips({ quest, epic, detail }: { quest: QuestEntry; epic: boolean
       {quest.repeatable === true && chip('Repeatable')}
       {quest.coin !== undefined && chip(`Coin: ${quest.coin}`)}
       {epic && chip('Epic', true)}
-      {questIsWikiDeleted(detail) && (
-        <Chip label={questWikiDeletedLabel(detail)} size="small" variant="outlined" color="warning" title={`The wiki marks this page for deletion: ${detail?.wikiDeleted ?? ''}`} data-testid="quests-not-in-game" />
-      )}
+      {gone !== undefined && <Chip label={gone.label} size="small" variant="outlined" color="warning" title={gone.hover} data-testid="quests-not-in-game" />}
     </Stack>
   )
 }

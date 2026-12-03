@@ -20,11 +20,11 @@
  */
 import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
-import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepRowPlan } from './questsSteps.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan } from './questsSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -358,6 +358,14 @@ function stageFactionDump(log: FixtureLog): void {
   utimesSync(at, now, now)
 }
 
+/** The folded panels at a narrow width, for a person to look at (one column); only with EQ_E2E_SHOTS. */
+async function shootNarrow(app: ElectronApplication, page: Page): Promise<void> {
+  if ((process.env.EQ_E2E_SHOTS ?? '') === '') return
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(640, 1100)))
+  if (await openQuest(page, 'The Torrid Corruptor')) await shoot(page, 'quest-page-folded-narrow', '[data-testid="quests-page"]')
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-copy.log')
@@ -372,6 +380,7 @@ async function main(): Promise<void> {
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepSearch(page)
+      await stepQuestFirstNode(page)
       await stepRowPlan(page)
       await stepPage(page)
       await stepPlan(page)
@@ -385,6 +394,7 @@ async function main(): Promise<void> {
       await stepLog(page, log)
       await stepNote(page)
       await stepFold(page)
+      await shootNarrow(first.app, page)
       await stepNotInGame(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {

@@ -1,8 +1,128 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Agryn asks for a guild coin from a guildmaster and says he takes guild coin; Leraena gives a Peacekeeper Token; the page does not say whether Agryn takes the guild coin or the token. Leraena says 'Here it is' for the guild coin but the page names no item received for it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Peacekeeper Token"
+      }
+    ],
+    "steps": [
+      {
+        "id": "abd70527",
+        "kind": "talk",
+        "npc": "Agryn Moonfield",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Do you have Vasty Deep water?",
+        "text": "Ask Agryn Moonfield for Vasty Deep water",
+        "zone": "Erudin Palace"
+      },
+      {
+        "id": "fe5ef722",
+        "kind": "talk",
+        "npc": "Leraena Shelyrak",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Peacekeeper Token"
+        ],
+        "say": "I need a guild coin.",
+        "text": "Ask Leraena Shelyrak for a guild coin",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Peacekeeper Token"
+          }
+        ],
+        "id": "0f866ca5",
+        "kind": "give",
+        "npc": "Agryn Moonfield",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Vasty Deep water"
+        ],
+        "text": "Hand the Peacekeeper Token to Agryn Moonfield for Vasty Deep water",
+        "zone": "Erudin Palace"
+      }
+    ]
+  },
   "page": "Clear Water Quest",
   "pageRev": 31093,
   "pageid": 15522,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 835,
+      "y": 735
+    },
+    "handIns": [
+      {
+        "item": "Peacekeeper Token"
+      }
+    ],
+    "page": "Clear Water Quest",
+    "pageRev": 31093,
+    "prereqQuests": [],
+    "problems": [
+      "Agryn asks for a guild coin from a guildmaster and says he takes guild coin; Leraena gives a Peacekeeper Token; the page does not say whether Agryn takes the guild coin or the token.",
+      "Leraena says 'Here it is' for the guild coin but the page names no item received for it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Agryn Moonfield",
+        "part": "Walkthrough",
+        "say": "Do you have Vasty Deep water?",
+        "text": "Ask Agryn Moonfield for Vasty Deep water",
+        "zone": "Erudin Palace"
+      },
+      {
+        "kind": "talk",
+        "npc": "Leraena Shelyrak",
+        "part": "Walkthrough",
+        "receives": [
+          "Peacekeeper Token"
+        ],
+        "say": "I need a guild coin.",
+        "text": "Ask Leraena Shelyrak for a guild coin",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Peacekeeper Token"
+          }
+        ],
+        "kind": "give",
+        "npc": "Agryn Moonfield",
+        "part": "Walkthrough",
+        "receives": [
+          "Vasty Deep water"
+        ],
+        "text": "Hand the Peacekeeper Token to Agryn Moonfield for Vasty Deep water",
+        "zone": "Erudin Palace"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: get a guild coin, ask Leraena Shelyrak for the Peacekeeper Token, and hand the item Agryn Moonfield takes to him for Vasty Deep water."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "66f43818c9d1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Peacekeeper Token\": not in our data",
+      "item \"Vasty Deep water\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: get a guild coin, ask Leraena Shelyrak for the Peacekeeper Token, and hand the item Agryn Moonfield takes to him for Vasty Deep water."
 }

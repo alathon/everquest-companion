@@ -1,8 +1,192 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The item is 'four illweed reeds' in the request and 'Illweed' in the trade line The blood ink request (four globules) is described but has no step, turn-in line or receipt",
+  "override": {
+    "giverLoc": {
+      "x": -237,
+      "y": -596
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Illweed"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9d868f94",
+        "kind": "talk",
+        "npc": "War Historian Kobl",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What illweed parchment?",
+        "text": "Ask War Historian Kobl about illweed parchment",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "1b7c6960",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Illweed"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Fish 4 Illweed in the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "amount": 3,
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Illweed"
+          }
+        ],
+        "id": "a7a792b4",
+        "kind": "give",
+        "npc": "War Historian Kobl",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Illweed Parchment"
+        ],
+        "text": "Give War Historian Kobl 4 Illweed",
+        "zone": "Cabilis"
+      }
+    ]
+  },
   "page": "Illweed Parchment Quest",
   "pageRev": 124601,
   "pageid": 15382,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -237,
+      "y": -596
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Illweed"
+      }
+    ],
+    "page": "Illweed Parchment Quest",
+    "pageRev": 124601,
+    "prereqQuests": [],
+    "problems": [
+      "The item is 'four illweed reeds' in the request and 'Illweed' in the trade line",
+      "The blood ink request (four globules) is described but has no step, turn-in line or receipt"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "War Historian Kobl",
+        "part": "Walkthrough",
+        "say": "What illweed parchment?",
+        "text": "Ask War Historian Kobl about illweed parchment",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Illweed"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Fish 4 Illweed in the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "amount": 3,
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Illweed"
+          }
+        ],
+        "kind": "give",
+        "npc": "War Historian Kobl",
+        "part": "Walkthrough",
+        "receives": [
+          "Illweed Parchment"
+        ],
+        "text": "Give War Historian Kobl 4 Illweed",
+        "zone": "Cabilis"
+      }
+    ],
+    "wikiFix": "Add the blood ink request as its own step with its turn-in and receipt lines, or say it is not part of this quest."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "7ac95608bd98",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Illweed\": not in our data",
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add the blood ink request as its own step with its turn-in and receipt lines, or say it is not part of this quest."
 }

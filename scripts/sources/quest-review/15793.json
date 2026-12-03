@@ -1,8 +1,231 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the mob that drops Human Flesh; it says only the named cycle in Innothule Swamp and the Rathe Mountains. The page gives no zone for Jyle Windstorm; the drops are said to come from Innothule Swamp or the Rathe Mountains.",
+  "override": {
+    "giverLoc": {
+      "x": -240,
+      "y": 200
+    },
+    "steps": [
+      {
+        "id": "376918a3",
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What is HEHE meat?",
+        "text": "Ask Chef Dooga what HEHE meat is",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Flesh"
+          }
+        ],
+        "id": "a70f2a0d",
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand Human Flesh to Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "id": "f3ca5989",
+        "kind": "loot",
+        "npc": "Jyle Windstorm",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "High Elf Flesh"
+        ],
+        "text": "Loot High Elf Flesh from Jyle Windstorm"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "High Elf Flesh"
+          }
+        ],
+        "id": "65ebefdd",
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand High Elf Flesh to Chef Dooga",
+        "zone": "Oggok"
+      }
+    ]
+  },
   "page": "Feeding Dooga",
   "pageRev": 178931,
   "pageid": 15793,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -240,
+      "y": 200
+    },
+    "handIns": [
+      {
+        "item": "Human Flesh"
+      },
+      {
+        "item": "High Elf Flesh"
+      }
+    ],
+    "page": "Feeding Dooga",
+    "pageRev": 178931,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the mob that drops Human Flesh; it says only the named cycle in Innothule Swamp and the Rathe Mountains.",
+      "The page gives no zone for Jyle Windstorm; the drops are said to come from Innothule Swamp or the Rathe Mountains."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "say": "What is HEHE meat?",
+        "text": "Ask Chef Dooga what HEHE meat is",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "text": "Hand Human Flesh to Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "loot",
+        "npc": "Jyle Windstorm",
+        "part": "Walkthrough",
+        "receives": [
+          "High Elf Flesh"
+        ],
+        "text": "Loot High Elf Flesh from Jyle Windstorm"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "High Elf Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "text": "Hand High Elf Flesh to Chef Dooga",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Name the mob that drops Human Flesh and give the zone for Jyle Windstorm."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "78fdce848144",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the mob that drops Human Flesh and give the zone for Jyle Windstorm."
 }

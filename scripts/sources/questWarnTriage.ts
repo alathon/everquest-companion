@@ -42,7 +42,11 @@ export const DANGER_SHAPES: readonly DangerShape[] = [
   // the step brings an enemy
   { name: 'spawns', re: /\b(?:spawns|repops?)\s+(?:as\s+|an?\s+|the\s+|[A-Z])/ },
   { name: 'spawns', re: /\bto spawn\b|\bspawns? an? (?:enemy|mob)\b/i },
-  { name: 'trap', re: /\btraps?\b/i }
+  { name: 'trap', re: /\btraps?\b/i },
+  // a warning an editor wrote for players (owner, 2026-12-02: "beware the zombies, they attack at night"):
+  // never an NPC's own speech (triageWarn drops first-person lines for this shape)
+  { name: 'beware', re: /\bbeware\b(?![^.]*\bfaction)|\bbe (?:very |extremely |really )?careful\b|\bcareful of\b|\bwatch out\b/i },
+  { name: 'sees invisible', re: /\bsees? (?:through )?(?:[\w/]+,? (?:and |or )?){0,4}?(?:invis\w*|sneak|hide)\b|\bsee[- ]invis\w*\b/i }
 ]
 
 /** A shape counts unless a negation stands right before it ("will not attack", "non-KoS"). */
@@ -78,6 +82,8 @@ export type WarnTriage = { kind: 'danger'; shape: string } | { kind: 'note' } | 
 /** What a `warn` text is: a danger (with its shape), a quiet note, or nothing to keep. */
 export function triageWarn(text: string): WarnTriage {
   const shape = dangerShape(text)
+  // "Beware" in an NPC's own mouth is the quest's text, not a warning to the player
+  if (shape === 'beware' && DIALOGUE_RE.test(text.replace(QUOTED_RE, ' '))) return { kind: 'drop', why: 'dialogue' }
   if (shape !== undefined) return { kind: 'danger', shape }
   const bare = text.replace(QUOTED_RE, ' ')
   if (DIALOGUE_RE.test(bare)) return { kind: 'drop', why: 'dialogue' }

@@ -1,8 +1,159 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Regren asks for a ruined wolf pelt, bat fur, bone chips and a spiderling eye in dialogue; the items are not linked and no counts are given.",
+  "override": {
+    "steps": [
+      {
+        "id": "b6cf09e1",
+        "kind": "talk",
+        "needs": [
+          {
+            "item": "ruined wolf pelt"
+          },
+          {
+            "item": "bat fur"
+          },
+          {
+            "item": "bone chips"
+          },
+          {
+            "item": "spiderling eye"
+          }
+        ],
+        "npc": "Regren",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Regren",
+        "text": "Say hail to Regren",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Recruitment Letter"
+          }
+        ],
+        "id": "33aedc74",
+        "kind": "give",
+        "npc": "Regren",
+        "order": 1,
+        "receives": [
+          "guild tunic"
+        ],
+        "text": "Give Recruitment Letter to Regren",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
   "page": "Guild Summons - Emerald Warriors",
   "pageRev": 31797,
   "pageid": 15874,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 269,
+      "y": 352
+    },
+    "handIns": [
+      {
+        "item": "Recruitment Letter"
+      }
+    ],
+    "page": "Guild Summons - Emerald Warriors",
+    "pageRev": 31797,
+    "prereqQuests": [],
+    "problems": [
+      "Regren asks for a ruined wolf pelt, bat fur, bone chips and a spiderling eye in dialogue; the items are not linked and no counts are given."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "needs": [
+          {
+            "item": "ruined wolf pelt"
+          },
+          {
+            "item": "bat fur"
+          },
+          {
+            "item": "bone chips"
+          },
+          {
+            "item": "spiderling eye"
+          }
+        ],
+        "npc": "Regren",
+        "part": "Walkthrough",
+        "say": "Hail, Regren",
+        "text": "Say hail to Regren",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Recruitment Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Regren",
+        "part": "Walkthrough",
+        "receives": [
+          "guild tunic"
+        ],
+        "text": "Hand your Recruitment Letter to Regren",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "5c6dc3f02f13",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"guild tunic\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

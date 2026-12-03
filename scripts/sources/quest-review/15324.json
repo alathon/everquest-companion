@@ -1,8 +1,102 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page has the player slay a werewolf, then give Karg IceBear the claws and 75 pp for the gauntlets. The parser read it as giving 75 platinum to a werewolf. The claw count is not stated.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Werewolf Claws"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1be67680",
+        "kind": "loot",
+        "npc": "a werewolf",
+        "order": 0,
+        "receives": [
+          "Werewolf Claws"
+        ],
+        "text": "Give 75 platinum to a werewolf"
+      },
+      {
+        "coin": "75 platinum",
+        "gives": [
+          {
+            "item": "Werewolf Claws"
+          }
+        ],
+        "id": "d33b8ae6",
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "order": 1,
+        "receives": [
+          "Lupine Claw Gauntlets"
+        ],
+        "text": "Give Werewolf Claws and 75 platinum to Karg IceBear",
+        "zone": "Everfrost Peaks"
+      }
+    ]
+  },
   "page": "Lupine Claw Gauntlets Quest",
   "pageRev": 124773,
   "pageid": 15324,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Werewolf Claws"
+      }
+    ],
+    "page": "Lupine Claw Gauntlets Quest",
+    "pageRev": 124773,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in line says Werewolf Claws (plural) and the dialogue says the claw (singular); the page states no count.",
+      "The page does not say a werewolf drops the claws; the loot step is read from the dialogue.",
+      "After the hand-in Karg asks 'Now, where is the rest?', but the page gives no further item.",
+      "The page says the quest may be multiquestable and needs verification."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "a werewolf",
+        "part": "Walkthrough",
+        "receives": [
+          "Werewolf Claws"
+        ],
+        "text": "Loot Werewolf Claws from a werewolf"
+      },
+      {
+        "coin": "75 platinum",
+        "gives": [
+          {
+            "item": "Werewolf Claws"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "part": "Walkthrough",
+        "receives": [
+          "Lupine Claw Gauntlets"
+        ],
+        "text": "Give Werewolf Claws and 75 platinum to Karg IceBear",
+        "zone": "Everfrost Peaks"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Loot Werewolf Claws from a werewolf' and '* Give Werewolf Claws and 75 platinum to Karg IceBear', and state the claw count."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "1a93627bb578",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Loot [[Werewolf Claws]] from [[a werewolf]]; Give [[Werewolf Claws]] and 75 platinum to [[Karg IceBear]] (to receive [[Lupine Claw Gauntlets]]). State how many claws."
 }

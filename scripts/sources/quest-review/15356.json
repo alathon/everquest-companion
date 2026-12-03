@@ -1,8 +1,70 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The start zone reads 'West Commonlands (or East?)', so the zone is not settled. The zone of Ranvigoz Tonsmith's inn is not given; only 'the inn next to Befallen' is named. The page says you 'may need to be amiable' to get the quest and that conned indifferent did not complete it; no standing is stated as required. The armor is named by type ('Gauntlets', 'Vambraces'), not by item name, so no hand-in item is given.",
+  "override": {
+    "steps": [
+      {
+        "id": "7b1c2791",
+        "kind": "other",
+        "npc": "Timtok Tonsmith",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Have Gauntlets, Vambraces, Helm and Boots resized by Timtok Tonsmith",
+        "zone": "West Commonlands"
+      },
+      {
+        "id": "6f84ebb1",
+        "kind": "other",
+        "npc": "Ranvigoz Tonsmith",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Have Bracers, Pauldron, Breastplate and Greaves resized by Ranvigoz Tonsmith (the inn next to Befallen)"
+      }
+    ]
+  },
   "page": "Armor Size",
   "pageRev": 30761,
   "pageid": 15356,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Armor Size",
+    "pageRev": 30761,
+    "prereqQuests": [],
+    "problems": [
+      "The start zone reads 'West Commonlands (or East?)', so the zone is not settled.",
+      "The zone of Ranvigoz Tonsmith's inn is not given; only 'the inn next to Befallen' is named.",
+      "The page says you 'may need to be amiable' to get the quest and that conned indifferent did not complete it; no standing is stated as required.",
+      "The armor is named by type ('Gauntlets', 'Vambraces'), not by item name, so no hand-in item is given."
+    ],
+    "steps": [
+      {
+        "kind": "other",
+        "npc": "Timtok Tonsmith",
+        "part": "Walkthrough",
+        "text": "Have Gauntlets, Vambraces, Helm and Boots resized by Timtok Tonsmith",
+        "zone": "West Commonlands"
+      },
+      {
+        "kind": "other",
+        "npc": "Ranvigoz Tonsmith",
+        "part": "Walkthrough",
+        "text": "Have Bracers, Pauldron, Breastplate and Greaves resized by Ranvigoz Tonsmith (the inn next to Befallen)"
+      }
+    ],
+    "wikiFix": "Settle the start zone to one zone, and add a Checklist that names the armor each smith resizes."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Settle the start zone to one zone, and add a Checklist that names the armor each smith resizes."
 }

@@ -1,8 +1,190 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The empty bag is named 'Empty Bag' in the walkthrough, but the page says it identifies as 'Bag for Ice Necklaces'. The combine step names no zone or place, and the ice goblin step names no NPC: the page says 'ice goblins' and lists three goblin NPCs as related. The reward is not named: Josper says 'take this', and the last line reads 'You receive .' with no item. The Required Faction line says Amiable or better but names no faction.",
+  "override": {
+    "steps": [
+      {
+        "id": "ad22787c",
+        "kind": "talk",
+        "npc": "Josper Kenshed",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "I can collect components",
+        "text": "Tell Josper Kenshed you can collect components to receive an empty bag",
+        "zone": "Erudin Palace"
+      },
+      {
+        "id": "4aff1550",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Goblin Ice Necklaces"
+        ],
+        "text": "Kill ice goblins in Everfrost Peaks to loot Goblin Ice Necklaces",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "68e33d6c",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklaces"
+          }
+        ],
+        "order": 2,
+        "receives": [
+          "Bag of Ice Necklaces"
+        ],
+        "text": "Make Bag of Ice Necklaces"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Ice Necklaces"
+          }
+        ],
+        "id": "cefbc144",
+        "kind": "give",
+        "npc": "Josper Kenshed",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand Josper Kenshed the Bag of Ice Necklaces",
+        "zone": "Erudin Palace"
+      }
+    ]
+  },
   "page": "Ice Goblin Beads",
   "pageRev": 124589,
   "pageid": 15162,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": 740,
+      "y": 910
+    },
+    "handIns": [
+      {
+        "item": "Bag of Ice Necklaces"
+      }
+    ],
+    "page": "Ice Goblin Beads",
+    "pageRev": 124589,
+    "prereqQuests": [],
+    "problems": [
+      "The empty bag is named 'Empty Bag' in the walkthrough, but the page says it identifies as 'Bag for Ice Necklaces'.",
+      "The combine step names no zone or place, and the ice goblin step names no NPC: the page says 'ice goblins' and lists three goblin NPCs as related.",
+      "The reward is not named: Josper says 'take this', and the last line reads 'You receive .' with no item.",
+      "The Required Faction line says Amiable or better but names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Josper Kenshed",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "I can collect components",
+        "text": "Tell Josper Kenshed you can collect components to receive an empty bag",
+        "zone": "Erudin Palace"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Goblin Ice Necklaces"
+        ],
+        "text": "Kill ice goblins in Everfrost Peaks to loot Goblin Ice Necklaces",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklaces"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Ice Necklaces"
+        ],
+        "text": "Combine 6 Goblin Ice Necklaces in the Empty Bag to create a Bag of Ice Necklaces"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Ice Necklaces"
+          }
+        ],
+        "kind": "give",
+        "npc": "Josper Kenshed",
+        "part": "Walkthrough",
+        "text": "Hand Josper Kenshed the Bag of Ice Necklaces",
+        "zone": "Erudin Palace"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: * Tell [[Josper Kenshed]] you can collect components (receive an Empty Bag); * Loot 6 Goblin Ice Necklaces in Everfrost Peaks; * Combine them in the bag; * Hand Josper Kenshed the [[Bag of Ice Necklaces]] and name the reward item."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "53b627513426",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Goblin Ice Necklaces\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: * Tell [[Josper Kenshed]] you can collect components (receive an Empty Bag); * Loot 6 Goblin Ice Necklaces in Everfrost Peaks; * Combine them in the bag; * Hand Josper Kenshed the [[Bag of Ice Necklaces]] and name the reward item."
 }

@@ -1,8 +1,218 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Shrub Marwood tosses the mantrap root out the window and still gives the shillelagh; the page does not say whether the root is kept, or what triggers the 'pull a fast one' reply. Both stumps link to Tump Stump; Kromdul and Kromdek are only link labels, so the stump step names are the link target. The stump and mantrap sources each name two zones; the first is the step zone and the other is in the text.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tump Stump"
+      },
+      {
+        "item": "Mantrap Root"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bf82ef7d",
+        "kind": "talk",
+        "npc": "Shrub Marwood",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a druid looking for work",
+        "text": "Hail Shrub Marwood and say you are a druid looking for work",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "e54ee46a",
+        "kind": "loot",
+        "order": 1,
+        "part": "The items he needs",
+        "receives": [
+          "Tump Stump"
+        ],
+        "text": "Get a Kromdul Stump from forest giants in Burning Woods or Firiona Vie",
+        "zone": "Burning Woods"
+      },
+      {
+        "id": "eac734e3",
+        "kind": "loot",
+        "order": 2,
+        "part": "The items he needs",
+        "receives": [
+          "Tump Stump"
+        ],
+        "text": "Get a Kromdek Stump from forest giants in Frontier Mountains",
+        "zone": "Frontier Mountains"
+      },
+      {
+        "id": "db2bd048",
+        "kind": "loot",
+        "npc": "erollisi mantrap",
+        "order": 3,
+        "part": "The items he needs",
+        "receives": [
+          "Mantrap Root"
+        ],
+        "text": "Get a Mantrap Root from an erollisi mantrap in Emerald Jungle, or a Weeping Mantrap in Swamp of No Hope",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates Of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tump Stump"
+          },
+          {
+            "item": "Mantrap Root"
+          }
+        ],
+        "id": "5406d1db",
+        "kind": "give",
+        "npc": "Shrub Marwood",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Oak Shillelagh"
+        ],
+        "text": "Hand the two Tump Stumps and the Mantrap Root to Shrub Marwood",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Handy Shillelagh",
   "pageRev": 30997,
   "pageid": 15474,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Tump Stump"
+      },
+      {
+        "item": "Mantrap Root"
+      }
+    ],
+    "page": "Handy Shillelagh",
+    "pageRev": 30997,
+    "prereqQuests": [],
+    "problems": [
+      "Shrub Marwood tosses the mantrap root out the window and still gives the shillelagh; the page does not say whether the root is kept, or what triggers the 'pull a fast one' reply.",
+      "Both stumps link to Tump Stump; Kromdul and Kromdek are only link labels, so the stump step names are the link target.",
+      "The stump and mantrap sources each name two zones; the first is the step zone and the other is in the text."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shrub Marwood",
+        "part": "Walkthrough",
+        "say": "I am a druid looking for work",
+        "text": "Hail Shrub Marwood and say you are a druid looking for work",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "loot",
+        "part": "The items he needs",
+        "receives": [
+          "Tump Stump"
+        ],
+        "text": "Get a Kromdul Stump from forest giants in Burning Woods or Firiona Vie",
+        "zone": "Burning Woods"
+      },
+      {
+        "kind": "loot",
+        "part": "The items he needs",
+        "receives": [
+          "Tump Stump"
+        ],
+        "text": "Get a Kromdek Stump from forest giants in Frontier Mountains",
+        "zone": "Frontier Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "erollisi mantrap",
+        "part": "The items he needs",
+        "receives": [
+          "Mantrap Root"
+        ],
+        "text": "Get a Mantrap Root from an erollisi mantrap in Emerald Jungle, or a Weeping Mantrap in Swamp of No Hope",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates Of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tump Stump"
+          },
+          {
+            "item": "Mantrap Root"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shrub Marwood",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Oak Shillelagh"
+        ],
+        "text": "Hand the two Tump Stumps and the Mantrap Root to Shrub Marwood",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the Kromdul Stump, Kromdek Stump and Mantrap Root, each with its source zone, and the hand-in to Shrub Marwood."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "fdc2454b5c08",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 2 of \"Tump Stump\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the Kromdul Stump, Kromdek Stump and Mantrap Root, each with its source zone, and the hand-in to Shrub Marwood."
 }

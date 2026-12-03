@@ -1,8 +1,135 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the spiderling silk comes from; 'a widow hatchling' appears only under Related NPCs. The infobox names Hand Drum as a reward, but the walkthrough text does not name it.",
+  "override": {
+    "steps": [
+      {
+        "id": "da0ad75e",
+        "kind": "talk",
+        "npc": "Sylia Windlehands",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will fetch spiderling silk",
+        "text": "Hail Sylia Windlehands and offer to fetch spiderling silk",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "6acf5690",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Gather four Spiderling Silk"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Songweavers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "id": "78746a41",
+        "kind": "give",
+        "npc": "Sylia Windlehands",
+        "order": 2,
+        "text": "Give 4x Spiderling Silk to Sylia Windlehands",
+        "zone": "Kelethin"
+      }
+    ]
+  },
   "page": "Spiderling Silks",
   "pageRev": 164802,
   "pageid": 15603,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": 242,
+      "y": -253
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Spiderling Silk"
+      }
+    ],
+    "page": "Spiderling Silks",
+    "pageRev": 164802,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the spiderling silk comes from; 'a widow hatchling' appears only under Related NPCs.",
+      "The infobox names Hand Drum as a reward, but the walkthrough text does not name it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sylia Windlehands",
+        "part": "Walkthrough",
+        "say": "I will fetch spiderling silk",
+        "text": "Hail Sylia Windlehands and offer to fetch spiderling silk",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Gather four Spiderling Silk"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Songweavers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sylia Windlehands",
+        "part": "Walkthrough",
+        "text": "Hand 4 Spiderling Silk, unstacked, to Sylia Windlehands",
+        "zone": "Kelethin"
+      }
+    ],
+    "wikiFix": "Add a line naming the NPC and zone where Spiderling Silk is gathered."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "8703470589c6",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a line naming the NPC and zone where Spiderling Silk is gathered."
 }

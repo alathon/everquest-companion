@@ -1,8 +1,220 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The random item from the Captain's hand-in reads 'could include the  or .' with the names missing, so no reward is named. The page's note says the Captain's hand-in leads into Marda's Secret Mission; that quest is not written into these steps.",
+  "override": {
+    "steps": [
+      {
+        "id": "51f61295",
+        "kind": "talk",
+        "npc": "Marda",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am one of the smart ogres",
+        "text": "Hail Marda and say 'I am one of the smart ogres'",
+        "zone": "Oggok"
+      },
+      {
+        "id": "05f1f9bc",
+        "kind": "talk",
+        "npc": "Marda",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What secret mission?",
+        "text": "Ask Marda 'What secret mission?' (if Glib has not spawned, ask 'Where is Emissary Glib?')",
+        "zone": "Oggok"
+      },
+      {
+        "id": "f4110b51",
+        "kind": "talk",
+        "npc": "Emissary Glib",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "The Greenblood Shaman sent me",
+        "text": "Hail Emissary Glib and say 'The Greenblood Shaman sent me'",
+        "zone": "Oggok"
+      },
+      {
+        "id": "ab4dd290",
+        "kind": "kill",
+        "npc": "a troll slayer",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Frog Eye Necklace"
+        ],
+        "text": "Kill a troll slayer in Innothule Swamp for a Frog Eye Necklace",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "id": "02f87301",
+        "kind": "kill",
+        "npc": "Slayer Captain",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Frog Eye Necklace"
+        ],
+        "text": "Kill the Slayer Captain in Innothule Swamp for a Frog Eye Necklace",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Oggok Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frog Eye Necklace"
+          }
+        ],
+        "id": "1a094e84",
+        "kind": "give",
+        "npc": "Emissary Glib",
+        "order": 5,
+        "part": "Slayer Necklace",
+        "text": "Hand a troll slayer's Frog Eye Necklace to Emissary Glib",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 2,
+            "faction": "Oggok Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frog Eye Necklace"
+          }
+        ],
+        "id": "18e4a807",
+        "kind": "give",
+        "npc": "Emissary Glib",
+        "order": 6,
+        "part": "Captain Necklace",
+        "text": "Hand the Captain's Frog Eye Necklace to Emissary Glib",
+        "zone": "Oggok"
+      }
+    ]
+  },
   "page": "The Emissary",
   "pageRev": 133514,
   "pageid": 15344,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Frog Eye Necklace"
+      }
+    ],
+    "page": "The Emissary",
+    "pageRev": 133514,
+    "prereqQuests": [],
+    "problems": [
+      "The random item from the Captain's hand-in reads 'could include the  or .' with the names missing, so no reward is named.",
+      "The page's note says the Captain's hand-in leads into Marda's Secret Mission; that quest is not written into these steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Marda",
+        "part": "Walkthrough",
+        "say": "I am one of the smart ogres",
+        "text": "Hail Marda and say 'I am one of the smart ogres'",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "npc": "Marda",
+        "part": "Walkthrough",
+        "say": "What secret mission?",
+        "text": "Ask Marda 'What secret mission?' (if Glib has not spawned, ask 'Where is Emissary Glib?')",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "npc": "Emissary Glib",
+        "part": "Walkthrough",
+        "say": "The Greenblood Shaman sent me",
+        "text": "Hail Emissary Glib and say 'The Greenblood Shaman sent me'",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "kill",
+        "npc": "a troll slayer",
+        "part": "Walkthrough",
+        "receives": [
+          "Frog Eye Necklace"
+        ],
+        "text": "Kill a troll slayer in Innothule Swamp for a Frog Eye Necklace",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "kind": "kill",
+        "npc": "Slayer Captain",
+        "part": "Walkthrough",
+        "receives": [
+          "Frog Eye Necklace"
+        ],
+        "text": "Kill the Slayer Captain in Innothule Swamp for a Frog Eye Necklace",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Oggok Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frog Eye Necklace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Emissary Glib",
+        "part": "Slayer Necklace",
+        "text": "Hand a troll slayer's Frog Eye Necklace to Emissary Glib",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 2,
+            "faction": "Oggok Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frog Eye Necklace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Emissary Glib",
+        "part": "Captain Necklace",
+        "text": "Hand the Captain's Frog Eye Necklace to Emissary Glib",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Name the two random items in the Captain Necklace line in place of the blank 'the  or .'."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bdaaa09feb49",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the two random items in the Captain Necklace line in place of the blank 'the  or .'."
 }

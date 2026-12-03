@@ -1,8 +1,152 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The dialogue sends you to kobolds in Erudin, but the infobox lists Toxxulia Forest as the related zone. The walkthrough says the hides were turned in at Apprehensive, which contradicts the Amiable requirement; the page does not say which is right. The dialogue tells you to test your skills with Brin Stolunger before assisting; the page does not say that is a required quest.",
+  "override": {
+    "steps": [
+      {
+        "id": "1e68ac0d",
+        "kind": "loot",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Hide"
+        ],
+        "text": "Loot 4 Kobold Hides from kobolds in Erudin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Kobold Hide"
+          }
+        ],
+        "id": "f7800959",
+        "kind": "give",
+        "npc": "Tabure Ahendle",
+        "order": 1,
+        "text": "Give 4x Kobold Hide to Tabure Ahendle",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Kobold Killing",
   "pageRev": 200477,
   "pageid": 15565,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must have Amiable faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -507,
+      "y": 65
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Kobold Hide"
+      }
+    ],
+    "page": "Kobold Killing",
+    "pageRev": 200477,
+    "prereqQuests": [],
+    "problems": [
+      "The dialogue sends you to kobolds in Erudin, but the infobox lists Toxxulia Forest as the related zone.",
+      "The walkthrough says the hides were turned in at Apprehensive, which contradicts the Amiable requirement; the page does not say which is right.",
+      "The dialogue tells you to test your skills with Brin Stolunger before assisting; the page does not say that is a required quest."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Hide"
+        ],
+        "text": "Loot 4 Kobold Hides from kobolds in Erudin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Kobold Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tabure Ahendle",
+        "part": "Walkthrough",
+        "text": "Hand 4 Kobold Hides to Tabure Ahendle",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist line '* Loot 4 Kobold Hides from kobolds in Erudin' and set Related Zones to match the zone the kobolds are in."
+  },
+  "reason": "contradiction",
   "reviewedAt": "2026-12-03",
   "rulesHash": "2a742b15e7e6",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line '* Loot 4 Kobold Hides from kobolds in Erudin' and set Related Zones to match the zone the kobolds are in."
 }

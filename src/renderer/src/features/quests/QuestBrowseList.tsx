@@ -65,7 +65,7 @@ function RowLabels({ row }: { row: QuestBrowseRow }): JSX.Element {
       {row.lock !== undefined && <MiniLabel label={row.lock} tone="lock" title="Opens with its expansion" />}
       {q.repeatable === true && <MiniLabel label="Repeatable" />}
       {q.expReward === true && <MiniLabel label="Exp" title="The page says it gives experience" />}
-      {row.gone !== undefined && <MiniLabel label={row.gone.label} tone="lock" title={`The wiki marks this page for deletion: ${row.gone.reason}`} />}
+      {row.gone !== undefined && <MiniLabel label={row.gone.label} tone="lock" title={row.gone.hover} />}
     </>
   )
 }

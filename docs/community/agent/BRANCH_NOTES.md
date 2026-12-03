@@ -736,10 +736,11 @@ where one exists.
 - Factions: open: give `loadFactionsNow` its perf seam.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
-  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage. Trap:
-  the old machine key `eq.factionsDontCare` is the carry-over source and the no-character set;
-  never delete it, and never treat a missing character entry as "no marks" (absent = not seen yet,
-  gets the machine copy; present, even empty, = the guard).
+  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
+  no character the set is empty and read-only (`blocked` is the hover, toggles greyed), never a
+  shared list (owner 2026-12-02). Trap: the old machine key `eq.factionsDontCare` is FROZEN: read
+  only by the one-time migration (to the characters known at the first run, stamped in
+  `eq.factionsDontCare.migrated`), never written, never deleted; do not bring back a fallback to it.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -1824,10 +1825,12 @@ Laws
   quests are never offered; 5 per source then "+N more" (21 quests exceed 5 in the 2026-12-02 data).
   What the graph cannot draw (List view, Hide complete took the final step, "All done") is the
   `QuestNextList`.
-- Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, `questWikiDeleted.ts`): out of the
-  browse list and its count unless "Show not in game" (filter `showWikiDeleted`, kept by Clear
-  filters); marked on the row, the quest page, a Plan chip and overlay rows. TEMPORARY: an e2e-only
-  stub seam in `questData.ts` (`eq.e2e.questWikiDeleted`) until the data lane's field lands.
+- Pages the wiki tags {{Delete}} (`QuestDetail.wikiDeleted`, trunk's `questWikiDeleted.ts`): a tag
+  WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
+  `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a
+  bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
+  rows via `questWikiDeletedPages`). `questUsedBy` takes an optional `max` (default 5); next in chain
+  asks for all and caps itself.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 
 Traps
@@ -1900,6 +1903,14 @@ Laws
   `scripts/quest-unresolved.mts`.
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
+- `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the
+  RAW cached page (`questInfo.ts wikiDeletedReason`: first tag, any case, first unnamed parameter, markup
+  off, 160 characters; "Marked for deletion on the wiki" when bare; not in a comment or `<nowiki>`). Only a
+  tag that GIVES a reason is hidden by default (`questHiddenByDefault`; owner 2026-12-02, split by the
+  coordinator): `questBrowse.ts showWikiDeleted` gates list, count, search and facets, `questUsedBy`
+  never offers one, `prepare` reads none unless `--pages` names it. A bare tag stays listed and is
+  reviewed, with the mark. Bare vs reason is told in ONE place (`questWikiDeletedHasReason`). The plan,
+  the overlay, pins and prerequisites keep every tagged page, with the mark (`questWikiDeleted.ts`).
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
@@ -2929,14 +2940,39 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
-- Engine fact (2026-12-02): your second summoned pet's claim retires the first
-  (`world.rs WorldModel::retire_prior_summoned`, called from `claim`; `ingest.rs` drops the name from
-  the routing index via `sync_pet_names`). The first pet's earlier damage stays on its own `pet:<id>`
-  row, its later swings are no longer yours (e2e step 15 pins it). A charmed pet and a summoned one
-  coexist. A group mate's leader-line binds are keyed by pet name, so two of theirs coexist; a second
-  SUMMON GUESS for one owner drops the earlier guess (`ally_summon.rs infer_summon_owner`). So until
-  Kunark's lines are seen (readiness plan item 17), "Malkil's Pets" for your own pets is a retired
-  pet and its successor in one fight.
+- Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
+  first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
+  `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
+  first pet's earlier damage stays on its own `pet:<id>` row, its later swings are no longer yours
+  (e2e step 15 pins it). A charmed pet and a summoned one coexist. A group mate's leader-line binds
+  are keyed by pet name, so two of theirs coexist.
+- **Several summoned pets from launch day, a best guess** (branch `pets-several-summoned`,
+  2026-12-02; owner, relayed: "make your best guess. We'll fix it on go-live day."; readiness plan
+  item 17 has the launch-day checklist):
+  - The switch: `combat/petcap.rs several_pets(raw)`, the line's own stamp on or after
+    `gaps_players.rs KUNARK_LAUNCH_DAY` (the date `player_level_cap` and the +11 tier read). Set on
+    `WorldModel` and `SummonWatch` at the top of `ingest_event`, before every line; a line with no
+    readable stamp (test JSON) keeps the old rule. Never a wall clock, so replay and live agree.
+  - The cap: `KUNARK_SUMMONED_PET_CAP` = 3 (Artes page: Summoner Arte, one pet from each of three
+    pet classes; the client's limit line carries the number as a blank). Past it a claim retires the
+    summoned pet seen least lately: `Instance.acted_ts` (claim, repeat claim, and from launch every
+    swing, miss or resist routed to it, `routing.rs out_source` -> `note_pet_acted`, a no-op before
+    launch). `world/succession.rs retire_beyond_cap`.
+  - What retires a pet from launch: its death line (that pet only), the cap, an `Epoch` reset. A zone
+    keeps every summoned pet. No dismissal line is parsed and your own death clears no pet, so
+    neither retires one. The same name claimed again is the same instance (one row), counted as seen.
+  - Group mates (`ally_summon.rs`): `waiting` holds each caster's casts (one before launch, a new one
+    replacing it; up to 3 from it, oldest dropped). A guess spends the oldest cast that finished
+    before the pet first acted; a leader line spends one; `end_guesses_past_cap` keeps an owner's
+    newest 2 guesses before adding one (before launch: drops them all, as before).
+  - Proof that before launch nothing moved: `fold/tests/pets_several_fixtures.rs` (every fixture log
+    re-dated to the eve reads the same rows; re-dated into launch, none differs, as none re-summons:
+    `RESUMMONS` is empty) and a one-off byte diff of all 141 fixture logs' full combat views before
+    and after the change (identical). Scenarios: `fold/tests/pets_several.rs`.
+  - Not built: the buff module's pet slots (`modules/buffs.rs` keeps one summoned key, so pet buff
+    timers still follow one pet); numbered pet names; the "only one charm" rule as a cap (a charm is
+    never counted). The pack row (`pets:you`, `allypets:*`) carries no kind word anywhere
+    (`EntityRow.KindChip` `id`, `overlay/meterBars.kindSuffix`, `PetBar`, `PetLine`).
 - e2e: `petsTogetherSteps.mts` (combat-dashboard step 18) uses the fight steps 14-15 leave (Vebarn
   retired, Gonekn bound); with `EQ_E2E_SHOT_DIR` set it saves three pictures. The Preferences example
   holds two pets since 2026-12-02: `PREVIEW_SHAPE` is nested 2 bars, separate 4, grouped 2 rows of 4

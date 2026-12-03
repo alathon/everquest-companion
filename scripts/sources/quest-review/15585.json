@@ -1,8 +1,126 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the sacs are on giant snakes 'of the Commonlands'; the infobox zone is East Commonlands, which the kill step uses.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "snake venom sac"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6099c851",
+        "kind": "talk",
+        "npc": "Toxdil",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What deadly liquid?",
+        "text": "Hail Toxdil and ask 'What deadly liquid?'",
+        "warn": "keep an eye out for the militia. They have begun to patrol the sewers.",
+        "zone": "Freeport"
+      },
+      {
+        "id": "219bd8de",
+        "kind": "kill",
+        "npc": "a giant snake",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "snake venom sac"
+        ],
+        "text": "Kill giant snakes in the Commonlands for snake venom sacs",
+        "zone": "East Commonlands"
+      },
+      {
+        "coin": "20 gold",
+        "gives": [
+          {
+            "count": 2,
+            "item": "snake venom sac"
+          }
+        ],
+        "id": "0565bd8c",
+        "kind": "give",
+        "npc": "Toxdil",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Venom"
+        ],
+        "text": "Hand 2 snake venom sacs and 20 gold pieces to Toxdil",
+        "zone": "Freeport"
+      }
+    ]
+  },
   "page": "Toxdil's Poison",
   "pageRev": 179255,
   "pageid": 15585,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "snake venom sac"
+      }
+    ],
+    "page": "Toxdil's Poison",
+    "pageRev": 179255,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the sacs are on giant snakes 'of the Commonlands'; the infobox zone is East Commonlands, which the kill step uses."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Toxdil",
+        "part": "Walkthrough",
+        "say": "What deadly liquid?",
+        "text": "Hail Toxdil and ask 'What deadly liquid?'",
+        "warn": "keep an eye out for the militia. They have begun to patrol the sewers.",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "a giant snake",
+        "part": "Walkthrough",
+        "receives": [
+          "snake venom sac"
+        ],
+        "text": "Kill giant snakes in the Commonlands for snake venom sacs",
+        "zone": "East Commonlands"
+      },
+      {
+        "coin": "20 gold",
+        "gives": [
+          {
+            "count": 2,
+            "item": "snake venom sac"
+          }
+        ],
+        "kind": "give",
+        "npc": "Toxdil",
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Venom"
+        ],
+        "text": "Hand 2 snake venom sacs and 20 gold pieces to Toxdil",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist line before the hand-in: 'Kill giant snakes in East Commonlands for 2 snake venom sacs'."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c1adb1ca6a07",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line before the hand-in: 'Kill giant snakes in East Commonlands for 2 snake venom sacs'."
 }

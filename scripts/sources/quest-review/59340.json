@@ -1,8 +1,235 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Apprehensive note ends with '(Will dubious work?)', so it is not clear whether Dubious is enough for hand-ins. The valley spiritling bullet lists [[Mountain Spiritling Stone]], but the dialogue names a Valley Spiritling Stone; the plainer reading (valley gives a valley stone) is written. The reward is 'between 1 - 4' Kejek Spirit Powder, so no count is written. The page names no faction for the Apprehensive gate.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Jungle Spiritling Stone"
+      },
+      {
+        "item": "Mountain Spiritling Stone"
+      },
+      {
+        "item": "Valley Spiritling Stone"
+      }
+    ],
+    "steps": [
+      {
+        "id": "40aa4e2f",
+        "kind": "travel",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Travel to Kejek Village through the Warrens",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "9d979c51",
+        "kind": "talk",
+        "npc": "Saemey Wirewhisker",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Hail, Saemey Wirewhisker",
+        "text": "Talk to Saemey Wirewhisker",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "70e4cd59",
+        "kind": "kill",
+        "npc": "A jungle spiritling",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Jungle Spiritling Stone"
+        ],
+        "text": "Kill a jungle spiritling (green) for a Jungle Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "82140e5d",
+        "kind": "kill",
+        "npc": "A mountain spiritling",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Mountain Spiritling Stone"
+        ],
+        "text": "Kill a mountain spiritling (pink) for a Mountain Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "ec583383",
+        "kind": "kill",
+        "npc": "A valley spiritling",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Valley Spiritling Stone"
+        ],
+        "text": "Kill a valley spiritling (yellow) for a Valley Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
+        },
+        "gives": [
+          {
+            "item": "Jungle Spiritling Stone"
+          },
+          {
+            "item": "Mountain Spiritling Stone"
+          },
+          {
+            "item": "Valley Spiritling Stone"
+          }
+        ],
+        "id": "1da73f35",
+        "kind": "give",
+        "npc": "Saemey Wirewhisker",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Kejek Spirit Powder"
+        ],
+        "text": "Turn the three Spiritling Stones in to Saemey Wirewhisker",
+        "zone": "Stonebrunt Mountains"
+      }
+    ]
+  },
   "page": "Spirit Powder",
   "pageRev": 168227,
   "pageid": 59340,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Jungle Spiritling Stone"
+      },
+      {
+        "item": "Mountain Spiritling Stone"
+      },
+      {
+        "item": "Valley Spiritling Stone"
+      }
+    ],
+    "page": "Spirit Powder",
+    "pageRev": 168227,
+    "prereqQuests": [],
+    "problems": [
+      "The Apprehensive note ends with '(Will dubious work?)', so it is not clear whether Dubious is enough for hand-ins.",
+      "The valley spiritling bullet lists [[Mountain Spiritling Stone]], but the dialogue names a Valley Spiritling Stone; the plainer reading (valley gives a valley stone) is written.",
+      "The reward is 'between 1 - 4' Kejek Spirit Powder, so no count is written.",
+      "The page names no faction for the Apprehensive gate."
+    ],
+    "steps": [
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Travel to Kejek Village through the Warrens",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Saemey Wirewhisker",
+        "part": "Walkthrough",
+        "say": "Hail, Saemey Wirewhisker",
+        "text": "Talk to Saemey Wirewhisker",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "A jungle spiritling",
+        "part": "Walkthrough",
+        "receives": [
+          "Jungle Spiritling Stone"
+        ],
+        "text": "Kill a jungle spiritling (green) for a Jungle Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "A mountain spiritling",
+        "part": "Walkthrough",
+        "receives": [
+          "Mountain Spiritling Stone"
+        ],
+        "text": "Kill a mountain spiritling (pink) for a Mountain Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "A valley spiritling",
+        "part": "Walkthrough",
+        "receives": [
+          "Valley Spiritling Stone"
+        ],
+        "text": "Kill a valley spiritling (yellow) for a Valley Spiritling Stone",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
+        },
+        "gives": [
+          {
+            "item": "Jungle Spiritling Stone"
+          },
+          {
+            "item": "Mountain Spiritling Stone"
+          },
+          {
+            "item": "Valley Spiritling Stone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Saemey Wirewhisker",
+        "part": "Walkthrough",
+        "receives": [
+          "Kejek Spirit Powder"
+        ],
+        "text": "Turn the three Spiritling Stones in to Saemey Wirewhisker",
+        "zone": "Stonebrunt Mountains"
+      }
+    ],
+    "wikiFix": "Change the valley spiritling bullet to [[Valley Spiritling Stone]] to match the dialogue."
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "3b79619a2aaf",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the valley spiritling bullet to [[Valley Spiritling Stone]] to match the dialogue."
 }

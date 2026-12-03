@@ -1,8 +1,192 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The coordinates for Antus Shelbra (762, 829) and Kirran Mirrah (389, -652) carry no order label; read here as y, x like the other coordinate lines.",
+  "override": {
+    "giverLoc": {
+      "x": 829,
+      "y": 762
+    },
+    "steps": [
+      {
+        "id": "9dd2d5fe",
+        "kind": "talk",
+        "npc": "Antus Shelbra",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Smelly Sealed Bag"
+        ],
+        "say": "I am an experienced heretic",
+        "text": "Say you are an experienced heretic to Antus Shelbra",
+        "zone": "Paineel"
+      },
+      {
+        "id": "29012234",
+        "kind": "travel",
+        "npc": "Kirran Mirrah",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Travel to Kerra Island to find Kirran Mirrah at (389, -652), first hut to the left of the entrance",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Smelly Sealed Bag"
+          }
+        ],
+        "id": "b4fc3fd7",
+        "kind": "give",
+        "npc": "Kirran Mirrah",
+        "order": 2,
+        "receives": [
+          "Karran's Head"
+        ],
+        "text": "Give A Smelly Sealed Bag to Kirran Mirrah",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Karran's Head"
+          }
+        ],
+        "id": "16e5941c",
+        "kind": "give",
+        "npc": "Antus Shelbra",
+        "order": 3,
+        "text": "Give Karran's Head to Antus Shelbra",
+        "zone": "Paineel"
+      }
+    ]
+  },
   "page": "Cat Courier",
   "pageRev": 170598,
   "pageid": 15893,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 829,
+      "y": 762
+    },
+    "handIns": [
+      {
+        "item": "A Smelly Sealed Bag"
+      },
+      {
+        "item": "Karran's Head"
+      }
+    ],
+    "page": "Cat Courier",
+    "pageRev": 170598,
+    "prereqQuests": [],
+    "problems": [
+      "The coordinates for Antus Shelbra (762, 829) and Kirran Mirrah (389, -652) carry no order label; read here as y, x like the other coordinate lines."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Antus Shelbra",
+        "part": "Walkthrough",
+        "receives": [
+          "A Smelly Sealed Bag"
+        ],
+        "say": "I am an experienced heretic",
+        "text": "Say you are an experienced heretic to Antus Shelbra",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "travel",
+        "npc": "Kirran Mirrah",
+        "part": "Walkthrough",
+        "text": "Travel to Kerra Island to find Kirran Mirrah at (389, -652), first hut to the left of the entrance",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Smelly Sealed Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kirran Mirrah",
+        "part": "Walkthrough",
+        "receives": [
+          "Karran's Head"
+        ],
+        "text": "Hand Kirran Mirrah the A Smelly Sealed Bag",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Karran's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Antus Shelbra",
+        "part": "Walkthrough",
+        "text": "Return Karran's Head to Antus Shelbra",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Write the Antus and Kirran locations as /loc lines (y, x, z) in the walkthrough, with the order labelled."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "d791ec9d3c3b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write the Antus and Kirran locations as /loc lines (y, x, z) in the walkthrough, with the order labelled."
 }

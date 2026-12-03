@@ -1,8 +1,120 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No Checklist section; the steps come from the dialogue. The reward is a random low-level spell and is not named.",
+  "override": {
+    "steps": [
+      {
+        "id": "c2743bd0",
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "npc": "fire beetles",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Collect 2 Fire Beetle Legs and 2 Fire Beetle Eyes from fire beetles",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "id": "0a6923b9",
+        "kind": "give",
+        "npc": "Raskena Djor",
+        "order": 1,
+        "text": "Give 2x Fire Beetle Leg, 2x Fire Beetle Eye to Raskena Djor",
+        "zone": "Erudin"
+      }
+    ]
+  },
   "page": "Wizard's First Assignment",
   "pageRev": 31657,
   "pageid": 15804,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Fire Beetle Leg"
+      },
+      {
+        "count": 2,
+        "item": "Fire Beetle Eye"
+      }
+    ],
+    "page": "Wizard's First Assignment",
+    "pageRev": 31657,
+    "prereqQuests": [],
+    "problems": [
+      "No Checklist section; the steps come from the dialogue.",
+      "The reward is a random low-level spell and is not named."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "npc": "fire beetles",
+        "part": "Walkthrough",
+        "text": "Collect 2 Fire Beetle Legs and 2 Fire Beetle Eyes from fire beetles",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Raskena Djor",
+        "part": "Walkthrough",
+        "text": "Hand Raskena Djor 2 Fire Beetle Legs and 2 Fire Beetle Eyes",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Collect 2 Fire Beetle Legs and 2 Fire Beetle Eyes in Toxxulia Forest; Hand them in to Raskena Djor in Erudin Palace."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b2ba9db2628d",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"fire beetles\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Collect 2 Fire Beetle Legs and 2 Fire Beetle Eyes in Toxxulia Forest; Hand them in to Raskena Djor in Erudin Palace."
 }

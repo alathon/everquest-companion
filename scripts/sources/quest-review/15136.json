@@ -1,8 +1,136 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the reward is a random selection from the four scrolls, but the dialogue says an even trade for one of them; the scroll given back is not named. The step's gives lists all four scrolls, but the page says any one of them is accepted.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Theft of Thought"
+      },
+      {
+        "item": "Color Slant"
+      },
+      {
+        "item": "Cripple"
+      },
+      {
+        "item": "Dementia"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c0b9d076",
+        "kind": "talk",
+        "npc": "Gracie F`Liler",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "What new spell scrolls?",
+        "text": "Ask Gracie F`Liler about the new spell scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "Theft of Thought"
+          },
+          {
+            "item": "Color Slant"
+          },
+          {
+            "item": "Cripple"
+          },
+          {
+            "item": "Dementia"
+          }
+        ],
+        "id": "571f1042",
+        "kind": "give",
+        "npc": "Gracie F`Liler",
+        "order": 1,
+        "part": "Dialogue",
+        "text": "Hand any one of Theft of Thought, Color Slant, Cripple or Dementia to Gracie F`Liler for an even trade",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Enchanter Spells (Good)",
   "pageRev": 30321,
   "pageid": 15136,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2714,
+      "y": -3346
+    },
+    "handIns": [
+      {
+        "item": "Theft of Thought"
+      },
+      {
+        "item": "Color Slant"
+      },
+      {
+        "item": "Cripple"
+      },
+      {
+        "item": "Dementia"
+      }
+    ],
+    "page": "Enchanter Spells (Good)",
+    "pageRev": 30321,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the reward is a random selection from the four scrolls, but the dialogue says an even trade for one of them; the scroll given back is not named.",
+      "The step's gives lists all four scrolls, but the page says any one of them is accepted."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gracie F`Liler",
+        "part": "Dialogue",
+        "say": "What new spell scrolls?",
+        "text": "Ask Gracie F`Liler about the new spell scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "Theft of Thought"
+          },
+          {
+            "item": "Color Slant"
+          },
+          {
+            "item": "Cripple"
+          },
+          {
+            "item": "Dementia"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gracie F`Liler",
+        "part": "Dialogue",
+        "text": "Hand any one of Theft of Thought, Color Slant, Cripple or Dementia to Gracie F`Liler for an even trade",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Name the scroll Gracie gives back for a trade, in a Reward line under the walkthrough."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "71d0707cdaae",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Theft of Thought\": not in our data",
+      "item \"Color Slant\": not in our data",
+      "item \"Cripple\": not in our data",
+      "item \"Dementia\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the scroll Gracie gives back for a trade, in a Reward line under the walkthrough."
 }

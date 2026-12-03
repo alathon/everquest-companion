@@ -28,6 +28,7 @@ import {
   type MeterPanel
 } from '../src/renderer/src/features/combat/petRows'
 import { formatDrillText, formatSegmentText } from '../src/renderer/src/features/combat/copyText'
+import { kindSuffix } from '../src/renderer/src/overlay/meterBars'
 import type { SegmentView, SourceView } from '../src/shared/combat'
 
 function dealt(id: string, name: string, kind: SourceView['kind'], total: number): SourceView {
@@ -247,4 +248,54 @@ test('the paste of a pack\'s drill states its figures once and lists the pets', 
   const out = formatSegmentText({ ...seg, outTotal: 1, outDps: 1, activeDps: 1, activeSec: 60, enemyHealTotal: 0 } as SegmentView, 'out', null, shown)
   assert.match(out, /Malkil's Pets/)
   assert.doesNotMatch(out, /Malkil's Pets \(pet\)/)
+})
+
+// From Rulers of Kunark the engine keeps up to three summoned pets per player (engine
+// combat/petcap.rs, 2026-12-02 best guess): its rows are `pet:<name>#<gen>`, kind `pet`, one per pet.
+const ENGINE_PETS = [
+  dealt('pet:kabantik#1', 'Kabantik', 'pet', 2400),
+  dealt('pet:lonekn#1', 'Lonekn', 'pet', 1800),
+  dealt('pet:vasarer#1', 'Vasarer', 'pet', 600)
+]
+
+test('the engine\'s two and three pets of yours, switch off: each layout shows each pet as it always did', () => {
+  for (const n of [2, 3]) {
+    const list = [...ENGINE_PETS.slice(0, n), YOU, KYLE]
+    // Its own bar: one bar per pet.
+    const own = level1(panel(list, LAYOUTS[1], null, null))
+    assert.deepEqual(own.filter((r) => r.kind === 'pet').map((r) => r.name), ENGINE_PETS.slice(0, n).map((p) => p.name))
+    // Inside your bar: every pet folded into yours, and back as one line each in your drill.
+    const nested = level1(panel(list, LAYOUTS[0], null, null))
+    assert.equal(nested.filter((r) => r.kind === 'pet').length, 0)
+    assert.equal(nested.find((r) => r.id === 'you')?.total, YOU.total + sum(ENGINE_PETS.slice(0, n).map((p) => p.total)))
+    const you = panel(list, LAYOUTS[0], 'you', null)
+    assert.equal(you.level === 2 && you.rows.filter((r) => r.kind === 'pet').length, n)
+    // With its owner: one line per pet under you.
+    const g = panel(list, LAYOUTS[2], null, null)
+    const mine = g.level === 1 ? g.groups?.find((r) => r.id === 'you') : undefined
+    assert.deepEqual(mine?.lines.map((l) => l.label), ['You', ...ENGINE_PETS.slice(0, n).map((p) => p.name)])
+  }
+})
+
+test('the engine\'s two and three pets of yours, switch on: one "Malkil\'s Pets" row in every layout', () => {
+  for (const n of [2, 3]) {
+    const list = [...ENGINE_PETS.slice(0, n), YOU, KYLE]
+    const own = level1(panel(list, LAYOUTS[1], null, ON))
+    assert.deepEqual(own.map((r) => r.name).sort(), ['Kyle', "Malkil's Pets", 'You'])
+    assert.equal(own.find((r) => r.id === OWN_PETS_ID)?.total, sum(ENGINE_PETS.slice(0, n).map((p) => p.total)))
+    const open = panel(list, LAYOUTS[1], OWN_PETS_ID, ON)
+    assert.equal(open.level === 2 && open.members?.length, n)
+    const you = panel(list, LAYOUTS[0], 'you', ON)
+    assert.deepEqual(you.level === 2 && you.rows.filter((r) => r.kind === 'pet').map((r) => (r.kind === 'pet' ? r.pet.name : '')), ["Malkil's Pets"])
+    const g = panel(list, LAYOUTS[2], null, ON)
+    const mine = g.level === 1 ? g.groups?.find((r) => r.id === 'you') : undefined
+    assert.deepEqual(mine?.lines.map((l) => l.label), ['You', "Malkil's Pets"])
+  }
+})
+
+test('the gathered row carries no kind word (its name says pets); a single pet keeps its word', () => {
+  assert.equal(kindSuffix({ kind: 'pet', id: OWN_PETS_ID }), '')
+  assert.equal(kindSuffix({ kind: 'allyPet', id: allyPetsId('bob') }), '')
+  assert.equal(kindSuffix({ kind: 'pet', id: 'pet:kabantik#1' }), ' ·pet')
+  assert.equal(kindSuffix({ kind: 'allyPet', id: 'allypet:bob:zobaner' }), ' ·ally')
 })

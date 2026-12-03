@@ -1,8 +1,162 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Lizard tails come from three zones (The Feerrott, Rathe Mountains, Cazic Thule); the step names no one zone. The turn-in is written as 2, but the page also allows a stack of any multiple of two. The item Clurg gives back ('take this') is not named.",
+  "override": {
+    "steps": [
+      {
+        "id": "3adf16c0",
+        "kind": "talk",
+        "npc": "Clurg",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Idea?",
+        "text": "Ask Clurg about his new idea"
+      },
+      {
+        "id": "9721dda8",
+        "kind": "loot",
+        "npc": "lizardman",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Lizard Tail"
+        ],
+        "text": "Get Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Lizard Tail"
+          }
+        ],
+        "id": "c124e686",
+        "kind": "give",
+        "npc": "Clurg",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand 2 Lizard Tails to Clurg"
+      }
+    ]
+  },
   "page": "Clurg's New Creation",
   "pageRev": 178922,
   "pageid": 57682,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Lizard Tail"
+      }
+    ],
+    "page": "Clurg's New Creation",
+    "pageRev": 178922,
+    "prereqQuests": [],
+    "problems": [
+      "Lizard tails come from three zones (The Feerrott, Rathe Mountains, Cazic Thule); the step names no one zone.",
+      "The turn-in is written as 2, but the page also allows a stack of any multiple of two.",
+      "The item Clurg gives back ('take this') is not named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Clurg",
+        "part": "Walkthrough",
+        "say": "Idea?",
+        "text": "Ask Clurg about his new idea"
+      },
+      {
+        "kind": "loot",
+        "npc": "lizardman",
+        "part": "Walkthrough",
+        "receives": [
+          "Lizard Tail"
+        ],
+        "text": "Get Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Lizard Tail"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clurg",
+        "part": "Walkthrough",
+        "text": "Hand 2 Lizard Tails to Clurg"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: get two Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule, hand them to Clurg, and name the reward item."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9b341e19566a",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"lizardman\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: get two Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule, hand them to Clurg, and name the reward item."
 }

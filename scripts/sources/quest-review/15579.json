@@ -1,8 +1,131 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the quest has a faction requirement but names neither the faction nor the standing. The page does not say the Spore Guardian drops the head; the line says to smash its head and bring it to Treskar.",
+  "override": {
+    "steps": [
+      {
+        "id": "1d535f6c",
+        "kind": "kill",
+        "npc": "Spore Guardian",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Huge Mushroom Head"
+        ],
+        "text": "Kill the Spore Guardian in Innothule Swamp for its Huge Mushroom Head",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Huge Mushroom Head"
+          }
+        ],
+        "id": "50916a2c",
+        "kind": "give",
+        "npc": "Treskar",
+        "order": 1,
+        "receives": [
+          "Froglok Skin Mask"
+        ],
+        "text": "Give Huge Mushroom Head to Treskar",
+        "zone": "Grobb"
+      }
+    ]
+  },
   "page": "Froglok Skin Mask Quest",
   "pageRev": 201747,
   "pageid": 15579,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Huge Mushroom Head"
+      }
+    ],
+    "page": "Froglok Skin Mask Quest",
+    "pageRev": 201747,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the quest has a faction requirement but names neither the faction nor the standing.",
+      "The page does not say the Spore Guardian drops the head; the line says to smash its head and bring it to Treskar."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Spore Guardian",
+        "part": "Walkthrough",
+        "receives": [
+          "Huge Mushroom Head"
+        ],
+        "text": "Kill the Spore Guardian in Innothule Swamp for its Huge Mushroom Head",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Huge Mushroom Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Treskar",
+        "part": "Walkthrough",
+        "receives": [
+          "Froglok Skin Mask"
+        ],
+        "text": "Hand Huge Mushroom Head to Treskar in Grobb; receive Froglok Skin Mask",
+        "zone": "Grobb"
+      }
+    ],
+    "wikiFix": "Name the faction and standing in the Required Faction row (for example 'Shadowknights of Night Keep: Amiable or better') and add a Checklist section with the kill and the hand-in."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "d74b81ee9e6c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction and standing in the Required Faction row (for example 'Shadowknights of Night Keep: Amiable or better') and add a Checklist section with the kill and the hand-in."
 }

@@ -1,8 +1,130 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox has no Required Faction row; the Indifferent requirement appears only in the intro line.",
+  "override": {
+    "steps": [
+      {
+        "id": "31184100",
+        "kind": "talk",
+        "npc": "Gunlok Jure",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I have the courage to battle the undead",
+        "text": "Say you have the courage to battle the undead to Gunlok Jure",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "10bcde26",
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "order": 1,
+        "text": "Give 4x Bone Chips to Gunlok Jure",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "page": "Bone Chips (Kaladim)",
   "pageRev": 150795,
   "pageid": 15218,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "You must have Indifferent faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 158,
+      "y": 1315
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      }
+    ],
+    "page": "Bone Chips (Kaladim)",
+    "pageRev": 150795,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox has no Required Faction row; the Indifferent requirement appears only in the intro line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gunlok Jure",
+        "part": "Walkthrough",
+        "say": "I have the courage to battle the undead",
+        "text": "Say you have the courage to battle the undead to Gunlok Jure",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "part": "Walkthrough",
+        "text": "Hand 4 Bone Chips to Gunlok Jure",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Required Faction row to the infobox: Indifferent."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "a784e4ff748c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Required Faction row to the infobox: Indifferent."
 }

@@ -193,13 +193,14 @@ export async function stepNextInChain(page: Page): Promise<void> {
   }
 }
 
-const GONE = 'Rain Caller Quest'
+const GONE = 'Become PvP (Qeynos)'
+const BARE = 'Qeynos Badge Quests'
 const CHIP = '[data-testid="quests-chip-not-in-game"]'
-const goneRow = (page: Page): Promise<string | null> =>
+const rowText = (page: Page, quest: string): Promise<string | null> =>
   page.evaluate((g) => {
-    const row = document.querySelector(`[data-testid="quests-row"][data-page="${g}"]`)
+    const row = document.querySelector(`[data-testid="quests-row"][data-page="${g.replace(/"/g, '\\"')}"]`)
     return row === null ? null : (row.textContent ?? '')
-  }, GONE)
+  }, quest)
 
 /** Reload the window and come back to the Quests list. */
 async function reloadToList(page: Page): Promise<void> {
@@ -212,23 +213,38 @@ async function reloadToList(page: Page): Promise<void> {
 }
 
 /** Owner, relayed 2026-12-02: pages the wiki tags {{Delete}} are hidden by default, "as long as there
- *  is a (show not in game) or something so they can toggle them on". The shipped data has no such page
- *  until the data lane lands, so one quest is stubbed as one (questData.ts, e2e channel only). */
+ *  is a (show not in game) or something so they can toggle them on". On the shipped data: a tag with a
+ *  reason (Become PvP (Qeynos)) is hidden until the chip is on; a bare tag (Qeynos Badge Quests) stays
+ *  listed with its mark; the chip names how many it hides; the choice survives a reload. */
 export async function stepNotInGame(page: Page): Promise<void> {
-  await page.evaluate((g) => localStorage.setItem('eq.e2e.questWikiDeleted', JSON.stringify({ [g]: 'No longer in game' })), GONE)
-  await reloadToList(page)
-  await page.fill(SEARCH, GONE)
-  const hidden = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 15_000 })
-  const off = (await goneRow(page)) === null && (await page.getAttribute(CHIP, 'aria-pressed')) === 'false'
-  check('a page the wiki marks for deletion is hidden by default', off, hidden)
+  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
+  await page.fill(SEARCH, 'Qeynos')
+  const bare = await settle(() => rowText(page, BARE), (t) => t !== null, { timeoutMs: 15_000 })
+  const hidden = await rowText(page, GONE)
+  const chip = (await page.textContent(CHIP)) ?? ''
+  check('by default a reasoned {{Delete}} page is hidden and the chip says how many; a bare tag stays, marked', hidden === null && /Show not in game \(\d+\)/.test(chip) && (bare ?? '').includes('Marked for deletion on the wiki'), `chip "${chip}"; bare "${String(bare)}"`)
   await page.click(CHIP)
-  const shown = await settle(() => goneRow(page), (t) => t !== null, { timeoutMs: 10_000 })
+  const shown = await settle(() => rowText(page, GONE), (t) => t !== null, { timeoutMs: 10_000 })
   check('"Show not in game" lists it with its "No longer in game" mark', (shown ?? '').includes('No longer in game'), String(shown))
   await page.mouse.move(0, 0)
   await shoot(page, 'browse-not-in-game', '[data-testid="quests-list"]')
   await reloadToList(page)
-  const kept = await settle(() => goneRow(page), (t) => t !== null, { timeoutMs: 15_000 })
+  const kept = await settle(() => rowText(page, GONE), (t) => t !== null, { timeoutMs: 15_000 })
   check('the choice survives a reload', kept !== null && (await page.getAttribute(CHIP, 'aria-pressed')) === 'true', String(kept))
   await page.click(CHIP)
-  await page.evaluate(() => localStorage.removeItem('eq.e2e.questWikiDeleted'))
+}
+
+/** A quest to do first that is not planned carries the plan button on its node (owner, relayed
+ *  2026-12-02): on The Torrid Corruptor's page, the SoulFire quest node (with SoulFire not planned). */
+export async function stepQuestFirstNode(page: Page): Promise<void> {
+  if (!(await openQuest(page, 'The Torrid Corruptor'))) return
+  const btn = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v !== null, { timeoutMs: 10_000 })
+  check('a quest-first node carries the plan button', btn !== null, String(btn))
+  if (btn !== 'false') return
+  await page.click('[data-testid="quest-node-plan"]')
+  const on = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'true', { timeoutMs: 10_000 })
+  const still = (await page.$('[data-testid="quests-page"]')) !== null
+  check('…and adds that quest to the plan without leaving the page', on === 'true' && still, String(on))
+  await page.click('[data-testid="quest-node-plan"]')
+  await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'false', { timeoutMs: 10_000 })
 }

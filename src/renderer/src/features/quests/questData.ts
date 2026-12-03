@@ -40,7 +40,7 @@ async function load(): Promise<QuestTabData> {
   return {
     quests,
     byPage: new Map(quests.map((q) => [q.page, q])),
-    details: withE2eWikiDeleted(pack.details),
+    details: pack.details,
     items: pack.items,
     npcs: pack.npcs
   }
@@ -70,22 +70,3 @@ export function useQuestData(): QuestDataState {
   return state
 }
 
-/**
- * TEMPORARY, e2e channel only (`window.eq.isE2E`): the shipped data has no `wikiDeleted` until the data
- * lane's branch lands, so tests/e2e/questsSteps.mts stubs it through `eq.e2e.questWikiDeleted` (a JSON
- * map of page to reason) before a reload. Delete at that merge, with the e2e's stub (the real pages,
- * "Become PvP (...)", carry the field then). Never read outside the e2e channel.
- */
-function withE2eWikiDeleted(details: QuestDetailIndex): QuestDetailIndex {
-  if (!window.eq.isE2E) return details
-  let stub: unknown
-  try {
-    stub = JSON.parse(localStorage.getItem('eq.e2e.questWikiDeleted') ?? 'null')
-  } catch {
-    return details
-  }
-  if (stub === null || typeof stub !== 'object') return details
-  const out = { ...details }
-  for (const [page, reason] of Object.entries(stub as Record<string, unknown>)) if (typeof reason === 'string') out[page] = { ...out[page], wikiDeleted: reason }
-  return out
-}

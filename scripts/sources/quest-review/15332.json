@@ -1,8 +1,128 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Hollow Skull Quest",
   "pageRev": 179137,
   "pageid": 15332,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Torn Parchment"
+      }
+    ],
+    "page": "Hollow Skull Quest",
+    "pageRev": 179137,
+    "prereqQuests": [],
+    "problems": [
+      "The Knights of Truth +5 receipt is marked (needs confirmation) on the page.",
+      "The parchment has two names: Torn Parchment (Letter to Hyrill Pon) when received, and Torn Parchment in the optional turn-in step.",
+      "Kurrpok Splitpaw may be taken in Splitpaw Lair or Southern Karana; the zone is set to Splitpaw Lair and the other is named in the text."
+    ],
+    "steps": [
+      {
+        "kind": "travel",
+        "npc": "Yiz Pon",
+        "part": "Summary",
+        "text": "Find Yiz Pon in the northeast corner of Western Karana",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Yiz Pon",
+        "part": "Summary",
+        "receives": [
+          "Torn Parchment (Letter to Hyrill Pon)"
+        ],
+        "say": "What beasts?",
+        "text": "Say What beasts? to Yiz Pon to receive Torn Parchment (Letter to Hyrill Pon) and spawn a Splitpaw assassin"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Splitpaw assassin",
+        "part": "Summary",
+        "receives": [
+          "Hollow Skull (Skull of Wun Toque)"
+        ],
+        "text": "Kill a Splitpaw assassin and loot a Hollow Skull (Skull of Wun Toque) (container with two slots)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Commons Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Torn Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hyrill Pon",
+        "optional": true,
+        "part": "Summary",
+        "text": "(Optional) Give Torn Parchment to Hyrill Pon in West Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lynuga",
+        "part": "Summary",
+        "receives": [
+          "Large Ruby"
+        ],
+        "text": "Kill Lynuga in Innothule Swamp and loot a Large Ruby",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "kind": "kill",
+        "npc": "Kurrpok Splitpaw",
+        "part": "Summary",
+        "receives": [
+          "Ruby Pendant"
+        ],
+        "text": "Kill Kurrpok Splitpaw in Splitpaw Lair or Southern Karana and loot a Ruby Pendant",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Large Ruby"
+          },
+          {
+            "item": "Ruby Pendant"
+          }
+        ],
+        "part": "Summary",
+        "receives": [
+          "Jeweled Skull"
+        ],
+        "text": "Combine the Large Ruby and Ruby Pendant in the Hollow Skull (Skull of Wun Toque) to create the Jeweled Skull"
+      }
+    ],
+    "wikiFix": "Write the Hyrill turn-in faction gains as one checklist line: Commons Residents +10, The Freeport Militia +5, Knights of Truth +5 (confirm), Priests of Marr +5."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "18cc7995497f",
-  "verdict": "rules"
+  "verdict": "agrees"
 }
