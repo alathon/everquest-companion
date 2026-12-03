@@ -22,10 +22,8 @@ import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
 import type { PageFacts } from './questStepFacts'
 import { ZONES, zoneEntryFromCatalog } from '../../src/shared/zones'
 import type { MobEntry } from '../../src/shared/mobTypes'
-import { factionNameKey } from '../../src/shared/outputs/factions'
-import type { QuestFactionGate, QuestStepFaction } from '../../src/shared/quests/types'
 import { nameCore } from './questReviewText'
-import { factionNameIndex, zoneNameIndex } from './questResolve'
+import { zoneNameIndex } from './questResolve'
 
 export interface QuestPack {
   details: QuestDetailIndex
@@ -90,7 +88,7 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
 /**
  * An applied override follows the shape rules the rule-read data follows: a prerequisite is a quest of
  * the catalog (a page name our data lacks stays in the review file's `unresolved` list, not in the
- * shipped data). Zones and factions: `withResolvedNames`, on every page.
+ * shipped data). Zones: `withResolvedNames`, on every page.
  */
 function settleOverridden(details: QuestDetailIndex, pages: readonly string[], catalog: ReadonlySet<string>, facts: FactsOf): QuestDetailIndex {
   const out = { ...details }
@@ -124,72 +122,27 @@ function withKillFactions(details: QuestDetailIndex, mobs: ReadonlyMap<string, M
   return out
 }
 
-/** A zone or faction name as the app's tables spell it, or the name as written when they do not know it. */
+/** A zone name as the app's zone table spells it, or the name as written when it does not know it. */
 interface NameFold {
   zone: (name: string) => string
-  faction: (name: string) => string
 }
 
 /**
- * questResolve.ts's zone and faction tables. A zone is the zone table's own name (the app folds
- * `zoneEntryFromCatalog` first, then the redirect cache and spacing: `Mistmoore` is
- * `Castle Mistmoore`). A faction is the spelling the mob pages use most (`TempleofSolusekRo` is
- * `Temple of Solusek Ro`), so a step's hit meets the player's standing under `factionNameKey`.
+ * questResolve.ts's zone table: the zone table's own name (`zoneEntryFromCatalog` first, then the
+ * redirect cache and spacing: `Mistmoore` is `Castle Mistmoore`). Faction names keep the page's
+ * spelling (D14): every lookup reads them through `questFactionName` / `factionSquash`
+ * (src/shared/quests/questFactionNames.ts, questMarks.ts), the screen shows the page's words.
  */
-export function nameFold(inp: Pick<QuestPackInputs, 'mobs' | 'names'>): NameFold {
-  const redirect = (name: string): string => inp.names.redirect(name)
-  const zones = zoneNameIndex(ZONES, redirect)
-  const factions = factionNameIndex(inp.mobs, redirect)
-  return {
-    zone: (name) => zoneEntryFromCatalog(name)?.name ?? zones.resolve(name)?.value ?? name,
-    faction: (name) => {
-      const to = factions.resolve(name)?.value
-      return to === undefined || factionNameKey(to) === factionNameKey(name) ? name : to
-    }
-  }
+export function nameFold(inp: Pick<QuestPackInputs, 'names'>): NameFold {
+  const zones = zoneNameIndex(ZONES, (name) => inp.names.redirect(name))
+  return { zone: (name) => zoneEntryFromCatalog(name)?.name ?? zones.resolve(name)?.value ?? name }
 }
 
-function foldGate(g: QuestFactionGate | undefined, fold: NameFold): QuestFactionGate | undefined {
-  return g?.faction === undefined ? g : { ...g, faction: fold.faction(g.faction) }
-}
-
-/**
- * Two hits that fold onto one spelling (`CircleofUnseenHands` stated by the page, `Circle of Unseen
- * Hands` from the killed mob) are one: the page's own entry first, an amount from whichever states
- * one. Two of the other direction both stay: the page and the mob disagree, and the screen shows both.
- */
-function mergeHit(a: QuestStepFaction, b: QuestStepFaction): QuestStepFaction | undefined {
-  if (a.up !== b.up) return undefined
-  return a.amount === undefined && b.amount !== undefined ? { ...a, amount: b.amount } : a
-}
-
-/** One step's zone and factions through `fold`. */
-function foldStep(s: QuestStep, fold: NameFold): QuestStep {
-  const out = { ...s }
-  if (s.zone !== undefined) out.zone = fold.zone(s.zone)
-  if (s.gate) out.gate = foldGate(s.gate, fold)
-  if (s.factions) {
-    const kept: QuestStepFaction[] = []
-    for (const f of s.factions) {
-      const hit = { ...f, faction: fold.faction(f.faction) }
-      const at = kept.findIndex((k) => k.faction.toLowerCase() === hit.faction.toLowerCase())
-      const merged = at < 0 ? undefined : mergeHit(kept[at], hit)
-      if (merged) kept[at] = merged
-      else kept.push(hit)
-    }
-    out.factions = kept
-  }
-  return out
-}
-
-/** Every page's step zones and factions, and its quest-wide gates, as the app's tables spell them (questResolve.ts). */
+/** Every page's step zones as the zone table spells them (questResolve.ts). */
 function withResolvedNames(details: QuestDetailIndex, fold: NameFold): QuestDetailIndex {
   const out: QuestDetailIndex = {}
   for (const [page, d] of Object.entries(details)) {
-    const next = { ...d }
-    if (d.steps) next.steps = d.steps.map((s) => foldStep(s, fold))
-    if (d.factionGates) next.factionGates = d.factionGates.map((g) => foldGate(g, fold) ?? g)
-    out[page] = next
+    out[page] = d.steps ? { ...d, steps: d.steps.map((s) => (s.zone === undefined ? s : { ...s, zone: fold.zone(s.zone) })) } : d
   }
   return out
 }
@@ -204,8 +157,7 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const applied = applyQuestReviews(withResolvedNames(detailsOf(inp, missing, facts), fold), reviews, inp.revs)
   const settled = withResolvedNames(settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
-  // again after the kills: a mob page's own faction spelling folds the same way
-  const details = withResolvedNames(withKillFactions(settled, questNpcMobs(npcSrc)), fold)
+  const details = withKillFactions(settled, questNpcMobs(npcSrc))
   const items = buildQuestItems({ quests: inp.quests, details, items: inp.items, mobs: inp.mobs, where, names: inp.names })
   const npcs = buildQuestNpcs(npcSrc)
   return { details, items, npcs, missing }

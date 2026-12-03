@@ -340,7 +340,7 @@ mob page states none. The pack is gitignored, so this needs the same kind of com
 
 The readers write a name as the page spells it (D14). The pack now finds such a name in our data by
 fixed steps (`scripts/sources/questResolve.ts`: exact, case, the redirect cache, a link's
-`#fragment`, a leading article, a plural, and for zones and factions spacing), keeps the page's
+`#fragment`, a leading article, a plural, and for zones spacing), keeps the page's
 spelling on the step, and takes the item's sources, the NPC's zone and position and the page to
 link from the ONE record found. A step that finds two records stops: nothing is guessed. An NPC
 found by a looser spelling counts only when the quest's zones settle one page.
@@ -353,7 +353,7 @@ Measured on the committed data before and after (build summary, `validate-data`)
 | items with no source | 884 | 877 |
 | NPCs with no mob page | 108 | 93 |
 | step zones the zone table does not know | 56 | 32 |
-| step / gate faction names no mob page or catalog row spells | 30 | 3 (the list below counts against the mob pages alone: 8) |
+| step / gate faction names no mob page or catalog row spells | 30 | names kept as written; lookups read them through `factionSquash` and the alias table (section at the end) |
 
 Kills that gained their mob's faction hits by it: Kobold Shaman Paws (kobold shamans), Monk Sash
 Quests (Deathfist Pawns), Necromancer Skullcap Quests (Forest Giant Evergreens), The Worldly Path
@@ -388,3 +388,23 @@ is a spot inside a zone, a short form or a misspelling (an alias in `src/shared/
 
 - **wiki gap** (6): Coalition of Underground Tradefolk (Rain Caller Quest) | Di`Zok (Regal Band of Bathezid Quest) | Mayong Mistmoore (Faction) (Bard Reports; Fabian's Strings; ...) | Nerius Trade Association (Alchemical Solution; Call for Aid; ...) | Qeynos Citizens (Tesch Val Scrolls) | Zlandicar (Faction) (Key to Jaled Dar's Lair (Zlandicar))
 - **not a faction** (2): Camlend Serbold (Aegis of Life Quest) | Leraena Shelyrak (Catman Alliance)
+
+### Faction names against the game's own list (2026-12-03)
+
+The 303 distinct faction names on quest steps, against the committed faction dump fixture
+(`tests/fixtures/Drywrought_oggok-WAR-Factions.txt`, 185 names) by `factionSquash`: 104 miss. Aliased
+(`src/shared/quests/questFactionNames.ts`), each by a committed source:
+
+- the `(Faction)` suffix: Mayong Mistmoore (Faction), King Ak'Anon (Faction), Najena (Faction);
+- a wiki redirect to the dump's name: Coalition of TradeFolk III / Coalition of Tradefolk Ill (and
+  Coalition of Trade Folk Ill) -> Coalition of Tradefolk Underground; Hall of the Ebon Mask -> Ebon Mask;
+  QRG Protected Animals -> Surefall Protected Animals; Residents of Karanas -> Karana Residents; Qeynos
+  Citizen / QeynosCitizen -> Qeynos Citizens;
+- the wiki's faction page: Temple Of Sol Ro -> Temple of Solusek Ro (page 37958 raises only Temple of
+  Solusek Ro's zone and mobs).
+
+Left as written, no committed source proves them: Cazic Thule (its redirect goes to the zone; the dump
+has no such faction), True Spirit / Truespirit / TrueSpirit, Inhabitants of Firiona Vie (redirects to
+Firiona Vie (Faction), not in the dump), Pirates of Gunthak, Crusaders of Greenmist, Oracle of Marud,
+Brood of Di'Zok (Kunark: the dump has none), Pixie, Goblin (a near name only), and the rest of the 104:
+factions of eras the game has not opened.

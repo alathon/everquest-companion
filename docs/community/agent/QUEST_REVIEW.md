@@ -137,7 +137,7 @@ way for rule-read and override steps:
 
 - Order: exact, case (MediaWiki's title folding, so before a redirect), the redirect cache, a link's
   `#fragment`, a leading a / an / the, the last word singular or plural (items and NPCs only), spacing
-  and punctuation ignored (zones and factions only, as `zoneKey` / `factionNameKey` fold them). The
+  and punctuation ignored (zones only, as `zoneKey` folds them). The
   first step that finds anything decides; two different records at that step is AMBIGUOUS and the
   name stays unresolved.
 - Items and NPCs keep the page's spelling on the step (D14, and step ids stay put); the record's facts
@@ -145,15 +145,17 @@ way for rule-read and override steps:
   zone and position come from it. An NPC found by a looser spelling (page title with the article off,
   a plural) counts only when the quest's zones settle ONE page, a single page too (`Mammoths` is not
   the Surefall Glade `Mammoth`).
-- Zones and factions are rewritten to the table's spelling (`withResolvedNames`, questPack.ts): a zone
-  to the zone table's name (`zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost
-  Peaks`), a faction to the spelling with spaces the mob pages use most, so a hit meets the player's
-  standing. Two hits that fold onto one spelling on a step merge (the page's entry first, an amount
-  from either).
+- A step zone is rewritten to the zone table's name (`withResolvedNames`, questPack.ts:
+  `zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost Peaks`).
+- A faction name keeps the page's spelling (D14). Every lookup reads it through
+  `questFactionName` (src/shared/quests/questFactionNames.ts): the `(Faction)` suffix off, then a
+  committed alias table whose every row a committed source proves (a wiki redirect to the faction
+  dump fixture's name, or the wiki's faction page; `tests/questsFactionNames.test.mts` checks each
+  row), then `factionSquash` (questMarks.ts) for spelling. `standingFor`, `isIgnored` and any link
+  call those. A faction the dump lacks (Kunark, Velious) is no misspelling and stays as written.
 - The step zone is inside `rulesHash`: the fold moved 9 rule hashes when it came in (rule zones
   `Permafrost` and `Dalnir`, the mob catalog's spellings); `prepare` re-compares those with no model.
-  `compare` keys factions spacing-insensitively, so a reading's `TempleofSolusekRo` meets the pack's
-  `Temple of Solusek Ro`.
+  `compare` keys factions spacing-insensitively (`TempleofSolusekRo` is `Temple of Solusek Ro`).
 - What is left: `npx tsx scripts/quest-unresolved.mts` (wiki gap / generic / ambiguous / spell / not an
   NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list.
 

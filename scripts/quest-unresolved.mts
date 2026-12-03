@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
 import { itemNameIndex } from './sources/questItemPack'
 import { npcMiss } from './sources/questNpcPack'
-import { buildQuestPack, ITEM_WHERE_FILE, nameFold } from './sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE } from './sources/questPack'
+import { questFactionName, squashFactionName } from '../src/shared/quests/questFactionNames'
 import type { QuestPack } from './sources/questPack'
 import { readQuestPackInputs } from './sources/questPackInputs'
 import type { QuestPackInputs } from './sources/questPackInputs'
@@ -111,12 +112,11 @@ function namesIn(pack: QuestPack, pick: (d: QuestPack['details'][string]) => (st
 }
 
 function unresolvedPlaces(inp: QuestPackInputs, pack: QuestPack): Unresolved[] {
-  const fold = nameFold(inp)
-  const known = new Set(inp.mobs.flatMap((m) => m.factions ?? []).map((f) => f.toLowerCase()))
+  const known = new Set(inp.mobs.flatMap((m) => m.factions ?? []).map((f) => squashFactionName(questFactionName(f))))
   const zones = namesIn(pack, (d) => (d.steps ?? []).map((s) => s.zone).filter((z) => z !== undefined && zoneEntryFromCatalog(z) === null))
   const factions = namesIn(pack, (d) =>
     [...(d.steps ?? []).flatMap((s) => [...(s.factions ?? []).map((x) => x.faction), s.gate?.faction]), ...(d.factionGates ?? []).map((g) => g.faction)].filter(
-      (f) => f !== undefined && !known.has(fold.faction(f).toLowerCase())
+      (f) => f !== undefined && !known.has(squashFactionName(questFactionName(f)))
     )
   )
   // A city the zone table refuses on purpose (one name, several zones) is ambiguous; anything else is a place to alias.

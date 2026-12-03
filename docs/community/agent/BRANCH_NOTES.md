@@ -1853,10 +1853,12 @@ Laws
 - An item link with a `#fragment` is its page (`questNames.ts pageKey`); the step keeps the page's
   spelling and `QuestItemInfo.page` names the page to link.
 - A name the page spells otherwise is found by `questResolve.ts` (exact, case, redirect, fragment,
-  article, plural; spacing for zones and factions), UNIQUE only. Items and NPCs keep the page's
+  article, plural; spacing for zones), UNIQUE only. Items and NPCs keep the page's
   spelling on the step and carry `page` (the record found) on their info; a looser NPC match counts
-  only when the quest's zones settle one page. Step zones and faction names (steps and gates, every
-  page) are rewritten to the zone table's / mob pages' spelling (`withResolvedNames`, questPack.ts).
+  only when the quest's zones settle one page. Step zones (every page) are rewritten to the zone
+  table's name (`withResolvedNames`, questPack.ts). Faction names keep the page's spelling; read them
+  through `questFactionName` / `factionSquash` (questFactionNames.ts: suffix rule + an alias table each
+  row proved by committed data), which `standingFor` and `isIgnored` already do.
   `QuestNpcInfo.page` is a contract field (NPC tuple slot 6). The UI does not read `page` yet (items or
   NPCs); a held count still matches the step's spelling, not the record's. What stays unresolved:
   `scripts/quest-unresolved.mts`.

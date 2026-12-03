@@ -19,6 +19,7 @@
 
 import type { QuestEntry, QuestFactionHit } from '../types'
 import { factionNameKey } from '../outputs/factions'
+import { questFactionName, squashFactionName } from './questFactionNames'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { standingFor } from './questPageView'
 import { standingRank } from './questState'
@@ -63,10 +64,12 @@ export const NO_IGNORED: ReadonlySet<string> = new Set()
  * A faction name folded past spelling: the join key (`factionNameKey`), no leading "the", letters and
  * digits only. Quest pages run names together (`TempleofSolusekRo`, `KnightsofTruth`) or tack on a
  * stray "+"; the Factions tab keys by the dump's spelling. 99 of the 295 step faction names in the
- * 2026-12-02 data miss the join key alone; this fold matches 47 of them.
+ * 2026-12-02 data miss the join key alone; this fold matches 47 of them. A name the wiki spells
+ * another way (`Temple Of Sol Ro`, `Mayong Mistmoore (Faction)`, `Qeynos Citizen`) is first read as
+ * the faction it stands for (`questFactionName`, questFactionNames.ts: a committed alias table).
  */
 export function factionSquash(name: string): string {
-  return factionNameKey(name).replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+  return squashFactionName(questFactionName(name))
 }
 
 const squashed = new WeakMap<ReadonlySet<string>, Set<string>>()

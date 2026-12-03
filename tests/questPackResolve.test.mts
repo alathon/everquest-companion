@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factionNameIndex, NameIndex, numberKey, singularWord, zoneNameIndex } from '../scripts/sources/questResolve'
+import { NameIndex, numberKey, singularWord, zoneNameIndex } from '../scripts/sources/questResolve'
 import { buildQuestItems, itemNameIndex } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs } from '../scripts/sources/questNpcPack'
 import { isGenericItem, isGenericNpc } from '../scripts/quest-unresolved.mts'
@@ -85,24 +85,6 @@ test("zones: the table's own name, through the redirect cache and spacing; no pl
   assert.equal(zones.resolve('ButcherBlock')?.value, 'Butcherblock Mountains')
   assert.equal(zones.resolve('ButcherblockMountains')?.value, 'Butcherblock Mountains')
   assert.equal(zones.resolve('Everfrost Peak'), undefined)
-})
-
-test("factions: one faction is every spelling of one spacing key, named as the mob pages spell it most, with spaces", () => {
-  const mobs = [
-    { factions: ['Circle of Unseen Hands', 'Temple of Solusek Ro', 'The Dead'] },
-    { factions: ['Circle of Unseen Hands', 'CircleofUnseenHands', 'Qeynos Citizen'] },
-    { factions: ['Circle Of Unseen Hands', 'CarsonMcCabe'] },
-    { factions: ['Carson McCabe'] }
-  ]
-  const f = factionNameIndex(mobs)
-  assert.equal(f.resolve('CircleofUnseenHands')?.value, 'Circle of Unseen Hands')
-  assert.equal(f.resolve('TempleofSolusekRo')?.value, 'Temple of Solusek Ro')
-  assert.equal(f.resolve('CarsonMcCabe')?.value, 'Carson McCabe')
-  assert.equal(f.resolve('High_Council_of_Erudin'), undefined)
-  // the article run into the name meets the spelled one
-  assert.equal(f.resolve('TheDead')?.value, 'The Dead')
-  // a faction name is no count: no plural step
-  assert.equal(f.resolve('Qeynos Citizens'), undefined)
 })
 
 const mob = (page: string, more: Partial<MobEntry> = {}): MobEntry => ({ page, name: page, ...more })

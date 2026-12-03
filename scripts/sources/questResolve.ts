@@ -2,21 +2,22 @@
  * A name as a quest page (or a review override) spells it, found in our data. PURE.
  *
  * The readers write a name the way the page does: `bandage` for the item `Bandages`, `Mistmoore`
- * for the zone `Castle Mistmoore` (a wiki redirect), `TempleofSolusekRo` for the faction `Temple of
- * Solusek Ro`. The pack keeps that spelling where the step shows it (D14) and resolves what it
- * knows about the name (item sources, the NPC's zone and position, the page to link) through the
- * one record this finds. Tried in order, the first step that finds anything decides:
+ * for the zone `Castle Mistmoore` (a wiki redirect). The pack keeps an item's or NPC's spelling where
+ * the step shows it (D14) and resolves what it knows about the name (item sources, the NPC's zone
+ * and position, the page to link) through the one record this finds; a step zone becomes the zone
+ * table's name. Faction names: src/shared/quests/questFactionNames.ts. Tried in order, the first
+ * step that finds anything decides:
  *
  *   exact      the name as written
  *   case       case folded, `_` read as a space: MediaWiki's own title folding, so it comes before
- *              a redirect (`Hall_of_the_Ebon_Mask` is the faction, not the page it redirects to)
+ *              a redirect (`Hall_of_the_Ebon_Mask` is that page, not the page it redirects to)
  *   redirect   a redirect in the committed redirect cache lands on a name of the table
  *   fragment   a link's `#fragment` cut (`Bunker Cell #1` is page `Bunker Cell`)
  *   article    a leading a / an / the added or taken off, hyphens read as spaces
  *   number     the last word singular or plural (`bandage` / `Bandages`, `Muffins` / `Muffin`):
  *              items and NPCs only, the names that count things (`Qeynos Citizens` is no plural)
- *   spacing    spaces and punctuation ignored (`TempleofSolusekRo`): factions and zones only, the
- *              tables the app itself folds this way (factionNameKey, zoneKey)
+ *   spacing    spaces and punctuation ignored (`ButcherBlock`): zones only, as zoneKey folds them.
+ *              A faction name is matched by src/shared/quests/questFactionNames.ts, not here
  *
  * A step that finds two different records is AMBIGUOUS and stops: nothing is guessed, the name
  * stays unresolved. "Different" is the caller's `id`: two spellings of one record are one record.
@@ -65,7 +66,7 @@ const runKey = (name: string): string => titleKey(name).replace(/[^a-z0-9]/g, ''
 export interface NameIndexOptions {
   /** the page a redirect lands on, or the name itself (QuestNames.redirect) */
   redirect?: (name: string) => string
-  /** try the spacing step (factions and zones) */
+  /** try the spacing step (zones) */
   spacing?: boolean
   /** try the number step (items and NPCs; default on) */
   number?: boolean
@@ -144,35 +145,11 @@ export class NameIndex<T> {
   }
 }
 
-// ---- the zone and faction tables --------------------------------------------------------------
+// ---- the zone table --------------------------------------------------------------
 
 /** The zone table (src/shared/zones.ts) as a table of names: name, aliases and the mob catalog's spellings, each the zone's own name. */
 export function zoneNameIndex(zones: readonly { name: string; aliases?: readonly string[]; mobCatalogNames?: readonly string[] }[], redirect?: (name: string) => string): NameIndex<string> {
   const ix = new NameIndex<string>((z) => z, { redirect, spacing: true, number: false })
   for (const z of zones) for (const n of [z.name, ...(z.aliases ?? []), ...(z.mobCatalogNames ?? [])]) ix.add(n, z.name)
-  return ix
-}
-
-/**
- * The factions the mob pages name, as a table of names. One faction is every spelling of one
- * `spacingKey` (`Circle of Unseen Hands`, `Circle Of Unseen Hands`, `CircleofUnseenHands`); its own
- * name is the spelling with spaces the most mob pages use, the one the game's faction list writes.
- */
-export function factionNameIndex(mobs: readonly { factions?: readonly string[] }[], redirect?: (name: string) => string): NameIndex<string> {
-  const counts = new Map<string, Map<string, number>>()
-  for (const m of mobs) {
-    for (const f of m.factions ?? []) {
-      const key = spacingKey(f)
-      if (key === '') continue
-      const c = counts.get(key) ?? new Map<string, number>()
-      c.set(f, (c.get(f) ?? 0) + 1)
-      counts.set(key, c)
-    }
-  }
-  const ix = new NameIndex<string>((f) => spacingKey(f), { redirect, spacing: true, number: false })
-  for (const c of counts.values()) {
-    const spelled = [...c].sort((a, b) => Number(b[0].includes(' ')) - Number(a[0].includes(' ')) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-    for (const n of c.keys()) ix.add(n, spelled[0][0])
-  }
   return ix
 }
