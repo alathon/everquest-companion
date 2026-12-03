@@ -1,5 +1,5 @@
 // quests/QuestStepsParts.tsx — the small pieces around the step graph: the Next / Then tiles, the
-// Group by zone / Graph / List toggles, the legend, and the "Old steps" fold (ticks a page edit left
+// Graph / List / Group by zone toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
 // behind: plan F3.1, never silently dropped).
 
 import { type JSX, memo } from 'react'
@@ -72,31 +72,6 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       {p.graphAllowed && <Toggle label="Graph" on={p.mode === 'graph'} onClick={() => p.onMode('graph')} title="Show the steps as a chart, first steps on the left" testId="quest-mode-graph" />}
       {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
       <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
-    </Stack>
-  )
-}
-
-function Swatch({ sx }: { sx: Record<string, unknown> }): JSX.Element {
-  return <Box component="i" sx={{ display: 'inline-block', width: 12, height: 12, borderRadius: '3px', verticalAlign: '-2px', mr: 0.5, border: '1px solid', borderColor: 'divider', ...sx }} />
-}
-
-export function QuestGraphLegend({ zones, colors: c }: { zones: boolean; colors: QuestColors }): JSX.Element {
-  const item = (sx: Record<string, unknown>, label: string): JSX.Element => (
-    <span key={label}>
-      <Swatch sx={sx} />
-      {label}
-    </span>
-  )
-  return (
-    <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.75, ...dim, mt: 0.75 }} data-testid="quest-legend">
-      <span>Left: do first → right: the reward</span>
-      {item({ borderLeft: `3px solid ${c.blue}` }, 'hand-in / kill')}
-      {item({ borderStyle: 'dashed', borderColor: c.teal }, 'faction')}
-      {item({ borderColor: c.gold }, 'quest')}
-      {item({ bgcolor: c.doneFill, borderColor: c.green }, 'done')}
-      {item({ borderColor: c.green }, 'held')}
-      {item({ boxShadow: `0 0 0 2px ${c.gold}` }, 'ready')}
-      {zones && item({ bgcolor: `${c.blue}1f`, borderColor: `${c.blue}80`, borderRadius: '6px' }, 'same zone')}
     </Stack>
   )
 }

@@ -1,7 +1,8 @@
 // shared/quests/questPlan.ts — what the plan page totals over its merged graph (the mockup's `planPage`),
 // and the zone-grouped list (the travel plan) for any graph. Pure.
 //
-// Conflicts: a plan quest A that lowers faction F (QuestEntry.factions) against a gate on F carried by
+// Conflicts: a plan quest A that lowers faction F (QuestEntry.factions, or a hurt on one of A's own
+// steps, plan D20) against a gate on F carried by
 // another plan quest B's own steps. When A's root serves B (B needs A first) the loss is to be budgeted;
 // otherwise B goes first. A stated loss under 5 is called minor.
 
@@ -155,13 +156,23 @@ interface Hit {
   lv: number
 }
 
+/** What a plan quest lowers: its catalog hits and the hurts its own steps carry (plan D20), each faction once. */
+function lowersOf(q: QuestEntry, g: QuestGraph): { name: string; amount?: number }[] {
+  const out = new Map<string, { name: string; amount?: number }>()
+  for (const f of q.factions ?? []) if (!f.up) out.set(f.name.toLowerCase(), { name: f.name, ...(f.amount === undefined ? {} : { amount: f.amount }) })
+  for (const n of g.nodes) {
+    if (!n.own.includes(q.page)) continue
+    for (const f of n.factions ?? []) if (!f.up && !out.has(f.faction.toLowerCase())) out.set(f.faction.toLowerCase(), { name: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }) })
+  }
+  return [...out.values()]
+}
+
 function conflictHits(g: QuestGraph, plan: readonly QuestEntry[]): Map<string, Hit> {
   const pages = plan.map((q) => q.page)
   const hits = new Map<string, Hit>()
   const gates = g.nodes.filter((n) => n.kind === 'gate' && n.faction)
   const all = plan.flatMap((q) =>
-    (q.factions ?? [])
-      .filter((f) => !f.up)
+    lowersOf(q, g)
       .flatMap((f) =>
         gates
           .filter((n) => n.faction?.toLowerCase() === f.name.toLowerCase())

@@ -1,16 +1,23 @@
 // quests/QuestStepList.tsx — the list view (the mockup's `renderTree`): the graph as an indented tree
 // from the reward down, a node met again said once as "(shown above)"; with Group by zone on, the
 // travel plan instead: zone headers ("N to do of M", the zone's level band), each step's verb line.
-// Every row but a "(shown above)" repeat leads with its Done box (plan D22).
+// Every row but a "(shown above)" repeat leads with its Done box (plan D22) and ends with the step's
+// faction and danger marks in words (plan D20); a step that lowers a faction or carries a danger also
+// wears a stripe down its left (solid: lowers, dashed: danger).
 
 import { type JSX, type ReactNode, memo } from 'react'
 import { Box } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
+import type { QuestMarkColors } from '@shared/quests/questLegend'
+import { NO_MARKS, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { zoneTint } from './QuestGraphBubbles'
+import { useQuestMarkColors } from './questMarkColors'
+import { useGraphMarks } from './questMarksUi'
+import { QuestRowMarks } from './QuestNodeMarks'
 import { zoneBandFor } from './questPlaces'
 import { PlanDotRow } from './QuestStepsParts'
 import { bandText } from './questUi'
@@ -23,11 +30,17 @@ export interface QuestStepListProps {
   onNode: (key: string) => void
 }
 
+/** The list's props plus the marks every row reads. */
+interface ListCtx extends QuestStepListProps {
+  marks: ReadonlyMap<string, QuestNodeMarks>
+  m: QuestMarkColors
+}
+
 const ROW = { display: 'flex', gap: 0.75, alignItems: 'baseline', bgcolor: 'transparent', border: 0, py: '2px', px: 0, m: 0, cursor: 'pointer', color: 'text.primary', textAlign: 'left', font: 'inherit', '&:hover .ql-t': { textDecoration: 'underline' }, '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } } as const
 
 /** The state mark after the Done box: ready a gold dot, held / met a green tick (the box says done). */
-function StateIcon({ n, c }: { n: QuestGraphNode; c: QuestColors }): JSX.Element {
-  const [mark, color] = n.state === 'ready' ? ['●', c.gold] : n.state === 'held' || n.state === 'met' ? ['✓', c.green] : ['', 'text.secondary']
+function StateIcon({ n, m }: { n: QuestGraphNode; m: QuestMarkColors }): JSX.Element {
+  const [mark, color] = n.state === 'ready' ? ['●', m.ready] : n.state === 'held' || n.state === 'met' ? ['✓', m.held] : ['', 'text.secondary']
   return (
     <Box component="span" aria-hidden title={mark === '' ? undefined : n.state} sx={{ width: 14, flex: 'none', textAlign: 'center', color }}>
       {mark}
@@ -36,20 +49,23 @@ function StateIcon({ n, c }: { n: QuestGraphNode; c: QuestColors }): JSX.Element
 }
 
 /** A row: the Done box beside the row's button (never inside it), so a tick does not open the panel. */
-function Row({ n, c, pl, children, onNode }: { n: QuestGraphNode; c: QuestColors; pl: number | string; children: ReactNode; onNode: (key: string) => void }): JSX.Element {
+function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number | string; children: ReactNode }): JSX.Element {
+  const marks = p.marks.get(n.key) ?? NO_MARKS
+  const stripe = marks.danger !== undefined ? `3px dashed ${p.m.danger}` : marks.hurts.length > 0 ? `3px solid ${p.m.hurts}` : undefined
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pl }}>
       <Box sx={{ width: QUEST_DONE_BOX, flex: 'none', display: 'flex' }}>
-        <QuestDoneCheck node={n} color={c.green} />
+        <QuestDoneCheck node={n} color={p.m.done} />
       </Box>
-      <Box component="button" type="button" onClick={() => onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={ROW}>
+      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }) }}>
         {children}
+        <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
     </Box>
   )
 }
 
-function TreeItem({ item, p }: { item: QuestTreeItem; p: QuestStepListProps }): JSX.Element | null {
+function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element | null {
   const n = p.graph.byKey.get(item.key)
   if (n === undefined) return null
   const sub = [n.lines[0], n.lines[2]].filter((s) => s !== '').join(' · ')
@@ -61,8 +77,8 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: QuestStepListProps }): 
           <Box component="span" sx={{ color: 'text.secondary' }}>{n.lines[1]} (shown above)</Box>
         </Box>
       ) : (
-        <Row n={n} c={p.colors} pl={`${String(item.level * 14)}px`} onNode={p.onNode}>
-          <StateIcon n={n} c={p.colors} />
+        <Row n={n} p={p} pl={`${String(item.level * 14)}px`}>
+          <StateIcon n={n} m={p.m} />
           <span>
             <b className="ql-t">{n.lines[1]}</b> <Box component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>{sub}</Box>
             <PlanDotRow qs={n.qs} plan={p.plan} colors={p.colors} />
@@ -75,7 +91,7 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: QuestStepListProps }): 
 }
 
 /** Rows indent by their own level (an only child stays level with its parent, at most six steps in). */
-function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: QuestStepListProps }): JSX.Element {
+function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: ListCtx }): JSX.Element {
   return (
     <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
       {items.map((it, i) => (
@@ -85,7 +101,7 @@ function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: QuestStepL
   )
 }
 
-function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: QuestStepListProps }): JSX.Element {
+function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Element {
   const c = p.colors
   const band = bandText(zoneBandFor(group.zone))
   return (
@@ -101,8 +117,8 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: QuestStepListProps 
         const n = p.graph.byKey.get(key)
         if (n === undefined) return null
         return (
-          <Row key={key} n={n} c={c} pl={1.5} onNode={p.onNode}>
-            <StateIcon n={n} c={c} />
+          <Row key={key} n={n} p={p} pl={1.5}>
+            <StateIcon n={n} m={p.m} />
             <span>
               <span className="ql-t">{n.verb}</span>
               <PlanDotRow qs={n.qs} plan={p.plan} colors={c} />
@@ -114,7 +130,10 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: QuestStepListProps 
   )
 }
 
-export const QuestStepList = memo(function QuestStepList(p: QuestStepListProps): JSX.Element {
+export const QuestStepList = memo(function QuestStepList(props: QuestStepListProps): JSX.Element {
+  const marks = useGraphMarks(props.graph)
+  const m = useQuestMarkColors()
+  const p: ListCtx = { ...props, marks, m }
   return (
     <Box data-testid="quest-list" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5, fontSize: 14 }}>
       {p.grouped

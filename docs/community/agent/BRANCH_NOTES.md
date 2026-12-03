@@ -1716,7 +1716,8 @@ Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
   `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
-  `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`; progress
+  `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
+  `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
   `questProgressStore.ts`, `questProgressKeys.ts`, `questEvidence.ts`). UI:
   `src/renderer/src/features/quests/` (ticks and evidence reach the graph and list through
   `questStepContext.ts`, provided in QuestsView). Stored progress: `src/main/questProgress.ts`,
@@ -1766,6 +1767,24 @@ Laws
   own count beside it) and never invents a number. No export: one line under Items needed, never
   per row. A node shows "have / need" only where a count is needed or some is held, never on a
   done step.
+- Faction and danger marks (D20) come from one pure model, `questMarks.ts` (`questNodeMarks`,
+  `questMarkBadges`, `questMarkLines`, `questGraphMarks`): needs (a step's gate kids, met / not met /
+  unknown by the dump), hurts and helps (`QuestStep.factions`), danger (`QuestStep.warn`). The node,
+  the list row, the panel and the overlay read it; a mark shows only when the data is there. Hits
+  the catalog states that no step carries are "At some step of this quest" (`questUnpinnedHits`),
+  on the quest page and the final step's panel, never pinned to a step.
+- Loud marks read from the node itself, never from the Done box corner: lowers = a bar along the
+  node's bottom edge + a solid down triangle; danger = a dashed ring OUTSIDE the node (2 px, offset
+  2, inside the 12 px row gap) + an octagon; needs = a diamond (filled met, ! not met, ? unknown);
+  raises = a hollow up triangle. Badges sit bottom right, left of the plan dots. Node size and the
+  layout are unchanged (SoulFire 1154x823.5 at 1000 px, before and after).
+- Legend (`questLegend.ts`): every mark has a FIXED shape (no two alike) and an editable colour
+  from one palette; every palette colour is >= 4.5:1 on every node ground (test). Picks live in
+  localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
+  (`questMarkColors.ts`) so a pick repaints every node at once.
+- A step hurt counts in the plan's "Order matters" conflicts (`questPlanConflicts` reads catalog
+  hits and step hurts). The overlay (D30) reuses `questOpenSteps` / `questStepLacks` /
+  `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).

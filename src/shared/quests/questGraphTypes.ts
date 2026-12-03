@@ -8,7 +8,8 @@ import type {
   QuestItemNeed,
   QuestItemIndex,
   QuestNpcIndex,
-  QuestProgressState
+  QuestProgressState,
+  QuestStepFaction
 } from './types'
 
 /** hand = give to an NPC, kill, item = get it, gate = a faction standing, quest = a sub-quest, coin, combine;
@@ -68,6 +69,10 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
+  /** the standing changes the step causes (plan D20): marks via questMarks.ts */
+  factions?: QuestStepFaction[]
+  /** a danger the page states for the step, in the page's words (plan D20) */
+  warn?: string
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

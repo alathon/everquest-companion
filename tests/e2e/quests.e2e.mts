@@ -4,7 +4,8 @@
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the tab mounts from the nav and lists quests,
  * typing reaches the list, a quest page shows its start card and graph, the plan page shows what was
  * added, a hand tick survives a remount and a relaunch, the Graph / List switch sits on the left, a
- * node's Done box ticks it without opening the panel, and a log line reaches a graph node. What
+ * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
+ * puts it back, and a log line reaches a graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -129,8 +130,13 @@ async function shoot(page: Page, name: string, selector?: string): Promise<void>
   const dir = process.env.EQ_E2E_SHOTS
   if (dir === undefined || dir === '') return
   mkdirSync(dir, { recursive: true })
+  // a clip of the element's box, not an element shot: that waits for the element to be still, and
+  // the graph pane re-measures its width for a while after it mounts
   const el = selector === undefined ? null : await page.$(selector)
-  await (el ?? page).screenshot({ path: join(dir, `${name}.png`), timeout: 10_000 }).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
+  await el?.scrollIntoViewIfNeeded().catch(() => undefined)
+  const box = (await el?.boundingBox()) ?? undefined
+  const clip = box === undefined ? undefined : { x: Math.max(0, box.x), y: Math.max(0, box.y), width: box.width, height: box.height }
+  await page.screenshot({ path: join(dir, `${name}.png`), timeout: 10_000, ...(clip === undefined ? {} : { clip }) }).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
 }
 
 const DONE_BOX = '[data-testid="quest-done-box"]'
@@ -158,7 +164,6 @@ async function stepDoneBox(page: Page): Promise<void> {
     return sw !== undefined && h !== undefined && sw.left < h.left
   })
   check('the Graph / List switch sits left of the steps heading', left)
-  await shoot(page, 'soulfire-graph', '[data-testid="quest-steps"]')
   const key = await todoBoxKey(page)
   if (!check('a todo graph node carries a Done box', key !== null)) return
   const box = `${DONE_BOX}[data-key="${key ?? ''}"]`
@@ -179,6 +184,35 @@ async function stepDoneBox(page: Page): Promise<void> {
   await page.click('[data-testid="quest-mode-graph"]')
   await page.waitForSelector(NODE, { timeout: 10_000 })
   await shoot(page, 'soulfire-page', '[data-testid="quests-page"]')
+}
+
+const LEGEND_KEY = 'eq.questMarkColors'
+const hurtsFill = (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector('[data-testid="quest-legend-entry"][data-mark="hurts"] svg polygon')?.getAttribute('fill') ?? null)
+
+/** Plan D20 wiring: the legend names the faction marks, Edit colours opens the picker, a pick recolours
+ *  the mark and is kept per install, Back to defaults puts it back. */
+async function stepLegend(page: Page): Promise<void> {
+  const marks = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-legend-entry"]')].map((e) => e.getAttribute('data-mark')))
+  check('the legend names the faction and danger marks', ['needs', 'hurts', 'helps', 'danger'].every((m) => marks.includes(m)), marks.join(','))
+  const before = await hurtsFill(page)
+  await page.click('[data-testid="quest-legend-edit"]')
+  const editor = await page.waitForSelector('[data-testid="quest-legend-editor"]', { timeout: 5_000 }).then(() => true, () => false)
+  if (!check('Edit colours opens the colour picker', editor)) return
+  const pick = await page.evaluate((b) => {
+    const sw = [...document.querySelectorAll('[data-testid="quest-legend-swatch"][data-mark="hurts"]')].find((e) => e.getAttribute('data-hex') !== b)
+    return sw?.getAttribute('data-hex') ?? null
+  }, before)
+  await page.click(`[data-testid="quest-legend-swatch"][data-mark="hurts"][data-hex="${pick ?? ''}"]`)
+  const after = await settle(() => hurtsFill(page), (f) => f === pick, { timeoutMs: 5_000 })
+  const kept = await page.evaluate((k) => localStorage.getItem(k), LEGEND_KEY)
+  check('picking a colour recolours the mark and keeps the pick', after === pick && (kept ?? '').includes(pick ?? '#'), `${String(before)} -> ${String(after)}; stored ${String(kept)}`)
+  await shoot(page, 'legend-editor', '[data-testid="quest-legend"]')
+  await page.click('[data-testid="quest-legend-reset"]')
+  const reset = await settle(() => hurtsFill(page), (f) => f === before, { timeoutMs: 5_000 })
+  const cleared = await page.evaluate((k) => localStorage.getItem(k), LEGEND_KEY)
+  check('Back to defaults puts the colour back', reset === before && cleared === null, `${String(reset)}; stored ${String(cleared)}`)
+  await page.click('[data-testid="quest-legend-edit"]')
 }
 
 async function stepRelaunch(page: Page): Promise<void> {
@@ -206,6 +240,7 @@ async function main(): Promise<void> {
     let page: Page | null = null
     try {
       page = await mainWindow(first.app)
+      if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepSearch(page)
@@ -213,6 +248,7 @@ async function main(): Promise<void> {
       await stepPlan(page)
       await stepTick(page)
       await stepDoneBox(page)
+      await stepLegend(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
