@@ -2,6 +2,7 @@
 // the zone facts they show: a zone's level band (the Maps tab's own bands) and its map stem.
 
 import type { ZoneShort } from '@shared/maps'
+import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
 import { zoneEntryFor, zoneEntryFromCatalog, zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import type { ZoneLevelBand } from '@shared/zoneLevels'
 import { zoneBands } from '../maps/zoneBands'
@@ -20,6 +21,8 @@ export interface QuestLinks {
   onOpenMap?: (zone: string) => void
   /** the Mobs tab at a mob */
   onOpenMob?: (name: string) => void
+  /** the Tradeskills tab on the recipe that makes an item (QuestRecipeDoor.tsx) */
+  onOpenTradeskills?: (door: TradeskillItemDoor) => void
 }
 
 /** The zone's level band, as the Maps tab reads its mobs; null when no mob states a level. */

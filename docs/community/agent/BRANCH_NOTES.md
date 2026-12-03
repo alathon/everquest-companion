@@ -1897,6 +1897,16 @@ Traps
   sale from before a restart reads held until the next inventory export, and that is decided, not open
   (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
   traded to a player still read held: no evidence line for them yet.
+- "Open in Tradeskills" (owner, 2026-12-03; `QuestRecipeDoor.tsx`): on the item panel's Crafted line
+  and on a combine or crafted step's panel; opens `openTradeskills({ tradeskill, item })`. Shown only
+  when `shared/tradeskillItemDoor.ts` finds a book recipe that MAKES the item (book key, else a wiki
+  page title such as "Embalming Fluid (Item)"); 258 of 319 crafted quest items link; of the 61 left, 57
+  are Non-Tradeskill quest combines, 1 names a quest as its skill, 3 are plurals the book spells
+  singular ("Muffins", "Tumpy Tonics", "ogre swills"), left unlinked rather than guessed. The book is
+  fetched only once such a panel is open. The panel itself is parked in `lib/navReturn` on unmount
+  (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
+  panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
+  the quest.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.

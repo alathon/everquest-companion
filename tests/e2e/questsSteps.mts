@@ -1,7 +1,7 @@
 // Steps of tests/e2e/quests.e2e.mts that round 3 added (2026-12-02), and the two helpers they share
 // with it (opening a quest, a picture), kept apart so the spec stays under the file-length rule: the
 // plan button on a browse row, Hide complete carrying across pages, a step's note, the folding fact
-// panels.
+// panels; and a crafted item's door to the Tradeskills tab and back (2026-12-03).
 
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -253,6 +253,48 @@ export async function stepQuestFirstNode(page: Page): Promise<void> {
   await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'false', { timeoutMs: 10_000 })
   await page.click('[data-testid="quests-to-list"]')
   await page.waitForSelector(SEARCH, { timeout: 15_000 })
+}
+
+const CRAFTED = 'Bog Juice'
+const PANEL = '[data-testid="quests-panel"]'
+const DOOR = `${PANEL} [data-testid="quests-open-tradeskills"]`
+const textOf = (page: Page, s: string): Promise<string> => page.evaluate((x) => (document.querySelector(x) as HTMLElement | null)?.innerText.trim() ?? '', s)
+
+/** Owner, 2026-12-03, on the item panel for Bog Juice: "crafted items should take us to the tradeskill
+ *  crafting or have a link for it". On SoulFire's page: Bog Juice's panel carries "Open in Tradeskills";
+ *  it opens the Brewing workbench on Bog Juice's recipe with a Back to Quests; Back finds the same quest
+ *  with the same panel open. */
+export async function stepCraftLink(page: Page): Promise<void> {
+  if (!(await openQuest(page, QUEST))) return
+  const clicked = await settle(
+    () =>
+      page.evaluate((name) => {
+        const btn = [...document.querySelectorAll('[data-testid="quests-item"]')].find((b) => (b.querySelector('.qname')?.textContent ?? '').trim().startsWith(name))
+        ;(btn as HTMLElement | undefined)?.click()
+        return btn !== undefined
+      }, CRAFTED),
+    (c) => c,
+    { timeoutMs: 15_000 }
+  )
+  if (!check(`SoulFire's page names ${CRAFTED} as an item to open`, clicked)) return
+  const door = await page.waitForSelector(DOOR, { timeout: 20_000 }).then(() => true, () => false)
+  const label = await page.getAttribute(PANEL, 'aria-label')
+  if (!check(`${CRAFTED}'s panel carries "Open in Tradeskills"`, door && label === CRAFTED, String(label))) return
+  await page.mouse.move(0, 0)
+  await shoot(page, 'craft-link-panel', PANEL)
+  await page.click(DOOR)
+  const bench = await settle(() => textOf(page, '[data-testid="tradeskill-name"]'), (t) => t === 'Brewing', { timeoutMs: 20_000 })
+  const picked = await settle(() => textOf(page, '[data-testid="tradeskill-picked"] [data-testid="planner-donor-name"]'), (t) => t === CRAFTED, { timeoutMs: 15_000 })
+  check(`…that opens the Brewing workbench on ${CRAFTED}'s recipe`, bench === 'Brewing' && picked === CRAFTED, `${bench} / ${picked}`)
+  const back = await textOf(page, '[data-testid="tradeskills-back"]')
+  check('…with a Back to Quests', /^back to quests$/i.test(back), back)
+  // the whole window: a clip of the section's full-height box comes out torn in the hidden window
+  await shoot(page, 'craft-link-tradeskills')
+  await page.click('[data-testid="tradeskills-back"]')
+  const onQuest = await page.waitForSelector(`[data-testid="quests-page"][data-page="${QUEST}"]`, { timeout: 20_000 }).then(() => true, () => false)
+  const again = await settle(() => page.evaluate((p) => document.querySelector(p)?.getAttribute('aria-label') ?? null, PANEL), (l) => l === CRAFTED, { timeoutMs: 10_000 })
+  check('…and Back returns to the same quest with the same panel open', onQuest && again === CRAFTED, `quest ${String(onQuest)}, panel ${String(again)}`)
+  await page.keyboard.press('Escape')
 }
 
 const HERE_CHIP = '[data-testid="quests-chip-here"]'
