@@ -25,6 +25,20 @@ export const NAV_TEXT_SX = {
   '& .MuiListItemText-primary': { fontSize: 'var(--nav-text)', lineHeight: 1.3 }
 } as const
 
+/** A beta row's name: whole, on one line, never the part that gives way. */
+export const BETA_NAME_SX = { whiteSpace: 'nowrap', flexShrink: 0 } as const
+/** Its "(beta)": smaller and dimmer than the name, and the part that clips when the row is short. */
+export const BETA_MARK_SX = {
+  ml: 0.5,
+  fontSize: '0.75em',
+  color: 'text.disabled',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'clip',
+  minWidth: 0,
+  flexShrink: 1
+} as const
+
 /** Rows under a group heading sit this far in (owner, 2026-11-26). */
 export const NAV_GROUP_INDENT = '4px'
 

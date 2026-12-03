@@ -44,6 +44,8 @@ import UpdateChip from './UpdateChip'
 import AaNavBadge from '../features/aa/AaNavBadge'
 import { useNavMenu } from './useNavMenu'
 import {
+  BETA_MARK_SX,
+  BETA_NAME_SX,
   GROUP_HEADING_SX,
   GROUP_HEADING_TEXT_SX,
   NAV_GROUP_INDENT,
@@ -61,10 +63,12 @@ import {
   SPELL_AREA_LABEL,
   SPELL_AREA_VIEWS,
   VIEW_LABELS,
+  isBetaView,
   loadGearTab,
   loadSpellTab,
   type View
 } from '../appViews'
+import { BETA_WORD, navRowName } from '@shared/navRail'
 
 export const DRAWER_WIDTH = NAV_WIDTH
 
@@ -103,7 +107,23 @@ interface NavRow {
 }
 
 /* NO "beta" CHIP ANY MORE (owner, 2026-11-28: "everything's beta lol"). Gear and Spells wore the
- * last two; the `badge` slot stays for a row with live state to state (the AA row's count). */
+ * last two; the `badge` slot stays for a row with live state to state (the AA row's count).
+ * Since 2026-12-02 a tab in `BETA_VIEWS` (appViews.ts) carries a quiet "(beta)" in its label
+ * instead: text, not a chip, and data, not a row field. */
+
+/** The name, then a smaller, dimmer "(beta)". The name never wraps or shrinks; the mark clips. */
+function BetaLabel({ label, view }: { label: string; view: View }): JSX.Element {
+  return (
+    <Box component="span" sx={{ display: 'flex', alignItems: 'baseline', minWidth: 0 }}>
+      <Box component="span" sx={BETA_NAME_SX}>
+        {label}
+      </Box>
+      <Box component="span" data-testid={`nav-${view}-beta`} aria-hidden sx={BETA_MARK_SX}>
+        ({BETA_WORD})
+      </Box>
+    </Box>
+  )
+}
 /** A heading over a run of rows. `id` is the testid suffix (`nav-group-<id>`) and the tail of the
  *  fold's storage key, stable while the heading copy is free to change. */
 interface NavGroup {
@@ -219,7 +239,8 @@ const groupOpenKey = (id: string): string => `eq.nav.open.${id}`
 /** Bottom-aligned, outside GROUPS — it is not a feature view and never moves. */
 const PREFERENCES: NavRow = { view: 'preferences', icon: <SettingsIcon /> }
 
-/** One nav row. `data-testid="nav-<view>"` is the stable handle the e2e clicks. */
+/** One nav row. `data-testid="nav-<view>"` is the stable handle the e2e clicks. A tab in
+ *  `BETA_VIEWS` reads "Quests (beta)" and is named "Quests, beta" (owner, 2026-12-02). */
 function NavRowButton({
   row,
   view,
@@ -229,15 +250,18 @@ function NavRowButton({
   view: View
   onSelect: (v: View) => void
 }): JSX.Element {
+  const label = row.label ?? VIEW_LABELS[row.view]
+  const beta = isBetaView(row.view)
   return (
     <ListItemButton
       data-testid={`nav-${row.view}`}
+      aria-label={navRowName(label, beta)}
       selected={row.area ? row.area.includes(view) : view === row.view}
       onClick={() => onSelect(row.opens ? row.opens() : row.view)}
       sx={NAV_ROW_SX}
     >
       <ListItemIcon sx={NAV_ICON_SX}>{row.icon}</ListItemIcon>
-      <ListItemText primary={row.label ?? VIEW_LABELS[row.view]} sx={NAV_TEXT_SX} />
+      <ListItemText primary={beta ? <BetaLabel label={label} view={row.view} /> : label} sx={NAV_TEXT_SX} />
       {row.badge}
     </ListItemButton>
   )
