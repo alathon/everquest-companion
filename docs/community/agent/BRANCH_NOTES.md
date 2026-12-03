@@ -736,10 +736,11 @@ where one exists.
 - Factions: open: give `loadFactionsNow` its perf seam.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
-  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage. Trap:
-  the old machine key `eq.factionsDontCare` is the carry-over source and the no-character set;
-  never delete it, and never treat a missing character entry as "no marks" (absent = not seen yet,
-  gets the machine copy; present, even empty, = the guard).
+  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
+  no character the set is empty and read-only (`blocked` is the hover, toggles greyed), never a
+  shared list (owner 2026-12-02). Trap: the old machine key `eq.factionsDontCare` is FROZEN: read
+  only by the one-time migration (to the characters known at the first run, stamped in
+  `eq.factionsDontCare.migrated`), never written, never deleted; do not bring back a fallback to it.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not

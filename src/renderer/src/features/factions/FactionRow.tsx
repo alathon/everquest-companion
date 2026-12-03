@@ -164,23 +164,31 @@ function NameSignals({ derived, unlocks }: { derived: RowDerived; unlocks: reado
  *  loses (Riptide Goblins) has no receipt to click, so the row itself carries it. */
 function IgnoreBox({ factionKey, marked, links }: { factionKey: string; marked: boolean; links: WorkLinks }): JSX.Element {
   const toggle = links.onToggleDontCare
+  // With no character yet the box is greyed and its hover says why. The hover sits on a wrapper:
+  // a disabled MUI checkbox takes no pointer events, so its own title would never show.
+  const blocked = links.dontCareBlocked ?? null
   return (
     <TableCell padding="none" align="center" sx={{ width: 64 }}>
       {toggle !== undefined && (
-        <Checkbox
-          size="small"
-          checked={marked}
+        <span
+          title={blocked ?? 'Ignore: losses on this faction never count against a quest (No loss I care about)'}
+          data-testid="factions-dont-care-cell"
           onClick={(e) => {
             e.stopPropagation()
           }}
-          onChange={() => {
-            toggle(factionKey)
-          }}
-          title="Ignore: losses on this faction never count against a quest (No loss I care about)"
-          slotProps={{ input: { 'aria-label': 'ignore this faction' } }}
-          data-testid="factions-dont-care-toggle"
-          sx={{ p: 0.25 }}
-        />
+        >
+          <Checkbox
+            size="small"
+            checked={marked}
+            disabled={blocked !== null}
+            onChange={() => {
+              toggle(factionKey)
+            }}
+            slotProps={{ input: { 'aria-label': 'ignore this faction' } }}
+            data-testid="factions-dont-care-toggle"
+            sx={{ p: 0.25 }}
+          />
+        </span>
       )}
     </TableCell>
   )
