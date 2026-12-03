@@ -63,6 +63,8 @@ function NoFiles({ missing }: { missing: readonly string[] }): JSX.Element {
   )
 }
 
+/** Scrolls to the picked hit. Each pick stores a fresh object (`{ ...h }` at the SearchBox), so picking
+ *  the same hit again, after scrolling away, scrolls again (review 2026-12-03). */
 function useJump(target: CollectionHit | null): void {
   useEffect(() => {
     if (!target) return
@@ -113,7 +115,7 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
               <Typography variant="h6">{chapter.chapter.title}</Typography>
               <LookControls s={s} />
             </Box>
-            <SearchBox query={s.query} onQuery={s.setQuery} hits={hits} onPick={(h) => { s.setChapterId(h.chapterId); s.setFilter('all'); s.setTarget(h) }} />
+            <SearchBox query={s.query} onQuery={s.setQuery} hits={hits} onPick={(h) => { s.setChapterId(h.chapterId); s.setFilter('all'); s.setTarget({ ...h }) }} />
             <RewardBox c={chapter} />
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }} role="group" aria-label="Show">
               {FILTERS.map(([f, label]) => (

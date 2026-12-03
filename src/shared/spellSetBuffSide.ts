@@ -294,12 +294,21 @@ export function suggestBuffSide(
 
 /**
  * Whether these classes have a permanent buff of their own at this level (not a pet's, not
- * situational): the Permanent chip shows when so. No spell file is read here: the page's word.
+ * situational): the Permanent chip shows when so. `views` are the client's rows the split reads
+ * (the query's): with them the chip and the Buffs / Permanent split use the same rule
+ * (isPermanentBuff), so a buff the client file makes permanent and the page gives a finite time
+ * (Illusion: Dark Elf) is never left out of Buffs with no Permanent chip to find it under (review
+ * 2026-12-03). Without them, the page's word.
  */
-export function hasPermanentBuffs(spells: readonly UnlockSpell[], classes: readonly ClassAbbr[], level: number): boolean {
+export function hasPermanentBuffs(
+  spells: readonly UnlockSpell[],
+  classes: readonly ClassAbbr[],
+  level: number,
+  views?: ReadonlyMap<string, StackSpellView>
+): boolean {
   if (classes.length === 0) return false
   const byName = new Map(spells.map((s) => [s.name, s] as const))
-  return loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level }).some(
+  return loadoutCandidates(spells, classes, DEFAULT_STAT_WEIGHTS, { level, views }).some(
     (c) => c.pet !== true && !isUtilityBuff(c) && isPermanentBuff(c, byName.get(c.name), level)
   )
 }

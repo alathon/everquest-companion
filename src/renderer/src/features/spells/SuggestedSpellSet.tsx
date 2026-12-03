@@ -204,7 +204,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
   // known spells, the stacking rows, the seen pairs, the Undead box and the group.
   const { data, level, cap, query } = useSpellSetSuggestInputs(classes, isBuffKind(picked))
   const hasPet = useMemo(() => hasPetBuffs(data.spells, classes, level), [data.spells, classes, level])
-  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level), [data.spells, classes, level])
+  const hasPermanent = useMemo(() => hasPermanentBuffs(data.spells, classes, level, query.views), [data.spells, classes, level, query.views])
   const kind = (picked === 'pet' && !hasPet) || (picked === 'permanent' && !hasPermanent) ? null : picked
   const set = useMemo(
     () => (kind === null ? null : suggestSpellSet(data, classes, level, { ...query, kind, simulate: tier })),
