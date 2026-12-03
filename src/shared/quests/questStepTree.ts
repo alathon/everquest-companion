@@ -91,6 +91,7 @@ class StepTree {
       ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
       ...((s.receives?.length ?? 0) > 1 ? { yields: s.receives } : {}),
       ...stepMarks(s),
+      ...(s.group === undefined ? {} : { group: s.group }),
       ...meta,
       kids: []
     }

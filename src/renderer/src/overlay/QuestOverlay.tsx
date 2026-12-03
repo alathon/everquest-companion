@@ -101,6 +101,11 @@ function QuestTools({ k, set, noDrag }: { k: QuestOverlayKnobs; set: (v: KnobPat
         </Segment>
       </span>
       <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
+        <Segment on={k.focus} testid="quest-overlay-focus" aria={k.focus ? 'Show every step' : 'Show only the current step and the next two'} onClick={() => set({ focus: !k.focus })}>
+          Focus
+        </Segment>
+      </span>
+      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
         <Segment on={k.status} testid="quest-overlay-status-toggle" aria={k.status ? 'Hide the quest item status' : 'Show the quest item status'} onClick={() => set({ status: !k.status })}>
           Status
         </Segment>
@@ -129,9 +134,9 @@ function QuestFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; t
   )
 }
 
-function QuestList({ payload, view, sort, m, interactive }: { payload: QuestOverlayPayload; view: QuestOverlayViewT; sort: QuestOverlaySort; m: QuestMarkColors; interactive: boolean }): JSX.Element {
+function QuestList({ payload, view, sort, focus, m, interactive }: { payload: QuestOverlayPayload; view: QuestOverlayViewT; sort: QuestOverlaySort; focus: boolean; m: QuestMarkColors; interactive: boolean }): JSX.Element {
   const empty = questOverlayEmptyText({ loaded: payload.loaded, noCharacter: payload.noCharacter === true, plan: payload.plan, rows: payload.rows.length, shown: view.shown })
-  const hidden = questOverlayHiddenText(view.hidden)
+  const hidden = questOverlayHiddenText(view.hidden, view.later)
   return (
     <>
       {empty !== '' && (
@@ -147,7 +152,7 @@ function QuestList({ payload, view, sort, m, interactive }: { payload: QuestOver
             </div>
           )}
           {g.rows.map((r, i) => (
-            <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} showZone={sort === 'next'} interactive={interactive} onTick={requestTick} />
+            <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} showZone={sort === 'next'} interactive={interactive} onTick={requestTick} focus={focus} />
           ))}
         </div>
       ))}
@@ -171,7 +176,7 @@ export default function QuestOverlay(): JSX.Element {
   const set = (v: KnobPatch): void => {
     patch({ questOverlay: { ...stored, ...v } })
   }
-  const view = questOverlayView(payload.rows, { sort, ready, ...(payload.zone === undefined ? {} : { here: payload.zone }) })
+  const view = questOverlayView(payload.rows, { sort, ready, focus: k.focus, ...(payload.zone === undefined ? {} : { here: payload.zone }) })
 
   return (
     <div
@@ -179,6 +184,7 @@ export default function QuestOverlay(): JSX.Element {
       data-sort={sort}
       data-ready={ready ? 'true' : 'false'}
       data-status={k.status ? 'true' : 'false'}
+      data-focus={k.focus ? 'true' : 'false'}
       style={{
         width: '100%',
         height: '100%',
@@ -205,7 +211,7 @@ export default function QuestOverlay(): JSX.Element {
       {!locked && <QuestTools k={k} set={set} noDrag={noDrag} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} sort={sort} m={m} interactive={!locked} />
+        <QuestList payload={payload} view={view} sort={sort} focus={k.focus} m={m} interactive={!locked} />
       </OverlayContent>
       {k.status && <QuestOverlayStatus />}
 

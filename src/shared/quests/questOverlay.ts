@@ -52,6 +52,9 @@ export interface QuestOverlayRow {
   box: QuestDoneBox | null
   /** zones between the player's zone and the step's (0 = here); absent when unknown */
   hops?: number
+  /** steps that can be done at the same time share this key (Focus counts them as one): the page's
+   *  any-order number, else the step they all lead to (siblings under one hand-in) */
+  set?: string
 }
 
 export interface QuestOverlayPayload {
@@ -90,10 +93,19 @@ function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
   return loc === undefined ? n.npc : `${n.npc} (${String(loc.y)}, ${String(loc.x)})`
 }
 
+/** The key a step shares with the steps that can be done at the same time (Malkil: "a way to show which
+ *  steps are concurrent with each other"): the page's any-order group, else the first step it leads to. */
+export function questConcurrentKey(n: Pick<QuestGraphNode, 'group' | 'step' | 'parents'>): string | undefined {
+  if (n.group !== undefined && n.step !== undefined) return `g:${n.step.page}:${String(n.group)}`
+  const [parent] = n.parents
+  return parent === undefined ? undefined : `p:${parent}`
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
+  const set = questConcurrentKey(n)
   return {
     key: n.key,
     verb: n.verb,
@@ -103,6 +115,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(npc === undefined ? {} : { npc }),
+    ...(set === undefined ? {} : { set }),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
 }
@@ -175,13 +188,16 @@ function readRow(v: unknown): QuestOverlayRow | null {
   const state = typeof v.state === 'string' && STATES.has(v.state) ? (v.state as QuestOverlayRow['state']) : 'todo'
   const lacks = arr(v.lacks).filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
   const row: QuestOverlayRow = { key, verb, quests: strs(v.quests), state, marks: readMarks(v.marks), lacks, box: readBox(v.box) }
-  const zone = str(v.zone)
-  if (zone !== undefined) row.zone = zone
-  const count = str(v.count)
-  if (count !== undefined) row.count = count
+  return withOptional(row, v)
+}
+
+/** The row's optional fields, each kept only as a value it can hold. */
+function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
+  for (const k of ['zone', 'count', 'npc', 'set'] as const) {
+    const t = str(v[k])
+    if (t !== undefined) row[k] = t
+  }
   if (v.short === true) row.short = true
-  const npc = str(v.npc)
-  if (npc !== undefined) row.npc = npc
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   return row
 }

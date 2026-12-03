@@ -10,6 +10,13 @@
 //                 held at its count, a standing not reached, a sub-quest not done). Coin and a
 //                 standing with no faction export cannot be judged: such a step stays, marked "?"
 //                 (`questStepReady(lacks, false)`). A step ticked from the overlay stays too.
+//   Focus         on, only the current step and the next two in the chosen sort, after Ready (owner,
+//                 2026-12-02: "add a FOCUS chip/button that shows only the current step + next 2. Show
+//                 all by default"; Malkil: "the current step (or concurrent steps) and the next 2 step
+//                 (or concurrent steps), with a way to show which steps are concurrent with each
+//                 other"). Steps that can be done at the same time (one `set`: the page's any-order
+//                 number, or siblings under one hand-in) count as ONE step and are drawn bracketed
+//                 together (`together`); "N more after these" says what Focus leaves out.
 
 import { caredHurts, marksLoud, type QuestNodeMarks } from './questMarks'
 import type { QuestOverlayRow } from './questOverlay'
@@ -17,18 +24,28 @@ import { questStepReady } from './questReady'
 
 export type QuestOverlaySort = 'next' | 'zone'
 
+/** A row as drawn: Focus brackets the steps that go together. */
+export interface QuestOverlayViewRow extends QuestOverlayRow {
+  /** its place in a run of steps that can be done at the same time (Focus only; runs of 2 or more) */
+  together?: 'first' | 'mid' | 'last'
+  /** how many steps that run holds */
+  togetherSize?: number
+}
+
 export interface QuestOverlayGroup {
   /** absent: the Next list (no header), or the steps with no zone */
   zone?: string
   /** the header: "West Freeport · here", "East Commonlands · 1 zone away", "No fixed zone"; '' for Next */
   label: string
-  rows: QuestOverlayRow[]
+  rows: QuestOverlayViewRow[]
 }
 
 export interface QuestOverlayView {
   groups: QuestOverlayGroup[]
   /** rows the Ready switch hid */
   hidden: number
+  /** open rows Focus left out (after Ready) */
+  later: number
   /** rows shown */
   shown: number
   /** open steps in the plan, Ready aside (the header's count) */
@@ -93,17 +110,56 @@ function zoneGroups(rows: readonly QuestOverlayRow[], here: string | undefined):
     .map(({ zone, d, rows: list }) => ({ ...(zone === undefined ? {} : { zone }), label: groupLabel(zone, d), rows: list }))
 }
 
-/** The rows as the overlay draws them under its two switches; `here` is the player's zone. */
-export function questOverlayView(rows: readonly QuestOverlayRow[], o: { sort: QuestOverlaySort; ready: boolean; here?: string }): QuestOverlayView {
-  const kept = o.ready ? rows.filter(questOverlayRowReady) : [...rows]
-  const hidden = rows.length - kept.length
-  const groups = o.sort === 'zone' ? zoneGroups(kept, o.here) : kept.length === 0 ? [] : [{ label: '', rows: doneLast(kept) }]
-  return { groups, hidden, shown: kept.length, open: rows.filter((r) => r.state !== 'done').length }
+/** How many steps Focus shows: the current one and the next two (a set of concurrent steps is one). */
+export const QUEST_FOCUS_STEPS = 3
+
+/** The open rows in the order the sort draws them. */
+function drawOrder(rows: readonly QuestOverlayRow[], sort: QuestOverlaySort, here: string | undefined): QuestOverlayRow[] {
+  return sort === 'zone' ? zoneGroups(rows, here).flatMap((g) => g.rows) : doneLast(rows)
 }
 
-/** The footer line under the list: "7 more not ready", or ''. */
-export function questOverlayHiddenText(hidden: number): string {
-  return hidden > 0 ? `${String(hidden)} more not ready` : ''
+/** Focus: the first `n` steps in draw order, each step with every open row it can be done together
+ *  with, those rows brought together at the first one's place; then the rows ticked from the overlay. */
+export function questFocusRows(ordered: readonly QuestOverlayRow[], n = QUEST_FOCUS_STEPS): QuestOverlayRow[] {
+  const open = ordered.filter((r) => r.state !== 'done')
+  const units = new Map<string, QuestOverlayRow[]>()
+  for (const r of open) {
+    const k = r.set ?? `k:${r.key}`
+    const unit = units.get(k)
+    if (unit !== undefined) unit.push(r)
+    else if (units.size < n) units.set(k, [r])
+  }
+  return [...[...units.values()].flat(), ...ordered.filter((r) => r.state === 'done')]
+}
+
+/** Mark each run of 2 or more neighbouring open rows sharing a `set`: first, mid, last. */
+function bracketed(rows: readonly QuestOverlayRow[]): QuestOverlayViewRow[] {
+  const out: QuestOverlayViewRow[] = rows.map((r) => ({ ...r }))
+  let i = 0
+  while (i < out.length) {
+    const set = out[i].set
+    let j = i + 1
+    while (set !== undefined && out[i].state !== 'done' && j < out.length && out[j].set === set && out[j].state !== 'done') j++
+    if (j - i >= 2) for (let x = i; x < j; x++) Object.assign(out[x], { together: x === i ? 'first' : x === j - 1 ? 'last' : 'mid', togetherSize: j - i })
+    i = j
+  }
+  return out
+}
+
+/** The rows as the overlay draws them under its switches; `here` is the player's zone. */
+export function questOverlayView(rows: readonly QuestOverlayRow[], o: { sort: QuestOverlaySort; ready: boolean; focus?: boolean; here?: string }): QuestOverlayView {
+  const kept = o.ready ? rows.filter(questOverlayRowReady) : [...rows]
+  const hidden = rows.length - kept.length
+  const shownRows = o.focus === true ? questFocusRows(drawOrder(kept, o.sort, o.here)) : kept
+  const later = kept.length - shownRows.length
+  const groups: QuestOverlayGroup[] =
+    o.sort === 'zone' ? zoneGroups(shownRows, o.here).map((g) => ({ ...g, rows: o.focus === true ? bracketed(g.rows) : g.rows })) : shownRows.length === 0 ? [] : [{ label: '', rows: o.focus === true ? bracketed(shownRows) : doneLast(shownRows) }]
+  return { groups, hidden, later, shown: shownRows.length, open: rows.filter((r) => r.state !== 'done').length }
+}
+
+/** The footer line under the list: "7 more not ready", "4 more after these", both, or ''. */
+export function questOverlayHiddenText(hidden: number, later = 0): string {
+  return [later > 0 ? `${String(later)} more after these` : '', hidden > 0 ? `${String(hidden)} more not ready` : ''].filter((s) => s !== '').join(' · ')
 }
 
 /** The title bar's count: "23 to do", or "11 of 23" while Ready hides some; absent with none open. */

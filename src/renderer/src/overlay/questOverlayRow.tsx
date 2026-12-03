@@ -12,7 +12,7 @@ import { type JSX, useState } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
-import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe } from '@shared/quests/questOverlayView'
+import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 
@@ -38,7 +38,7 @@ function MarkIcons({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JS
 }
 
 /** The hover card: the marks in words (loud first), what is missing, the quest, the NPC's spot. */
-function RowCard({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element {
+function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): JSX.Element {
   const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
   return (
     <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
@@ -57,6 +57,7 @@ function RowCard({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
       {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
+      {row.togetherSize !== undefined && <div style={{ ...line, color: TOGETHER }}>{`Goes with the ${row.togetherSize === 2 ? 'other bracketed step' : `other ${String(row.togetherSize - 1)} bracketed steps`}: any order`}</div>}
     </div>
   )
 }
@@ -81,8 +82,24 @@ function DoneBox({ row, onTick }: { row: QuestOverlayRow; onTick: (row: QuestOve
   )
 }
 
+/** The bracket's colour: the overlay's quest gold, dimmed (it groups, it never warns). */
+const TOGETHER = 'rgba(226,201,107,0.7)'
+
+/** Focus: a bracket down the left of steps that can be done at the same time (Malkil: "a way to show
+ *  which steps are concurrent with each other"); an empty edge of the same width on other rows. */
+function TogetherBracket({ at }: { at: QuestOverlayViewRow['together'] }): JSX.Element {
+  const edge = `2px solid ${TOGETHER}`
+  return (
+    <span
+      aria-hidden
+      data-testid={at === undefined ? undefined : 'quest-overlay-together'}
+      style={{ alignSelf: 'stretch', width: 4, flexShrink: 0, marginTop: at === 'first' ? 3 : 0, marginBottom: at === 'last' ? 3 : 0, borderLeft: at === undefined ? 'none' : edge, borderTop: at === 'first' ? edge : 'none', borderBottom: at === 'last' ? edge : 'none' }}
+    />
+  )
+}
+
 export interface QuestOverlayRowProps {
-  row: QuestOverlayRow
+  row: QuestOverlayViewRow
   index: number
   m: QuestMarkColors
   /** the zone after the verb (the Next sort; Closest zone names it in the group header) */
@@ -90,6 +107,8 @@ export interface QuestOverlayRowProps {
   /** the overlay takes the mouse: the hover card may open */
   interactive: boolean
   onTick: (row: QuestOverlayRow) => void
+  /** Focus is on: leave room for the together bracket */
+  focus?: boolean
 }
 
 const CLIP: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
@@ -138,7 +157,7 @@ function stripeEdge(stripe: 'danger' | 'hurts' | null, m: QuestMarkColors): stri
   return stripe === 'hurts' ? `3px solid ${m.hurts}` : '3px solid transparent'
 }
 
-export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTick }: QuestOverlayRowProps): JSX.Element {
+export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTick, focus = false }: QuestOverlayRowProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const leave = (): void => {
     setAnchor(null)
@@ -150,6 +169,7 @@ export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTi
       data-key={row.key}
       data-state={row.state}
       data-stripe={stripe ?? ''}
+      data-together={row.together ?? ''}
       onMouseEnter={interactive ? (e) => setAnchor(e.currentTarget) : undefined}
       onMouseLeave={interactive ? leave : undefined}
       style={{
@@ -164,6 +184,7 @@ export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTi
         borderLeft: stripeEdge(stripe, m)
       }}
     >
+      {focus && <TogetherBracket at={row.together} />}
       <DoneBox row={row} onTick={onTick} />
       {row.state === 'ready' && (
         <span aria-label="ready" style={{ color: m.ready, fontSize: 9, flexShrink: 0 }}>
