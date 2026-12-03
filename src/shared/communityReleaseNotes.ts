@@ -28,6 +28,150 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.63",
+    "date": "2026-12-03",
+    "title": "Quests and Collections tabs (beta), a Quests overlay, a collapsible sidebar, a Permanent spell set, New session on the XP overlay",
+    "groups": [
+      {
+        "heading": "Research > Quests (beta, new)",
+        "items": [
+          {
+            "text": "Look up any quest on the wiki: where it starts, what to say, what to fetch. 633 quests of the current game, most with their steps laid out."
+          },
+          {
+            "text": "A quest is a graph of its steps, or a list. Tick a step done, or let your log and your last inventory export do it. Item counts come from that export."
+          },
+          {
+            "text": "Every step is marked when it needs a faction, lowers or raises one, or carries a danger the wiki warns of. The legend's colours are yours to change. Factions you ignore on the Factions tab are quieted here too."
+          },
+          {
+            "text": "Plan: put several quests in one plan. Shared steps appear once, Next and Then cards say what to do first, and the order advice and faction totals fold away."
+          },
+          {
+            "text": "\"Zone I'm in\" narrows the quest list to quests with something to do where you stand."
+          },
+          {
+            "text": "Item names show the item card, a crafted item opens its recipe in Tradeskills, a faction opens Factions. Quest names on item cards and mob pages open the quest."
+          },
+          {
+            "text": "Hide complete shrinks the graph as you finish steps."
+          },
+          {
+            "text": "Steps were read from the wiki pages with AI help and are tagged \"AI enhanced\". When a step looks wrong, the wiki page is one click away."
+          }
+        ]
+      },
+      {
+        "heading": "Quests overlay (new)",
+        "items": [
+          {
+            "text": "Your plan's open steps in the order you do them, with the same marks."
+          },
+          {
+            "text": "Ready shows only what you can do now. Focus shows the current step and the next two. This zone shows what is here. Or sort by closest zone."
+          },
+          {
+            "text": "A warning in the Event log when an item your plan needs is looted, offered to a merchant, sold or destroyed. Its sounds are off until you turn them on."
+          }
+        ]
+      },
+      {
+        "heading": "Research > Collections (beta, new)",
+        "items": [
+          {
+            "text": "The game's collection cases with the pieces your character holds or wears, from your inventory export. Search, a Missing filter, and a compact look."
+          }
+        ]
+      },
+      {
+        "heading": "Left menu",
+        "items": [
+          {
+            "text": "Collapse the menu to icons with the button left of the app's name. Hover an icon for its name."
+          },
+          {
+            "text": "Hide a tab you never use with the eye on its row. Show hidden at the foot of the menu, or Preferences > Appearance > Left menu, brings it back."
+          },
+          {
+            "text": "With Overview hidden, the app opens on the page you last had open."
+          }
+        ]
+      },
+      {
+        "heading": "Spells",
+        "items": [
+          {
+            "text": "Suggested sets gain Permanent: the long buffs you recast after a death, split from Buffs."
+          }
+        ]
+      },
+      {
+        "heading": "Overlays",
+        "items": [
+          {
+            "text": "XP overlay: a New session button starts the session count from now, no relog needed."
+          }
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          {
+            "text": "Preferences > Combat: group a player's pets in one bar, \"<name>'s Pets\". Off by default."
+          },
+          {
+            "text": "From December 8 (Rulers of Kunark) several summoned pets per player are followed, up to three. This is a best guess until launch day."
+          }
+        ]
+      },
+      {
+        "heading": "Plane of Sky",
+        "items": [
+          {
+            "text": "Wind runes read as the game's Currencies tab names them: Geza Wind Rune."
+          },
+          {
+            "text": "Cleanup lists only items safe to destroy. Items worth keeping sit behind a toggle."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Factions you ignore are kept per character."
+          },
+          {
+            "text": "Alternate Advancement: the race rows follow the wiki's rename to Race Reincarnation."
+          },
+          {
+            "text": "The wiki data and the developer's route are refreshed to today."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Quests and Collections are beta. Quest steps come from wiki text: check a step against the wiki before you hand in something you cannot get back."
+          },
+          {
+            "text": "The item warning does not see ground pickups, forage or trades between players."
+          },
+          {
+            "text": "About 180 item names and 90 NPC names on quest steps have no wiki page to link to."
+          },
+          {
+            "text": "Pet buff timers still follow one pet."
+          },
+          {
+            "text": "The spell set editor is still beta: keep a backup before Send, and Send needs EverQuest fully closed."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.62",
     "date": "2026-12-01",
     "title": "Saved Set Workbench, save a suggestion as a set, tighter Buff and Combat sets, AA fixes, Kunark switches",
