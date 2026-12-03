@@ -340,6 +340,8 @@ the same until launch and changes over by itself.
     Missing, so a player sees what they own but forgot to slot. The owned-where marks can reuse
     `/outputfile inventory` (the BIS and Gaps "owned" checks). Waits on how the game exposes
     collections after 2026-12-08 (`/outputfile`, the log, or neither).
+    - Plan of its own (2026-12-02): [2026-12-02-collections.md](2026-12-02-collections.md), with the
+      mockup; plan and mockup only, no app code (owner).
 
 ## P3: needs the owner's log after Dec 8 first (don't guess the text)
 
@@ -376,6 +378,8 @@ the same until launch and changes over by itself.
     - Look for the player's own AH sale, purchase and parcel lines in the log. Delivery Vouchers
       skip the parcel NPC.
     - Owner to decide the tab's name and scope (Q3).
+    - Owner, 2026-12-02: an AH sales tracker is not planned; nothing until launch shows whether AH data
+      can be collected at all (requirements `bazaar-tab.md`).
     - BUILT on branch `kunark-known` (2026-12-01, merged 2026-12-01): from `KUNARK_LAUNCH` one amber line
       under the Bazaar tab's caption, "Since Rulers of Kunark (Dec 8) the Auction House replaces the
       Bazaar. This tab reads trade chat only: Auction House listings and sales are not read yet."
