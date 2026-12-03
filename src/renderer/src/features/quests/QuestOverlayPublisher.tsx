@@ -26,6 +26,7 @@ import {
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
 import { useModule } from '../../lib/useModule'
+import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
 import { useQuestData } from './questData'
 import { useRouteGraph } from './questGraphHooks'
@@ -72,11 +73,12 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   const rg = useRouteGraph(PLAN_ROUTE, data, prog, NO_PAGE_STATE)
   const here = questOverlayHere(zone)
   const { progress, loading, evidence, setTick } = prog
+  const ignored = useDontCareFactions().keys
   const rows = useMemo(() => {
     if (rg === null) return []
-    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent })
+    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored })
     return withQuestOverlayHops(built, here, graph)
-  }, [rg, evidence.standings, progress, loading, data.npcs, recent, here, graph])
+  }, [rg, evidence.standings, progress, loading, data.npcs, recent, here, graph, ignored])
   useTickRequests(rows, (keys, next, key) => {
     setTick(keys, next)
     setRecent((r) => questOverlayRecent(r, key, next === true))

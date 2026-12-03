@@ -5,7 +5,9 @@
  * typing reaches the list, a quest page shows its start card and graph, the plan page shows what was
  * added, a hand tick survives a remount and a relaunch, the Graph / List switch sits on the left, a
  * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
- * puts it back, and a log line reaches a graph node. What
+ * puts it back, a faction ignored from a step's panel quiets its node and shows ticked on the Factions
+ * tab (one list, plan D32) and unticking it there brings the mark back, and a log line reaches a
+ * graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -14,7 +16,7 @@
  * Run: `npm run test:e2e -- quests`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the quest page
  * (graph, list, legend) to look at; nothing asserts on them.
  */
-import { mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
@@ -231,9 +233,89 @@ async function stepRelaunch(page: Page): Promise<void> {
   check('the hand tick survives a relaunch', state === 'done', String(state))
 }
 
+const BAR = '[data-testid="quest-node-hurts-bar"]'
+const IGNORED_KEY = 'eq.factionsDontCare'
+const SEARCH_FACTIONS = 'input[data-testid="factions-search"]'
+
+/** The first node wearing the red "lowers a faction" bar, by key. */
+const barredKey = (page: Page): Promise<string | null> =>
+  page.evaluate((b) => document.querySelector(b)?.closest('[data-testid="quest-node"]')?.getAttribute('data-key') ?? null, BAR)
+const hasBar = (page: Page, key: string): Promise<boolean> =>
+  page.evaluate(([k, b]) => document.querySelector(`[data-testid="quest-node"][data-key="${CSS.escape(k)}"] ${b}`) !== null, [key, BAR] as const)
+const storedIgnored = (page: Page): Promise<string[]> => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '[]') as string[], IGNORED_KEY)
+
+/** The Factions tab's row test id for a faction (its name, matched past case), or ''. */
+const rowIdOf = (page: Page, name: string): Promise<string> =>
+  page.evaluate((n) => {
+    for (const r of document.querySelectorAll('[data-testid^="factions-row-"]')) {
+      if ((r.querySelector('td span')?.textContent?.trim().toLowerCase() ?? '') === n) return r.getAttribute('data-testid') ?? ''
+    }
+    return ''
+  }, name.toLowerCase())
+
+/** That row's Ignore box: ticked, unticked, or null when the row is not drawn. */
+async function ignoreBoxOf(page: Page, name: string): Promise<{ id: string; on: boolean } | null> {
+  const id = await rowIdOf(page, name)
+  if (id === '') return null
+  const on = await page.evaluate((s) => document.querySelector(s)?.classList.contains('Mui-checked') === true, `[data-testid="${id}"] [data-testid="factions-dont-care-toggle"]`)
+  return { id, on }
+}
+
+/** On the step's panel, ignore every faction it lowers; returns the stored keys. */
+async function ignoreFromPanel(page: Page, key: string): Promise<string[]> {
+  await page.click(`${NODE}[data-key="${key}"]`)
+  await page.waitForSelector('[data-testid="quest-node-marks-panel"]', { timeout: 10_000 })
+  const care = '[data-testid="quest-node-marks-panel"] [data-testid="quest-faction-care"][data-ignored="false"]:has([data-mark="hurts"])'
+  for (let i = 0; i < 6 && (await page.$(care)) !== null; i++) await page.click(care)
+  return storedIgnored(page)
+}
+
+/** On the Factions tab: is the first faction ticked; then untick every one. */
+async function untickOnFactionsTab(page: Page, names: readonly string[]): Promise<boolean> {
+  await page.click('[data-testid="nav-factions"]')
+  await page.waitForSelector(SEARCH_FACTIONS, { timeout: 30_000 })
+  await page.fill(SEARCH_FACTIONS, names[0] ?? '')
+  const first = await settle(() => ignoreBoxOf(page, names[0] ?? ''), (b) => b?.on === true, { timeoutMs: 10_000 })
+  for (const name of names) {
+    await page.fill(SEARCH_FACTIONS, name)
+    const b = await settle(() => ignoreBoxOf(page, name), (x) => x !== null, { timeoutMs: 5_000 })
+    if (b?.on === true) await page.click(`[data-testid="${b.id}"] [data-testid="factions-dont-care-toggle"] input`)
+  }
+  return first?.on === true
+}
+
+/** Plan D32 wiring: ignore a faction from a step's panel, the node loses its red bar, the Factions tab's
+ *  Ignore box shows it ticked (one list), untick it there, the bar comes back. */
+async function stepIgnore(page: Page): Promise<void> {
+  const key = (await settle(() => barredKey(page), (k) => k !== null, { timeoutMs: 10_000 })) ?? ''
+  if (!check('a SoulFire step wears the red bar for a faction it lowers', key !== '')) return
+  const stored = await ignoreFromPanel(page, key)
+  const quiet = await settle(() => hasBar(page, key), (b) => !b, { timeoutMs: 5_000 })
+  check("ignoring the step's factions from its panel takes the red bar off the node", !quiet && stored.length > 0, `stored ${stored.join(', ')}`)
+  await shoot(page, 'soulfire-ignored-panel', '[data-testid="quests-view"]')
+  await page.keyboard.press('Escape')
+  await shoot(page, 'legend-factions', '[data-testid="quest-plan-factions"]')
+  const ticked = await untickOnFactionsTab(page, stored)
+  check('the Factions tab shows the same faction ignored (one list)', ticked, stored[0] ?? '')
+  const left = await storedIgnored(page)
+  await page.click('[data-testid="nav-quests"]')
+  await openQuest(page, QUEST)
+  const back = await settle(() => hasBar(page, key), (b) => b, { timeoutMs: 15_000 })
+  check('unticking it on the Factions tab brings the red bar back', back && left.length === 0, `stored after ${left.join(', ') || 'none'}`)
+}
+
+/** The committed faction dump, staged as this character's (`<char>_<server>-<CLASS>-Factions.txt`). */
+function stageFactionDump(log: FixtureLog): void {
+  const at = join(log.installDir, 'Primitive_freeport-WAR-Factions.txt')
+  copyFileSync(join(import.meta.dirname, '..', 'fixtures', 'Drywrought_oggok-WAR-Factions.txt'), at)
+  const now = new Date()
+  utimesSync(at, now, now)
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-copy.log')
+  stageFactionDump(log)
   const userData = makeUserData()
   try {
     const first = await launchOnFixture(log, { userData })
@@ -249,6 +331,7 @@ async function main(): Promise<void> {
       await stepTick(page)
       await stepDoneBox(page)
       await stepLegend(page)
+      await stepIgnore(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {

@@ -8,6 +8,7 @@
 
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
+import { isIgnored, NO_IGNORED } from './questMarks'
 import { standingRank } from './questState'
 import { itemSourceLine } from './questText'
 import type { QuestItemIndex } from './types'
@@ -167,12 +168,14 @@ function lowersOf(q: QuestEntry, g: QuestGraph): { name: string; amount?: number
   return [...out.values()]
 }
 
-function conflictHits(g: QuestGraph, plan: readonly QuestEntry[]): Map<string, Hit> {
+function conflictHits(g: QuestGraph, plan: readonly QuestEntry[], ignored: ReadonlySet<string>): Map<string, Hit> {
   const pages = plan.map((q) => q.page)
   const hits = new Map<string, Hit>()
   const gates = g.nodes.filter((n) => n.kind === 'gate' && n.faction)
   const all = plan.flatMap((q) =>
     lowersOf(q, g)
+      // a loss on a faction the player marked don't care is no conflict (plan D32)
+      .filter((f) => !isIgnored(ignored, f.name))
       .flatMap((f) =>
         gates
           .filter((n) => n.faction?.toLowerCase() === f.name.toLowerCase())
@@ -189,9 +192,9 @@ function conflictHits(g: QuestGraph, plan: readonly QuestEntry[]): Map<string, H
 }
 
 /** "A lowers F (-25); B needs F Warmly: do B first." for every plan quest pair the data puts at odds. */
-export function questPlanConflicts(g: QuestGraph, plan: readonly QuestEntry[]): QuestConflict[] {
+export function questPlanConflicts(g: QuestGraph, plan: readonly QuestEntry[], ignored: ReadonlySet<string> = NO_IGNORED): QuestConflict[] {
   const name = (page: string): string => plan.find((q) => q.page === page)?.name ?? page
-  return [...conflictHits(g, plan).values()].map((h) => {
+  return [...conflictHits(g, plan, ignored).values()].map((h) => {
     const root = g.byKey.get(g.questRoots[h.a] ?? '')
     const bNeedsA = !!root?.qs.includes(h.b)
     const minor = h.amount !== undefined && Math.abs(h.amount) < 5
@@ -210,12 +213,12 @@ export interface QuestPlanSummary {
 }
 
 /** Everything the plan page shows beside the graph, for the plan's quests in plan order. */
-export function questPlanSummary(g: QuestGraph, plan: readonly QuestEntry[], items: QuestItemIndex): QuestPlanSummary {
+export function questPlanSummary(g: QuestGraph, plan: readonly QuestEntry[], items: QuestItemIndex, ignored: ReadonlySet<string> = NO_IGNORED): QuestPlanSummary {
   const pages = plan.map((q) => q.page)
   return {
     stats: questPlanStats(g, pages, items),
     stillToGet: questStillToGet(g, pages, items),
     zones: questZoneGroups(g),
-    conflicts: questPlanConflicts(g, plan)
+    conflicts: questPlanConflicts(g, plan, ignored)
   }
 }

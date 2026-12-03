@@ -59,7 +59,7 @@ test('needs: met, not met or unknown by the player own standing', () => {
 
 test('a hurt on a faction a gate in the same graph needs says so', () => {
   const g = graph()
-  const m = questNodeMarks(byStep(g, 'willia'), g, {}, graphNeeds(g))
+  const m = questNodeMarks(byStep(g, 'willia'), g, {}, { needed: graphNeeds(g) })
   assert.equal(m.hurts[0]?.neededAt, 'Warmly')
   assert.match(questMarkWords(m).join('\n'), /Lowers Knights of Truth \(-5\) \(the mob's faction\); Warmly with it is needed at another step/)
   assert.equal(questMarkWords(m)[0], 'Danger: kills anyone in wolf form', 'loud words first')
@@ -109,7 +109,7 @@ test('the flat open-step list: open steps only, gates folded into needs, ready f
   for (const s of list) {
     const n = g.byKey.get(s.key)
     assert.ok(n && n.kind !== 'gate' && (n.state === 'todo' || n.state === 'ready'))
-    assert.deepEqual(s.marks, questNodeMarks(n, g, {}, graphNeeds(g)), 'list and graph read one mark model')
+    assert.deepEqual(s.marks, questNodeMarks(n, g, {}, { needed: graphNeeds(g) }), 'list and graph read one mark model')
   }
   const firstTodo = list.findIndex((s) => s.state === 'todo')
   assert.ok(list.slice(firstTodo).every((s) => s.state === 'todo'), 'ready steps come first')
