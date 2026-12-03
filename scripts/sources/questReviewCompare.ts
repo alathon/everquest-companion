@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import type { ReaderStep, ReadingFields } from './questReviewSchema'
-import { nameCore } from './questReviewValidate'
+import { nameCore } from './questReviewText'
 
 export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines'
 
@@ -231,10 +231,16 @@ function stable(v: unknown): unknown {
   return Object.fromEntries(Object.keys(rec).sort().map((key) => [key, stable(rec[key])]))
 }
 
-/** A short stable hash of the rule-read detail (sorted keys; `pageRev` and `reviewRev` left out). */
+/**
+ * A short stable hash of what the rules READ from the page: sorted keys, and none of the derived
+ * or volatile fields (`pageId`, `pageRev`, `reviewRev`, a step's `id` and `order`), so a change to
+ * how the files store the detail does not send every page back for review. Changing this
+ * definition: run `quest-review.sh rehash` once (it re-stamps the store with no model).
+ */
 export function rulesHash(detail: QuestDetail): string {
-  const { pageRev: _p, reviewRev: _r, ...rest } = detail
-  return createHash('sha1').update(JSON.stringify(stable(rest))).digest('hex').slice(0, 12)
+  const { pageRev: _p, reviewRev: _r, pageId: _i, steps, ...rest } = detail
+  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, ...s }) => s) } : rest
+  return createHash('sha1').update(JSON.stringify(stable(read))).digest('hex').slice(0, 12)
 }
 
 export function sortedJson(v: unknown): string {

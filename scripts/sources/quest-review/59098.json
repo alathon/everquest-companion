@@ -300,7 +300,7 @@
     "wikiFix": "Use one spelling for Lord Grimrot's zone, add a Hand-ins section, and list the Assist the Great Xelha faction tip as a step."
   },
   "reviewedAt": "2026-12-02",
-  "rulesHash": "0be745d8f215",
+  "rulesHash": "d0917f1af0ee",
   "signals": [
     "proseSteps",
     "unaccountedItems"

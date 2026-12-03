@@ -1,6 +1,7 @@
-// D14: a reading names only what the page states and our data knows
-// (scripts/sources/questReviewValidate.ts), and the log-evidence filter (D17). Recorded,
-// hand-written readings; the page is a cut-down cached quest page (wiki text, not game log).
+// D14 as amended after the trial (scripts/sources/questReviewValidate.ts, questReviewText.ts):
+// on the page is the hard rule, in our data is advisory, an unstated count is dropped; and the
+// log-evidence filter (D17). Recorded, hand-written readings; the pages are cut-down cached quest
+// pages (wiki text, not game log).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,16 +11,37 @@ import { LENKA_QUEST, LENKA_RULES, LENKA_WIKI, NAMES, lenkaReading } from './que
 
 const ctx = { wikitext: LENKA_WIKI, resolves: resolverFor(NAMES, LENKA_QUEST, LENKA_RULES) }
 
-test('a reading of names the page states passes', () => {
-  assert.deepEqual(validateReading(lenkaReading(), ctx), { ok: true, unmatched: [] })
+test('a reading of names the page states passes, nothing changed', () => {
+  const r = validateReading(lenkaReading(), ctx)
+  assert.deepEqual(r.validation, { ok: true, unmatched: [], unresolved: [] })
+  assert.deepEqual(r.fields.handIns, lenkaReading().handIns)
 })
 
-test('an invented item rejects the whole reading', () => {
+test('a name that is not on the page is an invention: the reading is rejected', () => {
   const r = lenkaReading()
   r.handIns.push({ item: 'Voucher Ticket' })
-  const v = validateReading(r, ctx)
+  const v = validateReading(r, ctx).validation
   assert.equal(v.ok, false)
   assert.deepEqual(v.unmatched, ['item "Voucher Ticket": not on the page'])
+})
+
+test('a name on the page that our data does not know is kept and listed as unresolved', () => {
+  const r = lenkaReading()
+  r.steps[2].npc = 'Oliunea Miltin'
+  r.steps[0].zone = "Seafarer's Roost"
+  const { validation, fields } = validateReading(r, ctx)
+  assert.equal(validation.ok, true)
+  assert.deepEqual(validation.unresolved, ['npc "Oliunea Miltin": not in our data', 'zone "Seafarer\'s Roost": not in our data'])
+  assert.equal(fields.steps?.[2].npc, 'Oliunea Miltin', 'kept as the page writes it')
+})
+
+test('a zone written as a list is checked place by place', () => {
+  const page = '== Walkthrough ==\nKill [[a lizardman]] in [[The Feerrott]], [[Rathe Mountains]] or [[Cazic Thule (Zone)|Cazic Thule]].\n'
+  const r = { steps: [{ kind: 'kill' as const, text: 'Kill a lizardman', npc: 'a lizardman', zone: 'The Feerrott, Rathe Mountains, Cazic Thule (Zone)' }] }
+  const v = validateReading(r, { wikitext: page, resolves: resolverFor(NAMES, LENKA_QUEST, {}) }).validation
+  assert.equal(v.ok, true, v.unmatched.join('\n'))
+  const bad = { steps: [{ ...r.steps[0], zone: 'The Feerrott, Lake Rathetear' }] }
+  assert.deepEqual(validateReading(bad, { wikitext: page, resolves: resolverFor(NAMES, LENKA_QUEST, {}) }).validation.unmatched, ['zone "Lake Rathetear": not on the page'])
 })
 
 test('a name present only as a link target or a link label is on the page', () => {
@@ -36,29 +58,34 @@ test("the wiki's leading article is allowed either way", () => {
   assert.ok(onPage(pageHaystack('Loot the Glowing Sword Hilt.'), 'The Glowing Sword Hilt'))
 })
 
-test('a count must be a number the page states near the item', () => {
-  const hay = pageHaystack(LENKA_WIKI)
-  assert.ok(countNear(hay, 'Fish Scales', 3))
-  assert.ok(countNear(hay, 'Bone Chips', 2), 'a number word counts')
-  assert.ok(!countNear(hay, 'Fish Scales', 4))
-  const r = lenkaReading()
-  r.handIns = [{ item: 'L.S. Pouch', count: 5 }]
-  assert.deepEqual(validateReading(r, ctx).unmatched, ['count 5 of "L.S. Pouch": not on the page near it'])
+test('a count is stated in the sentence or list line that names the item, or in the list lead-in', () => {
+  assert.ok(countNear(LENKA_WIKI, 'Fish Scales', 3))
+  assert.ok(countNear(LENKA_WIKI, 'Bone Chips', 2), 'a number word counts')
+  assert.ok(!countNear(LENKA_WIKI, 'Fish Scales', 4))
+  const runes = "Hand the four Runes in and receive a [[Clay Bracelet]]:\n* [[Rune of Clay]]\n* [[Rune of Earth]]\n"
+  assert.ok(countNear(runes, 'Rune of Clay', 4), 'the lead-in line of the list')
+  assert.ok(countNear('** Turn in [[Note]] and both [[Token of Truth]]s to Merko.', 'Token of Truth', 2), '"both" is two')
+  assert.ok(countNear('Bring a pair of [[Bat Wing]]s.', 'Bat Wing', 2), '"a pair" is two')
+  assert.ok(countNear('Give all four [[Lucky Coin]]s to him.', 'Lucky Coin', 4))
+  assert.ok(!countNear('Collect [[Bat Wing]]s in the forest. Then bring 4 to Tom.', 'Bat Wing', 4), 'another sentence of the line is not the item\'s')
 })
 
-test('a name on the page that our data does not know is rejected', () => {
+test('a count the page does not state is dropped from that entry, not a rejection', () => {
   const r = lenkaReading()
-  r.steps[2].npc = 'Oliunea Miltin'
-  assert.deepEqual(validateReading(r, ctx).unmatched, ['npc "Oliunea Miltin": not in our data'])
+  r.handIns = [{ item: 'L.S. Pouch', count: 5 }, { item: 'Fish Scales', count: 3 }]
+  const { validation, fields } = validateReading(r, ctx)
+  assert.equal(validation.ok, true)
+  assert.deepEqual(validation.unresolved, ['count 5 of "L.S. Pouch": not stated with it on the page, dropped'])
+  assert.deepEqual(fields.handIns, [{ item: 'L.S. Pouch' }, { item: 'Fish Scales', count: 3 }])
 })
 
 test('a name in the log witness counts as on the page', () => {
   const r = lenkaReading()
   r.handIns.push({ item: 'Fishing Pole' })
   r.steps[1].say = 'Toala sent me'
-  const witness: Witness = { lines: ['Lenka Stoutheart says, \'Here, a Fishing Pole for your trouble.\''] }
-  assert.equal(validateReading({ ...r, prereqQuests: ['Fishing Trip'] }, { ...ctx, witness }).ok, false, 'a quest not on the page fails')
-  assert.equal(validateReading(r, { ...ctx, witness }).ok, true)
+  const witness: Witness = { lines: ["Lenka Stoutheart says, 'Here, a Fishing Pole for your trouble.'"] }
+  assert.equal(validateReading({ ...r, prereqQuests: ['Fishing Trip'] }, { ...ctx, witness }).validation.ok, false, 'a quest not on the page fails')
+  assert.equal(validateReading(r, { ...ctx, witness }).validation.ok, true)
 })
 
 test('evidence: dialogue, says, trade, loot, task and faction lines may be quoted', () => {

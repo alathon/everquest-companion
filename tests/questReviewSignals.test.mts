@@ -31,11 +31,28 @@ test('uncoveredHandIn: a hand-in sentence whose item no step carries', () => {
 })
 
 test('unaccountedItems: a required item no step or hand-in accounts for', () => {
-  assert.deepEqual(signals(CLEAN, GIVE, { ...QUEST, requiredItems: ['L.S. Pouch', 'Bone Chips'] }), ['unaccountedItems'])
+  const page = `${CLEAN}Collect some [[Bone Chips]] first.\n== Reward ==\n[[Fishing Pole]]\n`
+  assert.deepEqual(signals(page, GIVE, { ...QUEST, requiredItems: ['L.S. Pouch', 'Bone Chips'] }), ['unaccountedItems'])
+  assert.deepEqual(signals(page, GIVE, { ...QUEST, requiredItems: ['L.S. Pouch', 'Fishing Pole'] }), [], 'named only in the Reward section')
+  const ingredientsOf = (name: string): string[] => (name === 'L.S. Pouch' ? ['Bone Chips'] : [])
+  assert.deepEqual(needSignals({ catalog: { ...QUEST, requiredItems: ['L.S. Pouch', 'Bone Chips'] }, rules: GIVE, wikitext: page, names: NAMES, ingredientsOf }).signals, [], 'a recipe ingredient of a named item')
 })
 
-test('walkthroughNoSteps, stepsPartial, unsolved', () => {
-  assert.deepEqual(signals('== Walkthrough ==\nTalk to her.\n', {}), ['walkthroughNoSteps'])
+test('walkthroughNoSteps only when the hand-ins alone would be incomplete', () => {
+  const one = '== Walkthrough ==\nGive the [[L.S. Pouch]] to [[Lenka Stoutheart]].\n'
+  const handOnly: QuestDetail = { handIns: [{ item: 'L.S. Pouch' }] }
+  assert.deepEqual(signals(one, handOnly, { ...QUEST, requiredItems: ['L.S. Pouch'] }), [], 'a plain one-turn-in page whose hand-ins cover it')
+  assert.deepEqual(signals(`${one}Kill [[Bronto Thudfoot]] on the way.\n`, handOnly, { ...QUEST, requiredItems: ['L.S. Pouch'] }), ['walkthroughNoSteps'], 'an action names another NPC')
+  assert.deepEqual(signals(`${one}Then hand her the [[Snapped Pole]].\n`, { handIns: [{ item: 'L.S. Pouch' }, { item: 'Snapped Pole' }] }, { ...QUEST, requiredItems: ['L.S. Pouch', 'Snapped Pole'] }), ['walkthroughNoSteps'], 'two hand-in sentences')
+  assert.deepEqual(signals(`${one}Bring [[Bone Chips]] too.\n`, handOnly, { ...QUEST, requiredItems: ['L.S. Pouch', 'Bone Chips'] }), ['unaccountedItems', 'walkthroughNoSteps'])
+  assert.deepEqual(signals(one, handOnly, { ...QUEST, requiredItems: ['L.S. Pouch'], coin: '6 gold' }), ['walkthroughNoSteps'], 'a coin cost the hand-ins do not carry')
+  const coinPage = '== Walkthrough ==\nHand [[Lenka Stoutheart]] a [[L.S. Pouch]] and 6 gold.\n'
+  assert.deepEqual(signals(coinPage, handOnly, { ...QUEST, requiredItems: ['L.S. Pouch'] }), ['walkthroughNoSteps'], 'a coin cost in the hand-in sentence (Ratskin Gloves)')
+  assert.deepEqual(signals('== Walkthrough ==\nTalk to her.\n', {}), [], 'no link, nothing to read')
+  assert.deepEqual(signals('== Walkthrough ==\nLoot a [[Fish Scales]] from the docks.\n', {}), ['walkthroughNoSteps'], 'no hand-ins, no required items, an action on a link')
+})
+
+test('stepsPartial, unsolved', () => {
   assert.deepEqual(signals(CLEAN, { ...GIVE, stepsPartial: true } as QuestDetail), ['stepsPartial'])
   assert.deepEqual(signals(CLEAN, { ...GIVE, unsolved: true }), ['unsolved'])
 })

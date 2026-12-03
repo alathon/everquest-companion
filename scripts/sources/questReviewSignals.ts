@@ -7,8 +7,14 @@
  *   proseSteps          a rule step with only text: no NPC, item, gate, say or coin
  *   uncoveredHandIn     a hand / give / turn in / return / receive sentence naming a linked item
  *                       that no step, hand-in or reward carries
- *   unaccountedItems    a catalog `requiredItems` entry no step and no hand-in accounts for
- *   walkthroughNoSteps  a Walkthrough section, and no steps read
+ *   unaccountedItems    a catalog `requiredItems` entry no step and no hand-in accounts for, that
+ *                       is no recipe ingredient of an item the quest names and that the page names
+ *                       outside its Reward / Related Items sections
+ *   walkthroughNoSteps  a Walkthrough section, no steps read, AND the tab's fallback (the hand-ins
+ *                       alone) would be incomplete: an action sentence names an NPC other than
+ *                       the giver, more than one hand-in sentence, required items the hand-ins do
+ *                       not cover, a coin cost, or no hand-ins and no required items but an action
+ *                       on a link
  *   stepsPartial        the rules say their steps are partial
  *   unsolved            the page carries `{{Unsolved}}`
  *   factionWordNoGate   a standing word in a faction sentence, and no gate read
@@ -20,7 +26,8 @@ import { linkTargets } from './questPage'
 import type { WikiSection } from './questPage'
 import { isBareStep } from './questReviewCompare'
 import { cleanWikitext, pageSections } from './questReviewTrim'
-import { nameCore } from './questReviewValidate'
+import type { PageSections } from './questReviewTrim'
+import { nameCore, normText, onPage, pageHaystack } from './questReviewText'
 
 export const SIGNALS = ['proseSteps', 'uncoveredHandIn', 'unaccountedItems', 'walkthroughNoSteps', 'stepsPartial', 'unsolved', 'factionWordNoGate'] as const
 export type NeedSignal = (typeof SIGNALS)[number]
@@ -30,6 +37,8 @@ export interface SignalInput {
   rules: QuestDetail
   wikitext: string
   names: QuestNames
+  /** the ingredients of an item's recipes (items.json): such an item is no hand-in of its own */
+  ingredientsOf?: (name: string) => readonly string[]
 }
 
 export interface SignalResult {
@@ -40,9 +49,10 @@ export interface SignalResult {
   why: string[]
 }
 
-
 const HANDIN_RE = /\b(?:hand(?:s|ed)?|give[sn]?|gave|turn(?:s|ed)?\s+in|returns?|receive[sd]?)\b/i
-const STANDING_RE = /\b(?:ally|warmly|kindly|amiable|indifferent|apprehensive|dubious|threatening|scowls?)\b/i
+const ACTION_RE = /\b(?:hand(?:s|ed)?|give[sn]?|gave|turn(?:s|ed)?\s+in|returns?|receive[sd]?|kill(?:s|ed)?|slay|loot(?:s|ed)?|combine[sd]?)\b/i
+const COIN_RE = /\b\d+\s*(?:platinum|gold|silver|copper|pp|gp|sp|cp)\b/i
+const STANDING_RE =/\b(?:ally|warmly|kindly|amiable|indifferent|apprehensive|dubious|threatening|scowls?)\b/i
 const FACTION_CONTEXT_RE = /\bfaction|\bstanding|\bcon(?:sider)?s?\b|\bat least\b|\bor (?:better|higher)\b|\bregards? you\b/i
 const FACTION_HIT_RE = /faction(?: standings?)? (?:with|for) .*(?:better|worse|adjusted)/i
 
@@ -94,10 +104,35 @@ function hasGate(d: QuestDetail): boolean {
   return (d.factionGates ?? []).length > 0 || (d.steps ?? []).some((s) => s.gate !== undefined)
 }
 
-function unaccounted(inp: SignalInput): string[] {
+function unaccounted(inp: SignalInput, bodyHay: string): string[] {
   const steps = inp.rules.steps ?? []
-  const held = new Set([...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item)), ...steps.flatMap((s) => s.receives ?? []), ...(inp.rules.handIns ?? []).map((h) => h.item)].map(nameCore))
-  return (inp.catalog.requiredItems ?? []).filter((i) => !held.has(nameCore(i)))
+  const stepItems = [...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item)), ...steps.flatMap((s) => s.receives ?? [])]
+  const held = new Set([...stepItems, ...(inp.rules.handIns ?? []).map((h) => h.item)].map(nameCore))
+  const required = inp.catalog.requiredItems ?? []
+  const named = [...required, ...(inp.catalog.rewards ?? []).map((r) => r.name), ...stepItems]
+  const ingredients = new Set(named.flatMap((n) => inp.ingredientsOf?.(n) ?? []).map(nameCore))
+  return required.filter((i) => !held.has(nameCore(i)) && !ingredients.has(nameCore(i)) && onPage(bodyHay, i))
+}
+
+/** Why the hand-ins alone (what the tab shows for a page with no steps) would be incomplete, or undefined. */
+function fallbackGap(sections: readonly WikiSection[], inp: SignalInput, missing: readonly string[]): string | undefined {
+  const giver = nameCore(inp.catalog.giver ?? '')
+  const said = sections.flatMap((sec) => sentences(sec.text)).filter((s) => !FACTION_HIT_RE.test(s))
+  const otherNpc = said.find((s) => ACTION_RE.test(s) && linkTargets(s).some((t) => inp.names.isNpc(t) && nameCore(t) !== giver))
+  if (otherNpc) return `an action names an NPC other than the giver: "${otherNpc.slice(0, 80)}"`
+  const handIns = new Set(said.filter((s) => HANDIN_RE.test(s) && linkTargets(s).length > 0).map(normText))
+  if (handIns.size > 1) return `${String(handIns.size)} hand-in sentences`
+  if (missing.length > 0) return 'required items the hand-ins do not cover'
+  if (inp.catalog.coin !== undefined || said.some((s) => COIN_RE.test(s) && itemLinks(s, inp.names).length > 0)) return 'a coin cost the hand-ins do not carry'
+  if ((inp.rules.handIns ?? []).length > 0 || (inp.catalog.requiredItems ?? []).length > 0) return undefined
+  const act = said.find((s) => ACTION_RE.test(s) && linkTargets(s).some((t) => inp.names.isNpc(t) || itemLinks(s, inp.names).includes(t)))
+  return act ? `no hand-ins or required items, and an action: "${act.slice(0, 80)}"` : undefined
+}
+
+/** For a page with a walkthrough and no steps read: what the hand-ins alone would miss. */
+function noStepsGap(scan: PageSections, inp: SignalInput, missing: readonly string[]): string | undefined {
+  if (!scan.hasWalkthrough || (inp.rules.steps ?? []).length > 0) return undefined
+  return fallbackGap([{ heading: '', text: scan.lead }, ...scan.body], inp, missing)
 }
 
 export function needSignals(inp: SignalInput): SignalResult {
@@ -114,9 +149,10 @@ export function needSignals(inp: SignalInput): SignalResult {
   const handIns = uncoveredHandIns([lead, ...scan.body], inp)
   const noteHandIns = uncoveredHandIns(scan.notes, inp)
   for (const h of [...handIns, ...noteHandIns].slice(0, 5)) hit('uncoveredHandIn', `a hand-in sentence names ${h}, which no step or hand-in carries`)
-  const missing = unaccounted(inp)
+  const missing = unaccounted(inp, pageHaystack([lead, ...scan.body, ...scan.notes].map((s) => s.text).join(' ')))
   if (missing.length > 0) hit('unaccountedItems', `required items no step or hand-in accounts for: ${missing.slice(0, 8).join(', ')}`)
-  if (scan.hasWalkthrough && steps.length === 0) hit('walkthroughNoSteps', 'the page has a Walkthrough section and the rules read no steps')
+  const gap = noStepsGap(scan, inp, missing)
+  if (gap !== undefined) hit('walkthroughNoSteps', `no steps read and the hand-ins alone would be incomplete: ${gap}`)
   if ((inp.rules as { stepsPartial?: boolean }).stepsPartial === true) hit('stepsPartial', 'the rules marked their steps partial')
   if (inp.rules.unsolved === true) hit('unsolved', 'the page carries {{Unsolved}}')
   const faction = hasGate(inp.rules) ? [] : factionSentences([lead, ...scan.body, ...scan.notes])

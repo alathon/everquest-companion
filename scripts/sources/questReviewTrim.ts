@@ -18,7 +18,7 @@ export const WALKTHROUGH_RE = /walkthrough/i
 export const NOTES_RE = /^(?:notes?|tips|hints?|additional (?:notes|info(?:rmation)?))$/i
 const INFOBOX_RE = /\{\|[^\n]*questTopTable[^\n]*\n[\s\S]*?\n\|\}/i
 /** Sections no step lives in: rewards (unless also the walkthrough), link lists, background. */
-const DROP_SECTION_RE = /^(?!.*\bwalkthrough\b).*\b(?:rewards?|see also|gallery|external links?|references|navigation|related quests?|trivia|history|lore|background|screenshots?)\b/i
+const DROP_SECTION_RE = /^(?!.*\bwalkthrough\b).*\b(?:rewards?|see also|gallery|external links?|references|navigation|related (?:quests?|items?)|trivia|history|lore|background|screenshots?)\b/i
 
 export interface PageSections {
   /** the lead without its infobox */

@@ -38,7 +38,14 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 
 - Malformed or missing output: the rules stand; the next `prepare` picks the page again. Retry
   once with `prepare --pages="<page>" --fresh` and one new reader, then leave it.
-- A name rejected by validation: never hand-edit it in. Report it; it is a wiki fix or an owner override.
+- A name rejected by validation (`not on the page`): an invention. Never hand-edit it in. Report it.
+- `unresolved` (`not in our data`, or a count dropped): advisory, the override stands with the name
+  as the page writes it. Pass the list to the owner: usually a Wiki Gaps row (a page our data lacks).
+
+## After a change to `rulesHash`'s definition
+
+`bash scripts/community/quest-review.sh rehash` once, commit the re-stamped review files; read the
+pages it lists again with the `prepare --pages=...` line it prints. Never to paper over a rule change.
 
 ## Owner overrides and the log
 
@@ -50,8 +57,8 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 ## Report to the owner
 
 - The counts line, retired pages, the audit's error rate, the patterns worth a parser rule.
-- Every live override: page, reason, note, then its eqlwiki edit link on its own line ABOVE the
-  `wikiFix` text. The owner's re-check list (owner or log overrides whose page moved).
+- Every live override: page, reason, note, its `unresolved` names, then its eqlwiki edit link on its
+  own line ABOVE the `wikiFix` text. The owner's re-check list (owner or log overrides whose page moved).
 
 ## Never
 

@@ -277,7 +277,7 @@
   "pageid": 15440,
   "reason": "prose",
   "reviewedAt": "2026-12-02",
-  "rulesHash": "e94aff543526",
+  "rulesHash": "f5202b9f0adc",
   "signals": [
     "proseSteps",
     "unaccountedItems"

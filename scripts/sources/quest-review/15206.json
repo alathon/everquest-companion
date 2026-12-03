@@ -320,7 +320,7 @@
   "pageid": 15206,
   "reason": "prose",
   "reviewedAt": "2026-12-02",
-  "rulesHash": "79c071ea7c31",
+  "rulesHash": "ee3e125e8f4d",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

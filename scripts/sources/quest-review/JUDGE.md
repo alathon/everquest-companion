@@ -10,9 +10,10 @@ page is fixed, so it must rest on the page alone.
 A list of judge files (`.../quest-review/judge/<pageid>.json`). Each holds `page`, `pageid`,
 `pageRev`, `wikitext` (the page, furniture removed), `rules` (the parser's reading), `reading`
 (the reader's), `differences` (one line each; `CONTRADICTS` lines are why you were called, `adds`
-lines are things the reader found that the parser lacks), `validation` (`unmatched`: names or counts
-of the reading that are not on the page or not in our data), `catalog`, `finalPath`, and sometimes
-`witness`: lines from the player's own game log for this quest.
+lines are things the reader found that the parser lacks), `validation` (`unmatched`: names the
+reading invented, not on the page; `unresolved`: names on the page our data lacks, and counts the
+page does not state, which were dropped: a hint, never a fault), `catalog`, `finalPath`, and
+sometimes `witness`: lines from the player's own game log for this quest.
 
 ## Your output: one JSON object per page, written to its `finalPath`
 
@@ -47,8 +48,8 @@ The parser read one step, `give Snapped Pole to Olunea Miltin`. The page says th
 a ground spawn in the Seafarer's Roost basement, "Return to [[Lenka Stoutheart]] and hand her the
 [[L.S. Pouch]]", "You either receive [[Snapped Pole]] or [[Moggok's Right Eye]]", then "hand
 [[Olunea Miltin]] the [[Snapped Pole]]" and "You receive [[Fishing Pole]]". The reader wrote the
-last step's NPC as "Oliunea Miltin" (the dialogue's misspelling): a contradiction, and `validation`
-lists `npc "Oliunea Miltin": not in our data`. Your answer:
+last step's NPC as "Oliunea Miltin" (the dialogue's misspelling): a contradiction; `validation.unresolved`
+lists `npc "Oliunea Miltin": not in our data`. The link says Olunea, so you write Olunea:
 
 ```
 { "page": "Lenka's Pouch", "pageRev": 174357, "verdict": "override",
@@ -66,15 +67,19 @@ lists `npc "Oliunea Miltin": not in our data`. Your answer:
 ## Rules
 
 1. Rest on the `wikitext` (and `witness` when given) only. Never outside knowledge of EverQuest.
-2. Every name exactly as the page links or writes it; counts only when the page states them. A name
-   or count that is not on the page rejects your whole answer and the page stays on the parser's reading.
-3. Fix what `validation.unmatched` lists; do not repeat it.
-4. The witness: where the player's log and the page disagree, the log wins. Say so in `note` and
+2. Every name exactly as the page links or writes it, whether or not you think the app knows it
+   ("hand it to an [[Avatar of Terror]]" keeps `npc: "Avatar of Terror"`). Never drop an NPC, zone
+   or item to pass a check: a name on the page that our data lacks is kept and listed for the owner.
+   A name that is NOT on the page rejects your whole answer and the page stays on the parser's reading.
+3. A `zone` is one place, never a comma list. A count only when the page states the number in the
+   item's sentence or list line, or in the line that introduces the list; any other count is dropped.
+4. Fix what `validation.unmatched` lists; do not repeat it.
+5. The witness: where the player's log and the page disagree, the log wins. Say so in `note` and
    put the page change in `wikiFix`; set `restsOnWitness: true` and copy the lines you rely on into
    `evidence` exactly as `witness.lines` has them. Quote only NPC dialogue, the player's own
    `You say` lines, and trade, loot, task and faction lines: never another player's chat (tells,
    group, guild, raid, shout, out of character, auction, or a `says` by anyone but an NPC). A name in
    the witness's lines counts as on the page.
-5. When the page contradicts itself and no witness settles it, answer `flagged`; do not pick a side.
-6. Write only the files named in `finalPath`, with the Write tool, as plain JSON. Read no other file,
+6. When the page contradicts itself and no witness settles it, answer `flagged`; do not pick a side.
+7. Write only the files named in `finalPath`, with the Write tool, as plain JSON. Read no other file,
    edit nothing, no web, no commands. Reply with one line per page: page and verdict.

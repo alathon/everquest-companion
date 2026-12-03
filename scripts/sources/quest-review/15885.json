@@ -125,7 +125,7 @@
   "pageid": 15885,
   "reason": "prose",
   "reviewedAt": "2026-12-02",
-  "rulesHash": "ec934040f22f",
+  "rulesHash": "e9263c504307",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"
