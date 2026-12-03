@@ -1863,6 +1863,21 @@ Laws
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
+- Plan page tidy (2026-12-02, branch `quests-plan-tidy`): above the graph the Plan page shows the
+  totals as one line, then two folds (`QuestFoldCard.tsx`, the quest page's fact panels' look, moved
+  out of QuestFactCards): "Order matters" (warning colours kept while folded) and "Factions" (the
+  faction line and its "At some step" lines). Each fold is a `questViewPrefs` panel (`planOrder`,
+  `planFactions`), folded by default, one choice for every plan. The folded lines come from
+  `questPlanFold.ts` (`questOrderFold`, `questFactionFold`): Lowers counts cared-for factions only
+  (`questFactionSummary`'s `lowers`); every UNMET need is drawn by name under the folded line (never
+  fold it away: owner wants needs "VERY obvious"). The quest page keeps the open faction line.
+- The Graph / List row (`quest-steps-bar`, controls left per D21) sits DIRECTLY on the graph or list on
+  both pages (owner: "DIRECTLY ABOVE the graph/list"): notes, faction line or fold and the Next / Then
+  tiles go above it; the hidden-steps line lives inside the row; nothing goes between the row and
+  `StepsPane`. `useHideComplete` is read once in QuestWhatToDo for both.
+- Next-in-chain names (the "is used by" line, the graph's used-by boxes) carry the item card of the
+  quest's FIRST reward (`questRewardItem`, `QuestItemCardOn`); no reward item, no card. The used-by
+  box's "Open <quest>" title sits on the box, the name carries `title=""` (one hover at a time).
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 
 Traps
@@ -1882,6 +1897,9 @@ Traps
   sale from before a restart reads held until the next inventory export, and that is decided, not open
   (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
   traded to a player still read held: no evidence line for them yet.
+- e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
+  bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
+  defined`). Inline the code.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
