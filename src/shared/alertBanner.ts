@@ -199,10 +199,13 @@ const CELEBRATED_SIGNAL: Record<AppSignal, boolean> = {
   respawnSoon: false,
   // The Alt. Adv. nav row's '!' is a badge, not a card.
   aaPointsUnspent: false,
-  // The quest item warning (plan D31): the banner is the news, no card.
-  questItemKeep: false,
+  // The quest item warning (plan D31): each moment is a line in the Event log and the Quests overlay's
+  // Status section (owner, 2026-12-02: "a message in the Event log"), so the banner, which covers the
+  // game, starts off for the loot note and the loss. The merchant's offer keeps it: it is the one
+  // moment that comes BEFORE the loss. The row toggle still turns any of the three on or off.
+  questItemKeep: true,
   questItemOffer: false,
-  questItemLost: false
+  questItemLost: true
 }
 
 const isCelebrated = (t: AlertTriggerPrimitive): boolean => t.type === 'app' && CELEBRATED_SIGNAL[t.signal]

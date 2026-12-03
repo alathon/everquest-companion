@@ -171,9 +171,10 @@ function AlertRowVolume({
   onCommit: (v: number) => void
 }): JSX.Element {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', gridArea: 'volume', minWidth: 0 }}>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        vol
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', gridArea: 'volume', minWidth: 0 }} data-testid="alert-volume" data-volume={volume}>
+      {/* "off" at 0: the alert shows its line and plays nothing (the quest item alerts ship so). */}
+      <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 18 }}>
+        {volume <= 0 ? 'off' : 'vol'}
       </Typography>
       <Slider
         size="small"

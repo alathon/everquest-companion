@@ -188,13 +188,11 @@ function stubStore(data: Record<string, unknown> = {}): Pick<CachedStore<StoreSh
   } as unknown as Pick<CachedStore<StoreShape>, 'get' | 'set'>
 }
 
-test('seeded once, all three on: the loot note quiet, the offer loud, the loss after', () => {
+test('seeded once, all three on and all three silent (owner: "this better be opt in")', () => {
   const next = withQuestItemAlerts([], undefined, copySeed)
   assert.deepEqual(next.map((a) => a.id), [...QUEST_ITEM_ALERT_IDS])
   assert.ok(next.every((a) => a.enabled && a.trigger.type === 'app' && a.cooldownMs === 0))
-  const [keep, offer] = next
-  assert.ok((keep?.volume ?? 1) < 0.5, 'the loot note is quiet')
-  assert.equal(offer?.alwaysPlay, true, 'the offer is never swallowed by the audio window')
+  assert.ok(next.every((a) => a.volume === 0 && a.alwaysPlay === undefined), 'no sound until the player raises a volume')
   assert.equal(withQuestItemAlerts(next, undefined, copySeed), next)
   const data: Record<string, unknown> = {}
   const store = stubStore(data)
