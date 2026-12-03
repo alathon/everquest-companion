@@ -139,31 +139,57 @@ const STRIKE_AS_ONE =
 
 const HK_NOTE = 'Refresh 2:00, shared timer 90; rank 3 keeps its passive.'
 
+/** A Special reincarnation row's name: `Class` or `Race`, then the class or race it names. */
+const REINCARNATION = /^(Class|Race) Reincarnation:\s*(.+)$/
+
+/**
+ * The race of a Special race row, else null. Either spelling: the game's `Race Reincarnation: <race>`
+ * (the wiki's too since 2026-12-03), or `Class Reincarnation: <race>`, as the wiki wrote it until then
+ * (a cached or fixture page may still). A `Class Reincarnation:` row naming a class is a class row.
+ */
+export function aaRaceOf(row: Pick<AaTableRow, 'section' | 'name'>): string | null {
+  const m = row.section === 'special' ? REINCARNATION.exec(row.name) : null
+  return m !== null && (m[1] === 'Race' || classAbbrForDisplayName(m[2]) === undefined) ? m[2] : null
+}
+
+/** The class of a Special class row (`Class Reincarnation: <class>`), else null. */
+export function aaClassLineOf(row: Pick<AaTableRow, 'section' | 'name'>): string | null {
+  const m = row.section === 'special' ? REINCARNATION.exec(row.name) : null
+  return m !== null && m[1] === 'Class' && classAbbrForDisplayName(m[2]) !== undefined ? m[2] : null
+}
+
+/** The name the game gives a row: `Race Reincarnation: <race>` for a race row under either spelling, else its own. */
+export function aaGameName(row: Pick<AaTableRow, 'section' | 'name'>): string {
+  const race = aaRaceOf(row)
+  return race === null ? row.name : `Race Reincarnation: ${race}`
+}
+
 /** The class reincarnation rows' activated rank 3, as the game's window shows it (Warrior, Monk, Shaman). */
 function classHotkeys(table: readonly AaTableRow[]): AaCorrection[] {
   return table.flatMap((row) => {
-    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
-    if (m === null || classAbbrForDisplayName(m[1]) === undefined) return []
+    if (aaClassLineOf(row) === null) return []
     const tip = "The game's AA window: refresh 2:00, shared timer 90; rank 3 keeps its passive."
     return [{ name: row.name, source: GAME, tip, hkNote: HK_NOTE, onPage: /2:00|shared timer 90/i, tabOnly: true as const }]
   })
 }
 
-/** The Special race rows the wiki writes `Class Reincarnation: <race>`; the game, `Race Reincarnation: <race>`. */
+/**
+ * The Special race rows: the game names them `Race Reincarnation: <race>`. The wiki wrote
+ * `Class Reincarnation: <race>` until 2026-12-03, when it took the game's name; a row already so
+ * named agrees with its rename (the wiki caught up), so it changes nothing and is no Wiki Gaps row.
+ */
 function raceRenames(table: readonly AaTableRow[]): AaCorrection[] {
   return table.flatMap((row) => {
-    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
-    if (m === null || classAbbrForDisplayName(m[1]) !== undefined) return []
+    if (aaRaceOf(row) === null) return []
     const tip = "The game names this AA Race Reincarnation, not the wiki's Class Reincarnation."
-    return [{ name: row.name, source: GAME, tip, rename: `Race Reincarnation: ${m[1]}` }]
+    return [{ name: row.name, source: GAME, tip, rename: aaGameName(row) }]
   })
 }
 
 /** The classes' lines: the client files back the hotkey and the passive's words; the window, 3 ranks. */
 function classSources(table: readonly AaTableRow[]): AaCorrection[] {
   return table.flatMap((row) => {
-    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
-    if (m === null || classAbbrForDisplayName(m[1]) === undefined) return []
+    if (aaClassLineOf(row) === null) return []
     const base = { name: row.name, confirms: true as const, tabOnly: true as const }
     return [
       { ...base, source: CLIENT_1110, field: 'hk' as const, tip: 'The client files (datamined) name this hotkey and give its effect.' },
@@ -179,8 +205,8 @@ const RACES_AT_3 = new Set(['High Elf', 'Kerran', 'Froglok'])
 /** The races' lines: the client files back the passive's words (no hotkey); three seen at 3/3. */
 function raceSources(table: readonly AaTableRow[]): AaCorrection[] {
   const races = table.flatMap((row) => {
-    const m = row.section === 'special' ? /^Class Reincarnation:\s*(.+)$/.exec(row.name) : null
-    return m === null || classAbbrForDisplayName(m[1]) !== undefined ? [] : [m[1]]
+    const race = aaRaceOf(row)
+    return race === null ? [] : [race]
   })
   return races.flatMap((race) => {
     const base = { name: `Race Reincarnation: ${race}`, confirms: true as const, tabOnly: true as const }
@@ -216,8 +242,8 @@ const ENTRIES: readonly AaCorrection[] = [
   ...classHotkeys(AA_TABLE),
   { name: 'Special AAs header', source: GAME, tip: "The game's AA window: the hotkeys share ability timer 90, refresh 2 minutes.", gapsOnly: true, header: { says: 'HK Share CoolDown on 90sec timer', should: 'the hotkeys share ability timer 90; each refreshes in 2 minutes (seen on Warrior, Monk, Shaman)', line: '! Name !! Ranks I !! Rank II !! Rank III !! Description !! HK (shared ability timer 90, refresh 2:00)' } },
   { name: 'Race Reincarnation: Drakkin', source: GAME, tip: 'The game lists Race Reincarnation: Drakkin with three ranks; the wiki lacks it.', add: specialRace('Drakkin') },
-  // The wiki has this row (as Class Reincarnation, renamed above); the game's text matches it word for word.
-  { name: 'Class Reincarnation: Half Dark Elf', source: ALT_LIST_1129, tip: "The game's /alt list (#26148) gives the wiki's description word for word.", confirms: true },
+  // The wiki has this row (as Class Reincarnation until 2026-12-03); the game's text matches it word for word.
+  { name: 'Race Reincarnation: Half Dark Elf', source: ALT_LIST_1129, field: 'text', tip: "The game's /alt list (#26148) gives the wiki's description word for word.", confirms: true },
   { name: 'Race Reincarnation: Race 18', source: GAME, tip: 'The game lists Race 18, a placeholder name, with no description yet.', add: specialRace('Race 18'), gapsOnly: true },
   ...classSources(AA_TABLE),
   ...raceSources(AA_TABLE),
@@ -242,9 +268,9 @@ const ENTRIES: readonly AaCorrection[] = [
 
 export const AA_CORRECTIONS: readonly AaCorrection[] = ENTRIES
 
-/** The row a correction is about, matched by name (and class when it names one). */
+/** The row a correction is about, matched by name (and class when it names one); a race row under either spelling. */
 export function correctionTarget<R extends AaTableRow>(rows: readonly R[], c: AaCorrection): R | undefined {
-  return rows.find((r) => aaFold(r.name) === aaFold(c.name) && (c.class === undefined || r.class === c.class))
+  return rows.find((r) => aaFold(aaGameName(r)) === aaFold(aaGameName({ section: r.section, name: c.name })) && (c.class === undefined || r.class === c.class))
 }
 
 /** The Description with words added before its `Requirements:`, or at its end. */
@@ -347,7 +373,7 @@ const WIKI_HK = "The wiki's Alternate Advancement page gives this hotkey's name 
 export function aaFactSources(row: AaRow, corrections: readonly AaCorrection[] = AA_CORRECTIONS, table: readonly AaTableRow[] = AA_TABLE): AaFactSource[] {
   const out: AaFactSource[] = []
   const added = (row.marks ?? []).some((m) => m.field === 'row')
-  const wiki = table.find((r) => r.section === row.section && r.class === row.class && aaFold(r.name) === aaFold(row.name))
+  const wiki = table.find((r) => r.section === row.section && r.class === row.class && aaFold(aaGameName(r)) === aaFold(aaGameName(row)))
   if (!added && row.text !== '') out.push({ field: 'text', by: 'wiki', tip: WIKI_TEXT })
   if (wiki?.hk !== undefined) out.push({ field: 'hk', by: 'wiki', tip: WIKI_HK })
   for (const c of corrections) {

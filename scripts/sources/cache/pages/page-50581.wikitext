@@ -209,6 +209,7 @@ When starting out, just give your pets the best ratio weapons you can find that 
 <li>{{:A Mithril Two-Handed Sword}} - Haste worn</li>
 <li>{{:Staff of Undead Legions}} - 2hb Banish Undead (Necro only)</li>
 <li>{{:Earthshaker}} - 2hs with extremely high damage and delay with an AoE proc (pets will now use AoE procs - they did not at launch, but as of September 2026 they now do)</li>
+<li>{{:Fangol}} - High ratio 2hs Axe from [[Plane of Sky]] - since it's a warrior Axe it can be used for any pet.</li>
 </ul>
 
 == Pet Armor ==
@@ -227,7 +228,7 @@ It should be noted that the calculation for pet hit points is quite complicated.
 Essentially, every method of increasing your pets' hit points work together to make your pet stronger. There's no need to worry about whether Focus Items and Spell Upgrades stack (they do). There's no need to worry about whether or not to upgrade your Spell Rank - every increase will improve your pet, even if they're level capped.
 
 =Pet Details By Class=
-The following information is still being collected and updated for Everquest Legends.
+The following information is mostly complete for Everquest Legends' Classic Era. Rulers of Kunark pets will need to be added once the expansion releases.
 
 == [[Beastlord]] Pets ==
 
@@ -777,22 +778,30 @@ Magician pets all require a [[Malachite]] to summon.
 === The Elements ===
 As long as EQ has been around, the pros and cons of the mage pets has been a constant source of discussion. People have their individual play styles and the pets allow for a bit of customization depending on what you're looking for.
 
+However, it should be noted that the differences between the pets during most of your leveling from 1-55 are minor. As a result you will likely just use the first pet you get for each tier of elementals (for levels 1-45 that's the Water Elemental, for 46-55 that's the Earth Elemental). Put motes into those first pets, use them for four to five levels until you get the next one. Spending a lot of motes to upgrade all four elementals at each tier is not something you are likely to find useful. This is especially true during Reincarnation, when you're likely to only go a couple of hours between getting the next tier of summons.
+
+The end game questing and raiding encounters are where you're most likely to find that it pays off to switch pets for a given situation.
+
 ==== Air Elementals ====
-Air Elementals suffer from being the middle of the road pets in most situations. They can be decent tanks, but not as good as Earth Elementals; and they can do decent damage, but not as good as Water Elementals. Like Water Elementals, they have an additional attack to increase their melee damage output. Unlike a Water Elemental's backstab, these monk-based strike attacks can be used from any position, keeping their damage output consistent regardless of what direction they attack from (though anyone attacking a monster from the front will have to deal with defensive skills like Riposte reducing their overall damage). Their greatest strength, however, is fighting casters. They use an instant cast, 3 second stun every 12 seconds. Combined with their normal attacks and monk strikes, this makes them quite adept at interrupting spell casting. The stun can also function like a weak root spell, helping to keep their target in place and focused on the elemental instead of yourself.
+Air Elementals sit in the middle of the road pets in most situations. This is a blessing and a curse. There are lots of situations where other elementals will excel, but it also makes the Air Elemental a good choice for just about any situation.
+
+They aren't as good at tanking as Earth Elementals, but do more damage. So if you don't need a big tank, an Air Pet will serve you better. For damage, they aren't as good as Water Elementals but their extra monk attacks can be used from every direction, so they don't require you to carefully position them on the back of the mob.
+
+Their greatest strength, however, is fighting casters. They use an instant cast, 3 second stun every 12 seconds. Combined with their normal attacks and monk strikes, this makes them quite adept at interrupting spell casting. The stun can also function like a weak root spell, helping to keep their target in place and focused on the elemental instead of yourself.
 
 ===== Pros =====
 *Highest Armor Class (both Mitigation and Evasion) of all Elementals
 *Extra damage from monk attacks that aren't dependent on positioning
-*Casts a 3 second stun every 12 seconds, but mobs at level 56 and up are immune to stun (at least currently)
+*Casts a 3 second stun every 12 seconds, but mobs at level 56 and up may be immune to stun
 *Has a relatively high cold resistance (needs confirmation in EQ Legends)
 
 ===== Cons =====
 *Second lowest hit points in the Classic Era
-**In Traditional Everquest, Air Elementals start to have the second most hit points after level 50 - but there's no way to be sure if this will hold true in Legends
+**In Traditional Everquest, Air Elementals start to have the second most hit points after level 50 - but there's no way to be sure if this will hold true in Legends until Rulers of Kunark releases
 *Not as good at damage as Water Elementals, or as good at tanking as Earth Elementals
 
 ==== Earth Elementals ====
-Earth Elementals are kings of tanking. They have the highest hit points, and cast an instant cast root spell every 16 seconds. This can keep enemies glued to your pet while you keep at range. However, they have the lowest damage output of all of the elementals in most cases - so if you already do most of the tanking, they usually aren't the best choice. However, their increased hit points may be beneficial when dealing with enemies such as [[Lord Nagafen]] who have strong AoE damage effects. 
+Earth Elementals are the kings of tanking. They have the highest hit points, and cast an instant cast root spell every 16 seconds. This can keep enemies glued to your pet while you keep at range. However, they have the lowest damage output of all of the elementals in most cases - so if you already do most of the tanking, they usually aren't the best choice. However, their increased hit points may be beneficial when dealing with enemies such as [[Lord Nagafen]] who have strong AoE damage effects. 
 
 ===== Pros =====
 *Has the most hit points of any of the elementals for its level
@@ -802,11 +811,11 @@ Earth Elementals are kings of tanking. They have the highest hit points, and cas
 
 ===== Cons =====
 *Lowest damage output of all pets
-*Lowest Armor Class - both mitigation and evasion - of all pets. However, the difference is minor and becomes even less significant when fully equipped and buffed.
+*Lowest Armor Class - both mitigation and evasion - of all pets. However, the difference is minor and becomes even less significant when fully equipped and buffed
 *Spends a lot of time casting low damage Ranger nukes, as well as Ranger root and snare spells - despite already having an instant cast root ability. On the upside the snare, root, and DoTs can help it maintain agro if you need it tanking.
 
 ==== Fire Elementals ====
-The "glass cannons" of the Elementals. Fire Elementals have low hit points, but they cast Wizard nukes and spells. This includes a 5 second stun (though they don't use it consistently like an Air Elemental) and roots. They can also use Wizard AoE spells - both damage spells and snares. When upgraded to level 49, and Rank VIII [[Greater Conjuration: Fire Summon]] will even cast [[Ice Comet]]. These are probably the least used of the magician pets, but are far better in Everquest Legends than they were in traditional Everquest (at least during the Classic through Planes of Power eras). When clearing large numbers of blue and light blue mobs, the Fire Elemental's nukes can allow it to help you burn through low hit point enemies very quickly.
+The "glass cannons" of the Elementals. Fire Elementals have low hit points, but they cast Wizard nukes and spells. This includes a 5 second stun (though they don't use it consistently like an Air Elemental) and roots. They can also use Wizard AoE spells - both damage spells and snares. When upgraded to level 49, and Rank VIII [[Greater Conjuration: Fire Summon]] will even cast [[Ice Comet]]. These are probably the least used of the magician pets, but are far better in Everquest Legends than they were in traditional Everquest (at least during the Classic through Planes of Power eras). When clearing large numbers of white and lower con mobs, the Fire Elemental's nukes can allow it to help you burn through low hit point enemies very quickly.
 
 ===== Pros =====
 *High burst damage
@@ -833,7 +842,7 @@ This elemental looks like a huge Air Elemental, but it is essentially a combinat
 *[once EQL is in Kunark, needs to be verified] Magician Epic Pets will no longer enrage at low health. Minor changes to runspeed [idem, needs to be verified, on EQ live, they run faster than regular pets but Velocity, the Kunark pet only runspeed buff, is still better] and magic resistance.
 
 ==== Water Elementals ====
-Water elementals provide high sustained damage. If positioned behind their target they can backstab, and they have an instant cast direct damage spell that they cast every 6 seconds. They can also tank for you if need be, but it will lower their damage output. For most builds, water elementals are the most frequently used of all the elementals.
+Water elementals provide high sustained damage. If positioned behind their target they can backstab, and they have an instant cast direct damage spell that they cast every 6 seconds. They can also tank for you if need be, but it will lower their damage output. For most builds, water elementals are the most frequently used of all the elementals - especially any build where the caster is a tank since that let's the water pet make full use of its backstab.
 
 ===== Pros =====
 *2nd highest amount of hit points among elementals of the same level, at least up until level 50
@@ -899,9 +908,9 @@ The summoned monster pets are largely a novelty and help take the boredom away w
 
 (This information was provided by the Devs during a livestream)
 
-Pet focus items a bit strange. They do not improve the stats of the pets you summon. Instead the game has tons of predefined pets - including versions of every pet summoned with a focus item that works on their respective summoning spell. So rather than the focus item just giving pets a stat buff, using the focus causes your spell to summon a <em>different</em> pet with different stats. Because the benefits are not a flat buff, the exact benefits can vary slightly from pet to pet. Information below is intended to give a rough idea of what the foci do, but are not exact.
+Pet focus items are a bit strange. They do not improve the stats of the pets you summon. Instead the game has tons of predefined pets - including versions of every pet summoned with a focus item that works on their respective summoning spell. So rather than the focus item just giving pets a stat buff, using the focus causes your spell to summon a <em>different</em> pet with different stats. Because the benefits are not a flat buff, the exact benefits can vary slightly from pet to pet. Information below is intended to give a rough idea of what the foci do, but are not exact.
 
-However, the exact interaction between the pet focuses and the [[Spell Upgrade System]] are still being tested and will be updated here later.
+It is worth noting that at this point, Pet Spell Focus items now work in concert with the [[Spell Upgrade System]] - even if you max out a pet spell's ranks, using a Focus Item will still make a stronger version of the pet. If you have the focus items for your pets, they're always worth using.
 
 ==== Lesser Elemental Foci ====
 
@@ -1060,9 +1069,9 @@ Necromancer pets all require [[Bone Chips]] to summon.
 
 === Focus Items ===
 
-The only pet focus item that Necromancers can obtain is the {{:Encyclopedia Necrotheurgia}}. Similar to the Magician pet focus items, this focus item makes the pet larger in size. It is believed to only work on [[Invoke Death]] but this needs confirmed for EQ Legends.
+The only pet focus item that Necromancers can obtain is the {{:Encyclopedia Necrotheurgia}}. Similar to the Magician pet focus items, this focus item makes the pet larger in size. It works on [[Invoke Death]] but it is expected to also work on level 51-55 pets in Kunark.
 
-When used with [[Invoke Death]], the focus provides +10 STR/STA/AGI, which grants some bonus ATK and Evasion. It also boosts the base pet hit points from 5230 to 5470.  The [[Spell Upgrade System]] then applies any spell upgrades (such as increased Hit Points) to the focused pet.
+When used with [[Invoke Death]], the focus provides +10 STR/STA/AGI, which grants some bonus ATK and Evasion. It also boosts the base pet hit points from 5230 to 5470.  The [[Spell Upgrade System]] then applies any spell upgrades (such as increased Hit Points) to the focused pet. So using the Focus Item will always summon a stronger pet, if you have it you should use it.
 
 ===== Benefits =====
 
@@ -1074,7 +1083,7 @@ When used with [[Invoke Death]], the focus provides +10 STR/STA/AGI, which grant
 ** Results in extra Armor (Evasion)
 * +1 Damage to pet's base melee damage
 * +290 Hit Points
-** This is the increase granted to an [[Invoke Death]] pet at spell Rank 0. It includes an increase from the pet's level (41 -> 42) and the +10 Stamina bonus. Different levels of pets summoned with different ranks of [[Invoke Death]] will always get a nice hit point boost, though the exact amount will vary based on Spell Rank and pet level.
+** This is the increase granted to an [[Invoke Death]] pet at spell Rank 0. It includes an increase from the pet's level (41 to 42) and the +10 Stamina bonus. Different levels of pets summoned with different ranks of [[Invoke Death]] will always get a nice hit point boost, though the exact amount will vary based on Spell Rank and pet level.
 
 == [[Shaman]] Pets ==
 

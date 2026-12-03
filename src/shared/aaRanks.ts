@@ -15,14 +15,15 @@
 //
 // NAMES (shared/aaLogMatch.ts). A log name matches a row without case or apostrophes (`Warriors
 // Endurance` is `Warrior's Endurance`), else the one row a couple of edits away. The name shown is
-// the log's: `Race Reincarnation: Human` for the wiki's `Class Reincarnation: Human` (in a table
-// without aaOfficial.ts's renames). A log AA no row is gets a General row of its own.
+// the log's: `Race Reincarnation: Human`, also for a table that still spells it `Class Reincarnation:
+// Human`, as the wiki did until 2026-12-03 (aaOfficial.ts `aaGameName`). A log AA no row is gets a
+// General row of its own.
 //
 // THE TABLE is the wiki's with the game's corrections over it (shared/aaOfficial.ts `AA_ROWS`): a
 // removed AA keeps its row and any log rank, but takes no pick and costs no points.
 
 import type { AaSection, AaTableRow } from './aaTable.generated'
-import { AA_ROWS, type AaRow } from './aaOfficial'
+import { AA_ROWS, aaGameName, type AaRow } from './aaOfficial'
 import { aaFold, aaLogAas, aaLogMatch, type LogAa } from './aaLogMatch'
 import type { AASpendLike } from './aa'
 import { aaActivatedRows, aaBeatsList, aaListRead, type AaActivation, type AaListRun } from './aaList'
@@ -85,16 +86,9 @@ export type AaPicksByCharacter = Readonly<Record<string, AaPicks>>
 /** Where the picks are kept (renderer localStorage). */
 export const AA_PICKS_KEY = 'eq.aa.ranks'
 
-/** The race of a Special race row (the wiki's `Class Reincarnation: <race>`, the game's `Race Reincarnation`), else null. */
-export function aaRaceOf(row: AaTableRow): string | null {
-  const m = row.section === 'special' ? /^(Class|Race) Reincarnation:\s*(.+)$/.exec(row.name) : null
-  return m !== null && (m[1] === 'Race' || classAbbrForDisplayName(m[2]) === undefined) ? m[2] : null
-}
-
-/** The name a row is shown and stored under. */
+/** The name a row is shown and stored under: the game's (a race row's `Race Reincarnation: <race>`, either spelling). */
 export function aaKey(row: AaTableRow): string {
-  const race = aaRaceOf(row)
-  return race === null ? row.name : `Race Reincarnation: ${race}`
+  return aaGameName(row)
 }
 
 const clamp = (n: number, max: number): number => Math.max(0, Math.min(max, Math.floor(n)))

@@ -451,7 +451,9 @@ async function stepLevelingPanel(page: Page): Promise<void> {
  */
 async function stepNavOrder(page: Page): Promise<void> {
   const order = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-testid^="nav-"]')].map((el) => el.getAttribute('data-testid') ?? '')
+    // Rows only: since 2026-12-02 the menu also carries each row's hide eye (`nav-hide-*`), its
+    // "(beta)" marks and, in the title bar, the collapse button, none of which is a row.
+    [...document.querySelectorAll('.MuiDrawer-paper .MuiListItemButton-root[data-testid^="nav-"]')].map((el) => el.getAttribute('data-testid') ?? '')
   )
   const combat = order.indexOf('nav-combat')
   const loot = order.indexOf('nav-loot')

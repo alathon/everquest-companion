@@ -99,6 +99,8 @@ export interface QuestOverlayTreeLine {
   collapsed?: boolean
   /** a quest header with Ready on: its steps held back */
   notReady?: number
+  /** a quest header: its held-back steps are shown (the player opened them) */
+  revealed?: boolean
 }
 
 export interface QuestOverlayTreeView {
@@ -120,6 +122,9 @@ export interface QuestOverlayTreeOptions {
   here?: string
   /** quest pages folded to their header */
   collapsed?: ReadonlySet<string>
+  /** quest pages whose held-back steps the player opened from the header's "N not ready" (owner,
+   *  2026-12-02): with Ready on, that quest shows them in place, dimmed; the others stay Ready-only */
+  revealed?: ReadonlySet<string>
 }
 
 /** Which steps a switch keeps, in This zone, Ready, Focus order (Focus counts in doing order); and what
@@ -222,16 +227,21 @@ function thenWords(i: number, c: Emit): string | undefined {
  *  their "then" lines. */
 function questLines(q: { header: number; order: number[] }, c: Emit): QuestOverlayTreeLine[] {
   const head = c.tree[q.header]
-  const picked = q.order.filter((i) => (c.tree[i].kind === 'step' && c.keep.has(c.tree[i].key)) || (c.repeats && c.tree[i].kind === 'repeat'))
-  const held = c.o.ready ? q.order.filter((i) => c.tree[i].kind === 'step' && c.notReady.has(c.tree[i].key)).length : 0
-  if (picked.length === 0) return []
+  const isStep = (i: number): boolean => c.tree[i].kind === 'step'
+  const doable = q.order.filter((i) => (isStep(i) && c.keep.has(c.tree[i].key)) || (c.repeats && c.tree[i].kind === 'repeat'))
+  const held = c.o.ready ? q.order.filter((i) => isStep(i) && c.notReady.has(c.tree[i].key)).length : 0
+  if (doable.length === 0) return []
+  // opened from the header: this quest's held-back steps join in place (Ready stays on for the others)
+  const open = held > 0 && !c.o.focus && c.o.revealed?.has(head.quest) === true
+  const picked = open ? q.order.filter((i) => doable.includes(i) || (isStep(i) && c.notReady.has(c.tree[i].key))) : doable
   const folded = c.o.collapsed?.has(head.quest) === true
-  const header: QuestOverlayTreeLine = { kind: 'quest', tree: head, level: 0, ...(folded ? { collapsed: true } : {}), ...(held > 0 ? { notReady: held } : {}) }
+  const header: QuestOverlayTreeLine = { kind: 'quest', tree: head, level: 0, ...(folded ? { collapsed: true } : {}), ...(held > 0 ? { notReady: held } : {}), ...(open ? { revealed: true } : {}) }
   if (folded) return [header]
   const out: QuestOverlayTreeLine[] = [header]
+  const flat = c.o.ready && !open
   picked.forEach((i, n) => {
     const t = c.tree[i]
-    const level = c.o.ready ? 0 : Math.min(QUEST_TREE_MAX_LEVEL, c.shape.height[i])
+    const level = flat ? 0 : Math.min(QUEST_TREE_MAX_LEVEL, c.shape.height[i])
     const row = c.byKey.get(t.key)
     out.push({ kind: t.kind === 'repeat' ? 'repeat' : 'step', tree: t, level, ...(row === undefined ? {} : { row }) })
     // a run of rows feeding one step shares one "then" line, after the last of them
@@ -240,6 +250,11 @@ function questLines(q: { header: number; order: number[] }, c: Emit): QuestOverl
     if (then !== undefined && (next === undefined || c.shape.parent[next] !== c.shape.parent[i])) out.push({ kind: 'then', tree: c.tree[c.shape.parent[i]], level, then })
   })
   return out
+}
+
+/** The planned quests the tree holds (its header rows' pages). */
+export function questTreePages(tree: readonly QuestOverlayTreeRow[]): Set<string> {
+  return new Set(tree.filter((t) => t.kind === 'quest').map((t) => t.quest))
 }
 
 /** "6 steps with no fixed zone" beside "N more not ready", while This zone is on. */

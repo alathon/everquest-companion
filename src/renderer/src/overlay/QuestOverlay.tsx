@@ -15,7 +15,7 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useEffect, useMemo, useState } from 'react'
 import { BG_ALPHA_MAX, BG_ALPHA_MIN, BG_ALPHA_STEP } from '@shared/overlayBgAlpha'
 import { QUEST_MARK_COLORS_KEY, readMarkColors, type QuestMarkColors } from '@shared/quests/questLegend'
 import {
@@ -33,6 +33,7 @@ import {
   questOverlayTail,
   questOverlayView,
   readQuestOverlayKnobs,
+  prunedPages,
   toggledCollapsed,
   type QuestOverlayKnobs,
   type QuestOverlaySort,
@@ -44,7 +45,7 @@ import { QuestOverlayRowLine } from './questOverlayRow'
 import { QuestOverlayStatus } from './questOverlayStatus'
 import { QuestTreeList } from './questOverlayTreeList'
 import { HoverCardLayer } from './hoverCardLayer'
-import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeView, type QuestOverlayTreeView as QuestOverlayTreeViewT } from '@shared/quests/questOverlayTree'
+import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeView, questTreePages, type QuestOverlayTreeView as QuestOverlayTreeViewT } from '@shared/quests/questOverlayTree'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useSharedStorage } from './useSharedStorage'
@@ -188,6 +189,7 @@ interface ListProps {
   m: QuestMarkColors
   interactive: boolean
   onToggleQuest: (page: string) => void
+  onRevealQuest: (page: string) => void
 }
 
 function emptyLine(p: ListProps): string {
@@ -208,7 +210,7 @@ function QuestList(p: ListProps): JSX.Element {
         </div>
       )}
       {tree !== null ? (
-        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} />
+        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} />
       ) : (
         view.groups.map((g) => (
           <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
@@ -234,13 +236,28 @@ function QuestList(p: ListProps): JSX.Element {
 function useListModel(payload: QuestOverlayPayload, k: QuestOverlayKnobs): { zone: string | undefined; here: string | undefined; view: QuestOverlayViewT; tree: QuestOverlayTreeViewT | null } {
   const zone = payload.zone
   const here = k.here && zone !== undefined ? zone : undefined
-  const { sort, ready, focus, collapsed } = k
+  const { sort, ready, focus, collapsed, revealed } = k
   const view = useMemo(() => questOverlayView(payload.rows, { sort, ready, focus, ...(zone === undefined ? {} : { here: zone }), onlyHere: here !== undefined }), [payload.rows, sort, ready, focus, zone, here])
   const tree = useMemo(
-    () => (sort === 'next' && payload.tree !== undefined ? questOverlayTreeView(payload.tree, payload.rows, { ready, focus, ...(here === undefined ? {} : { here }), collapsed: new Set(collapsed) }) : null),
-    [sort, payload.tree, payload.rows, ready, focus, here, collapsed]
+    () => (sort === 'next' && payload.tree !== undefined ? questOverlayTreeView(payload.tree, payload.rows, { ready, focus, ...(here === undefined ? {} : { here }), collapsed: new Set(collapsed), revealed: new Set(revealed) }) : null),
+    [sort, payload.tree, payload.rows, ready, focus, here, collapsed, revealed]
   )
   return { zone, here, view, tree }
+}
+
+/** The remembered folded and opened quests lose the pages that left the plan (once the payload has its
+ *  tree, so a loading overlay never wipes them). */
+function usePrunePlanPages(payload: QuestOverlayPayload, k: QuestOverlayKnobs, set: (v: KnobPatch) => void): void {
+  const pages = useMemo(() => (payload.loaded && payload.tree !== undefined ? questTreePages(payload.tree) : null), [payload])
+  const { collapsed, revealed } = k
+  useEffect(() => {
+    if (pages === null) return
+    const c = prunedPages(collapsed, pages)
+    const r = prunedPages(revealed, pages)
+    if (c !== collapsed || r !== revealed) set({ collapsed: [...c], revealed: [...r] })
+    // set is a fresh closure each render; the lists and the plan decide
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages, collapsed.join('|'), revealed.join('|')])
 }
 
 export default function QuestOverlay(): JSX.Element {
@@ -258,6 +275,10 @@ export default function QuestOverlay(): JSX.Element {
   const onToggleQuest = (page: string): void => {
     set({ collapsed: toggledCollapsed(k.collapsed, page) })
   }
+  const onRevealQuest = (page: string): void => {
+    set({ revealed: toggledCollapsed(k.revealed, page) })
+  }
+  usePrunePlanPages(payload, k, set)
 
   return (
     <div
@@ -294,7 +315,7 @@ export default function QuestOverlay(): JSX.Element {
       {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} />
+        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} />
       </OverlayContent>
       {k.status && <QuestOverlayStatus />}
 

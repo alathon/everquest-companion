@@ -20,7 +20,8 @@ import AppCelebrations from './components/AppCelebrations'
 import LogSwitchNudge from './components/LogSwitchNudge'
 import SettingsRecoveryNotice from './components/SettingsRecoveryNotice'
 import NoLogsEmptyState from './components/NoLogsEmptyState'
-import { VIEW_KEY, loadView, rememberGearTab, rememberSpellTab, type View } from './appViews'
+import { VIEW_KEY, rememberGearTab, rememberSpellTab, type View } from './appViews'
+import { startView } from './appLanding'
 // The app's navigation MODEL — the deep-link routers and their nonce contract. See appRouting.ts.
 import { useAppRouting, usePrefsRouting, type AppRouting, type PrefsRouting } from './appRouting'
 // The mouse's Back button (JOS-201): the app-level answer, behind whatever drill is on screen.
@@ -473,7 +474,8 @@ function keepPrefsSnapshotCurrent(): () => void {
 }
 
 export default function App(): JSX.Element {
-  const [view, setView] = useState<View>(loadView)
+  // The remembered tab, or the front door when it is gone or hidden (appLanding.ts).
+  const [view, setView] = useState<View>(startView)
   const [character, setCharacter] = useState<CharacterRef | null>(null)
   const [characters, setCharacters] = useState<CharacterRef[]>([])
   // The live dot: lit by a module's cursor, never by the world-changed frame, and off whenever the

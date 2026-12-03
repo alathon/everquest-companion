@@ -198,14 +198,24 @@ export interface QuestOverlayKnobs {
   here: boolean
   /** quest pages folded to their header in the tree */
   collapsed: string[]
+  /** quest pages whose held-back steps the player opened from the header (Ready on) */
+  revealed: string[]
 }
 
 /** The overlay's stored switches with their defaults: Next; Ready ON (owner, 2026-12-02, "as in
  *  available to get, sure"); Focus off ("Show all by default"); Status on (the section "which the
  *  player can enable/disable"; it is silent and small). A stored pick stands. */
-export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown; here?: unknown; collapsed?: unknown } | undefined): QuestOverlayKnobs {
-  const collapsed = Array.isArray(raw?.collapsed) ? (raw.collapsed as unknown[]).filter((p): p is string => typeof p === 'string') : []
-  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready !== false, focus: raw?.focus === true, status: raw?.status !== false, here: raw?.here === true, collapsed }
+const pageList = (v: unknown): string[] => (Array.isArray(v) ? (v as unknown[]).filter((p): p is string => typeof p === 'string') : [])
+
+export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown; here?: unknown; collapsed?: unknown; revealed?: unknown } | undefined): QuestOverlayKnobs {
+  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready !== false, focus: raw?.focus === true, status: raw?.status !== false, here: raw?.here === true, collapsed: pageList(raw?.collapsed), revealed: pageList(raw?.revealed) }
+}
+
+/** A remembered page list less the pages that left the plan (`plan`: the tree's quest pages); the same
+ *  list when nothing left, so the caller can skip the write. */
+export function prunedPages(list: readonly string[], plan: ReadonlySet<string>): readonly string[] {
+  const kept = list.filter((p) => plan.has(p))
+  return kept.length === list.length ? list : kept
 }
 
 /** The collapsed list with one quest folded or opened. */

@@ -71,7 +71,6 @@
 * [[Engulfing Darkness|<span class='itemeff'>Engulfing Darkness</span>]]
 * [[Lifedraw|<span class='itemeff'>Lifedraw</span>]]
 
-
 == Focus Items ==
 * None
 

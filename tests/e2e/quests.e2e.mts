@@ -25,7 +25,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
-import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan } from './questsSteps.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -380,6 +380,7 @@ async function main(): Promise<void> {
       if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
+      await stepZoneChipUnknown(page)
       await stepSearch(page)
       await stepQuestFirstNode(page)
       await stepRowPlan(page)
@@ -398,6 +399,7 @@ async function main(): Promise<void> {
       await stepFold(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
+      await stepZoneChip(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()
