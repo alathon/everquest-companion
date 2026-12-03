@@ -10,7 +10,9 @@
  * overlay is the tab's own stored tick (the tab shows it done) and a tick taken back on the tab
  * reaches the overlay, the sort and Ready switches redraw the list, and a row's hover card opens.
  * And the quest item warning (plan D31): a looted needed item, a merchant's offer for it and its sale
- * each fire their alert, and the overlay's count follows the loot and the sale.
+ * each fire their alert, and the overlay's count follows the loot and the sale. Round 3 (owner's
+ * answers, 2026-12-02): Ready starts on; Focus shows the current step and the next two; the Status
+ * section shows each moment, newest first; the Event log lists them; the three alerts ship silent.
  *
  * Run: `npm run test:e2e -- quest-overlay`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the
  * overlay (both sorts, Ready on and off, a hover card); nothing asserts on them.
@@ -68,6 +70,8 @@ async function stepOpen(page: Page, app: ElectronApplication): Promise<Page | nu
   check('the window draws the quest overlay', mounted === 1)
   const empty = await settle(() => text(overlay, EMPTY), (t) => t.includes('Add quests to your plan'), { timeoutMs: 60_000 })
   check('with an empty plan it says how to fill it', empty.includes('Add quests to your plan'), empty)
+  check('Ready starts on for a player who never touched it', (await attr(overlay, OVERLAY, 'data-ready')) === 'true')
+  check('Focus starts off and Status on', (await attr(overlay, OVERLAY, 'data-focus')) === 'false' && (await attr(overlay, OVERLAY, 'data-status')) === 'true')
   return overlay
 }
 
@@ -102,6 +106,12 @@ const tabBox = (page: Page, key: string): Promise<string | null> =>
   }, key)
 
 async function stepTick(page: Page, overlay: Page): Promise<void> {
+  const readyRows = await settle(() => countOf(overlay, ROW), (n) => n > 0, { timeoutMs: 60_000 })
+  await shoot(overlay, 'quest-overlay-ready-default')
+  // Ready is on by default; the steps below want every open step, so it goes off (and is tested on again later)
+  await overlay.click('[data-testid="quest-overlay-ready"]')
+  const offRows = await settle(() => countOf(overlay, ROW), (n) => n > readyRows, { timeoutMs: 10_000 })
+  check('Ready off from its default shows the steps it hid', offRows > readyRows && (await attr(overlay, OVERLAY, 'data-ready')) === 'false', `${String(readyRows)} -> ${String(offRows)}`)
   const rows = await settle(() => countOf(overlay, ROW), (n) => n > 0, { timeoutMs: 60_000 })
   if (!check('the plan reaches the overlay as rows', rows > 0, `${String(rows)} rows`)) return
   const marks = await countOf(overlay, '[data-testid="quest-overlay-mark"] svg')
@@ -144,6 +154,25 @@ async function stepSwitches(overlay: Page): Promise<void> {
   const card = await settle(() => countOf(overlay, '[data-testid="quest-overlay-card"]'), (n) => n === 1, { timeoutMs: 5_000 })
   check('hovering a row opens its card', card === 1)
   await shoot(overlay, 'quest-overlay-hover')
+  await overlay.mouse.move(0, 0)
+  await stepFocus(overlay, before)
+}
+
+/** Owner, 2026-12-02: "add a FOCUS chip/button that shows only the current step + next 2. Show all by
+ *  default": fewer rows, a "more after these" line, the steps that go together bracketed; off again
+ *  shows everything. */
+async function stepFocus(overlay: Page, all: number): Promise<void> {
+  await overlay.click('[data-testid="quest-overlay-focus"]')
+  const on = await settle(() => attr(overlay, OVERLAY, 'data-focus'), (s) => s === 'true', { timeoutMs: 10_000 })
+  const rows = await countOf(overlay, ROW)
+  const more = await text(overlay, '[data-testid="quest-overlay-hidden"]')
+  check('Focus shows the current step and the next two (sets of steps that go together count once)', on === 'true' && rows < all && /\d+ more after these/.test(more), `${String(all)} -> ${String(rows)}; "${more}"`)
+  const together = await countOf(overlay, '[data-testid="quest-overlay-together"]')
+  console.log(`focus: ${String(rows)} rows, ${String(together)} bracketed`)
+  await shoot(overlay, 'quest-overlay-focus')
+  await overlay.click('[data-testid="quest-overlay-focus"]')
+  const off = await settle(() => countOf(overlay, ROW), (n) => n === all, { timeoutMs: 10_000 })
+  check('Focus off shows every step again', off === all, `${String(off)} of ${String(all)}`)
 }
 
 /** The overlay row for the champagne purchase and its count text. */
@@ -168,16 +197,67 @@ async function stepItemWarning(page: Page, overlay: Page, log: FixtureLog): Prom
   const after = await settle(() => champagneCount(overlay), (t) => t !== before, { timeoutMs: 30_000 })
   check("a looted needed item moves the overlay's count at once", after !== before, `${before} -> ${after}`)
   const keep = await settle(() => fires(page, 'quest-item-keep'), (f) => f.length > 0, { timeoutMs: 15_000 })
-  check('…and raises the quiet "Keep" note', keep.some((t) => t.startsWith("Keep: Drom's Champagne")), keep.join(' | '))
+  check('…and raises the "Keep" note', keep.some((t) => t.startsWith("Keep: Drom's Champagne")), keep.join(' | '))
+  const s1 = await settle(() => statusLines(overlay), (l) => l.length > 0, { timeoutMs: 10_000 })
+  check('the Status section shows the loot at once', (s1[0] ?? '').startsWith("Keep: Drom's Champagne"), s1.join(' | '))
   log.append("Gnarl Fenwick told you, 'I'll give you 5 copper per Drom's Champagne'")
   const offer = await settle(() => fires(page, 'quest-item-offer'), (f) => f.length > 0, { timeoutMs: 15_000 })
-  check("a merchant's offer for it raises the loud warning before any sale", offer.some((t) => t.includes('is needed for')), offer.join(' | '))
+  check("a merchant's offer for it raises the warning before any sale", offer.some((t) => t.includes('is needed for')), offer.join(' | '))
+  const s2 = await settle(() => statusLines(overlay), (l) => l.length === 2, { timeoutMs: 10_000 })
+  check('…newest first in the Status section', s2[0] === "Needed: Drom's Champagne offered to a merchant", s2.join(' | '))
   log.append("You receive 5 copper from Gnarl Fenwick for the Drom's Champagne(s).")
   const lost = await settle(() => fires(page, 'quest-item-lost'), (f) => f.length > 0, { timeoutMs: 15_000 })
   check('the sale raises the loss', lost.some((t) => t.startsWith("You sold a Drom's Champagne")), lost.join(' | '))
   const back = await settle(() => champagneCount(overlay), (t) => t === before, { timeoutMs: 15_000 })
   check('…and the sold one no longer reads held', back === before, `${after} -> ${back}`)
+  const s3 = await settle(() => statusLines(overlay), (l) => (l[0] ?? '').startsWith('Sold:'), { timeoutMs: 10_000 })
+  check('the Status section keeps the newest two: the sale, then the offer', s3.length === 2 && (s3[0] ?? '').startsWith("Sold: Drom's Champagne, now") && (s3[1] ?? '').startsWith('Needed:'), s3.join(' | '))
   await shoot(overlay, 'quest-overlay-after-sale')
+  await overlay.click('[data-testid="quest-overlay-focus"]')
+  await settle(() => attr(overlay, OVERLAY, 'data-focus'), (s) => s === 'true', { timeoutMs: 10_000 })
+  await shoot(overlay, 'quest-overlay-focus-status')
+  await overlay.click('[data-testid="quest-overlay-status-toggle"]')
+  const gone = await settle(() => countOf(overlay, '[data-testid="quest-overlay-status"]'), (n) => n === 0, { timeoutMs: 10_000 })
+  check('the Status switch hides the section', gone === 0)
+  await overlay.click('[data-testid="quest-overlay-status-toggle"]')
+  await overlay.click('[data-testid="quest-overlay-focus"]')
+}
+
+const statusLines = (overlay: Page): Promise<string[]> =>
+  overlay.evaluate(() => [...document.querySelectorAll('[data-testid="quest-overlay-status-line"]')].map((e) => e.lastElementChild?.textContent ?? ''))
+
+/** Owner, 2026-12-02: the warning is "a message in the Event log": each moment is one line there. */
+async function stepEventLog(page: Page, app: ElectronApplication): Promise<void> {
+  await page.evaluate(() => (window as unknown as { eq: Bridge }).eq.toggleOverlay('events'))
+  const events = await overlayWindow(app, 'events')
+  if (!check('the Event log overlay opens', events !== null) || events === null) return
+  const lines = await settle(
+    () => events.evaluate(() => [...document.querySelectorAll('[data-testid="feed-quest-item"]')].map((e) => e.getAttribute('data-signal') ?? '')),
+    (l) => l.length >= 3,
+    { timeoutMs: 20_000 }
+  )
+  check('the Event log lists the loot, the offer and the sale, newest first', lines.slice(0, 3).join(',') === 'questItemLost,questItemOffer,questItemKeep', lines.join(','))
+  await shoot(events, 'event-log-quest-items')
+}
+
+interface AlertsBridge {
+  listAlerts: () => Promise<{ id: string; volume?: number }[]>
+}
+
+/** Owner, 2026-12-02: "this better be opt in": after a fresh seed the three alerts play nothing (volume
+ *  0, the Alerts row says "off"), while they still fired above. */
+async function stepSilent(page: Page): Promise<void> {
+  const vols = await page.evaluate(async () => (await (window as unknown as { eq: AlertsBridge }).eq.listAlerts()).filter((a) => a.id.startsWith('quest-item-')).map((a) => `${a.id}=${String(a.volume)}`))
+  check('the three quest item alerts ship silent (volume 0)', vols.length === 3 && vols.every((v) => v.endsWith('=0')), vols.join(', '))
+  await page.click('[data-testid="nav-alerts"]', { timeout: 30_000 })
+  await page.fill('[data-testid="alerts-search"] input', 'Quest item')
+  const off = await settle(
+    () => page.evaluate(() => [...document.querySelectorAll('[data-alert-id^="quest-item-"] [data-testid="alert-volume"]')].map((e) => e.textContent ?? '')),
+    (l) => l.length === 3,
+    { timeoutMs: 15_000 }
+  )
+  check('the Alerts tab shows each one\'s sound off', off.length === 3 && off.every((t) => t.includes('off')), off.join(' | '))
+  await shoot(page, 'alerts-quest-items-sound-off')
 }
 
 async function main(): Promise<void> {
@@ -201,6 +281,8 @@ async function main(): Promise<void> {
         await stepTick(page, overlay)
         await stepSwitches(overlay)
         await stepItemWarning(page, overlay, log)
+        await stepEventLog(page, app)
+        await stepSilent(page)
       }
     }
     check('no renderer console errors in either window', errors.length === 0, errors.slice(0, 3).join(' | '))
