@@ -4,7 +4,7 @@
 // the memoized graph and list do not thread progress through every prop.
 
 import { createContext, useContext } from 'react'
-import { EMPTY_QUEST_EVIDENCE, type QuestEvidence } from '@shared/quests/types'
+import { EMPTY_QUEST_EVIDENCE, type QuestEvidence, type QuestItemIndex } from '@shared/quests/types'
 
 export interface QuestStepView {
   ticks: Readonly<Record<string, boolean>>
@@ -14,12 +14,14 @@ export interface QuestStepView {
   loading: boolean
   setTick: (keys: readonly string[], value: boolean | null) => void
   evidence: QuestEvidence
+  /** the quest pack's items, for the item card's lookup name (questItemCardName) */
+  items: QuestItemIndex
 }
 
 const NO_TICKS: Readonly<Record<string, boolean>> = {}
 
 /** No provider: every box waits (loading), so nothing is written from a tree that cannot store it. */
-export const QuestStepContext = createContext<QuestStepView>({ ticks: NO_TICKS, full: false, loading: true, setTick: () => undefined, evidence: EMPTY_QUEST_EVIDENCE })
+export const QuestStepContext = createContext<QuestStepView>({ ticks: NO_TICKS, full: false, loading: true, setTick: () => undefined, evidence: EMPTY_QUEST_EVIDENCE, items: {} })
 
 export function useQuestStepView(): QuestStepView {
   return useContext(QuestStepContext)

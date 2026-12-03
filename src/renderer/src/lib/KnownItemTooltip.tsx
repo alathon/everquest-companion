@@ -343,7 +343,7 @@ function KnownItemCard({
 }): JSX.Element {
   const { data, loading } = useKnowledgeOnOpen(name, knowledge)
   return (
-    <Box sx={{ p: 0.25, minWidth: 190 }}>
+    <Box data-testid="item-card" data-item={name} sx={{ p: 0.25, minWidth: 190 }}>
       {/* Both the module subscription (observed tier) and the lookup live INSIDE the body,
           so they exist only while this tooltip is open. */}
       <ObservedItemWindow

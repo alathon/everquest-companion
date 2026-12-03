@@ -734,6 +734,12 @@ where one exists.
   receipt are shown separately with a neutral marker.
 - Class filter is inclusive on ambiguity (wiki class tokens are prose).
 - Factions: open: give `loadFactionsNow` its perf seam.
+- Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
+  `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
+  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage. Trap:
+  the old machine key `eq.factionsDontCare` is the carry-over source and the no-character set;
+  never delete it, and never treat a missing character entry as "no marks" (absent = not seen yet,
+  gets the machine copy; present, even empty, = the guard).
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -1782,8 +1788,19 @@ Laws
   from one palette; every palette colour is >= 4.5:1 on every node ground (test). Picks live in
   localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
   (`questMarkColors.ts`) so a pick repaints every node at once.
+- Item names carry the app's item card (KnownItemTooltip, click-through) and ONLY the names
+  (`QuestItemText` + `questTextParts`): the node's words hover (native title) stays on the rest of
+  the node; a name carries `title=""` so the two never show at once. A node's items come from
+  `questNodeItems`, the lookup name from `questItemCardName` (the pack's `page`), one place each.
+- A finished step (done / held / met, `questNodeFinished`) dims its TEXT only (`QUEST_DIM_TEXT`, >= 3:1
+  on every node ground, tested); border, state word, Done box and marks stay full.
+- "Hide complete" (`questHide.ts`, `useHideComplete`): a step hides only with its whole sub-tree
+  finished (never orphans an open step; the final step only when the quest is done). Newly finished
+  steps wait `QUEST_HIDE_DELAY_MS` and the waits SETTLE TOGETHER (newest + delay: one re-layout); the
+  waiting list is worked out in the same render as the graph change, or a fresh tick blinks out for
+  a frame. The hidden graph drops edges to hidden steps and closes up empty columns.
 - Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
-  localStorage `eq.factionsDontCare`, `factionNameKey`s), matched past spelling (`factionSquash`:
+  per character + server since 2026-12-02, `factionNameKey`s; storage in the Factions section), matched past spelling (`factionSquash`:
   pages run names together); a click on a quest page writes the Factions tab's own key when it knows
   one (`ignoreToggleKey`). An ignored LOSS keeps its mark (`ignored`, dimmed, "(ignored)") but is not
   loud, not in "lowers", not a conflict; a NEED is never ignored; raises unchanged.
