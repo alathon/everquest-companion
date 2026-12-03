@@ -262,6 +262,21 @@ export interface QuestEvidence {
   looted: Record<string, QuestLootEvidence>
   /** faction name -> standing word, from the faction dump and consider lines */
   standings: Record<string, string>
+  /** the last `/outputfile inventory` export, when one is loaded (plan D25) */
+  inventory?: QuestInventoryExport
+}
+
+/** What the tab knows of the last inventory export: its own count per item and when it was written. */
+export interface QuestInventoryExport {
+  /** when the game wrote it (epoch ms); absent when the app could not date it */
+  at?: number
+  /** the export saw the bank (the bank window was open when it was written); absent when the stored
+   *  record does not say (an export loaded before the app noted what it covered) */
+  bank?: boolean
+  /** the count source reads the export ("Count items from" is not a log-only pick) */
+  counted: boolean
+  /** the export's own count per `itemCountKey` item key (bags, and the bank when it saw it) */
+  counts: Record<string, number>
 }
 
 export const EMPTY_QUEST_EVIDENCE: QuestEvidence = { held: {}, handIns: [], looted: {}, standings: {} }

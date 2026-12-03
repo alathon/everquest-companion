@@ -7,12 +7,14 @@ import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
+import { questNodeHave } from '@shared/quests/questHeld'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { planColor, useQuestColors } from './questColors'
+import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { NameLink, QuestItemButton } from './questUi'
@@ -166,6 +168,18 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   )
 }
 
+/** "Have 2 of 4 · inventory export, Dec 1" (plan D25), where a count is needed or some is held. */
+function HaveLine({ n, ctx }: BodyProps): JSX.Element | null {
+  if (n.item === undefined || questNodeHave(n) === '') return null
+  const w = questHeldWords(n.item, n.have, ctx.evidence)
+  return (
+    <Box data-testid="quest-node-have-line" sx={{ mt: 0.25 }}>
+      Have <b>{n.have}</b> of {n.need}
+      {w.caption !== '' && <Box component="span" sx={dim}>{` · ${w.caption}`}</Box>}
+    </Box>
+  )
+}
+
 function FromLog({ n, ctx }: BodyProps): JSX.Element {
   const line = questNodeLog(n, nodeTickOf(n, ctx.progress.ticks))
   const when = line.ts === undefined ? '' : ` on ${new Date(line.ts).toLocaleString()}`
@@ -219,6 +233,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
       {n.item !== undefined && n.kind !== 'quest' && (
         <Section title="Item">
           <QuestItemButton name={n.item} info={data.items[n.item]} onOpen={links.onOpenItem} />
+          <HaveLine {...b} />
         </Section>
       )}
       <Expand {...b} />

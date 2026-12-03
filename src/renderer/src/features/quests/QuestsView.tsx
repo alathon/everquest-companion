@@ -11,6 +11,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { resolvedClasses } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
 import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
+import { ticksFull } from '@shared/quests/questProgressStore'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
 import { noteBack } from '../../lib/navReturn'
@@ -28,6 +29,7 @@ import { BROWSE, type QuestSnapshot } from './questHistory'
 import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
+import { QuestStepContext } from './questStepContext'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
 
 export interface QuestsViewProps {
@@ -235,24 +237,28 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   }, [route, closePanel])
   const nameOf = (s: QuestSnapshot): string => (s.route.kind === 'quest' ? (data.byPage.get(s.route.page)?.name ?? s.route.page) : s.route.kind === 'plan' ? 'Plan' : 'Quests')
   const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null }), [panel])
+  const { progress, setTick, loading, evidence } = prog
+  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence }), [progress, loading, setTick, evidence])
   return (
     <QuestPanelContext.Provider value={panelView}>
-      <Box ref={rootRef} data-testid="quests-view" sx={{ pb: 4 }}>
-        <QuestNavRow
-          nav={tab.nav}
-          nameOf={nameOf}
-          planCount={prog.progress.plan.length}
-          originLabel={appNav?.origin?.label}
-          onOrigin={appNav?.origin == null ? undefined : () => void originBack()}
-          onList={() => tab.go(BROWSE)}
-          onBack={() => void tab.back()}
-          onForward={() => void tab.forward()}
-          onOpenPlan={() => tab.go({ kind: 'plan' })}
-        />
-        {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} rg={rg} onOpenNode={openNode} />}
-        {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} {...(nodeCtx === undefined ? {} : { nodeCtx })} />}
-        {fullItem !== null && <ItemDrillDown item={fullItem} onClose={() => setFullItem(null)} onOpenLoot={props.onOpenLoot} />}
-      </Box>
+      <QuestStepContext.Provider value={stepView}>
+        <Box ref={rootRef} data-testid="quests-view" sx={{ pb: 4 }}>
+          <QuestNavRow
+            nav={tab.nav}
+            nameOf={nameOf}
+            planCount={prog.progress.plan.length}
+            originLabel={appNav?.origin?.label}
+            onOrigin={appNav?.origin == null ? undefined : () => void originBack()}
+            onList={() => tab.go(BROWSE)}
+            onBack={() => void tab.back()}
+            onForward={() => void tab.forward()}
+            onOpenPlan={() => tab.go({ kind: 'plan' })}
+          />
+          {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} rg={rg} onOpenNode={openNode} />}
+          {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} {...(nodeCtx === undefined ? {} : { nodeCtx })} />}
+          {fullItem !== null && <ItemDrillDown item={fullItem} onClose={() => setFullItem(null)} onOpenLoot={props.onOpenLoot} />}
+        </Box>
+      </QuestStepContext.Provider>
     </QuestPanelContext.Provider>
   )
 }

@@ -3,6 +3,7 @@
 // rule). Pure.
 
 import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTypes'
+import { nodeTickKeys, nodeTickOf } from './questProgressStore'
 
 export interface QuestNodeLogLine {
   /** ok = a mark stands on it; dim = nothing, or a note */
@@ -58,4 +59,33 @@ export function questDoneSwitch(n: Pick<QuestGraphNode, 'kind' | 'state'>, tick:
   const checked = n.state === 'done' || n.state === 'held' || n.state === 'met'
   if (!checked) return { checked, next: true }
   return { checked, next: tick === true ? null : false }
+}
+
+/** The Done box on a graph node or a list row (plan D22): the panel's switch, the same tick law. */
+export interface QuestDoneBox {
+  checked: boolean
+  /** what a click writes to every key: true (tick), null (clear a hand tick), false (take a log mark back) */
+  next: boolean | null
+  /** the tick keys a click writes (`<page>|<node key>` for each quest whose own steps carry the node) */
+  keys: string[]
+  /** progress is still loading, or a new tick would be refused (the store is full) */
+  disabled: boolean
+  /** the box's accessible name */
+  label: string
+}
+
+/**
+ * The Done box a node shows, or null when no hand tick can land on it (no quest's own steps carry it,
+ * so a click would write nothing). `ticks` is the stored progress; `full` is `ticksFull(progress)`.
+ */
+export function questDoneBox(
+  n: Pick<QuestGraphNode, 'key' | 'kind' | 'state' | 'own' | 'qs' | 'lines'>,
+  ticks: Readonly<Partial<Record<string, boolean>>>,
+  o: { full: boolean; loading: boolean }
+): QuestDoneBox | null {
+  const keys = nodeTickKeys(n)
+  if (keys.length === 0) return null
+  const sw = questDoneSwitch(n, nodeTickOf(n, ticks))
+  const name = n.lines[1] !== '' ? n.lines[1] : n.lines[0]
+  return { checked: sw.checked, next: sw.next, keys, disabled: o.loading || (sw.next === true && o.full), label: `Done: ${name}` }
 }

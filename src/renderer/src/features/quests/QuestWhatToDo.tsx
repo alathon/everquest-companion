@@ -1,9 +1,11 @@
 // quests/QuestWhatToDo.tsx — the "What to do" section a quest page and the plan share (the mockup's
-// `graphSection`): "N of M steps done", where the steps came from, the Next / Then tiles, Group by
-// zone and Graph | List, the graph or the list, the legend, and the old-steps fold.
+// `graphSection`): Graph | List and Group by zone on the LEFT (plan D21: on the right players missed
+// them), "N of M steps done" with a caution when the reading may miss steps and the wiki link, the
+// Next / Then tiles, the graph or the list, the legend, and the old-steps fold.
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
-// = the width decides: the list when narrow, the only view on a phone) and `zones`.
+// = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
+// `zones`.
 
 import { type JSX, useCallback, useMemo, useRef } from 'react'
 import { Box, Link, Typography } from '@mui/material'
@@ -24,14 +26,13 @@ export interface QuestWhatToDoProps {
   /** the plan's pages on the plan page (dots, colours, 4 tiles); undefined on a quest page */
   plan?: readonly string[]
   usedBy?: readonly string[]
-  /** where the steps came from ("From the page's checklist"), or '' */
-  provenance: string
-  /** the wiki page the provenance line points at (a walkthrough reading may miss steps) */
-  provenanceLink?: string
+  /** a short caution beside the step count ("May miss steps"), or '' (where the steps came from is
+   *  said quietly at the foot of the quest page, plan D23) */
+  caution?: string
+  /** the quest's wiki page, linked beside the step count */
+  wikiLink?: string
   /** a warning-tone note (the steps miss hand-ins the walkthrough names) */
   warnNote?: string
-  /** a small note beside the provenance: an override changed details, not the steps */
-  reviewNote?: string
   /** said when steps were built from an item list only */
   sparseNote?: string
   pageState: Readonly<Record<string, unknown>>
@@ -70,28 +71,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
-          {p.title}{' '}
-          <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
-            {count.done} of {count.total} steps done
-            {p.provenance !== '' && ` · ${p.provenance}`}
-            {p.reviewNote !== undefined && (
-              <Box component="span" data-testid="quest-steps-review">
-                {' · '}
-                {p.reviewNote}
-              </Box>
-            )}
-            {p.provenanceLink !== undefined && (
-              <>
-                {' '}
-                <Link href={p.provenanceLink} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-steps-wiki">
-                  Wiki page ↗
-                </Link>
-              </>
-            )}
-          </Box>
-        </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center', justifyContent: 'flex-start', mb: 1 }}>
         <QuestModeToggles
           mode={mode}
           graphAllowed={graphAllowed}
@@ -99,6 +79,26 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
         />
+        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
+          {p.title}{' '}
+          <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
+            {count.done} of {count.total} steps done
+            {p.caution !== undefined && p.caution !== '' && (
+              <Box component="span" data-testid="quest-steps-caution" sx={{ color: 'warning.main' }}>
+                {' · '}
+                {p.caution}
+              </Box>
+            )}
+            {p.wikiLink !== undefined && (
+              <>
+                {' · '}
+                <Link href={p.wikiLink} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-steps-wiki">
+                  Wiki page ↗
+                </Link>
+              </>
+            )}
+          </Box>
+        </Typography>
       </Box>
       {p.warnNote !== undefined && (
         <Box data-testid="quest-steps-partial" sx={{ bgcolor: '#3a2a17', border: 1, borderColor: '#6b4a1f', color: '#f3d9ae', borderLeft: 3, borderLeftColor: 'warning.main', borderRadius: 1.5, px: 1.5, py: 1, my: 1, fontSize: 13 }}>

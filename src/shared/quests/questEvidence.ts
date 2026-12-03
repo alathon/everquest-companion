@@ -11,7 +11,7 @@
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
 import { factionNameKey } from '../outputs/factions'
-import type { QuestEvidence, QuestHandInEvidence, QuestLootEvidence } from './types'
+import type { QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestLootEvidence } from './types'
 
 interface Counted {
   item: string
@@ -157,6 +157,28 @@ export function standingsFrom(rows: readonly { name: string; tier: ConsiderFacti
   return out
 }
 
+/** The stored record of the last inventory export (a structural slice of `InventorySource`). */
+export interface InventoryExportInfo {
+  loadedAt?: string
+  generatedAt?: number
+  storagesCovered?: readonly string[]
+}
+
+/**
+ * The export as the Quests tab says it (plan D25): its own count per item key (the reconcile rows'
+ * `inv`), its date (when the game wrote it, else the file's time) and whether it saw the bank. Undefined
+ * when no export is loaded, so the page can say so once.
+ */
+export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean): QuestInventoryExport | undefined {
+  if (info === undefined) return undefined
+  const counts: Record<string, number> = {}
+  for (const r of rows) if (r.inv > 0) counts[r.key] = r.inv
+  const file = info.loadedAt === undefined ? Number.NaN : Date.parse(info.loadedAt)
+  const at = info.generatedAt ?? (Number.isFinite(file) ? file : undefined)
+  const bank = info.storagesCovered === undefined ? {} : { bank: info.storagesCovered.includes('bank') }
+  return { counted, counts, ...(at === undefined ? {} : { at }), ...bank }
+}
+
 export interface QuestEvidenceInput {
   held: Record<string, number>
   heldFrom?: Record<string, 'loot' | 'inventory'>
@@ -164,6 +186,7 @@ export interface QuestEvidenceInput {
   loot: readonly LootEvent[]
   standings: Record<string, string>
   itemKey: ItemKey
+  inventory?: QuestInventoryExport
 }
 
 export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
@@ -172,6 +195,7 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     ...(x.heldFrom ? { heldFrom: x.heldFrom } : {}),
     handIns: handInsFrom(x.turnIns, x.itemKey),
     looted: lootedFrom(x.loot, x.itemKey),
-    standings: x.standings
+    standings: x.standings,
+    ...(x.inventory === undefined ? {} : { inventory: x.inventory })
   }
 }

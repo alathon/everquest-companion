@@ -1,14 +1,19 @@
 // quests/QuestPlanParts.tsx — the plan page's own pieces (the mockup's `planPage`): the quest chips with
 // their colour and a remove button, the four totals, the "Order matters" box, and the "Still to get"
-// table (item, need, have, where, which quests).
+// table (item, need, have with where the count came from, where, which quests), with one line under it
+// about the inventory export (plan D25: said once, never per row).
 
 import type { JSX } from 'react'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import type { QuestConflict, QuestPlanStats, QuestStillToGetRow } from '@shared/quests/questPlan'
+import type { QuestEvidence } from '@shared/quests/types'
+import { questExportLine } from '@shared/quests/questHeld'
 import type { QuestTabData } from './questData'
 import { planColor, type QuestColors } from './questColors'
+import { questDay, questHeldWords } from './questHeldUi'
 import { QuestStartOver } from './QuestStartOver'
+import { useQuestStepView } from './questStepContext'
 import { PlanDotRow } from './QuestStepsParts'
 import { NameLink, QuestItemButton } from './questUi'
 
@@ -98,8 +103,20 @@ export interface QuestStillToGetProps {
 
 const CELL = { px: 1, py: 0.5, borderBottom: 1, borderColor: 'divider', textAlign: 'left', verticalAlign: 'top' } as const
 
+/** The Have cell: the count, and under it where it came from ("export, Dec 1" / "log"), the full words on hover. */
+function HaveCell({ row, ev }: { row: QuestStillToGetRow; ev: QuestEvidence }): JSX.Element {
+  const w = questHeldWords(row.item, row.have, ev)
+  return (
+    <Box component="td" title={w.caption === '' ? undefined : w.caption} data-testid="quest-still-have">
+      {row.have}
+      {w.tag !== '' && <Box sx={{ ...dim, fontSize: 11, lineHeight: '14px', whiteSpace: 'nowrap' }}>{w.tag}</Box>}
+    </Box>
+  )
+}
+
 /** The item table the plan ("Still to get") and a quest page ("Items needed") share. */
 export function QuestStillToGet({ rows, plan, data, colors, onOpenItem, title = 'Still to get', empty = 'Nothing left to gather: every item is held or done.', testId = 'quest-still-to-get' }: QuestStillToGetProps): JSX.Element {
+  const ev = useQuestStepView().evidence
   return (
     <Box component="details" open data-testid={testId} sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1, my: 1.25 }}>
       <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
@@ -126,7 +143,7 @@ export function QuestStillToGet({ rows, plan, data, colors, onOpenItem, title = 
                     <QuestItemButton name={r.item} info={data.items[r.item]} fromThisQuest={r.fromQuest} onOpen={onOpenItem} />
                   </td>
                   <td>{r.need}</td>
-                  <td>{r.have}</td>
+                  <HaveCell row={r} ev={ev} />
                   <Box component="td" sx={{ color: 'text.secondary' }}>{r.fromQuest ? 'An earlier step gives it' : r.where}</Box>
                   {plan !== undefined && (
                     <td>
@@ -137,6 +154,9 @@ export function QuestStillToGet({ rows, plan, data, colors, onOpenItem, title = 
               ))}
             </tbody>
           </Box>
+          <Typography variant="caption" component="div" data-testid="quest-export-line" sx={{ ...dim, mt: 0.75 }}>
+            {questExportLine(ev.inventory, questDay)}
+          </Typography>
         </Box>
       )}
     </Box>
