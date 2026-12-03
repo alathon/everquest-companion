@@ -6,7 +6,7 @@
 // An item name carries `title=""`, which stops the node's native words tooltip over the name: one
 // hover at a time.
 
-import { type JSX, memo, useMemo } from 'react'
+import { type JSX, type ReactElement, memo, useMemo } from 'react'
 import { Box } from '@mui/material'
 import { questItemCardName, questTextParts } from '@shared/quests/questItemCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -39,3 +39,16 @@ export const QuestItemText = memo(function QuestItemText({ text, items }: QuestI
     </>
   )
 })
+
+/** The item card over one name that is not item text (a quest's name shows its reward's card, owner,
+ *  relayed 2026-12-02: "Hovering over these should maybe show the item?"); no item, no card. The child
+ *  should carry `title=""` when an ancestor has a words hover, so the two never show at once. */
+export function QuestItemCardOn({ item, children }: { item: string | undefined; children: ReactElement }): JSX.Element {
+  const index = useQuestStepView().items
+  if (item === undefined) return children
+  return (
+    <KnownItemTooltip name={questItemCardName(item, index[item])} clickThrough>
+      {children}
+    </KnownItemTooltip>
+  )
+}

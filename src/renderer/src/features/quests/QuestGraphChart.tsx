@@ -4,13 +4,16 @@
 // pane. A "Next: uses this reward" column right of each final step names the quests that need its
 // reward (shared/quests/questNextChain.ts): the name opens that quest, the plan button adds it to the
 // plan in place (owner, relayed 2026-12-02: "I shouldn't have to exit the plan to go look at the next
-// quest in the chain"); a quest two final steps lead to is one box with an edge from each.
+// quest in the chain"); a quest two final steps lead to is one box with an edge from each. The name
+// shows the quest's first reward's item card on hover (owner, relayed 2026-12-02: "Hovering over these
+// should maybe show the item?"); the box keeps the "Open <quest>" words hover around it.
 
 import { type JSX, type RefObject, memo, useEffect, useMemo, useRef } from 'react'
 import { Box } from '@mui/material'
 import type { QuestGraph, QuestNodeState } from '@shared/quests/questGraphTypes'
 import { layoutQuestGraph, type QuestLayout, type QuestLayoutEdge, type QuestLayoutUsed } from '@shared/quests/questLayout'
 import type { QuestNextLink } from '@shared/quests/questNextChain'
+import { QuestItemCardOn } from './QuestItemText'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { planDots, questTabOrder, scrollToShow } from '@shared/quests/questGraphView'
 import type { QuestColors } from './questColors'
@@ -28,6 +31,8 @@ export interface QuestGraphChartProps {
   /** the next quests in the chain, each beside the final steps it comes from */
   next: readonly QuestNextLink[]
   usedByName: (page: string) => string
+  /** the item a next quest's name shows the card of (its first reward), or undefined */
+  usedByReward: (page: string) => string | undefined
   /** open a source's "+N more" in place */
   onExpandNext: (via: string) => void
   plan: readonly string[] | undefined
@@ -60,12 +65,14 @@ function Edges({ edges, graph, colors: c, width, height }: { edges: readonly Que
 }
 
 /** "Next: uses this reward": the next quest's name (opens it) and the plan button (adds it in place). */
-function UsedByBox({ u, name, colors: c, onOpen }: { u: QuestLayoutUsed; name: string; colors: QuestColors; onOpen: (page: string) => void }): JSX.Element {
+function UsedByBox({ u, name, reward, colors: c, onOpen }: { u: QuestLayoutUsed; name: string; reward: string | undefined; colors: QuestColors; onOpen: (page: string) => void }): JSX.Element {
   const line = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
   return (
     <Box
       data-testid="quest-used-by"
       data-page={u.page}
+      // the "Open <quest>" words hover answers on the box; the name itself shows the reward's item card
+      title={`Open ${name}`}
       sx={{
         position: 'absolute',
         left: u.x,
@@ -84,17 +91,20 @@ function UsedByBox({ u, name, colors: c, onOpen }: { u: QuestLayoutUsed; name: s
       }}
     >
       <Box sx={{ ...line, fontSize: 11, lineHeight: '16px', color: 'text.secondary' }}>Next: uses this reward</Box>
+      <QuestItemCardOn item={reward}>
       <Box
         component="button"
         type="button"
         onClick={() => onOpen(u.page)}
         aria-label={`${name}: open that quest`}
-        title={`Open ${name}`}
+        title={reward === undefined ? `Open ${name}` : ''}
         data-testid="quest-used-by-open"
+        data-item={reward}
         sx={{ ...line, display: 'block', width: '100%', p: 0, m: 0, border: 0, bgcolor: 'transparent', color: 'inherit', font: 'inherit', fontSize: 13, lineHeight: '19px', fontWeight: 600, textAlign: 'left', cursor: 'pointer', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${c.gold}`, outlineOffset: '1px' } }}
       >
         {name}
       </Box>
+      </QuestItemCardOn>
       <QuestPlanToggle page={u.page} name={name} compact testId="quest-used-by-plan" />
     </Box>
   )
@@ -154,7 +164,7 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
         })}
         {lay.usedBy.map((u) =>
           u.more === undefined ? (
-            <UsedByBox key={u.page} u={u} name={p.usedByName(u.page)} colors={c} onOpen={p.onOpenQuest} />
+            <UsedByBox key={u.page} u={u} name={p.usedByName(u.page)} reward={p.usedByReward(u.page)} colors={c} onOpen={p.onOpenQuest} />
           ) : (
             <MoreBox key={`more:${u.from.join('|')}`} u={u} colors={c} onExpand={() => p.onExpandNext(u.via ?? '')} />
           )

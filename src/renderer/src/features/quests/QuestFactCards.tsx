@@ -6,19 +6,18 @@
 // FOLDED BY DEFAULT (owner, relayed 2026-12-02: "the Factions, Related zones and NPCs panels should be
 // collapsed by default; the user expands one if they want. Start here stays open"). Each is a real
 // disclosure (a button with aria-expanded, opening in place), and each panel's choice holds on every
-// quest page and after a restart (questViewPrefs.ts). A folded header still says what matters: the
+// quest page and after a restart (questViewPrefs.ts; the fold itself is QuestFoldCard.tsx). A folded header still says what matters: the
 // Factions one its unmet needs (with the needs mark), else what it lowers, else its count; the other
 // two their counts (the summary is the coordinator's idea, questFactionsSummary).
 
-import { type JSX, type ReactNode, useId } from 'react'
-import { Box, ButtonBase, Typography } from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import type { JSX, ReactNode } from 'react'
+import { Box, Typography } from '@mui/material'
 import type { QuestFactPanel } from '@shared/quests/questViewPrefs'
 import { isIgnored } from '@shared/quests/questMarks'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { useQuestMarkColors } from './questMarkColors'
-import { setQuestPanelOpen, useQuestViewPrefs } from './questViewPrefs'
+import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail } from '@shared/quests/types'
 import { factionSearchName, questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
@@ -29,43 +28,19 @@ import { NameLink, bandText } from './questUi'
 
 const dim = { color: 'text.secondary' }
 
-/** A fact panel that folds: the header is the disclosure button, the body opens in place under it. */
+/** A fact panel that folds (QuestFoldCard): a header that says what matters while folded. */
 function FoldCard({ panel, title, aside, summary, unmet = false, testId, children }: { panel: QuestFactPanel; title: string; aside?: string; summary: string; unmet?: boolean; testId: string; children: ReactNode }): JSX.Element {
-  const open = useQuestViewPrefs().open[panel]
   const m = useQuestMarkColors()
-  const body = useId()
+  const line = (
+    <>
+      {unmet && <QuestMarkIcon kind="needs" need="unmet" color={m.needs} size={13} />}
+      {summary}
+    </>
+  )
   return (
-    <Box data-testid={testId} data-open={open ? 'true' : 'false'} sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, minWidth: 0 }}>
-      <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 600, m: 0 }}>
-        <ButtonBase
-          onClick={() => setQuestPanelOpen(panel, !open)}
-          aria-expanded={open}
-          aria-controls={body}
-          data-testid={`${testId}-toggle`}
-          sx={{ width: '100%', justifyContent: 'flex-start', gap: 0.75, px: 1.75, py: 1.1, borderRadius: 2, font: 'inherit', textAlign: 'left', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }}
-        >
-          <ExpandMoreIcon fontSize="small" sx={{ color: 'text.secondary', transform: open ? 'none' : 'rotate(-90deg)', transition: 'transform 120ms' }} />
-          <span>{title}</span>
-          {summary !== '' && (
-            <Box component="span" data-testid={`${testId}-summary`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 400, color: unmet ? m.needs : 'text.secondary' }}>
-              {'· '}
-              {unmet && <QuestMarkIcon kind="needs" need="unmet" color={m.needs} size={13} />}
-              {summary}
-            </Box>
-          )}
-          {open && aside !== undefined && (
-            <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 'auto', fontWeight: 400 }}>
-              {aside}
-            </Typography>
-          )}
-        </ButtonBase>
-      </Typography>
-      {open && (
-        <Box id={body} sx={{ px: 1.75, pb: 1.5 }}>
-          {children}
-        </Box>
-      )}
-    </Box>
+    <QuestFoldCard panel={panel} title={title} {...(aside === undefined ? {} : { aside })} {...(summary === '' ? {} : { summary: line })} summaryColor={unmet ? m.needs : 'text.secondary'} testId={testId}>
+      {children}
+    </QuestFoldCard>
   )
 }
 

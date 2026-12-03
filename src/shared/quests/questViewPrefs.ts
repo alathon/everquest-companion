@@ -7,17 +7,21 @@
 export const QUEST_VIEW_PREFS_KEY = 'eq.quests.viewPrefs'
 
 /** The quest page's fact panels that fold (owner, relayed 2026-12-02: "the Factions, Related zones and
- *  NPCs panels should be collapsed by default; the user expands one if they want. Start here stays open"). */
-export type QuestFactPanel = 'factions' | 'zones' | 'npcs'
+ *  NPCs panels should be collapsed by default; the user expands one if they want. Start here stays open"),
+ *  and the Plan page's two folds, "Order matters" and the faction list (owner, relayed 2026-12-02: "there
+ *  is a BARRAGE of information here, can we clean this up somehow?"). */
+export type QuestFactPanel = 'factions' | 'zones' | 'npcs' | 'planOrder' | 'planFactions'
+
+const PANELS: readonly QuestFactPanel[] = ['factions', 'zones', 'npcs', 'planOrder', 'planFactions']
 
 export interface QuestViewPrefs {
   /** finished steps leave the graph and the list (plan: "Hide complete"); off by default */
   hideComplete: boolean
-  /** each fact panel open (true) or folded; folded by default, one choice per panel for every quest */
+  /** each fold open (true) or folded; folded by default, one choice per fold for every quest / plan */
   open: Record<QuestFactPanel, boolean>
 }
 
-export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = { hideComplete: false, open: { factions: false, zones: false, npcs: false } }
+export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = { hideComplete: false, open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false } }
 
 /** What is stored, over the defaults; anything not a boolean is the default. */
 export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
@@ -34,7 +38,7 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
   const flag = (k: QuestFactPanel): boolean => (typeof open[k] === 'boolean' ? open[k] : DEFAULT_QUEST_VIEW_PREFS.open[k])
   return {
     hideComplete: typeof r.hideComplete === 'boolean' ? r.hideComplete : DEFAULT_QUEST_VIEW_PREFS.hideComplete,
-    open: { factions: flag('factions'), zones: flag('zones'), npcs: flag('npcs') }
+    open: Object.fromEntries(PANELS.map((k) => [k, flag(k)])) as Record<QuestFactPanel, boolean>
   }
 }
 

@@ -1,7 +1,9 @@
 // quests/QuestPlanParts.tsx — the plan page's own pieces (the mockup's `planPage`): the quest chips with
-// their colour and a remove button, the four totals, the "Order matters" box, and the "Still to get"
-// table (item, need, have with where the count came from, where, which quests), with one line under it
-// about the inventory export (plan D25: said once, never per row).
+// their colour and a remove button, the four totals on one line, the "Order matters" fold, and the
+// "Still to get" table (item, need, have with where the count came from, where, which quests), with one
+// line under it about the inventory export (plan D25: said once, never per row). The totals line and
+// the fold are the Plan page tidy (owner, relayed 2026-12-02: "there is a BARRAGE of information here,
+// can we clean this up somehow?"): the Next / Then cards and the graph come up near the top.
 
 import { questGoneMark, type QuestGoneMark } from '@shared/quests/questBrowse'
 import type { JSX } from 'react'
@@ -10,9 +12,11 @@ import CloseIcon from '@mui/icons-material/Close'
 import type { QuestConflict, QuestPlanStats, QuestStillToGetRow } from '@shared/quests/questPlan'
 import type { QuestEvidence } from '@shared/quests/types'
 import { questExportLine } from '@shared/quests/questHeld'
+import { questOrderFold } from '@shared/quests/questPlanFold'
 import type { QuestTabData } from './questData'
 import { planColor, type QuestColors } from './questColors'
 import { questDay, questHeldWords } from './questHeldUi'
+import { QuestFoldCard } from './QuestFoldCard'
 import { QuestStartOver } from './QuestStartOver'
 import { useQuestStepView } from './questStepContext'
 import { PlanDotRow } from './QuestStepsParts'
@@ -65,36 +69,47 @@ export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, o
   )
 }
 
+/** One total: the number in bold, its words after it (data-stat names it for tests). */
 function Stat({ big, label, id }: { big: string; label: string; id: string }): JSX.Element {
   return (
-    <Box data-testid="quest-plan-stat" data-stat={id} sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1 }}>
-      <Box sx={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{big}</Box>
-      <Box sx={dim}>{label}</Box>
+    <Box component="span" data-testid="quest-plan-stat" data-stat={id} sx={{ whiteSpace: 'nowrap' }}>
+      <Box component="b" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>{big}</Box> {label}
     </Box>
   )
 }
 
+/** The four totals as one line (they were four cards; the Plan page tidy, 2026-12-02). */
 export function QuestPlanStatCards({ stats }: { stats: QuestPlanStats }): JSX.Element {
+  const sep = <Box component="span" aria-hidden sx={{ mx: 0.75 }}>·</Box>
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 1, my: 1 }}>
+    <Box data-testid="quest-plan-stats" sx={{ ...dim, fontSize: 13, display: 'flex', flexWrap: 'wrap', rowGap: 0.25, my: 0.75 }}>
       <Stat id="steps" big={`${String(stats.stepsDone)}/${String(stats.stepsTotal)}`} label="steps done" />
+      {sep}
       <Stat id="items" big={String(stats.itemsToGet)} label={`items still to get (${String(stats.itemKinds)} ${stats.itemKinds === 1 ? 'kind' : 'kinds'})`} />
+      {sep}
       <Stat id="shared" big={String(stats.shared)} label="steps that serve 2+ quests" />
+      {sep}
       <Stat id="zones" big={String(stats.zonesToVisit.length)} label="zones still to visit" />
     </Box>
   )
 }
 
-export function QuestPlanConflicts({ conflicts }: { conflicts: readonly QuestConflict[] }): JSX.Element | null {
+/** "Order matters", folded to one line (questOrderFold: how many notes, who goes before whom), every
+ *  note on open. Kept in its warning colours while folded: it changes what the player does first. */
+export function QuestPlanConflicts({ conflicts, name }: { conflicts: readonly QuestConflict[]; name: (page: string) => string }): JSX.Element | null {
   if (conflicts.length === 0) return null
+  const fold = questOrderFold(conflicts, name)
   return (
-    <Box data-testid="quest-plan-conflicts" sx={{ bgcolor: '#3a2a17', border: 1, borderColor: '#6b4a1f', color: '#f3d9ae', borderRadius: 1.5, px: 1.5, py: 1, my: 1, fontSize: 13 }}>
-      <b>Order matters</b>
-      <Box component="ul" sx={{ m: '4px 0 0', pl: 2.25 }}>
-        {conflicts.map((c) => (
-          <li key={`${c.a}|${c.faction}|${c.b}`}>{c.text}</li>
-        ))}
-      </Box>
+    <Box sx={{ my: 0.75 }}>
+      <QuestFoldCard panel="planOrder" title="Order matters" summary={fold.text} summaryColor="inherit" tone="warning" dense testId="quest-plan-order" data={{ count: String(fold.count) }}>
+        <Box component="ul" data-testid="quest-plan-conflicts" sx={{ m: 0, pl: 2.25, fontSize: 13 }}>
+          {conflicts.map((c) => (
+            <li key={`${c.a}|${c.faction}|${c.b}`} data-testid="quest-plan-conflict">
+              {c.text}
+            </li>
+          ))}
+        </Box>
+      </QuestFoldCard>
     </Box>
   )
 }

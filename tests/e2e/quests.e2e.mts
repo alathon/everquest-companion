@@ -9,8 +9,9 @@
  * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
  * item card and a node naming no item opens none, a crafted item's "Open in Tradeskills" opens its
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
- * after a wait, an untick within it keeps the step), and a log line reaches a
- * graph node. What
+ * after a wait, an untick within it keeps the step), a log line reaches a graph node, the Plan page's
+ * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
+ * next-in-chain names (questNextHoverSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -26,6 +27,8 @@ import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from 
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
+import { stepPlanTidy } from './questPlanTidySteps.mjs'
+import { stepNextHover } from './questNextHoverSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -400,6 +403,9 @@ async function main(): Promise<void> {
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
       await stepZoneChip(page, log)
+      // last: it sets the page's viewport to the default window size (questPlanTidySteps.mts)
+      await stepPlanTidy(page)
+      await stepNextHover(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()

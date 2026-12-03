@@ -1878,6 +1878,21 @@ Laws
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
+- Plan page tidy (2026-12-02, branch `quests-plan-tidy`): above the graph the Plan page shows the
+  totals as one line, then two folds (`QuestFoldCard.tsx`, the quest page's fact panels' look, moved
+  out of QuestFactCards): "Order matters" (warning colours kept while folded) and "Factions" (the
+  faction line and its "At some step" lines). Each fold is a `questViewPrefs` panel (`planOrder`,
+  `planFactions`), folded by default, one choice for every plan. The folded lines come from
+  `questPlanFold.ts` (`questOrderFold`, `questFactionFold`): Lowers counts cared-for factions only
+  (`questFactionSummary`'s `lowers`); every UNMET need is drawn by name under the folded line (never
+  fold it away: owner wants needs "VERY obvious"). The quest page keeps the open faction line.
+- The Graph / List row (`quest-steps-bar`, controls left per D21) sits DIRECTLY on the graph or list on
+  both pages (owner: "DIRECTLY ABOVE the graph/list"): notes, faction line or fold and the Next / Then
+  tiles go above it; the hidden-steps line lives inside the row; nothing goes between the row and
+  `StepsPane`. `useHideComplete` is read once in QuestWhatToDo for both.
+- Next-in-chain names (the "is used by" line, the graph's used-by boxes) carry the item card of the
+  quest's FIRST reward (`questRewardItem`, `QuestItemCardOn`); no reward item, no card. The used-by
+  box's "Open <quest>" title sits on the box, the name carries `title=""` (one hover at a time).
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
@@ -1908,6 +1923,13 @@ Traps
   (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
   panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
   the quest.
+- e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
+  bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
+  defined`). Inline the code.
+- e2e window size: after `setContentSize(1600, 1400)` (the quests spec does it when `EQ_E2E_SHOTS`
+  is set) a smaller `setContentSize` or `setBounds` on the HIDDEN main window changes its bounds but
+  the page keeps 1600x1400 (`window.innerHeight`). For a measure at a set size use
+  `page.setViewportSize` and run that step last (questPlanTidySteps.mts).
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.

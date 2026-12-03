@@ -1,6 +1,9 @@
 // quests/QuestPlanPage.tsx — the plan (requirement: several quests in one list / graph): the plan's
-// quests as coloured chips, four totals, the faction-order conflicts, the same "What to do" section
-// over one merged graph (shared steps once, counts summed, a dot per quest served), and "Still to get".
+// quests as coloured chips, four totals on one line, the faction-order conflicts folded to one line, the
+// same "What to do" section over one merged graph (shared steps once, counts summed, a dot per quest
+// served; its faction line folded), and "Still to get". The folds are the Plan page tidy (owner,
+// relayed 2026-12-02: "there is a BARRAGE of information here, can we clean this up somehow?"): the
+// Next / Then cards and the graph sit near the top; every fold is remembered (questViewPrefs.ts).
 
 import { type JSX, useMemo } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
@@ -105,7 +108,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
       {rg !== null && summary !== null && (
         <>
           <QuestPlanStatCards stats={summary.stats} />
-          <QuestPlanConflicts conflicts={summary.conflicts} />
+          <QuestPlanConflicts conflicts={summary.conflicts} name={(page) => data.byPage.get(page)?.name ?? page} />
           <QuestWhatToDo
             title={PLAN_TITLE}
             graph={rg.graph}
