@@ -33,6 +33,7 @@ import {
 } from '@shared/itemStats'
 import { itemMaxTierNow } from '@shared/eraScope'
 import { scaleStatBlock, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { tierReading } from './itemTierReading'
 import { Tooltip } from './Tooltip'
 
@@ -248,7 +249,8 @@ function shellSx(compact?: boolean): Record<string, unknown> {
   }
 }
 
-/** Name (green) + icon. A dead icon URL hides itself; it never leaves a broken-image box. */
+/** Name (green) + icon. A dead icon URL hides itself; it never leaves a broken-image box.
+ *  The name is drawn through `itemDisplayName` (a wind rune reads "Geza Wind Rune"). */
 function ItemHeader({
   name,
   iconId,
@@ -281,7 +283,7 @@ function ItemHeader({
           lineHeight: 1.25
         }}
       >
-        {name}
+        {itemDisplayName(name)}
       </Typography>
     </Stack>
   )

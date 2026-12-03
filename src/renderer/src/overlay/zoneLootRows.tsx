@@ -7,6 +7,7 @@
 
 import type { JSX } from 'react'
 import { CON_COLOR_HEX, type ConColor } from '@shared/conColor'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { ZONE_LOOT_SECTION_LABEL, type ZoneLootDrop, type ZoneLootFold, type ZoneLootMob } from '@shared/zoneLoot'
 import { groupLooted, groupPreview, splitDrops, tieredStats, type TierLens, type ZoneLootGroup } from '@shared/zoneLootStats'
 import { ICONS, IconSlot, RowIcon } from './zoneLootIcons'
@@ -121,7 +122,7 @@ function DropRow({ d, ctx, inGroup }: { d: ZoneLootDrop; ctx: RowCtx; inGroup: b
     .join(' · ')
   return (
     <div data-testid="zone-loot-drop" data-item={d.key} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, auto) minmax(0, 1fr) auto auto', columnGap: 6, alignItems: 'baseline', fontSize: '0.92em' }}>
-      <span style={{ color: hit ? '#ef9f76' : d.magic ? TEXT : DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{d.name}</span>
+      <span style={{ color: hit ? '#ef9f76' : d.magic ? TEXT : DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{itemDisplayName(d.name)}</span>
       <span style={{ color: FAINT, fontSize: '0.86em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{detail}</span>
       <span data-testid="zone-loot-looted" style={{ color: n > 0 ? '#4ccf5a' : FAINT, fontSize: '0.86em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
         {n > 0 ? `×${String(n)}` : ''}
@@ -179,7 +180,7 @@ function Preview({ m }: { m: ZoneLootMob }): JSX.Element | null {
       {singles.slice(0, 3).map((d, i) => (
         <span key={d.key}>
           {i > 0 ? ', ' : ''}
-          {d.magic ? <b style={{ color: TEXT, fontWeight: 500 }}>{d.name}</b> : d.name}
+          {d.magic ? <b style={{ color: TEXT, fontWeight: 500 }}>{itemDisplayName(d.name)}</b> : itemDisplayName(d.name)}
         </span>
       ))}
       {more > 0 ? ` +${String(more)}` : ''}

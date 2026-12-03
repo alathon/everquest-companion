@@ -33,6 +33,7 @@ import RefreshIcon from '@mui/icons-material/Refresh'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { characterFlag, characterFlagId, readCharacterFlags, withCharacterFlag } from '@shared/characterFlags'
 import type { CountSource } from '@shared/types'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import type { WindowLootRates } from '@shared/lootRates'
 import type { Timeslice } from '@shared/timeslice'
 import { tabLineText } from '@shared/logReadWords'
@@ -382,7 +383,7 @@ function OwnedNotLootedNotice({
           {i > 0 && ', '}
           <KnownItemTooltip name={r.item} clickThrough>
             <Link component="button" type="button" underline="hover" onClick={() => onSelect(r.item)}>
-              {r.item}
+              {itemDisplayName(r.item)}
             </Link>
           </KnownItemTooltip>
           {r.owned !== undefined && r.owned > 0 ? ` (${String(r.owned)})` : ''}

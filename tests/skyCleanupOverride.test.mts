@@ -215,6 +215,14 @@ test('a hand-set count that turn-ins have since used up is on the line with the 
   assert.ok(!/[–—]/.test(handHiddenLabel(hidden[0])))
 })
 
+test('a wind rune on that line reads the way the game’s Currencies tab names it; the take-back keeps the item name', () => {
+  const override: ItemCountOverride = { key: itemCountKey('Wind Rune Geza'), name: 'Wind Rune Geza', count: 0, setAt: T0 }
+  const h: CleanupHandHidden = { key: override.key, name: 'Wind Rune Geza', override }
+  assert.equal(handHiddenLabel(h), 'Geza Wind Rune: 0')
+  assert.equal(handHiddenLabel({ ...h, override: { ...override, count: 2 } }), 'Geza Wind Rune: set 2, now 0')
+  assert.equal(h.name, 'Wind Rune Geza')
+})
+
 test('the line is in name order', () => {
   const quest = (name: string, item: string): CleanupQuest => ({
     key: `Bard::${name}`,
