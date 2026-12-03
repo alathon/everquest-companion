@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page's checklists are terse and the detail is in dialogue prose: the investigator's briefing hand-in, each Confession Document fetch, what each hand-in yields, the jar loot and rat-curing step, the Helminth kill and Azibelle loot, and faction lists all sit in prose; the parser kept a thinner list. Empty Jars is the page's own name for the final hand-in and is not in our data.",
+  "note": "The four-badge checklist is mostly receipts and prose; the parser lost the briefing hand-ins, the Theodore steps, the three rat jars, the jar hand-in to Velarte and the Corrupt Helminth fight, and mislabelled Guard Shilster and the jar loot as kills. Read to the last line.",
   "override": {
     "handIns": [
       {
@@ -47,8 +47,16 @@
         "item": "Research Briefing"
       },
       {
-        "count": 3,
-        "item": "Empty Jars"
+        "item": "Live Enchanted Rat: Jar 1"
+      },
+      {
+        "item": "Live Enchanted Rat: Jar 2"
+      },
+      {
+        "item": "Live Enchanted Rat: Jar 3"
+      },
+      {
+        "item": "Empty Enchanted Jars"
       },
       {
         "item": "Researcher's Badge"
@@ -63,7 +71,7 @@
     "steps": [
       {
         "id": "0fd3adbc",
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Guard Shilster",
         "optional": true,
         "order": 0,
@@ -128,13 +136,11 @@
       {
         "id": "39e33141",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
         "npc": "an investigator",
         "order": 3,
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator (target the Investigator and /say \"Hand me a Confession Document\")."
       },
@@ -156,14 +162,12 @@
       {
         "id": "a3c35364",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
         "npc": "an investigator",
         "order": 5,
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator"
       },
@@ -185,14 +189,12 @@
       {
         "id": "a3c35364-2",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
         "npc": "an investigator",
         "order": 7,
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator"
       },
@@ -210,21 +212,19 @@
           "Head of Donally Stultz"
         ],
         "text": "Hand the Confession Document to Donally Stultz at the Docks. Kill him when he attacks and loot Head of Donally Stultz.",
-        "warn": "if you lose the investigator you will have to start over from Guard Shilster"
+        "warn": "if you root Donally and SIT DOWN, the investigator will aggro on you"
       },
       {
         "id": "9accc8d0",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
         "npc": "an investigator",
         "order": 9,
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
-        "text": "Obtain a Confession Document from the Investigator, used later in the quest series"
+        "text": "Obtain a Confession Document from the Investigator (used later in the quest series)"
       },
       {
         "factions": [
@@ -272,14 +272,12 @@
       {
         "id": "42b58f0c",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
         "npc": "an investigator",
         "order": 11,
         "part": "Badge 2",
+        "receives": [
+          "Confession Document"
+        ],
         "text": "Get another Confession Document before leaving qeynos!"
       },
       {
@@ -319,21 +317,21 @@
         "text": "Obtain a Confession Document from the Investigator (target the Investigator and /say \"Hand me a Confession Document\")."
       },
       {
-        "id": "d8dfdc7a",
-        "kind": "talk",
+        "id": "366e6df1",
+        "kind": "other",
         "npc": "Theodore Exanthem",
         "order": 15,
         "part": "Badge 2",
-        "text": "Interrogate Theodore Exanthem"
+        "text": "'Interrogate' Theodore Exanthem with the phrase"
       },
       {
-        "id": "02647954",
+        "id": "3f398714",
         "kind": "other",
         "npc": "Theodore Exanthem",
         "order": 16,
         "part": "Badge 2",
-        "text": "After the correct phrase, punch Theodore once hand to hand (a duplicate Theodore spawns in his place; do not attack the duplicate)",
-        "warn": "Use a weapon at your own risk: a duplicate Theodore will spawn in his place"
+        "text": "After the correct phrase, punch Theodore 1 time (hand to hand)",
+        "warn": "Use a weapon at your own risk: you might kill the old Theodore"
       },
       {
         "gives": [
@@ -358,7 +356,7 @@
         "order": 18,
         "part": "Badge 2",
         "say": "Take us to the location",
-        "text": "Target Theodore and say Take us to the location"
+        "text": "Target Theodore and say 'Take us to the location'"
       },
       {
         "id": "39e33141-3",
@@ -372,8 +370,7 @@
         "npc": "Morley Murrain",
         "order": 20,
         "part": "Badge 2",
-        "text": "Kill Morley Murrain, Markus Cachexia and their minions.",
-        "warn": "The longer the fight the more minions they will summon"
+        "text": "Kill Morley Murrain, Markus Cachexia and their minions."
       },
       {
         "id": "bde5b0a9",
@@ -455,8 +452,7 @@
         "npc": "Velarte Selire",
         "order": 26,
         "part": "Badge 3",
-        "text": "Turn in Researcher Briefing to Velarte to initiate the rat test",
-        "warn": "You have 6 Norrathian hours to complete this test"
+        "text": "Turn in Researcher Briefing to Velarte to initiate the rat test"
       },
       {
         "gives": [
@@ -470,11 +466,11 @@
             "item": "Live Enchanted Rat: Jar 3"
           }
         ],
-        "id": "747279a3",
+        "id": "4b5575fa",
         "kind": "give",
         "order": 27,
         "part": "Badge 3",
-        "text": "Cure all Diseased Rats by trading the jars 1, 2 and 3 in order to empty tiles",
+        "text": "Cure all Diseased Rats by trading the Jars to empty tiles, in order 1, 2, 3",
         "warn": "If you place the #3 jar first, the quest will fail and you'll lose everything"
       },
       {
@@ -502,8 +498,7 @@
         ],
         "gives": [
           {
-            "count": 3,
-            "item": "Empty Jars"
+            "item": "Empty Enchanted Jars"
           }
         ],
         "id": "9fee9b17",
@@ -540,7 +535,7 @@
         ],
         "id": "27b46748",
         "kind": "give",
-        "npc": "an investigator",
+        "npc": "An investigator (Qeynos Aqueducts)",
         "order": 30,
         "part": "Badge 4",
         "text": "Give Seal to an investigator in Qeynos Sewers (to spawn Guard Helminth)",
@@ -559,15 +554,17 @@
         "part": "Badge 4",
         "say": "I am ready to complete the mission",
         "text": "Give Seal to Guard Helminth and say 'I am ready to complete the mission'to spawn Corrupt Guard Helminth.",
-        "warn": "Rotting sentry did harm touch me for 351 points of damage"
+        "warn": "likely to catch unprepared players from behind",
+        "zone": "Qeynos Aqueducts"
       },
       {
-        "id": "78119b53",
+        "id": "a15cd3fc",
         "kind": "kill",
         "npc": "Corrupt Guard Helminth",
         "order": 32,
         "part": "Badge 4",
-        "text": "Kill Corrupt Guard Helminth to spawn Azibelle Spavin (if you die, you can restart while you have the Seal of Vegalys)"
+        "text": "Kill Corrupt Helminth (to spawn Azibelle Spavin)",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "id": "ac4cbde6",
@@ -579,7 +576,8 @@
           "Head of Azibelle Spavin"
         ],
         "text": "Kill Corrupt Helminth (to spawn Azibelle Spavin) NOTE: If you die on any part of this you can restart this as long as you have Seal of Vegalys.",
-        "warn": "She hits hard, up to 117, and her pet is no joke either"
+        "warn": "She hits hard, up to 117, and her pet is no joke either",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "factions": [
@@ -628,7 +626,13 @@
   "pageRev": 165435,
   "pageid": 15182,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "faction": "Antonius Bayle",
+        "standing": "Apprehensive",
+        "text": "I can get the dialog asking for help at Apprehensive to Antonius Bayle."
+      }
+    ],
     "giverLoc": {
       "x": 200,
       "y": 310
@@ -639,15 +643,6 @@
       },
       {
         "item": "Investigator's Briefing"
-      },
-      {
-        "item": "Confession Document"
-      },
-      {
-        "item": "Confession Document"
-      },
-      {
-        "item": "Confession Document"
       },
       {
         "item": "Confession Document"
@@ -683,8 +678,16 @@
         "item": "Research Briefing"
       },
       {
-        "count": 3,
-        "item": "Empty Jars"
+        "item": "Live Enchanted Rat: Jar 1"
+      },
+      {
+        "item": "Live Enchanted Rat: Jar 2"
+      },
+      {
+        "item": "Live Enchanted Rat: Jar 3"
+      },
+      {
+        "item": "Empty Enchanted Jars"
       },
       {
         "item": "Researcher's Badge"
@@ -700,24 +703,26 @@
     "pageRev": 165435,
     "prereqQuests": [],
     "problems": [
-      "The checklist asks 'Are there faction requirements?' and does not answer it; the only standing it mentions is Apprehensive, for the dialog with Antonius Bayle.",
-      "The investigator in Badge 4 is at Qeynos Sewers in the checklist and at Qeynos Aqueducts in the steps.",
-      "Velarte's item is 'Research Briefing' in the checklist and 'Researcher Briefing' in the steps.",
-      "Badge 4's checklist has no line to kill Azibelle Spavin; the kill appears only in the detailed text.",
-      "The Theodore interrogation phrase is shown without saying which speaker says it, so the player's part is unclear.",
-      "The page carries a {{Delete}} template.",
-      "The Badge 1 faction list spells 'Guardsof Qeynos' with no space; elsewhere it is 'Guards of Qeynos'."
+      "The Shilster dialogue names Robbie Shilster; the links and checklist say Guard Shilster. Written as Guard Shilster.",
+      "The Badge 4 checklist says Qeynos Sewers; the walkthrough says Qeynos Aqueducts. Written as Qeynos Aqueducts.",
+      "The Badge 4 checklist says Corrupt Helminth; the link and walkthrough say Corrupt Guard Helminth. Written as Corrupt Guard Helminth.",
+      "The Badge 3 checklist says Researcher Briefing and Empty Jars; the items are Research Briefing and Empty Enchanted Jars. Written as the item names.",
+      "The receipts write Guardsof Qeynos once, unlinked. Written as Guards of Qeynos.",
+      "The Empty Enchanted Jars count of three is in Velarte's dialogue, not the checklist line; no count is written.",
+      "The Donally step: the walkthrough says the investigator aggros if you root and sit; the step carries that as its warning.",
+      "The Apprehensive line is a player's answer to 'Are there faction requirements?' and is written as the only stated standing for Antonius Bayle.",
+      "The page carries a Delete template."
     ],
     "steps": [
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Guard Shilster",
         "optional": true,
         "part": "Badge 1",
         "receives": [
           "Cracked Corrupt Guard Helm"
         ],
-        "text": "(OPTIONAL) Find Guard Shilster north of the wooden bridge in North Karana, kill him and loot the Cracked Corrupt Guard Helm",
+        "text": "(OPTIONAL) Loot Cracked Corrupt Guard Helm from Guard Shilster",
         "zone": "North Karana"
       },
       {
@@ -772,13 +777,11 @@
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
-        "npc": "an investigator",
+        "npc": "the Investigator",
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator"
       },
@@ -794,17 +797,16 @@
         "receives": [
           "Riley's Confession"
         ],
-        "text": "Hand the Confession Document to Riley Shplots in the Fireprides shop, yielding Riley's Confession"
+        "text": "Hand the Confession Document to Riley Shplots in the Fireprides shop (yields Riley's Confession)",
+        "warn": "ally to Good Qeynos Guards was unable to hand in any confession document"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
-        "npc": "an investigator",
+        "npc": "the Investigator",
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator"
       },
@@ -820,17 +822,15 @@
         "receives": [
           "Willie's Confession"
         ],
-        "text": "Hand the Confession Document to Willie Garrote in the PVP Arena Underground, yielding Willie's Confession"
+        "text": "Hand the Confession Document to Willie Garrote in the PVP Arena Underground (yields Willie's Confession)"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
-        "npc": "an investigator",
+        "npc": "the Investigator",
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
         "text": "Obtain a Confession Document from the Investigator"
       },
@@ -846,20 +846,18 @@
         "receives": [
           "Head of Donally Stultz"
         ],
-        "text": "Hand the Confession Document to Donally Stultz at the Docks; kill him when he attacks and loot the Head of Donally Stultz",
-        "warn": "if you lose the investigator you will have to start over from Guard Shilster"
+        "text": "Hand the Confession Document to Donally Stultz at the Docks; kill him when he attacks and loot Head of Donally Stultz",
+        "warn": "if you root Donally and SIT DOWN, the investigator will aggro on you"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
-        "npc": "an investigator",
+        "npc": "the Investigator",
         "part": "Badge 1",
+        "receives": [
+          "Confession Document"
+        ],
         "say": "Hand me a Confession Document",
-        "text": "Obtain a Confession Document from the Investigator, used later in the quest series"
+        "text": "Obtain a Confession Document from the Investigator (used later in the quest series)"
       },
       {
         "factions": [
@@ -901,17 +899,14 @@
         "receives": [
           "Investigator's Badge"
         ],
-        "text": "Hand Donally's Head, Willie's Confession and Riley's Confession to an investigator (not Vegalys Keldrane) to receive the Investigator's Badge"
+        "text": "Hand in Donally's Head, Willie's Confession, and Riley's Confession to an investigator (not Vegalys Keldrane) to receive the Investigator's Badge"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Confession Document"
-          }
-        ],
-        "npc": "an investigator",
         "part": "Badge 2",
+        "receives": [
+          "Confession Document"
+        ],
         "text": "Get another Confession Document before leaving Qeynos"
       },
       {
@@ -937,26 +932,27 @@
         "kind": "give",
         "npc": "an interrogator",
         "part": "Badge 2",
-        "text": "Turn in Interrogator's Briefing to an interrogator in South Karana, near the Hermit House",
+        "text": "Turn in Interrogator's Briefing to an interrogator in South Karana",
         "zone": "South Karana"
       },
       {
         "kind": "other",
         "part": "Badge 2",
-        "text": "Escort the interrogator to the Hermit House"
+        "text": "Escort interrogator to Hermit House"
       },
       {
         "kind": "talk",
         "npc": "Theodore Exanthem",
         "part": "Badge 2",
-        "text": "Interrogate Theodore Exanthem"
+        "say": "Why don't you hit him for a while. Maybe you will be more convincing then I have been.",
+        "text": "'Interrogate' Theodore Exanthem with the phrase"
       },
       {
         "kind": "other",
         "npc": "Theodore Exanthem",
         "part": "Badge 2",
-        "text": "After the correct phrase, punch Theodore once hand to hand (a duplicate Theodore spawns in his place; do not attack the duplicate)",
-        "warn": "Use a weapon at your own risk: a duplicate Theodore will spawn in his place"
+        "text": "After the correct phrase, punch Theodore 1 time (hand to hand)",
+        "warn": "Use a weapon at your own risk: you might kill the old Theodore"
       },
       {
         "gives": [
@@ -977,7 +973,7 @@
         "npc": "Theodore Exanthem",
         "part": "Badge 2",
         "say": "Take us to the location",
-        "text": "Target Theodore and say Take us to the location"
+        "text": "Target Theodore and say 'Take us to the location'"
       },
       {
         "kind": "other",
@@ -988,8 +984,7 @@
         "kind": "kill",
         "npc": "Morley Murrain",
         "part": "Badge 2",
-        "text": "Kill Morley Murrain, Markus Cachexia and their minions",
-        "warn": "The longer the fight the more minions they will summon"
+        "text": "Kill Morley Murrain, Markus Cachexia and their minions"
       },
       {
         "kind": "loot",
@@ -998,7 +993,7 @@
           "Head of Morley Murrain",
           "Head of Markus Cachexia"
         ],
-        "text": "Loot the Head of Morley Murrain and the Head of Markus Cachexia"
+        "text": "Loot Head of Morley Murrain & Head of Markus Cachexia"
       },
       {
         "gives": [
@@ -1013,12 +1008,12 @@
           }
         ],
         "kind": "give",
-        "npc": "an interrogator",
+        "npc": "the Interrogator",
         "part": "Badge 2",
         "receives": [
           "Interrogator's Badge"
         ],
-        "text": "Turn in the two Heads and Theodore's Confession to an interrogator to receive the Interrogator's Badge"
+        "text": "Turn in Heads and Theodore's Confession to the Interrogator and receive the Interrogator's Badge"
       },
       {
         "gives": [
@@ -1032,7 +1027,7 @@
         "receives": [
           "Research Briefing"
         ],
-        "text": "Turn in Interrogator's Badge to Velarte Selire (not Vegalys) to receive Research Briefing"
+        "text": "Turn in Interrogator's Badge to Velarte Selire (NOT Vegalys) to receive Research Briefing"
       },
       {
         "kind": "loot",
@@ -1043,13 +1038,13 @@
           "Live Enchanted Rat: Jar 2",
           "Live Enchanted Rat: Jar 3"
         ],
-        "text": "Loot the Enchanted Jars (Live Enchanted Rat: Jar 1, 2 and 3) from Oobnopterbevny Biddilets in West Karana; can be done before the previous step",
+        "text": "Loot the Enchanted Jars from Oobnopterbevny Biddilets in West Karana (can be done before the previous step)",
         "zone": "West Karana"
       },
       {
         "kind": "other",
         "part": "Badge 3",
-        "text": "Read the Briefing book carefully"
+        "text": "Read Briefing book carefully"
       },
       {
         "gives": [
@@ -1060,8 +1055,7 @@
         "kind": "give",
         "npc": "Velarte Selire",
         "part": "Badge 3",
-        "text": "Turn in Research Briefing to Velarte to start the rat test",
-        "warn": "You have 6 Norrathian hours to complete this test"
+        "text": "Turn in Research Briefing to Velarte to start the rat test"
       },
       {
         "gives": [
@@ -1077,36 +1071,13 @@
         ],
         "kind": "give",
         "part": "Badge 3",
-        "text": "Cure all Diseased Rats by trading the jars 1, 2 and 3 in order to empty tiles",
+        "text": "Cure all Diseased Rats by trading the Jars to empty tiles, in order 1, 2, 3",
         "warn": "If you place the #3 jar first, the quest will fail and you'll lose everything"
       },
       {
-        "factions": [
-          {
-            "faction": "Antonius Bayle",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Knights of Thunder",
-            "up": true
-          },
-          {
-            "faction": "Priests of Life",
-            "up": true
-          },
-          {
-            "faction": "Bloodsabers",
-            "up": false
-          }
-        ],
         "gives": [
           {
-            "count": 3,
-            "item": "Empty Jars"
+            "item": "Empty Enchanted Jars"
           }
         ],
         "kind": "give",
@@ -1115,7 +1086,7 @@
         "receives": [
           "Researcher's Badge"
         ],
-        "text": "Once all are Healthy Rats, turn in the Empty Jars to Velarte to receive the Researcher's Badge"
+        "text": "Once all are Healthy Rats, turn in Empty Jars to Velarte to receive the Researcher's Badge"
       },
       {
         "gives": [
@@ -1129,7 +1100,7 @@
         "receives": [
           "Seal of Vegalys"
         ],
-        "text": "Turn in Researcher's Badge to Vegalys Keldrane to receive the Seal of Vegalys"
+        "text": "Turn in Researcher's Badge to Vegalys Keldrane to receive Seal of Vegalys"
       },
       {
         "gives": [
@@ -1138,24 +1109,32 @@
           }
         ],
         "kind": "give",
-        "npc": "an investigator",
+        "npc": "An investigator (Qeynos Aqueducts)",
         "part": "Badge 4",
-        "text": "Give the Seal to an investigator at Qeynos Aqueducts (951, 30) to spawn Guard Helminth",
+        "text": "Give Seal to an investigator in Qeynos Sewers (to spawn Guard Helminth)",
         "zone": "Qeynos Aqueducts"
       },
       {
+        "gives": [
+          {
+            "item": "Seal of Vegalys"
+          }
+        ],
         "kind": "give",
         "npc": "Guard Helminth",
         "part": "Badge 4",
         "say": "I am ready to complete the mission",
-        "text": "Give the Seal to Guard Helminth and say I am ready to complete the mission, to spawn Corrupt Guard Helminth; he returns the seal",
-        "warn": "Rotting sentry did harm touch me for 351 points of damage"
+        "text": "Give Seal to Guard Helminth to spawn Corrupt Guard Helminth",
+        "warn": "likely to catch unprepared players from behind",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "kind": "kill",
         "npc": "Corrupt Guard Helminth",
         "part": "Badge 4",
-        "text": "Kill Corrupt Guard Helminth to spawn Azibelle Spavin (if you die, you can restart while you have the Seal of Vegalys)"
+        "text": "Kill Corrupt Helminth (to spawn Azibelle Spavin)",
+        "warn": "If you die on any part of this you can restart this as long as you have Seal of Vegalys.",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "kind": "loot",
@@ -1164,8 +1143,9 @@
         "receives": [
           "Head of Azibelle Spavin"
         ],
-        "text": "Kill Azibelle Spavin and loot her Head",
-        "warn": "She hits hard, up to 117, and her pet is no joke either"
+        "text": "Loot the Head of Azibelle Spavin from Azibelle",
+        "warn": "She hits hard, up to 117, and her pet is no joke either",
+        "zone": "Qeynos Aqueducts"
       },
       {
         "factions": [
@@ -1204,10 +1184,10 @@
         "receives": [
           "Qeynos Badge of Honor"
         ],
-        "text": "Hand Azibelle's Head and the Seal to Vegalys to receive the Qeynos Badge of Honor"
+        "text": "Hand in Azibelle's Head and the Seal to Vegalys to receive the Qeynos Badge of Honor"
       }
     ],
-    "wikiFix": "Add a checklist line to kill Azibelle Spavin, and make the Badge 4 investigator location match the Qeynos Aqueducts detail."
+    "wikiFix": "Name the zone once (Qeynos Aqueducts, as the walkthrough does) and name the three rat jars and the Empty Enchanted Jars in the Badge 3 and Badge 4 checklist lines."
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
@@ -1220,9 +1200,9 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Empty Jars\": not in our data"
+      "item \"Empty Enchanted Jars\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Make each Badge checklist line a full step: add Give [[Investigator's Briefing]] to [[an investigator]]; add 'Give Cracked Corrupt Guard Helm' results; add a Badge 4 line to kill [[Azibelle Spavin]]; use one name for Research Briefing (not Researcher Briefing) and one location for the Badge 4 investigator (Qeynos Aqueducts, not Sewers); link Empty Jars to an item page."
+  "wikiFix": "Use one zone name (Qeynos Aqueducts) in the Badge 4 lines, name Corrupt Guard Helminth, and name the three Live Enchanted Rat jars and the Empty Enchanted Jars in the Badge 3 lines; remove the Delete template once checked."
 }

@@ -1,0 +1,288 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page walks Tolkar, the priest key in Unrest, Moosh's keyring, the key to Linara, the letter to her father Tolkar in Felwithe (not Linara), then the Faded Cloak to Trilani in Erudin; the parser has Linara taking the letter and drops the last hand-in. Read to the last line.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tarnished Bronze Key"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Faded Cloak"
+      }
+    ],
+    "steps": [
+      {
+        "id": "dce02d83",
+        "kind": "talk",
+        "npc": "Tolkar Parlone",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Tolkar Parlone about his daughter",
+        "zone": "Felwithe"
+      },
+      {
+        "id": "be0adee4",
+        "kind": "kill",
+        "npc": "A priest of najena",
+        "order": 1,
+        "receives": [
+          "Tarnished Bronze Key"
+        ],
+        "text": "Kill A priest of najena",
+        "zone": "Unrest"
+      },
+      {
+        "id": "c2405ba9",
+        "kind": "kill",
+        "npc": "Moosh",
+        "order": 2,
+        "receives": [
+          "Guard's Keyring"
+        ],
+        "text": "Kill Moosh and loot Guard's Keyring",
+        "zone": "Najena"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tarnished Bronze Key"
+          }
+        ],
+        "id": "c1a4ad62",
+        "kind": "give",
+        "npc": "Linara Parlone",
+        "order": 3,
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give Tarnished Bronze Key to Linara Parlone",
+        "warn": "Feign Death turn ins do NOT work.",
+        "zone": "Najena"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "31f0458a",
+        "kind": "give",
+        "npc": "Tolkar Parlone",
+        "order": 4,
+        "receives": [
+          "Faded Cloak"
+        ],
+        "text": "Give A Sealed Letter to Linara Parlone",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Faded Cloak"
+          }
+        ],
+        "id": "1a47f9a0",
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Give the Faded Cloak to Trilani Parlone in the Enchanter Guild of Erudin",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "The Mystic Cloak",
+  "pageRev": 175498,
+  "pageid": 15197,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Tarnished Bronze Key"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Faded Cloak"
+      }
+    ],
+    "page": "The Mystic Cloak",
+    "pageRev": 175498,
+    "prereqQuests": [],
+    "problems": [
+      "A note says a minimum faction with Keepers of the Art is needed to interact with Linara and Tolkar and asks to confirm the faction; no standing is stated, so no gate is written.",
+      "A note says the key turn-in worked for a Dark Elf at Dubious; it is one report, not a stated requirement.",
+      "The Guard's Keyring step names Moosh; the page also allows ogres and a second pit trap for the escape, which are not written as steps.",
+      "The final reward line reads 'You receive the .' with the item name missing."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tolkar Parlone",
+        "part": "Walkthrough",
+        "text": "Talk to Tolkar Parlone about his daughter",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "kill",
+        "npc": "A priest of najena",
+        "part": "Walkthrough",
+        "receives": [
+          "Tarnished Bronze Key"
+        ],
+        "text": "Kill the Priest of Najena in the southwest tower, 3rd floor, to get a Tarnished Bronze Key",
+        "zone": "Unrest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Moosh",
+        "part": "Walkthrough",
+        "receives": [
+          "Guard's Keyring"
+        ],
+        "text": "Kill ogres or Moosh for a Guard's Keyring to access Linara Parlone's cell",
+        "zone": "Najena"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tarnished Bronze Key"
+          }
+        ],
+        "kind": "give",
+        "npc": "Linara Parlone",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give Tarnished Bronze Key to Linara Parlone in her jail cell, for A Sealed Letter",
+        "warn": "Feign Death turn ins do NOT work.",
+        "zone": "Najena"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tolkar Parlone",
+        "part": "Walkthrough",
+        "receives": [
+          "Faded Cloak"
+        ],
+        "text": "Give A Sealed Letter to Tolkar Parlone near the lake in Felwithe",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Faded Cloak"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trilani Parlone",
+        "part": "Walkthrough",
+        "text": "Give it (Faded Cloak) to Trilani Parlone in the Enchanter Guild of Erudin",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name the reward in the last line, for example 'You receive the [[Mystic Cloak]].'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bd84bc5bd8fc",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the last line: 'You receive the [[Mystic Cloak]].' Add a Checklist section: Kill [[A priest of najena]] (get [[Tarnished Bronze Key]]); Give [[Tarnished Bronze Key]] to [[Linara Parlone]] (to receive [[A Sealed Letter]]); Give [[A Sealed Letter]] to [[Tolkar Parlone]] (to receive [[Faded Cloak]]); Give [[Faded Cloak]] to [[Trilani Parlone]]."
+}
