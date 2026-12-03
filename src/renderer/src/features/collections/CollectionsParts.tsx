@@ -9,6 +9,7 @@ import { chapterAchievementName, type CollectionHit } from '@shared/collections/
 import type { BookView, ChapterView, PageView } from '@shared/collections/view'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { PLACE_COLOR } from './CollectionCase'
+import { useItemOpenProps } from './collectionsOpen'
 
 export const GOLD = '#d9b25f'
 
@@ -128,14 +129,22 @@ export function PageList({ pv }: { pv: PageView }): JSX.Element | null {
         <Box component="span" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>{`${pv.held}/${pv.total}`}</Box>
       </Box>
       {pv.shown.map((v) => (
-        <KnownItemTooltip key={v.item.slotId} name={v.item.name} clickThrough>
-          <Box data-testid="collections-row" data-item-id={v.item.itemId} tabIndex={0} sx={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 1, alignItems: 'center', px: 0.75, py: 0.5, borderRadius: '6px', '&:hover': { background: 'rgba(255,255,255,.03)' } }}>
-            <Box component="i" sx={{ width: 10, height: 10, borderRadius: '2px', background: v.place ? PLACE_COLOR[v.place] : 'transparent', border: v.place ? 0 : '1px solid #9aa0ad' }} />
-            <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: v.place ? 'text.primary' : 'text.secondary' }}>{v.item.name}</Box>
-            <Box component="span" sx={{ fontSize: 12, whiteSpace: 'nowrap', color: v.place ? PLACE_COLOR[v.place] : 'text.secondary' }}>{heldLine(v.copies)}</Box>
-          </Box>
-        </KnownItemTooltip>
+        <ListRow key={v.item.slotId} v={v} />
       ))}
     </Box>
+  )
+}
+
+/** One Simple list row: hover shows the item card, a click opens the item as on every older tab. */
+function ListRow({ v }: { v: PageView['shown'][number] }): JSX.Element {
+  const open = useItemOpenProps(v.item.name)
+  return (
+    <KnownItemTooltip name={v.item.name} clickThrough>
+      <Box {...open} data-testid="collections-row" data-item-id={v.item.itemId} tabIndex={0} sx={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 1, alignItems: 'center', px: 0.75, py: 0.5, borderRadius: '6px', cursor: open.onClick ? 'pointer' : undefined, '&:hover': { background: 'rgba(255,255,255,.03)' } }}>
+        <Box component="i" sx={{ width: 10, height: 10, borderRadius: '2px', background: v.place ? PLACE_COLOR[v.place] : 'transparent', border: v.place ? 0 : '1px solid #9aa0ad' }} />
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: v.place ? 'text.primary' : 'text.secondary' }}>{v.item.name}</Box>
+        <Box component="span" sx={{ fontSize: 12, whiteSpace: 'nowrap', color: v.place ? PLACE_COLOR[v.place] : 'text.secondary' }}>{heldLine(v.copies)}</Box>
+      </Box>
+    </KnownItemTooltip>
   )
 }

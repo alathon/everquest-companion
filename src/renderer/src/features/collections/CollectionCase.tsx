@@ -13,6 +13,7 @@ import type { ItemView } from '@shared/collections/view'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { itemIconUrl } from '../../lib/ItemWindow'
 import { useItemMarks } from '../../lib/itemMarks'
+import { useItemOpenProps } from './collectionsOpen'
 
 export const CELL = 50
 const GAP = 6
@@ -110,9 +111,11 @@ function Hung({ name, top, place }: { name: string; top: number; place: HeldPlac
 export function ItemCell({ view, at }: { view: ItemView; at?: { row: number; col: number } }): JSX.Element {
   const { item, copies, place, topTier: top } = view
   const dim = !view.shows
+  const open = useItemOpenProps(item.name)
   return (
     <KnownItemTooltip name={item.name} clickThrough extra={<span>{heldLine(copies)}</span>}>
       <Box
+        {...open}
         tabIndex={0}
         data-testid="collections-cell"
         data-item-id={item.itemId}
@@ -120,7 +123,7 @@ export function ItemCell({ view, at }: { view: ItemView; at?: { row: number; col
         data-dim={dim ? '1' : '0'}
         aria-label={`${item.name}: ${heldLine(copies)}`}
         sx={{
-          position: 'relative', width: CELL, height: CELL, borderRadius: '6px', perspective: '300px', opacity: dim ? 0.22 : 1,
+          position: 'relative', width: CELL, height: CELL, borderRadius: '6px', perspective: '300px', opacity: dim ? 0.22 : 1, cursor: open.onClick ? 'pointer' : undefined,
           ...(at ? { gridRow: at.row, gridColumn: at.col } : {}),
           '&:hover .door, &:focus-visible .door': { transform: 'rotateY(-22deg)' },
           '&:focus-visible': { outline: '2px solid #6fb3d2', outlineOffset: '2px' }

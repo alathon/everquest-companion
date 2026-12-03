@@ -181,6 +181,17 @@ async function stepLookIsSaved(p: Page): Promise<void> {
   check('Display case comes back', (await countIs(p, CASE, 2)) === 2)
 }
 
+/** An item's click opens the Loot drill-down, as on every older tab, and its Back returns here (audit 2026-12-03, A15). */
+async function stepItemOpensLoot(p: Page): Promise<void> {
+  const item = `${CELL}, [data-testid="collections-row"]`
+  if (!check('a collection item is on screen to click', (await countOf(p, item)) > 0)) return
+  await p.locator(item).first().click()
+  const title = await p.waitForSelector('[data-testid="loot-detail-title"]', { timeout: 15_000 }).then((e) => e.textContent(), () => null)
+  check("a collection item's click opens its Loot drill-down", title !== null && title !== '', String(title))
+  await p.click('[data-testid="loot-back"]').catch(() => undefined)
+  check('Back returns to the Collections tab', await p.waitForSelector('[data-testid="collections-view"]', { timeout: 15_000 }).then(() => true, () => false))
+}
+
 async function stepCompactIsSaved(p: Page): Promise<void> {
   const compactCount = (): Promise<number> => countOf(p, `${CASE}[data-compact="1"]`)
   await p.click('[data-testid="collections-compact-all"]')
@@ -225,6 +236,7 @@ async function main(): Promise<void> {
       await stepFilterAndSearch(p)
       await stepLookIsSaved(p)
       await stepCompactIsSaved(p)
+      await stepItemOpensLoot(p)
     })
   } finally {
     await log.dispose()

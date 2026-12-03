@@ -15,6 +15,7 @@ import { CollectionCase, ItemCell, PreviewCell } from './CollectionCase'
 import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './CollectionsParts'
 import { isCompact, loadCompact, loadLook, saveCompact, saveLook, type CollectionsLook, type CompactPrefs } from './collectionsPrefs'
 import { useCollections } from './useCollections'
+import { CollectionItemOpenContext } from './collectionsOpen'
 
 const FILTERS: readonly [CollectionFilter, string][] = [['all', 'All'], ['miss', 'Missing'], ['have', 'Have it'], ['spare', 'Spare copy']]
 const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(318px, 1fr))', gap: 1.75, alignItems: 'start' } as const
@@ -107,7 +108,8 @@ function LookControls({ s }: { s: ReturnType<typeof useTabState> }): JSX.Element
   )
 }
 
-export default function CollectionsView(): JSX.Element {
+/** `onOpenLoot`: an item's click opens the Loot drill-down, as on every older tab (audit 2026-12-03, A15). */
+export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: string) => void }): JSX.Element {
   const d = useCollections()
   const { catalogue } = d.payload
   const s = useTabState()
@@ -117,6 +119,7 @@ export default function CollectionsView(): JSX.Element {
   const hits = useMemo(() => searchCollections(catalogue, s.query), [catalogue, s.query])
   useJump(s.target)
   return (
+    <CollectionItemOpenContext.Provider value={onOpenLoot ?? null}>
     <Box data-testid="collections-view" sx={{ height: '100%', overflow: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'baseline', justifyContent: 'space-between' }}>
         <OutputKindLine kind="inventory" why="Type it in game to mark where you hold each collection item." loadedAt={d.dumpedAt} testId="collections-freshness" />
@@ -153,5 +156,6 @@ export default function CollectionsView(): JSX.Element {
         </Box>
       )}
     </Box>
+    </CollectionItemOpenContext.Provider>
   )
 }

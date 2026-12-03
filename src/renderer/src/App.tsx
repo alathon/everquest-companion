@@ -190,7 +190,7 @@ function PlainView({
       <AaTab view={view} viewKey={viewKey} onGo={routing.selectView} onOpenTradeskill={routing.openTradeskills} />
       {/* TRADESKILLS (fork #6). Its view check lives in its own file, as the Skills tab's does. */}
       <TradeskillsTab view={view} viewKey={viewKey} routing={routing} />
-      <CollectionsTab view={view} viewKey={viewKey} />
+      <CollectionsTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
       <MacrosTab view={view} />
       {/* The Plan tab (its place in the gear area's tab bar comes from appViews, not this list).
