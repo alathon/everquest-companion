@@ -16,12 +16,13 @@ import { OverlayResetDialog, useOverlayReset } from './OverlayResetDialog'
 import PerfChip from './PerfChip'
 import LootSendChip from './LootSendChip'
 import { isDragSurfaceDoubleClick } from './titleBarDrag'
+import NavRailToggle from './NavRailToggle'
 import { formatAge } from '../lib/formatDate'
 
 /**
  * Frameless window title bar (Task #23). Replaces BOTH the OS chrome and the old
  * in-app AppBar/Toolbar. It is the app's single top bar:
- *   [brand]  ······(drag)······  [live dot] [character selector]  | min max close
+ *   [menu collapse] [brand]  ······(drag)······  [live dot] [character selector]  | min max close
  *
  * The whole bar is a drag region (`-webkit-app-region: drag`) so the user can move
  * the window; every interactive child (the selector, the window buttons) opts back
@@ -286,6 +287,9 @@ export default function TitleBar({
         userSelect: 'none'
       }}
     >
+      {/* The sidebar's collapse button (owner, 2026-12-02), over the rail's icons in both modes. */}
+      <NavRailToggle />
+
       <Typography variant="subtitle2" sx={{ color: 'primary.main', fontWeight: 700, whiteSpace: 'nowrap' }}>
         EQ Legends Companion CE
       </Typography>

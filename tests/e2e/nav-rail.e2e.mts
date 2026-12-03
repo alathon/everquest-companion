@@ -85,7 +85,19 @@ async function stepBeta(page: Page): Promise<void> {
   await shoot(page, '1-expanded-beta')
 }
 
+/** Where the collapse button is, and whether it is inside the title bar. */
+function toggleBox(p: Page): Promise<{ x: number; w: number; inBar: boolean } | null> {
+  return p.$eval(TOGGLE, (el) => {
+    const r = el.getBoundingClientRect()
+    return { x: r.left, w: r.width, inBar: el.closest('[data-testid="title-bar"]') !== null }
+  }).catch(() => null)
+}
+
+let expandedToggle: { x: number; w: number; inBar: boolean } | null = null
+
 async function stepCollapse(page: Page): Promise<void> {
+  expandedToggle = await toggleBox(page)
+  check('the collapse button is in the title bar, not a sidebar row', expandedToggle?.inBar === true && (await countOf(page, `${PAPER} ${TOGGLE}`)) === 0)
   const before = await width(page, '[data-testid="app-content"]')
   await page.click(TOGGLE)
   await pointerAway(page)
@@ -99,10 +111,9 @@ async function stepCollapse(page: Page): Promise<void> {
     return paper === undefined ? 99 : Math.abs(r.left - paper.left - (paper.right - r.right))
   }).catch(() => 99)
   check('…with the icons centred in it, scrollbar or not', centred <= 1.5, String(centred))
-  check('the collapse button stays at the head, in reach', await page.$eval(TOGGLE, (el) => {
-    const paper = el.closest('.MuiDrawer-paper')?.getBoundingClientRect()
-    return paper !== undefined && el.getBoundingClientRect().top - paper.top < 30
-  }).catch(() => false))
+  const toggleAt = await toggleBox(page)
+  check('the collapse button stays where it was, in the title bar, over the rail', toggleAt !== null && expandedToggle !== null &&
+    Math.abs(toggleAt.x - expandedToggle.x) < 0.5 && toggleAt.inBar && toggleAt.x + toggleAt.w / 2 < rail, JSON.stringify({ toggleAt, expandedToggle }))
   const after = await width(page, '[data-testid="app-content"]')
   check('the content takes the freed width at once', after - before > 140, `${String(before)} -> ${String(after)}`)
   check('no row shows its text in the rail', (await countOf(page, `${PAPER} .MuiListItemText-root`)) === 0)

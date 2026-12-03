@@ -893,7 +893,8 @@ where one exists.
   `navRowName` / `navRowTip`). `VIEW_LABELS` stays plain on purpose: Back buttons, the Overlays
   menu, Preferences and What's new say the name without the mark. Never a chip (2026-11-28 row).
 - The icon rail (owner, 2026-12-02): `eq.nav.rail` ('1'/'0', `useBoolPref`, absent = expanded).
-  The toggle is in the sticky head bar (`RailHead` in NavDrawer.tsx, testid `nav-rail-toggle`).
+  The toggle is in the title bar, left of the app name (`NavRailToggle.tsx`, testid
+  `nav-rail-toggle`; owner: no row of its own); it shares the key with the drawer through `useBoolPref`.
   Rows and headings live in `NavRows.tsx` and take a `rail` prop: a row drops its text and wears
   its name in `RailTip` (the app Tooltip, title empty when expanded so toggling never remounts a
   row); a badge moves to the icon's corner (`RAIL_BADGE_SX`); an open group is a divider, a folded

@@ -58,8 +58,12 @@ export function railHeading(heading: string, open: boolean, holdsView: boolean):
   return { mark: 'more', showRows: false, selected: holdsView, tip: `${heading}: folded, click to show` }
 }
 
-/** The collapse button's accessible name and hover text: what pressing it will do. It sits in a
- *  slim bar at the head of the menu that stays put while the rows scroll, so it is always in reach. */
+/** The nav element's id, which the collapse button names as what it controls. */
+export const NAV_ID = 'eq-main-nav'
+
+/** The collapse button's accessible name and hover text: what pressing it will do. It sits in the
+ *  title bar left of the app's name (owner, 2026-12-02: "is there a way it doesn't have to take up
+ *  an entire row itself?"), the same place expanded and collapsed, above the rail's icons. */
 export function railToggleLabel(rail: boolean): string {
   return rail ? 'Expand menu' : 'Collapse menu to icons'
 }

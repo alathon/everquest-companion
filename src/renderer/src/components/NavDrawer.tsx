@@ -1,7 +1,5 @@
 import type { JSX } from 'react'
-import { Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
-import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
-import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
+import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
 import SettingsIcon from '@mui/icons-material/Settings'
 import ShieldMoonIcon from '@mui/icons-material/ShieldMoon'
 import AssignmentIcon from '@mui/icons-material/Assignment'
@@ -33,11 +31,11 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import UpdateChip from './UpdateChip'
 import AaNavBadge from '../features/aa/AaNavBadge'
 import { useNavMenu } from './useNavMenu'
-import { NAV_ICON_SX, NAV_ROW_SX, NAV_TEXT_SX, NAV_WIDTH, RAIL_HEAD_SX, RAIL_ICON_SX, RAIL_PAPER_SX, RAIL_ROW_SX, navVars } from './navSx'
+import { NAV_ICON_SX, NAV_ROW_SX, NAV_TEXT_SX, NAV_WIDTH, RAIL_ICON_SX, RAIL_PAPER_SX, RAIL_ROW_SX, navVars } from './navSx'
 import { NavGroupSection, NavRowButton, RailTip, type NavGroup, type NavRow } from './NavRows'
 import { useBoolPref } from '../features/combat/useCombatPrefs'
 import { NEW_ISSUE_URL } from '@shared/issueLink'
-import { NAV_RAIL_DEFAULT, NAV_RAIL_KEY, navRailWidth, railToggleLabel } from '@shared/navRail'
+import { NAV_ID, NAV_RAIL_DEFAULT, NAV_RAIL_KEY, navRailWidth } from '@shared/navRail'
 import type { PrefsRouting } from '../appRouting'
 import { GEAR_AREA_VIEWS, SPELL_AREA_LABEL, SPELL_AREA_VIEWS, loadGearTab, loadSpellTab, type View } from '../appViews'
 
@@ -154,37 +152,6 @@ const PREFERENCES: NavRow = { view: 'preferences', icon: <SettingsIcon /> }
 
 /** The link row's name, drawn expanded and the hover text in the rail. */
 const FEEDBACK_LABEL = 'Open GitHub issue'
-/** The nav element's id, which the collapse button names as what it controls. */
-const NAV_ID = 'eq-main-nav'
-
-/**
- * The collapse button (owner, 2026-12-02), in a slim bar at the head of the menu: right-aligned
- * while expanded, centred in the rail. The bar sticks to the top while the rows scroll, so the
- * button is always in reach (the open menu is taller than the default window, expanded or not).
- * It sits outside the `nav` it controls, names it in `aria-controls`, and its name says what a
- * press does. Icon-only in both modes, so its tooltip shows in both.
- */
-function RailHead({ rail, onToggle }: { rail: boolean; onToggle: () => void }): JSX.Element {
-  const label = railToggleLabel(rail)
-  return (
-    <Box sx={{ ...RAIL_HEAD_SX, justifyContent: rail ? 'center' : 'flex-end', pr: rail ? 0 : 1 }}>
-      <RailTip rail title={label}>
-        <IconButton
-          size="small"
-          data-testid="nav-rail-toggle"
-          aria-label={label}
-          aria-expanded={!rail}
-          aria-controls={NAV_ID}
-          onClick={onToggle}
-          sx={{ p: 0.25, color: 'text.secondary' }}
-        >
-          {rail ? <KeyboardDoubleArrowRightIcon fontSize="small" /> : <KeyboardDoubleArrowLeftIcon fontSize="small" />}
-        </IconButton>
-      </RailTip>
-    </Box>
-  )
-}
-
 /** The bottom block: Open GitHub issue, Preferences, and the update chip. */
 function NavFoot({
   view,
@@ -248,7 +215,8 @@ function NavFoot({
  * content column is a flex sibling and takes the freed width in one layout, so a view that measures
  * itself (Combat, Maps, the Quests graph) resizes once rather than on every frame of a slide.
  * Before this the drawer was always 220px wide at every window size (the window's minimum is
- * 900px); nothing auto-hid or overlaid it, and nothing does now.
+ * 900px); nothing auto-hid or overlaid it, and nothing does now. The button lives in the title
+ * bar (`NavRailToggle`, owner 2026-12-02: no row of its own), and reads the same key.
  */
 export default function NavDrawer({
   view,
@@ -264,7 +232,7 @@ export default function NavDrawer({
   prefs: PrefsRouting
 }): JSX.Element {
   const menu = useNavMenu()
-  const [rail, setRail] = useBoolPref(NAV_RAIL_KEY, NAV_RAIL_DEFAULT)
+  const [rail] = useBoolPref(NAV_RAIL_KEY, NAV_RAIL_DEFAULT)
   const width = rail ? navRailWidth(menu.iconPx) : DRAWER_WIDTH
   return (
     <Drawer
@@ -288,10 +256,8 @@ export default function NavDrawer({
       {/* The paper scrolls, and only when the menu does not fit (owner, 2026-11-28: "always allow a
           scrollbar but only if it needs it"). MUI's paper already does this; it is stated here so
           a restyle cannot take it away. The bottom block scrolls with the rows, as it always has. */}
-      <RailHead rail={rail} onToggle={() => setRail(!rail)} />
       <Box component="nav" id={NAV_ID} aria-label="Main menu" sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-        {/* No top padding: the head bar above stands where it was. */}
-        <List sx={{ pt: 0 }}>
+        <List>
           <NavRowButton row={OVERVIEW} view={view} rail={rail} onSelect={onSelect} />
           {GROUPS.map((group) => (
             <NavGroupSection key={group.id} group={group} foldKey={groupOpenKey(group.id)} view={view} rail={rail} onSelect={onSelect} />
