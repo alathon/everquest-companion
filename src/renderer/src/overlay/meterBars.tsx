@@ -66,6 +66,11 @@ export const KIND_SUFFIX: Record<string, string> = {
   allyPet: ' ·ally',
   other: ' ·other'
 }
+/** The tag a row carries: none on one owner's pets taken together, whose name already says pets
+ *  (the app's KindChip, the same rule). */
+export function kindSuffix(e: { kind: string; id: string }): string {
+  return isPetPackId(e.id) ? '' : (KIND_SUFFIX[e.kind] ?? '')
+}
 // KEEP IN SYNC with the app's CAT_COLOR (features/combat/combatShared.tsx) — the overlay is a
 // separate renderer entry with no MUI theme, so it carries its own copy. 'slay' is a radiant
 // ivory, deliberately far from melee gold: a Slay Undead proc flattens into a row named after
@@ -256,7 +261,7 @@ function PetLine({ pet, pct, onDrill }: { pet: PetRow; pct: number; onDrill?: ()
       label={
         <>
           {pet.name}
-          <span style={{ color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}>{isPetPackId(pet.id) ? ' ·pets' : ' ·pet'}</span>
+          {!isPetPackId(pet.id) && <span style={{ color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}> ·pet</span>}
         </>
       }
       right={`${formatRate(pet.dps)} · ${fmt(pet.total)}`}
@@ -295,7 +300,7 @@ function SourceLines({
           label={
             <>
               {e.name}
-              {KIND_SUFFIX[e.kind] ?? ''}
+              {kindSuffix(e)}
             </>
           }
           right={`${formatRate(e.dps)} · ${fmt(e.total)}`}

@@ -5,9 +5,15 @@
 //! summon>.`, so `SummonWatch` keeps the summons no pet has been tied to yet, and
 //! `AllyCharms::infer_summon_owner` ties one to a name from the game's pet-name table when that
 //! name first acts against something the group is fighting. It guesses only when exactly ONE
-//! summon is waiting. Split from `ally.rs` at the engine's file-size bar; the binds stay there.
+//! group mate's summon is waiting. Split from `ally.rs` at the engine's file-size bar; the binds stay
+//! there.
+//!
+//! From Rulers of Kunark (`petcap.rs`, the line's date) one owner may hold several summoned pets: a
+//! group mate's summons wait side by side (up to the cap) rather than the newest replacing the last,
+//! each explains one pet, and a new guess ends only the guesses past the cap, not the earlier one.
 
 use crate::combat::ally::{AllyBind, AllyCharms, AllyKind, AllyVia, NO_CLOCK};
+use crate::combat::petcap::summoned_cap;
 use crate::jsmap::JsMap;
 use std::collections::HashMap;
 
@@ -20,15 +26,20 @@ pub const SUMMON_INFER_MIN_MS: i64 = 2_000;
 /// The summons waiting for a pet, and when each unowned pet name was first seen.
 #[derive(Default)]
 pub struct SummonWatch {
-    /// casterKey → (display, ts) of a GROUP MATE's pet summon no pet has been tied to yet. Spent by
-    /// the bind it explains, by that owner's leader line, and by `SUMMON_INFER_WINDOW_MS`.
-    waiting: JsMap<(String, i64)>,
+    /// casterKey → (display, cast ts oldest first) of a GROUP MATE's pet summons no pet has been
+    /// tied to yet. One cast before Rulers of Kunark (a new one replaces it); up to the cap from it.
+    /// Each is spent by the bind it explains, by that owner's leader line, and by
+    /// `SUMMON_INFER_WINDOW_MS`.
+    waiting: JsMap<(String, Vec<i64>)>,
     /// When YOU last began a pet summon no claim has answered. Your pet names you sooner or later;
     /// until it does, a new pet name may be yours, so nothing is guessed for a group mate.
     own_waiting: Option<i64>,
     /// petKey → when a summoned-pet name first acted with no bind. A name already fighting before
     /// a summon was cast is not that summon's pet.
     first_unbound: HashMap<String, i64>,
+    /// The line being folded allows several summoned pets per owner (`petcap::several_pets`). Set
+    /// before every line; the line's date, so `reset` leaves it alone.
+    several_pets: bool,
 }
 
 impl SummonWatch {
@@ -38,16 +49,51 @@ impl SummonWatch {
         self.first_unbound.clear();
     }
 
-    /// A group mate began a pet summon.
-    pub fn note_group_summon(&mut self, caster_key: &str, caster: &str, ts: i64) {
-        self.waiting
-            .insert(caster_key.to_string(), (caster.to_string(), ts));
+    /// The line now being folded was written on or after Rulers of Kunark's launch day.
+    pub fn set_several_pets(&mut self, several: bool) {
+        self.several_pets = several;
     }
 
-    /// A leader line tied this pet to this owner: their summon is explained.
+    /// True while the line being folded allows several summoned pets per owner.
+    pub fn several_pets(&self) -> bool {
+        self.several_pets
+    }
+
+    /// A group mate began a pet summon. Before Rulers of Kunark it replaces their earlier one; from
+    /// it, it waits beside them and only the oldest past the cap is dropped.
+    pub fn note_group_summon(&mut self, caster_key: &str, caster: &str, ts: i64) {
+        if let Some((display, casts)) = self.waiting.get_mut(caster_key) {
+            if self.several_pets {
+                *display = caster.to_string();
+                casts.push(ts);
+                let over = casts.len().saturating_sub(summoned_cap(true));
+                casts.drain(..over);
+                return;
+            }
+        }
+        self.waiting
+            .insert(caster_key.to_string(), (caster.to_string(), vec![ts]));
+    }
+
+    /// A leader line tied this pet to this owner: one summon of theirs is explained (the only one,
+    /// before Rulers of Kunark; the oldest, from it).
     pub fn explained(&mut self, owner_key: &str, pet_key: &str) {
-        self.waiting.remove(owner_key);
+        self.spend(owner_key, 0);
         self.first_unbound.remove(pet_key);
+    }
+
+    /// Spend the owner's waiting cast at `index`; the entry goes with its last cast.
+    fn spend(&mut self, owner_key: &str, index: usize) {
+        let Some((_, casts)) = self.waiting.get_mut(owner_key) else {
+            return;
+        };
+        if index < casts.len() {
+            casts.remove(index);
+        }
+        let emptied = casts.is_empty();
+        if emptied || !self.several_pets {
+            self.waiting.remove(owner_key);
+        }
     }
 
     /// The bind on this name ended. The next pet with this name is a new one.
@@ -85,23 +131,27 @@ impl SummonWatch {
     ) -> Option<(String, String)> {
         let first = self.note_unbound(pet_key, ts);
         let floor = ts.saturating_sub(SUMMON_INFER_WINDOW_MS);
+        for (_, casts) in self.waiting.values_mut() {
+            casts.retain(|at| *at >= floor);
+        }
         self.waiting
-            .retain(|k, (_, at)| *at >= floor && still_member(k));
+            .retain(|k, (_, casts)| !casts.is_empty() && still_member(k));
         if self.own_waiting.is_some_and(|at| at < floor) {
             self.own_waiting = None;
         }
         if self.own_waiting.is_some() || self.waiting.len() != 1 {
             return None;
         }
-        let (owner_key, (owner, cast_ts)) = {
-            let (k, v) = self.waiting.iter().next()?;
-            (k.to_string(), v.clone())
+        let (owner_key, owner, index) = {
+            let (k, (owner, casts)) = self.waiting.iter().next()?;
+            // The oldest cast that had finished before the name first acted. None: the name was
+            // already acting before any of them could have finished, so it is somebody else's pet.
+            let index = casts
+                .iter()
+                .position(|cast| first >= cast.saturating_add(SUMMON_INFER_MIN_MS))?;
+            (k.to_string(), owner.clone(), index)
         };
-        // Already acting before the cast could have finished: somebody else's pet.
-        if first < cast_ts.saturating_add(SUMMON_INFER_MIN_MS) {
-            return None;
-        }
-        self.waiting.remove(&owner_key);
+        self.spend(&owner_key, index);
         self.first_unbound.remove(pet_key);
         Some((owner_key, owner))
     }
@@ -123,9 +173,7 @@ impl AllyCharms {
             return None;
         }
         let (owner_key, owner) = self.watch.pick(pet_key, ts, still_member)?;
-        // One pet at a time: an earlier guess for this owner is over.
-        self.binds
-            .retain(|_, b| b.via != AllyVia::Summon || b.charmer_key != owner_key);
+        self.end_guesses_past_cap(&owner_key);
         let bind = AllyBind {
             name_key: pet_key.to_string(),
             display: pet.to_string(),
@@ -142,5 +190,29 @@ impl AllyCharms {
         self.binds.insert(pet_key.to_string(), bind.clone());
         self.friendlies.insert(owner_key);
         Some(bind)
+    }
+
+    /// Make room for a new summon guess for this owner. Before Rulers of Kunark: one pet at a time,
+    /// so an earlier guess is over. From it: the owner's guesses stay up to the cap, and the oldest
+    /// past it (counting the new one) end.
+    fn end_guesses_past_cap(&mut self, owner_key: &str) {
+        let is_guess = |b: &AllyBind| b.via == AllyVia::Summon && b.charmer_key == owner_key;
+        if !self.watch.several_pets() {
+            self.binds.retain(|_, b| !is_guess(b));
+            return;
+        }
+        let mut guesses: Vec<(i64, String)> = (self.binds.iter())
+            .filter(|(_, b)| is_guess(b))
+            .map(|(k, b)| (b.bound_ts, k.to_string()))
+            .collect();
+        let keep = summoned_cap(true).saturating_sub(1);
+        if guesses.len() <= keep {
+            return;
+        }
+        guesses.sort();
+        let excess = guesses.len() - keep;
+        for (_, key) in guesses.into_iter().take(excess) {
+            self.binds.remove(&key);
+        }
     }
 }

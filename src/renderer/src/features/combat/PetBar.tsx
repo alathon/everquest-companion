@@ -35,8 +35,8 @@ export function PetBar({
         <>
           {pet.name}
           <Typography component="span" variant="caption" sx={{ ml: 0.75, color: 'text.secondary', fontWeight: 400 }}>
-            {isPetPackId(pet.id) ? 'pets' : 'pet'}
-            {pet.hits > 0 ? ` · ${pet.hits} hits` : ''}
+            {/* One owner's pets taken together carry no word: the name already says pets. */}
+            {[isPetPackId(pet.id) ? null : 'pet', pet.hits > 0 ? `${String(pet.hits)} hits` : null].filter(Boolean).join(' · ')}
           </Typography>
           {onDrill && (
             <ChevronRightIcon sx={{ fontSize: 13, ml: 0.25, mb: '-2px', color: 'text.disabled' }} />

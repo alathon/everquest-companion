@@ -180,6 +180,7 @@ fn out_source(st: &mut EngineState, attacker: &str, kind: OutKind, ts: i64) -> S
         },
         OutKind::Member => other_source(st, attacker, &id_key_ref(attacker), true),
         OutKind::Pet => {
+            st.world.note_pet_acted(attacker, ts);
             let inst = match st.world.pet_instance(attacker) {
                 Some(i) => i,
                 None => st.resolve(attacker, ts, true),

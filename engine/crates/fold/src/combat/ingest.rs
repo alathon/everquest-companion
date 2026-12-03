@@ -22,6 +22,7 @@ use crate::combat::charm::CharmVerdict;
 use crate::combat::deathrecap;
 use crate::combat::encounter::ZoneSessionClose;
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
+use crate::combat::petcap::{self, KUNARK_SUMMONED_PET_CAP};
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
     SpellOrigin, SpellProcFold, QUICK_BUFF_AA,
@@ -42,6 +43,11 @@ use std::borrow::Cow;
 
 /// Fold one canonical event into the state machine.
 pub fn ingest_event(st: &mut EngineState, ev: &Event) {
+    // How many summoned pets an owner may hold follows the line's own date (`petcap.rs`), so a log
+    // written before Rulers of Kunark reads exactly as it always has.
+    let several = petcap::several_pets(ev.raw());
+    st.world.set_several_pets(several);
+    st.ally.watch.set_several_pets(several);
     // The three deadline models age out on the LOG clock, driven from the event stream and from the
     // snapshot — whichever observes the deadline first acts. The nudge sweep is ungated by
     // `hydrating` because a model that can only be armed live sweeps for nothing in a replay.
@@ -347,13 +353,21 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     st.log_lazy(ts, if promote { "charm" } else { "pet" }, "info", || {
         format!("⚡ {what} {label} [{id}]{}", claim_note(via))
     });
-    // Single-pet succession: claiming a new summoned pet retires the previous one inside the world
-    // model, and the name index has to follow it out or routing would go on admitting the retired
-    // pet's swings as yours. The world model decides; the index and the charm model are told.
+    // Succession: claiming a new summoned pet retires the previous one inside the world model (from
+    // Rulers of Kunark, only those past the cap), and the name index has to follow it out or routing
+    // would go on admitting the retired pet's swings as yours. The world model decides; the index
+    // and the charm model are told.
+    let why = if st.world.several_pets() {
+        Cow::Owned(format!(
+            "{KUNARK_SUMMONED_PET_CAP} pets at most, it was seen least lately"
+        ))
+    } else {
+        Cow::Borrowed("one pet at a time")
+    };
     for gone in st.sync_pet_names() {
         st.charm.release(&gone);
         st.log_lazy(ts, "pet", "info", || {
-            format!("✕ {gone} retired - one pet at a time; {name} is yours now")
+            format!("✕ {gone} retired - {why}; {name} is yours now")
         });
     }
 }

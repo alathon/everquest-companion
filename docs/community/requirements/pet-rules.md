@@ -12,6 +12,7 @@ code; nothing listed here is removed or narrowed without the owner's word (RULES
 
 | 2026-11-20 | owner | Screenshot: Malkil's pet on no meter at all, "i've done pet who leader over and overr and over". | Fixed the same night: the pet's own Lifebite (`Zarartik hit Zarartik ... by Lifebite`) was read as a second pet of that name, which stops all credit for good, and a repeated leader line kept that mark. A spell landing on its own caster is no longer twin evidence. Reproduced on the real log: 454 dps with the pet missing, the screenshot's numbers. |
 | 2026-11-21 | backlog (open-work plan) | Measure how often an inferred pet owner is right. | measured on 3 archives: 91 guesses, 25 right, 0 wrong, 57 with no later leader line, 9 not judged. All 25 are one group mate, so the rule is not shown for other owners or strangers' pets (MEASURED.md) |
+| 2026-12-02 | owner (relayed by the owner's coordinator chat) | From Rulers of Kunark (Dec 8) a player can hold several summoned pets in certain loadouts, and the engine kept one per player. Asked whether to wait for a real multi-pet log or build now from the stated rules: "make your best guess. We'll fix it on go-live day." | built as a best guess on branch `pets-several-summoned` (2026-12-02, not merged, not seen on screen), date-switched by each line's own stamp (`fold/src/combat/petcap.rs`): before 2026-12-08 nothing changes (rules 3 and 4 as written); from it a claim no longer retires your earlier summoned pets until you would hold more than 3 (`KUNARK_SUMMONED_PET_CAP`, from the Artes page: Summoner Arte, one pet from each of three pet classes), and then the one seen least lately goes; a pet's death retires that pet only; a zone line keeps them all; a group mate's back-to-back summons each explain one pet and a new guess adds a pet (up to 3) instead of ending the last. What to check on launch day: Kunark readiness plan, item 17 |
 
 ## The five rules proposed on 2026-11-19
 
@@ -32,8 +33,12 @@ code; nothing listed here is removed or narrowed without the owner's word (RULES
    - The row reads `Pet (Jeber) - Malkil (guessed)` and what the pet did before moves into it.
    - A leader line or a claim replaces the guess and takes the row with it, whoever it names.
    - One summon explains one pet. A second summon by the same group mate ends their earlier guess.
+     From 2026-12-08 (best guess, row of 2026-12-02): their summons wait side by side, up to 3, and a
+     new guess ends only their guesses past 3, oldest first.
 4. "Yours" ends. Your claim on a name ends when that pet dies, when you summon another, or when it
-   names someone else its leader. PARTLY THERE already (death, succession); not reviewed yet.
+   names someone else its leader. PARTLY THERE already (death, succession); not reviewed yet. From
+   2026-12-08 (best guess, row of 2026-12-02) "when you summon another" reads "when you summon a
+   fourth": the pet seen least lately goes.
 5. The leader line stays the strongest evidence. It overrides any inference, and a pet you have
    right now cannot be taken by a chat line. ALREADY SO (`fold/tests/ally_pet_reused_name.rs`).
 
