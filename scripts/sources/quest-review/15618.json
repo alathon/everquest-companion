@@ -1,0 +1,310 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Each checklist line starts with '1'; it is read as no count. Master Bain's dialogue names the tailor 'Klok Murgruk' once; the checklist and links say Klok Mugruk, which is written. The three piles come from three runs of the Granite Pebbles quest (killing An escaped froglok for Busted Froglok Slave Shackles, turning two into The Toilmaster); those steps are on that quest's page, not here. The Notes say it can be done with sneak at indifferent faction; no NPC or standing is named as a gate, so none is written. Busted Froglok Slave Shackles is a required item, but no step here yields or uses it.",
+  "override": {
+    "giverLoc": {
+      "x": -51,
+      "y": 285
+    },
+    "handIns": [
+      {
+        "item": "Full Pouch of Leech Husks"
+      },
+      {
+        "item": "Monk Training Bag"
+      }
+    ],
+    "steps": [
+      {
+        "id": "413a87ee",
+        "kind": "talk",
+        "npc": "Master Bain",
+        "order": 0,
+        "receives": [
+          "Leech Husk Pouch"
+        ],
+        "text": "1 Talk to Master Bain to obtain Leech Husk Pouch container",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "cfc5d6f1",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Leech Husk"
+          }
+        ],
+        "npc": "a swamp leech",
+        "order": 1,
+        "part": "Checklist",
+        "text": "Obtain 4x Leech Husks by various mobs or vendors",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "44b0f205",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Leech Husk"
+          }
+        ],
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Full Pouch of Leech Husks"
+        ],
+        "text": "Combine husks in the container (to craft Full Pouch of Leech Husks)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Pouch of Leech Husks"
+          }
+        ],
+        "id": "b9082368",
+        "kind": "give",
+        "npc": "Klok Mugruk",
+        "order": 3,
+        "receives": [
+          "Training Bag Husk"
+        ],
+        "text": "1 Give Full Pouch to Klok Mugruk (to receive Training Bag Husk)",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "920cdd07",
+        "kind": "other",
+        "order": 4,
+        "receives": [
+          "Pile of Granite Pebbles"
+        ],
+        "text": "1 Side-Quest: Perform the Granite Pebbles Quest to obtain Pile of Granite Pebbles"
+      },
+      {
+        "id": "e6034850",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Training Bag Husk"
+          },
+          {
+            "count": 3,
+            "item": "Pile of Granite Pebbles"
+          }
+        ],
+        "order": 5,
+        "part": "Checklist",
+        "receives": [
+          "Monk Training Bag"
+        ],
+        "text": "Tailor (with loom or sewing kit) the Training Bag Husk with 3x Pile of Granite Pebbles to craft Monk Training Bag (65% success chance at 0 Tailoring; 95% at 1+)",
+        "warn": "failure possible, trivial at 1 tailoring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Swift Tails",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Monk Training Bag"
+          }
+        ],
+        "id": "84de2964",
+        "kind": "give",
+        "npc": "Master Bain",
+        "order": 6,
+        "part": "Checklist",
+        "receives": [
+          "Sparring Armor"
+        ],
+        "text": "Give Monk Training Bag to Master Bain to receive Sparring Armor pieces",
+        "zone": "Cabilis"
+      }
+    ]
+  },
+  "page": "Sparring Armor",
+  "pageRev": 156969,
+  "pageid": 15618,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -51,
+      "y": 285
+    },
+    "handIns": [
+      {
+        "item": "Full Pouch of Leech Husks"
+      },
+      {
+        "item": "Monk Training Bag"
+      }
+    ],
+    "page": "Sparring Armor",
+    "pageRev": 156969,
+    "prereqQuests": [
+      "Granite Pebbles"
+    ],
+    "problems": [
+      "Each checklist line starts with '1'; it is read as no count.",
+      "Master Bain's dialogue names the tailor 'Klok Murgruk' once; the checklist and links say Klok Mugruk, which is written.",
+      "The three piles come from three runs of the Granite Pebbles quest (killing An escaped froglok for Busted Froglok Slave Shackles, turning two into The Toilmaster); those steps are on that quest's page, not here.",
+      "The Notes say it can be done with sneak at indifferent faction; no NPC or standing is named as a gate, so none is written.",
+      "Busted Froglok Slave Shackles is a required item, but no step here yields or uses it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Master Bain",
+        "part": "Checklist",
+        "receives": [
+          "Leech Husk Pouch"
+        ],
+        "text": "Talk to Master Bain to obtain Leech Husk Pouch container",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Leech Husk"
+          }
+        ],
+        "npc": "a swamp leech",
+        "part": "Checklist",
+        "text": "Obtain 4x Leech Husks by various mobs or vendors",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Leech Husk"
+          }
+        ],
+        "part": "Checklist",
+        "receives": [
+          "Full Pouch of Leech Husks"
+        ],
+        "text": "Combine husks in the container (to craft Full Pouch of Leech Husks)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Pouch of Leech Husks"
+          }
+        ],
+        "kind": "give",
+        "npc": "Klok Mugruk",
+        "part": "Checklist",
+        "receives": [
+          "Training Bag Husk"
+        ],
+        "text": "Give Full Pouch to Klok Mugruk (to receive Training Bag Husk)",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "other",
+        "part": "Checklist",
+        "receives": [
+          "Pile of Granite Pebbles"
+        ],
+        "text": "Side-Quest: perform the Granite Pebbles quest to obtain Pile of Granite Pebbles"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Training Bag Husk"
+          },
+          {
+            "count": 3,
+            "item": "Pile of Granite Pebbles"
+          }
+        ],
+        "part": "Checklist",
+        "receives": [
+          "Monk Training Bag"
+        ],
+        "text": "Tailor (with loom or sewing kit) the Training Bag Husk with 3x Pile of Granite Pebbles to craft Monk Training Bag (65% success chance at 0 Tailoring; 95% at 1+)",
+        "warn": "failure possible, trivial at 1 tailoring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Swift Tails",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Monk Training Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Bain",
+        "part": "Checklist",
+        "receives": [
+          "Sparring Armor"
+        ],
+        "text": "Give Monk Training Bag to Master Bain to receive Sparring Armor pieces",
+        "zone": "Cabilis"
+      }
+    ],
+    "wikiFix": "Add the Granite Pebbles steps as a linked sub-list under the Pile of Granite Pebbles checklist line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "aa76ff9f872c",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Sparring Armor\": not in our data",
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add the Granite Pebbles steps as a linked sub-list under the Pile of Granite Pebbles checklist line."
+}
