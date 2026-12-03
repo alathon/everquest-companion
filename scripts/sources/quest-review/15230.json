@@ -1,0 +1,325 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The alternate Crushed Diamonds identifies as 'Crushed Dread Diamonds', but the page links it as Crushed Diamonds; the checklist step uses the link name. The gem cutter skeleton must be charmed (an Enchanter, Necro or Bard is needed) before the trade; the checklist does not say so. The spectral pestles are on spectral guardians in Kaesora and Trakanon's Teeth (two zones), so the alternate combine has no single zone. The checklist links froglok yun shaman while Related NPCs links a froglok yun shaman.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Strange Ochre Clay"
+      },
+      {
+        "item": "Yun Shaman Powder"
+      },
+      {
+        "item": "Greyish Bone Chips"
+      },
+      {
+        "item": "Crushed Diamonds"
+      },
+      {
+        "item": "dufrenite"
+      }
+    ],
+    "steps": [
+      {
+        "id": "cc7c5a6b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Strange Ochre Clay"
+          }
+        ],
+        "npc": "an army behemoth",
+        "order": 0,
+        "text": "Get Strange Ochre Clay off an army behemoth in City of Mist",
+        "zone": "City of Mist"
+      },
+      {
+        "id": "5c7ccbfd",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Yun Shaman Powder"
+          }
+        ],
+        "npc": "froglok yun shaman",
+        "order": 1,
+        "text": "Get Yun Shaman Powder from froglok yun shaman in Trakanon's Teeth",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "e579c577",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Greyish Bone Chips"
+          }
+        ],
+        "npc": "skeletal warlord",
+        "order": 2,
+        "text": "Get Greyish Bone Chips from skeletal warlord in Karnor's Castle",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "id": "47e6f251",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Crushed Diamonds"
+          }
+        ],
+        "order": 3,
+        "text": "Get Crushed Diamonds as ground spawn at -8850, -6040 in Timorous Deep or see other method below",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Strange Ochre Clay"
+          },
+          {
+            "item": "Yun Shaman Powder"
+          },
+          {
+            "item": "Greyish Bone Chips"
+          },
+          {
+            "item": "Crushed Diamonds"
+          }
+        ],
+        "id": "0ecd0d90",
+        "kind": "give",
+        "npc": "The Great Oowomp",
+        "order": 4,
+        "part": "Checklist",
+        "receives": [
+          "McMerin's Feast"
+        ],
+        "text": "Give all four items to The Great Oowomp in Timorous Deep",
+        "zone": "Timorous Deep"
+      },
+      {
+        "coin": "five gold",
+        "id": "46118729",
+        "kind": "talk",
+        "npc": "The Great Oowomp",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "I want to see the dancing skeleton",
+        "text": "Ask The Great Oowomp to see the dancing skeleton"
+      },
+      {
+        "id": "a785f747",
+        "kind": "talk",
+        "npc": "The Great Oowomp",
+        "order": 6,
+        "part": "Walkthrough",
+        "say": "I will help gather components",
+        "text": "Agree to help gather the components"
+      },
+      {
+        "gives": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "id": "647e8d7b",
+        "kind": "give",
+        "npc": "gem cutter skeleton",
+        "optional": true,
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Dread Diamond"
+        ],
+        "text": "Alternate: give a dufrenite to the charmed gem cutter skeleton in the Dreadlands for a Dread Diamond",
+        "warn": "is KOS to everyone",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "d10ac83f",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "spectral pestle"
+          }
+        ],
+        "optional": true,
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Alternate: combine the Dread Diamond with a spectral pestle (from spectral guardians) for Crushed Diamonds, trivial at about 70 Alchemy"
+      }
+    ]
+  },
+  "page": "Cannibalize II (Evil)",
+  "pageRev": 178168,
+  "pageid": 15230,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Strange Ochre Clay"
+      },
+      {
+        "item": "Yun Shaman Powder"
+      },
+      {
+        "item": "Greyish Bone Chips"
+      },
+      {
+        "item": "Crushed Diamonds"
+      },
+      {
+        "item": "dufrenite"
+      }
+    ],
+    "page": "Cannibalize II (Evil)",
+    "pageRev": 178168,
+    "prereqQuests": [],
+    "problems": [
+      "The alternate Crushed Diamonds identifies as 'Crushed Dread Diamonds', but the page links it as Crushed Diamonds; the checklist step uses the link name.",
+      "The gem cutter skeleton must be charmed (an Enchanter, Necro or Bard is needed) before the trade; the checklist does not say so.",
+      "The spectral pestles are on spectral guardians in Kaesora and Trakanon's Teeth (two zones), so the alternate combine has no single zone.",
+      "The checklist links froglok yun shaman while Related NPCs links a froglok yun shaman."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Strange Ochre Clay"
+          }
+        ],
+        "npc": "an army behemoth",
+        "part": "Checklist",
+        "text": "Get Strange Ochre Clay off an army behemoth in City of Mist",
+        "zone": "City of Mist"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Yun Shaman Powder"
+          }
+        ],
+        "npc": "froglok yun shaman",
+        "part": "Checklist",
+        "text": "Get Yun Shaman Powder from froglok yun shaman in Trakanon's Teeth",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Greyish Bone Chips"
+          }
+        ],
+        "npc": "skeletal warlord",
+        "part": "Checklist",
+        "text": "Get Greyish Bone Chips from skeletal warlord in Karnor's Castle",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Crushed Diamonds"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Get Crushed Diamonds as ground spawn at -8850, -6040 in Timorous Deep, or by the alternate method",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Strange Ochre Clay"
+          },
+          {
+            "item": "Yun Shaman Powder"
+          },
+          {
+            "item": "Greyish Bone Chips"
+          },
+          {
+            "item": "Crushed Diamonds"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Great Oowomp",
+        "part": "Checklist",
+        "receives": [
+          "McMerin's Feast"
+        ],
+        "text": "Give all four items to The Great Oowomp in Timorous Deep",
+        "zone": "Timorous Deep"
+      },
+      {
+        "coin": "five gold",
+        "kind": "talk",
+        "npc": "The Great Oowomp",
+        "part": "Walkthrough",
+        "say": "I want to see the dancing skeleton",
+        "text": "Ask The Great Oowomp to see the dancing skeleton"
+      },
+      {
+        "kind": "talk",
+        "npc": "The Great Oowomp",
+        "part": "Walkthrough",
+        "say": "I will help gather components",
+        "text": "Agree to help gather the components"
+      },
+      {
+        "gives": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "kind": "give",
+        "npc": "gem cutter skeleton",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Dread Diamond"
+        ],
+        "text": "Alternate: give a dufrenite to the charmed gem cutter skeleton in the Dreadlands for a Dread Diamond",
+        "warn": "is KOS to everyone",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "spectral pestle"
+          }
+        ],
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Alternate: combine the Dread Diamond with a spectral pestle (from spectral guardians) for Crushed Diamonds, trivial at about 70 Alchemy"
+      }
+    ],
+    "wikiFix": "Add the charm requirement and the spectral pestle's source to the Crushed Diamonds checklist line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e2f8d6c52891",
+  "signals": [
+    "uncoveredHandIn",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the charm requirement and the spectral pestle's source to the Crushed Diamonds checklist line."
+}

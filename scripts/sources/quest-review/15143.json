@@ -1,0 +1,103 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Walkthrough, Looting and Hand-In sections give: loot A Glowing Skull, hand it to a skeletal cook, receive The Skull of Torture. The parser added a duplicate give and steps from the section marked Broken (canopic, Galdon Vok Nir), which are not the current quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Glowing Skull"
+      }
+    ],
+    "steps": [
+      {
+        "id": "caad7231",
+        "kind": "loot",
+        "order": 0,
+        "receives": [
+          "A Glowing Skull"
+        ],
+        "text": "Give A Glowing Skull to A skeletal cook",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Glowing Skull"
+          }
+        ],
+        "id": "be93e203",
+        "kind": "give",
+        "npc": "a skeletal cook",
+        "order": 1,
+        "receives": [
+          "The Skull of Torture"
+        ],
+        "text": "Give Glowing Skull to A skeletal cook",
+        "zone": "Kurn's Tower"
+      }
+    ]
+  },
+  "page": "Mirgon Dower's Head",
+  "pageRev": 124845,
+  "pageid": 15143,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Glowing Skull"
+      }
+    ],
+    "page": "Mirgon Dower's Head",
+    "pageRev": 124845,
+    "prereqQuests": [],
+    "problems": [
+      "The Walkthrough says 'Give A Glowing Skull (no rent item)'; the phrase 'no rent item' is not explained.",
+      "The hand-in section says the cook puts the skull back in your hands, but the Walkthrough says you are rewarded with The Skull of Torture; the page does not say whether you keep the skull.",
+      "The section 'Building the Glowing Skull by yourself (Broken)' and the canopic, eye and tongue steps are marked broken and are not written as steps; the unaccounted items come from that section.",
+      "The Tattered Scroll and Hollow Skull appear only in the broken section."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "part": "Looting the Glowing Skull",
+        "receives": [
+          "A Glowing Skull"
+        ],
+        "text": "While waiting for a skeletal cook to pop, loot A Glowing Skull from high level skeletons in Kurn's Tower (greater scalebones, lesser charbone or lesser icebone skeletons)",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Glowing Skull"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeletal cook",
+        "part": "The Hand-In",
+        "receives": [
+          "The Skull of Torture"
+        ],
+        "text": "Give A Glowing Skull to a skeletal cook",
+        "zone": "Kurn's Tower"
+      }
+    ],
+    "wikiFix": "Mark the Broken section as historical, or move it to a note; add a Checklist: loot A Glowing Skull from skeletons in Kurn's Tower, then give it to a skeletal cook (to receive The Skull of Torture)."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ad1a77509530",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: Loot [[A Glowing Skull]] from skeletons in [[Kurn's Tower]]; Give [[A Glowing Skull]] to [[A skeletal cook]] (to receive [[The Skull of Torture]]). Mark the Broken section as historical."
+}

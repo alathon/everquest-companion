@@ -1,0 +1,305 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say how the Wand of Pain is obtained from the revenant (kill, loot or trade); the step reads it as a loot. The revenant's location is given only as 'in Dalnir' with no zone line or spawn detail. Plains Pebble may come from any of the Plains of Karana; the step names the Plains of Karana as the zone. The four forage items go into the Component Chest and are read as received, not handed in; only the Wand and the final chest are handed in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Wand of Pain"
+      },
+      {
+        "item": "Full Components Chest"
+      }
+    ],
+    "steps": [
+      {
+        "id": "2b07df76",
+        "kind": "talk",
+        "npc": "Keeper Pain",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What about the Wand of Pain?",
+        "text": "Hail Keeper Pain and ask about the Wand of Pain",
+        "zone": "West Cabilis"
+      },
+      {
+        "id": "d58e0436",
+        "kind": "loot",
+        "npc": "a coerced revenant",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Wand of Pain"
+        ],
+        "text": "Get the Wand of Pain from a coerced revenant (Revenant Vytrix) in Dalnir",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wand of Pain"
+          }
+        ],
+        "id": "3d29a42f",
+        "kind": "give",
+        "npc": "Keeper Pain",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Component Chest"
+        ],
+        "text": "Hand in the Wand of Pain to Keeper Pain",
+        "zone": "West Cabilis"
+      },
+      {
+        "id": "47341dd8",
+        "kind": "get",
+        "order": 3,
+        "part": "Forage the following",
+        "receives": [
+          "Frost Crystal"
+        ],
+        "text": "Forage a Frost Crystal in the Dreadlands",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "fd8c28e5",
+        "kind": "get",
+        "order": 4,
+        "part": "Forage the following",
+        "receives": [
+          "Plains Pebble"
+        ],
+        "text": "Forage a Plains Pebble in the Plains of Karana",
+        "zone": "Plains of Karana"
+      },
+      {
+        "id": "4dc81a21",
+        "kind": "get",
+        "order": 5,
+        "part": "Forage the following",
+        "receives": [
+          "Cockatrice Egg"
+        ],
+        "text": "Forage a Cockatrice Egg in The Overthere",
+        "zone": "The Overthere"
+      },
+      {
+        "id": "e34b6f0f",
+        "kind": "get",
+        "order": 6,
+        "part": "Forage the following",
+        "receives": [
+          "Giant Hornet Egg"
+        ],
+        "text": "Forage a Giant Hornet Egg in the Burning Woods",
+        "zone": "Burning Woods"
+      },
+      {
+        "id": "f1fa108f",
+        "kind": "craft",
+        "order": 7,
+        "part": "Forage the following",
+        "receives": [
+          "Full Components Chest"
+        ],
+        "text": "Combine the four items in the Component Chest to get the Full Components Chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Components Chest"
+          }
+        ],
+        "id": "7b9197ce",
+        "kind": "give",
+        "npc": "Keeper Pain",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Renew Bones"
+        ],
+        "text": "Hand the Full Components Chest to Keeper Pain",
+        "zone": "West Cabilis"
+      }
+    ]
+  },
+  "page": "Renew Bones Quest",
+  "pageRev": 31831,
+  "pageid": 15891,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Wand of Pain"
+      },
+      {
+        "item": "Full Components Chest"
+      }
+    ],
+    "page": "Renew Bones Quest",
+    "pageRev": 31831,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say how the Wand of Pain is obtained from the revenant (kill, loot or trade); the step reads it as a loot.",
+      "The revenant's location is given only as 'in Dalnir' with no zone line or spawn detail.",
+      "Plains Pebble may come from any of the Plains of Karana; the step names the Plains of Karana as the zone.",
+      "The four forage items go into the Component Chest and are read as received, not handed in; only the Wand and the final chest are handed in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Keeper Pain",
+        "part": "Walkthrough",
+        "say": "What about the Wand of Pain?",
+        "text": "Hail Keeper Pain and ask about the Wand of Pain",
+        "zone": "West Cabilis"
+      },
+      {
+        "kind": "loot",
+        "npc": "a coerced revenant",
+        "part": "Walkthrough",
+        "receives": [
+          "Wand of Pain"
+        ],
+        "text": "Get the Wand of Pain from a coerced revenant (Revenant Vytrix) in Dalnir",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wand of Pain"
+          }
+        ],
+        "kind": "give",
+        "npc": "Keeper Pain",
+        "part": "Walkthrough",
+        "receives": [
+          "Component Chest"
+        ],
+        "text": "Hand in the Wand of Pain to Keeper Pain",
+        "zone": "West Cabilis"
+      },
+      {
+        "kind": "get",
+        "part": "Forage the following",
+        "receives": [
+          "Frost Crystal"
+        ],
+        "text": "Forage a Frost Crystal in the Dreadlands",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "get",
+        "part": "Forage the following",
+        "receives": [
+          "Plains Pebble"
+        ],
+        "text": "Forage a Plains Pebble in the Plains of Karana",
+        "zone": "Plains of Karana"
+      },
+      {
+        "kind": "get",
+        "part": "Forage the following",
+        "receives": [
+          "Cockatrice Egg"
+        ],
+        "text": "Forage a Cockatrice Egg in The Overthere",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "get",
+        "part": "Forage the following",
+        "receives": [
+          "Giant Hornet Egg"
+        ],
+        "text": "Forage a Giant Hornet Egg in the Burning Woods",
+        "zone": "Burning Woods"
+      },
+      {
+        "kind": "craft",
+        "part": "Forage the following",
+        "receives": [
+          "Full Components Chest"
+        ],
+        "text": "Combine the four items in the Component Chest to get the Full Components Chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Components Chest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Keeper Pain",
+        "part": "Walkthrough",
+        "receives": [
+          "Renew Bones"
+        ],
+        "text": "Hand the Full Components Chest to Keeper Pain",
+        "zone": "West Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the Wand, the four forage items, the combine and the final turn-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ab93138fc949",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Renew Bones\": not in our data",
+      "zone \"Plains of Karana\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the Wand, the four forage items, the combine and the final turn-in."
+}

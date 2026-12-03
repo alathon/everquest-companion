@@ -8,7 +8,9 @@ page is fixed, so it must rest on the page alone.
 ## Your input
 
 A list of judge files (`.../quest-review/judge/<pageid>.json`). Each holds `page`, `pageid`,
-`pageRev`, `wikitext` (the page, furniture removed), `rules` (the parser's reading), `reading`
+`pageRev`, `wikitext` (the page as a list, one entry per line, furniture removed; it sits near the
+end of the file, and a file can be long: when a Read stops before the file's last line, a lone `}`,
+Read again with `offset` until you have seen it, and judge nothing before), `rules` (the parser's reading), `reading`
 (the reader's), `differences` (one line each; `CONTRADICTS` lines are why you were called, `adds`
 lines are things the reader found that the parser lacks), `validation` (`unmatched`: names the
 reading invented, not on the page; `unresolved`: names on the page our data lacks, and counts the

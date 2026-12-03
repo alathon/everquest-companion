@@ -1,0 +1,175 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The shackle source and the hand-in of two shackles to The Toilmaster are in prose; the parser kept only an 'obtain' step and no hand-in. Giver position is the first (inside building) location.",
+  "override": {
+    "giverLoc": {
+      "x": -75,
+      "y": 890
+    },
+    "handIns": [
+      {
+        "item": "Busted Froglok Slave Shackles"
+      }
+    ],
+    "steps": [
+      {
+        "id": "dbb33df6",
+        "kind": "talk",
+        "npc": "The Toilmaster",
+        "order": 0,
+        "say": "I need granite pebbles.",
+        "text": "Hail The Toilmaster and say 'I need granite pebbles.'",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "fb0e58b3",
+        "kind": "loot",
+        "npc": "an escaped froglok",
+        "order": 1,
+        "receives": [
+          "Busted Froglok Slave Shackles"
+        ],
+        "text": "Obtain Busted Froglok Slave Shackles from an escaped froglok",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Froglok Slave Shackles"
+          }
+        ],
+        "id": "558fb5b9",
+        "kind": "give",
+        "npc": "The Toilmaster",
+        "order": 2,
+        "receives": [
+          "Pile of Granite Pebbles"
+        ],
+        "text": "Hand two Busted Froglok Slave Shackles to The Toilmaster",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Granite Pebbles",
+  "pageRev": 30429,
+  "pageid": 15190,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -75,
+      "y": 890
+    },
+    "handIns": [
+      {
+        "item": "Busted Froglok Slave Shackles"
+      }
+    ],
+    "page": "Granite Pebbles",
+    "pageRev": 30429,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox Location row gives a second position after 8PM game time (825,-28 and 1100,-300) and does not say which is the giver's; the first is used for giverLoc.",
+      "The dialogue says 'at least two' shackles; the hand-in line says two."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "The Toilmaster",
+        "part": "Walkthrough",
+        "say": "I need granite pebbles.",
+        "text": "Hail The Toilmaster and say 'I need granite pebbles.'",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "loot",
+        "npc": "an escaped froglok",
+        "part": "Walkthrough",
+        "receives": [
+          "Busted Froglok Slave Shackles"
+        ],
+        "text": "Loot Busted Froglok Slave Shackles from an escaped froglok or escaped froglok slave",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Froglok Slave Shackles"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Toilmaster",
+        "part": "Walkthrough",
+        "receives": [
+          "Pile of Granite Pebbles"
+        ],
+        "text": "Hand two Busted Froglok Slave Shackles to The Toilmaster",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist: loot two Busted Froglok Slave Shackles in Swamp of No Hope, then hand them to The Toilmaster (to receive Pile of Granite Pebbles)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5a1cd4262b5a",
+  "signals": [
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 2 of \"Busted Froglok Slave Shackles\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Loot two [[Busted Froglok Slave Shackles]] from [[an escaped froglok]] in [[Swamp of No Hope]]; Give them to [[The Toilmaster]] (to receive [[Pile of Granite Pebbles]])."
+}

@@ -16,7 +16,7 @@ import { needSignals } from './questReviewSignals'
 import { readQuestReviews } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
-import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun } from './questReviewWork'
+import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
 import type { Corpus, RunPage, RunState } from './questReviewWork'
 
 export interface PrepareOptions {
@@ -105,7 +105,7 @@ function writeReaderFiles(c: Corpus, read: readonly RunPage[], reuse: readonly R
   const w = workPaths(c.work)
   const items: BatchItem[] = read.map((p) => {
     const file = pageFile(w.todo, p.pageid)
-    const fileBytes = writeJson(file, readerTodo(c, p, pageFile(w.out, p.pageid)), true)
+    const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid)))
     return { file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes }
   })
   for (const p of reuse) writeJson(pageFile(w.out, p.pageid), reviews.get(p.pageid)?.reading)
@@ -203,7 +203,7 @@ function comparePage(c: Corpus, run: RunState, p: RunPage, items: BatchItem[]): 
     return
   }
   const file = pageFile(workPaths(c.work).judge, p.pageid)
-  const fileBytes = writeJson(file, judgeFile(c, ctx, p, d), true)
+  const fileBytes = writeWorkFile(file, judgeFile(c, ctx, p, d))
   run.judge.push({ pageid: p.pageid, differences: d.differences, readingOk: d.validation.ok })
   items.push({ file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes })
 }

@@ -1,0 +1,804 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Clerk Doval says to sign in alphabetical order, but his list (Ozlot, Ogmire, Nish Nish, Frogzin...) is not alphabetical and calls Nishnish 'Nish Nish'; the steps follow the walkthrough order. The source of the Quill is not stated, and the Legion Lager is 'brew or obtain' with no recipe. The Skipping Stone is named as coming from a froglok skipper with no zone given. The final hand-in says the reward is a random book from Doval's library; the book is not named on the walkthrough step, and the coin reward is not a cost. Trooper Gummin's zone is written 'Field of Bones' and the zone line says 'Field of Bone'; the step uses Field of Bone. The page carries a {{Cleanup Needed}} tag.",
+  "override": {
+    "giverLoc": {
+      "x": -75,
+      "y": 881
+    },
+    "steps": [
+      {
+        "id": "30b3ebdf",
+        "kind": "talk",
+        "npc": "Clerk Doval",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Legion Order"
+        ],
+        "text": "Talk to Clerk Doval to receive the Legion Order",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "e1274655",
+        "kind": "give",
+        "npc": "Trooper Frogzin",
+        "order": 1,
+        "text": "Give Legion Order to Trooper Frogzin",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "b98a1b33",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Quill"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Get a writing quill (the page does not say where)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Quill"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "fa667e4b",
+        "kind": "give",
+        "npc": "Trooper Fryp",
+        "order": 3,
+        "text": "Give Quill to Trooper Fryp"
+      },
+      {
+        "id": "cf0cb178",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Legion Lager"
+          }
+        ],
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Brew or obtain a Legion Lager"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Lager"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "648271ce",
+        "kind": "give",
+        "npc": "Trooper Gummin",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Give the Legion Lager and the Legion Order to Trooper Gummin in Field of Bone",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "c13b20a4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skipping Stone"
+          }
+        ],
+        "npc": "a froglok skipper",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Get a Skipping Stone from a froglok skipper"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skipping Stone"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "2d40b04a",
+        "kind": "give",
+        "npc": "Trooper Inkin",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Give the Skipping Stone and the Legion Order to Trooper Inkin",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "66196303",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Barracuda Tooth"
+          }
+        ],
+        "order": 8,
+        "part": "Walkthrough",
+        "text": "Get 2 Barracuda Teeth, not stacked, from pygmy barracuda or barracuda in the Cabilis waterways",
+        "zone": "Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Barracuda Tooth"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "3b0831a8",
+        "kind": "give",
+        "npc": "Trooper Nishnish",
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Give 2 Barracuda Teeth (separately) and the Legion Order to Trooper Nishnish",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "7550a7c4",
+        "kind": "give",
+        "npc": "Trooper Ogmire",
+        "order": 10,
+        "text": "Give Legion Order to Trooper Ogmire",
+        "zone": "Cabilis"
+      },
+      {
+        "id": "d5f8d8a9",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Sabertooth Kitten Canine"
+          }
+        ],
+        "order": 11,
+        "part": "Walkthrough",
+        "text": "Get 2 Sabertooth Kitten Canines (not cub) from the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Sabertooth Kitten Canine"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "78792287",
+        "kind": "give",
+        "npc": "Trooper Ozlot",
+        "order": 12,
+        "part": "Walkthrough",
+        "text": "Give 2 Sabertooth Kitten Canines (separately) and the Legion Order to Trooper Ozlot",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "e49b4292",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Goblin Scout Beads"
+          }
+        ],
+        "order": 13,
+        "part": "Walkthrough",
+        "text": "Get Goblin Scout Beads from the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Goblin Scout Beads"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "122056ff",
+        "kind": "give",
+        "npc": "Trooper Roklon",
+        "order": 14,
+        "part": "Walkthrough",
+        "text": "Give the Goblin Scout Beads and the Legion Order to Trooper Roklon",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "9be1c450",
+        "kind": "give",
+        "npc": "Trooper Selbat",
+        "order": 15,
+        "text": "Give Legion Order to Trooper Selbat",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "ce11e2c5",
+        "kind": "give",
+        "npc": "Trooper Taer",
+        "order": 16,
+        "text": "Give Legion Order to Trooper Taer",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "id": "de72d8c7",
+        "kind": "give",
+        "npc": "Clerk Doval",
+        "order": 17,
+        "part": "Walkthrough",
+        "text": "Give the fully signed Legion Order to Clerk Doval",
+        "zone": "Cabilis"
+      }
+    ]
+  },
+  "page": "The Restraining Order",
+  "pageRev": 125460,
+  "pageid": 15390,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -75,
+      "y": 881
+    },
+    "handIns": [
+      {
+        "item": "Legion Order"
+      },
+      {
+        "item": "Quill"
+      },
+      {
+        "item": "Legion Lager"
+      },
+      {
+        "item": "Skipping Stone"
+      },
+      {
+        "count": 2,
+        "item": "Barracuda Tooth"
+      },
+      {
+        "count": 2,
+        "item": "Sabertooth Kitten Canine"
+      },
+      {
+        "item": "Goblin Scout Beads"
+      }
+    ],
+    "page": "The Restraining Order",
+    "pageRev": 125460,
+    "prereqQuests": [],
+    "problems": [
+      "Clerk Doval says to sign in alphabetical order, but his list (Ozlot, Ogmire, Nish Nish, Frogzin...) is not alphabetical and calls Nishnish 'Nish Nish'; the steps follow the walkthrough order.",
+      "The source of the Quill is not stated, and the Legion Lager is 'brew or obtain' with no recipe.",
+      "The Skipping Stone is named as coming from a froglok skipper with no zone given.",
+      "The final hand-in says the reward is a random book from Doval's library; the book is not named on the walkthrough step, and the coin reward is not a cost.",
+      "Trooper Gummin's zone is written 'Field of Bones' and the zone line says 'Field of Bone'; the step uses Field of Bone.",
+      "The page carries a {{Cleanup Needed}} tag."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Clerk Doval",
+        "part": "Walkthrough",
+        "receives": [
+          "Legion Order"
+        ],
+        "text": "Talk to Clerk Doval to receive the Legion Order",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Frogzin",
+        "part": "Walkthrough",
+        "text": "Give the Legion Order to Trooper Frogzin",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Quill"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get a writing quill (the page does not say where)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Quill"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Fryp",
+        "part": "Walkthrough",
+        "text": "Give the Quill and the Legion Order to Trooper Fryp"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Legion Lager"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Brew or obtain a Legion Lager"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Lager"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Gummin",
+        "part": "Walkthrough",
+        "text": "Give the Legion Lager and the Legion Order to Trooper Gummin in Field of Bone",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skipping Stone"
+          }
+        ],
+        "npc": "a froglok skipper",
+        "part": "Walkthrough",
+        "text": "Get a Skipping Stone from a froglok skipper"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skipping Stone"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Inkin",
+        "part": "Walkthrough",
+        "text": "Give the Skipping Stone and the Legion Order to Trooper Inkin",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Barracuda Tooth"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get 2 Barracuda Teeth, not stacked, from pygmy barracuda or barracuda in the Cabilis waterways",
+        "zone": "Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Barracuda Tooth"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Nishnish",
+        "part": "Walkthrough",
+        "text": "Give 2 Barracuda Teeth (separately) and the Legion Order to Trooper Nishnish",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Ogmire",
+        "part": "Walkthrough",
+        "text": "Give the Legion Order to Trooper Ogmire",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Sabertooth Kitten Canine"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get 2 Sabertooth Kitten Canines (not cub) from the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Sabertooth Kitten Canine"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Ozlot",
+        "part": "Walkthrough",
+        "text": "Give 2 Sabertooth Kitten Canines (separately) and the Legion Order to Trooper Ozlot",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Goblin Scout Beads"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get Goblin Scout Beads from the Lake of Ill Omen",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Goblin Scout Beads"
+          },
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Roklon",
+        "part": "Walkthrough",
+        "text": "Give the Goblin Scout Beads and the Legion Order to Trooper Roklon",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Selbat",
+        "part": "Walkthrough",
+        "text": "Give the Legion Order to Trooper Selbat",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Taer",
+        "part": "Walkthrough",
+        "text": "Give the Legion Order to Trooper Taer",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clerk Doval",
+        "part": "Walkthrough",
+        "text": "Give the fully signed Legion Order to Clerk Doval",
+        "zone": "Cabilis"
+      }
+    ],
+    "wikiFix": "Name where to get the Quill, the Legion Lager recipe and the Skipping Stone's zone in the walkthrough, and list the book rewards under Doval's final hand-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "502884a90665",
+  "signals": [
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name where to get the Quill, the Legion Lager recipe and the Skipping Stone's zone in the walkthrough, and list the book rewards under Doval's final hand-in."
+}

@@ -1,0 +1,244 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The walkthrough is dialogue and prose: note to Arch Duke Xog, then the prisoner (kill for the Traitor's Heart, or fetch Serrated Wire from coerced dwarves for the Greenmist Icon), icon back to Arch Duke Xog with faction loss. The faction line applies to the dwarf kill, so the gate stays.",
+  "override": {
+    "handIns": [
+      {
+        "item": "note"
+      },
+      {
+        "item": "Traitor's Heart"
+      },
+      {
+        "item": "Serrated Wire"
+      },
+      {
+        "item": "Greenmist Icon"
+      }
+    ],
+    "prereqQuests": [
+      "Trooper Scale Armor Quests"
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "id": "dfb8c584",
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "order": 0,
+        "text": "Give the note to Arch Duke Xog"
+      },
+      {
+        "id": "ae6a0d5c",
+        "kind": "kill",
+        "npc": "an Iksar prisoner",
+        "optional": true,
+        "order": 1,
+        "receives": [
+          "Traitor's Heart"
+        ],
+        "text": "Optional ending: kill the Iksar prisoner for being a coward and return his Traitor's Heart",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "71b19658",
+        "kind": "talk",
+        "npc": "an Iksar prisoner",
+        "order": 2,
+        "say": "how can I help you?",
+        "text": "Hail the Iksar prisoner and ask how you can help",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Must be indifferent faction or greater."
+        },
+        "id": "d7d91bcd",
+        "kind": "kill",
+        "npc": "a coerced dwarf",
+        "order": 3,
+        "receives": [
+          "Serrated Wire"
+        ],
+        "text": "Kill Coerced Dwarves until you get a rare drop of Serrated Wire"
+      },
+      {
+        "gives": [
+          {
+            "item": "Serrated Wire"
+          }
+        ],
+        "id": "48018d5b",
+        "kind": "give",
+        "npc": "an Iksar prisoner",
+        "order": 4,
+        "receives": [
+          "Greenmist Icon"
+        ],
+        "text": "Give the Serrated Wire to the Iksar prisoner"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": false
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Greenmist Icon"
+          }
+        ],
+        "id": "c119a44c",
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "order": 5,
+        "text": "Show the Greenmist Icon to Arch Duke Xog",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Iksar Prisoner Quest",
+  "pageRev": 31479,
+  "pageid": 15715,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "note"
+      },
+      {
+        "item": "Serrated Wire"
+      },
+      {
+        "item": "Traitor's Heart"
+      },
+      {
+        "item": "Greenmist Icon"
+      }
+    ],
+    "page": "Iksar Prisoner Quest",
+    "pageRev": 31479,
+    "prereqQuests": [
+      "Trooper Scale Armor Quests"
+    ],
+    "problems": [
+      "Traitor's Heart: the page does not say who it is returned to, or whether the kill option ends the quest.",
+      "The prisoner's two choices (kill, or assist and return with proof) are written as alternatives; the page does not say which one the Serrated Wire path follows.",
+      "The Arch Duke's first visit is written only as 'Cabilis'; East Cabilis is taken from the later guild line.",
+      "The zone and drop rate of the coerced dwarves' Serrated Wire are not stated.",
+      "The prerequisite is inferred from 'the bad ending of what begins as' the Trooper Scale Armor Quests."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "part": "Walkthrough",
+        "text": "Give the note to Arch Duke Xog",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "kill",
+        "npc": "an Iksar prisoner",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Traitor's Heart"
+        ],
+        "text": "Kill the Iksar prisoner for being a coward and return his Traitor's Heart",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "talk",
+        "npc": "an Iksar prisoner",
+        "part": "Walkthrough",
+        "say": "how can I help you?",
+        "text": "Hail the Iksar prisoner and ask how you can help",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Must be indifferent faction or greater."
+        },
+        "kind": "kill",
+        "npc": "a coerced dwarf",
+        "part": "Walkthrough",
+        "receives": [
+          "Serrated Wire"
+        ],
+        "text": "Kill Coerced Dwarves until you get a rare drop of Serrated Wire"
+      },
+      {
+        "gives": [
+          {
+            "item": "Serrated Wire"
+          }
+        ],
+        "kind": "give",
+        "npc": "an Iksar prisoner",
+        "part": "Walkthrough",
+        "receives": [
+          "Greenmist Icon"
+        ],
+        "text": "Give the Serrated Wire to the Iksar prisoner"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": false
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Greenmist Icon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Arch Duke Xog",
+        "part": "Walkthrough",
+        "text": "Show the Greenmist Icon to Arch Duke Xog",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Split the prisoner choice into two Checklist lines and name who receives the Traitor's Heart."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ffbd13d95955",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Give the note to [[Arch Duke Xog]]; Option A: Kill [[an Iksar prisoner]] and hand the [[Traitor's Heart]] to (name who); Option B: Loot [[Serrated Wire]] from [[a coerced dwarf]], give it to [[an Iksar prisoner]] (to receive [[Greenmist Icon]]), show the icon to [[Arch Duke Xog]]."
+}

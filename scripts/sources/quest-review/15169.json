@@ -1,0 +1,189 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page names Venril Sathir as the faction needing amiable; the foreman hand-in and the optional braid turn-ins (no receiving NPC named) are in prose, so the parser's 'other' step became a give.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Venril Sathir (Faction)",
+        "standing": "Amiable",
+        "text": "The turn-in requires amiable or higher faction standing with Venril Sathir."
+      }
+    ],
+    "giverLoc": {
+      "x": 3305,
+      "y": 2385
+    },
+    "steps": [
+      {
+        "gate": {
+          "faction": "Venril Sathir (Faction)",
+          "standing": "Amiable",
+          "text": "Have amiable faction, this can happen either via Puppet Strings, bard, necro, or enchanter charm, or questing Protect the Shipyard to up faction"
+        },
+        "id": "d947e23b",
+        "kind": "faction",
+        "order": 0,
+        "text": "Have amiable faction, this can happen either via Puppet Strings, bard, necro, or enchanter charm, or questing Protect the Shipyard to up faction"
+      },
+      {
+        "id": "24e11b3e",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Jade"
+          }
+        ],
+        "order": 1,
+        "text": "Buy and bring a Jade"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jade"
+          }
+        ],
+        "id": "2527bc02",
+        "kind": "give",
+        "npc": "an undead foreman",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Worker Sledgemallet"
+        ],
+        "text": "Charm an undead foreman with Puppet Strings, charm spell, etc., or if amiable by questing, give him the Jade immediately",
+        "warn": "the charm may not last long",
+        "zone": "The Overthere"
+      },
+      {
+        "gate": {
+          "faction": "Venril Sathir (Faction)",
+          "standing": "Dubious",
+          "text": "Requires dubious or better faction for turn in of braids."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "A Sarnak War Braid"
+          }
+        ],
+        "id": "dc039e5e",
+        "kind": "give",
+        "optional": true,
+        "order": 3,
+        "part": "Raising Venril Sathir Faction",
+        "text": "Turn in four sarnak war braids to raise Venril Sathir faction (appears to give +5 per turn-in)"
+      }
+    ]
+  },
+  "page": "The New Worker",
+  "pageRev": 30387,
+  "pageid": 15169,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Venril Sathir (Faction)",
+        "standing": "Amiable",
+        "text": "The turn-in requires amiable or higher faction standing with Venril Sathir."
+      }
+    ],
+    "giverLoc": {
+      "x": 3305,
+      "y": 2385
+    },
+    "handIns": [
+      {
+        "item": "Jade"
+      },
+      {
+        "count": 4,
+        "item": "A Sarnak War Braid"
+      }
+    ],
+    "page": "The New Worker",
+    "pageRev": 30387,
+    "prereqQuests": [],
+    "problems": [
+      "The checklist line names no faction for the amiable requirement; the Raising section says the turn-in needs amiable with Venril Sathir.",
+      "Puppet Strings is named as a charm method, but the page does not say whether it is an item or a spell.",
+      "The sarnak braid turn-ins name no NPC: the page does not say who receives the four braids.",
+      "The faction breakpoints are stated twice with different numbers (for example Dubious/Apprehensive at 250/400 and 210/440) and the page does not settle them.",
+      "Minimum level is written '1?' and the mallet only pros at level 50; the minimum level is not settled."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "faction": "Venril Sathir (Faction)",
+          "standing": "Amiable",
+          "text": "Have amiable faction, this can happen either via Puppet Strings, bard, necro, or enchanter charm, or questing Protect the Shipyard to up faction"
+        },
+        "kind": "faction",
+        "part": "Checklist",
+        "text": "Have amiable faction, via Puppet Strings, bard, necro or enchanter charm, or by questing Protect the Shipyard"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Jade"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Buy and bring a Jade"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jade"
+          }
+        ],
+        "kind": "give",
+        "npc": "an undead foreman",
+        "part": "Checklist",
+        "receives": [
+          "Worker Sledgemallet"
+        ],
+        "text": "Charm an undead foreman with Puppet Strings, charm spell, etc., or if amiable by questing, give him the Jade immediately",
+        "warn": "the charm may not last long",
+        "zone": "The Overthere"
+      },
+      {
+        "gate": {
+          "faction": "Venril Sathir (Faction)",
+          "standing": "Dubious",
+          "text": "Requires dubious or better faction for turn in of braids."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "A Sarnak War Braid"
+          }
+        ],
+        "kind": "give",
+        "optional": true,
+        "part": "Raising Venril Sathir Faction",
+        "text": "Turn in four sarnak war braids to raise Venril Sathir faction (appears to give +5 per turn-in)"
+      }
+    ],
+    "wikiFix": "Add a checklist line for the sarnak braid turn-ins naming the NPC and the Venril Sathir faction gate, and settle the breakpoint numbers in one table."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "69f713c473ea",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Give [[Jade]] to [[an undead foreman]] (to receive [[Worker Sledgemallet]]), and a line naming the NPC who takes the four [[A Sarnak War Braid]] turn-ins; state the Venril Sathir faction on the amiable checklist line and settle the Dubious/Apprehensive breakpoints in one table."
+}

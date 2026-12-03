@@ -1,0 +1,265 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The purge section's narrative describes the two Brittle Iksar Skulls shattering, but the purge line asks for a Watcher Signal Torch; it reads as copied from the heal section. The page does not say whether the three cures are alternatives or all required. The sources of the Giant Blood Sac, Brittle Iksar Skull and Goblin Watcher Signal Torch are not stated. The purge faction lines follow the skull text, so they are tied to the torch step by position only.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Giant Blood Sac"
+      },
+      {
+        "count": 2,
+        "item": "Brittle Iksar Skull"
+      },
+      {
+        "item": "Watcher Signal Torch"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6649baac",
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Cure disease",
+        "text": "Find Mystic Dovan at night at 2644.81, 3029.77, 43.69 (same spot as Captain Nedar) and ask him to cure disease",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Giant Blood Sac"
+          }
+        ],
+        "id": "196e134d",
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Deliver one Giant Blood Sac to Mystic Dovan to have the disease cured",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "65e04993",
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Heal me",
+        "text": "Ask Mystic Dovan to heal you",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Brittle Iksar Skull"
+          }
+        ],
+        "id": "73c3ce41",
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Deliver two Brittle Iksar Skulls to Mystic Dovan to be healed",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "58767d22",
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Purge toxins",
+        "text": "Ask Mystic Dovan to purge toxins",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Watcher Signal Torch"
+          }
+        ],
+        "id": "aa13c7c5",
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Deliver one Goblin Watcher Signal Torch to Mystic Dovan to have toxins purged",
+        "zone": "Swamp of No Hope"
+      }
+    ]
+  },
+  "page": "Cures",
+  "pageRev": 31279,
+  "pageid": 15615,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 3029.77,
+      "y": 2644.81
+    },
+    "handIns": [
+      {
+        "item": "Giant Blood Sac"
+      },
+      {
+        "count": 2,
+        "item": "Brittle Iksar Skull"
+      },
+      {
+        "item": "Watcher Signal Torch"
+      }
+    ],
+    "page": "Cures",
+    "pageRev": 31279,
+    "prereqQuests": [],
+    "problems": [
+      "The purge section's narrative describes the two Brittle Iksar Skulls shattering, but the purge line asks for a Watcher Signal Torch; it reads as copied from the heal section.",
+      "The page does not say whether the three cures are alternatives or all required.",
+      "The sources of the Giant Blood Sac, Brittle Iksar Skull and Goblin Watcher Signal Torch are not stated.",
+      "The purge faction lines follow the skull text, so they are tied to the torch step by position only."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "say": "Cure disease",
+        "text": "Find Mystic Dovan at night at 2644.81, 3029.77, 43.69 (same spot as Captain Nedar) and ask him to cure disease",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Giant Blood Sac"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "text": "Deliver one Giant Blood Sac to Mystic Dovan to have the disease cured",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "say": "Heal me",
+        "text": "Ask Mystic Dovan to heal you",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Brittle Iksar Skull"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "text": "Deliver two Brittle Iksar Skulls to Mystic Dovan to be healed",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "say": "Purge toxins",
+        "text": "Ask Mystic Dovan to purge toxins",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Watcher Signal Torch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "part": "Walkthrough",
+        "text": "Deliver one Goblin Watcher Signal Torch to Mystic Dovan to have toxins purged",
+        "zone": "Swamp of No Hope"
+      }
+    ],
+    "wikiFix": "Fix the purge section to describe the torch rather than the skulls, give the sources of the three items, and say whether the three cures are alternatives or all required."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "76b2309d4f5b",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fix the purge section to describe the torch rather than the skulls, give the sources of the three items, and say whether the three cures are alternatives or all required."
+}

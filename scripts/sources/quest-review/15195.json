@@ -1,0 +1,530 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "SoulFire and Ghoulbane are named only in the Fiery Avenger line; this page gives no steps for them Kirak Vil is level 56 on the checklist and level 55 in the walkthrough Nektulous Forest on the checklist; Nektulos Forest in the walkthrough and links Joshua's spot: the checklist says the back of the bakery at -245, -710; the walkthrough says he is near the sewer entrance at -250, -700 The breastplate is Tainted Darksteel Breastplate on the checklist and Tainted Dark Steel Breastplate in the walkthrough; the turn-in is Gleaming Crested Breastplate on the checklist and Gleaming Breastplate in the walkthrough The Elia the Pure line says Give to Elia the Pure but does not name the shield in the checklist; the shield is named in the walkthrough",
+  "override": {
+    "handIns": [
+      {
+        "item": "Cold Plate of Beef and Bread"
+      },
+      {
+        "item": "Tainted Darksteel Breastplate"
+      },
+      {
+        "item": "Pure Crystal"
+      },
+      {
+        "item": "Bucket of Water"
+      },
+      {
+        "item": "Tainted Darksteel Sword"
+      },
+      {
+        "item": "Bucket of Pure Water"
+      },
+      {
+        "item": "Tainted Darksteel Shield"
+      },
+      {
+        "item": "Gleaming Crested Shield"
+      },
+      {
+        "item": "Gleaming Crested Breastplate"
+      },
+      {
+        "item": "Gleaming Crested Sword"
+      },
+      {
+        "item": "Mark of Atonement"
+      },
+      {
+        "item": "Fiery Avenger"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b457d1ec",
+        "kind": "other",
+        "order": 0,
+        "part": "Fiery Avenger",
+        "text": "Complete quest for The Fiery Avenger, which includes the quest for SoulFire and camping (or questing) Ghoulbane"
+      },
+      {
+        "id": "2e465bc0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Breastplate"
+          }
+        ],
+        "npc": "thought destroyer",
+        "order": 1,
+        "part": "Gleaming Crested Breastplate",
+        "text": "Tainted Darksteel Breastplate - thought destroyer in Plane of Hate.",
+        "zone": "Plane of Hate"
+      },
+      {
+        "id": "7bab8911",
+        "kind": "talk",
+        "npc": "Jark",
+        "order": 2,
+        "part": "Gleaming Crested Breastplate",
+        "say": "I will get your dinner",
+        "text": "Find Jark in North Kaladim and tell him I will get your dinner",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "b6199245",
+        "kind": "talk",
+        "npc": "Nella Stonebraids",
+        "order": 3,
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Cold Plate of Beef and Bread"
+        ],
+        "say": "Do you have Jark's Dinner?",
+        "text": "Tell Nella Stonebraids (spawned by talking to Jark, in the temple area) Do you have Jark's Dinner?; receive Cold Plate of Beef and Bread"
+      },
+      {
+        "gives": [
+          {
+            "item": "Cold Plate of Beef and Bread"
+          }
+        ],
+        "id": "b5f928a4",
+        "kind": "give",
+        "npc": "Jark",
+        "order": 4,
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Pure Crystal"
+        ],
+        "text": "Give Cold Plate of Beef and Bread to Jark Receive: Pure Crystal."
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Breastplate"
+          },
+          {
+            "item": "Pure Crystal"
+          }
+        ],
+        "id": "b756eced",
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "order": 5,
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Gleaming Crested Breastplate"
+        ],
+        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen in Quellious Temple in Erudin for Gleaming Crested Breastplate.",
+        "zone": "Erudin"
+      },
+      {
+        "id": "6bad5f80",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Sword"
+          }
+        ],
+        "npc": "Keeper of the Tombs",
+        "order": 6,
+        "part": "Gleaming Crested Sword",
+        "text": "Tainted Darksteel Sword - Keeper of the Tombs, the Hole.",
+        "zone": "The Hole"
+      },
+      {
+        "id": "8488f375",
+        "kind": "talk",
+        "npc": "a peasant woman",
+        "order": 7,
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Bucket of Water"
+        ],
+        "say": "I will take it to him",
+        "text": "Tell a peasant woman in West Freeport at -190, -725 \"I will take it to him.\" Receive: Bucket of Water",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bucket of Water"
+          }
+        ],
+        "id": "43b3b194",
+        "kind": "give",
+        "npc": "Joshua",
+        "order": 8,
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Bucket of Pure Water"
+        ],
+        "text": "Give the Bucket of Water to Joshua in West Freeport at -245, -710 in the back of the bakery. Receive: Bucket of Pure Water",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Sword"
+          },
+          {
+            "item": "Bucket of Pure Water"
+          }
+        ],
+        "id": "6345a995",
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "order": 9,
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Gleaming Crested Sword"
+        ],
+        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen in Quellious Temple in Erudin Recieve: Gleaming Crested Sword.",
+        "zone": "Erudin"
+      },
+      {
+        "id": "8ad5d6a1",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Shield"
+          }
+        ],
+        "npc": "Kirak Vil",
+        "order": 10,
+        "part": "Gleaming Crested Shield",
+        "text": "Tainted Darksteel Shield - Kirak Vil (56th level), Nektulous Forest.",
+        "zone": "Nektulous Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Shield"
+          }
+        ],
+        "id": "799f5c53",
+        "kind": "give",
+        "npc": "Elia the Pure",
+        "order": 11,
+        "part": "Gleaming Crested Shield",
+        "receives": [
+          "Gleaming Crested Shield"
+        ],
+        "text": "Give to Elia the Pure, in Felwithe, for Gleaming Crested Shield.",
+        "zone": "Felwithe"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gleaming Crested Shield"
+          },
+          {
+            "item": "Gleaming Crested Breastplate"
+          },
+          {
+            "item": "Gleaming Crested Sword"
+          }
+        ],
+        "id": "066a2c43",
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "order": 12,
+        "part": "Mark of Atonement",
+        "receives": [
+          "Mark of Atonement"
+        ],
+        "text": "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, and Gleaming Crested Sword) to Reklon Gnallen for the Mark of Atonement."
+      },
+      {
+        "gives": [
+          {
+            "item": "Mark of Atonement"
+          },
+          {
+            "item": "Fiery Avenger"
+          }
+        ],
+        "id": "412a7984",
+        "kind": "give",
+        "npc": "Irak Altil",
+        "order": 13,
+        "part": "Fiery Defender",
+        "receives": [
+          "Fiery Defender"
+        ],
+        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil, a wandering skeleton in Plane of Fear to receive your Fiery Defender.",
+        "zone": "Plane of Fear"
+      }
+    ]
+  },
+  "page": "Paladin Epic Quest",
+  "pageRev": 162926,
+  "pageid": 15195,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Cold Plate of Beef and Bread"
+      },
+      {
+        "item": "Tainted Darksteel Breastplate"
+      },
+      {
+        "item": "Pure Crystal"
+      },
+      {
+        "item": "Bucket of Water"
+      },
+      {
+        "item": "Tainted Darksteel Sword"
+      },
+      {
+        "item": "Bucket of Pure Water"
+      },
+      {
+        "item": "Tainted Darksteel Shield"
+      },
+      {
+        "item": "Gleaming Crested Shield"
+      },
+      {
+        "item": "Gleaming Crested Breastplate"
+      },
+      {
+        "item": "Gleaming Crested Sword"
+      },
+      {
+        "item": "Mark of Atonement"
+      },
+      {
+        "item": "Fiery Avenger"
+      }
+    ],
+    "page": "Paladin Epic Quest",
+    "pageRev": 162926,
+    "prereqQuests": [
+      "The Fiery Avenger"
+    ],
+    "problems": [
+      "SoulFire and Ghoulbane are named only in the Fiery Avenger line; this page gives no steps for them",
+      "Kirak Vil is level 56 on the checklist and level 55 in the walkthrough",
+      "Nektulous Forest on the checklist; Nektulos Forest in the walkthrough and links",
+      "Joshua's spot: the checklist says the back of the bakery at -245, -710; the walkthrough says he is near the sewer entrance at -250, -700",
+      "The breastplate is Tainted Darksteel Breastplate on the checklist and Tainted Dark Steel Breastplate in the walkthrough; the turn-in is Gleaming Crested Breastplate on the checklist and Gleaming Breastplate in the walkthrough",
+      "The Elia the Pure line says Give to Elia the Pure but does not name the shield in the checklist; the shield is named in the walkthrough"
+    ],
+    "steps": [
+      {
+        "kind": "other",
+        "part": "Fiery Avenger",
+        "text": "Complete quest for The Fiery Avenger, which includes the quest for SoulFire and camping (or questing) Ghoulbane"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Breastplate"
+          }
+        ],
+        "npc": "thought destroyer",
+        "part": "Gleaming Crested Breastplate",
+        "text": "Tainted Darksteel Breastplate from the thought destroyer in Plane of Hate",
+        "zone": "Plane of Hate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jark",
+        "part": "Gleaming Crested Breastplate",
+        "say": "I will get your dinner",
+        "text": "Find Jark in North Kaladim and tell him I will get your dinner",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nella Stonebraids",
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Cold Plate of Beef and Bread"
+        ],
+        "say": "Do you have Jark's Dinner?",
+        "text": "Tell Nella Stonebraids (spawned by talking to Jark, in the temple area) Do you have Jark's Dinner?; receive Cold Plate of Beef and Bread"
+      },
+      {
+        "gives": [
+          {
+            "item": "Cold Plate of Beef and Bread"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jark",
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Pure Crystal"
+        ],
+        "text": "Give Cold Plate of Beef and Bread to Jark; receive Pure Crystal"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Breastplate"
+          },
+          {
+            "item": "Pure Crystal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "part": "Gleaming Crested Breastplate",
+        "receives": [
+          "Gleaming Crested Breastplate"
+        ],
+        "text": "Give Tainted Darksteel Breastplate and Pure Crystal to Reklon Gnallen in Quellious Temple in Erudin; receive Gleaming Crested Breastplate",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Sword"
+          }
+        ],
+        "npc": "Keeper of the Tombs",
+        "part": "Gleaming Crested Sword",
+        "text": "Tainted Darksteel Sword from Keeper of the Tombs in the Hole",
+        "zone": "The Hole"
+      },
+      {
+        "kind": "talk",
+        "npc": "a peasant woman",
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Bucket of Water"
+        ],
+        "say": "I will take it to him",
+        "text": "Tell a peasant woman in West Freeport at -190, -725 I will take it to him; receive Bucket of Water",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bucket of Water"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joshua",
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Bucket of Pure Water"
+        ],
+        "text": "Give the Bucket of Water to Joshua in West Freeport at -245, -710 (back of the bakery); receive Bucket of Pure Water",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Sword"
+          },
+          {
+            "item": "Bucket of Pure Water"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "part": "Gleaming Crested Sword",
+        "receives": [
+          "Gleaming Crested Sword"
+        ],
+        "text": "Give the Tainted Darksteel Sword and Bucket of Pure Water to Reklon Gnallen in Quellious Temple in Erudin; receive Gleaming Crested Sword",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Tainted Darksteel Shield"
+          }
+        ],
+        "npc": "Kirak Vil",
+        "part": "Gleaming Crested Shield",
+        "text": "Tainted Darksteel Shield from Kirak Vil (56th level)",
+        "zone": "Nektulous Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tainted Darksteel Shield"
+          }
+        ],
+        "kind": "give",
+        "npc": "Elia the Pure",
+        "part": "Gleaming Crested Shield",
+        "receives": [
+          "Gleaming Crested Shield"
+        ],
+        "text": "Give the Tainted Darksteel Shield to Elia the Pure in Felwithe; receive Gleaming Crested Shield",
+        "zone": "Felwithe"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gleaming Crested Shield"
+          },
+          {
+            "item": "Gleaming Crested Breastplate"
+          },
+          {
+            "item": "Gleaming Crested Sword"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reklon Gnallen",
+        "part": "Mark of Atonement",
+        "receives": [
+          "Mark of Atonement"
+        ],
+        "text": "Turn in the three purified items (Gleaming Crested Shield, Gleaming Crested Breastplate, Gleaming Crested Sword) to Reklon Gnallen; receive Mark of Atonement"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mark of Atonement"
+          },
+          {
+            "item": "Fiery Avenger"
+          }
+        ],
+        "kind": "give",
+        "npc": "Irak Altil",
+        "part": "Fiery Defender",
+        "receives": [
+          "Fiery Defender"
+        ],
+        "text": "Turn in Mark of Atonement and Fiery Avenger to Irak Altil, a wandering skeleton in Plane of Fear; receive Fiery Defender",
+        "zone": "Plane of Fear"
+      }
+    ],
+    "wikiFix": "Make the checklist and walkthrough agree on Kirak Vil's level, on Nektulous or Nektulos Forest, and on Joshua's spot (bakery at -245, -710 or the sewer entrance at -250, -700)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9c6290ec3f12",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Nektulous Forest\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Make the checklist and walkthrough agree on Kirak Vil's level, on Nektulous or Nektulos Forest, and on Joshua's spot (bakery at -245, -710 or the sewer entrance at -250, -700)."
+}

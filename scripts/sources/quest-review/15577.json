@@ -1,0 +1,521 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Anson Mcbale line gives Stanos' Pouch to Anson and both parchments to Stanos in one step, in Highpass Hold. The Dark Elves turn-in names no NPC: any of the Dark Elves spawns General V`ghera. The indifferent con check names no faction; the gate is a con level, not a standing with a named faction. The walkthrough calls this a subquest of the Rogue Epic Quest; the page does not say it must be done first.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Stanos' Pouch"
+      },
+      {
+        "item": "Stained Parchment Top"
+      },
+      {
+        "item": "Stained Parchment Bottom"
+      },
+      {
+        "item": "Combined Parchment"
+      },
+      {
+        "count": 2,
+        "item": "Bottle of Milk"
+      },
+      {
+        "item": "Scribbled Parchment"
+      },
+      {
+        "item": "Tattered Parchment"
+      },
+      {
+        "item": "Book of Souls"
+      },
+      {
+        "item": "Translated Parchment"
+      },
+      {
+        "item": "Sealed Box"
+      },
+      {
+        "item": "Head of Stanos"
+      }
+    ],
+    "steps": [
+      {
+        "id": "aad3a512",
+        "kind": "other",
+        "optional": true,
+        "order": 0,
+        "part": "Obtain Stanos' Pouch",
+        "text": "(OPTIONAL) Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)"
+      },
+      {
+        "id": "ec42dbfd",
+        "kind": "talk",
+        "npc": "Malka Rale",
+        "optional": true,
+        "order": 1,
+        "part": "Obtain Stanos' Pouch",
+        "receives": [
+          "Stanos' Pouch"
+        ],
+        "say": "I can help",
+        "text": "(OPTIONAL) Go to the Qeynos Aqueducts and find Malka Rale at +380, -210 (spawns at 8PM game time), tell her 'I can help' to receive Stanos' Pouch.",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "f11207d5",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Stained Parchment Top"
+          }
+        ],
+        "npc": "Founy Jestands",
+        "order": 2,
+        "part": "Pickpocketing and Travel",
+        "text": "Pickpocket Stained Parchment Top from Founy Jestands in North Kaladim.",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "9bf77d96",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Stained Parchment Bottom"
+          }
+        ],
+        "npc": "Tani N`Mar",
+        "order": 3,
+        "part": "Pickpocketing and Travel",
+        "text": "Pickpocket Stained Parchment Bottom from Tani N`Mar in Neriak Third Gate.",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stanos' Pouch"
+          },
+          {
+            "item": "Stained Parchment Top"
+          },
+          {
+            "item": "Stained Parchment Bottom"
+          }
+        ],
+        "id": "90e8b763",
+        "kind": "give",
+        "npc": "Anson Mcbale",
+        "order": 4,
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Combined Parchment"
+        ],
+        "say": "I need to see Stanos",
+        "text": "Hand Stanos' Pouch to Anson Mcbale and say \"I need to see Stanos\" to spawn Stanos Herkanor and then turn both parchment pieces into Stanos in Highpass Hold to receive Combined Parchment.",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "100 platinum",
+        "gives": [
+          {
+            "item": "Combined Parchment"
+          },
+          {
+            "count": 2,
+            "item": "Bottle of Milk"
+          }
+        ],
+        "id": "d55e42c4",
+        "kind": "give",
+        "npc": "Eldreth",
+        "order": 5,
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Scribbled Parchment"
+        ],
+        "text": "Give Combined Parchment, 100pp, and 2 unstacked Bottle of Milk to Eldreth in Lake Rathetear. Receive Scribbled Parchment.",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scribbled Parchment"
+          }
+        ],
+        "id": "f1c189ea",
+        "kind": "give",
+        "npc": "Yendar Starpyre",
+        "order": 6,
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Tattered Parchment"
+        ],
+        "text": "Take Scribbled Parchment to Yendar Starpyre in Steamfont Mountains. Receive Tattered Parchment.",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "a731eb9f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Book of Souls"
+          }
+        ],
+        "order": 7,
+        "part": "Book of Souls",
+        "text": "Wizard teleport to Plane of Hate and obtain Book of Souls (10 hr ground spawn at -60, +325, 56)",
+        "zone": "Plane of Hate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          },
+          {
+            "item": "Book of Souls"
+          }
+        ],
+        "id": "ce2310db",
+        "kind": "give",
+        "npc": "Yendar Starpyre",
+        "order": 8,
+        "part": "Renux",
+        "text": "Give Tattered Parchment and THEN Book of Souls to Yendar Starpyre to spawn Renux. Kill Renux Herkanor , loot Translated Parchment."
+      },
+      {
+        "id": "7d6076f9",
+        "kind": "kill",
+        "npc": "Renux Herkanor",
+        "order": 9,
+        "part": "Renux",
+        "receives": [
+          "Translated Parchment"
+        ],
+        "text": "Kill Renux Herkanor and loot Translated Parchment"
+      },
+      {
+        "gives": [
+          {
+            "item": "Translated Parchment"
+          }
+        ],
+        "id": "29ed9991",
+        "kind": "give",
+        "npc": "Stanos",
+        "order": 10,
+        "part": "General V`Ghera",
+        "receives": [
+          "Sealed Box"
+        ],
+        "text": "Return Translated Parchment to Stanos. Receive a Sealed Box from Stanos."
+      },
+      {
+        "id": "c4e2c64e",
+        "kind": "kill",
+        "npc": "Stanos Herkanor",
+        "order": 11,
+        "part": "General V`Ghera",
+        "receives": [
+          "Head of Stanos"
+        ],
+        "text": "Kill Stanos Herkanor. Loot Head of Stanos."
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Verify that you are sneaking but not hidden and that the mob cons indifferent before turning-in"
+        },
+        "gives": [
+          {
+            "item": "Sealed Box"
+          }
+        ],
+        "id": "00e143cb",
+        "kind": "give",
+        "order": 12,
+        "part": "General V`Ghera",
+        "text": "Travel to Kithicor Forest, hand in a Sealed Box to any of the Dark Elves to spawn General V`ghera. IMPORTANT: Do not use hide or invisibility / IVU while turning in the box, but do use sneak. Verify that you are sneaking but not hidden and that the mob cons i…",
+        "warn": "Do not use hide or invisibility / IVU while turning in the box, but do use sneak",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Head of Stanos"
+          }
+        ],
+        "id": "2649c1a3",
+        "kind": "give",
+        "npc": "General V`ghera",
+        "order": 13,
+        "part": "General V`Ghera",
+        "receives": [
+          "Guise of the Coercer"
+        ],
+        "text": "Give Head of Stanos to General V`ghera",
+        "warn": "THIS DESPAWNS GENERAL UPON TURN-IN"
+      }
+    ]
+  },
+  "page": "Stanos' Head",
+  "pageRev": 31203,
+  "pageid": 15577,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Stanos' Pouch"
+      },
+      {
+        "item": "Stained Parchment Top"
+      },
+      {
+        "item": "Stained Parchment Bottom"
+      },
+      {
+        "item": "Combined Parchment"
+      },
+      {
+        "count": 2,
+        "item": "Bottle of Milk"
+      },
+      {
+        "item": "Scribbled Parchment"
+      },
+      {
+        "item": "Tattered Parchment"
+      },
+      {
+        "item": "Book of Souls"
+      },
+      {
+        "item": "Translated Parchment"
+      },
+      {
+        "item": "Sealed Box"
+      },
+      {
+        "item": "Head of Stanos"
+      }
+    ],
+    "page": "Stanos' Head",
+    "pageRev": 31203,
+    "prereqQuests": [],
+    "problems": [
+      "The Anson Mcbale line gives Stanos' Pouch to Anson and both parchments to Stanos in one step, in Highpass Hold.",
+      "The Dark Elves turn-in names no NPC: any of the Dark Elves spawns General V`ghera.",
+      "The indifferent con check names no faction; the gate is a con level, not a standing with a named faction.",
+      "The walkthrough calls this a subquest of the Rogue Epic Quest; the page does not say it must be done first."
+    ],
+    "steps": [
+      {
+        "kind": "other",
+        "optional": true,
+        "part": "Obtain Stanos' Pouch",
+        "text": "Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Malka Rale",
+        "optional": true,
+        "part": "Obtain Stanos' Pouch",
+        "receives": [
+          "Stanos' Pouch"
+        ],
+        "say": "I can help",
+        "text": "Go to the Qeynos Aqueducts, find Malka Rale at +380, -210 (spawns at 8PM game time) and tell her to receive Stanos' Pouch",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Stained Parchment Top"
+          }
+        ],
+        "npc": "Founy Jestands",
+        "part": "Pickpocketing and Travel",
+        "text": "Pickpocket Stained Parchment Top from Founy Jestands",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Stained Parchment Bottom"
+          }
+        ],
+        "npc": "Tani N`Mar",
+        "part": "Pickpocketing and Travel",
+        "text": "Pickpocket Stained Parchment Bottom from Tani N`Mar",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stanos' Pouch"
+          },
+          {
+            "item": "Stained Parchment Top"
+          },
+          {
+            "item": "Stained Parchment Bottom"
+          }
+        ],
+        "kind": "give",
+        "npc": "Anson Mcbale",
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Combined Parchment"
+        ],
+        "say": "I need to see Stanos",
+        "text": "Hand Stanos' Pouch to Anson Mcbale to spawn Stanos Herkanor, then turn both parchment pieces into Stanos in Highpass Hold to receive Combined Parchment",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "100 platinum",
+        "gives": [
+          {
+            "item": "Combined Parchment"
+          },
+          {
+            "count": 2,
+            "item": "Bottle of Milk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Eldreth",
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Scribbled Parchment"
+        ],
+        "text": "Give Combined Parchment, 100pp and 2 unstacked Bottle of Milk to Eldreth. Receive Scribbled Parchment",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scribbled Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yendar Starpyre",
+        "part": "Pickpocketing and Travel",
+        "receives": [
+          "Tattered Parchment"
+        ],
+        "text": "Take Scribbled Parchment to Yendar Starpyre. Receive Tattered Parchment",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Book of Souls"
+          }
+        ],
+        "part": "Book of Souls",
+        "text": "Wizard teleport to Plane of Hate and obtain Book of Souls (10 hr ground spawn at -60, +325, 56)",
+        "zone": "Plane of Hate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          },
+          {
+            "item": "Book of Souls"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yendar Starpyre",
+        "part": "Renux",
+        "text": "Give Tattered Parchment, then Book of Souls, to Yendar Starpyre to spawn Renux"
+      },
+      {
+        "kind": "kill",
+        "npc": "Renux Herkanor",
+        "part": "Renux",
+        "receives": [
+          "Translated Parchment"
+        ],
+        "text": "Kill Renux Herkanor and loot Translated Parchment"
+      },
+      {
+        "gives": [
+          {
+            "item": "Translated Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Stanos",
+        "part": "General V`Ghera",
+        "receives": [
+          "Sealed Box"
+        ],
+        "text": "Return Translated Parchment to Stanos. Receive a Sealed Box"
+      },
+      {
+        "kind": "kill",
+        "npc": "Stanos Herkanor",
+        "part": "General V`Ghera",
+        "receives": [
+          "Head of Stanos"
+        ],
+        "text": "Kill Stanos Herkanor and loot Head of Stanos"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Verify that you are sneaking but not hidden and that the mob cons indifferent before turning-in"
+        },
+        "gives": [
+          {
+            "item": "Sealed Box"
+          }
+        ],
+        "kind": "give",
+        "part": "General V`Ghera",
+        "text": "Travel to Kithicor Forest and hand in a Sealed Box to any of the Dark Elves to spawn General V`ghera",
+        "warn": "Do not use hide or invisibility / IVU while turning in the box, but do use sneak",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Head of Stanos"
+          }
+        ],
+        "kind": "give",
+        "npc": "General V`ghera",
+        "part": "General V`Ghera",
+        "receives": [
+          "Guise of the Coercer"
+        ],
+        "text": "Give Head of Stanos to General V`ghera. Receive Guise of the Coercer",
+        "warn": "THIS DESPAWNS GENERAL UPON TURN-IN"
+      }
+    ],
+    "wikiFix": "Split the Anson Mcbale checklist line into two: hand Stanos' Pouch to Anson Mcbale, then turn both parchments into Stanos in Highpass Hold."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fbecc63e3893",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems",
+    "factionWordNoGate",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Stanos\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Split the Anson Mcbale checklist line into two: hand Stanos' Pouch to Anson Mcbale, then turn both parchments into Stanos in Highpass Hold."
+}

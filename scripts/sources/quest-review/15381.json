@@ -1,0 +1,84 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked unsolved and may not be in game; its own note asks for full dialogue, faction hits, mobs with /locs, quest items and rewards. The four blood globules are not named as items; only their sources are given. The zone of the Warrior guild is not stated; East Cabilis is taken from the infobox start zone. The five faction lines are not tied to one step, so they are left out. The vial of Blood Ink is implied by 'I can supply you with a vial of Blood Ink' and is listed as the receive.",
+  "override": {
+    "steps": [
+      {
+        "id": "7b83a222",
+        "kind": "talk",
+        "npc": "War Historian Kobl",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail War Historian Kobl in the Warrior guild and ask about unique writing materials",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "dfe1c8af",
+        "kind": "give",
+        "npc": "War Historian Kobl",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Blood Ink"
+        ],
+        "text": "Bring Kobl four globules of blood: from the carnivorous plants, the leeches, the mosquitoes and the blood pit of the Tower of Death",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Blood Ink",
+  "pageRev": 124064,
+  "pageid": 15381,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Blood Ink",
+    "pageRev": 124064,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked unsolved and may not be in game; its own note asks for full dialogue, faction hits, mobs with /locs, quest items and rewards.",
+      "The four blood globules are not named as items; only their sources are given.",
+      "The zone of the Warrior guild is not stated; East Cabilis is taken from the infobox start zone.",
+      "The five faction lines are not tied to one step, so they are left out.",
+      "The vial of Blood Ink is implied by 'I can supply you with a vial of Blood Ink' and is listed as the receive."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "War Historian Kobl",
+        "part": "Walkthrough",
+        "text": "Hail War Historian Kobl in the Warrior guild and ask about unique writing materials",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "give",
+        "npc": "War Historian Kobl",
+        "part": "Walkthrough",
+        "receives": [
+          "Blood Ink"
+        ],
+        "text": "Bring Kobl four globules of blood: from the carnivorous plants, the leeches, the mosquitoes and the blood pit of the Tower of Death",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Name the four globule items and where each comes from, state the reward and the faction step, or mark the page as unverified."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Blood Ink\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the four globule items and where each comes from, state the reward and the faction step, or mark the page as unverified."
+}

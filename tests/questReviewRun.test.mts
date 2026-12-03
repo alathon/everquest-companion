@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { compare, prepare } from '../scripts/sources/questReviewRun'
 import { auditSize } from '../scripts/sources/questReviewSelect'
 import { writeReview } from '../scripts/sources/questReviewStore'
-import { loadCorpus, revOf, workPaths } from '../scripts/sources/questReviewWork'
+import { loadCorpus, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
 import { lenkaReading } from './questReviewFixtures.mts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -48,4 +48,16 @@ test('a moved rulesHash at the same revision re-compares the stored reading: no 
 
 test('the audit adds at most 10% of the pages selected, at least 5', () => {
   assert.deepEqual([auditSize(20, 484), auditSize(20, 5), auditSize(20, 0), auditSize(20, 120), auditSize(3, 100)], [20, 5, 5, 12, 3])
+})
+
+test('a work file is valid JSON that can be read in parts: the page text one line per entry, no value on one long line', () => {
+  const page = Array.from({ length: 400 }, (_, i) => `* Turn in [[Item ${String(i)}]] to [[Npc ${String(i)}]] (to receive [[Reward ${String(i)}]])`).join('\n')
+  const text = workFileText({ task: 'read', page: 'A Long Page', rules: { steps: Array.from({ length: 60 }, (_, i) => ({ kind: 'give', text: `step ${String(i)}` })) }, wikitext: page })
+  const back = JSON.parse(text) as { wikitext: string[]; page: string }
+  assert.equal(back.wikitext.join('\n'), page)
+  assert.equal(back.page, 'A Long Page')
+  const lines = text.split('\n')
+  assert.ok(lines.length > 400, 'one line per page line')
+  assert.ok(Math.max(...lines.map((l) => l.length)) < 200, 'no long line')
+  assert.equal(lines.at(-2), '}', 'the last line closes the file')
 })

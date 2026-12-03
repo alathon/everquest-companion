@@ -40,6 +40,25 @@ export function clearScratch(root: string): void {
   rmSync(p.run, { force: true })
 }
 
+/**
+ * A subagent work file as text: valid JSON, one short line per value and the page text one line per
+ * list entry. A work file on ONE line cannot be read in parts: a reader given a 66 KB file saw its
+ * first 52 KB and never the end of the page (2026-12-02, Qeynos Badge Quests).
+ */
+export function workFileText(value: Record<string, unknown>): string {
+  const v = { ...value }
+  if (typeof v.wikitext === 'string') v.wikitext = v.wikitext.split(/\r?\n/)
+  return `${JSON.stringify(v, null, 1)}\n`
+}
+
+/** Writes a subagent work file (`workFileText`). Returns the bytes. */
+export function writeWorkFile(path: string, value: Record<string, unknown>): number {
+  mkdirSync(dirname(path), { recursive: true })
+  const text = workFileText(value)
+  writeFileSync(path, text, 'utf8')
+  return Buffer.byteLength(text)
+}
+
 /** Writes `value`; `compact` for the subagents' work files (every byte is an input token). Returns the bytes. */
 export function writeJson(path: string, value: unknown, compact = false): number {
   mkdirSync(dirname(path), { recursive: true })

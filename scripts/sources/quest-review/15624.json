@@ -1,0 +1,201 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The quest appears only after Kerafyrm has been awoken; that is an event, not a quest page, so no prerequisite is listed. The source of the Sleepers Key is not on the page; Jaled'Dar crafted it, but how to get it is not stated. The Indifferent entry reads as the default standing, not clearly as a requirement. The reward order comes from an old Allakhazam post the page cites; the page does not verify it. Handing over only the scale is refused; both items are needed together.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Prismatic Dragon Scale"
+      },
+      {
+        "item": "Sleepers Key"
+      }
+    ],
+    "steps": [
+      {
+        "gate": {
+          "faction": "Disciples of Kerafyrm",
+          "standing": "Indifferent",
+          "text": "indifferent by default, on the faction Disciples of Kerafyrm"
+        },
+        "id": "04aafbdd",
+        "kind": "talk",
+        "npc": "Melalafen",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What Prismatic Dragon Scale?",
+        "text": "Approach the dragon Melalafen in the Western Wastes and ask about the Prismatic Dragon Scale",
+        "zone": "Western Wastes"
+      },
+      {
+        "id": "270ba6c0",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Prismatic Dragon Scale"
+        ],
+        "text": "Get a Prismatic Dragon Scale in Sleeper's Tomb; if The Sleeper has been awakened, any mob there drops it rarely",
+        "zone": "Sleeper's Tomb"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Disciples of Kerafyrm",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prismatic Dragon Scale"
+          },
+          {
+            "item": "Sleepers Key"
+          }
+        ],
+        "id": "208bb542",
+        "kind": "give",
+        "npc": "Melalafen",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Essence Lens"
+        ],
+        "text": "Hand Melalafen the Prismatic Dragon Scale and the Sleepers Key (not the talisman from the dragons) to receive an Essence Lens",
+        "zone": "Western Wastes"
+      },
+      {
+        "id": "deadeea5",
+        "kind": "give",
+        "npc": "Melalafen",
+        "optional": true,
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Optional: return an essence reward to Melalafen for another one, in the order Lens, Mace, Sword, Earring, Ring, Lens"
+      }
+    ]
+  },
+  "page": "Essence Lens Quest",
+  "pageRev": 31297,
+  "pageid": 15624,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Prismatic Dragon Scale"
+      },
+      {
+        "item": "Sleepers Key"
+      }
+    ],
+    "page": "Essence Lens Quest",
+    "pageRev": 31297,
+    "prereqQuests": [],
+    "problems": [
+      "The quest appears only after Kerafyrm has been awoken; that is an event, not a quest page, so no prerequisite is listed.",
+      "The source of the Sleepers Key is not on the page; Jaled'Dar crafted it, but how to get it is not stated.",
+      "The Indifferent entry reads as the default standing, not clearly as a requirement.",
+      "The reward order comes from an old Allakhazam post the page cites; the page does not verify it.",
+      "Handing over only the scale is refused; both items are needed together."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "faction": "Disciples of Kerafyrm",
+          "standing": "Indifferent",
+          "text": "indifferent by default, on the faction Disciples of Kerafyrm"
+        },
+        "kind": "talk",
+        "npc": "Melalafen",
+        "part": "Walkthrough",
+        "say": "What Prismatic Dragon Scale?",
+        "text": "Approach the dragon Melalafen in the Western Wastes and ask about the Prismatic Dragon Scale",
+        "zone": "Western Wastes"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Prismatic Dragon Scale"
+        ],
+        "text": "Get a Prismatic Dragon Scale in Sleeper's Tomb; if The Sleeper has been awakened, any mob there drops it rarely",
+        "zone": "Sleeper's Tomb"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Disciples of Kerafyrm",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prismatic Dragon Scale"
+          },
+          {
+            "item": "Sleepers Key"
+          }
+        ],
+        "kind": "give",
+        "npc": "Melalafen",
+        "part": "Walkthrough",
+        "receives": [
+          "Essence Lens"
+        ],
+        "text": "Hand Melalafen the Prismatic Dragon Scale and the Sleepers Key (not the talisman from the dragons) to receive an Essence Lens",
+        "zone": "Western Wastes"
+      },
+      {
+        "kind": "give",
+        "npc": "Melalafen",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Optional: return an essence reward to Melalafen for another one, in the order Lens, Mace, Sword, Earring, Ring, Lens"
+      }
+    ],
+    "wikiFix": "Name where the Sleepers Key comes from, state whether Indifferent standing is required, and mark the reward order as unverified."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "17f90a445882",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Sleepers Key\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name where the Sleepers Key comes from, state whether Indifferent standing is required, and mark the reward order as unverified."
+}

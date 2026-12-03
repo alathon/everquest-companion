@@ -1,0 +1,282 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Despondo gives three bottles of entrapment for the three gems, each bottle goes to its skeleton for a Bottle of Swirling Smoke, the three return to Despondo for Brain Bite. The bottle is never named as an item, so the steps leave it out of gives and receives. Ryla's line says KoS but a note under it says not necessarily KoS, so no warn is put on Ryla.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Peridot"
+      },
+      {
+        "item": "Onyx"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "item": "Bottle of Swirling Smoke"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Peridot"
+          },
+          {
+            "item": "Onyx"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "id": "1b33845d",
+        "kind": "give",
+        "npc": "Despondo",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Give Despondo a Peridot, an Onyx and a Star Rose Quartz, one at a time, for three bottles of entrapment",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "77fa81e3",
+        "kind": "give",
+        "npc": "Hampton",
+        "order": 1,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Hand the Hampton bottle to Hampton, a human skeleton, on the Trakanon's Teeth zone wall (270, -3800) for a Bottle of Swirling Smoke",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "d32730ad",
+        "kind": "give",
+        "npc": "Ryla",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Ryla bottle to Ryla, a human skeleton, in a Karnor's Castle jail cell just south of the hand room (100, -590, 38) for a Bottle of Swirling Smoke",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "id": "3c0d5f1b",
+        "kind": "give",
+        "npc": "Mardon",
+        "order": 3,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Mardon bottle to Mardon, a human skeleton, in the City of Mist at 136, -641, 77 for a Bottle of Swirling Smoke",
+        "warn": "He is KoS and you will need an enchanter or necromancer to charm him",
+        "zone": "City of Mist"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bottle of Swirling Smoke"
+          }
+        ],
+        "id": "8f3983fb",
+        "kind": "give",
+        "npc": "Despondo",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Brain Bite"
+        ],
+        "text": "Return to Despondo and hand him the three bottles to receive the spell Brain Bite",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
+  "page": "Brain Bite (Good)",
+  "pageRev": 124103,
+  "pageid": 15140,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Peridot"
+      },
+      {
+        "item": "Onyx"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "item": "bottle of entrapment"
+      },
+      {
+        "item": "Bottle of Swirling Smoke"
+      }
+    ],
+    "page": "Brain Bite (Good)",
+    "pageRev": 124103,
+    "prereqQuests": [],
+    "problems": [
+      "The Ryla line says 'He is KoS', but a later note says 'This version is on VS faction, not necessarily KoS'; the warning uses the KoS line.",
+      "The bottle is never named as an item; 'bottle of entrapment' is taken from the page's words.",
+      "The return step says 'the three bottles' and does not say which items; Despondo's dialogue says 'Return all three bottles', while the skeleton turn-ins take the bottles.",
+      "The reward is a scroll ('Spell scroll is NO DROP'); the page names only the spell Brain Bite."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Peridot"
+          },
+          {
+            "item": "Onyx"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "kind": "give",
+        "npc": "Despondo",
+        "part": "Walkthrough",
+        "receives": [
+          "bottle of entrapment"
+        ],
+        "text": "Give Despondo a Peridot, an Onyx and a Star Rose Quartz, one at a time, for three bottles of entrapment",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "bottle of entrapment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hampton",
+        "part": "Walkthrough",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Hand the Hampton bottle to Hampton, a human skeleton, on the Trakanon's Teeth zone wall for a Bottle of Swirling Smoke",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "gives": [
+          {
+            "item": "bottle of entrapment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ryla",
+        "part": "Walkthrough",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Ryla bottle to Ryla, a human skeleton, in a Karnor's Castle jail cell just south of the hand room",
+        "warn": "He is KoS and you will need an enchanter or necromancer to charm him",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "gives": [
+          {
+            "item": "bottle of entrapment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mardon",
+        "part": "Walkthrough",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Mardon bottle to Mardon, a human skeleton, in the City of Mist at 136, -641, 77 for a Bottle of Swirling Smoke",
+        "warn": "He is KoS and you will need an enchanter or necromancer to charm him",
+        "zone": "City of Mist"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bottle of Swirling Smoke"
+          }
+        ],
+        "kind": "give",
+        "npc": "Despondo",
+        "part": "Walkthrough",
+        "receives": [
+          "Brain Bite"
+        ],
+        "text": "Return the three bottles to Despondo to receive the spell Brain Bite",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Name the bottle and the smoke items in the Walkthrough, and reconcile the Ryla KoS line with the 'VS faction, not necessarily KoS' note."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "43ef337ab0ea",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Brain Bite\": not in our data",
+      "npc \"Hampton\": not in our data",
+      "npc \"Ryla\": not in our data",
+      "npc \"Mardon\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add checklist lines: Give [[Peridot]], [[Onyx]] and [[Star Rose Quartz]] to [[Despondo]] (to receive 3 bottles of entrapment, name the item); Give [[Bottle of Swirling Smoke]] x3 to [[Despondo]] (to receive Brain Bite). Ryla: state KoS or not KoS, not both."
+}
