@@ -1,8 +1,132 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Vira's position is plain text '+410, +85' with no loc template; read as y, x The reward line is blank ('You receive the .'); the reward name is missing",
+  "override": {
+    "giverLoc": {
+      "x": 85,
+      "y": 410
+    }
+  },
   "page": "Torch Of Alna Quest",
   "pageRev": 169587,
   "pageid": 15096,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 85,
+      "y": 410
+    },
+    "handIns": [
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Fire Drake Scale"
+      },
+      {
+        "item": "A Torch"
+      },
+      {
+        "item": "Fire Giant Toes"
+      }
+    ],
+    "page": "Torch Of Alna Quest",
+    "pageRev": 169587,
+    "prereqQuests": [],
+    "problems": [
+      "Vira's position is plain text '+410, +85' with no loc template; read as y, x",
+      "The reward line is blank ('You receive the .'); the reward name is missing"
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Emerald"
+          }
+        ],
+        "part": "She wants the following four items",
+        "text": "Buy Fire Emerald from a jewelry merchant"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Drake Scale"
+          }
+        ],
+        "part": "She wants the following four items",
+        "text": "Fire Drake Scale drops from fire drakes in Lavastorm Mountains and Solusek's Eye (Sol A)",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Torch"
+          }
+        ],
+        "part": "She wants the following four items",
+        "text": "A Torch (identifies as Torch of Fire) drops from magicians and goblin magicians in Najena, or alligators in Cazic Thule or Lake Rathetear",
+        "zone": "Najena"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Giant Toes"
+          }
+        ],
+        "part": "She wants the following four items",
+        "text": "Fire Giant Toes drop from various fire giants around the world"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Fire Drake Scale"
+          },
+          {
+            "item": "A Torch"
+          },
+          {
+            "item": "Fire Giant Toes"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vira",
+        "part": "After turn in",
+        "receives": [
+          "Torch of Alna"
+        ],
+        "text": "Turn in the four components to Vira"
+      }
+    ],
+    "wikiFix": "Write Vira's position with the loc template and put the reward name in the blank 'You receive the .' line."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "fd74f22345f0",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write Vira's position with the loc template and put the reward name in the blank 'You receive the .' line."
 }

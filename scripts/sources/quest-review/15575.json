@@ -1,8 +1,76 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in is one of four scrolls (Gift of Xev, Bristlebane's Bundle, Quiver of Marr, Scars of Sigil); the page does not say which one, so no hand-in item is written. The reward is a random 50+ level spell, not a named item. 'Your Location is 2790.42, 2392.20, -49.97' is not tied to the giver by the page; it is taken as her position.",
+  "override": {
+    "steps": [
+      {
+        "id": "ee76a292",
+        "kind": "talk",
+        "npc": "Slicia J`Singe",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What something do you need?",
+        "text": "Hail Slicia J`Singe and ask what she needs",
+        "zone": "The Overthere"
+      },
+      {
+        "id": "c2618739",
+        "kind": "give",
+        "npc": "Slicia J`Singe",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand in one of the scrolls Slicia J`Singe names",
+        "zone": "The Overthere"
+      }
+    ]
+  },
   "page": "Magician Spells (Evil Version)",
   "pageRev": 80112,
   "pageid": 15575,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2392.2,
+      "y": 2790.42
+    },
+    "handIns": [],
+    "page": "Magician Spells (Evil Version)",
+    "pageRev": 80112,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in is one of four scrolls (Gift of Xev, Bristlebane's Bundle, Quiver of Marr, Scars of Sigil); the page does not say which one, so no hand-in item is written.",
+      "The reward is a random 50+ level spell, not a named item.",
+      "'Your Location is 2790.42, 2392.20, -49.97' is not tied to the giver by the page; it is taken as her position."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Slicia J`Singe",
+        "part": "Walkthrough",
+        "say": "What something do you need?",
+        "text": "Hail Slicia J`Singe and ask what she needs",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "give",
+        "npc": "Slicia J`Singe",
+        "part": "Walkthrough",
+        "text": "Hand in one of the scrolls Slicia J`Singe names",
+        "zone": "The Overthere"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "241a92146c5f",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

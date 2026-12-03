@@ -1,8 +1,187 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The three piece names are bold labels with no item links; the game's item names for the pieces are not on the page, so the labels are used as written. Xiblin Fizzlebik is said to be on 'the chessboard island' with no zone named.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Upper Portion"
+      },
+      {
+        "item": "Middle Portion"
+      },
+      {
+        "item": "Bottom Portion"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7d078099",
+        "kind": "talk",
+        "npc": "Xiblin Fizzlebik",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will help you",
+        "text": "Agree to help Xiblin Fizzlebik find the pieces"
+      },
+      {
+        "id": "dcfd898a",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Upper Portion"
+        ],
+        "text": "Find the Upper Portion lying in the Swamp of No Hope",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "de4e4678",
+        "kind": "kill",
+        "npc": "an ancient Jarsath",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Middle Portion"
+        ],
+        "text": "Kill an ancient Jarsath for the Middle Portion",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "481eb809",
+        "kind": "kill",
+        "npc": "a bloodgill marauder",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bottom Portion"
+        ],
+        "text": "Kill a bloodgill marauder for the Bottom Portion",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Upper Portion"
+          },
+          {
+            "item": "Middle Portion"
+          },
+          {
+            "item": "Bottom Portion"
+          }
+        ],
+        "id": "21c828f7",
+        "kind": "give",
+        "npc": "Xiblin Fizzlebik",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Medallion of the Jarsath"
+        ],
+        "text": "Give all three pieces to Xiblin Fizzlebik",
+        "warn": "This medallion is cursed!"
+      }
+    ]
+  },
   "page": "Medallion of the Jarsath Quest",
   "pageRev": 129193,
   "pageid": 15131,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Upper Portion"
+      },
+      {
+        "item": "Middle Portion"
+      },
+      {
+        "item": "Bottom Portion"
+      }
+    ],
+    "page": "Medallion of the Jarsath Quest",
+    "pageRev": 129193,
+    "prereqQuests": [],
+    "problems": [
+      "The three piece names are bold labels with no item links; the game's item names for the pieces are not on the page, so the labels are used as written.",
+      "Xiblin Fizzlebik is said to be on 'the chessboard island' with no zone named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Xiblin Fizzlebik",
+        "part": "Walkthrough",
+        "say": "I will help you",
+        "text": "Agree to help Xiblin Fizzlebik find the pieces"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Upper Portion"
+        ],
+        "text": "Find the Upper Portion lying in the Swamp of No Hope",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "kill",
+        "npc": "an ancient Jarsath",
+        "part": "Walkthrough",
+        "receives": [
+          "Middle Portion"
+        ],
+        "text": "Kill an ancient Jarsath for the Middle Portion",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "kill",
+        "npc": "a bloodgill marauder",
+        "part": "Walkthrough",
+        "receives": [
+          "Bottom Portion"
+        ],
+        "text": "Kill a bloodgill marauder for the Bottom Portion",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Upper Portion"
+          },
+          {
+            "item": "Middle Portion"
+          },
+          {
+            "item": "Bottom Portion"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xiblin Fizzlebik",
+        "part": "Walkthrough",
+        "receives": [
+          "Medallion of the Jarsath"
+        ],
+        "text": "Give all three pieces to Xiblin Fizzlebik",
+        "warn": "This medallion is cursed!"
+      }
+    ],
+    "wikiFix": "Link the three piece names to their item pages and name the zone of the chessboard island."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "4a2bcf4b16a9",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Upper Portion\": not in our data",
+      "item \"Middle Portion\": not in our data",
+      "item \"Bottom Portion\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link the three piece names to their item pages and name the zone of the chessboard island."
 }

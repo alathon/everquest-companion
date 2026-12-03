@@ -1,8 +1,130 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The follow-on task This Means Warrr is only linked ('This leads to'); its steps are not on this page.",
+  "override": {
+    "steps": [
+      {
+        "id": "e864c98c",
+        "kind": "talk",
+        "npc": "The Kerran Sha`rr",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "explorrre the island",
+        "text": "Hail The Kerran Sha`rr and ask him to explore the island",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "7d8ae3c2",
+        "kind": "kill",
+        "npc": "a kerran `amir",
+        "order": 1,
+        "part": "Step 1",
+        "receives": [
+          "Desecrated Kejaar Totem"
+        ],
+        "text": "Kill a kerran `amir on the north side of the island for a Desecrated Kejaar Totem",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Desecrated Kejaar Totem"
+          }
+        ],
+        "id": "14fcbabc",
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "order": 2,
+        "receives": [
+          "Hamed's Ring of Tears"
+        ],
+        "text": "Give Desecrated Kejaar Totem to The Kerran Sha`rr",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
   "page": "Something is Wrrrong",
   "pageRev": 175399,
   "pageid": 59046,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 347.27,
+      "y": 902.55
+    },
+    "handIns": [
+      {
+        "item": "Desecrated Kejaar Totem"
+      }
+    ],
+    "page": "Something is Wrrrong",
+    "pageRev": 175399,
+    "prereqQuests": [],
+    "problems": [
+      "The follow-on task This Means Warrr is only linked ('This leads to'); its steps are not on this page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "The Kerran Sha`rr",
+        "part": "Walkthrough",
+        "say": "explorrre the island",
+        "text": "Hail The Kerran Sha`rr and ask him to explore the island",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "a kerran `amir",
+        "part": "Step 1",
+        "receives": [
+          "Desecrated Kejaar Totem"
+        ],
+        "text": "Kill a kerran `amir on the north side of the island for a Desecrated Kejaar Totem",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Desecrated Kejaar Totem"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "part": "Step 2",
+        "receives": [
+          "Hamed's Ring of Tears"
+        ],
+        "text": "Give Desecrated Kejaar Totem to The Kerran Sha`rr",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Add the This Means Warrr steps to this page, or a Checklist line that says where they are."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b5e45745d94b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the This Means Warrr steps to this page, or a Checklist line that says where they are."
 }

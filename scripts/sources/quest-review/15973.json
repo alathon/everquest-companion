@@ -1,8 +1,144 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The facblock lists 'Your faction standing with [[Opal Dark Briar]] got better.' twice.",
+  "override": {
+    "giverLoc": {
+      "x": -185,
+      "y": -60
+    },
+    "steps": [
+      {
+        "id": "e311c644",
+        "kind": "talk",
+        "npc": "Opal Darkbriar",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Opal Darkbriar",
+        "text": "Say hail to Opal Darkbriar",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "1d4d25c2",
+        "kind": "give",
+        "npc": "Opal Darkbriar",
+        "order": 1,
+        "receives": [
+          "guild robe"
+        ],
+        "text": "Give a tattered note to Opal Darkbriar",
+        "zone": "East Freeport"
+      }
+    ]
+  },
   "page": "Guild Summons - Dismal Rage Necromancer",
   "pageRev": 31995,
   "pageid": 15973,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -185,
+      "y": -60
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Dismal Rage Necromancer",
+    "pageRev": 31995,
+    "prereqQuests": [],
+    "problems": [
+      "The facblock lists 'Your faction standing with [[Opal Dark Briar]] got better.' twice."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Opal Darkbriar",
+        "part": "Walkthrough",
+        "say": "Hail, Opal Darkbriar",
+        "text": "Say hail to Opal Darkbriar",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Opal Darkbriar",
+        "part": "Walkthrough",
+        "receives": [
+          "guild robe"
+        ],
+        "text": "Hand a tattered note to Opal Darkbriar",
+        "zone": "East Freeport"
+      }
+    ],
+    "wikiFix": "Remove the duplicate 'Opal Dark Briar got better' line from the facblock."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "33af5a881b78",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"guild robe\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Remove the duplicate 'Opal Dark Briar got better' line from the facblock."
 }

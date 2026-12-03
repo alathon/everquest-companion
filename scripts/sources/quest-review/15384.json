@@ -1,8 +1,151 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The snout rings drop in the zones around Cabilis; the page names no one zone for the loot step (Field of Bone and Warsliks Woods are the related zones). The page says a random piece of Leech Husk armor is received and does not name which piece.",
+  "override": {
+    "giverLoc": {
+      "x": -125,
+      "y": -250
+    },
+    "steps": [
+      {
+        "id": "6a10daed",
+        "kind": "loot",
+        "npc": "an iksar marauder",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Marauder Snout Ring 'MM'"
+        ],
+        "text": "Loot four Marauder Snout Ring 'MM' from iksar marauders"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Marauder Snout Ring 'MM'"
+          }
+        ],
+        "id": "83045578",
+        "kind": "give",
+        "npc": "Drill Master Dal",
+        "order": 1,
+        "receives": [
+          "Leech Husk armor"
+        ],
+        "text": "Give 4x Marauder Snout Ring 'MM' to Drill Master Dal",
+        "zone": "Cabilis"
+      }
+    ]
+  },
   "page": "Marauder Armor",
   "pageRev": 156892,
   "pageid": 15384,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -125,
+      "y": -250
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Marauder Snout Ring 'MM'"
+      }
+    ],
+    "page": "Marauder Armor",
+    "pageRev": 156892,
+    "prereqQuests": [],
+    "problems": [
+      "The snout rings drop in the zones around Cabilis; the page names no one zone for the loot step (Field of Bone and Warsliks Woods are the related zones).",
+      "The page says a random piece of Leech Husk armor is received and does not name which piece."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "an iksar marauder",
+        "part": "Walkthrough",
+        "receives": [
+          "Marauder Snout Ring 'MM'"
+        ],
+        "text": "Loot four Marauder Snout Ring 'MM' from iksar marauders"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Marauder Snout Ring 'MM'"
+          }
+        ],
+        "kind": "give",
+        "npc": "Drill Master Dal",
+        "part": "Walkthrough",
+        "receives": [
+          "Leech Husk armor"
+        ],
+        "text": "Hand in four Marauder Snout Ring 'MM' to Drill Master Dal",
+        "zone": "Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Loot four Marauder Snout Ring 'MM' from iksar marauders (zone)' and '* Hand in four Marauder Snout Ring 'MM' to Drill Master Dal', and name the one zone."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b16de6aa2846",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Leech Husk armor\": not in our data",
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Loot four Marauder Snout Ring 'MM' from iksar marauders (zone)' and '* Hand in four Marauder Snout Ring 'MM' to Drill Master Dal', and name the one zone."
 }

@@ -1,8 +1,137 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return NPC is not named on the page ('Return it'); Nusk Treton is taken from the quest's dialogue. The giver position is three numbers (71.87, -649.37, -54.09) with no /loc template and no stated axis order, so no giverLoc. The Amiable or better requirement names no faction.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Journal Strongbox"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7f3defb8",
+        "kind": "talk",
+        "npc": "Nusk Treton",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am an arcane scientist.",
+        "text": "Talk to Nusk Treton, say you are an arcane scientist",
+        "zone": "Freeport"
+      },
+      {
+        "id": "fd7c27ab",
+        "kind": "talk",
+        "npc": "Lenka Stoutheart",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will seek out Lenka",
+        "text": "Find Lenka Stoutheart in Freeport and ask where the Journal Strongbox is",
+        "zone": "Freeport"
+      },
+      {
+        "id": "61f88545",
+        "kind": "get",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Journal Strongbox"
+        ],
+        "text": "Get the Journal Strongbox in the Ocean of Tears, straight out from the Sisters' docks, at (-400, -9200)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Journal Strongbox"
+          }
+        ],
+        "id": "0da47000",
+        "kind": "give",
+        "npc": "Nusk Treton",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Journal Strongbox to Nusk Treton",
+        "zone": "Freeport"
+      }
+    ]
+  },
   "page": "Journal Strongbox",
   "pageRev": 124635,
   "pageid": 15543,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Journal Strongbox"
+      }
+    ],
+    "page": "Journal Strongbox",
+    "pageRev": 124635,
+    "prereqQuests": [],
+    "problems": [
+      "The return NPC is not named on the page ('Return it'); Nusk Treton is taken from the quest's dialogue.",
+      "The giver position is three numbers (71.87, -649.37, -54.09) with no /loc template and no stated axis order, so no giverLoc.",
+      "The Amiable or better requirement names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Nusk Treton",
+        "part": "Walkthrough",
+        "say": "I am an arcane scientist.",
+        "text": "Talk to Nusk Treton, say you are an arcane scientist",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lenka Stoutheart",
+        "part": "Walkthrough",
+        "say": "I will seek out Lenka",
+        "text": "Find Lenka Stoutheart in Freeport and ask where the Journal Strongbox is",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Journal Strongbox"
+        ],
+        "text": "Get the Journal Strongbox in the Ocean of Tears, straight out from the Sisters' docks, at (-400, -9200)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Journal Strongbox"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nusk Treton",
+        "part": "Walkthrough",
+        "text": "Return the Journal Strongbox to Nusk Treton",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Talk to Nusk Treton; Talk to Lenka Stoutheart; Get the Journal Strongbox in the Ocean of Tears; Return it to Nusk Treton."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "1690a0948138",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Journal Strongbox\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to Nusk Treton; Talk to Lenka Stoutheart; Get the Journal Strongbox in the Ocean of Tears; Return it to Nusk Treton."
 }

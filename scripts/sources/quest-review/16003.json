@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - The Amethyst Palace",
   "pageRev": 32055,
   "pageid": 16003,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "An Enrollment Letter"
+      }
+    ],
+    "page": "Guild Summons - The Amethyst Palace",
+    "pageRev": 32055,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough says 'A tattered note reads:' but the item handed in is An Enrollment Letter."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "An Enrollment Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tarker Blazetoss",
+        "part": "Walkthrough",
+        "text": "Hand An Enrollment Letter to Tarker Blazetoss",
+        "zone": "Amethyst Palace"
+      }
+    ],
+    "wikiFix": "Change \"A tattered note reads:\" to \"An Enrollment Letter reads:\" so the note's name matches the hand-in."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "c1cb87c245ca",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Amethyst Palace\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

@@ -1,8 +1,92 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says to brew Bog Juice; no recipe or source is given. The page does not say where the bandages come from. Related zones and related NPCs in the infobox are blank.",
+  "override": {
+    "steps": [
+      {
+        "id": "0d0b67b1",
+        "kind": "talk",
+        "npc": "Tonmerk Plorsin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Please cure disease.",
+        "text": "Ask Tonmerk Plorsin to cure disease"
+      },
+      {
+        "gives": [
+          {
+            "item": "bandages"
+          },
+          {
+            "item": "Bog Juice"
+          }
+        ],
+        "id": "e53c7d21",
+        "kind": "give",
+        "npc": "Tonmerk Plorsin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand bandages and Bog Juice to Tonmerk Plorsin"
+      }
+    ]
+  },
   "page": "Cure Disease (Qeynos)",
   "pageRev": 32013,
   "pageid": 15982,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "bandages"
+      },
+      {
+        "item": "Bog Juice"
+      }
+    ],
+    "page": "Cure Disease (Qeynos)",
+    "pageRev": 32013,
+    "prereqQuests": [],
+    "problems": [
+      "The page says to brew Bog Juice; no recipe or source is given.",
+      "The page does not say where the bandages come from.",
+      "Related zones and related NPCs in the infobox are blank."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tonmerk Plorsin",
+        "part": "Walkthrough",
+        "say": "Please cure disease.",
+        "text": "Ask Tonmerk Plorsin to cure disease"
+      },
+      {
+        "gives": [
+          {
+            "item": "bandages"
+          },
+          {
+            "item": "Bog Juice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tonmerk Plorsin",
+        "part": "Walkthrough",
+        "text": "Hand bandages and Bog Juice to Tonmerk Plorsin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: get bandages and brew Bog Juice, then hand both to Tonmerk Plorsin; fill in Related Zones and Related NPCs."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "fe6140795404",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: get bandages and brew Bog Juice, then hand both to Tonmerk Plorsin; fill in Related Zones and Related NPCs."
 }

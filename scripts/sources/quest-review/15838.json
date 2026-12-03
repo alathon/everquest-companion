@@ -1,8 +1,55 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Tunare Scouts Dagger",
   "pageRev": 180300,
   "pageid": 15838,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -229,
+      "y": -515
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Rusty Dagger"
+      }
+    ],
+    "page": "Tunare Scouts Dagger",
+    "pageRev": 180300,
+    "prereqQuests": [],
+    "problems": [
+      "The Tarnished Dagger reward is in the infobox only; the walkthrough does not say how it is given."
+    ],
+    "steps": [
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Tunare's Scouts",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Rusty Dagger"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tylfon",
+        "part": "Walkthrough",
+        "text": "Hand Tylfon 2 gold and 2 Rusty Daggers",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand Tylfon 2 gold and 2 Rusty Dagger in Greater Faydark."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "358956daa5a5",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

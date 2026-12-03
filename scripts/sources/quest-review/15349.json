@@ -1,8 +1,168 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The blankets identify as 'Temple of Thunder Blankets' but the page names them Temple Blankets everywhere else. The step places Rongol in 'West Karana' while the infobox related zone is Western Plains of Karana. The Tukk section has no faction hits and no zone, and the page's own note says dialogues, faction hits and locations for Tukk and other acceptors are still needed. Rongol and Tukk are located only by 'Your Location' strings, not by a giver position.",
+  "override": {
+    "steps": [
+      {
+        "id": "116003c6",
+        "kind": "talk",
+        "npc": "Chesgard Sydwen",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Temple Blankets"
+        ],
+        "say": "I will deliver provisions to needy members",
+        "text": "Agree to deliver provisions to needy members and receive Temple Blankets from Chesgard Sydwen",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Temple Blankets"
+          }
+        ],
+        "id": "bb0785d1",
+        "kind": "give",
+        "npc": "Rongol",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Find Rongol in West Karana and turn in a temple blanket",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Temple Blankets"
+          }
+        ],
+        "id": "8d497948",
+        "kind": "give",
+        "npc": "Tukk",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the blanket to Tukk (this quest also worked with Tukk)"
+      }
+    ]
+  },
   "page": "Temple Blankets Quest",
   "pageRev": 164418,
   "pageid": 15349,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -500,
+      "y": -270
+    },
+    "handIns": [
+      {
+        "item": "Temple Blankets"
+      }
+    ],
+    "page": "Temple Blankets Quest",
+    "pageRev": 164418,
+    "prereqQuests": [],
+    "problems": [
+      "The blankets identify as 'Temple of Thunder Blankets' but the page names them Temple Blankets everywhere else.",
+      "The step places Rongol in 'West Karana' while the infobox related zone is Western Plains of Karana.",
+      "The Tukk section has no faction hits and no zone, and the page's own note says dialogues, faction hits and locations for Tukk and other acceptors are still needed.",
+      "Rongol and Tukk are located only by 'Your Location' strings, not by a giver position."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Chesgard Sydwen",
+        "part": "Walkthrough",
+        "receives": [
+          "Temple Blankets"
+        ],
+        "say": "I will deliver provisions to needy members",
+        "text": "Agree to deliver provisions to needy members and receive Temple Blankets from Chesgard Sydwen",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Temple Blankets"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rongol",
+        "part": "Walkthrough",
+        "text": "Find Rongol in West Karana and turn in a temple blanket",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Temple Blankets"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tukk",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Give the blanket to Tukk (this quest also worked with Tukk)"
+      }
+    ],
+    "wikiFix": "Under the Tukk line, add Tukk's faction hits and /loc, as the page's own note asks."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "5817d16f9f17",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Under the Tukk line, add Tukk's faction hits and /loc, as the page's own note asks."
 }

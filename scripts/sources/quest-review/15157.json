@@ -1,8 +1,380 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Each row of the Routes table is one delivery, and the letter item is named only in the example ('Bardic Letter (Kelethin)'), so the other routes carry no receives or handIns. The faction lines under 'Faction hits are...' are quest-wide and name no step, so they are not attached to any step. The one-at-a-time warning applies to every route; it is put on the first step only. The infobox gives the giver and zones as 'Various', so no single giver or zone applies to the quest as a whole.",
+  "override": {
+    "steps": [
+      {
+        "id": "fac39747",
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "order": 0,
+        "part": "Routes",
+        "text": "Carry mail from Ak'Anon to Kelethin, picked up from Lyra Lyrestringer",
+        "warn": "otherwise you will only get credit for one of them",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "aa6aa1cf",
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "order": 1,
+        "part": "Routes",
+        "text": "Carry mail from Butcherblock to Kelethin, picked up from Siltria Marwind",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "b16126da",
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "order": 2,
+        "part": "Routes",
+        "text": "Carry mail from Erudin to Qeynos, picked up from Ticar Lorestring",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "5fe7952b",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 3,
+        "part": "Routes",
+        "text": "Carry mail from Feerrott to Freeport, picked up from Drizda Tunesinger",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "bf06f69d",
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "order": 4,
+        "part": "Routes",
+        "text": "Carry mail from Felwithe to Kelethin, picked up from Tacar Tissleplay",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "38adee50",
+        "kind": "give",
+        "npc": "Idia",
+        "order": 5,
+        "part": "Routes",
+        "text": "Carry mail from Freeport to Kelethin, picked up from Ton Twostring",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "5f783c68",
+        "kind": "give",
+        "npc": "Lislia Goldtune",
+        "order": 6,
+        "part": "Routes",
+        "text": "Carry mail from Freeport to High Keep, picked up from Ton Twostring",
+        "zone": "High Keep"
+      },
+      {
+        "id": "0398adaa",
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "order": 7,
+        "part": "Routes",
+        "text": "Carry mail from Freeport to Qeynos, picked up from Ton Twostring",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "77446681",
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "order": 8,
+        "part": "Routes",
+        "text": "Carry mail from Halas to Qeynos, picked up from Marton Stringsinger",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "d78b3d09",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 9,
+        "part": "Routes",
+        "text": "Carry mail from High Keep to Freeport, picked up from Lislia Goldtune",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "79e450ad",
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "order": 10,
+        "part": "Routes",
+        "text": "Carry mail from High Keep to Qeynos, picked up from Lislia Goldtune",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "edbf7387",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 11,
+        "part": "Routes",
+        "text": "Carry mail from Innothule Swamp to Freeport, picked up from Dark Deathsinger",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "5ed36b43",
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "order": 12,
+        "part": "Routes",
+        "text": "Carry mail from Innothule Swamp to Qeynos, picked up from Dark Deathsinger",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "6afc43b1",
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "order": 13,
+        "part": "Routes",
+        "text": "Carry mail from Kaladim to Kelethin, picked up from Kilam Oresinger",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "a7838299",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 14,
+        "part": "Routes",
+        "text": "Carry mail from Kelethin to Freeport, picked up from Idia",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "8ba762be",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 15,
+        "part": "Routes",
+        "text": "Carry mail from Nektulos to Freeport, picked up from Travis Two Tone",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "1b41edf9",
+        "kind": "give",
+        "npc": "Lislia Goldtune",
+        "order": 16,
+        "part": "Routes",
+        "text": "Carry mail from Qeynos to High Keep, picked up from Eve Marsinger",
+        "zone": "High Keep"
+      },
+      {
+        "id": "c1617e3e",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 17,
+        "part": "Routes",
+        "text": "Carry mail from Qeynos to Freeport, picked up from Eve Marsinger",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "90e9d181",
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "order": 18,
+        "part": "Routes",
+        "text": "Carry mail from Rivervale to Freeport, picked up from Silna Songsmith",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "cd9cfe88",
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "order": 19,
+        "part": "Routes",
+        "text": "Carry mail from Surefall Glade to Qeynos, picked up from Sivina Lutewhisper",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "713ab378",
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "order": 20,
+        "part": "Routes",
+        "text": "Carry mail from West Karana to Qeynos, picked up from Mistrana Two Notes",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Going Postal",
   "pageRev": 30363,
   "pageid": 15157,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Going Postal",
+    "pageRev": 30363,
+    "prereqQuests": [],
+    "problems": [
+      "Each row of the Routes table is one delivery, and the letter item is named only in the example ('Bardic Letter (Kelethin)'), so the other routes carry no receives or handIns.",
+      "The faction lines under 'Faction hits are...' are quest-wide and name no step, so they are not attached to any step.",
+      "The one-at-a-time warning applies to every route; it is put on the first step only.",
+      "The infobox gives the giver and zones as 'Various', so no single giver or zone applies to the quest as a whole."
+    ],
+    "steps": [
+      {
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "part": "Routes",
+        "text": "Carry mail from Ak'Anon to Kelethin, picked up from Lyra Lyrestringer",
+        "warn": "otherwise you will only get credit for one of them",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "part": "Routes",
+        "text": "Carry mail from Butcherblock to Kelethin, picked up from Siltria Marwind",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from Erudin to Qeynos, picked up from Ticar Lorestring",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Feerrott to Freeport, picked up from Drizda Tunesinger",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "part": "Routes",
+        "text": "Carry mail from Felwithe to Kelethin, picked up from Tacar Tissleplay",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "give",
+        "npc": "Idia",
+        "part": "Routes",
+        "text": "Carry mail from Freeport to Kelethin, picked up from Ton Twostring",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "give",
+        "npc": "Lislia Goldtune",
+        "part": "Routes",
+        "text": "Carry mail from Freeport to High Keep, picked up from Ton Twostring",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from Freeport to Qeynos, picked up from Ton Twostring",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from Halas to Qeynos, picked up from Marton Stringsinger",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from High Keep to Freeport, picked up from Lislia Goldtune",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from High Keep to Qeynos, picked up from Lislia Goldtune",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Innothule Swamp to Freeport, picked up from Dark Deathsinger",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Eve Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from Innothule Swamp to Qeynos, picked up from Dark Deathsinger",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Jakum Webdancer",
+        "part": "Routes",
+        "text": "Carry mail from Kaladim to Kelethin, picked up from Kilam Oresinger",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Kelethin to Freeport, picked up from Idia",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Nektulos to Freeport, picked up from Travis Two Tone",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Lislia Goldtune",
+        "part": "Routes",
+        "text": "Carry mail from Qeynos to High Keep, picked up from Eve Marsinger",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Qeynos to Freeport, picked up from Eve Marsinger",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Felisity Starbright",
+        "part": "Routes",
+        "text": "Carry mail from Rivervale to Freeport, picked up from Silna Songsmith",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from Surefall Glade to Qeynos, picked up from Sivina Lutewhisper",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "give",
+        "npc": "Tralyn Marsinger",
+        "part": "Routes",
+        "text": "Carry mail from West Karana to Qeynos, picked up from Mistrana Two Notes",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per route: the pick-up NPC, the letter item name, and the drop-off NPC."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "fe008fe67d33",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Kelethin\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per route: the pick-up NPC, the letter item name, and the drop-off NPC."
 }

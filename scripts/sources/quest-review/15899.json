@@ -1,8 +1,61 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough is a dialogue log that ends with the five coins; it names no task, hand-in or reward. The five coins (Honor, Insight, Gallantry, Tranquility, Faith) are named, but no step earns one or hands one in. Several dialogue lines have unclosed quotes or bracketed keywords, so some lines may be misread.",
+  "override": {
+    "steps": [
+      {
+        "id": "3bac3846",
+        "kind": "talk",
+        "npc": "Lord Nethryn",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "what coin of heroes and servants?",
+        "text": "Hail Lord Nethryn and ask 'what coin of heroes and servants?'",
+        "zone": "Felwithe"
+      }
+    ]
+  },
   "page": "The Realm of Heroes -- Felwithe",
   "pageRev": 31847,
   "pageid": 15899,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -342,
+      "y": 154
+    },
+    "handIns": [],
+    "page": "The Realm of Heroes -- Felwithe",
+    "pageRev": 31847,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough is a dialogue log that ends with the five coins; it names no task, hand-in or reward.",
+      "The five coins (Honor, Insight, Gallantry, Tranquility, Faith) are named, but no step earns one or hands one in.",
+      "Several dialogue lines have unclosed quotes or bracketed keywords, so some lines may be misread."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lord Nethryn",
+        "part": "Walkthrough",
+        "say": "what coin of heroes and servants?",
+        "text": "Hail Lord Nethryn and ask 'what coin of heroes and servants?'",
+        "zone": "Felwithe"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: the task for a coin, the NPC it goes to and the reward, or state that the quest ends at the five coins."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "01680ac58383",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: the task for a coin, the NPC it goes to and the reward, or state that the quest ends at the five coins."
 }

@@ -1,8 +1,149 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver position '(-2134, 306)' has no label; read as /loc order (y, x) like the other pages.",
+  "override": {
+    "giverLoc": {
+      "x": 306,
+      "y": -2134
+    },
+    "steps": [
+      {
+        "id": "39b3e511",
+        "kind": "talk",
+        "npc": "Zok Zribb",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "supplies",
+        "text": "Ask Zok Zribb for supplies",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guktan Suppliers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Lorekeepers of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guktan Elders",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Phosphorous Powder"
+          }
+        ],
+        "id": "a60c43aa",
+        "kind": "give",
+        "npc": "Zok Zribb",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Zok Zribb 2 Phosphorous Powder",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
   "page": "Phosphorous Powder for Zok Zribb",
   "pageRev": 168994,
   "pageid": 59622,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 306,
+      "y": -2134
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Phosphorous Powder"
+      }
+    ],
+    "page": "Phosphorous Powder for Zok Zribb",
+    "pageRev": 168994,
+    "prereqQuests": [],
+    "problems": [
+      "The giver position '(-2134, 306)' has no label; read as /loc order (y, x) like the other pages."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Zok Zribb",
+        "part": "Walkthrough",
+        "say": "supplies",
+        "text": "Ask Zok Zribb for supplies",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guktan Suppliers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Lorekeepers of Gukta",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guktan Elders",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Phosphorous Powder"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zok Zribb",
+        "part": "Walkthrough",
+        "text": "Give Zok Zribb 2 Phosphorous Powder",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "529e2e0edac1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

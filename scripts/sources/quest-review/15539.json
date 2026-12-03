@@ -1,8 +1,168 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night (9-9pm) in the Seafarer's Roost in East Freeport; the kill step does not say which one, and the zone is written as the link target Freeport for both. The Tumpy Tonics step does not say who receives the tonics or where they come from.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tattered Flier"
+      }
+    ],
+    "steps": [
+      {
+        "id": "42d890f7",
+        "kind": "talk",
+        "npc": "Netuk Phenzon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Netuk Phenzon",
+        "text": "Hail Netuk Phenzon and ask about the mission",
+        "zone": "Freeport"
+      },
+      {
+        "id": "dcf2353b",
+        "kind": "other",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Lubricate Groflah with Tumpy Tonics if the tavern clientele require it",
+        "zone": "Freeport"
+      },
+      {
+        "id": "a5a5003f",
+        "kind": "kill",
+        "npc": "Groflah Steadirt",
+        "order": 2,
+        "receives": [
+          "Tattered Flier"
+        ],
+        "text": "Kill Groflah Steadirt",
+        "warn": "Beware entering the Seafarer's Roost during the daytime.",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Flier"
+          }
+        ],
+        "id": "bcb4bac2",
+        "kind": "give",
+        "npc": "Netuk Phenzon",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Spell: Siphon Strength"
+        ],
+        "text": "Hand the Tattered Flier back to Netuk Phenzon",
+        "zone": "Freeport"
+      }
+    ]
+  },
   "page": "Groflah Steadirt's Death",
   "pageRev": 124509,
   "pageid": 15539,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -287,
+      "y": -73
+    },
+    "handIns": [
+      {
+        "item": "Tattered Flier"
+      }
+    ],
+    "page": "Groflah Steadirt's Death",
+    "pageRev": 124509,
+    "prereqQuests": [],
+    "problems": [
+      "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night (9-9pm) in the Seafarer's Roost in East Freeport; the kill step does not say which one, and the zone is written as the link target Freeport for both.",
+      "The Tumpy Tonics step does not say who receives the tonics or where they come from."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Netuk Phenzon",
+        "part": "Walkthrough",
+        "say": "Hail, Netuk Phenzon",
+        "text": "Hail Netuk Phenzon and ask about the mission",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Lubricate Groflah with Tumpy Tonics if the tavern clientele require it",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Groflah Steadirt",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Flier"
+        ],
+        "text": "Kill Groflah and loot the Tattered Flier from his corpse",
+        "warn": "Beware entering the Seafarer's Roost during the daytime.",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Flier"
+          }
+        ],
+        "kind": "give",
+        "npc": "Netuk Phenzon",
+        "part": "Walkthrough",
+        "receives": [
+          "Spell: Siphon Strength"
+        ],
+        "text": "Hand the Tattered Flier back to Netuk Phenzon",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Split the kill into two checklist steps, one per Groflah version naming its zone, and state who receives the Tumpy Tonics and where they come from."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "59627ea86791",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Spell: Siphon Strength\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Split the kill into two checklist steps, one per Groflah version naming its zone, and state who receives the Tumpy Tonics and where they come from."
 }

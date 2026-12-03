@@ -1,8 +1,75 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Holy Armor is offered to 'good standing members of the Knights of Thunder'; the page gives no standing level from the list The NPC is 'Daedet Losaren' in the heading and 'Deadet Losaren' in his own line The Temple of Thunder is named in the text but is not linked to a zone",
+  "override": {
+    "steps": [
+      {
+        "id": "aed82793",
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I wish the blessing of Holy Armor",
+        "text": "Ask Daedet Losaren for the blessing of Holy Armor",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "10 gold",
+        "id": "9267b81d",
+        "kind": "give",
+        "npc": "Daedet Losaren",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Daedet Losaren 10 gold for Holy Armor",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Holy Armor Buff Quest",
   "pageRev": 31983,
   "pageid": 15967,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Holy Armor Buff Quest",
+    "pageRev": 31983,
+    "prereqQuests": [],
+    "problems": [
+      "Holy Armor is offered to 'good standing members of the Knights of Thunder'; the page gives no standing level from the list",
+      "The NPC is 'Daedet Losaren' in the heading and 'Deadet Losaren' in his own line",
+      "The Temple of Thunder is named in the text but is not linked to a zone"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "say": "I wish the blessing of Holy Armor",
+        "text": "Ask Daedet Losaren for the blessing of Holy Armor",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "10 gold",
+        "kind": "give",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "text": "Give Daedet Losaren 10 gold for Holy Armor",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Name the standing that 'good standing' means and link [[Knights of Thunder]] in the walkthrough line."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c67bff3f4eaf",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the standing that 'good standing' means and link [[Knights of Thunder]] in the walkthrough line."
 }

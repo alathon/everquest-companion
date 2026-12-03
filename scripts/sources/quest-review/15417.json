@@ -1,8 +1,87 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Emerald Warriors' Items",
   "pageRev": 124334,
   "pageid": 15417,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better."
+      }
+    ],
+    "giverLoc": {
+      "x": 269,
+      "y": 352
+    },
+    "handIns": [
+      {
+        "item": "Ruined Wolf Pelt"
+      },
+      {
+        "item": "Bat Fur"
+      },
+      {
+        "item": "Bone Chips"
+      },
+      {
+        "item": "Spiderling Eye"
+      }
+    ],
+    "page": "Emerald Warriors' Items",
+    "pageRev": 124334,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the four items come from; Regren's line says only 'from the depths of Greater Faydark' and no kill or loot step is written.",
+      "The line 'Impressive, do you have the rest?' appears three times in a row with no step between them."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ruined Wolf Pelt"
+          },
+          {
+            "item": "Bat Fur"
+          },
+          {
+            "item": "Bone Chips"
+          },
+          {
+            "item": "Spiderling Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Regren",
+        "part": "Walkthrough",
+        "text": "Hand Regren one each of Ruined Wolf Pelt, Bat Fur, Bone Chips and Spiderling Eye",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Add a Checklist section naming the zone and the mob that drops each of the four items."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "a0881453f005",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

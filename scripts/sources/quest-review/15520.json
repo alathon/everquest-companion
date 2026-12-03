@@ -1,8 +1,179 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's turn-in line is blank ('Turn in  to Josper'); the item is the 'spell half' the Kobold Caster drops, not linked, so Half of a Spell is not on the page. The reader's four steps match the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "spell half"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e54cffe3",
+        "kind": "talk",
+        "npc": "Josper Kenshed",
+        "order": 0,
+        "say": "what special matter",
+        "text": "Ask Josper Kenshed about the special matter",
+        "zone": "Erudin"
+      },
+      {
+        "id": "afc354b0",
+        "kind": "talk",
+        "npc": "Ilanics Skeleton",
+        "order": 1,
+        "say": "Where is the scroll?",
+        "text": "Ask Ilanics Skeleton where the scroll is",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "715afcbe",
+        "kind": "kill",
+        "npc": "A Kobold Caster",
+        "order": 2,
+        "receives": [
+          "spell half"
+        ],
+        "text": "Kill A Kobold Caster for the spell half",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "spell half"
+          }
+        ],
+        "id": "be07155f",
+        "kind": "give",
+        "npc": "Josper Kenshed",
+        "order": 3,
+        "receives": [
+          "Column of Frost"
+        ],
+        "text": "Turn in the spell half to Josper Kenshed",
+        "zone": "Erudin"
+      }
+    ]
+  },
   "page": "Ilanic's Scroll",
   "pageRev": 124595,
   "pageid": 15520,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "spell half"
+      }
+    ],
+    "page": "Ilanic's Scroll",
+    "pageRev": 124595,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in line reads 'Turn in  to Josper' with the item name missing",
+      "The item is called 'spell half' and 'the scroll half' on the page and is not linked",
+      "The Required Faction row names no faction"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Josper Kenshed",
+        "part": "Walkthrough",
+        "say": "what special matter",
+        "text": "Ask Josper Kenshed about the special matter",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ilanics Skeleton",
+        "part": "Walkthrough",
+        "say": "Where is the scroll?",
+        "text": "Ask Ilanics Skeleton where the scroll is",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Kobold Caster",
+        "part": "Walkthrough",
+        "receives": [
+          "spell half"
+        ],
+        "text": "Kill A Kobold Caster for the spell half",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "spell half"
+          }
+        ],
+        "kind": "give",
+        "npc": "Josper Kenshed",
+        "part": "Walkthrough",
+        "receives": [
+          "Column of Frost"
+        ],
+        "text": "Turn in the spell half to Josper Kenshed",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name and link the item in the blank 'Turn in  to Josper' line."
+  },
+  "reason": "format",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b9a235168501",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"spell half\": not in our data",
+      "item \"Column of Frost\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name and link the item in the blank line: 'Turn in [[spell half item]] to Josper and receive Spell: Column of Frost'. Add a Required Faction name."
 }

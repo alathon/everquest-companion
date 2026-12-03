@@ -1,8 +1,165 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The drunkard is named Tandan Nybright in the dialogue but appears as 'a drunkard' in the links; the steps use a drunkard. The sister hunt names four NPCs, and no single one is the step's NPC. The Dervish Cutthroats receipt (worse) sits between the loot line and the return; it does not tie to one step, so it is left out.",
+  "override": {
+    "steps": [
+      {
+        "id": "3c6582e0",
+        "kind": "talk",
+        "npc": "Tynkale",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Tynkale, who sends you to Kelethin"
+      },
+      {
+        "id": "700deb85",
+        "kind": "talk",
+        "npc": "a drunkard",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Hail, Tandan Nybright",
+        "text": "Greet Tandan Nybright in Kelethin",
+        "zone": "Greater Faydark"
+      },
+      {
+        "id": "8e47e3ee",
+        "kind": "kill",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hunt the Nybright Sisters",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "a9d57398",
+        "kind": "loot",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Dull Pearl Necklace"
+        ],
+        "text": "Loot a Dull Pearl Necklace from each sister",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Dull Pearl Necklace"
+          }
+        ],
+        "id": "e0171dc2",
+        "kind": "give",
+        "npc": "a drunkard",
+        "order": 4,
+        "text": "Give 4x Dull Pearl Necklace to a drunkard",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
   "page": "Bandit Sisters",
   "pageRev": 172121,
   "pageid": 15236,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Minimum Faction: Indifferent"
+      }
+    ],
+    "giverLoc": {
+      "x": -328,
+      "y": 11
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Dull Pearl Necklace"
+      }
+    ],
+    "page": "Bandit Sisters",
+    "pageRev": 172121,
+    "prereqQuests": [],
+    "problems": [
+      "The drunkard is named Tandan Nybright in the dialogue but appears as 'a drunkard' in the links; the steps use a drunkard.",
+      "The sister hunt names four NPCs, and no single one is the step's NPC.",
+      "The Dervish Cutthroats receipt (worse) sits between the loot line and the return; it does not tie to one step, so it is left out."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tynkale",
+        "part": "Walkthrough",
+        "text": "Talk to Tynkale, who sends you to Kelethin"
+      },
+      {
+        "kind": "talk",
+        "npc": "a drunkard",
+        "part": "Walkthrough",
+        "say": "Hail, Tandan Nybright",
+        "text": "Greet Tandan Nybright in Kelethin",
+        "zone": "Greater Faydark"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "text": "Hunt the Nybright Sisters",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Dull Pearl Necklace"
+        ],
+        "text": "Loot a Dull Pearl Necklace from each sister",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Dull Pearl Necklace"
+          }
+        ],
+        "kind": "give",
+        "npc": "a drunkard",
+        "part": "Walkthrough",
+        "text": "Hand a drunkard the 4 Dull Pearl Necklaces",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "227954fcd56b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

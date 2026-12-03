@@ -1,8 +1,107 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction the White Rose talk needs is not named, and no standing is stated; the page gives only the failure line. The reward is 'a piece of Black Wolf Armor' with no item name on the page.",
+  "override": {
+    "steps": [
+      {
+        "id": "28184975",
+        "kind": "talk",
+        "npc": "Cappi McTarnigal",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a member of the white rose.",
+        "text": "Say you are a member of the White Rose to Cappi McTarnigal"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Mammoth Calf Hide"
+          }
+        ],
+        "id": "c894b18d",
+        "kind": "give",
+        "npc": "Cappi McTarnigal",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "a piece of Black Wolf Armor"
+        ],
+        "text": "Give Cappi McTarnigal 4 Mammoth Calf Hides"
+      }
+    ]
+  },
   "page": "Mammoth Calf Hides",
   "pageRev": 174884,
   "pageid": 15331,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Mammoth Calf Hide"
+      }
+    ],
+    "page": "Mammoth Calf Hides",
+    "pageRev": 174884,
+    "prereqQuests": [],
+    "problems": [
+      "The faction the White Rose talk needs is not named, and no standing is stated; the page gives only the failure line.",
+      "The reward is 'a piece of Black Wolf Armor' with no item name on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Cappi McTarnigal",
+        "part": "Walkthrough",
+        "say": "I am a member of the white rose.",
+        "text": "Say you are a member of the White Rose to Cappi McTarnigal"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Mammoth Calf Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cappi McTarnigal",
+        "part": "Walkthrough",
+        "receives": [
+          "a piece of Black Wolf Armor"
+        ],
+        "text": "Give Cappi McTarnigal 4 Mammoth Calf Hides"
+      }
+    ],
+    "wikiFix": "Name the Black Wolf Armor piece you receive as a link, and state the faction and standing the White Rose talk needs."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "0f65bd4b016a",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"a piece of Black Wolf Armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Black Wolf Armor piece you receive as a link, and state the faction and standing the White Rose talk needs."
 }

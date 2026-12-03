@@ -1,8 +1,261 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page is dialogue plus bold notes: Dleria, tunic from the guildmaster for the note, Marlin, dive, Bait Masterson tunic for Snapped Pole, return pole to Dleria for 5 gold. Parser kept only the Bait Masterson give and dropped the note.",
+  "override": {
+    "steps": [
+      {
+        "id": "b7b283bc",
+        "kind": "talk",
+        "npc": "Dleria Mausrel",
+        "order": 0,
+        "say": "I will convert fishermen in Qeynos.",
+        "text": "Ask Dleria Mausrel to let you convert fishermen in Qeynos",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "e8be256e",
+        "kind": "give",
+        "order": 1,
+        "receives": [
+          "Old Blue Tunic*"
+        ],
+        "text": "Give A tattered note to your Deepwater guildmaster in Erudin (Weligon Steelherder for Paladins, Gans Paust for Clerics) to receive Old Blue Tunic*",
+        "zone": "Erudin"
+      },
+      {
+        "id": "451e44b5",
+        "kind": "talk",
+        "npc": "Marlin Bizmite",
+        "order": 2,
+        "say": "Do you wish the Blessing of Prexus?",
+        "text": "Ask Marlin Bizmite about the Blessing of Prexus",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "451d6c98",
+        "kind": "travel",
+        "order": 3,
+        "text": "Dive into the north pond to enter the Qeynos Catacombs",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "4af1dbd4",
+        "kind": "talk",
+        "npc": "Bait Masterson",
+        "order": 4,
+        "say": "Do you wish the Blessing of Prexus?",
+        "text": "Ask Bait Masterson about the Blessing of Prexus",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Blue Tunic*"
+          }
+        ],
+        "id": "73c670a6",
+        "kind": "give",
+        "npc": "Bait Masterson",
+        "order": 5,
+        "receives": [
+          "Snapped Pole"
+        ],
+        "text": "Give Old Blue Tunic*, A tattered note to Bait Masterson",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "coin": "5 gold",
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Snapped Pole"
+          }
+        ],
+        "id": "2842d7e7",
+        "kind": "give",
+        "npc": "Dleria Mausrel",
+        "order": 6,
+        "text": "Hand the Snapped Pole to Dleria Mausrel",
+        "zone": "Erudin"
+      }
+    ]
+  },
   "page": "Fisherman Convert",
   "pageRev": 30953,
   "pageid": 15452,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -415,
+      "y": -1070
+    },
+    "handIns": [
+      {
+        "item": "Old Blue Tunic*"
+      },
+      {
+        "item": "A tattered note"
+      },
+      {
+        "item": "Snapped Pole"
+      }
+    ],
+    "page": "Fisherman Convert",
+    "pageRev": 30953,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox lists Paladin (Erudite) only, but the walkthrough also gives a Cleric route through Gans Paust.",
+      "The tattered-note hand-in is described only inside the line that asks for the tunic; it is placed before the Qeynos steps, which the page does not order.",
+      "Dleria's reward is 5 gold and 'a minor item' with no item named.",
+      "The page's own note asks for the reward names, /locs, dialogues and faction hits for the other convertible mobs."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dleria Mausrel",
+        "part": "Walkthrough",
+        "say": "I will convert fishermen in Qeynos",
+        "text": "Ask Dleria Mausrel to let you convert fishermen in Qeynos",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "part": "Walkthrough",
+        "receives": [
+          "Old Blue Tunic*"
+        ],
+        "text": "Give A tattered note to your Deepwater guildmaster in Erudin (Weligon Steelherder for Paladins, Gans Paust for Clerics) to receive Old Blue Tunic*",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Marlin Bizmite",
+        "part": "Walkthrough",
+        "say": "Do you wish the Blessing of Prexus?",
+        "text": "Ask Marlin Bizmite about the Blessing of Prexus",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Dive into the north pond to enter the Qeynos Catacombs",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bait Masterson",
+        "part": "Walkthrough",
+        "say": "Do you wish the Blessing of Prexus?",
+        "text": "Ask Bait Masterson about the Blessing of Prexus",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Blue Tunic*"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bait Masterson",
+        "part": "Walkthrough",
+        "receives": [
+          "Snapped Pole"
+        ],
+        "text": "Give Old Blue Tunic* to Bait Masterson; receive Snapped Pole",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Snapped Pole"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dleria Mausrel",
+        "part": "Walkthrough",
+        "text": "Hand the Snapped Pole to Dleria Mausrel",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section in order: talk to Dleria Mausrel; give A tattered note to Weligon Steelherder (Paladin) or Gans Paust (Cleric) for Old Blue Tunic*; talk to Marlin Bizmite; dive the north pond; give Old Blue Tunic* to Bait Masterson for Snapped Pole; give Snapped Pole to Dleria Mausrel; and name the reward."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b888bc3b17e9",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section in order: talk to Dleria Mausrel; give A tattered note to Weligon Steelherder or Gans Paust for Old Blue Tunic*; talk to Marlin Bizmite; dive the north pond; give Old Blue Tunic* to Bait Masterson for Snapped Pole; give Snapped Pole to Dleria Mausrel; name the 'minor item' reward."
 }

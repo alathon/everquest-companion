@@ -1,8 +1,120 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist's Return to Allix is a give of the Ajrah Leaf (Stage 2) for the Erudehide Tunic, Kerra Isle +20. The shaman's zone is stated three ways (near Erudin or Paineel; Toxxulia Forest in Stage 1; Erudite forest in dialogue), so the shaman step's zone is left out.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Ajrah Leaf"
+      }
+    ],
+    "steps": [
+      {
+        "id": "968bf1a1",
+        "kind": "kill",
+        "npc": "a kobold shaman",
+        "order": 0,
+        "part": "Ajrah Leaf",
+        "receives": [
+          "Ajrah Leaf"
+        ],
+        "text": "Locate and Kill a kobold shaman around -990.37, -425.06, -83.46 (Kobold Shaman can be near Erudin, or Paineel, appears to just be a rare or uncommon. I found one by tents near Paineel and another roaming near Erudin)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ajrah Leaf"
+          }
+        ],
+        "id": "4a8da5c1",
+        "kind": "give",
+        "npc": "Allix",
+        "order": 1,
+        "part": "Ajrah Leaf",
+        "receives": [
+          "Erudehide Tunic"
+        ],
+        "text": "Return to Allix",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
   "page": "The Luck of Allix",
   "pageRev": 171955,
   "pageid": 59057,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 273.53,
+      "y": -148.92
+    },
+    "handIns": [
+      {
+        "item": "Ajrah Leaf"
+      }
+    ],
+    "page": "The Luck of Allix",
+    "pageRev": 171955,
+    "prereqQuests": [],
+    "problems": [
+      "The kobold shaman's place conflicts: the checklist note says near Erudin or Paineel, Stage 1 says Toxxulia Forest, and the walkthrough says Erudite forest; the zone is set to Toxxulia Forest.",
+      "The checklist says only Return to Allix; the hand-in is taken from Stage 2 (give the leaf on Kerra Island) and written as step 2.",
+      "Allix's position is written -148.92, 273.53, 3.19 with no axis labels; it is read as /loc order (y, x)."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a kobold shaman",
+        "part": "Ajrah Leaf",
+        "receives": [
+          "Ajrah Leaf"
+        ],
+        "text": "Locate and kill a kobold shaman around -990.37, -425.06, -83.46 to loot an Ajrah Leaf",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ajrah Leaf"
+          }
+        ],
+        "kind": "give",
+        "npc": "Allix",
+        "part": "Ajrah Leaf",
+        "receives": [
+          "Erudehide Tunic"
+        ],
+        "text": "Return to Allix on Kerra Island and give him the Ajrah Leaf, receive Erudehide Tunic",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Name the zone on the kobold shaman checklist line and change the return line to Give the Ajrah Leaf to Allix on Kerra Island."
+  },
+  "reason": "contradiction",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9ef988b9ade8",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name one zone for the kobold shaman (note says near Erudin or Paineel, Stage 1 says Toxxulia Forest) and change the return line to: Give [[Ajrah Leaf]] to [[Allix]] (to receive [[Erudehide Tunic]])."
 }

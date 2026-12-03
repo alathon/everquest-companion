@@ -1,8 +1,147 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Ged needs a 'high faction' with no standing named, so no gate is written; the faction amount from the Shralok kills is not stated. EK is an abbreviation; the zone is taken as Eastern Plains of Karana from the related zones. The tiger spawn is hearsay ('I have been told') and is marked optional. The page has no dialogue lines; the steps come from prose.",
+  "override": {
+    "handIns": [
+      {
+        "item": "High Quality Lion Skin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7e31b366",
+        "kind": "kill",
+        "npc": "Shralok Orcs",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Kill Shralok Orcs in the Forest to build a high faction with Ged Twigborn",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "973e42f3",
+        "kind": "loot",
+        "npc": "Highland Lions",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "High Quality Lion Skin"
+        ],
+        "text": "Loot High Quality Lion Skins from Highland Lions in EK",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "coin": "96 gold",
+        "gives": [
+          {
+            "item": "High Quality Lion Skin"
+          }
+        ],
+        "id": "7b5520e1",
+        "kind": "craft",
+        "npc": "Ged Twigborn",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Lionskin Gloves"
+        ],
+        "text": "Have Ged Twigborn make the lionskin gloves",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "257c0e81",
+        "kind": "kill",
+        "npc": "a tiger",
+        "optional": true,
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "High Quality Lion Skin"
+        ],
+        "text": "Kill a tiger, which the page says sometimes spawns in the south west corner of Kith forest near the orc spawn, for a high quality skin (reported, not confirmed)",
+        "zone": "Kithicor Forest"
+      }
+    ]
+  },
   "page": "Lionskin Gloves Quest",
   "pageRev": 80364,
   "pageid": 15377,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "High Quality Lion Skin"
+      }
+    ],
+    "page": "Lionskin Gloves Quest",
+    "pageRev": 80364,
+    "prereqQuests": [],
+    "problems": [
+      "Ged needs a 'high faction' with no standing named, so no gate is written; the faction amount from the Shralok kills is not stated.",
+      "EK is an abbreviation; the zone is taken as Eastern Plains of Karana from the related zones.",
+      "The tiger spawn is hearsay ('I have been told') and is marked optional.",
+      "The page has no dialogue lines; the steps come from prose."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Shralok Orcs",
+        "part": "Walkthrough",
+        "text": "Kill Shralok Orcs in the Forest to build a high faction with Ged Twigborn",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "loot",
+        "npc": "Highland Lions",
+        "part": "Walkthrough",
+        "receives": [
+          "High Quality Lion Skin"
+        ],
+        "text": "Loot High Quality Lion Skins from Highland Lions in EK",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "coin": "96 gold",
+        "gives": [
+          {
+            "item": "High Quality Lion Skin"
+          }
+        ],
+        "kind": "craft",
+        "npc": "Ged Twigborn",
+        "part": "Walkthrough",
+        "receives": [
+          "Lionskin Gloves"
+        ],
+        "text": "Have Ged Twigborn make the lionskin gloves",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "a tiger",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "High Quality Lion Skin"
+        ],
+        "text": "Kill a tiger, which the page says sometimes spawns in the south west corner of Kith forest near the orc spawn, for a high quality skin (reported, not confirmed)",
+        "zone": "Kithicor Forest"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Shralok Orcs\": not in our data",
+      "npc \"Highland Lions\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

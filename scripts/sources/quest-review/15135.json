@@ -1,8 +1,89 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in is one of four scrolls (Death Pact, Upheaval, Yaulp IV, Reckoning); the page does not say which is required, so no hand-in item is listed. The trade line says the reward is one of four very rare scrolls and the walkthrough says a random one of the four listed scrolls; no reward item is named. Related zones and related NPCs are 'Various'; the hand-in names no zone.",
+  "override": {
+    "steps": [
+      {
+        "id": "e1734794",
+        "kind": "talk",
+        "npc": "Frist Furtun",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "I am in search of new magiks.",
+        "text": "Tell Frist Furtun you search for new magiks"
+      },
+      {
+        "id": "f0ddaa58",
+        "kind": "talk",
+        "npc": "Frist Furtun",
+        "order": 1,
+        "part": "Dialogue",
+        "say": "I have duplicate scrolls.",
+        "text": "Tell Frist Furtun you have duplicate scrolls"
+      },
+      {
+        "id": "0ea3b21f",
+        "kind": "give",
+        "npc": "Frist Furtun",
+        "order": 2,
+        "part": "Dialogue",
+        "text": "Hand in one of the requested scrolls to Frist Furtun for a rare scroll"
+      }
+    ]
+  },
   "page": "Cleric Spells (Good)",
   "pageRev": 178174,
   "pageid": 15135,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 3055,
+      "y": -3550
+    },
+    "handIns": [],
+    "page": "Cleric Spells (Good)",
+    "pageRev": 178174,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in is one of four scrolls (Death Pact, Upheaval, Yaulp IV, Reckoning); the page does not say which is required, so no hand-in item is listed.",
+      "The trade line says the reward is one of four very rare scrolls and the walkthrough says a random one of the four listed scrolls; no reward item is named.",
+      "Related zones and related NPCs are 'Various'; the hand-in names no zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Frist Furtun",
+        "part": "Dialogue",
+        "say": "I am in search of new magiks.",
+        "text": "Tell Frist Furtun you search for new magiks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Frist Furtun",
+        "part": "Dialogue",
+        "say": "I have duplicate scrolls.",
+        "text": "Tell Frist Furtun you have duplicate scrolls"
+      },
+      {
+        "kind": "give",
+        "npc": "Frist Furtun",
+        "part": "Dialogue",
+        "text": "Hand in one of the requested scrolls to Frist Furtun for a rare scroll"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per scroll (Death Pact, Reckoning, Upheaval, Yaulp IV) giving its hand-in and stating that the reward is a random one of the four."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b0e06a63d998",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per scroll (Death Pact, Reckoning, Upheaval, Yaulp IV) giving its hand-in and stating that the reward is a random one of the four."
 }

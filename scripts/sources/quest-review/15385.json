@@ -1,8 +1,134 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page names no zone for the froglok tads or for Captain Nedar's balcony; the infobox start zone is Swamp of No Hope. The balcony position (2645, 3030) has no /loc label, so its order is not known and no giverLoc is written. The hand-in is not a written step; the bold line says to collect 4 tongues for Captain Nedar, and the give step is read from his dialogue and the receipt block. The label reads 'foglok tad tongues' (misspelt); the link target is Froglok Tad Tongue.",
+  "override": {
+    "steps": [
+      {
+        "id": "364c9537",
+        "kind": "kill",
+        "npc": "a froglok tad",
+        "order": 0,
+        "receives": [
+          "Froglok Tad Tongue"
+        ],
+        "text": "Kill a froglok tad"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Froglok Tad Tongue"
+          }
+        ],
+        "id": "bed8c896",
+        "kind": "give",
+        "npc": "Captain Nedar",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give the 4 Froglok Tad Tongue to Captain Nedar"
+      }
+    ]
+  },
   "page": "Froglok Tad Tongues",
   "pageRev": 30819,
   "pageid": 15385,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Froglok Tad Tongue"
+      }
+    ],
+    "page": "Froglok Tad Tongues",
+    "pageRev": 30819,
+    "prereqQuests": [],
+    "problems": [
+      "The page names no zone for the froglok tads or for Captain Nedar's balcony; the infobox start zone is Swamp of No Hope.",
+      "The balcony position (2645, 3030) has no /loc label, so its order is not known and no giverLoc is written.",
+      "The hand-in is not a written step; the bold line says to collect 4 tongues for Captain Nedar, and the give step is read from his dialogue and the receipt block.",
+      "The label reads 'foglok tad tongues' (misspelt); the link target is Froglok Tad Tongue."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a froglok tad",
+        "part": "Walkthrough",
+        "receives": [
+          "Froglok Tad Tongue"
+        ],
+        "text": "Kill froglok tads until you have 4 Froglok Tad Tongue"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Froglok Tad Tongue"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Nedar",
+        "part": "Walkthrough",
+        "text": "Give the 4 Froglok Tad Tongue to Captain Nedar"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill froglok tads for 4 Froglok Tad Tongue (with a zone); give the 4 tongues to Captain Nedar (with his /loc); fix the 'foglok' label."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9e59b3525cd0",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill froglok tads for 4 Froglok Tad Tongue (with a zone); give the 4 tongues to Captain Nedar (with his /loc); fix the 'foglok' label."
 }

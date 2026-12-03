@@ -1,8 +1,75 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - The Wind Spirit's Song",
   "pageRev": 31941,
   "pageid": 15946,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 242,
+      "y": -253
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - The Wind Spirit's Song",
+    "pageRev": 31941,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names no reward tunic; the reward is named in the infobox data only.",
+      "The NPC sends the player to Jusean Evanesque, but the page names no quest or step for that."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Mayong Mistmoore",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Belious Naliedin",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Belious Naliedin",
+        "zone": "The Wind Spirit's Song"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the line: * Hand [[a tattered note]] to [[Belious Naliedin]] at the Wind Spirit's Song."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "f7d976b663b6",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"The Wind Spirit's Song\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

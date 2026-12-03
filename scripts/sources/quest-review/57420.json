@@ -1,8 +1,189 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The list of four turn-ins names Garter Snake Tongue, but the page says Garter Snakes do not exist; no step carries it. The receipt lines (+5 Dread Slayers, Indigo Brotherhood, Dreadguard Outer, Dreadguard Inner; -1 Guardians of the Vale, Wolves of the North) are said to be similar for all four turn-ins, so no single step carries them. The prose says Giant Bat Fur gives +10 Dread Slayers, -2 Guardians of the Vale and -2 Wolves of the North, which does not match the receipt lines.",
+  "override": {
+    "steps": [
+      {
+        "id": "3481c388",
+        "kind": "talk",
+        "npc": "Vexia D`Ynth",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Vexia D`Ynth and answer her Dark Elvish prompts: track, stalk, hunt, drivel, glory",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spider Venom Sac"
+          }
+        ],
+        "id": "d159200f",
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand 4 Spider Venom Sac to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Wolf Meat"
+          }
+        ],
+        "id": "13825a24",
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand 4 Wolf Meat to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "96ea88e2",
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand 4 Bone Chips to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Giant Bat Fur"
+          }
+        ],
+        "id": "ebfa35a8",
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand 4 Giant Bat Fur to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      }
+    ]
+  },
   "page": "Track, Stalk, Hunt",
   "pageRev": 192956,
   "pageid": 57420,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Spider Venom Sac"
+      },
+      {
+        "count": 4,
+        "item": "Wolf Meat"
+      },
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "count": 4,
+        "item": "Giant Bat Fur"
+      }
+    ],
+    "page": "Track, Stalk, Hunt",
+    "pageRev": 192956,
+    "prereqQuests": [],
+    "problems": [
+      "The list of four turn-ins names Garter Snake Tongue, but the page says Garter Snakes do not exist; no step carries it.",
+      "The receipt lines (+5 Dread Slayers, Indigo Brotherhood, Dreadguard Outer, Dreadguard Inner; -1 Guardians of the Vale, Wolves of the North) are said to be similar for all four turn-ins, so no single step carries them.",
+      "The prose says Giant Bat Fur gives +10 Dread Slayers, -2 Guardians of the Vale and -2 Wolves of the North, which does not match the receipt lines."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vexia D`Ynth",
+        "part": "Walkthrough",
+        "text": "Hail Vexia D`Ynth and answer her Dark Elvish prompts: track, stalk, hunt, drivel, glory",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spider Venom Sac"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "part": "Walkthrough",
+        "text": "Hand 4 Spider Venom Sac to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Wolf Meat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "part": "Walkthrough",
+        "text": "Hand 4 Wolf Meat to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "part": "Walkthrough",
+        "text": "Hand 4 Bone Chips to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Giant Bat Fur"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vexia D`Ynth",
+        "part": "Walkthrough",
+        "text": "Hand 4 Giant Bat Fur to Vexia D`Ynth",
+        "zone": "Neriak Commons"
+      }
+    ],
+    "wikiFix": "Put each turn-in's own receipt lines under its 'When turning in 4 ...' line, with the Giant Bat Fur values."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "721590f9feb6",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put each turn-in's own receipt lines under its 'When turning in 4 ...' line, with the Giant Bat Fur values."
 }

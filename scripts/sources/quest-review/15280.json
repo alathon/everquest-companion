@@ -1,8 +1,220 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The letter is 'Letter to Behroe' (identifies as \"Aenia's Love Letter to Behroe\") and 'Aenia's letter' in the hand-in line. The final reward is not named: 'Please, take this' gives no item name and no receipt line names one. The 'Your Location' line near Behroe (-192.19, -129.81, 3.26) is not labelled as the giver's position, so no giverLoc is given.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Letter to Behroe"
+      }
+    ],
+    "steps": [
+      {
+        "id": "d511aea6",
+        "kind": "talk",
+        "npc": "Behroe Dlexon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Behroe Dlexon",
+        "text": "Hail Behroe Dlexon",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "910daaa4",
+        "kind": "talk",
+        "npc": "Behroe Dlexon",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "The Thornless Rose"
+        ],
+        "say": "What ballad?",
+        "text": "Ask Behroe Dlexon about the ballad and receive The Thornless Rose",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "83f085ba",
+        "kind": "travel",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Head to North Qeynos",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "7d401460",
+        "kind": "talk",
+        "npc": "Aenia Ghenson",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Letter to Behroe"
+        ],
+        "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
+        "text": "Sing the ballad to Aenia Ghenson and receive the letter",
+        "warn": "Just make sure you don't sing to Aenia when her father's around",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "813dd4e9",
+        "kind": "talk",
+        "npc": "Dranom Ghenson",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Hail, Dranom Ghenson",
+        "text": "Hail Dranom Ghenson",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Letter to Behroe"
+          }
+        ],
+        "id": "5c27003a",
+        "kind": "give",
+        "npc": "Behroe Dlexon",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Give Aenia's letter to Behroe Dlexon",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Aenia and Behroe",
   "pageRev": 30609,
   "pageid": 15280,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Letter to Behroe"
+      }
+    ],
+    "page": "Aenia and Behroe",
+    "pageRev": 30609,
+    "prereqQuests": [],
+    "problems": [
+      "The letter is 'Letter to Behroe' (identifies as \"Aenia's Love Letter to Behroe\") and 'Aenia's letter' in the hand-in line.",
+      "The final reward is not named: 'Please, take this' gives no item name and no receipt line names one.",
+      "The 'Your Location' line near Behroe (-192.19, -129.81, 3.26) is not labelled as the giver's position, so no giverLoc is given."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Behroe Dlexon",
+        "part": "Walkthrough",
+        "say": "Hail, Behroe Dlexon",
+        "text": "Hail Behroe Dlexon",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Behroe Dlexon",
+        "part": "Walkthrough",
+        "receives": [
+          "The Thornless Rose"
+        ],
+        "say": "What ballad?",
+        "text": "Ask Behroe Dlexon about the ballad and receive The Thornless Rose",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Head to North Qeynos",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Aenia Ghenson",
+        "part": "Walkthrough",
+        "receives": [
+          "Letter to Behroe"
+        ],
+        "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
+        "text": "Sing the ballad to Aenia Ghenson and receive the letter",
+        "warn": "Just make sure you don't sing to Aenia when her father's around",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Dranom Ghenson",
+        "part": "Walkthrough",
+        "say": "Hail, Dranom Ghenson",
+        "text": "Hail Dranom Ghenson",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Letter to Behroe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Behroe Dlexon",
+        "part": "Walkthrough",
+        "text": "Give Aenia's letter to Behroe Dlexon",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Name the reward item in Behroe's final line, the way the letter is named on receipt."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "643d6fde8d06",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Letter to Behroe\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item in Behroe's final line, the way the letter is named on receipt."
 }

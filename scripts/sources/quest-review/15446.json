@@ -1,8 +1,140 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says 'You may have to do the Drosco the Zombie (good) first' and does not say whether it is required. The scroll Wolten gives is named only as 'a scroll'. The page gives no full reward list; the reward is 'usually a nice item (sometimes a prayer bead necklace)' and the page asks for more quest rewards. The Classes field reads '?'.",
+  "override": {
+    "steps": [
+      {
+        "id": "e630da9a",
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Get the scroll from Wolten Grafe",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "id": "82e4f8c5",
+        "kind": "give",
+        "npc": "Eestyana Naestra",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Morning Star"
+        ],
+        "text": "Hand Wolten's scroll to Eestyana Naestra in the Hall of Truth",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "e613717f",
+        "kind": "talk",
+        "npc": "Eestyana Naestra",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "What about the militia?",
+        "text": "Ask Eestyana Naestra about the militia",
+        "zone": "West Freeport"
+      }
+    ]
+  },
   "page": "Errand for Wolten",
   "pageRev": 30941,
   "pageid": 15446,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Errand for Wolten",
+    "pageRev": 30941,
+    "prereqQuests": [],
+    "problems": [
+      "The page says 'You may have to do the Drosco the Zombie (good) first' and does not say whether it is required.",
+      "The scroll Wolten gives is named only as 'a scroll'.",
+      "The page gives no full reward list; the reward is 'usually a nice item (sometimes a prayer bead necklace)' and the page asks for more quest rewards.",
+      "The Classes field reads '?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "text": "Get the scroll from Wolten Grafe",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Eestyana Naestra",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Morning Star"
+        ],
+        "text": "Hand Wolten's scroll to Eestyana Naestra in the Hall of Truth",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Eestyana Naestra",
+        "part": "Walkthrough",
+        "say": "What about the militia?",
+        "text": "Ask Eestyana Naestra about the militia",
+        "zone": "West Freeport"
+      }
+    ],
+    "wikiFix": "Name Wolten's scroll and give a full reward list in place of the 'Need missing dialogues' note."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "7590553bfe3c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name Wolten's scroll and give a full reward list in place of the 'Need missing dialogues' note."
 }

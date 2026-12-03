@@ -1,8 +1,30 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "The Bread Shipment",
   "pageRev": 130867,
   "pageid": 15843,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment",
+    "pageRev": 130867,
+    "prereqQuests": [],
+    "problems": [
+      "The page names no NPC for the hand-in; the description sends the reader to Bread Shipment Quests for the innkeepers and merchants.",
+      "The 2-gold trade with Jarlen Meadowgreen is marked as removed and is not written as a step.",
+      "The bag's drop source (uncommon from Sporali and Pickclaw goblins in Runnyeye Citadel) is stated only in the description, not as a step."
+    ],
+    "steps": [],
+    "wikiFix": "Add a Checklist section: 'Hand Bag of Bread Loaves to an innkeeper or merchant listed on Bread Shipment Quests', and a step for the Runnyeye Citadel drop."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "153268ee38ca",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

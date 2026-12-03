@@ -1,8 +1,71 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Tabernacle of Terror",
   "pageRev": 32035,
   "pageid": 15993,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Harbingers of Fear Guild Note"
+      }
+    ],
+    "page": "Guild Summons - Tabernacle of Terror",
+    "pageRev": 32035,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Harbingers of Fear Guild Note comes from; the infobox lists the note as the quest giver.",
+      "The location line gives the position of Sern Adolia, the hand-in NPC, not of a giver."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Harbingers of Fear Guild Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sern Adolia",
+        "part": "Walkthrough",
+        "text": "Hand Harbingers of Fear Guild Note to Sern Adolia",
+        "zone": "Tabernacle of Terror (Cleric) Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where the Harbingers of Fear Guild Note comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "b9188c4b011d",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Tabernacle of Terror (Cleric) Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

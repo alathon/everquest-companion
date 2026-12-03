@@ -1,8 +1,107 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the guild tunic Tynkale gives, so no reward is recorded for the hand-in.",
+  "override": {
+    "steps": [
+      {
+        "id": "c99e82be",
+        "kind": "talk",
+        "npc": "Tynkale",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Tynkale",
+        "text": "Hail Tynkale",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "deb628de",
+        "kind": "give",
+        "npc": "Tynkale",
+        "order": 1,
+        "text": "Give a tattered note to Tynkale",
+        "zone": "Northern Felwithe"
+      }
+    ]
+  },
   "page": "Guild Summons - Cathedral of Fortitude",
   "pageRev": 172130,
   "pageid": 15966,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -328,
+      "y": 11
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Cathedral of Fortitude",
+    "pageRev": 172130,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the guild tunic Tynkale gives, so no reward is recorded for the hand-in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tynkale",
+        "part": "Walkthrough",
+        "say": "Hail, Tynkale",
+        "text": "Hail Tynkale",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tynkale",
+        "part": "Walkthrough",
+        "text": "Hand Tynkale a tattered note",
+        "zone": "Northern Felwithe"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b4a4375d6630",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

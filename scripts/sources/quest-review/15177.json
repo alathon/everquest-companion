@@ -1,8 +1,112 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in says 'one of the above' and does not say whether each scroll gives the same reward; read as any one of the four, not all four. The reward is only described as a random selection of the four scrolls; no reward item is named.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Atol's Spectral Shackles"
+      },
+      {
+        "item": "Inferno of Al'Kabor"
+      },
+      {
+        "item": "Pillar of Frost"
+      },
+      {
+        "item": "Tears of Druzzil"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Atol's Spectral Shackles"
+          },
+          {
+            "item": "Inferno of Al'Kabor"
+          },
+          {
+            "item": "Pillar of Frost"
+          },
+          {
+            "item": "Tears of Druzzil"
+          }
+        ],
+        "id": "09402bf8",
+        "kind": "give",
+        "npc": "Utandar Rizndown",
+        "order": 0,
+        "part": "Dialogue",
+        "text": "Turn in one of the four spell scrolls to Utandar Rizndown"
+      }
+    ]
+  },
   "page": "Wizard Spells (Evil)",
   "pageRev": 178172,
   "pageid": 15177,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Atol's Spectral Shackles"
+      },
+      {
+        "item": "Inferno of Al'Kabor"
+      },
+      {
+        "item": "Pillar of Frost"
+      },
+      {
+        "item": "Tears of Druzzil"
+      }
+    ],
+    "page": "Wizard Spells (Evil)",
+    "pageRev": 178172,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in says 'one of the above' and does not say whether each scroll gives the same reward; read as any one of the four, not all four.",
+      "The reward is only described as a random selection of the four scrolls; no reward item is named."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Atol's Spectral Shackles"
+          },
+          {
+            "item": "Inferno of Al'Kabor"
+          },
+          {
+            "item": "Pillar of Frost"
+          },
+          {
+            "item": "Tears of Druzzil"
+          }
+        ],
+        "kind": "give",
+        "npc": "Utandar Rizndown",
+        "part": "Dialogue",
+        "text": "Turn in one of the four spell scrolls to Utandar Rizndown"
+      }
+    ],
+    "wikiFix": "Write the turn-in as '''Hand [[Utandar Rizndown]] one of the four scrolls above.''' so it reads as a hand-in step."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "ae466211839a",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Atol's Spectral Shackles\": not in our data",
+      "item \"Inferno of Al'Kabor\": not in our data",
+      "item \"Pillar of Frost\": not in our data",
+      "item \"Tears of Druzzil\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write the turn-in as '''Hand [[Utandar Rizndown]] one of the four scrolls above.''' so it reads as a hand-in step."
 }

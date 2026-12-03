@@ -1,8 +1,164 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward line reads 'reward you with the . Wear it' and the item name is missing. Unclear whether casks are turned in one at a time ('turning in your third') or three together ('recovered three of these casks'); the step is written one at a time.",
+  "override": {
+    "steps": [
+      {
+        "id": "a502f374",
+        "kind": "talk",
+        "npc": "Larsk Juton",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will assist in the extermination of the gnoll brewers.",
+        "text": "Say 'I will assist in the extermination of the gnoll brewers.' to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "653f9db1",
+        "kind": "kill",
+        "npc": "a gnoll brewer",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Slay the gnoll brewers in Blackburrow",
+        "zone": "Blackburrow"
+      },
+      {
+        "id": "60282ae0",
+        "kind": "loot",
+        "npc": "Master Brewer",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Blackburrow Cask"
+        ],
+        "text": "Loot Blackburrow Cask from a gnoll brewer (rare drop) or the Master Brewer on level three (guaranteed)",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackburrow Cask"
+          }
+        ],
+        "id": "09484a30",
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Turn in Blackburrow Casks to Larsk Juton; the third one earns the reward",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
   "page": "Blackburrow Brewers",
   "pageRev": 198057,
   "pageid": 15318,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Blackburrow Cask"
+      }
+    ],
+    "page": "Blackburrow Brewers",
+    "pageRev": 198057,
+    "prereqQuests": [],
+    "problems": [
+      "The reward line reads 'reward you with the . Wear it' and the item name is missing.",
+      "Unclear whether casks are turned in one at a time ('turning in your third') or three together ('recovered three of these casks'); the step is written one at a time."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Larsk Juton",
+        "part": "Walkthrough",
+        "say": "I will assist in the extermination of the gnoll brewers.",
+        "text": "Say 'I will assist in the extermination of the gnoll brewers.' to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "a gnoll brewer",
+        "part": "Walkthrough",
+        "text": "Slay the gnoll brewers in Blackburrow",
+        "zone": "Blackburrow"
+      },
+      {
+        "kind": "loot",
+        "npc": "Master Brewer",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackburrow Cask"
+        ],
+        "text": "Loot Blackburrow Cask from a gnoll brewer (rare drop) or the Master Brewer on level three (guaranteed)",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackburrow Cask"
+          }
+        ],
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "part": "Walkthrough",
+        "text": "Turn in Blackburrow Casks to Larsk Juton; the third one earns the reward",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Put the reward name back in Larsk Juton's final line; the page names it earlier as the Cloak of Jaggedpine."
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c901eeb12e51",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put the reward name back in Larsk Juton's final line; the page names it earlier as the Cloak of Jaggedpine."
 }

@@ -1,8 +1,113 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The rules miss 1 thing(s) the page states: a step the rules lack: talk Yeolarn Bronzeleaf (\"Say you will help protect the Mother to Yeolarn Bronzeleaf\")",
+  "override": {
+    "steps": [
+      {
+        "id": "265715f0",
+        "kind": "talk",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will help protect the Mother",
+        "text": "Say you will help protect the Mother to Yeolarn Bronzeleaf",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "ec7bff3b",
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "order": 1,
+        "text": "Give 4x Bone Chips to Yeolarn Bronzeleaf",
+        "zone": "Felwithe"
+      }
+    ]
+  },
   "page": "Bone Chips Felwithe",
   "pageRev": 172119,
   "pageid": 15217,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Apprehensive or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -434,
+      "y": 13
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      }
+    ],
+    "page": "Bone Chips Felwithe",
+    "pageRev": 172119,
+    "prereqQuests": [],
+    "problems": [],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Walkthrough",
+        "say": "I will help protect the Mother",
+        "text": "Say you will help protect the Mother to Yeolarn Bronzeleaf",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yeolarn Bronzeleaf",
+        "part": "Walkthrough",
+        "text": "Hand 4 Bone Chips to Yeolarn Bronzeleaf",
+        "zone": "Felwithe"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "2b85dd066a5f",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

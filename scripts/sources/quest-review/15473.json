@@ -1,8 +1,86 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says this is not a quest and there is no reward, but Treekill's line promises a helm for a Burynai Bunt Cake. Glinya says there is no such thing as a Burynai Bunt Cake; 'may be foraged?' is not confirmed. The page asks for all dialogues and /loc of quest mobs; they are missing. The infobox names Scout Treekill; the walkthrough says Treekill.",
+  "override": {
+    "steps": [
+      {
+        "id": "2783bd29",
+        "kind": "talk",
+        "npc": "Glinya Sweetpie",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Glinya Sweetpie about Treekill"
+      },
+      {
+        "id": "7464ce52",
+        "kind": "talk",
+        "npc": "Glinya Sweetpie",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "what is a burynai bunt cake",
+        "text": "Ask Glinya Sweetpie what a Burynai Bunt Cake is"
+      },
+      {
+        "id": "ab17c9c6",
+        "kind": "talk",
+        "npc": "Treekill",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Ask Treekill about the cake; he asks for one (may be foraged?)"
+      }
+    ]
+  },
   "page": "Burynai Bundt Cake",
   "pageRev": 80368,
   "pageid": 15473,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Burynai Bundt Cake",
+    "pageRev": 80368,
+    "prereqQuests": [],
+    "problems": [
+      "The page says this is not a quest and there is no reward, but Treekill's line promises a helm for a Burynai Bunt Cake.",
+      "Glinya says there is no such thing as a Burynai Bunt Cake; 'may be foraged?' is not confirmed.",
+      "The page asks for all dialogues and /loc of quest mobs; they are missing.",
+      "The infobox names Scout Treekill; the walkthrough says Treekill."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Glinya Sweetpie",
+        "part": "Walkthrough",
+        "text": "Ask Glinya Sweetpie about Treekill"
+      },
+      {
+        "kind": "talk",
+        "npc": "Glinya Sweetpie",
+        "part": "Walkthrough",
+        "say": "what is a burynai bunt cake",
+        "text": "Ask Glinya Sweetpie what a Burynai Bunt Cake is"
+      },
+      {
+        "kind": "talk",
+        "npc": "Treekill",
+        "part": "Walkthrough",
+        "text": "Ask Treekill about the cake; he asks for one (may be foraged?)"
+      }
+    ],
+    "wikiFix": "Mark the page as storyline only (not a quest) and remove the open reward line, or name where the cake can be found."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Treekill\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Mark the page as storyline only (not a quest) and remove the open reward line, or name where the cake can be found."
 }

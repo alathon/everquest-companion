@@ -1,8 +1,78 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Temple of Bertoxxulous Cleric",
   "pageRev": 31947,
   "pageid": 15949,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -620,
+      "y": 357
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Temple of Bertoxxulous Cleric",
+    "pageRev": 31947,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where a tattered note comes from."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xeture Demiagar",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Xeture Demiagar",
+        "zone": "Shrine of Bertoxxulous Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where a tattered note comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "a9c519fdfda5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Shrine of Bertoxxulous Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

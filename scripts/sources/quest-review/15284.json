@@ -1,8 +1,119 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where snake fangs come from; the related NPC a moss snake is not tied to any step. Menkes Tabolet roams between several spots, so the zone is taken from the infobox start zone only. 'snake fangs' has no link on the page, so it is written as plain words.",
+  "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "snake fangs"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9a8b81d4",
+        "kind": "talk",
+        "npc": "Menkes Tabolet",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I want a snake fang necklace",
+        "text": "Ask Menkes Tabolet for a snake fang necklace",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "snake fangs"
+          }
+        ],
+        "id": "64b99955",
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Fang Necklace"
+        ],
+        "text": "Bring Menkes Tabolet 3 snake fangs and 2 gold",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Snake Fang Necklace Quest",
   "pageRev": 178997,
   "pageid": 15284,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "snake fangs"
+      }
+    ],
+    "page": "Snake Fang Necklace Quest",
+    "pageRev": 178997,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where snake fangs come from; the related NPC a moss snake is not tied to any step.",
+      "Menkes Tabolet roams between several spots, so the zone is taken from the infobox start zone only.",
+      "'snake fangs' has no link on the page, so it is written as plain words."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Menkes Tabolet",
+        "part": "Walkthrough",
+        "say": "I want a snake fang necklace",
+        "text": "Ask Menkes Tabolet for a snake fang necklace",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "snake fangs"
+          }
+        ],
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Fang Necklace"
+        ],
+        "text": "Bring Menkes Tabolet 3 snake fangs and 2 gold",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9a8c7f2ee436",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"snake fangs\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

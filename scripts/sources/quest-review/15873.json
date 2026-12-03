@@ -1,8 +1,59 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Songweavers",
   "pageRev": 31795,
   "pageid": 15873,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 242,
+      "y": -253
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Songweavers",
+    "pageRev": 31795,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where a tattered note comes from.",
+      "Sylia asks for spiderling silk in brackets; the walkthrough has no step for it and does not say whether it is required."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Songweavers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sylia Windlehands",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Sylia Windlehands",
+        "zone": "Songweavers (Bard) Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a step for the spiderling silk task, or state that it is optional."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "e46ca296fed1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Songweavers (Bard) Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

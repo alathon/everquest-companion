@@ -1,8 +1,132 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says to return any one of four scrolls; the step's gives lists all four, and no single count applies. The page says the reward is a random selection from the four scrolls and also a scroll that can be found nowhere else; the reward scroll is not named.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Color Slant"
+      },
+      {
+        "item": "Cripple"
+      },
+      {
+        "item": "Dementia"
+      },
+      {
+        "item": "Theft of Thought"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f48701e2",
+        "kind": "talk",
+        "npc": "Siladdarae N`Riese",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "What missing scrolls?",
+        "text": "Ask Siladdarae N`Riese about the missing scrolls",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Color Slant"
+          },
+          {
+            "item": "Cripple"
+          },
+          {
+            "item": "Dementia"
+          },
+          {
+            "item": "Theft of Thought"
+          }
+        ],
+        "id": "6a5a591c",
+        "kind": "give",
+        "npc": "Siladdarae N`Riese",
+        "order": 1,
+        "part": "Dialogue",
+        "text": "Hand any one of Color Slant, Cripple, Dementia or Theft of Thought to Siladdarae N`Riese",
+        "zone": "The Overthere"
+      }
+    ]
+  },
   "page": "Enchanter Spells (Evil)",
   "pageRev": 152874,
   "pageid": 15174,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Color Slant"
+      },
+      {
+        "item": "Cripple"
+      },
+      {
+        "item": "Dementia"
+      },
+      {
+        "item": "Theft of Thought"
+      }
+    ],
+    "page": "Enchanter Spells (Evil)",
+    "pageRev": 152874,
+    "prereqQuests": [],
+    "problems": [
+      "The page says to return any one of four scrolls; the step's gives lists all four, and no single count applies.",
+      "The page says the reward is a random selection from the four scrolls and also a scroll that can be found nowhere else; the reward scroll is not named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Siladdarae N`Riese",
+        "part": "Dialogue",
+        "say": "What missing scrolls?",
+        "text": "Ask Siladdarae N`Riese about the missing scrolls",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Color Slant"
+          },
+          {
+            "item": "Cripple"
+          },
+          {
+            "item": "Dementia"
+          },
+          {
+            "item": "Theft of Thought"
+          }
+        ],
+        "kind": "give",
+        "npc": "Siladdarae N`Riese",
+        "part": "Dialogue",
+        "text": "Hand any one of Color Slant, Cripple, Dementia or Theft of Thought to Siladdarae N`Riese",
+        "zone": "The Overthere"
+      }
+    ],
+    "wikiFix": "Name the reward scroll in a Reward line under the walkthrough."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "768dc25f46fb",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Color Slant\": not in our data",
+      "item \"Cripple\": not in our data",
+      "item \"Dementia\": not in our data",
+      "item \"Theft of Thought\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward scroll in a Reward line under the walkthrough."
 }

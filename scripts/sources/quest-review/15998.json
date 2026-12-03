@@ -1,8 +1,96 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page lists three paid healer services and no quest steps or reward; the steps are read as those services.",
+  "override": {
+    "steps": [
+      {
+        "coin": "4 gold",
+        "id": "10d5412f",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Bind wounds",
+        "text": "Pay Cipse Tospyr 4 gold to bind wounds",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "id": "bab50e43",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Cure disease",
+        "text": "Donate 2 gold to Cipse Tospyr to cure disease",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "3 gold",
+        "id": "79161823",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Cure Poison",
+        "text": "Pay Cipse Tospyr 3 gold to cure poison",
+        "zone": "Erudin"
+      }
+    ]
+  },
   "page": "Erudin Cures",
   "pageRev": 32045,
   "pageid": 15998,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Erudin Cures",
+    "pageRev": 32045,
+    "prereqQuests": [],
+    "problems": [
+      "The page lists three paid healer services and no quest steps or reward; the steps are read as those services."
+    ],
+    "steps": [
+      {
+        "coin": "4 gold",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "part": "Walkthrough",
+        "say": "Bind wounds",
+        "text": "Pay Cipse Tospyr 4 gold to bind wounds",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "part": "Walkthrough",
+        "say": "Cure disease",
+        "text": "Donate 2 gold to Cipse Tospyr to cure disease",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "3 gold",
+        "kind": "talk",
+        "npc": "Cipse Tospyr",
+        "part": "Walkthrough",
+        "say": "Cure Poison",
+        "text": "Pay Cipse Tospyr 3 gold to cure poison",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "20b8c077f170",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }
