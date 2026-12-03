@@ -1,20 +1,20 @@
-// shared/quests/questOverlayTree.ts — the Quests overlay's list as a TREE in the "Next" sort (owner,
-// 2026-12-02, on a screenshot of the flat overlay: "I meant a tree view list, with indented substeps").
-// Pure. Two halves, so the overlay window still derives nothing from the graph:
+// shared/quests/questOverlayTree.ts — the Quests overlay's "Next" sort as the plan's step tree (owner,
+// 2026-12-02: "I meant a tree view list, with indented substeps"), drawn in DOING order (owner, the same
+// day, on the first tree: "Ready should HIDE quests that are not doable"; "This tree view makes me feel
+// like I need to do 3 things before I can do the 500 platinum turn-in"). Pure. Two halves, so the
+// overlay window still derives nothing from the graph:
 //
-//   questOverlayTree      (main window, the publisher) the plan as indented rows, built from the SAME
-//                         tree the tab's List view draws (`questTree`, one `shown` set across the plan's
+//   questOverlayTree      (main window, the publisher) the plan as tree rows, built from the SAME tree
+//                         the tab's List view draws (`questTree`, one `shown` set across the plan's
 //                         quests, so a shared step is expanded once and "(shown above)" after): a header
 //                         row per planned quest, then its final hand-in, then under each step the steps
-//                         that feed it. A finished sub-tree is left out by the tab's Hide complete rule
-//                         (`questHideable`); a finished step with open steps under it stays as dimmed
-//                         context. Faction gates are not rows (they are the step's needs mark).
-//   questOverlayTreeView  (the overlay window) which of those rows show under its switches, in this
-//                         order: This zone (owner: "should be able to hae a chip/button/filter for "this
-//                         zone""), then Ready, then Focus. A step a switch leaves out still shows as a
-//                         dimmed context row while something under it shows, so every step keeps its
-//                         place; a step Ready hides with nothing under it showing is counted on its
-//                         parent ("2 not ready"); a collapsed quest shows its header only.
+//                         that feed it, with their depth. A finished sub-tree is left out by the tab's
+//                         Hide complete rule (`questHideable`). Faction gates are not rows (they are the
+//                         step's needs mark).
+//   questOverlayTreeView  (the overlay window) turns that round: per quest, a step's feeders BEFORE it
+//                         (post-order), the final hand-in last, a quiet "then" line after each run of rows
+//                         that feed one step. This zone, then Ready, then Focus pick the steps; no greyed
+//                         ancestors are drawn (the "then" line is the context).
 
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { questTree, QUEST_TREE_MAX_LEVEL, type QuestTreeItem } from './questGraphView'
@@ -82,19 +82,23 @@ export function questOverlayTree(x: { graph: QuestGraph; quests: readonly { page
 
 // ---- the overlay window's view -------------------------------------------------------------------
 
-export type QuestOverlayTreeLineKind = 'quest' | 'step' | 'context' | 'repeat' | 'notReady'
+export type QuestOverlayTreeLineKind = 'quest' | 'step' | 'repeat' | 'then'
 
 export interface QuestOverlayTreeLine {
   kind: QuestOverlayTreeLineKind
-  /** the tree row it draws (a not-ready line: its parent's) */
+  /** the tree row it draws (a "then" line: the step it names) */
   tree: QuestOverlayTreeRow
+  /** the indent: 0 with Ready on (a flat list); with Ready off, how many levels of feeders the step has
+   *  (do-first at the left edge, a step that needs the rows above it stepped in), capped */
   level: number
-  /** a step (or a step shown as context): its row */
+  /** a step: its row */
   row?: QuestOverlayRow
-  /** a not-ready line: how many steps it stands for */
-  count?: number
+  /** a "then" line: the words of the step the rows above lead to */
+  then?: string
   /** a quest header: folded by the player */
   collapsed?: boolean
+  /** a quest header with Ready on: its steps held back */
+  notReady?: number
 }
 
 export interface QuestOverlayTreeView {
@@ -118,107 +122,124 @@ export interface QuestOverlayTreeOptions {
   collapsed?: ReadonlySet<string>
 }
 
-/** Which steps a switch keeps, in This zone, Ready, Focus order; and what each one left out. */
-function pickSteps(rows: readonly QuestOverlayRow[], o: QuestOverlayTreeOptions): { keep: Set<string>; notReady: Set<string>; noZone: number; later: number } {
+/** Which steps a switch keeps, in This zone, Ready, Focus order (Focus counts in doing order); and what
+ *  each one left out. */
+function pickSteps(rows: readonly QuestOverlayRow[], doing: ReadonlyMap<string, number>, o: QuestOverlayTreeOptions): { keep: Set<string>; notReady: Set<string>; noZone: number; later: number } {
   const here = o.here
   const inZone = here === undefined ? [...rows] : rows.filter((r) => questRowHere(r, here))
   const noZone = here === undefined ? 0 : rows.filter((r) => r.state !== 'done' && r.zone === undefined).length
   const ready = o.ready ? inZone.filter(questOverlayRowReady) : inZone
   const notReady = new Set(inZone.filter((r) => !ready.includes(r)).map((r) => r.key))
-  const focused = o.focus ? questFocusRows(ready) : ready
+  const inOrder = [...ready].sort((a, b) => (doing.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (doing.get(b.key) ?? Number.MAX_SAFE_INTEGER))
+  const focused = o.focus ? questFocusRows(inOrder) : inOrder
   return { keep: new Set(focused.map((r) => r.key)), notReady, noZone, later: ready.length - focused.length }
 }
 
-/** The tree rows as the overlay draws them under its switches (see the header). */
+/**
+ * The tree's rows as the overlay draws them (owner, 2026-12-02, on the first tree: "Ready should HIDE
+ * quests that are not doable"; "This tree view makes me feel like I need to do 3 things before I can do
+ * the 500 platinum turn-in"). Per planned quest, in DOING order: a step's feeders before it, the final
+ * hand-in last. After a run of rows that feed one step, a quiet "then" line names that step. Ready on:
+ * only doable steps, flat, no greyed parents; a quest with nothing doable has no header (the foot still
+ * counts its steps); the header says how many are held back. Ready off: every open step in place, the
+ * not-ready ones dimmed, indented by how many levels of feeders they have. Focus and This zone keep only
+ * their steps, with the "then" line as the context.
+ */
 export function questOverlayTreeView(tree: readonly QuestOverlayTreeRow[], rows: readonly QuestOverlayRow[], o: QuestOverlayTreeOptions): QuestOverlayTreeView {
-  const pick = pickSteps(rows, o)
-  const parents = parentIndexes(tree)
-  const show = shownRows(tree, parents, pick.keep, !o.focus && o.here === undefined)
-  const notReadyUnder = notReadyCounts(tree, parents, show, pick.notReady)
-  const ctx: Collect = { byKey: new Map(rows.map((r) => [r.key, r])), show, notReadyUnder, keep: pick.keep, sayNotReady: o.ready && !o.focus, collapsed: o.collapsed ?? new Set() }
-  return { lines: collect(tree, ctx), hidden: pick.notReady.size, later: pick.later, noZone: pick.noZone, shown: pick.keep.size }
+  const shape = treeShape(tree)
+  const pick = pickSteps(rows, doingIndex(tree, shape), o)
+  const ctx: Emit = { tree, shape, byKey: new Map(rows.map((r) => [r.key, r])), keep: pick.keep, notReady: pick.notReady, o, repeats: !o.ready && !o.focus && o.here === undefined }
+  const lines = shape.quests.flatMap((q) => questLines(q, ctx))
+  return { lines, hidden: pick.notReady.size, later: pick.later, noZone: pick.noZone, shown: pick.keep.size }
 }
 
 const depthOf = (t: QuestOverlayTreeRow): number => t.depth ?? t.level
 
-/** Each row's parent row index (the nearest row above with a smaller depth), or -1. */
-function parentIndexes(tree: readonly QuestOverlayTreeRow[]): number[] {
+interface TreeShape {
+  parent: number[]
+  kids: number[][]
+  /** levels of feeders under a row (0 for a step nothing feeds) */
+  height: number[]
+  /** per quest header: its index and its rows in doing order (post-order) */
+  quests: { header: number; order: number[] }[]
+}
+
+/** Parents from the published depths, children, feeder heights, and each quest's doing order. */
+function treeShape(tree: readonly QuestOverlayTreeRow[]): TreeShape {
+  const parent: number[] = []
+  const kids: number[][] = tree.map(() => [])
   const stack: number[] = []
-  return tree.map((t, i) => {
+  tree.forEach((t, i) => {
     while (stack.length > 0 && depthOf(tree[stack[stack.length - 1]]) >= depthOf(t)) stack.pop()
-    const parent = stack.length > 0 ? stack[stack.length - 1] : -1
+    const p = stack.length > 0 ? stack[stack.length - 1] : -1
+    parent.push(p)
+    if (p >= 0) kids[p].push(i)
     stack.push(i)
-    return parent
   })
+  const height = tree.map(() => 0)
+  const post = (i: number, out: number[]): void => {
+    for (const k of kids[i]) post(k, out)
+    height[i] = kids[i].reduce((h, k) => Math.max(h, height[k] + 1), 0)
+    out.push(i)
+  }
+  const quests = tree.flatMap((t, i) => {
+    if (t.kind !== 'quest') return []
+    const order: number[] = []
+    for (const k of kids[i]) post(k, order)
+    return [{ header: i, order }]
+  })
+  return { parent, kids, height, quests }
 }
 
-/** A kept step shows, and so does every row above it (as context); a repeat shows under a shown parent
- *  only while no switch narrows the list. */
-function shownRows(tree: readonly QuestOverlayTreeRow[], parents: readonly number[], keep: ReadonlySet<string>, repeats: boolean): boolean[] {
-  const show = new Array<boolean>(tree.length).fill(false)
-  tree.forEach((t, i) => {
-    if (t.kind !== 'step' || !keep.has(t.key)) return
-    for (let a = i; a >= 0 && !show[a]; a = parents[a]) show[a] = true
-  })
-  if (repeats) tree.forEach((t, i) => {
-    if (t.kind === 'repeat' && parents[i] >= 0 && show[parents[i]]) show[i] = true
-  })
-  return show
-}
-
-/** A step Ready hid, with nothing under it on screen, counts on its nearest shown ancestor (or its quest). */
-function notReadyCounts(tree: readonly QuestOverlayTreeRow[], parents: readonly number[], show: readonly boolean[], notReady: ReadonlySet<string>): number[] {
-  const out = new Array<number>(tree.length).fill(0)
-  tree.forEach((t, i) => {
-    if (t.kind !== 'step' || show[i] || !notReady.has(t.key)) return
-    let a = parents[i]
-    while (a >= 0 && !show[a] && tree[a].kind !== 'quest') a = parents[a]
-    if (a >= 0) out[a]++
-  })
+/** Each step's place in doing order across the plan (its first appearance). */
+function doingIndex(tree: readonly QuestOverlayTreeRow[], shape: TreeShape): Map<string, number> {
+  const out = new Map<string, number>()
+  let n = 0
+  for (const q of shape.quests) for (const i of q.order) if (tree[i].kind === 'step' && !out.has(tree[i].key)) out.set(tree[i].key, n++)
   return out
 }
 
-interface Collect {
+interface Emit {
+  tree: readonly QuestOverlayTreeRow[]
+  shape: TreeShape
   byKey: ReadonlyMap<string, QuestOverlayRow>
-  show: readonly boolean[]
-  notReadyUnder: readonly number[]
-  /** the steps the switches kept: drawn as steps; every other shown row is context */
   keep: ReadonlySet<string>
-  sayNotReady: boolean
-  collapsed: ReadonlySet<string>
+  notReady: ReadonlySet<string>
+  o: QuestOverlayTreeOptions
+  /** "(shown above)" repeats are drawn: only while nothing narrows the list */
+  repeats: boolean
 }
 
-function notReadyLine(t: QuestOverlayTreeRow, count: number): QuestOverlayTreeLine {
-  return { kind: 'notReady', tree: t, level: Math.min(t.level + 1, QUEST_TREE_MAX_LEVEL + 1), count }
+/** The words of the step a row leads to (its tree parent), or undefined for a quest's final step. */
+function thenWords(i: number, c: Emit): string | undefined {
+  const p = c.shape.parent[i]
+  if (p < 0 || c.tree[p].kind === 'quest') return undefined
+  const t = c.tree[p]
+  return c.byKey.get(t.key)?.verb ?? t.verb
 }
 
-function lineOf(t: QuestOverlayTreeRow, c: Collect): QuestOverlayTreeLine {
-  const row = c.byKey.get(t.key)
-  const kind: QuestOverlayTreeLineKind = t.kind === 'repeat' ? 'repeat' : t.kind === 'step' && row !== undefined && c.keep.has(t.key) ? 'step' : 'context'
-  return { kind, tree: t, level: t.level, ...(row === undefined ? {} : { row }) }
-}
-
-function collect(tree: readonly QuestOverlayTreeRow[], c: Collect): QuestOverlayTreeLine[] {
-  const lines: QuestOverlayTreeLine[] = []
-  // rows whose "N not ready" line waits for the end of their sub-tree
-  const open: number[] = []
-  const flush = (upTo: number): void => {
-    while (open.length > 0 && depthOf(tree[open[open.length - 1]]) >= upTo) {
-      const p = open.pop() ?? 0
-      lines.push(notReadyLine(tree[p], c.notReadyUnder[p]))
-    }
-  }
-  let folded = false
-  tree.forEach((t, i) => {
-    flush(depthOf(t))
-    if (t.kind === 'quest') {
-      folded = c.collapsed.has(t.quest)
-      if (c.show[i] || c.notReadyUnder[i] > 0) lines.push({ kind: 'quest', tree: t, level: 0, ...(folded ? { collapsed: true } : {}) })
-    } else if (!folded && c.show[i]) lines.push(lineOf(t, c))
-    if (!folded && c.sayNotReady && c.notReadyUnder[i] > 0) open.push(i)
+/** One quest's lines: its header (unless nothing of it is drawn), then its rows in doing order with
+ *  their "then" lines. */
+function questLines(q: { header: number; order: number[] }, c: Emit): QuestOverlayTreeLine[] {
+  const head = c.tree[q.header]
+  const picked = q.order.filter((i) => (c.tree[i].kind === 'step' && c.keep.has(c.tree[i].key)) || (c.repeats && c.tree[i].kind === 'repeat'))
+  const held = c.o.ready ? q.order.filter((i) => c.tree[i].kind === 'step' && c.notReady.has(c.tree[i].key)).length : 0
+  if (picked.length === 0) return []
+  const folded = c.o.collapsed?.has(head.quest) === true
+  const header: QuestOverlayTreeLine = { kind: 'quest', tree: head, level: 0, ...(folded ? { collapsed: true } : {}), ...(held > 0 ? { notReady: held } : {}) }
+  if (folded) return [header]
+  const out: QuestOverlayTreeLine[] = [header]
+  picked.forEach((i, n) => {
+    const t = c.tree[i]
+    const level = c.o.ready ? 0 : Math.min(QUEST_TREE_MAX_LEVEL, c.shape.height[i])
+    const row = c.byKey.get(t.key)
+    out.push({ kind: t.kind === 'repeat' ? 'repeat' : 'step', tree: t, level, ...(row === undefined ? {} : { row }) })
+    // a run of rows feeding one step shares one "then" line, after the last of them
+    const next = picked[n + 1]
+    const then = thenWords(i, c)
+    if (then !== undefined && (next === undefined || c.shape.parent[next] !== c.shape.parent[i])) out.push({ kind: 'then', tree: c.tree[c.shape.parent[i]], level, then })
   })
-  flush(0)
-  return lines
+  return out
 }
 
 /** "6 steps with no fixed zone" beside "N more not ready", while This zone is on. */

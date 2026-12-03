@@ -98,44 +98,62 @@ const ROWS = [
   row({ key: 'B', lacks: LACK }),
   row({ key: 'Final', lacks: LACK, zone: 'Far', hops: 2 })
 ]
-const kinds = (lines: readonly { kind: string; tree: { key: string }; count?: number }[]): string[] => lines.map((l) => `${l.kind}:${l.tree.key}${l.count === undefined ? '' : `=${String(l.count)}`}`)
+const kinds = (lines: readonly { kind: string; tree: { key: string }; notReady?: number }[]): string[] => lines.map((l) => `${l.kind}:${l.tree.key}${l.notReady === undefined ? '' : `!${String(l.notReady)}`}`)
 
-test('Ready keeps a not-ready parent as context while a step under it shows, and counts hidden leaves on their parent', () => {
-  const v = questOverlayTreeView(TREE, ROWS, { ready: true, focus: false })
-  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'context:Final', 'context:A', 'step:a1', 'notReady:A=1', 'context:B', 'step:b1'])
-  assert.equal(v.hidden, 4, 'the foot line still counts every step Ready hid')
+test("doing order: a step's feeders before it, the final hand-in last, a 'then' line after each run feeding one step", () => {
   const off = questOverlayTreeView(TREE, ROWS, { ready: false, focus: false })
-  assert.deepEqual(kinds(off.lines), ['quest:q:Q', 'step:Final', 'step:A', 'step:a1', 'step:a2', 'step:B', 'step:b1'])
+  assert.deepEqual(kinds(off.lines), ['quest:q:Q', 'step:a1', 'step:a2', 'then:A', 'step:A', 'then:Final', 'step:b1', 'then:B', 'step:B', 'then:Final', 'step:Final'])
+  assert.equal(off.lines.find((l) => l.kind === 'then')?.then, 'A', 'the line names the step the rows above lead to')
+  // a feeder is always above the step it feeds
+  const at = (k: string): number => off.lines.findIndex((l) => l.kind === 'step' && l.tree.key === k)
+  for (const [feeder, step] of [['a1', 'A'], ['a2', 'A'], ['A', 'Final'], ['b1', 'B'], ['B', 'Final']]) assert.ok(at(feeder) < at(step), `${feeder} above ${step}`)
+  // Ready off: do-first at the left edge, a step stepped in by its levels of feeders
+  assert.deepEqual(off.lines.filter((l) => l.kind === 'step').map((l) => `${l.tree.key}${String(l.level)}`), ['a10', 'a20', 'A1', 'b10', 'B1', 'Final2'])
+  assert.equal(off.lines.find((l) => l.tree.key === 'a2')?.row?.lacks.length, 1, 'a not-ready step stays in place (dimmed, "lacks 1")')
 })
 
-test('a quest whose every step is not ready keeps its header and says how many', () => {
+test('Ready on: only doable steps, flat, no greyed parents; the header says how many are held back', () => {
+  const v = questOverlayTreeView(TREE, ROWS, { ready: true, focus: false })
+  assert.deepEqual(kinds(v.lines), ['quest:q:Q!4', 'step:a1', 'then:A', 'step:b1', 'then:B'])
+  assert.ok(v.lines.every((l) => l.level === 0), 'a flat list')
+  assert.equal(v.hidden, 4, 'the foot line still counts every step Ready hid')
+})
+
+test('Ready on: a quest with nothing doable has no header at all; the foot still counts it', () => {
   const v = questOverlayTreeView([t('q:Q', 0, 'quest'), t('x', 1)], [row({ key: 'x', lacks: LACK })], { ready: true, focus: false })
-  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'notReady:q:Q=1'])
+  assert.deepEqual(v.lines, [])
+  assert.equal(v.hidden, 1)
 })
 
-test('Focus: the current step and the next two, with their ancestors as context', () => {
+test('siblings feeding one step share one "then" line, after the last of them', () => {
+  const tree = [t('q:Q', 0, 'quest'), t('Hand', 1), t('x', 2), t('y', 2), t('z', 2)]
+  const rows = ['x', 'y', 'z', 'Hand'].map((key) => row({ key, state: 'ready' }))
+  const v = questOverlayTreeView(tree, rows, { ready: true, focus: false })
+  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'step:x', 'step:y', 'step:z', 'then:Hand', 'step:Hand'])
+})
+
+test('Focus: the current step and the next two in doing order, no ancestor rows', () => {
   const tree = [t('q:Q', 0, 'quest'), t('Final', 1), t('A', 2), t('a1', 3), t('a2', 3), t('B', 2), t('b1', 3), t('C', 2), t('c1', 3)]
-  const rows = ['a1', 'b1', 'c1', 'a2', 'A', 'B', 'C', 'Final'].map((key) => row({ key, state: 'ready' }))
+  const rows = ['c1', 'b1', 'a1', 'a2', 'A', 'B', 'C', 'Final'].map((key) => row({ key, state: 'ready' }))
   const v = questOverlayTreeView(tree, rows, { ready: true, focus: true })
-  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'context:Final', 'context:A', 'step:a1', 'context:B', 'step:b1', 'context:C', 'step:c1'])
+  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'step:a1', 'step:a2', 'then:A', 'step:A', 'then:Final'])
   assert.equal(v.later, 5)
-  assert.ok(!v.lines.some((l) => l.kind === 'notReady'), 'no not-ready lines under Focus')
 })
 
-test('This zone: only steps here, with their ancestors as context; no-zone steps are counted, not dropped silently', () => {
+test('This zone: only steps here, no ancestor rows; no-zone steps are counted, not dropped silently', () => {
   const v = questOverlayTreeView(TREE, ROWS, { ready: false, focus: false, here: 'Here' })
-  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'context:Final', 'step:A', 'step:a1', 'step:a2'])
+  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'step:a1', 'step:a2', 'then:A', 'step:A', 'then:Final'])
   assert.equal(v.noZone, 1, 'B has no fixed zone')
   assert.equal(questNoZoneText(v.noZone), '1 step with no fixed zone')
   // then Ready, then Focus
   const both = questOverlayTreeView(TREE, ROWS, { ready: true, focus: false, here: 'Here' })
-  assert.deepEqual(kinds(both.lines), ['quest:q:Q', 'context:Final', 'context:A', 'step:a1', 'notReady:A=1'])
+  assert.deepEqual(kinds(both.lines), ['quest:q:Q!2', 'step:a1', 'then:A'])
 })
 
 test('This zone follows the player live: a new zone gives a new list; nothing here names the nearest zone', () => {
   const far = ROWS.map((r) => (r.zone === 'Far' ? { ...r, hops: 0 } : r.zone === 'Here' ? { ...r, hops: 2 } : r))
   const v = questOverlayTreeView(TREE, far, { ready: false, focus: false, here: 'Far' })
-  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'step:Final', 'context:B', 'step:b1'])
+  assert.deepEqual(kinds(v.lines), ['quest:q:Q', 'step:b1', 'then:B', 'step:Final'])
   const away = ROWS.map(({ hops: _h, ...r }) => ({ ...r, ...(r.zone === undefined ? {} : { hops: 3 }) }))
   assert.equal(questOverlayTreeView(TREE, away, { ready: false, focus: false, here: 'Nowhere' }).shown, 0)
   const nearest = ROWS.map((r) => ({ ...r, hops: r.zone === 'Far' ? 1 : r.zone === 'Here' ? 3 : undefined }))
