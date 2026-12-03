@@ -5,6 +5,7 @@
 // 2026-12-02: "i'm thining just a single link saysing View on Wiki for this section"): every quest
 // with a checklist also has steps, which the graph and list already show.
 
+import { questIsWikiDeleted, questWikiDeletedLabel } from '@shared/quests/questWikiDeleted'
 import type { JSX, ReactNode } from 'react'
 import { Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
@@ -49,7 +50,7 @@ export interface QuestPageProps {
 
 const GRID = { display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, alignItems: 'start', gap: 1.5, my: 1.5 }
 
-function HeaderChips({ quest, epic }: { quest: QuestEntry; epic: boolean }): JSX.Element {
+function HeaderChips({ quest, epic, detail }: { quest: QuestEntry; epic: boolean; detail: QuestDetail | undefined }): JSX.Element {
   const classes = questClassesLabel(quest.classes)
   const chip = (label: string, gold = false): JSX.Element => (
     <Chip key={label} label={label} size="small" variant="outlined" color={gold ? 'primary' : 'default'} />
@@ -63,11 +64,14 @@ function HeaderChips({ quest, epic }: { quest: QuestEntry; epic: boolean }): JSX
       {quest.repeatable === true && chip('Repeatable')}
       {quest.coin !== undefined && chip(`Coin: ${quest.coin}`)}
       {epic && chip('Epic', true)}
+      {questIsWikiDeleted(detail) && (
+        <Chip label={questWikiDeletedLabel(detail)} size="small" variant="outlined" color="warning" title={`The wiki marks this page for deletion: ${detail?.wikiDeleted ?? ''}`} data-testid="quests-not-in-game" />
+      )}
     </Stack>
   )
 }
 
-function Header({ quest, epic, inPlan, actions }: { quest: QuestEntry; epic: boolean; inPlan: boolean; actions: QuestPageActions }): JSX.Element {
+function Header({ quest, epic, inPlan, actions, detail }: { quest: QuestEntry; epic: boolean; inPlan: boolean; actions: QuestPageActions; detail: QuestDetail | undefined }): JSX.Element {
   const wiki = wikiPageUrl(quest.page)
   const onPlan = (): void => (inPlan ? actions.removeFromPlan(quest.page) : actions.addToPlan(quest.page))
   return (
@@ -76,7 +80,7 @@ function Header({ quest, epic, inPlan, actions }: { quest: QuestEntry; epic: boo
         <Typography variant="h5" component="h1" data-testid="quests-title" sx={{ fontWeight: 700 }}>
           {quest.name}
         </Typography>
-        <HeaderChips quest={quest} epic={epic} />
+        <HeaderChips quest={quest} epic={epic} detail={detail} />
       </Box>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
         <QuestStartOver name={quest.name} disabled={actions.loading} onConfirm={() => actions.startOver(quest.page)} />
@@ -141,7 +145,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
   const wiki = wikiPageUrl(quest.page)
   return (
     <Box data-testid="quests-page" data-page={quest.page}>
-      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} actions={actions} />
+      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} actions={actions} detail={detail} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
       {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as

@@ -10,6 +10,7 @@ import { eraNow } from '../eraScope'
 import { EXPANSIONS } from '../expansions'
 import { eraFromTag } from '../planner/era'
 import { questOutOfEra } from '../questEra'
+import { questIsWikiDeleted, questWikiDeletedLabel } from './questWikiDeleted'
 import type { QuestEntry } from '../types'
 import type { QuestDetail, QuestDetailIndex } from './types'
 
@@ -123,6 +124,9 @@ export interface QuestFilters {
   repeatable: boolean
   exp: boolean
   steps: boolean
+  /** list the pages the wiki tags {{Delete}} ("No longer in game"); hidden by default (owner, relayed
+   *  2026-12-02: "as long as there is a (show not in game) or something so they can toggle them on") */
+  showWikiDeleted?: boolean
 }
 
 export const NO_ERA = '(none)'
@@ -162,13 +166,15 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
     epic: bool(r.epic),
     repeatable: bool(r.repeatable),
     exp: bool(r.exp),
-    steps: bool(r.steps)
+    steps: bool(r.steps),
+    ...(bool(r.showWikiDeleted) ? { showWikiDeleted: true } : {})
   }
 }
 
-/** Is any filter narrowing the list (the search box aside)? */
+/** Is any filter narrowing the list (the search box aside)? "Show not in game" widens it, and is a
+ *  standing choice "Clear filters" keeps. */
 export function questFiltersActive(f: QuestFilters): boolean {
-  return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && f[k] !== EMPTY_QUEST_FILTERS[k])
+  return (Object.keys(f) as (keyof QuestFilters)[]).some((k) => k !== 'query' && k !== 'showWikiDeleted' && f[k] !== EMPTY_QUEST_FILTERS[k])
 }
 
 const eraKey = (tag: string | undefined): string => (tag === undefined || tag.trim() === '' ? NO_ERA : tag.trim().toLowerCase())
@@ -247,6 +253,8 @@ export interface QuestBrowseRow {
   hit?: string
   /** how the search matched: 0 name, 1 giver / zone / NPC, 2 item (pins still on top) */
   rank: number
+  /** the wiki tags the page {{Delete}}: the mark's words and the page's reason (listed only under "Show not in game") */
+  gone?: { label: string; reason: string }
 }
 
 export interface QuestBrowseResult {
@@ -286,13 +294,21 @@ interface BrowseRun {
   needle: string
 }
 
+/** A page the wiki tags {{Delete}} is out of scope unless "Show not in game" is on. */
+const hiddenGone = (detail: QuestDetail | undefined, f: QuestFilters): boolean => questIsWikiDeleted(detail) && f.showWikiDeleted !== true
+
+/** The row's "No longer in game" mark, with the page's reason. */
+function goneMark(detail: QuestDetail | undefined): Pick<QuestBrowseRow, 'gone'> {
+  return questIsWikiDeleted(detail) ? { gone: { label: questWikiDeletedLabel(detail), reason: detail?.wikiDeleted ?? '' } } : {}
+}
+
 /** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
 function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
   const { f, ctx } = run
   const detail = ctx.details[q.page]
   const epic = isEpicQuest(q, detail)
   const out = run.outOfEra(q)
-  if (out && !(f.epic && epic)) return undefined
+  if ((out && !(f.epic && epic)) || hiddenGone(detail, f)) return undefined
   if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, ctx.myClasses)) return null
   const hit = searchHit(q, run.needle, detail)
   if (!hit.match) return null
@@ -302,7 +318,8 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
     epic,
     rank: hit.rank,
     ...(out ? { lock: questLockLabel(q.eraTag, run.now) } : {}),
-    ...(hit.item === undefined ? {} : { hit: hit.item })
+    ...(hit.item === undefined ? {} : { hit: hit.item }),
+    ...goneMark(detail)
   }
 }
 

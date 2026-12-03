@@ -3,6 +3,7 @@
 // table (item, need, have with where the count came from, where, which quests), with one line under it
 // about the inventory export (plan D25: said once, never per row).
 
+import { questIsWikiDeleted, questWikiDeletedLabel } from '@shared/quests/questWikiDeleted'
 import type { JSX } from 'react'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -42,6 +43,11 @@ export function QuestPlanChips({ pages, known, data, colors, onOpen, onRemove, o
             {i >= 0 && <Box component="i" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', display: 'inline-block', bgcolor: planColor(colors, i) }} />}
             <NameLink text={name} onOpen={i >= 0 ? () => onOpen(page) : undefined} />
             {i < 0 && <Box component="span" sx={dim}>no longer in the quest data</Box>}
+            {questIsWikiDeleted(data.details[page]) && (
+              <Box component="span" data-testid="quest-plan-not-in-game" title={`The wiki marks this page for deletion: ${data.details[page]?.wikiDeleted ?? ''}`} sx={{ color: 'warning.main', fontSize: 11 }}>
+                {questWikiDeletedLabel(data.details[page])}
+              </Box>
+            )}
             {i >= 0 && <QuestStartOver name={name} compact onConfirm={() => onStartOver(page)} />}
             <IconButton size="small" onClick={() => onRemove(page)} aria-label={`Remove ${name} from the plan`} data-testid="quest-plan-remove" sx={{ width: 22, height: 22, '&:hover': { color: 'error.main' } }}>
               <CloseIcon sx={{ fontSize: 14 }} />

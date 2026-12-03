@@ -100,6 +100,7 @@ export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, 
       <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
       <FlagChip label="Gives exp" on={f.exp} onClick={() => set({ exp: !f.exp })} testId="quests-chip-exp" />
       <FlagChip label="Has steps" on={f.steps} onClick={() => set({ steps: !f.steps })} title="Quests whose wiki page lists its steps" testId="quests-chip-steps" />
+      <FlagChip label="Show not in game" on={f.showWikiDeleted === true} onClick={() => set({ showWikiDeleted: f.showWikiDeleted !== true })} title="Also list the pages the wiki marks for deletion (most are no longer in game)" testId="quests-chip-not-in-game" />
       {active && (
         <Button size="small" onClick={onClear} data-testid="quests-clear-filters">
           Clear filters

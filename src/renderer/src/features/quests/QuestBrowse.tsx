@@ -106,7 +106,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
     },
     [filters, onFilters, onLimit]
   )
-  const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query }), [set, filters.query])
+  const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query, ...(filters.showWikiDeleted === true ? { showWikiDeleted: true } : {}) }), [set, filters.query, filters.showWikiDeleted])
   return (
     <Box data-testid="quests-browse">
       <Header planCount={p.planCount} onOpenPlan={p.onOpenPlan} />

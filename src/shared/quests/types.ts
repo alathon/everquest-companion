@@ -150,6 +150,8 @@ export interface QuestDetail {
   prereqQuests?: string[]
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
+  /** the page carries the wiki's {{Delete}} template: its reason as the page writes it, trimmed; 'Marked for deletion on the wiki' when the template gives none */
+  wikiDeleted?: string
   /** the walkthrough names more hand-ins than the steps cover */
   stepsPartial?: true
 }

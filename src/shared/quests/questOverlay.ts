@@ -55,6 +55,9 @@ export interface QuestOverlayRow {
   /** steps that can be done at the same time share this key (Focus counts them as one): the page's
    *  any-order number, else the step they all lead to (siblings under one hand-in) */
   set?: string
+  /** a quest it serves is a page the wiki marks for deletion ("No longer in game"): a planned quest is
+   *  never hidden, it is marked */
+  gone?: true
 }
 
 export interface QuestOverlayPayload {
@@ -83,8 +86,10 @@ export interface QuestOverlayRowsInput {
   npcs: QuestNpcIndex
   /** node keys ticked from the overlay this session, newest last */
   recent: readonly string[]
-  /** the factions the player marked don't care (plan D32): their losses are not loud */
+  /** the factions the player marked don't care (plan D32): their losses are not marked */
   ignored?: ReadonlySet<string>
+  /** quest pages the wiki marks for deletion (`questIsWikiDeleted`): their rows wear a mark */
+  gone?: ReadonlySet<string>
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -116,6 +121,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),
+    ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
 }
@@ -199,6 +205,7 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
     if (t !== undefined) row[k] = t
   }
   if (v.short === true) row.short = true
+  if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   return row
 }

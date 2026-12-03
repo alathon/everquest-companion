@@ -25,6 +25,7 @@ import {
   type QuestOverlayRow
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
+import { questWikiDeletedPages } from '@shared/quests/questWikiDeleted'
 import { useModule } from '../../lib/useModule'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
@@ -76,9 +77,10 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   const ignored = useDontCareFactions().keys
   const rows = useMemo(() => {
     if (rg === null) return []
-    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored })
+    const gone = questWikiDeletedPages(progress.plan, data.details)
+    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone })
     return withQuestOverlayHops(built, here, graph)
-  }, [rg, evidence.standings, progress, loading, data.npcs, recent, here, graph, ignored])
+  }, [rg, evidence.standings, progress, loading, data.npcs, data.details, recent, here, graph, ignored])
   useTickRequests(rows, (keys, next, key) => {
     setTick(keys, next)
     setRecent((r) => questOverlayRecent(r, key, next === true))

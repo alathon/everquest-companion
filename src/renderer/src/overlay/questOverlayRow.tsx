@@ -55,6 +55,7 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
         </div>
       ))}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
+      {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
       {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
       {row.togetherSize !== undefined && <div style={{ ...line, color: TOGETHER }}>{`Goes with the ${row.togetherSize === 2 ? 'other bracketed step' : `other ${String(row.togetherSize - 1)} bracketed steps`}: any order`}</div>}
@@ -192,6 +193,11 @@ export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTi
         </span>
       )}
       <Verb row={row} showZone={showZone} />
+      {row.gone === true && (
+        <span data-testid="quest-overlay-not-in-game" style={{ flexShrink: 0, fontSize: 9, color: SHORT, opacity: 0.85 }}>
+          not in game
+        </span>
+      )}
       <RowTail row={row} m={m} />
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={leave}>

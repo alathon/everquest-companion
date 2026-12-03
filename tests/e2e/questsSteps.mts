@@ -192,3 +192,43 @@ export async function stepNextInChain(page: Page): Promise<void> {
     await settle(() => navPlan(page), (t) => t.includes('(1)'), { timeoutMs: 10_000 })
   }
 }
+
+const GONE = 'Rain Caller Quest'
+const CHIP = '[data-testid="quests-chip-not-in-game"]'
+const goneRow = (page: Page): Promise<string | null> =>
+  page.evaluate((g) => {
+    const row = document.querySelector(`[data-testid="quests-row"][data-page="${g}"]`)
+    return row === null ? null : (row.textContent ?? '')
+  }, GONE)
+
+/** Reload the window and come back to the Quests list. */
+async function reloadToList(page: Page): Promise<void> {
+  await page.reload()
+  await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
+  await page.click('[data-testid="nav-quests"]')
+  await page.waitForSelector('[data-testid="quests-view"]', { timeout: 60_000 })
+  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
+  await page.waitForSelector(SEARCH, { timeout: 30_000 })
+}
+
+/** Owner, relayed 2026-12-02: pages the wiki tags {{Delete}} are hidden by default, "as long as there
+ *  is a (show not in game) or something so they can toggle them on". The shipped data has no such page
+ *  until the data lane lands, so one quest is stubbed as one (questData.ts, e2e channel only). */
+export async function stepNotInGame(page: Page): Promise<void> {
+  await page.evaluate((g) => localStorage.setItem('eq.e2e.questWikiDeleted', JSON.stringify({ [g]: 'No longer in game' })), GONE)
+  await reloadToList(page)
+  await page.fill(SEARCH, GONE)
+  const hidden = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 15_000 })
+  const off = (await goneRow(page)) === null && (await page.getAttribute(CHIP, 'aria-pressed')) === 'false'
+  check('a page the wiki marks for deletion is hidden by default', off, hidden)
+  await page.click(CHIP)
+  const shown = await settle(() => goneRow(page), (t) => t !== null, { timeoutMs: 10_000 })
+  check('"Show not in game" lists it with its "No longer in game" mark', (shown ?? '').includes('No longer in game'), String(shown))
+  await page.mouse.move(0, 0)
+  await shoot(page, 'browse-not-in-game', '[data-testid="quests-list"]')
+  await reloadToList(page)
+  const kept = await settle(() => goneRow(page), (t) => t !== null, { timeoutMs: 15_000 })
+  check('the choice survives a reload', kept !== null && (await page.getAttribute(CHIP, 'aria-pressed')) === 'true', String(kept))
+  await page.click(CHIP)
+  await page.evaluate(() => localStorage.removeItem('eq.e2e.questWikiDeleted'))
+}

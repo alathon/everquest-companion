@@ -56,6 +56,20 @@ function subtitle(row: QuestBrowseRow): string {
   return (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name).join(', ')
 }
 
+/** The mini labels after a quest's name: Epic, its era's day, Repeatable, Exp, No longer in game. */
+function RowLabels({ row }: { row: QuestBrowseRow }): JSX.Element {
+  const q = row.quest
+  return (
+    <>
+      {row.epic && <MiniLabel label="Epic" tone="epic" />}
+      {row.lock !== undefined && <MiniLabel label={row.lock} tone="lock" title="Opens with its expansion" />}
+      {q.repeatable === true && <MiniLabel label="Repeatable" />}
+      {q.expReward === true && <MiniLabel label="Exp" title="The page says it gives experience" />}
+      {row.gone !== undefined && <MiniLabel label={row.gone.label} tone="lock" title={`The wiki marks this page for deletion: ${row.gone.reason}`} />}
+    </>
+  )
+}
+
 interface RowProps {
   row: QuestBrowseRow
   planned: boolean
@@ -88,10 +102,7 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
             <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
               {q.name}
             </Typography>
-            {row.epic && <MiniLabel label="Epic" tone="epic" />}
-            {row.lock !== undefined && <MiniLabel label={row.lock} tone="lock" title="Opens with its expansion" />}
-            {q.repeatable === true && <MiniLabel label="Repeatable" />}
-            {q.expReward === true && <MiniLabel label="Exp" title="The page says it gives experience" />}
+            <RowLabels row={row} />
             <Typography component="span" sx={{ ...dim, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               <QuestItemText text={subtitle(row)} items={subtitleItems(row)} />
             </Typography>
