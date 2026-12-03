@@ -57,7 +57,7 @@ facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).
 
 - Q3 (owner, 2026-12-02: decide later): read `Resources/Collection*.txt` from the player's install
   at run time (as the app reads `spells_us.txt`), or ship a copy in the build.
-- Characters: the dump is per character. Show other characters' copies ("on Valtari")? Not asked;
-  the mockup shows the main only.
+- Characters (decided 2026-12-02): the played character's dump only. One character per server
+  and no item moves between servers (owner), so another character's copies can never be collected.
 </content>
 </invoke>
