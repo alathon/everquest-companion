@@ -2005,6 +2005,10 @@ Laws
   every open step, indent = levels of feeders under it (capped). No ancestor/context rows are drawn;
   "(shown above)" repeats only while nothing narrows the list. The payload shape did not change for
   this (the order is the overlay's view), so no version bump. Folded quests: `questOverlay.collapsed`.
+  The header's "N not ready" is its own button (never the fold): it adds the quest to
+  `questOverlay.revealed`, and `questOverlayTreeView` then draws that quest's held-back steps in
+  place, dimmed, stepped in as with Ready off (Ready stays on for the others; not under Focus).
+  `usePrunePlanPages` drops folded / opened pages that left the plan, once the payload has its tree.
 - This zone (`questOverlay.here`): a row is here when the publisher's `hops` is 0 (map-table names)
   or the names agree (`questRowHere`); live through the payload's zone; the foot counts steps with no
   zone; the title bar says "N here of M".
