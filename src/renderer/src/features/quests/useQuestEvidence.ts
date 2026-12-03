@@ -8,6 +8,8 @@
 //             less what the Sky ledger already took. A Sky item reads the same in both tabs.
 //   hand-ins  the served `turnins` module, settled the way the Sky tab settles it (`settleRefusals`).
 //   looted    the served `loot` history (read through the same rows hook).
+//   inventory the last export's own counts and date (the rows' `inv`, `inventorySource`), so a count
+//             can say which witness it is (plan D25, shared/quests/questHeld.ts).
 //   standings the Factions tab's own rows (`useFactionData`: dump + log receipts), each standing
 //             number resolved to its /con rung word by `factionTier`.
 // The pure folds are shared/quests/questEvidence.ts.
@@ -15,7 +17,7 @@
 import { useMemo } from 'react'
 import type { TurnInEvent, TurnInSnap } from '@shared/types'
 import type { QuestEvidence } from '../../../../shared/quests/types'
-import { buildQuestEvidence, handInsFrom, heldFromRows, standingsFrom } from '../../../../shared/quests/questEvidence'
+import { buildQuestEvidence, handInsFrom, heldFromRows, inventoryExportFrom, standingsFrom } from '../../../../shared/quests/questEvidence'
 import { getPoskyData } from '../../data'
 import { itemCountKey } from '../../lib/itemName'
 import { useModule } from '../../lib/useModule'
@@ -41,6 +43,7 @@ export function useQuestEvidence(): QuestEvidence {
     const handIns = handInsFrom(trades, itemCountKey)
     return heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, counted: countSource === 'handins', ...(dumpAt === undefined ? {} : { dumpAt }) })
   }, [inventoryRows, readsDump, trades, countSource, dumpAt])
+  const inventory = useMemo(() => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump), [inventoryRows, inventoryInfo, readsDump])
   const standings = useMemo(
     () => standingsFrom((factions.rows ?? []).map((r) => ({ name: r.name, tier: factionTier(r.standing) }))),
     [factions.rows]
@@ -53,8 +56,9 @@ export function useQuestEvidence(): QuestEvidence {
         turnIns: trades,
         loot: lootHistory,
         standings,
-        itemKey: itemCountKey
+        itemKey: itemCountKey,
+        ...(inventory === undefined ? {} : { inventory })
       }),
-    [held, trades, lootHistory, standings]
+    [held, trades, lootHistory, standings, inventory]
   )
 }

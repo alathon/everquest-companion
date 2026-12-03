@@ -1,6 +1,7 @@
 // quests/QuestPage.tsx — one quest: header (name, chips, plan button, wiki link), the out-of-era
 // note, Start here and Factions, Related zones and NPCs, What to do (QuestStepsSection, the step
-// graph's seat), the page's own checklist under "From the wiki", and the attribution.
+// graph's seat), the page's own checklist under "From the wiki", and the quiet foot: where the steps
+// came from, the "AI enhanced" tag (plan D23) and the attribution.
 
 import type { JSX, ReactNode } from 'react'
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
@@ -9,6 +10,7 @@ import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { isEpicQuest, questClassesLabel, questLockLabel } from '@shared/quests/questBrowse'
+import { questStepsProvenance } from '@shared/quests/questPageView'
 import { questOutOfEra } from '@shared/questEra'
 import { eraNow } from '@shared/eraScope'
 import { wikiPageUrl } from '@shared/wiki'
@@ -131,6 +133,32 @@ function FromTheWiki({ detail, wiki }: { detail: QuestDetail | undefined; wiki: 
   )
 }
 
+/** The quiet foot (plan D23): where the steps came from, the "AI enhanced" tag with the page revision in
+ *  its hover, the attribution and the wiki link. */
+function PageFoot({ detail, wiki }: { detail: QuestDetail | undefined; wiki: string | undefined }): JSX.Element {
+  const prov = questStepsProvenance(detail)
+  return (
+    <Typography variant="caption" component="div" data-testid="quests-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+      {prov.tag !== undefined && (
+        <Box component="span" tabIndex={0} title={prov.tag.hover} aria-label={`${prov.tag.label}: ${prov.tag.hover}`} data-testid="quests-source-tag" sx={{ display: 'inline-block', border: 1, borderColor: 'divider', borderRadius: 2, px: 0.75, mr: 1, lineHeight: '16px', cursor: 'help' }}>
+          {prov.tag.label}
+        </Box>
+      )}
+      {prov.foot !== '' && <span data-testid="quests-source-foot">{prov.foot} </span>}
+      Quest text from eqlwiki, CC BY-SA 4.0
+      {wiki !== undefined && (
+        <>
+          {' · '}
+          <Link href={wiki} target="_blank" rel="noreferrer" color="secondary">
+            Wiki page
+          </Link>
+        </>
+      )}
+      . Zone levels are the typical band of the zone&apos;s mobs.
+    </Typography>
+  )
+}
+
 /** Why a quest out of era is still shown, in a few words. */
 function eraNoteText(quest: QuestEntry): string {
   const lock = questLockLabel(quest.eraTag, eraNow())
@@ -173,18 +201,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
         {...(props.graph === undefined ? {} : { graph: props.graph })}
       />
       <FromTheWiki detail={detail} wiki={wiki} />
-      <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
-        Quest text from eqlwiki, CC BY-SA 4.0
-        {wiki !== undefined && (
-          <>
-            {' · '}
-            <Link href={wiki} target="_blank" rel="noreferrer" color="secondary">
-              Wiki page
-            </Link>
-          </>
-        )}
-        . Zone levels are the typical band of the zone&apos;s mobs.
-      </Typography>
+      <PageFoot detail={detail} wiki={wiki} />
     </Box>
   )
 }

@@ -69,9 +69,9 @@ export interface QuestModeTogglesProps {
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
       {p.graphAllowed && <Toggle label="Graph" on={p.mode === 'graph'} onClick={() => p.onMode('graph')} title="Show the steps as a chart, first steps on the left" testId="quest-mode-graph" />}
       {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
+      <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
     </Stack>
   )
 }

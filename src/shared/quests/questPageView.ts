@@ -124,41 +124,47 @@ export function itemsReceivedBefore(steps: readonly QuestStep[] | undefined, ord
 }
 
 export interface QuestStepsProvenance {
-  /** the line beside "N of M steps done", or '' */
-  text: string
-  /** the line ends with a link to the wiki page */
-  wikiLink: boolean
+  /** a short caution beside the step count, when the reading changes what a player does ("May miss
+   *  steps" for a walkthrough reading), or '' */
+  caution: string
   /** a warning-tone note: the steps miss hand-ins the walkthrough names */
   partialNote?: string
-  /** a small note: a review override changed details (hand-ins, gates, say lines) but not the steps */
-  reviewNote?: string
+  /** the quiet tag at the foot of the quest page when an AI reading, the owner or a game log made or
+   *  changed the steps (plan D23): the label, and the hover saying at which page revision */
+  tag?: { label: string; hover: string }
+  /** the quiet foot line: where the steps came from, or '' */
+  foot: string
 }
 
 /** The revision an override was read at (plan F4.8): `reviewRev`, else the page's own. */
 const revOf = (detail: QuestDetail): string => String(detail.reviewRev ?? detail.pageRev ?? '?')
 
+const TAG_LABEL = { ai: 'AI enhanced', owner: 'Set by hand', log: 'From a game log' } as const
+
+const tagHover = (from: keyof typeof TAG_LABEL, rev: string): string =>
+  from === 'ai' ? `Steps read by AI from the wiki page at revision ${rev}.` : from === 'owner' ? `Steps set by hand from play, against the wiki page at revision ${rev}.` : `Steps read from a game log, against the wiki page at revision ${rev}.`
+
 /**
- * Where a quest's steps came from, said honestly (plan D6, D16, F4.8): a walkthrough reading may miss
- * steps; an override says who made it (an AI reading, the owner from play, a game log) and at which
- * page revision.
+ * Where a quest's steps came from, said honestly and quietly (plan D6 as amended by D23, D16, F4.8):
+ * nothing in the header but a caution that changes what a player does (a walkthrough reading may miss
+ * steps; the walkthrough names more hand-ins than the steps cover); the source itself is a quiet foot
+ * line, and an AI / owner / log reading a small tag whose hover names the page revision.
  */
 export function questStepsProvenance(detail: QuestDetail | undefined): QuestStepsProvenance {
-  const partial = detail?.stepsPartial === true ? { partialNote: 'The walkthrough names more hand-ins than these steps cover. Check the wiki page.' } : {}
+  const partial = detail?.stepsPartial === true ? { partialNote: 'The walkthrough names more hand-ins than these steps cover: check the wiki page.' } : {}
   switch (detail?.stepsFrom) {
     case 'checklist':
     case 'walkthrough': {
-      const review = detail.reviewRev === undefined ? {} : { reviewNote: `Some details AI-read (revision ${String(detail.reviewRev)}).` }
-      const text = detail.stepsFrom === 'checklist' ? "From the page's checklist" : 'Read from the walkthrough. May miss steps: check the wiki page.'
-      return { text, wikiLink: detail.stepsFrom === 'walkthrough', ...partial, ...review }
+      const tag = detail.reviewRev === undefined ? {} : { tag: { label: TAG_LABEL.ai, hover: `Some details read by AI from the wiki page at revision ${String(detail.reviewRev)}.` } }
+      const walk = detail.stepsFrom === 'walkthrough'
+      return { caution: walk ? 'May miss steps' : '', foot: walk ? 'Steps read from the wiki walkthrough.' : "Steps from the wiki page's checklist.", ...partial, ...tag }
     }
     case 'ai':
-      return { text: `AI-read from the wiki page (revision ${revOf(detail)}). Check the wiki page.`, wikiLink: true, ...partial }
     case 'owner':
-      return { text: `Set by hand from play (revision ${revOf(detail)}).`, wikiLink: false, ...partial }
     case 'log':
-      return { text: `Read from a game log (revision ${revOf(detail)}).`, wikiLink: false, ...partial }
+      return { caution: '', foot: '', tag: { label: TAG_LABEL[detail.stepsFrom], hover: tagHover(detail.stepsFrom, revOf(detail)) }, ...partial }
     default:
-      return { text: '', wikiLink: false, ...partial }
+      return { caution: '', foot: '', ...partial }
   }
 }
 

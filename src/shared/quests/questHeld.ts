@@ -1,0 +1,80 @@
+// shared/quests/questHeld.ts — where a held count comes from, said where the count is shown (plan D25:
+// "include the COUNT of the item from our last inventory export"). Pure.
+//
+// THE HELD COUNT ALREADY FOLDS THE EXPORT (questEvidence.ts `heldFromRows`, the Sky tab's reconcile):
+// under a count source that reads it, an item the export holds at least as many of as the log reads
+// the export's number, less hand-ins the log shows after it was written. So this module adds no second
+// number: it names the witness behind the one number (`heldFrom`), the export's date, and the export's
+// own count only when the shown number is not it (the log holds more, or hand-ins came after it).
+
+import type { QuestEvidence, QuestInventoryExport } from './types'
+
+export type QuestHeldWitness =
+  /** the number is the export's (less hand-ins after it) */
+  | 'export'
+  /** the number is the log's (loot less hand-ins); the export holds fewer, none, or is not read */
+  | 'log'
+  /** nothing held, and no export says otherwise */
+  | 'none'
+
+export interface QuestHeldSource {
+  have: number
+  witness: QuestHeldWitness
+  /** the export's own count, when an export is loaded */
+  exportCount?: number
+  /** the export's date */
+  exportAt?: number
+  /** hand-ins the log shows after the export took this many off its count */
+  lessSince: number
+  /** the export saw the bank (absent: the record does not say) */
+  bank?: boolean
+  /** an export is loaded but the count source ignores it */
+  ignored: boolean
+}
+
+/** The source behind `have` for one item key. */
+export function questHeldSource(key: string, have: number, ev: Pick<QuestEvidence, 'heldFrom' | 'inventory'>): QuestHeldSource {
+  const inv: QuestInventoryExport | undefined = ev.inventory
+  const from = ev.heldFrom?.[key]
+  const base = { have, lessSince: 0, ...(inv?.bank === undefined ? {} : { bank: inv.bank }), ignored: inv !== undefined && !inv.counted }
+  const exp = inv === undefined ? {} : { exportCount: inv.counts[key] ?? 0, ...(inv.at === undefined ? {} : { exportAt: inv.at }) }
+  if (from === 'inventory' && inv !== undefined) {
+    const own = inv.counts[key] ?? have
+    return { ...base, ...exp, witness: 'export', lessSince: Math.max(0, own - have) }
+  }
+  if (have > 0) return { ...base, ...exp, witness: 'log' }
+  return { ...base, ...exp, witness: 'none' }
+}
+
+/** "inventory export, Dec 1" style words for a source; `date` formats an epoch ms (the renderer's locale). */
+export function questHeldCaption(s: QuestHeldSource, date: (ms: number) => string): string {
+  const when = s.exportAt === undefined ? '' : ` of ${date(s.exportAt)}`
+  if (s.witness === 'export') return `inventory export${s.exportAt === undefined ? '' : ', ' + date(s.exportAt)}${s.lessSince > 0 ? `, less ${String(s.lessSince)} handed in since` : ''}`
+  if (s.exportCount === undefined) return s.witness === 'log' ? 'from your log' : ''
+  if (s.ignored) return `from your log (the export${when} is not counted: see Count items from)`
+  if (s.witness === 'log') return s.exportCount > 0 ? `from your log; the export${when} counted ${String(s.exportCount)}` : `from your log; not in the export${when}`
+  return `none in the export${when}`
+}
+
+/** The short tag under a count in a table cell: "export, Dec 1" or "log", or ''. */
+export function questHeldTag(s: QuestHeldSource, date: (ms: number) => string): string {
+  if (s.witness === 'export') return s.exportAt === undefined ? 'export' : `export, ${date(s.exportAt)}`
+  return s.witness === 'log' ? 'log' : ''
+}
+
+/** The page's one line about the export (said once, never per row): none loaded, or which one counts. */
+export function questExportLine(inv: QuestInventoryExport | undefined, date: (ms: number) => string): string {
+  if (inv === undefined) return 'No inventory export yet: type /outputfile inventory in game (at a banker with the bank open, to count the bank too).'
+  const when = inv.at === undefined ? '' : ` of ${date(inv.at)}`
+  if (!inv.counted) return `Your inventory export${when} is not counted under your Count items from pick (Plane of Sky tab).`
+  const what = inv.bank === undefined ? '' : inv.bank ? ' (bags and bank)' : ' (bags; the bank was closed)'
+  return `Have counts your inventory export${when}${what} and your log.`
+}
+
+/** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held. */
+export function questNodeHave(n: { have: number; need: number; item?: string; kind: string; state: string }): string {
+  // a done step's items may be handed in already: "0 / 4" there would read as missing
+  if (n.item === undefined || n.state === 'done' || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return ''
+  if (n.need <= 1 && n.have <= 0) return ''
+  return `${String(n.have)} / ${String(n.need)}`
+}

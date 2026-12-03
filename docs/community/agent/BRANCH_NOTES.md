@@ -1716,9 +1716,10 @@ Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
   `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
-  `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`; progress
+  `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`; progress
   `questProgressStore.ts`, `questProgressKeys.ts`, `questEvidence.ts`). UI:
-  `src/renderer/src/features/quests/`. Stored progress: `src/main/questProgress.ts`,
+  `src/renderer/src/features/quests/` (ticks and evidence reach the graph and list through
+  `questStepContext.ts`, provided in QuestsView). Stored progress: `src/main/questProgress.ts`,
   `src/main/ipc/questProgress.ts`, `src/preload/questProgress.ts`, `ProgressState.questProgress`.
 - Data: see "Quests tab data" below. AI review: `agent/QUEST_REVIEW.md`, the `quest-review` skill.
 - Tests: `tests/quests*.test.mts` (logic), `tests/questPack*.test.mts` (data),
@@ -1749,8 +1750,22 @@ Laws
   a node of another zone, labels sit in their own band (property test over random graphs).
 - The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
   graph pane. Below 900 px the list is the default; below 600 px it is the only view.
-- Where steps came from is always on screen: checklist, walkthrough ("may miss steps"), partial,
-  AI-read / set by hand / from a log with the page revision.
+- Where steps came from is said quietly (D23, amends D6): the header keeps only what changes play
+  ("May miss steps" for a walkthrough reading, the partial note) and the Wiki page link; the source
+  is a foot line at the bottom of the quest page, and an AI / owner / log reading (or AI-read
+  details) is a small tag there ("AI enhanced", "Set by hand", "From a game log") whose hover names
+  the page revision (`questStepsProvenance`).
+- The Graph / List switch and Group by zone sit LEFT of the steps heading (D21); the graph is the
+  default at normal width.
+- A Done box on every graph node and list row (D22) is the panel's switch under the same law
+  (`questDoneBox`, questNodeLog.ts): a sibling of the node's button, never inside it (a tick never
+  opens the panel), a real checkbox with a name. A node no quest's own steps carry (`own` empty)
+  has none: a tick there would write nothing. A "(shown above)" list repeat has none.
+- A held count already folds the inventory export (`heldFrom`); `questHeld.ts` names the witness
+  behind the one number (export with its date, less hand-ins since; or the log, with the export's
+  own count beside it) and never invents a number. No export: one line under Items needed, never
+  per row. A node shows "have / need" only where a count is needed or some is held, never on a
+  done step.
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).

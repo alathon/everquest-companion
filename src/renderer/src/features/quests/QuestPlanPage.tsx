@@ -109,7 +109,6 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             graph={rg.graph}
             data={data}
             plan={plan}
-            provenance=""
             {...(sparseNote(sparse) === undefined ? {} : { sparseNote: sparseNote(sparse) })}
             pageState={p.pageState}
             onPageState={p.onPageState}

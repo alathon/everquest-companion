@@ -3,14 +3,18 @@
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the tab mounts from the nav and lists quests,
  * typing reaches the list, a quest page shows its start card and graph, the plan page shows what was
- * added, a hand tick survives a remount and a relaunch, and a log line reaches a graph node. What
+ * added, a hand tick survives a remount and a relaunch, the Graph / List switch sits on the left, a
+ * node's Done box ticks it without opening the panel, and a log line reaches a graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
  * line is the real shape (`--You have looted a X from Y's corpse.--`).
  *
- * Run: `npm run test:e2e -- quests`.
+ * Run: `npm run test:e2e -- quests`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the quest page
+ * (graph, list, legend) to look at; nothing asserts on them.
  */
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
@@ -120,6 +124,63 @@ async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
 }
 
+/** A screenshot for a person to look at, only when `EQ_E2E_SHOTS` names a folder (never asserted on). */
+async function shoot(page: Page, name: string, selector?: string): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS
+  if (dir === undefined || dir === '') return
+  mkdirSync(dir, { recursive: true })
+  const el = selector === undefined ? null : await page.$(selector)
+  await (el ?? page).screenshot({ path: join(dir, `${name}.png`), timeout: 10_000 }).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
+}
+
+const DONE_BOX = '[data-testid="quest-done-box"]'
+
+/** A todo node's Done box (not the keys the other steps use), by its node key. */
+const todoBoxKey = (page: Page): Promise<string | null> =>
+  page.evaluate(
+    ([box, skip]) => {
+      for (const b of document.querySelectorAll(box)) {
+        const key = b.getAttribute('data-key') ?? ''
+        const node = document.querySelector(`[data-testid="quest-node"][data-key="${CSS.escape(key)}"]`)
+        if (node?.getAttribute('data-state') === 'todo' && !skip.includes(key)) return key
+      }
+      return null
+    },
+    [DONE_BOX, [TICK_KEY, LOOT_KEY]] as const
+  )
+
+/** Plan D21 / D22 wiring: the Graph / List switch sits left of the heading, a node's Done box ticks it
+ *  without opening the panel, the keyboard reaches it, and list rows carry the box too. */
+async function stepDoneBox(page: Page): Promise<void> {
+  const left = await page.evaluate(() => {
+    const sw = document.querySelector('[data-testid="quest-mode-graph"]')?.getBoundingClientRect()
+    const h = document.querySelector('[data-testid="quest-steps"] h2')?.getBoundingClientRect()
+    return sw !== undefined && h !== undefined && sw.left < h.left
+  })
+  check('the Graph / List switch sits left of the steps heading', left)
+  await shoot(page, 'soulfire-graph', '[data-testid="quest-steps"]')
+  const key = await todoBoxKey(page)
+  if (!check('a todo graph node carries a Done box', key !== null)) return
+  const box = `${DONE_BOX}[data-key="${key ?? ''}"]`
+  const label = await page.getAttribute(box, 'aria-label')
+  check('the Done box has a name for screen readers', (label ?? '').startsWith('Done: '), String(label))
+  await page.click(box)
+  const done = await settle(() => stateOf(page, key ?? ''), (s) => s === 'done', { timeoutMs: 10_000 })
+  const panel = await page.$('[data-testid="quest-node-panel"]')
+  check('ticking the Done box marks the node done without opening the panel', done === 'done' && panel === null, `${String(done)} panel=${String(panel !== null)}`)
+  await page.focus(box)
+  await page.keyboard.press('Space')
+  const back = await settle(() => stateOf(page, key ?? ''), (s) => s === 'todo', { timeoutMs: 10_000 })
+  check('the keyboard reaches the Done box and Space unticks it', back === 'todo', String(back))
+  await page.click('[data-testid="quest-mode-list"]')
+  const rows = await settle(() => page.evaluate((s) => document.querySelectorAll(`[data-testid="quest-list"] ${s}`).length, DONE_BOX), (n) => n > 0, { timeoutMs: 10_000 })
+  check('list rows carry the Done box too', rows > 0, `boxes=${String(rows)}`)
+  await shoot(page, 'soulfire-list', '[data-testid="quest-steps"]')
+  await page.click('[data-testid="quest-mode-graph"]')
+  await page.waitForSelector(NODE, { timeout: 10_000 })
+  await shoot(page, 'soulfire-page', '[data-testid="quests-page"]')
+}
+
 async function stepRelaunch(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
   // The tab reopens on the page it was left on (a quest), so it is not necessarily the list.
@@ -151,6 +212,7 @@ async function main(): Promise<void> {
       await stepPage(page)
       await stepPlan(page)
       await stepTick(page)
+      await stepDoneBox(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
