@@ -5,10 +5,6 @@
   ],
   "note": "The final hand-in line says 'the guildmaster in Kelethin' with no name, so no npc is written for it. The page says this is the third quest in the Scouts series but names no earlier quest the player must finish first. Faldor can be killed or pickpocketed; both are written as one step, and the page does not say which one the step needs. Faldor can be found in Crows Tavern or outside the gate; both are in Qeynos.",
   "override": {
-    "giverLoc": {
-      "x": -220,
-      "y": -513
-    },
     "steps": [
       {
         "id": "c0544948",
@@ -131,7 +127,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "e089a839881f",
+  "rulesHash": "f6495bc34f27",
   "signals": [
     "walkthroughNoSteps"
   ],

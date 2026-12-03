@@ -4,8 +4,12 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist is complete but the parser dropped the Thrackin Griften kill, Jeb Lumsed as the NPC, the sack hand-ins and the page's warnings. Steps are kept in the checklist's own order (Drozlin and Verina before the Chalice and Snow Blossoms, then the combine).",
+  "note": "The checklist order is kept: Xolion Rod and Innoruuk's Word are killed before the Chalice and Snow Blossoms, then the combine, then the hand-in (the reader had the combine first). Added over the parser: Empty Ink Vial is received, the Thrackin Griften kill gives the White Paper, Jeb Lumsed is the NPC, the sack is made by each combine and handed in, and Jeb's Seal goes to the masters (the page gives no count). The level need is stated two ways (infobox 46+, first step 50), so the step keeps the page's own words.",
   "override": {
+    "giverLoc": {
+      "x": -60,
+      "y": -1100
+    },
     "handIns": [
       {
         "item": "Empty Ink Vial"
@@ -30,6 +34,9 @@
       },
       {
         "item": "Copy of Notes"
+      },
+      {
+        "item": "Jeb's Seal"
       },
       {
         "item": "Head of a Prince"
@@ -171,9 +178,8 @@
         "receives": [
           "White Paper"
         ],
-        "text": "Kill Thrackin Griften and loot a White Paper.",
-        "warn": "This mob is almost totally magic immune and a tough battle.",
-        "zone": "Western Karana"
+        "text": "Kill Thrackin Griften and loot a White Paper",
+        "warn": "This mob is almost totally magic immune and a tough battle."
       },
       {
         "gives": [
@@ -308,8 +314,7 @@
         "receives": [
           "Gift to Bozlum"
         ],
-        "text": "Give Scribbled Parchment to Brokk Boxtripper to get a Gift to Bozlum.",
-        "zone": "Oggok"
+        "text": "Give Scribbled Parchment to Brokk Boxtripper to get a Gift to Bozlum."
       },
       {
         "gives": [
@@ -347,6 +352,9 @@
         ],
         "order": 18,
         "part": "1st Piece of Staff -- Test of Illusion",
+        "receives": [
+          "Enchanters Sack"
+        ],
         "text": "Combine the Chalice of Kings, Xolion Rod, Snow Blossoms and Innoruuk's Word in an Enchanters Sack."
       },
       {
@@ -431,6 +439,9 @@
         ],
         "order": 24,
         "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "receives": [
+          "Enchanters Sack"
+        ],
         "text": "Combine the Spoon, the One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack."
       },
       {
@@ -561,6 +572,9 @@
         ],
         "order": 32,
         "part": "3rd Piece of Staff -- Test of Charm",
+        "receives": [
+          "Enchanters Sack"
+        ],
         "text": "Combine the Enchanted Diamond, Enchanted Sapphire, Enchanted Ruby and Enchanted Emerald in an Enchanters Sack."
       },
       {
@@ -647,6 +661,9 @@
         ],
         "order": 38,
         "part": "4th Piece of Staff -- Test of the Phantasm",
+        "receives": [
+          "Enchanters Sack"
+        ],
         "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in an Enchanters Sack."
       },
       {
@@ -1368,7 +1385,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "2c4c19fc4620",
+  "rulesHash": "9681a12a42d6",
   "signals": [
     "proseSteps",
     "unaccountedItems",
@@ -1385,5 +1402,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Give the level once (infobox says 46+, first step says 50), use one name for the combine product (Enchanters Sack vs Enchanter's Bag / Sack for Modani), and link Jeb Lumsed."
+  "wikiFix": "State the level once (infobox says Recommended 46+, first step says Must be level 50). Use one name for the combine product (Enchanters Sack in the checklist, Enchanter's Bag and Sack for Modani in the walkthrough)."
 }

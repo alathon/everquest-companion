@@ -13,11 +13,6 @@
         "text": "You must be amiable or higher with Shamen of Justice to obtain this quest."
       }
     ],
-    "handIns": [
-      {
-        "item": "Jar of Fungus"
-      }
-    ],
     "steps": [
       {
         "id": "575b3c86",
@@ -200,7 +195,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "1009f999c1ec",
+  "rulesHash": "c1c10cdd0f1a",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",

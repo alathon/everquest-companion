@@ -7,6 +7,7 @@ import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
+import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
 
 const OUTER = '32px minmax(0,1fr)'
@@ -33,6 +34,11 @@ function HeaderRow(): JSX.Element {
       </Box>
     </Box>
   )
+}
+
+/** The items the subtitle names: the searched item, else the first two rewards (each shows the item card). */
+function subtitleItems(row: QuestBrowseRow): string[] {
+  return row.hit !== undefined ? [row.hit] : (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name)
 }
 
 function subtitle(row: QuestBrowseRow): string {
@@ -66,7 +72,7 @@ const Row = memo(function Row({ row, onOpen, onTogglePin }: { row: QuestBrowseRo
             {q.repeatable === true && <MiniLabel label="Repeatable" />}
             {q.expReward === true && <MiniLabel label="Exp" title="The page says it gives experience" />}
             <Typography component="span" sx={{ ...dim, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {subtitle(row)}
+              <QuestItemText text={subtitle(row)} items={subtitleItems(row)} />
             </Typography>
           </Box>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY, overflow: 'hidden', textOverflow: 'ellipsis' }}>

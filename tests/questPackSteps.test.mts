@@ -229,3 +229,14 @@ test('Warrior Epic Quest: the combine takes both hilts and both blades in the sc
   const rebreathers = all.find((s) => s.npc === 'Denken Strongpick')
   assert.ok(items(rebreathers?.gives).includes('2x Rebreather'))
 })
+
+test('a coin with a thousands comma is one number, its unit written apart or run on (The Etched Stone)', () => {
+  const [kazzel, darfumpel, guard] = steps(
+    ['*Give 2,000pp to [[Merko Quetalis]] to receive a [[Cloth Shirt]].', '*Give 1,000 platinum and [[Tiny Key]] to [[Toxdil]].', '*Give 2 gold and 10,000pp to [[Guard Willia]].'].join('\n')
+  )
+  assert.equal(kazzel.coin, '2000 platinum')
+  assert.equal(darfumpel.coin, '1000 platinum')
+  assert.deepEqual(items(darfumpel.gives), ['Tiny Key'])
+  // the first coin of a hand-in stands; a comma between two numbers of their own is no thousands mark
+  assert.equal(guard.coin, '2 gold')
+})

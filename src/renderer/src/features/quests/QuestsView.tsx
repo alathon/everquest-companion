@@ -238,7 +238,8 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const nameOf = (s: QuestSnapshot): string => (s.route.kind === 'quest' ? (data.byPage.get(s.route.page)?.name ?? s.route.page) : s.route.kind === 'plan' ? 'Plan' : 'Quests')
   const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null }), [panel])
   const { progress, setTick, loading, evidence } = prog
-  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence }), [progress, loading, setTick, evidence])
+  const items = data.items
+  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items }), [progress, loading, setTick, evidence, items])
   return (
     <QuestPanelContext.Provider value={panelView}>
       <QuestStepContext.Provider value={stepView}>

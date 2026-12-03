@@ -5,10 +5,6 @@
   ],
   "note": "The 'If kindly or better' line names no faction, so the gate has none. The 'If amiable or lower with Clerics of Underfoot as a Dwarf PAL/MNK/SHM' branch sends you to Gunlok Jure's crusade, and the page gives no steps for that path. The giver's position '790, 135' has no labels; read as /loc order (y, x).",
   "override": {
-    "giverLoc": {
-      "x": 135,
-      "y": 790
-    },
     "handIns": [
       {
         "count": 4,
@@ -133,7 +129,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "6c19fb3fa99d",
+  "rulesHash": "77cc5572e9e7",
   "signals": [
     "factionWordNoGate"
   ],

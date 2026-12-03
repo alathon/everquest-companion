@@ -5,10 +5,6 @@
   ],
   "note": "The three pieces are named only as 'Upper Portion', 'Middle Portion' and 'Bottom Portion'; in game each piece is identified by its text, so the item names are not on the page. The dialogue spells the NPC 'Sselot' while the step names 'Ssolet Dnaas'; the step's spelling is used. The page says there are three separate medallions, each in three pieces; which medallion this quest makes is not stated. The Slixin Klex coordinates are three numbers with no /loc label; they are read as y and x. The Bottom Portion's '1% @' is a drop chance with no stated spawn detail beyond the coordinates.",
   "override": {
-    "giverLoc": {
-      "x": -1120.76,
-      "y": -681.59
-    },
     "handIns": [
       {
         "item": "Upper Portion"
@@ -192,7 +188,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "bf21a9e8fbc5",
+  "rulesHash": "0f5305ffa8c1",
   "signals": [
     "walkthroughNoSteps"
   ],

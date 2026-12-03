@@ -163,7 +163,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "1c69f08b9cbf",
+  "rulesHash": "1b253d9de6f3",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

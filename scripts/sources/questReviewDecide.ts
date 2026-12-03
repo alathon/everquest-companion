@@ -18,7 +18,7 @@ import { allAdditive, compareReading, describeDiff } from './questReviewCompare'
 import type { Difference } from './questReviewCompare'
 import { checkJudgeOutput, checkOwnerInput, checkReaderOutput, readingFields } from './questReviewSchema'
 import type { JudgeOutput, ReaderOutput, ReadingFields, ReviewReason, Witness } from './questReviewSchema'
-import { overrideFrom } from './questReviewStore'
+import { isHandOrLog, overrideFrom } from './questReviewStore'
 import type { QuestReview, ReviewBy } from './questReviewStore'
 import { evidenceFaults, resolverFor, validateReading } from './questReviewValidate'
 import type { CheckedReading, Validation } from './questReviewValidate'
@@ -161,3 +161,27 @@ export function keepOwner(review: QuestReview, ctx: PageContext): OwnerResult {
 }
 
 export const diffLines = (diffs: readonly Difference[]): string[] => diffs.map(describeDiff)
+
+/**
+ * A Sonnet ruling (or an AI override stored with no reading) whose rules moved under an unchanged
+ * page (D18, 2026-12-02). A judged review's
+ * stored `reading` is the READER's, so deciding from it again would put the raw Haiku reading back
+ * over the judge's final (The Cigar lost the judge's combine step and got back a zone the judge took
+ * out). The ruling itself is compared with the new rules instead: nothing left to differ retires it;
+ * only additive differences keep it, re-stamped, cut to the fields that still differ. A contradiction
+ * returns undefined: the caller decides from the reading as before, and a judge rules again.
+ */
+export function carriedRuling(prior: QuestReview | null, ctx: PageContext): Decision | undefined {
+  if (prior?.verdict !== 'override' || !prior.override || isHandOrLog(prior) || prior.pageRev !== ctx.pageRev) return undefined
+  // a Haiku-only override's reading IS its source: deciding from the reading is the same thing
+  if (prior.reading && !(prior.models ?? []).includes('sonnet')) return undefined
+  const fields = prior.override as ReadingFields
+  const cmp = compareReading(fields, ctx.rules)
+  const stamp = { rulesHash: ctx.rulesHash, reviewedAt: ctx.today }
+  if (cmp.differences.length === 0) {
+    const { override: _o, reason: _r, wikiFix: _w, ...rest } = prior
+    return { kind: 'done', review: { ...rest, ...stamp, verdict: 'agrees' }, differences: [] }
+  }
+  if (!allAdditive(cmp)) return undefined
+  return { kind: 'done', review: { ...prior, ...stamp, override: overrideFrom(fields, ctx.rules, cmp) }, differences: cmp.differences }
+}

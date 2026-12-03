@@ -5,10 +5,6 @@
   ],
   "note": "'Hand in one:' and 'If you hand in all four:' do not say whether a single card is enough; the step is written as all four. The page says he may not drop all four cards on one escort and that the author had to escort him twice; the drops are not guaranteed. The zone for Chesgard Sydwen is not stated; the infobox start zone is South Qeynos and it is recorded as Qeynos.",
   "override": {
-    "giverLoc": {
-      "x": -500,
-      "y": -270
-    },
     "handIns": [
       {
         "item": "Chrono Cyclone"
@@ -293,7 +289,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "b9b1b1838520",
+  "rulesHash": "7eebec33cbe4",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

@@ -128,4 +128,8 @@ test('a run-together page spelling matches the Factions tab key, both ways', () 
   assert.equal(ignoreToggleKey('TempleofSolusekRo', new Set(), ['temple of solusek ro']), 'temple of solusek ro')
   assert.equal(ignoreToggleKey('TempleofSolusekRo', tab, []), 'temple of solusek ro')
   assert.equal(ignoreToggleKey('Lady Vox', new Set(), []), factionNameKey('Lady Vox'))
+  // an alias spelling is stored under the faction it stands for, the key the Factions tab has a row for
+  assert.equal(ignoreToggleKey('Coalition of TradeFolk III', new Set(), []), 'coalition of tradefolk underground')
+  assert.equal(ignoreToggleKey('Coalition of TradeFolk III', new Set(), ['coalition of tradefolk iii', 'coalition of tradefolk underground']), 'coalition of tradefolk underground')
+  assert.equal(ignoreToggleKey('Coalition of TradeFolk III', new Set(), ['coalition of tradefolk iii']), 'coalition of tradefolk underground')
 })

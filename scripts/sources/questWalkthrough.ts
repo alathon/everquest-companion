@@ -21,6 +21,7 @@ import { splitSections, stripMarkup, titleKey } from './questPage'
 import { readStepLine } from './questStepLine'
 import type { StepDraft } from './questStepLine'
 import { StepMemory } from './questStepMemory'
+import { withoutMadeVia } from './questCombine'
 import { stepId } from './questSteps'
 import type { StepSeeds } from './questSteps'
 
@@ -251,7 +252,8 @@ function handInOf(sentence: string, seeds: StepSeeds): QuestItemNeed[] {
 
 /** The hand-ins one line's sentences state. */
 function lineHandIns(line: string, seeds: StepSeeds): QuestItemNeed[] {
-  return line
+  // `[[Metal Bits]] (made via ... 2 [[Small Pieces of Ore]] ...`: what an item is made of is no hand-in (questCombine.ts)
+  return withoutMadeVia(line)
     .replace(/^[\s:;*#']+/, '')
     .split(SENTENCE_RE)
     .flatMap((sentence) => handInOf(sentence, seeds))

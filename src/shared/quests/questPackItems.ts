@@ -39,7 +39,7 @@ export interface PackedNpcs {
 
 const SOURCE = enumOf<QuestItemSourceKind>(QUEST_ITEM_SOURCE_ORDER)
 const ITEM_KEYS = new Set(['sources', 'counts', 'recipe', 'usedBy', 'noPage', 'flags', 'page'])
-const NPC_KEYS = new Set(['zones', 'level', 'loc', 'class', 'factions', 'noPage'])
+const NPC_KEYS = new Set(['zones', 'level', 'loc', 'class', 'factions', 'noPage', 'page'])
 
 interface ItemTables {
   items: NameTable
@@ -152,7 +152,7 @@ export function unpackItems(p: PackedItems): QuestItemIndex {
 
 // ---- NPCs --------------------------------------------------------------------------------------
 
-/** questNpcs.json as its shipped form. A tuple is `[zones, level, loc, class, factions, noPage, extras]`. */
+/** questNpcs.json as its shipped form. A tuple is `[zones, level, loc, class, factions, noPage, page, extras]`. */
 export function packNpcs(npcs: QuestNpcIndex): PackedNpcs {
   const names = Object.keys(npcs)
   const zones = new NameTable()
@@ -160,7 +160,7 @@ export function packNpcs(npcs: QuestNpcIndex): PackedNpcs {
   const words = new NameTable()
   const r = names.map((name) => {
     const n = npcs[name]
-    return trimmed([zones.idsOf(n.zones), words.id(n.level), packLoc(n.loc), words.id(n.class), factions.idsOf(n.factions), n.noPage ? 1 : 0, extrasOf(n, NPC_KEYS)])
+    return trimmed([zones.idsOf(n.zones), words.id(n.level), packLoc(n.loc), words.id(n.class), factions.idsOf(n.factions), n.noPage ? 1 : 0, n.page ?? 0, extrasOf(n, NPC_KEYS)])
   })
   return { v: 1, k: 'npcs', npcs: names, zones: zones.names, factions: factions.names, words: words.names, r }
 }
@@ -175,9 +175,10 @@ export function unpackNpcs(p: PackedNpcs): QuestNpcIndex {
         ['loc', unpackLoc(r[2])],
         ['class', nameOf(p.words, r[3])],
         ['factions', namesOf(p.factions, r[4])],
-        ['noPage', r[5] === 1 ? true : undefined]
+        ['noPage', r[5] === 1 ? true : undefined],
+        ['page', str(r[6])]
       ]),
-      ...extrasIn(r[6])
+      ...extrasIn(r[7])
     }
   })
   return out

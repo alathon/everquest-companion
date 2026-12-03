@@ -5,10 +5,6 @@
   ],
   "note": "The reward is 'long forgotten equipment' and is not named; no reward item is written. The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related. The disambiguation links the Rogue version, Pixie Dust (Kelethin Rogue), a separate quest page with the same pouch steps. Ran Sunfire's position '-461, 496, 118' is read in /loc order (y, x, z).",
   "override": {
-    "giverLoc": {
-      "x": 496,
-      "y": -461
-    },
     "steps": [
       {
         "id": "ae952e85",
@@ -169,7 +165,7 @@
   },
   "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "4c602c533722",
+  "rulesHash": "a48fd080e294",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

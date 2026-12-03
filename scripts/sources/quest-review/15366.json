@@ -1,64 +1,54 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku",
     "sonnet"
   ],
-  "note": "The whole quest is dialogue and bold prose with no checklist; the parser kept only some hand-ins, mixed up the tonic steps, and gave the final Nolusia hand-in the earlier faction numbers (20 and -3); the page states 30 and -4.",
+  "note": "The page is dialogue plus bold prose lines with no checklist: talks, a Kiss purchase, tonic to Sinnkin, back to Nolusia, Moodoro, Flynn (gets Label), then the Label to Nolusia for a Splintering Club. The parser kept only four hand-ins and a stray 'Obtain Erud's Tonic'; the last hand-in's faction amounts are 30 and -4, not the earlier 20 and -3.",
   "override": {
-    "giverLoc": {
-      "x": -85,
-      "y": -725
-    },
     "steps": [
       {
-        "id": "800ff9e5",
+        "id": "8caea194",
         "kind": "talk",
         "npc": "Rarnan Lapice",
         "order": 0,
-        "part": "Walkthrough",
         "say": "I am a cleric of Quellious.",
         "text": "Hail Rarnan Lapice and say 'I am a cleric of Quellious.'",
         "zone": "Erudin"
       },
       {
-        "id": "5b2a90ec",
+        "id": "ae754259",
         "kind": "talk",
         "npc": "Illithi Nollith",
         "order": 1,
-        "part": "Walkthrough",
         "say": "I need the Testament of Vanear.",
-        "text": "Ask Illithi Nollith about the Testament of Vanear; it was stolen",
+        "text": "Ask Illithi Nollith for the Testament of Vanear; it was stolen",
         "zone": "Erudin"
       },
       {
-        "id": "e95dbcc7",
+        "id": "91fd20c5",
         "kind": "talk",
         "npc": "Tol Nicelot",
         "order": 2,
-        "part": "Walkthrough",
         "say": "Did you know Moodoro?",
         "text": "Ask Tol Nicelot about Moodoro Finharn",
         "zone": "Erudin"
       },
       {
-        "id": "52e572f8",
+        "id": "6d8663e6",
         "kind": "talk",
         "npc": "Nolusia Finharn",
         "order": 3,
-        "part": "Walkthrough",
         "say": "Yes, I will help.",
         "text": "At night, ask Nolusia Finharn who her brother is and say 'Yes, I will help.'",
         "zone": "Erudin"
       },
       {
         "coin": "5 silver",
-        "id": "d9912639",
+        "id": "bc51f66b",
         "kind": "buy",
         "npc": "Geoard BlueHawk",
         "order": 4,
-        "part": "Walkthrough",
         "receives": [
           "Innoruuk's Kiss of Death"
         ],
@@ -482,12 +472,12 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "681a086ef290",
+  "rulesHash": "3c789c03e820",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist: one line per hand-in naming the Erud's Tonic version (NO TRADE or regular) and what is received, and say how to get the second NO TRADE tonic."
+  "wikiFix": "Add a Checklist section with one line per step, naming which Erud's Tonic (NO TRADE or regular) each hand-in uses, and say how to get the second NO TRADE tonic."
 }

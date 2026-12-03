@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page gives the whole chain in bold lines and faction blocks: flask, Draze Slashyn's note, Tillin, optional Gash, Raffel's chip. The parser's last step took the earlier note's faction numbers (15, -3); the block under the Black Wood Chip hand-in says 9 and -5.",
+  "note": "The page walks eight steps: flask to Linaya, Draze Slashyn's note, note to Gerael then Captain Tillin, optional Gash, Raffel's chip back to Gerael. The parser put the note hand-in's faction numbers (15/-3) on the final chip hand-in, which the page gives as 9/-5.",
   "override": {
     "handIns": [
       {
@@ -26,7 +26,6 @@
         "receives": [
           "Flask of Nitrates"
         ],
-        "say": "I will deliver a flask.",
         "text": "Talk to Gerael Woodone and accept the flask delivery",
         "zone": "Surefall Glade"
       },
@@ -563,7 +562,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "29aaf04603e8",
+  "rulesHash": "fa3b3bded8f5",
   "signals": [
     "unaccountedItems",
     "stepsPartial"
@@ -574,5 +573,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section listing each step (talk, give, kill, give) with the NPC, item and receipt; give Draze Slashyn's kill as its own step."
+  "wikiFix": "Add a Checklist of these steps; confirm the Draze Slashyn fight info (marked 'Need fight info') and say which faction 'Amiable or better' means."
 }

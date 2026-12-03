@@ -22,6 +22,16 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   reading that states no factions makes no claim; a kill's mob hits are never compared.
 - Both are settled on the FINAL steps whoever read them (an override's steps get the same rules), so
   they are outside `rulesHash`: adding them moved no stored hash (2026-12-02, no `rehash`).
+- The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
+  reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
+  in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,
+  eaten, stolen, consumed, not returned, no reward; all at once / same trade; a turn-in that fails;
+  do not give; not while invisible / FD; becoming attackable; a spawned enemy; a trap). Otherwise it
+  is a quiet `note` (a tip, a fight remark, a faction fact: the faction marks carry hits), or it goes
+  when it is NPC dialogue (first person outside quotes) or empty. `note` is outside `rulesHash` like
+  `warn`; `compare` counts a reading's warn against a rule step's warn or note alike. Measured on the
+  first full review's data: 171 warns on 114 quests became 83 dangers (64 quests), 86 notes, 2
+  dropped. A new danger shape is a code change with a test (`tests/questPackWarnTriage.test.mts`).
 - An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
@@ -52,6 +62,23 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   open (`run.json`).
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
+- Except a Sonnet ruling (2026-12-02): a judged review's `reading` is the READER's, so `compare`
+  compares the stored override itself with the new rules (`carriedRuling`, questReviewDecide.ts):
+  nothing left to differ retires it, only additive differences keep it re-stamped (cut to the
+  fields that still differ), a contradiction goes to a judge again from the reading. Without this a
+  rule change put the raw Haiku reading back over the judge's (The Cigar lost the judge's combine
+  step). An AI override stored with no reading (3 older ones) is compared the same way and is never
+  re-stamped away; one that contradicts the new rules is flagged with the `prepare --pages=` line
+  that reads it again (Warrior Epic Quest lost its override to a plain stamp before this fix; the
+  file was put back from git).
+- A judge's ruling is NOT carried across a contradiction: when a rule change moves the hash of a
+  page whose ruling contradicts the rules (it was judged because it does), the page needs a judge
+  again even when the field that moved is another one. 2026-12-02 data pass: 15 current-era and 4
+  Kunark rulings wait for a judge (most moved only by the new `giverLoc` rule) and stay unapplied
+  until then; `status` shows them as "stored reading to compare again". Run: `prepare --audit=0`,
+  `compare`, the Sonnet batches it names, `finish` (and the same with `--era=kunark`).
+- `compare` reads zones by the zone table's names (`zoneEntryFromCatalog`: a reading's `East Karana`
+  is the pack's folded `Eastern Plains of Karana`) and factions spacing-insensitively.
 - Subagents: one per batch (about 10 pages / 120 KB of wikitext for readers, 6 for judges);
   several at once within the session's size guideline. Prompt to wrap around the brief:
 
@@ -102,6 +129,57 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   dialogue, the player's own says, trade, loot, task and faction lines; chat is refused.
 - Trust on screen and in the pack: log, then owner, then AI, then the rules.
 
+## Names our data spells otherwise (2026-12-02)
+
+A reader writes a name as the page does (`bandage` for the item `Bandages`, `Mistmoore`,
+`TempleofSolusekRo`). The pack resolves it with no model (`scripts/sources/questResolve.ts`), the same
+way for rule-read and override steps:
+
+- Order: exact, case (MediaWiki's title folding, so before a redirect), the redirect cache, a link's
+  `#fragment`, a leading a / an / the, the last word singular or plural (items and NPCs only), spacing
+  and punctuation ignored (zones only, as `zoneKey` folds them). The
+  first step that finds anything decides; two different records at that step is AMBIGUOUS and the
+  name stays unresolved.
+- Items and NPCs keep the page's spelling on the step (D14, and step ids stay put); the record's facts
+  ride on the name's info: `QuestItemInfo.page` / `QuestNpcInfo.page` name the page found, sources,
+  zone and position come from it. An NPC found by a looser spelling (page title with the article off,
+  a plural) counts only when the quest's zones settle ONE page, a single page too (`Mammoths` is not
+  the Surefall Glade `Mammoth`).
+- A step zone is rewritten to the zone table's name (`withResolvedNames`, questPack.ts:
+  `zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost Peaks`).
+- A faction name keeps the page's spelling (D14). Every lookup reads it through
+  `questFactionName` (src/shared/quests/questFactionNames.ts): the `(Faction)` suffix off, then a
+  committed alias table whose every row a committed source proves (a wiki redirect to the faction
+  dump fixture's name, or the wiki's faction page; `tests/questsFactionNames.test.mts` checks each
+  row), then `factionSquash` (questMarks.ts) for spelling. `standingFor`, `isIgnored` and any link
+  call those. A faction the dump lacks (Kunark, Velious) is no misspelling and stays as written.
+- The step zone is inside `rulesHash`: the fold moved 9 rule hashes when it came in (rule zones
+  `Permafrost` and `Dalnir`, the mob catalog's spellings); `prepare` re-compares those with no model.
+  `compare` keys factions spacing-insensitively (`TempleofSolusekRo` is `Temple of Solusek Ro`).
+- What is left: `npx tsx scripts/quest-unresolved.mts` (wiki gap / generic / ambiguous / spell / not an
+  NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list.
+
+## Parser rules the first review's overrides asked for (2026-12-02 data pass)
+
+Patterns the judges named, fixed in the rules so overrides can retire (measured on the rule output of
+all 913 pages, the stored reviews re-compared by `prepare` with no model):
+
+- A coin with a thousands comma and its unit run on (`Give 2,000pp`) was cut at the comma into `000
+  platinum` by the step reader (`questStepLine.ts thingsOf`): 1 page (The Etched Stone). The catalog's
+  `parseCoinCost` already read it whole (`quests.json` says `2000 platinum`), so no engine input moves.
+- A combine whose result is handed in (`questCombine.ts`): the result is the hand-in, the ingredients
+  are not. 12 pages read differently, all checked against the page: the 5 the judges named plus
+  Collect Drops of Shadow, Ice Goblin Necklaces, Piranha Hunting, Skeleton Killing, The Painting,
+  Trueshot Longbow Quest, Zombie Flesh Quest. Narrow on purpose: pages whose steps hand items over,
+  checklist pages and pages of several quests (`... Quests`) are left alone; a warning or "completes
+  the quest" after the combine is no hand-in (Shestar's Scaled Coif Quest keeps its Loose Scales).
+- A hand-in bracket that says how the item is made (`(made via [[Blacksmithing]] 2 [[Small Pieces of
+  Ore]] ...`, even unclosed) is no hand-in: part of the 12 (Supplies for the New Sebilisian Expedition).
+- The giver's position in the giver's own sentence also reads `is located at -206, -677`, `may be
+  found at 981.29, -101.52`, `located at (201,-243)` (`questInfo.ts`): 180 pages gain `giverLoc`; on the
+  59 of them an override had read, 58 agree and one (The Seax) has the AI's x and y swapped against
+  the page's `(553, -414)` in `/loc` order.
+
 ## When `rulesHash`'s definition changes
 
 `rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, step `id` or
@@ -137,6 +215,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `owner`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
+- `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; `scripts/quest-unresolved.mts`: what is left.
 - `scripts/sources/quest-review/<pageid>.json`: the store (committed). `READER.md`, `JUDGE.md`: the briefs.
 - `scripts/sources/cache/quest-review/{todo,out,judge,final,witness}/`, `run.json`: scratch (gitignored;
   `collect` empties all but `witness/`).

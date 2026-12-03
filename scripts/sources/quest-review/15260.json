@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The Checklist's last line says only 'Return to Shazda Asad'; the Walkthrough shows hailing him first and offering the Emissary Head for the Shazda Turban.",
+  "note": "The Checklist only says 'Return to Shazda Asad'; the page's Stage 2 says 'You offered 1 Emissary Head to Shazda Asad' and he gives the Shazda Turban, so the return is a hand-in, not travel.",
   "override": {
     "handIns": [
       {
@@ -34,19 +34,26 @@
         "zone": "Toxxulia Forest"
       },
       {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
         "gives": [
           {
             "item": "Emissary Head"
           }
         ],
-        "id": "b446d46b",
+        "id": "623b6cb6",
         "kind": "give",
         "npc": "Shazda Asad",
         "order": 2,
         "receives": [
           "Shazda Turban"
         ],
-        "text": "Return to Shazda Asad with the Emissary Head",
+        "text": "Return to Shazda Asad and give him the Emissary Head",
         "zone": "Kerra Island"
       }
     ]
@@ -109,13 +116,14 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "3455f807ae1f",
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b8f5ab81667b",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Change the last Checklist line to: Give [[Emissary Head]] to [[Shazda Asad]] (to receive [[Shazda Turban]]), and add a first line: Hail [[Shazda Asad]]."
+  "wikiFix": "Change the Checklist line to: Give [[Emissary Head]] to [[Shazda Asad]] (to receive [[Shazda Turban]])."
 }

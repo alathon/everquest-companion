@@ -185,7 +185,7 @@
   },
   "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "89cd339d590e",
+  "rulesHash": "8e9f6eb719ad",
   "signals": [
     "factionWordNoGate"
   ],

@@ -5,6 +5,7 @@
 // factions (2), coin (2.5).
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
+import { questNodeItems } from './questItemCard'
 import { itemSourceLine } from './questText'
 import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
@@ -21,6 +22,8 @@ export interface QuestNextTile {
   rank: number
   /** quest pages the step serves (the plan's dots) */
   qs: string[]
+  /** the items the step names (its text's item names show the item card) */
+  items: string[]
 }
 
 export interface NextCtx {
@@ -44,7 +47,8 @@ const tile = (n: QuestGraphNode, label: QuestNextLabel, rank: number, lines: [st
   text: lines[0],
   where: lines[1],
   rank,
-  qs: n.qs
+  qs: n.qs,
+  items: questNodeItems(n)
 })
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')

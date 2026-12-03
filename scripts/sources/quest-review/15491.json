@@ -5,10 +5,6 @@
   ],
   "note": "Lumi's first reply to 'I will track down the staff' asks you to prove yourself with no standing or faction named; a second reply comes at an unknown, presumably higher faction, and the page gives no standing for either. Lumi sends you to Highpass Hold to find the staff holder, but the page's kill target Tallus Holton is in East Karana and the page does not tie him to Highpass Hold. The Staff Segment is looted from Tallus, then 'Receive Staff Segment' follows the H.K. 401 hand-in; the page does not say which step gives it. The last step is marked 'may be bugged', is limited to Eru/Pal/Clr with '5/33, +10 cha?', and states no number of segments or outcome. The page carries {{Unsolved}}.",
   "override": {
-    "giverLoc": {
-      "x": -90,
-      "y": -640
-    },
     "handIns": [
       {
         "item": "H.K. 401"
@@ -205,7 +201,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "39be3e73b864",
+  "rulesHash": "96acea7b782a",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",

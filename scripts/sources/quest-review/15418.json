@@ -147,7 +147,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "30473a33b547",
+  "rulesHash": "9c69051ef4e1",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

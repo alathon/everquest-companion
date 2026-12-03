@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page walks through the whole chain in prose (ale to Palatos, beacon mount, forge combine, beacon to Palatos or Lenka); the parser kept only the buy and craft lines and listed the Metal Disk and Copper Band as hand-ins, which are only crafted. The four-drink count is not stated with the item.",
+  "note": "The page gives the whole chain in prose: four ales to Palatos for the Beacon Mount, parts from Svinal, forge combine, then the beacon to Palatos (ends) or to Lenka for the portrait, which goes to Palatos. The parser kept only the buy and craft.",
   "override": {
     "handIns": [
       {
@@ -66,14 +66,14 @@
             "item": "Capt. Orlin's Spiced Ale"
           }
         ],
-        "id": "ca0222eb",
+        "id": "1401f46c",
         "kind": "give",
         "npc": "Palatos Kynarn",
         "order": 2,
         "receives": [
           "Beacon Mount"
         ],
-        "text": "Hand Palatos Kynarn the Capt. Orlin's Spiced Ale and receive the Beacon Mount",
+        "text": "Hand Palatos Kynarn four Capt. Orlin's Spiced Ale and receive the Beacon Mount",
         "zone": "Freeport"
       },
       {
@@ -175,7 +175,7 @@
           "Ak`Anon's Portrait"
         ],
         "text": "Or turn the Boat Beacon in to Lenka Stoutheart and receive Ak`Anon's Portrait",
-        "warn": "Bronto Thudfoot is KoS to both wolf form and earth elemental illusion",
+        "warn": "KoS to both wolf form and earth elemental illusion",
         "zone": "Freeport"
       },
       {
@@ -421,7 +421,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "3553ddf4fae7",
+  "rulesHash": "6ace05054c36",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"
@@ -429,8 +429,10 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "count 4 of \"Capt. Orlin's Spiced Ale\": not stated with it on the page, dropped"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: Buy [[Capt. Orlin's Spiced Ale]] from [[Nesin Tapper]]; Give it to [[Palatos Kynarn]] (to receive [[Beacon Mount]]); Buy [[Metal Disk]] and [[Copper Band]] from [[Svinal Wyspin]]; Combine with Greater Lightstone and Beacon Mount in a Forge (to create [[Boat Beacon]]); Give [[Boat Beacon]] to [[Palatos Kynarn]], or to [[Lenka Stoutheart]] (to receive [[Ak`Anon's Portrait]]). Link Greater Lightstone."
+  "wikiFix": "Add a Checklist with Give lines for each hand-in (to receive ...), and say where the Greater Lightstone is bought."
 }

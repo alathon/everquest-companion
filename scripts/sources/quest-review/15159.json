@@ -11,10 +11,6 @@
         "text": "Requires Amiable or better faction, quest is multiquestable."
       }
     ],
-    "giverLoc": {
-      "x": 900,
-      "y": 720
-    },
     "handIns": [
       {
         "count": 2,
@@ -159,7 +155,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "2065fe2c89f2",
+  "rulesHash": "fdd26fa4466f",
   "signals": [
     "factionWordNoGate"
   ],

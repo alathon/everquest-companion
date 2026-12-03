@@ -5,10 +5,6 @@
   ],
   "note": "'Can be done with dubious faction' does not say whether dubious is a minimum or an allowed case, so no gate is written. The page does not say how to obtain a Polar Bear Skin; the only hint is Cindl's dialogue about the cubs. The 'You also receive minor coin and an item' list is empty; the armour pieces the checker expects are not named on the page. Cindl's 'second job' leads to Cindl's Wristband Collection; the page does not say it is a prerequisite.",
   "override": {
-    "giverLoc": {
-      "x": -160,
-      "y": 300
-    },
     "steps": [
       {
         "id": "ae5c0b6a",
@@ -149,7 +145,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "0c3cfd03d1d3",
+  "rulesHash": "0d1207ffaba7",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",

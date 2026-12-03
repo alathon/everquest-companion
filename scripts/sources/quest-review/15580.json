@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The talk, kill and hand-in are in prose and bold lines with faction blocks under the kill and the hand-in; the parser kept only the loot step and dropped the Amiable Gate Callers requirement.",
+  "note": "The page has a talk, a kill of Rungupp with its faction block, and the Troll Head hand-in to Vasile Jahnir, plus 'Requires Amiable or better faction with Gate Callers'; the parser kept only a bare loot.",
   "override": {
     "factionGates": [
       {
@@ -15,13 +15,13 @@
     ],
     "steps": [
       {
-        "id": "73671e15",
+        "id": "2d4ac8d1",
         "kind": "talk",
         "npc": "Vasile Jahnir",
         "order": 0,
         "say": "What slight problem?",
-        "text": "Find Vasile Jahnir in the Tower of The Gatecallers in Erudin Palace and ask about the slight problem",
-        "zone": "Erudin"
+        "text": "Ask Vasile Jahnir about the slight problem",
+        "zone": "Erudin Palace"
       },
       {
         "factions": [
@@ -77,7 +77,7 @@
         "npc": "Vasile Jahnir",
         "order": 2,
         "text": "Give the Troll Head to Vasile Jahnir",
-        "zone": "Erudin"
+        "zone": "Erudin Palace"
       }
     ]
   },
@@ -176,7 +176,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "6f2e31d1e88b",
+  "rulesHash": "84f9c36a4e53",
   "signals": [
     "stepsPartial",
     "factionWordNoGate"
@@ -187,5 +187,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: Talk to [[Vasile Jahnir]]; Kill [[Rungupp]] (Toxxulia Forest) and loot [[Troll Head]]; Give [[Troll Head]] to [[Vasile Jahnir]]. Name the spell reward instead of 'Fire Flux or Burn' and link the previous quest."
+  "wikiFix": "Add a Checklist section: Talk to [[Vasile Jahnir]]; Kill [[Rungupp]] and loot [[Troll Head]]; Give [[Troll Head]] to [[Vasile Jahnir]]. Name the single spell reward instead of 'Fire Flux or Burn'."
 }

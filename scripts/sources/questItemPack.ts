@@ -31,6 +31,7 @@ import type { ItemWhereFile, SoldByRow } from './questItemWhere'
 import type { QuestNames } from './questNames'
 import type { ItemRecord } from './questPackInputs'
 import { titleKey } from './questPage'
+import { NameIndex } from './questResolve'
 
 /** The most rows of one kind an item carries. */
 export const MAX_ROWS = 5
@@ -44,6 +45,19 @@ export interface ItemPackSources {
   mobs: readonly MobEntry[]
   where: ItemWhereFile
   names: QuestNames
+}
+
+/** The steps of questResolve.ts that only it takes: a record found this way is linked by its own page. */
+const LOOSE_STEPS = new Set(['article', 'number'])
+
+/**
+ * items.json as a questResolve.ts table: every key, page, in-game name and other name of a record.
+ * The value is the record's key; two names of one record (one page) are one record.
+ */
+export function itemNameIndex(items: Record<string, ItemRecord>, names: Pick<QuestNames, 'redirect'>): NameIndex<string> {
+  const ix = new NameIndex<string>((key) => titleKey(items[key].page ?? key), { redirect: (name) => names.redirect(name) })
+  for (const [key, rec] of Object.entries(items)) for (const n of [key, rec.page, rec.name, ...(rec.otherNames ?? [])]) if (n) ix.add(n, key)
+  return ix
 }
 
 /** A record of items.json for a name in any spelling: as written, `+N` off, a `#fragment` off, through a redirect. */
@@ -119,6 +133,8 @@ interface Lookups {
   rewardOf: Map<string, QuestEntry[]>
   /** item page key -> the extract's title */
   whereTitle: Map<string, string>
+  /** the loose steps of questResolve.ts, for a name `findItem` does not know */
+  byName: NameIndex<string>
 }
 
 function lookups(src: ItemPackSources): Lookups {
@@ -133,7 +149,7 @@ function lookups(src: ItemPackSources): Lookups {
     for (const r of q.rewards ?? []) rewardOf.set(titleKey(r.name), [...(rewardOf.get(titleKey(r.name)) ?? []), q])
   }
   const whereTitle = new Map([...Object.keys(src.where.soldBy), ...Object.keys(src.where.ground)].map((t) => [titleKey(t), t]))
-  return { src, drops: buildSourceIndex(src.mobs), mobByKey, sellers, rewardOf, whereTitle }
+  return { src, drops: buildSourceIndex(src.mobs), mobByKey, sellers, rewardOf, whereTitle, byName: itemNameIndex(src.items, src.names) }
 }
 
 const locOfMob = (m: MobEntry | undefined): QuestLoc | undefined => {
@@ -211,9 +227,23 @@ function rowsByKind(l: Lookups, name: string, rec: ItemRecord | undefined): Reco
 
 const FLAG_RE = /lore|drop|rent|temporary|quest|trade|attun/i
 
-function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: number): QuestItemInfo {
+/**
+ * The record a name stands for: `findItem`'s spellings, else the one record questResolve.ts's loose
+ * steps find (a leading article, a plural: `bandage` is `Bandages`). `loose` is the page to link then.
+ */
+function recordFor(l: Lookups, name: string): { rec?: ItemRecord; loose?: string } {
   const rec = findItem(l.src.items, l.src.names, name)
-  const byKind = rowsByKind(l, name, rec)
+  if (rec) return { rec }
+  const r = l.byName.resolve(name)
+  if (r?.value === undefined || !LOOSE_STEPS.has(r.step)) return {}
+  const hit = l.src.items[r.value]
+  return { rec: hit, loose: hit.page ?? hit.name ?? r.value }
+}
+
+function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: number): QuestItemInfo {
+  const { rec, loose } = recordFor(l, name)
+  // The rows are the record's: an item found by a loose spelling is looked up under its own name.
+  const byKind = rowsByKind(l, loose ?? name, rec)
   const info: QuestItemInfo = { sources: [] }
   const counts: Partial<Record<QuestItemSourceKind, number>> = {}
   for (const kind of QUEST_ITEM_SOURCE_ORDER) {
@@ -223,8 +253,8 @@ function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: num
   if (Object.keys(counts).length > 0) info.counts = counts
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name)) info.noPage = true
-  const page = info.noPage ? undefined : linkPage(l, name, rec)
-  if (page !== undefined) info.page = page
+  const page = info.noPage ? undefined : (loose ?? linkPage(l, name, rec))
+  if (page !== undefined && page !== name) info.page = page
   return rec ? { ...info, ...pageFacts(rec) } : info
 }
 

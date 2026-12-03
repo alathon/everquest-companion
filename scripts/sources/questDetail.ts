@@ -15,6 +15,7 @@
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { checklistLines } from './questChecklist'
+import { handedCombines } from './questCombine'
 import { splitHandIns, speechHandIns } from './questHandIns'
 import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs } from './questInfo'
 import type { QuestNames } from './questNames'
@@ -138,6 +139,7 @@ function isPartial(wikitext: string, read: StepsRead): boolean {
   return statedHandIns(wikitext) > read.steps.filter((s) => s.kind === 'give').length
 }
 
+
 export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailContext): QuestDetail {
   const isNpc = (name: string): boolean => ctx.names.isNpc(name)
   const givers = cellNpcs(q.giver, isNpc)
@@ -157,7 +159,9 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
     turnIns: canonNeeds(read.turnIns, canon) ?? [],
     ingredientsOf: ctx.ingredientsOf,
     prose: () => canonNeeds(proseHandIns(wikitext, seeds), canon) ?? [],
-    speech: () => speechHandIns(wikitext, q.requiredItems ?? [])
+    speech: () => speechHandIns(wikitext, q.requiredItems ?? []),
+    // a page of several quests (the wiki names them `... Quests`: `Muffin Quests`) is left alone: its other quests hand in what one of them combines
+    combines: () => (q.page.endsWith(' Quests') ? [] : handedCombines(wikitext, (name) => ctx.names.isItem(name)).map((c) => ({ ...c, result: canon(c.result) })))
   })
   const prereq = [...new Set([...headerPrereqs(wikitext), ...prosePrereqs(wikitext), ...read.prereq])].filter((p) => titleKey(p) !== titleKey(q.page))
   const d: QuestDetail = {}

@@ -1,16 +1,8 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku"
   ],
-  "note": "Dialogue says 'Here we find a tunic of the Dismal Rage' but the page does not name the tunic as an item received.",
-  "override": {
-    "giverLoc": {
-      "x": -198,
-      "y": -18
-    }
-  },
   "page": "Guild Summons - Dismal Rage Cleric",
   "pageRev": 31987,
   "pageid": 15969,
@@ -61,14 +53,7 @@
     ],
     "wikiFix": "Name the tunic on a 'You receive' line under the hand-in."
   },
-  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "9bde4880dc21",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the tunic on a 'You receive' line under the hand-in."
+  "rulesHash": "2eeacb5caafa",
+  "verdict": "agrees"
 }

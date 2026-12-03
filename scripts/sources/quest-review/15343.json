@@ -5,10 +5,6 @@
   ],
   "note": "The 'Upon handing in Erudite Meat? (what?)' heading has no hand-in, receipts or dialogue, and {{expand}} marks it unfinished. The Gobbler sends you back to Chef Dooga for froglok legs, but the page does not say the Preserved Leg is those legs; the Preserved Leg is only a receipt from Dooga. The Human Flesh gate says 'works at indifferent, not at dubious' and names no faction.",
   "override": {
-    "giverLoc": {
-      "x": -455,
-      "y": 378
-    },
     "handIns": [
       {
         "item": "Human Flesh"
@@ -525,7 +521,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "4157e5fa159b",
+  "rulesHash": "45bd2a9f797e",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

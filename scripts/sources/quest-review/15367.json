@@ -5,10 +5,6 @@
   ],
   "note": "The line 'You cannot do this turn-in at Indifferent' does not name which turn-in or the standing it needs, so no factionGate is set. Ran Flamespinner's location line says Highpass Keep; the other lines say Highpass Hold. Highpass Hold is used. The page does not say to attack Dyllin Starsine; the receipts show 'You have slain Dyllin Starsine' after no attack line, so the step is written as the outcome. The card drawn for 4 gold is not named (only 'one of several'); receives says card. The crafted item has the same name as the container, Testament of Vanear; the craft step's receives uses that name. The Classes field in the infobox is '?', so the page gives no class list. The page's Cleanup Needed note says it duplicates the Testament of Vanear Quest article; no prerequisite quest is named in the walkthrough, so prereqQuests is empty.",
   "override": {
-    "giverLoc": {
-      "x": -85,
-      "y": -725
-    },
     "handIns": [
       {
         "item": "Jester"
@@ -374,7 +370,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "72ab4ed8fa0f",
+  "rulesHash": "e5aa5b69291f",
   "signals": [
     "unaccountedItems",
     "stepsPartial"

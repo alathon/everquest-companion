@@ -23,7 +23,8 @@ const NUM = String.raw`([+-]?\d+(?:\.\d+)?)`
 const TRIPLE = String.raw`${NUM}\s*,\s*${NUM}(?:\s*,\s*${NUM})?`
 const CELL_LOC_RE = new RegExp(String.raw`\]\][^\d\[]{0,12}?${TRIPLE}`)
 const YOUR_LOC_RE = new RegExp(String.raw`your location is\s+${TRIPLE}`, 'i')
-const SLASH_LOC_RE = new RegExp(String.raw`(?:\/loc|\bloc(?:ation)?\b)[\s:]*\(?\s*${TRIPLE}`, 'i')
+/** In the giver's own sentence: `/loc 12, 34`, `location: (12, 34)`, `is located at -206, -677`, `may be found at 981.29, -101.52`. */
+const SLASH_LOC_RE = new RegExp(String.raw`(?:\/loc|\bloc(?:ation)?\b|\b(?:located|found|standing|stands)\s+at\b)[\s:]*\(?\s*${TRIPLE}`, 'i')
 const SAY_RE = /^[\s:;*'<>a-z="#-]*you say\b/i
 
 function locOf(m: RegExpExecArray | null): QuestLoc | undefined {

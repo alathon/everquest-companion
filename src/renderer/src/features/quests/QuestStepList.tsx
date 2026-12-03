@@ -9,11 +9,13 @@ import { type JSX, type ReactNode, memo } from 'react'
 import { Box } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
+import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
-import type { QuestMarkColors } from '@shared/quests/questLegend'
+import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
+import { QuestItemText } from './QuestItemText'
 import { zoneTint } from './QuestGraphBubbles'
 import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
@@ -48,6 +50,9 @@ function StateIcon({ n, m }: { n: QuestGraphNode; m: QuestMarkColors }): JSX.Ele
   )
 }
 
+/** A finished row's text steps back, as a finished node's does (its state mark, box and marks do not). */
+const DIM_ROW = { '& .ql-t': { color: QUEST_DIM_TEXT.title }, '& .ql-s': { color: QUEST_DIM_TEXT.sub } } as const
+
 /** A row: the Done box beside the row's button (never inside it), so a tick does not open the panel. */
 function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number | string; children: ReactNode }): JSX.Element {
   const marks = p.marks.get(n.key) ?? NO_MARKS
@@ -57,7 +62,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
       <Box sx={{ width: QUEST_DONE_BOX, flex: 'none', display: 'flex' }}>
         <QuestDoneCheck node={n} color={p.m.done} />
       </Box>
-      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }) }}>
+      <Box component="button" type="button" onClick={() => p.onNode(n.key)} data-testid="quest-list-row" data-key={n.key} data-state={n.state} sx={{ ...ROW, ...(stripe === undefined ? {} : { borderLeft: stripe, pl: 0.75 }), ...(questNodeFinished(n.state) ? DIM_ROW : {}) }}>
         {children}
         <QuestRowMarks marks={marks} colors={p.m} />
       </Box>
@@ -80,7 +85,10 @@ function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element
         <Row n={n} p={p} pl={`${String(item.level * 14)}px`}>
           <StateIcon n={n} m={p.m} />
           <span>
-            <b className="ql-t">{n.lines[1]}</b> <Box component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>{sub}</Box>
+            <b className="ql-t">
+              <QuestItemText text={n.lines[1]} items={questNodeItems(n)} />
+            </b>{' '}
+            <Box component="span" className="ql-s" sx={{ color: 'text.secondary', fontSize: 12 }}>{sub}</Box>
             <PlanDotRow qs={n.qs} plan={p.plan} colors={p.colors} />
           </span>
         </Row>
@@ -120,7 +128,9 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Ele
           <Row key={key} n={n} p={p} pl={1.5}>
             <StateIcon n={n} m={p.m} />
             <span>
-              <span className="ql-t">{n.verb}</span>
+              <span className="ql-t">
+                <QuestItemText text={n.verb} items={questNodeItems(n)} />
+              </span>
               <PlanDotRow qs={n.qs} plan={p.plan} colors={c} />
             </span>
           </Row>

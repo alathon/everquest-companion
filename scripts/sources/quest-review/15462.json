@@ -178,16 +178,14 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "ef3e13b75d6d",
+  "rulesHash": "4f78dbfb7e49",
   "signals": [
     "factionWordNoGate"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 4 of \"a canine\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the faction for the Dubious standing and the zones where canines drop, and name the reward in the walkthrough if one is given."

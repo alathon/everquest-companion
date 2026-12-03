@@ -5,10 +5,6 @@
   ],
   "note": "The walkthrough gives no required standing; the Notes say Indifferent (Iksar monk, or wolf form), Dubious accepted without wolf form, and Apprehensive for a KOS shaman in wolf form, which contradict each other The hand-in count is 1 in the walkthrough, while the Notes say 100 can be handed in at a time The Notes are player reports of their own runs, not steps of the quest",
   "override": {
-    "giverLoc": {
-      "x": -2264,
-      "y": -852
-    },
     "steps": [
       {
         "factions": [
@@ -128,7 +124,7 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "3201ff355a48",
+  "rulesHash": "5d3b35cbc3c4",
   "signals": [
     "factionWordNoGate"
   ],

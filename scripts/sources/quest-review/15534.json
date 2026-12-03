@@ -5,10 +5,6 @@
   ],
   "note": "The item branch ('here on business') asks for a fee of twenty gold coins; the offer branch asks for thirty gold. The page gives two fees. The item branch says 'Give me the item, or items' and names no item. The scroll is not named on the page; the text says only that you retrieve one scroll from the bag. The Related Zones and Related NPCs lines say None.",
   "override": {
-    "giverLoc": {
-      "x": 1400,
-      "y": 1200
-    },
     "steps": [
       {
         "id": "02edf7a4",
@@ -93,7 +89,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "8fe0f008826a",
+  "rulesHash": "c861bc839ca4",
   "signals": [
     "walkthroughNoSteps"
   ],

@@ -101,11 +101,12 @@
     "wikiFix": "Name the weapon reward, and say whether the hand-in repeats for every two hatchets or ends the quest."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "5d6969756aaa",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "dcfe215fb54b",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the weapon reward, and say whether the hand-in repeats for every two hatchets or ends the quest."

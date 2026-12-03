@@ -9,6 +9,10 @@
  *   2. the in-game name (`|name`), which several pages can share (`a bandit` is four pages, one a
  *      zone each). Then the quests that use the name decide: the page whose zone is one of the
  *      quest's own zones (start zone, related zones, the step's zone). All must agree on one page.
+ *   3. questResolve.ts's later steps, when neither answers: the page title with a leading article
+ *      added or taken off (`the Orc Prophet`, `barkeep`), then the last word singular (`polar bears`
+ *      is `a polar bear`). Taken only when the quests' zones settle ONE page (a single page too: a
+ *      looser spelling must also stand where the quest is); the record names that page in `page`.
  *
  * A name several pages share that the quests' zones do not settle keeps only what those pages
  * have in common: every zone they name, and the level, class or position when they all state the
@@ -17,8 +21,9 @@
 import type { QuestEntry } from '../../src/shared/types'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import type { QuestDetailIndex, QuestNpcIndex, QuestNpcInfo } from '../../src/shared/quests/types'
-import { zoneKey } from '../../src/shared/zones'
+import { zoneEntryFromCatalog, zoneKey } from '../../src/shared/zones'
 import { titleKey } from './questPage'
+import { numberKey } from './questResolve'
 
 export interface NpcPackSources {
   quests: readonly QuestEntry[]
@@ -35,8 +40,11 @@ interface Use {
   zones: Set<string>
 }
 
+/** A zone's key, one for every spelling the zone table knows (`Permafrost` and `Permafrost Keep`). */
+const zoneId = (zone: string): string => zoneKey(zoneEntryFromCatalog(zone)?.name ?? zone)
+
 function zonesOf(q: QuestEntry, extra?: string): Set<string> {
-  return new Set([q.startZone, ...(q.relatedZones ?? []), extra].filter((z): z is string => z !== undefined).map((z) => zoneKey(z)))
+  return new Set([q.startZone, ...(q.relatedZones ?? []), extra].filter((z): z is string => z !== undefined).map(zoneId))
 }
 
 /** name -> every use of it, in a stable order. */
@@ -59,8 +67,12 @@ function namedNpcs(src: NpcPackSources): Map<string, Use[]> {
 interface MobIndex {
   byTitle: Map<string, MobEntry>
   byName: Map<string, MobEntry[]>
-  /** by `looseName`: the fallback when neither the title nor the in-game name answers */
+  /** by `looseName` of the in-game name: the fallback when neither the title nor the in-game name answers */
   byLoose: Map<string, MobEntry[]>
+  /** by `looseName` of the page title, then by questResolve.ts `numberKey` (the last word singular) of
+   *  the in-game name and the title: the last fallbacks, taken only when the quest's zones settle one page */
+  byLooseTitle: Map<string, MobEntry[]>
+  byNumber: Map<string, MobEntry[]>
 }
 
 /**
@@ -74,34 +86,61 @@ export const looseName = (name: string): string =>
     .replace(/\s+/g, ' ')
     .trim()
 
-function indexMobs(src: NpcPackSources): MobIndex {
-  const byTitle = new Map<string, MobEntry>()
-  const byName = new Map<string, MobEntry[]>()
-  const byLoose = new Map<string, MobEntry[]>()
-  for (const m of src.mobs) {
-    byTitle.set(titleKey(m.page), m)
-    byName.set(titleKey(m.name), [...(byName.get(titleKey(m.name)) ?? []), m])
-    byLoose.set(looseName(m.name), [...(byLoose.get(looseName(m.name)) ?? []), m])
-  }
-  for (const m of src.mobs) for (const other of m.otherNames ?? []) if (!byTitle.has(titleKey(other))) byTitle.set(titleKey(other), m)
-  for (const r of src.redirects) {
-    const to = byTitle.get(titleKey(r.to))
-    if (to && !byTitle.has(titleKey(r.from))) byTitle.set(titleKey(r.from), to)
-  }
-  return { byTitle, byName, byLoose }
+function put(map: Map<string, MobEntry[]>, key: string, m: MobEntry): void {
+  const list = map.get(key) ?? []
+  if (key !== '' && !list.includes(m)) map.set(key, [...list, m])
 }
 
-const mobZoneKeys = (m: MobEntry): string[] => [...(m.zones ?? []), ...(m.categoryZones ?? [])].map((z) => zoneKey(z))
+function indexMobs(src: NpcPackSources): MobIndex {
+  const ix: MobIndex = { byTitle: new Map(), byName: new Map(), byLoose: new Map(), byLooseTitle: new Map(), byNumber: new Map() }
+  for (const m of src.mobs) {
+    ix.byTitle.set(titleKey(m.page), m)
+    ix.byName.set(titleKey(m.name), [...(ix.byName.get(titleKey(m.name)) ?? []), m])
+    ix.byLoose.set(looseName(m.name), [...(ix.byLoose.get(looseName(m.name)) ?? []), m])
+    put(ix.byLooseTitle, looseName(m.page), m)
+    for (const n of [m.name, m.page]) put(ix.byNumber, numberKey(n), m)
+  }
+  for (const m of src.mobs) for (const other of m.otherNames ?? []) if (!ix.byTitle.has(titleKey(other))) ix.byTitle.set(titleKey(other), m)
+  for (const r of src.redirects) {
+    const to = ix.byTitle.get(titleKey(r.to))
+    if (to && !ix.byTitle.has(titleKey(r.from))) ix.byTitle.set(titleKey(r.from), to)
+  }
+  return ix
+}
 
-/** The pages a name can mean: one by title or redirect, else all that share the in-game name. */
-function candidates(ix: MobIndex, name: string): MobEntry[] {
+const mobZoneKeys = (m: MobEntry): string[] => [...(m.zones ?? []), ...(m.categoryZones ?? [])].map(zoneId)
+
+/**
+ * The pages a name can mean and how they were found: `name` by title, redirect or in-game name; `loose`
+ * by the in-game name with its article off; `resolve` by questResolve.ts's later steps (the page
+ * title with its article off, a plural), which count only when the quest's zones settle ONE page.
+ */
+interface Found {
+  pages: MobEntry[]
+  how: 'name' | 'loose' | 'resolve'
+}
+
+const NONE: Found = { pages: [], how: 'name' }
+
+/** By title or redirect, else all that share the in-game name, else the in-game name loosely. */
+function byName(ix: MobIndex, name: string): Found {
   const key = titleKey(name)
   const titled = ix.byTitle.get(key)
   const sameName = ix.byName.get(key) ?? []
   // A page titled exactly so, with no sibling of the same in-game name, is the answer.
-  if (titled && sameName.every((m) => m === titled)) return [titled]
-  const found = [...new Set([...(titled ? [titled] : []), ...sameName])]
-  return found.length > 0 ? found : (ix.byLoose.get(looseName(name)) ?? [])
+  if (titled && sameName.every((m) => m === titled)) return { pages: [titled], how: 'name' }
+  const named = [...new Set([...(titled ? [titled] : []), ...sameName])]
+  if (named.length > 0) return { pages: named, how: 'name' }
+  const loose = ix.byLoose.get(looseName(name)) ?? []
+  return loose.length > 0 ? { pages: loose, how: 'loose' } : NONE
+}
+
+/** questResolve.ts's article and number steps, first that finds anything. */
+function byResolve(ix: MobIndex, name: string): Found {
+  const titled = ix.byLooseTitle.get(looseName(name)) ?? []
+  if (titled.length > 0) return { pages: titled, how: 'resolve' }
+  const number = ix.byNumber.get(numberKey(name)) ?? []
+  return number.length > 0 ? { pages: number, how: 'resolve' } : NONE
 }
 
 /** The one page the quests' zones pick out of several, or undefined. */
@@ -164,21 +203,44 @@ export function listedNames(name: string): string[] {
     .filter(Boolean)
 }
 
-/** One name's pages: as written, else with a trailing note or position taken off. */
-function pagesFor(ix: MobIndex, name: string): MobEntry[] {
-  const pages = candidates(ix, name)
-  if (pages.length > 0) return pages
+/** A header cell's trailing note or position taken off, or undefined when there is none. */
+function bareName(name: string): string | undefined {
   const bare = name.replace(AFTER_NAME_RE, '').trim()
-  return bare !== name && bare !== '' ? candidates(ix, bare) : []
+  return bare !== name && bare !== '' ? bare : undefined
 }
 
-export function resolveNpc(ix: MobIndex, name: string, uses: readonly Use[]): QuestNpcInfo {
-  const pages = pagesFor(ix, name)
-  if (pages.length === 1) return infoOf(pages[0])
-  if (pages.length > 1) {
-    const picked = pickByZone(pages, uses)
-    return picked ? infoOf(picked) : sharedInfo(pages)
+/** One name's pages: as written, else with a trailing note or position taken off; then the same by questResolve.ts. */
+function foundFor(ix: MobIndex, name: string): Found {
+  const bare = bareName(name)
+  for (const find of [byName, byResolve]) {
+    const first = find(ix, name)
+    if (first.pages.length > 0) return first
+    const second = bare === undefined ? NONE : find(ix, bare)
+    if (second.pages.length > 0) return second
   }
+  return NONE
+}
+
+/** The pages by name alone (no questResolve.ts step): what a header cell's list is split by. */
+const pagesFor = (ix: MobIndex, name: string): MobEntry[] => {
+  const f = foundFor(ix, name)
+  return f.how === 'resolve' ? [] : f.pages
+}
+
+/** The ONE page a name stands for, or undefined: several pages (or any page a questResolve.ts step found) only when the quests' zones settle it. */
+function onePage(f: Found, uses: readonly Use[]): MobEntry | undefined {
+  if (f.how !== 'resolve' && f.pages.length === 1) return f.pages[0]
+  return f.pages.length > 0 ? pickByZone(f.pages, uses) : undefined
+}
+
+/** A page found by a loose step names itself, so the link goes to the page and not to the spelling. */
+const withPage = (info: QuestNpcInfo, m: MobEntry, f: Found, name: string): QuestNpcInfo => (f.how !== 'name' && m.page !== name ? { ...info, page: m.page } : info)
+
+export function resolveNpc(ix: MobIndex, name: string, uses: readonly Use[]): QuestNpcInfo {
+  const f = foundFor(ix, name)
+  const one = onePage(f, uses)
+  if (one) return withPage(infoOf(one), one, f, name)
+  if (f.how !== 'resolve' && f.pages.length > 1) return sharedInfo(f.pages)
   // A cell that lists several NPCs: what their pages have in common, when every one has a page.
   const parts = listedNames(name)
   const each = parts.map((p) => pagesFor(ix, p))
@@ -211,8 +273,7 @@ export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
   const ix = indexMobs(src)
   const out = new Map<string, MobEntry>()
   for (const [name, uses] of namedNpcs(src)) {
-    const pages = pagesFor(ix, name)
-    const page = pages.length === 1 ? pages[0] : pages.length > 1 ? pickByZone(pages, uses) : undefined
+    const page = onePage(foundFor(ix, name), uses)
     if (page) out.set(name, page)
   }
   return out
@@ -221,4 +282,15 @@ export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
 /** The mob index, for the tests and the audit. */
 export function mobIndexOf(src: NpcPackSources): MobIndex {
   return indexMobs(src)
+}
+
+/**
+ * Why a name is `noPage`, for the unresolved list (scripts/quest-unresolved.mts): `ambiguous` when
+ * pages were found that the quests' zones do not settle to one (`pages` says how many), else `none`.
+ */
+export function npcMiss(src: NpcPackSources, name: string): { why: 'ambiguous' | 'none'; pages: number } {
+  const ix = indexMobs(src)
+  const uses = namedNpcs(src).get(name) ?? []
+  const f = foundFor(ix, name)
+  return f.pages.length > 0 && onePage(f, uses) === undefined ? { why: 'ambiguous', pages: f.pages.length } : { why: 'none', pages: 0 }
 }

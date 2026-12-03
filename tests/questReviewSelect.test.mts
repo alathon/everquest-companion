@@ -53,6 +53,8 @@ test('what a stored review does to a page', () => {
   assert.equal(planPage({ ...base, review: r({}) }), 'current')
   assert.equal(planPage({ ...base, review: r({ rulesHash: 'old', reading: {} as never }) }), 'reuse', 'same revision, other rules: no model')
   assert.equal(planPage({ ...base, review: r({ rulesHash: 'old', verdict: 'rules', by: undefined }) }), 'read')
+  // an AI override stored with no reading is compared as it stands, never re-stamped away (Warrior Epic Quest, 2026-12-02)
+  assert.equal(planPage({ ...base, signals: [], review: r({ rulesHash: 'old', verdict: 'override', override: {} }) }), 'reuse')
   assert.equal(planPage({ ...base, review: r({ pageRev: 4, reading: {} as never }) }), 'read', 'a moved revision is read again')
   assert.equal(planPage({ ...base, review: r({ pageRev: 4, by: 'owner', verdict: 'override' }) }), 'recheck')
   assert.equal(planPage({ ...base, review: r({ by: 'log', verdict: 'override' }), forced: true }), 'current', 'an owner or log override is never read over')

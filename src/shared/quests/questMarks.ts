@@ -19,6 +19,7 @@
 
 import type { QuestEntry, QuestFactionHit } from '../types'
 import { factionNameKey } from '../outputs/factions'
+import { questFactionName, squashFactionName } from './questFactionNames'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { standingFor } from './questPageView'
 import { standingRank } from './questState'
@@ -63,10 +64,12 @@ export const NO_IGNORED: ReadonlySet<string> = new Set()
  * A faction name folded past spelling: the join key (`factionNameKey`), no leading "the", letters and
  * digits only. Quest pages run names together (`TempleofSolusekRo`, `KnightsofTruth`) or tack on a
  * stray "+"; the Factions tab keys by the dump's spelling. 99 of the 295 step faction names in the
- * 2026-12-02 data miss the join key alone; this fold matches 47 of them.
+ * 2026-12-02 data miss the join key alone; this fold matches 47 of them. A name the wiki spells
+ * another way (`Temple Of Sol Ro`, `Mayong Mistmoore (Faction)`, `Qeynos Citizen`) is first read as
+ * the faction it stands for (`questFactionName`, questFactionNames.ts: a committed alias table).
  */
 export function factionSquash(name: string): string {
-  return factionNameKey(name).replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+  return squashFactionName(questFactionName(name))
 }
 
 const squashed = new WeakMap<ReadonlySet<string>, Set<string>>()
@@ -98,8 +101,13 @@ export function knownFactionKeys(standings: Readonly<Record<string, string>>, qu
 export function ignoreToggleKey(faction: string, ignored: ReadonlySet<string>, known: Iterable<string>): string {
   const sq = factionSquash(faction)
   for (const k of ignored) if (factionSquash(k) === sq) return k
-  const own = factionNameKey(faction)
-  for (const k of known) if (k !== own && factionSquash(k) === sq) return k
+  // The key of the faction the page's spelling stands for (the alias table), never of the alias
+  // itself: the Factions tab has no row for `Coalition of TradeFolk III`, so a mark stored under it
+  // could not be seen or taken back there.
+  const own = factionNameKey(questFactionName(faction))
+  const keys = [...known]
+  if (keys.includes(own)) return own
+  for (const k of keys) if (k !== own && factionSquash(k) === sq && factionNameKey(questFactionName(k)) === k) return k
   return own
 }
 
@@ -224,7 +232,7 @@ export interface QuestFactionSummary {
   needs: QuestNeedMark[]
   /** per quest, the hits no step carries */
   unpinned: { page: string; hits: QuestUnpinnedHits }[]
-  /** "This plan lowers: X, Y. Needs: Z Warmly (you: Amiable)." or '' */
+  /** "This plan lowers these factions: X, Y. Needs: Z Warmly (you: Amiable)." or '' */
   text: string
 }
 
@@ -248,7 +256,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
     return { faction, standing, ...(mine === undefined ? {} : { mine }), state: needState(standing, mine, true) }
   })
   const parts = [
-    lowers.size > 0 ? `${who} lowers: ${[...lowers.values()].join(', ')}.` : '',
+    lowers.size > 0 ? `${who} lowers these factions: ${[...lowers.values()].join(', ')}.` : '',
     needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (you: ${x.mine ?? '?'})`).join(', ')}.` : ''
   ]
   return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }

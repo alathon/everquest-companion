@@ -20,9 +20,10 @@ import { titleKey } from './questPage'
 import { applyQuestReviews, type QuestReview } from './questReviewStore'
 import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
 import type { PageFacts } from './questStepFacts'
-import { zoneEntryFor } from '../../src/shared/zones'
+import { ZONES, zoneEntryFromCatalog } from '../../src/shared/zones'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import { nameCore } from './questReviewText'
+import { zoneNameIndex } from './questResolve'
 
 export interface QuestPack {
   details: QuestDetailIndex
@@ -85,15 +86,14 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
 
 /** Build all three indexes from the committed inputs and the item-cache extract. */
 /**
- * An applied override follows the shape rules the rule-read data follows: a step zone is the app's own
- * name where it has one, and a prerequisite is a quest of the catalog (a page name our data lacks stays in
- * the review file's `unresolved` list, not in the shipped data).
+ * An applied override follows the shape rules the rule-read data follows: a prerequisite is a quest of
+ * the catalog (a page name our data lacks stays in the review file's `unresolved` list, not in the
+ * shipped data). Zones: `withResolvedNames`, on every page.
  */
 function settleOverridden(details: QuestDetailIndex, pages: readonly string[], catalog: ReadonlySet<string>, facts: FactsOf): QuestDetailIndex {
   const out = { ...details }
   for (const page of pages) {
     const d = { ...out[page] }
-    if (d.steps) d.steps = d.steps.map((s) => (s.zone === undefined ? s : { ...s, zone: zoneEntryFor(s.zone)?.name ?? s.zone }))
     // the page's own faction changes and dangers, on the steps that replaced the rule-read ones
     const pageFacts = facts.get(page)
     if (d.steps && pageFacts) d.steps = withPageFacts(d.steps, pageFacts)
@@ -122,12 +122,40 @@ function withKillFactions(details: QuestDetailIndex, mobs: ReadonlyMap<string, M
   return out
 }
 
+/** A zone name as the app's zone table spells it, or the name as written when it does not know it. */
+interface NameFold {
+  zone: (name: string) => string
+}
+
+/**
+ * questResolve.ts's zone table: the zone table's own name (`zoneEntryFromCatalog` first, then the
+ * redirect cache and spacing: `Mistmoore` is `Castle Mistmoore`). Faction names keep the page's
+ * spelling (D14): every lookup reads them through `questFactionName` / `factionSquash`
+ * (src/shared/quests/questFactionNames.ts, questMarks.ts), the screen shows the page's words.
+ */
+export function nameFold(inp: Pick<QuestPackInputs, 'names'>): NameFold {
+  const zones = zoneNameIndex(ZONES, (name) => inp.names.redirect(name))
+  return { zone: (name) => zoneEntryFromCatalog(name)?.name ?? zones.resolve(name)?.value ?? name }
+}
+
+/** Every page's step zones as the zone table spells them (questResolve.ts). */
+function withResolvedNames(details: QuestDetailIndex, fold: NameFold): QuestDetailIndex {
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) {
+    out[page] = d.steps ? { ...d, steps: d.steps.map((s) => (s.zone === undefined ? s : { ...s, zone: fold.zone(s.zone) })) } : d
+  }
+  return out
+}
+
 /** `reviews`: the stored quest reviews (questReviewStore.ts); an override read at the cached revision replaces the rule-read fields. Without them: the rules alone, which is what the review compares against. */
 export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = []): QuestPack {
   const missing: string[] = []
   const facts: FactsOf = new Map()
-  const applied = applyQuestReviews(detailsOf(inp, missing, facts), reviews, inp.revs)
-  const settled = settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts)
+  const fold = nameFold(inp)
+  // Folded before the overrides are applied, so the rules an override is checked against (`rulesHash`)
+  // are the rules `prepare` and `status` see: the same names on both sides.
+  const applied = applyQuestReviews(withResolvedNames(detailsOf(inp, missing, facts), fold), reviews, inp.revs)
+  const settled = withResolvedNames(settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
   const details = withKillFactions(settled, questNpcMobs(npcSrc))
   const items = buildQuestItems({ quests: inp.quests, details, items: inp.items, mobs: inp.mobs, where, names: inp.names })
