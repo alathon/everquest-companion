@@ -5,7 +5,8 @@
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
-// `zones`.
+// `zones`. Hide complete is NOT page state: one app-wide choice, remembered across restarts (owner,
+// relayed 2026-12-02; questViewPrefs.ts).
 
 import { type JSX, useCallback, useMemo, useRef } from 'react'
 import { Box, Link, Typography } from '@mui/material'
@@ -16,6 +17,7 @@ import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, tog
 import type { QuestTabData } from './questData'
 import { useQuestColors, type QuestColors } from './questColors'
 import { useHideComplete } from './useHideComplete'
+import { setQuestViewPrefs, useQuestViewPrefs } from './questViewPrefs'
 import { useElementWidth } from './questGraphHooks'
 import { QuestPlanFactions } from './QuestFactionCare'
 import { QuestFactionLine } from './QuestFactionLine'
@@ -86,7 +88,7 @@ function StepsPane({ p, hideDone, grouped, mode, width, colors, onNode, usedByNa
       {hidden > 0 && (
         <Box data-testid="quest-hidden-line" data-hidden={hidden} sx={{ ...dim, mb: 0.75 }}>
           {hidden} finished {hidden === 1 ? 'step' : 'steps'} hidden ·{' '}
-          <Link component="button" type="button" color="secondary" onClick={() => p.onPageState({ hideDone: false })} data-testid="quest-hidden-show" sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
+          <Link component="button" type="button" color="secondary" onClick={() => setQuestViewPrefs({ hideComplete: false })} data-testid="quest-hidden-show" sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
             show
           </Link>
         </Box>
@@ -109,6 +111,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
+  const hideDone = useQuestViewPrefs().hideComplete
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
@@ -122,10 +125,10 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           mode={mode}
           graphAllowed={graphAllowed}
           zones={st.zones}
-          hideDone={st.hideDone}
+          hideDone={hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
-          onHideDone={(on) => onPageState({ hideDone: on })}
+          onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -160,7 +163,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       )}
       {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} />}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
-      <StepsPane p={p} hideDone={st.hideDone} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} />
+      <StepsPane p={p} hideDone={hideDone} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} />
       <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}

@@ -24,7 +24,6 @@ export interface QuestGraphPageState {
   mode?: QuestViewMode
   zones: boolean
   /** "Hide complete": finished steps leave the graph and the list (questHide.ts) */
-  hideDone: boolean
 }
 
 function readOpen(raw: unknown): Record<string, boolean> {
@@ -37,7 +36,7 @@ function readOpen(raw: unknown): Record<string, boolean> {
 /** The page state read back: anything malformed is the default. */
 export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
   const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
-  return { open: readOpen(ps.open), zones: ps.zones === true, hideDone: ps.hideDone === true, ...(mode === undefined ? {} : { mode }) }
+  return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
 }
 
 /** `open` with one node folded open or shut (shut nodes leave no key behind). */

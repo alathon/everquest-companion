@@ -330,10 +330,26 @@ async function stepHide(page: Page): Promise<void> {
     await new Promise((r) => setTimeout(r, 5_500))
     check('unticked within the wait, the step stays', await nodeThere(page, slip))
   }
+  await stepHideCarries(page)
+  if (!(await openQuest(page, QUEST))) return
+  await page.waitForSelector('[data-testid="quest-hidden-show"]', { timeout: 10_000 })
   await page.click('[data-testid="quest-hidden-show"]')
   const back = await settle(() => nodeThere(page, key ?? ''), (t) => t, { timeoutMs: 5_000 })
   check('"show" turns Hide complete off and brings the steps back', back && (await hiddenCount(page)) === 0)
   await clickBox(page, key ?? '')
+}
+
+const hideOn = (page: Page): Promise<string | null> => page.evaluate(() => document.querySelector('[data-testid="quest-hide-done"]')?.getAttribute('aria-pressed') ?? null)
+
+/** Owner, relayed 2026-12-02: Hide complete stays on for every quest page once switched on (one
+ *  app-wide choice): another quest's page and the plan page open with it on. */
+async function stepHideCarries(page: Page): Promise<void> {
+  const other = await openQuest(page, 'The Torrid Corruptor')
+  const there = other ? await settle(() => hideOn(page), (v) => v !== null, { timeoutMs: 15_000 }) : null
+  check('Hide complete carries from one quest page to another', there === 'true', String(there))
+  await page.click('[data-testid="quests-nav-plan"]')
+  const plan = await settle(() => hideOn(page), (v) => v !== null, { timeoutMs: 15_000 })
+  check('…and to the plan page', plan === 'true', String(plan))
 }
 
 async function stepRelaunch(page: Page): Promise<void> {
