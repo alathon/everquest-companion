@@ -77,7 +77,7 @@ test('the plan line sums what the plan lowers and needs', () => {
   const g = graph({ 'Knights of Truth': 'Amiable' }, [zimel, torrid])
   const s = questFactionSummary({ g, quests: [zimel, torrid], details, standings: { 'Knights of Truth': 'Amiable' }, who: 'This plan' })
   assert.deepEqual(s.lowers, ['Knights of Truth', 'Priests of Life'])
-  assert.match(s.text, /^This plan lowers: Knights of Truth, Priests of Life\. Needs: .*Knights of Truth Warmly \(you: Amiable\)/)
+  assert.match(s.text, /^This plan lowers these factions: Knights of Truth, Priests of Life\. Needs: .*Knights of Truth Warmly \(you: Amiable\)/)
   assert.equal(s.unpinned.length, 1)
   assert.equal(questFactionSummary({ g: buildQuestGraph(input([zimel])), quests: [], details: {}, standings: {}, who: 'This quest' }).text.startsWith('Needs:'), true)
 })
