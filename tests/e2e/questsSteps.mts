@@ -240,11 +240,16 @@ export async function stepQuestFirstNode(page: Page): Promise<void> {
   if (!(await openQuest(page, 'The Torrid Corruptor'))) return
   const btn = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v !== null, { timeoutMs: 10_000 })
   check('a quest-first node carries the plan button', btn !== null, String(btn))
-  if (btn !== 'false') return
+  if (btn !== 'false') {
+    await page.click('[data-testid="quests-to-list"]')
+    return
+  }
   await page.click('[data-testid="quest-node-plan"]')
   const on = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'true', { timeoutMs: 10_000 })
   const still = (await page.$('[data-testid="quests-page"]')) !== null
   check('…and adds that quest to the plan without leaving the page', on === 'true' && still, String(on))
   await page.click('[data-testid="quest-node-plan"]')
   await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'false', { timeoutMs: 10_000 })
+  await page.click('[data-testid="quests-to-list"]')
+  await page.waitForSelector(SEARCH, { timeout: 15_000 })
 }

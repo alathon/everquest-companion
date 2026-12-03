@@ -4,7 +4,7 @@
 // related quests"). Pure.
 //
 // One list for the plan page and a quest page: for each source quest (the plan's quests, or the one
-// quest), every catalog quest that needs its reward (`questUsedBy`: uncapped, and never a page the wiki
+// quest), every catalog quest that needs its reward (`questUsedByAll`: uncapped, and never a page the wiki
 // tags {{Delete}} with a reason), minus the source itself,
 // minus the quests already in the plan (on the plan page they are already drawn), minus what the era
 // rule hides (an out-of-era quest is not listed in the tab, so it is not offered either). A quest two
@@ -12,7 +12,7 @@
 // "+N more", which opens in place.
 
 import type { QuestEntry } from '../types'
-import { questUsedBy } from './questGraphView'
+import { questUsedByAll } from './questGraphView'
 import type { QuestDetailIndex, QuestItemIndex } from './types'
 
 /** Boxes shown per source quest before "+N more". */
@@ -53,7 +53,7 @@ export function questNextAll(x: Omit<QuestNextInput, 'expanded'>): QuestNextLink
   for (const src of x.sources) {
     const root = x.roots[src.page]
     if (root === undefined) continue
-    for (const page of questUsedBy(src, x.items, x.quests, x.details, Number.POSITIVE_INFINITY)) {
+    for (const page of questUsedByAll(src, x.items, x.quests, x.details)) {
       const q = x.byPage.get(page)
       if (q === undefined || x.skip.has(page) || x.outOfEra(q)) continue
       const link = out.get(page)

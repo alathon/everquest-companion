@@ -1829,8 +1829,8 @@ Laws
   WITH a reason is out of the browse list and its count unless "Show not in game (N)" (filter
   `showWikiDeleted`, N = `notInGame`; a remembered view choice that Clear filters leaves alone); a
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
-  rows via `questWikiDeletedPages`). `questUsedBy` takes an optional `max` (default 5); next in chain
-  asks for all and caps itself.
+  rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
+  itself.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 
 Traps
