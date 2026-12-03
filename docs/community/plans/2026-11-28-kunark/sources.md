@@ -149,3 +149,14 @@ URLs to read:
   drolvarg do not share it"; Veeshan's Peak and Karnor's Castle reworked endgame raids; every +11
   item gains a new exaltation slot "with its own new effect"; factions to be introduced "over the
   coming weeks". No AH fees, durations or slot counts; no log or chat changes stated.
+
+# Web check 2026-12-03 (official news, FAQ, patch notes, eqlwiki recent changes, press)
+- Nothing new on Kunark since the 12-02 re-read: newest official article still eql-kunark-epics;
+  FAQ still "Last Updated: November 9, 2026", no launch hour; no raid list, keys, flags or lockout
+  rules; no Collections, Auction House or AA news; eqlwiki has no Kunark pages yet.
+- Daybreak press release (2026-11-10): "Pre-orders for EverQuest Legends: Rulers of Kunark are open
+  from November 10 through December 7". Same release: raids "up to 8 players", groups up to 4
+  (base game, fragment only).
+- Launch hour unstated. The base game went live 12 p.m. Pacific on 2026-07-28 (Massively OP): a
+  precedent, not a fact.
+- Not reachable by script: Reddit (403), forums.daybreakgames.com (timeout), Discord.

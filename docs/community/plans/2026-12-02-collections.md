@@ -56,8 +56,8 @@ facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).
   Simple list. Display case: each page a case of one fixed size; one 5 x 7 body layout for every
   case (owner, 2026-12-02): Ear, Face, Head, Ear / Shoulders, Neck, Back / Arms, Chest / Wrist,
   Waist, Wrist / Hands, Legs / Ring, Ring / Feet; Main hand, Off hand, Range, Charm, Ammo on a fixed
-  rack row; a page shows only its own slots, always in the same place; a Layout preview case shows
-  every slot empty and filled; a Compact cases switch for all and a fold button per case (both remembered)
+  rack row; a page shows only its own slots, always in the same place; (the mockup's Layout preview
+  of every slot empty and filled was built, then taken out of the tab 2026-12-03 as a demo); a Compact cases switch for all and a fold button per case (both remembered)
   turn a case into a grid of at most 5 columns, icons or slot names, no mannequin or rack (owner,
   2026-12-02); the mannequin is a person drawn to human proportions; held items hang with icon, tier and state stripe; missing slots are
   closed doors numbered across the chapter. Icons: `resources/wiki-images/item-<iconId>.png` via the

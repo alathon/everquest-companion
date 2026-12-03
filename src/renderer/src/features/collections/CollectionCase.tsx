@@ -135,15 +135,6 @@ export function ItemCell({ view, at }: { view: ItemView; at?: { row: number; col
   )
 }
 
-/** A preview cell: a slot's door, or an example item's icon hung. */
-export function PreviewCell({ label, example, at }: { label: string; example: string | null; at?: { row: number; col: number } }): JSX.Element {
-  return (
-    <Box sx={{ position: 'relative', width: CELL, height: CELL, ...(at ? { gridRow: at.row, gridColumn: at.col } : {}) }}>
-      {example ? <Hung name={example} top={0} place="worn" /> : <Box sx={doorSx}>{label}</Box>}
-    </Box>
-  )
-}
-
 /** A person in the body grid's own pixels: head, neck, shoulders, a torso to the waist, arms with
  *  elbows and hands, legs with knees, feet. Soft so the slots stay the focus (owner, 2026-12-02). */
 function Mannequin(): JSX.Element {

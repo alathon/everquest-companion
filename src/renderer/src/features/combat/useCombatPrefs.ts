@@ -45,6 +45,7 @@ import {
 } from './combatPrefs'
 import type { MeterScope } from '@shared/roster'
 import type { PetPackOpts } from '@shared/combatPetPacks'
+import { SELF_METER_NAME_KEY } from './selfMeterLabel'
 
 const listeners = new Set<() => void>()
 
@@ -183,11 +184,16 @@ export function usePetsTogether(): [boolean, (v: boolean) => void] {
   return [readPetsTogether(raw), set]
 }
 
-/** The switch as the row builder takes it, with your character's name for your own pets' row.
- *  Memoised so a meter's own `useMemo` over the panel does not churn. */
+/** The switch as the row builder takes it, with the name your own pets' row goes under.
+ *  That name follows "Show my character name instead of You" (SELF_METER_NAME_KEY; owner, relayed
+ *  2026-12-03: "Drywrought's Pets" with it on, "Your Pets" with it off), so your pets' row never
+ *  names you while your own row reads "You". Memoised so a meter's own `useMemo` over the panel
+ *  does not churn. */
 export function usePetPack(selfName: string | null): PetPackOpts | null {
   const [on] = usePetsTogether()
-  return useMemo(() => petPackOpts(on, selfName), [on, selfName])
+  const [showName] = useBoolPref(SELF_METER_NAME_KEY, false)
+  const name = showName ? selfName : null
+  return useMemo(() => petPackOpts(on, name), [on, name])
 }
 
 /**

@@ -584,7 +584,7 @@ async function main(): Promise<void> {
     //     one grouped row, every source one line of it. Leaves the layout as shipped.
     await stepPetGroupedLayout(page)
     // 18. …AND ONE PLAYER'S PETS IN ONE BAR (owner, 2026-12-02): the live fight's two pets of yours
-    //     (14's, retired by 15's) gathered as "Primitive's Pets". Leaves the switch off.
+    //     (14's, retired by 15's) gathered as "Your Pets" (show-name off). Leaves the switch off.
     await stepPetsTogether(app, page)
 
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

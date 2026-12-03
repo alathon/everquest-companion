@@ -13,6 +13,8 @@ import {
   FormControlLabel,
   Stack,
   Switch,
+  Tab,
+  Tabs,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -30,6 +32,27 @@ import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
+
+/**
+ * ERA TABS (Malkil, relayed by the owner 2026-12-03: "Raid Targets should be tabbed in preparation
+ * for Rulers of Kunark"). "Classic" holds every target the roster has today; "Rulers of Kunark" is
+ * drawn greyed and cannot be picked until the expansion's targets are added. While it is the only
+ * era with targets there is nothing to remember, so the tab strip holds no state: the day Kunark
+ * gets a roster, this becomes a stored choice like `MODE_KEY` and the roster is filtered by era.
+ */
+function EraTabs(): JSX.Element {
+  return (
+    <Tabs
+      value="classic"
+      aria-label="Expansion"
+      data-testid="boss-era-tabs"
+      sx={{ minHeight: 36, borderBottom: 1, borderColor: 'divider', '& .MuiTab-root': { minHeight: 36, py: 0, textTransform: 'none' } }}
+    >
+      <Tab value="classic" label="Classic" data-testid="boss-era-classic" />
+      <Tab value="kunark" label="Rulers of Kunark" disabled data-testid="boss-era-kunark" />
+    </Tabs>
+  )
+}
 
 // EQL raid progression order.
 const CATEGORY_ORDER = ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky']
@@ -332,6 +355,7 @@ export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => v
   return (
     <Stack data-testid="boss-view" data-week-clears-ready={weekClearsReady} spacing={1.5} sx={{ height: '100%', position: 'relative' }}>
       {burst != null && <Confetti key={burst} onDone={() => setBurst(null)} />}
+      <EraTabs />
       <BossToolbar
         mode={mode}
         onModeChange={(m) => {

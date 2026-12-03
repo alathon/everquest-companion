@@ -74,6 +74,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | preferences.md | Preferences screens | `preferences` |
 | quest-wiki-links.md | Wiki links for quests | `posky`, `loot`, `mobs` |
 | quests.md | Quests area (Quests tab, epics, steps, quest overlay) | `quests` |
+| raid-targets.md | Raid Targets tab | `bosses` |
 | reincarnation-leveling.md | Reincarnation stats in Leveling | `leveling` |
 | respawn-alert.md | Alert before respawn | `alerts` |
 | respawn-first-sight.md | Respawn timing from first sight | `alerts`, `mobs` |
@@ -107,7 +108,6 @@ A folder here is covered by the file named, or has no recorded asks. Folders alr
 table above are not repeated. The mappings above are by topic, not a full audit of every row.
 
 - `achievements`: no recorded asks of its own; the achievements dump is mentioned in slayer-tab.md, faction-tab.md and skills-tab.md.
-- `bosses`: no recorded asks of its own; boss rows appear in slayer-tab.md and leveling-zones.md.
 - `favorites`: no recorded asks of its own; the starred Sky quests are in sky-quest-overlay.md.
 - `inventory`: no recorded asks of its own; inventory-dump rows are in gaps-tab.md, gear-tab-improvements.md and sky-rune-count.md.
 - `plan`: no recorded asks of its own (the Plan view); see leveling-zones.md for the guide it sits beside.

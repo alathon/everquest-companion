@@ -24,8 +24,10 @@ const KEY = 'eq.combat.petsTogether'
 const TOGGLE = '[data-testid="pref-pets-together"]'
 const PREVIEW = '[data-testid="pref-pet-layout-preview"]'
 const ROW = '[data-testid="meter-row"]'
-/** The fixture character is Primitive (logFixture.mts), so your pets' bar reads exactly this. */
-const PACK = "Primitive's Pets"
+/** "Show my character name instead of You" is off in this spec, so your pets' bar reads exactly
+ *  this; with it on it would be "Primitive's Pets" (owner, relayed 2026-12-03; the name rule is
+ *  useCombatPrefs.usePetPack, the label combatPetPacks.petsLabel). */
+const PACK = 'Your Pets'
 
 async function picture(app: ElectronApplication, page: Page, name: string): Promise<void> {
   if (process.env.EQ_E2E_SHOT_DIR) await shoot(app, page, name)
@@ -58,9 +60,9 @@ export async function stepPetsTogether(app: ElectronApplication, page: Page): Pr
   }
   if (!check('the pet layout can be set to Its own bar', await setPetLayout(page, 'separate', 'nav-combat'))) return
   if (!check('the pets-together switch turns on and is stored', await setPetsTogether(page, true))) return
-  // The example's two pets become one bar: Kyle, You, Your Pets / <name>'s Pets.
+  // The example's two pets become one bar: Kyle, You, Your Pets.
   const example = await settle(() => rowTexts(page, `${PREVIEW} `), (t) => t.length === 3, { timeoutMs: 8_000 })
-  check('the example draws the two pets as one bar', example.length === 3 && example.some((t) => t.includes("'s Pets")), example.join(' | '))
+  check('the example draws the two pets as one bar', example.length === 3 && example.some((t) => t.includes(PACK)), example.join(' | '))
   await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), TOGGLE)
   await picture(app, page, 'pets-together-preference')
 
