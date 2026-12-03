@@ -165,9 +165,22 @@ function stated<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(keep)) as T
 }
 
+/** A reading that names one faction twice on a step (the page pastes the receipt line twice) states it once. */
+function factionsOnce(s: QuestStep): QuestStep {
+  if (!s.factions) return s
+  const seen = new Set<string>()
+  const factions = s.factions.filter((f) => {
+    const key = f.faction.toLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return factions.length === s.factions.length ? s : { ...s, factions }
+}
+
 function steadySteps(steps: readonly QuestStep[]): QuestStep[] {
   const ids = new Ids()
-  return steps.map((s, i) => ({ ...settledKind(stated(s)), order: i, id: ids.next(s.part, s.text, s.id) }))
+  return steps.map((s, i) => ({ ...factionsOnce(settledKind(stated(s))), order: i, id: ids.next(s.part, s.text, s.id) }))
 }
 
 function applyOne(d: QuestDetail, r: QuestReview): QuestDetail {

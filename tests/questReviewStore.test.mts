@@ -117,3 +117,12 @@ test('an override kill step that names no mob is applied as a loot (or a plain s
   const res = applyQuestReviews(DETAILS, [{ ...base, override: { steps } }], REVS)
   assert.deepEqual(res.details[PAGE].steps?.map((s) => s.kind), ['loot', 'other', 'kill'])
 })
+
+test('an override step that names one faction twice states it once', () => {
+  const base = override()
+  const steps = [
+    { id: 'g1', order: 0, kind: 'give' as const, text: 'Give a tattered note to Opal Darkbriar', npc: 'Opal Darkbriar', factions: [{ faction: 'Opal Dark Briar', up: true }, { faction: 'Dismal Rage', up: true }, { faction: 'opal dark briar', up: true }] }
+  ]
+  const res = applyQuestReviews(DETAILS, [{ ...base, override: { steps } }], REVS)
+  assert.deepEqual(res.details[PAGE].steps?.[0]?.factions?.map((f) => f.faction), ['Opal Dark Briar', 'Dismal Rage'])
+})
