@@ -135,6 +135,11 @@ export interface QuestGraph {
   /** true when any quest in view was built from its item list only */
   sparse: boolean
   sparseQuests: string[]
+  /**
+   * Tick keys (`<page>|<ingredient key>`) of the ingredients under every crafted node's recipe, at any
+   * depth: a tick made while a recipe was open is no Old step once it is folded.
+   */
+  recipeTicks?: ReadonlySet<string>
 }
 
 export interface QuestGraphOptions {

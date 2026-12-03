@@ -252,3 +252,15 @@ test("a sub-quest ticked on its parent's page (`A|q:B`) stays ticked when both a
   assert.ok(nodeTickKeys(root).includes(sub))
   assert.equal(nodeTickOf(root, { [sub]: true, [ZIMEL + '|' + RZ]: false }), true)
 })
+
+test('a tick on a recipe ingredient made while the recipe was open is no Old step once it is folded', () => {
+  const tick = ZIMEL + '|i:water flask'
+  const progress = { ticks: { [tick]: true }, plan: [], pins: [] }
+  const open = buildQuestGraph(input([zimel], { open: { 'i:bog juice': true }, progress }))
+  assert.ok(nodeTickKeys(open.byKey.get('i:water flask')!).includes(tick), 'the open recipe is where the tick lands')
+  const folded = buildQuestGraph(input([zimel], { progress }))
+  assert.equal(folded.byKey.get('i:water flask'), undefined)
+  assert.deepEqual(questOldSteps(progress, folded, [ZIMEL]), [])
+  // a tick on an item no recipe names is still old
+  assert.deepEqual(questOldSteps({ ...progress, ticks: { [ZIMEL + '|i:not an ingredient']: true } }, folded, [ZIMEL]), [ZIMEL + '|i:not an ingredient'])
+})

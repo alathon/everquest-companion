@@ -252,6 +252,26 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
   return Math.max(0, ...nodes.map((n) => n.depth))
 }
 
+/** Every crafted node's recipe ingredients (and theirs), as the tick keys an open recipe's nodes would carry. */
+function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string> {
+  const out = new Set<string>()
+  const visit = (item: string, page: string, qs: readonly string[], seen: Set<string>): void => {
+    for (const g of w.input.items[item]?.recipe?.ingredients ?? []) {
+      const leaf = leafNode(g.item, page, w.ctx)
+      for (const p of qs) out.add(questTickKey(p, leaf.key))
+      if (leaf.kind === 'item' && !seen.has(leaf.key)) {
+        seen.add(leaf.key)
+        visit(g.item, page, qs, seen)
+      }
+    }
+  }
+  for (const n of nodes) {
+    const t = w.map.get(n.key)?.t
+    if (n.kind === 'item' && n.item !== undefined && t !== undefined) visit(n.item, t.page, n.qs, new Set([n.key]))
+  }
+  return out
+}
+
 /** Build the graph for the quests in view. */
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
@@ -298,6 +318,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     questRootKeys,
     maxDepth,
     sparse: sparseQuests.length > 0,
-    sparseQuests
+    sparseQuests,
+    recipeTicks: recipeTickKeys(nodes, w)
   }
 }
