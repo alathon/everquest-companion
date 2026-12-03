@@ -68,6 +68,7 @@ import { Tooltip } from './Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from './clickThroughHover'
 import { useTradeskillLink } from './tradeskillLink'
 import { useQuestPageLink } from './questPageLink'
+import { opensInQuestsTab } from '@shared/questCatalogUses'
 
 /** How many quest uses / recipes the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
@@ -266,7 +267,7 @@ function QuestUseName({ use }: { use: ItemQuestUse }): JSX.Element {
       {text}
     </Box>
   )
-  if (use.source !== 'quests' || openPage === null) return wiki(use.quest)
+  if (!opensInQuestsTab(use) || openPage === null) return wiki(use.quest)
   return (
     <>
       <span title="Open in the Quests tab" data-testid="item-card-quest-link">
