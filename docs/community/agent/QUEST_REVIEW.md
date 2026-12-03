@@ -22,6 +22,16 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   reading that states no factions makes no claim; a kill's mob hits are never compared.
 - Both are settled on the FINAL steps whoever read them (an override's steps get the same rules), so
   they are outside `rulesHash`: adding them moved no stored hash (2026-12-02, no `rehash`).
+- The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
+  reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
+  in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,
+  eaten, stolen, consumed, not returned, no reward; all at once / same trade; a turn-in that fails;
+  do not give; not while invisible / FD; becoming attackable; a spawned enemy; a trap). Otherwise it
+  is a quiet `note` (a tip, a fight remark, a faction fact: the faction marks carry hits), or it goes
+  when it is NPC dialogue (first person outside quotes) or empty. `note` is outside `rulesHash` like
+  `warn`; `compare` counts a reading's warn against a rule step's warn or note alike. Measured on the
+  first full review's data: 171 warns on 114 quests became 83 dangers (64 quests), 86 notes, 2
+  dropped. A new danger shape is a code change with a test (`tests/questPackWarnTriage.test.mts`).
 - An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never

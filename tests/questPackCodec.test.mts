@@ -44,7 +44,7 @@ const SMALL: QuestPackFiles = {
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }], optional: true },
         { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { standing: 'Amiable', text: 'requires Amiable' }, coin: '50 platinum', say: 'here', factions: [{ faction: 'Steel Warriors', up: true, amount: 10 }, { faction: 'Craknek Warriors', up: false }], warn: 'The guards attack anyone in wolf form' },
         { id: 'abcd1234', kind: 'craft', text: 'Words no checklist line holds', container: 'Forge', receives: [] },
-        { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }] }
+        { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }], note: 'The rat is a fast runner.' }
       ],
       handIns: [{ item: 'Cloth Shirt', count: 2 }],
       mentioned: ['Thread'],
@@ -72,6 +72,7 @@ const SMALL: QuestPackFiles = {
   },
   npcs: {
     Merko: { zones: ['North Kaladim', 'South Kaladim'], level: '30', loc: { y: 1, x: 2, z: 0 }, class: 'Warrior', factions: ['Steel Warriors'] },
+    rats: { zones: ['North Kaladim'], page: 'A rat (North Kaladim)' },
     Nobody: { noPage: true },
     Bare: {}
   }
@@ -139,8 +140,9 @@ test('the packed form round-trips every field of a small pack, through JSON text
   assert.ok(!text.includes('"kind"') && !text.includes('"text"'), 'no property names in the records')
   // a step's faction changes and warn have their own slots: nothing rides in extras
   const tuples = JSON.stringify(packed.details.d)
-  assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"'), 'factions and warn are packed, not carried by name')
+  assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"') && !tuples.includes('"note"'), 'factions, warn and note are packed, not carried by name')
   assert.ok(!JSON.stringify(packed.items).includes('"page"'), 'an item page is packed, not carried by name')
+  assert.ok(!JSON.stringify(packed.npcs).includes('"page"'), 'an NPC page is packed, not carried by name')
 })
 
 test('the round trip over the real files: unpack(pack(x)) is hydrate(x)', () => {

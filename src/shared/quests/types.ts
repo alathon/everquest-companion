@@ -96,8 +96,13 @@ export interface QuestStep {
    *  to no step stays on `QuestEntry.factions` only, and the screen says "at some step". */
   factions?: QuestStepFaction[]
   /** a danger the page states for this step, in a few of the page's own words ("kills anyone in
-   *  wolf form"); never advice, never a guess (plan D20) */
+   *  wolf form"); never advice, never a guess (plan D20). Only what can hurt the player: an attack,
+   *  items lost, a turn-in that fails, becoming attackable, an enemy spawned
+   *  (scripts/sources/questWarnTriage.ts) */
   warn?: string
+  /** a plain tip the page states for this step that is no danger ("Duggin Scumber is a fast runner.",
+   *  "large Qeynos faction hits"): shown quietly, never with the danger mark */
+  note?: string
   /** what to say at this step, without quotes */
   say?: string
   /** a coin cost stated in the step, as words ("50 platinum") */

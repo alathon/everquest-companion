@@ -1834,7 +1834,12 @@ Laws
 - `pageId` is the wiki's page id (it survives a page rename); `pageRev` the revision read.
 - quests.json and items.json are engine inputs. The quest pack never writes them.
 - A step's `factions` and `warn` (D20) are set by rule on the FINAL steps, after any override
-  (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent. A kill's
+  (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent.
+  A `warn` is a danger only (`questWarnTriage.ts`, closed list of shapes, QUEST_REVIEW.md); one that
+  is no danger is the step's quiet `note` (contract field, step tuple slot 18, outside `rulesHash`)
+  or is dropped as dialogue. `questMarks.ts` reads `warn` only; nothing on screen reads `note` yet
+  (the UI lane shows it later, quietly, never with the danger mark). validate-data FAILs a warn with
+  no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
 - An item link with a `#fragment` is its page (`questNames.ts pageKey`); the step keeps the page's
