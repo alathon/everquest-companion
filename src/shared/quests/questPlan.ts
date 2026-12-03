@@ -92,22 +92,31 @@ function needsItem(n: QuestGraphNode): boolean {
 const byZoneThenName = (a: QuestStillToGetRow, b: QuestStillToGetRow): number =>
   Number(!a.zone) - Number(!b.zone) || (a.zone ?? '').localeCompare(b.zone ?? '') || a.item.localeCompare(b.item)
 
-/** "Items needed": every item the graph needs, with count and have, by zone then name (no zone last). */
-export function questItemsNeeded(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
-  return g.nodes
-    .filter(needsItem)
-    .map((n) => ({
-      key: n.key,
-      item: n.item ?? '',
+/** One row per item a node stands for: a kill dropping two items is two rows (the first keeps the node key). */
+function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
+  const yields = n.yields && n.yields.length > 1 ? n.yields : [n.item ?? '']
+  return yields.map((item, i) => {
+    const have = i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)
+    return {
+      key: i === 0 ? n.key : n.key + '#' + item.toLowerCase(),
+      item,
       need: n.need,
-      have: n.have,
-      left: Math.max(0, n.need - n.have),
+      have,
+      left: Math.max(0, n.need - have),
       ...(n.zone === undefined ? {} : { zone: n.zone }),
       where: n.zone ?? itemSourceLine(n, items),
       for: plan.filter((q) => n.qs.includes(q)),
       fromQuest: n.kind !== 'item' && n.kind !== 'kill',
       settled: !isOpen(n)
-    }))
+    }
+  })
+}
+
+/** "Items needed": every item the graph needs, with count and have, by zone then name (no zone last). */
+export function questItemsNeeded(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
+  return g.nodes
+    .filter(needsItem)
+    .flatMap((n) => rowsOf(n, plan, items))
     .sort(byZoneThenName)
 }
 
