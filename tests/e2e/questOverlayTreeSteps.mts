@@ -13,38 +13,47 @@ const attr = (p: Page, sel: string, name: string): Promise<string | null> => p.$
 
 export type Shoot = (p: Page, name: string) => Promise<void>
 
-/** For every step row deeper than 1: does a line one level up sit above it, before any line at its own
- *  level or shallower? (a child sits under its parent) */
-const childrenUnderParents = (overlay: Page): Promise<{ deep: number; ok: number }> =>
-  // no named functions inside: the bundler's name helper does not exist in the page
+/** Every "then" line names a step: where that step is drawn, it is BELOW the line (a feeder is always
+ *  above the step it feeds). No named functions inside: the bundler's name helper is not in the page. */
+const feedersAbove = (overlay: Page): Promise<{ thens: number; checked: number; ok: number }> =>
   overlay.evaluate(() => {
     const lines = [...document.querySelectorAll('[data-testid="quest-overlay-tree"] > *')]
-    const lv = lines.map((e) => (e.getAttribute('data-testid') === 'quest-overlay-quest' ? 0 : Number(e.getAttribute('data-level') ?? '0')))
-    let deep = 0
+    let thens = 0
+    let checked = 0
     let ok = 0
     lines.forEach((e, i) => {
-      if (e.getAttribute('data-testid') !== 'quest-overlay-row' || lv[i] < 2) return
-      deep++
-      for (let j = i - 1; j >= 0; j--) {
-        if (lv[j] === lv[i] - 1) {
-          ok++
-          return
-        }
-        if (lv[j] < lv[i] - 1) return
-      }
+      if (e.getAttribute('data-testid') !== 'quest-overlay-then') return
+      thens++
+      const key = e.getAttribute('data-key')
+      const at = lines.findIndex((x) => x.getAttribute('data-testid') === 'quest-overlay-row' && x.getAttribute('data-key') === key)
+      if (at < 0) return
+      checked++
+      if (at > i) ok++
     })
-    return { deep, ok }
+    return { thens, checked, ok }
   })
 
-/** The Next sort is a tree: a header per planned quest, rows at several levels, each child under its parent. */
+/** The Next sort in doing order (owner, 2026-12-02: "Ready should HIDE quests that are not doable";
+ *  the tree read backwards): with Ready on only doable steps, no greyed parents, a "then" line naming
+ *  what they lead to, each feeder above the step it feeds. */
 export async function stepTree(overlay: Page, shoot: Shoot): Promise<void> {
   const tree = await settle(() => attr(overlay, OVERLAY, 'data-tree'), (v) => v === 'true', { timeoutMs: 30_000 })
   const headers = await countOf(overlay, '[data-testid="quest-overlay-quest"]')
-  check('the Next sort draws the plan as a tree, a header per planned quest', tree === 'true' && headers === 1, `tree ${String(tree)}, headers ${String(headers)}`)
+  check('the Next sort draws the plan under a header per planned quest', tree === 'true' && headers === 1, `tree ${String(tree)}, headers ${String(headers)}`)
+  const dim = await countOf(overlay, `${ROW}[data-context], [data-testid="quest-overlay-context"], [data-testid="quest-overlay-not-ready"]`)
+  const held = await overlay.evaluate(() => document.querySelector('[data-testid="quest-overlay-quest-not-ready"]')?.textContent ?? '')
+  check('Ready on draws no greyed parent and no not-ready line; the header says how many are held back', dim === 0 && /\d+ not ready/.test(held), `greyed ${String(dim)}; "${held}"`)
+  const order = await feedersAbove(overlay)
+  check('"then" lines name what the steps lead to, and a feeder is always above the step it feeds', order.thens > 0 && order.ok === order.checked, `${String(order.thens)} then lines; ${String(order.ok)} of ${String(order.checked)} below`)
+  await shoot(overlay, 'order-next-ready')
+}
+
+/** With Ready off every open step shows in doing order, the not-ready ones in place, stepped in. */
+export async function stepReadyOffOrder(overlay: Page, shoot: Shoot): Promise<void> {
   const levels = await overlay.evaluate((r) => [...new Set([...document.querySelectorAll(r)].map((e) => e.getAttribute('data-level')))].length, ROW)
-  const nest = await childrenUnderParents(overlay)
-  check('steps sit at several levels, each child under its parent', levels >= 3 && nest.deep > 0 && nest.ok === nest.deep, `levels ${String(levels)}; ${String(nest.ok)} of ${String(nest.deep)} under a parent`)
-  await shoot(overlay, 'tree-next-ready')
+  const order = await feedersAbove(overlay)
+  check('Ready off: every open step in doing order, do-first at the left edge, a step needing the rows above stepped in', levels >= 2 && order.checked > 0 && order.ok === order.checked, `levels ${String(levels)}; ${String(order.ok)} of ${String(order.checked)}`)
+  await shoot(overlay, 'order-next-all')
 }
 
 /** A row ticked in the tree keeps its place: the same level, the same line above it. */
@@ -61,14 +70,15 @@ export async function stepTickKeepsTree(overlay: Page, key: string, tick: () => 
   check('ticking a step in the tree keeps it in its place, struck', before === after && !before.startsWith('?'), `${before} -> ${after}`)
 }
 
-/** Focus shows its steps with their ancestors as dimmed context rows. */
+/** Focus shows its steps with no ancestor rows; the "then" line is the context. */
 export async function stepFocusContext(overlay: Page): Promise<void> {
   const ctx = await countOf(overlay, `${ROW}[data-context="true"], [data-testid="quest-overlay-context"]`)
-  const steps = await countOf(overlay, `${ROW}:not([data-context])`)
-  check('Focus shows its steps with their parents as dimmed context', ctx > 0 && steps > 0, `${String(steps)} steps, ${String(ctx)} context`)
+  const thens = await countOf(overlay, '[data-testid="quest-overlay-then"]')
+  const steps = await countOf(overlay, ROW)
+  check('Focus shows its steps with no ancestor rows, a "then" line for context', ctx === 0 && steps > 0 && thens > 0, `${String(steps)} steps, ${String(ctx)} context, ${String(thens)} then`)
 }
 
-const stepZones = (overlay: Page): Promise<string[]> => overlay.evaluate((r) => [...document.querySelectorAll(`${r}:not([data-context])`)].map((e) => e.getAttribute('data-zone') ?? ''), ROW)
+const stepZones = (overlay: Page): Promise<string[]> => overlay.evaluate((r) => [...document.querySelectorAll(r)].map((e) => e.getAttribute('data-zone') ?? ''), ROW)
 
 /** This zone: the chip narrows the list to the player's zone (ancestors as context) and follows a zone line live. */
 export async function stepThisZone(overlay: Page, log: FixtureLog, shoot: Shoot): Promise<void> {

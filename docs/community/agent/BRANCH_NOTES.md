@@ -1995,15 +1995,18 @@ Laws
 - Focus (`questFocusRows`): the current step and the next two in draw order after Ready; rows sharing
   `set` (`questConcurrentKey`: the page's any-order `group`, else the first parent) count as one step
   and are bracketed (`together`). No shipped step has a `group` yet: siblings under one hand-in do it.
-- THE NEXT SORT IS A TREE (owner 2026-12-02, branch `quests-overlay-tree`): the publisher sends
-  `tree` (payload v2, `questOverlayTree`: the List view's `questTree` per planned quest with one
-  `shown` set, a `q:<page>` header row each, kinds quest / step / context / repeat, `level` the capped
-  indent, `depth` the true nesting; finished sub-trees out by `questHideable`, a step ticked here
-  stays). The overlay draws it through `questOverlayTreeView`: This zone, then Ready, then Focus pick
-  the steps; every row above a kept step shows as context; a Ready-hidden step with nothing under it
-  shown counts on its nearest shown ancestor ("N not ready", placed after that ancestor's sub-tree);
-  folded quests (`questOverlay.collapsed`) show their header only. An older payload (no `tree`) draws
-  the flat list. The overlay indents an only child (the tab does not): a chain must read as one.
+- THE NEXT SORT IS THE PLAN'S TREE IN DOING ORDER (owner 2026-12-02: "I meant a tree view list, with
+  indented substeps"; then "Ready should HIDE quests that are not doable" and the first tree read
+  backwards). The publisher sends `tree` (payload v2, `questOverlayTree`: the List view's `questTree`
+  per planned quest with one `shown` set, a `q:<page>` header each, kinds quest / step / context /
+  repeat, `depth` the true nesting; finished sub-trees out by `questHideable`, a step ticked here
+  stays). The overlay turns it round in `questOverlayTreeView`: per quest a post-order (feeders first,
+  the final hand-in last), This zone then Ready then Focus pick the steps (Focus counts in doing
+  order), a "then" line after each run of rows whose parent is the same step. Ready on: flat, only
+  doable steps, no header for a quest with nothing doable, "N not ready" on the header. Ready off:
+  every open step, indent = levels of feeders under it (capped). No ancestor/context rows are drawn;
+  "(shown above)" repeats only while nothing narrows the list. The payload shape did not change for
+  this (the order is the overlay's view), so no version bump. Folded quests: `questOverlay.collapsed`.
 - This zone (`questOverlay.here`): a row is here when the publisher's `hops` is 0 (map-table names)
   or the names agree (`questRowHere`); live through the payload's zone; the foot counts steps with no
   zone; the title bar says "N here of M".

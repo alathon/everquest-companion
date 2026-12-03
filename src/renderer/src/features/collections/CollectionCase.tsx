@@ -117,6 +117,7 @@ export function ItemCell({ view, at }: { view: ItemView; at?: { row: number; col
         data-testid="collections-cell"
         data-item-id={item.itemId}
         data-held={place ?? 'missing'}
+        data-dim={dim ? '1' : '0'}
         aria-label={`${item.name}: ${heldLine(copies)}`}
         sx={{
           position: 'relative', width: CELL, height: CELL, borderRadius: '6px', perspective: '300px', opacity: dim ? 0.22 : 1,
