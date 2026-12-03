@@ -50,6 +50,7 @@ import { questWikiUrl, wikiPageUrl } from '@shared/wiki'
 import { formatDate, formatDateTime } from '../../lib/formatDate'
 import { tierStyle } from '../../lib/tierChip'
 import { CellLink } from '../../lib/CellLink'
+import { useQuestPageLink } from '../../lib/questPageLink'
 import { StatTile } from '../../lib/StatTile'
 import { dropZoneTarget } from '../gear/dropLinks'
 import { useMetVersion } from '../../lib/useMetInLog'
@@ -283,6 +284,7 @@ function QuestsSection({ name, quests }: { name: string; quests: MobQuestUse[] }
   // What the mob is on the way to: a Sky quest it gives, or a quest naming it that is an unlock's
   // task or a part of one (features/unlocks/unlockJoins.ts).
   const unlocks = mobUnlockPaths(name, quests)
+  const openPage = useQuestPageLink()
   return (
     <>
       <Divider sx={{ my: 1.5 }} />
@@ -296,23 +298,39 @@ function QuestsSection({ name, quests }: { name: string; quests: MobQuestUse[] }
       )}
       {quests.length > 0 ? (
         <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap' }} useFlexGap>
-          {quests.map((q) => (
-            <Chip
-              key={q.quest}
-              size="small"
-              variant="outlined"
-              color="success"
-              label={q.zone ? `${q.quest} · ${q.zone}` : q.quest}
-              // The chip opens the quest's wiki page (owner ask, 2026-10-11).
-              component="a"
-              href={questWikiUrl(q)}
-              target="_blank"
-              rel="noreferrer"
-              title="open on eqlwiki.com"
-              clickable
-              sx={{ height: 22 }}
-            />
-          ))}
+          {quests.map((q) =>
+            // A catalog quest opens in the Quests tab, as the Loot drill-down's chips do (audit
+            // 2026-12-03); a quest only the mob's wiki page links opens that wiki page (owner ask, 2026-10-11).
+            q.catalog === true && openPage !== null ? (
+              <Chip
+                key={q.quest}
+                size="small"
+                variant="outlined"
+                color="success"
+                label={q.zone ? `${q.quest} · ${q.zone}` : q.quest}
+                onClick={() => openPage(q.page ?? q.quest)}
+                title="Open in the Quests tab"
+                data-testid="mob-quest-open"
+                clickable
+                sx={{ height: 22 }}
+              />
+            ) : (
+              <Chip
+                key={q.quest}
+                size="small"
+                variant="outlined"
+                color="success"
+                label={q.zone ? `${q.quest} · ${q.zone}` : q.quest}
+                component="a"
+                href={questWikiUrl(q)}
+                target="_blank"
+                rel="noreferrer"
+                title="open on eqlwiki.com"
+                clickable
+                sx={{ height: 22 }}
+              />
+            )
+          )}
         </Stack>
       ) : (
         <Quiet>No quest in the local catalog names this mob.</Quiet>

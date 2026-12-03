@@ -1879,6 +1879,7 @@ Laws
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
+- Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
