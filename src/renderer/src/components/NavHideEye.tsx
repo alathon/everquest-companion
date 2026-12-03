@@ -1,16 +1,20 @@
 // NavHideEye.tsx - the eye at a menu row's right end (owner, relayed 2026-12-02: "in the expanded
 // view, they can add a tab to IGNORE (eye icon)"). Expanded menu only; the rail has no room.
 //
-// It sits in the row's own 16px right gutter, OUTSIDE the row button (a sibling, absolutely
-// placed), so a press never navigates and it never crowds the "(beta)" mark or the AA "!", which
-// both live inside the button's padding. Invisible until the row is hovered or keyboard focused;
-// it stays focusable meanwhile, so Tab reaches it and its own focus shows it.
+// It sits in the row's right gutter, OUTSIDE the row button (a sibling, absolutely placed), so a
+// press never navigates. The gutter is the eye's own column (`--nav-eye-col`, the hideable row's
+// right padding), so the eye never crowds the "(beta)" mark or the AA "!", which end before it.
+// SIZED LIKE THE ROW (owner, 2026-12-02): `--nav-eye` follows the row's icon, so the Left menu's
+// text size moves it too, and `EYE_GAP` keeps it off the menu's edge and off its scrollbar.
+// Invisible until the row is hovered or keyboard focused; it stays focusable meanwhile, so Tab
+// reaches it and its own focus shows it.
 //
 // The icon says the row's STATE: an open eye on a shown row (press: hide it), a crossed eye pinned
 // on a hidden row kept because its tab is on screen (press: show it again).
 
 import type { JSX } from 'react'
 import { Box } from '@mui/material'
+import { EYE_GAP } from '@shared/navMenu'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
 
@@ -46,8 +50,8 @@ export function NavHideEye({
         position: 'absolute',
         top: 0,
         bottom: 0,
-        right: 0,
-        width: 16,
+        right: `${String(EYE_GAP)}px`,
+        width: 'var(--nav-eye)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -57,7 +61,7 @@ export function NavHideEye({
         color: hiddenNow ? 'text.secondary' : 'text.disabled',
         cursor: 'pointer',
         '&:hover': { color: 'text.primary' },
-        '& svg': { fontSize: 14 }
+        '& svg': { fontSize: 'var(--nav-eye)' }
       }}
     >
       {hiddenNow ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}

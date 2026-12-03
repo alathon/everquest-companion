@@ -97,7 +97,7 @@ export type View =
   //
   // `spellLoadout` (the Loadout tab) was retired on 2026-11-30 (owner: "loadout and spell set should
   // be combined into 1"): its sets are the Spell sets tab's suggested set now. A stored
-  // `spellLoadout` lands on `spellLines` (`loadView`, `loadSpellTab`).
+  // `spellLoadout` lands on `spellLines` (`loadStoredView`, `loadSpellTab`).
   //
   // THE FOURTH FACE IS `spell` ABOVE, AND IT IS DELIBERATELY NOT A TAB. A drilldown is reached by
   // clicking a spell name and left by Back; a tab that opened it would have to invent a spell to
@@ -239,12 +239,14 @@ const KNOWN_VIEWS: View[] = [
  */
 const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { inventory: 'loot', spellLoadout: 'spellLines' }
 
-export function loadView(): View {
+/** The remembered tab, or null when none is remembered or this build no longer draws it. Where the
+ *  app then goes is `landingView` (appLanding.ts): the front door, which a hidden Overview moves. */
+export function loadStoredView(): View | null {
   const v = localStorage.getItem(VIEW_KEY)
   // A retired view lands on the one that took its place instead of bouncing to the default view.
   const moved = v === null ? undefined : RETIRED_VIEWS[v]
   if (moved !== undefined) return moved
-  return v && (KNOWN_VIEWS as string[]).includes(v) ? (v as View) : DEFAULT_VIEW
+  return v && (KNOWN_VIEWS as string[]).includes(v) ? (v as View) : null
 }
 
 // ============================================================================
