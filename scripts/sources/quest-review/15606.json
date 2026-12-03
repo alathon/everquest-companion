@@ -1,0 +1,162 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The gate names no faction; the page asks 'with which faction?'.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must be amiable or better (with which faction?) to get this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -345,
+      "y": -85
+    },
+    "handIns": [
+      {
+        "item": "Sack of Turnips"
+      }
+    ],
+    "steps": [
+      {
+        "id": "888b4c48",
+        "kind": "talk",
+        "npc": "Daleen Leafsway",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Turnips"
+        ],
+        "text": "Agree to take the turnips to Deputy Eigon",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Turnips"
+          }
+        ],
+        "id": "d61ad8e2",
+        "kind": "give",
+        "npc": "Deputy Eigon",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give the Sack of Turnips to Deputy Eigon",
+        "zone": "Misty Thicket"
+      }
+    ]
+  },
+  "page": "Hungry Deputy",
+  "pageRev": 31261,
+  "pageid": 15606,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must be amiable or better (with which faction?) to get this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -345,
+      "y": -85
+    },
+    "handIns": [
+      {
+        "item": "Sack of Turnips"
+      }
+    ],
+    "page": "Hungry Deputy",
+    "pageRev": 31261,
+    "prereqQuests": [],
+    "problems": [
+      "The gate names no faction; the page asks 'with which faction?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Daleen Leafsway",
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Turnips"
+        ],
+        "text": "Agree to take the turnips to Deputy Eigon",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Turnips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Deputy Eigon",
+        "part": "Walkthrough",
+        "text": "Give the Sack of Turnips to Deputy Eigon",
+        "zone": "Misty Thicket"
+      }
+    ],
+    "wikiFix": "Name the faction in the Amiable requirement and add a Checklist section for the two turn-ins."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6ba4a417e974",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Sack of Turnips\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Amiable requirement and add a Checklist section for the two turn-ins."
+}

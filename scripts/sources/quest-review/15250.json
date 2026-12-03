@@ -1,0 +1,247 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The lead-in is said to come 'upon giving him both heads', but the quest asks for one head: the page does not say which is meant. The lead-in promises a piece of Bloodforge armor, but no item or receipt for it is given. The amiable gate does not name a faction (only 'decent faction'). Who Sragg is, and where Barstomper is, is not explained on the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Dwarf Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "af51b68b",
+        "kind": "talk",
+        "npc": "Byzar Bloodforge",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will take a little trip.",
+        "text": "Accept the Bloodforge Brigade trip from Byzar Bloodforge",
+        "zone": "South Kaladim"
+      },
+      {
+        "id": "138557e9",
+        "kind": "talk",
+        "npc": "Trumpy Irontoe",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Sragg",
+        "text": "Ask Trumpy Irontoe about Sragg in the bar to draw him out",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "9663bb6a",
+        "kind": "kill",
+        "npc": "Trumpy Irontoe",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Head"
+        ],
+        "text": "Kill Trumpy Irontoe away from Barstomper and take the head",
+        "warn": "he is in good with the corrupt guards and they might help him if they see him getting attacked",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must have decent (at least amiable) faction in order to be able to get the hammer."
+        },
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          }
+        ],
+        "id": "f9ef39fe",
+        "kind": "give",
+        "npc": "Byzar Bloodforge",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bloodforge Hammer"
+        ],
+        "text": "Give the head to Byzar Bloodforge for the Bloodforge Hammer",
+        "zone": "South Kaladim"
+      }
+    ]
+  },
+  "page": "Trumpy Irontoe",
+  "pageRev": 171454,
+  "pageid": 15250,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Dwarf Head"
+      }
+    ],
+    "page": "Trumpy Irontoe",
+    "pageRev": 171454,
+    "prereqQuests": [],
+    "problems": [
+      "The lead-in is said to come 'upon giving him both heads', but the quest asks for one head: the page does not say which is meant.",
+      "The lead-in promises a piece of Bloodforge armor, but no item or receipt for it is given.",
+      "The amiable gate does not name a faction (only 'decent faction').",
+      "Who Sragg is, and where Barstomper is, is not explained on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Byzar Bloodforge",
+        "part": "Walkthrough",
+        "say": "I will take a little trip.",
+        "text": "Accept the Bloodforge Brigade trip from Byzar Bloodforge",
+        "zone": "South Kaladim"
+      },
+      {
+        "kind": "talk",
+        "npc": "Trumpy Irontoe",
+        "part": "Walkthrough",
+        "say": "Sragg",
+        "text": "Ask Trumpy Irontoe about Sragg in the bar to draw him out",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Trumpy Irontoe",
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Head"
+        ],
+        "text": "Kill Trumpy Irontoe away from Barstomper and take the head",
+        "warn": "he is in good with the corrupt guards and they might help him if they see him getting attacked",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must have decent (at least amiable) faction in order to be able to get the hammer."
+        },
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Byzar Bloodforge",
+        "part": "Walkthrough",
+        "receives": [
+          "Bloodforge Hammer"
+        ],
+        "text": "Give the head to Byzar Bloodforge for the Bloodforge Hammer",
+        "zone": "South Kaladim"
+      }
+    ],
+    "wikiFix": "Say whether one head or two are asked for, name the armor reward in the lead-in, and name the faction the amiable gate refers to."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d01ccc6584f6",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Say whether one head or two are asked for, name the armor reward in the lead-in, and name the faction the amiable gate refers to."
+}

@@ -1,0 +1,214 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The say line for Phin ends 'Where is Konem?.' with a doubled full stop; it is written as the page has it. Neither Konem Matse nor Phin Esrinap has a /loc on the page; Konem is only described as close to one of two paths in Qeynos Hills.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Message to Konem"
+      },
+      {
+        "item": "Grathin's Invoice"
+      }
+    ],
+    "steps": [
+      {
+        "id": "76eaeb49",
+        "kind": "talk",
+        "npc": "Phin Esrinap",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Message to Konem"
+        ],
+        "say": "Where is Konem?.",
+        "text": "Ask Phin Esrinap where Konem is",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Message to Konem"
+          }
+        ],
+        "id": "fb9836df",
+        "kind": "give",
+        "npc": "Konem Matse",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Grathin's Invoice"
+        ],
+        "text": "Give the Message to Konem to Konem Matse",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grathin's Invoice"
+          }
+        ],
+        "id": "5b76f268",
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Water Flask"
+        ],
+        "text": "Give Grathin's Invoice to Phin Esrinap",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Note for Konem",
+  "pageRev": 159373,
+  "pageid": 15213,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Message to Konem"
+      },
+      {
+        "item": "Grathin's Invoice"
+      }
+    ],
+    "page": "Note for Konem",
+    "pageRev": 159373,
+    "prereqQuests": [],
+    "problems": [
+      "The say line for Phin ends 'Where is Konem?.' with a doubled full stop; it is written as the page has it.",
+      "Neither Konem Matse nor Phin Esrinap has a /loc on the page; Konem is only described as close to one of two paths in Qeynos Hills."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Phin Esrinap",
+        "part": "Walkthrough",
+        "receives": [
+          "Message to Konem"
+        ],
+        "say": "Where is Konem?.",
+        "text": "Ask Phin Esrinap where Konem is",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Message to Konem"
+          }
+        ],
+        "kind": "give",
+        "npc": "Konem Matse",
+        "part": "Walkthrough",
+        "receives": [
+          "Grathin's Invoice"
+        ],
+        "text": "Give the Message to Konem to Konem Matse",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grathin's Invoice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "part": "Walkthrough",
+        "receives": [
+          "Water Flask"
+        ],
+        "text": "Give Grathin's Invoice to Phin Esrinap",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Ask [[Phin Esrinap]] where Konem is (to receive [[Message to Konem]])', '* Give [[Message to Konem]] to [[Konem Matse]] (to receive [[Grathin's Invoice]])', '* Give [[Grathin's Invoice]] to [[Phin Esrinap]] (to receive [[Water Flask]])'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Ask [[Phin Esrinap]] where Konem is (to receive [[Message to Konem]])', '* Give [[Message to Konem]] to [[Konem Matse]] (to receive [[Grathin's Invoice]])', '* Give [[Grathin's Invoice]] to [[Phin Esrinap]] (to receive [[Water Flask]])'."
+}

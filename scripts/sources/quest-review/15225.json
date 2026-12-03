@@ -1,0 +1,28 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "page": "Bone Chips Quests",
+  "pageRev": 179264,
+  "pageid": 15225,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Bone Chips Quests",
+    "pageRev": 179264,
+    "prereqQuests": [],
+    "problems": [
+      "This is a disambiguation page: it lists separate bone chip quests, each with its own turn-in NPC and zone, and gives no walkthrough of its own.",
+      "The per-NPC turn-in counts (four chips, two chips) belong to the linked quest pages, not to this page."
+    ],
+    "steps": [],
+    "wikiFix": "Keep this page as a disambiguation list only; each linked quest page carries its own steps and hand-ins."
+  },
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "verdict": "agrees"
+}

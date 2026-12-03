@@ -1,0 +1,190 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The enchanted platinum turn-in to Vilissia and the final hand-in to Gavel are in sentences, not the checklist; the parser's hand-in 'Enchanted Platinum Bar' is not on the page (it says enchanted platinum).",
+  "override": {
+    "handIns": [
+      {
+        "item": "enchanted platinum"
+      },
+      {
+        "item": "Icon of the Devout"
+      },
+      {
+        "item": "Ingot of the Devout"
+      },
+      {
+        "count": 2,
+        "item": "Vulcanized Platinum Bar"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "enchanted platinum"
+          }
+        ],
+        "id": "c13170bc",
+        "kind": "give",
+        "npc": "Vilissia",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Vulcanized Platinum Bar"
+        ],
+        "text": "Give enchanted platinum to Vilissia for 2 Vulcanized Platinum Bars"
+      },
+      {
+        "id": "b6b40182",
+        "kind": "loot",
+        "npc": "Minotaur Sentry",
+        "order": 1,
+        "receives": [
+          "Icon of the Devout"
+        ],
+        "text": "The Icon of the Devout is looted from a Minotaur Sentry in the Minotaur caves found in Steamfont.",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "bb7b04b3",
+        "kind": "loot",
+        "npc": "a Glacier Bear",
+        "order": 2,
+        "receives": [
+          "Ingot of the Devout"
+        ],
+        "text": "The Ingot of the Devout is found on a Glacier Bear in the caves under the river in Everfrost peaks.",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Icon of the Devout"
+          },
+          {
+            "item": "Ingot of the Devout"
+          },
+          {
+            "count": 2,
+            "item": "Vulcanized Platinum Bar"
+          }
+        ],
+        "id": "acee7eec",
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Shield of the Devout"
+        ],
+        "text": "Give the Icon, the Ingot and 2 Vulcanized Platinum Bars to Gavel for the shield"
+      }
+    ]
+  },
+  "page": "Shield of the Devout Quest",
+  "pageRev": 30963,
+  "pageid": 15457,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "enchanted platinum"
+      },
+      {
+        "item": "Icon of the Devout"
+      },
+      {
+        "item": "Ingot of the Devout"
+      },
+      {
+        "count": 2,
+        "item": "Vulcanized Platinum Bar"
+      }
+    ],
+    "page": "Shield of the Devout Quest",
+    "pageRev": 30963,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives no count for the enchanted platinum that Vilissia takes; the only count stated is the 2 Vulcanized Platinum Bars.",
+      "The Icon step says Steamfont; the related zones say Steamfont Mountains, which the step uses.",
+      "The Glacier Bear is 'a Glacier Bear' in the checklist and 'a glacier bear' in the related NPCs; the checklist form is used."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "enchanted platinum"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vilissia",
+        "part": "Walkthrough",
+        "receives": [
+          "Vulcanized Platinum Bar"
+        ],
+        "text": "Give enchanted platinum to Vilissia for 2 Vulcanized Platinum Bars"
+      },
+      {
+        "kind": "loot",
+        "npc": "Minotaur Sentry",
+        "part": "Walkthrough",
+        "receives": [
+          "Icon of the Devout"
+        ],
+        "text": "Get the Icon of the Devout from a Minotaur Sentry",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "a Glacier Bear",
+        "part": "Walkthrough",
+        "receives": [
+          "Ingot of the Devout"
+        ],
+        "text": "Get the Ingot of the Devout from a Glacier Bear",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Icon of the Devout"
+          },
+          {
+            "item": "Ingot of the Devout"
+          },
+          {
+            "count": 2,
+            "item": "Vulcanized Platinum Bar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "part": "Walkthrough",
+        "receives": [
+          "Shield of the Devout"
+        ],
+        "text": "Give the Icon, the Ingot and 2 Vulcanized Platinum Bars to Gavel for the shield"
+      }
+    ],
+    "wikiFix": "Add a step for the enchanted platinum turn-in to Vilissia with its count, and name the item as the page does ('enchanted platinum')."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c6aac52dbcc0",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add checklist lines: Give enchanted platinum to [[Vilissia]] (to receive 2 [[Vulcanized Platinum Bar]]); Give [[Icon of the Devout]], [[Ingot of the Devout]] and 2 [[Vulcanized Platinum Bar]] to [[Gavel the Temperant]]."
+}

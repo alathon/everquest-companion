@@ -1,0 +1,179 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says Mrysila gives whichever of Runes and Research volume I or II she has more of; the page does not say which one a player gets. No source is given for the Greater Lightstone. The start zone is 'Northern Karana' in the infobox and 'North Karana' in the walkthrough. The gate 'Suspect apprehensive and above is required' is hedged; it is written as Apprehensive. No zone is given for the willowisps.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Dubious will eat your lightstone(s). Suspect apprehensive and above is required."
+      }
+    ],
+    "giverLoc": {
+      "x": -170,
+      "y": -671
+    },
+    "steps": [
+      {
+        "id": "eb615044",
+        "kind": "talk",
+        "npc": "Mrysila",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested",
+        "text": "Tell Mrysila you are interested",
+        "zone": "Northern Karana"
+      },
+      {
+        "id": "6c0fbac8",
+        "kind": "loot",
+        "npc": "willowisps",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Lightstone"
+        ],
+        "text": "Get Lightstones, a common drop from willowisps"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lightstone"
+          }
+        ],
+        "id": "5ee3b94e",
+        "kind": "give",
+        "npc": "Mrysila",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Runes and Research"
+        ],
+        "text": "Hand a Lightstone to Mrysila for Runes and Research",
+        "warn": "Agnostic dwarf rogue con's dubious and Mrysila will not give a reward for hand-ins.",
+        "zone": "Northern Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Greater Lightstone"
+          }
+        ],
+        "id": "ccef606e",
+        "kind": "give",
+        "npc": "Mrysila",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Concordance of Research"
+        ],
+        "text": "Hand a Greater Lightstone to Mrysila for the Concordance of Research",
+        "warn": "Agnostic dwarf rogue con's dubious and Mrysila will not give a reward for hand-ins.",
+        "zone": "Northern Karana"
+      }
+    ]
+  },
+  "page": "Research Aid",
+  "pageRev": 125129,
+  "pageid": 15334,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Dubious will eat your lightstone(s). Suspect apprehensive and above is required."
+      }
+    ],
+    "giverLoc": {
+      "x": -170,
+      "y": -671
+    },
+    "handIns": [
+      {
+        "item": "Lightstone"
+      },
+      {
+        "item": "Greater Lightstone"
+      }
+    ],
+    "page": "Research Aid",
+    "pageRev": 125129,
+    "prereqQuests": [],
+    "problems": [
+      "The page says Mrysila gives whichever of Runes and Research volume I or II she has more of; the page does not say which one a player gets.",
+      "No source is given for the Greater Lightstone.",
+      "The start zone is 'Northern Karana' in the infobox and 'North Karana' in the walkthrough.",
+      "The gate 'Suspect apprehensive and above is required' is hedged; it is written as Apprehensive.",
+      "No zone is given for the willowisps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Mrysila",
+        "part": "Walkthrough",
+        "say": "I am interested",
+        "text": "Tell Mrysila you are interested",
+        "zone": "Northern Karana"
+      },
+      {
+        "kind": "loot",
+        "npc": "willowisps",
+        "part": "Walkthrough",
+        "receives": [
+          "Lightstone"
+        ],
+        "text": "Get Lightstones, a common drop from willowisps"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lightstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mrysila",
+        "part": "Walkthrough",
+        "receives": [
+          "Runes and Research"
+        ],
+        "text": "Hand a Lightstone to Mrysila for Runes and Research",
+        "warn": "Agnostic dwarf rogue con's dubious and Mrysila will not give a reward for hand-ins.",
+        "zone": "Northern Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Greater Lightstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mrysila",
+        "part": "Walkthrough",
+        "receives": [
+          "Concordance of Research"
+        ],
+        "text": "Hand a Greater Lightstone to Mrysila for the Concordance of Research",
+        "warn": "Agnostic dwarf rogue con's dubious and Mrysila will not give a reward for hand-ins.",
+        "zone": "Northern Karana"
+      }
+    ],
+    "wikiFix": "Add a Checklist with the source and zone of the Greater Lightstone and the zone for willowisps, and name the volume rule for Runes and Research."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "78b44f58c686",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Runes and Research\": not in our data",
+      "npc \"willowisps\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with the source and zone of the Greater Lightstone and the zone for willowisps, and name the volume rule for Runes and Research."
+}

@@ -1,0 +1,281 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist lists items as gets; the walkthrough gives the real shape: scythe to Vurgo for a note, then note, Fungus Eye, Shadowed Knife and Fire Opal to Vurgo for the Harvester. Read as the reader did.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shadowed Scythe"
+      },
+      {
+        "item": "A note"
+      },
+      {
+        "item": "Fungus Eye"
+      },
+      {
+        "item": "Shadowed Knife"
+      },
+      {
+        "item": "Fire Opal"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ffae4971",
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "order": 0,
+        "part": "First turn-in",
+        "receives": [
+          "Shadowed Scythe"
+        ],
+        "text": "Shadowed Scythe (drops off a shadowed man)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shadowed Scythe"
+          }
+        ],
+        "id": "a78d2815",
+        "kind": "give",
+        "npc": "Vurgo",
+        "order": 1,
+        "part": "Second Turn-in",
+        "receives": [
+          "A note"
+        ],
+        "text": "A note (given by turning in the shadowed scythe to Vurgo)"
+      },
+      {
+        "id": "64eec3f5",
+        "kind": "kill",
+        "npc": "Mortuary Fungus",
+        "order": 2,
+        "part": "Second Turn-in",
+        "receives": [
+          "Fungus Eye"
+        ],
+        "text": "Fungus Eye (drops from Mortuary Fungus behind the trick wall in the basement of The Estate of Unrest)",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "id": "475e9b74",
+        "kind": "kill",
+        "npc": "A goblin headmaster",
+        "order": 3,
+        "part": "Second Turn-in",
+        "receives": [
+          "Shadowed Knife"
+        ],
+        "text": "Shadowed Knife (drops from A goblin headmaster in Ocean of Tears Loc -1221, -8581 PH is an island goblin headhunter at the hut near the stone column)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "coin": "550 gold",
+        "id": "3897b692",
+        "kind": "buy",
+        "npc": "Genni",
+        "order": 4,
+        "part": "Second Turn-in",
+        "receives": [
+          "Fire Opal"
+        ],
+        "text": "Fire Opal (Buyable in the Solusek Ro Temple for 550gp (NOT 55pp!) from Genni.) OR (drops from specters in Oasis of Marr, and seafury cyclops).",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A note"
+          },
+          {
+            "item": "Fungus Eye"
+          },
+          {
+            "item": "Shadowed Knife"
+          },
+          {
+            "item": "Fire Opal"
+          }
+        ],
+        "id": "051c3efe",
+        "kind": "give",
+        "npc": "Vurgo",
+        "order": 5,
+        "part": "Second Turn-in",
+        "receives": [
+          "Harvester"
+        ],
+        "text": "Hand Vurgo the note, Fungus Eye, Shadowed Knife and Fire Opal all at the same time"
+      }
+    ]
+  },
+  "page": "Harvester Quest",
+  "pageRev": 155597,
+  "pageid": 15092,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Shadowed Scythe"
+      },
+      {
+        "item": "A note"
+      },
+      {
+        "item": "Fungus Eye"
+      },
+      {
+        "item": "Shadowed Knife"
+      },
+      {
+        "item": "Fire Opal"
+      }
+    ],
+    "page": "Harvester Quest",
+    "pageRev": 155597,
+    "prereqQuests": [],
+    "problems": [
+      "The Fire Opal line gives two sources (bought from Genni for 550gp, or dropped by specters or seafury cyclops); the step reads both, with the buy as the first.",
+      "The checklist names the NPC 'A goblin headmaster' and the PH 'an island goblin headhunter' in the same line; the step names the headmaster as the killed NPC."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "part": "First turn-in",
+        "receives": [
+          "Shadowed Scythe"
+        ],
+        "text": "Get Shadowed Scythe from a shadowed man"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shadowed Scythe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vurgo",
+        "part": "First turn-in",
+        "receives": [
+          "A note"
+        ],
+        "text": "Hand the Shadowed Scythe to Vurgo"
+      },
+      {
+        "kind": "kill",
+        "npc": "Mortuary Fungus",
+        "part": "Second Turn-in",
+        "receives": [
+          "Fungus Eye"
+        ],
+        "text": "Get Fungus Eye from Mortuary Fungus behind the trick wall in the basement of The Estate of Unrest",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "kind": "kill",
+        "npc": "A goblin headmaster",
+        "part": "Second Turn-in",
+        "receives": [
+          "Shadowed Knife"
+        ],
+        "text": "Get Shadowed Knife from a goblin headmaster in Ocean of Tears (Loc -1221, -8581; PH is an island goblin headhunter at the hut near the stone column)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "coin": "550 gold",
+        "kind": "buy",
+        "npc": "Genni",
+        "part": "Second Turn-in",
+        "receives": [
+          "Fire Opal"
+        ],
+        "text": "Get Fire Opal bought from Genni in the Temple of Solusek Ro, or dropped by specters in the Oasis of Marr or seafury cyclops",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A note"
+          },
+          {
+            "item": "Fungus Eye"
+          },
+          {
+            "item": "Shadowed Knife"
+          },
+          {
+            "item": "Fire Opal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vurgo",
+        "part": "Second Turn-in",
+        "receives": [
+          "Harvester"
+        ],
+        "text": "Hand Vurgo the note, Fungus Eye, Shadowed Knife and Fire Opal at the same time"
+      }
+    ],
+    "wikiFix": "Split the Fire Opal line into two lines: buy from Genni, or drop from specters or seafury cyclops."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c3705b6c26c6",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write the checklist as actions: Give [[Shadowed Scythe]] to [[Vurgo]] (to receive [[A note]]); Give A note, [[Fungus Eye]], [[Shadowed Knife]], [[Fire Opal]] to Vurgo (to receive [[Harvester]]). Split the Fire Opal line into buy from Genni, or drop."
+}

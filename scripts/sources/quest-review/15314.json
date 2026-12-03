@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the only way to turn in is a level 35 rogue with Shroud of Stealth (5 AA points). The gate line is the page's con note; no faction requirement is named. The turn-in gives either a Shiny Hunk of Metal (more common) or a Shiny Robe of the Underfoot; the page does not say which a given turn-in gets. The related NPC is 'the ghoul arch magus' but the walkthrough says 'the ghoul arch magi'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shining Metallic Robes"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6466152c",
+        "kind": "kill",
+        "npc": "the ghoul arch magi",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Shining Metallic Robes"
+        ],
+        "text": "Kill the ghoul arch magi on the dead side of Lower Guk for a Shining Metallic Robes (rare drop)",
+        "zone": "Lower Guk"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Indifferent to a 35 rogue with shroud of stealth AA. Which was sufficient for turn in."
+        },
+        "gives": [
+          {
+            "item": "Shining Metallic Robes"
+          }
+        ],
+        "id": "dd2c6a41",
+        "kind": "give",
+        "npc": "Kejar the Mighty",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Shiny Hunk of Metal",
+          "Shiny Robe of the Underfoot"
+        ],
+        "text": "Hand Shining Metallic Robes to Kejar the Mighty as a level 35 rogue with Shroud of Stealth",
+        "zone": "The Hole"
+      }
+    ]
+  },
+  "page": "Shiny Robe of the Underfoot Quest",
+  "pageRev": 173250,
+  "pageid": 15314,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Shining Metallic Robes"
+      }
+    ],
+    "page": "Shiny Robe of the Underfoot Quest",
+    "pageRev": 173250,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the only way to turn in is a level 35 rogue with Shroud of Stealth (5 AA points). The gate line is the page's con note; no faction requirement is named.",
+      "The turn-in gives either a Shiny Hunk of Metal (more common) or a Shiny Robe of the Underfoot; the page does not say which a given turn-in gets.",
+      "The related NPC is 'the ghoul arch magus' but the walkthrough says 'the ghoul arch magi'."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "the ghoul arch magi",
+        "part": "Walkthrough",
+        "receives": [
+          "Shining Metallic Robes"
+        ],
+        "text": "Kill the ghoul arch magi on the dead side of Lower Guk for a Shining Metallic Robes (rare drop)",
+        "zone": "Lower Guk"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Indifferent to a 35 rogue with shroud of stealth AA. Which was sufficient for turn in."
+        },
+        "gives": [
+          {
+            "item": "Shining Metallic Robes"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kejar the Mighty",
+        "part": "Walkthrough",
+        "receives": [
+          "Shiny Hunk of Metal",
+          "Shiny Robe of the Underfoot"
+        ],
+        "text": "Hand Shining Metallic Robes to Kejar the Mighty as a level 35 rogue with Shroud of Stealth",
+        "zone": "The Hole"
+      }
+    ],
+    "wikiFix": "Add a gate line for the turn-in (level 35 rogue with 5 Shroud of Stealth points) and a Checklist section with the drop and the turn-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a gate line for the turn-in (level 35 rogue with 5 Shroud of Stealth points) and a Checklist section with the drop and the turn-in."
+}

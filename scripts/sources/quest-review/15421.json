@@ -1,0 +1,210 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page hands in the bag (Bag of Ice Necklaces); it does not say the Empty Bag is handed in separately. The reward is '3-5 gold from Lysbith McNaff and a minor item'; the item is not named.",
+  "override": {
+    "giverLoc": {
+      "x": -410,
+      "y": 566
+    },
+    "handIns": [
+      {
+        "item": "Bag of Ice Necklaces"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fe3a0f1a",
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Agree to protect the pass for Lysbith McNaff",
+        "zone": "Halas"
+      },
+      {
+        "id": "b7e48600",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill ice goblins in Everfrost Peaks and loot Goblin Ice Necklaces",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "f4b6889a",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklace"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Ice Necklaces"
+        ],
+        "text": "Combine six Goblin Ice Necklace in the Empty Bag to craft a Bag of Ice Necklaces"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Ice Necklaces"
+          }
+        ],
+        "id": "ff1c5c65",
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Ice Necklaces to Lysbith McNaff"
+      }
+    ]
+  },
+  "page": "Ice Goblin Necklaces",
+  "pageRev": 174905,
+  "pageid": 15421,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Wolves of the North",
+        "standing": "Indifferent",
+        "text": "Indifferent faction with Wolves of the North is required for the quest - CAN be completed while sneaking."
+      }
+    ],
+    "giverLoc": {
+      "x": -410,
+      "y": 566
+    },
+    "handIns": [
+      {
+        "item": "Bag of Ice Necklaces"
+      }
+    ],
+    "page": "Ice Goblin Necklaces",
+    "pageRev": 174905,
+    "prereqQuests": [],
+    "problems": [
+      "The page hands in the bag (Bag of Ice Necklaces); it does not say the Empty Bag is handed in separately.",
+      "The reward is '3-5 gold from Lysbith McNaff and a minor item'; the item is not named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Agree to protect the pass for Lysbith McNaff",
+        "zone": "Halas"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "text": "Kill ice goblins in Everfrost Peaks and loot Goblin Ice Necklaces",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklace"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Ice Necklaces"
+        ],
+        "text": "Combine six Goblin Ice Necklace in the Empty Bag to craft a Bag of Ice Necklaces"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Ice Necklaces"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Ice Necklaces to Lysbith McNaff"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Lysbith (receive Empty Bag); kill ice goblins in Everfrost Peaks and loot 6 Goblin Ice Necklace; combine into a Bag of Ice Necklaces; hand it to Lysbith McNaff."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e7afb8ff8c7e",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Lysbith (receive Empty Bag); kill ice goblins in Everfrost Peaks and loot 6 Goblin Ice Necklace; combine into a Bag of Ice Necklaces; hand it to Lysbith McNaff."
+}

@@ -1,0 +1,300 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page tells the whole chain in bold lines: code book to Bryn, note to Glidara for the ring, ghoul boss log, sealed log to Morin, orders to Bryn. The parser started at Glidara's ring and treated the ring as handed in at the first Glidara step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shadowed Code Book"
+      },
+      {
+        "item": "Glidara's Ring"
+      },
+      {
+        "item": "Ghoul Boss' Log Book"
+      },
+      {
+        "item": "Sealed Ghoul Boss' Log Book"
+      },
+      {
+        "item": "Orders for Bryn"
+      }
+    ],
+    "prereqQuests": [
+      "Morin's Sword"
+    ],
+    "steps": [
+      {
+        "id": "752ae22e",
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "order": 0,
+        "text": "Talk to Morin Shadowbane in Kithicor Forest to start the quest",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "7c17b4b8",
+        "kind": "talk",
+        "npc": "Bryn Fynndel",
+        "order": 1,
+        "say": "Morin sent me",
+        "text": "Find Bryn Fynndel at the Wood Elf camp in Lesser Faydark and say Morin sent me",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "0ad7f18b",
+        "kind": "kill",
+        "npc": "Shadowman Leader",
+        "order": 2,
+        "receives": [
+          "Shadowed Code Book"
+        ],
+        "text": "Kill the Shadowman Leader for a Shadowed Code Book",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shadowed Code Book"
+          }
+        ],
+        "id": "fbce65d3",
+        "kind": "give",
+        "npc": "Bryn Fynndel",
+        "order": 3,
+        "text": "Give the Shadowed Code Book to Bryn Fynndel",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "4bfa75ed",
+        "kind": "give",
+        "npc": "Glidara Myllar",
+        "order": 4,
+        "receives": [
+          "Glidara's Ring"
+        ],
+        "text": "Give Glidara's Ring to Glidara Myllar",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "30ce2f42",
+        "kind": "kill",
+        "npc": "ghoul boss",
+        "order": 5,
+        "receives": [
+          "Ghoul Boss' Log Book"
+        ],
+        "text": "Kill the ghoul boss at the Undead Marker for the Ghoul Boss' Log Book"
+      },
+      {
+        "gives": [
+          {
+            "item": "Glidara's Ring"
+          },
+          {
+            "item": "Ghoul Boss' Log Book"
+          }
+        ],
+        "id": "8fc33ef5",
+        "kind": "give",
+        "npc": "Glidara Myllar",
+        "order": 6,
+        "receives": [
+          "Sealed Ghoul Boss' Log Book"
+        ],
+        "text": "Hand Glidara's Ring and the Ghoul Boss' Log Book to Glidara Myllar for a sealed log",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Ghoul Boss' Log Book"
+          }
+        ],
+        "id": "c3bfbc5d",
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "order": 7,
+        "receives": [
+          "Orders for Bryn"
+        ],
+        "text": "Give Sealed Ghoul Boss' Log Book to Morin Shadowbane",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orders for Bryn"
+          }
+        ],
+        "id": "06f5cd56",
+        "kind": "give",
+        "npc": "Bryn Fynndel",
+        "order": 8,
+        "receives": [
+          "Orc Impaler"
+        ],
+        "text": "Give Orders for Bryn to Bryn Fynndel",
+        "zone": "Lesser Faydark"
+      }
+    ]
+  },
+  "page": "The Orc Impaler",
+  "pageRev": 30879,
+  "pageid": 15415,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Shadowed Code Book"
+      },
+      {
+        "item": "Glidara's Ring"
+      },
+      {
+        "item": "Ghoul Boss' Log Book"
+      },
+      {
+        "item": "Sealed Ghoul Boss' Log Book"
+      },
+      {
+        "item": "Orders for Bryn"
+      }
+    ],
+    "page": "The Orc Impaler",
+    "pageRev": 30879,
+    "prereqQuests": [
+      "Morin's Sword"
+    ],
+    "problems": [
+      "The note Bryn gives to Glidara has no item name, so it appears in no receives or handIns list.",
+      "The ghoul boss's zone is not named; the Undead Marker is given only as (43, 2261).",
+      "The Shadowman Leader 'sometimes' drops the Shadowed Code Book and the page gives no rate."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "text": "Talk to Morin Shadowbane in Kithicor Forest to start the quest",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bryn Fynndel",
+        "part": "Walkthrough",
+        "say": "Morin sent me",
+        "text": "Find Bryn Fynndel at the Wood Elf camp in Lesser Faydark and say Morin sent me",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "kill",
+        "npc": "Shadowman Leader",
+        "part": "Walkthrough",
+        "receives": [
+          "Shadowed Code Book"
+        ],
+        "text": "Kill the Shadowman Leader for a Shadowed Code Book",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shadowed Code Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bryn Fynndel",
+        "part": "Walkthrough",
+        "text": "Give the Shadowed Code Book to Bryn Fynndel",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "give",
+        "npc": "Glidara Myllar",
+        "part": "Walkthrough",
+        "receives": [
+          "Glidara's Ring"
+        ],
+        "text": "Give the note from Bryn to Glidara Myllar for Glidara's Ring",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "kill",
+        "npc": "ghoul boss",
+        "part": "Walkthrough",
+        "receives": [
+          "Ghoul Boss' Log Book"
+        ],
+        "text": "Kill the ghoul boss at the Undead Marker for the Ghoul Boss' Log Book"
+      },
+      {
+        "gives": [
+          {
+            "item": "Glidara's Ring"
+          },
+          {
+            "item": "Ghoul Boss' Log Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Glidara Myllar",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Ghoul Boss' Log Book"
+        ],
+        "text": "Hand Glidara's Ring and the Ghoul Boss' Log Book to Glidara Myllar for a sealed log",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Ghoul Boss' Log Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "receives": [
+          "Orders for Bryn"
+        ],
+        "text": "Give the Sealed Ghoul Boss' Log Book to Morin Shadowbane for Orders for Bryn",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orders for Bryn"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bryn Fynndel",
+        "part": "Walkthrough",
+        "receives": [
+          "Orc Impaler"
+        ],
+        "text": "Give the Orders for Bryn to Bryn Fynndel for the Orc Impaler",
+        "zone": "Lesser Faydark"
+      }
+    ],
+    "wikiFix": "Name the note from Bryn as an item in the Glidara step and give the ghoul boss's zone."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5afe63a36141",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with each step (kill, give, receive); name the note from Bryn as an item and give the ghoul boss's zone."
+}

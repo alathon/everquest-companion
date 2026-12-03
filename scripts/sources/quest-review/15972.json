@@ -1,0 +1,74 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Quest Giver field names the item 'a tattered note', not an NPC. The location line puts Heneva Jexsped in the sewers of East Freeport; the zone is taken as East Freeport.",
+  "override": {
+    "giverLoc": {
+      "x": -264,
+      "y": -42
+    }
+  },
+  "page": "Guild Summons - Dismal Rage Magician",
+  "pageRev": 31993,
+  "pageid": 15972,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -264,
+      "y": -42
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Dismal Rage Magician",
+    "pageRev": 31993,
+    "prereqQuests": [],
+    "problems": [
+      "The Quest Giver field names the item 'a tattered note', not an NPC.",
+      "The location line puts Heneva Jexsped in the sewers of East Freeport; the zone is taken as East Freeport."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Heneva Jexsped",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Heneva Jexsped",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "859194021c5b",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the missing facts in the Walkthrough as plain lines with links."
+}

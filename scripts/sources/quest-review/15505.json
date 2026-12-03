@@ -1,0 +1,167 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Required Faction row gives 'Indifferent or better' and names no faction The receipt lines give no amounts, so none are read The page names no item as the reward for the hat",
+  "override": {
+    "handIns": [
+      {
+        "item": "Azzar's Dreadful Hat"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e8fb28cc",
+        "kind": "talk",
+        "npc": "Azzar Habbib",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What hat?",
+        "text": "Talk to Azzar Habbib and say 'What hat?'",
+        "zone": "Paineel"
+      },
+      {
+        "id": "16056216",
+        "kind": "kill",
+        "npc": "Cave Bat Lord",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Azzar's Dreadful Hat"
+        ],
+        "text": "Kill the Cave Bat Lord to loot Azzar's Dreadful Hat",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Azzar's Dreadful Hat"
+          }
+        ],
+        "id": "db661c71",
+        "kind": "give",
+        "npc": "Azzar Habbib",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand Azzar's Dreadful Hat to Azzar Habbib",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Azzar's Dreadful Hat Quest",
+  "pageRev": 130697,
+  "pageid": 15505,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Azzar's Dreadful Hat"
+      }
+    ],
+    "page": "Azzar's Dreadful Hat Quest",
+    "pageRev": 130697,
+    "prereqQuests": [],
+    "problems": [
+      "The Required Faction row gives 'Indifferent or better' and names no faction",
+      "The receipt lines give no amounts, so none are read",
+      "The page names no item as the reward for the hat"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Azzar Habbib",
+        "part": "Walkthrough",
+        "say": "What hat?",
+        "text": "Talk to Azzar Habbib and say 'What hat?'",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "kill",
+        "npc": "Cave Bat Lord",
+        "part": "Walkthrough",
+        "receives": [
+          "Azzar's Dreadful Hat"
+        ],
+        "text": "Kill the Cave Bat Lord to loot Azzar's Dreadful Hat",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Azzar's Dreadful Hat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Azzar Habbib",
+        "part": "Walkthrough",
+        "text": "Hand Azzar's Dreadful Hat to Azzar Habbib",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Name the faction in the Required Faction row and the reward given for the hat."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e6ce41131b01",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Required Faction row and the reward given for the hat."
+}

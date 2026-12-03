@@ -1,0 +1,185 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in gives no zone; North Freeport appears only as the start zone in the infobox. 'Militia guards' is an unlinked plain name, so the guard type is not tied to a page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6add0d5b",
+        "kind": "talk",
+        "npc": "Jemoz Lerkarson",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am devoted to truth.",
+        "text": "Tell Jemoz Lerkarson you are devoted to truth"
+      },
+      {
+        "id": "06463b6d",
+        "kind": "talk",
+        "npc": "Jemoz Lerkarson",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will crush the Freeport Militia.",
+        "text": "Accept the task to crush the Freeport Militia"
+      },
+      {
+        "id": "dbdadd6c",
+        "kind": "kill",
+        "npc": "Militia guards",
+        "order": 2,
+        "receives": [
+          "Damaged Militia Helm"
+        ],
+        "text": "Kill Militia guards and loot Damaged Militia Helm",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "id": "f4363074",
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Damaged Militia Helm to Jemoz Lerkarson"
+      }
+    ]
+  },
+  "page": "Corrupt Guards (Cleric version)",
+  "pageRev": 167394,
+  "pageid": 15404,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 350,
+      "y": 59
+    },
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      }
+    ],
+    "page": "Corrupt Guards (Cleric version)",
+    "pageRev": 167394,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in gives no zone; North Freeport appears only as the start zone in the infobox.",
+      "'Militia guards' is an unlinked plain name, so the guard type is not tied to a page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jemoz Lerkarson",
+        "part": "Walkthrough",
+        "say": "I am devoted to truth.",
+        "text": "Tell Jemoz Lerkarson you are devoted to truth"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jemoz Lerkarson",
+        "part": "Walkthrough",
+        "say": "I will crush the Freeport Militia.",
+        "text": "Accept the task to crush the Freeport Militia"
+      },
+      {
+        "kind": "kill",
+        "npc": "Militia guards",
+        "part": "Walkthrough",
+        "receives": [
+          "Damaged Militia Helm"
+        ],
+        "text": "Kill Militia guards and loot a Damaged Militia Helm",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "part": "Walkthrough",
+        "text": "Return the Damaged Militia Helm to Jemoz Lerkarson"
+      }
+    ],
+    "wikiFix": "Name the zone on the turn-in line: 'Return to Jemoz in North Freeport.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "00c8f9937eae",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone on the turn-in line: 'Return to Jemoz in North Freeport.'"
+}

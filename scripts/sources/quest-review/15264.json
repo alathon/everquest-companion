@@ -1,0 +1,231 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The minimum faction is unknown; the page says only that Kindly is sufficient and names no faction for that requirement.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "Minimum faction is unknown, but kindly is sufficient."
+      }
+    ],
+    "giverLoc": {
+      "x": 829,
+      "y": 762
+    },
+    "steps": [
+      {
+        "id": "0225b654",
+        "kind": "talk",
+        "npc": "Antus Shelbra",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I have much to learn",
+        "text": "Say I have much to learn to Antus Shelbra",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Crimson Hands",
+            "up": true
+          }
+        ],
+        "id": "61b31313",
+        "kind": "kill",
+        "npc": "Aglthin Dasmore",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Aglthin's Fishing Pole"
+        ],
+        "text": "Find and slay Aglthin Dasmore at (370, -1670) and loot Aglthin's Fishing Pole",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Aglthin's Fishing Pole"
+          }
+        ],
+        "id": "98cedb94",
+        "kind": "give",
+        "npc": "Antus Shelbra",
+        "order": 2,
+        "receives": [
+          "Staff of the Abattoir Initiate"
+        ],
+        "text": "Give Aglthin's Fishing Pole to Antus Shelbra",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "The Fisherman",
+  "pageRev": 163956,
+  "pageid": 15264,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "Minimum faction is unknown, but kindly is sufficient."
+      }
+    ],
+    "giverLoc": {
+      "x": 829,
+      "y": 762
+    },
+    "handIns": [
+      {
+        "item": "Aglthin's Fishing Pole"
+      }
+    ],
+    "page": "The Fisherman",
+    "pageRev": 163956,
+    "prereqQuests": [],
+    "problems": [
+      "The minimum faction is unknown; the page says only that Kindly is sufficient and names no faction for that requirement."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Antus Shelbra",
+        "part": "Walkthrough",
+        "say": "I have much to learn",
+        "text": "Say I have much to learn to Antus Shelbra",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Crimson Hands",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Aglthin Dasmore",
+        "part": "Walkthrough",
+        "receives": [
+          "Aglthin's Fishing Pole"
+        ],
+        "text": "Find and slay Aglthin Dasmore at (370, -1670) and loot Aglthin's Fishing Pole",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Aglthin's Fishing Pole"
+          }
+        ],
+        "kind": "give",
+        "npc": "Antus Shelbra",
+        "part": "Walkthrough",
+        "receives": [
+          "Staff of the Abattoir Initiate"
+        ],
+        "text": "Return to Antus Shelbra and give him Aglthin's Fishing Pole",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2ed5a6dab311",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

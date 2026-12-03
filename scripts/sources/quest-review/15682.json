@@ -1,0 +1,343 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Go to Holana' is in the dialogue, but Holana has no location and is not linked or in the walkthrough. Cindl and Greta Terrilon have no zone name; the page gives only their positions. The Wanted Poster is not linked, so it is written as plain words here. The note 'You can start the quest here, if you so choose' under Cindl is unclear about whether Cindl starts the quest. The Qeynos route is listed as a run, with no zone for the bank beyond 'South Qeynos' in the Dun paragraph.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Mammoth Hide Parchment"
+      },
+      {
+        "item": "Vial of Datura Ink"
+      },
+      {
+        "item": "Wanted Poster"
+      },
+      {
+        "item": "List of Qeynos Most Wanted"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5a2ae323",
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am new to the shamans of justice.",
+        "text": "Talk to Jinkus Felligan and say you are new to the shamans of justice",
+        "zone": "Halas"
+      },
+      {
+        "id": "1e883969",
+        "kind": "get",
+        "npc": "Cindl",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Mammoth Hide Parchment"
+        ],
+        "say": "I need a mammoth hide parchment.",
+        "text": "Get a Mammoth Hide Parchment from Cindl"
+      },
+      {
+        "id": "524c7856",
+        "kind": "get",
+        "npc": "Greta Terrilon",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Datura Ink"
+        ],
+        "say": "I need some ink.",
+        "text": "Get a Vial of Datura Ink from Greta Terrilon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Vial of Datura Ink"
+          },
+          {
+            "item": "Mammoth Hide Parchment"
+          }
+        ],
+        "id": "6e7839bb",
+        "kind": "give",
+        "npc": "Jinkus Felligan",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Wanted Poster"
+        ],
+        "text": "Hand the vial of ink and the parchment to Jinkus Felligan; he prepares the wanted poster",
+        "zone": "Halas"
+      },
+      {
+        "id": "cd1a64e0",
+        "kind": "travel",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Run to South Qeynos through Everfrost Peaks, Blackburrow, Qeynos Hills and North Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Wanted Poster"
+          }
+        ],
+        "id": "9a04bf00",
+        "kind": "give",
+        "npc": "Dun",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "List of Qeynos Most Wanted"
+        ],
+        "text": "Hand the Wanted Poster to Dun at the bank",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Rogues of the White Rose",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "List of Qeynos Most Wanted"
+          }
+        ],
+        "id": "151f0c11",
+        "kind": "give",
+        "npc": "Jinkus Felligan",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Initiate Symbol of the Tribunal"
+        ],
+        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Tribunal Initiate",
+  "pageRev": 126926,
+  "pageid": 15682,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 444,
+      "y": 315
+    },
+    "handIns": [
+      {
+        "item": "Mammoth Hide Parchment"
+      },
+      {
+        "item": "Vial of Datura Ink"
+      },
+      {
+        "item": "Wanted Poster"
+      },
+      {
+        "item": "List of Qeynos Most Wanted"
+      }
+    ],
+    "page": "Tribunal Initiate",
+    "pageRev": 126926,
+    "prereqQuests": [],
+    "problems": [
+      "'Go to Holana' is in the dialogue, but Holana has no location and is not linked or in the walkthrough.",
+      "Cindl and Greta Terrilon have no zone name; the page gives only their positions.",
+      "The Wanted Poster is not linked, so it is written as plain words here.",
+      "The note 'You can start the quest here, if you so choose' under Cindl is unclear about whether Cindl starts the quest.",
+      "The Qeynos route is listed as a run, with no zone for the bank beyond 'South Qeynos' in the Dun paragraph."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
+        "part": "Walkthrough",
+        "say": "I am new to the shamans of justice.",
+        "text": "Talk to Jinkus Felligan and say you are new to the shamans of justice",
+        "zone": "Halas"
+      },
+      {
+        "kind": "get",
+        "npc": "Cindl",
+        "part": "Walkthrough",
+        "receives": [
+          "Mammoth Hide Parchment"
+        ],
+        "say": "I need a mammoth hide parchment.",
+        "text": "Get a Mammoth Hide Parchment from Cindl"
+      },
+      {
+        "kind": "get",
+        "npc": "Greta Terrilon",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Datura Ink"
+        ],
+        "say": "I need some ink.",
+        "text": "Get a Vial of Datura Ink from Greta Terrilon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Vial of Datura Ink"
+          },
+          {
+            "item": "Mammoth Hide Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jinkus Felligan",
+        "part": "Walkthrough",
+        "receives": [
+          "Wanted Poster"
+        ],
+        "text": "Hand the vial of ink and the parchment to Jinkus Felligan; he prepares the wanted poster",
+        "zone": "Halas"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Run to South Qeynos through Everfrost Peaks, Blackburrow, Qeynos Hills and North Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Wanted Poster"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dun",
+        "part": "Walkthrough",
+        "receives": [
+          "List of Qeynos Most Wanted"
+        ],
+        "text": "Hand the Wanted Poster to Dun at the bank",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Rogues of the White Rose",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "List of Qeynos Most Wanted"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jinkus Felligan",
+        "part": "Walkthrough",
+        "receives": [
+          "Initiate Symbol of the Tribunal"
+        ],
+        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Link Wanted Poster, give Holana's location or remove the Holana line, and name the zones for Cindl and Greta Terrilon."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2e6ee7cc4575",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Wanted Poster\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link Wanted Poster, give Holana's location or remove the Holana line, and name the zones for Cindl and Greta Terrilon."
+}

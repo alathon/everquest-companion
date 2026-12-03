@@ -1,0 +1,641 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page has no Walkthrough content, only section prose; the hand-ins are Tumpy Tonics (4 in all), a Small Lantern and the Pack of Materials. Dwarven Wire is crafted into the pack, not handed in.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Tumpy Tonics"
+      },
+      {
+        "count": 1,
+        "item": "Small Lantern"
+      },
+      {
+        "item": "Pack of Materials"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ec3b7941",
+        "kind": "talk",
+        "npc": "Maesyn Trueshot",
+        "order": 0,
+        "part": "Introductions",
+        "say": "Hail Maesyn Trueshot",
+        "text": "Hail Maesyn Trueshot in the Kelethin ranger guild",
+        "zone": "Kelethin"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "He will progress through dialogue at indifferent but won't hand you the pack until amiably."
+        },
+        "id": "109d72df",
+        "kind": "get",
+        "npc": "Maesyn Trueshot",
+        "order": 1,
+        "part": "Introductions",
+        "receives": [
+          "Material Pack"
+        ],
+        "text": "Take the Material Pack from Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "7ac43471",
+        "kind": "talk",
+        "npc": "Trantor Everhot",
+        "order": 2,
+        "part": "Dwarven Wire",
+        "say": "What dwarven wire?",
+        "text": "Ask Trantor Everhot about dwarven wire",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "d80382d1",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 1,
+            "item": "Kiola Nut"
+          },
+          {
+            "count": 1,
+            "item": "Water Flask"
+          }
+        ],
+        "order": 3,
+        "part": "Dwarven Wire",
+        "receives": [
+          "Tumpy Tonics"
+        ],
+        "text": "Brew Tumpy Tonics in a brew barrel (trivial 135), or get them from Tumpy Irontoe"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Tumpy Tonics"
+          }
+        ],
+        "id": "799e1961",
+        "kind": "give",
+        "npc": "Trantor Everhot",
+        "order": 4,
+        "part": "Dwarven Wire",
+        "receives": [
+          "Dwarven Wire"
+        ],
+        "text": "Give 2 Tumpy Tonics unstacked to Trantor Everhot for a spool of Dwarven Wire",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Tumpy Tonics"
+          }
+        ],
+        "id": "793d9681",
+        "kind": "give",
+        "npc": "Trantor Everhot",
+        "order": 5,
+        "part": "Dwarven Wire",
+        "receives": [
+          "Dwarven Wire"
+        ],
+        "text": "Give 2 more Tumpy Tonics unstacked to Trantor Everhot for the second spool",
+        "zone": "North Kaladim"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Make sure he cons amiably or above."
+        },
+        "id": "a9d02c38",
+        "kind": "talk",
+        "npc": "Jyle Windshot",
+        "order": 6,
+        "part": "Treant Wood",
+        "say": "I am looking for treant wood.",
+        "text": "Ask Jyle Windshot for treant wood",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "f6956ea3",
+        "kind": "buy",
+        "npc": "Innkeep Palola",
+        "order": 7,
+        "part": "Treant Wood",
+        "receives": [
+          "Small Lantern"
+        ],
+        "text": "Buy a Small Lantern",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 1,
+            "item": "Small Lantern"
+          }
+        ],
+        "id": "c78a4c4a",
+        "kind": "give",
+        "npc": "Jyle Windshot",
+        "order": 8,
+        "part": "Treant Wood",
+        "receives": [
+          "Wooden Shards"
+        ],
+        "text": "Give Jyle Windshot one Small Lantern for treant wood",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "34c70ae8",
+        "kind": "loot",
+        "npc": "spiderlings",
+        "order": 9,
+        "part": "Spiderling silk",
+        "receives": [
+          "Spiderling silk"
+        ],
+        "text": "Collect Spiderling silk from spiderlings"
+      },
+      {
+        "id": "1b1d3537",
+        "kind": "loot",
+        "npc": "rogue clockwork",
+        "order": 10,
+        "part": "Micro Servos",
+        "receives": [
+          "Micro Servo"
+        ],
+        "text": "Collect at least two Micro Servos from rogue clockworks",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "52ba1315",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 1,
+            "item": "Dwarven Wire"
+          },
+          {
+            "count": 1,
+            "item": "Wooden Shards"
+          },
+          {
+            "count": 1,
+            "item": "Spiderling Silk"
+          },
+          {
+            "count": 1,
+            "item": "Micro Servo"
+          }
+        ],
+        "order": 11,
+        "part": "The Finale",
+        "receives": [
+          "Pack of Materials"
+        ],
+        "text": "Combine in the Material Pack to craft a Pack of Materials"
+      },
+      {
+        "factions": [
+          {
+            "amount": -6,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pack of Materials"
+          }
+        ],
+        "id": "5fb1ec5e",
+        "kind": "give",
+        "npc": "Maesyn Trueshot",
+        "order": 12,
+        "part": "The Finale",
+        "text": "Give the Pack of Materials to Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "8842f171",
+        "kind": "get",
+        "npc": "Maesyn Trueshot",
+        "order": 13,
+        "part": "The Finale",
+        "receives": [
+          "Treant Bow Staff"
+        ],
+        "text": "Receive the Treant Bow Staff from Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "c01e6d3a",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Treant Bow Staff"
+          },
+          {
+            "item": "Micro Servo"
+          },
+          {
+            "item": "Dwarven Wire"
+          },
+          {
+            "item": "Planing Tool"
+          },
+          {
+            "item": "Fletching Kit"
+          }
+        ],
+        "order": 14,
+        "part": "The Finale",
+        "receives": [
+          "Trueshot Longbow"
+        ],
+        "text": "Combine in a Fletching Kit with the Micro Servo, Dwarven Wire and Planing Tool to craft a Trueshot Longbow (trivial 235)"
+      }
+    ]
+  },
+  "page": "Trueshot Longbow Quest",
+  "pageRev": 178297,
+  "pageid": 15241,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Tumpy Tonics"
+      },
+      {
+        "item": "Small Lantern"
+      },
+      {
+        "item": "Pack of Materials"
+      }
+    ],
+    "page": "Trueshot Longbow Quest",
+    "pageRev": 178297,
+    "prereqQuests": [],
+    "problems": [
+      "Planing Tool and Fletching Kit have no source on the page; Kiola Nut and Water Flask are named only as brew inputs.",
+      "A Wooden Heart (identifies as A Treant Heart) is sometimes received instead of Wooden Shards, but the Pack step needs Wooden Shards only; the page does not say whether the heart works.",
+      "'You can finish the quest as a non-ranger but you will need the faction': which faction is not named.",
+      "Faction receipts 'could not possibly get any better' (Faydarks Champions, King Tearis Thex, Clerics of Tunare, Soldiers of Tunare) carry no change to record and are left out.",
+      "Tumpy Irontoe's location is not given, so the Tumpy Tonics vendor route has no zone.",
+      "The Tumpy Tonics count (4) is stated; the page's receipt for the Pack gives no amount for the Kazon and Storm Guard lines."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Maesyn Trueshot",
+        "part": "Introductions",
+        "say": "Hail Maesyn Trueshot",
+        "text": "Hail Maesyn Trueshot in the Kelethin ranger guild",
+        "zone": "Kelethin"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "He will progress through dialogue at indifferent but won't hand you the pack until amiably."
+        },
+        "kind": "get",
+        "npc": "Maesyn Trueshot",
+        "part": "Introductions",
+        "receives": [
+          "Material Pack"
+        ],
+        "text": "Take the Material Pack from Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Trantor Everhot",
+        "part": "Dwarven Wire",
+        "say": "What dwarven wire?",
+        "text": "Ask Trantor Everhot about dwarven wire",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Kiola Nut"
+          },
+          {
+            "item": "Water Flask"
+          }
+        ],
+        "part": "Dwarven Wire",
+        "receives": [
+          "Tumpy Tonics"
+        ],
+        "text": "Brew Tumpy Tonics in a brew barrel (trivial 135), or get them from Tumpy Irontoe"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Tumpy Tonics"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trantor Everhot",
+        "part": "Dwarven Wire",
+        "receives": [
+          "Dwarven Wire"
+        ],
+        "text": "Give 2 Tumpy Tonics unstacked to Trantor Everhot for a spool of Dwarven Wire",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Tumpy Tonics"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trantor Everhot",
+        "part": "Dwarven Wire",
+        "receives": [
+          "Dwarven Wire"
+        ],
+        "text": "Give 2 more Tumpy Tonics unstacked to Trantor Everhot for the second spool",
+        "zone": "North Kaladim"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Make sure he cons amiably or above."
+        },
+        "kind": "talk",
+        "npc": "Jyle Windshot",
+        "part": "Treant Wood",
+        "say": "I am looking for treant wood.",
+        "text": "Ask Jyle Windshot for treant wood",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "buy",
+        "npc": "Innkeep Palola",
+        "part": "Treant Wood",
+        "receives": [
+          "Small Lantern"
+        ],
+        "text": "Buy a Small Lantern",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Small Lantern"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jyle Windshot",
+        "part": "Treant Wood",
+        "receives": [
+          "Wooden Shards"
+        ],
+        "text": "Give Jyle Windshot one Small Lantern for treant wood",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "loot",
+        "npc": "spiderlings",
+        "part": "Spiderling silk",
+        "receives": [
+          "Spiderling silk"
+        ],
+        "text": "Collect Spiderling silk from spiderlings"
+      },
+      {
+        "kind": "loot",
+        "npc": "rogue clockwork",
+        "part": "Micro Servos",
+        "receives": [
+          "Micro Servo"
+        ],
+        "text": "Collect at least two Micro Servos from rogue clockworks",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dwarven Wire"
+          },
+          {
+            "item": "Wooden Shards"
+          },
+          {
+            "item": "Spiderling Silk"
+          },
+          {
+            "item": "Micro Servo"
+          }
+        ],
+        "part": "The Finale",
+        "receives": [
+          "Pack of Materials"
+        ],
+        "text": "Combine in the Material Pack to craft a Pack of Materials"
+      },
+      {
+        "factions": [
+          {
+            "amount": -6,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pack of Materials"
+          }
+        ],
+        "kind": "give",
+        "npc": "Maesyn Trueshot",
+        "part": "The Finale",
+        "text": "Give the Pack of Materials to Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "get",
+        "npc": "Maesyn Trueshot",
+        "part": "The Finale",
+        "receives": [
+          "Treant Bow Staff"
+        ],
+        "text": "Receive the Treant Bow Staff from Maesyn Trueshot",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Treant Bow Staff"
+          },
+          {
+            "item": "Micro Servo"
+          },
+          {
+            "item": "Dwarven Wire"
+          },
+          {
+            "item": "Planing Tool"
+          },
+          {
+            "item": "Fletching Kit"
+          }
+        ],
+        "part": "The Finale",
+        "receives": [
+          "Trueshot Longbow"
+        ],
+        "text": "Combine in a Fletching Kit with the Micro Servo, Dwarven Wire and Planing Tool to craft a Trueshot Longbow (trivial 235)"
+      }
+    ],
+    "wikiFix": "State the sources of Planing Tool and Fletching Kit, the zone of Tumpy Irontoe, and whether a Wooden Heart can replace Wooden Shards in the Pack."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "74dd2f5b502c",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Tumpy Tonics\": not in our data",
+      "npc \"spiderlings\": not in our data",
+      "zone \"Kelethin\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per turn-in; state the sources of Planing Tool and Fletching Kit, the zone of Tumpy Irontoe, and whether a Wooden Heart can replace Wooden Shards."
+}

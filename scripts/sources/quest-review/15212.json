@@ -1,0 +1,304 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The 'Strategy if KoS' section says the final turn-in needs Indifferent; the 'KoS Strategy 2' section says that is wrong and the quest can be finished at Dubious. The page contradicts itself on the standing needed. The 'Third Step' text says Dubious works for neither guildmaster and Indifferent is enough for both, which the KoS Strategy 2 text also disputes. The KoS sections describe sneaking, Harmony, Hide and Ring of Shadows methods; they are not separate steps, so only the normal walkthrough steps are written. The page does not name the vendor or the bar for the Dwarven Ale; it says to run up to the bar. The page links Note for Rebby but has no Rebby step; Janam Rekish is the NPC for the Janam hand-in.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "No matter what you do, you will need to con Indifferent for the final turn-in."
+      }
+    ],
+    "giverLoc": {
+      "x": -844.42,
+      "y": -326.57
+    },
+    "handIns": [
+      {
+        "item": "Dwarven Ale"
+      },
+      {
+        "item": "Note to Janam"
+      },
+      {
+        "item": "Note to Harkin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "03065f94",
+        "kind": "talk",
+        "npc": "Harkin Duskfoot",
+        "order": 0,
+        "part": "Ale",
+        "text": "Hail Harkin Duskfoot in the Freeport Tunnels",
+        "warn": "the rogue guildmasters in East Freeport will hit up to 350, no doubt backstab and maybe assassinate",
+        "zone": "Freeport"
+      },
+      {
+        "id": "6428f06d",
+        "kind": "talk",
+        "npc": "Beur Tenlah",
+        "order": 1,
+        "part": "Ale",
+        "text": "Hail Beur Tenlah and ask for a dwarven ale",
+        "zone": "Freeport"
+      },
+      {
+        "id": "a9ecd0c2",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Dwarven Ale"
+          }
+        ],
+        "order": 2,
+        "text": "Buy Dwarven Ale",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dwarven Ale"
+          }
+        ],
+        "id": "998cac7b",
+        "kind": "give",
+        "npc": "Beur Tenlah",
+        "order": 3,
+        "part": "Ale",
+        "text": "Give the Dwarven Ale to Beur Tenlah",
+        "zone": "Freeport"
+      },
+      {
+        "id": "9d178f86",
+        "kind": "talk",
+        "npc": "Harkin Duskfoot",
+        "order": 4,
+        "part": "Message to Janam",
+        "receives": [
+          "Note to Janam"
+        ],
+        "text": "Ask Harkin Duskfoot for the message",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Janam"
+          }
+        ],
+        "id": "26eeee3d",
+        "kind": "give",
+        "npc": "Janam Rekish",
+        "order": 5,
+        "part": "Message to Janam",
+        "receives": [
+          "Note to Harkin"
+        ],
+        "text": "Give the Note to Janam to Janam Rekish in West Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Harkin"
+          }
+        ],
+        "id": "e4e71300",
+        "kind": "give",
+        "npc": "Harkin Duskfoot",
+        "order": 6,
+        "text": "Give Note to Harkin to Harkin Duskfoot",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Note for Janam",
+  "pageRev": 138001,
+  "pageid": 15212,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "No matter what you do, you will need to con Indifferent for the final turn-in."
+      }
+    ],
+    "giverLoc": {
+      "x": -844.42,
+      "y": -326.57
+    },
+    "handIns": [
+      {
+        "item": "Dwarven Ale"
+      },
+      {
+        "item": "Note to Janam"
+      },
+      {
+        "item": "Note to Harkin"
+      }
+    ],
+    "page": "Note for Janam",
+    "pageRev": 138001,
+    "prereqQuests": [],
+    "problems": [
+      "The 'Strategy if KoS' section says the final turn-in needs Indifferent; the 'KoS Strategy 2' section says that is wrong and the quest can be finished at Dubious. The page contradicts itself on the standing needed.",
+      "The 'Third Step' text says Dubious works for neither guildmaster and Indifferent is enough for both, which the KoS Strategy 2 text also disputes.",
+      "The KoS sections describe sneaking, Harmony, Hide and Ring of Shadows methods; they are not separate steps, so only the normal walkthrough steps are written.",
+      "The page does not name the vendor or the bar for the Dwarven Ale; it says to run up to the bar.",
+      "The page links Note for Rebby but has no Rebby step; Janam Rekish is the NPC for the Janam hand-in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Harkin Duskfoot",
+        "part": "Ale",
+        "text": "Hail Harkin Duskfoot in the Freeport Tunnels",
+        "warn": "the rogue guildmasters in East Freeport will hit up to 350, no doubt backstab and maybe assassinate",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Beur Tenlah",
+        "part": "Ale",
+        "text": "Hail Beur Tenlah and ask for a dwarven ale",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Dwarven Ale"
+          }
+        ],
+        "part": "Ale",
+        "text": "Buy a Dwarven Ale",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dwarven Ale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Beur Tenlah",
+        "part": "Ale",
+        "text": "Give the Dwarven Ale to Beur Tenlah",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Harkin Duskfoot",
+        "part": "Message to Janam",
+        "receives": [
+          "Note to Janam"
+        ],
+        "text": "Ask Harkin Duskfoot for the message",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Janam"
+          }
+        ],
+        "kind": "give",
+        "npc": "Janam Rekish",
+        "part": "Message to Janam",
+        "receives": [
+          "Note to Harkin"
+        ],
+        "text": "Give the Note to Janam to Janam Rekish in West Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Harkin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Harkin Duskfoot",
+        "part": "Message to Janam",
+        "text": "Give Note to Harkin to Harkin Duskfoot",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Make the standing for the final turn-in one line with the standing named, remove or fix the contradicting KoS Strategy 2 note, and give the KoS sections their own heading under the Walkthrough."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d1af8a087b46",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial",
+    "factionWordNoGate",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make the standing for the final turn-in one line with the standing named, remove or fix the contradicting KoS Strategy 2 note, and give the KoS sections their own heading under the Walkthrough."
+}

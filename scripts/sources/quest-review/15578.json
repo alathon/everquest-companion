@@ -1,0 +1,320 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The random low-tier reward is written as 'ex: Rusty Two Handed Battle Axe'; the axe is an example, so no receive is written for it. Pen Key No. 7 is not always dropped ('He does not always have the Pen Key No. 7'), and the page gives no rate. The Minotaur Hero Shackles have two sources: the Minotaur Hero itself, or any minotaur slaver as placeholder. The Hero Bracers receipt is only in Grahan's dialogue, not in a receipt line.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Pen Key No. 7"
+      },
+      {
+        "item": "Minotaur Hero Shackles"
+      }
+    ],
+    "steps": [
+      {
+        "id": "be3c58d1",
+        "kind": "talk",
+        "npc": "Grahan Rothkar",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Grahan Rothkar about the escaped catman report",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "05e47a6b",
+        "kind": "kill",
+        "npc": "Nomala",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Pen Key No. 7"
+        ],
+        "text": "Kill Nomala at Wisp Isle",
+        "warn": "Be warned that you lose faction with Prexuz for killing these catmen",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pen Key No. 7"
+          }
+        ],
+        "id": "0fe3e5a2",
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Pen Key No. 7 to Grahan Rothkar",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "ec115c56",
+        "kind": "talk",
+        "npc": "Grahan Rothkar",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Ask Grahan Rothkar for the second quest",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "548e0a07",
+        "kind": "loot",
+        "npc": "Minotaur Hero",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Minotaur Hero Shackles"
+        ],
+        "text": "Loot Minotaur Hero Shackles from the Minotaur Hero or a minotaur slaver placeholder",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 75,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -11,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -11,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gate": {
+          "faction": "Steel Warriors",
+          "standing": "Amiable",
+          "text": "Amiable with Steel Warriors"
+        },
+        "gives": [
+          {
+            "item": "Minotaur Hero Shackles"
+          }
+        ],
+        "id": "f6d9408f",
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Hero Bracers"
+        ],
+        "text": "Return the Minotaur Hero Shackles to Grahan Rothkar",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Hero Bracers Quest",
+  "pageRev": 179116,
+  "pageid": 15578,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Steel Warriors",
+        "standing": "Amiable",
+        "text": "Amiable with Steel Warriors"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Pen Key No. 7"
+      },
+      {
+        "item": "Minotaur Hero Shackles"
+      }
+    ],
+    "page": "Hero Bracers Quest",
+    "pageRev": 179116,
+    "prereqQuests": [],
+    "problems": [
+      "The random low-tier reward is written as 'ex: Rusty Two Handed Battle Axe'; the axe is an example, so no receive is written for it.",
+      "Pen Key No. 7 is not always dropped ('He does not always have the Pen Key No. 7'), and the page gives no rate.",
+      "The Minotaur Hero Shackles have two sources: the Minotaur Hero itself, or any minotaur slaver as placeholder.",
+      "The Hero Bracers receipt is only in Grahan's dialogue, not in a receipt line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "text": "Talk to Grahan Rothkar about the escaped catman report",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Nomala",
+        "part": "Walkthrough",
+        "receives": [
+          "Pen Key No. 7"
+        ],
+        "text": "Kill Nomala at Wisp Isle",
+        "warn": "Be warned that you lose faction with Prexuz for killing these catmen",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pen Key No. 7"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "text": "Return the Pen Key No. 7 to Grahan Rothkar",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "text": "Ask Grahan Rothkar for the second quest",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "loot",
+        "npc": "Minotaur Hero",
+        "part": "Walkthrough",
+        "receives": [
+          "Minotaur Hero Shackles"
+        ],
+        "text": "Loot Minotaur Hero Shackles from the Minotaur Hero or a minotaur slaver placeholder",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 75,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -11,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -11,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gate": {
+          "faction": "Steel Warriors",
+          "standing": "Amiable",
+          "text": "Amiable with Steel Warriors"
+        },
+        "gives": [
+          {
+            "item": "Minotaur Hero Shackles"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "receives": [
+          "Hero Bracers"
+        ],
+        "text": "Return the Minotaur Hero Shackles to Grahan Rothkar",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per step, and state the Pen Key No. 7 drop rate if known."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7dfeaefe3987",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per step, and state the Pen Key No. 7 drop rate if known."
+}

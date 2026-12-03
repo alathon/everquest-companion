@@ -1,0 +1,720 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist is only an item list; the whole route (Dru, Nicholas, Ghalea, Dok, Ghilanbiddle, Klunga, Datur, Dru) is in the walkthrough prose with faction amounts under four hand-ins. Honeycomb has no source on the page.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Fairy Dust"
+      },
+      {
+        "item": "Stem of Candlestick"
+      },
+      {
+        "item": "Foot of Candlestick"
+      },
+      {
+        "item": "Honeycomb"
+      },
+      {
+        "item": "Soil of Underfoot"
+      },
+      {
+        "item": "Blood Stained Note (Klunga's Blood)"
+      },
+      {
+        "item": "Klunga's Bracelet"
+      },
+      {
+        "item": "Abandoned Orc Shovel"
+      },
+      {
+        "item": "Chalice Case"
+      },
+      {
+        "item": "Cape of Underfoot"
+      }
+    ],
+    "prereqQuests": [
+      "Soil of Underfoot"
+    ],
+    "steps": [
+      {
+        "gate": {
+          "faction": "Paladins of Underfoot",
+          "standing": "Amiable",
+          "text": "If you're not amiable (or better) to Paladins of Underfoot"
+        },
+        "id": "47ba6311",
+        "kind": "talk",
+        "npc": "Dru Razbind",
+        "order": 0,
+        "receives": [
+          "Chalice case - empty"
+        ],
+        "say": "I am a noble Paladin of Underfoot.",
+        "text": "Tell Dru Razbind you are a noble Paladin of Underfoot; he gives the empty Chalice case",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "37bf747e",
+        "kind": "talk",
+        "npc": "Nicholas",
+        "order": 1,
+        "receives": [
+          "Stem of Candlestick",
+          "Klunga's Bracelet"
+        ],
+        "say": "Tell me of the Chalice of Conquest",
+        "text": "Stem of Candlestick",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "d0c6c611",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Foot of Candlestick"
+          }
+        ],
+        "npc": "Unkempt Druids",
+        "order": 2,
+        "text": "Foot of Candlestick",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "2daf6d91",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Abandoned Orc Shovel"
+          }
+        ],
+        "order": 3,
+        "text": "Abandoned Orc Shovel",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "1f03cf54",
+        "kind": "talk",
+        "npc": "Priestess Ghalea",
+        "order": 4,
+        "say": "Tell be about the Candle of Bravery.",
+        "text": "Ask Priestess Ghalea about the Candle of Bravery",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "id": "8791a760",
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "order": 5,
+        "receives": [
+          "Soil of Underfoot"
+        ],
+        "text": "Give 4 Fairy Dust to Priestess Ghalea for a Soil of Underfoot",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "a2254d8f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Honeycomb"
+          }
+        ],
+        "order": 6,
+        "text": "Honeycomb"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stem of Candlestick"
+          },
+          {
+            "item": "Foot of Candlestick"
+          },
+          {
+            "item": "Honeycomb"
+          },
+          {
+            "item": "Soil of Underfoot"
+          }
+        ],
+        "id": "229b5e2f",
+        "kind": "give",
+        "npc": "Dok",
+        "order": 7,
+        "receives": [
+          "Candle of Bravery"
+        ],
+        "text": "Candle of Bravery",
+        "zone": "Halas"
+      },
+      {
+        "id": "5807fa67",
+        "kind": "kill",
+        "needs": [
+          {
+            "item": "Blood Stained Note (Klunga's Blood)"
+          }
+        ],
+        "npc": "Exiled Legionnaire",
+        "order": 8,
+        "text": "Blood Stained Note (Klunga's Blood)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "c89f00db",
+        "kind": "talk",
+        "npc": "Ghilanbiddle Nylwadil",
+        "order": 9,
+        "say": "What do you know of the Chalice of Conquest",
+        "text": "Ask Ghilanbiddle Nylwadil about the Chalice of Conquest",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "coin": "100 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blood Stained Note (Klunga's Blood)"
+          },
+          {
+            "item": "Klunga's Bracelet"
+          }
+        ],
+        "id": "4e973153",
+        "kind": "give",
+        "npc": "Ghilanbiddle Nylwadil",
+        "order": 10,
+        "text": "Klunga's Bracelet",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Abandoned Orc Shovel"
+          }
+        ],
+        "id": "4acff2f8",
+        "kind": "give",
+        "npc": "Captain Klunga",
+        "order": 11,
+        "text": "Hand Captain Klunga the Abandoned Orc Shovel; he runs west and drops a bag",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "7fcc0a1d",
+        "kind": "kill",
+        "npc": "Captain Klunga",
+        "order": 12,
+        "receives": [
+          "Chalice of Conquest"
+        ],
+        "text": "Chalice of Conquest",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "7d615857",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Chalice of Conquest"
+          },
+          {
+            "item": "Candle of Bravery"
+          }
+        ],
+        "order": 13,
+        "receives": [
+          "Chalice Case"
+        ],
+        "text": "Combine the Chalice of Conquest and the Candle of Bravery in the empty Chalice case"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 11,
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chalice Case"
+          }
+        ],
+        "id": "0b137257",
+        "kind": "give",
+        "npc": "Datur Nightseer",
+        "order": 14,
+        "receives": [
+          "Cape of Underfoot"
+        ],
+        "text": "Cape of Underfoot",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Paladins of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Cape of Underfoot"
+          }
+        ],
+        "id": "84c9e8f7",
+        "kind": "give",
+        "npc": "Dru Razbind",
+        "order": 15,
+        "receives": [
+          "Holy Partisan of Underfoot"
+        ],
+        "text": "Holy Partisan of Underfoot",
+        "zone": "Butcherblock Mountains"
+      }
+    ]
+  },
+  "page": "Chalice of Conquest Quest",
+  "pageRev": 30931,
+  "pageid": 15441,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Fairy Dust"
+      },
+      {
+        "item": "Stem of Candlestick"
+      },
+      {
+        "item": "Foot of Candlestick"
+      },
+      {
+        "item": "Honeycomb"
+      },
+      {
+        "item": "Soil of Underfoot"
+      },
+      {
+        "item": "Blood Stained Note (Klunga's Blood)"
+      },
+      {
+        "item": "Klunga's Bracelet"
+      },
+      {
+        "item": "Abandoned Orc Shovel"
+      },
+      {
+        "item": "Chalice Case"
+      },
+      {
+        "item": "Cape of Underfoot"
+      }
+    ],
+    "page": "Chalice of Conquest Quest",
+    "pageRev": 30931,
+    "prereqQuests": [
+      "Soil of Underfoot"
+    ],
+    "problems": [
+      "The Honeycomb has no source on the page; it appears only in the checklist and the Dok hand-in.",
+      "The empty case is 'Chalice case - empty' in the walkthrough and 'Chalice Case' after the combine; both names are recorded as written.",
+      "Veeshan's receipt says the faction 'could not possibly get any better', so no change is recorded for it.",
+      "The Dru gate is written as 'If you're not amiable (or better) to Paladins of Underfoot'; the step's standing is recorded as Amiable."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "faction": "Paladins of Underfoot",
+          "standing": "Amiable",
+          "text": "If you're not amiable (or better) to Paladins of Underfoot"
+        },
+        "kind": "talk",
+        "npc": "Dru Razbind",
+        "part": "Walkthrough",
+        "receives": [
+          "Chalice case - empty"
+        ],
+        "say": "I am a noble Paladin of Underfoot.",
+        "text": "Tell Dru Razbind you are a noble Paladin of Underfoot; he gives the empty Chalice case",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nicholas",
+        "part": "Walkthrough",
+        "receives": [
+          "Stem of Candlestick",
+          "Klunga's Bracelet"
+        ],
+        "say": "Tell me of the Chalice of Conquest",
+        "text": "Ask Nicholas about the Chalice of Conquest; he gives the Stem of Candlestick and Klunga's Bracelet",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Foot of Candlestick"
+          }
+        ],
+        "npc": "Unkempt Druids",
+        "part": "Walkthrough",
+        "text": "Get the Foot of Candlestick from an unnamed Unkempt Druid",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Abandoned Orc Shovel"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get the Abandoned Orc Shovel (ground spawn in the 2nd tent of the orc camp)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "talk",
+        "npc": "Priestess Ghalea",
+        "part": "Walkthrough",
+        "say": "Tell be about the Candle of Bravery.",
+        "text": "Ask Priestess Ghalea about the Candle of Bravery",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "part": "Walkthrough",
+        "receives": [
+          "Soil of Underfoot"
+        ],
+        "text": "Give 4 Fairy Dust to Priestess Ghalea for a Soil of Underfoot",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Honeycomb"
+          }
+        ],
+        "part": "Checklist Items",
+        "text": "Get a Honeycomb (the page gives no source)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stem of Candlestick"
+          },
+          {
+            "item": "Foot of Candlestick"
+          },
+          {
+            "item": "Honeycomb"
+          },
+          {
+            "item": "Soil of Underfoot"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dok",
+        "part": "Walkthrough",
+        "receives": [
+          "Candle of Bravery"
+        ],
+        "text": "Hand Dok the Stem of Candlestick, Foot of Candlestick, Honeycomb and Soil of Underfoot for a Candle of Bravery",
+        "zone": "Halas"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "item": "Blood Stained Note (Klunga's Blood)"
+          }
+        ],
+        "npc": "Exiled Legionnaire",
+        "part": "Walkthrough",
+        "text": "Kill the Exiled Legionnaire and loot the Blood Stained Note (Klunga's Blood)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ghilanbiddle Nylwadil",
+        "part": "Walkthrough",
+        "say": "What do you know of the Chalice of Conquest",
+        "text": "Ask Ghilanbiddle Nylwadil about the Chalice of Conquest",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "coin": "100 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blood Stained Note (Klunga's Blood)"
+          },
+          {
+            "item": "Klunga's Bracelet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ghilanbiddle Nylwadil",
+        "part": "Walkthrough",
+        "text": "Turn in the Blood Stained Note, Klunga's Bracelet and 100 gold to Ghilanbiddle Nylwadil to raise Klunga",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Abandoned Orc Shovel"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Klunga",
+        "part": "Walkthrough",
+        "text": "Hand Captain Klunga the Abandoned Orc Shovel; he runs west and drops a bag",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "kill",
+        "npc": "Captain Klunga",
+        "part": "Walkthrough",
+        "receives": [
+          "Chalice of Conquest"
+        ],
+        "text": "Kill Captain Klunga and loot the bag, which is the Chalice of Conquest",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Chalice of Conquest"
+          },
+          {
+            "item": "Candle of Bravery"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Chalice Case"
+        ],
+        "text": "Combine the Chalice of Conquest and the Candle of Bravery in the empty Chalice case"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 11,
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chalice Case"
+          }
+        ],
+        "kind": "give",
+        "npc": "Datur Nightseer",
+        "part": "Walkthrough",
+        "receives": [
+          "Cape of Underfoot"
+        ],
+        "text": "Take the Chalice Case to Datur Nightseer in North Kaladim; receive the Cape of Underfoot",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Paladins of Underfoot",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Clerics of Underfoot",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Cape of Underfoot"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dru Razbind",
+        "part": "Walkthrough",
+        "receives": [
+          "Holy Partisan of Underfoot"
+        ],
+        "text": "Hand Dru Razbind the Cape of Underfoot at the Butcherblock docks; receive the Holy Partisan of Underfoot",
+        "zone": "Butcherblock Mountains"
+      }
+    ],
+    "wikiFix": "Give Honeycomb a source line in the checklist, for example who drops or sells it."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b181184c3c35",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Chalice case - empty\": not in our data",
+      "item \"Soil of Underfoot\": not in our data",
+      "npc \"Unkempt Druids\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the item-only Checklist with Give/Receive lines per step (e.g. Give [[Stem of Candlestick]], [[Foot of Candlestick]], [[Honeycomb]], [[Soil of Underfoot]] to [[Dok]] (to receive [[Candle of Bravery]])) and say where the Honeycomb comes from."
+}

@@ -1,0 +1,345 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "After the first Tattered Note is turned in, a second note 'with the same name, flagged as a new note' is received; the page does not say whether it is the same item The armor reward is a random low-level piece 'such as' Raw Hide Tunic, so no fixed reward is written",
+  "override": {
+    "giverLoc": {
+      "x": -18,
+      "y": 244
+    },
+    "handIns": [
+      {
+        "item": "Gnoll Head"
+      },
+      {
+        "item": "Tattered Note"
+      },
+      {
+        "item": "Tattered Note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f8118d97",
+        "kind": "talk",
+        "npc": "Larsk Juton",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "halt this meeting",
+        "text": "Ask Larsk Juton about the pact and agree to halt the meeting",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "5b3cabfe",
+        "kind": "kill",
+        "npc": "Gnasher Furgutt",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Head",
+          "Tattered Note"
+        ],
+        "text": "Kill Gnasher Furgutt and loot the Gnoll Head and a Tattered Note",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 6,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Head"
+          }
+        ],
+        "id": "acdcc6bd",
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Gnoll Head to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Note"
+          }
+        ],
+        "id": "d55c50ce",
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Turn in the Tattered Note to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 40,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -6,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Note"
+          }
+        ],
+        "id": "b0f361da",
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Medal of Merit"
+        ],
+        "text": "Turn in the new Tattered Note to Captain Tillin",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Gnasher's Head",
+  "pageRev": 198081,
+  "pageid": 15319,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -18,
+      "y": 244
+    },
+    "handIns": [
+      {
+        "item": "Gnoll Head"
+      },
+      {
+        "item": "Tattered Note"
+      },
+      {
+        "item": "Tattered Note"
+      }
+    ],
+    "page": "Gnasher's Head",
+    "pageRev": 198081,
+    "prereqQuests": [],
+    "problems": [
+      "After the first Tattered Note is turned in, a second note 'with the same name, flagged as a new note' is received; the page does not say whether it is the same item",
+      "The armor reward is a random low-level piece 'such as' Raw Hide Tunic, so no fixed reward is written"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Larsk Juton",
+        "part": "Walkthrough",
+        "say": "halt this meeting",
+        "text": "Ask Larsk Juton about the pact and agree to halt the meeting",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "Gnasher Furgutt",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Head",
+          "Tattered Note"
+        ],
+        "text": "Kill Gnasher Furgutt and loot the Gnoll Head and a Tattered Note",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 6,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "part": "Walkthrough",
+        "text": "Give the Gnoll Head to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Larsk Juton",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Turn in the Tattered Note to Larsk Juton",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 40,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -6,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "part": "Walkthrough",
+        "receives": [
+          "Medal of Merit"
+        ],
+        "text": "Turn in the new Tattered Note to Captain Tillin",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill Gnasher Furgutt in Qeynos Hills, give the Gnoll Head and the Tattered Note to Larsk Juton, then give the new Tattered Note to Captain Tillin in South Qeynos."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d32a494c3c8c",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill Gnasher Furgutt in Qeynos Hills, give the Gnoll Head and the Tattered Note to Larsk Juton, then give the new Tattered Note to Captain Tillin in South Qeynos."
+}

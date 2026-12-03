@@ -1,0 +1,289 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Marshal Lanena is spelled Marshall in the walkthrough and Lanenea in dialogue; the infobox form is used. The Turn in to Fiddy section names no item; the teeth are implied but not stated. The page does not say whether the 4 teeth go in the bag or are handed over as teeth; they are written as teeth. The giver position 90, -174 has no /loc label; read in the wiki's (y, x) order. The Rantho Rapier is for a new deputy only, per dialogue; this is not a faction gate. The page ends with a note: need quest text and final exp hits here. The piranha's zone is not stated.",
+  "override": {
+    "giverLoc": {
+      "x": -174,
+      "y": 90
+    },
+    "handIns": [
+      {
+        "item": "Piranha Tooth"
+      },
+      {
+        "item": "Piranha Tooth"
+      }
+    ],
+    "steps": [
+      {
+        "id": "cdef02c7",
+        "kind": "talk",
+        "npc": "Marshal Lanena",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Speak with Marshal Lanena and ask about the small problem",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "c04743c7",
+        "kind": "talk",
+        "npc": "Fiddy Bobick",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hail Fiddy Bobick on the dock and say Wickystick sent you"
+      },
+      {
+        "id": "c942adfa",
+        "kind": "kill",
+        "npc": "a large piranha",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Piranha Tooth"
+        ],
+        "text": "Kill piranha in the lake for teeth (they sometimes drop a Piranha Tooth)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Trade Folk Ill",
+            "up": false
+          }
+        ],
+        "id": "dd97a2b6",
+        "kind": "give",
+        "npc": "Fiddy Bobick",
+        "order": 3,
+        "part": "Turn in to Fiddy (faction, exp)",
+        "text": "Turn in to Fiddy Bobick (the item is not named)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Piranha Tooth"
+          }
+        ],
+        "id": "09220a83",
+        "kind": "give",
+        "npc": "Marshal Lanena",
+        "order": 4,
+        "part": "Turn in to Lanena (for Rapier)",
+        "receives": [
+          "Piranha Bag"
+        ],
+        "text": "Take a tooth to Marshal Lanena for a Piranha Bag",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Piranha Tooth"
+          }
+        ],
+        "id": "682c9acb",
+        "kind": "give",
+        "npc": "Marshal Lanena",
+        "order": 5,
+        "part": "Turn in to Lanena (for Rapier)",
+        "receives": [
+          "Rantho Rapier"
+        ],
+        "text": "Return the 4 combined teeth to Marshal Lanena for the Rantho Rapier",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "The Fishslayers",
+  "pageRev": 30501,
+  "pageid": 15226,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -174,
+      "y": 90
+    },
+    "handIns": [
+      {
+        "item": "Piranha Tooth"
+      },
+      {
+        "item": "Piranha Tooth"
+      }
+    ],
+    "page": "The Fishslayers",
+    "pageRev": 30501,
+    "prereqQuests": [],
+    "problems": [
+      "Marshal Lanena is spelled Marshall in the walkthrough and Lanenea in dialogue; the infobox form is used.",
+      "The Turn in to Fiddy section names no item; the teeth are implied but not stated.",
+      "The page does not say whether the 4 teeth go in the bag or are handed over as teeth; they are written as teeth.",
+      "The giver position 90, -174 has no /loc label; read in the wiki's (y, x) order.",
+      "The Rantho Rapier is for a new deputy only, per dialogue; this is not a faction gate.",
+      "The page ends with a note: need quest text and final exp hits here.",
+      "The piranha's zone is not stated."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Marshal Lanena",
+        "part": "Walkthrough",
+        "text": "Speak with Marshal Lanena and ask about the small problem",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Fiddy Bobick",
+        "part": "Walkthrough",
+        "text": "Hail Fiddy Bobick on the dock and say Wickystick sent you"
+      },
+      {
+        "kind": "kill",
+        "npc": "a large piranha",
+        "part": "Walkthrough",
+        "receives": [
+          "Piranha Tooth"
+        ],
+        "text": "Kill piranha in the lake for teeth (they sometimes drop a Piranha Tooth)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Trade Folk Ill",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Fiddy Bobick",
+        "part": "Turn in to Fiddy (faction, exp)",
+        "text": "Turn in to Fiddy Bobick (the item is not named)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Piranha Tooth"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marshal Lanena",
+        "part": "Turn in to Lanena (for Rapier)",
+        "receives": [
+          "Piranha Bag"
+        ],
+        "text": "Take a tooth to Marshal Lanena for a Piranha Bag",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Piranha Tooth"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marshal Lanena",
+        "part": "Turn in to Lanena (for Rapier)",
+        "receives": [
+          "Rantho Rapier"
+        ],
+        "text": "Return the 4 combined teeth to Marshal Lanena for the Rantho Rapier",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: a line per turn-in naming the item (Piranha Tooth to Fiddy Bobick), and finish the unfinished quest-text note."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d2c0d32573fb",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 4 of \"Piranha Tooth\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: a line per turn-in naming the item (Piranha Tooth to Fiddy Bobick), and finish the unfinished quest-text note."
+}

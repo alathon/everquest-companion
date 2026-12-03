@@ -1,0 +1,115 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox names the giver Stained Parchment but the walkthrough says 'you will have a Stained Note'; written as Stained Parchment. The page does not name the zone where Naygog Mitope is found; the start zone is Ak'Anon.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Stained Parchment"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Parchment"
+          }
+        ],
+        "id": "3dfdd672",
+        "kind": "give",
+        "npc": "Naygog Mitope",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Tin Patched Tunic*"
+        ],
+        "text": "Hand the Stained Parchment to Naygog Mitope"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Warrior",
+  "pageRev": 31909,
+  "pageid": 15930,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Stained Parchment"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Warrior",
+    "pageRev": 31909,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox names the giver Stained Parchment but the walkthrough says 'you will have a Stained Note'; written as Stained Parchment.",
+      "The page does not name the zone where Naygog Mitope is found; the start zone is Ak'Anon."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Naygog Mitope",
+        "part": "Walkthrough",
+        "receives": [
+          "Tin Patched Tunic*"
+        ],
+        "text": "Hand the Stained Parchment to Naygog Mitope"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

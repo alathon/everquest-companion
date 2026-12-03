@@ -1,0 +1,121 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Talym Shoontar appears in several places (Qeynos Hills, Surefall Glades, the Fish Tavern back room, the Freeport docks); the kill is tied to Qeynos Hills. The Poacher Head hand-ins that start this quest are not written as a step on this page. The page says missing dialogues, current faction hits and quest rewards still need adding.",
+  "override": {
+    "steps": [
+      {
+        "id": "1ef2ba98",
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Head"
+        ],
+        "text": "Kill Talym Shoontar to loot Barbarian Head",
+        "warn": "if you attack him in Qeynos Hills, the guards will attack you",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "id": "74cc44c3",
+        "kind": "give",
+        "npc": "Jras Solsier",
+        "order": 1,
+        "text": "Give Barbarian Head to Jras Solsier",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Poacher Leader",
+  "pageRev": 31097,
+  "pageid": 15524,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Barbarian Head"
+      }
+    ],
+    "page": "Poacher Leader",
+    "pageRev": 31097,
+    "prereqQuests": [],
+    "problems": [
+      "Talym Shoontar appears in several places (Qeynos Hills, Surefall Glades, the Fish Tavern back room, the Freeport docks); the kill is tied to Qeynos Hills.",
+      "The Poacher Head hand-ins that start this quest are not written as a step on this page.",
+      "The page says missing dialogues, current faction hits and quest rewards still need adding."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Head"
+        ],
+        "text": "Kill Talym Shoontar to loot Barbarian Head",
+        "warn": "if you attack him in Qeynos Hills, the guards will attack you",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jras Solsier",
+        "part": "Walkthrough",
+        "text": "Hand Barbarian Head to Jras Solsier",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Kill Talym Shoontar (loot Barbarian Head), then Hand Barbarian Head to Jras Solsier with the faction lines under it."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "afcc505daade",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Kill Talym Shoontar (loot Barbarian Head), then Hand Barbarian Head to Jras Solsier with the faction lines under it."
+}

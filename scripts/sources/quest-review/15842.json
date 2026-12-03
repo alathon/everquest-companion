@@ -1,0 +1,149 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route. The can-bake branch leads to Muffin Quests, not this quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "845d81ad",
+        "kind": "talk",
+        "npc": "Beth Breadmaker",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I can travel a little.",
+        "text": "Hail Beth Breadmaker, say you are willing to help and that you can travel",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "id": "d6f394d6",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "4ec58542",
+        "kind": "give",
+        "npc": "Beth Breadmaker",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Beth Breadmaker",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Erudin)",
+  "pageRev": 31733,
+  "pageid": 15842,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Erudin)",
+    "pageRev": 31733,
+    "prereqQuests": [],
+    "problems": [
+      "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route.",
+      "The can-bake branch leads to Muffin Quests, not this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Beth Breadmaker",
+        "part": "Walkthrough",
+        "say": "I can travel a little.",
+        "text": "Hail Beth Breadmaker, say you are willing to help and that you can travel",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Beth Breadmaker",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Beth Breadmaker",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ff3b09f05039",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

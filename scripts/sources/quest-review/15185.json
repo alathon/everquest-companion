@@ -1,0 +1,303 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The receipt line 'You receive the .' has no item name; the Reaper of the Dead is named only in Loveal's speech. The Kizdean note says the password 'Did not work with indifferent faction on an agnostic Dark Elf Warrior', which contradicts the gate 'Only indifferent faction is required'. A parenthetical says 'need verify if all Race to Dark Elf illusion give same (must do)' about the Bard and Enchanter faction route; the page marks it unverified, so no gate is read from it. 'Commander Windstream ... spawns on level 3' does not say whether level means a floor or a player level. The page gives no drop rate for the Mallet Head or Mallet Hilt, and says the skeleton may drop neither.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Tattered Cloth Note"
+      },
+      {
+        "item": "Thex Mallet"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b61a0d6e",
+        "kind": "talk",
+        "npc": "Loveal S`Nez",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested in your appointed tasks.",
+        "text": "Accept the appointed tasks from Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Only indifferent faction is required for this step"
+        },
+        "id": "a64bed8a",
+        "kind": "talk",
+        "npc": "Kizdean Gix",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Cloth Note"
+        ],
+        "say": "Utalk Adarev Otcin.",
+        "text": "Say the password to Kizdean Gix in the West Commonlands; take the Tattered Cloth Note",
+        "zone": "West Commonlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "id": "06a12101",
+        "kind": "give",
+        "npc": "Skeleton Lrodd",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Tattered Cloth Note to Skeleton Lrodd in Befallen",
+        "zone": "Befallen"
+      },
+      {
+        "id": "f5abf8ba",
+        "kind": "kill",
+        "npc": "Commander Windstream",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Mallet Stem"
+        ],
+        "text": "Kill Commander Windstream, who spawns from the note hand-in",
+        "zone": "Befallen"
+      },
+      {
+        "id": "a25a8ea7",
+        "kind": "kill",
+        "npc": "An Elf Skeleton",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Mallet Head",
+          "Mallet Hilt"
+        ],
+        "text": "Kill An Elf Skeleton for a Mallet Head or Mallet Hilt (may drop neither)",
+        "zone": "Befallen"
+      },
+      {
+        "id": "e3880273",
+        "kind": "craft",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Thex Mallet"
+        ],
+        "text": "Combine the Mallet Head and Mallet Hilt into the Mallet Stem"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -200,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Thex Mallet"
+          }
+        ],
+        "id": "d9a6258f",
+        "kind": "give",
+        "npc": "Loveal S`Nez",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Reaper of the Dead"
+        ],
+        "text": "Give the Thex Mallet to Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
+  "page": "Thex Mallet Quest",
+  "pageRev": 200774,
+  "pageid": 15185,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "The Dead",
+        "standing": "Amiable",
+        "text": "This quest requires amiable faction (+100) with The Dead, the dark elf necromancer and shadow knight guild."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "A Tattered Cloth Note"
+      },
+      {
+        "item": "Thex Mallet"
+      }
+    ],
+    "page": "Thex Mallet Quest",
+    "pageRev": 200774,
+    "prereqQuests": [],
+    "problems": [
+      "The receipt line 'You receive the .' has no item name; the Reaper of the Dead is named only in Loveal's speech.",
+      "The Kizdean note says the password 'Did not work with indifferent faction on an agnostic Dark Elf Warrior', which contradicts the gate 'Only indifferent faction is required'.",
+      "A parenthetical says 'need verify if all Race to Dark Elf illusion give same (must do)' about the Bard and Enchanter faction route; the page marks it unverified, so no gate is read from it.",
+      "'Commander Windstream ... spawns on level 3' does not say whether level means a floor or a player level.",
+      "The page gives no drop rate for the Mallet Head or Mallet Hilt, and says the skeleton may drop neither."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Loveal S`Nez",
+        "part": "Walkthrough",
+        "say": "I am interested in your appointed tasks.",
+        "text": "Accept the appointed tasks from Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Only indifferent faction is required for this step"
+        },
+        "kind": "talk",
+        "npc": "Kizdean Gix",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Cloth Note"
+        ],
+        "say": "Utalk Adarev Otcin.",
+        "text": "Say the password to Kizdean Gix in the West Commonlands; take the Tattered Cloth Note",
+        "zone": "West Commonlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Skeleton Lrodd",
+        "part": "Walkthrough",
+        "text": "Give the Tattered Cloth Note to Skeleton Lrodd in Befallen",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Commander Windstream",
+        "part": "Walkthrough",
+        "receives": [
+          "Mallet Stem"
+        ],
+        "text": "Kill Commander Windstream, who spawns from the note hand-in",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "kill",
+        "npc": "An Elf Skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Mallet Head",
+          "Mallet Hilt"
+        ],
+        "text": "Kill An Elf Skeleton for a Mallet Head or Mallet Hilt (may drop neither)",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Thex Mallet"
+        ],
+        "text": "Combine the Mallet Head and Mallet Hilt into the Mallet Stem"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -200,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Thex Mallet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Loveal S`Nez",
+        "part": "Walkthrough",
+        "receives": [
+          "Reaper of the Dead"
+        ],
+        "text": "Give the Thex Mallet to Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Name the Reaper of the Dead in the final receipt line, and reconcile the indifferent-faction password note with its gate."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a916762a1100",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Reaper of the Dead in the final receipt line, and reconcile the indifferent-faction password note with its gate."
+}

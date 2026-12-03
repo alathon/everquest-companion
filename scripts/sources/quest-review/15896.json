@@ -1,0 +1,233 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page gives two routes to the sheets, Sequea Erthinon's purchase and Den Magason's 2 gold; the Den route is kept and marked optional. The Den route has no turn-in to Kazlo; the page says it gives the same faction hits, so it is not chained to Kazlo's step. The infobox says 'Surefall Glade' and the walkthrough says 'Surefall Glades'; the infobox form is used. Den's line 'these came all the way from Odus' implies he hands over the sheets; no receipt line states it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Blank Scroll Sheets"
+      }
+    ],
+    "steps": [
+      {
+        "id": "058cb054",
+        "kind": "talk",
+        "npc": "Kazlo Naedra",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What blank scroll sheets?",
+        "text": "Ask Kazlo Naedra about the blank scroll sheets",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "1 silver 5 copper",
+        "id": "173d711d",
+        "kind": "buy",
+        "npc": "Sequea Erthinon",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Blank Scroll Sheets"
+        ],
+        "text": "Buy Blank Scroll Sheets from Sequea Erthinon in the Jaggedpine Treefolk store",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blank Scroll Sheets"
+          }
+        ],
+        "id": "5dd489ea",
+        "kind": "give",
+        "npc": "Kazlo Naedra",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Blank Scroll Sheets to Kazlo Naedra",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "id": "f071673a",
+        "kind": "give",
+        "npc": "Den Magason",
+        "optional": true,
+        "order": 3,
+        "receives": [
+          "Blank Scroll Sheets"
+        ],
+        "text": "Give 2 gold to Den Magason",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Blank Scrolls",
+  "pageRev": 153701,
+  "pageid": 15896,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Blank Scroll Sheets"
+      }
+    ],
+    "page": "Blank Scrolls",
+    "pageRev": 153701,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives two routes to the sheets, Sequea Erthinon's purchase and Den Magason's 2 gold; the Den route is kept and marked optional.",
+      "The Den route has no turn-in to Kazlo; the page says it gives the same faction hits, so it is not chained to Kazlo's step.",
+      "The infobox says 'Surefall Glade' and the walkthrough says 'Surefall Glades'; the infobox form is used.",
+      "Den's line 'these came all the way from Odus' implies he hands over the sheets; no receipt line states it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kazlo Naedra",
+        "part": "Walkthrough",
+        "say": "What blank scroll sheets?",
+        "text": "Ask Kazlo Naedra about the blank scroll sheets",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "1 silver 5 copper",
+        "kind": "buy",
+        "npc": "Sequea Erthinon",
+        "part": "Walkthrough",
+        "receives": [
+          "Blank Scroll Sheets"
+        ],
+        "text": "Buy Blank Scroll Sheets from Sequea Erthinon in the Jaggedpine Treefolk store",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blank Scroll Sheets"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kazlo Naedra",
+        "part": "Walkthrough",
+        "text": "Give the Blank Scroll Sheets to Kazlo Naedra",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Den Magason",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Blank Scroll Sheets"
+        ],
+        "text": "Give Den Magason 2 gold for Blank Scroll Sheets (mini-quest alternative for the same faction hits)",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Put the two routes under separate Checklist headings and name the zone once as Surefall Glade."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cc8fd4ff813f",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put the two routes under separate Checklist headings and name the zone once as Surefall Glade."
+}

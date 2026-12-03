@@ -1,0 +1,531 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough says the keys drop from orc slavers, but no step kills an orc slaver, so the key source is not a step. The faction note says 'debiously' (the page's spelling); the gate text is kept as the page wrote it.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Must be debiously or better."
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King AkAnon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 15"
+          }
+        ],
+        "id": "cd44ae0b",
+        "kind": "give",
+        "npc": "Retlon Brenclog",
+        "order": 0,
+        "text": "Give Shackle Key 15 to Retlon Brenclog",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 16"
+          }
+        ],
+        "id": "68f5cd0f",
+        "kind": "give",
+        "npc": "a dwarven slave",
+        "order": 1,
+        "part": "Key 16",
+        "text": "Hand Shackle Key 16 to a dwarven slave (male)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 17"
+          }
+        ],
+        "id": "a7824e39",
+        "kind": "give",
+        "npc": "a dwarven slave",
+        "order": 2,
+        "part": "Key 17",
+        "text": "Hand Shackle Key 17 to a dwarven slave (female)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 18"
+          }
+        ],
+        "id": "de0a64b8",
+        "kind": "give",
+        "npc": "an elven slave",
+        "order": 3,
+        "part": "Key 18",
+        "text": "Hand Shackle Key 18 to an elven slave (male wood elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 19"
+          }
+        ],
+        "id": "a12529bc",
+        "kind": "give",
+        "npc": "an elven slave",
+        "order": 4,
+        "part": "Key 19",
+        "text": "Hand Shackle Key 19 to an elven slave (female wood elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 20"
+          }
+        ],
+        "id": "4dfd774b",
+        "kind": "give",
+        "npc": "an elven slave",
+        "order": 5,
+        "part": "Key 20",
+        "text": "Hand Shackle Key 20 to an elven slave (male high elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 21"
+          }
+        ],
+        "id": "2744eac2",
+        "kind": "give",
+        "npc": "an elven slave",
+        "order": 6,
+        "part": "Key 21",
+        "text": "Hand Shackle Key 21 to an elven slave (female high elf)",
+        "zone": "Crushbone"
+      }
+    ]
+  },
+  "page": "Slave Keys",
+  "pageRev": 158188,
+  "pageid": 15419,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Must be debiously or better."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Shackle Key 15"
+      },
+      {
+        "item": "Shackle Key 16"
+      },
+      {
+        "item": "Shackle Key 17"
+      },
+      {
+        "item": "Shackle Key 18"
+      },
+      {
+        "item": "Shackle Key 19"
+      },
+      {
+        "item": "Shackle Key 20"
+      },
+      {
+        "item": "Shackle Key 21"
+      }
+    ],
+    "page": "Slave Keys",
+    "pageRev": 158188,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough says the keys drop from orc slavers, but no step kills an orc slaver, so the key source is not a step.",
+      "The faction note says 'debiously' (the page's spelling); the gate text is kept as the page wrote it."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King AkAnon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 15"
+          }
+        ],
+        "kind": "give",
+        "npc": "Retlon Brenclog",
+        "part": "Key 15",
+        "text": "Hand Shackle Key 15 to Retlon Brenclog",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 16"
+          }
+        ],
+        "kind": "give",
+        "npc": "a dwarven slave",
+        "part": "Key 16",
+        "text": "Hand Shackle Key 16 to a dwarven slave (male)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 17"
+          }
+        ],
+        "kind": "give",
+        "npc": "a dwarven slave",
+        "part": "Key 17",
+        "text": "Hand Shackle Key 17 to a dwarven slave (female)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 18"
+          }
+        ],
+        "kind": "give",
+        "npc": "an elven slave",
+        "part": "Key 18",
+        "text": "Hand Shackle Key 18 to an elven slave (male wood elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Felwithe",
+            "up": true
+          },
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 19"
+          }
+        ],
+        "kind": "give",
+        "npc": "an elven slave",
+        "part": "Key 19",
+        "text": "Hand Shackle Key 19 to an elven slave (female wood elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 20"
+          }
+        ],
+        "kind": "give",
+        "npc": "an elven slave",
+        "part": "Key 20",
+        "text": "Hand Shackle Key 20 to an elven slave (male high elf)",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Keepers of the Art",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shackle Key 21"
+          }
+        ],
+        "kind": "give",
+        "npc": "an elven slave",
+        "part": "Key 21",
+        "text": "Hand Shackle Key 21 to an elven slave (female high elf)",
+        "zone": "Crushbone"
+      }
+    ],
+    "wikiFix": "Add a Checklist line for killing an orc slaver for the key drops, and fix 'debiously' to 'dubiously' if that was the meaning."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "48520aac9a77",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line for killing an orc slaver for the key drops, and fix 'debiously' to 'dubiously' if that was the meaning."
+}

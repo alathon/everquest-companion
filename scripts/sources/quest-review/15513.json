@@ -1,0 +1,345 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Large Empty Crate: the return to Sheltuin appears only in the loot line; no dialogue or receipt confirms that hand-in. Note from Eichvul is the lead to Eichvul; the page does not say it is handed to anyone. Keletha Nightweaver is said to take 'the note', but the item given to her is the Envelope with dust sample. Sheltuin's rejection lines do not say whether the four final items may be turned in one at a time.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Large Empty Crate"
+      },
+      {
+        "item": "Envelope with dust sample"
+      },
+      {
+        "item": "Heretic's Report"
+      },
+      {
+        "item": "Courier's Head"
+      },
+      {
+        "item": "Crate full of Ore"
+      },
+      {
+        "item": "Supplier's Head"
+      },
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "18b514b3",
+        "kind": "talk",
+        "npc": "Royal Guard Sheltuin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested",
+        "text": "Talk to Royal Guard Sheltuin and say you are interested"
+      },
+      {
+        "id": "4da9fd33",
+        "kind": "loot",
+        "npc": "Smithy Rrarrgin",
+        "order": 1,
+        "receives": [
+          "Large Empty Crate"
+        ],
+        "text": "Loot Large Empty Crate",
+        "zone": "Warrens"
+      },
+      {
+        "gives": [
+          {
+            "item": "Large Empty Crate"
+          }
+        ],
+        "id": "1b58588d",
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Envelope with dust sample"
+        ],
+        "text": "Return the Large Empty Crate to Royal Guard Sheltuin and take the Envelope with dust sample"
+      },
+      {
+        "gives": [
+          {
+            "item": "Envelope with dust sample"
+          }
+        ],
+        "id": "60bc6479",
+        "kind": "give",
+        "npc": "Keletha Nightweaver",
+        "order": 3,
+        "receives": [
+          "Heretic's Report"
+        ],
+        "text": "Give Envelope with dust sample to Keletha Nightweaver"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heretic's Report"
+          }
+        ],
+        "id": "667b634f",
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Take Heretic's Report to Royal Guard Sheltuin"
+      },
+      {
+        "id": "4c1beda1",
+        "kind": "kill",
+        "npc": "erudite traveler",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Courier's Head",
+          "Crate full of Ore",
+          "Note from Eichvul"
+        ],
+        "text": "Kill the erudite traveler by the lake in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "6f593631",
+        "kind": "kill",
+        "npc": "Eichvul",
+        "order": 6,
+        "receives": [
+          "Supplier's Head",
+          "Sealed Letter"
+        ],
+        "text": "Kill Eichvul and loot Supplier's Head, Sealed Letter",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Courier's Head"
+          },
+          {
+            "item": "Crate full of Ore"
+          },
+          {
+            "item": "Supplier's Head"
+          },
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "2b447d71",
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "order": 7,
+        "text": "Give Courier's Head, Crate full of Ore, Supplier's Head, Sealed Letter to Royal Guard Sheltuin",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Cold Iron",
+  "pageRev": 130744,
+  "pageid": 15513,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Large Empty Crate"
+      },
+      {
+        "item": "Envelope with dust sample"
+      },
+      {
+        "item": "Heretic's Report"
+      },
+      {
+        "item": "Courier's Head"
+      },
+      {
+        "item": "Crate full of Ore"
+      },
+      {
+        "item": "Supplier's Head"
+      },
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "page": "Cold Iron",
+    "pageRev": 130744,
+    "prereqQuests": [],
+    "problems": [
+      "Large Empty Crate: the return to Sheltuin appears only in the loot line; no dialogue or receipt confirms that hand-in.",
+      "Note from Eichvul is the lead to Eichvul; the page does not say it is handed to anyone.",
+      "Keletha Nightweaver is said to take 'the note', but the item given to her is the Envelope with dust sample.",
+      "Sheltuin's rejection lines do not say whether the four final items may be turned in one at a time."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "say": "I am interested",
+        "text": "Talk to Royal Guard Sheltuin and say you are interested"
+      },
+      {
+        "kind": "loot",
+        "npc": "Smithy Rrarrgin",
+        "part": "Walkthrough",
+        "receives": [
+          "Large Empty Crate"
+        ],
+        "text": "Loot the Large Empty Crate found on Smithy Rrarrgin in the Warrens and return it to Sheltuin",
+        "zone": "Warrens"
+      },
+      {
+        "gives": [
+          {
+            "item": "Large Empty Crate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "receives": [
+          "Envelope with dust sample"
+        ],
+        "text": "Return the Large Empty Crate to Royal Guard Sheltuin and take the Envelope with dust sample"
+      },
+      {
+        "gives": [
+          {
+            "item": "Envelope with dust sample"
+          }
+        ],
+        "kind": "give",
+        "npc": "Keletha Nightweaver",
+        "part": "Walkthrough",
+        "receives": [
+          "Heretic's Report"
+        ],
+        "text": "Take the Envelope with dust sample to Keletha Nightweaver and receive Heretic's Report"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heretic's Report"
+          }
+        ],
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "text": "Take Heretic's Report to Royal Guard Sheltuin"
+      },
+      {
+        "kind": "kill",
+        "npc": "erudite traveler",
+        "part": "Walkthrough",
+        "receives": [
+          "Courier's Head",
+          "Crate full of Ore",
+          "Note from Eichvul"
+        ],
+        "text": "Kill the erudite traveler by the lake in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "kill",
+        "npc": "Eichvul",
+        "part": "Walkthrough",
+        "receives": [
+          "Supplier's Head",
+          "Sealed Letter"
+        ],
+        "text": "Kill Eichvul, a dark elf in a tower near the entrance to Permafrost",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Courier's Head"
+          },
+          {
+            "item": "Crate full of Ore"
+          },
+          {
+            "item": "Supplier's Head"
+          },
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "text": "Turn in Courier's Head, Crate full of Ore, Supplier's Head and Sealed Letter to Royal Guard Sheltuin",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Add the Large Empty Crate and Heretic's Report hand-ins as their own checklist lines, and state what the Note from Eichvul is used for."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e208b56d6e0f",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the Large Empty Crate and Heretic's Report hand-ins as their own checklist lines, and state what the Note from Eichvul is used for."
+}

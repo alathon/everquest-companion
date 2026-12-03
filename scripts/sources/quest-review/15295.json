@@ -1,0 +1,263 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say how many Gnoll Fang Captain Tillin takes per turn-in (the checklist says Fang(s)), nor how many Moonstones one turn-in gives. The Faction section notes that the turn-ins were done while Tillin conned Apprehensive and McNeal conned Dubious; the page does not state these as requirements. The Black Burrow Stout line after the Moonstone section is not under a step of its own; it is the reward of the optional McNeal turn-in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Gnoll Fang"
+      },
+      {
+        "item": "Moonstone"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c6d49fbf",
+        "kind": "talk",
+        "npc": "McNeal Jocub",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail McNeal Jocub and ask what he is running low on",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "b07e0aa3",
+        "kind": "kill",
+        "npc": "gnolls",
+        "order": 1,
+        "part": "Checklist",
+        "receives": [
+          "Gnoll Fang"
+        ],
+        "text": "Loot Gnoll Fang from gnolls on the Sabertooths of Blackburrow faction",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Fang"
+          }
+        ],
+        "id": "aea2eebf",
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Moonstone"
+        ],
+        "text": "Turn in Gnoll Fang to Captain Tillin to receive Moonstone and faction"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Moonstone"
+          }
+        ],
+        "id": "b810575c",
+        "kind": "give",
+        "npc": "McNeal Jocub",
+        "optional": true,
+        "order": 3,
+        "part": "Moonstones (optional)",
+        "receives": [
+          "Black Burrow Stout"
+        ],
+        "text": "Turn in Moonstone to McNeal Jocub for Black Burrow Stout (up to four at a time)"
+      }
+    ]
+  },
+  "page": "Moonstones Quest",
+  "pageRev": 163964,
+  "pageid": 15295,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -261.48,
+      "y": -243.82
+    },
+    "handIns": [
+      {
+        "item": "Gnoll Fang"
+      },
+      {
+        "item": "Moonstone"
+      }
+    ],
+    "page": "Moonstones Quest",
+    "pageRev": 163964,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say how many Gnoll Fang Captain Tillin takes per turn-in (the checklist says Fang(s)), nor how many Moonstones one turn-in gives.",
+      "The Faction section notes that the turn-ins were done while Tillin conned Apprehensive and McNeal conned Dubious; the page does not state these as requirements.",
+      "The Black Burrow Stout line after the Moonstone section is not under a step of its own; it is the reward of the optional McNeal turn-in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "McNeal Jocub",
+        "part": "Walkthrough",
+        "text": "Hail McNeal Jocub and ask what he is running low on",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "gnolls",
+        "part": "Checklist",
+        "receives": [
+          "Gnoll Fang"
+        ],
+        "text": "Loot Gnoll Fang from gnolls on the Sabertooths of Blackburrow faction",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Fang"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "part": "Checklist",
+        "receives": [
+          "Moonstone"
+        ],
+        "text": "Turn in Gnoll Fang to Captain Tillin to receive Moonstone and faction"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Moonstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "McNeal Jocub",
+        "optional": true,
+        "part": "Moonstones (optional)",
+        "receives": [
+          "Black Burrow Stout"
+        ],
+        "text": "Turn in Moonstone to McNeal Jocub for Black Burrow Stout (up to four at a time)"
+      }
+    ],
+    "wikiFix": "State the counts in the Checklist: how many Gnoll Fang Captain Tillin takes and how many Moonstones each turn-in gives."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1078b2c38d7b",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"gnolls\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "State the counts in the Checklist: how many Gnoll Fang Captain Tillin takes and how many Moonstones each turn-in gives."
+}

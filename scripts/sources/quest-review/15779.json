@@ -1,0 +1,515 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklists list components only; the intro says to turn them in to Syllina in the Temple of Solusek Ro. The tailoring lines are recipes (crafts), and the Scepter lines are a subquest reward and a ground spawn.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Scepter"
+      },
+      {
+        "item": "Skeletal Toe"
+      },
+      {
+        "item": "Eye of Shadow"
+      },
+      {
+        "item": "Shadow Silk"
+      },
+      {
+        "item": "Scepter"
+      },
+      {
+        "item": "Skeletal Finger"
+      },
+      {
+        "item": "Hand of Shadow"
+      },
+      {
+        "item": "Inky Shadow Silk"
+      },
+      {
+        "item": "A Werebat Wing"
+      },
+      {
+        "item": "Globe of Shadow"
+      },
+      {
+        "item": "Mask of Shadow"
+      },
+      {
+        "item": "Large Shadow Silk"
+      }
+    ],
+    "steps": [
+      {
+        "id": "58b82f8e",
+        "kind": "give",
+        "npc": "Ssynthi",
+        "order": 0,
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Scepter of Sorrow (in Mistmoore complete the Solusek's Flower subquest - turn in flower to Ssynthi to receive \"a scepter\")",
+        "zone": "Mistmoore"
+      },
+      {
+        "id": "f355a175",
+        "kind": "loot",
+        "npc": "A Giant Skeleton",
+        "order": 1,
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Skeletal Toe"
+        ],
+        "text": "Skeletal Toe (drops off giant skeletons in Rathe Mountains)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "89b2338d",
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "order": 2,
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Eye of Shadow"
+        ],
+        "text": "Eye of Shadow (drops off A shadowed man)"
+      },
+      {
+        "id": "adae68c9",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "order": 3,
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Shadow Silk"
+        ],
+        "text": "Shadow Silk (Tailoring (Trivial: 36) - combine: 1 Gather Shadows scroll, 1 silk swatch, 1 shadow wolf pelt)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scepter"
+          },
+          {
+            "item": "Skeletal Toe"
+          },
+          {
+            "item": "Eye of Shadow"
+          },
+          {
+            "item": "Shadow Silk"
+          }
+        ],
+        "id": "575b43c6",
+        "kind": "give",
+        "npc": "Syllina",
+        "order": 4,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "ShadowBound Boots"
+        ],
+        "text": "Scepter of Tears (ground spawn in Lower Guk - from \"dead side\" entrance, turn left at first T intersection and follow path down to waterfall and up to room where it spawns (Number 1 on Dead Side Map))"
+      },
+      {
+        "id": "be3c3f88",
+        "kind": "loot",
+        "order": 5,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Get a Scepter of Tears from the ground spawn in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "id": "e2eba132",
+        "kind": "loot",
+        "npc": "A Giant Skeleton",
+        "order": 6,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Skeletal Finger"
+        ],
+        "text": "Skeletal Finger (drops off giant skeletons in Rathe Mountains)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "98ed4b92",
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "order": 7,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Hand of Shadow"
+        ],
+        "text": "Hand of Shadow (drops off A shadowed man)"
+      },
+      {
+        "id": "06faa304",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "order": 8,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Inky Shadow Silk"
+        ],
+        "text": "Inky Shadow Silk (Tailoring (Trivial: 36) - combine: 2 Gather Shadows scrolls, 1 silk swatch, 1 shadow wolf pelt)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scepter"
+          },
+          {
+            "item": "Skeletal Finger"
+          },
+          {
+            "item": "Hand of Shadow"
+          },
+          {
+            "item": "Inky Shadow Silk"
+          }
+        ],
+        "id": "9cf2691d",
+        "kind": "give",
+        "npc": "Syllina",
+        "order": 9,
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "ShadowBound Gloves"
+        ],
+        "text": "Turn in the Scepter, Skeletal Finger, Hand of Shadow and Inky Shadow Silk to Syllina"
+      },
+      {
+        "id": "2b51f065",
+        "kind": "loot",
+        "npc": "A werebat",
+        "order": 10,
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "A Werebat Wing"
+        ],
+        "text": "A Werebat Wing (drops off Werebats in Unrest)",
+        "zone": "Unrest"
+      },
+      {
+        "id": "5c408887",
+        "kind": "loot",
+        "npc": "A froglok nokta shaman",
+        "order": 11,
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Globe of Shadow"
+        ],
+        "text": "Globe of Shadow (drops off A Froglok Nokta Shaman in Upper Guk - near \"live side\" entrance and Ancient Crocodile spawn (Number 3 on Live Side Map))",
+        "zone": "Upper Guk"
+      },
+      {
+        "id": "5bd53fea",
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "order": 12,
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Mask of Shadow"
+        ],
+        "text": "Mask of Shadow (drops off A shadowed man)"
+      },
+      {
+        "id": "cd4da987",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "count": 2,
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "order": 13,
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Large Shadow Silk"
+        ],
+        "text": "Large Shadow Silk (Tailoring (Trivial: 36) - combine: 1 Gather Shadows scroll, 1 silk swatch, 2 shadow wolf pelts)"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Werebat Wing"
+          },
+          {
+            "item": "Globe of Shadow"
+          },
+          {
+            "item": "Mask of Shadow"
+          },
+          {
+            "item": "Large Shadow Silk"
+          }
+        ],
+        "id": "81af8e4e",
+        "kind": "give",
+        "npc": "Syllina",
+        "order": 14,
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Robe of Enshroudment"
+        ],
+        "text": "Turn in the Werebat Wing, Globe of Shadow, Mask of Shadow and Large Shadow Silk to Syllina"
+      }
+    ]
+  },
+  "page": "ShadowBound Armor Quests",
+  "pageRev": 178862,
+  "pageid": 15779,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Scepter"
+      },
+      {
+        "item": "Skeletal Toe"
+      },
+      {
+        "item": "Eye of Shadow"
+      },
+      {
+        "item": "Shadow Silk"
+      },
+      {
+        "item": "Scepter"
+      },
+      {
+        "item": "Skeletal Finger"
+      },
+      {
+        "item": "Hand of Shadow"
+      },
+      {
+        "item": "Inky Shadow Silk"
+      },
+      {
+        "item": "A Werebat Wing"
+      },
+      {
+        "item": "Globe of Shadow"
+      },
+      {
+        "item": "Mask of Shadow"
+      },
+      {
+        "item": "Large Shadow Silk"
+      }
+    ],
+    "page": "ShadowBound Armor Quests",
+    "pageRev": 178862,
+    "prereqQuests": [
+      "Solusek's Flower"
+    ],
+    "problems": [
+      "Scepter of Sorrow (boots) and Scepter of Tears (gloves) both link to Scepter; the page does not say whether they are two separate items.",
+      "The checklist has no turn-in step; the intro says to turn the items in to Syllina, so the hand-ins are taken from that line.",
+      "The Solusek's Flower turn-in yields only 'a scepter' in quotes, not a named item.",
+      "Eye of Shadow, Hand of Shadow and Mask of Shadow drop from 'A shadowed man' and no zone is named for them.",
+      "Globe of Shadow is Upper Guk in the checklist and 'a Nokta Shaman in Guk' in the dialogue.",
+      "Syllina sells the Shadow Silk secret for 50 gold in the dialogue; no step carries that cost."
+    ],
+    "steps": [
+      {
+        "kind": "give",
+        "npc": "Ssynthi",
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Complete Solusek's Flower and turn it in to Ssynthi for a scepter",
+        "zone": "Mistmoore"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Giant Skeleton",
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Skeletal Toe"
+        ],
+        "text": "Get a Skeletal Toe from giant skeletons",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Eye of Shadow"
+        ],
+        "text": "Get an Eye of Shadow from a shadowed man"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "part": "ShadowBound Boots",
+        "receives": [
+          "Shadow Silk"
+        ],
+        "text": "Tailor Shadow Silk (Tailoring, trivial 36)"
+      },
+      {
+        "kind": "loot",
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Get a Scepter of Tears from the ground spawn in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Giant Skeleton",
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Skeletal Finger"
+        ],
+        "text": "Get a Skeletal Finger from giant skeletons",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Hand of Shadow"
+        ],
+        "text": "Get a Hand of Shadow from a shadowed man"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "part": "ShadowBound Gloves",
+        "receives": [
+          "Inky Shadow Silk"
+        ],
+        "text": "Tailor Inky Shadow Silk (Tailoring, trivial 36)"
+      },
+      {
+        "kind": "loot",
+        "npc": "A werebat",
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "A Werebat Wing"
+        ],
+        "text": "Get a Werebat Wing from werebats",
+        "zone": "Unrest"
+      },
+      {
+        "kind": "loot",
+        "npc": "A froglok nokta shaman",
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Globe of Shadow"
+        ],
+        "text": "Get a Globe of Shadow from a Froglok Nokta Shaman",
+        "zone": "Upper Guk"
+      },
+      {
+        "kind": "loot",
+        "npc": "A shadowed man",
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Mask of Shadow"
+        ],
+        "text": "Get a Mask of Shadow from a shadowed man"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Gather Shadows"
+          },
+          {
+            "item": "Silk Swatch"
+          },
+          {
+            "count": 2,
+            "item": "Shadow Wolf Pelt"
+          }
+        ],
+        "part": "Robe of Enshroudment",
+        "receives": [
+          "Large Shadow Silk"
+        ],
+        "text": "Tailor Large Shadow Silk (Tailoring, trivial 36)"
+      }
+    ],
+    "wikiFix": "Add a turn-in step to Syllina under each section, and say which Scepter (Sorrow or Tears) each section needs."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6bdcc0ad0b9f",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Gather Shadows\": not in our data",
+      "zone \"Mistmoore\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a turn-in line to [[Syllina]] under each section, and say whether Scepter of Sorrow and Scepter of Tears are separate items."
+}

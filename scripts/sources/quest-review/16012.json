@@ -1,0 +1,117 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say which goblin drops the Frostmas Baubles. The Related NPCs and Classes fields are '??'.",
+  "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Frostmas Baubles"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f0b90be5",
+        "kind": "talk",
+        "npc": "Merry Snowgleam",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Agree to help recover the Frostmas decorations",
+        "zone": "East Commonlands"
+      },
+      {
+        "id": "201f0d30",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Collect three Frostmas Baubles from goblins",
+        "zone": "Runnyeye Citadel"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Frostmas Baubles"
+          }
+        ],
+        "id": "284da0fa",
+        "kind": "give",
+        "npc": "Merry Snowgleam",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Shaped Cookie",
+          "Holiday Gift"
+        ],
+        "text": "Turn in three Frostmas Baubles to Merry Snowgleam"
+      }
+    ]
+  },
+  "page": "How the Goblins Stole Frostmas",
+  "pageRev": 32073,
+  "pageid": 16012,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Frostmas Baubles"
+      }
+    ],
+    "page": "How the Goblins Stole Frostmas",
+    "pageRev": 32073,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say which goblin drops the Frostmas Baubles.",
+      "The Related NPCs and Classes fields are '??'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Merry Snowgleam",
+        "part": "Walkthrough",
+        "text": "Agree to help recover the Frostmas decorations",
+        "zone": "East Commonlands"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "text": "Collect three Frostmas Baubles from goblins",
+        "zone": "Runnyeye Citadel"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Frostmas Baubles"
+          }
+        ],
+        "kind": "give",
+        "npc": "Merry Snowgleam",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Shaped Cookie",
+          "Holiday Gift"
+        ],
+        "text": "Turn in three Frostmas Baubles to Merry Snowgleam"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: collect 3 Frostmas Baubles from goblins in Runnyeye Citadel; turn them in to Merry Snowgleam."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b8363f5d9bf8",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: collect 3 Frostmas Baubles from goblins in Runnyeye Citadel; turn them in to Merry Snowgleam."
+}

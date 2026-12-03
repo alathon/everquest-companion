@@ -1,0 +1,203 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked {{Unsolved}}. The page does not say how to get Linaya's Heart from Linaya Sowlin; it says only 'bring me her heart'. The song sheet receipt is not shown; 'song sheet' is taken from 'A heart for a song sheet'. The start zone field says Southern Karana, while the walkthrough says South Karana. Saying 'I wish to join the Unkempt Druids' does not spawn Jale Phlintoes; only 'Unkempt' or 'Unkempt Rangers' does, per the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Linaya's Heart"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fa1c1a84",
+        "kind": "talk",
+        "npc": "a hermit",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, a hermit",
+        "text": "Hail the hermit in the hut in the southern part of South Karana",
+        "zone": "South Karana"
+      },
+      {
+        "id": "13e04655",
+        "kind": "talk",
+        "npc": "a hermit",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will help the unkempt druids",
+        "text": "Choose to help the Unkempt Druids",
+        "zone": "South Karana"
+      },
+      {
+        "id": "52d45041",
+        "kind": "other",
+        "npc": "Linaya Sowlin",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Linaya's Heart"
+        ],
+        "text": "Obtain Linaya's Heart from Linaya Sowlin (the page does not say how)",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Linaya's Heart"
+          }
+        ],
+        "id": "0d002d71",
+        "kind": "give",
+        "npc": "a hermit",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "song sheet"
+        ],
+        "text": "Hand Linaya's Heart to the hermit for a song sheet",
+        "zone": "South Karana"
+      },
+      {
+        "id": "ff6441f6",
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "I wish to join the Unkempt.",
+        "text": "Optional: tell the hermit you wish to join the Unkempt to spawn Jale Phlintoes",
+        "zone": "South Karana"
+      }
+    ]
+  },
+  "page": "Unkempt Druids (Quest)",
+  "pageRev": 132936,
+  "pageid": 15408,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Linaya's Heart"
+      }
+    ],
+    "page": "Unkempt Druids (Quest)",
+    "pageRev": 132936,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked {{Unsolved}}.",
+      "The page does not say how to get Linaya's Heart from Linaya Sowlin; it says only 'bring me her heart'.",
+      "The song sheet receipt is not shown; 'song sheet' is taken from 'A heart for a song sheet'.",
+      "The start zone field says Southern Karana, while the walkthrough says South Karana.",
+      "Saying 'I wish to join the Unkempt Druids' does not spawn Jale Phlintoes; only 'Unkempt' or 'Unkempt Rangers' does, per the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "part": "Walkthrough",
+        "say": "Hail, a hermit",
+        "text": "Hail the hermit in the hut in the southern part of South Karana",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "part": "Walkthrough",
+        "say": "I will help the unkempt druids",
+        "text": "Choose to help the Unkempt Druids",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "other",
+        "npc": "Linaya Sowlin",
+        "part": "Walkthrough",
+        "receives": [
+          "Linaya's Heart"
+        ],
+        "text": "Obtain Linaya's Heart from Linaya Sowlin (the page does not say how)",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Linaya's Heart"
+          }
+        ],
+        "kind": "give",
+        "npc": "a hermit",
+        "part": "Walkthrough",
+        "receives": [
+          "song sheet"
+        ],
+        "text": "Hand Linaya's Heart to the hermit for a song sheet",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "I wish to join the Unkempt.",
+        "text": "Optional: tell the hermit you wish to join the Unkempt to spawn Jale Phlintoes",
+        "zone": "South Karana"
+      }
+    ],
+    "wikiFix": "Add how to obtain Linaya's Heart and the song sheet reward line, and resolve the Unsolved tag."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "10ea43ac9b40",
+  "signals": [
+    "walkthroughNoSteps",
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Linaya's Heart\": not in our data",
+      "item \"song sheet\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add how to obtain Linaya's Heart and the song sheet reward line, and resolve the Unsolved tag."
+}

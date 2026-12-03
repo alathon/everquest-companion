@@ -1,0 +1,132 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The dialogue field reads TBD, so the page gives no NPC lines. The skin drops are in Eastern Wastes and Iceclad Ocean; the step names Eastern Wastes only.",
+  "override": {
+    "steps": [
+      {
+        "id": "a469b62e",
+        "kind": "kill",
+        "npc": "a snow cougar",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Medium Quality Cougarskin"
+        ],
+        "text": "Kill a snow cougar for a Medium Quality Cougarskin (also in Iceclad Ocean)",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "285ea3c6",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Cutting Shells"
+        ],
+        "text": "Get 2 Cutting Shells, a ground spawn in the water in Cobalt Scar",
+        "zone": "Cobalt Scar"
+      },
+      {
+        "gives": [
+          {
+            "item": "Medium Quality Cougarskin"
+          },
+          {
+            "count": 2,
+            "item": "Cutting Shells"
+          }
+        ],
+        "id": "e41a7c39",
+        "kind": "give",
+        "npc": "Ergrez Shortpaw",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Cougarskin Boots"
+        ],
+        "text": "Give Ergrez Shortpaw a Medium Quality Cougarskin and 2 Cutting Shells",
+        "zone": "Iceclad Ocean"
+      }
+    ]
+  },
+  "page": "Cougarskin Boots Quest",
+  "pageRev": 31317,
+  "pageid": 15634,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Medium Quality Cougarskin"
+      },
+      {
+        "count": 2,
+        "item": "Cutting Shells"
+      }
+    ],
+    "page": "Cougarskin Boots Quest",
+    "pageRev": 31317,
+    "prereqQuests": [],
+    "problems": [
+      "The dialogue field reads TBD, so the page gives no NPC lines.",
+      "The skin drops are in Eastern Wastes and Iceclad Ocean; the step names Eastern Wastes only."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a snow cougar",
+        "part": "Walkthrough",
+        "receives": [
+          "Medium Quality Cougarskin"
+        ],
+        "text": "Kill a snow cougar for a Medium Quality Cougarskin (also in Iceclad Ocean)",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Cutting Shells"
+        ],
+        "text": "Get 2 Cutting Shells, a ground spawn in the water in Cobalt Scar",
+        "zone": "Cobalt Scar"
+      },
+      {
+        "gives": [
+          {
+            "item": "Medium Quality Cougarskin"
+          },
+          {
+            "count": 2,
+            "item": "Cutting Shells"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ergrez Shortpaw",
+        "part": "Walkthrough",
+        "receives": [
+          "Cougarskin Boots"
+        ],
+        "text": "Give Ergrez Shortpaw a Medium Quality Cougarskin and 2 Cutting Shells",
+        "zone": "Iceclad Ocean"
+      }
+    ],
+    "wikiFix": "Fill the dialogue field and add a Checklist section with the skin, the shells and the turn-in to Ergrez Shortpaw."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7cfd9c5c4fe2",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fill the dialogue field and add a Checklist section with the skin, the shells and the turn-in to Ergrez Shortpaw."
+}

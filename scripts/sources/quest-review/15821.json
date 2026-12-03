@@ -1,0 +1,218 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says Marr Cherries are droppable in the Ocean of Tears; it does not name what drops them.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Chocolate Marr Cherries"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a4787f8e",
+        "kind": "talk",
+        "npc": "Miranda",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What candy?",
+        "text": "Hail Miranda and ask what candy she likes",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "431c3efc",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Marr Cherries"
+        ],
+        "text": "Forage Marr Cherries in the Ocean of Tears",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "c8fb3196",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Brownie Parts"
+          },
+          {
+            "count": 2,
+            "item": "Frosting"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Winter Chocolate"
+        ],
+        "text": "Make Winter Chocolate from a Brownie Parts and two Frosting (95 trivial baking)"
+      },
+      {
+        "id": "8aa87a00",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Marr Cherries"
+          },
+          {
+            "item": "Winter Chocolate"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Chocolate Marr Cherries"
+        ],
+        "text": "Make Chocolate Marr Cherries from three Marr Cherries and one Winter Chocolate (126 trivial baking)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chocolate Marr Cherries"
+          }
+        ],
+        "id": "f964d6fb",
+        "kind": "give",
+        "npc": "Miranda",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Kejek Catnip"
+        ],
+        "text": "Give Miranda a Chocolate Marr Cherries",
+        "warn": "You can't turn in 4 at a time - she will eat 3 of them and only give you 1 kejek catnip.",
+        "zone": "Stonebrunt Mountains"
+      }
+    ]
+  },
+  "page": "Miranda's Chocolate",
+  "pageRev": 131172,
+  "pageid": 15821,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Chocolate Marr Cherries"
+      }
+    ],
+    "page": "Miranda's Chocolate",
+    "pageRev": 131172,
+    "prereqQuests": [],
+    "problems": [
+      "The page says Marr Cherries are droppable in the Ocean of Tears; it does not name what drops them."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Miranda",
+        "part": "Walkthrough",
+        "say": "What candy?",
+        "text": "Hail Miranda and ask what candy she likes",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Marr Cherries"
+        ],
+        "text": "Forage Marr Cherries in the Ocean of Tears",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Brownie Parts"
+          },
+          {
+            "count": 2,
+            "item": "Frosting"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Winter Chocolate"
+        ],
+        "text": "Make Winter Chocolate from a Brownie Parts and two Frosting (95 trivial baking)"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Marr Cherries"
+          },
+          {
+            "item": "Winter Chocolate"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Chocolate Marr Cherries"
+        ],
+        "text": "Make Chocolate Marr Cherries from three Marr Cherries and one Winter Chocolate (126 trivial baking)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chocolate Marr Cherries"
+          }
+        ],
+        "kind": "give",
+        "npc": "Miranda",
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Kejek Catnip"
+        ],
+        "text": "Give Miranda a Chocolate Marr Cherries",
+        "warn": "You can't turn in 4 at a time - she will eat 3 of them and only give you 1 kejek catnip.",
+        "zone": "Stonebrunt Mountains"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: forage Marr Cherries, craft Winter Chocolate, craft Chocolate Marr Cherries, and turn one in to Miranda."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3bab848094c0",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: forage Marr Cherries, craft Winter Chocolate, craft Chocolate Marr Cherries, and turn one in to Miranda."
+}

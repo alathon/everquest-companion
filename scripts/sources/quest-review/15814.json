@@ -1,0 +1,145 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page never names the dice item: the hand-in says only 'the Dice', so the required item Tiny Pouch of Bone Dice is not on the page. The line that says where the dice come from reads 'The  in question is from Prince Bragnar' with a blank where the item name should be.",
+  "override": {
+    "handIns": [
+      {
+        "item": "the Dice"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b77594b3",
+        "kind": "talk",
+        "npc": "Miranda",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Miranda and ask about her dice",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "52071116",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "the Dice"
+          }
+        ],
+        "npc": "Prince Bragnar",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Get the dice from Prince Bragnar in the Warrens",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "the Dice"
+          }
+        ],
+        "id": "4d86a6ea",
+        "kind": "give",
+        "npc": "Miranda",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give Miranda the Dice",
+        "zone": "Stonebrunt Mountains"
+      }
+    ]
+  },
+  "page": "Miranda's Dice",
+  "pageRev": 164910,
+  "pageid": 15814,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "the Dice"
+      }
+    ],
+    "page": "Miranda's Dice",
+    "pageRev": 164910,
+    "prereqQuests": [],
+    "problems": [
+      "The page never names the dice item: the hand-in says only 'the Dice', so the required item Tiny Pouch of Bone Dice is not on the page.",
+      "The line that says where the dice come from reads 'The  in question is from Prince Bragnar' with a blank where the item name should be."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Miranda",
+        "part": "Walkthrough",
+        "text": "Hail Miranda and ask about her dice",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "the Dice"
+          }
+        ],
+        "npc": "Prince Bragnar",
+        "part": "Walkthrough",
+        "text": "Get the dice from Prince Bragnar in the Warrens",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "the Dice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Miranda",
+        "part": "Walkthrough",
+        "text": "Give Miranda the Dice",
+        "zone": "Stonebrunt Mountains"
+      }
+    ],
+    "wikiFix": "Name the item in the Bragnar line and the give line, e.g. Give Miranda the [[Tiny Pouch of Bone Dice]]."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1e729f02d1ae",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"the Dice\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the Bragnar line and the give line, e.g. Give Miranda the [[Tiny Pouch of Bone Dice]]."
+}

@@ -1,0 +1,194 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says to speak the phrase at each place but does not say whether before or after the crystal drops; it is placed on the three crystal steps. The Permafrost crystal is from a spawn, so the kill kind is used; the page does not name a kill. Infobox classes and related NPCs are ??, so the level and class are unknown.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Permafrost Resonance Crystal"
+      },
+      {
+        "item": "Thurgadin Resonance Crystal"
+      },
+      {
+        "item": "Dreadlands Resonance Crystal"
+      }
+    ],
+    "steps": [
+      {
+        "id": "0f2986d6",
+        "kind": "talk",
+        "npc": "Watcher Aenwen",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Watcher Aenwen and ask about the cracked places",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "81620055",
+        "kind": "kill",
+        "npc": "King Thex'Ka IV",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Permafrost Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Permafrost Resonance Crystal from the King Thex'Ka IV spawn and speak the phrase there",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "d9735b01",
+        "kind": "get",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Thurgadin Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Thurgadin Resonance Crystal at the statue across from the Icewell Keep entrance (stand behind it) and speak the phrase there",
+        "zone": "Thurgadin"
+      },
+      {
+        "id": "d6185e0f",
+        "kind": "get",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Dreadlands Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Dreadlands Resonance Crystal at the Yeti Caves Crossroads (#1 on the map) and speak the phrase there",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Permafrost Resonance Crystal"
+          },
+          {
+            "item": "Thurgadin Resonance Crystal"
+          },
+          {
+            "item": "Dreadlands Resonance Crystal"
+          }
+        ],
+        "id": "ea8580eb",
+        "kind": "give",
+        "npc": "Watcher Aenwen",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Chapter I, The Shatter Sky",
+          "Holiday Gift"
+        ],
+        "text": "Hand the three Resonance Crystals to Watcher Aenwen",
+        "zone": "Everfrost Peaks"
+      }
+    ]
+  },
+  "page": "The Icestar Dims",
+  "pageRev": 32065,
+  "pageid": 16008,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Permafrost Resonance Crystal"
+      },
+      {
+        "item": "Thurgadin Resonance Crystal"
+      },
+      {
+        "item": "Dreadlands Resonance Crystal"
+      }
+    ],
+    "page": "The Icestar Dims",
+    "pageRev": 32065,
+    "prereqQuests": [],
+    "problems": [
+      "The page says to speak the phrase at each place but does not say whether before or after the crystal drops; it is placed on the three crystal steps.",
+      "The Permafrost crystal is from a spawn, so the kill kind is used; the page does not name a kill.",
+      "Infobox classes and related NPCs are ??, so the level and class are unknown."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Watcher Aenwen",
+        "part": "Walkthrough",
+        "text": "Hail Watcher Aenwen and ask about the cracked places",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "kill",
+        "npc": "King Thex'Ka IV",
+        "part": "Walkthrough",
+        "receives": [
+          "Permafrost Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Permafrost Resonance Crystal from the King Thex'Ka IV spawn and speak the phrase there",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Thurgadin Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Thurgadin Resonance Crystal at the statue across from the Icewell Keep entrance (stand behind it) and speak the phrase there",
+        "zone": "Thurgadin"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Dreadlands Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Get the Dreadlands Resonance Crystal at the Yeti Caves Crossroads (#1 on the map) and speak the phrase there",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Permafrost Resonance Crystal"
+          },
+          {
+            "item": "Thurgadin Resonance Crystal"
+          },
+          {
+            "item": "Dreadlands Resonance Crystal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Watcher Aenwen",
+        "part": "Walkthrough",
+        "receives": [
+          "Chapter I, The Shatter Sky",
+          "Holiday Gift"
+        ],
+        "text": "Hand the three Resonance Crystals to Watcher Aenwen",
+        "zone": "Everfrost Peaks"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: one line per crystal with its source, zone and the phrase, then the hand-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d6b41114ceaf",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: one line per crystal with its source, zone and the phrase, then the hand-in."
+}

@@ -1,0 +1,170 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough says the faction amounts are from Allakhazam, not from the game; the amounts are written as stated on the receipt lines. The infobox Classes field reads '?'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Leatherfoot Raider Skullcap (drop)"
+      }
+    ],
+    "steps": [
+      {
+        "id": "35a3070a",
+        "kind": "talk",
+        "npc": "Narex T`Vem",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Narex T`Vem and agree to collect the bounty on Leatherfoot Raiders",
+        "zone": "Neriak"
+      },
+      {
+        "id": "28463d61",
+        "kind": "loot",
+        "npc": "Leatherfoot halflings",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Leatherfoot Raider Skullcap (drop)"
+        ],
+        "text": "Get Leatherfoot Raider Skullcap (drop) from Leatherfoot halflings in Nektulos Forest",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Indifferent required for hand-in"
+        },
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Skullcap (drop)"
+          }
+        ],
+        "id": "69e358da",
+        "kind": "give",
+        "npc": "Narex T`Vem",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Turn in four Leatherfoot Raider Skullcap (drop) to Narex T`Vem",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "page": "Halfling Raider Helms",
+  "pageRev": 178712,
+  "pageid": 15410,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Leatherfoot Raider Skullcap (drop)"
+      }
+    ],
+    "page": "Halfling Raider Helms",
+    "pageRev": 178712,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough says the faction amounts are from Allakhazam, not from the game; the amounts are written as stated on the receipt lines.",
+      "The infobox Classes field reads '?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Narex T`Vem",
+        "part": "Walkthrough",
+        "text": "Talk to Narex T`Vem and agree to collect the bounty on Leatherfoot Raiders",
+        "zone": "Neriak"
+      },
+      {
+        "kind": "loot",
+        "npc": "Leatherfoot halflings",
+        "part": "Walkthrough",
+        "receives": [
+          "Leatherfoot Raider Skullcap (drop)"
+        ],
+        "text": "Get Leatherfoot Raider Skullcap (drop) from Leatherfoot halflings in Nektulos Forest",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Indifferent required for hand-in"
+        },
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Skullcap (drop)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Narex T`Vem",
+        "part": "Walkthrough",
+        "text": "Turn in four Leatherfoot Raider Skullcap (drop) to Narex T`Vem",
+        "zone": "Neriak"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Talk to Narex T`Vem; get four Leatherfoot Raider Skullcap (drop) in Nektulos Forest; turn in four to Narex T`Vem (Indifferent)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "491463482afc",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Leatherfoot halflings\": not in our data",
+      "count 4 of \"Leatherfoot Raider Skullcap (drop)\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to Narex T`Vem; get four Leatherfoot Raider Skullcap (drop) in Nektulos Forest; turn in four to Narex T`Vem (Indifferent)."
+}

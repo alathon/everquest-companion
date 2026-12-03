@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the training is 'in the shadows of the Abbey' without naming a zone, so no hand-in zone is written.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Stained Note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "852b2163",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Stained Note"
+        ],
+        "text": "Create a Gnome Cleric of Bertoxxulous to receive a Stained Note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Note"
+          }
+        ],
+        "id": "e3b5ab73",
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tin Patched Tunic*"
+        ],
+        "text": "Hand the Stained Note to Evah Xokez"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Cleric",
+  "pageRev": 31887,
+  "pageid": 15919,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Stained Note"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Cleric",
+    "pageRev": 31887,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the training is 'in the shadows of the Abbey' without naming a zone, so no hand-in zone is written."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Stained Note"
+        ],
+        "text": "Create a Gnome Cleric of Bertoxxulous to receive a Stained Note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "part": "Walkthrough",
+        "receives": [
+          "Tin Patched Tunic*"
+        ],
+        "text": "Hand the Stained Note to Evah Xokez"
+      }
+    ],
+    "wikiFix": "Name the zone where Evah Xokez stands in the hand-in line of the Walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone where Evah Xokez stands in the hand-in line of the Walkthrough."
+}

@@ -1,0 +1,541 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The 'Upon handing in Erudite Meat? (what?)' heading has no hand-in, receipts or dialogue, and {{expand}} marks it unfinished. The Gobbler sends you back to Chef Dooga for froglok legs, but the page does not say the Preserved Leg is those legs; the Preserved Leg is only a receipt from Dooga. The Human Flesh gate says 'works at indifferent, not at dubious' and names no faction.",
+  "override": {
+    "giverLoc": {
+      "x": -455,
+      "y": 378
+    },
+    "handIns": [
+      {
+        "item": "Human Flesh"
+      },
+      {
+        "item": "High Elf Flesh"
+      },
+      {
+        "item": "Preserved Leg"
+      },
+      {
+        "item": "Grub Locker"
+      },
+      {
+        "count": 3,
+        "item": "HEHE Meat"
+      },
+      {
+        "item": "Tattered Recipe"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "works at indifferent, not at dubious"
+        },
+        "gives": [
+          {
+            "item": "Human Flesh"
+          }
+        ],
+        "id": "c74c7459",
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hand Human Flesh to Chef Dooga (works at indifferent, not at dubious)",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "High Elf Flesh"
+          }
+        ],
+        "id": "65ebefdd",
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand High Elf Flesh to Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "id": "ab13e77f",
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Preserved Leg"
+        ],
+        "text": "Agree to deliver froglok legs for Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Neriak Ogre",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Preserved Leg"
+          }
+        ],
+        "id": "87d8d950",
+        "kind": "give",
+        "npc": "The Gobbler",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre Butcher Gloves"
+        ],
+        "text": "Turn in the Preserved Leg to The Gobbler",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "2c9d1aa1",
+        "kind": "talk",
+        "npc": "The Gobbler",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Grub Locker"
+        ],
+        "text": "Agree to deliver a grub locker to Nerbilik",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Grobb Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grub Locker"
+          }
+        ],
+        "id": "ff644dc0",
+        "kind": "give",
+        "npc": "Nerbilik",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Turn in the Grub Locker to Nerbilik",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "DaBashers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Broken Skull Clan",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Grobb Merchants",
+            "up": false
+          }
+        ],
+        "id": "983fc39a",
+        "kind": "kill",
+        "npc": "Nerbilik",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Recipe"
+        ],
+        "text": "Attack and slay Nerbilik",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "345a8c66",
+        "kind": "buy",
+        "npc": "Chef Dooga",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "HEHE Meat"
+        ],
+        "text": "Buy HEHE Meat from Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Grobb Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "HEHE Meat"
+          },
+          {
+            "item": "Tattered Recipe"
+          }
+        ],
+        "id": "880409ea",
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Grobb Cleaver"
+        ],
+        "text": "Turn in three HEHE Meat and the Tattered Recipe to Carver Cagrek",
+        "zone": "Grobb"
+      }
+    ]
+  },
+  "page": "HEHE Meat Quest",
+  "pageRev": 201738,
+  "pageid": 15343,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -455,
+      "y": 378
+    },
+    "handIns": [
+      {
+        "item": "Human Flesh"
+      },
+      {
+        "item": "High Elf Flesh"
+      },
+      {
+        "item": "Preserved Leg"
+      },
+      {
+        "item": "Grub Locker"
+      },
+      {
+        "count": 3,
+        "item": "HEHE Meat"
+      },
+      {
+        "item": "Tattered Recipe"
+      }
+    ],
+    "page": "HEHE Meat Quest",
+    "pageRev": 201738,
+    "prereqQuests": [],
+    "problems": [
+      "The 'Upon handing in Erudite Meat? (what?)' heading has no hand-in, receipts or dialogue, and {{expand}} marks it unfinished.",
+      "The Gobbler sends you back to Chef Dooga for froglok legs, but the page does not say the Preserved Leg is those legs; the Preserved Leg is only a receipt from Dooga.",
+      "The Human Flesh gate says 'works at indifferent, not at dubious' and names no faction."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "works at indifferent, not at dubious"
+        },
+        "gives": [
+          {
+            "item": "Human Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "text": "Hand Human Flesh to Chef Dooga (works at indifferent, not at dubious)",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "High Elf Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "text": "Hand High Elf Flesh to Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "receives": [
+          "Preserved Leg"
+        ],
+        "text": "Agree to deliver froglok legs for Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Neriak Ogre",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Preserved Leg"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Gobbler",
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre Butcher Gloves"
+        ],
+        "text": "Turn in the Preserved Leg to The Gobbler",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "talk",
+        "npc": "The Gobbler",
+        "part": "Walkthrough",
+        "receives": [
+          "Grub Locker"
+        ],
+        "text": "Agree to deliver a grub locker to Nerbilik",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Grobb Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grub Locker"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nerbilik",
+        "part": "Walkthrough",
+        "text": "Turn in the Grub Locker to Nerbilik",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "DaBashers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Broken Skull Clan",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Grobb Merchants",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Nerbilik",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Recipe"
+        ],
+        "text": "Attack and slay Nerbilik",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "buy",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "receives": [
+          "HEHE Meat"
+        ],
+        "text": "Buy HEHE Meat from Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Grobb Merchants",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "HEHE Meat"
+          },
+          {
+            "item": "Tattered Recipe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "part": "Walkthrough",
+        "receives": [
+          "Grobb Cleaver"
+        ],
+        "text": "Turn in three HEHE Meat and the Tattered Recipe to Carver Cagrek",
+        "zone": "Grobb"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per step (Human Flesh, High Elf Flesh, Preserved Leg, Ogre Butcher Gloves, Grub Locker, Tattered Recipe, three HEHE Meat) and name the Erudite Meat hand-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4157e5fa159b",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per step (Human Flesh, High Elf Flesh, Preserved Leg, Ogre Butcher Gloves, Grub Locker, Tattered Recipe, three HEHE Meat) and name the Erudite Meat hand-in."
+}

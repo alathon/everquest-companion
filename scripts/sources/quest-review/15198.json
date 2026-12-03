@@ -1,0 +1,269 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The minimum level is '??' in the infobox, so it is unknown. The page says the turn-in worked as an Iksar with the starting faction to Temple of Sol Ro; this race condition is not in the infobox. The walkthrough names the Book of Darkness source as the Erudites in the tower by Lake Rathe, while the drop notes name Cyanelle; both are given. Vurgo's final line says 'Take your tome' and no receipt line names the item; Words of Darkness is taken from his earlier line about scribing it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shadowed Book"
+      },
+      {
+        "item": "Note"
+      },
+      {
+        "item": "Book of Darkness"
+      },
+      {
+        "item": "Book of Frost"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6d1079ca",
+        "kind": "talk",
+        "npc": "Vurgo",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Vurgo at the Temple of Solusek Ro",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shadowed Book"
+          }
+        ],
+        "id": "b917c2b1",
+        "kind": "give",
+        "npc": "Vurgo",
+        "order": 1,
+        "receives": [
+          "Note"
+        ],
+        "text": "Give Shadowed Book to Vurgo",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "coin": "300 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note"
+          },
+          {
+            "item": "Book of Darkness"
+          },
+          {
+            "item": "Book of Frost"
+          }
+        ],
+        "id": "60e005bf",
+        "kind": "give",
+        "npc": "Vurgo",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Darkness"
+        ],
+        "text": "Hand Vurgo the Note, a Book of Darkness, a Book of Frost and 300 gold for the Words of Darkness",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "id": "32694daf",
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "order": 3,
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Shadowed Book"
+        ],
+        "text": "Kill a shadowed man for a Shadowed Book (very rare; An Evangelist of Hate in Plane of Hate drops it 100%)"
+      },
+      {
+        "id": "a67d9156",
+        "kind": "kill",
+        "npc": "an icy goblin",
+        "order": 4,
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Book of Frost"
+        ],
+        "text": "Kill the icy goblin in the center of the Permafrost jail room for a Book of Frost",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "70cb4fb6",
+        "kind": "kill",
+        "npc": "Cyanelle",
+        "order": 5,
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Book of Darkness"
+        ],
+        "text": "Kill Cyanelle in the building on the top right island for a Book of Darkness (common, not always)",
+        "zone": "Lake Rathetear"
+      }
+    ]
+  },
+  "page": "Words of Darkness Quest",
+  "pageRev": 178266,
+  "pageid": 15198,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Shadowed Book"
+      },
+      {
+        "item": "Note"
+      },
+      {
+        "item": "Book of Darkness"
+      },
+      {
+        "item": "Book of Frost"
+      }
+    ],
+    "page": "Words of Darkness Quest",
+    "pageRev": 178266,
+    "prereqQuests": [],
+    "problems": [
+      "The minimum level is '??' in the infobox, so it is unknown.",
+      "The page says the turn-in worked as an Iksar with the starting faction to Temple of Sol Ro; this race condition is not in the infobox.",
+      "The walkthrough names the Book of Darkness source as the Erudites in the tower by Lake Rathe, while the drop notes name Cyanelle; both are given.",
+      "Vurgo's final line says 'Take your tome' and no receipt line names the item; Words of Darkness is taken from his earlier line about scribing it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vurgo",
+        "part": "Walkthrough",
+        "text": "Talk to Vurgo at the Temple of Solusek Ro",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shadowed Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vurgo",
+        "part": "Walkthrough",
+        "receives": [
+          "Note"
+        ],
+        "text": "Hand the Shadowed Book to Vurgo for a Note",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "coin": "300 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note"
+          },
+          {
+            "item": "Book of Darkness"
+          },
+          {
+            "item": "Book of Frost"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vurgo",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Darkness"
+        ],
+        "text": "Hand Vurgo the Note, a Book of Darkness, a Book of Frost and 300 gold for the Words of Darkness",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Shadowed Book"
+        ],
+        "text": "Kill a shadowed man for a Shadowed Book (very rare; An Evangelist of Hate in Plane of Hate drops it 100%)"
+      },
+      {
+        "kind": "kill",
+        "npc": "an icy goblin",
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Book of Frost"
+        ],
+        "text": "Kill the icy goblin in the center of the Permafrost jail room for a Book of Frost",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "kill",
+        "npc": "Cyanelle",
+        "part": "Drop Rate Notes",
+        "receives": [
+          "Book of Darkness"
+        ],
+        "text": "Kill Cyanelle in the building on the top right island for a Book of Darkness (common, not always)",
+        "zone": "Lake Rathetear"
+      }
+    ],
+    "wikiFix": "Name the reward in the final turn-in and add the minimum level and race rule to the infobox."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f111915f3a1e",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward in the final turn-in and add the minimum level and race rule to the infobox."
+}

@@ -1,0 +1,682 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The escort portion has no details: the page says 'More details about this escort portion of the quest are needed here.' The item Xyrin leaves on the ground is blank in the text ('leaving the   behind'), so no item is named for it. The only location given is a rough island position (-604.96, -7343.81), not a giver position, so no giverLoc is written. The first two talks (Styria Fearnon and Hail Sentry Xyrin) are conditional on her spawn and may be skipped; written as optional.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Potion of Marr"
+      },
+      {
+        "item": "Empty Potion of Marr"
+      }
+    ],
+    "steps": [
+      {
+        "id": "99e1057a",
+        "kind": "talk",
+        "npc": "Styria Fearnon",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Where is Sentry Xyrin?",
+        "text": "Ask Styria Fearnon on Sisters Island where Sentry Xyrin is, to spawn her (optional)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "450f3cb7",
+        "kind": "talk",
+        "npc": "Sentry Xyrin",
+        "optional": true,
+        "order": 1,
+        "part": "Dialogue",
+        "say": "Hail, Sentry Xyrin",
+        "text": "Hail Sentry Xyrin on the undead island (optional first dialogue)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "072d64d3",
+        "kind": "talk",
+        "npc": "Serna Tasknon",
+        "order": 2,
+        "part": "Dialogue",
+        "say": "I will assist the Temple of Marr",
+        "text": "Hail Serna Tasknon at the Temple of Marr and agree to assist it",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "261e39ea",
+        "kind": "give",
+        "npc": "Sentry Andlin",
+        "order": 3,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Andlin",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "932a4874",
+        "kind": "give",
+        "npc": "Sentry Boris",
+        "order": 4,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Boris",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "01ae0d64",
+        "kind": "give",
+        "npc": "Sentry Gallius",
+        "order": 5,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Gallius",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "89a2c557",
+        "kind": "give",
+        "npc": "Sentry Janeal",
+        "order": 6,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Janeal",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "52ae731d",
+        "kind": "give",
+        "npc": "Sentry Meighan",
+        "order": 7,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Meighan",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "8fc1d494",
+        "kind": "give",
+        "npc": "Sentry Theo",
+        "order": 8,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Theo",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "278c7f45",
+        "kind": "give",
+        "npc": "Sentry Warren",
+        "order": 9,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Warren",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "id": "e1ee311a",
+        "kind": "give",
+        "npc": "Sentry Xyrin",
+        "order": 10,
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Xyrin on the undead island",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "4153e132",
+        "kind": "other",
+        "order": 11,
+        "part": "Walkthrough",
+        "text": "Escort Sentry Xyrin and fight the undead on the island (escort details missing on the page)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Potion of Marr"
+          }
+        ],
+        "id": "3a441d9a",
+        "kind": "give",
+        "npc": "Serna Tasknon",
+        "order": 12,
+        "part": "Dialogue",
+        "receives": [
+          "Spell: True North",
+          "Spell: Summon Drink"
+        ],
+        "text": "Hand the Empty Potion of Marr to Serna Tasknon in Freeport for the extra rewards",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Sentry Xyrin Quest",
+  "pageRev": 193446,
+  "pageid": 15644,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Potion of Marr"
+      },
+      {
+        "item": "Empty Potion of Marr"
+      }
+    ],
+    "page": "Sentry Xyrin Quest",
+    "pageRev": 193446,
+    "prereqQuests": [],
+    "problems": [
+      "The escort portion has no details: the page says 'More details about this escort portion of the quest are needed here.'",
+      "The item Xyrin leaves on the ground is blank in the text ('leaving the   behind'), so no item is named for it.",
+      "The only location given is a rough island position (-604.96, -7343.81), not a giver position, so no giverLoc is written.",
+      "The first two talks (Styria Fearnon and Hail Sentry Xyrin) are conditional on her spawn and may be skipped; written as optional."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Styria Fearnon",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Where is Sentry Xyrin?",
+        "text": "Ask Styria Fearnon on Sisters Island where Sentry Xyrin is, to spawn her (optional)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sentry Xyrin",
+        "optional": true,
+        "part": "Dialogue",
+        "say": "Hail, Sentry Xyrin",
+        "text": "Hail Sentry Xyrin on the undead island (optional first dialogue)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "talk",
+        "npc": "Serna Tasknon",
+        "part": "Dialogue",
+        "say": "I will assist the Temple of Marr",
+        "text": "Hail Serna Tasknon at the Temple of Marr and agree to assist it",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Andlin",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Andlin",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Boris",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Boris",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Gallius",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Gallius",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Janeal",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Janeal",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Meighan",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Meighan",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Theo",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Theo",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Warren",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Warren",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sentry Xyrin",
+        "part": "Dialogue",
+        "text": "Hand Potion of Marr to Sentry Xyrin on the undead island",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Escort Sentry Xyrin and fight the undead on the island (escort details missing on the page)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Potion of Marr"
+          }
+        ],
+        "kind": "give",
+        "npc": "Serna Tasknon",
+        "part": "Dialogue",
+        "receives": [
+          "Spell: True North",
+          "Spell: Summon Drink"
+        ],
+        "text": "Hand the Empty Potion of Marr to Serna Tasknon in Freeport for the extra rewards",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the escort (who fights, where, and when she leaves) and name the item Xyrin leaves in place of the blank."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7caea93fdd05",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Potion of Marr\": not in our data",
+      "item \"Spell: True North\": not in our data",
+      "item \"Spell: Summon Drink\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the escort (who fights, where, and when she leaves) and name the item Xyrin leaves in place of the blank."
+}

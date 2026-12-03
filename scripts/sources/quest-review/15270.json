@@ -1,0 +1,165 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the turn-in is possible at Apprehensive but it is not confirmed whether it works at lower faction.",
+  "override": {
+    "giverLoc": {
+      "x": -199.34,
+      "y": -738.92
+    },
+    "handIns": [
+      {
+        "item": "Razortooth (item)"
+      },
+      {
+        "count": 3,
+        "item": "Scrrrumptious Fish Meat"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ba01daab",
+        "kind": "kill",
+        "npc": "Razortooth (NPC)",
+        "order": 0,
+        "part": "Razortooth",
+        "receives": [
+          "Razortooth (item)"
+        ],
+        "text": "Locate and Kill Razortooth",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "02739c99",
+        "kind": "kill",
+        "npc": "a venomous spikefish",
+        "order": 1,
+        "part": "Collect 3x Scrrrumptious Fish Meat",
+        "receives": [
+          "Scrrrumptious Fish Meat"
+        ],
+        "text": "Locate and Kill a venomous spikefish",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "It is possible to do the turn-in on apprehensive faction."
+        },
+        "gives": [
+          {
+            "item": "Razortooth (item)"
+          },
+          {
+            "count": 3,
+            "item": "Scrrrumptious Fish Meat"
+          }
+        ],
+        "id": "a130723d",
+        "kind": "give",
+        "npc": "Feren",
+        "order": 2,
+        "part": "Checklist",
+        "text": "Deliver the Razortooth and 3 Scrrrumptious Fish Meat to Feren in Kerra Isle",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "Razortooth",
+  "pageRev": 164924,
+  "pageid": 15270,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -199.34,
+      "y": -738.92
+    },
+    "handIns": [
+      {
+        "item": "Razortooth (item)"
+      },
+      {
+        "count": 3,
+        "item": "Scrrrumptious Fish Meat"
+      }
+    ],
+    "page": "Razortooth",
+    "pageRev": 164924,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the turn-in is possible at Apprehensive but it is not confirmed whether it works at lower faction."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Razortooth (NPC)",
+        "part": "Checklist",
+        "receives": [
+          "Razortooth (item)"
+        ],
+        "text": "Locate and kill Razortooth in the Kerra Isle lake",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "a venomous spikefish",
+        "part": "Checklist",
+        "receives": [
+          "Scrrrumptious Fish Meat"
+        ],
+        "text": "Locate and kill a venomous spikefish for Scrrrumptious Fish Meat (3 needed)",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "It is possible to do the turn-in on apprehensive faction."
+        },
+        "gives": [
+          {
+            "item": "Razortooth (item)"
+          },
+          {
+            "count": 3,
+            "item": "Scrrrumptious Fish Meat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Feren",
+        "part": "Checklist",
+        "text": "Deliver the Razortooth and 3 Scrrrumptious Fish Meat to Feren in Kerra Isle",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0920a3352fd5",
+  "signals": [
+    "factionWordNoGate",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

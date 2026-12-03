@@ -1,0 +1,135 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The rules miss 3 thing(s) the page states: a step the rules lack: get [a tattered note] (\"Create a Dark Elf Warrior to receive a tattered note\"); a step the rules lack: give Seloxia Punox [a tattered note, Old Training Tunic*] (\"Hand the tattered note to Seloxia Punox\"); hand-in a tattered note the rules lack",
+  "override": {
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bfe8ebd3",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Dark Elf Warrior to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "2f23c3a0",
+        "kind": "give",
+        "npc": "Seloxia Punox",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Old Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Seloxia Punox",
+        "zone": "Cauldron of Hate"
+      }
+    ]
+  },
+  "page": "Guild Summons - Cauldron of Hate",
+  "pageRev": 31883,
+  "pageid": 15917,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Cauldron of Hate",
+    "pageRev": 31883,
+    "prereqQuests": [],
+    "problems": [],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Dark Elf Warrior to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seloxia Punox",
+        "part": "Walkthrough",
+        "receives": [
+          "Old Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Seloxia Punox",
+        "zone": "Cauldron of Hate"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand the tattered note to Seloxia Punox at the Cauldron of Hate, and name that zone in Related Zones."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Cauldron of Hate\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Hand the tattered note to Seloxia Punox at the Cauldron of Hate, and name that zone in Related Zones."
+}

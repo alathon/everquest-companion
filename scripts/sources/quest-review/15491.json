@@ -1,0 +1,221 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Lumi's first reply to 'I will track down the staff' asks you to prove yourself with no standing or faction named; a second reply comes at an unknown, presumably higher faction, and the page gives no standing for either. Lumi sends you to Highpass Hold to find the staff holder, but the page's kill target Tallus Holton is in East Karana and the page does not tie him to Highpass Hold. The Staff Segment is looted from Tallus, then 'Receive Staff Segment' follows the H.K. 401 hand-in; the page does not say which step gives it. The last step is marked 'may be bugged', is limited to Eru/Pal/Clr with '5/33, +10 cha?', and states no number of segments or outcome. The page carries {{Unsolved}}.",
+  "override": {
+    "giverLoc": {
+      "x": -90,
+      "y": -640
+    },
+    "handIns": [
+      {
+        "item": "H.K. 401"
+      },
+      {
+        "item": "Staff Segment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fd360d7b",
+        "kind": "talk",
+        "npc": "Lumi Stergnon",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Lumi Stergnon and agree to track down the staff",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Bandits",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "id": "fa6495be",
+        "kind": "kill",
+        "npc": "Tallus Holton",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "H.K. 401",
+          "Staff Segment"
+        ],
+        "text": "Kill Tallus Holton in East Karana for H.K. 401 and a Staff Segment",
+        "zone": "East Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "H.K. 401"
+          }
+        ],
+        "id": "80f9f253",
+        "kind": "give",
+        "npc": "Bank Clerk Jaylin",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand H.K. 401 to Bank Clerk Jaylin",
+        "zone": "High Keep"
+      },
+      {
+        "id": "bead3cae",
+        "kind": "talk",
+        "npc": "Lady McCabe",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Ask Lady McCabe about the staff segments",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Staff Segment"
+          }
+        ],
+        "id": "51e5b52e",
+        "kind": "give",
+        "npc": "Lumi Stergnon",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Combine the staff segments in a container and return the result to Lumi Stergnon",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "High Guard Battlestaff",
+  "pageRev": 176482,
+  "pageid": 15491,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -90,
+      "y": -640
+    },
+    "handIns": [
+      {
+        "item": "H.K. 401"
+      },
+      {
+        "item": "Staff Segment"
+      }
+    ],
+    "page": "High Guard Battlestaff",
+    "pageRev": 176482,
+    "prereqQuests": [],
+    "problems": [
+      "Lumi's first reply to 'I will track down the staff' asks you to prove yourself with no standing or faction named; a second reply comes at an unknown, presumably higher faction, and the page gives no standing for either.",
+      "Lumi sends you to Highpass Hold to find the staff holder, but the page's kill target Tallus Holton is in East Karana and the page does not tie him to Highpass Hold.",
+      "The Staff Segment is looted from Tallus, then 'Receive Staff Segment' follows the H.K. 401 hand-in; the page does not say which step gives it.",
+      "The last step is marked 'may be bugged', is limited to Eru/Pal/Clr with '5/33, +10 cha?', and states no number of segments or outcome.",
+      "The page carries {{Unsolved}}."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lumi Stergnon",
+        "part": "Walkthrough",
+        "text": "Talk to Lumi Stergnon and agree to track down the staff",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Bandits",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Tallus Holton",
+        "part": "Walkthrough",
+        "receives": [
+          "H.K. 401",
+          "Staff Segment"
+        ],
+        "text": "Kill Tallus Holton in East Karana for H.K. 401 and a Staff Segment",
+        "zone": "East Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "H.K. 401"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bank Clerk Jaylin",
+        "part": "Walkthrough",
+        "text": "Hand H.K. 401 to Bank Clerk Jaylin",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady McCabe",
+        "part": "Walkthrough",
+        "text": "Ask Lady McCabe about the staff segments",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Staff Segment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lumi Stergnon",
+        "part": "Walkthrough",
+        "text": "Combine the staff segments in a container and return the result to Lumi Stergnon",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Lumi Stergnon; kill Tallus Holton (East Karana) for H.K. 401 and a Staff Segment; hand H.K. 401 to Bank Clerk Jaylin (High Keep); combine the Staff Segments and return them to Lumi Stergnon, with the class limit stated."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "39be3e73b864",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Lumi Stergnon; kill Tallus Holton (East Karana) for H.K. 401 and a Staff Segment; hand H.K. 401 to Bank Clerk Jaylin (High Keep); combine the Staff Segments and return them to Lumi Stergnon, with the class limit stated."
+}

@@ -1,0 +1,142 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route. The can-bake branch leads to Muffin Quests, not this quest.",
+  "override": {
+    "steps": [
+      {
+        "id": "97ca8f24",
+        "kind": "talk",
+        "npc": "Hetie McDonald",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "can travel",
+        "text": "Hail Hetie McDonald, say you are willing to help and that you can travel",
+        "zone": "Halas"
+      },
+      {
+        "coin": "2 gold",
+        "id": "d6f394d6",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "58895bef",
+        "kind": "give",
+        "npc": "Hetie McDonald",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Hetie McDonald",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Halas)",
+  "pageRev": 132318,
+  "pageid": 15882,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Halas)",
+    "pageRev": 132318,
+    "prereqQuests": [],
+    "problems": [
+      "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route.",
+      "The can-bake branch leads to Muffin Quests, not this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hetie McDonald",
+        "part": "Walkthrough",
+        "say": "can travel",
+        "text": "Hail Hetie McDonald, say you are willing to help and that you can travel",
+        "zone": "Halas"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hetie McDonald",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Hetie McDonald",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "19b8be4f0dc6",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

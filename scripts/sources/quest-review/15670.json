@@ -1,0 +1,222 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page never says where The Visceral Dagger is handed in; Lord Qyzar's section ends with the retrieval. Classes is written '?'.",
+  "override": {
+    "giverLoc": {
+      "x": -150,
+      "y": 1005
+    },
+    "steps": [
+      {
+        "id": "e6c31a22",
+        "kind": "talk",
+        "npc": "Lord Qyzar",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What of the visceral dagger?",
+        "text": "Ask Lord Qyzar about the visceral dagger"
+      },
+      {
+        "id": "2658e3c4",
+        "kind": "talk",
+        "npc": "a spectral crusader",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Grand forge?",
+        "text": "Ask a spectral crusader about the Grand Forge",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "e9959433",
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Dagger Hilt"
+        ],
+        "text": "Kill the kly imprecator on the second floor for the Dagger Hilt",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "5d93893b",
+        "kind": "kill",
+        "npc": "an undead blacksmith",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill the undead blacksmith on the third floor for the Forge Hammer of Dalnir",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "f3b0e4de",
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Sharp Metal Shard"
+        ],
+        "text": "Kill the kly imprecator at the church altar for the Sharp Metal Shard",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "601e4b44",
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Jagged Metal Shard"
+        ],
+        "text": "Kill the kly imprecator in the last room before the dining room for the Jagged Metal Shard",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dagger Hilt"
+          },
+          {
+            "item": "Forge Hammer of Dalnir"
+          },
+          {
+            "item": "Sharp Metal Shard"
+          },
+          {
+            "item": "Jagged Metal Shard"
+          }
+        ],
+        "id": "8ffaebc8",
+        "kind": "craft",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "The Visceral Dagger"
+        ],
+        "text": "Combine the dagger pieces and the hammer in the Grand Forge",
+        "zone": "Crypt of Dalnir"
+      }
+    ]
+  },
+  "page": "Visceral Dagger",
+  "pageRev": 31389,
+  "pageid": 15670,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -150,
+      "y": 1005
+    },
+    "handIns": [],
+    "page": "Visceral Dagger",
+    "pageRev": 31389,
+    "prereqQuests": [],
+    "problems": [
+      "The page never says where The Visceral Dagger is handed in; Lord Qyzar's section ends with the retrieval.",
+      "Classes is written '?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lord Qyzar",
+        "part": "Walkthrough",
+        "say": "What of the visceral dagger?",
+        "text": "Ask Lord Qyzar about the visceral dagger"
+      },
+      {
+        "kind": "talk",
+        "npc": "a spectral crusader",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Grand forge?",
+        "text": "Ask a spectral crusader about the Grand Forge",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "part": "Walkthrough",
+        "receives": [
+          "Dagger Hilt"
+        ],
+        "text": "Kill the kly imprecator on the second floor for the Dagger Hilt",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "kill",
+        "npc": "an undead blacksmith",
+        "part": "Walkthrough",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill the undead blacksmith on the third floor for the Forge Hammer of Dalnir",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "part": "Walkthrough",
+        "receives": [
+          "Sharp Metal Shard"
+        ],
+        "text": "Kill the kly imprecator at the church altar for the Sharp Metal Shard",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "kill",
+        "npc": "a kly imprecator",
+        "part": "Walkthrough",
+        "receives": [
+          "Jagged Metal Shard"
+        ],
+        "text": "Kill the kly imprecator in the last room before the dining room for the Jagged Metal Shard",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dagger Hilt"
+          },
+          {
+            "item": "Forge Hammer of Dalnir"
+          },
+          {
+            "item": "Sharp Metal Shard"
+          },
+          {
+            "item": "Jagged Metal Shard"
+          }
+        ],
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "The Visceral Dagger"
+        ],
+        "text": "Combine the dagger pieces and the hammer in the Grand Forge",
+        "zone": "Crypt of Dalnir"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the four pieces and the forge combine step, and a final line saying who receives The Visceral Dagger."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a2bcc8df9cdb",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the four pieces and the forge combine step, and a final line saying who receives The Visceral Dagger."
+}

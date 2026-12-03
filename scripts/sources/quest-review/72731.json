@@ -1,0 +1,152 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox Required Faction lists every standing from Dubious to Ally 'at all/some steps'; it names no faction and no single standing, so no faction gate is read. The +50 Nerius Trade Association receipt follows the last talk (Nikko Canti) and is not tied to one step, so it is left out. The related-quests chain puts Alchemical Solution before this quest, but the page does not say it is required; the walkthrough only says Dorian G`Wyn's last task finished. The checklist spells the banker Neuven F'Lok and the walkthrough spells him Neuven F`Lok. The Notes section is template text ('Add factual tips...') and says nothing about the quest. The Reward section lists the Call for Aid task start, which the walkthrough also gives.",
+  "override": {
+    "steps": [
+      {
+        "id": "23a3fcd0",
+        "kind": "talk",
+        "npc": "Yelayna",
+        "order": 0,
+        "part": "See what information about the [undead] you can gather from Yelayna",
+        "say": "undead",
+        "text": "Tell Yelayna in Lake Nerius \"undead\", \"increased numbers\", and \"Everling's\"",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "60b8d7da",
+        "kind": "talk",
+        "npc": "Konro Strongfoot",
+        "order": 1,
+        "part": "What insights about [Lake Nerius] might Konro have?",
+        "say": "lake nerius",
+        "text": "Tell Konro Strongfoot in Lake Nerius \"lake nerius\", \"folk\", and \"hooded\"",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "fe813f02",
+        "kind": "talk",
+        "npc": "Blergagh",
+        "order": 2,
+        "part": "Blergagh seems like he [knows more] than hes letting on about. Ask him about [Dorian]",
+        "say": "dorian",
+        "text": "Tell Blergagh in Lake Nerius \"dorian\", and \"smell\"",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "9ea124a9",
+        "kind": "talk",
+        "npc": "Neuven F'Lok",
+        "order": 3,
+        "part": "The banker, Neuven F`Lok, probably knows a lot if he knows how the [money] flows",
+        "say": "money",
+        "text": "Tell Neuven F'Lok in Lake Nerius \"money\", \"healthy\", and \"transients\"",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "7456a842",
+        "kind": "talk",
+        "npc": "The Great Zultor",
+        "order": 4,
+        "part": "The long winded 'The Great Zultor' may let slip useful info",
+        "say": "what else",
+        "text": "Say 'what else', 'possibilities', 'no knowable limit', 'barriers', and 'timeline' to The Great Zultor",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "b7abd594",
+        "kind": "talk",
+        "npc": "Nikko Canti",
+        "order": 5,
+        "say": "dorian",
+        "text": "Ask Nikko Canti about [Dorian]",
+        "zone": "Lake Nerius"
+      }
+    ]
+  },
+  "page": "What's going on here",
+  "pageRev": 200150,
+  "pageid": 72731,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "What's going on here",
+    "pageRev": 200150,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox Required Faction lists every standing from Dubious to Ally 'at all/some steps'; it names no faction and no single standing, so no faction gate is read.",
+      "The +50 Nerius Trade Association receipt follows the last talk (Nikko Canti) and is not tied to one step, so it is left out.",
+      "The related-quests chain puts Alchemical Solution before this quest, but the page does not say it is required; the walkthrough only says Dorian G`Wyn's last task finished.",
+      "The checklist spells the banker Neuven F'Lok and the walkthrough spells him Neuven F`Lok.",
+      "The Notes section is template text ('Add factual tips...') and says nothing about the quest.",
+      "The Reward section lists the Call for Aid task start, which the walkthrough also gives."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Yelayna",
+        "part": "See what information about the [undead] you can gather from Yelayna",
+        "say": "undead",
+        "text": "Tell Yelayna 'undead', 'increased numbers', and 'Everling's' in Lake Nerius",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "talk",
+        "npc": "Konro Strongfoot",
+        "part": "What insights about [Lake Nerius] might Konro have?",
+        "say": "lake nerius",
+        "text": "Tell Konro Strongfoot 'lake nerius', 'folk', and 'hooded' in Lake Nerius",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "talk",
+        "npc": "Blergagh",
+        "part": "Blergagh seems like he [knows more] than hes letting on about. Ask him about [Dorian]",
+        "say": "dorian",
+        "text": "Tell Blergagh 'dorian' and 'smell' in Lake Nerius",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "talk",
+        "npc": "Neuven F'Lok",
+        "part": "The banker, Neuven F`Lok, probably knows a lot if he knows how the [money] flows",
+        "say": "money",
+        "text": "Tell Neuven F'Lok 'money', 'healthy', and 'transients' in Lake Nerius",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "talk",
+        "npc": "The Great Zultor",
+        "part": "The long winded 'The Great Zultor' may let slip useful info",
+        "say": "what else",
+        "text": "Say 'what else', 'possibilities', 'no knowable limit', 'barriers', and 'timeline' to The Great Zultor",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nikko Canti",
+        "part": "Ask Nikko Canti about [Dorian]",
+        "say": "dorian",
+        "text": "Tell Nikko Canti 'dorian' and 'others' at the lake",
+        "zone": "Lake Nerius"
+      }
+    ],
+    "wikiFix": "State the faction requirement as one standing with one named faction, and replace the Notes placeholder with the quest's actual notes."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "825d55528bd6",
+  "signals": [
+    "proseSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the faction requirement as one standing with one named faction, and replace the Notes placeholder with the quest's actual notes."
+}

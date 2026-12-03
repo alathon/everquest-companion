@@ -1,0 +1,186 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says she mentions the bounty after the Ice Goblin Necklaces quest, but does not say that quest is required",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Wolves of the North",
+        "standing": "Indifferent",
+        "text": "Available at Indifferent faction with Wolves of the North."
+      }
+    ],
+    "steps": [
+      {
+        "id": "e87b97e7",
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What gnoll bounty?",
+        "text": "Ask Lysbith McNaff about the gnoll bounty",
+        "warn": "Lysbith and the other warriors do NOT like wolf form. They will still be KOS.",
+        "zone": "Halas"
+      },
+      {
+        "id": "9c0d7a50",
+        "kind": "loot",
+        "npc": "a gnoll",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Fang"
+        ],
+        "text": "Loot 3 Gnoll Fangs from gnolls (in Blackburrow or Everfrost Peaks)",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Gnoll Fang"
+          }
+        ],
+        "id": "3e73dce1",
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return 3 Gnoll Fangs to Lysbith McNaff",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Gnoll Bounty",
+  "pageRev": 174912,
+  "pageid": 15420,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Wolves of the North",
+        "standing": "Indifferent",
+        "text": "Available at Indifferent faction with Wolves of the North."
+      }
+    ],
+    "giverLoc": {
+      "x": -412,
+      "y": 566
+    },
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Gnoll Fang"
+      }
+    ],
+    "page": "Gnoll Bounty",
+    "pageRev": 174912,
+    "prereqQuests": [],
+    "problems": [
+      "The page says she mentions the bounty after the Ice Goblin Necklaces quest, but does not say that quest is required"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "say": "What gnoll bounty?",
+        "text": "Ask Lysbith McNaff about the gnoll bounty",
+        "warn": "Lysbith and the other warriors do NOT like wolf form. They will still be KOS.",
+        "zone": "Halas"
+      },
+      {
+        "kind": "loot",
+        "npc": "a gnoll",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Fang"
+        ],
+        "text": "Loot 3 Gnoll Fangs from gnolls (in Blackburrow or Everfrost Peaks)",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Gnoll Fang"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "text": "Return 3 Gnoll Fangs to Lysbith McNaff",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: loot 3 Gnoll Fangs in Blackburrow or Everfrost Peaks, then return them to Lysbith McNaff."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1e6e882d5afa",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: loot 3 Gnoll Fangs in Blackburrow or Everfrost Peaks, then return them to Lysbith McNaff."
+}

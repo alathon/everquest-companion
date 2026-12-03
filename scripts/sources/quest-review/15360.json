@@ -1,0 +1,177 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the Ruined Wolf Pelts or the Black Wolf Skin come from; the berries are 'in the Thicket', and the related zones list Kithicor Forest or Misty Thicket. The NOTES say a player could turn in after reaching dubious; no gate is written, and the note is one player's experience.",
+  "override": {
+    "giverLoc": {
+      "x": -380,
+      "y": -216
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Ruined Wolf Pelt"
+      },
+      {
+        "item": "Black Wolf Skin"
+      },
+      {
+        "item": "Berries"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ca8d96a4",
+        "kind": "talk",
+        "npc": "Beek Guinders",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will gather some things.",
+        "text": "Agree to gather things for Beek Guinders",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "9597f9b5",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Obtain 2 Ruined Wolf Pelts, a Black Wolf Skin and Berries"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Mischief",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Ruined Wolf Pelt"
+          },
+          {
+            "item": "Black Wolf Skin"
+          },
+          {
+            "item": "Berries"
+          }
+        ],
+        "id": "c2bca99e",
+        "kind": "give",
+        "npc": "Beek Guinders",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Turn in the Ruined Wolf Pelts, Black Wolf Skin and Berries to Beek Guinders",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Cleric Supplies",
+  "pageRev": 173883,
+  "pageid": 15360,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -380,
+      "y": -216
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Ruined Wolf Pelt"
+      },
+      {
+        "item": "Black Wolf Skin"
+      },
+      {
+        "item": "Berries"
+      }
+    ],
+    "page": "Cleric Supplies",
+    "pageRev": 173883,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Ruined Wolf Pelts or the Black Wolf Skin come from; the berries are 'in the Thicket', and the related zones list Kithicor Forest or Misty Thicket.",
+      "The NOTES say a player could turn in after reaching dubious; no gate is written, and the note is one player's experience."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Beek Guinders",
+        "part": "Walkthrough",
+        "say": "I will gather some things.",
+        "text": "Agree to gather things for Beek Guinders",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "text": "Obtain 2 Ruined Wolf Pelts, a Black Wolf Skin and Berries"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Mischief",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Ruined Wolf Pelt"
+          },
+          {
+            "item": "Black Wolf Skin"
+          },
+          {
+            "item": "Berries"
+          }
+        ],
+        "kind": "give",
+        "npc": "Beek Guinders",
+        "part": "Walkthrough",
+        "text": "Turn in the Ruined Wolf Pelts, Black Wolf Skin and Berries to Beek Guinders",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist to the Obtain list that says where each item drops (pelts, skin, berries)."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c4310af71d29",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist to the Obtain list that says where each item drops (pelts, skin, berries)."
+}

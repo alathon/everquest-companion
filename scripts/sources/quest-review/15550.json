@@ -1,0 +1,306 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where Rat Ears or Giant Rat Ear drop; the related NPCs are listed but no step ties to them. The pie ingredients Baking Spirits and Cup of Flour have no source on the page. Rephas 'may' say more about rat ears if your faction is better; no threshold is stated. The first two receipt blocks are the same four lines; they are tied to the steps by order (first after the Grilled Rat Ears dialogue, second after the Fish Scales dialogue). The third step's needs are the recipe's ingredients as the page gives them, not a step the page lists.",
+  "override": {
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Ears"
+          }
+        ],
+        "id": "3752e1f1",
+        "kind": "give",
+        "npc": "Rephas",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Grilled Rat Ears"
+        ],
+        "text": "Give Rat Ears to Rephas for Grilled Rat Ears",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grilled Rat Ears"
+          }
+        ],
+        "id": "3983aa4c",
+        "kind": "give",
+        "npc": "Rephas",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Fish Scales"
+        ],
+        "text": "Give Grilled Rat Ears back to Rephas for Fish Scales, faction and experience",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Giant Rat Ear"
+          }
+        ],
+        "id": "8bed0308",
+        "kind": "give",
+        "needs": [
+          {
+            "count": 1,
+            "item": "Baking Spirits"
+          },
+          {
+            "count": 1,
+            "item": "Cup of Flour"
+          }
+        ],
+        "npc": "Rephas",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Ear Pie"
+        ],
+        "text": "Give 3 Giant Rat Ear to Rephas for the Rat Ear Pie recipe",
+        "zone": "Qeynos Hills"
+      }
+    ]
+  },
+  "page": "Rat Ear Pie Quest",
+  "pageRev": 155982,
+  "pageid": 15550,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Rat Ears"
+      },
+      {
+        "item": "Grilled Rat Ears"
+      },
+      {
+        "count": 3,
+        "item": "Giant Rat Ear"
+      }
+    ],
+    "page": "Rat Ear Pie Quest",
+    "pageRev": 155982,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where Rat Ears or Giant Rat Ear drop; the related NPCs are listed but no step ties to them.",
+      "The pie ingredients Baking Spirits and Cup of Flour have no source on the page.",
+      "Rephas 'may' say more about rat ears if your faction is better; no threshold is stated.",
+      "The first two receipt blocks are the same four lines; they are tied to the steps by order (first after the Grilled Rat Ears dialogue, second after the Fish Scales dialogue).",
+      "The third step's needs are the recipe's ingredients as the page gives them, not a step the page lists."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Ears"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rephas",
+        "part": "Walkthrough",
+        "receives": [
+          "Grilled Rat Ears"
+        ],
+        "text": "Give Rat Ears to Rephas for Grilled Rat Ears",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grilled Rat Ears"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rephas",
+        "part": "Walkthrough",
+        "receives": [
+          "Fish Scales"
+        ],
+        "text": "Give Grilled Rat Ears back to Rephas for Fish Scales, faction and experience",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Giant Rat Ear"
+          }
+        ],
+        "kind": "give",
+        "needs": [
+          {
+            "count": 1,
+            "item": "Baking Spirits"
+          },
+          {
+            "count": 1,
+            "item": "Cup of Flour"
+          }
+        ],
+        "npc": "Rephas",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Ear Pie"
+        ],
+        "text": "Give 3 Giant Rat Ear to Rephas for the Rat Ear Pie recipe",
+        "zone": "Qeynos Hills"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: give Rat Ears, give Grilled Rat Ears back, give 3 Giant Rat Ear; add where each drops and where the pie ingredients come from."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fbcf78e34189",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: give Rat Ears, give Grilled Rat Ears back, give 3 Giant Rat Ear; add where each drops and where the pie ingredients come from."
+}

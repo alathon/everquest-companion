@@ -1,0 +1,153 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say what the combine step produces; the heads go in the Burlap Satchel, then the Satchel of Heretic Heads is handed in. The reward is either the Kejekan Tribal Headband (common) or the Swiftclaw Sash (rare), not both. The page does not name which heretic invader drops the heads; the Related NPCs list two heretic invaders.",
+  "override": {
+    "steps": [
+      {
+        "id": "dd71d06a",
+        "kind": "get",
+        "npc": "Shazda Kaekwon",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Burlap Satchel"
+        ],
+        "text": "Receive Burlap Satchel from Shazda Kaekwon",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "ebee4dd7",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Heretics Head"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Collect four Heretics Head (male or female heads work) and combine them in the Burlap Satchel",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 8,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Satchel of Heretic Heads"
+          }
+        ],
+        "id": "cc1003ba",
+        "kind": "give",
+        "npc": "Shazda Kaekwon",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Kejekan Tribal Headband",
+          "Swiftclaw Sash"
+        ],
+        "text": "Hand in the Satchel of Heretic Heads to Shazda Kaekwon",
+        "zone": "Stonebrunt Mountains"
+      }
+    ]
+  },
+  "page": "Heretic Heads",
+  "pageRev": 175463,
+  "pageid": 15667,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Satchel of Heretic Heads"
+      }
+    ],
+    "page": "Heretic Heads",
+    "pageRev": 175463,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say what the combine step produces; the heads go in the Burlap Satchel, then the Satchel of Heretic Heads is handed in.",
+      "The reward is either the Kejekan Tribal Headband (common) or the Swiftclaw Sash (rare), not both.",
+      "The page does not name which heretic invader drops the heads; the Related NPCs list two heretic invaders."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "npc": "Shazda Kaekwon",
+        "part": "Walkthrough",
+        "receives": [
+          "Burlap Satchel"
+        ],
+        "text": "Receive Burlap Satchel from Shazda Kaekwon",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Heretics Head"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect four Heretics Head (male or female heads work) and combine them in the Burlap Satchel",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 8,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Satchel of Heretic Heads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shazda Kaekwon",
+        "part": "Walkthrough",
+        "receives": [
+          "Kejekan Tribal Headband",
+          "Swiftclaw Sash"
+        ],
+        "text": "Hand in the Satchel of Heretic Heads to Shazda Kaekwon",
+        "zone": "Stonebrunt Mountains"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Receive Burlap Satchel from Shazda Kaekwon; collect four Heretics Head and combine them in the satchel; hand the Satchel of Heretic Heads to Shazda Kaekwon."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cb642eb3a07a",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Receive Burlap Satchel from Shazda Kaekwon; collect four Heretics Head and combine them in the satchel; hand the Satchel of Heretic Heads to Shazda Kaekwon."
+}

@@ -1,0 +1,238 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The receipt line reads 'Your faction standing with Guards of Qeynos bot better'; the word is read as 'got better' and the step is written up: true. The reward is 'possibly a Band of Tunare or Ring of Pine' and then 'Received Band of Tunare after 6th turn in'; Band of Tunare is written as received, and the alternative is not settled by the page. The 'Your Location is 138.96, -106.46, 3.75' line is not labelled as Merona's position; giverLoc is taken from it on that reading. The 'Your Location is 132.29, 239.56, 3.75' line under Sneed Galliway is not labelled as his position; it is not used. The parchment is named Torn Parchment, and in game it identifies as Note to Merona; the page's item name is kept.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Torn Parchment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "8da2277e",
+        "kind": "talk",
+        "npc": "Merona Castekin",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Merona Castekin and ask about her brother Ronn",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "6b931808",
+        "kind": "talk",
+        "npc": "Sneed Galliway",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Sneed Galliway about Ronn Castekin",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "id": "55f1061e",
+        "kind": "kill",
+        "npc": "Ronn Castekin",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Kill Ronn Castekin, an undead skeleton in the Qeynos Catacombs",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "id": "df3e57f4",
+        "kind": "loot",
+        "npc": "Ronn Castekin",
+        "order": 3,
+        "receives": [
+          "Torn Parchment"
+        ],
+        "text": "Loot Torn Parchment",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Torn Parchment"
+          }
+        ],
+        "id": "c108974f",
+        "kind": "give",
+        "npc": "Merona Castekin",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Band of Tunare"
+        ],
+        "text": "Bring the Torn Parchment back to Merona Castekin",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "Merona's Brother",
+  "pageRev": 30691,
+  "pageid": 15321,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -106.46,
+      "y": 138.96
+    },
+    "handIns": [
+      {
+        "item": "Torn Parchment"
+      }
+    ],
+    "page": "Merona's Brother",
+    "pageRev": 30691,
+    "prereqQuests": [],
+    "problems": [
+      "The receipt line reads 'Your faction standing with Guards of Qeynos bot better'; the word is read as 'got better' and the step is written up: true.",
+      "The reward is 'possibly a Band of Tunare or Ring of Pine' and then 'Received Band of Tunare after 6th turn in'; Band of Tunare is written as received, and the alternative is not settled by the page.",
+      "The 'Your Location is 138.96, -106.46, 3.75' line is not labelled as Merona's position; giverLoc is taken from it on that reading.",
+      "The 'Your Location is 132.29, 239.56, 3.75' line under Sneed Galliway is not labelled as his position; it is not used.",
+      "The parchment is named Torn Parchment, and in game it identifies as Note to Merona; the page's item name is kept."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Merona Castekin",
+        "part": "Walkthrough",
+        "text": "Hail Merona Castekin and ask about her brother Ronn",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sneed Galliway",
+        "part": "Walkthrough",
+        "text": "Ask Sneed Galliway about Ronn Castekin",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Ronn Castekin",
+        "part": "Walkthrough",
+        "text": "Kill Ronn Castekin, an undead skeleton in the Qeynos Catacombs",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "kind": "loot",
+        "npc": "Ronn Castekin",
+        "part": "Walkthrough",
+        "receives": [
+          "Torn Parchment"
+        ],
+        "text": "Loot the Torn Parchment from Ronn Castekin's corpse",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Torn Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Merona Castekin",
+        "part": "Walkthrough",
+        "receives": [
+          "Band of Tunare"
+        ],
+        "text": "Bring the Torn Parchment back to Merona Castekin",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Fix the 'bot better' typo, name the one reward that is given, and label the two 'Your Location' lines with whose position they are."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "772a2ed05287",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fix the 'bot better' typo, name the one reward that is given, and label the two 'Your Location' lines with whose position they are."
+}

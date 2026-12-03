@@ -1,0 +1,286 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's sequence (Kizzie, Joogl with a bandage, 3 honeycombs, turn-in with 30 gold) is in prose and dialogue; the parser kept only the gather step and a hand-in of Bandages that the page writes as a bandage.",
+  "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Honeycomb"
+      },
+      {
+        "item": "bandage"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a3aa6e40",
+        "kind": "talk",
+        "npc": "Kizzie Mintopp",
+        "order": 0,
+        "text": "Hail Kizzie Mintopp and ask what honey jum is",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "b21fe6fa",
+        "kind": "talk",
+        "npc": "Joogl Honeybugger",
+        "order": 1,
+        "text": "Ask Joogl Honeybugger about the honeycombs",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "bandage"
+          }
+        ],
+        "id": "247bc1f4",
+        "kind": "give",
+        "npc": "Joogl Honeybugger",
+        "order": 2,
+        "text": "Give Joogl Honeybugger a bandage",
+        "zone": "Misty Thicket"
+      },
+      {
+        "id": "5bafa894",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "order": 3,
+        "text": "Obtain 3x honeycomb",
+        "zone": "Misty Thicket"
+      },
+      {
+        "coin": "30 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "id": "779f5ade",
+        "kind": "give",
+        "npc": "Kizzie Mintopp",
+        "order": 4,
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Give 3 honeycombs and 30 gold to Kizzie Mintopp",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Honey Jum Quest",
+  "pageRev": 171928,
+  "pageid": 15223,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Honeycomb"
+      },
+      {
+        "item": "bandage"
+      }
+    ],
+    "page": "Honey Jum Quest",
+    "pageRev": 171928,
+    "prereqQuests": [],
+    "problems": [
+      "Honeycomb sources name two zones: the spawn points are in Misty Thicket, and the page also says bixies are more readily found in Kithicor Forest. The gather step is written for Misty Thicket.",
+      "Kizzie says Joogl is at his burrow outside Rivervale; the page says Joogl is found in Misty Thicket. Misty Thicket is used.",
+      "The coin cost is given as 30 gold pieces (or 3 platinum pieces) in the walkthrough and as thirty gold coins in dialogue; 30 gold is written.",
+      "The Kizzie location '(-229, -217 #11 on Map)' is a map position, not a /loc position, so no giverLoc is set.",
+      "Joogl's bandage is a single bandage with no count stated."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kizzie Mintopp",
+        "part": "Dialogue",
+        "text": "Hail Kizzie Mintopp and ask what honey jum is",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Joogl Honeybugger",
+        "part": "Dialogue",
+        "text": "Ask Joogl Honeybugger about the honeycombs",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "bandage"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joogl Honeybugger",
+        "part": "Dialogue",
+        "text": "Give Joogl Honeybugger a bandage",
+        "zone": "Misty Thicket"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Gather 3 honeycombs from bixies",
+        "zone": "Misty Thicket"
+      },
+      {
+        "coin": "30 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kizzie Mintopp",
+        "part": "Walkthrough",
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Give 3 honeycombs and 30 gold to Kizzie Mintopp",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist with the four steps in order (talk Kizzie, Joogl with a bandage, gather 3 honeycombs, turn in 3 honeycombs and 30 gold), each with its zone, and name one zone for honeycomb sources."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8c5b6c182493",
+  "signals": [
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with the four steps in order, each with its zone, and name one zone for honeycomb sources (Misty Thicket or Kithicor Forest)."
+}

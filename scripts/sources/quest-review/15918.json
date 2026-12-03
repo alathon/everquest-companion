@@ -1,0 +1,101 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "788b1253",
+        "kind": "give",
+        "npc": "Gath N`Mare",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Gath N`Mare"
+      }
+    ]
+  },
+  "page": "Guild Summons - The Spurned Wizard",
+  "pageRev": 31885,
+  "pageid": 15918,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - The Spurned Wizard",
+    "pageRev": 31885,
+    "prereqQuests": [],
+    "problems": [
+      "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gath N`Mare",
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Gath N`Mare"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand the tattered note to Gath N`Mare (receive the Crimson Training Tunic*)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Hand the tattered note to Gath N`Mare (receive the Crimson Training Tunic*)."
+}

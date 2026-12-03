@@ -1,0 +1,347 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's four-stage chain (Honey Jum from Kizzie, potion, scythe, Shining Star) is in prose and a numbered list; the parser kept only the first hand-in. The Amiable warning names no faction, so it is kept as that step's gate.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Honey Jum"
+      },
+      {
+        "item": "Prime Healer Potion"
+      },
+      {
+        "item": "Rusty Scythe"
+      }
+    ],
+    "prereqQuests": [
+      "Honey Jum Quest"
+    ],
+    "steps": [
+      {
+        "id": "3bbee737",
+        "kind": "talk",
+        "npc": "Astaed Wemor",
+        "order": 0,
+        "say": "I will be traveling afar",
+        "text": "Accept the task from Astaed Wemor",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "ff19f1fd",
+        "kind": "talk",
+        "npc": "Kizzie Mintopp",
+        "order": 1,
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Tell Kizzie Mintopp you are from the Temple of Life (Honey Jum Quest)",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "Warning: Amiable faction is required (wolf form seems to work)."
+        },
+        "gives": [
+          {
+            "item": "Honey Jum"
+          }
+        ],
+        "id": "ca89a64c",
+        "kind": "give",
+        "npc": "Astaed Wemor",
+        "order": 2,
+        "receives": [
+          "Prime Healer Potion"
+        ],
+        "text": "Give Honey Jum to Astaed Wemor",
+        "warn": "if you are indifferent or apprehensive, your Honey Jum will be eaten",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prime Healer Potion"
+          }
+        ],
+        "id": "a955acbb",
+        "kind": "give",
+        "npc": "Lempeck Hargrin",
+        "order": 3,
+        "receives": [
+          "Rusty Scythe"
+        ],
+        "text": "Give the Prime Healer Potion to Lempeck Hargrin",
+        "warn": "Sometimes he goes crazy and attacks you at this point",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rusty Scythe"
+          }
+        ],
+        "id": "6e26fed5",
+        "kind": "give",
+        "npc": "Astaed Wemor",
+        "order": 4,
+        "receives": [
+          "Shining Star of Light"
+        ],
+        "text": "Bring the Rusty Scythe to Astaed Wemor for the final turn-in",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Cure for Lempeck Hargrin",
+  "pageRev": 171636,
+  "pageid": 15224,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Honey Jum"
+      },
+      {
+        "item": "Prime Healer Potion"
+      },
+      {
+        "item": "Rusty Scythe"
+      }
+    ],
+    "page": "Cure for Lempeck Hargrin",
+    "pageRev": 171636,
+    "prereqQuests": [
+      "Honey Jum Quest"
+    ],
+    "problems": [
+      "The Amiable warning sits under the Honey Jum turn-in and names no faction; it is kept as that step's gate.",
+      "The page says dialogue runs 'down to apprehensive, but not dubious' and also that Honey Jum is eaten at indifferent or apprehensive; the threshold is read as below Amiable.",
+      "The Shining Star is 'of Light' in the rewards and in the condensed walkthrough, but 'of Life' in Astaed's dialogue.",
+      "Only the potion identified as 'Potion of Disease Warding' is the one wanted, per the page's own note; which name the potion carries is not in the steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Astaed Wemor",
+        "part": "Complete Walkthrough",
+        "say": "I will be traveling afar",
+        "text": "Accept the task from Astaed Wemor",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kizzie Mintopp",
+        "part": "Complete Walkthrough",
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Tell Kizzie Mintopp you are from the Temple of Life (Honey Jum Quest)",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "Warning: Amiable faction is required (wolf form seems to work)."
+        },
+        "gives": [
+          {
+            "item": "Honey Jum"
+          }
+        ],
+        "kind": "give",
+        "npc": "Astaed Wemor",
+        "part": "Complete Walkthrough",
+        "receives": [
+          "Prime Healer Potion"
+        ],
+        "text": "Give Honey Jum to Astaed Wemor",
+        "warn": "if you are indifferent or apprehensive, your Honey Jum will be eaten",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prime Healer Potion"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lempeck Hargrin",
+        "part": "Complete Walkthrough",
+        "receives": [
+          "Rusty Scythe"
+        ],
+        "text": "Give the Prime Healer Potion to Lempeck Hargrin",
+        "warn": "Sometimes he goes crazy and attacks you at this point",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rusty Scythe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Astaed Wemor",
+        "part": "Complete Walkthrough",
+        "receives": [
+          "Shining Star of Light"
+        ],
+        "text": "Bring the Rusty Scythe to Astaed Wemor for the final turn-in",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Name the faction for the Amiable line and list the Honey Jum Quest as a Requires line at the top of the walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c7d55cbb0bc2",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Requires line for [[Honey Jum Quest]], name the faction on the Amiable warning line, and make the Shining Star name agree (Light in the rewards, Life in Astaed's dialogue)."
+}

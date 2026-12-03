@@ -1,0 +1,470 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Part 1 is marked by the page as unnecessary story; its steps are included as optional. Paglan's head is said to give the Langseax of the Wolves; that branch's faction lines say got worse with no amounts and are not given as a step. The Basil branch is the one written as the step. The page says it is unclear what triggers Basil or Paglan to spawn, and whether both heads can be had. The Faction Adjustments summary (for example Rogues of the White Rose -5 on the murderer kill) is not in receipt form, so it is not given as step factions. The struck-through faction lines are marked unconfirmed for EQL and are left out. Renth says the matter comes after the Ivan McMannus' Remains quest; unclear whether that quest is required. The page says the Frostbite step appears slightly broken on EQ Legends.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Wolves of the North",
+        "standing": "Kindly",
+        "text": "You need at least Kindly with the Wolves of the North to start this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Lion Delight"
+      },
+      {
+        "item": "Sweaty Shirt"
+      },
+      {
+        "item": "Barbarian Head"
+      }
+    ],
+    "prereqQuests": [
+      "Lion Meat Shipment Quest"
+    ],
+    "steps": [
+      {
+        "id": "eca30774",
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "optional": true,
+        "order": 0,
+        "part": "Part 1: The Story",
+        "say": "What dangerous matter",
+        "text": "Ask Renth McLanis about the dangerous matter",
+        "zone": "Halas"
+      },
+      {
+        "id": "068fdc85",
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "optional": true,
+        "order": 1,
+        "part": "Part 1: The Story",
+        "say": "I will hunt the murderer",
+        "text": "Agree to hunt the murderer for Renth McLanis",
+        "zone": "Halas"
+      },
+      {
+        "id": "34873ff4",
+        "kind": "talk",
+        "npc": "Dok",
+        "optional": true,
+        "order": 2,
+        "part": "Part 1: The Story",
+        "say": "Do you have any information about the crime?",
+        "text": "Ask Dok about the crime",
+        "zone": "Halas"
+      },
+      {
+        "id": "c30a2075",
+        "kind": "talk",
+        "npc": "Einhorst McMannus",
+        "optional": true,
+        "order": 3,
+        "part": "Part 1: The Story",
+        "say": "I'm searching for the fugitive",
+        "text": "Ask Einhorst McMannus in the Western Karana fishing village about the fugitive",
+        "zone": "Western Karana"
+      },
+      {
+        "id": "2faf92b8",
+        "kind": "talk",
+        "npc": "Ulrich McMannus",
+        "optional": true,
+        "order": 4,
+        "part": "Part 1: The Story",
+        "say": "I'm searching for the fugitive",
+        "text": "Ask Ulrich McMannus about the fugitive and Frostbite",
+        "zone": "Western Karana"
+      },
+      {
+        "id": "00f792dd",
+        "kind": "talk",
+        "npc": "Dok",
+        "optional": true,
+        "order": 5,
+        "part": "Part 1: The Story",
+        "say": "Where is the sweaty shirt?",
+        "text": "Ask Dok where the sweaty shirt is",
+        "zone": "Halas"
+      },
+      {
+        "id": "932a9f5b",
+        "kind": "talk",
+        "npc": "Tundra Jack",
+        "optional": true,
+        "order": 6,
+        "part": "Part 1: The Story",
+        "say": "Where is the sweaty shirt?",
+        "text": "Ask Tundra Jack where the sweaty shirt is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "1baa0ab5",
+        "kind": "talk",
+        "npc": "Tundra Jack",
+        "optional": true,
+        "order": 7,
+        "part": "Part 1: The Story",
+        "say": "favorite meal",
+        "text": "Ask Tundra Jack about Iceberg's favorite meal",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lion Delight"
+          }
+        ],
+        "id": "d422be81",
+        "kind": "give",
+        "npc": "Iceberg",
+        "order": 8,
+        "part": "Part 2: The Sweaty Shirt",
+        "receives": [
+          "Sweaty Shirt"
+        ],
+        "text": "Give Lion Delight to Iceberg to take the Sweaty Shirt from his collar",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sweaty Shirt"
+          }
+        ],
+        "id": "c73151b8",
+        "kind": "give",
+        "npc": "Frostbite",
+        "order": 9,
+        "part": "Part 3: The Murderers",
+        "text": "Give the Sweaty Shirt to Frostbite",
+        "warn": "giving Frostbite the shirt causes the murderer to spawn, but Frostbite will not track for you",
+        "zone": "Western Karana"
+      },
+      {
+        "id": "2a2f5ee7",
+        "kind": "kill",
+        "npc": "Basil",
+        "order": 10,
+        "part": "Part 3: The Murderers",
+        "receives": [
+          "Barbarian Head"
+        ],
+        "text": "Kill the murderer, Basil (or Paglan), when it spawns north and runs east",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Shamen of Justice",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Merchants of Halas",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Rogues of the White Rose",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "id": "d3eb4627",
+        "kind": "give",
+        "npc": "Renth McLanis",
+        "order": 11,
+        "part": "Part 3: The Murderers",
+        "receives": [
+          "Langseax"
+        ],
+        "text": "Give Barbarian Head to Renth McLanis for the Langseax",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Langseax Quest",
+  "pageRev": 174932,
+  "pageid": 15330,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Wolves of the North",
+        "standing": "Kindly",
+        "text": "You need at least Kindly with the Wolves of the North to start this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Lion Delight"
+      },
+      {
+        "item": "Sweaty Shirt"
+      },
+      {
+        "item": "Barbarian Head"
+      }
+    ],
+    "page": "Langseax Quest",
+    "pageRev": 174932,
+    "prereqQuests": [
+      "Lion Meat Shipment Quest"
+    ],
+    "problems": [
+      "Part 1 is marked by the page as unnecessary story; its steps are included as optional.",
+      "Paglan's head is said to give the Langseax of the Wolves; that branch's faction lines say got worse with no amounts and are not given as a step. The Basil branch is the one written as the step.",
+      "The page says it is unclear what triggers Basil or Paglan to spawn, and whether both heads can be had.",
+      "The Faction Adjustments summary (for example Rogues of the White Rose -5 on the murderer kill) is not in receipt form, so it is not given as step factions.",
+      "The struck-through faction lines are marked unconfirmed for EQL and are left out.",
+      "Renth says the matter comes after the Ivan McMannus' Remains quest; unclear whether that quest is required.",
+      "The page says the Frostbite step appears slightly broken on EQ Legends."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "What dangerous matter",
+        "text": "Ask Renth McLanis about the dangerous matter",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "I will hunt the murderer",
+        "text": "Agree to hunt the murderer for Renth McLanis",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Dok",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "Do you have any information about the crime?",
+        "text": "Ask Dok about the crime",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Einhorst McMannus",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "I'm searching for the fugitive",
+        "text": "Ask Einhorst McMannus in the Western Karana fishing village about the fugitive",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ulrich McMannus",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "I'm searching for the fugitive",
+        "text": "Ask Ulrich McMannus about the fugitive and Frostbite",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Dok",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "Where is the sweaty shirt?",
+        "text": "Ask Dok where the sweaty shirt is",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tundra Jack",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "Where is the sweaty shirt?",
+        "text": "Ask Tundra Jack where the sweaty shirt is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tundra Jack",
+        "optional": true,
+        "part": "Part 1: The Story",
+        "say": "favorite meal",
+        "text": "Ask Tundra Jack about Iceberg's favorite meal",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lion Delight"
+          }
+        ],
+        "kind": "give",
+        "npc": "Iceberg",
+        "part": "Part 2: The Sweaty Shirt",
+        "receives": [
+          "Sweaty Shirt"
+        ],
+        "text": "Give Lion Delight to Iceberg to take the Sweaty Shirt from his collar",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sweaty Shirt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frostbite",
+        "part": "Part 3: The Murderers",
+        "text": "Give the Sweaty Shirt to Frostbite",
+        "warn": "giving Frostbite the shirt causes the murderer to spawn, but Frostbite will not track for you",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Basil",
+        "part": "Part 3: The Murderers",
+        "receives": [
+          "Barbarian Head"
+        ],
+        "text": "Kill the murderer, Basil (or Paglan), when it spawns north and runs east",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Shamen of Justice",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Merchants of Halas",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Rogues of the White Rose",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Renth McLanis",
+        "part": "Part 3: The Murderers",
+        "receives": [
+          "Langseax"
+        ],
+        "text": "Give Barbarian Head to Renth McLanis for the Langseax",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Lion Meat Shipment (prerequisite), Lion Delight to Iceberg, Sweaty Shirt to Frostbite, kill Basil or Paglan, then the head to Renth McLanis; mark the Part 1 story as optional."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "86f1ebb273b9",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Lion Meat Shipment (prerequisite), Lion Delight to Iceberg, Sweaty Shirt to Frostbite, kill Basil or Paglan, then the head to Renth McLanis; mark the Part 1 story as optional."
+}

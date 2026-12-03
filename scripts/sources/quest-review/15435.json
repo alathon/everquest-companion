@@ -1,0 +1,234 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Gnasher Furgutt's faction receipts read 'got better (??)' for three factions, so their amounts are not stated. Gnasher's location is given only as 'sometimes wanders around the Qeynos Hills (/loc?)'. The giverLoc is the 'Your Location' line written while talking to McNeal Jocub inside Fish's Ale; the page does not label it as his position. The start zone is written 'South Qeynos' in the infobox; it is recorded here as Qeynos.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      },
+      {
+        "item": "Case of Blackburrow Stout"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b168897e",
+        "kind": "talk",
+        "npc": "McNeal Jocub",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A tattered note"
+        ],
+        "say": "I will pick up the shipment.",
+        "text": "Agree in Fish's Ale to pick up McNeal Jocub's shipment",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "e1e84add",
+        "kind": "give",
+        "npc": "Gnasher Furgutt",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Case of Blackburrow Stout"
+        ],
+        "text": "Give the tattered note to Gnasher Furgutt in the Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Blackburrow Stout"
+          }
+        ],
+        "id": "18cc8dd1",
+        "kind": "give",
+        "npc": "McNeal Jocub",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Case of Blackburrow Stout to McNeal Jocub",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Blackburrow Stout Shipment",
+  "pageRev": 178877,
+  "pageid": 15435,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -261.48,
+      "y": -243.82
+    },
+    "handIns": [
+      {
+        "item": "A tattered note"
+      },
+      {
+        "item": "Case of Blackburrow Stout"
+      }
+    ],
+    "page": "Blackburrow Stout Shipment",
+    "pageRev": 178877,
+    "prereqQuests": [],
+    "problems": [
+      "Gnasher Furgutt's faction receipts read 'got better (??)' for three factions, so their amounts are not stated.",
+      "Gnasher's location is given only as 'sometimes wanders around the Qeynos Hills (/loc?)'.",
+      "The giverLoc is the 'Your Location' line written while talking to McNeal Jocub inside Fish's Ale; the page does not label it as his position.",
+      "The start zone is written 'South Qeynos' in the infobox; it is recorded here as Qeynos."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "McNeal Jocub",
+        "part": "Walkthrough",
+        "receives": [
+          "A tattered note"
+        ],
+        "say": "I will pick up the shipment.",
+        "text": "Agree in Fish's Ale to pick up McNeal Jocub's shipment",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gnasher Furgutt",
+        "part": "Walkthrough",
+        "receives": [
+          "Case of Blackburrow Stout"
+        ],
+        "text": "Give the tattered note to Gnasher Furgutt in the Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Blackburrow Stout"
+          }
+        ],
+        "kind": "give",
+        "npc": "McNeal Jocub",
+        "part": "Walkthrough",
+        "text": "Give the Case of Blackburrow Stout to McNeal Jocub",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist: take the note from McNeal Jocub, give it to Gnasher Furgutt in Qeynos Hills, then return the case to McNeal Jocub; give Gnasher's /loc."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8cef5bf41c0a",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: take the note from McNeal Jocub, give it to Gnasher Furgutt in Qeynos Hills, then return the case to McNeal Jocub; give Gnasher's /loc."
+}

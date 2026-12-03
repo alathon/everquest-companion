@@ -1,0 +1,322 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Gans's reward is called the Sleeves of Midnight Sea in his speech and Midnight Sea Mail Sleeves in the receipt line. The page says Breya points to this quest at the end of Kobold Shaman Artifacts, but does not say that quest must be done first, so no prerequisite is written.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Gans's note to Yelesom"
+      },
+      {
+        "item": "Yelesom's Tools"
+      },
+      {
+        "item": "Yelesom's Reports"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4dea640a",
+        "kind": "talk",
+        "npc": "Gans Paust",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Gans's note to Yelesom"
+        ],
+        "say": "I will check on him for you.",
+        "text": "Ask Gans Paust about his brother and agree to check on him",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gans's note to Yelesom"
+          }
+        ],
+        "id": "c21e7f5e",
+        "kind": "give",
+        "npc": "Yelesom Paust",
+        "order": 1,
+        "text": "Give Gans's note to Yelesom to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "63ecdf24",
+        "kind": "talk",
+        "npc": "Yelesom Paust",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I will help you",
+        "text": "Say I will help you to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "e9fdda1b",
+        "kind": "get",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Magnifying Glass"
+        ],
+        "text": "Pick up the Magnifying Glass, a bag on the ground not far from the shore",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "f458ef10",
+        "kind": "get",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Geologist's Hammer"
+        ],
+        "text": "Swim down the drop-off and get the Geologist's Hammer from the ocean floor",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "9fa4fc14",
+        "kind": "kill",
+        "npc": "a frantic kerran",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Incomplete Tool Kit"
+        ],
+        "text": "Kill the frantic kerran underwater and loot the Incomplete Tool Kit",
+        "warn": "Careful, you end up very far from shore with a 25 stone container",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "04d7a9dc",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Magnifying Glass"
+          },
+          {
+            "item": "Geologist's Hammer"
+          },
+          {
+            "item": "Incomplete Tool Kit"
+          }
+        ],
+        "order": 6,
+        "receives": [
+          "Yelesom's Tools"
+        ],
+        "text": "Make Yelesom's Tools in Incomplete Tool Kit"
+      },
+      {
+        "gives": [
+          {
+            "item": "Yelesom's Tools"
+          }
+        ],
+        "id": "2092917b",
+        "kind": "give",
+        "npc": "Yelesom Paust",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Yelesom's Reports"
+        ],
+        "text": "Turn Yelesom's Tools in to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Yelesom's Reports"
+          }
+        ],
+        "id": "aff24e44",
+        "kind": "give",
+        "npc": "Gans Paust",
+        "order": 8,
+        "receives": [
+          "Midnight Sea Mail Sleeves"
+        ],
+        "text": "Give Yelesom's Reports to Gans Paust",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "The Geologist's Purloined Tools",
+  "pageRev": 130818,
+  "pageid": 15516,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Gans's note to Yelesom"
+      },
+      {
+        "item": "Yelesom's Tools"
+      },
+      {
+        "item": "Yelesom's Reports"
+      }
+    ],
+    "page": "The Geologist's Purloined Tools",
+    "pageRev": 130818,
+    "prereqQuests": [],
+    "problems": [
+      "Gans's reward is called the Sleeves of Midnight Sea in his speech and Midnight Sea Mail Sleeves in the receipt line.",
+      "The page says Breya points to this quest at the end of Kobold Shaman Artifacts, but does not say that quest must be done first, so no prerequisite is written."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gans Paust",
+        "part": "Walkthrough",
+        "receives": [
+          "Gans's note to Yelesom"
+        ],
+        "say": "I will check on him for you.",
+        "text": "Ask Gans Paust about his brother and agree to check on him",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gans's note to Yelesom"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yelesom Paust",
+        "part": "Walkthrough",
+        "text": "Hand Gans's note to Yelesom to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "talk",
+        "npc": "Yelesom Paust",
+        "part": "Walkthrough",
+        "say": "I will help you",
+        "text": "Say I will help you to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Magnifying Glass"
+        ],
+        "text": "Pick up the Magnifying Glass, a bag on the ground not far from the shore",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Geologist's Hammer"
+        ],
+        "text": "Swim down the drop-off and get the Geologist's Hammer from the ocean floor",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "kill",
+        "npc": "a frantic kerran",
+        "part": "Walkthrough",
+        "receives": [
+          "Incomplete Tool Kit"
+        ],
+        "text": "Kill the frantic kerran underwater and loot the Incomplete Tool Kit",
+        "warn": "Careful, you end up very far from shore with a 25 stone container",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Magnifying Glass"
+          },
+          {
+            "item": "Geologist's Hammer"
+          },
+          {
+            "item": "Incomplete Tool Kit"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Yelesom's Tools"
+        ],
+        "text": "Combine the Magnifying Glass and the Geologist's Hammer in the Incomplete Tool Kit to create Yelesom's Tools"
+      },
+      {
+        "gives": [
+          {
+            "item": "Yelesom's Tools"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yelesom Paust",
+        "part": "Walkthrough",
+        "receives": [
+          "Yelesom's Reports"
+        ],
+        "text": "Turn Yelesom's Tools in to Yelesom Paust",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Yelesom's Reports"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gans Paust",
+        "part": "Walkthrough",
+        "receives": [
+          "Midnight Sea Mail Sleeves"
+        ],
+        "text": "Hand Yelesom's Reports to Gans Paust",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c3d5ceb081d6",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

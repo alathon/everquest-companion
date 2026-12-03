@@ -1,0 +1,167 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The line after 'I will hunt the rat king' is marked (Missing Dialog), so the NPC's reply is not on the page. No step says how the Rat King is destroyed; the turn-in says 'We have finally destroyed the Rat King' with no kill named. The Dubious line names no faction, so the gate is read as quest-wide Dubious with no faction name. The Leather Armor Set link appears on the page with no step or reward text beside it.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Quest is able to be completed by dubious con."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Human Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f82a928f",
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will hunt the rat king",
+        "text": "Tell Wolten Grafe you will hunt the Rat King",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "0c8b5c47",
+        "kind": "kill",
+        "npc": "Beggar Wyllin",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Kill Beggar Wyllin for his Human Head",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "id": "1ac4e7d7",
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Human Head to Wolten Grafe",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "The Rat King",
+  "pageRev": 31111,
+  "pageid": 15531,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Quest is able to be completed by dubious con."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Human Head"
+      }
+    ],
+    "page": "The Rat King",
+    "pageRev": 31111,
+    "prereqQuests": [],
+    "problems": [
+      "The line after 'I will hunt the rat king' is marked (Missing Dialog), so the NPC's reply is not on the page.",
+      "No step says how the Rat King is destroyed; the turn-in says 'We have finally destroyed the Rat King' with no kill named.",
+      "The Dubious line names no faction, so the gate is read as quest-wide Dubious with no faction name.",
+      "The Leather Armor Set link appears on the page with no step or reward text beside it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "say": "I will hunt the rat king",
+        "text": "Tell Wolten Grafe you will hunt the Rat King",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Beggar Wyllin",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Kill Beggar Wyllin for his Human Head",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "text": "Give the Human Head to Wolten Grafe",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a step for destroying the Rat King, and name the faction for the 'completed by dubious con' line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1d389197a683",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a step for destroying the Rat King, and name the faction for the 'completed by dubious con' line."
+}

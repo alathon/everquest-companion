@@ -1,0 +1,333 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist only lists the four components; the walkthrough has the Sern Adolia dialogue, the 'Turn in the items' hand-in for the Mundane Helm and the hand-in to the Avatar of Fright for the Fright Forged Helm, none of which the parser kept. The page says it continues the Initiate Symbol of Cazic Thule quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Zombie Skin"
+      },
+      {
+        "item": "Embalming Dust"
+      },
+      {
+        "item": "Charred Bone Chips"
+      },
+      {
+        "item": "Vial of Tunare's Breath"
+      },
+      {
+        "item": "Mundane Helm"
+      }
+    ],
+    "prereqQuests": [
+      "Initiate Symbol of Cazic Thule"
+    ],
+    "steps": [
+      {
+        "id": "dd868e04",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Zombie Skin"
+          }
+        ],
+        "order": 0,
+        "text": "Zombie Skin (dropped by various zombies)"
+      },
+      {
+        "id": "6d4c6c2a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Embalming Dust"
+          }
+        ],
+        "order": 1,
+        "text": "Embalming Dust (dropped by mummies and zombies in South Ro)",
+        "zone": "South Ro"
+      },
+      {
+        "id": "340e1eeb",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Charred Bone Chips"
+          }
+        ],
+        "npc": "Obretl",
+        "order": 2,
+        "text": "Charred Bone Chips (from a skeleton named Obretl in South Ro)",
+        "zone": "South Ro"
+      },
+      {
+        "id": "fce9b033",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Vial of Tunare's Breath"
+          }
+        ],
+        "npc": "Kalayia Woodwhisper",
+        "order": 3,
+        "text": "Vial of Tunare's Breath (from a druid named Kalayia Woodwhisper in Lesser Faydark)",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "0c45ce85",
+        "kind": "talk",
+        "npc": "Sern Adolia",
+        "order": 4,
+        "say": "I will assist you in summoning him",
+        "text": "Tell Sern Adolia you will assist in summoning the avatar",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Zombie Skin"
+          },
+          {
+            "item": "Embalming Dust"
+          },
+          {
+            "item": "Charred Bone Chips"
+          },
+          {
+            "item": "Vial of Tunare's Breath"
+          }
+        ],
+        "id": "5a84dc66",
+        "kind": "give",
+        "npc": "Sern Adolia",
+        "order": 5,
+        "receives": [
+          "Mundane Helm"
+        ],
+        "text": "Turn in the items to Sern Adolia and receive a Mundane Helm",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mundane Helm"
+          }
+        ],
+        "id": "8b4d6200",
+        "kind": "give",
+        "npc": "Avatar of Fright",
+        "order": 6,
+        "receives": [
+          "Fright Forged Helm"
+        ],
+        "text": "Give the Mundane Helm to the Avatar of Fright"
+      }
+    ]
+  },
+  "page": "The Summoning of Fright",
+  "pageRev": 125468,
+  "pageid": 15120,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Mundane Helm"
+      }
+    ],
+    "page": "The Summoning of Fright",
+    "pageRev": 125468,
+    "prereqQuests": [
+      "Initiate Symbol of Cazic Thule"
+    ],
+    "problems": [
+      "The four components (Zombie Skin, Embalming Dust, Charred Bone Chips, Vial of Tunare's Breath) have no hand-in line; the 'Turn in the items' heading implies Sern Adolia, but no line hands them over, so handIns lists only the Mundane Helm.",
+      "The Sern Adolia and Avatar of Fright faction receipts give direction only, with no amounts.",
+      "The walkthrough is a continuation of the Initiate Symbol of Cazic Thule quest, so that quest is read as a prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Zombie Skin"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Zombie Skin from various zombies"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Embalming Dust"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Embalming Dust from mummies and zombies in South Ro",
+        "zone": "South Ro"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Charred Bone Chips"
+          }
+        ],
+        "npc": "Obretl",
+        "part": "Checklist",
+        "text": "Charred Bone Chips from Obretl in South Ro",
+        "zone": "South Ro"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Vial of Tunare's Breath"
+          }
+        ],
+        "npc": "Kalayia Woodwhisper",
+        "part": "Checklist",
+        "text": "Vial of Tunare's Breath from Kalayia Woodwhisper in Lesser Faydark",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sern Adolia",
+        "part": "Walkthrough",
+        "say": "I will assist you in summoning him",
+        "text": "Tell Sern Adolia you will assist in summoning the avatar"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Sern Adolia",
+        "part": "Walkthrough",
+        "receives": [
+          "Mundane Helm"
+        ],
+        "text": "Turn in the items to Sern Adolia and receive a Mundane Helm"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mundane Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Avatar of Fright",
+        "part": "Walkthrough",
+        "receives": [
+          "Fright Forged Helm"
+        ],
+        "text": "Give the Mundane Helm to the Avatar of Fright"
+      }
+    ],
+    "wikiFix": "Add a checklist step for handing the Zombie Skin, Embalming Dust, Charred Bone Chips and Vial of Tunare's Breath to Sern Adolia."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "327aafac8c50",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "quest \"Initiate Symbol of Cazic Thule\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add Checklist steps: Give [[Zombie Skin]], [[Embalming Dust]], [[Charred Bone Chips]] and [[Vial of Tunare's Breath]] to [[Sern Adolia]] (to receive [[Mundane Helm]]); Give [[Mundane Helm]] to [[Avatar of Fright]] (to receive Fright Forged Helm)."
+}

@@ -1,0 +1,261 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist lists only the three drops; the hand-ins to Trankia, the two Tattered Notes and the kill of Martar Icebear are in the walkthrough prose. The page says Upper Guk for the shinta warrior.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shadowed Ball"
+      },
+      {
+        "item": "Barbarian Head"
+      },
+      {
+        "item": "Warthread Kilt"
+      },
+      {
+        "count": 2,
+        "item": "Tattered Note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "77dad1d6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Shadowed Ball"
+          }
+        ],
+        "npc": "a shadowed man",
+        "order": 0,
+        "text": "Shadowed Ball (From a shadowed man)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shadowed Ball"
+          }
+        ],
+        "id": "851193c6",
+        "kind": "give",
+        "npc": "Trankia",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Give the Shadowed Ball to Trankia in the Everfrost Mountains",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "c2f16e07",
+        "kind": "talk",
+        "npc": "Trankia",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I will avenge your brother.",
+        "text": "Tell Trankia you will avenge her brother"
+      },
+      {
+        "id": "38539ca4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Barbarian Head (Head of Wulfthan)"
+          }
+        ],
+        "npc": "a froglok shinta warrior",
+        "order": 3,
+        "text": "Barbarian Head (Head of Wulfthan) (From a froglok shinta warrior in Upper Guk)",
+        "zone": "Upper Guk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "id": "585a40ca",
+        "kind": "give",
+        "npc": "Trankia",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Give the Barbarian Head to Trankia"
+      },
+      {
+        "id": "1226a1e7",
+        "kind": "kill",
+        "npc": "Martar Icebear",
+        "order": 5,
+        "receives": [
+          "Warthread Kilt"
+        ],
+        "text": "Warthread Kilt (From Martar Icebear in Everfrost Peaks)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Warthread Kilt"
+          },
+          {
+            "count": 2,
+            "item": "Tattered Note"
+          }
+        ],
+        "id": "73c8ad06",
+        "kind": "give",
+        "npc": "Trankia",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Tishan's Kilt"
+        ],
+        "text": "Give Trankia the Warthread Kilt and the two Tattered Notes to receive Tishan's Kilt"
+      }
+    ]
+  },
+  "page": "Tishan's Kilt Quest",
+  "pageRev": 125497,
+  "pageid": 15298,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Shadowed Ball"
+      },
+      {
+        "item": "Barbarian Head"
+      },
+      {
+        "item": "Warthread Kilt"
+      },
+      {
+        "count": 2,
+        "item": "Tattered Note"
+      }
+    ],
+    "page": "Tishan's Kilt Quest",
+    "pageRev": 125497,
+    "prereqQuests": [],
+    "problems": [
+      "The Barbarian Head is named 'Barbarian Head (Head of Wulfthan)' in the checklist and 'Barbarian Head' in the turn-in, so the infobox's two names do not match the steps.",
+      "The walkthrough says Trankia is in the Everfrost Mountains; the infobox zone is Everfrost Peaks.",
+      "The walkthrough says 'Shadowed Men' and the checklist says 'a shadowed man'.",
+      "The Tattered Note receipts are not tied to a clear step; the first one follows Trankia's first line and the second follows the Barbarian Head turn-in.",
+      "The closing note says the Shadowed Ball may be turned in to 'the wizard' after the other turn-ins; the page does not say who that is, and it needs confirmation.",
+      "The checklist does not say the Shadowed Ball goes to Trankia; the walkthrough does."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Shadowed Ball"
+          }
+        ],
+        "npc": "a shadowed man",
+        "part": "Checklist",
+        "text": "Shadowed Ball from a shadowed man"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shadowed Ball"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trankia",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Give the Shadowed Ball to Trankia in the Everfrost Mountains",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Trankia",
+        "part": "Walkthrough",
+        "say": "I will avenge your brother.",
+        "text": "Tell Trankia you will avenge her brother"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Barbarian Head (Head of Wulfthan)"
+          }
+        ],
+        "npc": "a froglok shinta warrior",
+        "part": "Checklist",
+        "text": "Barbarian Head (Head of Wulfthan) from a froglok shinta warrior in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Barbarian Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trankia",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "text": "Give the Barbarian Head to Trankia"
+      },
+      {
+        "kind": "kill",
+        "npc": "Martar Icebear",
+        "part": "Checklist",
+        "receives": [
+          "Warthread Kilt"
+        ],
+        "text": "Kill Martar Icebear and loot the Warthread Kilt",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Warthread Kilt"
+          },
+          {
+            "count": 2,
+            "item": "Tattered Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trankia",
+        "part": "Walkthrough",
+        "receives": [
+          "Tishan's Kilt"
+        ],
+        "text": "Give Trankia the Warthread Kilt and the two Tattered Notes to receive Tishan's Kilt"
+      }
+    ],
+    "wikiFix": "Name the Barbarian Head once in the checklist and the turn-in, and add a checklist line for handing the Shadowed Ball and the Barbarian Head to Trankia."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b380c9af1d49",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add Checklist lines: Give [[Shadowed Ball]] to [[Trankia]] (receive Tattered Note); Give [[Barbarian Head]] to [[Trankia]] (receive Tattered Note); Kill [[Martar Icebear]] for [[Warthread Kilt]]; Give Trankia the kilt and both notes for [[Tishan's Kilt]]. Use one name for the Barbarian Head."
+}

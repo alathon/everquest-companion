@@ -1,0 +1,446 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Urako's hand-in says 'all four skulls' and names no item, so that give step has no item to record. The Baker, The Butcher, The Captain and The Minstrel are received on the skeleton hand-ins, not handed in, so they are not in handIns.",
+  "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Froglok Meat"
+      },
+      {
+        "count": 3,
+        "item": "Pickled Froglok"
+      },
+      {
+        "item": "Grobb Oven Mittens"
+      },
+      {
+        "item": "Ogre Butcher Apron"
+      },
+      {
+        "item": "Ship in a Bottle"
+      },
+      {
+        "item": "Lizardman Scout Fife"
+      }
+    ],
+    "steps": [
+      {
+        "id": "2b1ce850",
+        "kind": "talk",
+        "npc": "Urako",
+        "order": 0,
+        "part": "The Baker",
+        "say": "I will collect Kaglari skeletons",
+        "text": "Agree to collect the Kaglari skeletons for Urako"
+      },
+      {
+        "coin": "10 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Froglok Meat"
+          }
+        ],
+        "id": "70b172aa",
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "order": 1,
+        "receives": [
+          "Grobb Oven Mittens"
+        ],
+        "text": "Give 3x Froglok Meat and 10 gold to Carver Cagrek"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grobb Oven Mittens"
+          }
+        ],
+        "id": "ae254fe3",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 2,
+        "part": "The Baker",
+        "receives": [
+          "The Baker"
+        ],
+        "text": "Hand the Oven Mittens to the skeleton behind the bar"
+      },
+      {
+        "id": "e45924e8",
+        "kind": "talk",
+        "npc": "Basher Nanrum",
+        "order": 3,
+        "part": "The Butcher",
+        "say": "Wheres the skeleton",
+        "text": "Ask Basher Nanrum where the skeleton is"
+      },
+      {
+        "coin": "10 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Pickled Froglok"
+          }
+        ],
+        "id": "44a8bbdb",
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "order": 4,
+        "receives": [
+          "Ogre Butcher Apron"
+        ],
+        "text": "Give 3x Pickled Froglok and 10 gold to Chef Dooga",
+        "zone": "Oggok"
+      },
+      {
+        "id": "a93e1954",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Ship in a Bottle"
+          }
+        ],
+        "npc": "Clurg (NPC)",
+        "order": 5,
+        "part": "The Butcher",
+        "text": "Buy a Ship in a Bottle from Clurg",
+        "zone": "Oggok"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ogre Butcher Apron"
+          }
+        ],
+        "id": "918a3016",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 6,
+        "part": "The Butcher",
+        "receives": [
+          "The Butcher"
+        ],
+        "text": "Give the apron to the skeleton near Carver Cagrek"
+      },
+      {
+        "id": "99d46288",
+        "kind": "talk",
+        "npc": "Basher Sklama",
+        "order": 7,
+        "part": "The Captain",
+        "say": "Have you seen the captain?",
+        "text": "Ask Basher Sklama about the captain"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ship in a Bottle"
+          }
+        ],
+        "id": "95a9d72e",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 8,
+        "part": "The Captain",
+        "receives": [
+          "The Captain"
+        ],
+        "text": "Hand the Ship in a Bottle to the skeleton"
+      },
+      {
+        "id": "03cdd2b3",
+        "kind": "talk",
+        "npc": "Basher Avisk",
+        "order": 9,
+        "part": "The Minstrel",
+        "say": "Where is the minstrel?",
+        "text": "Ask Basher Avisk where the minstrel is"
+      },
+      {
+        "id": "8bfee68a",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Lizardman Scout Fife"
+          }
+        ],
+        "npc": "a lizardman scout",
+        "order": 10,
+        "part": "The Minstrel",
+        "text": "Get Lizardman Scout Fifes (uncommon drops)",
+        "zone": "The Feerrott"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lizardman Scout Fife"
+          }
+        ],
+        "id": "fc5dbbc8",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 11,
+        "part": "The Minstrel",
+        "receives": [
+          "The Minstrel"
+        ],
+        "text": "Turn in 4 Lizardman Scout Fifes to the skeleton on the throne"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Frogloks of Guk",
+            "up": false
+          }
+        ],
+        "id": "20b29c30",
+        "kind": "give",
+        "npc": "Urako",
+        "order": 12,
+        "part": "Urako",
+        "receives": [
+          "Kaglari Mana Doll"
+        ],
+        "text": "Hand Urako all four skulls"
+      }
+    ]
+  },
+  "page": "Urako's Big Mistake",
+  "pageRev": 176962,
+  "pageid": 15348,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Froglok Meat"
+      },
+      {
+        "count": 3,
+        "item": "Pickled Froglok"
+      },
+      {
+        "item": "Grobb Oven Mittens"
+      },
+      {
+        "item": "Ogre Butcher Apron"
+      },
+      {
+        "item": "Ship in a Bottle"
+      },
+      {
+        "item": "Lizardman Scout Fife"
+      }
+    ],
+    "page": "Urako's Big Mistake",
+    "pageRev": 176962,
+    "prereqQuests": [],
+    "problems": [
+      "Urako's hand-in says 'all four skulls' and names no item, so that give step has no item to record.",
+      "The Baker, The Butcher, The Captain and The Minstrel are received on the skeleton hand-ins, not handed in, so they are not in handIns."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Urako",
+        "part": "The Baker",
+        "say": "I will collect Kaglari skeletons",
+        "text": "Agree to collect the Kaglari skeletons for Urako"
+      },
+      {
+        "coin": "10 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Froglok Meat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "part": "The Baker",
+        "receives": [
+          "Grobb Oven Mittens"
+        ],
+        "text": "Give 3x Froglok Meat and 10 gold to Carver Cagrek for the Grobb Oven Mittens"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grobb Oven Mittens"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "The Baker",
+        "receives": [
+          "The Baker"
+        ],
+        "text": "Hand the Oven Mittens to the skeleton behind the bar"
+      },
+      {
+        "kind": "talk",
+        "npc": "Basher Nanrum",
+        "part": "The Butcher",
+        "say": "Wheres the skeleton",
+        "text": "Ask Basher Nanrum where the skeleton is"
+      },
+      {
+        "coin": "10 gold",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Pickled Froglok"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chef Dooga",
+        "part": "The Butcher",
+        "receives": [
+          "Ogre Butcher Apron"
+        ],
+        "text": "Give 3x Pickled Froglok and 10 gold to Chef Dooga for an Ogre Butcher Apron",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Ship in a Bottle"
+          }
+        ],
+        "npc": "Clurg (NPC)",
+        "part": "The Butcher",
+        "text": "Buy a Ship in a Bottle from Clurg",
+        "zone": "Oggok"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ogre Butcher Apron"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "The Butcher",
+        "receives": [
+          "The Butcher"
+        ],
+        "text": "Give the apron to the skeleton near Carver Cagrek"
+      },
+      {
+        "kind": "talk",
+        "npc": "Basher Sklama",
+        "part": "The Captain",
+        "say": "Have you seen the captain?",
+        "text": "Ask Basher Sklama about the captain"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ship in a Bottle"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "The Captain",
+        "receives": [
+          "The Captain"
+        ],
+        "text": "Hand the Ship in a Bottle to the skeleton"
+      },
+      {
+        "kind": "talk",
+        "npc": "Basher Avisk",
+        "part": "The Minstrel",
+        "say": "Where is the minstrel?",
+        "text": "Ask Basher Avisk where the minstrel is"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Lizardman Scout Fife"
+          }
+        ],
+        "npc": "a lizardman scout",
+        "part": "The Minstrel",
+        "text": "Get Lizardman Scout Fifes (uncommon drops)",
+        "zone": "The Feerrott"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lizardman Scout Fife"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "The Minstrel",
+        "receives": [
+          "The Minstrel"
+        ],
+        "text": "Turn in 4 Lizardman Scout Fifes to the skeleton on the throne"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Frogloks of Guk",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Urako",
+        "part": "Urako",
+        "receives": [
+          "Kaglari Mana Doll"
+        ],
+        "text": "Hand Urako all four skulls"
+      }
+    ],
+    "wikiFix": "Name the skull item in the Urako section, for example as a checklist line 'Give 4 [[skull item]] to Urako'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a2d2e66c4550",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 4 of \"Lizardman Scout Fife\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the skull item in the Urako section, for example as a checklist line 'Give 4 [[skull item]] to Urako'."
+}

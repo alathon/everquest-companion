@@ -1,0 +1,175 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Classes field reads ? in the infobox. The dialogue calls the item a bashed milita helm; the steps name it Damaged Militia Helm. The dialogue offers to assist in other areas, which the page does not describe. The dialogue mentions a sharkskin shield the page does not say is given; the stated reward is 1 - 3 platinum.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9f728adf",
+        "kind": "talk",
+        "npc": "Theron Rolius",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will join the crusade",
+        "text": "Ask Theron Rolius to join the crusade",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "a48f2578",
+        "kind": "kill",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Damaged Militia Helm"
+        ],
+        "text": "Kill a named Freeport Militia guard in East Freeport for a Damaged Militia Helm",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "id": "f8170e8f",
+        "kind": "give",
+        "npc": "Theron Rolius",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in one Damaged Militia Helm to Theron Rolius",
+        "zone": "North Freeport"
+      }
+    ]
+  },
+  "page": "Corrupt Guards (Paladin Version)",
+  "pageRev": 178730,
+  "pageid": 15449,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -142,
+      "y": 239
+    },
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      }
+    ],
+    "page": "Corrupt Guards (Paladin Version)",
+    "pageRev": 178730,
+    "prereqQuests": [],
+    "problems": [
+      "The Classes field reads ? in the infobox.",
+      "The dialogue calls the item a bashed milita helm; the steps name it Damaged Militia Helm.",
+      "The dialogue offers to assist in other areas, which the page does not describe.",
+      "The dialogue mentions a sharkskin shield the page does not say is given; the stated reward is 1 - 3 platinum."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Theron Rolius",
+        "part": "Walkthrough",
+        "say": "I will join the crusade",
+        "text": "Ask Theron Rolius to join the crusade",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Damaged Militia Helm"
+        ],
+        "text": "Kill a named Freeport Militia guard in East Freeport for a Damaged Militia Helm",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Theron Rolius",
+        "part": "Walkthrough",
+        "text": "Hand in one Damaged Militia Helm to Theron Rolius",
+        "zone": "North Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill a named militia guard for a Damaged Militia Helm, then hand it in to Theron Rolius one at a time; fill in the Classes field."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "64a9fda14125",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill a named militia guard for a Damaged Militia Helm, then hand it in to Theron Rolius one at a time; fill in the Classes field."
+}

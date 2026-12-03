@@ -1,0 +1,113 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Three identical 'I will need four portions' replies sit under the hand-in; the page does not say whether the four are handed in at once or in turns.",
+  "override": {
+    "giverLoc": {
+      "x": 134,
+      "y": 788
+    },
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "id": "91196075",
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "order": 0,
+        "receives": [
+          "pouch of the soil of Underfoot"
+        ],
+        "text": "Give 4x Fairy Dust to Priestess Ghalea",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "page": "Soil of Underfoot Quest",
+  "pageRev": 31791,
+  "pageid": 15871,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 134,
+      "y": 788
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Fairy Dust"
+      }
+    ],
+    "page": "Soil of Underfoot Quest",
+    "pageRev": 31791,
+    "prereqQuests": [],
+    "problems": [
+      "Three identical 'I will need four portions' replies sit under the hand-in; the page does not say whether the four are handed in at once or in turns."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "part": "Walkthrough",
+        "receives": [
+          "pouch of the soil of Underfoot"
+        ],
+        "text": "Hand Priestess Ghalea 4 Fairy Dust, unstacked",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d28c79d63566",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"pouch of the soil of Underfoot\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

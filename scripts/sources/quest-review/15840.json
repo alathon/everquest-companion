@@ -1,0 +1,356 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Faction tips say a Prexus start failed at Apprehensive or low Indifferent; Prexus is not in the walkthrough, and no gate is written for this quest. The Faction tips describe turn-ins at Dubious and Scowls; the walkthrough gives no standing requirement for these steps. The reward chance list (Potion of Light Healing 15/24 and others) is recorded data, not steps. Niclaus's position is not given; he roams Qeynos Hills.",
+  "override": {
+    "giverLoc": {
+      "x": -127.12,
+      "y": -123.51
+    },
+    "handIns": [
+      {
+        "item": "Note to Niclaus"
+      },
+      {
+        "item": "Putrid Rib Bone"
+      },
+      {
+        "item": "Pouch of Evidence"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5a357320",
+        "kind": "talk",
+        "npc": "Roesager Thusten",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Note to Niclaus"
+        ],
+        "say": "Who is Niclaus Ressinn?",
+        "text": "Ask Roesager Thusten about Niclaus Ressinn; he gives a Note to Niclaus",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Niclaus"
+          }
+        ],
+        "id": "b0db1a36",
+        "kind": "give",
+        "npc": "Niclaus Ressinn",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give the Note to Niclaus Ressinn in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "50f74e8c",
+        "kind": "loot",
+        "npc": "a putrid skeleton",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Putrid Rib Bone"
+        ],
+        "text": "Kill a putrid skeleton and loot a Putrid Rib Bone (spawns at 3300, 550 and 2090, -850)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 25,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Putrid Rib Bone"
+          }
+        ],
+        "id": "929e619d",
+        "kind": "give",
+        "npc": "Niclaus Ressinn",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Evidence"
+        ],
+        "text": "Give the Putrid Rib Bone to Niclaus Ressinn; he gives a Pouch of Evidence",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 25,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pouch of Evidence"
+          }
+        ],
+        "id": "de3e46c6",
+        "kind": "give",
+        "npc": "Priestess Jahnda",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Give the Pouch of Evidence to Priestess Jahnda in the Temple of Life",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Putrid Skeletons",
+  "pageRev": 125070,
+  "pageid": 15840,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -127.12,
+      "y": -123.51
+    },
+    "handIns": [
+      {
+        "item": "Note to Niclaus"
+      },
+      {
+        "item": "Putrid Rib Bone"
+      },
+      {
+        "item": "Pouch of Evidence"
+      }
+    ],
+    "page": "Putrid Skeletons",
+    "pageRev": 125070,
+    "prereqQuests": [],
+    "problems": [
+      "The Faction tips say a Prexus start failed at Apprehensive or low Indifferent; Prexus is not in the walkthrough, and no gate is written for this quest.",
+      "The Faction tips describe turn-ins at Dubious and Scowls; the walkthrough gives no standing requirement for these steps.",
+      "The reward chance list (Potion of Light Healing 15/24 and others) is recorded data, not steps.",
+      "Niclaus's position is not given; he roams Qeynos Hills."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Roesager Thusten",
+        "part": "Walkthrough",
+        "receives": [
+          "Note to Niclaus"
+        ],
+        "say": "Who is Niclaus Ressinn?",
+        "text": "Ask Roesager Thusten about Niclaus Ressinn; he gives a Note to Niclaus",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Niclaus"
+          }
+        ],
+        "kind": "give",
+        "npc": "Niclaus Ressinn",
+        "part": "Walkthrough",
+        "text": "Give the Note to Niclaus Ressinn in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "loot",
+        "npc": "a putrid skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Putrid Rib Bone"
+        ],
+        "text": "Kill a putrid skeleton and loot a Putrid Rib Bone (spawns at 3300, 550 and 2090, -850)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 25,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Putrid Rib Bone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Niclaus Ressinn",
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Evidence"
+        ],
+        "text": "Give the Putrid Rib Bone to Niclaus Ressinn; he gives a Pouch of Evidence",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 25,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pouch of Evidence"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Jahnda",
+        "part": "Walkthrough",
+        "text": "Give the Pouch of Evidence to Priestess Jahnda in the Temple of Life",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the note, rib bone and pouch steps, and move the Faction tips and chance list under a Notes heading."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "35ea3f7911fd",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the note, rib bone and pouch steps, and move the Faction tips and chance list under a Notes heading."
+}

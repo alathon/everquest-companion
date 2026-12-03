@@ -1,0 +1,235 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page gives three stages (jar from Palon, jar to a minnow, Fish in a Jar to Palon); the parser kept only the minnow step and mixed Palon's final faction receipt into it.",
+  "override": {
+    "giverLoc": {
+      "x": -771,
+      "y": 112
+    },
+    "handIns": [
+      {
+        "item": "A Jar of Liquid"
+      },
+      {
+        "item": "Fish in a Jar"
+      }
+    ],
+    "steps": [
+      {
+        "id": "0d5858d1",
+        "kind": "talk",
+        "npc": "Palon Deskeb",
+        "order": 0,
+        "receives": [
+          "A Jar of Liquid"
+        ],
+        "text": "Hail Palon Deskeb and accept the jar",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Jar of Liquid"
+          }
+        ],
+        "id": "45653693",
+        "kind": "give",
+        "npc": "a minnow",
+        "order": 1,
+        "receives": [
+          "Fish in a Jar"
+        ],
+        "text": "Give A Jar of Liquid to a minnow",
+        "warn": "The Knights of Truth do not tolerate people attempting to catch these fish",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fish in a Jar"
+          }
+        ],
+        "id": "2b5485d9",
+        "kind": "give",
+        "npc": "Palon Deskeb",
+        "order": 2,
+        "receives": [
+          "Ration"
+        ],
+        "text": "Give Fish in a Jar to Palon Deskeb",
+        "zone": "West Freeport"
+      }
+    ]
+  },
+  "page": "Marr Minnows for Palon",
+  "pageRev": 30767,
+  "pageid": 15359,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -771,
+      "y": 112
+    },
+    "handIns": [
+      {
+        "item": "A Jar of Liquid"
+      },
+      {
+        "item": "Fish in a Jar"
+      }
+    ],
+    "page": "Marr Minnows for Palon",
+    "pageRev": 30767,
+    "prereqQuests": [],
+    "problems": [
+      "The gate line says Palon would not give the jar at amiable faction and requires more quests with Tara Neklene; the standing that opens the jar is not stated, and no quest title is named, so no gate or prerequisite is set.",
+      "The Rat Ear Pie Quest for Rephas is offered as a way to raise Arcane Scientists faction even at amiable; it is an option the page gives, not a stated requirement.",
+      "The minnow attempt is described as 'You'll either fail or the Jar will turn into Fish in a Jar'; the page does not say whether the jar is spent on a failed attempt.",
+      "The Palon location is given as '(loc +112, -771, 4)'; only the first two values are used for giverLoc."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Palon Deskeb",
+        "part": "Walkthrough",
+        "receives": [
+          "A Jar of Liquid"
+        ],
+        "text": "Hail Palon Deskeb and accept the jar",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Jar of Liquid"
+          }
+        ],
+        "kind": "give",
+        "npc": "a minnow",
+        "part": "Walkthrough",
+        "receives": [
+          "Fish in a Jar"
+        ],
+        "text": "Give the jar to a minnow in North Freeport",
+        "warn": "The Knights of Truth do not tolerate people attempting to catch these fish",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fish in a Jar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Palon Deskeb",
+        "part": "Walkthrough",
+        "receives": [
+          "Ration"
+        ],
+        "text": "Give Fish in a Jar to Palon Deskeb",
+        "zone": "West Freeport"
+      }
+    ],
+    "wikiFix": "Put the jar's faction requirement on its own line with the standing named, and list the Tara Neklene quests and the Rat Ear Pie Quest under a Prerequisites heading with the links as titles."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "514d84724f88",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: Talk to [[Palon Deskeb]] (receive [[A Jar of Liquid]]); Give [[A Jar of Liquid]] to [[a minnow]] (receive [[Fish in a Jar]]); Give [[Fish in a Jar]] to [[Palon Deskeb]] (receive [[Ration]]). State the standing the jar requires on its own line."
+}

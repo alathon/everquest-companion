@@ -1,0 +1,875 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Item pick-ups, the crystal and Kirvil hand-ins, chapter receipts and the sewing step are in prose lines; the parser kept them as bare needs and dropped several steps and hand-ins.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Permafrost Resonance Crystal"
+      },
+      {
+        "item": "Thurgadin Resonance Crystal"
+      },
+      {
+        "item": "Dreadlands Resonance Crystal"
+      },
+      {
+        "item": "Lost Gift Box"
+      },
+      {
+        "item": "Discarded Packaging"
+      },
+      {
+        "item": "Forgotten Page 1"
+      },
+      {
+        "item": "Forgotten Page 2"
+      },
+      {
+        "item": "Forgotten Page 3"
+      },
+      {
+        "item": "Forgotten Page 4"
+      },
+      {
+        "item": "Frostbitten Hide"
+      },
+      {
+        "item": "Emberberry Cluster"
+      },
+      {
+        "item": "Dew of First Light"
+      },
+      {
+        "item": "Frosted Memory Shard"
+      },
+      {
+        "item": "Frosted Broach"
+      },
+      {
+        "item": "Goblin Ice Necklace"
+      },
+      {
+        "item": "Fire Goblin Skin"
+      },
+      {
+        "item": "Holiday Gift"
+      },
+      {
+        "item": "Whispers of the Icestar"
+      }
+    ],
+    "steps": [
+      {
+        "id": "01db5965",
+        "kind": "talk",
+        "order": 0,
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Permafrost Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Say Aurilias, I remember at King Thex'Ka IV's spawn point in Permafrost",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "dde68273",
+        "kind": "talk",
+        "order": 1,
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Thurgadin Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Go to Thurgadin, and go behind the statue directly across from Icewell @NEG200, 0 and say \"Aurilias, I remember\" to get a Thurgadin Resonance Crystal.",
+        "zone": "Thurgadin"
+      },
+      {
+        "id": "acb5e807",
+        "kind": "talk",
+        "order": 2,
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Dreadlands Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Say Aurilias, I remember at the crossroads in the Yeti Caves",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Permafrost Resonance Crystal"
+          },
+          {
+            "item": "Thurgadin Resonance Crystal"
+          },
+          {
+            "item": "Dreadlands Resonance Crystal"
+          }
+        ],
+        "id": "61013106",
+        "kind": "give",
+        "npc": "Watcher Aenwen",
+        "order": 3,
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Chapter I, The Shatter Sky",
+          "Holiday Gift"
+        ],
+        "text": "Go to Everfrost. Run to Watcher Aenwen @POS 3100, POS750. Hand in the THREE RESONANCE CRYSTALS to receive CHAPTER I and a Holiday Gift. Use up this Gift.",
+        "zone": "Everfrost"
+      },
+      {
+        "id": "5dd46137",
+        "kind": "talk",
+        "npc": "Archivist Tyriele",
+        "order": 4,
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Lost Gift Box"
+        ],
+        "say": "I will find who this belonged to",
+        "text": "Go to Iceclad and tell Archivist Tyriele @POS4645, POS1930 \"I will find who this belonged to.\" to get your Lost Gift Box.",
+        "zone": "Iceclad"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lost Gift Box"
+          }
+        ],
+        "id": "f6c310d5",
+        "kind": "give",
+        "npc": "Kirvil Snowstring",
+        "order": 5,
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Discarded Packaging"
+        ],
+        "text": "Hand in the Lost Gift Box to Kirvil Snowstring",
+        "zone": "Thurgadin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Discarded Packaging"
+          }
+        ],
+        "id": "3a3c87ed",
+        "kind": "give",
+        "npc": "Archivist Tyriele",
+        "order": 6,
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Chapter II, Of Bards and Bitter Winters",
+          "Holiday Gift"
+        ],
+        "text": "Return to Archivist Tyriele in Iceclad @POS4645, POS1930 and hand in your Discarded Packaging to get CHAPTER II and holiday gift. Use up this gift.",
+        "zone": "Iceclad"
+      },
+      {
+        "id": "8af6b156",
+        "kind": "get",
+        "order": 7,
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 1"
+        ],
+        "text": "Forgotten Page 1 - Skeletons on floor 1 & 3.",
+        "zone": "TOFS"
+      },
+      {
+        "id": "dda1058e",
+        "kind": "get",
+        "order": 8,
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 2"
+        ],
+        "text": "Forgotten Page 2 - Any ghost on floor 2.",
+        "zone": "TOFS"
+      },
+      {
+        "id": "022eb2b5",
+        "kind": "get",
+        "order": 9,
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 3"
+        ],
+        "text": "Forgotten Page 3 - Only the Armored Shadows and Zombies on floor 3 (Confirmed Narmak Berreka on Floor 4 dropped page 3).",
+        "zone": "TOFS"
+      },
+      {
+        "id": "866bb609",
+        "kind": "get",
+        "order": 10,
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 4"
+        ],
+        "text": "Forgotten Page 4 - From any on floor 4.",
+        "zone": "TOFS"
+      },
+      {
+        "gives": [
+          {
+            "item": "Forgotten Page 1"
+          },
+          {
+            "item": "Forgotten Page 2"
+          },
+          {
+            "item": "Forgotten Page 3"
+          },
+          {
+            "item": "Forgotten Page 4"
+          }
+        ],
+        "id": "a13e2c49",
+        "kind": "give",
+        "npc": "Windscribe Thaloria",
+        "order": 11,
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Chapter III, When Stars Forget Their Light",
+          "Holiday Gift"
+        ],
+        "text": "Go to Great Divide and turn in your 4 LOST PAGES to Windscribe Thaloria @NEG1950, NEG2650 and receive CHAPTER III and a holiday gift. Use up your gift",
+        "zone": "Great Divide"
+      },
+      {
+        "id": "ad5e689e",
+        "kind": "loot",
+        "npc": "Mammoths",
+        "order": 12,
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Frostbitten Hide"
+        ],
+        "text": "Frostbitten Hide - Mammoths in Everfrost.",
+        "zone": "Everfrost"
+      },
+      {
+        "id": "7ae909b6",
+        "kind": "loot",
+        "npc": "Goblins",
+        "order": 13,
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Emberberry Cluster"
+        ],
+        "text": "Emberberry Cluster - Goblins in Sol A.",
+        "zone": "Sol A"
+      },
+      {
+        "id": "23684995",
+        "kind": "loot",
+        "npc": "Will O Wisp",
+        "order": 14,
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Dew of First Light"
+        ],
+        "text": "Dew of First Light - Will O Wisp in North Karana (or anywhere you want for this, really).",
+        "zone": "North Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostbitten Hide"
+          },
+          {
+            "item": "Emberberry Cluster"
+          },
+          {
+            "item": "Dew of First Light"
+          }
+        ],
+        "id": "ee5a9868",
+        "kind": "give",
+        "npc": "Frosti Bramblebrew",
+        "order": 15,
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Chapter IV, Of Flame and Frost",
+          "Holiday Gift"
+        ],
+        "text": "Return to DL. Run to Frosti Bramblebrew @POS 725, POS 6700. Turn in your hide, cluster, and dew, to receive CHAPTER IV and a Holiday Gift. Use up this Gift.",
+        "zone": "DL"
+      },
+      {
+        "id": "3d62cce4",
+        "kind": "talk",
+        "npc": "Isolde Winterveil",
+        "order": 16,
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Frosted Memory Shard"
+        ],
+        "say": "I will take this shard",
+        "text": "Say \"I will take this shard\" to Isolde Winterveil",
+        "zone": "EW"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frosted Memory Shard"
+          }
+        ],
+        "id": "f238e614",
+        "kind": "give",
+        "npc": "Guard Lammel",
+        "order": 17,
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Frosted Broach"
+        ],
+        "text": "Go to Qeynos Hills. Find Guard Lammel. He walks from Surefall to Qeynos along the path. Give him your Frosted Memory Shard and receive a Frosted Broach.",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frosted Broach"
+          }
+        ],
+        "id": "8628cfba",
+        "kind": "give",
+        "npc": "Isolde Winterveil",
+        "order": 18,
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Chapter V, Ashes in the Margins",
+          "Holiday Gift"
+        ],
+        "text": "Port to Iceclad and run to Eastern Wastes. Go to Isolde Winterveil @NEG4500, NEG4400. Give her the Frosted Broach to receive CHAPTER V and a HOLIDAY GIFT. Keep this gift for chapter six.",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "30778b05",
+        "kind": "loot",
+        "order": 19,
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Goblin Ice Necklace"
+        ],
+        "text": "Goblin Ice Necklace - any goblin in Everfrost Peaks.",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "49ca4619",
+        "kind": "loot",
+        "order": 20,
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Fire Goblin Skin"
+        ],
+        "text": "Fire Goblin Skin - any goblin in Solusek's Eye",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "id": "d83cb2a1",
+        "kind": "get",
+        "order": 21,
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Holiday Gift"
+        ],
+        "text": "Holiday Gift from any turn in. Must be unopened."
+      },
+      {
+        "gives": [
+          {
+            "item": "Goblin Ice Necklace"
+          },
+          {
+            "item": "Fire Goblin Skin"
+          },
+          {
+            "item": "Holiday Gift"
+          }
+        ],
+        "id": "1b9e407d",
+        "kind": "give",
+        "npc": "Dreamspeaker Lyssiara",
+        "order": 22,
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Chapter VI, The First Frost"
+        ],
+        "text": "Go to EW. Run to Dreamspeaker Lyssiara @NEG4140, NEG2490. Give her your necklace, skin, and gift, to receive CHAPTER VI and a gift.",
+        "warn": "do NOT have the Zombie Flesh Bracer on your person when you do the turn in or the turn in will fail",
+        "zone": "EW"
+      },
+      {
+        "id": "c9318e0d",
+        "kind": "other",
+        "order": 23,
+        "part": "The Final Steps",
+        "text": "Make sure you don't have the first reward anywhere in your inventory."
+      },
+      {
+        "id": "45a65ca4",
+        "kind": "craft",
+        "order": 24,
+        "part": "The Final Steps",
+        "receives": [
+          "Whispers of the Icestar"
+        ],
+        "text": "Sew all six chapters in a loom or sewing kit"
+      },
+      {
+        "gives": [
+          {
+            "item": "Whispers of the Icestar"
+          }
+        ],
+        "id": "10d6a424",
+        "kind": "give",
+        "npc": "Scholar Darnath",
+        "order": 25,
+        "part": "The Final Steps",
+        "receives": [
+          "Zombie Flesh Bracer",
+          "Holiday Gift"
+        ],
+        "text": "Go to the EC tunnel. Find Scholar Darnath, who is by Shady. Hand in your Whispers of the Icestar to receive your reward! You can turn in until you receive the desired item.",
+        "warn": "do NOT have the Zombie Flesh Bracer on your person when you do the turn in or the turn in will fail",
+        "zone": "EC tunnel"
+      }
+    ]
+  },
+  "page": "Scholar Darnath's Help",
+  "pageRev": 32057,
+  "pageid": 16004,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Permafrost Resonance Crystal"
+      },
+      {
+        "item": "Thurgadin Resonance Crystal"
+      },
+      {
+        "item": "Dreadlands Resonance Crystal"
+      },
+      {
+        "item": "Lost Gift Box"
+      },
+      {
+        "item": "Discarded Packaging"
+      },
+      {
+        "item": "Forgotten Page 1"
+      },
+      {
+        "item": "Forgotten Page 2"
+      },
+      {
+        "item": "Forgotten Page 3"
+      },
+      {
+        "item": "Forgotten Page 4"
+      },
+      {
+        "item": "Frostbitten Hide"
+      },
+      {
+        "item": "Emberberry Cluster"
+      },
+      {
+        "item": "Dew of First Light"
+      },
+      {
+        "item": "Frosted Memory Shard"
+      },
+      {
+        "item": "Frosted Broach"
+      },
+      {
+        "item": "Goblin Ice Necklace"
+      },
+      {
+        "item": "Fire Goblin Skin"
+      },
+      {
+        "item": "Holiday Gift"
+      },
+      {
+        "item": "Whispers of the Icestar"
+      }
+    ],
+    "page": "Scholar Darnath's Help",
+    "pageRev": 32057,
+    "prereqQuests": [],
+    "problems": [
+      "The Permafrost step says to say the phrase at King Thex'Ka IV's spawn point but names no NPC to talk to.",
+      "The Dew of First Light line says North Karana 'or anywhere you want'; the zone is the page's suggestion, not a requirement.",
+      "The first step's kill of Mammoths and Goblins 'for the next step's items' does not say which items.",
+      "The zone abbreviations DL, EW, TOFS, Sol A and EC tunnel are not expanded to zone names.",
+      "The sewing step does not say the chapters are used up; the walkthrough says they are combined into Whispers of the Icestar.",
+      "The Forgotten Page 3 line says Narmak Berreka on Floor 4 dropped it; no floor 4 step carries that."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Permafrost Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Say Aurilias, I remember at King Thex'Ka IV's spawn point",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "talk",
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Thurgadin Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Say Aurilias, I remember behind the statue across from Icewell",
+        "zone": "Thurgadin"
+      },
+      {
+        "kind": "talk",
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Dreadlands Resonance Crystal"
+        ],
+        "say": "Aurilias, I remember",
+        "text": "Say Aurilias, I remember at the crossroads in the Yeti Caves",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Permafrost Resonance Crystal"
+          },
+          {
+            "item": "Thurgadin Resonance Crystal"
+          },
+          {
+            "item": "Dreadlands Resonance Crystal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Watcher Aenwen",
+        "part": "Obtain Chapter I, The Shatter Sky",
+        "receives": [
+          "Chapter I, The Shatter Sky",
+          "Holiday Gift"
+        ],
+        "text": "Hand in the three resonance crystals to Watcher Aenwen",
+        "zone": "Everfrost"
+      },
+      {
+        "kind": "talk",
+        "npc": "Archivist Tyriele",
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Lost Gift Box"
+        ],
+        "say": "I will find who this belonged to",
+        "text": "Tell Archivist Tyriele \"I will find who this belonged to\"",
+        "zone": "Iceclad"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lost Gift Box"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kirvil Snowstring",
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Discarded Packaging"
+        ],
+        "text": "Hand in the Lost Gift Box to Kirvil Snowstring",
+        "zone": "Thurgadin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Discarded Packaging"
+          }
+        ],
+        "kind": "give",
+        "npc": "Archivist Tyriele",
+        "part": "Obtain Chapter II, Of Bards and Bitter Winters",
+        "receives": [
+          "Chapter II, Of Bards and Bitter Winters",
+          "Holiday Gift"
+        ],
+        "text": "Hand in the Discarded Packaging to Archivist Tyriele",
+        "zone": "Iceclad"
+      },
+      {
+        "kind": "get",
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 1"
+        ],
+        "text": "Get Forgotten Page 1 from skeletons on floors 1 and 3",
+        "zone": "TOFS"
+      },
+      {
+        "kind": "get",
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 2"
+        ],
+        "text": "Get Forgotten Page 2 from any ghost on floor 2",
+        "zone": "TOFS"
+      },
+      {
+        "kind": "get",
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 3"
+        ],
+        "text": "Get Forgotten Page 3 from the Armored Shadows and Zombies on floor 3",
+        "zone": "TOFS"
+      },
+      {
+        "kind": "get",
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Forgotten Page 4"
+        ],
+        "text": "Get Forgotten Page 4 from any on floor 4",
+        "zone": "TOFS"
+      },
+      {
+        "gives": [
+          {
+            "item": "Forgotten Page 1"
+          },
+          {
+            "item": "Forgotten Page 2"
+          },
+          {
+            "item": "Forgotten Page 3"
+          },
+          {
+            "item": "Forgotten Page 4"
+          }
+        ],
+        "kind": "give",
+        "npc": "Windscribe Thaloria",
+        "part": "Obtain Chapter III, When Stars Forget Their Light",
+        "receives": [
+          "Chapter III, When Stars Forget Their Light",
+          "Holiday Gift"
+        ],
+        "text": "Turn in the four lost pages to Windscribe Thaloria",
+        "zone": "Great Divide"
+      },
+      {
+        "kind": "loot",
+        "npc": "Mammoths",
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Frostbitten Hide"
+        ],
+        "text": "Get Frostbitten Hide from Mammoths",
+        "zone": "Everfrost"
+      },
+      {
+        "kind": "loot",
+        "npc": "Goblins",
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Emberberry Cluster"
+        ],
+        "text": "Get Emberberry Cluster from Goblins",
+        "zone": "Sol A"
+      },
+      {
+        "kind": "loot",
+        "npc": "Will O Wisp",
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Dew of First Light"
+        ],
+        "text": "Get Dew of First Light from Will O Wisp",
+        "zone": "North Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostbitten Hide"
+          },
+          {
+            "item": "Emberberry Cluster"
+          },
+          {
+            "item": "Dew of First Light"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frosti Bramblebrew",
+        "part": "Obtain Chapter IV, Of Flame and Frost",
+        "receives": [
+          "Chapter IV, Of Flame and Frost",
+          "Holiday Gift"
+        ],
+        "text": "Hand in the hide, cluster and dew to Frosti Bramblebrew",
+        "zone": "DL"
+      },
+      {
+        "kind": "talk",
+        "npc": "Isolde Winterveil",
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Frosted Memory Shard"
+        ],
+        "say": "I will take this shard",
+        "text": "Say \"I will take this shard\" to Isolde Winterveil",
+        "zone": "EW"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frosted Memory Shard"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Lammel",
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Frosted Broach"
+        ],
+        "text": "Give the Frosted Memory Shard to Guard Lammel for a Frosted Broach",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frosted Broach"
+          }
+        ],
+        "kind": "give",
+        "npc": "Isolde Winterveil",
+        "part": "Obtain Chapter V, Ashes in the Margins",
+        "receives": [
+          "Chapter V, Ashes in the Margins",
+          "Holiday Gift"
+        ],
+        "text": "Give the Frosted Broach to Isolde Winterveil",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "loot",
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Goblin Ice Necklace"
+        ],
+        "text": "Get Goblin Ice Necklace from any goblin",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Fire Goblin Skin"
+        ],
+        "text": "Get Fire Goblin Skin from any goblin",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "kind": "get",
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Holiday Gift"
+        ],
+        "text": "Get a Holiday Gift from any turn-in, unopened"
+      },
+      {
+        "gives": [
+          {
+            "item": "Goblin Ice Necklace"
+          },
+          {
+            "item": "Fire Goblin Skin"
+          },
+          {
+            "item": "Holiday Gift"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dreamspeaker Lyssiara",
+        "part": "Obtain Chapter VI, The First Frost",
+        "receives": [
+          "Chapter VI, The First Frost"
+        ],
+        "text": "Give the necklace, skin and gift to Dreamspeaker Lyssiara",
+        "warn": "do NOT have the Zombie Flesh Bracer on your person when you do the turn in or the turn in will fail",
+        "zone": "EW"
+      },
+      {
+        "kind": "other",
+        "part": "The Final Steps",
+        "text": "Make sure you don't have the first reward anywhere in your inventory"
+      },
+      {
+        "kind": "craft",
+        "part": "The Final Steps",
+        "receives": [
+          "Whispers of the Icestar"
+        ],
+        "text": "Sew all six chapters in a loom or sewing kit"
+      },
+      {
+        "gives": [
+          {
+            "item": "Whispers of the Icestar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Scholar Darnath",
+        "part": "The Final Steps",
+        "receives": [
+          "Zombie Flesh Bracer",
+          "Holiday Gift"
+        ],
+        "text": "Hand in the Whispers of the Icestar to Scholar Darnath for your reward",
+        "warn": "do NOT have the Zombie Flesh Bracer on your person when you do the turn in or the turn in will fail",
+        "zone": "EC tunnel"
+      }
+    ],
+    "wikiFix": "Expand the abbreviations DL, EW, TOFS, Sol A and EC tunnel to zone names, and name the NPC for the Permafrost phrase."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b008b7cc19fe",
+  "signals": [
+    "proseSteps",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Mammoths\": not in our data",
+      "npc \"Goblins\": not in our data",
+      "npc \"Will O Wisp\": not in our data",
+      "zone \"Everfrost\": not in our data",
+      "zone \"Iceclad\": not in our data",
+      "zone \"TOFS\": not in our data",
+      "zone \"Sol A\": not in our data",
+      "zone \"DL\": not in our data",
+      "zone \"EW\": not in our data",
+      "zone \"EC tunnel\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Expand the abbreviations DL, EW, TOFS, Sol A and EC tunnel to zone names; add a Kirvil Snowstring hand-in and a sewing step to the checklist as their own lines."
+}

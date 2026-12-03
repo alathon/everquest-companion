@@ -1,0 +1,150 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says orcs in four zones drop Orc Scalps but names no orc mob that drops them, so the kill step has no npc or single zone. The page does not say how many scalps a turn-in takes; the turn-in step counts one. Captain Ashlan's two spawn areas in the pass are described in prose, with no /loc.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Orc Scalp"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6abb0ac5",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Orc Scalp"
+        ],
+        "text": "Kill orcs in Highpass Hold, West Commonlands, Kithicor Forest or Misty Thicket for Orc Scalps"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Orc Scalp"
+          }
+        ],
+        "id": "746b533f",
+        "kind": "give",
+        "npc": "Captain Ashlan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Turn in an Orc Scalp to Captain Ashlan",
+        "zone": "Highpass Hold"
+      }
+    ]
+  },
+  "page": "Orc Scalp Collecting",
+  "pageRev": 179551,
+  "pageid": 15207,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Orc Scalp"
+      }
+    ],
+    "page": "Orc Scalp Collecting",
+    "pageRev": 179551,
+    "prereqQuests": [],
+    "problems": [
+      "The page says orcs in four zones drop Orc Scalps but names no orc mob that drops them, so the kill step has no npc or single zone.",
+      "The page does not say how many scalps a turn-in takes; the turn-in step counts one.",
+      "Captain Ashlan's two spawn areas in the pass are described in prose, with no /loc."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Orc Scalp"
+        ],
+        "text": "Kill orcs in Highpass Hold, West Commonlands, Kithicor Forest or Misty Thicket for Orc Scalps"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Orc Scalp"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Ashlan",
+        "part": "Walkthrough",
+        "text": "Turn in an Orc Scalp to Captain Ashlan",
+        "zone": "Highpass Hold"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Turn in [[Orc Scalp]] to [[Captain Ashlan]] (Highpass Hold)', and name the orc mobs that drop scalps."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0bb509f2f073",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Turn in [[Orc Scalp]] to [[Captain Ashlan]] (Highpass Hold)', and name the orc mobs that drop scalps."
+}

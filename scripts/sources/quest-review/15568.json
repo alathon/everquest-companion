@@ -1,0 +1,263 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The same five faction receipts appear under the 3 gold, 5 gold and pouch turn-ins, with no amounts; they are copied to each step. Crows Special Brew (no apostrophe) is named as purchasable from Crow, but no step says to buy or hand it in; it is listed as required, yet no step carries it. The 3-5 gold from Crow is a range and is not read as a coin cost.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tattered Leather Pouch"
+      }
+    ],
+    "steps": [
+      {
+        "coin": "3 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "id": "7dce1562",
+        "kind": "give",
+        "npc": "Raz The Rat Misk",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Give Raz The Rat Misk 3 gold",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "5 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "id": "18782595",
+        "kind": "give",
+        "npc": "Raz The Rat Misk",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Leather Pouch"
+        ],
+        "text": "Give Raz The Rat Misk 5 gold for the pouch",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Leather Pouch"
+          }
+        ],
+        "id": "731710fa",
+        "kind": "give",
+        "npc": "Crow",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Crow's Special Brew"
+        ],
+        "text": "Give the pouch to Crow in North Qeynos",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "The Tattered Pouch",
+  "pageRev": 31185,
+  "pageid": 15568,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 36.39,
+      "y": -345.8
+    },
+    "handIns": [
+      {
+        "item": "Tattered Leather Pouch"
+      }
+    ],
+    "page": "The Tattered Pouch",
+    "pageRev": 31185,
+    "prereqQuests": [],
+    "problems": [
+      "The same five faction receipts appear under the 3 gold, 5 gold and pouch turn-ins, with no amounts; they are copied to each step.",
+      "Crows Special Brew (no apostrophe) is named as purchasable from Crow, but no step says to buy or hand it in; it is listed as required, yet no step carries it.",
+      "The 3-5 gold from Crow is a range and is not read as a coin cost."
+    ],
+    "steps": [
+      {
+        "coin": "3 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Raz The Rat Misk",
+        "part": "Walkthrough",
+        "text": "Give Raz The Rat Misk 3 gold",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "5 gold",
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Raz The Rat Misk",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Leather Pouch"
+        ],
+        "text": "Give Raz The Rat Misk 5 gold for the pouch",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Leather Pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Crow",
+        "part": "Walkthrough",
+        "receives": [
+          "Crow's Special Brew"
+        ],
+        "text": "Give the pouch to Crow in North Qeynos",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a step for buying Crows Special Brew from Crow if the quest needs it, or state that it does not."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "377cbd49a7c6",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a step for buying Crows Special Brew from Crow if the quest needs it, or state that it does not."
+}

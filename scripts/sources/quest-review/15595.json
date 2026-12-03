@@ -1,0 +1,197 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The related zone is Western Plains of Karana; the walkthrough route ends in Western Karana, which the steps use. The page gives two sources for the shipment, Einhorst and Misla; both are written as steps, Misla as optional. Classes is written as a question mark.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Lion Meat Shipment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6b42f897",
+        "kind": "talk",
+        "npc": "Teria O`Danos",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "pick up me lion meat shipment",
+        "text": "Ask Teria O`Danos to pick up the lion meat shipment",
+        "zone": "Halas"
+      },
+      {
+        "id": "040f43a2",
+        "kind": "get",
+        "npc": "Einhorst McMannus",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Meat Shipment"
+        ],
+        "say": "delivery",
+        "text": "Tell Einhorst McMannus you will pick up the lion meat shipment for Halas, then ask for the delivery",
+        "zone": "Western Karana"
+      },
+      {
+        "id": "83751d71",
+        "kind": "get",
+        "npc": "Misla McMannus",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Meat Shipment"
+        ],
+        "say": "pick up the lion meat shipment for Halas",
+        "text": "Alternative: ask Misla McMannus for the lion meat shipment for Halas",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lion Meat Shipment"
+          }
+        ],
+        "id": "4245077a",
+        "kind": "give",
+        "npc": "Teria O`Danos",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Delight"
+        ],
+        "text": "Bring the Lion Meat Shipment back to Teria O`Danos",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Lion Meat Shipment Quest",
+  "pageRev": 174659,
+  "pageid": 15595,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Lion Meat Shipment"
+      }
+    ],
+    "page": "Lion Meat Shipment Quest",
+    "pageRev": 174659,
+    "prereqQuests": [],
+    "problems": [
+      "The related zone is Western Plains of Karana; the walkthrough route ends in Western Karana, which the steps use.",
+      "The page gives two sources for the shipment, Einhorst and Misla; both are written as steps, Misla as optional.",
+      "Classes is written as a question mark."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Teria O`Danos",
+        "part": "Walkthrough",
+        "say": "pick up me lion meat shipment",
+        "text": "Ask Teria O`Danos to pick up the lion meat shipment",
+        "zone": "Halas"
+      },
+      {
+        "kind": "get",
+        "npc": "Einhorst McMannus",
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Meat Shipment"
+        ],
+        "say": "delivery",
+        "text": "Tell Einhorst McMannus you will pick up the lion meat shipment for Halas, then ask for the delivery",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "get",
+        "npc": "Misla McMannus",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Meat Shipment"
+        ],
+        "say": "pick up the lion meat shipment for Halas",
+        "text": "Alternative: ask Misla McMannus for the lion meat shipment for Halas",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lion Meat Shipment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Teria O`Danos",
+        "part": "Walkthrough",
+        "receives": [
+          "Lion Delight"
+        ],
+        "text": "Bring the Lion Meat Shipment back to Teria O`Danos",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: ask Teria O`Danos for the shipment (Halas); get the Lion Meat Shipment from Einhorst McMannus or Misla McMannus (Western Karana); return it to Teria O`Danos."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "10077a3f9b9d",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: ask Teria O`Danos for the shipment (Halas); get the Lion Meat Shipment from Einhorst McMannus or Misla McMannus (Western Karana); return it to Teria O`Danos."
+}

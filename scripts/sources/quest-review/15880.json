@@ -1,0 +1,176 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return line says 'Return and give to Innkeep Danin' while the infobox giver and the speaker are Innkeep Rislarn; the step is written for Rislarn. The return line names no item; the bag is read from 'Thanks for running that errand for me'. The Circle of Unseen Hands line says 'got worse' with no amount.",
+  "override": {
+    "steps": [
+      {
+        "id": "51f76faf",
+        "kind": "talk",
+        "npc": "Innkeep Rislarn",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "shipment of bread",
+        "text": "Say 'shipment of bread' to Innkeep Rislarn",
+        "zone": "West Karana"
+      },
+      {
+        "id": "23061e19",
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "id": "6a7c5437",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "3009c1df",
+        "kind": "give",
+        "npc": "Innkeep Rislarn",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep Rislarn",
+        "zone": "West Karana"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (W Karana Rislarn)",
+  "pageRev": 31809,
+  "pageid": 15880,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (W Karana Rislarn)",
+    "pageRev": 31809,
+    "prereqQuests": [],
+    "problems": [
+      "The return line says 'Return and give to Innkeep Danin' while the infobox giver and the speaker are Innkeep Rislarn; the step is written for Rislarn.",
+      "The return line names no item; the bag is read from 'Thanks for running that errand for me'.",
+      "The Circle of Unseen Hands line says 'got worse' with no amount."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Innkeep Rislarn",
+        "part": "Walkthrough",
+        "say": "shipment of bread",
+        "text": "Say 'shipment of bread' to Innkeep Rislarn",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Innkeep Rislarn",
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep Rislarn",
+        "zone": "West Karana"
+      }
+    ],
+    "wikiFix": "Change the return line to 'Return the Bag of Bread Loaves to Innkeep Rislarn' so the giver and the item match the infobox."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9689908d0587",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the return line to 'Return the Bag of Bread Loaves to Innkeep Rislarn' so the giver and the item match the infobox."
+}

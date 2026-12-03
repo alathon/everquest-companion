@@ -1,0 +1,478 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page names Gharin's Note (evil) or Gharin's Note (Good) as a sub-quest, but no step gives, receives or hands in either note. The page says the apostrophe spelling Crow's Special Brew is refused by Gharin; the step names Crows Special Brew, but the catalog lists both spellings. The good ending (Roesager) and the evil ending (Sragg Bloodheart, then Tovax Vmar as part 2) are written as alternatives; the page does not say which one ends the quest or whether the evil path needs both NPCs. Tovax Vmar drops the letter 'randomly or rarely' and the page gives no fixed drop point beyond Qeynos Hills at 9PM.",
+  "override": {
+    "giverLoc": {
+      "x": -115.97,
+      "y": -127.82
+    },
+    "steps": [
+      {
+        "id": "8005041f",
+        "kind": "talk",
+        "npc": "Roesager Thusten",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Find Roesager Thusten in North Qeynos and talk to him",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Crows Special Brew"
+          }
+        ],
+        "id": "769660f3",
+        "kind": "give",
+        "npc": "Gharin",
+        "order": 1,
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give 4x Crows Special Brew to Gharin",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "34aeebea",
+        "kind": "talk",
+        "npc": "TeAnara",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find TeAnara in Surefall Glade, next to the port-in spot",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "f1ad0306",
+        "kind": "give",
+        "npc": "TeAnara",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Give the letter to TeAnara",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "242c5817",
+        "kind": "get",
+        "npc": "Tovax Vmar",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Wait in Qeynos Hills from 9PM for Tovax Vmar and pick up the letter he drops",
+        "warn": "He is very low level and will get killed immediately by any of them, not to mention real players.",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "aabb0ef0",
+        "kind": "give",
+        "npc": "Roesager Thusten",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Give Tovax's note to Roesager (good ending)",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "9d885fba",
+        "kind": "give",
+        "npc": "Sragg Bloodheart",
+        "order": 6,
+        "text": "Give Sealed Letter to Sragg Bloodheart",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "b002403c",
+        "kind": "give",
+        "npc": "Tovax Vmar",
+        "order": 7,
+        "text": "Give Sealed Letter to Tovax Vmar",
+        "zone": "Qeynos Hills"
+      }
+    ]
+  },
+  "page": "Plaguebringer Proof",
+  "pageRev": 31057,
+  "pageid": 15504,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -115.97,
+      "y": -127.82
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Crows Special Brew"
+      },
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "page": "Plaguebringer Proof",
+    "pageRev": 31057,
+    "prereqQuests": [],
+    "problems": [
+      "The page names Gharin's Note (evil) or Gharin's Note (Good) as a sub-quest, but no step gives, receives or hands in either note.",
+      "The page says the apostrophe spelling Crow's Special Brew is refused by Gharin; the step names Crows Special Brew, but the catalog lists both spellings.",
+      "The good ending (Roesager) and the evil ending (Sragg Bloodheart, then Tovax Vmar as part 2) are written as alternatives; the page does not say which one ends the quest or whether the evil path needs both NPCs.",
+      "Tovax Vmar drops the letter 'randomly or rarely' and the page gives no fixed drop point beyond Qeynos Hills at 9PM."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Roesager Thusten",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Find Roesager Thusten in North Qeynos and talk to him",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Crows Special Brew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gharin",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Hand four Crows Special Brew to Gharin",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "TeAnara",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Find TeAnara in Surefall Glade, next to the port-in spot",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "TeAnara",
+        "part": "Walkthrough",
+        "text": "Give the letter to TeAnara",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "get",
+        "npc": "Tovax Vmar",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Wait in Qeynos Hills from 9PM for Tovax Vmar and pick up the letter he drops",
+        "warn": "He is very low level and will get killed immediately by any of them, not to mention real players.",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Roesager Thusten",
+        "part": "Walkthrough",
+        "text": "Give Tovax's note to Roesager (good ending)",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sragg Bloodheart",
+        "part": "Walkthrough",
+        "text": "Hand the Sealed Letter to Sragg Bloodheart (evil ending)",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tovax Vmar",
+        "part": "Walkthrough",
+        "text": "Hand the Sealed Letter to Tovax Vmar (evil ending, part 2)",
+        "zone": "Qeynos Hills"
+      }
+    ],
+    "wikiFix": "Split the walkthrough into Checklist lines: Gharin's Brew, TeAnara's letter, Tovax's letter, then a Good ending line and an Evil ending line that each name the NPC and the item."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4d17b5a317be",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Split the walkthrough into Checklist lines: Gharin's Brew, TeAnara's letter, Tovax's letter, then a Good ending line and an Evil ending line that each name the NPC and the item."
+}

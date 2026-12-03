@@ -1,0 +1,256 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The token handed to Fenn is the Useless Token from Laren, not Geeda's Scout Coin; the talk, token and kill steps are in prose and the parser kept only two.",
+  "override": {
+    "giverLoc": {
+      "x": -333,
+      "y": -361,
+      "z": 161
+    },
+    "handIns": [
+      {
+        "item": "Useless Token"
+      },
+      {
+        "item": "Half Elf Head"
+      }
+    ],
+    "prereqQuests": [
+      "Scouts Cape"
+    ],
+    "steps": [
+      {
+        "id": "85ae2fe9",
+        "kind": "talk",
+        "npc": "Laren",
+        "order": 0,
+        "receives": [
+          "Useless Token"
+        ],
+        "say": "The Scout Blade",
+        "text": "Ask Laren for the Scout Blade and receive the Useless Token",
+        "zone": "Greater Faydark"
+      },
+      {
+        "id": "86ef7e28",
+        "kind": "talk",
+        "npc": "Jail Clerk Maryl",
+        "order": 1,
+        "text": "Ask Jail Clerk Maryl where Fenn Kaedrick is",
+        "zone": "High Keep"
+      },
+      {
+        "id": "e814ba5c",
+        "kind": "talk",
+        "npc": "Rodrick Marslett",
+        "order": 2,
+        "text": "Ask Rodrick Marslett where Fenn Kaedrick is",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Token"
+          }
+        ],
+        "id": "6ec13237",
+        "kind": "give",
+        "npc": "Fenn Kaedrick",
+        "order": 3,
+        "text": "Give Useless Token to Fenn Kaedrick",
+        "zone": "High Keep"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "id": "04bfcdca",
+        "kind": "kill",
+        "npc": "Xentil Herkanon",
+        "order": 4,
+        "receives": [
+          "Half Elf Head"
+        ],
+        "text": "Kill Xentil Herkanon",
+        "warn": "Killing him would greatly decrease your popularity with them",
+        "zone": "High Keep"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Tunare's Scouts",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Half Elf Head"
+          }
+        ],
+        "id": "83fc093e",
+        "kind": "give",
+        "npc": "Laren",
+        "order": 5,
+        "text": "Give Half Elf Head to Laren",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
+  "page": "Scout Blade",
+  "pageRev": 30537,
+  "pageid": 15244,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -333,
+      "y": -361
+    },
+    "handIns": [
+      {
+        "item": "Useless Token"
+      },
+      {
+        "item": "Half Elf Head"
+      }
+    ],
+    "page": "Scout Blade",
+    "pageRev": 30537,
+    "prereqQuests": [
+      "Scouts Cape"
+    ],
+    "problems": [
+      "The page's Laren line quotes the head as 'Xentil's Head' in the loot identification; the item is written here as Half Elf Head.",
+      "The start item Scouts Cape is linked to the item, not to the Scouts Cape Quest page.",
+      "Laren sends the player on to Master Tylfon for the scout silvermesh leggings; that step is not on this page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Laren",
+        "part": "Walkthrough",
+        "receives": [
+          "Useless Token"
+        ],
+        "text": "Ask Laren for the Scout Blade and receive the Useless Token",
+        "zone": "Greater Faydark"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jail Clerk Maryl",
+        "part": "Walkthrough",
+        "text": "Ask Jail Clerk Maryl where Fenn Kaedrick is",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Rodrick Marslett",
+        "part": "Walkthrough",
+        "text": "Ask Rodrick Marslett where Fenn Kaedrick is",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Token"
+          }
+        ],
+        "kind": "give",
+        "npc": "Fenn Kaedrick",
+        "part": "Walkthrough",
+        "text": "Hand Fenn Kaedrick the Useless Token",
+        "zone": "High Keep"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Xentil Herkanon",
+        "part": "Walkthrough",
+        "receives": [
+          "Half Elf Head"
+        ],
+        "text": "Kill Xentil Herkanon",
+        "warn": "Killing him would greatly decrease your popularity with them",
+        "zone": "High Keep"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Tunare's Scouts",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Half Elf Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Laren",
+        "part": "Walkthrough",
+        "text": "Hand Laren the Half Elf Head",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Link the start item to its quest page: 'This quest follows [[Scouts Cape]]' should point to Scouts Cape Quest."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b4929b966070",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "quest \"Scouts Cape\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: Ask [[Laren]] (receive [[Useless Token]]); Give [[Useless Token]] to [[Fenn Kaedrick]]; Kill [[Xentil Herkanon]] (loot [[Half Elf Head]]); Give [[Half Elf Head]] to [[Laren]]. Link the start quest to its page."
+}

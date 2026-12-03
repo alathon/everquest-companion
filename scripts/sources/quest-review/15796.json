@@ -1,0 +1,447 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Walkthrough says he requires indifferent, but a note also says it can be handed in at Apprehensive faction: the two contradict. The note 'If you can sneak, that is sufficient' does not say what it replaces (the faction gate or the quest start). No hand-in line for the hides: the turn-in is read from Akbaq's replies under the cat, gorilla and snake headings. Platinum Thread has no source on the page. Only Stonebrunt Mountains is given as a zone, as a related zone; no kill is tied to a zone line.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Giant White Sabertooth Hide"
+      },
+      {
+        "item": "Giant Leopard Hide"
+      },
+      {
+        "item": "Gigantic Gorilla Hide"
+      },
+      {
+        "item": "Gargantuan Panda Pelt"
+      },
+      {
+        "item": "Ancient Snake Skin"
+      },
+      {
+        "item": "Platinum Thread"
+      }
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "He requires indifferent faction in order to offer you the quest."
+        },
+        "id": "816c7e59",
+        "kind": "talk",
+        "npc": "Akbaq Salid",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Akbaq Salid",
+        "text": "Hail Akbaq Salid to start the quest",
+        "zone": "Erudin"
+      },
+      {
+        "id": "c63dad16",
+        "kind": "kill",
+        "npc": "Snowbeast",
+        "order": 1,
+        "part": "Astral Cloak of the Titans",
+        "receives": [
+          "Giant White Sabertooth Hide"
+        ],
+        "text": "Kill Snowbeast",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "633ebba2",
+        "kind": "kill",
+        "npc": "Prowler of the Jungle",
+        "order": 2,
+        "part": "Astral Cloak of the Titans",
+        "receives": [
+          "Giant Leopard Hide"
+        ],
+        "text": "Kill Prowler of the Jungle",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "9b0bcc6a",
+        "kind": "kill",
+        "npc": "Old Ghostback",
+        "order": 3,
+        "part": "Astral Leggings of the Titans",
+        "receives": [
+          "Gigantic Gorilla Hide"
+        ],
+        "text": "Kill Old Ghostback",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "388a6289",
+        "kind": "kill",
+        "npc": "Giang Yin",
+        "order": 4,
+        "part": "Astral Leggings of the Titans",
+        "receives": [
+          "Gargantuan Panda Pelt"
+        ],
+        "text": "Kill Giang Yin",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "8288275b",
+        "kind": "kill",
+        "npc": "Slyder the Ancient",
+        "order": 5,
+        "part": "Scaled Robe of the Elder Serpent",
+        "receives": [
+          "Ancient Snake Skin"
+        ],
+        "text": "Kill Slyder the Ancient",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Giant White Sabertooth Hide"
+          },
+          {
+            "item": "Giant Leopard Hide"
+          }
+        ],
+        "id": "270e4c84",
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "order": 6,
+        "part": "Cat hides (Cloak)",
+        "receives": [
+          "Astral Cloak of the Titans"
+        ],
+        "text": "Hand the cat hides to Akbaq Salid for the cloak",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gigantic Gorilla Hide"
+          },
+          {
+            "item": "Gargantuan Panda Pelt"
+          }
+        ],
+        "id": "20aa3eee",
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "order": 7,
+        "part": "Gorilla and Panda Hides (Leggings)",
+        "receives": [
+          "Astral Leggings of the Titans"
+        ],
+        "text": "Hand the gorilla and panda hides to Akbaq Salid for the leggings",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ancient Snake Skin"
+          },
+          {
+            "item": "Platinum Thread"
+          }
+        ],
+        "id": "cea2753b",
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "order": 8,
+        "part": "Snake skin (Robe)",
+        "receives": [
+          "Scaled Robe of the Elder Serpent"
+        ],
+        "text": "Hand the ancient snake skin and Platinum Thread to Akbaq Salid for the robe",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Titan Samples (good)",
+  "pageRev": 131236,
+  "pageid": 15796,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "He requires indifferent faction in order to offer you the quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Giant White Sabertooth Hide"
+      },
+      {
+        "item": "Giant Leopard Hide"
+      },
+      {
+        "item": "Gigantic Gorilla Hide"
+      },
+      {
+        "item": "Gargantuan Panda Pelt"
+      },
+      {
+        "item": "Ancient Snake Skin"
+      },
+      {
+        "item": "Platinum Thread"
+      }
+    ],
+    "page": "Titan Samples (good)",
+    "pageRev": 131236,
+    "prereqQuests": [],
+    "problems": [
+      "The Walkthrough says he requires indifferent, but a note also says it can be handed in at Apprehensive faction: the two contradict.",
+      "The note 'If you can sneak, that is sufficient' does not say what it replaces (the faction gate or the quest start).",
+      "No hand-in line for the hides: the turn-in is read from Akbaq's replies under the cat, gorilla and snake headings.",
+      "Platinum Thread has no source on the page.",
+      "Only Stonebrunt Mountains is given as a zone, as a related zone; no kill is tied to a zone line."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "He requires indifferent faction in order to offer you the quest."
+        },
+        "kind": "talk",
+        "npc": "Akbaq Salid",
+        "part": "Walkthrough",
+        "say": "Hail, Akbaq Salid",
+        "text": "Hail Akbaq Salid to start the quest",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "Snowbeast",
+        "part": "Astral Cloak of the Titans",
+        "receives": [
+          "Giant White Sabertooth Hide"
+        ],
+        "text": "Kill Snowbeast",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Prowler of the Jungle",
+        "part": "Astral Cloak of the Titans",
+        "receives": [
+          "Giant Leopard Hide"
+        ],
+        "text": "Kill Prowler of the Jungle",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Old Ghostback",
+        "part": "Astral Leggings of the Titans",
+        "receives": [
+          "Gigantic Gorilla Hide"
+        ],
+        "text": "Kill Old Ghostback",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Giang Yin",
+        "part": "Astral Leggings of the Titans",
+        "receives": [
+          "Gargantuan Panda Pelt"
+        ],
+        "text": "Kill Giang Yin",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Slyder the Ancient",
+        "part": "Scaled Robe of the Elder Serpent",
+        "receives": [
+          "Ancient Snake Skin"
+        ],
+        "text": "Kill Slyder the Ancient",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Giant White Sabertooth Hide"
+          },
+          {
+            "item": "Giant Leopard Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "part": "Cat hides (Cloak)",
+        "receives": [
+          "Astral Cloak of the Titans"
+        ],
+        "text": "Hand the cat hides to Akbaq Salid for the cloak",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gigantic Gorilla Hide"
+          },
+          {
+            "item": "Gargantuan Panda Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "part": "Gorilla and Panda Hides (Leggings)",
+        "receives": [
+          "Astral Leggings of the Titans"
+        ],
+        "text": "Hand the gorilla and panda hides to Akbaq Salid for the leggings",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ancient Snake Skin"
+          },
+          {
+            "item": "Platinum Thread"
+          }
+        ],
+        "kind": "give",
+        "npc": "Akbaq Salid",
+        "part": "Snake skin (Robe)",
+        "receives": [
+          "Scaled Robe of the Elder Serpent"
+        ],
+        "text": "Hand the ancient snake skin and Platinum Thread to Akbaq Salid for the robe",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a hand-in line under each reward (e.g. 'Hand in Giant Leopard Hide and Giant White Sabertooth Hide to Akbaq Salid'), a zone for each kill, and a source for Platinum Thread; resolve the indifferent vs Apprehensive note."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6c6b05511319",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a hand-in line under each reward (e.g. 'Hand in Giant Leopard Hide and Giant White Sabertooth Hide to Akbaq Salid'), a zone for each kill, and a source for Platinum Thread; resolve the indifferent vs Apprehensive note."
+}

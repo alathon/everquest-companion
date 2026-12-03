@@ -1,0 +1,125 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The drop line has a blank item name ('drops a , which identifies as'); the scroll is named only by its identified text, dragons letter to wenglawks. The page says Indifferent is not enough faction for the turn-in but names no faction and no standing that is needed. Captain Bvellos calls the player Feninie, then Leata in the thank-you.",
+  "override": {
+    "handIns": [
+      {
+        "item": "dragons letter to wenglawks"
+      }
+    ],
+    "steps": [
+      {
+        "id": "22f0702a",
+        "kind": "talk",
+        "npc": "Captain Bvellos",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "what proof?",
+        "text": "Ask Captain Bvellos for work and what proof he needs",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "bc074b64",
+        "kind": "kill",
+        "npc": "Chetari Courier",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "dragons letter to wenglawks"
+        ],
+        "text": "Kill a Chetari Courier for the letter it drops",
+        "zone": "Dragon Necropolis"
+      },
+      {
+        "gives": [
+          {
+            "item": "dragons letter to wenglawks"
+          }
+        ],
+        "id": "35b8d537",
+        "kind": "give",
+        "npc": "Captain Bvellos",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Mask of War"
+        ],
+        "text": "Hand the scroll to Captain Bvellos"
+      }
+    ]
+  },
+  "page": "Mask of War Quest",
+  "pageRev": 31695,
+  "pageid": 15823,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "dragons letter to wenglawks"
+      }
+    ],
+    "page": "Mask of War Quest",
+    "pageRev": 31695,
+    "prereqQuests": [],
+    "problems": [
+      "The drop line has a blank item name ('drops a , which identifies as'); the scroll is named only by its identified text, dragons letter to wenglawks.",
+      "The page says Indifferent is not enough faction for the turn-in but names no faction and no standing that is needed.",
+      "Captain Bvellos calls the player Feninie, then Leata in the thank-you."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Captain Bvellos",
+        "part": "Walkthrough",
+        "say": "what proof?",
+        "text": "Ask Captain Bvellos for work and what proof he needs",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "kill",
+        "npc": "Chetari Courier",
+        "part": "Walkthrough",
+        "receives": [
+          "dragons letter to wenglawks"
+        ],
+        "text": "Kill a Chetari Courier for the letter it drops",
+        "zone": "Dragon Necropolis"
+      },
+      {
+        "gives": [
+          {
+            "item": "dragons letter to wenglawks"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Bvellos",
+        "part": "Walkthrough",
+        "receives": [
+          "Mask of War"
+        ],
+        "text": "Hand the scroll to Captain Bvellos"
+      }
+    ],
+    "wikiFix": "Name the dropped item in the Chetari Courier line, and give the faction and the standing the turn-in needs."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c25e6b3f3fe4",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"dragons letter to wenglawks\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the dropped item in the Chetari Courier line, and give the faction and the standing the turn-in needs."
+}

@@ -1,0 +1,295 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's hunts and three turn-ins (crest, parchment, scalps) are in prose; the parser kept only the scalp kill and gave it a single NPC though two owners are named. The scalp count is not stated as a number, so none is set.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Noble's Crest"
+      },
+      {
+        "item": "Tattered Parchment"
+      },
+      {
+        "item": "Human Scalp"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1effbe35",
+        "kind": "talk",
+        "npc": "Guntrik",
+        "order": 0,
+        "text": "Hail Guntrik and agree to hunt the noble hunters",
+        "zone": "Oggok"
+      },
+      {
+        "id": "b69fc76a",
+        "kind": "kill",
+        "order": 1,
+        "text": "Kill the noble hunters in Innothule Swamp: Bunk Odon, Gwynn Marthank, Hogus Durmas, Jars Legola, Rell Ostodl, Tann Cellus, Tal Godin, Zepin Winsle",
+        "warn": "You receive negative faction hits with various good races for killing the nobles",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Noble's Crest"
+          }
+        ],
+        "id": "f616136b",
+        "kind": "give",
+        "npc": "Guntrik",
+        "order": 2,
+        "receives": [
+          "large bronze weapon"
+        ],
+        "text": "Turn in A Noble's Crest to Guntrik",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          }
+        ],
+        "id": "a486267a",
+        "kind": "give",
+        "npc": "Guntrik",
+        "order": 3,
+        "text": "Turn in a Tattered Parchment to Guntrik",
+        "zone": "Oggok"
+      },
+      {
+        "id": "70c65034",
+        "kind": "kill",
+        "order": 4,
+        "receives": [
+          "Human Scalp"
+        ],
+        "text": "Kill Sven Drinn and loot Human Scalp",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Scalp"
+          }
+        ],
+        "id": "0db3b62c",
+        "kind": "give",
+        "npc": "Guntrik",
+        "order": 5,
+        "receives": [
+          "Ogre War Maul"
+        ],
+        "text": "Return the Human Scalps to Guntrik",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Noble Hunters",
+  "pageRev": 178149,
+  "pageid": 15480,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "A Noble's Crest"
+      },
+      {
+        "item": "Tattered Parchment"
+      },
+      {
+        "count": 2,
+        "item": "Human Scalp"
+      }
+    ],
+    "page": "Noble Hunters",
+    "pageRev": 178149,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox requires Amiable or better but names no faction, so the gate has no faction.",
+      "The page does not say where A Noble's Crest comes from; it says nobles 'can sometimes drop' a Tattered Parchment and gives no source for the crest.",
+      "The scalp count: the text says kill both and return them, but Guntrik answers 'This just one' before the second owner; the page does not say whether one or two scalps are turned in, so count 2 follows 'both'.",
+      "The first reward is only 'a large bronze weapon'; the Ogre War Maul is named only at the end."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guntrik",
+        "part": "Walkthrough",
+        "text": "Hail Guntrik and agree to hunt the noble hunters",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "text": "Kill the noble hunters in Innothule Swamp: Bunk Odon, Gwynn Marthank, Hogus Durmas, Jars Legola, Rell Ostodl, Tann Cellus, Tal Godin, Zepin Winsle",
+        "warn": "You receive negative faction hits with various good races for killing the nobles",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Noble's Crest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guntrik",
+        "part": "Walkthrough",
+        "receives": [
+          "large bronze weapon"
+        ],
+        "text": "Turn in A Noble's Crest to Guntrik",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guntrik",
+        "part": "Walkthrough",
+        "text": "Turn in a Tattered Parchment to Guntrik",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Scalp"
+        ],
+        "text": "Kill Sven Drinn and Philicia Drinn in Rathe Mountains and loot their Human Scalps",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Human Scalp"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guntrik",
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre War Maul"
+        ],
+        "text": "Return the Human Scalps to Guntrik",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Name the faction in the Required Faction line, add the crest and parchment sources to the noble-kill line, and state in one turn-in line how many scalps Guntrik wants."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6dbd88e3c947",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"large bronze weapon\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Required Faction line, add the crest source to the noble-kill line, and state in one turn-in line how many scalps Guntrik wants."
+}

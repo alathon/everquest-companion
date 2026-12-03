@@ -1,0 +1,629 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The parser read only the Highlights checklist; the walkthrough adds the letter dialogue, the faction lines under each turn-in, the Vance kill and the Poacher's Head hand-in that the checklist calls 'his head'. The Lily level note is struck through on the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Love Letter (Sealed)"
+      },
+      {
+        "item": "Albino Rattlesnake Eggs"
+      },
+      {
+        "item": "Symbol of Achievement"
+      },
+      {
+        "item": "Note of Credit"
+      },
+      {
+        "item": "Gift"
+      },
+      {
+        "item": "Burnt Sash"
+      },
+      {
+        "item": "Adamantite Band"
+      },
+      {
+        "item": "Electrum-Bladed Wakizashi"
+      },
+      {
+        "item": "Poacher's Head"
+      }
+    ],
+    "prereqQuests": [
+      "Vampire Teeth"
+    ],
+    "steps": [
+      {
+        "id": "6da4248e",
+        "kind": "talk",
+        "npc": "Lily Ashwood",
+        "order": 0,
+        "receives": [
+          "Love Letter (Sealed)"
+        ],
+        "say": "I will take him the letter",
+        "text": "Get Love Letter (Sealed) from Lily Ashwood in Greater Faydark",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Love Letter (Sealed)"
+          }
+        ],
+        "id": "63cd65bb",
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "order": 1,
+        "receives": [
+          "Albino Rattlesnake Eggs"
+        ],
+        "text": "Give the letter to Ganelorn Oast in East Karana. Receive Albino Rattlesnake Eggs.",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kithicor Residents",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Albino Rattlesnake Eggs"
+          }
+        ],
+        "id": "9bd40735",
+        "kind": "give",
+        "npc": "Kithicor",
+        "order": 2,
+        "receives": [
+          "Symbol of Achievement"
+        ],
+        "text": "Take Albino Rattlesnake Eggs to Kithicor in Kithicor Forest. Receive a Symbol of Achievement.",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Symbol of Achievement"
+          }
+        ],
+        "id": "ec7cbaa7",
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "order": 3,
+        "receives": [
+          "Note of Credit"
+        ],
+        "text": "Take a Symbol of Achievement to Ganelorn Oast in East Karana. Receive a Note of Credit.",
+        "zone": "East Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note of Credit"
+          }
+        ],
+        "id": "400650c5",
+        "kind": "give",
+        "npc": "Aanina Rockfinder",
+        "order": 4,
+        "receives": [
+          "Gift"
+        ],
+        "text": "Take a Note of Credit to Aanina Rockfinder in North Kaladim. Receive a Gift.",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "64505ed4",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Burnt Sash"
+          }
+        ],
+        "npc": "imp protector",
+        "order": 5,
+        "text": "Get A Burnt Sash, from imp protectors in Nagafen's Lair",
+        "zone": "Nagafen's Lair"
+      },
+      {
+        "id": "1cf78cf7",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Adamantite Band"
+          }
+        ],
+        "npc": "a reanimated hand (Lower Guk)",
+        "order": 6,
+        "text": "Get An Adamantite Band, from a reanimated hand in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "id": "5f1a8c6a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Electrum-Bladed Wakizashi"
+          }
+        ],
+        "order": 7,
+        "text": "Get An Electrum-Bladed Wakizashi, from the Vampire Teeth subquest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Burnt Sash"
+          },
+          {
+            "item": "Adamantite Band"
+          },
+          {
+            "item": "Electrum-Bladed Wakizashi"
+          },
+          {
+            "item": "Gift"
+          }
+        ],
+        "id": "dc762347",
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "order": 8,
+        "text": "Give the sash, band, wakizashi, and gift to Ganelorn Oast in East Karana. (cannot be MQ'd)",
+        "warn": "You must turn them in all at once, you cannot MQ the pieces or turn them in individually",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Bandits",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "id": "63ddede7",
+        "kind": "kill",
+        "npc": "Vance Bearstalker",
+        "order": 9,
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill Vance Bearstalker, the level 53 summoning warrior this spawns, and loot his Poacher's Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Poacher's Head"
+          }
+        ],
+        "id": "72a13003",
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "order": 10,
+        "receives": [
+          "Call of Flame"
+        ],
+        "text": "Give his head to Ganelorn Oast. Receive Call of Flame. Enjoy"
+      }
+    ]
+  },
+  "page": "Call of Flame Quest",
+  "pageRev": 178597,
+  "pageid": 15227,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Love Letter (Sealed)"
+      },
+      {
+        "item": "Albino Rattlesnake Eggs"
+      },
+      {
+        "item": "Symbol of Achievement"
+      },
+      {
+        "item": "Note of Credit"
+      },
+      {
+        "item": "Gift"
+      },
+      {
+        "item": "Burnt Sash"
+      },
+      {
+        "item": "Adamantite Band"
+      },
+      {
+        "item": "Electrum-Bladed Wakizashi"
+      },
+      {
+        "item": "Poacher's Head"
+      }
+    ],
+    "page": "Call of Flame Quest",
+    "pageRev": 178597,
+    "prereqQuests": [
+      "Vampire Teeth"
+    ],
+    "problems": [
+      "The walkthrough says a non-level-50 Ranger is refused the letter, but a later note says a ROG/ENC/DRU got it with Lily conning as an ally; the two conflict.",
+      "Vance's drop is called 'his head' in the kill step and 'Poacher's Head' in the hand-in; the hand-in item is recorded as Poacher's Head."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lily Ashwood",
+        "part": "Walkthrough",
+        "receives": [
+          "Love Letter (Sealed)"
+        ],
+        "say": "I will take him the letter",
+        "text": "Take the sealed love letter from Lily Ashwood to Ganelorn Oast",
+        "zone": "Greater Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Love Letter (Sealed)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "part": "Walkthrough",
+        "receives": [
+          "Albino Rattlesnake Eggs"
+        ],
+        "text": "Give the sealed love letter to Ganelorn Oast; receive the Albino Rattlesnake Eggs",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kithicor Residents",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Albino Rattlesnake Eggs"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kithicor",
+        "part": "Walkthrough",
+        "receives": [
+          "Symbol of Achievement"
+        ],
+        "text": "Give the Albino Rattlesnake Eggs to Kithicor; receive a Symbol of Achievement",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Symbol of Achievement"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "part": "Walkthrough",
+        "receives": [
+          "Note of Credit"
+        ],
+        "text": "Take the Symbol of Achievement to Ganelorn Oast; receive a Note of Credit",
+        "zone": "East Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note of Credit"
+          }
+        ],
+        "kind": "give",
+        "npc": "Aanina Rockfinder",
+        "part": "Walkthrough",
+        "receives": [
+          "Gift"
+        ],
+        "text": "Take the Note of Credit to Aanina Rockfinder in North Kaladim; receive a Gift",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Burnt Sash"
+          }
+        ],
+        "npc": "imp protector",
+        "part": "Walkthrough",
+        "text": "Get a Burnt Sash from imp protectors",
+        "zone": "Nagafen's Lair"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Adamantite Band"
+          }
+        ],
+        "npc": "a reanimated hand (Lower Guk)",
+        "part": "Walkthrough",
+        "text": "Get an Adamantite Band from a reanimated hand",
+        "zone": "Lower Guk"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Electrum-Bladed Wakizashi"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get an Electrum-Bladed Wakizashi from the Vampire Teeth subquest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Burnt Sash"
+          },
+          {
+            "item": "Adamantite Band"
+          },
+          {
+            "item": "Electrum-Bladed Wakizashi"
+          },
+          {
+            "item": "Gift"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "part": "Walkthrough",
+        "text": "Give the sash, band, wakizashi and gift to Ganelorn Oast, all at once",
+        "warn": "You must turn them in all at once, you cannot MQ the pieces or turn them in individually",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Bandits",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Vance Bearstalker",
+        "part": "Walkthrough",
+        "text": "Kill Vance Bearstalker, the level 53 summoning warrior this spawns, and loot his head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Poacher's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ganelorn Oast",
+        "part": "Walkthrough",
+        "receives": [
+          "Call of Flame"
+        ],
+        "text": "Give the Poacher's Head to Ganelorn Oast; receive the Call of Flame spell"
+      }
+    ],
+    "wikiFix": "Name Poacher's Head as the item Vance Bearstalker drops in the kill step, and drop the 'his head' wording."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0e9c570a26ba",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Call of Flame\": not in our data",
+      "quest \"Vampire Teeth\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "In the Highlights line, say 'Kill [[Vance Bearstalker]] and loot the [[Poacher's Head]]' and 'Give [[Poacher's Head]] to [[Ganelorn Oast]]'."
+}

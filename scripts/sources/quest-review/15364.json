@@ -1,0 +1,158 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hunt line says reef sharks; the note says the skin can come from any shark. The steps write reef sharks. The page gives no location for the sharks beyond the Ocean of Tears.",
+  "override": {
+    "giverLoc": {
+      "x": -147.8,
+      "y": 238.46
+    },
+    "steps": [
+      {
+        "id": "839568ec",
+        "kind": "talk",
+        "npc": "Theron Rolius",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will hunt the reef sharks.",
+        "text": "Hail Theron Rolius and agree to hunt the reef sharks",
+        "zone": "Freeport"
+      },
+      {
+        "id": "c3ce952a",
+        "kind": "kill",
+        "npc": "reef sharks",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Shark Skin"
+        ],
+        "text": "Hunt reef sharks in the Ocean of Tears for shark skins",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "526087e3",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Shark Skin"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Sharkskins"
+        ],
+        "text": "Place two Shark Skin in the bag and combine it into a Sack of Sharkskins"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sack of Sharkskins"
+          }
+        ],
+        "id": "a0c4c523",
+        "kind": "give",
+        "npc": "Theron Rolius",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Sharkskin Shield"
+        ],
+        "text": "Hand the Sack of Sharkskins to Theron Rolius for the Sharkskin Shield",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Shark Hunting",
+  "pageRev": 175887,
+  "pageid": 15364,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -147.8,
+      "y": 238.46
+    },
+    "handIns": [
+      {
+        "item": "Sack of Sharkskins"
+      }
+    ],
+    "page": "Shark Hunting",
+    "pageRev": 175887,
+    "prereqQuests": [],
+    "problems": [
+      "The hunt line says reef sharks; the note says the skin can come from any shark. The steps write reef sharks.",
+      "The page gives no location for the sharks beyond the Ocean of Tears."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Theron Rolius",
+        "part": "Walkthrough",
+        "say": "I will hunt the reef sharks.",
+        "text": "Hail Theron Rolius and agree to hunt the reef sharks",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "reef sharks",
+        "part": "Walkthrough",
+        "receives": [
+          "Shark Skin"
+        ],
+        "text": "Hunt reef sharks in the Ocean of Tears for shark skins",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Shark Skin"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Sharkskins"
+        ],
+        "text": "Place two Shark Skin in the bag and combine it into a Sack of Sharkskins"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sack of Sharkskins"
+          }
+        ],
+        "kind": "give",
+        "npc": "Theron Rolius",
+        "part": "Walkthrough",
+        "receives": [
+          "Sharkskin Shield"
+        ],
+        "text": "Hand the Sack of Sharkskins to Theron Rolius for the Sharkskin Shield",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Theron Rolius, hunt reef sharks for two Shark Skin, combine them into a Sack of Sharkskins, hand it to Theron Rolius."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ddae6b3b117b",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"reef sharks\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Theron Rolius, hunt reef sharks for two Shark Skin, combine them into a Sack of Sharkskins, hand it to Theron Rolius."
+}

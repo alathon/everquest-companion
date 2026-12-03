@@ -1,0 +1,126 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page never says the sack is called Kevlin's Debt; the step reads the money taken from the bed as Kevlin's Debt. Classes is written as a question mark and Related Zones is empty.",
+  "override": {
+    "giverLoc": {
+      "x": -195,
+      "y": -62
+    },
+    "handIns": [
+      {
+        "item": "Kevlin's Debt"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5f35632f",
+        "kind": "talk",
+        "npc": "Ace Slighthand",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "task",
+        "text": "Talk to Ace Slighthand about the task",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "11553a2b",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Kevlin's Debt"
+        ],
+        "text": "Wait until Kevlin leaves his shop, sneak past Mangler and take the money from the sack on his bed",
+        "warn": "it's not recommended to kill him as it will give you negative faction hits",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Kevlin's Debt"
+          }
+        ],
+        "id": "399d40fa",
+        "kind": "give",
+        "npc": "Ace Slighthand",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Bring Kevlin's Debt to Ace Slighthand",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Kevlin Diggs' Debt",
+  "pageRev": 133489,
+  "pageid": 15806,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -195,
+      "y": -62
+    },
+    "handIns": [
+      {
+        "item": "Kevlin's Debt"
+      }
+    ],
+    "page": "Kevlin Diggs' Debt",
+    "pageRev": 133489,
+    "prereqQuests": [],
+    "problems": [
+      "The page never says the sack is called Kevlin's Debt; the step reads the money taken from the bed as Kevlin's Debt.",
+      "Classes is written as a question mark and Related Zones is empty."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ace Slighthand",
+        "part": "Walkthrough",
+        "say": "task",
+        "text": "Talk to Ace Slighthand about the task",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Kevlin's Debt"
+        ],
+        "text": "Wait until Kevlin leaves his shop, sneak past Mangler and take the money from the sack on his bed",
+        "warn": "it's not recommended to kill him as it will give you negative faction hits",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Kevlin's Debt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ace Slighthand",
+        "part": "Walkthrough",
+        "text": "Bring Kevlin's Debt to Ace Slighthand",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Ace Slighthand (Fool's Gold, Rivervale); take Kevlin's Debt from the sack on Kevlin's bed while avoiding Mangler; give it to Ace Slighthand."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "965eb99b6db7",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Kevlin's Debt\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Ace Slighthand (Fool's Gold, Rivervale); take Kevlin's Debt from the sack on Kevlin's bed while avoiding Mangler; give it to Ace Slighthand."
+}

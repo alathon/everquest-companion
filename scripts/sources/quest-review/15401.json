@@ -1,0 +1,99 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The gate line names no faction, so the faction it applies to is not on the page. The giver's zone is not named; the page gives only the position in the Kaladim Warrior's Guild turret, and the infobox start zone is South Kaladim. The receipt lines give no amounts.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 404,
+      "y": 84
+    }
+  },
+  "page": "Rat Pelts",
+  "pageRev": 30851,
+  "pageid": 15401,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 404,
+      "y": 84
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Giant Rat Pelt"
+      }
+    ],
+    "page": "Rat Pelts",
+    "pageRev": 30851,
+    "prereqQuests": [],
+    "problems": [
+      "The gate line names no faction, so the faction it applies to is not on the page.",
+      "The giver's zone is not named; the page gives only the position in the Kaladim Warrior's Guild turret, and the infobox start zone is South Kaladim.",
+      "The receipt lines give no amounts."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Giant Rat Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Beno Targnarle",
+        "part": "Walkthrough",
+        "text": "Hand 4 Giant Rat Pelts to Beno Targnarle",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Name the faction in the Amiable requirement line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b83923fd0504",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Amiable requirement line."
+}

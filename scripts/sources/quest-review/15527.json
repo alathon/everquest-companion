@@ -1,0 +1,178 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page gives no zone for the Scarecrow loot The giver position '-2855, -5840' has no /loc label, so its order is not stated and giverLoc is left out",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sack of Hay"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c09e1846",
+        "kind": "talk",
+        "npc": "Henina Miller",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Henina Miller",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "id": "eefba8a8",
+        "kind": "get",
+        "npc": "Cleet Miller",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Hay"
+        ],
+        "text": "Get the Sack of Hay that Cleet Miller drops after he stands still about 30 seconds",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "id": "389089e4",
+        "kind": "loot",
+        "npc": "Scarecrow",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Hay"
+        ],
+        "text": "Loot a Sack of Hay from a Scarecrow (sometimes)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "id": "c1ecbfbf",
+        "kind": "give",
+        "npc": "Henina Miller",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Give the Sack of Hay to Henina Miller",
+        "zone": "Western Plains of Karana"
+      }
+    ]
+  },
+  "page": "Gathering Grain",
+  "pageRev": 31103,
+  "pageid": 15527,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Dubious faction is sufficient to complete the quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Sack of Hay"
+      }
+    ],
+    "page": "Gathering Grain",
+    "pageRev": 31103,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives no zone for the Scarecrow loot",
+      "The giver position '-2855, -5840' has no /loc label, so its order is not stated and giverLoc is left out"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Henina Miller",
+        "part": "Walkthrough",
+        "text": "Hail Henina Miller",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "get",
+        "npc": "Cleet Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Hay"
+        ],
+        "text": "Get the Sack of Hay that Cleet Miller drops after he stands still about 30 seconds",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "loot",
+        "npc": "Scarecrow",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Hay"
+        ],
+        "text": "Loot a Sack of Hay from a Scarecrow (sometimes)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "kind": "give",
+        "npc": "Henina Miller",
+        "part": "Walkthrough",
+        "text": "Give the Sack of Hay to Henina Miller",
+        "zone": "Western Plains of Karana"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: get a Sack of Hay from Cleet Miller's drop or a Scarecrow's loot, then give it to Henina Miller."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1c69f08b9cbf",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: get a Sack of Hay from Cleet Miller's drop or a Scarecrow's loot, then give it to Henina Miller."
+}

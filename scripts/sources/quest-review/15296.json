@@ -1,0 +1,298 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The low-faction branch says Cappi will take 'these' as a donation, but the page does not say what is given. The page does not name who takes the four mammoth calf hides; the speech is Cappi's, so the step reads him as the taker. The reward for returning the hides ('items that show your loyalty') is not named. The page says the Patched Gnoll Fur Bundle can be returned to Ysanna or kept, then gives a turn-in line for it; the step reads it as a turn-in. Tailoring skill of about 31 is a skill note, not a faction gate.",
+  "override": {
+    "giverLoc": {
+      "x": 157,
+      "y": 184
+    },
+    "handIns": [
+      {
+        "item": "mammoth calf hides"
+      },
+      {
+        "item": "Patched Gnoll Fur Bundle"
+      }
+    ],
+    "steps": [
+      {
+        "id": "868c49cc",
+        "kind": "talk",
+        "npc": "Cappi McTarnigal",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "member of the White Rose",
+        "text": "Talk to Cappi McTarnigal on the second floor of the Halas bank and say member of the White Rose",
+        "zone": "Halas"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "At \"indifferent\" (or better) faction..."
+        },
+        "gives": [
+          {
+            "item": "mammoth calf hides"
+          }
+        ],
+        "id": "d40b0e87",
+        "kind": "give",
+        "npc": "Cappi McTarnigal",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Return four mammoth calf hides to Cappi McTarnigal for the caravan",
+        "zone": "Halas"
+      },
+      {
+        "id": "6cd86b12",
+        "kind": "talk",
+        "npc": "Ysanna MacGibbon",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "gnoll fur",
+        "text": "Say gnoll fur to Ysanna MacGibbon for the tailoring method"
+      },
+      {
+        "id": "5816de8b",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Patch of Gnoll Fur"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Loot Patch of Gnoll Fur from gnolls in Everfrost Peaks or Blackburrow, at least 64",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "1a58e0a2",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Patch of Gnoll Fur"
+          }
+        ],
+        "order": 4,
+        "part": "Tailoring Details",
+        "receives": [
+          "Gnoll Fur Patch"
+        ],
+        "text": "Combine 4 Patch of Gnoll Fur to yield 1 Gnoll Fur Patch"
+      },
+      {
+        "id": "46731f4e",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Gnoll Fur Patch"
+          }
+        ],
+        "order": 5,
+        "part": "Tailoring Details",
+        "receives": [
+          "Gnoll Fur Patch Quarter"
+        ],
+        "text": "Combine 4 Gnoll Fur Patch to yield 1 Gnoll Fur Patch Quarter"
+      },
+      {
+        "id": "8ef3a325",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Gnoll Fur Patch Quarter"
+          }
+        ],
+        "order": 6,
+        "part": "At \"indifferent\" (or better) faction...",
+        "receives": [
+          "Patched Gnoll Fur Bundle"
+        ],
+        "text": "Make Patched Gnoll Fur Bundle"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Patched Gnoll Fur Bundle"
+          }
+        ],
+        "id": "089722fd",
+        "kind": "give",
+        "npc": "Ysanna MacGibbon",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Fang of the Wolf"
+        ],
+        "text": "Give the Patched Gnoll Fur Bundle to Ysanna MacGibbon"
+      }
+    ]
+  },
+  "page": "Gnoll Fur",
+  "pageRev": 155466,
+  "pageid": 15296,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 157,
+      "y": 184
+    },
+    "handIns": [
+      {
+        "item": "mammoth calf hides"
+      },
+      {
+        "item": "Patched Gnoll Fur Bundle"
+      }
+    ],
+    "page": "Gnoll Fur",
+    "pageRev": 155466,
+    "prereqQuests": [],
+    "problems": [
+      "The low-faction branch says Cappi will take 'these' as a donation, but the page does not say what is given.",
+      "The page does not name who takes the four mammoth calf hides; the speech is Cappi's, so the step reads him as the taker.",
+      "The reward for returning the hides ('items that show your loyalty') is not named.",
+      "The page says the Patched Gnoll Fur Bundle can be returned to Ysanna or kept, then gives a turn-in line for it; the step reads it as a turn-in.",
+      "Tailoring skill of about 31 is a skill note, not a faction gate."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Cappi McTarnigal",
+        "part": "Walkthrough",
+        "say": "member of the White Rose",
+        "text": "Talk to Cappi McTarnigal on the second floor of the Halas bank and say member of the White Rose",
+        "zone": "Halas"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "At \"indifferent\" (or better) faction..."
+        },
+        "gives": [
+          {
+            "item": "mammoth calf hides"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cappi McTarnigal",
+        "part": "Walkthrough",
+        "text": "Return four mammoth calf hides to Cappi McTarnigal for the caravan",
+        "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ysanna MacGibbon",
+        "part": "Walkthrough",
+        "say": "gnoll fur",
+        "text": "Say gnoll fur to Ysanna MacGibbon for the tailoring method"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Patch of Gnoll Fur"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Loot Patch of Gnoll Fur from gnolls in Everfrost Peaks or Blackburrow, at least 64",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Patch of Gnoll Fur"
+          }
+        ],
+        "part": "Tailoring Details",
+        "receives": [
+          "Gnoll Fur Patch"
+        ],
+        "text": "Combine 4 Patch of Gnoll Fur to yield 1 Gnoll Fur Patch"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Gnoll Fur Patch"
+          }
+        ],
+        "part": "Tailoring Details",
+        "receives": [
+          "Gnoll Fur Patch Quarter"
+        ],
+        "text": "Combine 4 Gnoll Fur Patch to yield 1 Gnoll Fur Patch Quarter"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Gnoll Fur Patch Quarter"
+          }
+        ],
+        "part": "Tailoring Details",
+        "receives": [
+          "Patched Gnoll Fur Bundle"
+        ],
+        "text": "Combine 4 Gnoll Fur Patch Quarter to yield 1 Patched Gnoll Fur Bundle"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Patched Gnoll Fur Bundle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ysanna MacGibbon",
+        "part": "Walkthrough",
+        "receives": [
+          "Fang of the Wolf"
+        ],
+        "text": "Give the Patched Gnoll Fur Bundle to Ysanna MacGibbon"
+      }
+    ],
+    "wikiFix": "Add a checklist line for the four mammoth calf hides, name the NPC who takes them, and state the low-faction donation branch as its own line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "24823ebae18f",
+  "signals": [
+    "uncoveredHandIn",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"mammoth calf hides\": not in our data",
+      "count 4 of \"mammoth calf hides\": not stated with it on the page, dropped",
+      "count 64 of \"Patch of Gnoll Fur\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line for the four mammoth calf hides, name the NPC who takes them, and state the low-faction donation branch as its own line."
+}

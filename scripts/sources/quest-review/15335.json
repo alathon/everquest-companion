@@ -1,0 +1,100 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page says the quest follows Trumpy's Skull; the parser read Trumpy's Head. The steps are in dialogue and a closing note; the reward is not stated now.",
+  "override": {
+    "prereqQuests": [
+      "Trumpy's Skull"
+    ],
+    "steps": [
+      {
+        "id": "26dcaf26",
+        "kind": "talk",
+        "npc": "Lord Grimrot",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Who is Arlena?",
+        "text": "Ask Lord Grimrot who Arlena is",
+        "zone": "Southern Karana"
+      },
+      {
+        "id": "f8c47774",
+        "kind": "kill",
+        "npc": "Arlena",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Track down Arlena in Mistmoore Castle and kill her",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "fc34a251",
+        "kind": "give",
+        "npc": "Lord Grimrot",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return her bones or the lute of the gypsy to Lord Grimrot"
+      }
+    ]
+  },
+  "page": "Lord Grimlot's Love",
+  "pageRev": 176055,
+  "pageid": 15335,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Lord Grimlot's Love",
+    "pageRev": 176055,
+    "prereqQuests": [
+      "Trumpy's Skull"
+    ],
+    "problems": [
+      "Title and the closing note say Lord Grimlot; the infobox giver and the dialogue say Lord Grimrot.",
+      "The page says the quest follows Trumpy's Skull; it does not say that quest is required.",
+      "The page says the quest no longer gives the Electrum-Bladed Wakizashi and does not say what, if anything, it gives now.",
+      "The return asks for her bones or the lute of the gypsy; neither is linked as an item and no hand-in is recorded.",
+      "Arlena's location (Mistmoore Castle) is given only in dialogue and the closing note."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lord Grimrot",
+        "part": "Walkthrough",
+        "say": "Who is Arlena?",
+        "text": "Ask Lord Grimrot who Arlena is",
+        "zone": "Southern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Arlena",
+        "part": "Walkthrough",
+        "text": "Track down Arlena in Mistmoore Castle and kill her",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "kind": "give",
+        "npc": "Lord Grimrot",
+        "part": "Walkthrough",
+        "text": "Return her bones or the lute of the gypsy to Lord Grimrot"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Lord Grimrot, kill Arlena in Mistmoore Castle, return her bones or the lute of the gypsy, and state the reward."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6d50a1e6c548",
+  "signals": [
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Arlena\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Lord Grimrot]] (say 'Who is Arlena?'); Kill Arlena in Mistmoore Castle; Return her bones or the lute of the gypsy to [[Lord Grimrot]]. State the reward and use Grimrot (not Grimlot) in the closing note."
+}

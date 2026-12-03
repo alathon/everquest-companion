@@ -1,0 +1,440 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page tells the three List parts in sections of prose; the parser kept only the Stout step (and spelled it Black Burrow Stout, the page says Blackburrow Stout).",
+  "override": {
+    "handIns": [
+      {
+        "item": "Blackburrow Stout"
+      },
+      {
+        "item": "Bayle List I"
+      },
+      {
+        "item": "Bayle List II"
+      },
+      {
+        "item": "Bayle List III"
+      }
+    ],
+    "steps": [
+      {
+        "id": "43980528",
+        "kind": "talk",
+        "npc": "Commander Kane",
+        "order": 0,
+        "receives": [
+          "Bayle List I"
+        ],
+        "say": "The disease is spreading",
+        "text": "Talk to Commander Kane in the Shrine of Bertoxxulus (if he does not talk, hail him and say the line)",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Make sure your faction with Barn is at least indifferent."
+        },
+        "gives": [
+          {
+            "item": "Blackburrow Stout"
+          }
+        ],
+        "id": "b04ac75d",
+        "kind": "give",
+        "npc": "Barn Bloodstone",
+        "order": 1,
+        "text": "Give Blackburrow Stout to Barn Bloodstone",
+        "zone": "Highpass"
+      },
+      {
+        "id": "13e48f47",
+        "kind": "kill",
+        "npc": "Mutt Rootlit",
+        "optional": true,
+        "order": 2,
+        "receives": [
+          "Bayle List I"
+        ],
+        "text": "Kill Mutt Rootlit for Bayle List I (alternative to the Kane talk)",
+        "warn": "Doing this will give a serious faction hit for Coalition of TradeFolk III, Coalition of TradeFolk",
+        "zone": "Highpass"
+      },
+      {
+        "factions": [
+          {
+            "amount": 45,
+            "faction": "Karana Bandits",
+            "up": true
+          },
+          {
+            "amount": -60,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -60,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -300,
+            "faction": "Surefall Protected Animals",
+            "up": false
+          }
+        ],
+        "id": "e4bdce6d",
+        "kind": "kill",
+        "npc": "Mammoth",
+        "optional": true,
+        "order": 3,
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth behind the waterfall for Bayle List II (alternative to The Regurgitonic)",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "75046741",
+        "kind": "other",
+        "optional": true,
+        "order": 4,
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Complete The Regurgitonic quest for Bayle List II (alternative to the Mammoth kill)"
+      },
+      {
+        "id": "0a11b77f",
+        "kind": "talk",
+        "npc": "Raltur Caliskon",
+        "order": 5,
+        "text": "Talk to Raltur Caliskon in the Dismal Rage",
+        "zone": "Freeport"
+      },
+      {
+        "id": "ab9488ba",
+        "kind": "talk",
+        "npc": "Lady Shae",
+        "order": 6,
+        "text": "Talk to Lady Shae, who sends you on to Dyllin Starshine"
+      },
+      {
+        "id": "1998cab4",
+        "kind": "get",
+        "npc": "Dyllin Starshine",
+        "order": 7,
+        "receives": [
+          "Bayle List III"
+        ],
+        "text": "Get Bayle List III from Dyllin Starshine (high faction or influence spell)",
+        "zone": "Highpass"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "id": "9f07836c",
+        "kind": "kill",
+        "npc": "Dyllin Starshine",
+        "optional": true,
+        "order": 8,
+        "receives": [
+          "Bayle List III",
+          "Page 30 of a Book"
+        ],
+        "text": "Kill Dyllin Starshine for Bayle List III (faction hit)",
+        "warn": "that might cause you to not be able to complete the final part of the quest",
+        "zone": "Highpass"
+      },
+      {
+        "coin": "20 gold",
+        "gives": [
+          {
+            "item": "Bayle List I"
+          },
+          {
+            "item": "Bayle List II"
+          },
+          {
+            "item": "Bayle List III"
+          }
+        ],
+        "id": "ff60a19d",
+        "kind": "give",
+        "npc": "Rathmana Allin",
+        "order": 9,
+        "text": "Take all three Bayle List parts to Rathmana Allin in South Ro with 20 gold",
+        "zone": "South Ro"
+      },
+      {
+        "id": "285fbd8e",
+        "kind": "give",
+        "npc": "Pietro Zarn",
+        "optional": true,
+        "order": 10,
+        "receives": [
+          "Rage War Maul"
+        ],
+        "text": "Give the translated list to Pietro Zarn for a Rage War Maul (usually)",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "The Bayle List",
+  "pageRev": 200504,
+  "pageid": 15279,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Warmly",
+        "text": "Note: Warmly faction required."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Blackburrow Stout"
+      },
+      {
+        "item": "Bayle List I"
+      },
+      {
+        "item": "Bayle List II"
+      },
+      {
+        "item": "Bayle List III"
+      }
+    ],
+    "page": "The Bayle List",
+    "pageRev": 200504,
+    "prereqQuests": [],
+    "problems": [
+      "Bayle List I: the page does not say whether it comes from Commander Kane's talk or from the Stout delivery; the talk is read as the source.",
+      "Lady Shae: Raltur says to kill her, but her own line sends the player on to Dyllin; the page does not say whether killing her is needed.",
+      "Dyllin: 'high faction' and an influence spell are not standings, so no gate is set; a player note says max Ally did not get the list.",
+      "The Mammoth and Dyllin hits are bullet lists in the walkthrough, not receipt lines; their amounts are taken as written.",
+      "The Mutt Rootlit hits are given in prose with no amounts, so no factions are set for that step.",
+      "The Regurgitonic step says to feed Mammoth 'a ,' with the item missing.",
+      "Mammoth's Hide is used in Vengeance for Frenway, a step on another quest's page.",
+      "The translated list is not named as an item, and Pietro Zarn's Rage War Maul needs 'very high faction', which is not a standing."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Commander Kane",
+        "part": "List I",
+        "receives": [
+          "Bayle List I"
+        ],
+        "say": "The disease is spreading",
+        "text": "Talk to Commander Kane in the Shrine of Bertoxxulus (if he does not talk, hail him and say the line)",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Make sure your faction with Barn is at least indifferent."
+        },
+        "gives": [
+          {
+            "item": "Blackburrow Stout"
+          }
+        ],
+        "kind": "give",
+        "npc": "Barn Bloodstone",
+        "part": "List I",
+        "text": "Give Blackburrow Stout to Barn Bloodstone",
+        "zone": "Highpass"
+      },
+      {
+        "kind": "kill",
+        "npc": "Mutt Rootlit",
+        "optional": true,
+        "part": "List I",
+        "receives": [
+          "Bayle List I"
+        ],
+        "text": "Kill Mutt Rootlit for Bayle List I (alternative to the Kane talk)",
+        "warn": "Doing this will give a serious faction hit for Coalition of TradeFolk III, Coalition of TradeFolk",
+        "zone": "Highpass"
+      },
+      {
+        "factions": [
+          {
+            "amount": 45,
+            "faction": "Karana Bandits",
+            "up": true
+          },
+          {
+            "amount": -60,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -60,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -300,
+            "faction": "Surefall Protected Animals",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Mammoth",
+        "optional": true,
+        "part": "List II",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth behind the waterfall for Bayle List II (alternative to The Regurgitonic)",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "other",
+        "optional": true,
+        "part": "List II",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Complete The Regurgitonic quest for Bayle List II (alternative to the Mammoth kill)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Raltur Caliskon",
+        "part": "List III",
+        "text": "Talk to Raltur Caliskon in the Dismal Rage",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Shae",
+        "part": "List III",
+        "text": "Talk to Lady Shae, who sends you on to Dyllin Starshine"
+      },
+      {
+        "kind": "get",
+        "npc": "Dyllin Starshine",
+        "part": "List III",
+        "receives": [
+          "Bayle List III"
+        ],
+        "text": "Get Bayle List III from Dyllin Starshine (high faction or influence spell)",
+        "zone": "Highpass"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Dyllin Starshine",
+        "optional": true,
+        "part": "List III",
+        "receives": [
+          "Bayle List III",
+          "Page 30 of a Book"
+        ],
+        "text": "Kill Dyllin Starshine for Bayle List III (faction hit)",
+        "warn": "that might cause you to not be able to complete the final part of the quest",
+        "zone": "Highpass"
+      },
+      {
+        "coin": "20 gold",
+        "gives": [
+          {
+            "item": "Bayle List I"
+          },
+          {
+            "item": "Bayle List II"
+          },
+          {
+            "item": "Bayle List III"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rathmana Allin",
+        "part": "Final",
+        "text": "Take all three Bayle List parts to Rathmana Allin in South Ro with 20 gold",
+        "zone": "South Ro"
+      },
+      {
+        "kind": "give",
+        "npc": "Pietro Zarn",
+        "optional": true,
+        "part": "Final",
+        "receives": [
+          "Rage War Maul"
+        ],
+        "text": "Give the translated list to Pietro Zarn for a Rage War Maul (usually)",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Put the Kane talk and the Stout delivery on separate Checklist lines, each with the List part it yields."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2e81bacf9315",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put each List part on its own Checklist line with its steps (Kane talk, Stout delivery, Mutt kill, Mammoth kill, Dyllin), and fill in the missing item in 'feed Mammoth a ,'."
+}

@@ -1,0 +1,306 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page never says outright that the components are handed to X`Ta Timpi; the steps follow the dialogue that asks for them in return for each word. The sources in parentheses (Unrest, Mistmoore, Befallen, Plane of Fear, spectres, Bought/Dropped) are not single zones per step, so they are not used as the step zone. The page says the 'I want words of ...' lead-in phrases do not work and items are handed in instead.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Dull Bone Chips"
+      },
+      {
+        "item": "Charred Dagger"
+      },
+      {
+        "item": "Bloodstone"
+      },
+      {
+        "item": "Festering Cloak"
+      },
+      {
+        "count": 2,
+        "item": "Ebon Wand"
+      },
+      {
+        "item": "Jasper"
+      },
+      {
+        "count": 2,
+        "item": "Iced Bone Chips"
+      },
+      {
+        "item": "Globe of Fear"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "item": "Eye of Fright"
+      },
+      {
+        "item": "Stone of the Wraith"
+      },
+      {
+        "item": "Pearl"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Dull Bone Chips"
+          },
+          {
+            "item": "Charred Dagger"
+          },
+          {
+            "item": "Bloodstone"
+          }
+        ],
+        "id": "a38bcef2",
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "order": 0,
+        "part": "Words of Detachment",
+        "receives": [
+          "Words of Detachment"
+        ],
+        "text": "Hand 2 Dull Bone Chips, Charred Dagger and Bloodstone to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Festering Cloak"
+          },
+          {
+            "count": 2,
+            "item": "Ebon Wand"
+          },
+          {
+            "item": "Jasper"
+          }
+        ],
+        "id": "4c219943",
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "order": 1,
+        "part": "Words of Rupturing",
+        "receives": [
+          "Words of Rupturing"
+        ],
+        "text": "Hand Festering Cloak, 2 Ebon Wand and Jasper to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Iced Bone Chips"
+          },
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "id": "7e990210",
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "order": 2,
+        "part": "Words of the Suffering",
+        "receives": [
+          "Words of the Suffering"
+        ],
+        "text": "Hand 2 Iced Bone Chips, Globe of Fear and Star Rose Quartz to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Fright"
+          },
+          {
+            "item": "Stone of the Wraith"
+          },
+          {
+            "item": "Pearl"
+          }
+        ],
+        "id": "0607ad2d",
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "order": 3,
+        "part": "Words of Requisition",
+        "receives": [
+          "Words of Requisition"
+        ],
+        "text": "Hand Eye of Fright, Stone of the Wraith and Pearl to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ]
+  },
+  "page": "Necromancer Words - X`Ta Timpi",
+  "pageRev": 124905,
+  "pageid": 15445,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Dull Bone Chips"
+      },
+      {
+        "item": "Charred Dagger"
+      },
+      {
+        "item": "Bloodstone"
+      },
+      {
+        "item": "Festering Cloak"
+      },
+      {
+        "count": 2,
+        "item": "Ebon Wand"
+      },
+      {
+        "item": "Jasper"
+      },
+      {
+        "count": 2,
+        "item": "Iced Bone Chips"
+      },
+      {
+        "item": "Globe of Fear"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "item": "Eye of Fright"
+      },
+      {
+        "item": "Stone of the Wraith"
+      },
+      {
+        "item": "Pearl"
+      }
+    ],
+    "page": "Necromancer Words - X`Ta Timpi",
+    "pageRev": 124905,
+    "prereqQuests": [],
+    "problems": [
+      "The page never says outright that the components are handed to X`Ta Timpi; the steps follow the dialogue that asks for them in return for each word.",
+      "The sources in parentheses (Unrest, Mistmoore, Befallen, Plane of Fear, spectres, Bought/Dropped) are not single zones per step, so they are not used as the step zone.",
+      "The page says the 'I want words of ...' lead-in phrases do not work and items are handed in instead."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Dull Bone Chips"
+          },
+          {
+            "item": "Charred Dagger"
+          },
+          {
+            "item": "Bloodstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "part": "Words of Detachment",
+        "receives": [
+          "Words of Detachment"
+        ],
+        "text": "Hand 2 Dull Bone Chips, Charred Dagger and Bloodstone to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Festering Cloak"
+          },
+          {
+            "count": 2,
+            "item": "Ebon Wand"
+          },
+          {
+            "item": "Jasper"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "part": "Words of Rupturing",
+        "receives": [
+          "Words of Rupturing"
+        ],
+        "text": "Hand Festering Cloak, 2 Ebon Wand and Jasper to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Iced Bone Chips"
+          },
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "part": "Words of the Suffering",
+        "receives": [
+          "Words of the Suffering"
+        ],
+        "text": "Hand 2 Iced Bone Chips, Globe of Fear and Star Rose Quartz to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Fright"
+          },
+          {
+            "item": "Stone of the Wraith"
+          },
+          {
+            "item": "Pearl"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Timpi",
+        "part": "Words of Requisition",
+        "receives": [
+          "Words of Requisition"
+        ],
+        "text": "Hand Eye of Fright, Stone of the Wraith and Pearl to X`Ta Timpi",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per word, e.g. '* Hand 2 [[Dull Bone Chips]], [[Charred Dagger]], [[Bloodstone]] to [[X`Ta Timpi]] (to receive [[Words of Detachment]])'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "92074b6f0060",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per word, e.g. '* Hand 2 [[Dull Bone Chips]], [[Charred Dagger]], [[Bloodstone]] to [[X`Ta Timpi]] (to receive [[Words of Detachment]])'."
+}

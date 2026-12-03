@@ -1,0 +1,301 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The walkthrough bullets and prose give seven steps; the parser kept only the last. Beta Neutral rises at Roror, not at Shakey. The reward is either Wee Harvester or Belt of the River.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sack of Hay"
+      },
+      {
+        "item": "Sack of Writhing Hay"
+      }
+    ],
+    "steps": [
+      {
+        "id": "294ee66b",
+        "kind": "talk",
+        "npc": "Shakey Scarecrow",
+        "order": 0,
+        "text": "Hail Shakey Scarecrow at the Tagglefoot farm",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "b10fdf61",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "npc": "Cleet Miller",
+        "order": 1,
+        "text": "Obtain Sack of Hay from Cleet Miller's farm (scarecrows can also drop it)",
+        "zone": "West Karana"
+      },
+      {
+        "id": "ddd3b08d",
+        "kind": "talk",
+        "npc": "Brother Estle",
+        "order": 2,
+        "text": "Ask Brother Estle about the blessed oil",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "6f57c6f6",
+        "kind": "talk",
+        "npc": "Priestess Jahnda",
+        "order": 3,
+        "text": "Ask Priestess Jahnda about Brother Estle's blessed oil",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "9f538602",
+        "kind": "get",
+        "npc": "Nomsoe Jusagta",
+        "order": 4,
+        "receives": [
+          "Blessed Oil Flask"
+        ],
+        "say": "I will deliver a flask",
+        "text": "Get Blessed Oil Flask from Nomsoe Jusagta",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "66 gold",
+        "factions": [
+          {
+            "faction": "Beta Neutral",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "id": "51c90d91",
+        "kind": "give",
+        "npc": "Roror",
+        "order": 5,
+        "receives": [
+          "Sack of Cursed Hay"
+        ],
+        "say": "bless my hay",
+        "text": "Hand Roror the Sack of Hay and 66 gold",
+        "zone": "The Feerrott"
+      },
+      {
+        "id": "2bf381a0",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sack of Cursed Hay"
+          },
+          {
+            "item": "Blessed Oil Flask"
+          }
+        ],
+        "order": 6,
+        "receives": [
+          "Sack of Writhing Hay"
+        ],
+        "text": "Combine Sack of Cursed Hay and Blessed Oil Flask in any non-cultural forge"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Writhing Hay"
+          }
+        ],
+        "id": "eab0517f",
+        "kind": "give",
+        "npc": "Shakey Scarecrow",
+        "order": 7,
+        "receives": [
+          "Wee Harvester",
+          "Belt of the River"
+        ],
+        "text": "Give Sack of Writhing Hay to Shakey Scarecrow",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Shakey's Stuffing",
+  "pageRev": 125229,
+  "pageid": 15905,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Sack of Hay"
+      },
+      {
+        "item": "Sack of Writhing Hay"
+      }
+    ],
+    "page": "Shakey's Stuffing",
+    "pageRev": 125229,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox gives the minimum level as '1?'.",
+      "Nomsoe says to take the blessed oil to Brother Estle, but the page shows no hand-in to Brother Estle; the flask is combined at a forge.",
+      "The final reward is 'either the Wee Harvester or Belt of the River'; both are listed, and the page does not say which one is given.",
+      "In game the cursed and writhing sacks identify as 'Straw of Cazic-Thule' and 'Scarecrow Stuffing'; the page's own item names are used here."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shakey Scarecrow",
+        "part": "Walkthrough",
+        "text": "Hail Shakey Scarecrow at the Tagglefoot farm",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "npc": "Cleet Miller",
+        "part": "Walkthrough",
+        "text": "Obtain Sack of Hay from Cleet Miller's farm (scarecrows can also drop it)",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Brother Estle",
+        "part": "Walkthrough",
+        "text": "Ask Brother Estle about the blessed oil",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "talk",
+        "npc": "Priestess Jahnda",
+        "part": "Walkthrough",
+        "text": "Ask Priestess Jahnda about Brother Estle's blessed oil",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "get",
+        "npc": "Nomsoe Jusagta",
+        "part": "Walkthrough",
+        "receives": [
+          "Blessed Oil Flask"
+        ],
+        "say": "I will deliver a flask",
+        "text": "Get Blessed Oil Flask from Nomsoe Jusagta",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "66 gold",
+        "factions": [
+          {
+            "faction": "Beta Neutral",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Hay"
+          }
+        ],
+        "kind": "give",
+        "npc": "Roror",
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Cursed Hay"
+        ],
+        "say": "bless my hay",
+        "text": "Hand Roror the Sack of Hay and 66 gold",
+        "zone": "The Feerrott"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sack of Cursed Hay"
+          },
+          {
+            "item": "Blessed Oil Flask"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Sack of Writhing Hay"
+        ],
+        "text": "Combine Sack of Cursed Hay and Blessed Oil Flask in any non-cultural forge"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Writhing Hay"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shakey Scarecrow",
+        "part": "Walkthrough",
+        "receives": [
+          "Wee Harvester",
+          "Belt of the River"
+        ],
+        "text": "Give Sack of Writhing Hay to Shakey Scarecrow",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist line for the blessed oil, 'Take the Blessed Oil Flask to Brother Estle', or remove that instruction from Nomsoe's line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f5651c7a4f8e",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per step (hail Shakey, get Sack of Hay, Blessed Oil Flask from Nomsoe, Roror curse, forge combine, give to Shakey) and either remove or add the Take-oil-to-Brother-Estle step."
+}

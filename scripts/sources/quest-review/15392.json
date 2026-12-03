@@ -1,0 +1,355 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The amiable requirement names no faction; the page does not say which faction it means. Splitpaw Lair is written as a place in the Plains of Karana; the zone is recorded as Splitpaw Lair. At night Whysia Flock is the shop clerk and takes keys for the 30 and 40 boxes; the page shows the key turn-in only with Tyokan Mekase in daytime, and does not say whether Whysia accepts the 2020 key.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Quest requires amiable or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Blessed Oil Flask"
+      },
+      {
+        "item": "PrayerBeads"
+      },
+      {
+        "item": "Temple Summons"
+      },
+      {
+        "item": "T.O.L. 2020"
+      }
+    ],
+    "steps": [
+      {
+        "id": "78c36e81",
+        "kind": "talk",
+        "npc": "Brother Estle",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What blessed oil?",
+        "text": "Ask Brother Estle about the blessed oil",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "id": "06c6732e",
+        "kind": "talk",
+        "npc": "Priestess Jahnda",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Brother Estle needs the blessed oil.",
+        "text": "Tell Priestess Jahnda that Brother Estle needs the blessed oil; she sends you to Nomsoe Jusagta",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "54a24c7c",
+        "kind": "talk",
+        "npc": "Nomsoe Jusagta",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Blessed Oil Flask"
+        ],
+        "say": "I will deliver a flask.",
+        "text": "Agree to deliver a flask of blessed oil to Brother Estle",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blessed Oil Flask"
+          }
+        ],
+        "id": "104b14da",
+        "kind": "give",
+        "npc": "Brother Estle",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "PrayerBeads"
+        ],
+        "text": "Give the Blessed Oil Flask to Brother Estle",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "PrayerBeads"
+          }
+        ],
+        "id": "0c1e2971",
+        "kind": "give",
+        "npc": "Priestess Jahnda",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Temple Summons"
+        ],
+        "text": "Give PrayerBeads to Priestess Jahnda",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Temple Summons"
+          }
+        ],
+        "id": "8799d936",
+        "kind": "give",
+        "npc": "Brother Hayle",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "T.O.L. 2020"
+        ],
+        "text": "Give the Temple Summons to Brother Hayle in the jail at Splitpaw Lair",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "gives": [
+          {
+            "item": "T.O.L. 2020"
+          }
+        ],
+        "id": "7175792d",
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Give the T.O.L. 2020 key to Tyokan Mekase in the temple shop, in daytime",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Blessed Oil Quest",
+  "pageRev": 168704,
+  "pageid": 15392,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Quest requires amiable or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Blessed Oil Flask"
+      },
+      {
+        "item": "PrayerBeads"
+      },
+      {
+        "item": "Temple Summons"
+      },
+      {
+        "item": "T.O.L. 2020"
+      }
+    ],
+    "page": "Blessed Oil Quest",
+    "pageRev": 168704,
+    "prereqQuests": [],
+    "problems": [
+      "The amiable requirement names no faction; the page does not say which faction it means.",
+      "Splitpaw Lair is written as a place in the Plains of Karana; the zone is recorded as Splitpaw Lair.",
+      "At night Whysia Flock is the shop clerk and takes keys for the 30 and 40 boxes; the page shows the key turn-in only with Tyokan Mekase in daytime, and does not say whether Whysia accepts the 2020 key."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Brother Estle",
+        "part": "Walkthrough",
+        "say": "What blessed oil?",
+        "text": "Ask Brother Estle about the blessed oil",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Priestess Jahnda",
+        "part": "Walkthrough",
+        "say": "Brother Estle needs the blessed oil.",
+        "text": "Tell Priestess Jahnda that Brother Estle needs the blessed oil; she sends you to Nomsoe Jusagta",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nomsoe Jusagta",
+        "part": "Walkthrough",
+        "receives": [
+          "Blessed Oil Flask"
+        ],
+        "say": "I will deliver a flask.",
+        "text": "Agree to deliver a flask of blessed oil to Brother Estle",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blessed Oil Flask"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brother Estle",
+        "part": "Walkthrough",
+        "receives": [
+          "PrayerBeads"
+        ],
+        "text": "Give the Blessed Oil Flask to Brother Estle",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "PrayerBeads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Jahnda",
+        "part": "Walkthrough",
+        "receives": [
+          "Temple Summons"
+        ],
+        "text": "Give PrayerBeads to Priestess Jahnda",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Temple Summons"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brother Hayle",
+        "part": "Walkthrough",
+        "receives": [
+          "T.O.L. 2020"
+        ],
+        "text": "Give the Temple Summons to Brother Hayle in the jail at Splitpaw Lair",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "gives": [
+          {
+            "item": "T.O.L. 2020"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tyokan Mekase",
+        "part": "Walkthrough",
+        "text": "Give the T.O.L. 2020 key to Tyokan Mekase in the temple shop, in daytime",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist with one line per hand-in: Blessed Oil Flask to Brother Estle, PrayerBeads to Priestess Jahnda, Temple Summons to Brother Hayle, T.O.L. 2020 to Tyokan Mekase (daytime)."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce5f8271bb4",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Temple Summons\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with one line per hand-in: Blessed Oil Flask to Brother Estle, PrayerBeads to Priestess Jahnda, Temple Summons to Brother Hayle, T.O.L. 2020 to Tyokan Mekase (daytime)."
+}

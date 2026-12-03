@@ -1,0 +1,163 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "A page note says Karam gave back the 1,000 platinum after the turn-in, but the checklist and dialogue ask for it as a turn-in cost; the net cost is not clear. The count of Red Dragon Scales is not stated.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires Indifferent or better faction, is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 920,
+      "y": 4105
+    },
+    "handIns": [
+      {
+        "item": "Red Dragon Scales"
+      },
+      {
+        "item": "Vial of Swirling Smoke"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a810d4ce",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Red Dragon Scales"
+          }
+        ],
+        "npc": "Lord Nagafen",
+        "order": 0,
+        "text": "Red Dragon Scales from Lord Nagafen or Talendor"
+      },
+      {
+        "coin": "1200 platinum",
+        "id": "520f1556",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Vial of Swirling Smoke"
+          }
+        ],
+        "order": 1,
+        "text": "Vial of Swirling Smoke (vendor - see item page notes for tips to acquire)"
+      },
+      {
+        "coin": "1000 platinum",
+        "gives": [
+          {
+            "item": "Red Dragon Scales"
+          },
+          {
+            "item": "Vial of Swirling Smoke"
+          }
+        ],
+        "id": "399d4fb1",
+        "kind": "give",
+        "npc": "Karam Dragonforge",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Red Dragonscale Armor"
+        ],
+        "text": "Hand Karam Dragonforge the Red Dragon Scales, the Vial of Swirling Smoke and 1000 platinum to receive Red Dragonscale Armor",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "Red Dragonscale Armor Quest",
+  "pageRev": 176054,
+  "pageid": 15129,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires Indifferent or better faction, is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 920,
+      "y": 4105
+    },
+    "handIns": [
+      {
+        "item": "Red Dragon Scales"
+      },
+      {
+        "item": "Vial of Swirling Smoke"
+      }
+    ],
+    "page": "Red Dragonscale Armor Quest",
+    "pageRev": 176054,
+    "prereqQuests": [],
+    "problems": [
+      "A page note says Karam gave back the 1,000 platinum after the turn-in, but the checklist and dialogue ask for it as a turn-in cost; the net cost is not clear.",
+      "The count of Red Dragon Scales is not stated."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Red Dragon Scales"
+          }
+        ],
+        "npc": "Lord Nagafen",
+        "part": "Checklist",
+        "text": "Red Dragon Scales from Lord Nagafen or Talendor"
+      },
+      {
+        "coin": "1200 platinum",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Vial of Swirling Smoke"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Vial of Swirling Smoke (vendor; see the item page notes for tips to acquire it). A page note says it was 1,200 platinum."
+      },
+      {
+        "coin": "1000 platinum",
+        "gives": [
+          {
+            "item": "Red Dragon Scales"
+          },
+          {
+            "item": "Vial of Swirling Smoke"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karam Dragonforge",
+        "part": "Checklist",
+        "receives": [
+          "Red Dragonscale Armor"
+        ],
+        "text": "Hand Karam Dragonforge the Red Dragon Scales, the Vial of Swirling Smoke and 1000 platinum to receive Red Dragonscale Armor",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Replace the editor note with the vial price as a checklist line, or state whether the 1,000 platinum is returned."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bd57dc89f7e8",
+  "signals": [
+    "proseSteps",
+    "factionWordNoGate",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the editor note with the vial price as a checklist line, or state whether the 1,000 platinum is returned."
+}

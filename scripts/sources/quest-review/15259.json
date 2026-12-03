@@ -1,0 +1,398 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's steps are in prose; the combine line says 'rib bones' while the page asks for 2 Diseased Bone Marrow, so the marrow is read as the bones. The parser kept only the component items and missed the vial and container hand-ins.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Vial of Infectious Disease"
+      },
+      {
+        "item": "Empty Infectious Vial"
+      },
+      {
+        "item": "Gnomish Spirits"
+      },
+      {
+        "count": 2,
+        "item": "Diseased Bone Marrow"
+      },
+      {
+        "item": "Sprig of Wormwood"
+      },
+      {
+        "item": "Container of Infectious Reagents"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a8e64ece",
+        "kind": "talk",
+        "npc": "Evah Xokez",
+        "order": 0,
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Vial of Infectious Disease"
+        ],
+        "say": "I am willing to learn",
+        "text": "Say you are willing to learn to Evah Xokez and receive a Vial of Infectious Disease",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "item": "Vial of Infectious Disease"
+          }
+        ],
+        "id": "c0ece9cb",
+        "kind": "give",
+        "npc": "a female rat",
+        "order": 1,
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Empty Infectious Vial"
+        ],
+        "text": "Give the Vial of Infectious Disease to a female rat in northern Steamfont Mountains",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Infectious Vial"
+          }
+        ],
+        "id": "90f60de4",
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "order": 2,
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Airtight Metal Box"
+        ],
+        "text": "Give the Empty Infectious Vial to Evah Xokez",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "2f3cb264",
+        "kind": "buy",
+        "npc": "a clockwork barkeep",
+        "order": 3,
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Gnomish Spirits"
+        ],
+        "text": "Buy the Gnomish Spirits from a clockwork barkeep in Ak'Anon",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "2ef8644a",
+        "kind": "loot",
+        "npc": "a brittle skeleton",
+        "order": 4,
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Diseased Bone Marrow"
+        ],
+        "text": "Kill brittle skeletons in northern Steamfont Mountains for 2 Diseased Bone Marrow",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "9bcd755b",
+        "kind": "talk",
+        "npc": "Ennixy Frennor",
+        "order": 5,
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Sprig of Wormwood"
+        ],
+        "say": "What sprig of wormwood?",
+        "text": "Ask Ennixy Frennor about the sprig of wormwood",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sprig of Wormwood"
+          },
+          {
+            "item": "Gnomish Spirits"
+          },
+          {
+            "count": 2,
+            "item": "Diseased Bone Marrow"
+          }
+        ],
+        "id": "5ee28915",
+        "kind": "craft",
+        "order": 6,
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Container of Infectious Reagents"
+        ],
+        "text": "Combine the sprig, the spirits, and the rib bones in the Airtight Metal Box"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Container of Infectious Reagents"
+          }
+        ],
+        "id": "0243f7a0",
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "order": 7,
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Initiate Symbol of Bertoxxulous"
+        ],
+        "text": "Give the Container of Infectious Reagents to Evah Xokez",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Bertoxxulous Symbol Quests",
+  "pageRev": 175967,
+  "pageid": 15259,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Required Faction: Indifferent"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Vial of Infectious Disease"
+      },
+      {
+        "item": "Empty Infectious Vial"
+      },
+      {
+        "item": "Container of Infectious Reagents"
+      }
+    ],
+    "page": "Bertoxxulous Symbol Quests",
+    "pageRev": 175967,
+    "prereqQuests": [],
+    "problems": [
+      "The combine line says 'rib bones'; the kill line names Diseased Bone Marrow. The page does not say they are the same item.",
+      "The Airtight Metal Box is received at the end of Part 1 and used in Part 2; the page never says it is handed in.",
+      "The rat hand-in says 'up to 4 vials at once'; that is a cap on the give, not a stated count.",
+      "The last line of the quest addresses 'Soandso', a placeholder name."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Evah Xokez",
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Vial of Infectious Disease"
+        ],
+        "say": "I am willing to learn",
+        "text": "Accept a Vial of Infectious Disease from Evah Xokez",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "item": "Vial of Infectious Disease"
+          }
+        ],
+        "kind": "give",
+        "npc": "a female rat",
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Empty Infectious Vial"
+        ],
+        "text": "Give the Vial of Infectious Disease to a female rat in Steamfont Mountains",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Infectious Vial"
+          }
+        ],
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "part": "Part 1: Spread the Plague",
+        "receives": [
+          "Airtight Metal Box"
+        ],
+        "text": "Give the Empty Infectious Vial to Evah Xokez",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "buy",
+        "npc": "a clockwork barkeep",
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Gnomish Spirits"
+        ],
+        "text": "Buy the Gnomish Spirits from a clockwork barkeep in Ak'Anon",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Diseased Bone Marrow"
+          }
+        ],
+        "npc": "a brittle skeleton",
+        "part": "Part 2: Poison Components",
+        "text": "Kill brittle skeletons in northern Steamfont Mountains for 2 Diseased Bone Marrow",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ennixy Frennor",
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Sprig of Wormwood"
+        ],
+        "say": "What sprig of wormwood?",
+        "text": "Get a Sprig of Wormwood from Ennixy Frennor",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sprig of Wormwood"
+          },
+          {
+            "item": "Gnomish Spirits"
+          }
+        ],
+        "kind": "craft",
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Container of Infectious Reagents"
+        ],
+        "text": "Combine the sprig, the spirits, and the rib bones in the Airtight Metal Box"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Container of Infectious Reagents"
+          }
+        ],
+        "kind": "give",
+        "npc": "Evah Xokez",
+        "part": "Part 2: Poison Components",
+        "receives": [
+          "Initiate Symbol of Bertoxxulous"
+        ],
+        "text": "Give the Container of Infectious Reagents to Evah Xokez",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Name the rib bones in the combine line as Diseased Bone Marrow, or name the item meant, and add a Checklist with the rat and Evah hand-ins."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "97c17d999af7",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the vial to [[a female rat]], the empty vial to [[Evah Xokez]], and the container to [[Evah Xokez]]; in the combine line replace 'rib bones' with [[Diseased Bone Marrow]]."
+}

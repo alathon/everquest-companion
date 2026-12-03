@@ -1,0 +1,167 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Mammoth Meat is named in two zones (Eastern Wastes or Everfrost Peaks); the step names both and gives no single zone. The Chilled Berries mob is 'a tundra yeti' with no link on the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Mammoth Meat"
+      },
+      {
+        "item": "Snow Bunny Stew"
+      },
+      {
+        "item": "Chilled Berries"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6f6dc87b",
+        "kind": "talk",
+        "npc": "Quartermaster Nellian",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Quartermaster Nellian what help is needed",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "id": "5f8c0ae1",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Get Mammoth Meat from mammoths in Eastern Wastes or Everfrost Peaks"
+      },
+      {
+        "id": "c3022c31",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Snow Bunny Stew"
+        ],
+        "text": "Bake Snow Bunny Stew (baking recipe, trivial 68)"
+      },
+      {
+        "id": "87c9b699",
+        "kind": "loot",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Get Chilled Berries from a tundra yeti",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mammoth Meat"
+          },
+          {
+            "item": "Snow Bunny Stew"
+          },
+          {
+            "item": "Chilled Berries"
+          }
+        ],
+        "id": "6804d262",
+        "kind": "give",
+        "npc": "Quartermaster Nellian",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Aurillias' Winter Broth",
+          "Holiday Gift"
+        ],
+        "text": "Turn in Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian"
+      }
+    ]
+  },
+  "page": "Icestar's Eve Snowdrift Feast",
+  "pageRev": 32061,
+  "pageid": 16006,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Mammoth Meat"
+      },
+      {
+        "item": "Snow Bunny Stew"
+      },
+      {
+        "item": "Chilled Berries"
+      }
+    ],
+    "page": "Icestar's Eve Snowdrift Feast",
+    "pageRev": 32061,
+    "prereqQuests": [],
+    "problems": [
+      "Mammoth Meat is named in two zones (Eastern Wastes or Everfrost Peaks); the step names both and gives no single zone.",
+      "The Chilled Berries mob is 'a tundra yeti' with no link on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Quartermaster Nellian",
+        "part": "Walkthrough",
+        "text": "Ask Quartermaster Nellian what help is needed",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "text": "Get Mammoth Meat from mammoths in Eastern Wastes or Everfrost Peaks"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Snow Bunny Stew"
+        ],
+        "text": "Bake Snow Bunny Stew (baking recipe, trivial 68)"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "text": "Get Chilled Berries from a tundra yeti",
+        "zone": "Dreadlands"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mammoth Meat"
+          },
+          {
+            "item": "Snow Bunny Stew"
+          },
+          {
+            "item": "Chilled Berries"
+          }
+        ],
+        "kind": "give",
+        "npc": "Quartermaster Nellian",
+        "part": "Walkthrough",
+        "receives": [
+          "Aurillias' Winter Broth",
+          "Holiday Gift"
+        ],
+        "text": "Turn in Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian"
+      }
+    ],
+    "wikiFix": "Give each ingredient its own checklist line with one zone, and put the turn-in in a Checklist section."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "23575ee36960",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give each ingredient its own checklist line with one zone, and put the turn-in in a Checklist section."
+}

@@ -1,0 +1,170 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The muffins are combined into the crate, not handed to Karn; only the Full Muffin Crate is handed in. The parser kept Muffin as a hand-in and no steps.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Full Muffin Crate"
+      }
+    ],
+    "steps": [
+      {
+        "id": "73c561d9",
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What muffin supply?",
+        "text": "Tell Karn Tassen you are a baker and ask about the muffin supply to get the crate",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "7b46c0d4",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Muffin"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Muffin Crate"
+        ],
+        "text": "Fill the crate with 10 unstacked baked Muffins and combine"
+      },
+      {
+        "factions": [
+          {
+            "faction": "MerchantsofQeynos",
+            "up": true
+          },
+          {
+            "faction": "CircleofUnseenHands",
+            "up": false
+          },
+          {
+            "faction": "AntoniusBayle",
+            "up": true
+          },
+          {
+            "faction": "CoalitionofTradefolk",
+            "up": true
+          },
+          {
+            "faction": "GuardsofQeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Muffin Crate"
+          }
+        ],
+        "id": "278894b3",
+        "kind": "give",
+        "npc": "Karn Tassen",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Full Muffin Crate back to Karn Tassen for gold and faction",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Fresh Baked Muffins (Qeynos)",
+  "pageRev": 130816,
+  "pageid": 15569,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Full Muffin Crate"
+      }
+    ],
+    "page": "Fresh Baked Muffins (Qeynos)",
+    "pageRev": 130816,
+    "prereqQuests": [],
+    "problems": [
+      "The crate Karn hands over is not named on the page (it says 'Take this crate').",
+      "The 10 muffins are combined into the crate, not handed to an NPC.",
+      "The page names Voleen Tassan as an alternative contact with no step of her own, and names a bread shipment as an alternative task that is not written out."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "part": "Walkthrough",
+        "say": "What muffin supply?",
+        "text": "Tell Karn Tassen you are a baker and ask about the muffin supply to get the crate",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Muffin"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Full Muffin Crate"
+        ],
+        "text": "Fill the crate with 10 unstacked baked Muffins and combine"
+      },
+      {
+        "factions": [
+          {
+            "faction": "MerchantsofQeynos",
+            "up": true
+          },
+          {
+            "faction": "CircleofUnseenHands",
+            "up": false
+          },
+          {
+            "faction": "AntoniusBayle",
+            "up": true
+          },
+          {
+            "faction": "CoalitionofTradefolk",
+            "up": true
+          },
+          {
+            "faction": "GuardsofQeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Muffin Crate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karn Tassen",
+        "part": "Walkthrough",
+        "text": "Give the Full Muffin Crate back to Karn Tassen for gold and faction",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f4687c8807f4",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"CircleofUnseenHands\": not in our data",
+      "faction \"AntoniusBayle\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Karn Tassen]] (say 'What muffin supply?'); Combine 10 [[Muffin]] in the crate (to receive [[Full Muffin Crate]]); Give [[Full Muffin Crate]] to [[Karn Tassen]]. Link the faction names with spaces."
+}

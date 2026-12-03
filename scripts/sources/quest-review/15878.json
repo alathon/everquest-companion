@@ -1,0 +1,166 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return line reads only 'Return and give to Innkeep Wuleran'; the bag is read from the dialogue 'I see you made it back safely'. The walkthrough is set on the Kelethin map (inn #17) while the infobox start zone is Greater Faydark; one zone is recorded.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f6d340fc",
+        "kind": "talk",
+        "npc": "Innkeep Wuleran",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "willing to travel",
+        "text": "Speak to Innkeep Wuleran and say 'willing to travel'",
+        "zone": "Greater Faydark"
+      },
+      {
+        "id": "23061e19",
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "id": "6a7c5437",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "c659667b",
+        "kind": "give",
+        "npc": "Innkeep Wuleran",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep Wuleran",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Kelethin)",
+  "pageRev": 172128,
+  "pageid": 15878,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Kelethin)",
+    "pageRev": 172128,
+    "prereqQuests": [],
+    "problems": [
+      "The return line reads only 'Return and give to Innkeep Wuleran'; the bag is read from the dialogue 'I see you made it back safely'.",
+      "The walkthrough is set on the Kelethin map (inn #17) while the infobox start zone is Greater Faydark; one zone is recorded."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Innkeep Wuleran",
+        "part": "Walkthrough",
+        "say": "willing to travel",
+        "text": "Speak to Innkeep Wuleran and say 'willing to travel'",
+        "zone": "Greater Faydark"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kelethin Merchants",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Innkeep Wuleran",
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep Wuleran",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Innkeep Wuleran.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1518476050fe",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Innkeep Wuleran.'"
+}

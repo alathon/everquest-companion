@@ -1,0 +1,226 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The minimum level is '?' in the infobox. The helm turn-in is a sentence ('On handing a Damaged Militia Helm to him, you saw') rather than a bold step; it is read as a give step at the start. The reward is 'a random low level spell'; no item is named.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      },
+      {
+        "item": "Human Head"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "id": "b07b965a",
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hand the Damaged Militia Helm to Jemoz Lerkarson to start the quest",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          }
+        ],
+        "id": "a1213a08",
+        "kind": "kill",
+        "npc": "Captain Hazran",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Captain Hazran, the level 61 Warrior guildmaster in the Militia House",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "1b8e4762",
+        "kind": "loot",
+        "npc": "Captain Hazran",
+        "order": 2,
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Loot Human Head",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "id": "48c22287",
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the Human Head to Jemoz Lerkarson",
+        "zone": "North Freeport"
+      }
+    ]
+  },
+  "page": "Behead the Freeport Militia",
+  "pageRev": 31509,
+  "pageid": 15730,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Damaged Militia Helm"
+      },
+      {
+        "item": "Human Head"
+      }
+    ],
+    "page": "Behead the Freeport Militia",
+    "pageRev": 31509,
+    "prereqQuests": [],
+    "problems": [
+      "The minimum level is '?' in the infobox.",
+      "The helm turn-in is a sentence ('On handing a Damaged Militia Helm to him, you saw') rather than a bold step; it is read as a give step at the start.",
+      "The reward is 'a random low level spell'; no item is named."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "part": "Walkthrough",
+        "text": "Hand the Damaged Militia Helm to Jemoz Lerkarson to start the quest",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Captain Hazran",
+        "part": "Walkthrough",
+        "text": "Kill Captain Hazran, the level 61 Warrior guildmaster in the Militia House",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "loot",
+        "npc": "Captain Hazran",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Loot the Human Head from Captain Hazran's corpse",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jemoz Lerkarson",
+        "part": "Walkthrough",
+        "text": "Hand the Human Head to Jemoz Lerkarson",
+        "zone": "North Freeport"
+      }
+    ],
+    "wikiFix": "Set the minimum level and make the helm turn-in a bold step like the others."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "08f39f1432ad",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Set the minimum level and make the helm turn-in a bold step like the others."
+}

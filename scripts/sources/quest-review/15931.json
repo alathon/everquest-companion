@@ -1,0 +1,132 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone of Library Mechanimagica, where the hand-in to Tobon Starpyre happens. The tunic Tobon hands over is named only as 'our tunic' in his dialogue, not as an item.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Registration Letter"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Registration Letter"
+          }
+        ],
+        "id": "e218571c",
+        "kind": "give",
+        "npc": "Tobon Starpyre",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Dirty Gold Felt Robe*"
+        ],
+        "text": "Hand Registration Letter to Tobon Starpyre"
+      }
+    ]
+  },
+  "page": "Guild Summons - Libary Mechanimagica Wizard",
+  "pageRev": 31911,
+  "pageid": 15931,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Registration Letter"
+      }
+    ],
+    "page": "Guild Summons - Libary Mechanimagica Wizard",
+    "pageRev": 31911,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone of Library Mechanimagica, where the hand-in to Tobon Starpyre happens.",
+      "The tunic Tobon hands over is named only as 'our tunic' in his dialogue, not as an item."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Registration Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tobon Starpyre",
+        "part": "Walkthrough",
+        "receives": [
+          "Dirty Gold Felt Robe*"
+        ],
+        "text": "Hand Registration Letter to Tobon Starpyre"
+      }
+    ],
+    "wikiFix": "Add a Checklist line under Walkthrough: Hand [[Registration Letter]] to [[Tobon Starpyre]] in [zone] (to receive [[Dirty Gold Felt Robe*]])."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line under Walkthrough: Hand [[Registration Letter]] to [[Tobon Starpyre]] in [zone] (to receive [[Dirty Gold Felt Robe*]])."
+}

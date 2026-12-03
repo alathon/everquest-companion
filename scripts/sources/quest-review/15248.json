@@ -1,0 +1,210 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "There are two 'On hand-in' blocks. The first gives standing changes with no amounts. The second gives amounts (Gem Choppers 10, Merchants of Ak`Anon 5, King Ak`Anon 5, Dark Reflection -2, Clan Grikbar -1) and does not name the item handed in; it is not tied to a step. 'Need better reputation than indifferent' names no standing; Amiable is written as the next step above Indifferent. The reward is random (the page names Bull Smasher, Iony's Absorber, a potion and cloth armor); no step gives a reward item. The 27C Blackbox quest is described as the one this is 'sometimes given after', but the page also says you can skip it; the trigger is unclear. Mines of Malfunction is named in plain text, not as a link, and Red V's spawn room is given only by coordinates. The page says 'Need missing dialogues, current faction hits if any.' Manik Compolten's zone is taken as Ak'Anon from the start zone; the page does not say it.",
+  "override": {
+    "steps": [
+      {
+        "id": "a87a8f7b",
+        "kind": "kill",
+        "npc": "Red V",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Incomplete Blackbox"
+        ],
+        "text": "Kill Red V in the Mines of Malfunction to loot an Incomplete Blackbox",
+        "warn": "only small and medium sized people can actually fight or cast in there",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "id": "452a9e7f",
+        "kind": "kill",
+        "npc": "Obsolete model",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox Fragment"
+        ],
+        "text": "Kill Obsolete models in the Mines of Malfunction for Blackbox Fragments",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Blackbox Fragment"
+          }
+        ],
+        "id": "37ae32cf",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Rusted Blackbox"
+        ],
+        "text": "Combine 4 Blackbox Fragment in the Incomplete Blackbox to make a Rusted Blackbox",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "factions": [
+          {
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "Need better reputation than indifferent to complete the turn in."
+        },
+        "gives": [
+          {
+            "item": "Rusted Blackbox"
+          }
+        ],
+        "id": "1fc0f332",
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the Rusted Blackbox to Manik Compolten",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Red V Clockwork",
+  "pageRev": 193467,
+  "pageid": 15248,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Rusted Blackbox"
+      }
+    ],
+    "page": "Red V Clockwork",
+    "pageRev": 193467,
+    "prereqQuests": [],
+    "problems": [
+      "There are two 'On hand-in' blocks. The first gives standing changes with no amounts. The second gives amounts (Gem Choppers 10, Merchants of Ak`Anon 5, King Ak`Anon 5, Dark Reflection -2, Clan Grikbar -1) and does not name the item handed in; it is not tied to a step.",
+      "'Need better reputation than indifferent' names no standing; Amiable is written as the next step above Indifferent.",
+      "The reward is random (the page names Bull Smasher, Iony's Absorber, a potion and cloth armor); no step gives a reward item.",
+      "The 27C Blackbox quest is described as the one this is 'sometimes given after', but the page also says you can skip it; the trigger is unclear.",
+      "Mines of Malfunction is named in plain text, not as a link, and Red V's spawn room is given only by coordinates.",
+      "The page says 'Need missing dialogues, current faction hits if any.'",
+      "Manik Compolten's zone is taken as Ak'Anon from the start zone; the page does not say it."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Red V",
+        "part": "Walkthrough",
+        "receives": [
+          "Incomplete Blackbox"
+        ],
+        "text": "Kill Red V in the Mines of Malfunction to loot an Incomplete Blackbox",
+        "warn": "only small and medium sized people can actually fight or cast in there",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "kind": "kill",
+        "npc": "Obsolete model",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox Fragment"
+        ],
+        "text": "Kill Obsolete models in the Mines of Malfunction for Blackbox Fragments",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Blackbox Fragment"
+          }
+        ],
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusted Blackbox"
+        ],
+        "text": "Combine 4 Blackbox Fragment in the Incomplete Blackbox to make a Rusted Blackbox",
+        "zone": "Mines of Malfunction"
+      },
+      {
+        "factions": [
+          {
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "Need better reputation than indifferent to complete the turn in."
+        },
+        "gives": [
+          {
+            "item": "Rusted Blackbox"
+          }
+        ],
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "part": "Walkthrough",
+        "text": "Hand the Rusted Blackbox to Manik Compolten",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Turn the Walkthrough into a Checklist (kill Red V, kill Obsolete models, combine, hand in), give the second On hand-in block its own step or remove it, and state the standing for the turn-in."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cdb4b4932d03",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Mines of Malfunction\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Turn the Walkthrough into a Checklist (kill Red V, kill Obsolete models, combine, hand in), give the second On hand-in block its own step or remove it, and state the standing for the turn-in."
+}

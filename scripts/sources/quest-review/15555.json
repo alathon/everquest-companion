@@ -1,0 +1,255 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page tells the pouch pick-up, the Chomper kill and both hand-ins in prose with faction lines under each hand-in; the parser kept only the two give steps and put the pouch in needs.",
+  "override": {
+    "giverLoc": {
+      "x": -197,
+      "y": -37
+    },
+    "steps": [
+      {
+        "id": "333cfec5",
+        "kind": "talk",
+        "npc": "Toelia Snuckery",
+        "order": 0,
+        "say": "I am the new dishwasher.",
+        "text": "Say I am the new dishwasher to Toelia Snuckery",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "f5a9fd63",
+        "kind": "get",
+        "order": 1,
+        "receives": [
+          "Torn Old Pouch"
+        ],
+        "text": "Obtain Torn Old Pouch",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Torn Old Pouch"
+          }
+        ],
+        "id": "37bad176",
+        "kind": "give",
+        "npc": "Toelia Snuckery",
+        "order": 2,
+        "text": "Give Torn Old Pouch to Toelia Snuckery",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "22a2e025",
+        "kind": "kill",
+        "npc": "Chomper",
+        "order": 3,
+        "receives": [
+          "Large Ruby"
+        ],
+        "text": "Kill Chomper and loot the Large Ruby",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Large Ruby"
+          }
+        ],
+        "id": "d7c77e06",
+        "kind": "give",
+        "npc": "Toelia Snuckery",
+        "order": 4,
+        "text": "Give Large Ruby to Toelia Snuckery",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "The Torn Pouch",
+  "pageRev": 31159,
+  "pageid": 15555,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Note: Indifferent faction required to do this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -197,
+      "y": -37
+    },
+    "handIns": [
+      {
+        "item": "Torn Old Pouch"
+      },
+      {
+        "item": "Large Ruby"
+      }
+    ],
+    "page": "The Torn Pouch",
+    "pageRev": 31159,
+    "prereqQuests": [],
+    "problems": [
+      "The same five faction lines follow both hand-ins; the page does not say whether each hand-in changes faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Toelia Snuckery",
+        "part": "Walkthrough",
+        "say": "I am the new dishwasher.",
+        "text": "Say I am the new dishwasher to Toelia Snuckery",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Torn Old Pouch"
+        ],
+        "text": "Pick up the Torn Old Pouch from the bottom of the lake",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Torn Old Pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Toelia Snuckery",
+        "part": "Walkthrough",
+        "text": "Hand the Torn Old Pouch to Toelia Snuckery",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "kill",
+        "npc": "Chomper",
+        "part": "Walkthrough",
+        "receives": [
+          "Large Ruby"
+        ],
+        "text": "Kill Chomper and loot the Large Ruby",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Large Ruby"
+          }
+        ],
+        "kind": "give",
+        "npc": "Toelia Snuckery",
+        "part": "Walkthrough",
+        "text": "Hand the Large Ruby to Toelia Snuckery",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "09a988943590",
+  "signals": [
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Loot [[Torn Old Pouch]] (bottom of the lake, Rivervale); Give it to [[Toelia Snuckery]]; Kill [[Chomper]] and loot [[Large Ruby]]; Give [[Large Ruby]] to [[Toelia Snuckery]]."
+}

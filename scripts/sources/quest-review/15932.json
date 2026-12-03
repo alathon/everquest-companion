@@ -1,0 +1,114 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone where Velena Corgtec is found; the start zone is Ak'Anon.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "id": "6f2e7c0c",
+        "kind": "give",
+        "npc": "Velena Corgtec",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Velena Corgtec"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Wizard",
+  "pageRev": 31913,
+  "pageid": 15932,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Wizard",
+    "pageRev": 31913,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone where Velena Corgtec is found; the start zone is Ak'Anon."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Velena Corgtec",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Velena Corgtec"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

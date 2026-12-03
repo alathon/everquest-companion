@@ -1,0 +1,212 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The second reward is 'a piece of Patchwork armor or Rat Shaped Ring'; receives lists only the ring, and the armor choice is not named. The tunic arrives from the Faren's Tacklebox quest; no step on this page receives it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Hurrieta's Tunic"
+      },
+      {
+        "item": "Hurrieta's Bloody Dress"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Hurrieta's Tunic"
+          }
+        ],
+        "id": "549f3dbf",
+        "kind": "give",
+        "npc": "Ton Firepride",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Hurrieta's Bloody Dress"
+        ],
+        "text": "Take Hurrieta's Tunic to Ton Firepride",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Hurrieta's Bloody Dress"
+          }
+        ],
+        "id": "333a2749",
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Hand Hurrieta's Bloody Dress to Garuc Anehm",
+        "zone": "Qeynos Aqueducts"
+      }
+    ]
+  },
+  "page": "Hurrieta's Tunic Quest",
+  "pageRev": 30625,
+  "pageid": 15288,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Hurrieta's Tunic"
+      },
+      {
+        "item": "Hurrieta's Bloody Dress"
+      }
+    ],
+    "page": "Hurrieta's Tunic Quest",
+    "pageRev": 30625,
+    "prereqQuests": [
+      "Faren's Tacklebox"
+    ],
+    "problems": [
+      "The second reward is 'a piece of Patchwork armor or Rat Shaped Ring'; receives lists only the ring, and the armor choice is not named.",
+      "The tunic arrives from the Faren's Tacklebox quest; no step on this page receives it."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Hurrieta's Tunic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ton Firepride",
+        "part": "Walkthrough",
+        "receives": [
+          "Hurrieta's Bloody Dress"
+        ],
+        "text": "Take Hurrieta's Tunic to Ton Firepride",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Hurrieta's Bloody Dress"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Hand Hurrieta's Bloody Dress to Garuc Anehm",
+        "zone": "Qeynos Aqueducts"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the two turn-ins (Hurrieta's Tunic to Ton Firepride; Hurrieta's Bloody Dress to Garuc Anehm) and list the reward options on their own line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a3469ad78d67",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the two turn-ins (Hurrieta's Tunic to Ton Firepride; Hurrieta's Bloody Dress to Garuc Anehm) and list the reward options on their own line."
+}

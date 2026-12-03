@@ -1,0 +1,229 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Darkwood Staff line is a hand-in of a Lambent Stone to Romar Sunto, and the other three are drops; the parser kept all as bare needs. Gardern's dialogue names a Staff of Ro as a fourth component while the list names the Darkwood Staff.",
+  "override": {
+    "giverLoc": {
+      "x": -70,
+      "y": 425
+    },
+    "handIns": [
+      {
+        "item": "Lambent Stone"
+      },
+      {
+        "item": "Darkwood Staff"
+      },
+      {
+        "item": "Heart of Fire"
+      },
+      {
+        "item": "Heart of Frost"
+      },
+      {
+        "item": "Rod of Bone"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Lambent Stone"
+          }
+        ],
+        "id": "05f14eec",
+        "kind": "give",
+        "npc": "Romar Sunto",
+        "order": 0,
+        "receives": [
+          "Darkwood Staff"
+        ],
+        "text": "Darkwood Staff obtained by giving Romar Sunto in Temple of Solusek Ro a Lambent Stone",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "id": "c84af980",
+        "kind": "loot",
+        "npc": "inferno goblin wizard",
+        "order": 1,
+        "receives": [
+          "Heart of Fire"
+        ],
+        "text": "Heart of Fire from inferno goblin wizard in Solusek's Eye (Sol A)",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "id": "0569a339",
+        "kind": "loot",
+        "npc": "a goblin wizard (Permafrost)",
+        "order": 2,
+        "receives": [
+          "Heart of Frost"
+        ],
+        "text": "Heart of Frost from a goblin wizard in Permafrost",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "8c22d9c1",
+        "kind": "loot",
+        "npc": "a stone skeleton",
+        "order": 3,
+        "receives": [
+          "Rod of Bone"
+        ],
+        "text": "Rod of Bone from a stone skeleton in Lake Rathetear (note: Rod of Bone, not Heart of Stone)",
+        "warn": "which makes soloing this part mostly impossible before level 30",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Darkwood Staff"
+          },
+          {
+            "item": "Heart of Fire"
+          },
+          {
+            "item": "Heart of Frost"
+          },
+          {
+            "item": "Rod of Bone"
+          }
+        ],
+        "id": "c61fb50c",
+        "kind": "give",
+        "npc": "Gardern",
+        "order": 4,
+        "receives": [
+          "Staff of Temperate Flux"
+        ],
+        "text": "Give Darkwood Staff, Heart of Fire, Heart of Frost, Rod of Bone to Gardern",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Staff of Temperate Flux Quest",
+  "pageRev": 175510,
+  "pageid": 15151,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -70,
+      "y": 425
+    },
+    "handIns": [
+      {
+        "item": "Lambent Stone"
+      },
+      {
+        "item": "Darkwood Staff"
+      },
+      {
+        "item": "Heart of Fire"
+      },
+      {
+        "item": "Heart of Frost"
+      },
+      {
+        "item": "Rod of Bone"
+      }
+    ],
+    "page": "Staff of Temperate Flux Quest",
+    "pageRev": 175510,
+    "prereqQuests": [],
+    "problems": [
+      "Gardern's dialogue lists a Staff of Ro among the components; the checklist's four items do not include it and no step names it.",
+      "The Darkwood Staff step gives no source for the Lambent Stone.",
+      "The level line gives 30-35 alone, 25 with friends and a clickable staff at 20; no step carries these numbers."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Lambent Stone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Romar Sunto",
+        "part": "He wants four items",
+        "receives": [
+          "Darkwood Staff"
+        ],
+        "text": "Give a Lambent Stone to Romar Sunto for the Darkwood Staff",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "kind": "loot",
+        "npc": "inferno goblin wizard",
+        "part": "He wants four items",
+        "receives": [
+          "Heart of Fire"
+        ],
+        "text": "Get a Heart of Fire from an inferno goblin wizard",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "kind": "loot",
+        "npc": "a goblin wizard (Permafrost)",
+        "part": "He wants four items",
+        "receives": [
+          "Heart of Frost"
+        ],
+        "text": "Get a Heart of Frost from a goblin wizard",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "loot",
+        "npc": "a stone skeleton",
+        "part": "He wants four items",
+        "receives": [
+          "Rod of Bone"
+        ],
+        "text": "Get a Rod of Bone from a stone skeleton (not Heart of Stone)",
+        "warn": "which makes soloing this part mostly impossible before level 30",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Darkwood Staff"
+          },
+          {
+            "item": "Heart of Fire"
+          },
+          {
+            "item": "Heart of Frost"
+          },
+          {
+            "item": "Rod of Bone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gardern",
+        "part": "Walkthrough",
+        "receives": [
+          "Staff of Temperate Flux"
+        ],
+        "text": "Hand in the four items to Gardern for the staff",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Name the Lambent Stone's source and either remove the Staff of Ro from the dialogue or add it to the checklist."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4affbd7ac217",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line: Give [[Lambent Stone]] to [[Romar Sunto]] (to receive [[Darkwood Staff]]); and make the dialogue's Staff of Ro and the list's Darkwood Staff agree."
+}

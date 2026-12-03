@@ -1,0 +1,183 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The token is the reward of the Cutthroat Insignia quest from Guard Valon and is shown to Dellin, who gives the tunic; the parser kept only a get step with no hand-in. The Coalition receipt reads 'by ?' and is left out.",
+  "override": {
+    "giverLoc": {
+      "x": -123,
+      "y": -84
+    },
+    "handIns": [
+      {
+        "item": "Militia Armory Token"
+      }
+    ],
+    "prereqQuests": [
+      "Cutthroat Insignia"
+    ],
+    "steps": [
+      {
+        "id": "676c199f",
+        "kind": "talk",
+        "npc": "Armorer Dellin",
+        "order": 0,
+        "text": "Talk to Armorer Dellin in West Freeport's Militia House",
+        "zone": "Freeport"
+      },
+      {
+        "id": "52edf29f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Militia Armory Token"
+          }
+        ],
+        "npc": "Guard Valon",
+        "order": 1,
+        "text": "Obtain Militia Armory Token",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gate": {
+          "faction": "The Freeport Militia",
+          "standing": "Amiable",
+          "text": "You must have at least amiable faction with the Freeport Militia before Dellin will accept this item."
+        },
+        "gives": [
+          {
+            "item": "Militia Armory Token"
+          }
+        ],
+        "id": "08285d33",
+        "kind": "give",
+        "npc": "Armorer Dellin",
+        "order": 2,
+        "receives": [
+          "Reserve Militia Tunic"
+        ],
+        "text": "Show Militia Armory Token to Armorer Dellin",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Reserve Militia",
+  "pageRev": 171079,
+  "pageid": 15679,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -123,
+      "y": -84
+    },
+    "handIns": [
+      {
+        "item": "Militia Armory Token"
+      }
+    ],
+    "page": "Reserve Militia",
+    "pageRev": 171079,
+    "prereqQuests": [
+      "Cutthroat Insignia"
+    ],
+    "problems": [
+      "Dellin asks to be shown the token; the page says he will accept this item, so it is read as a hand-in.",
+      "The Coalition of Tradefolk Underground receipt reads 'adjusted by ?', so its direction and amount are left out.",
+      "Guard Valon's zone is given only as 'the Commonlands'; West Commonlands is the infobox related zone.",
+      "The Cutthroat Insignia quest is named in plain text, not linked."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Armorer Dellin",
+        "part": "Walkthrough",
+        "text": "Talk to Armorer Dellin in West Freeport's Militia House",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Militia Armory Token"
+          }
+        ],
+        "npc": "Guard Valon",
+        "part": "Walkthrough",
+        "text": "Obtain Militia Armory Token from Guard Valon (Cutthroat Insignia quest)",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gate": {
+          "faction": "The Freeport Militia",
+          "standing": "Amiable",
+          "text": "You must have at least amiable faction with the Freeport Militia before Dellin will accept this item."
+        },
+        "gives": [
+          {
+            "item": "Militia Armory Token"
+          }
+        ],
+        "kind": "give",
+        "npc": "Armorer Dellin",
+        "part": "Walkthrough",
+        "receives": [
+          "Reserve Militia Tunic"
+        ],
+        "text": "Show Militia Armory Token to Armorer Dellin",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Write the Coalition of Tradefolk Underground receipt with a number in place of '?'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "60743cb588e7",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "quest \"Cutthroat Insignia\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Get [[Militia Armory Token]] (Cutthroat Insignia quest, [[Guard Valon]]); Give [[Militia Armory Token]] to [[Armorer Dellin]] (to receive [[Reserve Militia Tunic]]). Write the Coalition of Tradefolk Underground receipt with a number in place of '?'."
+}

@@ -1,0 +1,312 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Polar Bear Cloak is only said to come 'occasionally' as a reward, so it is not entered as a receive. The reward line 'gear or a 5th level shaman spell' names no item. The infobox Classes field is a question mark. The Lion Meat Shipment Quest is offered as a side quest; it is not entered as a step or prerequisite.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 444,
+      "y": 315
+    },
+    "handIns": [
+      {
+        "item": "A Tattered Note"
+      },
+      {
+        "item": "Karana Clover Shipment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "2345dd98",
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "new to the Shamans o' Justice",
+        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal and say you are new to the Shamans o' Justice, then say contribute to yer church"
+      },
+      {
+        "id": "181dae1a",
+        "kind": "talk",
+        "npc": "Holana Oleary",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Note"
+        ],
+        "say": "Jinkus sent me",
+        "text": "Find Holana Oleary in Ye Majik on the east side of Halas (/loc 134, -336) and say Jinkus sent me",
+        "zone": "Halas"
+      },
+      {
+        "id": "0b22601d",
+        "kind": "travel",
+        "order": 2,
+        "part": "Traveling to the Western Karana fishing village",
+        "text": "Travel south out of Halas through Everfrost Peaks, Blackburrow and Qeynos Hills to the Western Karana fishing village",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Note"
+          }
+        ],
+        "id": "f11bfdd3",
+        "kind": "give",
+        "npc": "Einhorst McMannus",
+        "order": 3,
+        "part": "Traveling to the Western Karana fishing village",
+        "receives": [
+          "Karana Clover Shipment"
+        ],
+        "text": "Hand A Tattered Note to Einhorst McMannus (/loc -3807, -2096) to receive the Karana Clover Shipment",
+        "zone": "Western Karana"
+      },
+      {
+        "id": "f5e4ccae",
+        "kind": "travel",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Head back to Halas",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Karana Clover Shipment"
+          }
+        ],
+        "id": "dae24ba2",
+        "kind": "give",
+        "npc": "Holana Oleary",
+        "order": 5,
+        "text": "Give Karana Clover Shipment to Holana Oleary",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Karana Clovers",
+  "pageRev": 174353,
+  "pageid": 15594,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 444,
+      "y": 315
+    },
+    "handIns": [
+      {
+        "item": "A Tattered Note"
+      },
+      {
+        "item": "Karana Clover Shipment"
+      }
+    ],
+    "page": "Karana Clovers",
+    "pageRev": 174353,
+    "prereqQuests": [],
+    "problems": [
+      "The Polar Bear Cloak is only said to come 'occasionally' as a reward, so it is not entered as a receive.",
+      "The reward line 'gear or a 5th level shaman spell' names no item.",
+      "The infobox Classes field is a question mark.",
+      "The Lion Meat Shipment Quest is offered as a side quest; it is not entered as a step or prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
+        "part": "Walkthrough",
+        "say": "new to the Shamans o' Justice",
+        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal and say you are new to the Shamans o' Justice, then say contribute to yer church"
+      },
+      {
+        "kind": "talk",
+        "npc": "Holana Oleary",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Note"
+        ],
+        "say": "Jinkus sent me",
+        "text": "Find Holana Oleary in Ye Majik on the east side of Halas (/loc 134, -336) and say Jinkus sent me",
+        "zone": "Halas"
+      },
+      {
+        "kind": "travel",
+        "part": "Traveling to the Western Karana fishing village",
+        "text": "Travel south out of Halas through Everfrost Peaks, Blackburrow and Qeynos Hills to the Western Karana fishing village",
+        "zone": "Western Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Einhorst McMannus",
+        "part": "Traveling to the Western Karana fishing village",
+        "receives": [
+          "Karana Clover Shipment"
+        ],
+        "text": "Hand A Tattered Note to Einhorst McMannus (/loc -3807, -2096) to receive the Karana Clover Shipment",
+        "zone": "Western Karana"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Head back to Halas",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Karana Clover Shipment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Holana Oleary",
+        "part": "Walkthrough",
+        "text": "Hand the Karana Clover Shipment to Holana Oleary",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Name the Tattered Note on the Holana step, and give the Einhorst hand-in its own checklist line with its receipts."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1248634ee789",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Tattered Note on the Holana step, and give the Einhorst hand-in its own checklist line with its receipts."
+}

@@ -1,0 +1,172 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says Jeet turns you away without Kindly faction, but also that this quest completes at Indifferent; the Kindly line sits in the Rat Patrol text and the page does not say which hand-in it covers. Jeet authorises the cap only for a member of Miner's Guild 628; the page does not say how to become a member. Cleaner VII's zone is not named; North Kaladim is used from the related-zone line.",
+  "override": {
+    "giverLoc": {
+      "x": 193,
+      "y": 563
+    },
+    "steps": [
+      {
+        "id": "ca1294a9",
+        "kind": "kill",
+        "npc": "Cleaner VII",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Smash Cleaner VII, one of the three Giant Rats under the bank",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "7dc726f3",
+        "kind": "loot",
+        "npc": "Cleaner VII",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Get the Scrap Metal from Cleaner VII",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Scrap Metal"
+          }
+        ],
+        "id": "4ecfab22",
+        "kind": "give",
+        "npc": "Jeet",
+        "order": 2,
+        "receives": [
+          "Mining Cap 628"
+        ],
+        "text": "Give Scrap Metal to Jeet",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Miner's Cap",
+  "pageRev": 174114,
+  "pageid": 15229,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Minimum Faction: Indifferent"
+      }
+    ],
+    "giverLoc": {
+      "x": 193,
+      "y": 563
+    },
+    "handIns": [
+      {
+        "item": "Scrap Metal"
+      }
+    ],
+    "page": "Miner's Cap",
+    "pageRev": 174114,
+    "prereqQuests": [],
+    "problems": [
+      "The page says Jeet turns you away without Kindly faction, but also that this quest completes at Indifferent; the Kindly line sits in the Rat Patrol text and the page does not say which hand-in it covers.",
+      "Jeet authorises the cap only for a member of Miner's Guild 628; the page does not say how to become a member.",
+      "Cleaner VII's zone is not named; North Kaladim is used from the related-zone line."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Cleaner VII",
+        "part": "Walkthrough",
+        "text": "Smash Cleaner VII, one of the three Giant Rats under the bank",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "loot",
+        "npc": "Cleaner VII",
+        "part": "Walkthrough",
+        "receives": [
+          "Scrap Metal"
+        ],
+        "text": "Get the Scrap Metal from Cleaner VII",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Scrap Metal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jeet",
+        "part": "Walkthrough",
+        "receives": [
+          "Mining Cap 628"
+        ],
+        "text": "Hand Jeet the Scrap Metal for a Mining Cap 628",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Name the zone on the Cleaner VII line and say how to join Miner's Guild 628."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d464b7366e17",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Mining Cap 628\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone on the Cleaner VII line and say how to join Miner's Guild 628."
+}

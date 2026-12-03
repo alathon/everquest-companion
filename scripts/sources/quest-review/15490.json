@@ -1,0 +1,192 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The voucher note is never given an item name, so no receives or handIns can name it. Two endings are written: return the note to Guard Kwint, or keep it and give it to the bartender Earron Huntlan; the page does not say which one completes the quest. The page ends with '{{expand}}' and '(Nug Rellash will just eat the voucher)' with no outcome or reward.",
+  "override": {
+    "steps": [
+      {
+        "id": "3b3d8a34",
+        "kind": "talk",
+        "npc": "Guard Kwint",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Guard Kwint; he sends you to Earron Huntlan inside the Lion's Mane",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "ef8b35f3",
+        "kind": "talk",
+        "npc": "Earron Huntlan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Tell Earron Huntlan 'Kwint sent me.' and take the note that is good for one free ale",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "88fd6978",
+        "kind": "give",
+        "npc": "Guard Kwint",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the note to Guard Kwint",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "id": "bf46109b",
+        "kind": "give",
+        "npc": "Earron Huntlan",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Keep the note and give it to the bartender Earron Huntlan",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Kwint's Kwest",
+  "pageRev": 31029,
+  "pageid": 15490,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Kwint's Kwest",
+    "pageRev": 31029,
+    "prereqQuests": [],
+    "problems": [
+      "The voucher note is never given an item name, so no receives or handIns can name it.",
+      "Two endings are written: return the note to Guard Kwint, or keep it and give it to the bartender Earron Huntlan; the page does not say which one completes the quest.",
+      "The page ends with '{{expand}}' and '(Nug Rellash will just eat the voucher)' with no outcome or reward."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guard Kwint",
+        "part": "Walkthrough",
+        "text": "Hail Guard Kwint; he sends you to Earron Huntlan inside the Lion's Mane",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Earron Huntlan",
+        "part": "Walkthrough",
+        "text": "Tell Earron Huntlan 'Kwint sent me.' and take the note that is good for one free ale",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Kwint",
+        "part": "Walkthrough",
+        "text": "Return the note to Guard Kwint",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Earron Huntlan",
+        "part": "Walkthrough",
+        "text": "Keep the note and give it to the bartender Earron Huntlan",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Name the voucher item on its 'You receive' line and end the quest with one clear completion step."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a9981d7a3d16",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the voucher item on its 'You receive' line and end the quest with one clear completion step."
+}

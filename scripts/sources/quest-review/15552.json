@@ -1,0 +1,244 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The orc runner spawn line says near the zone line into Greater Faydark, while Jyleel says the runner is on the Butcherblock Mountains road; the zone of the kill is not stated outright (Butcherblock Mountains used). The Crushbone Orcs and Emerald Warriors receipts sit under the loot line with no number; the page does not say which step they belong to beyond that placement.",
+  "override": {
+    "giverLoc": {
+      "x": -198,
+      "y": 18
+    },
+    "steps": [
+      {
+        "id": "6f580314",
+        "kind": "talk",
+        "npc": "General Jyleel",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Speak with General Jyleel and say 'I will assist the defenders'",
+        "zone": "Felwithe"
+      },
+      {
+        "id": "3c7ff6af",
+        "kind": "kill",
+        "npc": "orc runner",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill the orc runner",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "afc28e14",
+        "kind": "loot",
+        "npc": "orc runner",
+        "order": 2,
+        "receives": [
+          "Runner Pouch",
+          "a Sealed Letter"
+        ],
+        "text": "Loot Runner Pouch, a Sealed Letter",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Runner Pouch"
+          }
+        ],
+        "id": "e48b28f6",
+        "kind": "give",
+        "npc": "General Jyleel",
+        "order": 3,
+        "text": "Give Runner Pouch to General Jyleel",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a Sealed Letter"
+          }
+        ],
+        "id": "b5ae8918",
+        "kind": "give",
+        "npc": "General Jyleel",
+        "order": 4,
+        "text": "Give a Sealed Letter to General Jyleel",
+        "zone": "Felwithe"
+      }
+    ]
+  },
+  "page": "Orc Runner (Felwithe)",
+  "pageRev": 172125,
+  "pageid": 15552,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must have Amiable faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -198,
+      "y": 18
+    },
+    "handIns": [
+      {
+        "item": "Runner Pouch"
+      },
+      {
+        "item": "a Sealed Letter"
+      }
+    ],
+    "page": "Orc Runner (Felwithe)",
+    "pageRev": 172125,
+    "prereqQuests": [],
+    "problems": [
+      "The orc runner spawn line says near the zone line into Greater Faydark, while Jyleel says the runner is on the Butcherblock Mountains road; the zone of the kill is not stated outright (Butcherblock Mountains used).",
+      "The Crushbone Orcs and Emerald Warriors receipts sit under the loot line with no number; the page does not say which step they belong to beyond that placement."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "General Jyleel",
+        "part": "Walkthrough",
+        "text": "Speak with General Jyleel and say 'I will assist the defenders'",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "kill",
+        "npc": "orc runner",
+        "part": "Walkthrough",
+        "text": "Kill the orc runner",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "loot",
+        "npc": "orc runner",
+        "part": "Walkthrough",
+        "receives": [
+          "Runner Pouch",
+          "a Sealed Letter"
+        ],
+        "text": "Loot the Runner Pouch and a Sealed Letter from the orc runner",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Runner Pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "General Jyleel",
+        "part": "Walkthrough",
+        "text": "Hand General Jyleel the Runner Pouch",
+        "zone": "Felwithe"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "General Jyleel",
+        "part": "Walkthrough",
+        "text": "Hand General Jyleel a Sealed Letter",
+        "zone": "Felwithe"
+      }
+    ],
+    "wikiFix": "On the spawn line, name the zone the orc runner is in, and say separately that the zone line leads into Greater Faydark."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "88089b35228d",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "On the spawn line, name the zone the orc runner is in, and say separately that the zone line leads into Greater Faydark."
+}

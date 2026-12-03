@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist's 'Deliver Fang Tooth's tooth' is given to Thalith Mamluk (stage 4 and the completion text), not to Fang Tooth; the tooth is the Sharp Tooth, and Fishbone Necklace is the reward.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sharp Tooth"
+      }
+    ],
+    "steps": [
+      {
+        "id": "707af6ca",
+        "kind": "kill",
+        "npc": "wharf rat",
+        "order": 0,
+        "part": "Checklist",
+        "text": "Kill 2 wharf rats",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "ead938fa",
+        "kind": "kill",
+        "npc": "Fang Tooth",
+        "order": 1,
+        "receives": [
+          "Sharp Tooth"
+        ],
+        "text": "Kill Fang Tooth",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sharp Tooth"
+          }
+        ],
+        "id": "cc53706a",
+        "kind": "give",
+        "npc": "Thalith Mamluk",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Fishbone Necklace"
+        ],
+        "text": "Give the Sharp Tooth to Thalith Mamluk",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "Fang Tooth (quest)",
+  "pageRev": 164487,
+  "pageid": 59091,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Sharp Tooth"
+      }
+    ],
+    "page": "Fang Tooth (quest)",
+    "pageRev": 164487,
+    "prereqQuests": [],
+    "problems": [
+      "The checklist calls the hand-in 'Fang Tooth's tooth'; the game lines name the item Sharp Tooth. The step uses Sharp Tooth.",
+      "The page gives no kill count for the rats beyond the checklist line 'Kill 2 Wharf Rats' and stage text 'Kill 2 wharf rats in Kerra Isle'."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "wharf rat",
+        "part": "Checklist",
+        "text": "Kill 2 wharf rats",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "Fang Tooth",
+        "part": "Checklist",
+        "receives": [
+          "Sharp Tooth"
+        ],
+        "text": "Kill Fang Tooth and loot the Sharp Tooth from his corpse",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sharp Tooth"
+          }
+        ],
+        "kind": "give",
+        "npc": "Thalith Mamluk",
+        "part": "Checklist",
+        "receives": [
+          "Fishbone Necklace"
+        ],
+        "text": "Deliver Fang Tooth's tooth to Thalith Mamluk",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9caff5d2a34f",
+  "signals": [
+    "proseSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Reword the last checklist line: Give [[Sharp Tooth]] to [[Thalith Mamluk]] (to receive [[Fishbone Necklace]])."
+}

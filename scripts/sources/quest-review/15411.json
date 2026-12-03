@@ -1,0 +1,130 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The kill line says 'the Commonlands' without East or West, and no zone is named for the kill. The reward is 'provisions from the pantries of Neriak' and 'occasionally an Item'; no reward item is named.",
+  "override": {
+    "giverLoc": {
+      "x": -1141.25,
+      "y": -25.67
+    },
+    "steps": [
+      {
+        "id": "7f7c1fb3",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Slay the orc pawns you see in the Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "id": "73bac662",
+        "kind": "give",
+        "npc": "Trizam N`Tan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand 4 Orc Pawn Picks to Trizam N`Tan",
+        "zone": "Neriak Commons"
+      }
+    ]
+  },
+  "page": "Orc Pawn Picks",
+  "pageRev": 178713,
+  "pageid": 15411,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -1141.25,
+      "y": -25.67
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Orc Pawn Pick"
+      }
+    ],
+    "page": "Orc Pawn Picks",
+    "pageRev": 178713,
+    "prereqQuests": [],
+    "problems": [
+      "The kill line says 'the Commonlands' without East or West, and no zone is named for the kill.",
+      "The reward is 'provisions from the pantries of Neriak' and 'occasionally an Item'; no reward item is named."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "text": "Slay the orc pawns you see in the Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trizam N`Tan",
+        "part": "Walkthrough",
+        "text": "Hand 4 Orc Pawn Picks to Trizam N`Tan",
+        "zone": "Neriak Commons"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Slay orc pawns in the East or West Commonlands' and '* Hand 4 [[Orc Pawn Pick]] to [[Trizam N`Tan]] in Neriak Commons'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8901b988dc73",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Slay orc pawns in the East or West Commonlands' and '* Hand 4 [[Orc Pawn Pick]] to [[Trizam N`Tan]] in Neriak Commons'."
+}

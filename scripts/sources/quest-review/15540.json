@@ -1,0 +1,329 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The skull turn-in to Lord Grimrot is marked 'Presumably this is where you give him the skull (Please confirm)'. The head hand-in to Kurne Rextula is not a stated hand-in line; it is read from the 'The turn-in:' heading and Kurne's reply. Trumpy Irontoe's zone is given as Qeynos in the kill line, while the related zones list South Qeynos. Kurne Rextula's own location is not given; the zone is the start zone field only. The Arlena (Lord Grimlot's Love) quest is marked broken and is not a step here.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Dwarf Head"
+      },
+      {
+        "item": "Dwarf Skull"
+      }
+    ],
+    "steps": [
+      {
+        "id": "09e71e5c",
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What new task?",
+        "text": "Ask Kurne Rextula about the new task",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "bfa4c3c5",
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will retrieve the commander.",
+        "text": "Agree to retrieve the commander",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "id": "2dd9ffaf",
+        "kind": "kill",
+        "npc": "Trumpy Irontoe",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Head"
+        ],
+        "text": "Kill Trumpy Irontoe in Fish's Bar and take the head",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          }
+        ],
+        "id": "4931eba4",
+        "kind": "give",
+        "npc": "Kurne Rextula",
+        "order": 3,
+        "part": "The turn-in",
+        "receives": [
+          "Dwarf Skull"
+        ],
+        "text": "Give the Dwarf Head to Kurne Rextula, who makes the Dwarf Skull",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "8a7ba7fa",
+        "kind": "talk",
+        "npc": "Lord Grimrot",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Hail, Lord Grimrot",
+        "text": "Find Lord Grimrot in the field of skeletons and hail him",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Skull"
+          }
+        ],
+        "id": "de49a553",
+        "kind": "give",
+        "npc": "Lord Grimrot",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Give the Dwarf Skull to Lord Grimrot (the page asks for confirmation)",
+        "zone": "South Karana"
+      }
+    ]
+  },
+  "page": "Trumpy's Head",
+  "pageRev": 125546,
+  "pageid": 15540,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Dwarf Head"
+      },
+      {
+        "item": "Dwarf Skull"
+      }
+    ],
+    "page": "Trumpy's Head",
+    "pageRev": 125546,
+    "prereqQuests": [
+      "Drosco the Zombie (evil)"
+    ],
+    "problems": [
+      "The skull turn-in to Lord Grimrot is marked 'Presumably this is where you give him the skull (Please confirm)'.",
+      "The head hand-in to Kurne Rextula is not a stated hand-in line; it is read from the 'The turn-in:' heading and Kurne's reply.",
+      "Trumpy Irontoe's zone is given as Qeynos in the kill line, while the related zones list South Qeynos.",
+      "Kurne Rextula's own location is not given; the zone is the start zone field only.",
+      "The Arlena (Lord Grimlot's Love) quest is marked broken and is not a step here."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "part": "Walkthrough",
+        "say": "What new task?",
+        "text": "Ask Kurne Rextula about the new task",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "part": "Walkthrough",
+        "say": "I will retrieve the commander.",
+        "text": "Agree to retrieve the commander",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Trumpy Irontoe",
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Head"
+        ],
+        "text": "Kill Trumpy Irontoe in Fish's Bar and take the head",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kurne Rextula",
+        "part": "The turn-in",
+        "receives": [
+          "Dwarf Skull"
+        ],
+        "text": "Give the Dwarf Head to Kurne Rextula, who makes the Dwarf Skull",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lord Grimrot",
+        "part": "Walkthrough",
+        "say": "Hail, Lord Grimrot",
+        "text": "Find Lord Grimrot in the field of skeletons and hail him",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Skull"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lord Grimrot",
+        "part": "Walkthrough",
+        "text": "Give the Dwarf Skull to Lord Grimrot (the page asks for confirmation)",
+        "zone": "South Karana"
+      }
+    ],
+    "wikiFix": "Write the two turn-ins as explicit hand-in lines (Dwarf Head to Kurne Rextula; Dwarf Skull to Lord Grimrot), confirm the Grimrot turn-in, and name the zone for Trumpy Irontoe."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7d27f5c404be",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write the two turn-ins as explicit hand-in lines (Dwarf Head to Kurne Rextula; Dwarf Skull to Lord Grimrot), confirm the Grimrot turn-in, and name the zone for Trumpy Irontoe."
+}

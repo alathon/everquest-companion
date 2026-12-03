@@ -1,0 +1,218 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The coin line reads 'Kill anyone (besides Buzzlin Bornahm' with the bracket unclosed; the coin comes from Grendin Maze or Buzzlin Bornahm, so the parser's Buzzlin step is the one the page excludes. The Lenya Wisk kill and the Patchwork Armor reward are also on the page. The Apprehensive line names no faction.",
+  "override": {
+    "giverLoc": {
+      "x": -399,
+      "y": -1109
+    },
+    "steps": [
+      {
+        "id": "22927b25",
+        "kind": "talk",
+        "npc": "Laoni Reista",
+        "order": 0,
+        "say": "I will assist with the cleansing of the ocean",
+        "text": "Speak with Laoni Reista and agree to assist with the cleansing of the ocean",
+        "zone": "Erudin"
+      },
+      {
+        "id": "77e344e8",
+        "kind": "kill",
+        "npc": "Grendin Maze",
+        "order": 1,
+        "receives": [
+          "A Nicked Coin"
+        ],
+        "text": "Kill Buzzlin Bornahm and loot A Nicked Coin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "6bc930a2",
+        "kind": "kill",
+        "npc": "Lenya Wisk",
+        "order": 2,
+        "text": "Kill Lenya Wisk",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Nicked Coin"
+          }
+        ],
+        "id": "2856da65",
+        "kind": "give",
+        "npc": "Laoni Reista",
+        "order": 3,
+        "receives": [
+          "Patchwork Armor"
+        ],
+        "text": "Give A Nicked Coin to Laoni Reista",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Cleanse the Ocean",
+  "pageRev": 31067,
+  "pageid": 15509,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "This quest can be completed at Apprehensive faction."
+      }
+    ],
+    "giverLoc": {
+      "x": -399,
+      "y": -1109
+    },
+    "handIns": [
+      {
+        "item": "A Nicked Coin"
+      }
+    ],
+    "page": "Cleanse the Ocean",
+    "pageRev": 31067,
+    "prereqQuests": [],
+    "problems": [
+      "The Apprehensive line names no faction.",
+      "The coin step names no single NPC ('Kill anyone (besides Buzzlin Bornahm)'); npc is written as Grendin Maze, the level 9 spawn named first.",
+      "The rock spawn is given as loc -470, -630 with no separate zone; Erudin is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Laoni Reista",
+        "part": "Walkthrough",
+        "say": "I will assist with the cleansing of the ocean",
+        "text": "Speak with Laoni Reista and agree to assist with the cleansing of the ocean",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "Grendin Maze",
+        "part": "Walkthrough",
+        "receives": [
+          "A Nicked Coin"
+        ],
+        "text": "Kill anyone but Buzzlin Bornahm on the rocks by the dock to loot A Nicked Coin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Lenya Wisk",
+        "part": "Walkthrough",
+        "text": "Kill Lenya Wisk",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Nicked Coin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Laoni Reista",
+        "part": "Walkthrough",
+        "receives": [
+          "Patchwork Armor"
+        ],
+        "text": "Hand A Nicked Coin to Laoni Reista",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name the faction in the Apprehensive line and give the coin's spawn as one Checklist line naming the NPC to kill."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "71313bf7b93a",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Patchwork Armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Close the bracket in 'Kill anyone (besides [[Buzzlin Bornahm]]) to loot [[A Nicked Coin]]' and name the faction in the 'completed at Apprehensive faction' line."
+}

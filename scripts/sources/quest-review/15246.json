@@ -1,0 +1,147 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The final hand-in line says 'the guildmaster in Kelethin' with no name, so no npc is written for it. The page says this is the third quest in the Scouts series but names no earlier quest the player must finish first. Faldor can be killed or pickpocketed; both are written as one step, and the page does not say which one the step needs. Faldor can be found in Crows Tavern or outside the gate; both are in Qeynos.",
+  "override": {
+    "giverLoc": {
+      "x": -220,
+      "y": -513
+    },
+    "steps": [
+      {
+        "id": "c0544948",
+        "kind": "talk",
+        "npc": "Tylfon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am willing to earn the leggings.",
+        "text": "Hail Tylfon and say you are willing to earn the leggings",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "798cb252",
+        "kind": "talk",
+        "npc": "Elmion Hendrys",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Where is Faldor Hendrys?",
+        "text": "Hail Elmion Hendrys and ask where Faldor Hendrys is (optional)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "e6ac9690",
+        "kind": "kill",
+        "npc": "Faldor Hendrys",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "Kill Faldor Hendrys, or pickpocket him, to obtain the Gem of Tunare",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emerald Shard"
+          }
+        ],
+        "id": "d7812680",
+        "kind": "give",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Silvermesh Leggings"
+        ],
+        "text": "Return the Emerald Shard to the guildmaster in Kelethin for the Silvermesh Leggings",
+        "zone": "Kelethin"
+      }
+    ]
+  },
+  "page": "Scouts Leggings",
+  "pageRev": 30541,
+  "pageid": 15246,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -220,
+      "y": -513
+    },
+    "handIns": [
+      {
+        "item": "Emerald Shard"
+      }
+    ],
+    "page": "Scouts Leggings",
+    "pageRev": 30541,
+    "prereqQuests": [],
+    "problems": [
+      "The final hand-in line says 'the guildmaster in Kelethin' with no name, so no npc is written for it.",
+      "The page says this is the third quest in the Scouts series but names no earlier quest the player must finish first.",
+      "Faldor can be killed or pickpocketed; both are written as one step, and the page does not say which one the step needs.",
+      "Faldor can be found in Crows Tavern or outside the gate; both are in Qeynos."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tylfon",
+        "part": "Walkthrough",
+        "say": "I am willing to earn the leggings.",
+        "text": "Hail Tylfon and say you are willing to earn the leggings",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Elmion Hendrys",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Where is Faldor Hendrys?",
+        "text": "Hail Elmion Hendrys and ask where Faldor Hendrys is (optional)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "kill",
+        "npc": "Faldor Hendrys",
+        "part": "Walkthrough",
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "Kill Faldor Hendrys, or pickpocket him, to obtain the Gem of Tunare",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emerald Shard"
+          }
+        ],
+        "kind": "give",
+        "part": "Walkthrough",
+        "receives": [
+          "Silvermesh Leggings"
+        ],
+        "text": "Return the Emerald Shard to the guildmaster in Kelethin for the Silvermesh Leggings",
+        "zone": "Kelethin"
+      }
+    ],
+    "wikiFix": "Name the guildmaster in the final hand-in line, and add a Checklist section: talk to Tylfon, find and take the Emerald Shard from Faldor Hendrys, return it to the guildmaster."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e089a839881f",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Kelethin\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the guildmaster in the final hand-in line, and add a Checklist section: talk to Tylfon, find and take the Emerald Shard from Faldor Hendrys, return it to the guildmaster."
+}

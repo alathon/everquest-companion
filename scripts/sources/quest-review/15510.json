@@ -1,0 +1,270 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page is a dialogue chain (Markus, Warden Lius, back to Markus) then a kill of Elial Brook for the Bones; the parser kept only a bare loot and the hand-in. The kill's faction lines are pasted under the kill.",
+  "override": {
+    "giverLoc": {
+      "x": 915,
+      "y": 730
+    },
+    "steps": [
+      {
+        "id": "a4314ea7",
+        "kind": "talk",
+        "npc": "Markus Jaevins",
+        "order": 0,
+        "say": "What about the heretics?",
+        "text": "Talk to Markus Jaevins on the top floor of the Tower of The Gate Callers and ask about the heretics",
+        "zone": "Erudin"
+      },
+      {
+        "id": "83d1ed37",
+        "kind": "talk",
+        "npc": "Warden Lius",
+        "order": 1,
+        "say": "I need the heretic remains.",
+        "text": "Talk to Warden Lius inside the City Office and ask for the heretic's remains",
+        "zone": "Erudin"
+      },
+      {
+        "id": "c71c68cd",
+        "kind": "talk",
+        "npc": "Markus Jaevins",
+        "order": 2,
+        "say": "The heretic has escaped.",
+        "text": "Tell Markus Jaevins the heretic has escaped",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": -20,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 20,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "id": "0e4bac7b",
+        "kind": "kill",
+        "npc": "Elial Brook",
+        "order": 3,
+        "receives": [
+          "Bones"
+        ],
+        "text": "Loot Bones",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bones"
+          }
+        ],
+        "id": "76e0e0c7",
+        "kind": "give",
+        "npc": "Markus Jaevins",
+        "order": 4,
+        "text": "Give Bones to Markus Jaevins",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Heretic Battle",
+  "pageRev": 168699,
+  "pageid": 15510,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 915,
+      "y": 730
+    },
+    "handIns": [
+      {
+        "item": "Bones"
+      }
+    ],
+    "page": "Heretic Battle",
+    "pageRev": 168699,
+    "prereqQuests": [],
+    "problems": [
+      "The page calls the jailer Jail Master Lius in one line and Warden Lius in the rest; the step uses Warden Lius.",
+      "'This quest can be done with dubious faction' reads as a permission, not a requirement, so no faction gate is entered.",
+      "The infobox Classes field is a question mark."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Markus Jaevins",
+        "part": "Walkthrough",
+        "say": "What about the heretics?",
+        "text": "Talk to Markus Jaevins on the top floor of the Tower of The Gate Callers and ask about the heretics",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Warden Lius",
+        "part": "Walkthrough",
+        "say": "I need the heretic remains.",
+        "text": "Talk to Warden Lius inside the City Office and ask for the heretic's remains",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Markus Jaevins",
+        "part": "Walkthrough",
+        "say": "The heretic has escaped.",
+        "text": "Tell Markus Jaevins the heretic has escaped",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": -20,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 20,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Elial Brook",
+        "part": "Walkthrough",
+        "receives": [
+          "Bones"
+        ],
+        "text": "Kill Elial Brook in Toxxulia Forest and loot his Bones",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "Markus Jaevins",
+        "part": "Walkthrough",
+        "text": "Hand in the Bones to Markus Jaevins",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Use one name for the jailer (Warden Lius), and state the dubious-faction note as a requirement line or drop it."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5fde1cbd3110",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Markus Jaevins]]; Talk to Warden Lius; Tell Markus the heretic has escaped; Kill [[Elial Brook]] and loot [[Bones]]; Give [[Bones]] to [[Markus Jaevins]]. Use one name for the jailer (Jail Master Lius or Warden Lius)."
+}

@@ -1,0 +1,114 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone where Eonis Mournunder is found; the start zone is Ak'Anon.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Stained Letter"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Letter"
+          }
+        ],
+        "id": "92aada41",
+        "kind": "give",
+        "npc": "Eonis Mournunder",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Stained Letter to Eonis Mournunder"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Necromancer",
+  "pageRev": 31901,
+  "pageid": 15926,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Stained Letter"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Necromancer",
+    "pageRev": 31901,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone where Eonis Mournunder is found; the start zone is Ak'Anon."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stained Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Eonis Mournunder",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Stained Letter to Eonis Mournunder"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

@@ -1,0 +1,97 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Noclin Saah gives 'this worthless bit of bone' but the receive line after the turn-in reads 'You receive !' with no item name, so the reward is not named.",
+  "override": {
+    "giverLoc": {
+      "x": -101.52,
+      "y": 981.29
+    }
+  },
+  "page": "The Lost Pet",
+  "pageRev": 30579,
+  "pageid": 15265,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "Dubious or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -101.52,
+      "y": 981.29
+    },
+    "handIns": [
+      {
+        "item": "Rotting Femur"
+      }
+    ],
+    "page": "The Lost Pet",
+    "pageRev": 30579,
+    "prereqQuests": [],
+    "problems": [
+      "Noclin Saah gives 'this worthless bit of bone' but the receive line after the turn-in reads 'You receive !' with no item name, so the reward is not named."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Noclin`s Pet",
+        "part": "Walkthrough",
+        "receives": [
+          "Rotting Femur"
+        ],
+        "text": "Kill Noclin`s Pet and loot his Rotting Femur",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rotting Femur"
+          }
+        ],
+        "kind": "give",
+        "npc": "Noclin Saah",
+        "part": "Walkthrough",
+        "text": "Give the Rotting Femur to Noclin Saah",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Name the reward item on the 'You receive' line after the turn-in."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "624b02affceb",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item on the 'You receive' line after the turn-in."
+}

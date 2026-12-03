@@ -1,0 +1,211 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward for the chest turn-in is not named ('It is not much, but may be of use'). The faction gate names no faction ('indifferent or better faction'). The beetles have no zone on the page; it says only an island between Antonica and Odus. The Holy Armor reward is a spell, not an item, so no receives line is written for it.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Note: This quest requires indifferent or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Beetle Eye Chest"
+      }
+    ],
+    "steps": [
+      {
+        "id": "aed82793",
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Daedet Losaren for the blessing of Holy Armor",
+        "zone": "Temple of Thunder"
+      },
+      {
+        "id": "c1455ac1",
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Beetle Eye Chest"
+        ],
+        "text": "Agree to gather the required items for Daedet Losaren",
+        "zone": "Temple of Thunder"
+      },
+      {
+        "id": "79c91abe",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fire Beetle Eye"
+          },
+          {
+            "count": 4,
+            "item": "Kerra Isle Beetle eye"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Gather the fire beetle eyes and Kerra Isle Beetle eyes"
+      },
+      {
+        "id": "d22a83e8",
+        "kind": "craft",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Combine the eyes in the Beetle Eye Chest, one Kerra Isle Beetle eye in each of the four slots left after the Fire Beetle Eyes"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Beetle Eye Chest"
+          }
+        ],
+        "id": "ff492005",
+        "kind": "give",
+        "npc": "Daedet Losaren",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand the Beetle Eye Chest to Daedet Losaren",
+        "zone": "Temple of Thunder"
+      }
+    ]
+  },
+  "page": "Holy Armor Scroll",
+  "pageRev": 124572,
+  "pageid": 15530,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Note: This quest requires indifferent or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Beetle Eye Chest"
+      }
+    ],
+    "page": "Holy Armor Scroll",
+    "pageRev": 124572,
+    "prereqQuests": [],
+    "problems": [
+      "The reward for the chest turn-in is not named ('It is not much, but may be of use').",
+      "The faction gate names no faction ('indifferent or better faction').",
+      "The beetles have no zone on the page; it says only an island between Antonica and Odus.",
+      "The Holy Armor reward is a spell, not an item, so no receives line is written for it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "text": "Ask Daedet Losaren for the blessing of Holy Armor",
+        "zone": "Temple of Thunder"
+      },
+      {
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "receives": [
+          "Beetle Eye Chest"
+        ],
+        "text": "Agree to gather the required items for Daedet Losaren",
+        "zone": "Temple of Thunder"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fire Beetle Eye"
+          },
+          {
+            "count": 4,
+            "item": "Kerra Isle Beetle eye"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Gather the fire beetle eyes and Kerra Isle Beetle eyes"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "text": "Combine the eyes in the Beetle Eye Chest, one Kerra Isle Beetle eye in each of the four slots left after the Fire Beetle Eyes"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Beetle Eye Chest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "text": "Hand the Beetle Eye Chest to Daedet Losaren",
+        "zone": "Temple of Thunder"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: gather Fire Beetle Eye x4 and Kerra Isle Beetle eye x4, combine them in the Beetle Eye Chest, hand the chest to Daedet Losaren; name the faction in the note."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e9ea8b87b7a6",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Temple of Thunder\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: gather Fire Beetle Eye x4 and Kerra Isle Beetle eye x4, combine them in the Beetle Eye Chest, hand the chest to Daedet Losaren; name the faction in the note."
+}

@@ -1,0 +1,94 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page carries {{Unsolved}} and the author says it is probably a broken quest; no reward is stated. The Terrorantula's legs are not a named item, so no hand-in item can be given. The page asks for all dialogues, /loc, exact mob names, faction hits and rewards; none are given.",
+  "override": {
+    "steps": [
+      {
+        "id": "f161601e",
+        "kind": "talk",
+        "npc": "Blixkin Entopop",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Blixkin Entopop about the Terrorantula",
+        "zone": "Misty Thicket"
+      },
+      {
+        "id": "3d3a3739",
+        "kind": "kill",
+        "npc": "Terrorantula",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Terrorantula in South Ro for its legs (the author's suggestion, not confirmed)",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "id": "f6adcd97",
+        "kind": "give",
+        "npc": "Blixkin Entopop",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand Blixkin Entopop the legs off Terrorantula; the author got no reward",
+        "zone": "Misty Thicket"
+      }
+    ]
+  },
+  "page": "Terrorantula Quest",
+  "pageRev": 31253,
+  "pageid": 15602,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Terrorantula Quest",
+    "pageRev": 31253,
+    "prereqQuests": [],
+    "problems": [
+      "The page carries {{Unsolved}} and the author says it is probably a broken quest; no reward is stated.",
+      "The Terrorantula's legs are not a named item, so no hand-in item can be given.",
+      "The page asks for all dialogues, /loc, exact mob names, faction hits and rewards; none are given."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Blixkin Entopop",
+        "part": "Walkthrough",
+        "text": "Ask Blixkin Entopop about the Terrorantula",
+        "zone": "Misty Thicket"
+      },
+      {
+        "kind": "kill",
+        "npc": "Terrorantula",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Kill Terrorantula in South Ro for its legs (the author's suggestion, not confirmed)",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "kind": "give",
+        "npc": "Blixkin Entopop",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Hand Blixkin Entopop the legs off Terrorantula; the author got no reward",
+        "zone": "Misty Thicket"
+      }
+    ],
+    "wikiFix": "Name the Terrorantula's drop item and any reward, or mark the page as not a quest."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Terrorantula's drop item and any reward, or mark the page as not a quest."
+}

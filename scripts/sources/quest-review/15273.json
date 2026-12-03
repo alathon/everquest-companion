@@ -1,0 +1,123 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Stage 2 says 'Roary Fishcatcher'; the quest giver is Roary Fishpouncer. Related Zones lists Nektulos Forest, which no step or walkthrough line mentions. The stage 1 heading spells the item 'Raw Darkwater Pinaha'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Raw Darkwater Piranha"
+      }
+    ],
+    "steps": [
+      {
+        "id": "46304c91",
+        "kind": "kill",
+        "npc": "a darkwater piranha",
+        "order": 0,
+        "part": "Raw Darkwater Piranha",
+        "receives": [
+          "Raw Darkwater Piranha"
+        ],
+        "text": "Locate and Kill a darkwater piranha roams entirety of the bay between Kerra Isle and Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Raw Darkwater Piranha"
+          }
+        ],
+        "id": "39bebc49",
+        "kind": "give",
+        "npc": "Roary Fishpouncer",
+        "order": 1,
+        "part": "Checklist",
+        "receives": [
+          "Kerran Fishing Spear"
+        ],
+        "text": "Return the Raw Darkwater Piranha to Roary Fishpouncer",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "Fish Dinner",
+  "pageRev": 164946,
+  "pageid": 15273,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -675.76,
+      "y": 630.53
+    },
+    "handIns": [
+      {
+        "item": "Raw Darkwater Piranha"
+      }
+    ],
+    "page": "Fish Dinner",
+    "pageRev": 164946,
+    "prereqQuests": [],
+    "problems": [
+      "Stage 2 says 'Roary Fishcatcher'; the quest giver is Roary Fishpouncer.",
+      "Related Zones lists Nektulos Forest, which no step or walkthrough line mentions.",
+      "The stage 1 heading spells the item 'Raw Darkwater Pinaha'."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a darkwater piranha",
+        "part": "Checklist",
+        "receives": [
+          "Raw Darkwater Piranha"
+        ],
+        "text": "Locate and kill a darkwater piranha that roams the bay between Kerra Isle and Toxxulia Forest, for Raw Darkwater Piranha",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Raw Darkwater Piranha"
+          }
+        ],
+        "kind": "give",
+        "npc": "Roary Fishpouncer",
+        "part": "Checklist",
+        "receives": [
+          "Kerran Fishing Spear"
+        ],
+        "text": "Return the Raw Darkwater Piranha to Roary Fishpouncer",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Correct 'Roary Fishcatcher' to 'Roary Fishpouncer' in stage 2."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c54dcac36873",
+  "signals": [
+    "proseSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Correct 'Roary Fishcatcher' to 'Roary Fishpouncer' in stage 2."
+}

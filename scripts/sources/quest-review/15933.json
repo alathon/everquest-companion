@@ -1,0 +1,210 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The list turn-in has no stated result ('Rewards? Faction?'). The walkthrough hands the hide and the list in separately, but a note says a single turn-in of both gives the faction hits and returns the list. The Mammoth zone is not stated, and the minimum level is written '1?'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Mammoth's Hide"
+      },
+      {
+        "item": "Bayle List II"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bd237970",
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Toe needs the Bayle List",
+        "text": "Tell Frenway Marthank that Toe needs the Bayle List",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "95348589",
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What is Mammoth?",
+        "text": "Ask Frenway Marthank what Mammoth is",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "571267af",
+        "kind": "kill",
+        "npc": "Mammoth",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Mammoth's Hide",
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth and loot Mammoth's Hide and Bayle List II",
+        "warn": "Killing Mammoth will incur a big negative faction hit for the residents of Surefall."
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mammoth's Hide"
+          }
+        ],
+        "id": "ca5a02a9",
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Give Mammoth's Hide to Frenway Marthank"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "id": "554234d7",
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Give Bayle List II to Frenway Marthank"
+      }
+    ]
+  },
+  "page": "Vengeance for Frenway",
+  "pageRev": 200498,
+  "pageid": 15933,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Mammoth's Hide"
+      },
+      {
+        "item": "Bayle List II"
+      }
+    ],
+    "page": "Vengeance for Frenway",
+    "pageRev": 200498,
+    "prereqQuests": [],
+    "problems": [
+      "The list turn-in has no stated result ('Rewards? Faction?'). The walkthrough hands the hide and the list in separately, but a note says a single turn-in of both gives the faction hits and returns the list.",
+      "The Mammoth zone is not stated, and the minimum level is written '1?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "part": "Walkthrough",
+        "say": "Toe needs the Bayle List",
+        "text": "Tell Frenway Marthank that Toe needs the Bayle List",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "part": "Walkthrough",
+        "say": "What is Mammoth?",
+        "text": "Ask Frenway Marthank what Mammoth is",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "Mammoth",
+        "part": "Walkthrough",
+        "receives": [
+          "Mammoth's Hide",
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth and loot Mammoth's Hide and Bayle List II",
+        "warn": "Killing Mammoth will incur a big negative faction hit for the residents of Surefall."
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mammoth's Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "part": "Walkthrough",
+        "text": "Give Mammoth's Hide to Frenway Marthank"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "part": "Walkthrough",
+        "text": "Give Bayle List II to Frenway Marthank"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the kill, the hide turn-in and the list turn-in, and state the single turn-in rule and the list's result as plain lines."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "23a88ffc911e",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the kill, the hide turn-in and the list turn-in, and state the single turn-in rule and the list's result as plain lines."
+}

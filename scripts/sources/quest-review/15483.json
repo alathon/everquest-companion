@@ -1,0 +1,240 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The final reward line says 'coin and a minor item, possibly the Rat Pelt Cape'; which items the reward can be is not stated, so none is read as a receipt. Giz is only present 'between 9 PM and AM-' with the hour missing after AM. The Eolorn hand-in names 'loot from former takes' with no item named.",
+  "override": {
+    "giverLoc": {
+      "x": -1308,
+      "y": 630
+    },
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Locked Chest"
+      }
+    ],
+    "steps": [
+      {
+        "id": "da887840",
+        "kind": "talk",
+        "npc": "Eolorn J`Axx",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "say": "I will retrieve the chest.",
+        "text": "Accept the chest run from Eolorn J`Axx and take the Sealed Letter",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Give Giz the letter (also requires Amiable faction)."
+        },
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "c245c804",
+        "kind": "give",
+        "npc": "Giz Dinree",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Giz Dinree the letter at night in East Freeport harbor",
+        "warn": "Bait Masterson occupies her space; he is KOS to evil races",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "1c526975",
+        "kind": "get",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Locked Chest"
+        ],
+        "text": "Swim offshore to the Locked Chest (-406, -1150)",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "also requires Amiable faction"
+        },
+        "gives": [
+          {
+            "item": "Locked Chest"
+          }
+        ],
+        "id": "85169464",
+        "kind": "give",
+        "npc": "Eolorn J`Axx",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Bring the Locked Chest to Eolorn J`Axx",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
+  "page": "The Rogue Take",
+  "pageRev": 174560,
+  "pageid": 15483,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -1308,
+      "y": 630
+    },
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Locked Chest"
+      }
+    ],
+    "page": "The Rogue Take",
+    "pageRev": 174560,
+    "prereqQuests": [],
+    "problems": [
+      "The final reward line says 'coin and a minor item, possibly the Rat Pelt Cape'; which items the reward can be is not stated, so none is read as a receipt.",
+      "Giz is only present 'between 9 PM and AM-' with the hour missing after AM.",
+      "The Eolorn hand-in names 'loot from former takes' with no item named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Eolorn J`Axx",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "say": "I will retrieve the chest.",
+        "text": "Accept the chest run from Eolorn J`Axx and take the Sealed Letter",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Give Giz the letter (also requires Amiable faction)."
+        },
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Giz Dinree",
+        "part": "Walkthrough",
+        "text": "Give Giz Dinree the letter at night in East Freeport harbor",
+        "warn": "Bait Masterson occupies her space; he is KOS to evil races",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Locked Chest"
+        ],
+        "text": "Swim offshore to the Locked Chest (-406, -1150)",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "also requires Amiable faction"
+        },
+        "gives": [
+          {
+            "item": "Locked Chest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Eolorn J`Axx",
+        "part": "Walkthrough",
+        "text": "Bring the Locked Chest to Eolorn J`Axx",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Name the possible reward items on the final turn-in line and give the hour Giz leaves (the 'AM' in the time window)."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ff74be5d8460",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the possible reward items on the final turn-in line and give the hour Giz leaves (the 'AM' in the time window)."
+}

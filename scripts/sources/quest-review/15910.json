@@ -1,0 +1,131 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone of Perrir Zexus, where the hand-in happens.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "faction": "King Aythox Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "c5011415",
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Perrir Zexus"
+      }
+    ]
+  },
+  "page": "Guild Summons - Priests of Innoruuk",
+  "pageRev": 31869,
+  "pageid": 15910,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - Priests of Innoruuk",
+    "pageRev": 31869,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone of Perrir Zexus, where the hand-in happens."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "faction": "King Aythox Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Perrir Zexus"
+      }
+    ],
+    "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Perrir Zexus]] in [zone] (to receive [[Crimson Training Tunic*]])."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Perrir Zexus]] in [zone] (to receive [[Crimson Training Tunic*]])."
+}

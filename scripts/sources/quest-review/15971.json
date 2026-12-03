@@ -1,0 +1,106 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone where Brutol Rhaksen is found; the start zone is East Freeport.",
+  "override": {
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "id": "ff15d130",
+        "kind": "give",
+        "npc": "Brutol Rhaksen",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Faded Crimson Tunic*"
+        ],
+        "text": "Hand the tattered note to Brutol Rhaksen"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dismal Rage Warrior",
+  "pageRev": 31991,
+  "pageid": 15971,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "page": "Guild Summons - Dismal Rage Warrior",
+    "pageRev": 31991,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone where Brutol Rhaksen is found; the start zone is East Freeport."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brutol Rhaksen",
+        "part": "Walkthrough",
+        "receives": [
+          "Faded Crimson Tunic*"
+        ],
+        "text": "Hand the tattered note to Brutol Rhaksen"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

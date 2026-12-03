@@ -1,0 +1,235 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in sentence names the Empty Shark Bag, but the give line and the crafting line name Bag of Shark Remains; read as Bag of Shark Remains, since the empty bag is the container The dialogue says return 'it' without naming the item The skin is linked as 'Shark Skin' with the target Heretic Shark Skin; read as Heretic Shark Skin The page says 'no fewer than three' young sharks; read as 3",
+  "override": {
+    "giverLoc": {
+      "x": -395.93,
+      "y": -1040.84
+    },
+    "handIns": [
+      {
+        "item": "Bag of Shark Remains"
+      }
+    ],
+    "steps": [
+      {
+        "id": "2cdc1284",
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Shark Bag"
+        ],
+        "say": "I will hunt the diseased shark",
+        "text": "Talk to Weligon Steelherder and say 'I will hunt the diseased shark' to receive the Empty Shark Bag",
+        "zone": "Erudin"
+      },
+      {
+        "id": "1305d238",
+        "kind": "kill",
+        "npc": "a diseased shark",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Heretic Shark Skin"
+        ],
+        "text": "Kill the diseased shark for a Heretic Shark Skin",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "e16360fc",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Baby Shark Remains"
+          }
+        ],
+        "npc": "a young shark",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Kill young sharks for three Baby Shark Remains",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "5c32f611",
+        "kind": "craft",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Shark Remains"
+        ],
+        "text": "Combine 1 Heretic Shark Skin and 3 Baby Shark Remains in the Empty Shark Bag"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Shark Remains"
+          }
+        ],
+        "id": "852ab7a8",
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Barnacle Breastplate"
+        ],
+        "text": "Give the Bag of Shark Remains to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Barnacle Breastplate Quest",
+  "pageRev": 175891,
+  "pageid": 15267,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or higher, would not give at indifferent"
+      }
+    ],
+    "giverLoc": {
+      "x": -395.93,
+      "y": -1040.84
+    },
+    "handIns": [
+      {
+        "item": "Bag of Shark Remains"
+      }
+    ],
+    "page": "Barnacle Breastplate Quest",
+    "pageRev": 175891,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in sentence names the Empty Shark Bag, but the give line and the crafting line name Bag of Shark Remains; read as Bag of Shark Remains, since the empty bag is the container",
+      "The dialogue says return 'it' without naming the item",
+      "The skin is linked as 'Shark Skin' with the target Heretic Shark Skin; read as Heretic Shark Skin",
+      "The page says 'no fewer than three' young sharks; read as 3"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Shark Bag"
+        ],
+        "say": "I will hunt the diseased shark",
+        "text": "Talk to Weligon Steelherder and say 'I will hunt the diseased shark' to receive the Empty Shark Bag",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "a diseased shark",
+        "part": "Walkthrough",
+        "receives": [
+          "Heretic Shark Skin"
+        ],
+        "text": "Kill the diseased shark for a Heretic Shark Skin",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Baby Shark Remains"
+          }
+        ],
+        "npc": "a young shark",
+        "part": "Walkthrough",
+        "text": "Kill young sharks for three Baby Shark Remains",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Shark Remains"
+        ],
+        "text": "Combine 1 Heretic Shark Skin and 3 Baby Shark Remains in the Empty Shark Bag"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Shark Remains"
+          }
+        ],
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "receives": [
+          "Barnacle Breastplate"
+        ],
+        "text": "Give the Bag of Shark Remains to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name the one item handed to Weligon Steelherder in the dialogue as well as the give line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a92d0d0a9612",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the one item handed to Weligon Steelherder in the dialogue as well as the give line."
+}

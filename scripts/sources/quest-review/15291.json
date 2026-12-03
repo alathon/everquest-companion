@@ -1,0 +1,358 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox 'Required Faction: Warmly or better' names no faction. Drosco drops the letter 'occasionally' and the Order of Thunder 'more rarely'; no rate is given. The Tattered Note has no stated use or hand-in beyond the 'Find Drosco' line. The letter turn-in gate says 'had amiable faction while doing this quest' and names no faction. The last line reads 'You receive a .' with no item name.",
+  "override": {
+    "giverLoc": {
+      "x": -554,
+      "y": -189
+    },
+    "handIns": [
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Order of Thunder"
+      }
+    ],
+    "steps": [
+      {
+        "id": "194a4280",
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I wish to join the cause.",
+        "text": "Tell Wolten Grafe in South Qeynos that you wish to join the cause",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "771309c7",
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "say": "What dangerous mission?",
+        "text": "Ask Wolten Grafe about the dangerous mission and receive a Tattered Note",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "id": "a343d6e4",
+        "kind": "kill",
+        "npc": "Drosco",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find Drosco in room 7 of the Qeynos Catacombs and kill him",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "id": "b968dcee",
+        "kind": "loot",
+        "npc": "Drosco",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Loot A Sealed Letter from Drosco (occasional drop)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "had amiable faction while doing this quest"
+        },
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "2ae1562a",
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Turn in A Sealed Letter to Wolten Grafe",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "319a41c6",
+        "kind": "loot",
+        "npc": "Drosco",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Order of Thunder"
+        ],
+        "text": "Loot an Order of Thunder from Drosco (rare; can be a long camp)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder"
+          }
+        ],
+        "id": "71a0bad3",
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Thunder Staff"
+        ],
+        "text": "Turn in Order of Thunder to Wolten Grafe",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Drosco the Zombie (good)",
+  "pageRev": 124304,
+  "pageid": 15291,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Warmly",
+        "text": "Warmly or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -554,
+      "y": -189
+    },
+    "handIns": [
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Order of Thunder"
+      }
+    ],
+    "page": "Drosco the Zombie (good)",
+    "pageRev": 124304,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox 'Required Faction: Warmly or better' names no faction.",
+      "Drosco drops the letter 'occasionally' and the Order of Thunder 'more rarely'; no rate is given.",
+      "The Tattered Note has no stated use or hand-in beyond the 'Find Drosco' line.",
+      "The letter turn-in gate says 'had amiable faction while doing this quest' and names no faction.",
+      "The last line reads 'You receive a .' with no item name."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "say": "I wish to join the cause.",
+        "text": "Tell Wolten Grafe in South Qeynos that you wish to join the cause",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Note"
+        ],
+        "say": "What dangerous mission?",
+        "text": "Ask Wolten Grafe about the dangerous mission and receive a Tattered Note",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Drosco",
+        "part": "Walkthrough",
+        "text": "Find Drosco in room 7 of the Qeynos Catacombs and kill him",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "kind": "loot",
+        "npc": "Drosco",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Loot A Sealed Letter from Drosco (occasional drop)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "had amiable faction while doing this quest"
+        },
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "text": "Turn in A Sealed Letter to Wolten Grafe",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "loot",
+        "npc": "Drosco",
+        "part": "Walkthrough",
+        "receives": [
+          "Order of Thunder"
+        ],
+        "text": "Loot an Order of Thunder from Drosco (rare; can be a long camp)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder"
+          }
+        ],
+        "kind": "give",
+        "npc": "Wolten Grafe",
+        "part": "Walkthrough",
+        "receives": [
+          "Thunder Staff"
+        ],
+        "text": "Turn in Order of Thunder to Wolten Grafe",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the seven steps, name the faction in the amiable gate, and name the item in the final 'You receive a .' line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "77c46e5e73c3",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the seven steps, name the faction in the amiable gate, and name the item in the final 'You receive a .' line."
+}

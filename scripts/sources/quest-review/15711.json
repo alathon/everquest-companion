@@ -1,0 +1,193 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Flaming Pungla is bought from Pungla for 3 gold; the page does not say it is handed in or used later, and the uncovered-item signal names it. The reward list under 'one of the following' has four blank entries; only Ringmail Armor Set is named, and the step does not list it as a sure receive. The Flaming Pungla purchase names the zone as Neriak - Foreign Quarter in the step but the start-zone field is Oggok.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Ogre Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "22625eae",
+        "kind": "talk",
+        "npc": "Clurg",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Clurg about the imposter drink"
+      },
+      {
+        "coin": "3 gold",
+        "id": "00ce5fbd",
+        "kind": "buy",
+        "npc": "Pungla",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Flaming Pungla"
+        ],
+        "text": "Give Pungla 3 gold for a Flaming Pungla",
+        "zone": "Neriak - Foreign Quarter"
+      },
+      {
+        "id": "bb63978b",
+        "kind": "kill",
+        "npc": "Pungla",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre Head"
+        ],
+        "text": "Kill Pungla, loot the Ogre Head",
+        "zone": "Neriak - Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ogre Head"
+          }
+        ],
+        "id": "bdf7163b",
+        "kind": "give",
+        "npc": "Clurg",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Ogre Head to Clurg in Oggok",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Clurg's Revenge",
+  "pageRev": 178947,
+  "pageid": 15711,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Ogre Head"
+      }
+    ],
+    "page": "Clurg's Revenge",
+    "pageRev": 178947,
+    "prereqQuests": [],
+    "problems": [
+      "Flaming Pungla is bought from Pungla for 3 gold; the page does not say it is handed in or used later, and the uncovered-item signal names it.",
+      "The reward list under 'one of the following' has four blank entries; only Ringmail Armor Set is named, and the step does not list it as a sure receive.",
+      "The Flaming Pungla purchase names the zone as Neriak - Foreign Quarter in the step but the start-zone field is Oggok."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Clurg",
+        "part": "Walkthrough",
+        "text": "Ask Clurg about the imposter drink"
+      },
+      {
+        "coin": "3 gold",
+        "kind": "buy",
+        "npc": "Pungla",
+        "part": "Walkthrough",
+        "receives": [
+          "Flaming Pungla"
+        ],
+        "text": "Give Pungla 3 gold for a Flaming Pungla",
+        "zone": "Neriak - Foreign Quarter"
+      },
+      {
+        "kind": "kill",
+        "npc": "Pungla",
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre Head"
+        ],
+        "text": "Kill Pungla, loot the Ogre Head",
+        "zone": "Neriak - Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ogre Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clurg",
+        "part": "Walkthrough",
+        "text": "Return the Ogre Head to Clurg in Oggok",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the three steps (give Pungla 3 gold, kill Pungla and loot the Ogre Head, return the Ogre Head to Clurg) and fill the four blank reward entries with item names."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a2ab60c9eeb7",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the three steps (give Pungla 3 gold, kill Pungla and loot the Ogre Head, return the Ogre Head to Clurg) and fill the four blank reward entries with item names."
+}

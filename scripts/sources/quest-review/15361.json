@@ -1,0 +1,117 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked Unsolved: it has no solution, no reward and no faction lines. The author gave the DeathFist Slashed Belt and Pawn Scalp to Mooto and got nothing back, so whether these are the right items, and what completes the quest, are not known. The page does not say which conditions (wolf form or otherwise) Mooto needs for his reward line.",
+  "override": {
+    "handIns": [
+      {
+        "item": "DeathFist Slashed Belt"
+      },
+      {
+        "item": "Pawn Scalp"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a414e3d7",
+        "kind": "talk",
+        "npc": "Mooto",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Follow Mooto to the orc camp; he asks for proof of orc deaths"
+      },
+      {
+        "id": "b53fe9ef",
+        "kind": "talk",
+        "npc": "Mooto",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "As a wolf, hail Mooto"
+      },
+      {
+        "gives": [
+          {
+            "item": "DeathFist Slashed Belt"
+          },
+          {
+            "item": "Pawn Scalp"
+          }
+        ],
+        "id": "73011bf4",
+        "kind": "give",
+        "npc": "Mooto",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give Mooto the DeathFist Slashed Belt and Pawn Scalp (no result reported)"
+      }
+    ]
+  },
+  "page": "Mooto's Proof",
+  "pageRev": 30771,
+  "pageid": 15361,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "DeathFist Slashed Belt"
+      },
+      {
+        "item": "Pawn Scalp"
+      }
+    ],
+    "page": "Mooto's Proof",
+    "pageRev": 30771,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked Unsolved: it has no solution, no reward and no faction lines.",
+      "The author gave the DeathFist Slashed Belt and Pawn Scalp to Mooto and got nothing back, so whether these are the right items, and what completes the quest, are not known.",
+      "The page does not say which conditions (wolf form or otherwise) Mooto needs for his reward line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Mooto",
+        "part": "Walkthrough",
+        "text": "Follow Mooto to the orc camp; he asks for proof of orc deaths"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mooto",
+        "part": "Walkthrough",
+        "text": "As a wolf, hail Mooto"
+      },
+      {
+        "gives": [
+          {
+            "item": "DeathFist Slashed Belt"
+          },
+          {
+            "item": "Pawn Scalp"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mooto",
+        "part": "Walkthrough",
+        "text": "Give Mooto the DeathFist Slashed Belt and Pawn Scalp (no result reported)"
+      }
+    ],
+    "wikiFix": "Add the quest solution, the reward and the faction lines once confirmed, in a Checklist section."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Pawn Scalp\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add the quest solution, the reward and the faction lines once confirmed, in a Checklist section."
+}

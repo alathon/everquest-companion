@@ -1,0 +1,139 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says this follows a previous Bregna quest, but does not name it. The Apprehensive requirement names no faction, so the gate is read as a standing only.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Apprehensive or better is required for this quest."
+      }
+    ],
+    "steps": [
+      {
+        "id": "d9a4537e",
+        "kind": "talk",
+        "npc": "Bregna",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Meez more help Innoruuk.",
+        "text": "Say to Bregna that you want more help for Innoruuk",
+        "zone": "Grobb"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Frogloks of Guk",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "id": "5916cdb1",
+        "kind": "give",
+        "npc": "Bregna",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Spirit Pouch"
+        ],
+        "text": "Give Bregna a Deathfist Slashed Belt"
+      }
+    ]
+  },
+  "page": "More Help for Innoruuk",
+  "pageRev": 201739,
+  "pageid": 16001,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Apprehensive or better is required for this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Deathfist Slashed Belt"
+      }
+    ],
+    "page": "More Help for Innoruuk",
+    "pageRev": 201739,
+    "prereqQuests": [],
+    "problems": [
+      "The page says this follows a previous Bregna quest, but does not name it.",
+      "The Apprehensive requirement names no faction, so the gate is read as a standing only."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Bregna",
+        "part": "Walkthrough",
+        "say": "Meez more help Innoruuk.",
+        "text": "Say to Bregna that you want more help for Innoruuk",
+        "zone": "Grobb"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Frogloks of Guk",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bregna",
+        "part": "Walkthrough",
+        "receives": [
+          "Spirit Pouch"
+        ],
+        "text": "Give Bregna a Deathfist Slashed Belt"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b87c01b60e6b",
+  "signals": [
+    "uncoveredHandIn",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

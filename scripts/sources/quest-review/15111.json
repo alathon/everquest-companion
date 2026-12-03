@@ -1,0 +1,239 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The four faction receipts follow 'Completing the quest', not one turn-in, so they are not tied to a step The page does not say where the bear skins come from; the infobox lists brown and black bears but the walkthrough names no source 'Turn-in the following combinations for either the belt, boots, or cape' does not say whether a turn-in is only one skin plus gold; read as one skin plus the gold",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "All 3 pieces obtainable at apprehensive faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 105,
+      "y": 4995
+    },
+    "handIns": [
+      {
+        "item": "Low Quality Bear Skin"
+      },
+      {
+        "item": "Medium Quality Bear Skin"
+      },
+      {
+        "item": "High Quality Bear Skin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a0edc53e",
+        "kind": "talk",
+        "npc": "Chanda Miller",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Baobob sent me",
+        "text": "Talk to Chanda Miller and say 'Baobob sent me', then 'I want some clothes'",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "33faaf2b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "Medium Quality Bear Skin"
+          },
+          {
+            "item": "Low Quality Bear Skin"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Get a High Quality Bear Skin, a Medium Quality Bear Skin and a Low Quality Bear Skin"
+      },
+      {
+        "coin": "5 gold",
+        "gives": [
+          {
+            "item": "Low Quality Bear Skin"
+          }
+        ],
+        "id": "0660a646",
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Belt"
+        ],
+        "text": "Give a Low Quality Bear Skin and 5 gold to Chanda Miller for a Bear-hide Belt",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "coin": "15 gold",
+        "gives": [
+          {
+            "item": "Medium Quality Bear Skin"
+          }
+        ],
+        "id": "3d94aebc",
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Boots"
+        ],
+        "text": "Give a Medium Quality Bear Skin and 15 gold to Chanda Miller for Bear-hide Boots",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "coin": "21 gold",
+        "gives": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "id": "ef6a732d",
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Cape"
+        ],
+        "text": "Give a High Quality Bear Skin and 21 gold to Chanda Miller for a Bear-hide Cape",
+        "zone": "Qeynos Hills"
+      }
+    ]
+  },
+  "page": "Bear Hide Armor",
+  "pageRev": 138015,
+  "pageid": 15111,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "All 3 pieces obtainable at apprehensive faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 105,
+      "y": 4995
+    },
+    "handIns": [
+      {
+        "item": "Low Quality Bear Skin"
+      },
+      {
+        "item": "Medium Quality Bear Skin"
+      },
+      {
+        "item": "High Quality Bear Skin"
+      }
+    ],
+    "page": "Bear Hide Armor",
+    "pageRev": 138015,
+    "prereqQuests": [],
+    "problems": [
+      "The four faction receipts follow 'Completing the quest', not one turn-in, so they are not tied to a step",
+      "The page does not say where the bear skins come from; the infobox lists brown and black bears but the walkthrough names no source",
+      "'Turn-in the following combinations for either the belt, boots, or cape' does not say whether a turn-in is only one skin plus gold; read as one skin plus the gold"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Chanda Miller",
+        "part": "Walkthrough",
+        "say": "Baobob sent me",
+        "text": "Talk to Chanda Miller and say 'Baobob sent me', then 'I want some clothes'",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "Medium Quality Bear Skin"
+          },
+          {
+            "item": "Low Quality Bear Skin"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get a High Quality Bear Skin, a Medium Quality Bear Skin and a Low Quality Bear Skin"
+      },
+      {
+        "coin": "5 gold",
+        "gives": [
+          {
+            "item": "Low Quality Bear Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Belt"
+        ],
+        "text": "Give a Low Quality Bear Skin and 5 gold to Chanda Miller for a Bear-hide Belt",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "coin": "15 gold",
+        "gives": [
+          {
+            "item": "Medium Quality Bear Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Boots"
+        ],
+        "text": "Give a Medium Quality Bear Skin and 15 gold to Chanda Miller for Bear-hide Boots",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "coin": "21 gold",
+        "gives": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chanda Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "Bear-hide Cape"
+        ],
+        "text": "Give a High Quality Bear Skin and 21 gold to Chanda Miller for a Bear-hide Cape",
+        "zone": "Qeynos Hills"
+      }
+    ],
+    "wikiFix": "Name the bear that drops each skin and attach the four faction receipts to the final turn-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e79de044afc3",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the bear that drops each skin and attach the four faction receipts to the final turn-in."
+}

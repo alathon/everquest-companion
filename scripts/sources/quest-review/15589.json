@@ -1,0 +1,178 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The struck-through line says Amiable faction is required, but the note below says the quest was completed at indifferent faction; no gate is written. The kill step names two NPCs (a Krag Chick or an aviak chick); the first is written as npc, the second is not. The step names no zone for the turn-in; North Kaladim is the infobox start zone and is used.",
+  "override": {
+    "giverLoc": {
+      "x": 132,
+      "y": 1382
+    },
+    "steps": [
+      {
+        "id": "b9d1c001",
+        "kind": "talk",
+        "npc": "Bumle Reminjar",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will destroy the krag chicks",
+        "text": "Speak with Bumle Reminjar and agree to destroy the krag chicks",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Krag",
+            "up": false
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "a9e0df2d",
+        "kind": "kill",
+        "npc": "a Krag Chick",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Aviak Chick Talon"
+        ],
+        "text": "Kill a Krag Chick or an aviak chick",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Aviak Chick Talon"
+          }
+        ],
+        "id": "57660182",
+        "kind": "give",
+        "npc": "Bumle Reminjar",
+        "order": 2,
+        "receives": [
+          "Small Patchwork armor"
+        ],
+        "text": "Give 4x Aviak Chick Talon to Bumle Reminjar",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Aviak Chicks",
+  "pageRev": 31227,
+  "pageid": 15589,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 132,
+      "y": 1382
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Aviak Chick Talon"
+      }
+    ],
+    "page": "Aviak Chicks",
+    "pageRev": 31227,
+    "prereqQuests": [],
+    "problems": [
+      "The struck-through line says Amiable faction is required, but the note below says the quest was completed at indifferent faction; no gate is written.",
+      "The kill step names two NPCs (a Krag Chick or an aviak chick); the first is written as npc, the second is not.",
+      "The step names no zone for the turn-in; North Kaladim is the infobox start zone and is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Bumle Reminjar",
+        "part": "Walkthrough",
+        "say": "I will destroy the krag chicks",
+        "text": "Speak with Bumle Reminjar and agree to destroy the krag chicks",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Krag",
+            "up": false
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "a Krag Chick",
+        "part": "Walkthrough",
+        "receives": [
+          "Aviak Chick Talon"
+        ],
+        "text": "Kill a Krag Chick or an aviak chick",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Aviak Chick Talon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bumle Reminjar",
+        "part": "Walkthrough",
+        "receives": [
+          "Small Patchwork armor"
+        ],
+        "text": "Hand 4 Aviak Chick Talons to Bumle Reminjar",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Replace the struck-through Amiable sentence with one stated faction requirement, and list the two kill NPCs on separate lines."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b5cdae00375c",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Small Patchwork armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the struck-through Amiable sentence with one stated faction requirement, and list the two kill NPCs on separate lines."
+}

@@ -1,0 +1,131 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The three pages are one loot name, 'Delius Thyme's Diary Pg. 74-76'; the page does not name each page as its own item. The page does not say which of the three vengeful undead drops which page.",
+  "override": {
+    "giverLoc": {
+      "x": -200,
+      "y": 100
+    },
+    "handIns": [
+      {
+        "item": "Delius Thyme's Diary Pg. 74-76"
+      }
+    ],
+    "steps": [
+      {
+        "id": "97d3292b",
+        "kind": "talk",
+        "npc": "Thadres Thyme",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Thadres Thyme about his brother's diary",
+        "zone": "Halas"
+      },
+      {
+        "id": "aca1a52c",
+        "kind": "kill",
+        "npc": "vengeful soloist",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Delius Thyme's Diary Pg. 74-76"
+        ],
+        "text": "Kill a vengeful soloist, composer and lyricist in Everfrost Peaks for Diary Pg. 74-76",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Delius Thyme's Diary Pg. 74-76"
+          }
+        ],
+        "id": "30ccc9e6",
+        "kind": "give",
+        "npc": "Thadres Thyme",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Garsen's Brewing List"
+        ],
+        "text": "Turn in all three diary pages at once to Thadres Thyme",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "The Vengeful Musicians",
+  "pageRev": 31053,
+  "pageid": 15502,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -200,
+      "y": 100
+    },
+    "handIns": [
+      {
+        "item": "Delius Thyme's Diary Pg. 74-76"
+      }
+    ],
+    "page": "The Vengeful Musicians",
+    "pageRev": 31053,
+    "prereqQuests": [],
+    "problems": [
+      "The three pages are one loot name, 'Delius Thyme's Diary Pg. 74-76'; the page does not name each page as its own item.",
+      "The page does not say which of the three vengeful undead drops which page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Thadres Thyme",
+        "part": "Walkthrough",
+        "text": "Ask Thadres Thyme about his brother's diary",
+        "zone": "Halas"
+      },
+      {
+        "kind": "kill",
+        "npc": "vengeful soloist",
+        "part": "Walkthrough",
+        "receives": [
+          "Delius Thyme's Diary Pg. 74-76"
+        ],
+        "text": "Kill a vengeful soloist, composer and lyricist in Everfrost Peaks for Diary Pg. 74-76",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "item": "Delius Thyme's Diary Pg. 74-76"
+          }
+        ],
+        "kind": "give",
+        "npc": "Thadres Thyme",
+        "part": "Walkthrough",
+        "receives": [
+          "Garsen's Brewing List"
+        ],
+        "text": "Turn in all three diary pages at once to Thadres Thyme",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Name each diary page as its own item in the loot line and the hand-in, and say which mob drops each."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e17fc46b70ee",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Delius Thyme's Diary Pg. 74-76\": not in our data",
+      "count 3 of \"Delius Thyme's Diary Pg. 74-76\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name each diary page as its own item in the loot line and the hand-in, and say which mob drops each."
+}

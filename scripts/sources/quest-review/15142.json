@@ -1,0 +1,676 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The parser dropped the mask step, the human note-of-recommendation route (in the Initiate walkthrough), the faction lines under the Draxiz hand-in and the receipts. The Halfling Spy warning conflicts with the page's own 2020 note; the faction needed from Perrir is unnamed so no gate is given.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Woven Grass Amulet"
+      },
+      {
+        "item": "note of recommendation"
+      },
+      {
+        "item": "Halfling Druid Master's Head"
+      },
+      {
+        "item": "Leatherfoot Raider Orders"
+      },
+      {
+        "item": "Head of a Halfling Spy"
+      },
+      {
+        "item": "Initiate Symbol of Innoruuk"
+      },
+      {
+        "count": 2,
+        "item": "Steel Boning"
+      },
+      {
+        "item": "crate of teir'dal provisions"
+      },
+      {
+        "item": "Missing Teir`Dal Crate"
+      },
+      {
+        "item": "Voucher of Service to Naythox"
+      },
+      {
+        "item": "Swiftmoon's Head"
+      },
+      {
+        "item": "Receipt for Provisions Crate"
+      },
+      {
+        "item": "Disciple Symbol of Innoruuk"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c20f2351",
+        "kind": "talk",
+        "npc": "Saxarivza Zaxun",
+        "optional": true,
+        "order": 0,
+        "part": "Initiate Symbol of Innoruuk",
+        "receives": [
+          "note of recommendation"
+        ],
+        "say": "I am devoted to Innoruuk",
+        "text": "As a human, say 'I am devoted to Innoruuk' to Saxarivza Zaxun in the underground East Freeport Tunnels for a note of recommendation",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "note of recommendation"
+          }
+        ],
+        "id": "db1bce4d",
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "optional": true,
+        "order": 1,
+        "part": "Initiate Symbol of Innoruuk",
+        "text": "Take the note of recommendation to Perrir Zexus at the Cleric guild in Neriak Third Gate; repeat one or two more times",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 7,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -17,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -200,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Woven Grass Amulet"
+          }
+        ],
+        "id": "b23ab0fa",
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "order": 2,
+        "receives": [
+          "Initiate Symbol of Innoruuk"
+        ],
+        "text": "Hand 4 Woven Grass Amulets to Perrir Zexus back in Neriak Third Gate get Initiate Symbol of Innoruuk",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "8ee13271",
+        "kind": "kill",
+        "npc": "Master Whoopal",
+        "order": 3,
+        "receives": [
+          "Halfling Druid Master's Head"
+        ],
+        "text": "Kill Master Whoopal - Loot Halfling Druid Master's Head",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "The Spurned",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Druid Master's Head"
+          }
+        ],
+        "id": "7db2f12c",
+        "kind": "give",
+        "npc": "Draxiz N'Ryt",
+        "order": 4,
+        "receives": [
+          "Skinned Halfling Face Mask"
+        ],
+        "text": "Give Halfling Druid Master's Head to Draxiz N'Ryt in Neriak Commons Receive Skinned Halfling Face Mask",
+        "warn": "He will eat the turn in if done from around a corner at threateningly",
+        "zone": "Neriak Commons"
+      },
+      {
+        "id": "b21afa2d",
+        "kind": "talk",
+        "npc": "Wallin Slyfoot",
+        "order": 5,
+        "part": "Checklist",
+        "receives": [
+          "Leatherfoot Raider Orders"
+        ],
+        "say": "I will assist you",
+        "text": "Use the Skinned Halfling Face Mask in West Commons and say 'I will assist you' to Wallin Slyfoot to receive Leatherfoot Raider Orders",
+        "zone": "West Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Orders"
+          }
+        ],
+        "id": "31d23723",
+        "kind": "give",
+        "npc": "Draxiz N`Ryt",
+        "order": 6,
+        "text": "Give Leatherfoot Raider Orders to Draxiz N`Ryt in Neriak Commons to spawn a leatherfoot spy under the waterfall.",
+        "zone": "Neriak Commons"
+      },
+      {
+        "id": "bb8ffbbf",
+        "kind": "kill",
+        "npc": "a leatherfoot spy",
+        "order": 7,
+        "receives": [
+          "Head of a Halfling Spy"
+        ],
+        "text": "Kill a leatherfoot spy and receive Head of a Halfling Spy",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Head of a Halfling Spy"
+          },
+          {
+            "item": "Initiate Symbol of Innoruuk"
+          }
+        ],
+        "id": "2a3f3a09",
+        "kind": "give",
+        "npc": "Ithvol K`Jasn",
+        "order": 8,
+        "receives": [
+          "Disciple Symbol of Innoruuk"
+        ],
+        "text": "Give Head of a Halfling Spy and Initiate Symbol of Innoruuk to Ithvol K`Jasn in Neriak 3rd Gate Cleric's Guild 3rd level to receive Disciple Symbol of Innoruuk",
+        "warn": "If you do not give him both items at the same time, you will have to redo the quest(s).",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "779ebbd9",
+        "kind": "craft",
+        "order": 9,
+        "receives": [
+          "Steel Boning"
+        ],
+        "text": "Make 2x Steel Boning. Tell Dran `slug` Rembor that 'Ithvol sent me.'"
+      },
+      {
+        "id": "36de843e",
+        "kind": "talk",
+        "npc": "Dran `slug` Rembor",
+        "order": 10,
+        "part": "Checklist",
+        "say": "Ithvol sent me",
+        "text": "Tell Dran `slug` Rembor 'Ithvol sent me'"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Steel Boning"
+          }
+        ],
+        "id": "2455fa8b",
+        "kind": "give",
+        "npc": "Dran `slug` Rembor",
+        "order": 11,
+        "receives": [
+          "crate of teir'dal provisions"
+        ],
+        "text": "Give Dran `slug` Rembor 2x Steel Boning to receive a crate of teir'dal provisions.",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "crate of teir'dal provisions"
+          }
+        ],
+        "id": "da15b499",
+        "kind": "give",
+        "npc": "Dragoon Szorn",
+        "order": 12,
+        "receives": [
+          "Receipt for Provisions Crate"
+        ],
+        "text": "Take the crate of teir'dal provisions to Dragoon Szorn in the Lesser Faydark dark elf camp to receive Receipt for Provisions Crate",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "03bf88cb",
+        "kind": "talk",
+        "npc": "Ennixy Frennor",
+        "order": 13,
+        "say": "Hate be my guide",
+        "text": "Go to Steamfont and tell Ennixy Frennor \"Hate be my guide\" to spawn Crusader Swiftmoon . Track down or wait 8 minutes for Crusader Swiftmoon to arrive and kill him and loot Missing Teir`Dal Crate and Swiftmoon's Head.",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "1cb3710d",
+        "kind": "kill",
+        "npc": "Crusader Swiftmoon",
+        "order": 14,
+        "part": "Checklist",
+        "receives": [
+          "Missing Teir`Dal Crate",
+          "Swiftmoon's Head"
+        ],
+        "text": "Kill Crusader Swiftmoon and loot Missing Teir`Dal Crate and Swiftmoon's Head",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Missing Teir`Dal Crate"
+          }
+        ],
+        "id": "353e5b3f",
+        "kind": "give",
+        "npc": "Dragoon Szorn",
+        "order": 15,
+        "receives": [
+          "Voucher of Service to Naythox"
+        ],
+        "text": "Take Missing Teir`Dal Crate to Dragoon Szorn in the Lesser Faydark dark elf camp to receive Voucher of Service to Naythox.",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Voucher of Service to Naythox"
+          },
+          {
+            "item": "Swiftmoon's Head"
+          },
+          {
+            "item": "Receipt for Provisions Crate"
+          },
+          {
+            "item": "Disciple Symbol of Innoruuk"
+          }
+        ],
+        "id": "a65f9197",
+        "kind": "give",
+        "npc": "Ithvol K`Jasn",
+        "order": 16,
+        "receives": [
+          "Regent Symbol of Innoruuk"
+        ],
+        "text": "Take Voucher of Service to Naythox, Swiftmoon's Head, Receipt for Provisions Crate, and Disciple Symbol of Innoruuk to Ithvol K`Jasn in Neriak 3rd Gate Cleric's Guild 3rd level to receive Regent Symbol of Innoruuk",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
+  "page": "Innoruuk Symbol Quests",
+  "pageRev": 177129,
+  "pageid": 15142,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Woven Grass Amulet"
+      },
+      {
+        "item": "note of recommendation"
+      },
+      {
+        "item": "Halfling Druid Master's Head"
+      },
+      {
+        "item": "Leatherfoot Raider Orders"
+      },
+      {
+        "item": "Head of a Halfling Spy"
+      },
+      {
+        "item": "Initiate Symbol of Innoruuk"
+      },
+      {
+        "count": 2,
+        "item": "Steel Boning"
+      },
+      {
+        "item": "crate of teir'dal provisions"
+      },
+      {
+        "item": "Missing Teir`Dal Crate"
+      },
+      {
+        "item": "Voucher of Service to Naythox"
+      },
+      {
+        "item": "Swiftmoon's Head"
+      },
+      {
+        "item": "Receipt for Provisions Crate"
+      },
+      {
+        "item": "Disciple Symbol of Innoruuk"
+      }
+    ],
+    "page": "Innoruuk Symbol Quests",
+    "pageRev": 177129,
+    "prereqQuests": [],
+    "problems": [
+      "The Perrir Zexus standing is not named: he refuses at dubious and apprehensive, and the human route's 'from dubious to amiable' is one player's record, so no gate is read.",
+      "The note of recommendation route (Saxarivza Zaxun) is in the Initiate walkthrough, not the checklist; it is read as steps because the hand-in needs it.",
+      "The spy hand-in warning (both items at once or redo the quest) conflicts with the 11 June 2020 note that the head and necklace were handed in one at a time.",
+      "The Regent step's faction hits are prose with no amounts (King Aythox Thex, Priests of Innoruuk, Priests of Marr, Clerics of Tunare, Priests of Life, Primordial Malice), so none are listed; the page spells the king both 'Naythox' and 'Aythox'.",
+      "Ennixy's faction hits (Faydarks Champions, King Tearis Thex, Soldiers of Tunare) are prose with no amounts, so none are listed.",
+      "The Steel Boning crafting names no zone for the forge."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Saxarivza Zaxun",
+        "part": "Initiate Symbol of Innoruuk",
+        "receives": [
+          "note of recommendation"
+        ],
+        "say": "I am devoted to Innoruuk",
+        "text": "As a human, say 'I am devoted to Innoruuk' to Saxarivza Zaxun in the underground East Freeport Tunnels for a note of recommendation",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "note of recommendation"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "part": "Initiate Symbol of Innoruuk",
+        "text": "Take the note of recommendation to Perrir Zexus at the Cleric guild in Neriak Third Gate; repeat one or two more times if needed",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 7,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -17,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -200,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Woven Grass Amulet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "part": "Checklist",
+        "receives": [
+          "Initiate Symbol of Innoruuk"
+        ],
+        "text": "Hand 4 Woven Grass Amulets to Perrir Zexus in Neriak Third Gate to get the Initiate Symbol of Innoruuk",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "kill",
+        "npc": "Master Whoopal",
+        "part": "Checklist",
+        "receives": [
+          "Halfling Druid Master's Head"
+        ],
+        "text": "Kill Master Whoopal and loot Halfling Druid Master's Head",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "The Spurned",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Druid Master's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Draxiz N'Ryt",
+        "part": "Checklist",
+        "receives": [
+          "Skinned Halfling Face Mask"
+        ],
+        "text": "Give Halfling Druid Master's Head to Draxiz N'Ryt in Neriak Commons to receive a Skinned Halfling Face Mask",
+        "warn": "He will eat the turn in if done from around a corner at threateningly",
+        "zone": "Neriak Commons"
+      },
+      {
+        "kind": "talk",
+        "npc": "Wallin Slyfoot",
+        "part": "Checklist",
+        "receives": [
+          "Leatherfoot Raider Orders"
+        ],
+        "say": "I will assist you",
+        "text": "Use the Skinned Halfling Face Mask in West Commons and say 'I will assist you' to Wallin Slyfoot to receive Leatherfoot Raider Orders",
+        "zone": "West Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Orders"
+          }
+        ],
+        "kind": "give",
+        "npc": "Draxiz N`Ryt",
+        "part": "Checklist",
+        "text": "Give Leatherfoot Raider Orders to Draxiz N`Ryt in Neriak Commons to spawn a leatherfoot spy under the waterfall",
+        "zone": "Neriak Commons"
+      },
+      {
+        "kind": "kill",
+        "npc": "a leatherfoot spy",
+        "part": "Checklist",
+        "receives": [
+          "Head of a Halfling Spy"
+        ],
+        "text": "Kill the leatherfoot spy and loot Head of a Halfling Spy",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Head of a Halfling Spy"
+          },
+          {
+            "item": "Initiate Symbol of Innoruuk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ithvol K`Jasn",
+        "part": "Checklist",
+        "receives": [
+          "Disciple Symbol of Innoruuk"
+        ],
+        "text": "Give Head of a Halfling Spy and Initiate Symbol of Innoruuk to Ithvol K`Jasn in Neriak Third Gate to receive Disciple Symbol of Innoruuk",
+        "warn": "If you do not give him both items at the same time, you will have to redo the quest(s).",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "craft",
+        "npc": "Dran `slug` Rembor",
+        "part": "Checklist",
+        "receives": [
+          "Steel Boning"
+        ],
+        "text": "Make 2x Steel Boning and tell Dran `slug` Rembor 'Ithvol sent me'"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Steel Boning"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dran `slug` Rembor",
+        "part": "Checklist",
+        "receives": [
+          "crate of teir'dal provisions"
+        ],
+        "text": "Give Dran `slug` Rembor 2x Steel Boning to receive a crate of teir'dal provisions",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "crate of teir'dal provisions"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dragoon Szorn",
+        "part": "Checklist",
+        "receives": [
+          "Receipt for Provisions Crate"
+        ],
+        "text": "Take the crate of teir'dal provisions to Dragoon Szorn in the Lesser Faydark dark elf camp to receive Receipt for Provisions Crate",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ennixy Frennor",
+        "part": "Checklist",
+        "receives": [
+          "Missing Teir`Dal Crate",
+          "Swiftmoon's Head"
+        ],
+        "say": "Hate be my guide",
+        "text": "Go to Steamfont and tell Ennixy Frennor 'Hate be my guide' to spawn Crusader Swiftmoon, then kill him and loot Missing Teir`Dal Crate and Swiftmoon's Head",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Missing Teir`Dal Crate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dragoon Szorn",
+        "part": "Checklist",
+        "receives": [
+          "Voucher of Service to Naythox"
+        ],
+        "text": "Take Missing Teir`Dal Crate to Dragoon Szorn in the Lesser Faydark dark elf camp to receive Voucher of Service to Naythox",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Voucher of Service to Naythox"
+          },
+          {
+            "item": "Swiftmoon's Head"
+          },
+          {
+            "item": "Receipt for Provisions Crate"
+          },
+          {
+            "item": "Disciple Symbol of Innoruuk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ithvol K`Jasn",
+        "part": "Checklist",
+        "receives": [
+          "Regent Symbol of Innoruuk"
+        ],
+        "text": "Take Voucher of Service to Naythox, Swiftmoon's Head, Receipt for Provisions Crate and Disciple Symbol of Innoruuk to Ithvol K`Jasn in Neriak Third Gate to receive Regent Symbol of Innoruuk",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Name the standing Perrir Zexus requires in the Initiate section, and add the note of recommendation route to the checklist."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bb3c72e44ff6",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"West Commons\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add the note of recommendation route to the checklist; name the standing Perrir Zexus requires; state whether the spy head and symbol must be handed in together (the 2020 note disagrees)."
+}

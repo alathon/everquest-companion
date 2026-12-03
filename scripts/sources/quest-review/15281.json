@@ -1,0 +1,294 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the Regurgitonic comes from; it points to The Regurgitonic quest in Ak'Anon, which is not on this page. The Frostbite kill has no receipt lines; its faction drops appear only in the warning. The Koalindl kill alternative gives no zone. The Enic Ruklin talk step gives no zone; the page places him at the Temple of Life pool.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Regurgitonic"
+      },
+      {
+        "item": "Koalindl Fish"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ea836c4d",
+        "kind": "talk",
+        "npc": "Enic Ruklin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What problem?",
+        "text": "Talk to Enic Ruklin at the Temple of Life pool and ask about the problem"
+      },
+      {
+        "id": "2f5b16d1",
+        "kind": "kill",
+        "npc": "Frostbite",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Frostbite at the Barbarian fishing village in West Karana to get the Koalindl Fish",
+        "warn": "Killing him causes severe faction drops with several barbarian factions",
+        "zone": "West Karana"
+      },
+      {
+        "id": "00a86bc8",
+        "kind": "kill",
+        "npc": "Koalindl fish",
+        "optional": true,
+        "order": 2,
+        "part": "Alternatives to killing",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Koalindl fish yourself (a newbie mule is the better method) and turn in the fish corpse",
+        "warn": "taking the severe faction hit, getting killed by the guard"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Regurgitonic"
+          }
+        ],
+        "id": "43d9e66f",
+        "kind": "give",
+        "npc": "Frostbite",
+        "optional": true,
+        "order": 3,
+        "part": "Regurg",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Feed Frostbite the Regurgitonic to get the Koalindl Fish with no faction loss",
+        "warn": "Sometimes Kimble gives you a dud that will not work"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Koalindl Fish"
+          }
+        ],
+        "id": "aafbe9a1",
+        "kind": "give",
+        "npc": "Enic Ruklin",
+        "order": 4,
+        "text": "Give Koalindl Fish to Enic Ruklin"
+      }
+    ]
+  },
+  "page": "Frostbite's Fish",
+  "pageRev": 177989,
+  "pageid": 15281,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must be amiable faction or higher with Enic Ruklin to do this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Regurgitonic"
+      },
+      {
+        "item": "Koalindl Fish"
+      }
+    ],
+    "page": "Frostbite's Fish",
+    "pageRev": 177989,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Regurgitonic comes from; it points to The Regurgitonic quest in Ak'Anon, which is not on this page.",
+      "The Frostbite kill has no receipt lines; its faction drops appear only in the warning.",
+      "The Koalindl kill alternative gives no zone.",
+      "The Enic Ruklin talk step gives no zone; the page places him at the Temple of Life pool."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Enic Ruklin",
+        "part": "Walkthrough",
+        "say": "What problem?",
+        "text": "Talk to Enic Ruklin at the Temple of Life pool and ask about the problem"
+      },
+      {
+        "kind": "kill",
+        "npc": "Frostbite",
+        "part": "Walkthrough",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Frostbite at the Barbarian fishing village in West Karana to get the Koalindl Fish",
+        "warn": "Killing him causes severe faction drops with several barbarian factions",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Koalindl fish",
+        "optional": true,
+        "part": "Alternatives to killing",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Koalindl fish yourself (a newbie mule is the better method) and turn in the fish corpse",
+        "warn": "taking the severe faction hit, getting killed by the guard"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Regurgitonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frostbite",
+        "optional": true,
+        "part": "Regurg",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Feed Frostbite the Regurgitonic to get the Koalindl Fish with no faction loss",
+        "warn": "Sometimes Kimble gives you a dud that will not work"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Koalindl Fish"
+          }
+        ],
+        "kind": "give",
+        "npc": "Enic Ruklin",
+        "part": "Turn-in",
+        "text": "Hand the Koalindl Fish to Enic Ruklin"
+      }
+    ],
+    "wikiFix": "Split the Frostbite kill, the Koalindl kill and the Regurgitonic feed into separate checklist lines, each with its own receipt lines."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4f3eb26dc3d5",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Koalindl fish\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Split the Frostbite kill, the Koalindl kill and the Regurgitonic feed into separate checklist lines, each with its own receipt lines."
+}

@@ -1,0 +1,184 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is 'long forgotten equipment' and is not named; no reward item is written. The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related. The disambiguation links the Rogue version, Pixie Dust (Kelethin Rogue), a separate quest page with the same pouch steps. Ran Sunfire's position '-461, 496, 118' is read in /loc order (y, x, z).",
+  "override": {
+    "giverLoc": {
+      "x": 496,
+      "y": -461
+    },
+    "steps": [
+      {
+        "id": "ae952e85",
+        "kind": "talk",
+        "npc": "Ran Sunfire",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Pouch"
+        ],
+        "say": "I will exterminate the pixies",
+        "text": "Tell Ran Sunfire you will exterminate the pixies; he gives an Empty Pouch",
+        "zone": "Greater Faydark"
+      },
+      {
+        "id": "f42c9894",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Pixie Dust"
+          }
+        ],
+        "npc": "a pixie trickster",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Pixie Dust"
+        ],
+        "text": "Fill the Empty Pouch with 6 unstacked Pixie Dust from pixie tricksters and combine it",
+        "warn": "Careful, small though they may be, many are quite strong."
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pouch of Pixie Dust"
+          }
+        ],
+        "id": "66b24c34",
+        "kind": "give",
+        "npc": "Ran Sunfire",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Pouch of Pixie Dust to Ran Sunfire for a reward",
+        "zone": "Greater Faydark"
+      }
+    ]
+  },
+  "page": "Pixie Dust (Kelethin Ranger)",
+  "pageRev": 31455,
+  "pageid": 15703,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 496,
+      "y": -461
+    },
+    "handIns": [
+      {
+        "item": "Pouch of Pixie Dust"
+      }
+    ],
+    "page": "Pixie Dust (Kelethin Ranger)",
+    "pageRev": 31455,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is 'long forgotten equipment' and is not named; no reward item is written.",
+      "The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related.",
+      "The disambiguation links the Rogue version, Pixie Dust (Kelethin Rogue), a separate quest page with the same pouch steps.",
+      "Ran Sunfire's position '-461, 496, 118' is read in /loc order (y, x, z)."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ran Sunfire",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Pouch"
+        ],
+        "say": "I will exterminate the pixies",
+        "text": "Tell Ran Sunfire you will exterminate the pixies; he gives an Empty Pouch",
+        "zone": "Greater Faydark"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Pixie Dust"
+          }
+        ],
+        "npc": "a pixie trickster",
+        "part": "Walkthrough",
+        "receives": [
+          "Pouch of Pixie Dust"
+        ],
+        "text": "Fill the Empty Pouch with 6 unstacked Pixie Dust from pixie tricksters and combine it",
+        "warn": "Careful, small though they may be, many are quite strong."
+      },
+      {
+        "factions": [
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pouch of Pixie Dust"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ran Sunfire",
+        "part": "Walkthrough",
+        "text": "Return the Pouch of Pixie Dust to Ran Sunfire for a reward",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: take the Empty Pouch, loot 6 unstacked Pixie Dust, return the Pouch of Pixie Dust; name the reward and the pixie zone."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4c602c533722",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: take the Empty Pouch, loot 6 unstacked Pixie Dust, return the Pouch of Pixie Dust; name the reward and the pixie zone."
+}

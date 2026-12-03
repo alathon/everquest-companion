@@ -1,0 +1,124 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver is listed as 'A tattered note', not an NPC; the location given is for Hibbs Rootenpaw, the NPC the note is handed to.",
+  "override": {
+    "giverLoc": {
+      "x": -424.75,
+      "y": -38.5
+    },
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "id": "280d2965",
+        "kind": "give",
+        "npc": "Hibbs Rootenpaw",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Jumjum Sack Tunic"
+        ],
+        "text": "Give the tattered note to Hibbs Rootenpaw",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Newbie Quest: Halfling Druid",
+  "pageRev": 31753,
+  "pageid": 15852,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -424.75,
+      "y": -38.5
+    },
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "page": "Newbie Quest: Halfling Druid",
+    "pageRev": 31753,
+    "prereqQuests": [],
+    "problems": [
+      "The giver is listed as 'A tattered note', not an NPC; the location given is for Hibbs Rootenpaw, the NPC the note is handed to."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hibbs Rootenpaw",
+        "part": "Walkthrough",
+        "receives": [
+          "Jumjum Sack Tunic"
+        ],
+        "text": "Give the tattered note to Hibbs Rootenpaw",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

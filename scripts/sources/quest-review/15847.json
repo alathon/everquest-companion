@@ -1,0 +1,308 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Grobb start needs Dubious, and the page names no faction for that gate. The note hand-in says the trade must be completed while indifferent from (typo); read as Indifferent. Ball of Golem Clay and Ornate Velium Pendant are named as faction boosters, but no NPC or step says where or when to use them. Perrir's location (408, -781, -51) has no /loc label, so the axis order is not stated. The Freeport start gives no standing requirement; the page says it works even at KOS con.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "For the version from Grobb - The required faction to start this quest is dubious."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "note"
+      },
+      {
+        "item": "Leatherfoot Raider Skullcap (drop)"
+      }
+    ],
+    "steps": [
+      {
+        "id": "acd6fc5a",
+        "kind": "talk",
+        "npc": "Savarixsa Zexus",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "say": "I am devoted to innoruuk",
+        "text": "Say I am devoted to Innoruuk to Savarixsa Zexus to receive the note",
+        "zone": "Grobb"
+      },
+      {
+        "id": "6f4b5d80",
+        "kind": "talk",
+        "npc": "Saxarivza Zaxun",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "letter"
+        ],
+        "say": "I am devoted to Innoruuk",
+        "text": "Alternative start: say I am devoted to Innoruuk to Saxarivza Zaxun to receive the letter",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 200,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": -70,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -50,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -30,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Although you can receive the letter at Threateningly, it is not sufficient faction to do hand in."
+        },
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "id": "c8289756",
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Deliver the note to Perrir Zexus",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Skullcap (drop)"
+          }
+        ],
+        "id": "a15e6bba",
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Turn in Leatherfoot Raider Skullcap (drop) to Perrir Zexus"
+      }
+    ]
+  },
+  "page": "Innoruuk Recommendation",
+  "pageRev": 200914,
+  "pageid": 15847,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "For the version from Grobb - The required faction to start this quest is dubious."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "note"
+      },
+      {
+        "item": "Leatherfoot Raider Skullcap (drop)"
+      }
+    ],
+    "page": "Innoruuk Recommendation",
+    "pageRev": 200914,
+    "prereqQuests": [],
+    "problems": [
+      "The Grobb start needs Dubious, and the page names no faction for that gate.",
+      "The note hand-in says the trade must be completed while indifferent from (typo); read as Indifferent.",
+      "Ball of Golem Clay and Ornate Velium Pendant are named as faction boosters, but no NPC or step says where or when to use them.",
+      "Perrir's location (408, -781, -51) has no /loc label, so the axis order is not stated.",
+      "The Freeport start gives no standing requirement; the page says it works even at KOS con."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Savarixsa Zexus",
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "say": "I am devoted to innoruuk",
+        "text": "Say I am devoted to Innoruuk to Savarixsa Zexus to receive the note",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "talk",
+        "npc": "Saxarivza Zaxun",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "letter"
+        ],
+        "say": "I am devoted to Innoruuk",
+        "text": "Alternative start: say I am devoted to Innoruuk to Saxarivza Zaxun to receive the letter",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 200,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": -70,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -50,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -30,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Although you can receive the letter at Threateningly, it is not sufficient faction to do hand in."
+        },
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "part": "Walkthrough",
+        "text": "Deliver the note to Perrir Zexus",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Priests of Innoruuk",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Naythox Thex",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Clerics of Tunare",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Leatherfoot Raider Skullcap (drop)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perrir Zexus",
+        "part": "Walkthrough",
+        "text": "Turn in Leatherfoot Raider Skullcap (drop) to Perrir Zexus"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: start with Savarixsa Zexus (Grobb, requires Dubious) or Saxarivza Zaxun (East Freeport); deliver the note to Perrir Zexus (requires Indifferent); turn in the Leatherfoot Raider Skullcap (drop) to Perrir Zexus."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "717cdc44d0bf",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"letter\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: start with Savarixsa Zexus (Grobb, requires Dubious) or Saxarivza Zaxun (East Freeport); deliver the note to Perrir Zexus (requires Indifferent); turn in the Leatherfoot Raider Skullcap (drop) to Perrir Zexus."
+}

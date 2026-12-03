@@ -1,0 +1,114 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Requires Higher than Indifferent faction' gives no standing word from the list and no faction name, so no gate is written",
+  "override": {
+    "steps": [
+      {
+        "id": "acd6eb6a",
+        "kind": "talk",
+        "npc": "Zulort",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "me Gonna Help!",
+        "text": "Talk to Zulort and say me Gonna Help!",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "id": "7e3638df",
+        "kind": "give",
+        "npc": "Zulort",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Burst of Flame"
+        ],
+        "text": "Hand 4 Froglok Tadpole Flesh to Zulort",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Froglock Tadpole Fleshies",
+  "pageRev": 163908,
+  "pageid": 15386,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Froglok Tadpole Flesh"
+      }
+    ],
+    "page": "Froglock Tadpole Fleshies",
+    "pageRev": 163908,
+    "prereqQuests": [],
+    "problems": [
+      "'Requires Higher than Indifferent faction' gives no standing word from the list and no faction name, so no gate is written"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Zulort",
+        "part": "Walkthrough",
+        "say": "me Gonna Help!",
+        "text": "Talk to Zulort and say me Gonna Help!",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zulort",
+        "part": "Walkthrough",
+        "receives": [
+          "Burst of Flame"
+        ],
+        "text": "Hand 4 Froglok Tadpole Flesh to Zulort",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Write the faction requirement as a standing word from the list (Ally to Scowls) and name the faction."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "607aff3cda7f",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Burst of Flame\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write the faction requirement as a standing word from the list (Ally to Scowls) and name the faction."
+}

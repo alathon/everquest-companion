@@ -1,0 +1,27 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "page": "A sealed letter",
+  "pageRev": 193617,
+  "pageid": 60118,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "A sealed letter",
+    "pageRev": 193617,
+    "prereqQuests": [],
+    "problems": [
+      "The page is an item page for Sealed Letter with no walkthrough; Peacekeeper Staff appears only as a related quest link, so how the letter is used is not stated"
+    ],
+    "steps": [],
+    "wikiFix": "Add a walkthrough for the quest that uses Peacekeeper Staff, or name the NPC the letter is handed to."
+  },
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "verdict": "agrees"
+}

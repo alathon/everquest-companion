@@ -1,0 +1,137 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Related Zones row says None, while the note sends the player to the Abbey of Deep Musing, which is used as the hand-in zone.",
+  "override": {
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "91348db9",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Gnome Cleric who does not follow Bertoxxulous to receive the tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Deep Muses",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "279297bf",
+        "kind": "give",
+        "npc": "Iony Gredlong",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Worn Felt Tunic*"
+        ],
+        "text": "Hand the tattered note to Iony Gredlong",
+        "zone": "Abbey of Deep Musing"
+      }
+    ]
+  },
+  "page": "Guild Summons - Abbey of Deep Musing Cleric",
+  "pageRev": 31891,
+  "pageid": 15921,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Abbey of Deep Musing Cleric",
+    "pageRev": 31891,
+    "prereqQuests": [],
+    "problems": [
+      "The Related Zones row says None, while the note sends the player to the Abbey of Deep Musing, which is used as the hand-in zone."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Gnome Cleric who does not follow Bertoxxulous to receive the tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Deep Muses",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Iony Gredlong",
+        "part": "Walkthrough",
+        "receives": [
+          "Worn Felt Tunic*"
+        ],
+        "text": "Hand the tattered note to Iony Gredlong",
+        "zone": "Abbey of Deep Musing"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand the tattered note to Iony Gredlong in Abbey of Deep Musing, and name that zone in Related Zones."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Abbey of Deep Musing\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Hand the tattered note to Iony Gredlong in Abbey of Deep Musing, and name that zone in Related Zones."
+}

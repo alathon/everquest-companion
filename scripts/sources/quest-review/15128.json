@@ -1,0 +1,200 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction gate names no faction. The dialogue asks for 'a wedding ring' and 'a present'; the walkthrough names them as the Platinum Diamond Wedding Ring and the Black Sapphire Platinum Necklace. Lady Vox's zone is not stated; Permafrost is the only related zone.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires Indifferent or better faction, is multiquestable."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "White Dragon Hide"
+      },
+      {
+        "item": "Platinum Diamond Wedding Ring"
+      },
+      {
+        "item": "Black Sapphire Platinum Necklace"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e6971d47",
+        "kind": "talk",
+        "npc": "Karam Dragonforge",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What white dragonscale cloak?",
+        "text": "Ask Karam Dragonforge about the white dragonscale cloak",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "6c835322",
+        "kind": "loot",
+        "npc": "Lady Vox",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "White Dragon Hide"
+        ],
+        "text": "Get a magical White Dragon Hide from Lady Vox",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "4939fef7",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Platinum Diamond Wedding Ring"
+        ],
+        "text": "Craft a magical Platinum Diamond Wedding Ring (Jewelcrafting)"
+      },
+      {
+        "id": "12e11e2c",
+        "kind": "craft",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Black Sapphire Platinum Necklace"
+        ],
+        "text": "Craft a magical Black Sapphire Platinum Necklace (Jewelcrafting)"
+      },
+      {
+        "gives": [
+          {
+            "item": "White Dragon Hide"
+          },
+          {
+            "item": "Platinum Diamond Wedding Ring"
+          },
+          {
+            "item": "Black Sapphire Platinum Necklace"
+          }
+        ],
+        "id": "342fdba7",
+        "kind": "give",
+        "npc": "Karam Dragonforge",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "White Dragonscale Cloak"
+        ],
+        "text": "Hand in the hide, the ring and the necklace to Karam Dragonforge",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "White Dragonscale Cloak Quest",
+  "pageRev": 179775,
+  "pageid": 15128,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires Indifferent or better faction, is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 918,
+      "y": 4109
+    },
+    "handIns": [
+      {
+        "item": "White Dragon Hide"
+      },
+      {
+        "item": "Platinum Diamond Wedding Ring"
+      },
+      {
+        "item": "Black Sapphire Platinum Necklace"
+      }
+    ],
+    "page": "White Dragonscale Cloak Quest",
+    "pageRev": 179775,
+    "prereqQuests": [],
+    "problems": [
+      "The faction gate names no faction.",
+      "The dialogue asks for 'a wedding ring' and 'a present'; the walkthrough names them as the Platinum Diamond Wedding Ring and the Black Sapphire Platinum Necklace.",
+      "Lady Vox's zone is not stated; Permafrost is the only related zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Karam Dragonforge",
+        "part": "Walkthrough",
+        "say": "What white dragonscale cloak?",
+        "text": "Ask Karam Dragonforge about the white dragonscale cloak",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "Lady Vox",
+        "part": "Walkthrough",
+        "receives": [
+          "White Dragon Hide"
+        ],
+        "text": "Get a magical White Dragon Hide from Lady Vox",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Platinum Diamond Wedding Ring"
+        ],
+        "text": "Craft a magical Platinum Diamond Wedding Ring (Jewelcrafting)"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Black Sapphire Platinum Necklace"
+        ],
+        "text": "Craft a magical Black Sapphire Platinum Necklace (Jewelcrafting)"
+      },
+      {
+        "gives": [
+          {
+            "item": "White Dragon Hide"
+          },
+          {
+            "item": "Platinum Diamond Wedding Ring"
+          },
+          {
+            "item": "Black Sapphire Platinum Necklace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karam Dragonforge",
+        "part": "Walkthrough",
+        "receives": [
+          "White Dragonscale Cloak"
+        ],
+        "text": "Hand in the hide, the ring and the necklace to Karam Dragonforge",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the hide from Lady Vox and the two Jewelcrafting items as the turn-in set, with the cloak as the reward."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f037263e1ed2",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the hide from Lady Vox and the two Jewelcrafting items as the turn-in set, with the cloak as the reward."
+}

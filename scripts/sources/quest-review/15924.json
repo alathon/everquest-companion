@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name Vaenor Husga's zone; the letter says the Dark Reflection is hidden in the Mines of Malfunction beneath Ak'Anon, but does not tie him to it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a9dc2cef",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Old Folded Letter"
+        ],
+        "text": "Create a Gnome Magician of Bertoxxulous to receive an Old Folded Letter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "id": "30232fc0",
+        "kind": "give",
+        "npc": "Vaenor Husga",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Vaenor Husga"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Magician",
+  "pageRev": 31897,
+  "pageid": 15924,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Magician",
+    "pageRev": 31897,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name Vaenor Husga's zone; the letter says the Dark Reflection is hidden in the Mines of Malfunction beneath Ak'Anon, but does not tie him to it."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Old Folded Letter"
+        ],
+        "text": "Create a Gnome Magician of Bertoxxulous to receive an Old Folded Letter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vaenor Husga",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Vaenor Husga"
+      }
+    ],
+    "wikiFix": "Name Vaenor Husga's zone in the hand-in line of the Walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name Vaenor Husga's zone in the hand-in line of the Walkthrough."
+}

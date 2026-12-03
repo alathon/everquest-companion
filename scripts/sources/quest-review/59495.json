@@ -1,0 +1,59 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'The Raid bosses listed above' are not labelled as bosses; the table lists zones and NPCs (Master Yael, Phinigel Autropos, Lady Vox, Lord Nagafen, Innoruuk, Cazic Thule) with no raid label, and the page does not match each boss to a zone. The page does not say how the quest is started from the voidling or where the voidling is. Three Void-Touched Potentials in inventory stop the quest until one is used; the page does not say whether the quest can be picked up at all in that case. The page's weekly reset is written as 8AM Tuesday PDT; the page does not say whether it is the server's time.",
+  "override": {
+    "steps": [
+      {
+        "id": "5751442a",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Void-Touched Potential"
+        ],
+        "text": "Kill one of the raid bosses listed above, once per boss (three a week)"
+      }
+    ]
+  },
+  "page": "Potential of the Void",
+  "pageRev": 168738,
+  "pageid": 59495,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Potential of the Void",
+    "pageRev": 168738,
+    "prereqQuests": [],
+    "problems": [
+      "'The Raid bosses listed above' are not labelled as bosses; the table lists zones and NPCs (Master Yael, Phinigel Autropos, Lady Vox, Lord Nagafen, Innoruuk, Cazic Thule) with no raid label, and the page does not match each boss to a zone.",
+      "The page does not say how the quest is started from the voidling or where the voidling is.",
+      "Three Void-Touched Potentials in inventory stop the quest until one is used; the page does not say whether the quest can be picked up at all in that case.",
+      "The page's weekly reset is written as 8AM Tuesday PDT; the page does not say whether it is the server's time."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Void-Touched Potential"
+        ],
+        "text": "Kill one of the raid bosses listed above, once per boss (three a week)"
+      }
+    ],
+    "wikiFix": "Make a checklist of the raid bosses, each with its zone, and name the NPC that starts the quest."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make a checklist of the raid bosses, each with its zone, and name the NPC that starts the quest."
+}

@@ -1,0 +1,179 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction behind the Indifferent gate is not named. The Royal Guard location is given as +1315, +685 with no /loc label; read in the wiki's y, x order. The Deepwater Knights, Gate Callers, Craftkeepers and Crimson Hands lines give no amounts.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "You must be indifferent or higher to do this."
+      }
+    ],
+    "giverLoc": {
+      "x": 685,
+      "y": 1315
+    },
+    "steps": [
+      {
+        "id": "a25c8fcb",
+        "kind": "talk",
+        "npc": "Royal Guard Lilkus",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What job?",
+        "text": "Ask Royal Guard Lilkus for a job",
+        "zone": "Paineel"
+      },
+      {
+        "id": "b3d9c3e7",
+        "kind": "kill",
+        "npc": "kobolds",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Molar"
+        ],
+        "text": "Kill kobolds in The Warrens until they drop Kobold Molars",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Molar"
+          }
+        ],
+        "id": "162a7c6f",
+        "kind": "give",
+        "npc": "Royal Guard Lilkus",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Turn in Kobold Molars to Royal Guard Lilkus one at a time",
+        "warn": "It effects the paladins MUCH heavier negatively than the rest. Be warned.",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Kobold Molars (Evil)",
+  "pageRev": 168697,
+  "pageid": 15514,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "You must be indifferent or higher to do this."
+      }
+    ],
+    "giverLoc": {
+      "x": 685,
+      "y": 1315
+    },
+    "handIns": [
+      {
+        "item": "Kobold Molar"
+      }
+    ],
+    "page": "Kobold Molars (Evil)",
+    "pageRev": 168697,
+    "prereqQuests": [],
+    "problems": [
+      "The faction behind the Indifferent gate is not named.",
+      "The Royal Guard location is given as +1315, +685 with no /loc label; read in the wiki's y, x order.",
+      "The Deepwater Knights, Gate Callers, Craftkeepers and Crimson Hands lines give no amounts."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Royal Guard Lilkus",
+        "part": "Walkthrough",
+        "say": "What job?",
+        "text": "Ask Royal Guard Lilkus for a job",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "kill",
+        "npc": "kobolds",
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Molar"
+        ],
+        "text": "Kill kobolds in The Warrens until they drop Kobold Molars",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Molar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Royal Guard Lilkus",
+        "part": "Walkthrough",
+        "text": "Turn in Kobold Molars to Royal Guard Lilkus one at a time",
+        "warn": "It effects the paladins MUCH heavier negatively than the rest. Be warned.",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: ask Royal Guard Lilkus for a job in Paineel; kill kobolds in The Warrens for Kobold Molars; turn them in one at a time; name the faction for the Indifferent gate."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "94c6bb7c01f1",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: ask Royal Guard Lilkus for a job in Paineel; kill kobolds in The Warrens for Kobold Molars; turn them in one at a time; name the faction for the Indifferent gate."
+}

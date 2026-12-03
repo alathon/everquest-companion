@@ -1,0 +1,198 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The item Mammoth takes, in the give-instead-of-killing line, is blank on the page. The step that takes the item from Drosco the Zombie (good) to Runethar Hamest names a blank item; Thunder Staff is read from the dialogue. The final reward line is blank ('You receive !'); the reward is named only in the dialogue as the Bonethunder staff. Mammoth's zone is not stated.",
+  "override": {
+    "steps": [
+      {
+        "id": "6c6587e1",
+        "kind": "talk",
+        "npc": "Runethar Hamest",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will retrieve the Bayle list",
+        "text": "Speak with Runethar Hamest and agree to retrieve the Bayle list",
+        "warn": "Be aware that the shadowknights of Bertoxxulous are also after the list",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "39a93ba6",
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Toe needs the Bayle List",
+        "text": "Find Frenway Marthank in Surefall and tell him Toe needs the Bayle List",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "2f0566c8",
+        "kind": "kill",
+        "npc": "Mammoth",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth to get Bayle List II"
+      },
+      {
+        "id": "ef553b54",
+        "kind": "give",
+        "npc": "Mammoth",
+        "optional": true,
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Give Mammoth the item from The Regurgitonic quest to get Bayle List II instead of killing it"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mammoth's Hide"
+          }
+        ],
+        "id": "8f148f2a",
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Return Mammoth's Hide to Frenway Marthank to get back faction lost slaying Mammoth",
+        "zone": "Surefall Glade"
+      },
+      {
+        "gives": [
+          {
+            "item": "Thunder Staff"
+          },
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "id": "180c2b7c",
+        "kind": "give",
+        "npc": "Runethar Hamest",
+        "order": 5,
+        "receives": [
+          "Bonethunder Staff"
+        ],
+        "text": "Give Thunder Staff, Bayle List II to Runethar Hamest",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Bonethunder Staff Quest",
+  "pageRev": 124085,
+  "pageid": 15287,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Thunder Staff"
+      },
+      {
+        "item": "Bayle List II"
+      },
+      {
+        "item": "Mammoth's Hide"
+      }
+    ],
+    "page": "Bonethunder Staff Quest",
+    "pageRev": 124085,
+    "prereqQuests": [],
+    "problems": [
+      "The item Mammoth takes, in the give-instead-of-killing line, is blank on the page.",
+      "The step that takes the item from Drosco the Zombie (good) to Runethar Hamest names a blank item; Thunder Staff is read from the dialogue.",
+      "The final reward line is blank ('You receive !'); the reward is named only in the dialogue as the Bonethunder staff.",
+      "Mammoth's zone is not stated."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Runethar Hamest",
+        "part": "Walkthrough",
+        "say": "I will retrieve the Bayle list",
+        "text": "Speak with Runethar Hamest and agree to retrieve the Bayle list",
+        "warn": "Be aware that the shadowknights of Bertoxxulous are also after the list",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Frenway Marthank",
+        "part": "Walkthrough",
+        "say": "Toe needs the Bayle List",
+        "text": "Find Frenway Marthank in Surefall and tell him Toe needs the Bayle List",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "Mammoth",
+        "part": "Walkthrough",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Kill Mammoth to get Bayle List II"
+      },
+      {
+        "kind": "give",
+        "npc": "Mammoth",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Give Mammoth the item from The Regurgitonic quest to get Bayle List II instead of killing it"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mammoth's Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frenway Marthank",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Return Mammoth's Hide to Frenway Marthank to get back faction lost slaying Mammoth",
+        "zone": "Surefall Glade"
+      },
+      {
+        "gives": [
+          {
+            "item": "Thunder Staff"
+          },
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "kind": "give",
+        "npc": "Runethar Hamest",
+        "part": "Walkthrough",
+        "receives": [
+          "Bonethunder Staff"
+        ],
+        "text": "Take the Thunder Staff and Bayle List II to Runethar Hamest",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Fill the three blank item names (the Regurgitonic item, the Drosco item and the reward line) with item links."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cf8bf139f22c",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fill the three blank item names (the Regurgitonic item, the Drosco item and the reward line) with item links."
+}

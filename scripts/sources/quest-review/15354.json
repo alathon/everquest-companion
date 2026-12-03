@@ -1,0 +1,388 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "List (item) and Filthy Towel are received but never handed in or used; the page does not say what they are for. The reward line names Fire Bolt or Fingers of Fire and then 'any of several wizard spells'; which one is given is not stated. The Kiss of Death count is one bottle per card; the number of cards drawn is not stated. Two routes to the lens (fight or card game); the page does not say whether both can be done.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, quest is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": -989,
+      "y": 1049
+    },
+    "handIns": [
+      {
+        "item": "Spare Telescope Lens"
+      },
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "King Naythox card"
+      }
+    ],
+    "steps": [
+      {
+        "id": "856fb139",
+        "kind": "talk",
+        "npc": "Tobon Starpyre",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "List (item)"
+        ],
+        "text": "Hail Tobon Starpyre, join the Eldritch Collective and accept the mission",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "4705cdac",
+        "kind": "talk",
+        "npc": "Fodin Frugrin",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Fodin Frugrin for a spare lens",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "2e3d5bd0",
+        "kind": "talk",
+        "npc": "Tindo Frugrin",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Ask Tindo Frugrin for a spare lens; he has none, his brother Bidl holds it",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "27ad9110",
+        "kind": "talk",
+        "npc": "Phiz Frugrin",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Filthy Towel"
+        ],
+        "text": "Ask Phiz Frugrin for a spare lens; it was stolen and he gives a Filthy Towel",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "808290a0",
+        "kind": "talk",
+        "npc": "Trudo Frugrin",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Trudo Frugrin for a spare lens",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "f345e6af",
+        "kind": "talk",
+        "npc": "Bidl Frugrin",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Bidl Frugrin for the lens; he is in the Kelethin tavern, at night only",
+        "zone": "Kelethin"
+      },
+      {
+        "id": "5af7bb90",
+        "kind": "buy",
+        "npc": "barkeep",
+        "optional": true,
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy an Innoruuk's Kiss of Death from the barkeep in Chops N Hops (card game route)",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          },
+          {
+            "item": "King Naythox card"
+          }
+        ],
+        "id": "6d104dce",
+        "kind": "give",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Card game: hand Zenita D`Rin a Kiss of Death for one card, repeat until she has a King Naythox card, then hand that card back",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "05c6f880",
+        "kind": "kill",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Fight Zenita D`Rin for the lens instead of the card game (quite hard at level 8)",
+        "warn": "Be warned, you will take faction hits upon her death",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Spare Telescope Lens"
+          }
+        ],
+        "id": "1fdfc97d",
+        "kind": "give",
+        "npc": "Tobon Starpyre",
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "Fire Bolt",
+          "Fingers of Fire"
+        ],
+        "text": "Hand all four lenses back to Tobon Starpyre for your reward",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Telescope Lenses",
+  "pageRev": 125399,
+  "pageid": 15354,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, quest is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": -989,
+      "y": 1049
+    },
+    "handIns": [
+      {
+        "item": "Spare Telescope Lens"
+      },
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "King Naythox card"
+      }
+    ],
+    "page": "Telescope Lenses",
+    "pageRev": 125399,
+    "prereqQuests": [],
+    "problems": [
+      "List (item) and Filthy Towel are received but never handed in or used; the page does not say what they are for.",
+      "The reward line names Fire Bolt or Fingers of Fire and then 'any of several wizard spells'; which one is given is not stated.",
+      "The Kiss of Death count is one bottle per card; the number of cards drawn is not stated.",
+      "Two routes to the lens (fight or card game); the page does not say whether both can be done."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tobon Starpyre",
+        "part": "Walkthrough",
+        "receives": [
+          "List (item)"
+        ],
+        "text": "Hail Tobon Starpyre, join the Eldritch Collective and accept the mission",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "talk",
+        "npc": "Fodin Frugrin",
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Fodin Frugrin for a spare lens",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tindo Frugrin",
+        "part": "Walkthrough",
+        "text": "Ask Tindo Frugrin for a spare lens; he has none, his brother Bidl holds it",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Phiz Frugrin",
+        "part": "Walkthrough",
+        "receives": [
+          "Filthy Towel"
+        ],
+        "text": "Ask Phiz Frugrin for a spare lens; it was stolen and he gives a Filthy Towel",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "talk",
+        "npc": "Trudo Frugrin",
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Trudo Frugrin for a spare lens",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bidl Frugrin",
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Ask Bidl Frugrin for the lens; he is in the Kelethin tavern, at night only",
+        "zone": "Kelethin"
+      },
+      {
+        "kind": "buy",
+        "npc": "barkeep",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy an Innoruuk's Kiss of Death from the barkeep in Chops N Hops (card game route)",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          },
+          {
+            "item": "King Naythox card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Card game: hand Zenita D`Rin a Kiss of Death for one card, repeat until she has a King Naythox card, then hand that card back",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Spare Telescope Lens"
+        ],
+        "text": "Fight Zenita D`Rin for the lens instead of the card game (quite hard at level 8)",
+        "warn": "Be warned, you will take faction hits upon her death",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Spare Telescope Lens"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tobon Starpyre",
+        "part": "Walkthrough",
+        "receives": [
+          "Fire Bolt",
+          "Fingers of Fire"
+        ],
+        "text": "Hand all four lenses back to Tobon Starpyre for your reward",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per lens source and the Zenita card-game steps, and say what the List and Filthy Towel are for."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ac6d1495e38",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Spare Telescope Lens\": not in our data",
+      "item \"King Naythox card\": not in our data",
+      "item \"Fire Bolt\": not in our data",
+      "item \"Fingers of Fire\": not in our data",
+      "npc \"barkeep\": not in our data",
+      "zone \"Kelethin\": not in our data",
+      "count 4 of \"Spare Telescope Lens\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per lens source and the Zenita card-game steps, and say what the List and Filthy Towel are for."
+}

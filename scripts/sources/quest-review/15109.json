@@ -1,0 +1,636 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page is five sections, each a list of items to turn in with their source NPCs; the parser kept only the drop gets and none of the hand-ins to Phin Esrinap and Togahn Sorast. The Purple section has no reward line.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Silent Fist Clan",
+        "standing": "Kindly",
+        "text": "You do not have to be a monk to complete this you do however need Kindly faction with Silent Fist Clan."
+      },
+      {
+        "standing": "Amiable",
+        "text": "These turn ins require high amiably faction to turn in."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Gnoll Pup Scalp"
+      },
+      {
+        "count": 3,
+        "item": "Putrid Rib Bone"
+      },
+      {
+        "item": "White Headband"
+      },
+      {
+        "count": 2,
+        "item": "Blackburrow Gnoll Pelt"
+      },
+      {
+        "item": "Blackburrow Gnoll Skin"
+      },
+      {
+        "item": "Yellow Headband"
+      },
+      {
+        "item": "Dareb's Skull"
+      },
+      {
+        "item": "Head of Shen"
+      },
+      {
+        "item": "Head of Ghanex Drah"
+      },
+      {
+        "item": "Orange Headband"
+      },
+      {
+        "item": "Skull of Jhen`Tra"
+      },
+      {
+        "item": "Dagger of Marnek"
+      },
+      {
+        "item": "Zaharn's Coronet"
+      },
+      {
+        "item": "Red Headband"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Gnoll Pup Scalp"
+          }
+        ],
+        "id": "2db9869b",
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "order": 0,
+        "part": "White Headband",
+        "receives": [
+          "White Headband"
+        ],
+        "text": "Turn in 4 Gnoll Pup Scalps to Phin Esrinap",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "44406951",
+        "kind": "kill",
+        "npc": "a putrid skeleton",
+        "order": 1,
+        "part": "Yellow Headband",
+        "receives": [
+          "Putrid Rib Bone"
+        ],
+        "text": "Kill a putrid skeleton in the Qeynos Hills ruins for 3 Putrid Rib Bones",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Putrid Rib Bone"
+          },
+          {
+            "item": "White Headband"
+          }
+        ],
+        "id": "6d6155c6",
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "order": 2,
+        "part": "Yellow Headband",
+        "receives": [
+          "Yellow Headband"
+        ],
+        "text": "Turn in 3 Putrid Rib Bones and the White Headband to Phin Esrinap",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Blackburrow Gnoll Pelt"
+          },
+          {
+            "item": "Blackburrow Gnoll Skin"
+          },
+          {
+            "item": "Yellow Headband"
+          }
+        ],
+        "id": "75644ac6",
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "order": 3,
+        "part": "Orange Headband",
+        "receives": [
+          "Orange Headband"
+        ],
+        "text": "Turn in 2 Blackburrow Gnoll Pelts, a Blackburrow Gnoll Skin and the Yellow Headband to Phin Esrinap",
+        "warn": "This is the LAST quest with Phin Esrinap, don't give him anything else!",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "4d3c967a",
+        "kind": "kill",
+        "npc": "High Shaman Phido",
+        "order": 4,
+        "receives": [
+          "Dareb's Skull"
+        ],
+        "text": "Obtain Dareb's Skull from High Shaman Phido",
+        "zone": "Southern Karana"
+      },
+      {
+        "id": "0409074f",
+        "kind": "kill",
+        "npc": "High Shaman Grisok",
+        "order": 5,
+        "receives": [
+          "Head of Shen"
+        ],
+        "text": "Obtain Head of Shen from High Shaman Grisok",
+        "zone": "Southern Karana"
+      },
+      {
+        "id": "787bd291",
+        "kind": "kill",
+        "npc": "Ghanex Drah",
+        "order": 6,
+        "receives": [
+          "Head of Ghanex Drah"
+        ],
+        "text": "Obtain Head of Ghanex Drah from Ghanex Drah",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dareb's Skull"
+          },
+          {
+            "item": "Head of Shen"
+          },
+          {
+            "item": "Head of Ghanex Drah"
+          },
+          {
+            "item": "Orange Headband"
+          }
+        ],
+        "id": "97f09e6e",
+        "kind": "give",
+        "npc": "Togahn Sorast",
+        "order": 7,
+        "part": "Red Headband",
+        "receives": [
+          "Red Headband"
+        ],
+        "text": "Turn in Dareb's Skull, Head of Shen, Head of Ghanex Drah and the Orange Headband to Togahn Sorast",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "d9ced833",
+        "kind": "kill",
+        "npc": "a gnoll embalmer",
+        "order": 8,
+        "receives": [
+          "Skull of Jhen`Tra"
+        ],
+        "text": "Obtain Skull of Jhen`Tra from a gnoll embalmer",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "345a00eb",
+        "kind": "kill",
+        "npc": "the thaumaturgist",
+        "order": 9,
+        "receives": [
+          "Dagger of Marnek"
+        ],
+        "text": "Obtain Dagger of Marnek from the thaumaturgist",
+        "zone": "Befallen"
+      },
+      {
+        "id": "f4560b40",
+        "kind": "kill",
+        "npc": "High Priest Zaharn",
+        "order": 10,
+        "receives": [
+          "Zaharn's Coronet"
+        ],
+        "text": "Obtain Zaharn's Coronet",
+        "zone": "Permafrost"
+      },
+      {
+        "gives": [
+          {
+            "item": "Skull of Jhen`Tra"
+          },
+          {
+            "item": "Dagger of Marnek"
+          },
+          {
+            "item": "Zaharn's Coronet"
+          },
+          {
+            "item": "Red Headband"
+          }
+        ],
+        "id": "ca35468e",
+        "kind": "give",
+        "npc": "Togahn Sorast",
+        "order": 11,
+        "part": "Purple Headband",
+        "text": "Turn in the Skull of Jhen`Tra, Dagger of Marnek, Zaharn's Coronet and the Red Headband to Togahn Sorast",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Monk Headband Quests",
+  "pageRev": 177034,
+  "pageid": 15109,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Silent Fist Clan",
+        "standing": "Kindly",
+        "text": "You do not have to be a monk to complete this you do however need Kindly faction with Silent Fist Clan."
+      },
+      {
+        "standing": "Amiable",
+        "text": "These turn ins require high amiably faction to turn in."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Gnoll Pup Scalp"
+      },
+      {
+        "count": 3,
+        "item": "Putrid Rib Bone"
+      },
+      {
+        "item": "White Headband"
+      },
+      {
+        "count": 2,
+        "item": "Blackburrow Gnoll Pelt"
+      },
+      {
+        "item": "Blackburrow Gnoll Skin"
+      },
+      {
+        "item": "Yellow Headband"
+      },
+      {
+        "item": "Dareb's Skull"
+      },
+      {
+        "item": "Head of Shen"
+      },
+      {
+        "item": "Head of Ghanex Drah"
+      },
+      {
+        "item": "Orange Headband"
+      },
+      {
+        "item": "Skull of Jhen`Tra"
+      },
+      {
+        "item": "Dagger of Marnek"
+      },
+      {
+        "item": "Zaharn's Coronet"
+      },
+      {
+        "item": "Red Headband"
+      }
+    ],
+    "page": "Monk Headband Quests",
+    "pageRev": 177034,
+    "prereqQuests": [],
+    "problems": [
+      "The Purple Headband section has no reward line, so the headband it grants is not shown.",
+      "The Faction section says these turn ins require high amiable faction but does not say which turn-ins.",
+      "Two thaumaturgists are named; the page says the Dagger of Marnek comes from the one on Befallen's second level, not the Arisen Thaumaturgist on the third.",
+      "A dread corpse is named as a placeholder for a putrid skeleton; the page gives coordinates for both.",
+      "Gnoll Pup Scalp and Blackburrow Gnoll Skin and Pelt name no single NPC source, so no kill step is written for them."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Gnoll Pup Scalp"
+          }
+        ],
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "part": "White Headband",
+        "receives": [
+          "White Headband"
+        ],
+        "text": "Turn in 4 Gnoll Pup Scalps to Phin Esrinap",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "a putrid skeleton",
+        "part": "Yellow Headband",
+        "receives": [
+          "Putrid Rib Bone"
+        ],
+        "text": "Kill a putrid skeleton in the Qeynos Hills ruins for 3 Putrid Rib Bones",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Putrid Rib Bone"
+          },
+          {
+            "item": "White Headband"
+          }
+        ],
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "part": "Yellow Headband",
+        "receives": [
+          "Yellow Headband"
+        ],
+        "text": "Turn in 3 Putrid Rib Bones and the White Headband to Phin Esrinap",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Blackburrow Gnoll Pelt"
+          },
+          {
+            "item": "Blackburrow Gnoll Skin"
+          },
+          {
+            "item": "Yellow Headband"
+          }
+        ],
+        "kind": "give",
+        "npc": "Phin Esrinap",
+        "part": "Orange Headband",
+        "receives": [
+          "Orange Headband"
+        ],
+        "text": "Turn in 2 Blackburrow Gnoll Pelts, a Blackburrow Gnoll Skin and the Yellow Headband to Phin Esrinap",
+        "warn": "This is the LAST quest with Phin Esrinap, don't give him anything else!",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "High Shaman Phido",
+        "part": "Red Headband",
+        "receives": [
+          "Dareb's Skull"
+        ],
+        "text": "Kill High Shaman Phido for Dareb's Skull",
+        "zone": "Southern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "High Shaman Grisok",
+        "part": "Red Headband",
+        "receives": [
+          "Head of Shen"
+        ],
+        "text": "Kill High Shaman Grisok for the Head of Shen",
+        "zone": "Southern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ghanex Drah",
+        "part": "Red Headband",
+        "receives": [
+          "Head of Ghanex Drah"
+        ],
+        "text": "Kill Ghanex Drah for the Head of Ghanex Drah",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dareb's Skull"
+          },
+          {
+            "item": "Head of Shen"
+          },
+          {
+            "item": "Head of Ghanex Drah"
+          },
+          {
+            "item": "Orange Headband"
+          }
+        ],
+        "kind": "give",
+        "npc": "Togahn Sorast",
+        "part": "Red Headband",
+        "receives": [
+          "Red Headband"
+        ],
+        "text": "Turn in Dareb's Skull, Head of Shen, Head of Ghanex Drah and the Orange Headband to Togahn Sorast",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "a gnoll embalmer",
+        "part": "Purple Headband",
+        "receives": [
+          "Skull of Jhen`Tra"
+        ],
+        "text": "Kill a gnoll embalmer for the Skull of Jhen`Tra",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "kill",
+        "npc": "the thaumaturgist",
+        "part": "Purple Headband",
+        "receives": [
+          "Dagger of Marnek"
+        ],
+        "text": "Kill the thaumaturgist on the second level of Befallen for the Dagger of Marnek",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "kill",
+        "npc": "High Priest Zaharn",
+        "part": "Purple Headband",
+        "receives": [
+          "Zaharn's Coronet"
+        ],
+        "text": "Kill High Priest Zaharn for Zaharn's Coronet",
+        "zone": "Permafrost"
+      },
+      {
+        "gives": [
+          {
+            "item": "Skull of Jhen`Tra"
+          },
+          {
+            "item": "Dagger of Marnek"
+          },
+          {
+            "item": "Zaharn's Coronet"
+          },
+          {
+            "item": "Red Headband"
+          }
+        ],
+        "kind": "give",
+        "npc": "Togahn Sorast",
+        "part": "Purple Headband",
+        "text": "Turn in the Skull of Jhen`Tra, Dagger of Marnek, Zaharn's Coronet and the Red Headband to Togahn Sorast",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add the Purple Headband reward line, and name the turn-ins the Faction section's Amiable rule covers."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a0930b274b8f",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a reward line to the Purple Headband section and name which turn-ins the Faction section's Amiable rule covers."
+}

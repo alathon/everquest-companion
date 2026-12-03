@@ -1,0 +1,217 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The hand-in to Joyce is a bold prose line with the faction receipt under it; the parser kept only the checklist gets and no give step.",
+  "override": {
+    "steps": [
+      {
+        "id": "590166ca",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Stone Marker"
+          }
+        ],
+        "npc": "a glyphed guard",
+        "order": 0,
+        "text": "Stone Marker from a glyphed guard in Mistmoore",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "8710c15e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Heart of Stone"
+          }
+        ],
+        "npc": "a stone skeleton",
+        "order": 1,
+        "text": "Heart of Stone from a stone skeleton in Lake Rathe",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "11998356",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Soiled Boots"
+          }
+        ],
+        "npc": "a froglok tonta knight",
+        "order": 2,
+        "text": "Soiled Boots from a froglok tonta knight in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "id": "04d3a081",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Cat's Eye Agate"
+          }
+        ],
+        "order": 3,
+        "text": "Cat's Eye Agate"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stone Marker"
+          },
+          {
+            "item": "Heart of Stone"
+          },
+          {
+            "item": "Soiled Boots"
+          },
+          {
+            "item": "Cat's Eye Agate"
+          }
+        ],
+        "id": "8a962f48",
+        "kind": "give",
+        "npc": "Joyce",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Earthen Boots"
+        ],
+        "text": "Hand Joyce the Stone Marker, Heart of Stone, Soiled Boots, and Cat's Eye Agate",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Earthen Boots Quest",
+  "pageRev": 30247,
+  "pageid": 15099,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 77,
+      "y": 433
+    },
+    "handIns": [
+      {
+        "item": "Stone Marker"
+      },
+      {
+        "item": "Heart of Stone"
+      },
+      {
+        "item": "Soiled Boots"
+      },
+      {
+        "item": "Cat's Eye Agate"
+      }
+    ],
+    "page": "Earthen Boots Quest",
+    "pageRev": 30247,
+    "prereqQuests": [],
+    "problems": [
+      "Checklist and walkthrough say Lake Rathe; Related Zones says Lake Rathetear. The step uses Lake Rathe as the page's checklist names it.",
+      "Cat's Eye Agate has no zone or NPC source anywhere on the page."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "npc": "a glyphed guard",
+        "part": "Checklist",
+        "receives": [
+          "Stone Marker"
+        ],
+        "text": "Get Stone Marker from a glyphed guard in Mistmoore",
+        "zone": "Mistmoore"
+      },
+      {
+        "kind": "get",
+        "npc": "a stone skeleton",
+        "part": "Checklist",
+        "receives": [
+          "Heart of Stone"
+        ],
+        "text": "Get Heart of Stone from a stone skeleton in Lake Rathe",
+        "zone": "Lake Rathe"
+      },
+      {
+        "kind": "get",
+        "npc": "a froglok tonta knight",
+        "part": "Checklist",
+        "receives": [
+          "Soiled Boots"
+        ],
+        "text": "Get Soiled Boots from a froglok tonta knight in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "kind": "get",
+        "part": "Checklist",
+        "receives": [
+          "Cat's Eye Agate"
+        ],
+        "text": "Get Cat's Eye Agate (the page gives no source)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Stone Marker"
+          },
+          {
+            "item": "Heart of Stone"
+          },
+          {
+            "item": "Soiled Boots"
+          },
+          {
+            "item": "Cat's Eye Agate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "receives": [
+          "Earthen Boots"
+        ],
+        "text": "Hand Joyce the Stone Marker, Heart of Stone, Soiled Boots and Cat's Eye Agate",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Add a source line for Cat's Eye Agate (zone and NPC, or 'purchase from ...') in the checklist."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "22d39026ebb7",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the hand-in to the Checklist: Give [[Stone Marker]], [[Heart of Stone]], [[Soiled Boots]] and [[Cat's Eye Agate]] to [[Joyce]] (to receive [[Earthen Boots]]); give Cat's Eye Agate a source; use one name for Lake Rathe / Lake Rathetear."
+}

@@ -1,0 +1,263 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say whether the Inert Potion is received again on each retry of the Slansin branch; it says to repeat until he spawns. Which of Slansin or Slansin Denvin spawns is random; the page once writes 'Slansin Devin' for the NPC it names Slansin Denvin. The Slansin Denvin gate 'Works at dubious.' names no faction. A struck-through line about a summoned pet is corrected in the same line; it is not used.",
+  "override": {
+    "giverLoc": {
+      "x": 804.42,
+      "y": 727.01
+    },
+    "handIns": [
+      {
+        "item": "Inert Potion"
+      }
+    ],
+    "steps": [
+      {
+        "id": "0fe92034",
+        "kind": "talk",
+        "npc": "Toresian Fhabel",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Tell Toresian Fhabel you will study enchantment",
+        "zone": "Erudin"
+      },
+      {
+        "id": "230838b4",
+        "kind": "talk",
+        "npc": "Toresian Fhabel",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Inert Potion"
+        ],
+        "text": "Tell Toresian Fhabel you wish to assist Toresian",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "High_Council_of_Erudin",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "High_Guard_of_Erudin",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "id": "b842e81f",
+        "kind": "give",
+        "npc": "Slansin",
+        "order": 2,
+        "part": "Slansin",
+        "text": "Give the Inert Potion to Slansin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson_McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious."
+        },
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "id": "48fefb86",
+        "kind": "give",
+        "npc": "Slansin Denvin",
+        "order": 3,
+        "part": "Slansin Denvin",
+        "text": "Give the Inert Potion to Slansin Denvin",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Inert Potion Quest",
+  "pageRev": 173652,
+  "pageid": 15222,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable faction to start the quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 804.42,
+      "y": 727.01
+    },
+    "handIns": [
+      {
+        "item": "Inert Potion"
+      }
+    ],
+    "page": "Inert Potion Quest",
+    "pageRev": 173652,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say whether the Inert Potion is received again on each retry of the Slansin branch; it says to repeat until he spawns.",
+      "Which of Slansin or Slansin Denvin spawns is random; the page once writes 'Slansin Devin' for the NPC it names Slansin Denvin.",
+      "The Slansin Denvin gate 'Works at dubious.' names no faction.",
+      "A struck-through line about a summoned pet is corrected in the same line; it is not used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Toresian Fhabel",
+        "part": "Walkthrough",
+        "text": "Tell Toresian Fhabel you will study enchantment",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Toresian Fhabel",
+        "part": "Walkthrough",
+        "receives": [
+          "Inert Potion"
+        ],
+        "text": "Tell Toresian Fhabel you wish to assist Toresian",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "High_Council_of_Erudin",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "High_Guard_of_Erudin",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "kind": "give",
+        "npc": "Slansin",
+        "part": "Slansin",
+        "text": "Give the Inert Potion to Slansin",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson_McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious."
+        },
+        "gives": [
+          {
+            "item": "Inert Potion"
+          }
+        ],
+        "kind": "give",
+        "npc": "Slansin Denvin",
+        "part": "Slansin Denvin",
+        "text": "Give the Inert Potion to Slansin Denvin",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the two branches under their own headings, each with a repeat note, and correct 'Slansin Devin' to 'Slansin Denvin'."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2b60fd59d125",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the two branches under their own headings, each with a repeat note, and correct 'Slansin Devin' to 'Slansin Denvin'."
+}

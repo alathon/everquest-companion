@@ -1,0 +1,545 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page runs a seven-step chain (arm to Lork, stein to Uglan, letter to Lork, two hearts, final hand-in); the parser kept only a mislabelled stein hand-in with the final faction receipt. The K`Ryn heart is never named as an item.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Ogre Arm"
+      },
+      {
+        "item": "A Cracked Stein"
+      },
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Black Heart"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4316ea4a",
+        "kind": "kill",
+        "npc": "a fat alligator",
+        "order": 0,
+        "receives": [
+          "Ogre Arm"
+        ],
+        "text": "Kill a fat alligator and loot Ogre Arm",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ogre Arm"
+          }
+        ],
+        "id": "a4650230",
+        "kind": "give",
+        "npc": "Lork",
+        "order": 1,
+        "receives": [
+          "A Cracked Stein"
+        ],
+        "text": "Give A Cracked Stein to Lork",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "CraknekWarriors",
+            "up": true
+          },
+          {
+            "faction": "GreenBloodKnights",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Cracked Stein"
+          }
+        ],
+        "id": "f5a3321a",
+        "kind": "give",
+        "npc": "Uglan",
+        "order": 2,
+        "text": "Bring A Cracked Stein to the ogre trainer Uglan",
+        "warn": "Uglan is on a dark elf faction KOS to Rallos Zek Warrior Ogres and perhaps other Ogres as well",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "a1bb1e2d",
+        "kind": "kill",
+        "npc": "orc runner",
+        "order": 3,
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Intercept and kill the orc runner in Nektulos Forest and loot the Sealed Letter",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "5357f63d",
+        "kind": "give",
+        "npc": "Lork",
+        "order": 4,
+        "text": "Bring the Sealed Letter to Lork",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": -200,
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "amount": 30,
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 400,
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "id": "f3139940",
+        "kind": "kill",
+        "npc": "Ambassador K`Ryn",
+        "order": 5,
+        "text": "Kill Ambassador K`Ryn for his heart",
+        "warn": "Beware faction here... for killing K`ryn, you lose faction with Indigo Brotherhood",
+        "zone": "Komarr's Caves"
+      },
+      {
+        "factions": [
+          {
+            "amount": -75,
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "amount": 11,
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 150,
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "id": "8d8aa7b7",
+        "kind": "kill",
+        "npc": "Ambassador DVinn",
+        "order": 6,
+        "receives": [
+          "Black Heart"
+        ],
+        "text": "Kill Lord Crushbone (Ambassador DVinn) and loot his Black Heart",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Heart"
+          }
+        ],
+        "id": "5b99a2e7",
+        "kind": "give",
+        "npc": "Lork",
+        "order": 7,
+        "text": "Return the Black Heart to Lork",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Crude Stein Quest",
+  "pageRev": 178716,
+  "pageid": 15340,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Ogre Arm"
+      },
+      {
+        "item": "A Cracked Stein"
+      },
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Black Heart"
+      }
+    ],
+    "page": "Crude Stein Quest",
+    "pageRev": 178716,
+    "prereqQuests": [],
+    "problems": [
+      "The Uglan receipt writes 'CraknekWarriors' and 'GreenBloodKnights' without spaces; written as the page has them.",
+      "The K`Ryn heart is never named ('his heart'), and Lork asks for an 'Oggok heart' too; no item is named for it.",
+      "After the Black Heart, Lork says 'This one dead. Where other?'; the page does not say whether the Black Heart alone completes the quest.",
+      "The Uglan turn-in has two receipt blocks (one under 'Turning in', one under 'Upon turning in the Stein'); both are listed on that step.",
+      "Turning in at Apprehensive gives a different response and names a maybe-quest ('Possibly Orc Runner (Oggok) Quest?'); not a gate and not a prerequisite.",
+      "The hero reward is not named ('the reward varies'); Lork's Sealed Letter turn-in also gives an unnamed random item."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a fat alligator",
+        "part": "Walkthrough",
+        "receives": [
+          "Ogre Arm"
+        ],
+        "text": "Kill a fat alligator and loot an Ogre Arm",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ogre Arm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lork",
+        "part": "Walkthrough",
+        "receives": [
+          "A Cracked Stein"
+        ],
+        "text": "Bring the Ogre Arm to Lork",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "CraknekWarriors",
+            "up": true
+          },
+          {
+            "faction": "GreenBloodKnights",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Cracked Stein"
+          }
+        ],
+        "kind": "give",
+        "npc": "Uglan",
+        "part": "Walkthrough",
+        "text": "Bring A Cracked Stein to the ogre trainer Uglan",
+        "warn": "Uglan is on a dark elf faction KOS to Rallos Zek Warrior Ogres and perhaps other Ogres as well",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "kill",
+        "npc": "orc runner",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Intercept and kill the orc runner in Nektulos Forest and loot the Sealed Letter",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lork",
+        "part": "Walkthrough",
+        "text": "Bring the Sealed Letter to Lork",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": -200,
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "amount": 30,
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 400,
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Ambassador K`Ryn",
+        "part": "Walkthrough",
+        "text": "Kill Ambassador K`Ryn for his heart",
+        "warn": "Beware faction here... for killing K`ryn, you lose faction with Indigo Brotherhood",
+        "zone": "Komarr's Caves"
+      },
+      {
+        "factions": [
+          {
+            "amount": -75,
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "amount": 11,
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 150,
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Ambassador DVinn",
+        "part": "Walkthrough",
+        "receives": [
+          "Black Heart"
+        ],
+        "text": "Kill Lord Crushbone (Ambassador DVinn) and loot his Black Heart",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Green Blood Knights",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Heart"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lork",
+        "part": "Walkthrough",
+        "text": "Return the Black Heart to Lork",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Name the K`Ryn heart item on its loot line and say which hand-in completes the quest."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cc4b6c2d5114",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Komarr's Caves\": not in our data",
+      "faction \"CraknekWarriors\": not in our data",
+      "faction \"GreenBloodKnights\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing each step in order, name the K`Ryn heart item on its loot line, and write Craknek Warriors and Green Blood Knights with spaces in the Uglan receipt."
+}

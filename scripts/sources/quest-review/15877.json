@@ -1,0 +1,152 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The first Nasumi reply is spoken by 'Innkeep Morpa'; the speaker name looks like a copy error. Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route. The can-bake branch leads to Muffin Quests, not this quest.",
+  "override": {
+    "steps": [
+      {
+        "id": "b4867769",
+        "kind": "talk",
+        "npc": "Innkeep Nasumi",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "i can travel",
+        "text": "Hail Innkeep Nasumi and choose to travel for bread",
+        "zone": "East Freeport"
+      },
+      {
+        "coin": "2 gold",
+        "id": "d6f394d6",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "f59f340f",
+        "kind": "give",
+        "npc": "Innkeep Nasumi",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Innkeep Nasumi",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (East Freeport)",
+  "pageRev": 130972,
+  "pageid": 15877,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (East Freeport)",
+    "pageRev": 130972,
+    "prereqQuests": [],
+    "problems": [
+      "The first Nasumi reply is spoken by 'Innkeep Morpa'; the speaker name looks like a copy error.",
+      "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route.",
+      "The can-bake branch leads to Muffin Quests, not this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Innkeep Nasumi",
+        "part": "Walkthrough",
+        "say": "i can travel",
+        "text": "Hail Innkeep Nasumi and choose to travel for bread",
+        "zone": "East Freeport"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Innkeep Nasumi",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Innkeep Nasumi",
+        "zone": "East Freeport"
+      }
+    ],
+    "wikiFix": "Fix the speaker name on the first Nasumi reply to Innkeep Nasumi."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cbe17c5ff50d",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fix the speaker name on the first Nasumi reply to Innkeep Nasumi."
+}

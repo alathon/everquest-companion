@@ -1,0 +1,182 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return line reads only 'Return and give to Innkeep James'; the bag is read from 'Thanks for running that errand for me'. The walkthrough says 'South Karana' while the related zone is Southern Karana; the link target is used.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e8ab9702",
+        "kind": "talk",
+        "npc": "Innkeep James",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I'll pick up a shipment of bread.",
+        "text": "Speak to Innkeep James and say 'I'll pick up a shipment of bread.'",
+        "zone": "North Karana"
+      },
+      {
+        "id": "23061e19",
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "id": "6a7c5437",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "baf5d175",
+        "kind": "give",
+        "npc": "Innkeep James",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep James",
+        "zone": "North Karana"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (N Karana)",
+  "pageRev": 31737,
+  "pageid": 15844,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (N Karana)",
+    "pageRev": 31737,
+    "prereqQuests": [],
+    "problems": [
+      "The return line reads only 'Return and give to Innkeep James'; the bag is read from 'Thanks for running that errand for me'.",
+      "The walkthrough says 'South Karana' while the related zone is Southern Karana; the link target is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Innkeep James",
+        "part": "Walkthrough",
+        "say": "I'll pick up a shipment of bread.",
+        "text": "Speak to Innkeep James and say 'I'll pick up a shipment of bread.'",
+        "zone": "North Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Innkeep James",
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Innkeep James",
+        "zone": "North Karana"
+      }
+    ],
+    "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Innkeep James.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "825044708501",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Innkeep James.'"
+}

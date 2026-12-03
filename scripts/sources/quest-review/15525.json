@@ -1,0 +1,196 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The head is never named as an item; 'his head' is used as the page writes it. The zone where Talym Shoontar spawns is not named; the tunnels are given only as loc 475, -177. The page ends with a to-do line: 'Need /loc of quest mobs, list of quest rewards.'",
+  "override": {
+    "handIns": [
+      {
+        "item": "his head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "42195108",
+        "kind": "talk",
+        "npc": "Hager Sureshot",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Hager Sureshot, agree to abide by the laws, and accept the bounty on Talym Shoontar",
+        "warn": "Just be sure you do no hunting whilst here. If so, then you shall pay the punishment of death.",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": false
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          }
+        ],
+        "id": "7d96a87c",
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "his head"
+        ],
+        "text": "Kill Talym Shoontar, who spawns in the tunnels at loc 475, -177"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "his head"
+          }
+        ],
+        "id": "f18819d4",
+        "kind": "give",
+        "npc": "Hager Sureshot",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Hunting Bow"
+        ],
+        "text": "Hand Hager Sureshot the head",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "Talym Shoontar's Head",
+  "pageRev": 165221,
+  "pageid": 15525,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "his head"
+      }
+    ],
+    "page": "Talym Shoontar's Head",
+    "pageRev": 165221,
+    "prereqQuests": [],
+    "problems": [
+      "The head is never named as an item; 'his head' is used as the page writes it.",
+      "The zone where Talym Shoontar spawns is not named; the tunnels are given only as loc 475, -177.",
+      "The page ends with a to-do line: 'Need /loc of quest mobs, list of quest rewards.'"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hager Sureshot",
+        "part": "Walkthrough",
+        "text": "Hail Hager Sureshot, agree to abide by the laws, and accept the bounty on Talym Shoontar",
+        "warn": "Just be sure you do no hunting whilst here. If so, then you shall pay the punishment of death.",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Karana Residents",
+            "up": false
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "part": "Walkthrough",
+        "receives": [
+          "his head"
+        ],
+        "text": "Kill Talym Shoontar, who spawns in the tunnels at loc 475, -177"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "his head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hager Sureshot",
+        "part": "Walkthrough",
+        "receives": [
+          "Hunting Bow"
+        ],
+        "text": "Hand Hager Sureshot the head",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Name the head item and the zone of the tunnels where Talym Shoontar spawns, and drop the to-do line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "dee8d04984aa",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"his head\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the head item and the zone of the tunnels where Talym Shoontar spawns, and drop the to-do line."
+}

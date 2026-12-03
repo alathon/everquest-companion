@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Ring of the Ancients: the page names Southern Desert of Ro and Ocean of Tears as the two main zones; the step names Southern Desert of Ro and the text names Ocean of Tears. Shadowed men are in multiple zones, so the rapier step names no zone. The page says the gold must be Gold, not platinum; the coin is read as 3250 gold pieces.",
+  "override": {
+    "steps": [
+      {
+        "id": "76c08c89",
+        "kind": "kill",
+        "npc": "Ancient Cyclops",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Ring of the Ancients"
+        ],
+        "text": "Kill an Ancient Cyclops for the Ring of the Ancients (Southern Desert of Ro, or Ocean of Tears)",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "id": "3dd24af9",
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Shadowed Rapier"
+        ],
+        "text": "Kill a shadowed man for a Shadowed Rapier (they are in multiple zones)",
+        "warn": "the rapier is no rent and will disappear if you happen to log out with it for over 30 minutes"
+      },
+      {
+        "coin": "3250 gold pieces",
+        "gives": [
+          {
+            "item": "Ring of the Ancients"
+          },
+          {
+            "item": "Shadowed Rapier"
+          }
+        ],
+        "id": "8295c8d7",
+        "kind": "give",
+        "npc": "Hasten Bootstrutter",
+        "order": 2,
+        "part": "Turn-In",
+        "receives": [
+          "Journeyman's Boots"
+        ],
+        "text": "Hand in Ring of the Ancients, Shadowed Rapier and 3250 gold to Hasten Bootstrutter",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "Journeyman's Boots Quest",
+  "pageRev": 30259,
+  "pageid": 15105,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Ring of the Ancients"
+      },
+      {
+        "item": "Shadowed Rapier"
+      }
+    ],
+    "page": "Journeyman's Boots Quest",
+    "pageRev": 30259,
+    "prereqQuests": [],
+    "problems": [
+      "Ring of the Ancients: the page names Southern Desert of Ro and Ocean of Tears as the two main zones; the step names Southern Desert of Ro and the text names Ocean of Tears.",
+      "Shadowed men are in multiple zones, so the rapier step names no zone.",
+      "The page says the gold must be Gold, not platinum; the coin is read as 3250 gold pieces."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Ancient Cyclops",
+        "part": "Walkthrough",
+        "receives": [
+          "Ring of the Ancients"
+        ],
+        "text": "Kill an Ancient Cyclops for the Ring of the Ancients (Southern Desert of Ro, or Ocean of Tears)",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "part": "Walkthrough",
+        "receives": [
+          "Shadowed Rapier"
+        ],
+        "text": "Kill a shadowed man for a Shadowed Rapier (they are in multiple zones)",
+        "warn": "the rapier is no rent and will disappear if you happen to log out with it for over 30 minutes"
+      },
+      {
+        "coin": "3250 gold pieces",
+        "gives": [
+          {
+            "item": "Ring of the Ancients"
+          },
+          {
+            "item": "Shadowed Rapier"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hasten Bootstrutter",
+        "part": "Turn-In",
+        "receives": [
+          "Journeyman's Boots"
+        ],
+        "text": "Hand in Ring of the Ancients, Shadowed Rapier and 3250 gold to Hasten Bootstrutter",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with three lines: the Ring of the Ancients (kill an Ancient Cyclops), the Shadowed Rapier (kill a shadowed man), and the final turn-in to Hasten Bootstrutter in Rathe Mountains with 3250 gold."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "240c5c4b2171",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with three lines: the Ring of the Ancients (kill an Ancient Cyclops), the Shadowed Rapier (kill a shadowed man), and the final turn-in to Hasten Bootstrutter in Rathe Mountains with 3250 gold."
+}

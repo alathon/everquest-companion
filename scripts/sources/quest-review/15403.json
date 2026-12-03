@@ -1,0 +1,174 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The letter is never named as an item, so no step gives it. The Merchants of Rivervale gate is read as Dubious from the words dubious works; the page states it as a condition on dealing with Falia. The Gren step has an optional note that he sees through sneak; it is not a step.",
+  "override": {
+    "steps": [
+      {
+        "id": "25804e6e",
+        "kind": "talk",
+        "npc": "Gren Frikniller",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Gren Frikniller about his sister Falia",
+        "zone": "East Freeport"
+      },
+      {
+        "gate": {
+          "faction": "Merchants of Rivervale",
+          "standing": "Dubious",
+          "text": "may not deal with you if your faction is too low (dubious works)"
+        },
+        "id": "4044ed60",
+        "kind": "give",
+        "npc": "Falia Frikniller",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Broken Heirloom Necklace"
+        ],
+        "text": "Hand the letter to Falia Frikniller in North Freeport and receive a Broken Heirloom Necklace",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Broken Heirloom Necklace"
+          }
+        ],
+        "id": "677e8998",
+        "kind": "give",
+        "npc": "Gren Frikniller",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Take the Broken Heirloom Necklace back to Gren Frikniller",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "page": "The Frikniller Family",
+  "pageRev": 180188,
+  "pageid": 15403,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Broken Heirloom Necklace"
+      }
+    ],
+    "page": "The Frikniller Family",
+    "pageRev": 180188,
+    "prereqQuests": [],
+    "problems": [
+      "The letter is never named as an item, so no step gives it.",
+      "The Merchants of Rivervale gate is read as Dubious from the words dubious works; the page states it as a condition on dealing with Falia.",
+      "The Gren step has an optional note that he sees through sneak; it is not a step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gren Frikniller",
+        "part": "Walkthrough",
+        "text": "Ask Gren Frikniller about his sister Falia",
+        "zone": "East Freeport"
+      },
+      {
+        "gate": {
+          "faction": "Merchants of Rivervale",
+          "standing": "Dubious",
+          "text": "may not deal with you if your faction is too low (dubious works)"
+        },
+        "kind": "give",
+        "npc": "Falia Frikniller",
+        "part": "Walkthrough",
+        "receives": [
+          "Broken Heirloom Necklace"
+        ],
+        "text": "Hand the letter to Falia Frikniller in North Freeport and receive a Broken Heirloom Necklace",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "The Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Broken Heirloom Necklace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gren Frikniller",
+        "part": "Walkthrough",
+        "text": "Take the Broken Heirloom Necklace back to Gren Frikniller",
+        "zone": "East Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: name the letter as an item in the Falia step, and one line for the necklace return with its receipt lines."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "329bc525ad06",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: name the letter as an item in the Falia step, and one line for the necklace return with its receipt lines."
+}

@@ -25,6 +25,8 @@ const inputs = readQuestPackInputs(ROOT)
 const where = JSON.parse(committed(ITEM_WHERE_FILE)) as ItemWhereFile
 // As build-quest-pack.mts builds it: the stored review overrides applied over the rules.
 const pack = buildQuestPack(inputs, where, readQuestReviews(ROOT))
+// The rules alone, with no override: what the parser itself reads (the corpus floors on stepsFrom).
+const rulesPack = buildQuestPack(inputs, where)
 
 const KINDS: QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls']
@@ -124,8 +126,12 @@ test('the corpus keeps its shape: checklists read, walkthrough hand-ins read, so
   const items = Object.values(pack.items)
   const npcs = Object.values(pack.npcs)
   // Measured 2026-12-02 on 913 quests: 165 with checklist steps, 225 with walkthrough steps, 773 with say lines.
-  assertCorpusFloor(details.filter((d) => d.stepsFrom === 'checklist').length, 165, 'quests with steps from a checklist')
-  assertCorpusFloor(details.filter((d) => d.stepsFrom === 'walkthrough').length, 200, 'quests with steps from the walkthrough')
+  // The parser's own health is measured on the rules alone: an override turns a page's stepsFrom to 'ai'.
+  const ruleRead = Object.values(rulesPack.details)
+  assertCorpusFloor(ruleRead.filter((d) => d.stepsFrom === 'checklist').length, 165, 'quests with steps from a checklist')
+  assertCorpusFloor(ruleRead.filter((d) => d.stepsFrom === 'walkthrough').length, 200, 'quests with steps from the walkthrough')
+  // With the overrides no quest loses its steps: at least as many quests have steps as the rules alone give.
+  assert.ok(details.filter((d) => d.steps?.length).length >= ruleRead.filter((d) => d.steps?.length).length, 'overrides never leave fewer quests with steps')
   assertCorpusFloor(details.filter((d) => d.sayLines !== undefined).length, 770, 'quests with say lines')
   assertCorpusFloor(details.filter((d) => d.handIns !== undefined).length, 450, 'quests with hand-ins')
   assertCorpusFloor(items.filter((i) => i.sources.some((s) => s.kind === 'purchased')).length, 280, 'items with a vendor')
@@ -149,8 +155,9 @@ test("a step is with one NPC, a kill names who dies, a zone is the app's own nam
 
 test('the three files stay inside their size budget', () => {
   const bytes = Object.values(PACK_FILES).map((f) => Buffer.byteLength(committed(f)))
-  // The slim files: 2,503,642 bytes on 2026-12-02 (docs/community/audits/2026-12-02-quest-data.md, "Size").
-  assert.ok(bytes.reduce((a, b) => a + b, 0) < 2_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
+  // The slim files: 2,503,642 bytes on 2026-12-02 by the rules alone; 3,174,092 after the first full AI review
+  // (435 overrides, most adding steps where the rules read none): docs/community/audits/2026-12-02-quest-data.md, "Size".
+  assert.ok(bytes.reduce((a, b) => a + b, 0) < 3_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
 })
 
 

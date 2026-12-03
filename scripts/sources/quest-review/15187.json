@@ -1,0 +1,782 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The parser missed the buy steps, the Valeron Dushire hand-in and turn-in (walkthrough only), the Full Gem Bag craft, the Divine Might reward and the faction receipts. The page puts Diggs Duggun in Beholder's Maze and in the Gorge of King Xorbb, so his step carries no zone; the Mistmoore ribcage is in Mistmoore Castle.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Pick"
+      },
+      {
+        "count": 2,
+        "item": "Dwarven Ale"
+      },
+      {
+        "item": "A Dusty Old Leg Bone"
+      },
+      {
+        "item": "Full Gem Bag"
+      },
+      {
+        "item": "Gem Encrusted Casket"
+      },
+      {
+        "item": "Revenant Ash"
+      }
+    ],
+    "steps": [
+      {
+        "id": "49cc74ee",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Old Backbone"
+          },
+          {
+            "item": "Dusty Ribcage"
+          }
+        ],
+        "order": 0,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "A Dusty Old Backbone and Dusty Ribcage - Both spawn in the Ghost Room Pit in Unrest. Go into the basement, then through the invisible wall, go through the lava, and the bag is in the pit. Dusty Ribcage also spawns in Mistmoore Castle. You can skip going to Mi…",
+        "zone": "Unrest"
+      },
+      {
+        "id": "131bc346",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Old Finger Bones"
+          }
+        ],
+        "order": 1,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "Dusty Old Finger Bones - Inside Phinigel Autropos's room in Kedge Keep.",
+        "zone": "Kedge Keep"
+      },
+      {
+        "id": "8183a43d",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Ribcage"
+          }
+        ],
+        "order": 2,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "Dusty Ribcage - Skip if you got in Unrest already. The Garden in Mistmoore Castle. This is in Fountain Room #7 on the map.",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "e62bda82",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Old Skull"
+          }
+        ],
+        "order": 3,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "Dusty Old Skull - Minotaur caves in Steamfont Mountains in Meldrath's room.",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "08f64bcf",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Old Jawbone"
+          }
+        ],
+        "order": 4,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "A Dusty Old Jawbone - Underwater Ice Cave (Miragul's area) in Everfrost Peaks. There are emblems on the wall in the cave. The item is under the third emblem at about 4535, -5235.",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "e1e9322d",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Broken Sword"
+          }
+        ],
+        "order": 5,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "A Dusty Broken Sword - In the mines of North Kaladim in the water. Ground spawn in the water at roughly +761, +332.",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "72ef8555",
+        "kind": "buy",
+        "npc": "Kadek Norkhitter",
+        "order": 6,
+        "receives": [
+          "Pick",
+          "Dwarven Ale"
+        ],
+        "text": "Buy a Pick from Kadek Norkhitter and two Dwarven Ales from Dura Darkfoam",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "ee665b50",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Broken Shield"
+          }
+        ],
+        "order": 7,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "text": "A Dusty Broken Shield - On a ledge on right cliffs in Erudin from the docks. Ground spawn at -605, -725. You must swim from the docks to reach the shield.",
+        "zone": "Erudin"
+      },
+      {
+        "id": "bb222d33",
+        "kind": "buy",
+        "npc": "Kadek Norkhitter",
+        "order": 8,
+        "receives": [
+          "Pick",
+          "Dwarven Ale"
+        ],
+        "text": "If not done already, buy the Pick and two Dwarven Ales",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "item": "Pick"
+          },
+          {
+            "count": 2,
+            "item": "Dwarven Ale"
+          }
+        ],
+        "id": "98a5ba85",
+        "kind": "give",
+        "npc": "Diggs Duggun",
+        "order": 9,
+        "part": "Collect six bones, a shield, and a sword. All are ground spawns; collectable in open world or a personal instance. Suggested order to collect",
+        "receives": [
+          "A Dusty Old Leg Bone"
+        ],
+        "text": "Hand the Pick and both Dwarven Ales to Diggs Duggun in Beholder's Maze."
+      },
+      {
+        "gives": [
+          {
+            "item": "A Dusty Old Leg Bone"
+          }
+        ],
+        "id": "77751a4f",
+        "kind": "give",
+        "npc": "Valeron Dushire",
+        "order": 10,
+        "text": "Give the Dusty Old Leg Bone to Valeron Dushire",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "ae73d382",
+        "kind": "talk",
+        "npc": "Valeron Dushire",
+        "order": 11,
+        "say": "I have all the bones",
+        "text": "Tell Valeron Dushire you have all the bones",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "135c1a67",
+        "kind": "get",
+        "npc": "Ping Fuzzlecutter",
+        "order": 12,
+        "receives": [
+          "Empty Gem Bag"
+        ],
+        "text": "Get Empty Gem Bag from Ping Fuzzlecutter in West Freeport.",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "219b1f6b",
+        "kind": "talk",
+        "npc": "Ping Fuzzlecutter",
+        "order": 13,
+        "say": "What components?",
+        "text": "Say 'What components?' to Ping Fuzzlecutter.",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "39c4660d",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Diamond"
+          }
+        ],
+        "order": 14,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Diamond - Drop only, various zones from level 50+ mobs."
+      },
+      {
+        "id": "8f985c7b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Star Ruby"
+          }
+        ],
+        "order": 15,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Star Ruby - Drops in various zones. Purchaseable from various Jewelcrafting vendors."
+      },
+      {
+        "id": "4d7c4b03",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pearl"
+          }
+        ],
+        "order": 16,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Pearl - Drops in various zones. Purchaseable from various Jewelcrafting vendors."
+      },
+      {
+        "id": "3a9bf176",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Emerald"
+          }
+        ],
+        "order": 17,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Fire Emerald - Drops in various zones. Purchaseable from various Jewelcrafting vendors."
+      },
+      {
+        "id": "a37cd93b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "order": 18,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Sapphire - Drops in various zones. Purchaseable from various Jewelcrafting vendors."
+      },
+      {
+        "id": "09a1a1f7",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Opal"
+          }
+        ],
+        "order": 19,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Fire Opal - Drops in various zones. Purchaseable in North Freeport from Amber or Jade.",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "ee82807b",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          },
+          {
+            "item": "Platinum Bar"
+          }
+        ],
+        "order": 20,
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "2 Enchanted Platinum Bars (Unstacked) - Platinum Bars can be purchased from various Jewelcrafting vendors and then must be enchanted by a 32+ Enchanter using the Enchant Platinum spell."
+      },
+      {
+        "id": "30005263",
+        "kind": "craft",
+        "order": 21,
+        "receives": [
+          "Full Gem Bag"
+        ],
+        "text": "Combine the gems in the bag to craft a Full Gem Bag"
+      },
+      {
+        "gives": [
+          {
+            "item": "Full Gem Bag"
+          }
+        ],
+        "id": "fb420fbe",
+        "kind": "give",
+        "npc": "Ping Fuzzlecutter",
+        "order": 22,
+        "receives": [
+          "Gem Encrusted Casket"
+        ],
+        "text": "Give Full Gem Bag to Ping Fuzzlecutter to receive Gem Encrusted Casket (8-slot container version)."
+      },
+      {
+        "id": "8e4383f3",
+        "kind": "craft",
+        "order": 23,
+        "receives": [
+          "Gem Encrusted Casket"
+        ],
+        "text": "Combine the 6 bones, sword, and shield collected in the first step in the Gem Encrusted Casket container to receive a non-container version, also called Gem Encrusted Casket."
+      },
+      {
+        "gives": [
+          {
+            "item": "Gem Encrusted Casket"
+          }
+        ],
+        "id": "50aaaac2",
+        "kind": "give",
+        "npc": "Simon Aldicott",
+        "order": 24,
+        "text": "Give non-container Gem Encrusted Casket to Simon Aldicott in the West Commonlands. Note: this spawns A Tortured Revenant, be ready for combat.",
+        "warn": "this spawns A Tortured Revenant",
+        "zone": "West Commonlands"
+      },
+      {
+        "id": "f712c953",
+        "kind": "kill",
+        "npc": "A Tortured Revenant",
+        "order": 25,
+        "receives": [
+          "Revenant Ash"
+        ],
+        "text": "Kill A Tortured Revenant and loot Revenant Ash (\"Ash of Darak Lightforge\")"
+      },
+      {
+        "factions": [
+          {
+            "amount": 300,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -30,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Revenant Ash"
+          }
+        ],
+        "id": "be02f465",
+        "kind": "give",
+        "npc": "Simon Aldicott",
+        "order": 26,
+        "receives": [
+          "Divine Might"
+        ],
+        "text": "Give the Revenant Ash to Simon Aldicott to receive Spell: Divine Might."
+      }
+    ]
+  },
+  "page": "The Bones of Darak Lightforge",
+  "pageRev": 172079,
+  "pageid": 15187,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -550,
+      "y": 1260
+    },
+    "handIns": [
+      {
+        "item": "Pick"
+      },
+      {
+        "count": 2,
+        "item": "Dwarven Ale"
+      },
+      {
+        "item": "Dusty Old Leg Bone"
+      },
+      {
+        "item": "Full Gem Bag"
+      },
+      {
+        "item": "Gem Encrusted Casket"
+      },
+      {
+        "item": "Revenant Ash"
+      }
+    ],
+    "page": "The Bones of Darak Lightforge",
+    "pageRev": 172079,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough puts Diggs Duggun in the Gorge of King Xorbb, while the checklist says to hand in to him in Beholder's Maze; the step uses Beholder's Maze.",
+      "The Valeron Dushire hand-in of the Dusty Old Leg Bone and the 'I have all the bones' turn-in appear only in the walkthrough, not the checklist.",
+      "The sword spawn is at +761, +332 in the checklist and +761, +291 in the walkthrough; the shield spawn is -605, -725 in the checklist and -605, -716 in the walkthrough.",
+      "The shield route differs: the checklist says swim from the docks in Erudin, the walkthrough says take the gem teleporter to the Docks area.",
+      "The walkthrough says the Pick is found at the Kaladim Bank vendor, the checklist says Kadek Norkhitter in North Kaladim.",
+      "The walkthrough's note says the casket was handed to Simon Aldicott as Iksar at dubious; no standing is stated for that hand-in.",
+      "Amber and Jade appear only as sellers of Fire Opal; Platinum Bar is bought and then enchanted, which the page states without a step for the purchase."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Old Backbone"
+          },
+          {
+            "item": "Dusty Ribcage"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "A Dusty Old Backbone and Dusty Ribcage in the Ghost Room Pit",
+        "zone": "Unrest"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Old Finger Bones"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "Dusty Old Finger Bones inside Phinigel Autropos's room",
+        "zone": "Kedge Keep"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Ribcage"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "Dusty Ribcage in the Garden, Fountain Room #7; skip if got in Unrest",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dusty Old Skull"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "Dusty Old Skull from Meldrath's room in the minotaur caves",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Old Jawbone"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "A Dusty Old Jawbone under the third emblem in the Underwater Ice Cave",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Broken Sword"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "A Dusty Broken Sword, ground spawn in the water in the North Kaladim mines",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Pick"
+          },
+          {
+            "count": 2,
+            "item": "Dwarven Ale"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "Buy a Pick from Kadek Norkhitter and two Dwarven Ales from Dura Darkfoam",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Dusty Broken Shield"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "A Dusty Broken Shield on a ledge from the Erudin docks",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Pick"
+          },
+          {
+            "count": 2,
+            "item": "Dwarven Ale"
+          }
+        ],
+        "part": "Collect six bones, a shield, and a sword",
+        "text": "If not done already, buy the Pick and two Dwarven Ales from any vendor that sells them",
+        "zone": "North Kaladim"
+      },
+      {
+        "gives": [
+          {
+            "item": "Pick"
+          },
+          {
+            "count": 2,
+            "item": "Dwarven Ale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Diggs Duggun",
+        "part": "Collect six bones, a shield, and a sword",
+        "receives": [
+          "A Dusty Old Leg Bone"
+        ],
+        "text": "Hand the Pick and both Dwarven Ales to Diggs Duggun",
+        "zone": "Beholder's Maze"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dusty Old Leg Bone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Valeron Dushire",
+        "part": "Walkthrough",
+        "text": "Give the Dusty Old Leg Bone to Valeron Dushire",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Valeron Dushire",
+        "part": "Walkthrough",
+        "say": "I have all the bones",
+        "text": "Tell Valeron Dushire you have all the bones",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Empty Gem Bag"
+          }
+        ],
+        "npc": "Ping Fuzzlecutter",
+        "part": "Get Empty Gem Bag from Ping Fuzzlecutter in West Freeport",
+        "text": "Empty Gem Bag from Ping Fuzzlecutter",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ping Fuzzlecutter",
+        "part": "Get Empty Gem Bag from Ping Fuzzlecutter in West Freeport",
+        "say": "What components?",
+        "text": "Say 'What components?' to Ping Fuzzlecutter"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Diamond"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Diamond (drop only, level 50+ mobs in various zones)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Star Ruby"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Star Ruby (drops, or Jewelcrafting vendors)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pearl"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Pearl (drops, or Jewelcrafting vendors)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Emerald"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Fire Emerald (drops, or Jewelcrafting vendors)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Sapphire (drops, or Jewelcrafting vendors)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Fire Opal"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "Fire Opal, bought in North Freeport from Amber or Jade",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          },
+          {
+            "count": 2,
+            "item": "Platinum Bar"
+          }
+        ],
+        "part": "Gather the following gems for the Empty Gem Bag",
+        "text": "2 Enchanted Platinum Bars, unstacked: buy Platinum Bars, then a 32+ Enchanter casts Enchant Platinum"
+      },
+      {
+        "kind": "craft",
+        "part": "Combine the gems in the bag to craft a Full Gem Bag",
+        "receives": [
+          "Full Gem Bag"
+        ],
+        "text": "Combine the gems in the bag to craft a Full Gem Bag"
+      },
+      {
+        "gives": [
+          {
+            "item": "Full Gem Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ping Fuzzlecutter",
+        "part": "Give Full Gem Bag to Ping Fuzzlecutter to receive Gem Encrusted Casket",
+        "receives": [
+          "Gem Encrusted Casket"
+        ],
+        "text": "Give Full Gem Bag to Ping Fuzzlecutter for the Gem Encrusted Casket (8-slot container)"
+      },
+      {
+        "kind": "craft",
+        "part": "Combine the 6 bones, sword, and shield in the casket",
+        "receives": [
+          "Gem Encrusted Casket"
+        ],
+        "text": "Put the 6 bones, sword and shield in the casket to make the non-container Gem Encrusted Casket"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gem Encrusted Casket"
+          }
+        ],
+        "kind": "give",
+        "npc": "Simon Aldicott",
+        "part": "Give non-container Gem Encrusted Casket to Simon Aldicott",
+        "text": "Give non-container Gem Encrusted Casket to Simon Aldicott",
+        "warn": "Note: this spawns A Tortured Revenant, be ready for combat.",
+        "zone": "West Commonlands"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Tortured Revenant",
+        "part": "Give non-container Gem Encrusted Casket to Simon Aldicott",
+        "receives": [
+          "Revenant Ash"
+        ],
+        "text": "Kill A Tortured Revenant and loot Revenant Ash ('Ash of Darak Lightforge')"
+      },
+      {
+        "factions": [
+          {
+            "amount": 300,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": -30,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 45,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Revenant Ash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Simon Aldicott",
+        "part": "Give the Revenant Ash to Simon Aldicott",
+        "receives": [
+          "Divine Might"
+        ],
+        "text": "Give the Revenant Ash to Simon Aldicott for the spell"
+      }
+    ],
+    "wikiFix": "Add the Valeron Dushire leg-bone hand-in and the 'I have all the bones' turn-in to the Checklist, and make the sword and shield coordinates and the shield route match."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "48461ba9315d",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems",
+    "getNeverHandedIn",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Divine Might\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Say one place for Diggs Duggun (Beholder's Maze or Gorge of King Xorbb); make the sword (+332 vs +291) and shield (-725 vs -716, swim vs gem teleporter) coordinates agree; add the Valeron Dushire hand-in and 'I have all the bones' to the Checklist."
+}

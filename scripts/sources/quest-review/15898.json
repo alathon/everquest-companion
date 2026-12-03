@@ -1,0 +1,163 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the Order of Thunder 'rarely drops' from Drosco with no drop rate, and names the Qeynos Aqueducts only as the zone. The Required Faction line names no faction, so the Indifferent gate has no faction. Kasine's reply says the returned Order had been drained of all its power; the page does not say whether a charged Order is wanted instead.",
+  "override": {
+    "giverLoc": {
+      "x": -477,
+      "y": -246
+    },
+    "steps": [
+      {
+        "id": "27422422",
+        "kind": "talk",
+        "npc": "Kasine Paegra",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Kasine Paegra and ask what the Order of Thunder is",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "d1d1820b",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Order of Thunder (Drosco)"
+          }
+        ],
+        "npc": "Drosco",
+        "order": 1,
+        "text": "Obtain Order of Thunder (Drosco) from Drosco",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder (Drosco)"
+          }
+        ],
+        "id": "74d2a795",
+        "kind": "give",
+        "npc": "Kasine Paegra",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Order of Thunder to Kasine Paegra",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Order of Thunder (from Drosco)",
+  "pageRev": 31845,
+  "pageid": 15898,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -477,
+      "y": -246
+    },
+    "handIns": [
+      {
+        "item": "Order of Thunder (Drosco)"
+      }
+    ],
+    "page": "Order of Thunder (from Drosco)",
+    "pageRev": 31845,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the Order of Thunder 'rarely drops' from Drosco with no drop rate, and names the Qeynos Aqueducts only as the zone.",
+      "The Required Faction line names no faction, so the Indifferent gate has no faction.",
+      "Kasine's reply says the returned Order had been drained of all its power; the page does not say whether a charged Order is wanted instead."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kasine Paegra",
+        "part": "Walkthrough",
+        "text": "Hail Kasine Paegra and ask what the Order of Thunder is",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Order of Thunder (Drosco)"
+          }
+        ],
+        "npc": "Drosco",
+        "part": "Walkthrough",
+        "text": "Obtain Order of Thunder (Drosco) from Drosco",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder (Drosco)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kasine Paegra",
+        "part": "Walkthrough",
+        "text": "Return the Order of Thunder to Kasine Paegra",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add the Required Faction name to the infobox line and a Checklist line for the Drosco drop with its zone and the turn-in to Kasine Paegra."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "164d030ecf6b",
+  "signals": [
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the Required Faction name to the infobox line and a Checklist line for the Drosco drop with its zone and the turn-in to Kasine Paegra."
+}

@@ -1,0 +1,225 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says Kizdean Gix has a message on only one of two spawn versions; the version without one gives no letter. A Sealed List is received but the page does not say to hand it in or what it is for. The Required Faction is Amiable or better but names no faction. The page says this leads to the Thex Mallet Quest; that quest is not read here and is not a stated prerequisite.",
+  "override": {
+    "steps": [
+      {
+        "id": "cbb399c0",
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed List"
+        ],
+        "say": "What courier duties?",
+        "text": "Hail Noxhil V`Sek and ask about the courier duties",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "515479a7",
+        "kind": "travel",
+        "npc": "Kizdean Gix",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Travel to West Commonlands to find Kizdean Gix near the toll booth",
+        "zone": "West Commonlands"
+      },
+      {
+        "id": "96e1828c",
+        "kind": "talk",
+        "npc": "Kizdean Gix",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "say": "Do you have any messages for Neriak?",
+        "text": "Ask Kizdean Gix for any messages for Neriak",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "King Aythox Thex",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -20,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "3eb4f334",
+        "kind": "give",
+        "npc": "Loveal S`Nez",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Sealed Letter to Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "4e8e03aa",
+        "kind": "talk",
+        "npc": "Loveal S`Nez",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Optional: ask Loveal S`Nez about Befallen and the Thex Mallet",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
+  "page": "Messages For Neriak",
+  "pageRev": 165723,
+  "pageid": 15536,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "page": "Messages For Neriak",
+    "pageRev": 165723,
+    "prereqQuests": [],
+    "problems": [
+      "The page says Kizdean Gix has a message on only one of two spawn versions; the version without one gives no letter.",
+      "A Sealed List is received but the page does not say to hand it in or what it is for.",
+      "The Required Faction is Amiable or better but names no faction.",
+      "The page says this leads to the Thex Mallet Quest; that quest is not read here and is not a stated prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed List"
+        ],
+        "say": "What courier duties?",
+        "text": "Hail Noxhil V`Sek and ask about the courier duties",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "travel",
+        "npc": "Kizdean Gix",
+        "part": "Walkthrough",
+        "text": "Travel to West Commonlands to find Kizdean Gix near the toll booth",
+        "zone": "West Commonlands"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kizdean Gix",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "say": "Do you have any messages for Neriak?",
+        "text": "Ask Kizdean Gix for any messages for Neriak",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "King Aythox Thex",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "amount": -20,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Loveal S`Nez",
+        "part": "Walkthrough",
+        "text": "Return the Sealed Letter to Loveal S`Nez",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Loveal S`Nez",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Optional: ask Loveal S`Nez about Befallen and the Thex Mallet",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Name the Required Faction in its row, and add a Checklist section: get A Sealed List, get the Sealed Letter from Kizdean Gix in West Commonlands, return it to Loveal S`Nez."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b279c985ca27",
+  "signals": [
+    "uncoveredHandIn",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Required Faction in its row, and add a Checklist section: get A Sealed List, get the Sealed Letter from Kizdean Gix in West Commonlands, return it to Loveal S`Nez."
+}

@@ -1,0 +1,732 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hermit's body yields 'the Cracked Flute, Winds of Karana sheet 1 or just one or the other'; the kill step lists both. No zone is named for the hermit, the western plains, or the Plains of Karana. The alternative route names no items for the farmer's heart, the hermit's head or the flute, and 'page 1 and 2' is not tied to the sheet names. The apprehensive gate names 'Agnostic Dark Elf Wizard', which is a class and race, not a faction.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Completed by an Agnostic Dark Elf Wizard with apprehensive faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Cracked Flute"
+      },
+      {
+        "item": "Winds of Karana sheet 1"
+      },
+      {
+        "item": "Winds of Karana sheet 2"
+      }
+    ],
+    "steps": [
+      {
+        "id": "76439f6d",
+        "kind": "talk",
+        "npc": "Vhalen Nostrolo",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What new composition?",
+        "text": "Ask Vhalen Nostrolo about the new composition",
+        "zone": "Southern Karana"
+      },
+      {
+        "id": "9786e513",
+        "kind": "kill",
+        "npc": "a hermit",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Cracked Flute",
+          "Winds of Karana sheet 1"
+        ],
+        "text": "Kill the hermit until you loot the Cracked Flute and Winds of Karana sheet 1"
+      },
+      {
+        "id": "4f7048b4",
+        "kind": "talk",
+        "npc": "Cordelia Minster",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "How can I help?",
+        "text": "Ask Cordelia Minster how to help"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Cracked Flute"
+          }
+        ],
+        "id": "eb2fc101",
+        "kind": "give",
+        "npc": "Cordelia Minster",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Winds of Karana sheet 2"
+        ],
+        "text": "Hand the Cracked Flute to Cordelia Minster"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Winds of Karana sheet 1"
+          },
+          {
+            "item": "Winds of Karana sheet 2"
+          }
+        ],
+        "id": "cb134585",
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Selo's Accelerando"
+        ],
+        "text": "Give Winds of Karana sheets 1 and 2 to Vhalen Nostrolo"
+      },
+      {
+        "id": "2c5d9ab1",
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 5,
+        "part": "Alternative route",
+        "say": "Do you have the Winds of Karana?",
+        "text": "Ask a hermit for the Winds of Karana"
+      },
+      {
+        "id": "9842f152",
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 6,
+        "part": "Alternative route",
+        "say": "I will help the Unkempt Druids",
+        "text": "Choose to help the Unkempt Druids"
+      },
+      {
+        "id": "60a7aef0",
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 7,
+        "part": "Alternative route",
+        "say": "I will help",
+        "text": "Accept the hermit's task"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "QRG Protected Animals",
+            "up": false
+          },
+          {
+            "amount": 12,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "a6eecc80",
+        "kind": "kill",
+        "npc": "Linaya Sowlin",
+        "optional": true,
+        "order": 8,
+        "part": "Alternative route",
+        "text": "Kill Linaya Sowlin on the western plains of Karana"
+      },
+      {
+        "id": "b37ee2e1",
+        "kind": "give",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 9,
+        "part": "Alternative route",
+        "receives": [
+          "Winds of Karana sheet 2"
+        ],
+        "text": "Give the heart to a hermit for a song sheet"
+      },
+      {
+        "id": "40a536a2",
+        "kind": "talk",
+        "npc": "Cordelia Minster",
+        "optional": true,
+        "order": 10,
+        "part": "Alternative route",
+        "say": "What flute?",
+        "text": "Ask Cordelia Minster about her flute"
+      },
+      {
+        "id": "e34ad099",
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 11,
+        "part": "Alternative route",
+        "say": "Do you have the flute?",
+        "text": "Ask the hermit for the flute"
+      },
+      {
+        "factions": [
+          {
+            "amount": -2,
+            "faction": "Karana Residents",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Thunder",
+            "up": false
+          }
+        ],
+        "id": "d3a31cf3",
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "optional": true,
+        "order": 12,
+        "part": "Alternative route",
+        "text": "Kill Talym Shoontar in the Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "QRG Protected Animals",
+            "up": true
+          }
+        ],
+        "id": "7fea45d5",
+        "kind": "give",
+        "npc": "a hermit",
+        "optional": true,
+        "order": 13,
+        "part": "Alternative route",
+        "text": "Turn in Talym's head to the hermit"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "id": "8c7fdf44",
+        "kind": "give",
+        "npc": "Cordelia Minster",
+        "optional": true,
+        "order": 14,
+        "part": "Alternative route",
+        "text": "Give the flute to Cordelia Minster"
+      },
+      {
+        "factions": [
+          {
+            "amount": 4,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 4,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "id": "53bcf710",
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "optional": true,
+        "order": 15,
+        "part": "Alternative route",
+        "text": "Give pages 1 and 2 to Vhalen Nostrolo"
+      }
+    ]
+  },
+  "page": "Winds of Karana",
+  "pageRev": 198082,
+  "pageid": 15333,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Completed by an Agnostic Dark Elf Wizard with apprehensive faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Cracked Flute"
+      },
+      {
+        "item": "Winds of Karana sheet 1"
+      },
+      {
+        "item": "Winds of Karana sheet 2"
+      }
+    ],
+    "page": "Winds of Karana",
+    "pageRev": 198082,
+    "prereqQuests": [],
+    "problems": [
+      "The hermit's body yields 'the Cracked Flute, Winds of Karana sheet 1 or just one or the other'; the kill step lists both.",
+      "No zone is named for the hermit, the western plains, or the Plains of Karana.",
+      "The alternative route names no items for the farmer's heart, the hermit's head or the flute, and 'page 1 and 2' is not tied to the sheet names.",
+      "The apprehensive gate names 'Agnostic Dark Elf Wizard', which is a class and race, not a faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vhalen Nostrolo",
+        "part": "Walkthrough",
+        "say": "What new composition?",
+        "text": "Ask Vhalen Nostrolo about the new composition",
+        "zone": "Southern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "a hermit",
+        "part": "Walkthrough",
+        "receives": [
+          "Cracked Flute",
+          "Winds of Karana sheet 1"
+        ],
+        "text": "Kill the hermit until you loot the Cracked Flute and Winds of Karana sheet 1"
+      },
+      {
+        "kind": "talk",
+        "npc": "Cordelia Minster",
+        "part": "Walkthrough",
+        "say": "How can I help?",
+        "text": "Ask Cordelia Minster how to help"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Cracked Flute"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cordelia Minster",
+        "part": "Walkthrough",
+        "receives": [
+          "Winds of Karana sheet 2"
+        ],
+        "text": "Hand the Cracked Flute to Cordelia Minster"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Winds of Karana sheet 1"
+          },
+          {
+            "item": "Winds of Karana sheet 2"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "part": "Walkthrough",
+        "receives": [
+          "Selo's Accelerando"
+        ],
+        "text": "Give Winds of Karana sheets 1 and 2 to Vhalen Nostrolo"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "say": "Do you have the Winds of Karana?",
+        "text": "Ask a hermit for the Winds of Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "say": "I will help the Unkempt Druids",
+        "text": "Choose to help the Unkempt Druids"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "say": "I will help",
+        "text": "Accept the hermit's task"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "QRG Protected Animals",
+            "up": false
+          },
+          {
+            "amount": 12,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Linaya Sowlin",
+        "optional": true,
+        "part": "Alternative route",
+        "text": "Kill Linaya Sowlin on the western plains of Karana"
+      },
+      {
+        "kind": "give",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "receives": [
+          "Winds of Karana sheet 2"
+        ],
+        "text": "Give the heart to a hermit for a song sheet"
+      },
+      {
+        "kind": "talk",
+        "npc": "Cordelia Minster",
+        "optional": true,
+        "part": "Alternative route",
+        "say": "What flute?",
+        "text": "Ask Cordelia Minster about her flute"
+      },
+      {
+        "kind": "talk",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "say": "Do you have the flute?",
+        "text": "Ask the hermit for the flute"
+      },
+      {
+        "factions": [
+          {
+            "amount": -2,
+            "faction": "Karana Residents",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Thunder",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Talym Shoontar",
+        "optional": true,
+        "part": "Alternative route",
+        "text": "Kill Talym Shoontar in the Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -15,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "QRG Protected Animals",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "a hermit",
+        "optional": true,
+        "part": "Alternative route",
+        "text": "Turn in Talym's head to the hermit"
+      },
+      {
+        "factions": [
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Cordelia Minster",
+        "optional": true,
+        "part": "Alternative route",
+        "text": "Give the flute to Cordelia Minster"
+      },
+      {
+        "factions": [
+          {
+            "amount": 4,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 4,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 30,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "optional": true,
+        "part": "Alternative route",
+        "text": "Give pages 1 and 2 to Vhalen Nostrolo"
+      }
+    ],
+    "wikiFix": "Split the main route and the Alternative route into two Checklist sections, with one bullet per hand-in that names the item."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a4da19655f0d",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Selo's Accelerando\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Split the main route and the Alternative route into two Checklist sections, with one bullet per hand-in that names the item."
+}

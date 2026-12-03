@@ -1,0 +1,330 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Two write-ups: the older one has an Obtain line for the spellbook with no NPC and faction lines without amounts; Sythik's newer one has the Sealed Letter and the Prophet kill with amounts. Steps follow the newer one. The older write-up says the spellbook can be found on high level orcs or sometimes D'Vinn; no step covers that route. Retlon asks for key number 15 from one of the orcs; which orc holds the keys is not stated. The prerequisite Bugglegupp is named in plain words with no link.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Tergon's Spellbook"
+      }
+    ],
+    "prereqQuests": [
+      "Bugglegupp"
+    ],
+    "steps": [
+      {
+        "id": "c2c424ad",
+        "kind": "talk",
+        "npc": "Tergon Brenclog",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Talk to Tergon Brenclog after the Bugglegupp quest and accept the travel task; receive the Sealed Letter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "a7107039",
+        "kind": "talk",
+        "npc": "Dooly Jonkers",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Dooly Jonkers where Retlon is",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "bca266f7",
+        "kind": "give",
+        "npc": "Retlon Brenclog",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand Retlon Brenclog the Sealed Letter",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": -100,
+            "faction": "Crushbone Orcs",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "id": "7d9e20a5",
+        "kind": "kill",
+        "npc": "The Prophet",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Tergon's Spellbook"
+        ],
+        "text": "Kill The Prophet in Crushbone to loot Tergon's Spellbook",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tergon's Spellbook"
+          }
+        ],
+        "id": "27749cbf",
+        "kind": "give",
+        "npc": "Tergon Brenclog",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand Tergon Brenclog Tergon's Spellbook",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Tergon's Spellbook Quest",
+  "pageRev": 200143,
+  "pageid": 15429,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Tergon's Spellbook"
+      }
+    ],
+    "page": "Tergon's Spellbook Quest",
+    "pageRev": 200143,
+    "prereqQuests": [
+      "Bugglegupp"
+    ],
+    "problems": [
+      "Two write-ups: the older one has an Obtain line for the spellbook with no NPC and faction lines without amounts; Sythik's newer one has the Sealed Letter and the Prophet kill with amounts. Steps follow the newer one.",
+      "The older write-up says the spellbook can be found on high level orcs or sometimes D'Vinn; no step covers that route.",
+      "Retlon asks for key number 15 from one of the orcs; which orc holds the keys is not stated.",
+      "The prerequisite Bugglegupp is named in plain words with no link."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tergon Brenclog",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Talk to Tergon Brenclog after the Bugglegupp quest and accept the travel task; receive the Sealed Letter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "talk",
+        "npc": "Dooly Jonkers",
+        "part": "Walkthrough",
+        "text": "Ask Dooly Jonkers where Retlon is",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Retlon Brenclog",
+        "part": "Walkthrough",
+        "text": "Hand Retlon Brenclog the Sealed Letter",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": -100,
+            "faction": "Crushbone Orcs",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Emerald Warriors",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "The Prophet",
+        "part": "Walkthrough",
+        "receives": [
+          "Tergon's Spellbook"
+        ],
+        "text": "Kill The Prophet in Crushbone to loot Tergon's Spellbook",
+        "zone": "Crushbone"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "King Ak`Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tergon's Spellbook"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tergon Brenclog",
+        "part": "Walkthrough",
+        "text": "Hand Tergon Brenclog Tergon's Spellbook",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Keep one write-up and add a Checklist: Bugglegupp prerequisite, Sealed Letter, Dooly Jonkers, Retlon, The Prophet, Tergon."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c6b217a28a8b",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "quest \"Bugglegupp\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Keep one write-up and add a Checklist: Bugglegupp prerequisite, Sealed Letter, Dooly Jonkers, Retlon, The Prophet, Tergon."
+}

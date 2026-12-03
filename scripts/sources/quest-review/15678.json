@@ -1,0 +1,158 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The opening line reads 'Upon giving Sir Lucan D`lere the note during the Message Intercept Quest'; read as a start condition that makes Message Intercept the prerequisite, but the page does not say it must be finished first. Sir Lucan is written 'Sir Lucan Dlere' in his speech and 'Sir Lucan D`Lere' elsewhere. The page does not give a zone for the Freeport Militia House backyard where Guard Alayle is; the infobox start zone is West Freeport. The Dubious gate names no faction.",
+  "override": {
+    "prereqQuests": [
+      "Message Intercept"
+    ],
+    "steps": [
+      {
+        "id": "f71c78e5",
+        "kind": "talk",
+        "npc": "Sir Lucan D`Lere",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Get the traitor task from Sir Lucan D`Lere",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "8fcb6112",
+        "kind": "kill",
+        "npc": "Guard Alayle",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Slashed Militia Tunic"
+        ],
+        "text": "Kill Guard Alayle in the Militia House backyard for his tunic (may take several kills)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Dubious faction was sufficient for this turn-in."
+        },
+        "gives": [
+          {
+            "item": "Slashed Militia Tunic"
+          }
+        ],
+        "id": "e786e7c1",
+        "kind": "give",
+        "npc": "Sir Lucan D`Lere",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Slashed Militia Tunic to Sir Lucan D`Lere",
+        "zone": "West Freeport"
+      }
+    ]
+  },
+  "page": "The Traitor",
+  "pageRev": 31405,
+  "pageid": 15678,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Slashed Militia Tunic"
+      }
+    ],
+    "page": "The Traitor",
+    "pageRev": 31405,
+    "prereqQuests": [
+      "Message Intercept"
+    ],
+    "problems": [
+      "The opening line reads 'Upon giving Sir Lucan D`lere the note during the Message Intercept Quest'; read as a start condition that makes Message Intercept the prerequisite, but the page does not say it must be finished first.",
+      "Sir Lucan is written 'Sir Lucan Dlere' in his speech and 'Sir Lucan D`Lere' elsewhere.",
+      "The page does not give a zone for the Freeport Militia House backyard where Guard Alayle is; the infobox start zone is West Freeport.",
+      "The Dubious gate names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sir Lucan D`Lere",
+        "part": "Walkthrough",
+        "text": "Get the traitor task from Sir Lucan D`Lere",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Guard Alayle",
+        "part": "Walkthrough",
+        "receives": [
+          "Slashed Militia Tunic"
+        ],
+        "text": "Kill Guard Alayle in the Militia House backyard for his tunic (may take several kills)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Dubious faction was sufficient for this turn-in."
+        },
+        "gives": [
+          {
+            "item": "Slashed Militia Tunic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sir Lucan D`Lere",
+        "part": "Walkthrough",
+        "text": "Return the Slashed Militia Tunic to Sir Lucan D`Lere",
+        "zone": "West Freeport"
+      }
+    ],
+    "wikiFix": "Add a zone to the Guard Alayle step, and name the faction for the Dubious turn-in line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ed9abcd6d49c",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a zone to the Guard Alayle step, and name the faction for the Dubious turn-in line."
+}

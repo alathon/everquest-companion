@@ -1,0 +1,224 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough says the sister is in 'East Karana' in a cave; the related zone is Eastern Plains of Karana, which is used. The facblock after the Guard Elias paragraph and the one after 'Delivering the note gets you more experience and faction' do not tie to one step; they are left out. The item for the veil turn-in ('a decent item') and the note to the Temple of Life are not named. The Note section says the quest 'is currently written to require amiable or better' and is slated for update; the faction it means is unclear, so no gate is recorded. The page does not say where Nerissa is for the veil turn-in; North Qeynos is used.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Tattered Note"
+      },
+      {
+        "item": "Monogrammed Cloth"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a05f4f72",
+        "kind": "talk",
+        "npc": "Astaed Wemor",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Astaed Wemor in the Temple of Life asks you to check on Nerissa Clothspinner"
+      },
+      {
+        "id": "5a228c9d",
+        "kind": "talk",
+        "npc": "Nerissa Clothspinner",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Note"
+        ],
+        "say": "i will deliver a note to her",
+        "text": "Say 'i will deliver a note to her' to Nerissa Clothspinner and take the note",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Note"
+          }
+        ],
+        "id": "56cb7b6d",
+        "kind": "give",
+        "npc": "Milea Clothspinner",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Deliver the note to Milea Clothspinner and receive the Monogrammed Cloth veil",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "id": "43cdfc13",
+        "kind": "kill",
+        "npc": "Guard Elias",
+        "optional": true,
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Kill Guard Elias (optional; the sister may give an additional reward)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Monogrammed Cloth"
+          }
+        ],
+        "id": "701b4136",
+        "kind": "give",
+        "npc": "Nerissa Clothspinner",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Give the Monogrammed Cloth veil to Nerissa Clothspinner",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "The Clothspinner Sisters (good)",
+  "pageRev": 180708,
+  "pageid": 15370,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Tattered Note"
+      },
+      {
+        "item": "Monogrammed Cloth"
+      }
+    ],
+    "page": "The Clothspinner Sisters (good)",
+    "pageRev": 180708,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough says the sister is in 'East Karana' in a cave; the related zone is Eastern Plains of Karana, which is used.",
+      "The facblock after the Guard Elias paragraph and the one after 'Delivering the note gets you more experience and faction' do not tie to one step; they are left out.",
+      "The item for the veil turn-in ('a decent item') and the note to the Temple of Life are not named.",
+      "The Note section says the quest 'is currently written to require amiable or better' and is slated for update; the faction it means is unclear, so no gate is recorded.",
+      "The page does not say where Nerissa is for the veil turn-in; North Qeynos is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Astaed Wemor",
+        "part": "Walkthrough",
+        "text": "Astaed Wemor in the Temple of Life asks you to check on Nerissa Clothspinner"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nerissa Clothspinner",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Note"
+        ],
+        "say": "i will deliver a note to her",
+        "text": "Say 'i will deliver a note to her' to Nerissa Clothspinner and take the note",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Milea Clothspinner",
+        "part": "Walkthrough",
+        "receives": [
+          "Monogrammed Cloth"
+        ],
+        "text": "Deliver the note to Milea Clothspinner and receive the Monogrammed Cloth veil",
+        "zone": "Eastern Plains of Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Guard Elias",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Kill Guard Elias (optional; the sister may give an additional reward)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Monogrammed Cloth"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nerissa Clothspinner",
+        "part": "Walkthrough",
+        "text": "Give the Monogrammed Cloth veil to Nerissa Clothspinner",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist with one line per step: talk to Nerissa, deliver the note to Milea, give the veil to Nerissa, naming each item and the reward item."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ff3cf2b6e8a5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with one line per step: talk to Nerissa, deliver the note to Milea, give the veil to Nerissa, naming each item and the reward item."
+}

@@ -1,0 +1,696 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page lists the Shiny Card turn-ins to four Clockworks, the four-box hand-in to Manik, the Jogl log swap and Drekon's two log branches in prose; the parser kept only two give steps. The faction block after Drekon's replies is not tied to one reply and is left off.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Shiny Card"
+      },
+      {
+        "item": "Blackbox XIIC"
+      },
+      {
+        "item": "Blackbox XVIIC"
+      },
+      {
+        "item": "Blackbox XXVIC"
+      },
+      {
+        "item": "Blackbox XXVIIC"
+      },
+      {
+        "item": "Daily Log"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f36dd294",
+        "kind": "talk",
+        "npc": "Manik Compolten",
+        "order": 0,
+        "receives": [
+          "Shiny Card"
+        ],
+        "say": "I am a new warrior",
+        "text": "Give Shiny Card to Manik Compolten",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "id": "fd2734c3",
+        "kind": "give",
+        "npc": "Clockwork XIIC",
+        "order": 1,
+        "receives": [
+          "Blackbox XIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XIIC and take the Blackbox XIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "id": "251deb94",
+        "kind": "give",
+        "npc": "Clockwork XVIIC",
+        "order": 2,
+        "receives": [
+          "Blackbox XVIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XVIIC and take the Blackbox XVIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "id": "f9d3996d",
+        "kind": "give",
+        "npc": "Clockwork XXVIC",
+        "order": 3,
+        "receives": [
+          "Blackbox XXVIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XXVIC and take the Blackbox XXVIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "id": "24bc62d5",
+        "kind": "give",
+        "npc": "Clockwork XXVIIC",
+        "order": 4,
+        "receives": [
+          "Blackbox XXVIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XXVIIC and take the Blackbox XXVIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackbox XIIC"
+          },
+          {
+            "item": "Blackbox XVIIC"
+          },
+          {
+            "item": "Blackbox XXVIC"
+          },
+          {
+            "item": "Blackbox XXVIIC"
+          }
+        ],
+        "id": "06e50ce8",
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "order": 5,
+        "receives": [
+          "Blackbox XXVIIC"
+        ],
+        "text": "Return to Manik Compolten and hand him the 4 Series C Blackboxes"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackbox XXVIIC"
+          }
+        ],
+        "id": "f0eac0a1",
+        "kind": "give",
+        "npc": "Jogl Doobraugh",
+        "order": 6,
+        "receives": [
+          "Daily Log"
+        ],
+        "text": "Give Blackbox XXVIIC, Daily Log to Jogl Doobraugh"
+      },
+      {
+        "gives": [
+          {
+            "item": "Daily Log"
+          }
+        ],
+        "id": "9f08e519",
+        "kind": "give",
+        "npc": "Drekon Vebnebber",
+        "order": 7,
+        "text": "Hand Drekon Vebnebber the Daily Log; the reply depends on which log Jogl gave"
+      },
+      {
+        "id": "40a3e1a1",
+        "kind": "other",
+        "order": 8,
+        "text": "Log 5663172 branch: go check out the scrapyard"
+      },
+      {
+        "id": "33a3fba1",
+        "kind": "kill",
+        "npc": "Duster Models",
+        "order": 9,
+        "text": "Log 5673172 branch: find and destroy the two obsolete duster models anywhere in Ak'Anon",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "3bd28b77",
+        "kind": "give",
+        "npc": "Sanfyrd Montop",
+        "order": 10,
+        "text": "Log 5673172 branch: take the scraps to Sanfyrd Montop, the operator of the scrapyard"
+      }
+    ]
+  },
+  "page": "Series C Black Boxes",
+  "pageRev": 175880,
+  "pageid": 15427,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Shiny Card"
+      },
+      {
+        "item": "Blackbox XIIC"
+      },
+      {
+        "item": "Blackbox XVIIC"
+      },
+      {
+        "item": "Blackbox XXVIC"
+      },
+      {
+        "item": "Blackbox XXVIIC"
+      },
+      {
+        "item": "Daily Log"
+      }
+    ],
+    "page": "Series C Black Boxes",
+    "pageRev": 175880,
+    "prereqQuests": [],
+    "problems": [
+      "Drekon's two replies fork on the Daily Log. Log 5663172 names only 'go check out the scrapyard', with no NPC or item. Log 5673172 has the duster models and Sanfyrd Montop.",
+      "Manik's four-blackbox hand-in gives back a Blackbox XXVIIC; the page does not say whether the four are kept or returned.",
+      "The faction block after Drekon's two replies is identical to Manik's, and the page does not tie it to one reply, so it is left out of the Drekon step.",
+      "Clockwork XVIIC's spot changes by time of day (8pm to 6am at the Steamfont Mountains entrance, 6am to 8pm outside the Mines of Malfunction), and the Clockwork XXVIIC spot is a route.",
+      "The sentence about the faction change at Manik's hand-in is cut off: 'Eldritch Collective is replaced by and Merchants of AkAnon'.",
+      "The page does not say whether the Shiny Card is kept after each Clockwork takes it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Manik Compolten",
+        "part": "Walkthrough",
+        "receives": [
+          "Shiny Card"
+        ],
+        "say": "I am a new warrior",
+        "text": "Talk to Manik Compolten in the Gemchoppers (Warrior) Hall and say you are a new warrior",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clockwork XIIC",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XIIC and take the Blackbox XIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clockwork XVIIC",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XVIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XVIIC and take the Blackbox XVIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clockwork XXVIC",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XXVIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XXVIC and take the Blackbox XXVIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Meldrath",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shiny Card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clockwork XXVIIC",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XXVIIC"
+        ],
+        "text": "Give the Shiny Card to Clockwork XXVIIC and take the Blackbox XXVIIC"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackbox XIIC"
+          },
+          {
+            "item": "Blackbox XVIIC"
+          },
+          {
+            "item": "Blackbox XXVIC"
+          },
+          {
+            "item": "Blackbox XXVIIC"
+          }
+        ],
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XXVIIC"
+        ],
+        "text": "Return to Manik Compolten and hand him the four Series C Blackboxes"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blackbox XXVIIC"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jogl Doobraugh",
+        "part": "Walkthrough",
+        "receives": [
+          "Daily Log"
+        ],
+        "text": "Give the Blackbox XXVIIC to Jogl Doobraugh and receive a Daily Log"
+      },
+      {
+        "gives": [
+          {
+            "item": "Daily Log"
+          }
+        ],
+        "kind": "give",
+        "npc": "Drekon Vebnebber",
+        "part": "Walkthrough",
+        "text": "Hand Drekon Vebnebber the Daily Log; the reply depends on which log Jogl gave"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Log 5663172 branch: go check out the scrapyard"
+      },
+      {
+        "kind": "kill",
+        "npc": "Duster Models",
+        "part": "Walkthrough",
+        "text": "Log 5673172 branch: find and destroy the two obsolete duster models anywhere in Ak'Anon",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "give",
+        "npc": "Sanfyrd Montop",
+        "part": "Walkthrough",
+        "text": "Log 5673172 branch: take the scraps to Sanfyrd Montop, the operator of the scrapyard"
+      }
+    ],
+    "wikiFix": "Write Drekon's two replies as separate Checklist lines naming the NPC and item each sends the player to, and finish the cut-off faction-change sentence."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "402e2f21aa37",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Duster Models\": not in our data",
+      "npc \"Sanfyrd Montop\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write each turn-in as a Checklist line naming the NPC, item given and item received; write Drekon's two replies as separate lines (Log 5663172 and Log 5673172) naming the NPC or item each sends the player to; finish the cut-off faction-change note."
+}

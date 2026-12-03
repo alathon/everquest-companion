@@ -1,0 +1,392 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The line 'You cannot do this turn-in at Indifferent' does not name which turn-in or the standing it needs, so no factionGate is set. Ran Flamespinner's location line says Highpass Keep; the other lines say Highpass Hold. Highpass Hold is used. The page does not say to attack Dyllin Starsine; the receipts show 'You have slain Dyllin Starsine' after no attack line, so the step is written as the outcome. The card drawn for 4 gold is not named (only 'one of several'); receives says card. The crafted item has the same name as the container, Testament of Vanear; the craft step's receives uses that name. The Classes field in the infobox is '?', so the page gives no class list. The page's Cleanup Needed note says it duplicates the Testament of Vanear Quest article; no prerequisite quest is named in the walkthrough, so prereqQuests is empty.",
+  "override": {
+    "giverLoc": {
+      "x": -85,
+      "y": -725
+    },
+    "handIns": [
+      {
+        "item": "Jester"
+      },
+      {
+        "item": "Testament of Vanear"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7b67358c",
+        "kind": "talk",
+        "npc": "Rarnan Lapice",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Rarnan Lapice, say you are a cleric of Quellious, and accept the task",
+        "zone": "Erudin"
+      },
+      {
+        "id": "db9b9675",
+        "kind": "talk",
+        "npc": "Illithi Nollith",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Illithi Nollith for the Testament of Vanear",
+        "zone": "Erudin"
+      },
+      {
+        "id": "e95dbcc7",
+        "kind": "talk",
+        "npc": "Tol Nicelot",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Ask Tol Nicelot about Moodoro Finharn",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "id": "b46ffca8",
+        "kind": "buy",
+        "npc": "Moodoro Finharn",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Buy the Testament of Vanear from Moodoro Finharn for 2 gold",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "07b38e4d",
+        "kind": "talk",
+        "npc": "Ran Flamespinner",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Ask Ran Flamespinner about page 30",
+        "zone": "Highpass Hold"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "id": "0935f494",
+        "kind": "kill",
+        "npc": "Dyllin Starsine",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Page 30 of a Book"
+        ],
+        "text": "Dyllin Starsine is slain and page 30 is looted",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "b186f7a4",
+        "kind": "talk",
+        "npc": "Moodoro Finharn",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Return to Moodoro Finharn and ask for page 34",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "id": "83e9a597",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 7,
+        "receives": [
+          "card"
+        ],
+        "text": "Give 4 gold to Moodoro Finharn",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jester"
+          }
+        ],
+        "id": "fd33779d",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Page 34 of a Book"
+        ],
+        "text": "Give Moodoro Finharn the Jester",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Page 30 of a Book"
+          },
+          {
+            "item": "Page 34 of a Book"
+          }
+        ],
+        "id": "1f07530c",
+        "kind": "craft",
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Combine Page 30 of a Book and Page 34 of a Book in the Testament of Vanear container"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Testament of Vanear"
+          }
+        ],
+        "id": "30ebf0c6",
+        "kind": "give",
+        "npc": "Rarnan Lapice",
+        "order": 10,
+        "part": "Walkthrough",
+        "receives": [
+          "a spell scroll"
+        ],
+        "text": "Return the Testament of Vanear to Rarnan Lapice",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Library Book",
+  "pageRev": 30783,
+  "pageid": 15367,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -85,
+      "y": -725
+    },
+    "handIns": [
+      {
+        "item": "Jester"
+      },
+      {
+        "item": "Testament of Vanear"
+      }
+    ],
+    "page": "Library Book",
+    "pageRev": 30783,
+    "prereqQuests": [],
+    "problems": [
+      "The line 'You cannot do this turn-in at Indifferent' does not name which turn-in or the standing it needs, so no factionGate is set.",
+      "Ran Flamespinner's location line says Highpass Keep; the other lines say Highpass Hold. Highpass Hold is used.",
+      "The page does not say to attack Dyllin Starsine; the receipts show 'You have slain Dyllin Starsine' after no attack line, so the step is written as the outcome.",
+      "The card drawn for 4 gold is not named (only 'one of several'); receives says card.",
+      "The crafted item has the same name as the container, Testament of Vanear; the craft step's receives uses that name.",
+      "The Classes field in the infobox is '?', so the page gives no class list.",
+      "The page's Cleanup Needed note says it duplicates the Testament of Vanear Quest article; no prerequisite quest is named in the walkthrough, so prereqQuests is empty."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Rarnan Lapice",
+        "part": "Walkthrough",
+        "text": "Hail Rarnan Lapice, say you are a cleric of Quellious, and accept the task",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Illithi Nollith",
+        "part": "Walkthrough",
+        "text": "Ask Illithi Nollith for the Testament of Vanear",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tol Nicelot",
+        "part": "Walkthrough",
+        "text": "Ask Tol Nicelot about Moodoro Finharn",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Moodoro Finharn",
+        "part": "Walkthrough",
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Buy the Testament of Vanear from Moodoro Finharn for 2 gold",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ran Flamespinner",
+        "part": "Walkthrough",
+        "text": "Ask Ran Flamespinner about page 30",
+        "zone": "Highpass Hold"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Dyllin Starsine",
+        "part": "Walkthrough",
+        "receives": [
+          "Page 30 of a Book"
+        ],
+        "text": "Dyllin Starsine is slain and page 30 is looted",
+        "zone": "Highpass Hold"
+      },
+      {
+        "kind": "talk",
+        "npc": "Moodoro Finharn",
+        "part": "Walkthrough",
+        "text": "Return to Moodoro Finharn and ask for page 34",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Walkthrough",
+        "receives": [
+          "card"
+        ],
+        "text": "Give 4 gold to Moodoro Finharn to draw a card",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jester"
+          }
+        ],
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Walkthrough",
+        "receives": [
+          "Page 34 of a Book"
+        ],
+        "text": "Give Moodoro Finharn the Jester",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Page 30 of a Book"
+          },
+          {
+            "item": "Page 34 of a Book"
+          }
+        ],
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Combine Page 30 of a Book and Page 34 of a Book in the Testament of Vanear container"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Testament of Vanear"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rarnan Lapice",
+        "part": "Walkthrough",
+        "receives": [
+          "a spell scroll"
+        ],
+        "text": "Return the Testament of Vanear to Rarnan Lapice",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "State the standing needed for the turn-in at the top (or remove the line), name the card outcome, and make Highpass Hold the one zone name for Ran Flamespinner."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "72ab4ed8fa0f",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"card\": not in our data",
+      "item \"a spell scroll\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "State the standing needed for the turn-in at the top (or remove the line), name the card outcome, and make Highpass Hold the one zone name for Ran Flamespinner."
+}
