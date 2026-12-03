@@ -7,7 +7,7 @@
 // the Graph / List row sits directly on the graph (Plan page and quest page). The pixel numbers are
 // printed for the owner's report; what the folds count is unit-tested (questsPlanFold.test.mts).
 
-import type { ElectronApplication, Page } from 'playwright-core'
+import type { Page } from 'playwright-core'
 import { check, note, settle } from './appHarness.mjs'
 import { NODE, QUEST, openQuest, shoot } from './questsSteps.mjs'
 
@@ -109,15 +109,14 @@ async function checkKept(page: Page): Promise<void> {
   for (const t of [ORDER, FACTIONS]) await page.click(`[data-testid="${t}-toggle"]`)
 }
 
-export async function stepPlanTidy(app: ElectronApplication, page: Page): Promise<void> {
-  const ok = [await setPlanned(page, QUEST, true)]
-  for (const q of EXTRA) ok.push(await setPlanned(page, q, true))
-  if (!check('three quests are planned (SoulFire, The Fiery Avenger, The Torrid Corruptor)', ok.every(Boolean), ok.join(','))) return
-  const shots = (process.env.EQ_E2E_SHOTS ?? '') !== ''
-  await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(s.width, s.height)), DEFAULT_SIZE)
-  // a resize lands a few frames later: measure only at the default size
-  const size = await settle(() => page.evaluate(() => `${String(window.innerWidth)}x${String(window.innerHeight)}`), (v) => v === `${String(DEFAULT_SIZE.width)}x${String(DEFAULT_SIZE.height)}`, { timeoutMs: 10_000 })
-  if (!check('the window is at the default size for the measure', size === `${String(DEFAULT_SIZE.width)}x${String(DEFAULT_SIZE.height)}`, size)) return
+/** At the default size: the first screen, the row on the graph, the folds, the reload. */
+async function tidyChecks(page: Page): Promise<void> {
+  // the page's viewport, not the window: after the spec's 1600x1400 for pictures, the hidden window took
+  // a new size (its bounds read 1280x860) but its page kept 1600x1400. Run last in the spec for this.
+  await page.setViewportSize(DEFAULT_SIZE)
+  const want = `${String(DEFAULT_SIZE.width)}x${String(DEFAULT_SIZE.height)}`
+  const size = await settle(() => page.evaluate(() => `${String(window.innerWidth)}x${String(window.innerHeight)}`), (v) => v === want, { timeoutMs: 10_000 })
+  if (!check('the page is at the default window size for the measure', size === want, size)) return
   await toPlan(page)
   await page.mouse.move(0, 0)
   await new Promise((r) => setTimeout(r, 500))
@@ -132,6 +131,15 @@ export async function stepPlanTidy(app: ElectronApplication, page: Page): Promis
     await settle(() => page.evaluate((s) => document.querySelectorAll(s).length, NODE), (n) => n > 0, { timeoutMs: 15_000 })
     await checkBar(page, 'quest page')
   }
-  for (const q of EXTRA) await setPlanned(page, q, false)
-  if (shots) await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
+}
+
+export async function stepPlanTidy(page: Page): Promise<void> {
+  const ok = [await setPlanned(page, QUEST, true)]
+  try {
+    for (const q of EXTRA) ok.push(await setPlanned(page, q, true))
+    if (check('three quests are planned (SoulFire, The Fiery Avenger, The Torrid Corruptor)', ok.every(Boolean), ok.join(','))) await tidyChecks(page)
+  } finally {
+    // back to SoulFire alone for the steps after this one, whatever happened above
+    for (const q of EXTRA) await setPlanned(page, q, false)
+  }
 }

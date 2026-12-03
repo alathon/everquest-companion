@@ -397,10 +397,11 @@ async function main(): Promise<void> {
       await stepLog(page, log)
       await stepNote(page)
       await stepFold(page)
-      await stepPlanTidy(first.app, page)
-      await stepNextHover(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
+      // last: it sets the page's viewport to the default window size (questPlanTidySteps.mts)
+      await stepPlanTidy(page)
+      await stepNextHover(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()

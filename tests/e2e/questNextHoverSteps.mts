@@ -47,4 +47,6 @@ export async function stepNextHover(page: Page): Promise<void> {
   await page.mouse.move(0, 0)
   await page.click('[data-testid="quest-mode-graph"]')
   await page.waitForSelector(NODE, { timeout: 10_000 })
+  // leave the Plan page: the relaunch check reads the Plan door, which the Plan page itself has not
+  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
 }
