@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { CollectionsPayload } from '@shared/collections/catalogue'
-import { collectionLayout, EMPTY_CATALOGUE, type CollectionLayout } from '@shared/collections/catalogue'
+import { EMPTY_CATALOGUE } from '@shared/collections/catalogue'
 import { heldByItemFromEntries, type HeldCopy } from '@shared/collections/held'
 import { chapterAchievementName } from '@shared/collections/search'
 import type { OwnershipPayload } from '@shared/planner/ownership'
@@ -18,7 +18,6 @@ export interface CollectionsData {
   /** the first catalogue read has settled */
   ready: boolean
   payload: CollectionsPayload
-  layout: CollectionLayout
   /** itemId -> copies; empty without a dump */
   held: ReadonlyMap<number, readonly HeldCopy[]>
   /** the inventory dump's own time, or null when there is none */
@@ -77,7 +76,6 @@ export function useCollections(): CollectionsData {
   const { ready, payload } = useCatalogue()
   const own = useOwnership()
   const { book, readAt } = useAchievementBook()
-  const layout = useMemo(() => collectionLayout(payload.catalogue), [payload])
   const held = useMemo(
     () => (own && own.path !== null ? heldByItemFromEntries(payload.catalogue, own.entries) : new Map<number, HeldCopy[]>()),
     [own, payload]
@@ -93,5 +91,5 @@ export function useCollections(): CollectionsData {
     return out
   }, [book, payload])
   const dumped = own?.loadedAt ? Date.parse(own.loadedAt) : NaN
-  return { ready, payload, layout, held, dumpedAt: Number.isFinite(dumped) ? dumped : null, chapterDone, achievementsReadAt: readAt }
+  return { ready, payload, held, dumpedAt: Number.isFinite(dumped) ? dumped : null, chapterDone, achievementsReadAt: readAt }
 }

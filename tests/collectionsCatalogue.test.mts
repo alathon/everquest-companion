@@ -162,7 +162,7 @@ test('search finds rewards by achievement name, pages and items, each saying whe
 })
 
 test('the view counts held per chapter, marks done from the dump, and filters pages', async () => {
-  const { chapterPages, collectionsSummary, exampleItemFor } = await import('../src/shared/collections/view.ts')
+  const { chapterPages, collectionsSummary } = await import('../src/shared/collections/view.ts')
   const held = heldByItem(cat, [row({ itemId: 1002, place: 'equipped', tier: 10 }), row({ itemId: 1002, place: 'bank', tier: 4 }), row({ itemId: 2001 })])
   const sum = collectionsSummary(cat, held, new Map([[1, false]]))
   assert.deepEqual(sum.chapters.map((c) => [c.chapter.title, c.held, c.total, c.done]), [['Armor Chapter', 2, 9, false], ['Weapon Chapter', 0, 2, undefined]])
@@ -173,6 +173,4 @@ test('the view counts held per chapter, marks done from the dump, and filters pa
   assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Vest')?.view.shows, true)
   assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Cap')?.view.shows, false, 'a case dims what the filter leaves out')
   assert.deepEqual(chapterPages(cat, 1, held, 'spare')[0].shown.map((v) => v.item.name), ['Tin Vest'])
-  assert.equal(exampleItemFor(cat, 'Head'), 'Tin Cap')
-  assert.equal(exampleItemFor(cat, 'Charm'), null)
 })

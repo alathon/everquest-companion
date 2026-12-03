@@ -3,8 +3,8 @@
 // its items with where they are held, whether the filter shows them, and where each hangs on the
 // one layout.
 
-import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, CollectionItem, CollectionPage, CollectionSlot } from './catalogue'
-import { drawnSlot, itemsOfPage, placePage } from './catalogue'
+import type { BodySpot, CollectionBook, CollectionCatalogue, CollectionChapter, CollectionItem, CollectionPage } from './catalogue'
+import { itemsOfPage, placePage } from './catalogue'
 import { hasSpare, heldPlace, type HeldCopy, type HeldPlace } from './held'
 
 export type CollectionFilter = 'all' | 'miss' | 'have' | 'spare'
@@ -118,9 +118,4 @@ export function chapterPages(catalogue: CollectionCatalogue, chapterId: number, 
         total: items.length
       }
     })
-}
-
-/** A real collection item that goes in `slot`, for the layout preview's filled case. */
-export function exampleItemFor(catalogue: CollectionCatalogue, slot: CollectionSlot): string | null {
-  return catalogue.items.find((i) => drawnSlot(i.slotMask) === slot)?.name ?? null
 }

@@ -6,12 +6,10 @@
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import type { CollectionCatalogue, CollectionLayout } from '@shared/collections/catalogue'
-import { slotLabel } from '@shared/collections/catalogue'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
-import { chapterPages, collectionsSummary, exampleItemFor, type CollectionFilter, type PageView } from '@shared/collections/view'
+import { chapterPages, collectionsSummary, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
-import { CollectionCase, ItemCell, PreviewCell } from './CollectionCase'
+import { CollectionCase, ItemCell } from './CollectionCase'
 import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './CollectionsParts'
 import { isCompact, loadCompact, loadLook, saveCompact, saveLook, type CollectionsLook, type CompactPrefs } from './collectionsPrefs'
 import { useCollections } from './useCollections'
@@ -19,27 +17,6 @@ import { CollectionItemOpenContext } from './collectionsOpen'
 
 const FILTERS: readonly [CollectionFilter, string][] = [['all', 'All'], ['miss', 'Missing'], ['have', 'Have it'], ['spare', 'Spare copy']]
 const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(318px, 1fr))', gap: 1.75, alignItems: 'start' } as const
-
-function Preview({ catalogue, layout, prefs, onFold }: { catalogue: CollectionCatalogue; layout: CollectionLayout; prefs: CompactPrefs; onFold: (k: string) => void }): JSX.Element {
-  const one = (filled: boolean): JSX.Element => {
-    const key = filled ? 'pv-f' : 'pv-e'
-    const body = layout.body.map((s) => <PreviewCell key={s.key} label={slotLabel(s.slot)} example={filled ? exampleItemFor(catalogue, s.slot) : null} at={s} />)
-    const rack = layout.rack.map((s) => <PreviewCell key={s} label={slotLabel(s)} example={filled ? exampleItemFor(catalogue, s) : null} />)
-    return (
-      <CollectionCase key={key} testId="collections-preview-case" title={filled ? 'Every slot, filled' : 'Every slot, empty'} foot={filled ? 'Example items from the book' : 'All doors closed'}
-        compact={isCompact(prefs, key)} onFold={() => onFold(key)} body={body} rack={rack} flat={[...body, ...rack]} />
-    )
-  }
-  return (
-    <Box data-testid="collections-preview" sx={{ border: '1px dashed rgba(111,179,210,.5)', borderRadius: '10px', p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-      <Typography variant="body2">
-        <b>Layout preview</b>
-        <Box component="span" sx={{ color: 'text.secondary' }}>{' Only the slots some collection item uses. Every case uses this one layout and shows only its own slots.'}</Box>
-      </Typography>
-      <Box sx={gridSx}>{[one(false), one(true)]}</Box>
-    </Box>
-  )
-}
 
 function PageCase({ pv, prefs, onFold }: { pv: PageView; prefs: CompactPrefs; onFold: (k: string) => void }): JSX.Element {
   const key = `p${pv.page.id}`
@@ -145,10 +122,7 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
             </Box>
             <Legend />
             {s.look === 'case' ? (
-              <>
-                <Preview catalogue={catalogue} layout={d.layout} prefs={s.prefs} onFold={s.fold} />
-                <Box sx={gridSx}>{pages.map((pv) => <PageCase key={pv.page.id} pv={pv} prefs={s.prefs} onFold={s.fold} />)}</Box>
-              </>
+              <Box sx={gridSx}>{pages.map((pv) => <PageCase key={pv.page.id} pv={pv} prefs={s.prefs} onFold={s.fold} />)}</Box>
             ) : (
               <Box sx={gridSx}>{pages.map((pv) => <PageList key={pv.page.id} pv={pv} />)}</Box>
             )}

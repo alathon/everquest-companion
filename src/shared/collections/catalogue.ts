@@ -213,7 +213,8 @@ function rackRank(slot: CollectionSlot | null): number {
   return i < 0 ? RACK_ORDER.length : i
 }
 
-/** The spots and rack slots the whole catalogue uses: what the layout preview draws. */
+/** The spots and rack slots the whole catalogue uses, for the layout check (layoutProblems). The
+ *  tab's own Layout preview cases were taken out (owner, relayed 2026-12-03: a demo left in). */
 export interface CollectionLayout {
   body: readonly BodySpot[]
   rack: readonly CollectionSlot[]
