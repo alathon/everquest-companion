@@ -15,6 +15,9 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import { Tooltip } from '../lib/Tooltip'
 import { useBoolPref } from '../features/combat/useCombatPrefs'
 import { BETA_WORD, navRowName, navRowTip, railHeading } from '@shared/navRail'
+import { canHide, groupShown, rowShow } from '@shared/navHidden'
+import { NavHideEye } from './NavHideEye'
+import type { NavHidden } from './useNavHidden'
 import {
   BETA_MARK_SX,
   BETA_NAME_SX,
@@ -22,7 +25,9 @@ import {
   GROUP_HEADING_TEXT_SX,
   NAV_GROUP_INDENT,
   NAV_ICON_SX,
+  NAV_ROW_HIDEABLE_SX,
   NAV_ROW_SX,
+  NAV_ROW_WRAP_SX,
   NAV_TEXT_SX,
   RAIL_BADGE_SX,
   RAIL_DIVIDER_SX,
@@ -113,35 +118,70 @@ function rowHolds(row: NavRow, view: View): boolean {
   return row.area ? row.area.includes(view) : view === row.view
 }
 
+/** What a row is called: its own `label`, else its view's name. */
+export function navRowLabel(row: NavRow): string {
+  return row.label ?? VIEW_LABELS[row.view]
+}
+
+/** The row button's metrics: the rail's centred icon, or the menu row, with the eye's gutter. */
+function rowSx(rail: boolean, hideable: boolean): typeof RAIL_ROW_SX | typeof NAV_ROW_SX | typeof NAV_ROW_HIDEABLE_SX {
+  if (rail) return RAIL_ROW_SX
+  return hideable ? NAV_ROW_HIDEABLE_SX : NAV_ROW_SX
+}
+
 /** One nav row. `data-testid="nav-<view>"` is the stable handle the e2e clicks. A tab in
- *  `BETA_VIEWS` reads "Quests (beta)" and is named "Quests, beta" (owner, 2026-12-02). */
+ *  `BETA_VIEWS` reads "Quests (beta)" and is named "Quests, beta" (owner, 2026-12-02).
+ *
+ *  HIDEABLE when `hide` is given (owner, 2026-12-02): a row the player hid draws nothing, expanded or
+ *  in the rail, unless its tab is on screen; then it stays, with its crossed eye pinned. The eye is
+ *  expanded-only and sits beside the button, never in it (`NavHideEye`). */
 export function NavRowButton({
   row,
   view,
   rail,
-  onSelect
+  onSelect,
+  hide
 }: {
   row: NavRow
   view: View
   rail: boolean
   onSelect: (v: View) => void
-}): JSX.Element {
-  const label = row.label ?? VIEW_LABELS[row.view]
+  hide?: NavHidden
+}): JSX.Element | null {
+  const show = hide === undefined ? 'shown' : rowShow(row, hide.hidden, view)
+  if (show === 'hidden') return null
+  const label = navRowLabel(row)
   const beta = isBetaView(row.view)
-  return (
+  const hideable = hide !== undefined && canHide(row.view)
+  const button = (
     <RailTip rail={rail} title={navRowTip(label, beta)}>
       <ListItemButton
         data-testid={`nav-${row.view}`}
+        data-hidden={show === 'current' ? 'true' : undefined}
         aria-label={navRowName(label, beta)}
         selected={rowHolds(row, view)}
         onClick={() => onSelect(row.opens ? row.opens() : row.view)}
-        sx={rail ? RAIL_ROW_SX : NAV_ROW_SX}
+        sx={rowSx(rail, hideable)}
       >
         <ListItemIcon sx={rail ? RAIL_ICON_SX : NAV_ICON_SX}>{row.icon}</ListItemIcon>
         {!rail && <ListItemText primary={beta ? <BetaLabel label={label} view={row.view} /> : label} sx={NAV_TEXT_SX} />}
         {row.badge && (rail ? <Box sx={RAIL_BADGE_SX}>{row.badge}</Box> : row.badge)}
       </ListItemButton>
     </RailTip>
+  )
+  if (!hideable) return button
+  return (
+    <Box sx={NAV_ROW_WRAP_SX}>
+      {button}
+      {!rail && (
+        <NavHideEye
+          label={label}
+          hiddenNow={show === 'current'}
+          testid={`nav-hide-${row.view}`}
+          onPress={() => hide.setHidden(row.view, show !== 'current')}
+        />
+      )}
+    </Box>
   )
 }
 
@@ -205,23 +245,28 @@ function GroupHeading({
  * expanding the menu again shows the groups exactly as the player left them (`railHeading`).
  *
  * `Collapse` keeps the rows mounted, so every `nav-<view>` testid exists whether or not it is
- * visible; the e2e clicks land on a fresh userData where every group is open.
+ * visible; the e2e clicks land on a fresh userData where every group is open. A row the player
+ * HID is the exception: it is not rendered at all (`rowShow`).
  */
 export function NavGroupSection({
   group,
   foldKey,
   view,
   rail,
-  onSelect
+  onSelect,
+  hide
 }: {
   group: NavGroup
   foldKey: string
   view: View
   rail: boolean
   onSelect: (v: View) => void
-}): JSX.Element {
+  hide: NavHidden
+}): JSX.Element | null {
   const [open, setOpen] = useBoolPref(foldKey, true)
   const holdsView = group.rows.some((r) => rowHolds(r, view))
+  // A group whose every row the player hid has no heading either (owner, 2026-12-02).
+  if (!groupShown(group.rows, hide.hidden, view)) return null
   return (
     <>
       <GroupHeading group={group} open={open} holdsView={holdsView} rail={rail} onToggle={() => setOpen(!open)} />
@@ -230,7 +275,7 @@ export function NavGroupSection({
             sit under no heading, are not. The rail centres every icon and has no indent. */}
         <List component="div" disablePadding sx={{ pl: rail ? 0 : NAV_GROUP_INDENT }}>
           {group.rows.map((row) => (
-            <NavRowButton key={row.view} row={row} view={view} rail={rail} onSelect={onSelect} />
+            <NavRowButton key={row.view} row={row} view={view} rail={rail} onSelect={onSelect} hide={hide} />
           ))}
         </List>
       </Collapse>

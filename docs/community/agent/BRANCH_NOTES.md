@@ -893,7 +893,8 @@ where one exists.
   `navRowName` / `navRowTip`). `VIEW_LABELS` stays plain on purpose: Back buttons, the Overlays
   menu, Preferences and What's new say the name without the mark. Never a chip (2026-11-28 row).
 - The icon rail (owner, 2026-12-02): `eq.nav.rail` ('1'/'0', `useBoolPref`, absent = expanded).
-  The toggle is in the sticky head bar (`RailHead` in NavDrawer.tsx, testid `nav-rail-toggle`).
+  The toggle is in the title bar, left of the app name (`NavRailToggle.tsx`, testid
+  `nav-rail-toggle`; owner: no row of its own); it shares the key with the drawer through `useBoolPref`.
   Rows and headings live in `NavRows.tsx` and take a `rail` prop: a row drops its text and wears
   its name in `RailTip` (the app Tooltip, title empty when expanded so toggling never remounts a
   row); a badge moves to the icon's corner (`RAIL_BADGE_SX`); an open group is a divider, a folded
@@ -903,6 +904,20 @@ where one exists.
   which it does at the default window. A new row needs an icon no other row wears
   (`tests/navRail.test.mts` checks). Wiring and pictures: `tests/e2e/nav-rail.e2e.mts`
   (`EQ_E2E_SHOTS=<dir>`).
+- Hidden tabs (owner, 2026-12-02): `eq.nav.hidden`, a JSON array of row view ids
+  (`shared/navHidden.ts`; `useNavHidden` in components). `rowShow` decides a row: shown, hidden (not
+  rendered, either mode), or `current` (hidden but its tab is on screen: kept, `data-hidden`, eye
+  pinned). `groupShown` drops a heading whose rows are all hidden. The eye is `NavHideEye`, a sibling
+  of the row button in its right gutter, expanded only; the foot is `NavHiddenFoot`; the Preferences
+  boxes are in `NavMenuSetting` (`TabsShown`), fed by `NAV_TABS` from NavDrawer.tsx. `NEVER_HIDDEN`
+  is `['preferences']`; Preferences and the GitHub link take no `hide` prop.
+- The eye's size is `--nav-eye` (`navMenuMetrics().eyePx`, 3/4 of the icon) and its gutter
+  `--nav-eye-col` (eye + `EYE_GAP` 4px each side), the right padding of a hideable row
+  (`NAV_ROW_HIDEABLE_SX`). Change the icon ratio and the eye follows.
+- Where the app opens: `appLanding.ts` `startView` = `landingView(loadStoredView(), rows, hidden,
+  'overview')`: the remembered tab (`eq.view`, as always) unless gone or hidden, else `frontDoor`
+  (Overview, or the first visible tab when Overview is hidden). A spell page closed with nothing
+  parked goes to `frontDoorView()`. `loadView` is gone; `loadStoredView` returns null for unknown.
 
 ## The TEST build identity (was test-neutering)
 

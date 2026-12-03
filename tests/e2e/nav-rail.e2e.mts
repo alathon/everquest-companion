@@ -8,6 +8,10 @@
  * narrow rail of icons and hands the width to the content, a hover or a keyboard focus shows the
  * tab's name, a click still navigates, a folded group is one "more" mark that reads selected while
  * its hidden row is on screen, the choice survives a reload, and expanding restores the folds.
+ * Then hiding (owner, 2026-12-02): the eye hides a row without navigating, a group of hidden rows
+ * loses its heading, the tab on screen keeps its row marked, a link still opens a hidden tab, the
+ * rail draws no hidden icon and no eye, the list survives a reload, and the foot's "Show hidden (N)"
+ * and Preferences > Appearance > Left menu both bring tabs back.
  *
  * Run: `npm run test:e2e -- nav-rail`. Set `EQ_E2E_SHOTS=<folder>` for pictures of each state.
  */
@@ -85,7 +89,19 @@ async function stepBeta(page: Page): Promise<void> {
   await shoot(page, '1-expanded-beta')
 }
 
+/** Where the collapse button is, and whether it is inside the title bar. */
+function toggleBox(p: Page): Promise<{ x: number; w: number; inBar: boolean } | null> {
+  return p.$eval(TOGGLE, (el) => {
+    const r = el.getBoundingClientRect()
+    return { x: r.left, w: r.width, inBar: el.closest('[data-testid="title-bar"]') !== null }
+  }).catch(() => null)
+}
+
+let expandedToggle: { x: number; w: number; inBar: boolean } | null = null
+
 async function stepCollapse(page: Page): Promise<void> {
+  expandedToggle = await toggleBox(page)
+  check('the collapse button is in the title bar, not a sidebar row', expandedToggle?.inBar === true && (await countOf(page, `${PAPER} ${TOGGLE}`)) === 0)
   const before = await width(page, '[data-testid="app-content"]')
   await page.click(TOGGLE)
   await pointerAway(page)
@@ -99,10 +115,9 @@ async function stepCollapse(page: Page): Promise<void> {
     return paper === undefined ? 99 : Math.abs(r.left - paper.left - (paper.right - r.right))
   }).catch(() => 99)
   check('…with the icons centred in it, scrollbar or not', centred <= 1.5, String(centred))
-  check('the collapse button stays at the head, in reach', await page.$eval(TOGGLE, (el) => {
-    const paper = el.closest('.MuiDrawer-paper')?.getBoundingClientRect()
-    return paper !== undefined && el.getBoundingClientRect().top - paper.top < 30
-  }).catch(() => false))
+  const toggleAt = await toggleBox(page)
+  check('the collapse button stays where it was, in the title bar, over the rail', toggleAt !== null && expandedToggle !== null &&
+    Math.abs(toggleAt.x - expandedToggle.x) < 0.5 && toggleAt.inBar && toggleAt.x + toggleAt.w / 2 < rail, JSON.stringify({ toggleAt, expandedToggle }))
   const after = await width(page, '[data-testid="app-content"]')
   check('the content takes the freed width at once', after - before > 140, `${String(before)} -> ${String(after)}`)
   check('no row shows its text in the rail', (await countOf(page, `${PAPER} .MuiListItemText-root`)) === 0)
@@ -169,6 +184,195 @@ async function stepExpand(page: Page): Promise<void> {
   await settle(() => attr(page, nav('group-config'), 'aria-expanded'), (v) => v === 'true', { timeoutMs: 5_000 })
 }
 
+// ---- hiding tabs (owner, 2026-12-02: "add a tab to IGNORE (eye icon)") ----------------------------
+
+const FOOT = '[data-testid="nav-hidden-open"]'
+const opacity = (p: Page, sel: string): Promise<number> =>
+  p.$eval(sel, (el) => Number(getComputedStyle(el).opacity)).catch(() => -1)
+const text = (p: Page, sel: string): Promise<string> =>
+  p.$eval(sel, (el) => (el as HTMLElement).innerText).catch(() => '')
+const gone = (p: Page, sel: string): Promise<boolean> => settle(() => countOf(p, sel), (n) => n === 0, { timeoutMs: 5_000 }).then((n) => n === 0)
+const back = (p: Page, sel: string): Promise<boolean> => settle(() => countOf(p, sel), (n) => n === 1, { timeoutMs: 5_000 }).then((n) => n === 1)
+
+async function hideRow(p: Page, id: string): Promise<void> {
+  await hoverAt(p, nav(id), 0.5, 0.5)
+  await p.click(`[data-testid="nav-hide-${id}"]`)
+}
+
+async function stepHide(page: Page): Promise<void> {
+  await page.click(nav('overview'))
+  check('the eye is out of sight until a row is hovered', (await opacity(page, '[data-testid="nav-hide-mobs"]')) === 0)
+  await hoverAt(page, nav('maps'), 0.5, 0.5)
+  const shown = await settle(() => opacity(page, '[data-testid="nav-hide-maps"]'), (o) => o === 1, { timeoutMs: 5_000 })
+  check('hovering a row shows its eye', shown === 1, String(shown))
+  check('Preferences has no eye: it can never be hidden', (await countOf(page, '[data-testid="nav-hide-preferences"]')) === 0)
+  check('no row shows a "Show hidden" control while nothing is hidden', (await countOf(page, FOOT)) === 0)
+  await shoot(page, '5-eye-on-hover')
+  await page.click('[data-testid="nav-hide-maps"]')
+  check('the eye hides the Maps row', await gone(page, nav('maps')))
+  check('…without navigating', await selected(page, nav('overview')))
+  check('…and the foot says "Show hidden (1)"', (await text(page, FOOT)).includes('Show hidden (1)'), await text(page, FOOT))
+  for (const id of ['alerts', 'macros', 'overlays', 'timers']) await hideRow(page, id)
+  check('a group with every tab hidden loses its heading', await gone(page, nav('group-config')))
+  await page.click('[data-testid="overview-open-leveling"]')
+  await hideRow(page, 'leveling')
+  check('hiding the tab on screen keeps its row, marked hidden', (await attr(page, nav('leveling'), 'data-hidden')) === 'true' &&
+    (await attr(page, '[data-testid="nav-hide-leveling"]', 'data-pinned')) === 'true' && (await selected(page, nav('leveling'))))
+  await page.click(nav('overview'))
+  check('…and it goes once the player leaves the tab', await gone(page, nav('leveling')))
+  await page.click('[data-testid="overview-open-leveling"]')
+  check('a hidden tab still opens from a link, its row back while it is on screen', await back(page, nav('leveling')) && (await selected(page, nav('leveling'))))
+  await page.click(nav('overview'))
+  await pointerAway(page)
+  await shoot(page, '6-expanded-hidden')
+}
+
+async function stepHiddenInRail(page: Page): Promise<void> {
+  await page.click(TOGGLE)
+  await pointerAway(page)
+  await settle(() => railOn(page), (v) => v === 'true', { timeoutMs: 10_000 })
+  check('in the rail a hidden tab has no icon', (await countOf(page, nav('maps'))) === 0 && (await countOf(page, nav('group-config'))) === 0)
+  check('…the rail has no eye', (await countOf(page, '[data-testid^="nav-hide-"]')) === 0)
+  check('…and the foot keeps a "Show hidden" icon', (await attr(page, FOOT, 'aria-label')) === 'Show hidden (6)', String(await attr(page, FOOT, 'aria-label')))
+  await shoot(page, '7-rail-hidden')
+  await page.reload()
+  await page.waitForSelector(nav('overview'), { timeout: 60_000 })
+  check('the hidden tabs survive a reload', (await countOf(page, nav('maps'))) === 0 && (await countOf(page, FOOT)) === 1)
+  await page.click(TOGGLE)
+  await pointerAway(page)
+  await settle(() => railOn(page), (v) => v === 'false', { timeoutMs: 10_000 })
+}
+
+async function stepRestore(page: Page): Promise<void> {
+  await page.click(FOOT)
+  await settle(() => countOf(page, '[data-testid="nav-hidden-show-maps"]'), (n) => n === 1, { timeoutMs: 5_000 })
+  await shoot(page, '8-show-hidden-menu')
+  await page.click('[data-testid="nav-hidden-show-maps"]')
+  check('the foot list shows a tab again', await back(page, nav('maps')))
+  check('…and counts down', (await text(page, FOOT)).includes('Show hidden (5)'))
+  await page.click('[data-testid="nav-hidden-show-all"]')
+  check('"Show all" brings every tab back', await back(page, nav('group-config')) && (await countOf(page, nav('timers'))) === 1)
+  check('…and the foot control goes', await gone(page, FOOT))
+  await page.keyboard.press('Escape')
+}
+
+async function stepPrefs(page: Page): Promise<void> {
+  await hideRow(page, 'maps')
+  await page.click(nav('preferences'))
+  await page.click('[data-testid="prefs-rail-textsize"]', { timeout: 15_000 })
+  const box = '[data-testid="pref-nav-show-maps"]'
+  await page.waitForSelector(box, { timeout: 15_000 })
+  const ticked = (id: string): Promise<boolean> =>
+    page.$eval(`[data-testid="pref-nav-show-${id}"] input`, (el) => (el as HTMLInputElement).checked).catch(() => true)
+  check('Preferences lists the hidden tab unticked', !(await ticked('maps')) && (await ticked('quests')))
+  check('…and lists no Preferences box', (await countOf(page, '[data-testid="pref-nav-show-preferences"]')) === 0)
+  await page.locator('[data-testid="pref-nav-tabs"]').scrollIntoViewIfNeeded().catch(() => undefined)
+  await shoot(page, '9-prefs-tabs')
+  await page.click(box)
+  check('ticking it shows the tab in the menu again', await back(page, nav('maps')))
+  await page.click('[data-testid="pref-nav-show-quests"]')
+  check('unticking one hides it from the menu', await gone(page, nav('quests')))
+  await page.click('[data-testid="pref-nav-show-quests"]')
+  check('…and ticking brings it back', await back(page, nav('quests')))
+}
+
+// ---- the eye's size and gap; where the app opens (owner, 2026-12-02, round 3) --------------------
+
+interface EyeGeo { gap: number; size: number; markRight: number; eyeLeft: number; scrolls: boolean }
+
+/** The eye on `id`'s row: its gap from the menu's content edge (its scrollbar, when it scrolls), its
+ *  drawn icon size, and where "(beta)" ends against where the eye starts. */
+function eyeGeo(p: Page, id: string): Promise<EyeGeo | null> {
+  return p.evaluate((rowId) => {
+    const paper = document.querySelector<HTMLElement>('.MuiDrawer-paper')
+    const eye = document.querySelector(`[data-testid="nav-hide-${rowId}"]`)
+    if (paper === null || eye === null) return null
+    const box = paper.getBoundingClientRect()
+    const e = eye.getBoundingClientRect()
+    const svg = eye.querySelector('svg')?.getBoundingClientRect()
+    const mark = document.querySelector(`[data-testid="nav-${rowId}-beta"]`)?.getBoundingClientRect()
+    return {
+      gap: box.left + paper.clientLeft + paper.clientWidth - e.right,
+      size: svg?.width ?? 0,
+      markRight: mark?.right ?? 0,
+      eyeLeft: e.left,
+      scrolls: paper.scrollHeight > paper.clientHeight
+    }
+  }, id)
+}
+
+async function menuSizes(p: Page, textPx: number | null, rowPx: number | null): Promise<void> {
+  await p.evaluate(([t, r]) => {
+    for (const [k, v] of [['eq.nav.textPx', t], ['eq.nav.rowPx', r]] as const) {
+      if (v === null) localStorage.removeItem(k)
+      else localStorage.setItem(k, String(v))
+    }
+  }, [textPx, rowPx] as const)
+  await p.reload()
+  await p.waitForSelector(nav('quests'), { timeout: 60_000 })
+}
+
+/** One menu size: the eye's size, gap and clearance on the Quests row. Returns whether it scrolled. */
+async function checkEyeAt(page: Page, textPx: number, rowPx: number): Promise<boolean | null> {
+  await menuSizes(page, textPx, rowPx)
+  const g = await eyeGeo(page, 'quests')
+  const want = Math.round(Math.round(textPx * 1.5) * 0.75)
+  const tag = `${String(textPx)}px text, ${String(rowPx)}px rows (${g?.scrolls === true ? 'scrolling' : 'not scrolling'})`
+  const geo = JSON.stringify(g)
+  check(`${tag}: the eye is sized like the row (${String(want)}px)`, g !== null && Math.abs(g.size - want) < 0.5, geo)
+  check(`${tag}: …with a gap from the menu edge or its scrollbar`, g !== null && g.gap >= 3, geo)
+  check(`${tag}: …and clear of "(beta)"`, g !== null && g.markRight > 0 && g.eyeLeft >= g.markRight, geo)
+  return g?.scrolls ?? null
+}
+
+/** The crossed eye pinned on the tab on screen, at the largest menu. */
+async function checkPinnedEye(page: Page, want: number): Promise<void> {
+  await page.click(nav('quests'))
+  await hideRow(page, 'quests')
+  const pinned = await eyeGeo(page, 'quests')
+  check('the pinned crossed eye keeps the same size and gap', pinned !== null && Math.abs(pinned.size - want) < 0.5 && pinned.gap >= 3, JSON.stringify(pinned))
+  await hoverAt(page, nav('mobs'), 0.5, 0.5)
+  await shoot(page, '11-eye-16px-scrolling-pinned')
+  await page.click('[data-testid="nav-hide-quests"]')
+  await page.click(nav('overview'))
+}
+
+async function stepEyeSizes(page: Page): Promise<void> {
+  const seen = new Set<boolean | null>()
+  seen.add(await checkEyeAt(page, 12, 24))
+  await hoverAt(page, nav('mobs'), 0.5, 0.5)
+  await shoot(page, '10-eye-12px-not-scrolling')
+  seen.add(await checkEyeAt(page, 16, 24))
+  seen.add(await checkEyeAt(page, 12, 48))
+  seen.add(await checkEyeAt(page, 16, 48))
+  await checkPinnedEye(page, Math.round(Math.round(16 * 1.5) * 0.75))
+  check('both a scrolling and a non-scrolling menu were measured', seen.has(true) && seen.has(false), [...seen].join(','))
+  await menuSizes(page, null, null)
+}
+
+async function stepLanding(page: Page): Promise<void> {
+  await page.click(nav('overview'))
+  await hideRow(page, 'overview')
+  await page.click(nav('maps'))
+  check('Overview hidden: its row goes once the player leaves it', await gone(page, nav('overview')))
+  await page.reload()
+  await page.waitForSelector(nav('maps'), { timeout: 60_000 })
+  check('…and a relaunch opens on the last page, with no Overview row', (await settle(() => selected(page, nav('maps')), (v) => v, { timeoutMs: 10_000 })) &&
+    (await countOf(page, nav('overview'))) === 0)
+  await pointerAway(page)
+  await shoot(page, '12-landing-last-page')
+  await hideRow(page, 'maps')
+  await page.reload()
+  await page.waitForSelector(nav('combat'), { timeout: 60_000 })
+  check('the last page hidden too: a relaunch opens the first visible tab', (await settle(() => selected(page, nav('combat')), (v) => v, { timeoutMs: 10_000 })) &&
+    (await countOf(page, nav('maps'))) === 0 && (await countOf(page, nav('overview'))) === 0)
+  await pointerAway(page)
+  await shoot(page, '13-landing-first-visible')
+  await page.click(FOOT)
+  await page.click('[data-testid="nav-hidden-show-all"]')
+  check('Show all brings Overview back', await back(page, nav('overview')))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const { app, close } = await launchOnFixture('e2e-leveling.log')
@@ -187,6 +391,12 @@ async function main(): Promise<void> {
     await stepFold(page)
     await stepReload(page)
     await stepExpand(page)
+    await stepHide(page)
+    await stepHiddenInRail(page)
+    await stepRestore(page)
+    await stepPrefs(page)
+    await stepEyeSizes(page)
+    await stepLanding(page)
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {
     check('the spec ran to completion', false, String(err))

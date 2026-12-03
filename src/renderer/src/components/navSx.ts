@@ -17,6 +17,9 @@ export const GROUP_HEADING_TEXT_SX = { fontSize: 11, letterSpacing: 1, textTrans
 
 /** A destination row's metrics (fork #10): the `--nav-*` variables `navVars` sets. */
 export const NAV_ROW_SX = { minHeight: 'var(--nav-row)', py: 0 } as const
+/** A hideable row: its right gutter is the eye's column (`--nav-eye-col`), kept clear of the label,
+ *  "(beta)" and the AA "!" whether or not the eye shows (owner, 2026-12-02). */
+export const NAV_ROW_HIDEABLE_SX = { ...NAV_ROW_SX, pr: 'var(--nav-eye-col)' } as const
 export const NAV_ICON_SX = {
   minWidth: 'var(--nav-icon-col)',
   '& .MuiSvgIcon-root': { fontSize: 'var(--nav-icon)' }
@@ -61,16 +64,15 @@ export const RAIL_PAPER_SX = {
   '&::-webkit-scrollbar': { width: RAIL_SCROLLBAR },
   '&::-webkit-scrollbar-thumb': { borderWidth: 1 }
 } as const
-/** The slim bar at the menu's head that holds the collapse button; it stays put while rows scroll. */
-export const RAIL_HEAD_SX = {
-  display: 'flex',
-  alignItems: 'center',
-  minHeight: 24,
-  position: 'sticky',
-  top: 0,
-  zIndex: 1,
-  bgcolor: 'background.paper',
-  flexShrink: 0
+
+/** A hideable row's wrapper (owner, 2026-12-02): the eye (`NavHideEye`, class `eq-nav-eye`) shows on
+ *  hover or keyboard focus of the row or of the eye itself, and always on a kept hidden row. */
+export const NAV_ROW_WRAP_SX = {
+  position: 'relative',
+  '& .eq-nav-eye': { opacity: 0 },
+  '&:hover .eq-nav-eye, &:has(.Mui-focusVisible) .eq-nav-eye, & .eq-nav-eye:focus-visible, & .eq-nav-eye[data-pinned="true"]': {
+    opacity: 1
+  }
 } as const
 
 /** Rows under a group heading sit this far in (owner, 2026-11-26). */
@@ -82,6 +84,8 @@ export function navVars(menu: NavMenuMetrics): Record<string, string> {
     '--nav-row': navPx(menu.rowPx),
     '--nav-text': navPx(menu.textPx),
     '--nav-icon': navPx(menu.iconPx),
-    '--nav-icon-col': navPx(menu.iconCol)
+    '--nav-icon-col': navPx(menu.iconCol),
+    '--nav-eye': navPx(menu.eyePx),
+    '--nav-eye-col': navPx(menu.eyeCol)
   }
 }

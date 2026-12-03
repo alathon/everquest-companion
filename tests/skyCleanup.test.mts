@@ -17,9 +17,18 @@ import type { QuestProgress } from '../src/renderer/src/features/posky/useProgre
 import { itemCountKey } from '../src/renderer/src/lib/itemName'
 import {
   CLEANUP_CAVEAT,
+  CLEANUP_NONE_SAFE,
+  CLEANUP_SHOW_KEEP_HINT,
   cleanupRows,
   cleanupRowsFor,
   decisionLine,
+  groupCleanupRows,
+  isWorthKeeping,
+  keepReasonLine,
+  questsToggleLabel,
+  safeCountLine,
+  safeReasonLine,
+  showKeepLabel,
   dumpLocationsFrom,
   locationsLine,
   placeLabel,
@@ -347,4 +356,67 @@ test('the reward`s upgrade level is a line only when one was observed', () => {
   assert.equal(rewardTierLine('Azarack Skin Wristwraps', 3), 'your Azarack Skin Wristwraps is +3')
   assert.equal(rewardTierLine('Azarack Skin Wristwraps', undefined), null)
   assert.equal(rewardTierLine(undefined, 3), null)
+})
+
+// ---- safe to destroy, or worth keeping (owner, 2026-12-02) -------------------------------
+
+test('a row is worth keeping when ANY turn-in it feeds has a full set in hand', () => {
+  // Three skins and one rune: one more Azarack run. The skin row and the rune row both feed it.
+  const keep = cleanupRows([AZARACK], { [AZARACK.key]: 2 }, { 'azarack skin': 3, 'wind rune heda': 1 })
+  assert.ok(keep.every(isWorthKeeping))
+  // Four skins and no rune: no set, so the skins are safe to destroy.
+  const safe = cleanupRows([AZARACK], { [AZARACK.key]: 1 }, { 'azarack skin': 4 })
+  assert.equal(isWorthKeeping(safe[0]), false)
+  // A shared claw: no set for the five-a-run quest, one set for the one-a-run quest. One is enough.
+  const mixed = cleanupRows([FIVE, CLAW_PALADIN], { [FIVE.key]: 1, [CLAW_PALADIN.key]: 1 }, { 'sphinx claw': 3 })
+  assert.deepEqual(mixed[0].turnIns.map((t) => t.sets), [3, 0])
+  assert.equal(isWorthKeeping(mixed[0]), true)
+})
+
+test('grouping splits the rows and changes no row, count or order', () => {
+  const quests = [AZARACK, FIVE]
+  const progress = { [AZARACK.key]: 1, [FIVE.key]: 1 }
+  // Skins and no rune (safe); seven claws, one more Wu run (keep).
+  const held = { 'azarack skin': 2, 'sphinx claw': 7 }
+  const rows = cleanupRows(quests, progress, held)
+  const { safe, keep } = groupCleanupRows(rows)
+  assert.deepEqual(safe.map((r) => r.name), ['Azarack Skin'])
+  assert.deepEqual(keep.map((r) => r.name), ['Sphinx Claw'])
+  assert.equal(safe[0], rows.find((r) => r.name === 'Azarack Skin'), 'the very same row object')
+  assert.equal(keep[0].quantity, 7)
+  assert.equal(safe.length + keep.length, rows.length)
+  assert.deepEqual(groupCleanupRows([]), { safe: [], keep: [] })
+})
+
+test('the reason lines say why, without claiming more than the sets show', () => {
+  const [one] = cleanupRows([AZARACK], { [AZARACK.key]: 1 }, { 'azarack skin': 4 })
+  assert.equal(safeReasonLine(one), 'Its one quest is turned in, and you hold no full set to turn it in again.')
+  const [two] = cleanupRows([CLAW_BEAST, CLAW_PALADIN, FIVE], { [CLAW_BEAST.key]: 1, [CLAW_PALADIN.key]: 1, [FIVE.key]: 1 }, {
+    'sphinx claw': 1
+  })
+  // One claw is a full set for the one-claw quests, so that row is keep, not safe.
+  assert.equal(isWorthKeeping(two), true)
+  assert.equal(keepReasonLine(two), 'Keep: you hold enough for another turn-in of 2 of the quests it feeds.')
+
+  const [wu] = cleanupRows([FIVE, CLAW_PALADIN], { [FIVE.key]: 1, [CLAW_PALADIN.key]: 1 }, { 'sphinx claw': 3 })
+  // Three claws: 3 more Love runs, no Wu run.
+  assert.equal(keepReasonLine(wu), 'Keep: you hold enough for 3 more turn-ins of Test of Love (Paladin), each another Symbol of Love.')
+
+  const [skins] = cleanupRows([AZARACK, { ...FIVE, items: [{ name: 'Azarack Skin', count: 5 }] }], { [AZARACK.key]: 1, [FIVE.key]: 2 }, {
+    'azarack skin': 3
+  })
+  assert.equal(safeReasonLine(skins), 'All 2 quests that use it are turned in, and you hold no full set for another turn-in of any.')
+
+  const [noReward] = cleanupRows([{ ...CLAW_PALADIN, reward: undefined }], { [CLAW_PALADIN.key]: 1 }, { 'sphinx claw': 1 })
+  assert.equal(keepReasonLine(noReward), 'Keep: you hold enough for 1 more turn-in of Test of Love (Paladin).')
+})
+
+test('the toggle, count and empty words', () => {
+  assert.equal(showKeepLabel(4), 'Show items worth keeping (4)')
+  assert.equal(safeCountLine(1), '1 item safe to destroy: every Sky quest that uses it is turned in, and you hold no full set for another turn-in.')
+  assert.equal(safeCountLine(3), '3 items safe to destroy: every Sky quest that uses them is turned in, and you hold no full set for another turn-in.')
+  assert.equal(questsToggleLabel(1, false), 'Why: 1 quest')
+  assert.equal(questsToggleLabel(5, false), 'Why: 5 quests')
+  assert.equal(questsToggleLabel(5, true), 'Hide quests')
+  for (const text of [CLEANUP_NONE_SAFE, CLEANUP_SHOW_KEEP_HINT]) assert.ok(!/[–—]/.test(text))
 })

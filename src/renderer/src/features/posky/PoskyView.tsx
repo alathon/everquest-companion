@@ -17,7 +17,7 @@ import { useQuestList, type QuestListState, type TabKey } from './useQuestList'
 // The rows themselves live in their own file since JOS-389 — see its header for why.
 import { QuestList, type QuestAnchor, type QuestListProps } from './QuestList'
 import CleanupList, { NO_DUMP_LOCATIONS } from './CleanupList'
-import { cleanupRowsFor } from './cleanup'
+import { cleanupRowsFor, groupCleanupRows } from './cleanup'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
@@ -293,8 +293,8 @@ function PoskyTabs({ list, cleanupCount }: { list: QuestListState; cleanupCount:
         data-testid="posky-tab-targets"
       />
       {/* "Cleanup" - the owner's own word for the screen (JOS-389). The count is how many items
-          the model lists, i.e. how many stacks are candidates to throw away, which is exactly the
-          number that decides whether the tab is worth opening after a long campaign. */}
+          are safe to destroy (the tab's safe rows), which is exactly the number that decides
+          whether the tab is worth opening after a long campaign. */}
       <Tab
         value="cleanup"
         label={cleanupCount ? `Cleanup (${String(cleanupCount)})` : 'Cleanup'}
@@ -559,7 +559,14 @@ export default function PoskyView({
    * screen whose advice is destructive the safe reading is the conservative one, so an ignored
    * quest still speaks for its items.
    */
-  const cleanupCount = useMemo(() => cleanupRowsFor(quests, NO_DUMP_LOCATIONS).length, [quests])
+  //
+  // The number is the SAFE rows only (owner, 2026-12-02: "the cleanup should be about what is SAFE
+  // to clean up"): an item with a full set for another turn-in is worth keeping, and sits behind
+  // the tab's own toggle, so it is not a stack the tab tells you to throw away.
+  const cleanupCount = useMemo(
+    () => groupCleanupRows(cleanupRowsFor(quests, NO_DUMP_LOCATIONS)).safe.length,
+    [quests]
+  )
   const anchor = useQuestAnchor(quests, list, {
     quest: focusQuest,
     nonce: focusNonce,
