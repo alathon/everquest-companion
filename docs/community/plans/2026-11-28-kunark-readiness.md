@@ -347,12 +347,58 @@ the same until launch and changes over by itself.
 
 17. **Change: several pets per player** (Summoner Arte: one pet per pet class, up to 3, at most
     one charmed; Bifurcation Invocation: 2 summoned pets).
-    - The engine enforces one summoned pet per owner:
-      - `retire_prior_summoned` `engine/crates/fold/src/combat/world.rs:435`, "world-model law 4"
-      - the retire loop in `combat/ingest.rs:350`
-      - `ally_summon.rs:93,126`: a guess only when exactly one summon is waiting, and an earlier
-        guess dropped
-      - the rule in `docs/community/requirements/pet-rules.md:34`
+    - BUILT AS A BEST GUESS on branch `pets-several-summoned` (2026-12-02, not merged, not seen on
+      screen). The owner, asked whether to wait for a real multi-pet log or build now from the
+      stated rules (relayed by the coordinator chat, 2026-12-02): "make your best guess. We'll fix
+      it on go-live day." The guess, date-switched by each line's own stamp
+      (`engine/crates/fold/src/combat/petcap.rs`, `several_pets(raw)`: on or after
+      `gaps_players.rs KUNARK_LAUNCH_DAY`, the same day as `KUNARK_LAUNCH`; a line with no
+      readable stamp keeps the old rule):
+      - Before 2026-12-08, exactly today's rule: a claim retires your earlier summoned pet
+        (`world/succession.rs retire_prior_summoned`, "world-model law 4"). Proved by
+        `fold/tests/pets_several_fixtures.rs` (every fixture log re-dated to Dec 7 reads the same
+        rows) and, once by hand, a byte diff of every fixture's full combat view before and after the
+        change (141 logs, identical).
+      - From 2026-12-08 a claim retires nothing until you would hold more than
+        `KUNARK_SUMMONED_PET_CAP` = 3 summoned pets (stated: Summoner Arte, three pet classes, one
+        pet each; an Arte suppresses the invocation, so Bifurcation's two cannot stack on it). Past
+        the cap the pet seen least lately goes (`acted_ts`: its claim, a repeat claim, any swing,
+        miss or resist credited to it; `world/succession.rs retire_beyond_cap`).
+      - What else retires a pet, as before: its death line (that pet only), a rebirth / character
+        wipe (`Epoch`). A zone line keeps every summoned pet (it always kept the summoned one). The
+        engine has no dismissal line and does not clear pets on your own death, so neither retires
+        one. The same name claimed again is the same pet (idempotent, one row) and counts as seen.
+      - A charmed pet is unchanged: never counted by the cap, never retired by a claim.
+      - A group mate's guessed summons (`ally_summon.rs`): from launch day their summons wait side by
+        side (up to 3, oldest dropped past that) instead of the newest replacing the last; each
+        explains one pet, oldest cast first; a leader line spends one; a new guess ends only the
+        owner's guesses past 3, oldest first. Before launch, unchanged.
+      - The meter's "Group a player's pets in one bar" switch needed no change for 2 or 3 pets
+        (`tests/combatPetPacks.test.mts`); the gathered row carries no kind chip (it read
+        "Primitive's Pets · pet").
+      - Not built: the pet buff timers (`modules/buffs.rs` keeps one summoned-pet slot; "pet buffs
+        hit all pets" is not modelled); numbered-pet names; how pet commands print.
+    - **Launch-day checklist (owner, with the first multi-pet log in hand):**
+      1. Summon two pets (Bifurcation) or three (Summoner Arte), `/pet leader` each, fight. On the
+         Combat tab under "Its own bar", every pet has its own `pet` row and none reads
+         `Pet (X) - owner unknown`. If one does: copy the log lines from the summons to that pet's
+         first swing.
+      2. Note what each pet's name looks like (a table name like `Gobekn`, or a number such as
+         `Gobekn 2`, `Pet 1`). A name outside the table breaks the group mate guess and the
+         unclaimed-pet row: send three or four of them.
+      3. Note whether a pet says anything when summoned, commanded one at a time, or dismissed
+         (`/pet get lost`): a dismissal line would let the engine retire that pet at once instead of
+         waiting for the cap. Send the exact text.
+      4. Re-summon one pet while the others live. If the old one vanishes, look for any line at that
+         moment; with none, the engine keeps it "yours" until a fourth claim (the cap) or its death.
+      5. With only one pet class in the loadout, summon, then summon again (a new name). Before Dec 8
+         the old pet retired on the new claim; now it stays listed until the cap. If that shows as a
+         wrong row in later fights, say so: the switch may need to read the Arte / invocation lines.
+      6. In a group with a pet class casting two or three summons back to back, check their pets
+         read `Pet (X) - <Name> (guessed)` each, not `owner unknown`.
+      7. Look for the limit line (`You cannot have more pets: you have N, and the Summoner Arte
+         allows M.`): its numbers confirm or correct `KUNARK_SUMMONED_PET_CAP` = 3 (`petcap.rs`).
+      8. Buff all pets with one cast and check the buff timers (not built, see above).
     - Same-named pets go "unreadable" (`routing.rs:1221`).
     - The pet name table (`engine/crates/eqlog/src/names.rs:174`, 1,204 names) may not cover how
       numbered pets print.
@@ -412,8 +458,9 @@ the same until launch and changes over by itself.
 Left on purpose (owner ruling 2026-12-01): each needs a line or data only the live game shows.
 
 - Token zones (item 8): the Kunark crawls' zone-line names, New Sebilis, the classic eight.
-- Several pets (item 17): a log with 2-3 pets summoned, commanded one by one, buffed, zoned; how
-  numbered pets print. The engine's one-summoned-pet law (`world.rs retire_prior_summoned`) stays.
+- Several pets (item 17): built as a best guess, date-switched (2026-12-02, branch
+  `pets-several-summoned`): up to 3 summoned pets per owner from launch day. Check it against the
+  first multi-pet log with item 17's launch-day checklist; how numbered pets print still waits.
 - Artes (item 18): the activation line; the wiki's Arte list for `classes.json`.
 - +11 (item 9 Left, item 19): a +11 item window (stats, the slot's name, the raid item's name) and a
   +11 spell link (XI or `+11`?).

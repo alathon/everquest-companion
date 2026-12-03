@@ -28,6 +28,7 @@ pub mod lifecycle;
 pub mod liverows;
 pub mod others;
 pub mod ownclock;
+pub mod petcap;
 pub mod petnudge;
 pub mod poisons;
 pub mod procbuffs;

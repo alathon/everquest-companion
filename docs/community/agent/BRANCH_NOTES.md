@@ -2891,14 +2891,39 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
-- Engine fact (2026-12-02): your second summoned pet's claim retires the first
-  (`world.rs WorldModel::retire_prior_summoned`, called from `claim`; `ingest.rs` drops the name from
-  the routing index via `sync_pet_names`). The first pet's earlier damage stays on its own `pet:<id>`
-  row, its later swings are no longer yours (e2e step 15 pins it). A charmed pet and a summoned one
-  coexist. A group mate's leader-line binds are keyed by pet name, so two of theirs coexist; a second
-  SUMMON GUESS for one owner drops the earlier guess (`ally_summon.rs infer_summon_owner`). So until
-  Kunark's lines are seen (readiness plan item 17), "Malkil's Pets" for your own pets is a retired
-  pet and its successor in one fight.
+- Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
+  first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
+  `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
+  first pet's earlier damage stays on its own `pet:<id>` row, its later swings are no longer yours
+  (e2e step 15 pins it). A charmed pet and a summoned one coexist. A group mate's leader-line binds
+  are keyed by pet name, so two of theirs coexist.
+- **Several summoned pets from launch day, a best guess** (branch `pets-several-summoned`,
+  2026-12-02; owner, relayed: "make your best guess. We'll fix it on go-live day."; readiness plan
+  item 17 has the launch-day checklist):
+  - The switch: `combat/petcap.rs several_pets(raw)`, the line's own stamp on or after
+    `gaps_players.rs KUNARK_LAUNCH_DAY` (the date `player_level_cap` and the +11 tier read). Set on
+    `WorldModel` and `SummonWatch` at the top of `ingest_event`, before every line; a line with no
+    readable stamp (test JSON) keeps the old rule. Never a wall clock, so replay and live agree.
+  - The cap: `KUNARK_SUMMONED_PET_CAP` = 3 (Artes page: Summoner Arte, one pet from each of three
+    pet classes; the client's limit line carries the number as a blank). Past it a claim retires the
+    summoned pet seen least lately: `Instance.acted_ts` (claim, repeat claim, and from launch every
+    swing, miss or resist routed to it, `routing.rs out_source` -> `note_pet_acted`, a no-op before
+    launch). `world/succession.rs retire_beyond_cap`.
+  - What retires a pet from launch: its death line (that pet only), the cap, an `Epoch` reset. A zone
+    keeps every summoned pet. No dismissal line is parsed and your own death clears no pet, so
+    neither retires one. The same name claimed again is the same instance (one row), counted as seen.
+  - Group mates (`ally_summon.rs`): `waiting` holds each caster's casts (one before launch, a new one
+    replacing it; up to 3 from it, oldest dropped). A guess spends the oldest cast that finished
+    before the pet first acted; a leader line spends one; `end_guesses_past_cap` keeps an owner's
+    newest 2 guesses before adding one (before launch: drops them all, as before).
+  - Proof that before launch nothing moved: `fold/tests/pets_several_fixtures.rs` (every fixture log
+    re-dated to the eve reads the same rows; re-dated into launch, none differs, as none re-summons:
+    `RESUMMONS` is empty) and a one-off byte diff of all 141 fixture logs' full combat views before
+    and after the change (identical). Scenarios: `fold/tests/pets_several.rs`.
+  - Not built: the buff module's pet slots (`modules/buffs.rs` keeps one summoned key, so pet buff
+    timers still follow one pet); numbered pet names; the "only one charm" rule as a cap (a charm is
+    never counted). The pack row (`pets:you`, `allypets:*`) carries no kind word anywhere
+    (`EntityRow.KindChip` `id`, `overlay/meterBars.kindSuffix`, `PetBar`, `PetLine`).
 - e2e: `petsTogetherSteps.mts` (combat-dashboard step 18) uses the fight steps 14-15 leave (Vebarn
   retired, Gonekn bound); with `EQ_E2E_SHOT_DIR` set it saves three pictures. The Preferences example
   holds two pets since 2026-12-02: `PREVIEW_SHAPE` is nested 2 bars, separate 4, grouped 2 rows of 4

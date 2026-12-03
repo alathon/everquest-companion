@@ -84,7 +84,7 @@ function GroupLine({
         </Typography>
         <Typography variant="caption" noWrap sx={{ fontWeight: 600, flexGrow: 1, minWidth: 0 }}>
           {line.label}
-          {lead && <KindChip kind={e.kind} />}
+          {lead && <KindChip kind={e.kind} id={e.id} />}
           {e.ambiguousHits > 0 && <AmbiguousChip e={e} />}
           {lead && <StatBadges e={e} />}
         </Typography>

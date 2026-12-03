@@ -9,6 +9,7 @@ import { Bar, KIND_COLOR, RESIST_COLOR, SkillBar } from './combatShared'
 import { flattenSkills } from './dashboardData'
 import { formatNum as fmt, formatRate } from '../../lib/formatRate'
 import type { SourceView } from '@shared/combat'
+import { isPetPackId } from '../../../../shared/combatPetGroups'
 import { Tooltip } from '../../lib/Tooltip'
 
 /**
@@ -37,9 +38,12 @@ const KIND_TAG: Partial<Record<string, string>> = {
   pet: 'pet', member: 'group', allyPet: 'ally', other: 'other'
 }
 
-export function KindChip({ kind }: { kind: string }): React.JSX.Element | null {
+// One owner's pets taken together ("Malkil's Pets", shared/combatPetPacks.ts) carry no word: the
+// name already says pets, and "Malkil's Pets · pets" said it twice (best guess, 2026-12-02, the owner
+// having left the chip to it).
+export function KindChip({ kind, id }: { kind: string; id?: string }): React.JSX.Element | null {
   const tag = KIND_TAG[kind]
-  if (tag === undefined) return null
+  if (tag === undefined || (id !== undefined && isPetPackId(id))) return null
   return (
     <TagChip label={tag} sx={{ ml: 0.5, bgcolor: `${KIND_COLOR[kind] ?? '#888'}33` }} />
   )
@@ -130,7 +134,7 @@ export const EntityRow = memo(function EntityRow({
         name={
           <>
             {e.name}
-            <KindChip kind={e.kind} />
+            <KindChip kind={e.kind} id={e.id} />
             {/* Not gated on `kind` any more: with the pet preference on, a pet's damage is
                 folded into YOUR level-1 bar (petRows.meterSources) and its name-ambiguity comes
                 with it. The badge belongs to the number, wherever the number is shown. */}

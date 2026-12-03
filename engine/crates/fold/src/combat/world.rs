@@ -13,7 +13,9 @@
 //!   charm(name)   bind a lone live hostile when there is no evidence of a second twin; otherwise
 //!                 spawn a fresh charmed one.
 //!   claim(name)   the summoned half, idempotent FIRST so a pet's repeat tells converge on one
-//!                 entity. Binding a new summoned pet retires the prior one.
+//!                 entity. Binding a new summoned pet retires the prior one; from Rulers of Kunark
+//!                 (`several_pets`, the line's date) only the ones seen least lately beyond
+//!                 `KUNARK_SUMMONED_PET_CAP` (`petcap.rs`).
 //!   uncharm(name) clear `charmed` on the same instance — hostile-capable again, not retired.
 //!   death(…)      decide WHICH instance dies; four cases, all biased toward the pet.
 //!   zone(ts)      retire everything except summoned pets, which the real log proves follow you.
@@ -33,6 +35,8 @@ use crate::combat::state::name_key_of;
 use crate::jsmap::JsMap;
 use eqlog::names::{id_key, id_key_ref};
 use std::collections::{HashMap, HashSet};
+
+mod succession;
 
 /// How long a live hostile instance may go completely unobserved before its slot is eligible for
 /// retirement. Deliberately the same number as the encounter layer's `PRESENCE_GONE_MS`: an
@@ -72,6 +76,10 @@ pub struct Instance {
     pub pet_kind: Option<PetKind>,
     pub first_seen_ts: i64,
     pub last_seen_ts: i64,
+    /// A summoned pet's last sign of life as yours: its claim, a repeat claim, and from Rulers of
+    /// Kunark every swing, miss or resist it is credited with (`note_pet_acted`). Read only by the
+    /// several-pets cap, so the one-pet rule never depends on it.
+    pub acted_ts: i64,
     pub retired: bool,
     /// Retired by a death line or a zone line, not by staleness or pet succession.
     pub ended: bool,
@@ -135,6 +143,10 @@ pub struct WorldModel {
     pub retired_ids: Vec<String>,
     /// The last DoT tick on you per caster nameKey, for `is_dead_casters_tick`.
     last_tick: HashMap<String, i64>,
+    /// The line being folded was written on or after Rulers of Kunark's launch day
+    /// (`petcap::several_pets`), so an owner may hold several summoned pets. Set before every line;
+    /// the line's date, not world state, so `reset` leaves it alone.
+    several_pets: bool,
 }
 
 /// How long after its last tick (or its death) a dead caster's DoT may still be ticking: two 6 s
@@ -200,6 +212,7 @@ impl WorldModel {
             pet_kind,
             first_seen_ts: ts,
             last_seen_ts: ts,
+            acted_ts: ts,
             retired: false,
             ended: false,
             gen,
@@ -398,7 +411,7 @@ impl WorldModel {
         let key = id_key(name);
         self.retire_stale(&key, ts);
         if let Some(at) = self.charmed_active(&key) {
-            self.insts[at].last_seen_ts = ts;
+            self.note_claimed(at, ts);
             return self.resolved(at);
         }
         let act: Vec<usize> = self.active(&key).to_vec();
@@ -417,46 +430,8 @@ impl WorldModel {
             self.spawn(&key, name, ts, Some(PetKind::Summoned))
         };
         self.pet_tanked_by.insert(at, HashSet::new());
-        self.retire_prior_summoned(at, ts);
+        self.retire_for_claim(at, ts);
         self.resolved(at)
-    }
-
-    /// The single-pet invariant, for summoned pets (world-model law 4).
-    ///
-    /// You get one class pet, and re-summoning despawns the one you had — the game prints nothing
-    /// when it happens, so the successor's own claim tell is the only evidence that ever arrives.
-    ///
-    /// Retirement, not deletion: the old pet keeps its instance and everything already attributed to
-    /// it (aggregates key by instanceId). What ends is its future.
-    ///
-    /// Summoned only. A charmed pet and a summoned one demonstrably alive together is an unobserved
-    /// shape, and the awaiting-sample law says it gets no rule invented for it — least of all one
-    /// whose failure mode is deleting a live pet's damage.
-    fn retire_prior_summoned(&mut self, pet: usize, ts: i64) {
-        let keys: Vec<String> = self
-            .active_by_name
-            .iter()
-            .map(|(k, _)| k.to_string())
-            .collect();
-        for key in keys {
-            // Backwards by index, for the reason `retire_stale` states: `retire()` splices these.
-            let mut i = match self.active_by_name.get(&key) {
-                Some(live) => live.len(),
-                None => continue,
-            };
-            while i > 0 {
-                i -= 1;
-                let at = match self.active_by_name.get(&key) {
-                    Some(live) if i < live.len() => live[i],
-                    _ => continue,
-                };
-                let inst = &self.insts[at];
-                if !inst.charmed || inst.pet_kind != Some(PetKind::Summoned) || at == pet {
-                    continue;
-                }
-                self.retire(at, ts);
-            }
-        }
     }
 
     /// `uncharm(name)` — clear the charmed flag on the pet instance (the same instance). A worn-off

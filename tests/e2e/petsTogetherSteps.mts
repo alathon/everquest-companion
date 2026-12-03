@@ -3,8 +3,9 @@
 //
 // It runs after the pet steps because only they leave a live fight with TWO pets of yours in it:
 // Vebarn, bound by `/pet attack`, and Gonekn, who named you its leader and retired Vebarn (the
-// engine's one-summoned-pet rule keeps a retired pet's earlier damage on its own row). Two rows of
-// kind `pet` is exactly what the switch gathers.
+// engine's one-summoned-pet rule keeps a retired pet's earlier damage on its own row; from Rulers of
+// Kunark's launch day the harness's lines carry a Kunark date and both stay yours, engine
+// combat/petcap.rs). Two rows of kind `pet` is exactly what the switch gathers, either way.
 //
 // WIRING ONLY (BRANCH_NOTES "Test hygiene: what e2e checks"): the switch reaches the store, the
 // example and the meter, and the gathered bar drills into its pets. Which pets gather, the name, the
