@@ -15,7 +15,7 @@ import type { QuestGraphNode, QuestNodeState } from '@shared/quests/questGraphTy
 import type { QuestLayoutNode } from '@shared/quests/questLayout'
 import { mixHex, nodeMoreText, questNodeName, questNodeTitle, splitCount } from '@shared/quests/questGraphView'
 import { questNodeHave } from '@shared/quests/questHeld'
-import type { QuestMarkColors } from '@shared/quests/questLegend'
+import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import type { QuestEvidence } from '@shared/quests/types'
@@ -49,9 +49,11 @@ function kindLook(n: QuestGraphNode, c: QuestColors, m: QuestMarkColors): Record
 /** The state over the kind's look. */
 function lookOf(n: QuestGraphNode, c: QuestColors, m: QuestMarkColors): Record<string, unknown> {
   const s = kindLook(n, c, m)
-  if (n.state === 'done') Object.assign(s, { bgcolor: c.doneFill, borderColor: `${m.done}b3`, '& .qn-b': { color: c.doneText } })
+  if (n.state === 'done') Object.assign(s, { bgcolor: c.doneFill, borderColor: `${m.done}b3` })
   if (n.state === 'held' || n.state === 'met') s.borderColor = m.held
   if (n.state === 'ready') s.boxShadow = `0 0 0 2px ${m.ready}`
+  // finished: the text steps back (border, state word, Done box and marks keep their strength)
+  if (questNodeFinished(n.state)) Object.assign(s, { '& .qn-k, & .qn-p': { color: QUEST_DIM_TEXT.sub }, '& .qn-b, & .qn-c': { color: QUEST_DIM_TEXT.title } })
   return s
 }
 
@@ -152,14 +154,14 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         }}
       >
         <KindBar kind={n.kind} m={m} />
-        <Box sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>{n.lines[0]}</Box>
+        <Box className="qn-k" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>{n.lines[0]}</Box>
         <Box className="qn-b" sx={{ display: 'flex', alignItems: 'baseline', fontSize: 13, lineHeight: '19px', height: 19, fontWeight: 600 }}>
           <Box component="span" sx={{ ...LINE, minWidth: 0 }}>
             <QuestItemText text={v.name} items={questNodeItems(n)} />
           </Box>
-          {v.count !== '' && <Box component="span" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={{ flex: 'none', color: c.gold, fontSize: 11, ml: 0.5 }}>{v.count}</Box>}
+          {v.count !== '' && <Box component="span" className="qn-c" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={{ flex: 'none', color: c.gold, fontSize: 11, ml: 0.5 }}>{v.count}</Box>}
         </Box>
-        <Box sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>
+        <Box className="qn-p" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>
         {badge !== '' && (
           <Box component="span" aria-hidden sx={{ position: 'absolute', right: CHECK_ROOM, top: 4, fontSize: 11, lineHeight: '16px', color: n.state === 'ready' ? m.ready : m.held }}>
             {badge}

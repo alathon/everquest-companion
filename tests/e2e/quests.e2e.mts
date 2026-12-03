@@ -126,6 +126,8 @@ async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   log.append(LOOT_LINE)
   const after = await settle(() => stateOf(page, LOOT_KEY), (s) => s === 'held', { timeoutMs: 30_000 })
   check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  await page.mouse.move(0, 0)
+  await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
 }
 
 /** A screenshot for a person to look at, only when `EQ_E2E_SHOTS` names a folder (never asserted on). */
@@ -139,7 +141,9 @@ async function shoot(page: Page, name: string, selector?: string): Promise<void>
   await el?.scrollIntoViewIfNeeded().catch(() => undefined)
   const box = (await el?.boundingBox()) ?? undefined
   const clip = box === undefined ? undefined : { x: Math.max(0, box.x), y: Math.max(0, box.y), width: box.width, height: box.height }
-  await page.screenshot({ path: join(dir, `${name}.png`), timeout: 10_000, ...(clip === undefined ? {} : { clip }) }).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
+  const take = (): Promise<unknown> => page.screenshot({ path: join(dir, `${name}.png`), timeout: 15_000, ...(clip === undefined ? {} : { clip }) })
+  // a hidden window now and then misses a frame: one more try before giving up on a picture
+  await take().catch(() => take()).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
 }
 
 const DONE_BOX = '[data-testid="quest-done-box"]'

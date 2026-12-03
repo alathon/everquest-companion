@@ -8,7 +8,7 @@ import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { graphNeeds, marksAny, marksLoud, needState, questFactionSummary, questMarkWords, questNodeMarks, questUnpinnedHits, unpinnedWords } from '../src/shared/quests/questMarks'
 import { questOpenSteps, questStepLacks, questStepReady } from '../src/shared/quests/questReady'
 import { questPlanConflicts } from '../src/shared/quests/questPlan'
-import { contrastRatio, QUEST_LEGEND, QUEST_MARK_DEFAULTS, QUEST_NODE_GROUNDS, QUEST_PALETTE, readMarkColors, writeMarkColors } from '../src/shared/quests/questLegend'
+import { contrastRatio, QUEST_DIM_TEXT, questNodeFinished, QUEST_LEGEND, QUEST_MARK_DEFAULTS, QUEST_NODE_GROUNDS, QUEST_PALETTE, readMarkColors, writeMarkColors } from '../src/shared/quests/questLegend'
 import { EMPTY_QUEST_EVIDENCE, type QuestDetailIndex, type QuestStep } from '../src/shared/quests/types'
 import { details as baseDetails, input, torrid, zimel, zimelSteps, ZIMEL, TORRID } from './questsGraphFixtures.mts'
 
@@ -128,6 +128,15 @@ test('every palette colour holds 4.5:1 contrast on every dark node ground; defau
   for (const p of QUEST_PALETTE) for (const g of QUEST_NODE_GROUNDS) assert.ok(contrastRatio(p.hex, g) >= 4.5, `${p.name} ${p.hex} on ${g}: ${contrastRatio(p.hex, g).toFixed(2)}`)
   for (const [id, hex] of Object.entries(QUEST_MARK_DEFAULTS)) assert.ok(hexes.has(hex), `${id} default ${hex} is in the palette`)
   assert.ok(Math.abs(contrastRatio('#ffffff', '#000000') - 21) < 1e-9)
+})
+
+test('a finished step dims its text but keeps it legible: 3:1 or more on every node ground', () => {
+  for (const g of QUEST_NODE_GROUNDS) {
+    assert.ok(contrastRatio(QUEST_DIM_TEXT.title, g) >= 3, `title on ${g}: ${contrastRatio(QUEST_DIM_TEXT.title, g).toFixed(2)}`)
+    assert.ok(contrastRatio(QUEST_DIM_TEXT.sub, g) >= 3, `sub on ${g}: ${contrastRatio(QUEST_DIM_TEXT.sub, g).toFixed(2)}`)
+    assert.ok(contrastRatio(QUEST_DIM_TEXT.title, g) > contrastRatio(QUEST_DIM_TEXT.sub, g), 'the title stays brighter than its side lines')
+  }
+  assert.deepEqual(['done', 'held', 'met', 'ready', 'todo'].map(questNodeFinished), [true, true, true, false, false])
 })
 
 test('stored colour picks: only palette colours and known marks are read back; only changes are stored', () => {

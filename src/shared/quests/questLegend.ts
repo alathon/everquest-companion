@@ -113,6 +113,17 @@ export const QUEST_MARK_DEFAULTS: QuestMarkColors = {
 const PAPER = '#171a21'
 export const QUEST_NODE_GROUNDS: readonly string[] = [PAPER, mixHex(PAPER, '#5fbf72', 0.1), mixHex(PAPER, '#d9b25f', 0.1), mixHex('#0f1115', PAPER, 0.4)]
 
+/**
+ * A finished step's text (owner, 2026-12-02: "thoughts about making the DONE items dimm except the
+ * border/held/checkbox?"): dimmer so the eye lands on what is open, still information, so each holds
+ * 3:1 or more on every node ground (title 4.48 at worst, the kind / place lines 3.42; the test
+ * measures it). The border, the state word, the Done box and the marks are not dimmed.
+ */
+export const QUEST_DIM_TEXT = { title: '#8a8f99', sub: '#767b85' } as const
+
+/** Nothing left to do on the step: done, held or met (the states that wear the finished border). */
+export const questNodeFinished = (state: string): boolean => state === 'done' || state === 'held' || state === 'met'
+
 const PALETTE_HEX = new Set(QUEST_PALETTE.map((p) => p.hex))
 
 /** Where the player's picks are kept: a per-install view choice, like the app's other `eq.*` keys. */

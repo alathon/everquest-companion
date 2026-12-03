@@ -1786,6 +1786,8 @@ Laws
   (`QuestItemText` + `questTextParts`): the node's words hover (native title) stays on the rest of
   the node; a name carries `title=""` so the two never show at once. A node's items come from
   `questNodeItems`, the lookup name from `questItemCardName` (the pack's `page`), one place each.
+- A finished step (done / held / met, `questNodeFinished`) dims its TEXT only (`QUEST_DIM_TEXT`, >= 3:1
+  on every node ground, tested); border, state word, Done box and marks stay full.
 - Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
   localStorage `eq.factionsDontCare`, `factionNameKey`s), matched past spelling (`factionSquash`:
   pages run names together); a click on a quest page writes the Factions tab's own key when it knows
