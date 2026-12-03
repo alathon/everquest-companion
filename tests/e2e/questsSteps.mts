@@ -279,14 +279,16 @@ export async function stepZoneChip(page: Page, log: FixtureLog): Promise<void> {
   if (!check('the chip is on offer once the app knows the zone', !known.disabled, JSON.stringify(known))) return
   await page.click(HERE_CHIP)
   const on = await settle(() => chipState(page), (s) => s.label === 'In North Freeport', { timeoutMs: 10_000 })
+  // the list follows the filters a frame later (a deferred value): wait for the rows to say why
+  const whyOf = (): Promise<boolean[]> => page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-row"]')].slice(0, 5).map((r) => /starts here|steps? here|items? drops? or sells? here|NPCs? here/.test(r.textContent ?? '')))
+  const why = await settle(whyOf, (w) => w.length > 0 && w.every(Boolean), { timeoutMs: 15_000 })
   const count = await page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
-  const why = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-row"]')].slice(0, 5).map((r) => /starts here|steps? here/.test(r.textContent ?? '')))
   check('on, it names the zone and narrows the list to quests with something there, each saying why', on.label === 'In North Freeport' && count !== all && why.length > 0 && why.every(Boolean), `${all} -> ${count}; ${JSON.stringify(why)}`)
   await page.mouse.move(0, 0)
   await shoot(page, 'zone-chip-north-freeport', '[data-testid="quests-browse"]')
   log.append('You have entered West Freeport.')
   const moved = await settle(() => chipState(page), (s) => s.label === 'In West Freeport', { timeoutMs: 20_000 })
-  const count2 = await page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
+  const count2 = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? ''), (t) => t !== count, { timeoutMs: 15_000 })
   check('zoning changes the list without a click', moved.label === 'In West Freeport' && count2 !== count, `${count} -> ${count2}`)
   await page.fill(SEARCH, 'zzzz no quest has this')
   const empty = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-no-match"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 10_000 })
