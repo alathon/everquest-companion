@@ -191,7 +191,7 @@ export function rekeyQuestProgress(state: QuestProgressState, mapping: Readonly<
   const ticks: Record<string, boolean> = {}
   for (const [k, v] of Object.entries(state.ticks)) {
     const to = tick(k)
-    ticks[to] = ticks[to] === true || v
+    ticks[to] = v || (to in ticks && ticks[to])
   }
   const since: Record<string, number> = {}
   for (const [k, at] of Object.entries(state.since ?? {})) since[one(k)] = Math.max(since[one(k)] ?? 0, at)

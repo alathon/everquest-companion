@@ -112,7 +112,7 @@ export function decodeQuestProgress(stored: QuestProgressState, idToTitle: Reado
   const ticks: Record<string, boolean> = {}
   for (const [k, v] of Object.entries(stored.ticks)) {
     const t = decodeTickKey(k, idToTitle)
-    ticks[t] = ticks[t] === true || v
+    ticks[t] = v || (t in ticks && ticks[t])
   }
   const out: QuestProgressState = { ticks, plan: list(stored.plan), pins: list(stored.pins) }
   if (stored.since === undefined) return out
