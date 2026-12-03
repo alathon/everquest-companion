@@ -1334,6 +1334,13 @@ export const IPC = {
   questProgressRekey: 'questProgress:rekey',
   // main -> the main window: the active character's QuestProgressState after a change. Payload: QuestProgressState.
   onQuestProgress: 'questProgress:changed',
+  // ---- the quest item warning's merchant lines (src/main/questLootWatch.ts, plan D31) ----
+  // renderer -> main: the active character's sales to merchants this launch. No payload. Resolves to QuestSale[].
+  questSalesGet: 'questLoot:sales',
+  // main -> the main window: the sales after a new one. Payload: QuestSale[].
+  onQuestSales: 'questLoot:salesChanged',
+  // main -> the main window: a merchant named a price for an item (live). Payload: QuestMerchantOffer.
+  onQuestOffer: 'questLoot:offer',
 
   // ---- error harness (renderer -> main, fire-and-forget) ----
   // window.onerror / onunhandledrejection / React ErrorBoundary report here so
