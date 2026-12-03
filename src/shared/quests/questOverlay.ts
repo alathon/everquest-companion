@@ -22,6 +22,7 @@ import { questNodeHave } from './questHeld'
 import { NO_MARKS, type QuestNodeMarks } from './questMarks'
 import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
+import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
@@ -56,12 +57,20 @@ export interface QuestOverlayRow {
   /** steps that can be done at the same time share this key (Focus counts them as one): the page's
    *  any-order number, else the step they all lead to (siblings under one hand-in) */
   set?: string
+  /** what the step is for: the step it feeds, or its quest when it is the final one (the Closest zone
+   *  sort's second line: "for: Give Ghoulbane to Inte Akera") */
+  for?: string
   /** a quest it serves is a page the wiki marks for deletion ("No longer in game"): a planned quest is
    *  never hidden, it is marked */
   gone?: true
 }
 
+/** The payload's shape version: 2 added `tree`. An older overlay window ignores what it does not know;
+ *  a newer one reading an older payload (no `tree`) draws the flat list. */
+export const QUEST_OVERLAY_VERSION = 2
+
 export interface QuestOverlayPayload {
+  v?: number
   /** the quest data and the character's progress have both arrived */
   loaded: boolean
   /** the log's character; absent before one is known */
@@ -74,6 +83,8 @@ export interface QuestOverlayPayload {
   plan: number
   /** open steps in "what is next" order, then the steps ticked from the overlay */
   rows: QuestOverlayRow[]
+  /** the plan as indented rows (the "Next" sort's tree, questOverlayTree.ts); absent from an older payload */
+  tree?: QuestOverlayTreeRow[]
 }
 
 export const EMPTY_QUEST_OVERLAY: QuestOverlayPayload = { loaded: false, plan: 0, rows: [] }
@@ -107,6 +118,13 @@ export function questConcurrentKey(n: Pick<QuestGraphNode, 'group' | 'step' | 'p
   return parent === undefined ? undefined : `p:${parent}`
 }
 
+/** What a step is for: the first step it feeds, else (a final step) its quest. */
+function forOf(n: QuestGraphNode, g: QuestGraph): Pick<QuestOverlayRow, 'for'> {
+  const parent = n.parents.map((k) => g.byKey.get(k)).find((p) => p !== undefined && p.kind !== 'gate')
+  const what = parent?.verb ?? n.qs[0]
+  return what === undefined || what === '' ? {} : { for: what }
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
@@ -122,6 +140,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),
+    ...forOf(n, x.graph),
     ...(x.gone !== undefined && n.qs.some((q) => x.gone?.has(q) === true) ? { gone: true as const } : {}),
     box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
   }
@@ -153,14 +172,16 @@ export function questOverlayRecent(recent: readonly string[], key: string, keep:
   return keep ? [...rest, key].slice(-QUEST_OVERLAY_RECENT_MAX) : rest
 }
 
-export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[] }): QuestOverlayPayload {
+export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[]; tree?: QuestOverlayTreeRow[] }): QuestOverlayPayload {
   return {
+    v: QUEST_OVERLAY_VERSION,
     loaded: p.loaded,
     ...(p.character === undefined || p.character === '' ? {} : { character: p.character }),
     ...(p.noCharacter === true ? { noCharacter: true as const } : {}),
     ...(p.zone === undefined || p.zone === '' ? {} : { zone: p.zone }),
     plan: p.plan,
-    rows: p.loaded ? p.rows : []
+    rows: p.loaded ? p.rows : [],
+    ...(p.loaded && p.tree !== undefined ? { tree: p.tree } : {})
   }
 }
 
@@ -206,13 +227,43 @@ function readRow(v: unknown): QuestOverlayRow | null {
 
 /** The row's optional fields, each kept only as a value it can hold. */
 function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
-  for (const k of ['zone', 'count', 'npc', 'set'] as const) {
+  for (const k of ['zone', 'count', 'npc', 'set', 'for'] as const) {
     const t = str(v[k])
     if (t !== undefined) row[k] = t
   }
   if (v.short === true) row.short = true
   if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
+  return row
+}
+
+const TREE_KINDS = new Set<string>(['quest', 'step', 'context', 'repeat'])
+const NODE_STATES = new Set<string>(['done', 'held', 'met', 'ready', 'todo'])
+
+/** The tree rows, each rebuilt rather than trusted; a row of a kind this build does not know is skipped. */
+function readTree(raw: readonly unknown[]): QuestOverlayTreeRow[] {
+  return raw.flatMap((v) => {
+    const row = isObj(v) ? treeRowOf(v) : null
+    return row === null ? [] : [row]
+  })
+}
+
+const validLevel = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 12
+
+function treeRowOf(v: Record<string, unknown>): QuestOverlayTreeRow | null {
+  const key = str(v.key)
+  const quest = str(v.quest)
+  if (key === undefined || quest === undefined || typeof v.kind !== 'string' || !TREE_KINDS.has(v.kind) || !validLevel(v.level)) return null
+  return treeExtras({ key, kind: v.kind as QuestOverlayTreeKind, level: v.level, quest }, v)
+}
+
+/** A tree row's optional fields, each kept only as a value it can hold. */
+function treeExtras(row: QuestOverlayTreeRow, v: Record<string, unknown>): QuestOverlayTreeRow {
+  const verb = str(v.verb)
+  if (verb !== undefined) row.verb = verb
+  if (typeof v.depth === 'number' && Number.isInteger(v.depth) && v.depth >= 0) row.depth = v.depth
+  if (typeof v.state === 'string' && NODE_STATES.has(v.state)) row.state = v.state as QuestOverlayTreeRow['state']
+  if (typeof v.done === 'number' && typeof v.total === 'number') Object.assign(row, { done: v.done, total: v.total })
   return row
 }
 
@@ -225,7 +276,8 @@ export function parseQuestOverlay(raw: string | null): QuestOverlayPayload {
     const rows = arr(o.rows)
       .map(readRow)
       .filter((r): r is QuestOverlayRow => r !== null)
-    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows })
+    const tree = Array.isArray(o.tree) ? readTree(o.tree as unknown[]) : undefined
+    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows, ...(tree === undefined ? {} : { tree }) })
   } catch {
     return EMPTY_QUEST_OVERLAY
   }

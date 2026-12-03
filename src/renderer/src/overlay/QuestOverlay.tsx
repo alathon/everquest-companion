@@ -15,7 +15,7 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import type { JSX } from 'react'
+import { type JSX, useMemo, useState } from 'react'
 import { BG_ALPHA_MAX, BG_ALPHA_MIN, BG_ALPHA_STEP } from '@shared/overlayBgAlpha'
 import { QUEST_MARK_COLORS_KEY, readMarkColors, type QuestMarkColors } from '@shared/quests/questLegend'
 import {
@@ -33,6 +33,7 @@ import {
   questOverlayTail,
   questOverlayView,
   readQuestOverlayKnobs,
+  toggledCollapsed,
   type QuestOverlayKnobs,
   type QuestOverlaySort,
   type QuestOverlayView as QuestOverlayViewT
@@ -41,6 +42,9 @@ import { OverlayHeader } from './OverlayHeader'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
 import { QuestOverlayStatus } from './questOverlayStatus'
+import { QuestTreeList } from './questOverlayTreeList'
+import { HoverCardLayer } from './hoverCardLayer'
+import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeView, type QuestOverlayTreeView as QuestOverlayTreeViewT } from '@shared/quests/questOverlayTree'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useSharedStorage } from './useSharedStorage'
@@ -82,11 +86,38 @@ function Segment({ on, testid, aria, onClick, children }: { on: boolean; testid:
 
 type KnobPatch = Partial<QuestOverlayKnobs>
 
+/** This zone: disabled, with the reason on hover, while the app does not know the player's zone. */
+function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onClick: () => void }): JSX.Element {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <span onMouseEnter={known ? undefined : (e) => setAnchor(e.currentTarget)} onMouseLeave={() => setAnchor(null)} style={{ display: 'flex' }}>
+      <button
+        type="button"
+        data-testid="quest-overlay-here"
+        aria-pressed={on && known}
+        aria-label={known ? (on ? 'Show steps in every zone' : 'Show only the steps in your zone') : 'The app does not know your zone yet'}
+        disabled={!known}
+        onClick={onClick}
+        style={{ font: 'inherit', fontSize: 10, padding: '2px 7px', border: 'none', cursor: known ? 'pointer' : 'default', whiteSpace: 'nowrap', color: on && known ? ACCENT : DIM, opacity: known ? 1 : 0.5, background: on && known ? ACCENT_BG : 'transparent' }}
+      >
+        This zone
+      </button>
+      {anchor !== null && (
+        <HoverCardLayer anchor={anchor} onDismiss={() => setAnchor(null)}>
+          <div data-testid="quest-overlay-here-why" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '5px 8px', fontSize: 10.5, color: '#f2f2f2' }}>
+            The app does not know your zone yet: it reads it from your log when you zone.
+          </div>
+        </HoverCardLayer>
+      )}
+    </span>
+  )
+}
+
 /** The switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
-function QuestTools({ k, set, noDrag }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties }): JSX.Element {
+function QuestTools({ k, set, noDrag, zoneKnown }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean }): JSX.Element {
   const { sort, ready } = k
   return (
-    <div style={{ ...noDrag, display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
+    <div style={{ ...noDrag, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, padding: '3px 8px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
       <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
         <Segment on={sort === 'next'} testid="quest-overlay-sort-next" aria="Sort by what is next" onClick={() => set({ sort: 'next' })}>
           Next
@@ -109,6 +140,9 @@ function QuestTools({ k, set, noDrag }: { k: QuestOverlayKnobs; set: (v: KnobPat
         <Segment on={k.status} testid="quest-overlay-status-toggle" aria={k.status ? 'Hide the quest item status' : 'Show the quest item status'} onClick={() => set({ status: !k.status })}>
           Status
         </Segment>
+      </span>
+      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
+        <HereSegment on={k.here} known={zoneKnown} onClick={() => set({ here: !k.here })} />
       </span>
     </div>
   )
@@ -134,9 +168,38 @@ function QuestFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; t
   )
 }
 
-function QuestList({ payload, view, sort, focus, m, interactive }: { payload: QuestOverlayPayload; view: QuestOverlayViewT; sort: QuestOverlaySort; focus: boolean; m: QuestMarkColors; interactive: boolean }): JSX.Element {
-  const empty = questOverlayEmptyText({ loaded: payload.loaded, noCharacter: payload.noCharacter === true, plan: payload.plan, rows: payload.rows.length, shown: view.shown })
-  const hidden = questOverlayHiddenText(view.hidden, view.later)
+function FootLine({ text, testId }: { text: string; testId: string }): JSX.Element | null {
+  if (text === '') return null
+  return (
+    <div data-testid={testId} style={{ fontSize: 9.5, color: DIM, padding: '4px 4px 2px' }}>
+      {text}
+    </div>
+  )
+}
+
+interface ListProps {
+  payload: QuestOverlayPayload
+  view: QuestOverlayViewT
+  tree: QuestOverlayTreeViewT | null
+  sort: QuestOverlaySort
+  focus: boolean
+  /** This zone is on: the player's zone */
+  here: string | undefined
+  m: QuestMarkColors
+  interactive: boolean
+  onToggleQuest: (page: string) => void
+}
+
+function emptyLine(p: ListProps): string {
+  const shown = p.tree === null ? p.view.shown : p.tree.shown
+  if (p.here !== undefined && p.payload.loaded && p.payload.rows.length > 0 && shown === 0) return questHereEmptyText(p.here, p.payload.rows)
+  return questOverlayEmptyText({ loaded: p.payload.loaded, noCharacter: p.payload.noCharacter === true, plan: p.payload.plan, rows: p.payload.rows.length, shown })
+}
+
+function QuestList(p: ListProps): JSX.Element {
+  const { view, tree, m, interactive } = p
+  const empty = emptyLine(p)
+  const counts = tree ?? view
   return (
     <>
       {empty !== '' && (
@@ -144,25 +207,40 @@ function QuestList({ payload, view, sort, focus, m, interactive }: { payload: Qu
           {empty}
         </div>
       )}
-      {view.groups.map((g) => (
-        <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
-          {g.label !== '' && (
-            <div data-testid="quest-overlay-zone" style={{ fontSize: 9.5, fontWeight: 700, color: ACCENT, padding: '4px 4px 1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {g.label}
-            </div>
-          )}
-          {g.rows.map((r, i) => (
-            <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} showZone={sort === 'next'} interactive={interactive} onTick={requestTick} focus={focus} />
-          ))}
-        </div>
-      ))}
-      {hidden !== '' && (
-        <div data-testid="quest-overlay-hidden" style={{ fontSize: 9.5, color: DIM, padding: '4px 4px 2px' }}>
-          {hidden}
-        </div>
+      {tree !== null ? (
+        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} />
+      ) : (
+        view.groups.map((g) => (
+          <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
+            {g.label !== '' && (
+              <div data-testid="quest-overlay-zone" style={{ fontSize: 9.5, fontWeight: 700, color: ACCENT, padding: '4px 4px 1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {g.label}
+              </div>
+            )}
+            {g.rows.map((r, i) => (
+              <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} sub={p.sort === 'next' ? 'zone' : 'for'} interactive={interactive} onTick={requestTick} focus={p.focus} />
+            ))}
+          </div>
+        ))
       )}
+      <FootLine text={questOverlayHiddenText(counts.hidden, counts.later)} testId="quest-overlay-hidden" />
+      <FootLine text={questNoZoneText(counts.noZone)} testId="quest-overlay-no-zone" />
     </>
   )
+}
+
+/** What the list draws under the switches: This zone first (it follows the player live through the
+ *  payload's zone), then Ready, then Focus; the tree in the Next sort when the payload carries one. */
+function useListModel(payload: QuestOverlayPayload, k: QuestOverlayKnobs): { zone: string | undefined; here: string | undefined; view: QuestOverlayViewT; tree: QuestOverlayTreeViewT | null } {
+  const zone = payload.zone
+  const here = k.here && zone !== undefined ? zone : undefined
+  const { sort, ready, focus, collapsed } = k
+  const view = useMemo(() => questOverlayView(payload.rows, { sort, ready, focus, ...(zone === undefined ? {} : { here: zone }), onlyHere: here !== undefined }), [payload.rows, sort, ready, focus, zone, here])
+  const tree = useMemo(
+    () => (sort === 'next' && payload.tree !== undefined ? questOverlayTreeView(payload.tree, payload.rows, { ready, focus, ...(here === undefined ? {} : { here }), collapsed: new Set(collapsed) }) : null),
+    [sort, payload.tree, payload.rows, ready, focus, here, collapsed]
+  )
+  return { zone, here, view, tree }
 }
 
 export default function QuestOverlay(): JSX.Element {
@@ -176,7 +254,10 @@ export default function QuestOverlay(): JSX.Element {
   const set = (v: KnobPatch): void => {
     patch({ questOverlay: { ...stored, ...v } })
   }
-  const view = questOverlayView(payload.rows, { sort, ready, focus: k.focus, ...(payload.zone === undefined ? {} : { here: payload.zone }) })
+  const { zone, here, view, tree } = useListModel(payload, k)
+  const onToggleQuest = (page: string): void => {
+    set({ collapsed: toggledCollapsed(k.collapsed, page) })
+  }
 
   return (
     <div
@@ -185,6 +266,8 @@ export default function QuestOverlay(): JSX.Element {
       data-ready={ready ? 'true' : 'false'}
       data-status={k.status ? 'true' : 'false'}
       data-focus={k.focus ? 'true' : 'false'}
+      data-here={here === undefined ? 'false' : 'true'}
+      data-tree={tree === null ? 'false' : 'true'}
       style={{
         width: '100%',
         height: '100%',
@@ -203,15 +286,15 @@ export default function QuestOverlay(): JSX.Element {
         tag="QUEST"
         title={sort === 'zone' ? 'Quests by zone' : 'Next quest steps'}
         titleColor={ACCENT}
-        tail={questOverlayTail(view, ready)}
+        tail={here === undefined ? questOverlayTail(view, ready) : questHereTail(payload.rows, here)}
         tailTitle="Open steps of your Quests tab plan"
         iconAccentBg={ACCENT_BG}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
-      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} />}
+      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} sort={sort} focus={k.focus} m={m} interactive={!locked} />
+        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} />
       </OverlayContent>
       {k.status && <QuestOverlayStatus />}
 

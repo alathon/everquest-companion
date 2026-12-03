@@ -48,11 +48,20 @@ export interface QuestOverlayView {
   later: number
   /** rows shown */
   shown: number
+  /** with This zone on: open steps with no fixed zone, left out */
+  noZone: number
   /** open steps in the plan, Ready aside (the header's count) */
   open: number
 }
 
 const fold = (z: string | undefined): string => (z ?? '').trim().toLowerCase()
+
+/** A row in the player's zone: the publisher's hop count says 0 (the map tables' names through
+ *  `zoneEntryFor`, so "Mistmoore" and "Castle Mistmoore" are one), else the zone names agree. An item
+ *  row's zone is where the item is got (its drop or vendor), so a source here counts as here. */
+export function questRowHere(row: Pick<QuestOverlayRow, 'zone' | 'hops'>, here: string): boolean {
+  return row.hops === 0 || (row.zone !== undefined && fold(row.zone) === fold(here))
+}
 
 /** Shown under Ready: nothing known to be missing (an unknown alone does not hide it). */
 export function questOverlayRowReady(row: Pick<QuestOverlayRow, 'state' | 'lacks'>): boolean {
@@ -146,15 +155,19 @@ function bracketed(rows: readonly QuestOverlayRow[]): QuestOverlayViewRow[] {
   return out
 }
 
-/** The rows as the overlay draws them under its switches; `here` is the player's zone. */
-export function questOverlayView(rows: readonly QuestOverlayRow[], o: { sort: QuestOverlaySort; ready: boolean; focus?: boolean; here?: string }): QuestOverlayView {
+/** The rows as the overlay draws them under its switches; `here` is the player's zone; `onlyHere` is
+ *  This zone (applied first, then Ready, then Focus). */
+export function questOverlayView(all: readonly QuestOverlayRow[], o: { sort: QuestOverlaySort; ready: boolean; focus?: boolean; here?: string; onlyHere?: boolean }): QuestOverlayView {
+  const here = o.onlyHere === true ? o.here : undefined
+  const rows = here === undefined ? all : all.filter((r) => questRowHere(r, here))
+  const noZone = here === undefined ? 0 : all.filter((r) => r.state !== 'done' && r.zone === undefined).length
   const kept = o.ready ? rows.filter(questOverlayRowReady) : [...rows]
   const hidden = rows.length - kept.length
   const shownRows = o.focus === true ? questFocusRows(drawOrder(kept, o.sort, o.here)) : kept
   const later = kept.length - shownRows.length
   const groups: QuestOverlayGroup[] =
     o.sort === 'zone' ? zoneGroups(shownRows, o.here).map((g) => ({ ...g, rows: o.focus === true ? bracketed(g.rows) : g.rows })) : shownRows.length === 0 ? [] : [{ label: '', rows: o.focus === true ? bracketed(shownRows) : doneLast(shownRows) }]
-  return { groups, hidden, later, shown: shownRows.length, open: rows.filter((r) => r.state !== 'done').length }
+  return { groups, hidden, later, shown: shownRows.length, open: all.filter((r) => r.state !== 'done').length, noZone }
 }
 
 /** The footer line under the list: "7 more not ready", "4 more after these", both, or ''. */
@@ -181,13 +194,23 @@ export interface QuestOverlayKnobs {
   focus: boolean
   /** the Status section: the newest quest item events */
   status: boolean
+  /** This zone: only the steps in the player's zone (owner, 2026-12-02) */
+  here: boolean
+  /** quest pages folded to their header in the tree */
+  collapsed: string[]
 }
 
 /** The overlay's stored switches with their defaults: Next; Ready ON (owner, 2026-12-02, "as in
  *  available to get, sure"); Focus off ("Show all by default"); Status on (the section "which the
  *  player can enable/disable"; it is silent and small). A stored pick stands. */
-export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown } | undefined): QuestOverlayKnobs {
-  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready !== false, focus: raw?.focus === true, status: raw?.status !== false }
+export function readQuestOverlayKnobs(raw: { sort?: unknown; ready?: unknown; focus?: unknown; status?: unknown; here?: unknown; collapsed?: unknown } | undefined): QuestOverlayKnobs {
+  const collapsed = Array.isArray(raw?.collapsed) ? (raw.collapsed as unknown[]).filter((p): p is string => typeof p === 'string') : []
+  return { sort: readQuestOverlaySort(raw?.sort), ready: raw?.ready !== false, focus: raw?.focus === true, status: raw?.status !== false, here: raw?.here === true, collapsed }
+}
+
+/** The collapsed list with one quest folded or opened. */
+export function toggledCollapsed(collapsed: readonly string[], page: string): string[] {
+  return collapsed.includes(page) ? collapsed.filter((p) => p !== page) : [...collapsed, page]
 }
 
 /** The line the body shows when it has no row to draw; '' when it has rows. */

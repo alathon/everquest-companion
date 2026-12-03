@@ -23,6 +23,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { stepFocusContext, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -106,11 +107,13 @@ const tabBox = (page: Page, key: string): Promise<string | null> =>
   }, key)
 
 async function stepTick(page: Page, overlay: Page): Promise<void> {
-  const readyRows = await settle(() => countOf(overlay, ROW), (n) => n > 0, { timeoutMs: 60_000 })
+  // in the tree a not-ready step with a ready step under it stays, dimmed, as context: count the steps drawn as steps
+  const STEP = `${ROW}:not([data-context])`
+  const readyRows = await settle(() => countOf(overlay, STEP), (n) => n > 0, { timeoutMs: 60_000 })
   await shoot(overlay, 'quest-overlay-ready-default')
   // Ready is on by default; the steps below want every open step, so it goes off (and is tested on again later)
   await overlay.click('[data-testid="quest-overlay-ready"]')
-  const offRows = await settle(() => countOf(overlay, ROW), (n) => n > readyRows, { timeoutMs: 10_000 })
+  const offRows = await settle(() => countOf(overlay, STEP), (n) => n > readyRows, { timeoutMs: 10_000 })
   check('Ready off from its default shows the steps it hid', offRows > readyRows && (await attr(overlay, OVERLAY, 'data-ready')) === 'false', `${String(readyRows)} -> ${String(offRows)}`)
   const rows = await settle(() => countOf(overlay, ROW), (n) => n > 0, { timeoutMs: 60_000 })
   if (!check('the plan reaches the overlay as rows', rows > 0, `${String(rows)} rows`)) return
@@ -120,7 +123,7 @@ async function stepTick(page: Page, overlay: Page): Promise<void> {
   const key = await todoKey(overlay)
   if (!check('a todo row carries a Done box', key !== null)) return
   const k = key ?? ''
-  await overlay.click(`${DONE}[data-key="${k}"]`)
+  await stepTickKeepsTree(overlay, k, () => overlay.click(`${DONE}[data-key="${k}"]`))
   const struck = await settle(() => attr(overlay, `${ROW}[data-key="${k}"]`, 'data-state'), (s) => s === 'done', { timeoutMs: 15_000 })
   check('ticking the overlay row marks it done there, kept on screen struck', struck === 'done', String(struck))
   await page.click('[data-testid="quests-nav-plan"]')
@@ -167,8 +170,7 @@ async function stepFocus(overlay: Page, all: number): Promise<void> {
   const rows = await countOf(overlay, ROW)
   const more = await text(overlay, '[data-testid="quest-overlay-hidden"]')
   check('Focus shows the current step and the next two (sets of steps that go together count once)', on === 'true' && rows < all && /\d+ more after these/.test(more), `${String(all)} -> ${String(rows)}; "${more}"`)
-  const together = await countOf(overlay, '[data-testid="quest-overlay-together"]')
-  console.log(`focus: ${String(rows)} rows, ${String(together)} bracketed`)
+  await stepFocusContext(overlay)
   await shoot(overlay, 'quest-overlay-focus')
   await overlay.click('[data-testid="quest-overlay-focus"]')
   const off = await settle(() => countOf(overlay, ROW), (n) => n === all, { timeoutMs: 10_000 })
@@ -278,9 +280,12 @@ async function main(): Promise<void> {
       })
       await shoot(overlay, 'quest-overlay-empty')
       if (await stepAddToPlan(page)) {
+        await stepTree(overlay, shoot)
         await stepTick(page, overlay)
         await stepSwitches(overlay)
         await stepItemWarning(page, overlay, log)
+        await stepThisZone(overlay, log, shoot)
+        await stepTwoQuests(page, overlay, shoot)
         await stepEventLog(page, app)
         await stepSilent(page)
       }

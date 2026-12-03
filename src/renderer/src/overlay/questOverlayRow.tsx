@@ -58,6 +58,7 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
       {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
       {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
+      {row.for !== undefined && <div style={{ ...line, color: DIM }}>{`For: ${row.for}`}</div>}
       {row.togetherSize !== undefined && <div style={{ ...line, color: TOGETHER }}>{`Goes with the ${row.togetherSize === 2 ? 'other bracketed step' : `other ${String(row.togetherSize - 1)} bracketed steps`}: any order`}</div>}
     </div>
   )
@@ -103,27 +104,59 @@ export interface QuestOverlayRowProps {
   row: QuestOverlayViewRow
   index: number
   m: QuestMarkColors
-  /** the zone after the verb (the Next sort; Closest zone names it in the group header) */
-  showZone: boolean
+  /** the second line under the verb: the zone (the Next sort), what the step is for (Closest zone, whose
+   *  group header names the zone), or none */
+  sub: 'zone' | 'for'
   /** the overlay takes the mouse: the hover card may open */
   interactive: boolean
   onTick: (row: QuestOverlayRow) => void
   /** Focus is on: leave room for the together bracket */
   focus?: boolean
+  /** the tree's indent level (the Next sort); 0 or absent: none */
+  level?: number
+  /** drawn as context: a switch left the step out but a step under it shows */
+  context?: boolean
+}
+
+/** px per tree level: at the overlay's 300 px a 7-level chain still leaves the text its room. */
+export const QUEST_OVERLAY_INDENT = 9
+
+/** The tree's indent, with a thin guide line per level so the nesting reads at a glance. */
+export function TreeIndent({ level }: { level: number }): JSX.Element | null {
+  if (level <= 0) return null
+  return (
+    <span
+      aria-hidden
+      data-testid="quest-overlay-indent"
+      data-level={level}
+      style={{ alignSelf: 'stretch', width: level * QUEST_OVERLAY_INDENT, flexShrink: 0, backgroundImage: `repeating-linear-gradient(to right, transparent 0 4px, rgba(255,255,255,0.14) 4px 5px, transparent 5px ${String(QUEST_OVERLAY_INDENT)}px)` }}
+    />
+  )
 }
 
 const CLIP: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+/** Long step text: two lines, then an ellipsis; the hover card has it whole. */
+export const TWO_LINES: React.CSSProperties = {
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Chromium clamps lines only inside a vertical -webkit-box; the standard line-clamp does not apply on its own yet
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+  whiteSpace: 'normal',
+  overflowWrap: 'anywhere'
+}
 
 /** The verb line, struck once ticked here, a little dim while something known is missing; the zone
  *  under it in small type (the Next sort; Closest zone names it in the group header), so neither
  *  is cut to make room for the other. */
-function Verb({ row, showZone }: { row: QuestOverlayRow; showZone: boolean }): JSX.Element {
+function Verb({ row, sub }: { row: QuestOverlayRow; sub: 'zone' | 'for' }): JSX.Element {
   const done = row.state === 'done'
   const dim = !done && !questOverlayRowReady(row)
   return (
     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
-      <span style={{ ...CLIP, fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
-      {showZone && row.zone !== undefined && <span style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.zone}</span>}
+      <span data-testid="quest-overlay-verb" style={{ ...TWO_LINES, fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
+      {sub === 'zone' && row.zone !== undefined && <span style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.zone}</span>}
+      {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
     </span>
   )
 }
@@ -158,7 +191,21 @@ function stripeEdge(stripe: 'danger' | 'hurts' | null, m: QuestMarkColors): stri
   return stripe === 'hurts' ? `3px solid ${m.hurts}` : '3px solid transparent'
 }
 
-export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTick, focus = false }: QuestOverlayRowProps): JSX.Element {
+/** The row box: the alternating ground, the marked stripe, dimmed as context. */
+function rowStyle(index: number, stripe: 'danger' | 'hurts' | null, m: QuestMarkColors, context: boolean): React.CSSProperties {
+  return { display: 'flex', alignItems: 'center', gap: 5, padding: '2px 4px', minHeight: 18, overflow: 'hidden', opacity: context ? 0.5 : 1, background: index % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'transparent', borderLeft: stripeEdge(stripe, m) }
+}
+
+function NotInGame({ row }: { row: QuestOverlayRow }): JSX.Element | null {
+  if (row.gone !== true) return null
+  return (
+    <span data-testid="quest-overlay-not-in-game" style={{ flexShrink: 0, fontSize: 9, color: SHORT, opacity: 0.85 }}>
+      not in game
+    </span>
+  )
+}
+
+export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false }: QuestOverlayRowProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const leave = (): void => {
     setAnchor(null)
@@ -171,20 +218,14 @@ export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTi
       data-state={row.state}
       data-stripe={stripe ?? ''}
       data-together={row.together ?? ''}
+      data-level={level}
+      data-zone={row.zone ?? ''}
+      data-context={context ? 'true' : undefined}
       onMouseEnter={interactive ? (e) => setAnchor(e.currentTarget) : undefined}
       onMouseLeave={interactive ? leave : undefined}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 5,
-        padding: '2px 4px',
-        minHeight: 18,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        background: index % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'transparent',
-        borderLeft: stripeEdge(stripe, m)
-      }}
+      style={rowStyle(index, stripe, m, context)}
     >
+      <TreeIndent level={level} />
       {focus && <TogetherBracket at={row.together} />}
       <DoneBox row={row} onTick={onTick} />
       {row.state === 'ready' && (
@@ -192,12 +233,8 @@ export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTi
           ●
         </span>
       )}
-      <Verb row={row} showZone={showZone} />
-      {row.gone === true && (
-        <span data-testid="quest-overlay-not-in-game" style={{ flexShrink: 0, fontSize: 9, color: SHORT, opacity: 0.85 }}>
-          not in game
-        </span>
-      )}
+      <Verb row={row} sub={sub} />
+      <NotInGame row={row} />
       <RowTail row={row} m={m} />
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={leave}>

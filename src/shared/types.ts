@@ -292,7 +292,7 @@ export interface OverlayConfig {
    *  lack something known), Focus (the current step and the next two) and Status (the newest quest
    *  item events) (plan D30). Each written only once the player touches it; absent means the default
    *  (shared/quests/questOverlayView.ts `readQuestOverlayKnobs`). */
-  questOverlay?: { sort?: 'next' | 'zone'; ready?: boolean; focus?: boolean; status?: boolean }
+  questOverlay?: { sort?: 'next' | 'zone'; ready?: boolean; focus?: boolean; status?: boolean; here?: boolean; collapsed?: string[] }
   // THE XP WINDOW'S DENOMINATOR AND ITS TIER MEMBERSHIP USED TO BE TWO MORE KEYS HERE (`xpBasis`,
   // JOS-288; `xpZoneScope`, JOS-291) AND THEY ARE GONE (JOS-332).
   //
