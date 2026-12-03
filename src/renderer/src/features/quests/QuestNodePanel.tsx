@@ -18,6 +18,7 @@ import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
+import { QuestFactionName } from './QuestFactCards'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestMarkColors } from './questMarkColors'
@@ -94,7 +95,7 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   const mine = standingFor(ctx.evidence.standings, n.faction)
   return (
     <Section title="Faction gate">
-      Needs <b>{n.standing}</b> with {n.faction ?? 'this faction'}.{' '}
+      Needs <b>{n.standing}</b> with {n.faction === undefined ? 'this faction' : <QuestFactionName name={n.faction} standings={ctx.evidence.standings} />}.{' '}
       {n.faction === undefined ? (
         <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
       ) : mine === undefined ? (
@@ -130,8 +131,8 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   )
 }
 
-function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks }): JSX.Element {
-  if (k.kind === 'gate') return <Box>{`${k.faction ?? 'Faction'}: ${k.standing ?? ''}`}</Box>
+function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks; standings: Readonly<Record<string, string>> }): JSX.Element {
+  if (k.kind === 'gate') return <Box>{k.faction === undefined ? 'Faction' : <QuestFactionName name={k.faction} standings={standings} />}{`: ${k.standing ?? ''}`}</Box>
   if (k.kind === 'coin') return <Box>{k.coin}</Box>
   if (k.kind === 'quest') {
     const page = k.quest ?? ''
@@ -152,7 +153,7 @@ function Kid({ k, count, data, links }: { k: QuestGraphNode; count: number; data
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
   const { bring, first } = questBringSplit(n, ctx.graph.byKey)
-  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} />)
+  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />)
   return (
     <>
       {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
