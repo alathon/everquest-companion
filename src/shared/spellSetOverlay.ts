@@ -83,8 +83,8 @@ export function spellSetOverlayPayload(
 ): SpellSetOverlayPayload {
   const out: Record<SuggestKind, SpellSetOverlaySet> = { ...EMPTY_SPELL_SET_OVERLAY.sets }
   for (const s of sets) {
-    // Pet is the Spell sets tab's own chip; the overlay offers the three kinds.
-    if (s.kind === 'pet') continue
+    // Pet and Permanent are the Spell sets tab's own chips; the overlay offers the three kinds.
+    if (s.kind === 'pet' || s.kind === 'permanent') continue
     out[s.kind] = {
       gemCount: s.gemCount,
       gems: s.gems.map((g) => ({

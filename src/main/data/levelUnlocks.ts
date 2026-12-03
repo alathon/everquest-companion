@@ -515,6 +515,7 @@ function unlockSpells(client: SpellResistTable | null): UnlockSpell[] {
     // prints are what a player searching for a spell types.
     spell.searchText = searchTextFor(s, undefined)
     if (s.illusion) spell.illusion = true
+    if (/permanent/i.test(s.durationText ?? '')) spell.permanent = true
     writeFigures(spell, s, at, client)
     writeLineage(spell, at)
     writeBuffExtras(spell, s, recourses.get(s.name))
