@@ -1,0 +1,121 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox gives Classes as '?'. The page does not say where Giant Rat Pelt drops; the NPC says only 'those big ol' rats out in the hills'. Related Zones is blank in the infobox.",
+  "override": {
+    "giverLoc": {
+      "x": -298,
+      "y": -229
+    },
+    "steps": [
+      {
+        "id": "7a98ce01",
+        "kind": "talk",
+        "npc": "Menkes Tabolet",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I want a rat pelt cape",
+        "text": "Ask Menkes Tabolet for a rat pelt cape",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "factions": [
+          {
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Giant Rat Pelt"
+          }
+        ],
+        "id": "1968d384",
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Pelt Cape"
+        ],
+        "text": "Hand Menkes Tabolet 3 Giant Rat Pelt and 4 gold for a Rat Pelt Cape",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Rat Pelt Cape Quest",
+  "pageRev": 125093,
+  "pageid": 15698,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -298,
+      "y": -229
+    },
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Giant Rat Pelt"
+      }
+    ],
+    "page": "Rat Pelt Cape Quest",
+    "pageRev": 125093,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox gives Classes as '?'.",
+      "The page does not say where Giant Rat Pelt drops; the NPC says only 'those big ol' rats out in the hills'.",
+      "Related Zones is blank in the infobox."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Menkes Tabolet",
+        "part": "Walkthrough",
+        "say": "I want a rat pelt cape",
+        "text": "Ask Menkes Tabolet for a rat pelt cape",
+        "zone": "South Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "factions": [
+          {
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Giant Rat Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Pelt Cape"
+        ],
+        "text": "Hand Menkes Tabolet 3 Giant Rat Pelt and 4 gold for a Rat Pelt Cape",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist step that says where the 3 Giant Rat Pelt drop (the zone, not only 'the hills'), and fill in Classes and Related Zones."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "79bf9c565037",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist step that says where the 3 Giant Rat Pelt drop (the zone, not only 'the hills'), and fill in Classes and Related Zones."
+}

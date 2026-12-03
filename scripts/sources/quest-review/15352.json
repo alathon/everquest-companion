@@ -1,0 +1,246 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note is named 'Lomarc's Payment or something like that', so its name is hedged on the page. The page is unsure whether Lomarc's drop is the same Kerran Doll as the Paineel quest's; the drop is linked as 'a Kerran Doll' and the hand-in as 'Kerran Doll'. The faction block after the Renux return writes names without spaces (CircleofUnseenHands, MerchantsofQeynos and so on); the spaced link names are used here. Lomarc's route and spawn are described in prose with no /loc, and Den Magason is named as his placeholder.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Lomarc's Payment"
+      },
+      {
+        "item": "Kerran Doll"
+      }
+    ],
+    "steps": [
+      {
+        "id": "3230d9d9",
+        "kind": "talk",
+        "npc": "Renux Herkanor",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Lomarc's Payment"
+        ],
+        "say": "I will meet Lomarc",
+        "text": "Ask Renux Herkanor 'I will meet Lomarc' to get Lomarc's Payment",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lomarc's Payment"
+          }
+        ],
+        "id": "a04b288e",
+        "kind": "give",
+        "npc": "Lomarc",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Lomarc's Payment to Lomarc at night in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "498cdcfa",
+        "kind": "kill",
+        "npc": "Lomarc",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "a Kerran Doll"
+        ],
+        "text": "Kill Lomarc after he attacks",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Doll"
+          }
+        ],
+        "id": "2e6b85a2",
+        "kind": "give",
+        "npc": "Renux Herkanor",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Kerran Doll to Renux Herkanor",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Package from Lomarc",
+  "pageRev": 30753,
+  "pageid": 15352,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Lomarc's Payment"
+      },
+      {
+        "item": "Kerran Doll"
+      }
+    ],
+    "page": "Package from Lomarc",
+    "pageRev": 30753,
+    "prereqQuests": [],
+    "problems": [
+      "The note is named 'Lomarc's Payment or something like that', so its name is hedged on the page.",
+      "The page is unsure whether Lomarc's drop is the same Kerran Doll as the Paineel quest's; the drop is linked as 'a Kerran Doll' and the hand-in as 'Kerran Doll'.",
+      "The faction block after the Renux return writes names without spaces (CircleofUnseenHands, MerchantsofQeynos and so on); the spaced link names are used here.",
+      "Lomarc's route and spawn are described in prose with no /loc, and Den Magason is named as his placeholder."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Renux Herkanor",
+        "part": "Walkthrough",
+        "receives": [
+          "Lomarc's Payment"
+        ],
+        "say": "I will meet Lomarc",
+        "text": "Ask Renux Herkanor 'I will meet Lomarc' to get Lomarc's Payment",
+        "zone": "North Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lomarc's Payment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lomarc",
+        "part": "Walkthrough",
+        "text": "Give Lomarc's Payment to Lomarc at night in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Lomarc",
+        "part": "Walkthrough",
+        "receives": [
+          "a Kerran Doll"
+        ],
+        "text": "Kill Lomarc after he attacks",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Doll"
+          }
+        ],
+        "kind": "give",
+        "npc": "Renux Herkanor",
+        "part": "Walkthrough",
+        "text": "Return the Kerran Doll to Renux Herkanor",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Ask [[Renux Herkanor]] 'I will meet Lomarc' (to get [[Lomarc's Payment]])', '* Give [[Lomarc's Payment]] to [[Lomarc]] at night in South Qeynos', '* Return [[Kerran Doll]] to [[Renux Herkanor]]'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6ee7741cacce",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Ask [[Renux Herkanor]] 'I will meet Lomarc' (to get [[Lomarc's Payment]])', '* Give [[Lomarc's Payment]] to [[Lomarc]] at night in South Qeynos', '* Return [[Kerran Doll]] to [[Renux Herkanor]]'."
+}

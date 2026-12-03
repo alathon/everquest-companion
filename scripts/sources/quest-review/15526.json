@@ -1,0 +1,182 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page order is get the case from Weltria, loot seven scrolls from Roggik, combine, hand in; the parser had the case step after the craft and lacked the Roggik loot.",
+  "override": {
+    "steps": [
+      {
+        "id": "28ee7f8a",
+        "kind": "talk",
+        "npc": "Weltria Ostriss",
+        "order": 0,
+        "receives": [
+          "Large Scroll Case"
+        ],
+        "say": "I am capable of obtaining the scrolls",
+        "text": "Obtain Large Scroll Case",
+        "zone": "Erudin"
+      },
+      {
+        "id": "4914966e",
+        "kind": "loot",
+        "npc": "Lorekeeper Roggik",
+        "order": 1,
+        "receives": [
+          "Dusty Kobold Scroll"
+        ],
+        "text": "Obtain the seven Dusty Kobold Scrolls from Lorekeeper Roggik",
+        "zone": "The Warrens"
+      },
+      {
+        "id": "6b95ad80",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 7,
+            "item": "Dusty Kobold Scroll"
+          },
+          {
+            "item": "Large Scroll Case"
+          }
+        ],
+        "order": 2,
+        "receives": [
+          "Kobold History Collection"
+        ],
+        "text": "Make Kobold History Collection in Large Scroll Case"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Erudin",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold History Collection"
+          }
+        ],
+        "id": "d8a19bca",
+        "kind": "give",
+        "npc": "Weltria Ostriss",
+        "order": 3,
+        "text": "Give Kobold History Collection to Weltria Ostriss",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "The Lorekeeper's Scrolls",
+  "pageRev": 130976,
+  "pageid": 15526,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Kobold History Collection"
+      }
+    ],
+    "page": "The Lorekeeper's Scrolls",
+    "pageRev": 130976,
+    "prereqQuests": [],
+    "problems": [
+      "Weltria says to take the Large Scroll Case and return it to her when the scrolls are collected, but the walkthrough hands in only the Kobold History Collection; the page does not say whether the case is handed back."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Weltria Ostriss",
+        "part": "Walkthrough",
+        "receives": [
+          "Large Scroll Case"
+        ],
+        "say": "I am capable of obtaining the scrolls",
+        "text": "Say I am capable of obtaining the scrolls to Weltria Ostriss and receive the Large Scroll Case",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "loot",
+        "npc": "Lorekeeper Roggik",
+        "part": "Walkthrough",
+        "receives": [
+          "Dusty Kobold Scroll"
+        ],
+        "text": "Obtain the seven Dusty Kobold Scrolls from Lorekeeper Roggik",
+        "zone": "The Warrens"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 7,
+            "item": "Dusty Kobold Scroll"
+          },
+          {
+            "item": "Large Scroll Case"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold History Collection"
+        ],
+        "text": "Combine the seven scrolls in the Large Scroll Case to create the Kobold History Collection (the case is not consumed)"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Erudin",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold History Collection"
+          }
+        ],
+        "kind": "give",
+        "npc": "Weltria Ostriss",
+        "part": "Walkthrough",
+        "text": "Hand the Kobold History Collection to Weltria Ostriss",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4322748367eb",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: Say the line to [[Weltria Ostriss]] (receive [[Large Scroll Case]]); Loot seven [[Dusty Kobold Scroll]] from [[Lorekeeper Roggik]]; Combine in the case; Give [[Kobold History Collection]] to [[Weltria Ostriss]]."
+}

@@ -1,0 +1,341 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist and dialogue pay Moodoro 2 gold first; the walkthrough pays it again once both pages are held, and the page gives Moodoro two locations. The parser dropped the combine, the Zenita option and the Rarnan hand-in; the page says the quest is complete at the book, so the Rarnan turn-in is optional. Item names are blank in 'create the .' and 'Receive .'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Jester card"
+      },
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "Testament of Vanear"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "id": "fb67784c",
+        "kind": "kill",
+        "npc": "Dyllin Starsine",
+        "order": 0,
+        "receives": [
+          "Page 30 of a Book"
+        ],
+        "text": "Kill Dyllin Starsine in Highpass Hold for Page 30 of a Book",
+        "warn": "they will assist Dyllin Starsine if they get too close",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "2 gold",
+        "id": "028c0e19",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 1,
+        "text": "Give Moodoro Finharn at Crow's Pub & Casino 2 gold to get the book",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "id": "9621bcc5",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 2,
+        "text": "Give Moodoro Finharn at Crow's Pub & Casino 4 gold as many times as it takes to get Jester card",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jester card"
+          }
+        ],
+        "id": "67efdcda",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 3,
+        "receives": [
+          "Page 34 of a Book"
+        ],
+        "text": "Give Jester card back to Moodoro Finharn to get Page 34 of a Book",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "id": "34ffe89c",
+        "kind": "give",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "order": 4,
+        "receives": [
+          "Joker card"
+        ],
+        "text": "Optional: give Innoruuk's Kiss of Death to Zenita D`Rin for a random card (a Joker does not complete the quest)",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "adf796af",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Page 30 of a Book"
+          },
+          {
+            "item": "Page 34 of a Book"
+          }
+        ],
+        "order": 5,
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Combine Page 30 of a Book and Page 34 of a Book in the book to make the Testament of Vanear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Testament of Vanear"
+          }
+        ],
+        "id": "acdb50f3",
+        "kind": "give",
+        "npc": "Rarnan Lapice",
+        "optional": true,
+        "order": 6,
+        "receives": [
+          "Spell: Languid Pace"
+        ],
+        "text": "Optional: hand in the Testament of Vanear to Rarnan Lapice",
+        "warn": "YOU WILL LOSE THIS BOOK IF YOU TURN IT IN ON THE NEXT STEP",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Testament of Vanear Quest",
+  "pageRev": 128812,
+  "pageid": 56800,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 331,
+      "y": 156
+    },
+    "handIns": [
+      {
+        "item": "Jester card"
+      },
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "Testament of Vanear"
+      }
+    ],
+    "page": "Testament of Vanear Quest",
+    "pageRev": 128812,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox places Moodoro at (156, 331) and the dialogue section places him at 165, 325 outside Crow's; the infobox position is used.",
+      "The Dialogue section's Erudin trail (Rarnan Lapice, Illithi Nollith, Tol Nicelot, Ran Flamespinner) has no checklist entry; only the Rarnan hand-in is carried.",
+      "Moodoro is on one of the Erudite caster factions, unnamed; 'you can do this part at dubious' reads as a tip, so no gate is recorded.",
+      "The 2 gold for the book is paid at the checklist step and again at the combine; the page does not say whether the second payment is separate.",
+      "The combine line reads 'create the .' and the reward line reads 'Receive .' with the item name missing.",
+      "The Zenita option is written as a note, not a checklist step; it is marked optional."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Dyllin Starsine",
+        "part": "Checklist",
+        "receives": [
+          "Page 30 of a Book"
+        ],
+        "text": "Kill Dyllin Starsine in Highpass Hold for Page 30 of a Book",
+        "warn": "they will assist Dyllin Starsine if they get too close",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Checklist",
+        "text": "Give 2 gold to Moodoro Finharn to get the book",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "4 gold",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Checklist",
+        "text": "Give 4 gold to Moodoro Finharn for a card, as many times as it takes to get a Jester",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Jester card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Checklist",
+        "receives": [
+          "Page 34 of a Book"
+        ],
+        "text": "Give the Jester card back to Moodoro Finharn to get Page 34 of a Book",
+        "zone": "Qeynos"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zenita D`Rin",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Joker card"
+        ],
+        "text": "Optional: give Innoruuk's Kiss of Death to Zenita D`Rin for a random card (a Joker does not complete the quest)",
+        "zone": "East Freeport"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Page 30 of a Book"
+          },
+          {
+            "item": "Page 34 of a Book"
+          }
+        ],
+        "npc": "Moodoro Finharn",
+        "part": "Checklist",
+        "receives": [
+          "Testament of Vanear"
+        ],
+        "text": "Pay Moodoro 2 gold for the book and combine Page 30 and Page 34 in it",
+        "warn": "YOU WILL LOSE THIS BOOK IF YOU TURN IT IN ON THE NEXT STEP",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Testament of Vanear"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rarnan Lapice",
+        "part": "Dialogue",
+        "receives": [
+          "Spell: Languid Pace"
+        ],
+        "text": "Hand in the Testament of Vanear to Rarnan Lapice",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Fill the blank names in 'create the .' and 'Receive .' with Testament of Vanear, and give Moodoro one location."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ceadd0af7a13",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Jester card\": not in our data",
+      "item \"Joker card\": not in our data",
+      "item \"Spell: Languid Pace\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Fill the blanks in 'create the .' and 'Receive .' with Testament of Vanear, state whether the 2 gold is paid once or twice, give Moodoro one location, and add the Rarnan Lapice hand-in to the Checklist."
+}

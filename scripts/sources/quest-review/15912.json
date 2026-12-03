@@ -1,0 +1,101 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "a7a35499",
+        "kind": "give",
+        "npc": "Jayna D`Bious",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Jayna D`Bious"
+      }
+    ]
+  },
+  "page": "Guild Summons - The Spurned Magician",
+  "pageRev": 31873,
+  "pageid": 15912,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - The Spurned Magician",
+    "pageRev": 31873,
+    "prereqQuests": [],
+    "problems": [
+      "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jayna D`Bious",
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand the tattered note to Jayna D`Bious"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand the tattered note to Jayna D`Bious (receive the Crimson Training Tunic*)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Hand the tattered note to Jayna D`Bious (receive the Crimson Training Tunic*)."
+}

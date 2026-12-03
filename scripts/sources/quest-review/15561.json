@@ -1,0 +1,227 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No zone is given for Burtle Barrelbelly or the ingredients; the page says only 'upstairs'. The page does not say which zone Rueppy Kutpurse's drink step is in beyond the infobox start zone Rivervale. The faction receipts after Rueppy's turn-in are not tied to a number; the page gives none.",
+  "override": {
+    "giverLoc": {
+      "x": -204.61,
+      "y": -86.66
+    },
+    "handIns": [
+      {
+        "item": "Short Beer"
+      },
+      {
+        "item": "Case of Blackburrow Stout"
+      }
+    ],
+    "steps": [
+      {
+        "id": "338432f8",
+        "kind": "craft",
+        "npc": "Burtle Barrelbelly",
+        "order": 0,
+        "part": "Lead-In",
+        "receives": [
+          "Short Beer"
+        ],
+        "text": "Make a Short Beer with the ingredients from Burtle Barrelbelly upstairs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Short Beer"
+          }
+        ],
+        "id": "c44a9fb1",
+        "kind": "give",
+        "npc": "Rueppy Kutpurse",
+        "order": 1,
+        "part": "Lead-In",
+        "text": "Give the Short Beer to Rueppy Kutpurse",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "aba1f627",
+        "kind": "talk",
+        "npc": "Rueppy Kutpurse",
+        "order": 2,
+        "part": "Lead-In",
+        "say": "I can smuggle",
+        "text": "Agree to smuggle stout for Rueppy Kutpurse",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "431f8a70",
+        "kind": "talk",
+        "npc": "Gunrich",
+        "order": 3,
+        "part": "Main Quest",
+        "receives": [
+          "Case of Blackburrow Stout"
+        ],
+        "say": "Dark Rivers Flow East",
+        "text": "Say 'Dark Rivers Flow East' to Gunrich in the ruins in Misty Thicket",
+        "warn": "Make sure you don't say anything else to him or the deal will sour.",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Blackburrow Stout"
+          }
+        ],
+        "id": "632f1b73",
+        "kind": "give",
+        "npc": "Rueppy Kutpurse",
+        "order": 4,
+        "part": "Main Quest",
+        "text": "Give the Case of Blackburrow Stout to Rueppy Kutpurse",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Blackburrow Stout Quest",
+  "pageRev": 31171,
+  "pageid": 15561,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -204.61,
+      "y": -86.66
+    },
+    "handIns": [
+      {
+        "item": "Short Beer"
+      },
+      {
+        "item": "Case of Blackburrow Stout"
+      }
+    ],
+    "page": "Blackburrow Stout Quest",
+    "pageRev": 31171,
+    "prereqQuests": [],
+    "problems": [
+      "No zone is given for Burtle Barrelbelly or the ingredients; the page says only 'upstairs'.",
+      "The page does not say which zone Rueppy Kutpurse's drink step is in beyond the infobox start zone Rivervale.",
+      "The faction receipts after Rueppy's turn-in are not tied to a number; the page gives none."
+    ],
+    "steps": [
+      {
+        "kind": "craft",
+        "npc": "Burtle Barrelbelly",
+        "part": "Lead-In",
+        "receives": [
+          "Short Beer"
+        ],
+        "text": "Make a Short Beer with the ingredients from Burtle Barrelbelly upstairs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Short Beer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rueppy Kutpurse",
+        "part": "Lead-In",
+        "text": "Give the Short Beer to Rueppy Kutpurse",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Rueppy Kutpurse",
+        "part": "Lead-In",
+        "say": "I can smuggle",
+        "text": "Agree to smuggle stout for Rueppy Kutpurse",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gunrich",
+        "part": "Main Quest",
+        "receives": [
+          "Case of Blackburrow Stout"
+        ],
+        "say": "Dark Rivers Flow East",
+        "text": "Say 'Dark Rivers Flow East' to Gunrich in the ruins in Misty Thicket",
+        "warn": "Make sure you don't say anything else to him or the deal will sour.",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Blackburrow Stout"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rueppy Kutpurse",
+        "part": "Main Quest",
+        "text": "Give the Case of Blackburrow Stout to Rueppy Kutpurse",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist: make a Short Beer with Burtle Barrelbelly's ingredients (name his zone), give it to Rueppy Kutpurse, then get the case from Gunrich in Misty Thicket."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5397e3aa8289",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: make a Short Beer with Burtle Barrelbelly's ingredients (name his zone), give it to Rueppy Kutpurse, then get the case from Gunrich in Misty Thicket."
+}

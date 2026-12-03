@@ -1,0 +1,297 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Megan says to return the filled box to Renth; the next step hands in the Box of Remains. The page does not say whether the Empty Box is also handed in. The page says to grab an Enduring Breath from someone, then says you do not actually need one; the step does not list it. No zone is given for the Snowflake spot, Megan OReilly's spot, or the frozen river dive site. The Langseax quest is named as the more dangerous matter that follows; it is a pointer to another quest, not a prerequisite.",
+  "override": {
+    "giverLoc": {
+      "x": -280,
+      "y": 370
+    },
+    "steps": [
+      {
+        "id": "8c0de68e",
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will search for the courier.",
+        "text": "Talk to Renth McLanis at McDaniels Smokes & Spirits and agree to search for the courier"
+      },
+      {
+        "id": "e29de8d0",
+        "kind": "talk",
+        "npc": "Arnis McLish",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Find Arnis McLish near the entrance ramp to Blackburrow at -1595, -175 and ask where Megan is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "6eb42d55",
+        "kind": "talk",
+        "npc": "Snowflake",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Find Snowflake at +2020, -1160 and follow him east to the tower pillars at (+2045, +3835)"
+      },
+      {
+        "id": "c74ea7f3",
+        "kind": "talk",
+        "npc": "Megan OReilly",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Box"
+        ],
+        "say": "I will dive for the remains.",
+        "text": "Ask Megan OReilly where Ivan's remains are and agree to dive for them"
+      },
+      {
+        "id": "8d413f28",
+        "kind": "loot",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Femur",
+          "Barbarian Jaw",
+          "Barbarian Skull"
+        ],
+        "text": "Dive in the hole at +1375, -4585 and loot Barbarian Femur, Barbarian Jaw and Barbarian Skull from the river bottom",
+        "warn": "Under the ice are various goblins who are KoS"
+      },
+      {
+        "id": "cffc7369",
+        "kind": "kill",
+        "npc": "goblin diver",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Rib"
+        ],
+        "text": "Kill goblin diver spawns until a goblin diver drops the Barbarian Rib"
+      },
+      {
+        "id": "7fd1091d",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Barbarian Femur"
+          },
+          {
+            "item": "Barbarian Jaw"
+          },
+          {
+            "item": "Barbarian Skull"
+          },
+          {
+            "item": "Barbarian Rib"
+          }
+        ],
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Box of Remains"
+        ],
+        "text": "Combine the four items in the Empty Box to craft a Box of Remains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Remains"
+          }
+        ],
+        "id": "a1a0fc11",
+        "kind": "give",
+        "npc": "Renth McLanis",
+        "order": 7,
+        "text": "Give Box of Remains to Renth McLanis",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Ivan McMannus' Remains",
+  "pageRev": 174656,
+  "pageid": 15592,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -280,
+      "y": 370
+    },
+    "handIns": [
+      {
+        "item": "Box of Remains"
+      }
+    ],
+    "page": "Ivan McMannus' Remains",
+    "pageRev": 174656,
+    "prereqQuests": [],
+    "problems": [
+      "Megan says to return the filled box to Renth; the next step hands in the Box of Remains. The page does not say whether the Empty Box is also handed in.",
+      "The page says to grab an Enduring Breath from someone, then says you do not actually need one; the step does not list it.",
+      "No zone is given for the Snowflake spot, Megan OReilly's spot, or the frozen river dive site.",
+      "The Langseax quest is named as the more dangerous matter that follows; it is a pointer to another quest, not a prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Renth McLanis",
+        "part": "Walkthrough",
+        "say": "I will search for the courier.",
+        "text": "Talk to Renth McLanis at McDaniels Smokes & Spirits and agree to search for the courier"
+      },
+      {
+        "kind": "talk",
+        "npc": "Arnis McLish",
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Find Arnis McLish near the entrance ramp to Blackburrow at -1595, -175 and ask where Megan is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Snowflake",
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Find Snowflake at +2020, -1160 and follow him east to the tower pillars at (+2045, +3835)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Megan OReilly",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Box"
+        ],
+        "say": "I will dive for the remains.",
+        "text": "Ask Megan OReilly where Ivan's remains are and agree to dive for them"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Femur",
+          "Barbarian Jaw",
+          "Barbarian Skull"
+        ],
+        "text": "Dive in the hole at +1375, -4585 and loot Barbarian Femur, Barbarian Jaw and Barbarian Skull from the river bottom",
+        "warn": "Under the ice are various goblins who are KoS"
+      },
+      {
+        "kind": "kill",
+        "npc": "goblin diver",
+        "part": "Walkthrough",
+        "receives": [
+          "Barbarian Rib"
+        ],
+        "text": "Kill goblin diver spawns until a goblin diver drops the Barbarian Rib"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Barbarian Femur"
+          },
+          {
+            "item": "Barbarian Jaw"
+          },
+          {
+            "item": "Barbarian Skull"
+          },
+          {
+            "item": "Barbarian Rib"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Box of Remains"
+        ],
+        "text": "Combine the four items in the Empty Box to craft a Box of Remains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Remains"
+          }
+        ],
+        "kind": "give",
+        "npc": "Renth McLanis",
+        "part": "Walkthrough",
+        "text": "Give the Box of Remains to Renth McLanis in Halas",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Make the box return one explicit step (the Box of Remains to Renth McLanis in Halas) and name the zone of the frozen river dive."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d4faaefc0337",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make the box return one explicit step (the Box of Remains to Renth McLanis in Halas) and name the zone of the frozen river dive."
+}

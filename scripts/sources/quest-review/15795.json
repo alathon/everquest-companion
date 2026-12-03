@@ -1,0 +1,88 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Kaglari's dialogue asks for two snake scales and two bone chips, but the give line asks for two Froglok Tadpole Flesh and two Bone Chips.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires at least amiable faction, was not able to turn in while indifferent."
+      }
+    ]
+  },
+  "page": "Majik Power",
+  "pageRev": 158552,
+  "pageid": 15795,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires at least amiable faction, was not able to turn in while indifferent."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Froglok Tadpole Flesh"
+      },
+      {
+        "count": 2,
+        "item": "Bone Chips"
+      }
+    ],
+    "page": "Majik Power",
+    "pageRev": 158552,
+    "prereqQuests": [],
+    "problems": [
+      "Kaglari's dialogue asks for two snake scales and two bone chips, but the give line asks for two Froglok Tadpole Flesh and two Bone Chips."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "faction": "Frogloks of Guk",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Froglok Tadpole Flesh"
+          },
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kaglari",
+        "part": "Walkthrough",
+        "text": "Give Kaglari 2 Froglok Tadpole Flesh and 2 Bone Chips"
+      }
+    ],
+    "wikiFix": "Make Kaglari's dialogue and the give line name the same items."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "83a8ca019d38",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make Kaglari's dialogue and the give line name the same items."
+}

@@ -1,0 +1,120 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough names the reward only as 'a hearty cloak', so the reward is not listed by name. The pelt's zones are given only as abbreviations (WC, MM, SK, NK, WK) with no single zone. The page marks the quest as possibly multiquestable, with 'Needs verification'.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Werewolf Pelt"
+      }
+    ],
+    "steps": [
+      {
+        "id": "eb610999",
+        "kind": "loot",
+        "npc": "a werewolf",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Werewolf Pelt"
+        ],
+        "text": "Get a Werewolf Pelt from a werewolf in West Commonlands, Mistmoore Castle, Southern Karana, Northern Karana or Western Karana"
+      },
+      {
+        "id": "7570fb1c",
+        "kind": "talk",
+        "npc": "Karg IceBear",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I have slain a werewolf.",
+        "text": "Tell Karg IceBear you have slain a werewolf",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "coin": "100 platinum",
+        "gives": [
+          {
+            "item": "Werewolf Pelt"
+          }
+        ],
+        "id": "87fd4be7",
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in the Werewolf Pelt and 100 platinum to Karg IceBear",
+        "warn": "You MUST hand in 100p along with your Werewolf Pelt in the same trade, or your item will be STOLEN",
+        "zone": "Everfrost Peaks"
+      }
+    ]
+  },
+  "page": "Werewolf Skin Cloak Quest",
+  "pageRev": 125636,
+  "pageid": 15152,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Werewolf Pelt"
+      }
+    ],
+    "page": "Werewolf Skin Cloak Quest",
+    "pageRev": 125636,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names the reward only as 'a hearty cloak', so the reward is not listed by name.",
+      "The pelt's zones are given only as abbreviations (WC, MM, SK, NK, WK) with no single zone.",
+      "The page marks the quest as possibly multiquestable, with 'Needs verification'."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "a werewolf",
+        "part": "Walkthrough",
+        "receives": [
+          "Werewolf Pelt"
+        ],
+        "text": "Get a Werewolf Pelt from a werewolf in West Commonlands, Mistmoore Castle, Southern Karana, Northern Karana or Western Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Karg IceBear",
+        "part": "Walkthrough",
+        "say": "I have slain a werewolf.",
+        "text": "Tell Karg IceBear you have slain a werewolf",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "coin": "100 platinum",
+        "gives": [
+          {
+            "item": "Werewolf Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "part": "Walkthrough",
+        "text": "Hand in the Werewolf Pelt and 100 platinum to Karg IceBear",
+        "warn": "You MUST hand in 100p along with your Werewolf Pelt in the same trade, or your item will be STOLEN",
+        "zone": "Everfrost Peaks"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Werewolf Pelt from a werewolf in West Commonlands, Mistmoore Castle, Southern Karana, Northern Karana or Western Karana' and name the cloak as the reward."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "efb8d731a8f5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Werewolf Pelt from a werewolf in West Commonlands, Mistmoore Castle, Southern Karana, Northern Karana or Western Karana' and name the cloak as the reward."
+}

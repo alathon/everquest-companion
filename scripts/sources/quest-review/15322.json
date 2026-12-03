@@ -1,0 +1,375 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "All ten pieces are named Rod; the page names each by its place (Azia, Beza and so on) and says no more about the item name. Sulgar's dialogue says he needs the wheel case back; the page's note says the case is destroyed by the combine and is not returned. The Heda, Beza and other rod lines say underwater only in the Locations table, not in the checklist.",
+  "override": {
+    "steps": [
+      {
+        "id": "b5da11f5",
+        "kind": "talk",
+        "npc": "Sulgar",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Chest"
+        ],
+        "say": "wheel case",
+        "text": "Say wheel case to Sulgar to get the Glowing Chest",
+        "warn": "The chest is a TEMPORARY container. Any stored items will be LOST after camping.",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "8984a2b7",
+        "kind": "talk",
+        "npc": "Sulgar",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tome of the Wheel"
+        ],
+        "say": "a tome",
+        "text": "Say a tome to Sulgar to get the Tome of the Wheel",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "a74c226d",
+        "kind": "loot",
+        "order": 2,
+        "part": "Odus",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Azia rod from Erud's Crossing (underwater)",
+        "warn": "BEWARE! Lvl 40 \"a killer shark\"s see invis and dispel!",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "7e813682",
+        "kind": "loot",
+        "order": 3,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Heda rod from Qeynos Aqueducts (underwater)",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "c660100f",
+        "kind": "loot",
+        "order": 4,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Beza rod from Everfrost Peaks (underwater)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "b6520eef",
+        "kind": "loot",
+        "order": 5,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Caza rod from Lake Rathetear (underwater)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "0a21ddf6",
+        "kind": "loot",
+        "order": 6,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Geza rod from Highpass Hold (underwater)",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "88d5f8eb",
+        "kind": "loot",
+        "order": 7,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Ena rod from Lower Guk (underwater)",
+        "zone": "Lower Guk"
+      },
+      {
+        "id": "8f216bf3",
+        "kind": "loot",
+        "order": 8,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Fana rod from Oasis of Marr (underwater)",
+        "zone": "Oasis of Marr"
+      },
+      {
+        "id": "67c5c41b",
+        "kind": "loot",
+        "order": 9,
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Izah rod from Neriak Commons (underwater)",
+        "zone": "Neriak Commons"
+      },
+      {
+        "id": "f1099709",
+        "kind": "loot",
+        "order": 10,
+        "part": "Faydwer",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Dena rod from Dagnor's Cauldron (underwater)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "0d8118f2",
+        "kind": "loot",
+        "order": 11,
+        "part": "Faydwer",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Jaka rod from Unrest (underwater)",
+        "zone": "Unrest"
+      },
+      {
+        "id": "04936d26",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Rod"
+          }
+        ],
+        "order": 12,
+        "part": "Checklist",
+        "receives": [
+          "Staff of the Wheel",
+          "Star of Eyes"
+        ],
+        "text": "Combine the ten rods in the Glowing Chest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Staff of the Wheel"
+          },
+          {
+            "item": "Star of Eyes"
+          }
+        ],
+        "id": "1ae24383",
+        "kind": "give",
+        "npc": "Sulgar",
+        "order": 13,
+        "part": "Walkthrough",
+        "receives": [
+          "Spell: Ice Comet"
+        ],
+        "text": "Give the Staff of the Wheel and Star of Eyes to Sulgar for the spell",
+        "warn": "He will NOT return the staff or star. The trade is PERMANENT.",
+        "zone": "Everfrost Peaks"
+      }
+    ]
+  },
+  "page": "Tarton's Wheel",
+  "pageRev": 179948,
+  "pageid": 15322,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Staff of the Wheel"
+      },
+      {
+        "item": "Star of Eyes"
+      }
+    ],
+    "page": "Tarton's Wheel",
+    "pageRev": 179948,
+    "prereqQuests": [],
+    "problems": [
+      "All ten pieces are named Rod; the page names each by its place (Azia, Beza and so on) and says no more about the item name.",
+      "Sulgar's dialogue says he needs the wheel case back; the page's note says the case is destroyed by the combine and is not returned.",
+      "The Heda, Beza and other rod lines say underwater only in the Locations table, not in the checklist."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sulgar",
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Chest"
+        ],
+        "say": "wheel case",
+        "text": "Say wheel case to Sulgar to get the Glowing Chest",
+        "warn": "The chest is a TEMPORARY container. Any stored items will be LOST after camping.",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sulgar",
+        "part": "Walkthrough",
+        "receives": [
+          "Tome of the Wheel"
+        ],
+        "say": "a tome",
+        "text": "Say a tome to Sulgar to get the Tome of the Wheel",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "part": "Odus",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Azia rod from Erud's Crossing (underwater)",
+        "warn": "BEWARE! Lvl 40 \"a killer shark\"s see invis and dispel!",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Heda rod from Qeynos Aqueducts (underwater)",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Beza rod from Everfrost Peaks (underwater)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Caza rod from Lake Rathetear (underwater)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Geza rod from Highpass Hold (underwater)",
+        "zone": "Highpass Hold"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Ena rod from Lower Guk (underwater)",
+        "zone": "Lower Guk"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Fana rod from Oasis of Marr (underwater)",
+        "zone": "Oasis of Marr"
+      },
+      {
+        "kind": "loot",
+        "part": "Antonica",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Izah rod from Neriak Commons (underwater)",
+        "zone": "Neriak Commons"
+      },
+      {
+        "kind": "loot",
+        "part": "Faydwer",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Dena rod from Dagnor's Cauldron (underwater)",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "loot",
+        "part": "Faydwer",
+        "receives": [
+          "Rod"
+        ],
+        "text": "Get the Jaka rod from Unrest (underwater)",
+        "zone": "Unrest"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Rod"
+          }
+        ],
+        "part": "Checklist",
+        "receives": [
+          "Staff of the Wheel",
+          "Star of Eyes"
+        ],
+        "text": "Combine the ten rods in the Glowing Chest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Staff of the Wheel"
+          },
+          {
+            "item": "Star of Eyes"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sulgar",
+        "part": "Walkthrough",
+        "receives": [
+          "Spell: Ice Comet"
+        ],
+        "text": "Give the Staff of the Wheel and Star of Eyes to Sulgar for the spell",
+        "warn": "He will NOT return the staff or star. The trade is PERMANENT.",
+        "zone": "Everfrost Peaks"
+      }
+    ],
+    "wikiFix": "Make the Sulgar wheel-case line match the note: the case is destroyed by the combine and is not returned."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ba1431337745",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make the Sulgar wheel-case line match the note: the case is destroyed by the combine and is not returned."
+}

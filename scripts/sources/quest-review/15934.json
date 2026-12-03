@@ -1,0 +1,188 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the Full Muffin Crate can be delivered in a different town (see Muffin Quests) but gives no details here. Baking the muffins is not given as a step; the page does not say how muffins are made. The page does not say whether the empty Muffin Crate is used up by the combine. Gretta despawns overnight and is replaced by Buggle Palkin; the page does not say whether turn-ins go to him. The location is given as 196, 298, 3 with no /loc label; the third number is dropped from giverLoc.",
+  "override": {
+    "giverLoc": {
+      "x": 298,
+      "y": 196
+    },
+    "steps": [
+      {
+        "id": "a73cd414",
+        "kind": "talk",
+        "npc": "Gretta Mottle",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Muffin Crate"
+        ],
+        "say": "I will help bake muffins",
+        "text": "Talk to Gretta Mottle inside Irontoe's Eats (6am to 8pm) and say you will help bake muffins",
+        "zone": "Kaladim"
+      },
+      {
+        "id": "043ee803",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Muffin Crate"
+          },
+          {
+            "count": 10,
+            "item": "Muffins"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Muffin Crate"
+        ],
+        "text": "Fill the Muffin Crate with 10 unstacked Muffins and combine them to receive a Full Muffin Crate"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Muffin Crate"
+          }
+        ],
+        "id": "e3a56c0e",
+        "kind": "give",
+        "npc": "Gretta Mottle",
+        "order": 2,
+        "text": "Give Full Muffin Crate to Gretta Mottle",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "page": "Fresh Baked Muffins (Kaladim)",
+  "pageRev": 130815,
+  "pageid": 15934,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 298,
+      "y": 196
+    },
+    "handIns": [
+      {
+        "item": "Full Muffin Crate"
+      }
+    ],
+    "page": "Fresh Baked Muffins (Kaladim)",
+    "pageRev": 130815,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the Full Muffin Crate can be delivered in a different town (see Muffin Quests) but gives no details here.",
+      "Baking the muffins is not given as a step; the page does not say how muffins are made.",
+      "The page does not say whether the empty Muffin Crate is used up by the combine.",
+      "Gretta despawns overnight and is replaced by Buggle Palkin; the page does not say whether turn-ins go to him.",
+      "The location is given as 196, 298, 3 with no /loc label; the third number is dropped from giverLoc."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gretta Mottle",
+        "part": "Walkthrough",
+        "receives": [
+          "Muffin Crate"
+        ],
+        "say": "I will help bake muffins",
+        "text": "Talk to Gretta Mottle inside Irontoe's Eats (6am to 8pm) and say you will help bake muffins",
+        "zone": "Kaladim"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Muffin Crate"
+          },
+          {
+            "count": 10,
+            "item": "Muffins"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Full Muffin Crate"
+        ],
+        "text": "Fill the Muffin Crate with 10 unstacked Muffins and combine them to receive a Full Muffin Crate"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Muffin Crate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gretta Mottle",
+        "part": "Walkthrough",
+        "text": "Hand the Full Muffin Crate back to Gretta Mottle",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Bake step that names the muffins and the crate combine, and list the other-town delivery as its own line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ef092e527c86",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Muffins\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Bake step that names the muffins and the crate combine, and list the other-town delivery as its own line."
+}

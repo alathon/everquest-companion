@@ -1,0 +1,493 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The whole quest is dialogue and bold prose with no checklist; the parser kept only some hand-ins, mixed up the tonic steps, and gave the final Nolusia hand-in the earlier faction numbers (20 and -3); the page states 30 and -4.",
+  "override": {
+    "giverLoc": {
+      "x": -85,
+      "y": -725
+    },
+    "steps": [
+      {
+        "id": "800ff9e5",
+        "kind": "talk",
+        "npc": "Rarnan Lapice",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a cleric of Quellious.",
+        "text": "Hail Rarnan Lapice and say 'I am a cleric of Quellious.'",
+        "zone": "Erudin"
+      },
+      {
+        "id": "5b2a90ec",
+        "kind": "talk",
+        "npc": "Illithi Nollith",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I need the Testament of Vanear.",
+        "text": "Ask Illithi Nollith about the Testament of Vanear; it was stolen",
+        "zone": "Erudin"
+      },
+      {
+        "id": "e95dbcc7",
+        "kind": "talk",
+        "npc": "Tol Nicelot",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Did you know Moodoro?",
+        "text": "Ask Tol Nicelot about Moodoro Finharn",
+        "zone": "Erudin"
+      },
+      {
+        "id": "52e572f8",
+        "kind": "talk",
+        "npc": "Nolusia Finharn",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "Yes, I will help.",
+        "text": "At night, ask Nolusia Finharn who her brother is and say 'Yes, I will help.'",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "5 silver",
+        "id": "d9912639",
+        "kind": "buy",
+        "npc": "Geoard BlueHawk",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy Innoruuk's Kiss of Death from Geoard BlueHawk (~5 Silver)",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Erudite Citizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "id": "17f9c8b5",
+        "kind": "give",
+        "npc": "Sinnkin Highbrow",
+        "order": 5,
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Give Innoruuk's Kiss of Death to Sinnkin Highbrow",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "id": "fb946334",
+        "kind": "give",
+        "npc": "Nolusia Finharn",
+        "order": 6,
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Obtain Erud's Tonic",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "id": "988b42bf",
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "order": 7,
+        "text": "Give Erud's Tonic to Moodoro Finharn",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": -20,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "id": "ebba9a6d",
+        "kind": "give",
+        "npc": "Flynn Merrington",
+        "order": 8,
+        "receives": [
+          "Label of Erud's Tonic"
+        ],
+        "text": "Give Erud's Tonic to Flynn Merrington",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Label of Erud's Tonic"
+          }
+        ],
+        "id": "fea2bd62",
+        "kind": "give",
+        "npc": "Nolusia Finharn",
+        "order": 9,
+        "receives": [
+          "Splintering Club"
+        ],
+        "text": "Give Label of Erud's Tonic to Nolusia Finharn",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Vasty Deep Water",
+  "pageRev": 158054,
+  "pageid": 15366,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -85,
+      "y": -725
+    },
+    "handIns": [
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "Erud's Tonic"
+      },
+      {
+        "item": "Label of Erud's Tonic"
+      }
+    ],
+    "page": "Vasty Deep Water",
+    "pageRev": 158054,
+    "prereqQuests": [],
+    "problems": [
+      "The Kiss price is written as '~5 Silver' (approximate); coin is set to 5 silver as written.",
+      "The page says to get another NO TRADE Erud's Tonic before going to Qeynos but does not say how to get one.",
+      "Erud's Tonic is handed in three times (Nolusia, Moodoro, Flynn); handIns lists it once.",
+      "Two versions of Erud's Tonic are named (NO TRADE and tradeable); the page does not say how the second NO TRADE tonic is obtained."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Rarnan Lapice",
+        "part": "Walkthrough",
+        "text": "Hail Rarnan Lapice and say 'I am a cleric of Quellious.'",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Illithi Nollith",
+        "part": "Walkthrough",
+        "text": "Ask Illithi Nollith about the Testament of Vanear; it was stolen",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tol Nicelot",
+        "part": "Walkthrough",
+        "text": "Ask Tol Nicelot about Moodoro Finharn",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nolusia Finharn",
+        "part": "Walkthrough",
+        "text": "At night, ask Nolusia Finharn who her brother is and say 'Yes, I will help.'",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "5 silver",
+        "kind": "buy",
+        "npc": "Geoard BlueHawk",
+        "part": "Walkthrough",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy Innoruuk's Kiss of Death from Geoard BlueHawk (~5 Silver)",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Erudite Citizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sinnkin Highbrow",
+        "part": "Walkthrough",
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Give Innoruuk's Kiss of Death to Sinnkin Highbrow",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nolusia Finharn",
+        "part": "Walkthrough",
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Return the NO TRADE Erud's Tonic to Nolusia Finharn",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Crimson Hands",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Moodoro Finharn",
+        "part": "Walkthrough",
+        "text": "Get another NO TRADE Erud's Tonic, go to Qeynos, and give it to Moodoro Finharn",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": -20,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Kane Bayle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Flynn Merrington",
+        "part": "Walkthrough",
+        "receives": [
+          "Label of Erud's Tonic"
+        ],
+        "text": "Give the regular Erud's Tonic to Flynn Merrington",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Label of Erud's Tonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nolusia Finharn",
+        "part": "Walkthrough",
+        "receives": [
+          "Splintering Club"
+        ],
+        "text": "Hand the Label of Erud's Tonic to Nolusia Finharn at the Vasty Deep Inn",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Give each Erud's Tonic hand-in its own checklist line with the tonic version named, and say how to get the second NO TRADE tonic."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "681a086ef290",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: one line per hand-in naming the Erud's Tonic version (NO TRADE or regular) and what is received, and say how to get the second NO TRADE tonic."
+}

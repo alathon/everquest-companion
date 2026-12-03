@@ -1,0 +1,78 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The tribute is a coin cost of 10 gold, stated only in the dialogue, not in a step line. The Related Zones row is malformed (a stray '|-' puts Halas outside its cell) and Related NPCs is empty. The page gives no steps for the other services (cure disease, cure poison, assist in gathering fungus).",
+  "override": {
+    "steps": [
+      {
+        "id": "6de967b9",
+        "kind": "talk",
+        "npc": "Waltor Felligan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Please bind wounds",
+        "text": "Ask Waltor Felligan to bind wounds",
+        "zone": "Halas"
+      },
+      {
+        "coin": "10 gold",
+        "id": "37c38680",
+        "kind": "give",
+        "npc": "Waltor Felligan",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Pay Waltor Felligan the tribute to have your wounds bound",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Tribunal Healing",
+  "pageRev": 31921,
+  "pageid": 15936,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Tribunal Healing",
+    "pageRev": 31921,
+    "prereqQuests": [],
+    "problems": [
+      "The tribute is a coin cost of 10 gold, stated only in the dialogue, not in a step line.",
+      "The Related Zones row is malformed (a stray '|-' puts Halas outside its cell) and Related NPCs is empty.",
+      "The page gives no steps for the other services (cure disease, cure poison, assist in gathering fungus)."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Waltor Felligan",
+        "part": "Walkthrough",
+        "say": "Please bind wounds",
+        "text": "Ask Waltor Felligan to bind wounds",
+        "zone": "Halas"
+      },
+      {
+        "coin": "10 gold",
+        "kind": "give",
+        "npc": "Waltor Felligan",
+        "part": "Walkthrough",
+        "text": "Pay Waltor Felligan the tribute to have your wounds bound",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Fix the Related Zones row so Halas sits in its own cell, and add a line under the Walkthrough stating the 10 gold tribute."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "67f0a46136a4",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fix the Related Zones row so Halas sits in its own cell, and add a line under the Walkthrough stating the 10 gold tribute."
+}

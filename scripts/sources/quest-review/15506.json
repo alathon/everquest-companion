@@ -1,0 +1,217 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Gold Thread price is 'around 20pp' on the page, so the coin is approximate.",
+  "override": {
+    "prereqQuests": [
+      "Azzar's Dreadful Hat"
+    ],
+    "steps": [
+      {
+        "id": "b083d49d",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Bear Paw's Pelt"
+          }
+        ],
+        "npc": "The Mighty Bear Paw",
+        "order": 0,
+        "text": "Bear Paw's Pelt (from The Mighty Bear Paw located deep in the Warrens).",
+        "zone": "The Warrens"
+      },
+      {
+        "coin": "20 platinum",
+        "id": "9cf2f828",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Gold Thread"
+          }
+        ],
+        "order": 1,
+        "text": "Gold Thread (bought from tailoring vendors for around 20pp)."
+      },
+      {
+        "id": "9768b59a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Imbued Amber"
+          }
+        ],
+        "order": 2,
+        "text": "Imbued Amber (imbued by shamans or clerics of Cazic Thule)."
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bear Paw's Pelt"
+          },
+          {
+            "item": "Gold Thread"
+          },
+          {
+            "item": "Imbued Amber"
+          }
+        ],
+        "id": "2cd22263",
+        "kind": "give",
+        "npc": "Azzar Habbib",
+        "order": 3,
+        "receives": [
+          "Dreadful Cap"
+        ],
+        "text": "Give Bear Paw's Pelt, Gold Thread, Imbued Amber to Azzar Habbib",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Azzar's Dreadful Hat, Part 2",
+  "pageRev": 130698,
+  "pageid": 15506,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bear Paw's Pelt"
+      },
+      {
+        "item": "Gold Thread"
+      },
+      {
+        "item": "Imbued Amber"
+      }
+    ],
+    "page": "Azzar's Dreadful Hat, Part 2",
+    "pageRev": 130698,
+    "prereqQuests": [
+      "Azzar's Dreadful Hat"
+    ],
+    "problems": [
+      "The Gold Thread price is 'around 20pp' on the page, so the coin is approximate."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Bear Paw's Pelt"
+          }
+        ],
+        "npc": "The Mighty Bear Paw",
+        "part": "Walkthrough",
+        "text": "Get Bear Paw's Pelt from The Mighty Bear Paw deep in the Warrens",
+        "zone": "The Warrens"
+      },
+      {
+        "coin": "20 platinum",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Gold Thread"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Buy Gold Thread from tailoring vendors (around 20pp)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Imbued Amber"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get Imbued Amber (imbued by shamans or clerics of Cazic Thule)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bear Paw's Pelt"
+          },
+          {
+            "item": "Gold Thread"
+          },
+          {
+            "item": "Imbued Amber"
+          }
+        ],
+        "kind": "give",
+        "npc": "Azzar Habbib",
+        "part": "Walkthrough",
+        "receives": [
+          "Dreadful Cap"
+        ],
+        "text": "Give Bear Paw's Pelt, Gold Thread and Imbued Amber to Azzar Habbib for your Dreadful Cap",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "45b678ba9bcb",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "quest \"Azzar's Dreadful Hat\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

@@ -1,0 +1,216 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The fungus is combined in the jar; only the Jar of Fungus is handed to Waltor. The page states an amiable-or-higher Shamen of Justice requirement.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Shamen of Justice",
+        "standing": "Amiable",
+        "text": "You must be amiable or higher with Shamen of Justice to obtain this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Jar of Fungus"
+      }
+    ],
+    "steps": [
+      {
+        "id": "575b3c86",
+        "kind": "talk",
+        "npc": "Waltor Felligan",
+        "order": 0,
+        "receives": [
+          "Empty Jar"
+        ],
+        "say": "I will assist in gathering fungus",
+        "text": "Tell Waltor Felligan you will assist in gathering fungus",
+        "zone": "Halas"
+      },
+      {
+        "id": "a3d589c6",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 8,
+            "item": "Wooly Fungus"
+          }
+        ],
+        "npc": "a wooly spiderling",
+        "order": 1,
+        "text": "Gather 8 Wooly Fungus dropped by a wooly spiderling in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "bbc628ea",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 8,
+            "item": "Wooly Fungus"
+          },
+          {
+            "item": "Empty Jar"
+          }
+        ],
+        "order": 2,
+        "receives": [
+          "Jar of Fungus"
+        ],
+        "text": "Combine the 8 Wooly Fungus in the Empty Jar to make a Jar of Fungus"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Hall_of_the_Ebon_Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jar of Fungus"
+          }
+        ],
+        "id": "70a70106",
+        "kind": "give",
+        "npc": "Waltor Felligan",
+        "order": 3,
+        "text": "Hand the Jar of Fungus to Waltor Felligan",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Wooly Fungus Quest",
+  "pageRev": 128873,
+  "pageid": 15598,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Shamen of Justice",
+        "standing": "Amiable",
+        "text": "You must be amiable or higher with Shamen of Justice to obtain this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 374,
+      "y": 288
+    },
+    "handIns": [
+      {
+        "item": "Jar of Fungus"
+      }
+    ],
+    "page": "Wooly Fungus Quest",
+    "pageRev": 128873,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives the count as '8x (1 per container slot)' in the combine line; the count of 8 is taken from it.",
+      "The faction Hall_of_the_Ebon_Mask is written with underscores on the page; it is written as the page's link target.",
+      "The reward is '8-9 gold and one low level shaman spell'; no item is named, so the hand-in has no receives."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Waltor Felligan",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Jar"
+        ],
+        "say": "I will assist in gathering fungus",
+        "text": "Tell Waltor Felligan you will assist in gathering fungus",
+        "zone": "Halas"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 8,
+            "item": "Wooly Fungus"
+          }
+        ],
+        "npc": "a wooly spiderling",
+        "part": "Walkthrough",
+        "text": "Gather 8 Wooly Fungus dropped by a wooly spiderling in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Jar of Fungus"
+        ],
+        "text": "Combine the 8 Wooly Fungus in the Empty Jar to make a Jar of Fungus"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Hall_of_the_Ebon_Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jar of Fungus"
+          }
+        ],
+        "kind": "give",
+        "npc": "Waltor Felligan",
+        "part": "Walkthrough",
+        "text": "Hand the Jar of Fungus to Waltor Felligan",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Link the Hall of the Ebon Mask with spaces so the faction name matches the page's other faction names."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1009f999c1ec",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Say 'I will assist in gathering fungus' to [[Waltor Felligan]] (receive [[Empty Jar]]); Loot 8 [[Wooly Fungus]]; Combine into [[Jar of Fungus]]; Give it to [[Waltor Felligan]]. Link [[Hall of the Ebon Mask]] with spaces instead of underscores."
+}

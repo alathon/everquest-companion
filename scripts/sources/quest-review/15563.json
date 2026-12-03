@@ -1,0 +1,577 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Jusean's Report Request is one item in the text but its receive lines name it 'Dock Watch Report Request' and 'North Gate Watch Report Request'; the page does not say whether these are two items. Jusean says to take the dock request to Anehan or Behroe; both routes are written as steps and the page does not say which is intended. The page ends 'Need dialogues, faction hits, and quest items for Quinon.' Quinon's branch is not written. The docks and the South Qeynos gate are not given a zone name on their lines; Qeynos is used for the whole branch.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Jusean's Report Request"
+      },
+      {
+        "item": "Behroe's Report"
+      },
+      {
+        "item": "Anehan's Report"
+      },
+      {
+        "item": "Leanon's Report"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fc70f90c",
+        "kind": "talk",
+        "npc": "Jusean Evanesque",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Jusean Evanesque and ask about the watch reports",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "35aff83f",
+        "kind": "get",
+        "npc": "Jusean Evanesque",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Jusean's Report Request"
+        ],
+        "text": "Take Jusean's Report Request for the dock watch",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "id": "11baab59",
+        "kind": "give",
+        "npc": "Behroe Dlexon",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Behroe's Report"
+        ],
+        "text": "Give Jusean's Report Request to Behroe Dlexon for Behroe's Report",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Behroe's Report"
+          }
+        ],
+        "id": "945731d4",
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand Behroe's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "id": "3cbe8674",
+        "kind": "give",
+        "npc": "Anehan Treol",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Anehan's Report"
+        ],
+        "text": "Give Jusean's Report Request to Anehan Treol for Anehan's Report",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Anehan's Report"
+          }
+        ],
+        "id": "ad295681",
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Hand Anehan's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "58921839",
+        "kind": "get",
+        "npc": "Jusean Evanesque",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Jusean's Report Request"
+        ],
+        "text": "Ask Jusean Evanesque about Leanon and Quinon and take Jusean's Report Request for the North Gate",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "d08ef389",
+        "kind": "travel",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Go to the North Gate and up the stairs to Leanon Ruksey",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "id": "19e88df9",
+        "kind": "give",
+        "npc": "Leanon Ruksey",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Leanon's Report"
+        ],
+        "text": "Give Jusean's Report Request to Leanon Ruksey for Leanon's Report",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Leanon's Report"
+          }
+        ],
+        "id": "db48aaee",
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Hand Leanon's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Bard Reports",
+  "pageRev": 31175,
+  "pageid": 15563,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Jusean's Report Request"
+      },
+      {
+        "item": "Behroe's Report"
+      },
+      {
+        "item": "Anehan's Report"
+      },
+      {
+        "item": "Leanon's Report"
+      }
+    ],
+    "page": "Bard Reports",
+    "pageRev": 31175,
+    "prereqQuests": [],
+    "problems": [
+      "Jusean's Report Request is one item in the text but its receive lines name it 'Dock Watch Report Request' and 'North Gate Watch Report Request'; the page does not say whether these are two items.",
+      "Jusean says to take the dock request to Anehan or Behroe; both routes are written as steps and the page does not say which is intended.",
+      "The page ends 'Need dialogues, faction hits, and quest items for Quinon.' Quinon's branch is not written.",
+      "The docks and the South Qeynos gate are not given a zone name on their lines; Qeynos is used for the whole branch."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "text": "Hail Jusean Evanesque and ask about the watch reports",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "get",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "receives": [
+          "Jusean's Report Request"
+        ],
+        "text": "Take Jusean's Report Request for the dock watch",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "kind": "give",
+        "npc": "Behroe Dlexon",
+        "part": "Walkthrough",
+        "receives": [
+          "Behroe's Report"
+        ],
+        "text": "Give Jusean's Report Request to Behroe Dlexon for Behroe's Report",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Behroe's Report"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "text": "Hand Behroe's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "kind": "give",
+        "npc": "Anehan Treol",
+        "part": "Walkthrough",
+        "receives": [
+          "Anehan's Report"
+        ],
+        "text": "Give Jusean's Report Request to Anehan Treol for Anehan's Report",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Anehan's Report"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "text": "Hand Anehan's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "get",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "receives": [
+          "Jusean's Report Request"
+        ],
+        "text": "Ask Jusean Evanesque about Leanon and Quinon and take Jusean's Report Request for the North Gate",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Go to the North Gate and up the stairs to Leanon Ruksey",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Jusean's Report Request"
+          }
+        ],
+        "kind": "give",
+        "npc": "Leanon Ruksey",
+        "part": "Walkthrough",
+        "receives": [
+          "Leanon's Report"
+        ],
+        "text": "Give Jusean's Report Request to Leanon Ruksey for Leanon's Report",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Leanon's Report"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jusean Evanesque",
+        "part": "Walkthrough",
+        "text": "Hand Leanon's Report to Jusean Evanesque",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Write Quinon's branch as checklist lines like the Leanon branch, and name the two request items separately."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2b00f082be7d",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Jusean's Report Request\": not in our data",
+      "item \"Behroe's Report\": not in our data",
+      "item \"Anehan's Report\": not in our data",
+      "item \"Leanon's Report\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write Quinon's branch as checklist lines like the Leanon branch, and name the two request items separately."
+}

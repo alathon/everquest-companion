@@ -1,0 +1,426 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note says 'requires Friendly faction'; Friendly is not one of the standings, so no faction gate is written. The opening Diggins line tells you to seek Mater; the page's own note calls that dialogue incorrect. The step is written as the 'great favor' line. The Brass Earring tip names no NPC for the hand-in and belongs to a separate taskmaster quest. Rondo's placeholder: the page also offers Slave Keys (an orc slaver drop, 1 in 7) as a route; they are not in the required items. The closing line sends you to Mater for the next quest (Miners Pick); that is outside this quest.",
+  "override": {
+    "giverLoc": {
+      "x": 304,
+      "y": 658
+    },
+    "handIns": [
+      {
+        "item": "Crytil's Tongue"
+      },
+      {
+        "item": "Keldyn's Tongue"
+      },
+      {
+        "item": "Barma's Tongue"
+      },
+      {
+        "item": "Rondo's Tongue"
+      },
+      {
+        "item": "Brass Earring"
+      }
+    ],
+    "steps": [
+      {
+        "id": "d3c5d0b2",
+        "kind": "talk",
+        "npc": "Diggins",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What great favor?",
+        "text": "Ask Diggins about a great favor",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "fa82ab10",
+        "kind": "kill",
+        "npc": "Crytil Dunfire",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Crytil's Tongue"
+        ],
+        "text": "Kill Crytil Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "a78009ad",
+        "kind": "kill",
+        "npc": "Keldyn Dunfire",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Keldyn's Tongue"
+        ],
+        "text": "Kill Keldyn Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "282ba072",
+        "kind": "kill",
+        "npc": "Barma Dunfire",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Barma's Tongue"
+        ],
+        "text": "Kill Barma Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "id": "9d450d65",
+        "kind": "kill",
+        "npc": "Rondo Dunfire",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Rondo's Tongue"
+        ],
+        "text": "Kill Rondo Dunfire, the placeholder slave in the Slaver Caves",
+        "warn": "if you kill a slave you will take some bad faction hits",
+        "zone": "Crushbone"
+      },
+      {
+        "gives": [
+          {
+            "item": "Brass Earring"
+          }
+        ],
+        "id": "e782f068",
+        "kind": "give",
+        "optional": true,
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Hand in Brass Earring for the taskmaster quest (tip, not this quest)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crytil's Tongue"
+          },
+          {
+            "item": "Keldyn's Tongue"
+          },
+          {
+            "item": "Barma's Tongue"
+          },
+          {
+            "item": "Rondo's Tongue"
+          }
+        ],
+        "id": "41c9e51c",
+        "kind": "give",
+        "npc": "Diggins",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Parrying Pick 628"
+        ],
+        "text": "Hand all 4 tongues to Diggins for Parrying Pick 628",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "page": "Parrying Pick Quest",
+  "pageRev": 30557,
+  "pageid": 15254,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 304,
+      "y": 658
+    },
+    "handIns": [
+      {
+        "item": "Crytil's Tongue"
+      },
+      {
+        "item": "Keldyn's Tongue"
+      },
+      {
+        "item": "Barma's Tongue"
+      },
+      {
+        "item": "Rondo's Tongue"
+      },
+      {
+        "item": "Brass Earring"
+      }
+    ],
+    "page": "Parrying Pick Quest",
+    "pageRev": 30557,
+    "prereqQuests": [
+      "Runnyeye Warbeads (Kaladim Rogue)"
+    ],
+    "problems": [
+      "The note says 'requires Friendly faction'; Friendly is not one of the standings, so no faction gate is written.",
+      "The opening Diggins line tells you to seek Mater; the page's own note calls that dialogue incorrect. The step is written as the 'great favor' line.",
+      "The Brass Earring tip names no NPC for the hand-in and belongs to a separate taskmaster quest.",
+      "Rondo's placeholder: the page also offers Slave Keys (an orc slaver drop, 1 in 7) as a route; they are not in the required items.",
+      "The closing line sends you to Mater for the next quest (Miners Pick); that is outside this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Diggins",
+        "part": "Walkthrough",
+        "say": "What great favor?",
+        "text": "Ask Diggins about a great favor",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Crytil Dunfire",
+        "part": "Walkthrough",
+        "receives": [
+          "Crytil's Tongue"
+        ],
+        "text": "Kill Crytil Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Keldyn Dunfire",
+        "part": "Walkthrough",
+        "receives": [
+          "Keldyn's Tongue"
+        ],
+        "text": "Kill Keldyn Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Barma Dunfire",
+        "part": "Walkthrough",
+        "receives": [
+          "Barma's Tongue"
+        ],
+        "text": "Kill Barma Dunfire at the Butcherblock Mountains bandit camp",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Rondo Dunfire",
+        "part": "Walkthrough",
+        "receives": [
+          "Rondo's Tongue"
+        ],
+        "text": "Kill Rondo Dunfire, the placeholder slave in the Slaver Caves",
+        "warn": "if you kill a slave you will take some bad faction hits",
+        "zone": "Crushbone"
+      },
+      {
+        "gives": [
+          {
+            "item": "Brass Earring"
+          }
+        ],
+        "kind": "give",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Hand in Brass Earring for the taskmaster quest (tip, not this quest)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crytil's Tongue"
+          },
+          {
+            "item": "Keldyn's Tongue"
+          },
+          {
+            "item": "Barma's Tongue"
+          },
+          {
+            "item": "Rondo's Tongue"
+          }
+        ],
+        "kind": "give",
+        "npc": "Diggins",
+        "part": "Walkthrough",
+        "receives": [
+          "Parrying Pick 628"
+        ],
+        "text": "Hand all 4 tongues to Diggins for Parrying Pick 628",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the four bandit kills, the Brass Earring tip and the final hand-in, and name the Friendly requirement as a faction line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3461844690b4",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the four bandit kills, the Brass Earring tip and the final hand-in, and name the Friendly requirement as a faction line."
+}

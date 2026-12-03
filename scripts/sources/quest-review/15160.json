@@ -1,0 +1,294 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page names the item Sealed List as required and picked up, but the final give line names it Sealed Letter; the hand-in is written as the page gives it. The page says the Deep Six Cutlass leads to the Sentry Xyrin Quest, which is not written as a prerequisite.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Human Decapitated Head"
+      },
+      {
+        "item": "Gnome Decapitated Head"
+      },
+      {
+        "item": "Dwarf Decapitated Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a347cb73",
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am ready to prove allegiance to Erudin",
+        "text": "Say I am ready to prove allegiance to Erudin",
+        "zone": "Erudin"
+      },
+      {
+        "id": "8c157721",
+        "kind": "talk",
+        "npc": "Hansl Bigroon",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "list of the engineers",
+        "text": "Say list of the engineers to Hansl Bigroon so the list spawns on the ground",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "7da6b19a",
+        "kind": "get",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed List"
+        ],
+        "text": "Pick up the Sealed List at the house at (275, -350) after Hansl drops it",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "2a4df62f",
+        "kind": "kill",
+        "npc": "Purchin Oddsbot",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Human Decapitated Head"
+        ],
+        "text": "Kill Purchin Oddsbot and loot the Human Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "High Keep"
+      },
+      {
+        "id": "59a81a9f",
+        "kind": "kill",
+        "npc": "Jogl Doobraugh",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Decapitated Head"
+        ],
+        "text": "Kill Jogl Doobraugh and loot the Gnome Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "f6bd6ef1",
+        "kind": "kill",
+        "npc": "Trantor Everhot",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Decapitated Head"
+        ],
+        "text": "Kill Trantor Everhot and loot the Dwarf Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          },
+          {
+            "item": "Human Decapitated Head"
+          },
+          {
+            "item": "Gnome Decapitated Head"
+          },
+          {
+            "item": "Dwarf Decapitated Head"
+          }
+        ],
+        "id": "88571014",
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "order": 6,
+        "receives": [
+          "Deep Six Cutlass"
+        ],
+        "text": "Give Human Decapitated Head, Gnome Decapitated Head, Dwarf Decapitated Head to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "The Bridge",
+  "pageRev": 175898,
+  "pageid": 15160,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Required Faction: Amiable"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Human Decapitated Head"
+      },
+      {
+        "item": "Gnome Decapitated Head"
+      },
+      {
+        "item": "Dwarf Decapitated Head"
+      }
+    ],
+    "page": "The Bridge",
+    "pageRev": 175898,
+    "prereqQuests": [],
+    "problems": [
+      "The page names the item Sealed List as required and picked up, but the final give line names it Sealed Letter; the hand-in is written as the page gives it.",
+      "The page says the Deep Six Cutlass leads to the Sentry Xyrin Quest, which is not written as a prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "say": "I am ready to prove allegiance to Erudin",
+        "text": "Say I am ready to prove allegiance to Erudin",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Hansl Bigroon",
+        "part": "Walkthrough",
+        "say": "list of the engineers",
+        "text": "Say list of the engineers to Hansl Bigroon so the list spawns on the ground",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed List"
+        ],
+        "text": "Pick up the Sealed List at the house at (275, -350) after Hansl drops it",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Purchin Oddsbot",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Decapitated Head"
+        ],
+        "text": "Kill Purchin Oddsbot and loot the Human Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "kill",
+        "npc": "Jogl Doobraugh",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnome Decapitated Head"
+        ],
+        "text": "Kill Jogl Doobraugh and loot the Gnome Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Trantor Everhot",
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Decapitated Head"
+        ],
+        "text": "Kill Trantor Everhot and loot the Dwarf Decapitated Head",
+        "warn": "the three NPCs you have to kill for this quest have very large negative faction hits",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          },
+          {
+            "item": "Human Decapitated Head"
+          },
+          {
+            "item": "Gnome Decapitated Head"
+          },
+          {
+            "item": "Dwarf Decapitated Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "receives": [
+          "Deep Six Cutlass"
+        ],
+        "text": "Give the Sealed Letter and the three decapitated heads to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Use one name for the list: change the final give line to Sealed List, or rename the item in the infobox and the pick-up line to Sealed Letter."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f6b2839f35c3",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Use one name for the list: change the final give line to Sealed List, or rename the item in the infobox and the pick-up line to Sealed Letter."
+}

@@ -1,0 +1,226 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Give the four brews' names no item; the note above it says the accepted brew is Crows Special Brew The NPC is written Te'Anara (link) and TeAnara (dialogue and the Hail line) The walkthrough's position line ('Your Location is 465.42, -316.99, 5.61') is the author's position, not the giver's stated position, so giverLoc is left out",
+  "override": {
+    "handIns": [
+      {
+        "item": "Crows Special Brew"
+      },
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crows Special Brew"
+          }
+        ],
+        "id": "f44a271b",
+        "kind": "give",
+        "npc": "Gharin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the four Crows Special Brew to Gharin",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "e7739a04",
+        "kind": "give",
+        "npc": "Te'Anara",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give the sealed letter to Te'Anara",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "Gharin's Note (good)",
+  "pageRev": 170798,
+  "pageid": 15503,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Crows Special Brew"
+      },
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "page": "Gharin's Note (good)",
+    "pageRev": 170798,
+    "prereqQuests": [],
+    "problems": [
+      "'Give the four brews' names no item; the note above it says the accepted brew is Crows Special Brew",
+      "The NPC is written Te'Anara (link) and TeAnara (dialogue and the Hail line)",
+      "The walkthrough's position line ('Your Location is 465.42, -316.99, 5.61') is the author's position, not the giver's stated position, so giverLoc is left out"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crows Special Brew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gharin",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the four Crows Special Brew to Gharin",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 30,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Te'Anara",
+        "part": "Walkthrough",
+        "text": "Give the sealed letter to Te'Anara",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Name Crows Special Brew in the 'Give the four brews' line, and spell the NPC Te'Anara in the dialogue as well as the give line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f6ea3cc9941a",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 4 of \"Crows Special Brew\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name Crows Special Brew in the 'Give the four brews' line, and spell the NPC Te'Anara in the dialogue as well as the give line."
+}

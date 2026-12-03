@@ -1,0 +1,239 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The message has no item name; the page calls it only the message. The message can be returned to Sir Lucan or to Raltur; the page does not say whether one route or both complete the quest, and the Raltur route names no reward. The page names follow-on quests, The Traitor (from Sir Lucan) and The Bayle List (from Raltur); they are not read as prerequisites here. Sir Lucan is written Sir Lucan Dlere in the dialogue and Sir Lucan D`Lere elsewhere. The page says Sir Lucan is often down with a long respawn after SoulFire; it gives no route if he is down.",
+  "override": {
+    "handIns": [
+      {
+        "item": "the message"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c3304f65",
+        "kind": "talk",
+        "npc": "Raltur Caliskon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I wish to serve Innoruuk.",
+        "text": "Hail Raltur Caliskon and say you wish to serve Innoruuk",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "6553d032",
+        "kind": "talk",
+        "npc": "Sir Lucan D`Lere",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am from the Shrine of Innoruuk",
+        "text": "Tell Sir Lucan D`Lere you are from the Shrine of Innoruuk",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "b4d552b3",
+        "kind": "kill",
+        "npc": "Mojax Hikspin",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "the message"
+        ],
+        "text": "Kill the messenger Mojax Hikspin for the message he carries",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "the message"
+          }
+        ],
+        "id": "a12d7c0c",
+        "kind": "give",
+        "npc": "Sir Lucan D`Lere",
+        "order": 3,
+        "part": "Giving the Note to Sir Lucan D`Lere",
+        "text": "Give the message to Sir Lucan D`Lere"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "the message"
+          }
+        ],
+        "id": "b2442a46",
+        "kind": "give",
+        "npc": "Raltur Caliskon",
+        "order": 4,
+        "part": "Giving the Note to Raltur Caliskon",
+        "text": "Give the message to Raltur Caliskon"
+      }
+    ]
+  },
+  "page": "Message Intercept",
+  "pageRev": 200485,
+  "pageid": 15353,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "the message"
+      }
+    ],
+    "page": "Message Intercept",
+    "pageRev": 200485,
+    "prereqQuests": [],
+    "problems": [
+      "The message has no item name; the page calls it only the message.",
+      "The message can be returned to Sir Lucan or to Raltur; the page does not say whether one route or both complete the quest, and the Raltur route names no reward.",
+      "The page names follow-on quests, The Traitor (from Sir Lucan) and The Bayle List (from Raltur); they are not read as prerequisites here.",
+      "Sir Lucan is written Sir Lucan Dlere in the dialogue and Sir Lucan D`Lere elsewhere.",
+      "The page says Sir Lucan is often down with a long respawn after SoulFire; it gives no route if he is down."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Raltur Caliskon",
+        "part": "Walkthrough",
+        "say": "I wish to serve Innoruuk.",
+        "text": "Hail Raltur Caliskon and say you wish to serve Innoruuk",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sir Lucan D`Lere",
+        "part": "Walkthrough",
+        "say": "I am from the Shrine of Innoruuk",
+        "text": "Tell Sir Lucan D`Lere you are from the Shrine of Innoruuk",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Mojax Hikspin",
+        "part": "Walkthrough",
+        "receives": [
+          "the message"
+        ],
+        "text": "Kill the messenger Mojax Hikspin for the message he carries",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "the message"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sir Lucan D`Lere",
+        "part": "Giving the Note to Sir Lucan D`Lere",
+        "text": "Give the message to Sir Lucan D`Lere"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "the message"
+          }
+        ],
+        "kind": "give",
+        "npc": "Raltur Caliskon",
+        "part": "Giving the Note to Raltur Caliskon",
+        "text": "Give the message to Raltur Caliskon"
+      }
+    ],
+    "wikiFix": "Name the message item, say whether the Sir Lucan and Raltur returns are alternatives, and add a Checklist section for the steps."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6e766324b378",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"the message\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the message item, say whether the Sir Lucan and Raltur returns are alternatives, and add a Checklist section for the steps."
+}

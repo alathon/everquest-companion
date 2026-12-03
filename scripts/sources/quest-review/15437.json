@@ -1,0 +1,265 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The gate reads better than indifferent; written as Amiable, the lowest standing above Indifferent. The page names no faction. The NPC who takes the combined box is not named. The page calls the items donations and names no item, so handIns is empty. Lanhern Firepride's zone is not stated (Fish's bar). Hansl Bigroon is at his house or the office of the people, two places. The reward is usually a spell scroll; no item name is given.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "This quest requires better than indifferent faction."
+      }
+    ],
+    "steps": [
+      {
+        "id": "5c659f3d",
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Get the donation box from Daedet Losaren",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "ogre swills"
+          }
+        ],
+        "id": "76e42cf8",
+        "kind": "give",
+        "npc": "Lanhern Firepride",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give four ogre swills to Lanhern Firepride for one donation (only at night, in Fish's bar)"
+      },
+      {
+        "id": "fe5c2f1d",
+        "kind": "talk",
+        "npc": "Hansl Bigroon",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Get a donation from Hansl Bigroon (at his house or the office of the people)"
+      },
+      {
+        "id": "8b9d9e66",
+        "kind": "talk",
+        "npc": "Kane Bayle (NPC)",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Get a donation from Kane Bayle in the Guard House"
+      },
+      {
+        "id": "7726c6cd",
+        "kind": "talk",
+        "npc": "Enic Ruklin",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Get a donation from Enic Ruklin at the Temple of Life"
+      },
+      {
+        "id": "94c917ab",
+        "kind": "talk",
+        "npc": "Guard Leopold",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Get a donation from Guard Leopold (wanders)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "74dc40ca",
+        "kind": "talk",
+        "npc": "Guard Cheslin",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Get a donation from Guard Cheslin (wanders, frequently dead)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "c92d1fd0",
+        "kind": "give",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Turn in the combined donation box"
+      }
+    ]
+  },
+  "page": "The Donations",
+  "pageRev": 125433,
+  "pageid": 15437,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "This quest requires better than indifferent faction."
+      }
+    ],
+    "handIns": [],
+    "page": "The Donations",
+    "pageRev": 125433,
+    "prereqQuests": [],
+    "problems": [
+      "The gate reads better than indifferent; written as Amiable, the lowest standing above Indifferent. The page names no faction.",
+      "The NPC who takes the combined box is not named.",
+      "The page calls the items donations and names no item, so handIns is empty.",
+      "Lanhern Firepride's zone is not stated (Fish's bar). Hansl Bigroon is at his house or the office of the people, two places.",
+      "The reward is usually a spell scroll; no item name is given."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Daedet Losaren",
+        "part": "Walkthrough",
+        "text": "Get the donation box from Daedet Losaren",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "ogre swills"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lanhern Firepride",
+        "part": "Walkthrough",
+        "text": "Give four ogre swills to Lanhern Firepride for one donation (only at night, in Fish's bar)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Hansl Bigroon",
+        "part": "Walkthrough",
+        "text": "Get a donation from Hansl Bigroon (at his house or the office of the people)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kane Bayle (NPC)",
+        "part": "Walkthrough",
+        "text": "Get a donation from Kane Bayle in the Guard House"
+      },
+      {
+        "kind": "talk",
+        "npc": "Enic Ruklin",
+        "part": "Walkthrough",
+        "text": "Get a donation from Enic Ruklin at the Temple of Life"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Leopold",
+        "part": "Walkthrough",
+        "text": "Get a donation from Guard Leopold (wanders)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "text": "Get a donation from Guard Cheslin (wanders, frequently dead)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "part": "Walkthrough",
+        "text": "Turn in the combined donation box"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: one line per donation with its NPC and zone, the turn-in NPC, and the donation item name."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"ogre swills\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: one line per donation with its NPC and zone, the turn-in NPC, and the donation item name."
+}

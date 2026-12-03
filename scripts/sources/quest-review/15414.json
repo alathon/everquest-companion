@@ -1,0 +1,200 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction gate names no faction. The ambassador is spelled K`Ryn, K'rynn and K'Rynn on the page (marked sic); the link target form is used. The final reward is 'a minor item' and the page does not name it. The page is tagged {{expand}}, and Ambassador K'Rynn's spawn window (near the Shaman's Guild, 8am to 7pm) is given in prose only.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "quest require amiable or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "dfa79543",
+        "kind": "talk",
+        "npc": "Seloxia Punox",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "say": "I will venture to Oggok",
+        "text": "Hail Seloxia Punox, call her Mistress, and say you will venture to Oggok",
+        "warn": "You are lucky I do not strike you down where you stand!",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "8e7ebf44",
+        "kind": "give",
+        "npc": "Ambassador K`Ryn",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Give Ambassador K`Ryn in Oggok the Sealed Letter from Seloxia",
+        "warn": "stay clear of the froglok lair called Gukk",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "amount": -20,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "f50be64a",
+        "kind": "give",
+        "npc": "Seloxia Punox",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give Seloxia Punox the Sealed Letter from Ambassador K`Ryn",
+        "zone": "Neriak Commons"
+      }
+    ]
+  },
+  "page": "Teir`Dal Courier",
+  "pageRev": 125397,
+  "pageid": 15414,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "quest require amiable or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "page": "Teir`Dal Courier",
+    "pageRev": 125397,
+    "prereqQuests": [],
+    "problems": [
+      "The faction gate names no faction.",
+      "The ambassador is spelled K`Ryn, K'rynn and K'Rynn on the page (marked sic); the link target form is used.",
+      "The final reward is 'a minor item' and the page does not name it.",
+      "The page is tagged {{expand}}, and Ambassador K'Rynn's spawn window (near the Shaman's Guild, 8am to 7pm) is given in prose only."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Seloxia Punox",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "say": "I will venture to Oggok",
+        "text": "Hail Seloxia Punox, call her Mistress, and say you will venture to Oggok",
+        "warn": "You are lucky I do not strike you down where you stand!",
+        "zone": "Neriak Commons"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ambassador K`Ryn",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Give Ambassador K`Ryn in Oggok the Sealed Letter from Seloxia",
+        "warn": "stay clear of the froglok lair called Gukk",
+        "zone": "Oggok"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "amount": -20,
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seloxia Punox",
+        "part": "Walkthrough",
+        "text": "Give Seloxia Punox the Sealed Letter from Ambassador K`Ryn",
+        "zone": "Neriak Commons"
+      }
+    ],
+    "wikiFix": "Name the reward item in the final Seloxia Punox line and name the faction in the amiable gate line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f81506990512",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item in the final Seloxia Punox line and name the faction in the amiable gate line."
+}

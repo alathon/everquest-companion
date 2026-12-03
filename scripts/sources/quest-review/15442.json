@@ -1,0 +1,235 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough carries an {{expand}} tag, so the page marks itself as incomplete. Shayde Higginsbot on the second floor of the Fool's Gold also takes the Bloody Shank; the page does not say what happens if he is slain. Bronin is at the Deeppockets in Rivervale, or sometimes at the southernmost tower in Misty Thicket; the page lists both without a rule. The Scouts Blade comes 'occasionally' on the return; no rate is given, so no receive is written for that step. The Captain's 'too low faction' branch refuses the player; the faction level for that branch is not stated.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bloody Shank"
+      },
+      {
+        "item": "Halfling Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "30e85437",
+        "kind": "talk",
+        "npc": "Captain Boshinko",
+        "order": 0,
+        "part": "The Captain",
+        "receives": [
+          "Bloody Shank"
+        ],
+        "text": "Hail Captain Boshinko, hear the job and receive the Bloody Shank",
+        "zone": "High Keep"
+      },
+      {
+        "id": "108b10bf",
+        "kind": "talk",
+        "npc": "Bronin Higginsbot",
+        "order": 1,
+        "part": "Bronin",
+        "text": "Find Bronin Higginsbot around the Deeppockets in Rivervale",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bloody Shank"
+          }
+        ],
+        "id": "335290ea",
+        "kind": "give",
+        "npc": "Bronin Higginsbot",
+        "order": 2,
+        "part": "Bronin",
+        "text": "Hand Bronin Higginsbot the Bloody Shank; he attacks",
+        "warn": "Guards will help him if they are nearby",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "DeepPockets",
+            "up": false
+          }
+        ],
+        "id": "2f62aa24",
+        "kind": "kill",
+        "npc": "Bronin Higginsbot",
+        "order": 3,
+        "part": "Bronin",
+        "receives": [
+          "Halfling Head"
+        ],
+        "text": "Kill Bronin Higginsbot to loot his head",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Head"
+          }
+        ],
+        "id": "16021a67",
+        "kind": "give",
+        "npc": "Captain Boshinko",
+        "order": 4,
+        "part": "Return to Captain",
+        "text": "Return the Halfling Head to Captain Boshinko",
+        "zone": "High Keep"
+      }
+    ]
+  },
+  "page": "The Bloody Shank",
+  "pageRev": 125415,
+  "pageid": 15442,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bloody Shank"
+      },
+      {
+        "item": "Halfling Head"
+      }
+    ],
+    "page": "The Bloody Shank",
+    "pageRev": 125415,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough carries an {{expand}} tag, so the page marks itself as incomplete.",
+      "Shayde Higginsbot on the second floor of the Fool's Gold also takes the Bloody Shank; the page does not say what happens if he is slain.",
+      "Bronin is at the Deeppockets in Rivervale, or sometimes at the southernmost tower in Misty Thicket; the page lists both without a rule.",
+      "The Scouts Blade comes 'occasionally' on the return; no rate is given, so no receive is written for that step.",
+      "The Captain's 'too low faction' branch refuses the player; the faction level for that branch is not stated."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Captain Boshinko",
+        "part": "The Captain",
+        "receives": [
+          "Bloody Shank"
+        ],
+        "text": "Hail Captain Boshinko, hear the job and receive the Bloody Shank",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bronin Higginsbot",
+        "part": "Bronin",
+        "text": "Find Bronin Higginsbot around the Deeppockets in Rivervale",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bloody Shank"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bronin Higginsbot",
+        "part": "Bronin",
+        "text": "Hand Bronin Higginsbot the Bloody Shank; he attacks",
+        "warn": "Guards will help him if they are nearby",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "DeepPockets",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Bronin Higginsbot",
+        "part": "Bronin",
+        "receives": [
+          "Halfling Head"
+        ],
+        "text": "Kill Bronin Higginsbot to loot his head",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Boshinko",
+        "part": "Return to Captain",
+        "text": "Return the Halfling Head to Captain Boshinko",
+        "zone": "High Keep"
+      }
+    ],
+    "wikiFix": "Replace the {{expand}} tag with a Checklist for the Captain, Bronin and return steps, and say how often the Scouts Blade drops."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "13956cca6390",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the {{expand}} tag with a Checklist for the Captain, Bronin and return steps, and say how often the Scouts Blade drops."
+}

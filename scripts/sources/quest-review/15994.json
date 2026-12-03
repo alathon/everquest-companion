@@ -1,0 +1,77 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked 'No longer in game' (Delete template). The line 'I would like to read it' is a reply in dialogue, not a step.",
+  "override": {
+    "giverLoc": {
+      "x": 540,
+      "y": 680
+    },
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Tome of Order and Discord"
+          }
+        ],
+        "id": "d8269796",
+        "kind": "give",
+        "npc": "Priest of Discord",
+        "order": 0,
+        "text": "Give Tome of Order and Discord to Priest of Discord",
+        "warn": "you can now be harmed by those who have also heard the call of Discord",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Become PvP (Paineel)",
+  "pageRev": 159110,
+  "pageid": 15994,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 540,
+      "y": 680
+    },
+    "handIns": [
+      {
+        "item": "Tome of Order and Discord"
+      }
+    ],
+    "page": "Become PvP (Paineel)",
+    "pageRev": 159110,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked 'No longer in game' (Delete template).",
+      "The line 'I would like to read it' is a reply in dialogue, not a step."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Tome of Order and Discord"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priest of Discord",
+        "part": "Walkthrough",
+        "text": "Hand Tome of Order and Discord to Priest of Discord",
+        "warn": "you can now be harmed by those who have also heard the call of Discord",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a1c9919885f2",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

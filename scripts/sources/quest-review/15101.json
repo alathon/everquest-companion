@@ -1,0 +1,1227 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The lists headed 'Reward:' are the pieces handed in, not the rewards; the page never states the hand-in step and says only that wrong items are refused. Sleeves and leggings are paired with Totemic Vambraces and Totemic Greaves by reading; the page never pairs them and Mail is paired with Breastplate the same way. Grud, Trug and Punga have no zone; the page places the Ogre Shamans who crush and grind Dufrenite in Lake Rathetear. Grizzleknot: the page says he has not spawned in EQ Legends yet, so the source is unconfirmed. Najena section says the tentacle terror is in the jail cell in Najena, but the link label says (Unrest). Merchant for Dufrenite is 'in your hometown': no zone is named. Several zone headings are empty (Lake Rathetear Region, Everfrost Region, Dangor's Cauldron Region).",
+  "override": {
+    "handIns": [
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "count": 2,
+        "item": "Dufrenite"
+      },
+      {
+        "item": "Terror Spines"
+      },
+      {
+        "item": "Chief's Tongue"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "count": 2,
+        "item": "Crushed Dufrenite"
+      },
+      {
+        "item": "Mammoth Rib Bone"
+      },
+      {
+        "item": "Griffenne Downfeather"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "count": 2,
+        "item": "Ground Dufrenite"
+      },
+      {
+        "item": "Ghoul Carrion"
+      },
+      {
+        "item": "Charger Hoof Chips"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "count": 2,
+        "item": "Powdered Dufrenite"
+      },
+      {
+        "item": "Permafrost Snowball"
+      },
+      {
+        "item": "Bone Barbs"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Bull Elephant Tooth"
+      },
+      {
+        "item": "Cauldron Shell"
+      },
+      {
+        "item": "Banded Mail"
+      },
+      {
+        "item": "Grizzleknot Bark"
+      },
+      {
+        "item": "Lancer Swordfish Fin"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Glacier Bear Pelt"
+      },
+      {
+        "item": "Ogreskin Chamois"
+      },
+      {
+        "item": "Banded Cloak"
+      },
+      {
+        "item": "Driftwood Pipe"
+      },
+      {
+        "item": "Basalt Drake Scales"
+      }
+    ],
+    "steps": [
+      {
+        "id": "57e3a741",
+        "kind": "craft",
+        "order": 0,
+        "part": "Crafted",
+        "receives": [
+          "Banded Boots"
+        ],
+        "text": "Make or buy Banded Boots (Smithing)",
+        "warn": "The quests only accept Medium banded armor, not small or large"
+      },
+      {
+        "id": "43254677",
+        "kind": "buy",
+        "npc": "Murtog MacYee",
+        "order": 1,
+        "part": "Dufrenite",
+        "receives": [
+          "Dufrenite"
+        ],
+        "text": "Buy Dufrenite (2 in all, for Boots and Bracer) from Murtog MacYee in Halas or a merchant",
+        "zone": "Halas"
+      },
+      {
+        "id": "1edfad9d",
+        "kind": "kill",
+        "npc": "a tentacle terror",
+        "order": 2,
+        "part": "Najena",
+        "receives": [
+          "Terror Spines"
+        ],
+        "text": "Kill a tentacle terror for Terror Spines",
+        "zone": "Najena"
+      },
+      {
+        "id": "505d31b7",
+        "kind": "kill",
+        "npc": "Orc chief",
+        "order": 3,
+        "part": "Lesser Feydark",
+        "receives": [
+          "Chief's Tongue"
+        ],
+        "text": "Kill the Orc chief for Chief's Tongue",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Boots"
+          },
+          {
+            "item": "Dufrenite"
+          },
+          {
+            "item": "Terror Spines"
+          },
+          {
+            "item": "Chief's Tongue"
+          }
+        ],
+        "id": "88b790e5",
+        "kind": "give",
+        "npc": "Vrynn",
+        "order": 4,
+        "part": "Boots",
+        "receives": [
+          "Totemic Boots"
+        ],
+        "text": "Turn in the boot pieces to Vrynn"
+      },
+      {
+        "id": "a54b4b8a",
+        "kind": "craft",
+        "order": 5,
+        "part": "Crafted",
+        "receives": [
+          "Banded Gauntlets"
+        ],
+        "text": "Make or buy Banded Gauntlets"
+      },
+      {
+        "id": "2e7437f3",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Grud",
+        "order": 6,
+        "part": "Dufrenite",
+        "receives": [
+          "Crushed Dufrenite"
+        ],
+        "text": "Have Grud make Crushed Dufrenite (Ogre Shamans in Lake Rathetear crush Dufrenite)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "c9dd9049",
+        "kind": "kill",
+        "npc": "a wooly mammoth",
+        "order": 7,
+        "part": "Everfrost Region",
+        "receives": [
+          "Mammoth Rib Bone"
+        ],
+        "text": "Kill a wooly mammoth for Mammoth Rib Bone",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "2f47f40b",
+        "kind": "kill",
+        "npc": "a griffenne",
+        "order": 8,
+        "part": "North Karana",
+        "receives": [
+          "Griffenne Downfeather"
+        ],
+        "text": "Kill a griffenne for Griffenne Downfeather",
+        "zone": "North Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Gauntlets"
+          },
+          {
+            "item": "Crushed Dufrenite"
+          },
+          {
+            "item": "Mammoth Rib Bone"
+          },
+          {
+            "item": "Griffenne Downfeather"
+          }
+        ],
+        "id": "db8522e0",
+        "kind": "give",
+        "npc": "Vrynn",
+        "order": 9,
+        "part": "Gauntlets",
+        "receives": [
+          "Totemic Gauntlets"
+        ],
+        "text": "Turn in the gauntlet pieces to Vrynn"
+      },
+      {
+        "id": "7ab1aa08",
+        "kind": "craft",
+        "order": 10,
+        "part": "Crafted",
+        "receives": [
+          "Banded Sleeves"
+        ],
+        "text": "Make or buy Banded Sleeves"
+      },
+      {
+        "id": "442d4928",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Punga",
+        "order": 11,
+        "part": "Dufrenite",
+        "receives": [
+          "Ground Dufrenite"
+        ],
+        "text": "Have Punga make Ground Dufrenite (Ogre Shamans in Lake Rathetear)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "3ab2f5ff",
+        "kind": "kill",
+        "npc": "a carrion ghoul",
+        "order": 12,
+        "part": "Unrest",
+        "receives": [
+          "Ghoul Carrion"
+        ],
+        "text": "Kill a carrion ghoul for Ghoul Carrion",
+        "zone": "Unrest"
+      },
+      {
+        "id": "8642065e",
+        "kind": "kill",
+        "npc": "centaur charger",
+        "order": 13,
+        "part": "South Karana",
+        "receives": [
+          "Charger Hoof Chips"
+        ],
+        "text": "Kill a centaur charger for Charger Hoof Chips",
+        "zone": "South Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Sleeves"
+          },
+          {
+            "item": "Ground Dufrenite"
+          },
+          {
+            "item": "Ghoul Carrion"
+          },
+          {
+            "item": "Charger Hoof Chips"
+          }
+        ],
+        "id": "7d60822e",
+        "kind": "give",
+        "npc": "Vrynn",
+        "order": 14,
+        "part": "Sleeves",
+        "receives": [
+          "Totemic Vambraces"
+        ],
+        "text": "Turn in the sleeve pieces to Vrynn"
+      },
+      {
+        "id": "200c0dbd",
+        "kind": "craft",
+        "order": 15,
+        "part": "Crafted",
+        "receives": [
+          "Banded Leggings"
+        ],
+        "text": "Make or buy Banded Leggings"
+      },
+      {
+        "id": "a050def1",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Trug",
+        "order": 16,
+        "part": "Dufrenite",
+        "receives": [
+          "Powdered Dufrenite"
+        ],
+        "text": "Have Trug make Powdered Dufrenite (Ogre Shamans in Lake Rathetear)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "6f379a34",
+        "kind": "kill",
+        "npc": "a goblin wizard",
+        "order": 17,
+        "part": "Permafrost",
+        "receives": [
+          "Permafrost Snowball"
+        ],
+        "text": "Kill a goblin wizard for Permafrost Snowball",
+        "zone": "Permafrost"
+      },
+      {
+        "id": "cdc7b518",
+        "kind": "kill",
+        "npc": "a barbed bone skeleton",
+        "order": 18,
+        "part": "Unrest",
+        "receives": [
+          "Bone Barbs"
+        ],
+        "text": "Kill a barbed bone skeleton for Bone Barbs",
+        "zone": "Unrest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Leggings"
+          },
+          {
+            "item": "Powdered Dufrenite"
+          },
+          {
+            "item": "Permafrost Snowball"
+          },
+          {
+            "item": "Bone Barbs"
+          }
+        ],
+        "id": "4f836a2b",
+        "kind": "give",
+        "npc": "Vrynn",
+        "order": 19,
+        "part": "Leggings",
+        "receives": [
+          "Totemic Greaves"
+        ],
+        "text": "Turn in the leggings pieces to Vrynn"
+      },
+      {
+        "id": "4f306266",
+        "kind": "craft",
+        "order": 20,
+        "part": "Crafted",
+        "receives": [
+          "Banded Bracer"
+        ],
+        "text": "Make or buy Banded Bracer"
+      },
+      {
+        "id": "0769de77",
+        "kind": "kill",
+        "npc": "a bull elephant",
+        "order": 21,
+        "part": "South Karana",
+        "receives": [
+          "Bull Elephant Tooth"
+        ],
+        "text": "Kill a bull elephant for Bull Elephant Tooth",
+        "zone": "South Karana"
+      },
+      {
+        "id": "a57d6e3e",
+        "kind": "kill",
+        "npc": "aqua goblin tidal lord",
+        "order": 22,
+        "part": "Dangor's Cauldron",
+        "receives": [
+          "Cauldron Shell"
+        ],
+        "text": "Kill an aqua goblin tidal lord for Cauldron Shell",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Bracer"
+          },
+          {
+            "item": "Dufrenite"
+          },
+          {
+            "item": "Bull Elephant Tooth"
+          },
+          {
+            "item": "Cauldron Shell"
+          }
+        ],
+        "id": "9c1236dc",
+        "kind": "give",
+        "npc": "Kyralynn",
+        "order": 23,
+        "part": "Bracer",
+        "receives": [
+          "Totemic Bracers"
+        ],
+        "text": "Turn in the bracer pieces to Kyralynn"
+      },
+      {
+        "id": "f7e113c7",
+        "kind": "craft",
+        "order": 24,
+        "part": "Crafted",
+        "receives": [
+          "Banded Mail"
+        ],
+        "text": "Make or buy Banded Mail"
+      },
+      {
+        "id": "72d1ff30",
+        "kind": "kill",
+        "npc": "Grizzleknot",
+        "order": 25,
+        "part": "South Karana",
+        "receives": [
+          "Grizzleknot Bark"
+        ],
+        "text": "Kill Grizzleknot for Grizzleknot Bark",
+        "zone": "South Karana"
+      },
+      {
+        "id": "5e8f2534",
+        "kind": "kill",
+        "npc": "A Lancer Swordfish",
+        "order": 26,
+        "part": "Kedge Keep",
+        "receives": [
+          "Lancer Swordfish Fin"
+        ],
+        "text": "Kill a lancer swordfish for Lancer Swordfish Fin",
+        "zone": "Kedge Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Mail"
+          },
+          {
+            "item": "Crushed Dufrenite"
+          },
+          {
+            "item": "Grizzleknot Bark"
+          },
+          {
+            "item": "Lancer Swordfish Fin"
+          }
+        ],
+        "id": "9eb85158",
+        "kind": "give",
+        "npc": "Kyralynn",
+        "order": 27,
+        "part": "Mail",
+        "receives": [
+          "Totemic Breastplate"
+        ],
+        "text": "Turn in the mail pieces to Kyralynn"
+      },
+      {
+        "id": "330f6e9e",
+        "kind": "craft",
+        "order": 28,
+        "part": "Crafted",
+        "receives": [
+          "Banded Helm"
+        ],
+        "text": "Make or buy Banded Helm"
+      },
+      {
+        "id": "0f15e8b2",
+        "kind": "kill",
+        "npc": "A Glacier Bear",
+        "order": 29,
+        "part": "Everfrost Tundra",
+        "receives": [
+          "Glacier Bear Pelt"
+        ],
+        "text": "Kill A Glacier Bear for Glacier Bear Pelt",
+        "warn": "Look out for Lich of Miragul, a level 45 necromancer",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "5ca6af53",
+        "kind": "kill",
+        "npc": "A lizard page",
+        "order": 30,
+        "part": "Cazic-Thule",
+        "receives": [
+          "Ogreskin Chamois"
+        ],
+        "text": "Kill A lizard page for Ogreskin Chamois",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Helm"
+          },
+          {
+            "item": "Ground Dufrenite"
+          },
+          {
+            "item": "Glacier Bear Pelt"
+          },
+          {
+            "item": "Ogreskin Chamois"
+          }
+        ],
+        "id": "7305571a",
+        "kind": "give",
+        "npc": "Kyralynn",
+        "order": 31,
+        "part": "Helm",
+        "receives": [
+          "Totemic Helm"
+        ],
+        "text": "Turn in the helm pieces to Kyralynn"
+      },
+      {
+        "id": "941bbab6",
+        "kind": "craft",
+        "order": 32,
+        "part": "Crafted",
+        "receives": [
+          "Banded Cloak"
+        ],
+        "text": "Make or buy Banded Cloak"
+      },
+      {
+        "id": "535764a0",
+        "kind": "kill",
+        "npc": "An isle goblin chieftan",
+        "order": 33,
+        "part": "Ocean of Tears",
+        "receives": [
+          "Driftwood Pipe"
+        ],
+        "text": "Kill An isle goblin chieftan for Driftwood Pipe",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "828b8bbb",
+        "kind": "kill",
+        "npc": "a basalt drake",
+        "order": 34,
+        "part": "Rathe Mountains",
+        "receives": [
+          "Basalt Drake Scales"
+        ],
+        "text": "Kill a basalt drake for Basalt Drake Scales",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Cloak"
+          },
+          {
+            "item": "Powdered Dufrenite"
+          },
+          {
+            "item": "Driftwood Pipe"
+          },
+          {
+            "item": "Basalt Drake Scales"
+          }
+        ],
+        "id": "73dc3214",
+        "kind": "give",
+        "npc": "Kyralynn",
+        "order": 35,
+        "part": "Cloak",
+        "receives": [
+          "Totemic Cloak"
+        ],
+        "text": "Turn in the cloak pieces to Kyralynn"
+      }
+    ]
+  },
+  "page": "Totemic Armor Quests",
+  "pageRev": 181228,
+  "pageid": 15101,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "count": 2,
+        "item": "Dufrenite"
+      },
+      {
+        "item": "Terror Spines"
+      },
+      {
+        "item": "Chief's Tongue"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "count": 2,
+        "item": "Crushed Dufrenite"
+      },
+      {
+        "item": "Mammoth Rib Bone"
+      },
+      {
+        "item": "Griffenne Downfeather"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "count": 2,
+        "item": "Ground Dufrenite"
+      },
+      {
+        "item": "Ghoul Carrion"
+      },
+      {
+        "item": "Charger Hoof Chips"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "count": 2,
+        "item": "Powdered Dufrenite"
+      },
+      {
+        "item": "Permafrost Snowball"
+      },
+      {
+        "item": "Bone Barbs"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Bull Elephant Tooth"
+      },
+      {
+        "item": "Cauldron Shell"
+      },
+      {
+        "item": "Banded Mail"
+      },
+      {
+        "item": "Grizzleknot Bark"
+      },
+      {
+        "item": "Lancer Swordfish Fin"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Glacier Bear Pelt"
+      },
+      {
+        "item": "Ogreskin Chamois"
+      },
+      {
+        "item": "Banded Cloak"
+      },
+      {
+        "item": "Driftwood Pipe"
+      },
+      {
+        "item": "Basalt Drake Scales"
+      }
+    ],
+    "page": "Totemic Armor Quests",
+    "pageRev": 181228,
+    "prereqQuests": [],
+    "problems": [
+      "The lists headed 'Reward:' are the pieces handed in, not the rewards; the page never states the hand-in step and says only that wrong items are refused.",
+      "Sleeves and leggings are paired with Totemic Vambraces and Totemic Greaves by reading; the page never pairs them and Mail is paired with Breastplate the same way.",
+      "Grud, Trug and Punga have no zone; the page places the Ogre Shamans who crush and grind Dufrenite in Lake Rathetear.",
+      "Grizzleknot: the page says he has not spawned in EQ Legends yet, so the source is unconfirmed.",
+      "Najena section says the tentacle terror is in the jail cell in Najena, but the link label says (Unrest).",
+      "Merchant for Dufrenite is 'in your hometown': no zone is named.",
+      "Several zone headings are empty (Lake Rathetear Region, Everfrost Region, Dangor's Cauldron Region)."
+    ],
+    "steps": [
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Boots"
+        ],
+        "text": "Make or buy Banded Boots (Smithing)",
+        "warn": "The quests only accept Medium banded armor, not small or large"
+      },
+      {
+        "kind": "buy",
+        "npc": "Murtog MacYee",
+        "part": "Dufrenite",
+        "receives": [
+          "Dufrenite"
+        ],
+        "text": "Buy Dufrenite (2 in all, for Boots and Bracer) from Murtog MacYee in Halas or a merchant",
+        "zone": "Halas"
+      },
+      {
+        "kind": "kill",
+        "npc": "a tentacle terror",
+        "part": "Najena",
+        "receives": [
+          "Terror Spines"
+        ],
+        "text": "Kill a tentacle terror for Terror Spines",
+        "zone": "Najena"
+      },
+      {
+        "kind": "kill",
+        "npc": "Orc chief",
+        "part": "Lesser Feydark",
+        "receives": [
+          "Chief's Tongue"
+        ],
+        "text": "Kill the Orc chief for Chief's Tongue",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Boots"
+          },
+          {
+            "item": "Dufrenite"
+          },
+          {
+            "item": "Terror Spines"
+          },
+          {
+            "item": "Chief's Tongue"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vrynn",
+        "part": "Boots",
+        "receives": [
+          "Totemic Boots"
+        ],
+        "text": "Turn in the boot pieces to Vrynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Gauntlets"
+        ],
+        "text": "Make or buy Banded Gauntlets"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Grud",
+        "part": "Dufrenite",
+        "receives": [
+          "Crushed Dufrenite"
+        ],
+        "text": "Have Grud make Crushed Dufrenite (Ogre Shamans in Lake Rathetear crush Dufrenite)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "kill",
+        "npc": "a wooly mammoth",
+        "part": "Everfrost Region",
+        "receives": [
+          "Mammoth Rib Bone"
+        ],
+        "text": "Kill a wooly mammoth for Mammoth Rib Bone",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "kill",
+        "npc": "a griffenne",
+        "part": "North Karana",
+        "receives": [
+          "Griffenne Downfeather"
+        ],
+        "text": "Kill a griffenne for Griffenne Downfeather",
+        "zone": "North Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Gauntlets"
+          },
+          {
+            "item": "Crushed Dufrenite"
+          },
+          {
+            "item": "Mammoth Rib Bone"
+          },
+          {
+            "item": "Griffenne Downfeather"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vrynn",
+        "part": "Gauntlets",
+        "receives": [
+          "Totemic Gauntlets"
+        ],
+        "text": "Turn in the gauntlet pieces to Vrynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Sleeves"
+        ],
+        "text": "Make or buy Banded Sleeves"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Punga",
+        "part": "Dufrenite",
+        "receives": [
+          "Ground Dufrenite"
+        ],
+        "text": "Have Punga make Ground Dufrenite (Ogre Shamans in Lake Rathetear)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "kill",
+        "npc": "a carrion ghoul",
+        "part": "Unrest",
+        "receives": [
+          "Ghoul Carrion"
+        ],
+        "text": "Kill a carrion ghoul for Ghoul Carrion",
+        "zone": "Unrest"
+      },
+      {
+        "kind": "kill",
+        "npc": "centaur charger",
+        "part": "South Karana",
+        "receives": [
+          "Charger Hoof Chips"
+        ],
+        "text": "Kill a centaur charger for Charger Hoof Chips",
+        "zone": "South Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Sleeves"
+          },
+          {
+            "item": "Ground Dufrenite"
+          },
+          {
+            "item": "Ghoul Carrion"
+          },
+          {
+            "item": "Charger Hoof Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vrynn",
+        "part": "Sleeves",
+        "receives": [
+          "Totemic Vambraces"
+        ],
+        "text": "Turn in the sleeve pieces to Vrynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Leggings"
+        ],
+        "text": "Make or buy Banded Leggings"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Dufrenite"
+          }
+        ],
+        "npc": "Trug",
+        "part": "Dufrenite",
+        "receives": [
+          "Powdered Dufrenite"
+        ],
+        "text": "Have Trug make Powdered Dufrenite (Ogre Shamans in Lake Rathetear)",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin wizard",
+        "part": "Permafrost",
+        "receives": [
+          "Permafrost Snowball"
+        ],
+        "text": "Kill a goblin wizard for Permafrost Snowball",
+        "zone": "Permafrost"
+      },
+      {
+        "kind": "kill",
+        "npc": "a barbed bone skeleton",
+        "part": "Unrest",
+        "receives": [
+          "Bone Barbs"
+        ],
+        "text": "Kill a barbed bone skeleton for Bone Barbs",
+        "zone": "Unrest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Leggings"
+          },
+          {
+            "item": "Powdered Dufrenite"
+          },
+          {
+            "item": "Permafrost Snowball"
+          },
+          {
+            "item": "Bone Barbs"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vrynn",
+        "part": "Leggings",
+        "receives": [
+          "Totemic Greaves"
+        ],
+        "text": "Turn in the leggings pieces to Vrynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Bracer"
+        ],
+        "text": "Make or buy Banded Bracer"
+      },
+      {
+        "kind": "kill",
+        "npc": "a bull elephant",
+        "part": "South Karana",
+        "receives": [
+          "Bull Elephant Tooth"
+        ],
+        "text": "Kill a bull elephant for Bull Elephant Tooth",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "aqua goblin tidal lord",
+        "part": "Dangor's Cauldron",
+        "receives": [
+          "Cauldron Shell"
+        ],
+        "text": "Kill an aqua goblin tidal lord for Cauldron Shell",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Bracer"
+          },
+          {
+            "item": "Dufrenite"
+          },
+          {
+            "item": "Bull Elephant Tooth"
+          },
+          {
+            "item": "Cauldron Shell"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kyralynn",
+        "part": "Bracer",
+        "receives": [
+          "Totemic Bracers"
+        ],
+        "text": "Turn in the bracer pieces to Kyralynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Mail"
+        ],
+        "text": "Make or buy Banded Mail"
+      },
+      {
+        "kind": "kill",
+        "npc": "Grizzleknot",
+        "part": "South Karana",
+        "receives": [
+          "Grizzleknot Bark"
+        ],
+        "text": "Kill Grizzleknot for Grizzleknot Bark",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Lancer Swordfish",
+        "part": "Kedge Keep",
+        "receives": [
+          "Lancer Swordfish Fin"
+        ],
+        "text": "Kill a lancer swordfish for Lancer Swordfish Fin",
+        "zone": "Kedge Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Mail"
+          },
+          {
+            "item": "Crushed Dufrenite"
+          },
+          {
+            "item": "Grizzleknot Bark"
+          },
+          {
+            "item": "Lancer Swordfish Fin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kyralynn",
+        "part": "Mail",
+        "receives": [
+          "Totemic Breastplate"
+        ],
+        "text": "Turn in the mail pieces to Kyralynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Helm"
+        ],
+        "text": "Make or buy Banded Helm"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Glacier Bear",
+        "part": "Everfrost Tundra",
+        "receives": [
+          "Glacier Bear Pelt"
+        ],
+        "text": "Kill A Glacier Bear for Glacier Bear Pelt",
+        "warn": "Look out for Lich of Miragul, a level 45 necromancer",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "kill",
+        "npc": "A lizard page",
+        "part": "Cazic-Thule",
+        "receives": [
+          "Ogreskin Chamois"
+        ],
+        "text": "Kill A lizard page for Ogreskin Chamois",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Helm"
+          },
+          {
+            "item": "Ground Dufrenite"
+          },
+          {
+            "item": "Glacier Bear Pelt"
+          },
+          {
+            "item": "Ogreskin Chamois"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kyralynn",
+        "part": "Helm",
+        "receives": [
+          "Totemic Helm"
+        ],
+        "text": "Turn in the helm pieces to Kyralynn"
+      },
+      {
+        "kind": "craft",
+        "part": "Crafted",
+        "receives": [
+          "Banded Cloak"
+        ],
+        "text": "Make or buy Banded Cloak"
+      },
+      {
+        "kind": "kill",
+        "npc": "An isle goblin chieftan",
+        "part": "Ocean of Tears",
+        "receives": [
+          "Driftwood Pipe"
+        ],
+        "text": "Kill An isle goblin chieftan for Driftwood Pipe",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "kill",
+        "npc": "a basalt drake",
+        "part": "Rathe Mountains",
+        "receives": [
+          "Basalt Drake Scales"
+        ],
+        "text": "Kill a basalt drake for Basalt Drake Scales",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Cloak"
+          },
+          {
+            "item": "Powdered Dufrenite"
+          },
+          {
+            "item": "Driftwood Pipe"
+          },
+          {
+            "item": "Basalt Drake Scales"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kyralynn",
+        "part": "Cloak",
+        "receives": [
+          "Totemic Cloak"
+        ],
+        "text": "Turn in the cloak pieces to Kyralynn"
+      }
+    ],
+    "wikiFix": "Retitle the 'Reward:' lists as 'Hand in to Vrynn:' or 'Hand in to Kyralynn:', name the zone for Grud, Trug and Punga, and pair each sleeve, leggings and mail list with its Totemic piece."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Retitle the 'Reward:' lists as 'Hand in to Vrynn:' or 'Hand in to Kyralynn:', name the zone for Grud, Trug and Punga, and pair each sleeve, leggings and mail list with its Totemic piece."
+}

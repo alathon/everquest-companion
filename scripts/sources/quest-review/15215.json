@@ -1,0 +1,144 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver's position '+895, -1245' has no labels; it is read as y, x in the wiki's /loc order. The turn-in is 'large stacks are fine' with no number; one Red Wine is written and no count is given. The Note block reports player turn-in counts and is not a step.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Dark Bargainers",
+        "standing": "Apprehensive",
+        "text": "Must be Apprehensive to Dark Bargainers"
+      }
+    ],
+    "giverLoc": {
+      "x": -1245,
+      "y": 895
+    },
+    "steps": [
+      {
+        "id": "76b3f05c",
+        "kind": "talk",
+        "npc": "Lokar To`Biath",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Are you a Scribe of Dal?",
+        "text": "Hail Lokar To`Biath and ask about the Scribes of Dal",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Red Wine"
+          }
+        ],
+        "id": "2b5b5ab4",
+        "kind": "give",
+        "npc": "Lokar To`Biath",
+        "order": 1,
+        "text": "Give Red Wine to Lokar To`Biath",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "page": "Bottle of Red Wine",
+  "pageRev": 174466,
+  "pageid": 15215,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Dark Bargainers",
+        "standing": "Apprehensive",
+        "text": "Must be Apprehensive to Dark Bargainers"
+      }
+    ],
+    "giverLoc": {
+      "x": -1245,
+      "y": 895
+    },
+    "handIns": [
+      {
+        "item": "Red Wine"
+      }
+    ],
+    "page": "Bottle of Red Wine",
+    "pageRev": 174466,
+    "prereqQuests": [],
+    "problems": [
+      "The giver's position '+895, -1245' has no labels; it is read as y, x in the wiki's /loc order.",
+      "The turn-in is 'large stacks are fine' with no number; one Red Wine is written and no count is given.",
+      "The Note block reports player turn-in counts and is not a step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lokar To`Biath",
+        "part": "Walkthrough",
+        "say": "Are you a Scribe of Dal?",
+        "text": "Hail Lokar To`Biath and ask about the Scribes of Dal",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Red Wine"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lokar To`Biath",
+        "part": "Walkthrough",
+        "text": "Give a Red Wine to Lokar To`Biath",
+        "zone": "Neriak"
+      }
+    ],
+    "wikiFix": "State a number for the Red Wine turn-in in place of 'large stacks are fine'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fb6e63da00be",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State a number for the Red Wine turn-in in place of 'large stacks are fine'."
+}

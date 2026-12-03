@@ -1,0 +1,259 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's summary packs the key, the swear, The Betrayer and the confession into one-line items; the parser dropped the four components and the swear word and read swear as 'dead'. Read as the page's dialogue shows.",
+  "override": {
+    "prereqQuests": [
+      "Hate, Betrayal, and Trust",
+      "The Betrayer"
+    ],
+    "steps": [
+      {
+        "id": "0013a452",
+        "kind": "talk",
+        "npc": "Lord Ollix Everling",
+        "order": 0,
+        "say": "dead",
+        "text": "Hail Lord Ollix Everling and ask about his sisters ('dead').",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "e5e5aac2",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Harpsichord Black Key"
+          },
+          {
+            "item": "Harpsichord White Key"
+          },
+          {
+            "item": "Harpsichord String"
+          },
+          {
+            "item": "Harpsichord Plectrum"
+          }
+        ],
+        "order": 1,
+        "part": "Castle Access and Library Key",
+        "text": "Get the four harpsichord components from their ground spawns",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "c5241e9b",
+        "kind": "craft",
+        "order": 2,
+        "receives": [
+          "Nektropos Library Key"
+        ],
+        "text": "Obtain the Nektropos Library Key using the four harpsichord components.",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "be0a696b",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 3,
+        "say": "He",
+        "text": "Find his mother, Lady Sileniu Everling, in her northeast second-floor chambers at (552, -132, 17), and ask about 'He'.",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "8f956cba",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 4,
+        "say": "swear",
+        "text": "Tell Lady Sileniu Everling he is 'dead', then 'confess'. She turns on you: kill her.",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "e5740823",
+        "kind": "kill",
+        "npc": "Plimptos",
+        "order": 5,
+        "part": "Summary",
+        "receives": [
+          "Blood's Unity"
+        ],
+        "text": "Complete The Betrayer: kill the Everling sisters, Alexa Everling and Lord Rikantus Everling, then say 'end' to Plimptos",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "b10c50d5",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 6,
+        "part": "Summary",
+        "say": "dead",
+        "text": "Tell Lady Sileniu Everling he is dead",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "b5ef85b9",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 7,
+        "part": "Summary",
+        "say": "confess",
+        "text": "Tell Lady Sileniu Everling 'confess'; she turns on you",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "f0500313",
+        "kind": "kill",
+        "npc": "Lady Sileniu Everling",
+        "order": 8,
+        "part": "Summary",
+        "text": "Kill Lady Sileniu Everling",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "id": "0ee4f7a3",
+        "kind": "talk",
+        "npc": "Lord Ollix Everling",
+        "order": 9,
+        "say": "tragic",
+        "text": "Return to Lord Ollix Everling and say 'tragic'.",
+        "zone": "Nektropos Castle"
+      }
+    ]
+  },
+  "page": "The Tragic Tale of House Everling",
+  "pageRev": 199713,
+  "pageid": 72870,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "The Tragic Tale of House Everling",
+    "pageRev": 199713,
+    "prereqQuests": [
+      "Hate, Betrayal, and Trust",
+      "The Betrayer"
+    ],
+    "problems": [
+      "Minimum level is written as '?'.",
+      "Lord Ollix Everling's NPC coordinates are not recorded; the walkthrough says so.",
+      "Complete The Betrayer is written as a one-line instruction; the sister, Alexa and Lord Rikantus kills are on The Betrayer's page, not this one.",
+      "The Lady Sileniu confession gives a Beta Dubious line that the page says could not get any worse; no change or amount is stated, so no faction is read from it.",
+      "The Reward section is an empty list item.",
+      "The page says Blood's Unity is a quest reward and is a +0 in a +4 instance; that is a note, not a step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lord Ollix Everling",
+        "part": "Summary",
+        "say": "dead",
+        "text": "Hail Lord Ollix Everling and ask about his sisters",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Harpsichord Black Key"
+          },
+          {
+            "item": "Harpsichord White Key"
+          },
+          {
+            "item": "Harpsichord String"
+          },
+          {
+            "item": "Harpsichord Plectrum"
+          }
+        ],
+        "part": "Castle Access and Library Key",
+        "text": "Get the four harpsichord components from their ground spawns",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "craft",
+        "part": "Castle Access and Library Key",
+        "receives": [
+          "Nektropos Library Key"
+        ],
+        "text": "Combine the four components in the ruined harpsichord at (368, 65) for the Nektropos Library Key",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "part": "Summary",
+        "say": "He",
+        "text": "Find Lady Sileniu Everling in the northeast second floor at (552, -132, 17) and ask about 'He'",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "part": "Summary",
+        "say": "swear",
+        "text": "Swear to Lady Sileniu Everling that you will kill Plimptos (starts The Betrayer)",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "kill",
+        "npc": "Plimptos",
+        "part": "Summary",
+        "receives": [
+          "Blood's Unity"
+        ],
+        "text": "Complete The Betrayer: kill the Everling sisters, Alexa Everling and Lord Rikantus Everling, then say 'end' to Plimptos",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "part": "Summary",
+        "say": "dead",
+        "text": "Tell Lady Sileniu Everling he is dead",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "part": "Summary",
+        "say": "confess",
+        "text": "Tell Lady Sileniu Everling 'confess'; she turns on you",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lady Sileniu Everling",
+        "part": "Summary",
+        "text": "Kill Lady Sileniu Everling",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lord Ollix Everling",
+        "part": "Summary",
+        "say": "tragic",
+        "text": "Return to Lord Ollix Everling in the main hall and say 'tragic'",
+        "zone": "Nektropos Castle"
+      }
+    ],
+    "wikiFix": "Fill in the minimum level and Lord Ollix Everling's coordinates, and list Hate, Betrayal, and Trust and The Betrayer as prerequisites in the infobox."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2ba5614400b1",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give each action its own Summary line: Loot the four harpsichord parts; Combine them in the ruined harpsichord to receive [[Nektropos Library Key]]; say 'swear' to [[Lady Sileniu Everling]]; Complete [[The Betrayer]]; say 'dead', then 'confess'; Kill her; say 'tragic' to [[Lord Ollix Everling]]."
+}

@@ -1,0 +1,216 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say what to kill for the spore mushrooms; 'A fungus spore' is a related NPC but no step names it. Carver Cagrek's zone is not stated on this page.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "A Spore Mushroom"
+      },
+      {
+        "item": "Fungus Dung Pie"
+      }
+    ],
+    "steps": [
+      {
+        "id": "faa65a1d",
+        "kind": "talk",
+        "npc": "Hergor",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Hergor and agree to help him get fatter",
+        "zone": "Grobb"
+      },
+      {
+        "id": "69350f94",
+        "kind": "talk",
+        "npc": "Carver Cagrek",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Carver Cagrek for Hergor's fungus dung pie"
+      },
+      {
+        "id": "e9fd4d4b",
+        "kind": "loot",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A Spore Mushroom"
+        ],
+        "text": "Get four spore mushrooms in Innothule Swamp",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "A Spore Mushroom"
+          }
+        ],
+        "id": "aad80eff",
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Fungus Dung Pie"
+        ],
+        "text": "Hand four A Spore Mushroom to Carver Cagrek"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fungus Dung Pie"
+          }
+        ],
+        "id": "f7478752",
+        "kind": "give",
+        "npc": "Hergor",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "random piece of large tattered or large raw-hide armor"
+        ],
+        "text": "Hand the Fungus Dung Pie to Hergor",
+        "zone": "Grobb"
+      }
+    ]
+  },
+  "page": "Help Hergor Get Fatter",
+  "pageRev": 31665,
+  "pageid": 15808,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "A Spore Mushroom"
+      },
+      {
+        "item": "Fungus Dung Pie"
+      }
+    ],
+    "page": "Help Hergor Get Fatter",
+    "pageRev": 31665,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say what to kill for the spore mushrooms; 'A fungus spore' is a related NPC but no step names it.",
+      "Carver Cagrek's zone is not stated on this page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hergor",
+        "part": "Walkthrough",
+        "text": "Talk to Hergor and agree to help him get fatter",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "talk",
+        "npc": "Carver Cagrek",
+        "part": "Walkthrough",
+        "text": "Ask Carver Cagrek for Hergor's fungus dung pie"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "A Spore Mushroom"
+        ],
+        "text": "Get four spore mushrooms in Innothule Swamp",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "A Spore Mushroom"
+          }
+        ],
+        "kind": "give",
+        "npc": "Carver Cagrek",
+        "part": "Walkthrough",
+        "receives": [
+          "Fungus Dung Pie"
+        ],
+        "text": "Hand four A Spore Mushroom to Carver Cagrek"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fungus Dung Pie"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hergor",
+        "part": "Walkthrough",
+        "receives": [
+          "random piece of large tattered or large raw-hide armor"
+        ],
+        "text": "Hand the Fungus Dung Pie to Hergor",
+        "zone": "Grobb"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Talk to Hergor; get four A Spore Mushroom in Innothule Swamp; hand four to Carver Cagrek; hand the Fungus Dung Pie to Hergor."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8517469e71a1",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"random piece of large tattered or large raw-hide armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to Hergor; get four A Spore Mushroom in Innothule Swamp; hand four to Carver Cagrek; hand the Fungus Dung Pie to Hergor."
+}

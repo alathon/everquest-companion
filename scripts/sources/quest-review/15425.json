@@ -1,0 +1,166 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "A note says the quest can be done at apprehensive faction, but a later comment says apprehensive turn-ins gave no credit and indifferent is likely needed, and a 2025 note says indifferent did not get the quest. No gate is stated. The related NPC is 'rogue clockwork' but the walkthrough says 'rogue clockworks'.",
+  "override": {
+    "giverLoc": {
+      "x": -470,
+      "y": 902
+    },
+    "steps": [
+      {
+        "id": "34484cfa",
+        "kind": "talk",
+        "npc": "Manik Compolten",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am an experienced fighter",
+        "text": "Hail Manik Compolten and say you are an experienced fighter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "3d94baf1",
+        "kind": "kill",
+        "npc": "rogue clockworks",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rusted Blackbox"
+        ],
+        "text": "Go to the Steamfont Mountains and find rogue clockworks for their rusted blackboxes",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Rusted Blackbox"
+          }
+        ],
+        "id": "37ef8a4c",
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand two rusted blackboxes to Manik Compolten",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Rusted Black Boxes",
+  "pageRev": 30899,
+  "pageid": 15425,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -470,
+      "y": 902
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Rusted Blackbox"
+      }
+    ],
+    "page": "Rusted Black Boxes",
+    "pageRev": 30899,
+    "prereqQuests": [],
+    "problems": [
+      "A note says the quest can be done at apprehensive faction, but a later comment says apprehensive turn-ins gave no credit and indifferent is likely needed, and a 2025 note says indifferent did not get the quest. No gate is stated.",
+      "The related NPC is 'rogue clockwork' but the walkthrough says 'rogue clockworks'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Manik Compolten",
+        "part": "Walkthrough",
+        "say": "I am an experienced fighter",
+        "text": "Hail Manik Compolten and say you are an experienced fighter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "kill",
+        "npc": "rogue clockworks",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusted Blackbox"
+        ],
+        "text": "Go to the Steamfont Mountains and find rogue clockworks for their rusted blackboxes",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Rusted Blackbox"
+          }
+        ],
+        "kind": "give",
+        "npc": "Manik Compolten",
+        "part": "Walkthrough",
+        "text": "Hand two rusted blackboxes to Manik Compolten",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "State the standing the quest needs (Apprehensive or Indifferent) in one line and give it as a gate line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d05645666cde",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the standing the quest needs (Apprehensive or Indifferent) in one line and give it as a gate line."
+}

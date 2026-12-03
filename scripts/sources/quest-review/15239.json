@@ -1,0 +1,155 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Neither the Book of Scale nor the Book of Turmoil has a source on this page. The Book of Turmoil reward is 'secret knowledge': no item or receipt line is given. The Oracle's zone is only the start zone field; the location line '-15, -6730, -200 (?)' is marked uncertain and names no zone. Five of the seven books are not sought ('might have need of it in the future'): no step for them.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Book of Scale"
+      },
+      {
+        "item": "Book of Turmoil"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e3e334f2",
+        "kind": "talk",
+        "npc": "Oracle of K`Arnon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Oracle of K`Arnon",
+        "text": "Hail the Oracle of K`Arnon to start",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Oracle Of Karnon",
+            "up": true
+          },
+          {
+            "faction": "Oracle Of Marud",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Book of Scale"
+          }
+        ],
+        "id": "3ab465a4",
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Miragul's Phylactery"
+        ],
+        "text": "Give the Book of Scale to the Oracle of K`Arnon",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Book of Turmoil"
+          }
+        ],
+        "id": "3b5f568a",
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Book of Turmoil to the Oracle of K`Arnon (reward: secret knowledge, not an item)",
+        "zone": "Ocean of Tears"
+      }
+    ]
+  },
+  "page": "Tome of Ages",
+  "pageRev": 178582,
+  "pageid": 15239,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Book of Scale"
+      },
+      {
+        "item": "Book of Turmoil"
+      }
+    ],
+    "page": "Tome of Ages",
+    "pageRev": 178582,
+    "prereqQuests": [],
+    "problems": [
+      "Neither the Book of Scale nor the Book of Turmoil has a source on this page.",
+      "The Book of Turmoil reward is 'secret knowledge': no item or receipt line is given.",
+      "The Oracle's zone is only the start zone field; the location line '-15, -6730, -200 (?)' is marked uncertain and names no zone.",
+      "Five of the seven books are not sought ('might have need of it in the future'): no step for them."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Oracle of K`Arnon",
+        "part": "Walkthrough",
+        "say": "Hail, Oracle of K`Arnon",
+        "text": "Hail the Oracle of K`Arnon to start",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Oracle Of Karnon",
+            "up": true
+          },
+          {
+            "faction": "Oracle Of Marud",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Book of Scale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "part": "Walkthrough",
+        "receives": [
+          "Miragul's Phylactery"
+        ],
+        "text": "Give the Book of Scale to the Oracle of K`Arnon",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "gives": [
+          {
+            "item": "Book of Turmoil"
+          }
+        ],
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "part": "Walkthrough",
+        "text": "Return the Book of Turmoil to the Oracle of K`Arnon (reward: secret knowledge, not an item)",
+        "zone": "Ocean of Tears"
+      }
+    ],
+    "wikiFix": "Add a Checklist line for where the Book of Scale and the Book of Turmoil come from, and state the Book of Turmoil reward as a receipt or item."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "26254d38a575",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line for where the Book of Scale and the Book of Turmoil come from, and state the Book of Turmoil reward as a receipt or item."
+}

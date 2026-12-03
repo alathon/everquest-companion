@@ -1,0 +1,193 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Requires amiable or better faction' names no faction, so the gate has no faction name. The page does not say where the snow orc troopers are; the zone is taken from the infobox related zone Everfrost Peaks.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 553,
+      "y": -414
+    },
+    "steps": [
+      {
+        "id": "feba0628",
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What Seax?",
+        "text": "Ask Lysbith McNaff about the Seax",
+        "zone": "Halas"
+      },
+      {
+        "id": "452ef243",
+        "kind": "kill",
+        "npc": "a snow orc trooper",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Wrath Orc Wristbands"
+        ],
+        "text": "Kill snow orc troopers for Wrath Orc Wristbands",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Wrath Orc Wristbands"
+          }
+        ],
+        "id": "4167fb83",
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Seax"
+        ],
+        "text": "Hand in four Wrath Orc Wristbands to Lysbith McNaff",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "The Seax",
+  "pageRev": 174879,
+  "pageid": 15328,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "giverLoc": {
+      "x": 553,
+      "y": -414
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Wrath Orc Wristbands"
+      }
+    ],
+    "page": "The Seax",
+    "pageRev": 174879,
+    "prereqQuests": [],
+    "problems": [
+      "'Requires amiable or better faction' names no faction, so the gate has no faction name.",
+      "The page does not say where the snow orc troopers are; the zone is taken from the infobox related zone Everfrost Peaks."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "say": "What Seax?",
+        "text": "Ask Lysbith McNaff about the Seax",
+        "zone": "Halas"
+      },
+      {
+        "kind": "kill",
+        "npc": "a snow orc trooper",
+        "part": "Walkthrough",
+        "receives": [
+          "Wrath Orc Wristbands"
+        ],
+        "text": "Kill snow orc troopers for Wrath Orc Wristbands",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Wrath Orc Wristbands"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lysbith McNaff",
+        "part": "Walkthrough",
+        "receives": [
+          "Seax"
+        ],
+        "text": "Hand in four Wrath Orc Wristbands to Lysbith McNaff",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Name the faction in the 'Requires amiable or better faction' line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fb6add54c103",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the 'Requires amiable or better faction' line."
+}

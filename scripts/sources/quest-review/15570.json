@@ -1,0 +1,194 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page spells the givers 'Karn or Voleen Tassan' in the walkthrough and 'Karn Tassen, Voleen Tassen' in the infobox; the infobox spelling is used. The return line reads only 'Return and give to Karn (or Voleen)'; the bag is read from 'fresh bread' in the dialogue. The Circle Of Unseen Hands line says 'got worse' with no amount.",
+  "override": {
+    "steps": [
+      {
+        "id": "4f1c7201",
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a baker",
+        "text": "Say 'I am a baker' to Karn Tassen",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "5636b2be",
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will pick up a shipment of bread",
+        "text": "Say 'I will pick up a shipment of bread' to Karn Tassen",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "23061e19",
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "id": "6a7c5437",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "711f950c",
+        "kind": "give",
+        "npc": "Karn Tassen",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Karn Tassen",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Qeynos)",
+  "pageRev": 130975,
+  "pageid": 15570,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Qeynos)",
+    "pageRev": 130975,
+    "prereqQuests": [],
+    "problems": [
+      "The page spells the givers 'Karn or Voleen Tassan' in the walkthrough and 'Karn Tassen, Voleen Tassen' in the infobox; the infobox spelling is used.",
+      "The return line reads only 'Return and give to Karn (or Voleen)'; the bag is read from 'fresh bread' in the dialogue.",
+      "The Circle Of Unseen Hands line says 'got worse' with no amount."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "part": "Walkthrough",
+        "say": "I am a baker",
+        "text": "Say 'I am a baker' to Karn Tassen",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Karn Tassen",
+        "part": "Walkthrough",
+        "say": "I will pick up a shipment of bread",
+        "text": "Say 'I will pick up a shipment of bread' to Karn Tassen",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karn Tassen",
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Karn Tassen",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves to Karn Tassen (or Voleen Tassen).'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "39db910d102c",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves to Karn Tassen (or Voleen Tassen).'"
+}

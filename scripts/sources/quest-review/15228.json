@@ -1,0 +1,218 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Three armor turn-ins each state their own faction level (indifferent, amiable, indifferent); the parser's single Amiable gate applies only to the breastplate. The faction receipt block follows all three and is tied to none.",
+  "override": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 408,
+      "y": 33
+    },
+    "steps": [
+      {
+        "id": "5add166c",
+        "kind": "talk",
+        "npc": "Vacto Molunel",
+        "order": 0,
+        "say": "What rare talent",
+        "text": "Ask Vacto Molunel about his rare talent",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "5 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "This requires at least indifferent faction."
+        },
+        "gives": [
+          {
+            "count": 2,
+            "item": "Scarab Carapace"
+          }
+        ],
+        "id": "392e58ef",
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "order": 1,
+        "receives": [
+          "Small Scarab Helm"
+        ],
+        "text": "Hand 2 Scarab Carapace and 5 gold to Vacto Molunel for a Small Scarab Helm",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "23 gold",
+        "gate": {
+          "standing": "Amiable",
+          "text": "This requires at least amiable faction."
+        },
+        "gives": [
+          {
+            "item": "Pristine Giant Scarab Carapace"
+          }
+        ],
+        "id": "4883bfaf",
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "order": 2,
+        "receives": [
+          "Small Scarab Breastplate"
+        ],
+        "text": "Hand a Pristine Giant Scarab Carapace and 23 gold to Vacto Molunel for a Small Scarab Breastplate",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "17 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "This requires at least indifferent faction."
+        },
+        "gives": [
+          {
+            "item": "Cracked Giant Scarab Carapace"
+          },
+          {
+            "count": 2,
+            "item": "Scarab Legs"
+          }
+        ],
+        "id": "b3b04a6e",
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "order": 3,
+        "receives": [
+          "Small Scarab Boots"
+        ],
+        "text": "Hand a Cracked Giant Scarab Carapace, 2 Scarab Legs and 17 gold to Vacto Molunel for Small Scarab Boots",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "page": "Scarab Armor Quests",
+  "pageRev": 30505,
+  "pageid": 15228,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 408,
+      "y": 33
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Scarab Carapace"
+      },
+      {
+        "item": "Pristine Giant Scarab Carapace"
+      },
+      {
+        "item": "Cracked Giant Scarab Carapace"
+      },
+      {
+        "count": 2,
+        "item": "Scarab Legs"
+      }
+    ],
+    "page": "Scarab Armor Quests",
+    "pageRev": 30505,
+    "prereqQuests": [],
+    "problems": [
+      "The page gives Vacto's position as 33, 408, 9 (three numbers); read as y 33, x 408, with the third number left out.",
+      "The boots dialogue says 'cracked giant scarab shell' but the hand-in line says Cracked Giant Scarab Carapace.",
+      "The faction receipt block follows all three turn-ins and is not tied to one of them, so no faction changes are written per step.",
+      "A note from 11/04/22 says the quest is bugged: any valid turn-in may give a random armor piece. A 12/5/2022 note says giving gold again gives the correct piece. The steps follow the stated pairings."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vacto Molunel",
+        "part": "Walkthrough",
+        "say": "What rare talent",
+        "text": "Ask Vacto Molunel about his rare talent",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "5 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "This requires at least indifferent faction."
+        },
+        "gives": [
+          {
+            "count": 2,
+            "item": "Scarab Carapace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "part": "Walkthrough",
+        "receives": [
+          "Small Scarab Helm"
+        ],
+        "text": "Hand 2 Scarab Carapace and 5 gold to Vacto Molunel for a Small Scarab Helm",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "23 gold",
+        "gate": {
+          "standing": "Amiable",
+          "text": "This requires at least amiable faction."
+        },
+        "gives": [
+          {
+            "item": "Pristine Giant Scarab Carapace"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "part": "Walkthrough",
+        "receives": [
+          "Small Scarab Breastplate"
+        ],
+        "text": "Hand a Pristine Giant Scarab Carapace and 23 gold to Vacto Molunel for a Small Scarab Breastplate",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "17 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "This requires at least indifferent faction."
+        },
+        "gives": [
+          {
+            "item": "Cracked Giant Scarab Carapace"
+          },
+          {
+            "count": 2,
+            "item": "Scarab Legs"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vacto Molunel",
+        "part": "Walkthrough",
+        "receives": [
+          "Small Scarab Boots"
+        ],
+        "text": "Hand a Cracked Giant Scarab Carapace, 2 Scarab Legs and 17 gold to Vacto Molunel for Small Scarab Boots",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per armor piece (items, gold, faction), and put each receipt line under the turn-in it belongs to."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3796db6de500",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per armor piece (items, gold, faction), put each faction receipt under its turn-in, and use 'Cracked Giant Scarab Carapace' in the boots dialogue instead of 'shell'."
+}

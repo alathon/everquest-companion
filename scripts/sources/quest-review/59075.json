@@ -1,0 +1,301 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox says Faction Needed: Indifferent and names no faction. The favor line, which advances the spirit kills, sits in a note rather than in a bullet, so it is not a step of its own. The scroll steps name no item, so no receives is given for them; the Abomination may need failed experiments killed first, which the page does not name.",
+  "override": {
+    "steps": [
+      {
+        "id": "50d168bb",
+        "kind": "talk",
+        "npc": "Commander Riteb",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "figure out",
+        "text": "Hail Commander Riteb and start the task",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "f8cfe9fc",
+        "kind": "talk",
+        "npc": "Orator Zikorisy",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "explored further",
+        "text": "Ask Orator Zikorisy what happened here",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "fb91b294",
+        "kind": "other",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find the scroll on a table top outside the safe area",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "e61bff85",
+        "kind": "talk",
+        "npc": "Orator Zikorisy",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "found",
+        "text": "Tell Orator Zikorisy what you found",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "de881415",
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "go to plan",
+        "text": "Ask Defector Jabitzu about the curse",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "5238e78e",
+        "kind": "other",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Find a scroll that details who cursed the forest",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "4e4a17b1",
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "order": 6,
+        "part": "Walkthrough",
+        "say": "ro's meddling",
+        "text": "Tell Defector Jabitzu about Ro's meddling",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "bd4a97ab",
+        "kind": "other",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Find a scroll for Defector Jabitzu that documents the experiments",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "e4d0e1c7",
+        "kind": "kill",
+        "npc": "Abomination of Ro",
+        "order": 8,
+        "part": "Walkthrough",
+        "text": "Kill the Abomination of Ro",
+        "warn": "Beware the Abomination, and take it out if you can.",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "7ad5b881",
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "order": 9,
+        "part": "Walkthrough",
+        "say": "golems",
+        "text": "Tell Defector Jabitzu about the golems",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "acc854e8",
+        "kind": "kill",
+        "npc": "Spirit of Dessication",
+        "order": 10,
+        "part": "Walkthrough",
+        "text": "Kill the Spirit of Dessication",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "984ca728",
+        "kind": "kill",
+        "npc": "Flaming Wraith",
+        "order": 11,
+        "part": "Walkthrough",
+        "text": "Kill the Flaming Wraith",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "id": "3394c510",
+        "kind": "kill",
+        "npc": "A Vitrified Skeleton",
+        "order": 12,
+        "part": "Walkthrough",
+        "text": "Kill A Vitrified Skeleton",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "factions": [
+          {
+            "amount": 250,
+            "faction": "New Sebilisian Expedition",
+            "up": true
+          }
+        ],
+        "id": "db11799a",
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "order": 13,
+        "part": "Walkthrough",
+        "receives": [
+          "New Sebilisian Bindings"
+        ],
+        "say": "what i saw",
+        "text": "Tell Defector Jabitzu what you saw",
+        "zone": "New Sebilis Expedition"
+      }
+    ]
+  },
+  "page": "What Happened Here?",
+  "pageRev": 200424,
+  "pageid": 59075,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Faction Needed: Indifferent"
+      }
+    ],
+    "handIns": [],
+    "page": "What Happened Here?",
+    "pageRev": 200424,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox says Faction Needed: Indifferent and names no faction.",
+      "The favor line, which advances the spirit kills, sits in a note rather than in a bullet, so it is not a step of its own.",
+      "The scroll steps name no item, so no receives is given for them; the Abomination may need failed experiments killed first, which the page does not name."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Commander Riteb",
+        "part": "Walkthrough",
+        "say": "figure out",
+        "text": "Hail Commander Riteb and start the task",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "talk",
+        "npc": "Orator Zikorisy",
+        "part": "Walkthrough",
+        "say": "explored further",
+        "text": "Ask Orator Zikorisy what happened here",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Find the scroll on a table top outside the safe area",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "talk",
+        "npc": "Orator Zikorisy",
+        "part": "Walkthrough",
+        "say": "found",
+        "text": "Tell Orator Zikorisy what you found",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "part": "Walkthrough",
+        "say": "go to plan",
+        "text": "Ask Defector Jabitzu about the curse",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Find a scroll that details who cursed the forest",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "part": "Walkthrough",
+        "say": "ro's meddling",
+        "text": "Tell Defector Jabitzu about Ro's meddling",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Find a scroll for Defector Jabitzu that documents the experiments",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "kill",
+        "npc": "Abomination of Ro",
+        "part": "Walkthrough",
+        "text": "Kill the Abomination of Ro",
+        "warn": "Beware the Abomination, and take it out if you can.",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "part": "Walkthrough",
+        "say": "golems",
+        "text": "Tell Defector Jabitzu about the golems",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "kill",
+        "npc": "Spirit of Dessication",
+        "part": "Walkthrough",
+        "text": "Kill the Spirit of Dessication",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "kill",
+        "npc": "Flaming Wraith",
+        "part": "Walkthrough",
+        "text": "Kill the Flaming Wraith",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Vitrified Skeleton",
+        "part": "Walkthrough",
+        "text": "Kill A Vitrified Skeleton",
+        "zone": "New Sebilis Expedition"
+      },
+      {
+        "factions": [
+          {
+            "amount": 250,
+            "faction": "New Sebilisian Expedition",
+            "up": true
+          }
+        ],
+        "kind": "talk",
+        "npc": "Defector Jabitzu",
+        "part": "Walkthrough",
+        "receives": [
+          "New Sebilisian Bindings"
+        ],
+        "say": "what i saw",
+        "text": "Tell Defector Jabitzu what you saw",
+        "zone": "New Sebilis Expedition"
+      }
+    ],
+    "wikiFix": "Give the favor line its own bullet before the Spirit of Dessication kill, and name the scroll items the steps yield."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6f1ca78df653",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give the favor line its own bullet before the Spirit of Dessication kill, and name the scroll items the steps yield."
+}

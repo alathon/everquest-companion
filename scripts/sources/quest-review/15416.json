@@ -1,0 +1,201 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The two hand-ins are joined by OR; the page does not say which is the usual route, so both are written as steps. The reward is called 'my personal sword' (and 'my personal short sword' earlier) on the page; the catalog name Short Sword of Morin is not on the page. The page gives no zone for the Ghoul Messenger or the minotaur patriarch. The page's level 28 is noted as having no level restriction; no requirement is read from it.",
+  "override": {
+    "giverLoc": {
+      "x": 2314.86,
+      "y": 1511.83
+    },
+    "handIns": [
+      {
+        "item": "A Strategic Map of Kithicor"
+      },
+      {
+        "item": "Ebony Bladed Sword"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f14067ff",
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Morin Shadowbane",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "0cbe1611",
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Agree to acquire some information for Morin",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "8a763202",
+        "kind": "kill",
+        "npc": "Ghoul Messenger",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A Strategic Map of Kithicor"
+        ],
+        "text": "Kill the Ghoul Messenger for A Strategic Map of Kithicor"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Strategic Map of Kithicor"
+          }
+        ],
+        "id": "6ee54150",
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "personal sword"
+        ],
+        "text": "Hand Morin the A Strategic Map of Kithicor from the Ghoul Messenger (one of two OR options)"
+      },
+      {
+        "id": "d87da01d",
+        "kind": "kill",
+        "npc": "a minotaur patriarch",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Ebony Bladed Sword"
+        ],
+        "text": "Kill a minotaur patriarch for the Ebony Bladed Sword"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ebony Bladed Sword"
+          }
+        ],
+        "id": "675d9593",
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "personal sword"
+        ],
+        "text": "Hand Morin the Ebony Bladed Sword from a minotaur patriarch (the other OR option)"
+      }
+    ]
+  },
+  "page": "Morin's Sword",
+  "pageRev": 30881,
+  "pageid": 15416,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2314.86,
+      "y": 1511.83
+    },
+    "handIns": [
+      {
+        "item": "A Strategic Map of Kithicor"
+      },
+      {
+        "item": "Ebony Bladed Sword"
+      }
+    ],
+    "page": "Morin's Sword",
+    "pageRev": 30881,
+    "prereqQuests": [],
+    "problems": [
+      "The two hand-ins are joined by OR; the page does not say which is the usual route, so both are written as steps.",
+      "The reward is called 'my personal sword' (and 'my personal short sword' earlier) on the page; the catalog name Short Sword of Morin is not on the page.",
+      "The page gives no zone for the Ghoul Messenger or the minotaur patriarch.",
+      "The page's level 28 is noted as having no level restriction; no requirement is read from it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "text": "Hail Morin Shadowbane",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "talk",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "text": "Agree to acquire some information for Morin",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ghoul Messenger",
+        "part": "Walkthrough",
+        "receives": [
+          "A Strategic Map of Kithicor"
+        ],
+        "text": "Kill the Ghoul Messenger for A Strategic Map of Kithicor"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Strategic Map of Kithicor"
+          }
+        ],
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "receives": [
+          "personal sword"
+        ],
+        "text": "Hand Morin the A Strategic Map of Kithicor from the Ghoul Messenger (one of two OR options)"
+      },
+      {
+        "kind": "kill",
+        "npc": "a minotaur patriarch",
+        "part": "Walkthrough",
+        "receives": [
+          "Ebony Bladed Sword"
+        ],
+        "text": "Kill a minotaur patriarch for the Ebony Bladed Sword"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ebony Bladed Sword"
+          }
+        ],
+        "kind": "give",
+        "npc": "Morin Shadowbane",
+        "part": "Walkthrough",
+        "receives": [
+          "personal sword"
+        ],
+        "text": "Hand Morin the Ebony Bladed Sword from a minotaur patriarch (the other OR option)"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "48baacab02c9",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"personal sword\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

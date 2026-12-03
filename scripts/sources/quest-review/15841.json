@@ -1,0 +1,154 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Morpa sends the player to the Plains of Karana; the buy step is in South Karana, which the walkthrough names. Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route. The muffins branch leads to Muffin Quests, not this quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7d01d4b3",
+        "kind": "talk",
+        "npc": "Innkeep Morpa",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I can get you loaves of bread.",
+        "text": "Hail Innkeep Morpa and say you can get bread loaves",
+        "zone": "The Feerrott"
+      },
+      {
+        "coin": "2 gold",
+        "id": "d6f394d6",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 4,
+            "faction": "Merchants of Ogguk",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "2e4f7e14",
+        "kind": "give",
+        "npc": "Innkeep Morpa",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Innkeep Morpa",
+        "zone": "The Feerrott"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Feerrott)",
+  "pageRev": 133413,
+  "pageid": 15841,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Feerrott)",
+    "pageRev": 133413,
+    "prereqQuests": [],
+    "problems": [
+      "Morpa sends the player to the Plains of Karana; the buy step is in South Karana, which the walkthrough names.",
+      "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route.",
+      "The muffins branch leads to Muffin Quests, not this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Innkeep Morpa",
+        "part": "Walkthrough",
+        "say": "I can get you loaves of bread.",
+        "text": "Hail Innkeep Morpa and say you can get bread loaves",
+        "zone": "The Feerrott"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 4,
+            "faction": "Merchants of Ogguk",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Innkeep Morpa",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Innkeep Morpa",
+        "zone": "The Feerrott"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a5790861a22e",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

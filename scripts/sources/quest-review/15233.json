@@ -1,0 +1,325 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says you get one of six tickets but not how one is picked. Jail Clerk is spelled Maryl in dialogue and Meryl in the prose; the prose form is used. The page says Highpass Hold lottery in one line and Highkeep lottery elsewhere. The gold amounts are not stated. The page calls this a sub-quest of Princess Lenya but does not say it is required first. The page says turn-ins can be done at dubious faction; no minimum is written as a gate.",
+  "override": {
+    "giverLoc": {
+      "x": -456,
+      "y": -85
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Orc Pawn Pick"
+      },
+      {
+        "item": "Lottery Ticket # 14001"
+      },
+      {
+        "item": "Lottery Ticket # 14350"
+      },
+      {
+        "item": "Lottery Ticket # 15600"
+      },
+      {
+        "item": "Lottery Ticket # 15601"
+      },
+      {
+        "item": "Lottery Ticket # 15602"
+      },
+      {
+        "item": "Lottery Ticket # 16568"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "id": "92b97995",
+        "kind": "give",
+        "npc": "Tohsan Hallard",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Lottery Ticket # 14001",
+          "Lottery Ticket # 14350",
+          "Lottery Ticket # 15600",
+          "Lottery Ticket # 15601",
+          "Lottery Ticket # 15602",
+          "Lottery Ticket # 16568"
+        ],
+        "text": "Turn in four Orc Pawn Picks to Tohsan Hallard",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "8dd0f1cf",
+        "kind": "talk",
+        "npc": "Jail Clerk Meryl",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Jail Clerk Meryl about the Highkeep lottery",
+        "zone": "High Keep"
+      },
+      {
+        "id": "205614fe",
+        "kind": "talk",
+        "npc": "Treasurer Lynn",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Ask Treasurer Lynn about the Highkeep lottery (on hold)",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 14001"
+          },
+          {
+            "item": "Lottery Ticket # 14350"
+          },
+          {
+            "item": "Lottery Ticket # 15601"
+          },
+          {
+            "item": "Lottery Ticket # 15602"
+          }
+        ],
+        "id": "6ae700e2",
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Turn in the losing tickets to Treasurer Lynn; she returns them",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 15600"
+          }
+        ],
+        "id": "0c400c2f",
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Turn in Lottery Ticket # 15600 (the runner-up ticket) to Treasurer Lynn for the reward",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 16568"
+          }
+        ],
+        "id": "a968187c",
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Highkeep Royal Suite"
+        ],
+        "text": "Turn in Lottery Ticket # 16568 (the winning ticket) to Treasurer Lynn for the royal suite key",
+        "zone": "High Keep"
+      }
+    ]
+  },
+  "page": "The Lottery Ticket",
+  "pageRev": 124374,
+  "pageid": 15233,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -456,
+      "y": -85
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Orc Pawn Pick"
+      },
+      {
+        "item": "Lottery Ticket # 14001"
+      },
+      {
+        "item": "Lottery Ticket # 14350"
+      },
+      {
+        "item": "Lottery Ticket # 15600"
+      },
+      {
+        "item": "Lottery Ticket # 15601"
+      },
+      {
+        "item": "Lottery Ticket # 15602"
+      },
+      {
+        "item": "Lottery Ticket # 16568"
+      }
+    ],
+    "page": "The Lottery Ticket",
+    "pageRev": 124374,
+    "prereqQuests": [],
+    "problems": [
+      "The page says you get one of six tickets but not how one is picked.",
+      "Jail Clerk is spelled Maryl in dialogue and Meryl in the prose; the prose form is used.",
+      "The page says Highpass Hold lottery in one line and Highkeep lottery elsewhere.",
+      "The gold amounts are not stated.",
+      "The page calls this a sub-quest of Princess Lenya but does not say it is required first.",
+      "The page says turn-ins can be done at dubious faction; no minimum is written as a gate."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tohsan Hallard",
+        "part": "Walkthrough",
+        "receives": [
+          "Lottery Ticket # 14001",
+          "Lottery Ticket # 14350",
+          "Lottery Ticket # 15600",
+          "Lottery Ticket # 15601",
+          "Lottery Ticket # 15602",
+          "Lottery Ticket # 16568"
+        ],
+        "text": "Turn in four Orc Pawn Picks to Tohsan Hallard",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jail Clerk Meryl",
+        "part": "Walkthrough",
+        "text": "Ask Jail Clerk Meryl about the Highkeep lottery",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Treasurer Lynn",
+        "part": "Walkthrough",
+        "text": "Ask Treasurer Lynn about the Highkeep lottery (on hold)",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 14001"
+          },
+          {
+            "item": "Lottery Ticket # 14350"
+          },
+          {
+            "item": "Lottery Ticket # 15601"
+          },
+          {
+            "item": "Lottery Ticket # 15602"
+          }
+        ],
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "part": "Walkthrough",
+        "text": "Turn in the losing tickets to Treasurer Lynn; she returns them",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 15600"
+          }
+        ],
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "part": "Walkthrough",
+        "text": "Turn in Lottery Ticket # 15600 (the runner-up ticket) to Treasurer Lynn for the reward",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lottery Ticket # 16568"
+          }
+        ],
+        "kind": "give",
+        "npc": "Treasurer Lynn",
+        "part": "Walkthrough",
+        "receives": [
+          "Highkeep Royal Suite"
+        ],
+        "text": "Turn in Lottery Ticket # 16568 (the winning ticket) to Treasurer Lynn for the royal suite key",
+        "zone": "High Keep"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: the four-pick turn-in, the ticket turn-ins to Treasurer Lynn with High Keep as zone, and the winning-ticket hand-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "25d6d9645b70",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Lottery Ticket # 14001\": not in our data",
+      "item \"Lottery Ticket # 14350\": not in our data",
+      "item \"Lottery Ticket # 15600\": not in our data",
+      "item \"Lottery Ticket # 15601\": not in our data",
+      "item \"Lottery Ticket # 15602\": not in our data",
+      "item \"Lottery Ticket # 16568\": not in our data",
+      "npc \"Jail Clerk Meryl\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: the four-pick turn-in, the ticket turn-ins to Treasurer Lynn with High Keep as zone, and the winning-ticket hand-in."
+}

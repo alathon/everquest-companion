@@ -1,0 +1,480 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Infobox Required Faction says Indifferent or better, but the walkthrough intro says amiable or higher with Clurg. Both are entered as gates. Mask of Deception is named as the way non-evil bards and rogues enter Oggok unharmed; no step carries it. The last receipt line reads 'You receive the .' with no item name, so the Stein of Moggok is not named there. The Regurgitonic route to Koalindl Fish appears only in the full walkthrough, not in the checklist.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Clurg",
+        "standing": "Amiable",
+        "text": "You need amiable or higher faction with Clurg."
+      },
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "steps": [
+      {
+        "coin": "2 gold",
+        "id": "9b687d69",
+        "kind": "buy",
+        "npc": "Cleonae Kalen",
+        "order": 0,
+        "part": "Get Kiola Nut",
+        "receives": [
+          "Kiola Nut"
+        ],
+        "text": "Buy a Kiola Nut from Cleonae Kalen on Sisters Island (turn into a Wood Elf or cast a faction spell)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "b4b38bac",
+        "kind": "kill",
+        "npc": "a Bixie",
+        "order": 1,
+        "part": "Get Honey Jum",
+        "receives": [
+          "Honeycomb"
+        ],
+        "text": "Get 3 Honeycombs by killing a Bixie in Kithicor Forest or Misty Thicket (Kith drops better)",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "coin": "3 platinum",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "id": "33cef666",
+        "kind": "give",
+        "npc": "Kizzie Mintopp",
+        "order": 2,
+        "part": "Get Honey Jum",
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Give Kizzie Mintopp 3 platinum and three Honeycombs to receive Honey Jum (turn into a Gnome or cast a faction spell)",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "017d494b",
+        "kind": "buy",
+        "order": 3,
+        "part": "Get Erud's Tonic",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy Innoruuk's Kiss of Death from vendors in Erudin (recommended) or Freeport",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "id": "6ffa0334",
+        "kind": "give",
+        "npc": "Sinnkin Highbrow",
+        "order": 4,
+        "part": "Get Erud's Tonic",
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Give Innoruuk's Kiss of Death to Sinnkin Highbrow (3rd floor of the library) to receive Erud's Tonic",
+        "zone": "Erudin"
+      },
+      {
+        "id": "7b8da421",
+        "kind": "other",
+        "optional": true,
+        "order": 5,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Do Frostbite's Fish to get Koalindl Fish quickly and avoid faction hits"
+      },
+      {
+        "id": "99dc7585",
+        "kind": "kill",
+        "npc": "Frostbite",
+        "optional": true,
+        "order": 6,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Frostbite to get Koalindl Fish",
+        "warn": "Barbarian faction hits"
+      },
+      {
+        "id": "85d458e2",
+        "kind": "kill",
+        "npc": "A Koalindl",
+        "optional": true,
+        "order": 7,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill a Koalindl in North Qeynos to get Koalindl Fish",
+        "warn": "large Qeynos faction hits",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kiola Nut"
+          },
+          {
+            "item": "Honey Jum"
+          },
+          {
+            "item": "Koalindl Fish"
+          },
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "id": "236d851a",
+        "kind": "give",
+        "npc": "Gregor Nasin",
+        "order": 8,
+        "receives": [
+          "Barkeep Compendium"
+        ],
+        "text": "Give Kiola Nut, Honey Jum, Koalindl Fish, Erud's Tonic to Gregor Nasin",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -50,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 50,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barkeep Compendium"
+          }
+        ],
+        "id": "75d2d8d2",
+        "kind": "give",
+        "npc": "Clurg",
+        "order": 9,
+        "part": "Get Stein of Moggok",
+        "receives": [
+          "Stein of Moggok"
+        ],
+        "text": "Give the Barkeep Compendium to Clurg in Oggok to receive the Stein of Moggok (turn into a Dark Elf or Ogre, or cast a faction spell; if KOS, do faction work first)",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Exotic Drinks",
+  "pageRev": 178235,
+  "pageid": 15148,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Clurg",
+        "standing": "Amiable",
+        "text": "You need amiable or higher faction with Clurg."
+      },
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Honeycomb"
+      },
+      {
+        "item": "Honey Jum"
+      },
+      {
+        "item": "Kiola Nut"
+      },
+      {
+        "item": "Koalindl Fish"
+      },
+      {
+        "item": "Erud's Tonic"
+      },
+      {
+        "item": "Innoruuk's Kiss of Death"
+      },
+      {
+        "item": "Barkeep Compendium"
+      }
+    ],
+    "page": "Exotic Drinks",
+    "pageRev": 178235,
+    "prereqQuests": [],
+    "problems": [
+      "Infobox Required Faction says Indifferent or better, but the walkthrough intro says amiable or higher with Clurg. Both are entered as gates.",
+      "Mask of Deception is named as the way non-evil bards and rogues enter Oggok unharmed; no step carries it.",
+      "The last receipt line reads 'You receive the .' with no item name, so the Stein of Moggok is not named there.",
+      "The Regurgitonic route to Koalindl Fish appears only in the full walkthrough, not in the checklist."
+    ],
+    "steps": [
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Cleonae Kalen",
+        "part": "Get Kiola Nut",
+        "receives": [
+          "Kiola Nut"
+        ],
+        "text": "Buy a Kiola Nut from Cleonae Kalen on Sisters Island (turn into a Wood Elf or cast a faction spell)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Bixie",
+        "part": "Get Honey Jum",
+        "receives": [
+          "Honeycomb"
+        ],
+        "text": "Get 3 Honeycombs by killing a Bixie in Kithicor Forest or Misty Thicket (Kith drops better)",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "coin": "3 platinum",
+        "gives": [
+          {
+            "count": 3,
+            "item": "Honeycomb"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kizzie Mintopp",
+        "part": "Get Honey Jum",
+        "receives": [
+          "Honey Jum"
+        ],
+        "text": "Give Kizzie Mintopp 3 platinum and three Honeycombs to receive Honey Jum (turn into a Gnome or cast a faction spell)",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "buy",
+        "part": "Get Erud's Tonic",
+        "receives": [
+          "Innoruuk's Kiss of Death"
+        ],
+        "text": "Buy Innoruuk's Kiss of Death from vendors in Erudin (recommended) or Freeport",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Innoruuk's Kiss of Death"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sinnkin Highbrow",
+        "part": "Get Erud's Tonic",
+        "receives": [
+          "Erud's Tonic"
+        ],
+        "text": "Give Innoruuk's Kiss of Death to Sinnkin Highbrow (3rd floor of the library) to receive Erud's Tonic",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "other",
+        "optional": true,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Do Frostbite's Fish to get Koalindl Fish quickly and avoid faction hits"
+      },
+      {
+        "kind": "kill",
+        "npc": "Frostbite",
+        "optional": true,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill Frostbite to get Koalindl Fish",
+        "warn": "Barbarian faction hits"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Koalindl",
+        "optional": true,
+        "part": "Get Koalindl Fish",
+        "receives": [
+          "Koalindl Fish"
+        ],
+        "text": "Kill a Koalindl in North Qeynos to get Koalindl Fish",
+        "warn": "large Qeynos faction hits",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Freeport Militia",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kiola Nut"
+          },
+          {
+            "item": "Honey Jum"
+          },
+          {
+            "item": "Koalindl Fish"
+          },
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gregor Nasin",
+        "part": "Get Barkeep Compendium",
+        "receives": [
+          "Barkeep Compendium"
+        ],
+        "text": "Give Gregor Nasin the Kiola Nut, Honey Jum, Koalindl Fish and Erud's Tonic at the same time to receive the Barkeep Compendium (turn into a Human or cast a faction spell)",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -50,
+            "faction": "Kazon Stormhammer",
+            "up": false
+          },
+          {
+            "amount": 50,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Craknek Warriors",
+            "up": true
+          },
+          {
+            "amount": 50,
+            "faction": "Oggok Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Barkeep Compendium"
+          }
+        ],
+        "kind": "give",
+        "npc": "Clurg",
+        "part": "Get Stein of Moggok",
+        "receives": [
+          "Stein of Moggok"
+        ],
+        "text": "Give the Barkeep Compendium to Clurg in Oggok to receive the Stein of Moggok (turn into a Dark Elf or Ogre, or cast a faction spell; if KOS, do faction work first)",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Name the Mask of Deception in a labelled tip under the Clurg step, and make the Required Faction line agree with the amiable text."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e0d6434efc62",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the Mask of Deception in a labelled tip under the Clurg step, and make the Required Faction line agree with the amiable text."
+}

@@ -1,0 +1,107 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The item branch ('here on business') asks for a fee of twenty gold coins; the offer branch asks for thirty gold. The page gives two fees. The item branch says 'Give me the item, or items' and names no item. The scroll is not named on the page; the text says only that you retrieve one scroll from the bag. The Related Zones and Related NPCs lines say None.",
+  "override": {
+    "giverLoc": {
+      "x": 1400,
+      "y": 1200
+    },
+    "steps": [
+      {
+        "id": "02edf7a4",
+        "kind": "talk",
+        "npc": "Rathmana Allin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What offer?",
+        "text": "Say you are traveling and ask Rathmana Allin about his offer",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "coin": "30 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "id": "7e664514",
+        "kind": "give",
+        "npc": "Rathmana Allin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Rathmana Allin 30 gold to reach into his scroll bag for one scroll",
+        "zone": "Southern Desert of Ro"
+      }
+    ]
+  },
+  "page": "Rathmana's Traveling Offer",
+  "pageRev": 166749,
+  "pageid": 15534,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 1400,
+      "y": 1200
+    },
+    "handIns": [],
+    "page": "Rathmana's Traveling Offer",
+    "pageRev": 166749,
+    "prereqQuests": [],
+    "problems": [
+      "The item branch ('here on business') asks for a fee of twenty gold coins; the offer branch asks for thirty gold. The page gives two fees.",
+      "The item branch says 'Give me the item, or items' and names no item.",
+      "The scroll is not named on the page; the text says only that you retrieve one scroll from the bag.",
+      "The Related Zones and Related NPCs lines say None."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Rathmana Allin",
+        "part": "Walkthrough",
+        "say": "What offer?",
+        "text": "Say you are traveling and ask Rathmana Allin about his offer",
+        "zone": "Southern Desert of Ro"
+      },
+      {
+        "coin": "30 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Rathmana Allin",
+        "part": "Walkthrough",
+        "text": "Give Rathmana Allin 30 gold to reach into his scroll bag for one scroll",
+        "zone": "Southern Desert of Ro"
+      }
+    ],
+    "wikiFix": "State the fee once and name the item for the item branch, or remove that branch."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8fe0f008826a",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the fee once and name the item for the item branch, or remove that branch."
+}

@@ -1,0 +1,153 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough does not say where the Bone Chips come from; a decaying skeleton is only a related NPC in the infobox.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Shadowknights of Night Keep",
+        "standing": "Amiable",
+        "text": "Requires Amiable or better Faction with Shadowknights of Night Keep."
+      }
+    ],
+    "steps": [
+      {
+        "id": "ee05fd36",
+        "kind": "talk",
+        "npc": "Hukulk",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I want join Nightkeep",
+        "text": "Speak with Hukulk and ask to join Nightkeep",
+        "zone": "Grobb"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "92725375",
+        "kind": "give",
+        "npc": "Hukulk",
+        "order": 1,
+        "receives": [
+          "Rusty Two Handed Sword"
+        ],
+        "text": "Give 4x Bone Chips to Hukulk",
+        "zone": "Grobb"
+      }
+    ]
+  },
+  "page": "Bone Chips Grobb",
+  "pageRev": 179096,
+  "pageid": 15797,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Shadowknights of Night Keep",
+        "standing": "Amiable",
+        "text": "Requires Amiable or better Faction with Shadowknights of Night Keep."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      }
+    ],
+    "page": "Bone Chips Grobb",
+    "pageRev": 179096,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough does not say where the Bone Chips come from; a decaying skeleton is only a related NPC in the infobox."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hukulk",
+        "part": "Walkthrough",
+        "say": "I want join Nightkeep",
+        "text": "Speak with Hukulk and ask to join Nightkeep",
+        "zone": "Grobb"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hukulk",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Two Handed Sword"
+        ],
+        "text": "Hand in four Bone Chips to Hukulk",
+        "zone": "Grobb"
+      }
+    ],
+    "wikiFix": "Add a step saying where the Bone Chips drop, if the source is a decaying skeleton."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "66d154393c32",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a step saying where the Bone Chips drop, if the source is a decaying skeleton."
+}

@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox lists the Warrior class, but the walkthrough says 'Upon creating an Ogre Shadowknight'. The page does not name the zone of Soonog, where the hand-in happens.",
+  "override": {
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": false
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "1f76a2f8",
+        "kind": "give",
+        "npc": "Soonog",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Green Stained Skin Tunic*"
+        ],
+        "text": "Hand a tattered note to Soonog"
+      }
+    ]
+  },
+  "page": "Guild Summons - Murdunk's Palace",
+  "pageRev": 32023,
+  "pageid": 15987,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Murdunk's Palace",
+    "pageRev": 32023,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox lists the Warrior class, but the walkthrough says 'Upon creating an Ogre Shadowknight'.",
+      "The page does not name the zone of Soonog, where the hand-in happens."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": false
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Soonog",
+        "part": "Walkthrough",
+        "receives": [
+          "Green Stained Skin Tunic*"
+        ],
+        "text": "Hand a tattered note to Soonog"
+      }
+    ],
+    "wikiFix": "Correct the Classes infobox to match the walkthrough (Shadowknight), or the walkthrough to match the infobox; add a Checklist line: Hand [[a tattered note]] to [[Soonog]] in [zone] (to receive [[Green Stained Skin Tunic*]])."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Correct the Classes infobox to match the walkthrough (Shadowknight), or the walkthrough to match the infobox; add a Checklist line: Hand [[a tattered note]] to [[Soonog]] in [zone] (to receive [[Green Stained Skin Tunic*]])."
+}

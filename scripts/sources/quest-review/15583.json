@@ -1,0 +1,98 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the minor item given for the lizardman s, and names no reward item. 2 lizardman s has a space and no item name; the step has no item in gives. The walkthrough names the giver Grevek; the infobox names Grevak. Read as Grevak. The zone of the Greenblood guild is not given.",
+  "override": {
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "GreenBloodKnights",
+            "up": true
+          },
+          {
+            "faction": "KazonStormhammer",
+            "up": false
+          },
+          {
+            "faction": "ShadowknightsofNightKeep",
+            "up": false
+          }
+        ],
+        "id": "79a1c665",
+        "kind": "give",
+        "npc": "Grevak",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Give Grevak 2 lizardman s in the Greenblood guild for a minor item"
+      }
+    ]
+  },
+  "page": "Lizard Dolls",
+  "pageRev": 31215,
+  "pageid": 15583,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Lizard Dolls",
+    "pageRev": 31215,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the minor item given for the lizardman s, and names no reward item.",
+      "2 lizardman s has a space and no item name; the step has no item in gives.",
+      "The walkthrough names the giver Grevek; the infobox names Grevak. Read as Grevak.",
+      "The zone of the Greenblood guild is not given."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "faction": "GreenBloodKnights",
+            "up": true
+          },
+          {
+            "faction": "KazonStormhammer",
+            "up": false
+          },
+          {
+            "faction": "ShadowknightsofNightKeep",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Grevak",
+        "part": "Walkthrough",
+        "text": "Give Grevak 2 lizardman s in the Greenblood guild for a minor item"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: give Grevak the lizardmen (name the item) in the Greenblood guild for the minor item, and name the reward item."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"GreenBloodKnights\": not in our data",
+      "faction \"KazonStormhammer\": not in our data",
+      "faction \"ShadowknightsofNightKeep\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: give Grevak the lizardmen (name the item) in the Greenblood guild for the minor item, and name the reward item."
+}

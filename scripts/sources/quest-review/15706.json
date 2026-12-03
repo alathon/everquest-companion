@@ -1,0 +1,288 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The ingredients are combined into the Full Gathering Satchel, which goes to Khonza; the vial she returns goes to Jali. The parser listed the ingredients as hand-ins.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Full Gathering Satchel"
+      },
+      {
+        "item": "Vial of Healing Liquid"
+      }
+    ],
+    "steps": [
+      {
+        "id": "918fc53b",
+        "kind": "talk",
+        "npc": "Jali Kaliio",
+        "order": 0,
+        "say": "I would like to help",
+        "text": "Tell Jali Kaliio you would like to help"
+      },
+      {
+        "id": "2e348f8b",
+        "kind": "talk",
+        "npc": "Khonza Ayssla",
+        "order": 1,
+        "say": "Jali sent me",
+        "text": "Tell Khonza Ayssla that Jali sent you"
+      },
+      {
+        "id": "8e91c58f",
+        "kind": "talk",
+        "npc": "Khonza Ayssla",
+        "order": 2,
+        "receives": [
+          "satchel"
+        ],
+        "say": "I will fetch them for you",
+        "text": "Tell Khonza Ayssla you will fetch the ingredients"
+      },
+      {
+        "id": "d8ba511f",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Panda Claws"
+          },
+          {
+            "count": 2,
+            "item": "Tiger Skin"
+          },
+          {
+            "count": 2,
+            "item": "Asp Poison Sac"
+          },
+          {
+            "count": 1,
+            "item": "Bamboo Shoot"
+          },
+          {
+            "count": 1,
+            "item": "Kejekan Palm Fruit"
+          }
+        ],
+        "order": 3,
+        "text": "Gather the ingredients: two Panda Claws, two Tiger Skins, two Asp Poison Sacs, a Bamboo Shoot and a Kejekan Palm Fruit"
+      },
+      {
+        "id": "acf04ceb",
+        "kind": "craft",
+        "order": 4,
+        "receives": [
+          "Full Gathering Satchel"
+        ],
+        "text": "Combine the ingredients in the satchel into a Full Gathering Satchel"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Gathering Satchel"
+          }
+        ],
+        "id": "52be571e",
+        "kind": "give",
+        "npc": "Khonza Ayssla",
+        "order": 5,
+        "receives": [
+          "Vial of Healing Liquid"
+        ],
+        "text": "Return the Full Gathering Satchel to Khonza Ayssla"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Vial of Healing Liquid"
+          }
+        ],
+        "id": "b87b7f67",
+        "kind": "give",
+        "npc": "Jali Kaliio",
+        "order": 6,
+        "receives": [
+          "Wakizashi of the Frozen Skies"
+        ],
+        "text": "Give the Vial of Healing Liquid to Jali Kaliio for Yuio"
+      }
+    ]
+  },
+  "page": "Yuio's Illness",
+  "pageRev": 174678,
+  "pageid": 15706,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Full Gathering Satchel"
+      },
+      {
+        "item": "Vial of Healing Liquid"
+      }
+    ],
+    "page": "Yuio's Illness",
+    "pageRev": 174678,
+    "prereqQuests": [],
+    "problems": [
+      "The bag is called 'satchel' when Khonza gives it and 'Full Gathering Satchel' once combined; the combine step uses both names.",
+      "The page does not name a zone for Jali, Khonza or the ingredient gathering beyond the bullets, so no step has a zone."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jali Kaliio",
+        "part": "Walkthrough",
+        "say": "I would like to help",
+        "text": "Tell Jali Kaliio you would like to help"
+      },
+      {
+        "kind": "talk",
+        "npc": "Khonza Ayssla",
+        "part": "Walkthrough",
+        "say": "Jali sent me",
+        "text": "Tell Khonza Ayssla that Jali sent you"
+      },
+      {
+        "kind": "talk",
+        "npc": "Khonza Ayssla",
+        "part": "Walkthrough",
+        "receives": [
+          "satchel"
+        ],
+        "say": "I will fetch them for you",
+        "text": "Tell Khonza Ayssla you will fetch the ingredients"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Panda Claws"
+          },
+          {
+            "count": 2,
+            "item": "Tiger Skin"
+          },
+          {
+            "count": 2,
+            "item": "Asp Poison Sac"
+          },
+          {
+            "item": "Bamboo Shoot"
+          },
+          {
+            "item": "Kejekan Palm Fruit"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Gather the ingredients: two Panda Claws, two Tiger Skins, two Asp Poison Sacs, a Bamboo Shoot and a Kejekan Palm Fruit"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Gathering Satchel"
+        ],
+        "text": "Combine the ingredients in the satchel into a Full Gathering Satchel"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Gathering Satchel"
+          }
+        ],
+        "kind": "give",
+        "npc": "Khonza Ayssla",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Healing Liquid"
+        ],
+        "text": "Return the Full Gathering Satchel to Khonza Ayssla"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Vial of Healing Liquid"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jali Kaliio",
+        "part": "Walkthrough",
+        "receives": [
+          "Wakizashi of the Frozen Skies"
+        ],
+        "text": "Give the Vial of Healing Liquid to Jali Kaliio for Yuio"
+      }
+    ],
+    "wikiFix": "Add a Checklist with one line per turn-in, naming the zone for Jali and Khonza."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "287b3b97f4a3",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"satchel\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with one line per turn-in: Give [[Full Gathering Satchel]] to [[Khonza Ayssla]] (receive [[Vial of Healing Liquid]]); Give the vial to [[Jali Kaliio]] (receive [[Wakizashi of the Frozen Skies]]). Name the zone for Jali and Khonza."
+}

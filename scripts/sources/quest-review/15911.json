@@ -1,0 +1,102 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Crimson Training Tunic* is named only as the reward ('You also receive'); the page does not say this quest requires it. The page does not name the zone of Camia V`Retta, where the hand-in happens.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "cc5a8a57",
+        "kind": "give",
+        "npc": "Camia V`Retta",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Camia V`Retta"
+      }
+    ]
+  },
+  "page": "Guild Summons - The Spurned Enchanter",
+  "pageRev": 31871,
+  "pageid": 15911,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - The Spurned Enchanter",
+    "pageRev": 31871,
+    "prereqQuests": [],
+    "problems": [
+      "Crimson Training Tunic* is named only as the reward ('You also receive'); the page does not say this quest requires it.",
+      "The page does not name the zone of Camia V`Retta, where the hand-in happens."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Spurned",
+            "up": true
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Camia V`Retta",
+        "part": "Walkthrough",
+        "receives": [
+          "Crimson Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Camia V`Retta"
+      }
+    ],
+    "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Camia V`Retta]] in [zone] (to receive [[Crimson Training Tunic*]])."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Camia V`Retta]] in [zone] (to receive [[Crimson Training Tunic*]])."
+}

@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The guild tunic is not an item link; the page writes it only as 'your original guild tunic' The Greenblood Tunics quest is named as a use for the tunic, not as a requirement",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, is multiquestable."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Lizardman Scout Fife"
+      },
+      {
+        "item": "your original guild tunic"
+      }
+    ],
+    "steps": [
+      {
+        "id": "20d37d5d",
+        "kind": "loot",
+        "npc": "a lizardman scout",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Lizardman Scout Fife"
+        ],
+        "text": "Loot Lizardman Scout Fifes from lizardman scouts (3 needed)",
+        "zone": "The Feerrott"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Lizardman Scout Fife"
+          },
+          {
+            "item": "your original guild tunic"
+          }
+        ],
+        "id": "5cdf8b51",
+        "kind": "give",
+        "npc": "Bonlarg",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Black Shadow Tunic"
+        ],
+        "text": "Give Bonlarg 3 Lizardman Scout Fifes and your original guild tunic",
+        "zone": "Oggok"
+      }
+    ]
+  },
+  "page": "Greenblood Shadowknight Tunic",
+  "pageRev": 30739,
+  "pageid": 15345,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, is multiquestable."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Lizardman Scout Fife"
+      },
+      {
+        "item": "your original guild tunic"
+      }
+    ],
+    "page": "Greenblood Shadowknight Tunic",
+    "pageRev": 30739,
+    "prereqQuests": [],
+    "problems": [
+      "The guild tunic is not an item link; the page writes it only as 'your original guild tunic'",
+      "The Greenblood Tunics quest is named as a use for the tunic, not as a requirement"
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "a lizardman scout",
+        "part": "Walkthrough",
+        "receives": [
+          "Lizardman Scout Fife"
+        ],
+        "text": "Loot Lizardman Scout Fifes from lizardman scouts (3 needed)",
+        "zone": "The Feerrott"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Lizardman Scout Fife"
+          },
+          {
+            "item": "your original guild tunic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bonlarg",
+        "part": "Walkthrough",
+        "receives": [
+          "Black Shadow Tunic"
+        ],
+        "text": "Give Bonlarg 3 Lizardman Scout Fifes and your original guild tunic",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Link the guild tunic as an item in the give line so it can be read."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9df5013dd18a",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"your original guild tunic\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link the guild tunic as an item in the give line so it can be read."
+}

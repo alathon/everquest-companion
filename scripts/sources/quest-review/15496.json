@@ -1,0 +1,142 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No step obtains the Diseased Wolf Pelt: the page says the quest is to look into rabid wolves, then only says 'Return a Diseased Wolf Pelt'. The return line names no NPC; the reply after it is Priestess Caulria's. Qeynos Hills is the related zone, but no step names a place to find the wolves. The Cure Disease cast is skipped if pelts are turned in at the same time as someone else; this is a caveat, not a step. The 'Works at dubious' note names no faction.",
+  "override": {
+    "steps": [
+      {
+        "id": "a57c02bf",
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Get the quest from Priestess Caulria in the North Qeynos Temple",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious, unlike Fleshy Orbs from the same NPC."
+        },
+        "gives": [
+          {
+            "item": "Diseased Wolf Pelt"
+          }
+        ],
+        "id": "367acb0e",
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Return a Diseased Wolf Pelt to Priestess Caulria",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Rabid Wolves",
+  "pageRev": 177019,
+  "pageid": 15496,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Diseased Wolf Pelt"
+      }
+    ],
+    "page": "Rabid Wolves",
+    "pageRev": 177019,
+    "prereqQuests": [],
+    "problems": [
+      "No step obtains the Diseased Wolf Pelt: the page says the quest is to look into rabid wolves, then only says 'Return a Diseased Wolf Pelt'.",
+      "The return line names no NPC; the reply after it is Priestess Caulria's.",
+      "Qeynos Hills is the related zone, but no step names a place to find the wolves.",
+      "The Cure Disease cast is skipped if pelts are turned in at the same time as someone else; this is a caveat, not a step.",
+      "The 'Works at dubious' note names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "text": "Get the quest from Priestess Caulria in the North Qeynos Temple",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious, unlike Fleshy Orbs from the same NPC."
+        },
+        "gives": [
+          {
+            "item": "Diseased Wolf Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "text": "Return a Diseased Wolf Pelt to Priestess Caulria",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add the step that gives the Diseased Wolf Pelt (kill a rabid wolf, with its zone) to the Walkthrough, since the page has only the return."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f8f1d4660867",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the step that gives the Diseased Wolf Pelt (kill a rabid wolf, with its zone) to the Walkthrough, since the page has only the return."
+}

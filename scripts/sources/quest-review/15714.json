@@ -1,0 +1,270 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The ghost 'shoves the lance into your arms', but only the Soulfiend Lance is named as received; the page does not say whether the Grimy Lance comes back. The page names the zone as 'Stonebrunt' in the hand-in line and as 'Stonebrunt Mountains' in its opening line, and does not give a zone for the Kejekan village kill.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Grimy Lance"
+      },
+      {
+        "item": "Idol of Fear"
+      }
+    ],
+    "steps": [
+      {
+        "id": "7733d1d4",
+        "kind": "talk",
+        "npc": "a spirit",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will help you get revenge",
+        "text": "Talk to a spirit just south of Kejekan Village and agree to help it get revenge",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "cd2214bc",
+        "kind": "kill",
+        "npc": "a lizard ritualist",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Grimy Lance"
+        ],
+        "text": "Slay a lizard ritualist on the small pyramid in the maze of the Temple of Cazic Thule and loot the Grimy Lance",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grimy Lance"
+          }
+        ],
+        "id": "aba5065c",
+        "kind": "give",
+        "npc": "a spirit",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Idol of Fear"
+        ],
+        "text": "Return to Stonebrunt and give the Grimy Lance to a spirit",
+        "zone": "Stonebrunt"
+      },
+      {
+        "factions": [
+          {
+            "amount": -25,
+            "faction": "Kejek Village",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Peace Keepers",
+            "up": false
+          }
+        ],
+        "id": "3802873e",
+        "kind": "kill",
+        "npc": "Disciple Okarote",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Once inside the Kejekan village, kill Disciple Okarote, whom Ridossan runs to stand before"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -10,
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Crimson Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Idol of Fear"
+          }
+        ],
+        "id": "9aa11f68",
+        "kind": "give",
+        "npc": "Ghost of Ridossan",
+        "order": 4,
+        "receives": [
+          "Soulfiend Lance"
+        ],
+        "text": "Give Idol of Fear to Ghost of Ridossan",
+        "warn": "The ghost will despawn in roughly one minute, so move quickly!"
+      }
+    ]
+  },
+  "page": "Ridossan's Spirit",
+  "pageRev": 192923,
+  "pageid": 15714,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Grimy Lance"
+      },
+      {
+        "item": "Idol of Fear"
+      }
+    ],
+    "page": "Ridossan's Spirit",
+    "pageRev": 192923,
+    "prereqQuests": [],
+    "problems": [
+      "The ghost 'shoves the lance into your arms', but only the Soulfiend Lance is named as received; the page does not say whether the Grimy Lance comes back.",
+      "The page names the zone as 'Stonebrunt' in the hand-in line and as 'Stonebrunt Mountains' in its opening line, and does not give a zone for the Kejekan village kill."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "a spirit",
+        "part": "Walkthrough",
+        "say": "I will help you get revenge",
+        "text": "Talk to a spirit just south of Kejekan Village and agree to help it get revenge",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "a lizard ritualist",
+        "part": "Walkthrough",
+        "receives": [
+          "Grimy Lance"
+        ],
+        "text": "Slay a lizard ritualist on the small pyramid in the maze of the Temple of Cazic Thule and loot the Grimy Lance",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grimy Lance"
+          }
+        ],
+        "kind": "give",
+        "npc": "a spirit",
+        "part": "Walkthrough",
+        "receives": [
+          "Idol of Fear"
+        ],
+        "text": "Return to Stonebrunt and give the Grimy Lance to a spirit",
+        "zone": "Stonebrunt"
+      },
+      {
+        "factions": [
+          {
+            "amount": -25,
+            "faction": "Kejek Village",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Peace Keepers",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Disciple Okarote",
+        "part": "Walkthrough",
+        "text": "Once inside the Kejekan village, kill Disciple Okarote, whom Ridossan runs to stand before"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -10,
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Crimson Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Idol of Fear"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ghost of Ridossan",
+        "part": "Walkthrough",
+        "receives": [
+          "Soulfiend Lance"
+        ],
+        "text": "Give the Idol of Fear to the Ghost of Ridossan",
+        "warn": "The ghost will despawn in roughly one minute, so move quickly!"
+      }
+    ],
+    "wikiFix": "Say which zone Kejekan Village is in, and whether the Grimy Lance comes back with the Soulfiend Lance."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7eebd26021d7",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Stonebrunt\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Say which zone Kejekan Village is in, and whether the Grimy Lance comes back with the Soulfiend Lance."
+}

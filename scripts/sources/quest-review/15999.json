@@ -1,0 +1,147 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The 'If kindly or better' line names no faction, so the gate has none. The 'If amiable or lower with Clerics of Underfoot as a Dwarf PAL/MNK/SHM' branch sends you to Gunlok Jure's crusade, and the page gives no steps for that path. The giver's position '790, 135' has no labels; read as /loc order (y, x).",
+  "override": {
+    "giverLoc": {
+      "x": 135,
+      "y": 790
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Fairy Dust"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e81f0aa2",
+        "kind": "talk",
+        "npc": "Priestess Ghalea",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Priestess Ghalea and ask what the Soil of Underfoot is",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Kindly",
+          "text": "If kindly or better . . ."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "id": "45c43243",
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Soil of Underfoot"
+        ],
+        "text": "Hand Priestess Ghalea four Fairy Dust for the soil",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Soil of Underfoot",
+  "pageRev": 197183,
+  "pageid": 15999,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 135,
+      "y": 790
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Fairy Dust"
+      }
+    ],
+    "page": "Soil of Underfoot",
+    "pageRev": 197183,
+    "prereqQuests": [],
+    "problems": [
+      "The 'If kindly or better' line names no faction, so the gate has none.",
+      "The 'If amiable or lower with Clerics of Underfoot as a Dwarf PAL/MNK/SHM' branch sends you to Gunlok Jure's crusade, and the page gives no steps for that path.",
+      "The giver's position '790, 135' has no labels; read as /loc order (y, x)."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Priestess Ghalea",
+        "part": "Walkthrough",
+        "text": "Hail Priestess Ghalea and ask what the Soil of Underfoot is",
+        "zone": "North Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Kindly",
+          "text": "If kindly or better . . ."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fairy Dust"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Ghalea",
+        "part": "Walkthrough",
+        "receives": [
+          "Soil of Underfoot"
+        ],
+        "text": "Hand Priestess Ghalea four Fairy Dust for the soil",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Split the walkthrough into two labelled paths: amiable or lower with Clerics of Underfoot (Dwarf PAL/MNK/SHM), and kindly or better with the faction named on the line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6c19fb3fa99d",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Split the walkthrough into two labelled paths: amiable or lower with Clerics of Underfoot (Dwarf PAL/MNK/SHM), and kindly or better with the faction named on the line."
+}

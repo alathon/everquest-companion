@@ -1,0 +1,249 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The location line reads 'Your Location is' with no NPC name; it is taken here as the giver's spot. Items appear under identify names: the Claim Check is 'Vesteri's Claim Check' and the Wooden Statue is 'Statue of Tunare'. The page spells the giver Vesteri Namanoi in dialogue and Vesteri Nomanoi in its link, and Nesiff Talaherd in dialogue and Nesiff Tallaherd in its link.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Claim Check"
+      },
+      {
+        "item": "Wooden Statue"
+      }
+    ],
+    "steps": [
+      {
+        "id": "8ff61fa9",
+        "kind": "talk",
+        "npc": "Vesteri Nomanoi",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Claim Check"
+        ],
+        "text": "Ask Vesteri Nomanoi about the favor",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Claim Check"
+          }
+        ],
+        "id": "492540d5",
+        "kind": "give",
+        "npc": "Nesiff Tallaherd",
+        "order": 1,
+        "receives": [
+          "Wooden Statue"
+        ],
+        "text": "Give Claim Check to Nesiff Tallaherd",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wooden Statue"
+          }
+        ],
+        "id": "ded2d219",
+        "kind": "give",
+        "npc": "Vesteri Nomanoi",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Take the Wooden Statue back to Vesteri Nomanoi",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "Nesiff's Statue",
+  "pageRev": 176737,
+  "pageid": 15485,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -303.39,
+      "y": -122.39
+    },
+    "handIns": [
+      {
+        "item": "Claim Check"
+      },
+      {
+        "item": "Wooden Statue"
+      }
+    ],
+    "page": "Nesiff's Statue",
+    "pageRev": 176737,
+    "prereqQuests": [],
+    "problems": [
+      "The location line reads 'Your Location is' with no NPC name; it is taken here as the giver's spot.",
+      "Items appear under identify names: the Claim Check is 'Vesteri's Claim Check' and the Wooden Statue is 'Statue of Tunare'.",
+      "The page spells the giver Vesteri Namanoi in dialogue and Vesteri Nomanoi in its link, and Nesiff Talaherd in dialogue and Nesiff Tallaherd in its link."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vesteri Nomanoi",
+        "part": "Walkthrough",
+        "receives": [
+          "Claim Check"
+        ],
+        "text": "Ask Vesteri Nomanoi about the favor",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Claim Check"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nesiff Tallaherd",
+        "part": "Walkthrough",
+        "receives": [
+          "Wooden Statue"
+        ],
+        "text": "Give the Claim Check to Nesiff Tallaherd",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wooden Statue"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vesteri Nomanoi",
+        "part": "Walkthrough",
+        "text": "Take the Wooden Statue back to Vesteri Nomanoi",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Name the NPC that the 'Your Location is' line marks."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ff2523c70403",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the NPC that the 'Your Location is' line marks."
+}

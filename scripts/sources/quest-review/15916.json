@@ -1,0 +1,131 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone of Nezzka Tolax, where the hand-in happens.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "faction": "King Aythox Thex",
+            "up": false
+          },
+          {
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "1ca69a7d",
+        "kind": "give",
+        "npc": "Nezzka Tolax",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Black Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Nezzka Tolax"
+      }
+    ]
+  },
+  "page": "Guild Summons - The Dead Shadowknight",
+  "pageRev": 153666,
+  "pageid": 15916,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - The Dead Shadowknight",
+    "pageRev": 153666,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone of Nezzka Tolax, where the hand-in happens."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "faction": "King Aythox Thex",
+            "up": false
+          },
+          {
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nezzka Tolax",
+        "part": "Walkthrough",
+        "receives": [
+          "Black Training Tunic*"
+        ],
+        "text": "Hand A tattered note to Nezzka Tolax"
+      }
+    ],
+    "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Nezzka Tolax]] in [zone] (to receive [[Black Training Tunic*]])."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Nezzka Tolax]] in [zone] (to receive [[Black Training Tunic*]])."
+}

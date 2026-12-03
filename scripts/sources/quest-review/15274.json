@@ -1,0 +1,189 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The hand-in to Feskr (three trade lines in stage 4) and the Backpack purchase from Tiki are in prose; the parser had no give step. The dialogue's item list (Tunare's Finest, mushroom, tea leaf) differs from the checklist and trade lines; the checklist and trade lines were followed.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Kerran Fish Oil"
+      },
+      {
+        "item": "Backpack"
+      },
+      {
+        "item": "Fire Beetle Leg"
+      }
+    ],
+    "steps": [
+      {
+        "id": "cce798f2",
+        "kind": "kill",
+        "npc": "a venomous spikefish",
+        "order": 0,
+        "part": "Kerran Fish Oil",
+        "receives": [
+          "Kerran Fish Oil"
+        ],
+        "text": "Locate and Kill a venomous spikefish found near the beach"
+      },
+      {
+        "id": "96842e8f",
+        "kind": "kill",
+        "npc": "a fire beetle",
+        "order": 1,
+        "part": "Fire Beetle Leg",
+        "receives": [
+          "Fire Beetle Leg"
+        ],
+        "text": "Locate and Kill a fire beetle found near the zone tunnel"
+      },
+      {
+        "coin": "6 gold 3 silver 6 copper",
+        "id": "d49f2e76",
+        "kind": "buy",
+        "npc": "Tiki",
+        "order": 2,
+        "receives": [
+          "Backpack"
+        ],
+        "text": "Backpack"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Fish Oil"
+          },
+          {
+            "item": "Backpack"
+          },
+          {
+            "item": "Fire Beetle Leg"
+          }
+        ],
+        "id": "923693a8",
+        "kind": "give",
+        "npc": "Feskr Drinkmaker",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Rough Leather Sack"
+        ],
+        "text": "Give Feskr Drinkmaker the Kerran Fish Oil, Backpack and Fire Beetle Leg"
+      }
+    ]
+  },
+  "page": "Feskr's Supplies",
+  "pageRev": 164356,
+  "pageid": 15274,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Kerran Fish Oil"
+      },
+      {
+        "item": "Backpack"
+      },
+      {
+        "item": "Fire Beetle Leg"
+      }
+    ],
+    "page": "Feskr's Supplies",
+    "pageRev": 164356,
+    "prereqQuests": [],
+    "problems": [
+      "The dialogue asks for a bottle of Tunare's Finest, thunderhoof mushroom, tea leaf and a handmade backpack; the checklist and game lines name only Kerran Fish Oil, Fire Beetle Leg and Backpack. The checklist was read.",
+      "Tiki is 'across the bridge' in the dialogue but 'right next to the Fire Beetles' and 'near the zone tunnel' in stage 1 and the checklist.",
+      "Stage 4 names the NPC Feskr Drinkmaster; the quest giver is Feskr Drinkmaker."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a venomous spikefish",
+        "part": "Checklist",
+        "receives": [
+          "Kerran Fish Oil"
+        ],
+        "text": "Locate and kill a venomous spikefish found near the beach for Kerran Fish Oil",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "a fire beetle",
+        "part": "Checklist",
+        "receives": [
+          "Fire Beetle Leg"
+        ],
+        "text": "Locate and kill a fire beetle found near the zone tunnel for a Fire Beetle Leg",
+        "zone": "Kerra Island"
+      },
+      {
+        "coin": "6 gold 3 silver 6 copper",
+        "kind": "buy",
+        "npc": "Tiki",
+        "part": "Checklist",
+        "receives": [
+          "Backpack"
+        ],
+        "text": "Purchase a Backpack from Tiki near the zone tunnel",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Fish Oil"
+          },
+          {
+            "item": "Backpack"
+          },
+          {
+            "item": "Fire Beetle Leg"
+          }
+        ],
+        "kind": "give",
+        "npc": "Feskr Drinkmaker",
+        "part": "Walkthrough",
+        "receives": [
+          "Rough Leather Sack"
+        ],
+        "text": "Give Feskr the Kerran Fish Oil, Backpack and Fire Beetle Leg",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Make the dialogue's item list match the checklist, or say which list the player needs."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c1dbd40337e8",
+  "signals": [
+    "proseSteps",
+    "getNeverHandedIn",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Tiki\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Give [[Kerran Fish Oil]], [[Backpack]] and [[Fire Beetle Leg]] to [[Feskr Drinkmaker]] (to receive [[Rough Leather Sack]]); make the dialogue's item list match the checklist."
+}

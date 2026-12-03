@@ -1,0 +1,223 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The trade-in of one of each insignia to Gaz Commander Faltip is in a sentence plus the offer lines; the faction receipt sits under that turn-in. The parser kept only the four drops.",
+  "override": {
+    "giverLoc": {
+      "x": -255,
+      "y": -1576
+    },
+    "handIns": [
+      {
+        "item": "Troll Greenblood Insignia"
+      },
+      {
+        "item": "Troll Basher Insignia"
+      },
+      {
+        "item": "Tier'Dal Arcane Insignia"
+      },
+      {
+        "item": "Tier'Dal Priest Insignia"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e12ae2e7",
+        "kind": "loot",
+        "npc": "A Troll Greenblood",
+        "order": 0,
+        "part": "A Troll Greenblood",
+        "receives": [
+          "Troll Greenblood Insignia"
+        ],
+        "text": "Troll Greenblood Insignia",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "fd6622cf",
+        "kind": "loot",
+        "npc": "A Troll Marauder",
+        "order": 1,
+        "part": "A Troll Marauder",
+        "receives": [
+          "Troll Basher Insignia"
+        ],
+        "text": "Troll Basher Insignia",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "1c31fe70",
+        "kind": "loot",
+        "npc": "A Tier'Dal Spellbinder",
+        "order": 2,
+        "part": "A Tier'Dal Spellbinder",
+        "receives": [
+          "Tier'Dal Arcane Insignia"
+        ],
+        "text": "Tier'Dal Arcane Insignia",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "3e62aa2c",
+        "kind": "loot",
+        "npc": "A Tier'Dal Priest",
+        "order": 3,
+        "part": "A Tier'Dal Priest",
+        "receives": [
+          "Tier'Dal Priest Insignia"
+        ],
+        "text": "Tier'Dal Priest Insignia",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Greenblood Insignia"
+          },
+          {
+            "item": "Troll Basher Insignia"
+          },
+          {
+            "item": "Tier'Dal Arcane Insignia"
+          },
+          {
+            "item": "Tier'Dal Priest Insignia"
+          }
+        ],
+        "id": "d86a51ed",
+        "kind": "give",
+        "npc": "Gaz Commander Faltip",
+        "order": 4,
+        "part": "Guide",
+        "text": "Hand in one of each insignia to Gaz Commander Faltip and choose a reward",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "Soldier's Brooch Quest",
+  "pageRev": 176516,
+  "pageid": 59609,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -255,
+      "y": -1576
+    },
+    "handIns": [
+      {
+        "item": "Troll Greenblood Insignia"
+      },
+      {
+        "item": "Troll Basher Insignia"
+      },
+      {
+        "item": "Tier'Dal Arcane Insignia"
+      },
+      {
+        "item": "Tier'Dal Priest Insignia"
+      }
+    ],
+    "page": "Soldier's Brooch Quest",
+    "pageRev": 176516,
+    "prereqQuests": [],
+    "problems": [
+      "The offer log lines spell the Arcane and Priest insignias 'Teir`Dal'; the item names here use the link spelling Tier'Dal.",
+      "The reward is chosen from a window after the turn-in; the page names no reward for that step, and the eight brooches appear only as links."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "A Troll Greenblood",
+        "part": "A Troll Greenblood",
+        "receives": [
+          "Troll Greenblood Insignia"
+        ],
+        "text": "Get a Troll Greenblood Insignia from A Troll Greenblood",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Troll Marauder",
+        "part": "A Troll Marauder",
+        "receives": [
+          "Troll Basher Insignia"
+        ],
+        "text": "Get a Troll Basher Insignia from A Troll Marauder",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Tier'Dal Spellbinder",
+        "part": "A Tier'Dal Spellbinder",
+        "receives": [
+          "Tier'Dal Arcane Insignia"
+        ],
+        "text": "Get a Tier'Dal Arcane Insignia from A Tier'Dal Spellbinder",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Tier'Dal Priest",
+        "part": "A Tier'Dal Priest",
+        "receives": [
+          "Tier'Dal Priest Insignia"
+        ],
+        "text": "Get a Tier'Dal Priest Insignia from A Tier'Dal Priest",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Protectors of Gukta",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Greenblood Insignia"
+          },
+          {
+            "item": "Troll Basher Insignia"
+          },
+          {
+            "item": "Tier'Dal Arcane Insignia"
+          },
+          {
+            "item": "Tier'Dal Priest Insignia"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gaz Commander Faltip",
+        "part": "Guide",
+        "text": "Hand in one of each insignia to Gaz Commander Faltip and choose a reward",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Add a step after the turn-in for choosing the Soldier's Brooch reward."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d322527c6a10",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line: Give one each of the four insignias to [[Gaz Commander Faltip]] (choose a Soldier's Brooch reward)."
+}

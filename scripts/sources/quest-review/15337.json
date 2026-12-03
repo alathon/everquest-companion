@@ -1,0 +1,152 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page carries an {{expand}} tag, so the walkthrough is marked unfinished. The sandal is 'Laceless Sandal' in the dialogue and 'Giant Laceless Sandal' in the bullet list; the bullet form is used.",
+  "override": {
+    "steps": [
+      {
+        "id": "21fe7fd8",
+        "kind": "talk",
+        "npc": "Solvedi Aldeberan",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Solvedi Aldeberan and follow the dialogue until he offers his blade as a reward",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "f32dd5a8",
+        "kind": "kill",
+        "npc": "Groi Gutblade",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Lionhide Backpack"
+        ],
+        "text": "Slay Groi Gutblade in South Karana for his Lionhide Backpack",
+        "zone": "Southern Karana"
+      },
+      {
+        "id": "d8d02610",
+        "kind": "kill",
+        "npc": "Timbur the Tiny",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Giant Laceless Sandal"
+        ],
+        "text": "Slay Timbur the Tiny in North Karana for his Giant Laceless Sandal",
+        "zone": "Northern Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lionhide Backpack"
+          },
+          {
+            "item": "Giant Laceless Sandal"
+          }
+        ],
+        "id": "8abc6a10",
+        "kind": "give",
+        "npc": "Solvedi Aldeberan",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Solvedi Scimitar"
+        ],
+        "text": "Give Solvedi Aldeberan the Lionhide Backpack and the Giant Laceless Sandal",
+        "warn": "If you don't and give him one of the items, you will lose the item and no reward.",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "Solvedi Scimitar Quest",
+  "pageRev": 30723,
+  "pageid": 15337,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 1727,
+      "y": 5095
+    },
+    "handIns": [
+      {
+        "item": "Lionhide Backpack"
+      },
+      {
+        "item": "Giant Laceless Sandal"
+      }
+    ],
+    "page": "Solvedi Scimitar Quest",
+    "pageRev": 30723,
+    "prereqQuests": [],
+    "problems": [
+      "The page carries an {{expand}} tag, so the walkthrough is marked unfinished.",
+      "The sandal is 'Laceless Sandal' in the dialogue and 'Giant Laceless Sandal' in the bullet list; the bullet form is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Solvedi Aldeberan",
+        "part": "Walkthrough",
+        "text": "Hail Solvedi Aldeberan and follow the dialogue until he offers his blade as a reward",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Groi Gutblade",
+        "part": "Walkthrough",
+        "receives": [
+          "Lionhide Backpack"
+        ],
+        "text": "Slay Groi Gutblade in South Karana for his Lionhide Backpack",
+        "zone": "Southern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Timbur the Tiny",
+        "part": "Walkthrough",
+        "receives": [
+          "Giant Laceless Sandal"
+        ],
+        "text": "Slay Timbur the Tiny in North Karana for his Giant Laceless Sandal",
+        "zone": "Northern Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lionhide Backpack"
+          },
+          {
+            "item": "Giant Laceless Sandal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Solvedi Aldeberan",
+        "part": "Walkthrough",
+        "receives": [
+          "Solvedi Scimitar"
+        ],
+        "text": "Give Solvedi Aldeberan the Lionhide Backpack and the Giant Laceless Sandal",
+        "warn": "If you don't and give him one of the items, you will lose the item and no reward.",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill Groi Gutblade (Southern Karana) for the Lionhide Backpack; kill Timbur the Tiny (Northern Karana) for the Giant Laceless Sandal; hail Solvedi Aldeberan and give him both."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "aef21e6e6cee",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill Groi Gutblade (Southern Karana) for the Lionhide Backpack; kill Timbur the Tiny (Northern Karana) for the Giant Laceless Sandal; hail Solvedi Aldeberan and give him both."
+}

@@ -1,0 +1,364 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page contradicts itself on Crows Special Brew: the note says the apostrophe brew is refused and the correct brew is limited to 20 until restart, but the 'Update for EQL 2026-08-10' line says the apostrophe brew was accepted and was not quantity limited. Both are written as the page states them; the step names Crows Special Brew. The forged letter is named 'Sealed Letter [Note To Jaggedpine - fake]' in the receipt and only 'Sealed Letter' in the hand-in lines. Te`Anara is spelled Te'Anara in Gharin's line and TeAnara in her speech; the link target Te`Anara is used. The Gharin turn-in lists 'You receive 1 - 2 silver' and the reward silver is not written as coin, so no coin cost is set.",
+  "override": {
+    "giverLoc": {
+      "x": -614,
+      "y": 347
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Crows Special Brew"
+      },
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Sealed Letter [Note To Jaggedpine - fake]"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c0552ba1",
+        "kind": "talk",
+        "npc": "Nomaria Doseniar",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Nomaria Doseniar and say you wish to serve",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "f4483260",
+        "kind": "talk",
+        "npc": "Gharin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Find Gharin and ask about the message",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Crows Special Brew"
+          }
+        ],
+        "id": "769660f3",
+        "kind": "give",
+        "npc": "Gharin",
+        "order": 2,
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give 4x Crows Special Brew to Gharin",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "2f7f715f",
+        "kind": "give",
+        "npc": "Nomaria Doseniar",
+        "order": 3,
+        "receives": [
+          "Sealed Letter [Note To Jaggedpine - fake]"
+        ],
+        "text": "Give Sealed Letter to Nomaria Doseniar",
+        "warn": "The guards of Qeynos surely know who you are by now",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "amount": -30,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -4,
+            "faction": "Surefall Protected Animals",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter [Note To Jaggedpine - fake]"
+          }
+        ],
+        "id": "ae1e5eb1",
+        "kind": "give",
+        "npc": "Te`Anara",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand Te`Anara the forged Sealed Letter at Surefall Glade",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "Gharin's Note (evil)",
+  "pageRev": 170785,
+  "pageid": 15369,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -614,
+      "y": 347
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Crows Special Brew"
+      },
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "item": "Sealed Letter [Note To Jaggedpine - fake]"
+      }
+    ],
+    "page": "Gharin's Note (evil)",
+    "pageRev": 170785,
+    "prereqQuests": [],
+    "problems": [
+      "The page contradicts itself on Crows Special Brew: the note says the apostrophe brew is refused and the correct brew is limited to 20 until restart, but the 'Update for EQL 2026-08-10' line says the apostrophe brew was accepted and was not quantity limited. Both are written as the page states them; the step names Crows Special Brew.",
+      "The forged letter is named 'Sealed Letter [Note To Jaggedpine - fake]' in the receipt and only 'Sealed Letter' in the hand-in lines.",
+      "Te`Anara is spelled Te'Anara in Gharin's line and TeAnara in her speech; the link target Te`Anara is used.",
+      "The Gharin turn-in lists 'You receive 1 - 2 silver' and the reward silver is not written as coin, so no coin cost is set."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Nomaria Doseniar",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Hail Nomaria Doseniar and say you wish to serve",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gharin",
+        "part": "Walkthrough",
+        "text": "Find Gharin and ask about the message",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -12,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Crows Special Brew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gharin",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Hand Gharin 4 Crows Special Brew to receive the letter",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -7,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -12,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nomaria Doseniar",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter [Note To Jaggedpine - fake]"
+        ],
+        "text": "Return to Nomaria Doseniar and hand her the Sealed Letter",
+        "warn": "The guards of Qeynos surely know who you are by now",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "factions": [
+          {
+            "amount": -30,
+            "faction": "Jaggedpine Treefolk",
+            "up": false
+          },
+          {
+            "amount": -7,
+            "faction": "Protectors of Pine",
+            "up": false
+          },
+          {
+            "amount": -4,
+            "faction": "Surefall Protected Animals",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Unkempt Druids",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter [Note To Jaggedpine - fake]"
+          }
+        ],
+        "kind": "give",
+        "npc": "Te`Anara",
+        "part": "Walkthrough",
+        "text": "Hand Te`Anara the forged Sealed Letter at Surefall Glade",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Resolve the Crows Special Brew note against the 2026-08-10 update so one rule and one item name remain, and write the forged letter's name the same way in the receipt line and the hand-in lines."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "03ece60e588d",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Sealed Letter [Note To Jaggedpine - fake]\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Resolve the Crows Special Brew note against the 2026-08-10 update so one rule and one item name remain, and write the forged letter's name the same way in the receipt line and the hand-in lines."
+}

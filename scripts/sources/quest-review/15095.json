@@ -1,0 +1,214 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The four checklist lines are sources (buy or drop) for the four items, which Vira then receives; the parser read them as needs only. The reward name is blank on the page.",
+  "override": {
+    "giverLoc": {
+      "x": 85,
+      "y": 410
+    },
+    "steps": [
+      {
+        "id": "858927f8",
+        "kind": "buy",
+        "order": 0,
+        "receives": [
+          "Sapphire"
+        ],
+        "text": "A Sapphire may be purchased from a jewelry merchant."
+      },
+      {
+        "id": "8b1221ff",
+        "kind": "loot",
+        "npc": "various mermaids",
+        "order": 1,
+        "receives": [
+          "Mermaid Scale"
+        ],
+        "text": "A Mermaid Scale drops from various mermaids around the world."
+      },
+      {
+        "id": "48beaaaf",
+        "kind": "loot",
+        "npc": "magicians",
+        "order": 2,
+        "receives": [
+          "Stein (of Water)"
+        ],
+        "text": "A Stein (of Water) drops from magicians in Najena or alligators in Cazic Thule or Lake Rathetear.",
+        "zone": "Najena"
+      },
+      {
+        "id": "18d5f217",
+        "kind": "loot",
+        "npc": "various ice giants",
+        "order": 3,
+        "receives": [
+          "Ice Giant Toes"
+        ],
+        "text": "Ice Giant Toes drop from various ice giants around the old world (everfrost, permafrost, Gornit in ocean of tears). These are not to be confused with Frost Giant Toes which drop from Velious giants."
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Mermaid Scale"
+          },
+          {
+            "item": "Stein (of Water)"
+          },
+          {
+            "item": "Ice Giant Toes"
+          }
+        ],
+        "id": "316acf7a",
+        "kind": "give",
+        "npc": "Vira",
+        "order": 4,
+        "receives": [
+          "Stein of Ulissa"
+        ],
+        "text": "Give Sapphire, Mermaid Scale, Stein (of Water), Ice Giant Toes to Vira",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Stein Of Ulissa Quest",
+  "pageRev": 169588,
+  "pageid": 15095,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 85,
+      "y": 410
+    },
+    "handIns": [
+      {
+        "item": "Sapphire"
+      },
+      {
+        "item": "Mermaid Scale"
+      },
+      {
+        "item": "Stein (of Water)"
+      },
+      {
+        "item": "Ice Giant Toes"
+      }
+    ],
+    "page": "Stein Of Ulissa Quest",
+    "pageRev": 169588,
+    "prereqQuests": [],
+    "problems": [
+      "The catalog lists Frost Giant Toes as required and the page links it, but the page says not to confuse it with Ice Giant Toes; no step needs it.",
+      "The Stein (of Water) step names three zones (Najena, Cazic Thule, Lake Rathetear); the step is tied to Najena.",
+      "The Mermaid Scale and Ice Giant Toes lines name no single zone.",
+      "The reward line reads 'You receive the .' with no item name; the walkthrough calls it the stein of Ulissa."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "part": "She wants the following four items",
+        "receives": [
+          "Sapphire"
+        ],
+        "text": "Buy a Sapphire from a jewelry merchant"
+      },
+      {
+        "kind": "loot",
+        "npc": "various mermaids",
+        "part": "She wants the following four items",
+        "receives": [
+          "Mermaid Scale"
+        ],
+        "text": "Get a Mermaid Scale from various mermaids around the world"
+      },
+      {
+        "kind": "loot",
+        "npc": "magicians",
+        "part": "She wants the following four items",
+        "receives": [
+          "Stein (of Water)"
+        ],
+        "text": "Get a Stein (of Water) from magicians in Najena (or alligators in Cazic Thule or Lake Rathetear)",
+        "zone": "Najena"
+      },
+      {
+        "kind": "loot",
+        "npc": "various ice giants",
+        "part": "She wants the following four items",
+        "receives": [
+          "Ice Giant Toes"
+        ],
+        "text": "Get Ice Giant Toes from various ice giants (not Frost Giant Toes)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Mermaid Scale"
+          },
+          {
+            "item": "Stein (of Water)"
+          },
+          {
+            "item": "Ice Giant Toes"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vira",
+        "part": "Turn in the four items:",
+        "receives": [
+          "Stein of Ulissa"
+        ],
+        "text": "Turn in the Sapphire, Mermaid Scale, Stein (of Water) and Ice Giant Toes to Vira",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Name the zones for the Mermaid Scale and Ice Giant Toes steps, and fill the blank in 'You receive the .' with Stein of Ulissa."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4761651d1907",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"various mermaids\": not in our data",
+      "npc \"magicians\": not in our data",
+      "npc \"various ice giants\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Fill the blank in 'You receive the .' with Stein of Ulissa."
+}

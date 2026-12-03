@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where to find Sethena or the Muddy Trinket. The page says to bring Sethena back but does not say whether she is captured, killed or only found. Upon turn-in Visop says 'please take this' and names no item; the Reward section is blank.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Muddy Trinket"
+      }
+    ],
+    "steps": [
+      {
+        "id": "447ba6fd",
+        "kind": "talk",
+        "npc": "Animal Trainer Visop",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Speak with Animal Trainer Visop about the lost snake Sethena",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "35228fce",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Muddy Trinket"
+          }
+        ],
+        "order": 1,
+        "text": "Obtain Muddy Trinket"
+      },
+      {
+        "gives": [
+          {
+            "item": "Muddy Trinket"
+          }
+        ],
+        "id": "525df9d0",
+        "kind": "give",
+        "npc": "Animal Trainer Visop",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return to Animal Trainer Visop with the Muddy Trinket",
+        "zone": "Rathe Mountains"
+      }
+    ]
+  },
+  "page": "The Lost Snake",
+  "pageRev": 169416,
+  "pageid": 59678,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Muddy Trinket"
+      }
+    ],
+    "page": "The Lost Snake",
+    "pageRev": 169416,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where to find Sethena or the Muddy Trinket.",
+      "The page says to bring Sethena back but does not say whether she is captured, killed or only found.",
+      "Upon turn-in Visop says 'please take this' and names no item; the Reward section is blank."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Animal Trainer Visop",
+        "part": "Walkthrough",
+        "text": "Speak with Animal Trainer Visop about the lost snake Sethena",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Muddy Trinket"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain a Muddy Trinket"
+      },
+      {
+        "gives": [
+          {
+            "item": "Muddy Trinket"
+          }
+        ],
+        "kind": "give",
+        "npc": "Animal Trainer Visop",
+        "part": "Walkthrough",
+        "text": "Return to Animal Trainer Visop with the Muddy Trinket",
+        "zone": "Rathe Mountains"
+      }
+    ],
+    "wikiFix": "Fill in the Reward section with the item Visop gives, and say where the Muddy Trinket is found."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ea2b796c4fd3",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fill in the Reward section with the item Visop gives, and say where the Muddy Trinket is found."
+}

@@ -1,0 +1,195 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The duel's arena is named but no zone is given for the Teir`Dal Coward kill, so the kill has no zone. The reward blade is named only as 'this blade'; no item name is given. The sword is 'your starting No Drop shortsword' here and has no link target on the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "starting No Drop shortsword"
+      },
+      {
+        "item": "Teir`Dal Head"
+      }
+    ],
+    "prereqQuests": [
+      "Yegek's Test, Part 1"
+    ],
+    "steps": [
+      {
+        "id": "63bbf4d3",
+        "kind": "talk",
+        "npc": "Yegek B`Larin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am ready for the second test",
+        "text": "Tell Yegek B`Larin you are ready for the second test",
+        "zone": "Neriak"
+      },
+      {
+        "gives": [
+          {
+            "item": "starting No Drop shortsword"
+          }
+        ],
+        "id": "cb95fb9e",
+        "kind": "give",
+        "npc": "Yegek B`Larin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Yegek B`Larin your starting No Drop shortsword to begin the duel",
+        "zone": "Neriak"
+      },
+      {
+        "id": "fe83093c",
+        "kind": "kill",
+        "npc": "Teir`Dal Coward",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Teir`Dal Head"
+        ],
+        "text": "Kill the Teir`Dal Coward that appears in the arena to get its Teir`Dal Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Teir`Dal Head"
+          }
+        ],
+        "id": "437d16db",
+        "kind": "give",
+        "npc": "Yegek B`Larin",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "this blade"
+        ],
+        "text": "Hand the Teir`Dal Head to Yegek B`Larin",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "page": "Yegek's Test, Part 2",
+  "pageRev": 178715,
+  "pageid": 15413,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "starting No Drop shortsword"
+      },
+      {
+        "item": "Teir`Dal Head"
+      }
+    ],
+    "page": "Yegek's Test, Part 2",
+    "pageRev": 178715,
+    "prereqQuests": [
+      "Yegek's Test, Part 1"
+    ],
+    "problems": [
+      "The duel's arena is named but no zone is given for the Teir`Dal Coward kill, so the kill has no zone.",
+      "The reward blade is named only as 'this blade'; no item name is given.",
+      "The sword is 'your starting No Drop shortsword' here and has no link target on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Yegek B`Larin",
+        "part": "Walkthrough",
+        "say": "I am ready for the second test",
+        "text": "Tell Yegek B`Larin you are ready for the second test",
+        "zone": "Neriak"
+      },
+      {
+        "gives": [
+          {
+            "item": "starting No Drop shortsword"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yegek B`Larin",
+        "part": "Walkthrough",
+        "text": "Give Yegek B`Larin your starting No Drop shortsword to begin the duel",
+        "zone": "Neriak"
+      },
+      {
+        "kind": "kill",
+        "npc": "Teir`Dal Coward",
+        "part": "Walkthrough",
+        "receives": [
+          "Teir`Dal Head"
+        ],
+        "text": "Kill the Teir`Dal Coward that appears in the arena to get its Teir`Dal Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Teir`Dal Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Yegek B`Larin",
+        "part": "Walkthrough",
+        "receives": [
+          "this blade"
+        ],
+        "text": "Hand the Teir`Dal Head to Yegek B`Larin",
+        "zone": "Neriak"
+      }
+    ],
+    "wikiFix": "Link the shortsword and the reward blade to their item pages, and name the arena's zone on the kill line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "43c1f6f40f00",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"starting No Drop shortsword\": not in our data",
+      "item \"this blade\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link the shortsword and the reward blade to their item pages, and name the arena's zone on the kill line."
+}

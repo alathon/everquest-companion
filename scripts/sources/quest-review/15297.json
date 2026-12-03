@@ -1,0 +1,254 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The evil version says to give one belt at a time and also says you can hand in 1, 2, 3 or 4 at a time; the page contradicts itself. The good version's dubious gate names the quest giver but no faction. Asking about the bigger problem leads to the Corrupt Guards quest; the page does not say it is required. The related zones are East and West Commonlands; the page does not say where the orcs are, so the kill step names East Commonlands only.",
+  "override": {
+    "steps": [
+      {
+        "id": "e821f8c2",
+        "kind": "kill",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Deathfist Slashed Belt"
+        ],
+        "text": "Kill Clan Deathfist orcs in the Commonlands for Deathfist Slashed Belts",
+        "zone": "East Commonlands"
+      },
+      {
+        "id": "03514789",
+        "kind": "talk",
+        "npc": "Cain Darkmoore",
+        "order": 1,
+        "part": "Good Version",
+        "say": "What is Clan Deathfist?",
+        "text": "Ask Cain Darkmoore what Clan Deathfist is"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "This quest can be performed at dubious and higher faction with the quest giver."
+        },
+        "gives": [
+          {
+            "count": 2,
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "id": "884c7997",
+        "kind": "give",
+        "npc": "Cain Darkmoore",
+        "order": 2,
+        "part": "Good Version",
+        "text": "Hand two Deathfist Slashed Belts to Cain Darkmoore",
+        "warn": "If you hand in four belts you will only be rewarded for two of them"
+      },
+      {
+        "id": "58af781c",
+        "kind": "talk",
+        "npc": "Captain Hazran",
+        "order": 3,
+        "part": "Evil Version (Freeport Militia)",
+        "say": "What is Clan Deathfist?",
+        "text": "Ask Captain Hazran what Clan Deathfist is",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "id": "ea6eb3bf",
+        "kind": "give",
+        "npc": "Captain Hazran",
+        "order": 4,
+        "part": "Evil Version (Freeport Militia)",
+        "text": "Hand a Deathfist Slashed Belt to Captain Hazran",
+        "zone": "West Freeport"
+      }
+    ]
+  },
+  "page": "Deathfist Slashed Belts",
+  "pageRev": 164912,
+  "pageid": 15297,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Deathfist Slashed Belt"
+      }
+    ],
+    "page": "Deathfist Slashed Belts",
+    "pageRev": 164912,
+    "prereqQuests": [],
+    "problems": [
+      "The evil version says to give one belt at a time and also says you can hand in 1, 2, 3 or 4 at a time; the page contradicts itself.",
+      "The good version's dubious gate names the quest giver but no faction.",
+      "Asking about the bigger problem leads to the Corrupt Guards quest; the page does not say it is required.",
+      "The related zones are East and West Commonlands; the page does not say where the orcs are, so the kill step names East Commonlands only."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Deathfist Slashed Belt"
+        ],
+        "text": "Kill Clan Deathfist orcs in the Commonlands for Deathfist Slashed Belts",
+        "zone": "East Commonlands"
+      },
+      {
+        "kind": "talk",
+        "npc": "Cain Darkmoore",
+        "part": "Good Version",
+        "say": "What is Clan Deathfist?",
+        "text": "Ask Cain Darkmoore what Clan Deathfist is"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "This quest can be performed at dubious and higher faction with the quest giver."
+        },
+        "gives": [
+          {
+            "count": 2,
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cain Darkmoore",
+        "part": "Good Version",
+        "text": "Hand two Deathfist Slashed Belts to Cain Darkmoore",
+        "warn": "If you hand in four belts you will only be rewarded for two of them"
+      },
+      {
+        "kind": "talk",
+        "npc": "Captain Hazran",
+        "part": "Evil Version (Freeport Militia)",
+        "say": "What is Clan Deathfist?",
+        "text": "Ask Captain Hazran what Clan Deathfist is",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Freeport Militia",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Priests of Marr",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Hazran",
+        "part": "Evil Version (Freeport Militia)",
+        "text": "Hand a Deathfist Slashed Belt to Captain Hazran",
+        "zone": "West Freeport"
+      }
+    ],
+    "wikiFix": "Split the page into one checklist per version and state a single hand-in count for the evil version."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "60cb0965d83d",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Split the page into one checklist per version and state a single hand-in count for the evil version."
+}

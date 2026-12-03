@@ -1,0 +1,362 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Guards of Qeynos +5 line is marked '(Needs confirmation)' on the page. The page says a good Regurgitonic has no Lore tab and a bad one shows 'Bad Regurgitonic', but does not say what to do with a bad one.",
+  "override": {
+    "giverLoc": {
+      "x": -808,
+      "y": 1329
+    },
+    "handIns": [
+      {
+        "item": "Flask of Nitrates"
+      },
+      {
+        "item": "Regurgitonic"
+      },
+      {
+        "item": "Bayle List II"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fdee9763",
+        "kind": "talk",
+        "npc": "Te`Anara",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Flask of Nitrates"
+        ],
+        "say": "I will fetch a special potion",
+        "text": "Say I will fetch a special potion to Te`Anara and receive the Flask of Nitrates",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Flask of Nitrates"
+          }
+        ],
+        "id": "0a6ae565",
+        "kind": "give",
+        "npc": "Kimble Nogflop",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Regurgitonic"
+        ],
+        "text": "Hand the Flask of Nitrates to Kimble Nogflop and receive the Regurgitonic",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "3dd97502",
+        "kind": "talk",
+        "npc": "Kimble Nogflop",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "regurgitonic",
+        "text": "Say regurgitonic to Kimble Nogflop",
+        "warn": "sometimes Kimble definitely does not get the formula right and gives you a dud that will not work",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Karana Bandits",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Regurgitonic"
+          }
+        ],
+        "id": "b0372e75",
+        "kind": "give",
+        "npc": "Mammoth",
+        "order": 3,
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Give Regurgitonic to Mammoth",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "id": "e905b94f",
+        "kind": "give",
+        "npc": "Te`Anara",
+        "order": 4,
+        "receives": [
+          "a low level spell scroll"
+        ],
+        "text": "Give Bayle List II to Te'Anara",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "The Regurgitonic",
+  "pageRev": 177990,
+  "pageid": 15434,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -808,
+      "y": 1329
+    },
+    "handIns": [
+      {
+        "item": "Flask of Nitrates"
+      },
+      {
+        "item": "Regurgitonic"
+      },
+      {
+        "item": "Bayle List II"
+      }
+    ],
+    "page": "The Regurgitonic",
+    "pageRev": 177990,
+    "prereqQuests": [],
+    "problems": [
+      "The Guards of Qeynos +5 line is marked '(Needs confirmation)' on the page.",
+      "The page says a good Regurgitonic has no Lore tab and a bad one shows 'Bad Regurgitonic', but does not say what to do with a bad one."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Te`Anara",
+        "part": "Walkthrough",
+        "receives": [
+          "Flask of Nitrates"
+        ],
+        "say": "I will fetch a special potion",
+        "text": "Say I will fetch a special potion to Te`Anara and receive the Flask of Nitrates",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Flask of Nitrates"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kimble Nogflop",
+        "part": "Walkthrough",
+        "receives": [
+          "Regurgitonic"
+        ],
+        "text": "Hand the Flask of Nitrates to Kimble Nogflop and receive the Regurgitonic",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kimble Nogflop",
+        "part": "Walkthrough",
+        "say": "regurgitonic",
+        "text": "Say regurgitonic to Kimble Nogflop",
+        "warn": "sometimes Kimble definitely does not get the formula right and gives you a dud that will not work",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Karana Bandits",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Regurgitonic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mammoth",
+        "part": "Walkthrough",
+        "receives": [
+          "Bayle List II"
+        ],
+        "text": "Give the Regurgitonic to Mammoth and receive the Bayle List II",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Surefall Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bayle List II"
+          }
+        ],
+        "kind": "give",
+        "npc": "Te`Anara",
+        "part": "Walkthrough",
+        "receives": [
+          "a low level spell scroll"
+        ],
+        "text": "Give the Bayle List II to Te`Anara and receive a low level spell scroll",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "19db9878abb1",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"a low level spell scroll\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

@@ -1,0 +1,183 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page marks the dialogue after the first line as ''Missing Dialog''. The grizzlies are found in the Qeynos Hills and West Karana in the walkthrough; the step is tied to Qeynos Hills, and Western Karana is only in the related zones. The hand-in line 'Hand in a Putrid Bear Hide' names no NPC; the reply after it is Priestess Caulria's. 'Works at dubious faction' names no faction; the gate is written as Dubious with no faction. The giver's position is given as game coordinates (-130, -600, -10) and as map coordinates (-162, -288); giverLoc uses the game coordinates in /loc order.",
+  "override": {
+    "giverLoc": {
+      "x": -600,
+      "y": -130
+    },
+    "steps": [
+      {
+        "id": "aef3a874",
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I serve the Prime Healer",
+        "text": "Say 'I serve the Prime Healer' to Priestess Caulria",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "72b22973",
+        "kind": "kill",
+        "npc": "A rabid grizzly",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Putrid Bear Hide"
+        ],
+        "text": "Kill a rabid grizzly and loot its putrid hide",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious faction (confirmed Nov 4, 2017), unlike Fleshy Orbs from the same NPC."
+        },
+        "gives": [
+          {
+            "item": "Putrid Bear Hide"
+          }
+        ],
+        "id": "6724197f",
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Endure Disease"
+        ],
+        "text": "Hand in Putrid Bear Hide to Priestess Caulria",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Rabid Grizzlies",
+  "pageRev": 31045,
+  "pageid": 15498,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -600,
+      "y": -130
+    },
+    "handIns": [
+      {
+        "item": "Putrid Bear Hide"
+      }
+    ],
+    "page": "Rabid Grizzlies",
+    "pageRev": 31045,
+    "prereqQuests": [],
+    "problems": [
+      "The page marks the dialogue after the first line as ''Missing Dialog''.",
+      "The grizzlies are found in the Qeynos Hills and West Karana in the walkthrough; the step is tied to Qeynos Hills, and Western Karana is only in the related zones.",
+      "The hand-in line 'Hand in a Putrid Bear Hide' names no NPC; the reply after it is Priestess Caulria's.",
+      "'Works at dubious faction' names no faction; the gate is written as Dubious with no faction.",
+      "The giver's position is given as game coordinates (-130, -600, -10) and as map coordinates (-162, -288); giverLoc uses the game coordinates in /loc order."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "say": "I serve the Prime Healer",
+        "text": "Say 'I serve the Prime Healer' to Priestess Caulria",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "A rabid grizzly",
+        "part": "Walkthrough",
+        "receives": [
+          "Putrid Bear Hide"
+        ],
+        "text": "Kill a rabid grizzly and loot its putrid hide",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Works at dubious faction (confirmed Nov 4, 2017), unlike Fleshy Orbs from the same NPC."
+        },
+        "gives": [
+          {
+            "item": "Putrid Bear Hide"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "receives": [
+          "Endure Disease"
+        ],
+        "text": "Hand in Putrid Bear Hide to Priestess Caulria",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Priestess Caulria, kill a rabid grizzly for its putrid hide, hand the hide in; name the faction in the dubious note and fill the Missing Dialog."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d659be3f72c7",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Endure Disease\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Priestess Caulria, kill a rabid grizzly for its putrid hide, hand the hide in; name the faction in the dubious note and fill the Missing Dialog."
+}

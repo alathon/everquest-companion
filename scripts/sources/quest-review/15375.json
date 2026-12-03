@@ -1,0 +1,131 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked Does Not Exist and calls the quest broken: the steps stop at receiving Torn Parchment, with no turn-in or completion. Torn Parchment is received from Sornita, not handed in, and the page names no hand-in for it. The closing note names Dark Huntress and a Water-Stained Ancient Tome as needed, but no step gets or uses the tome. Reebo's zone is not written; Rivervale, the start zone from the infobox, is used.",
+  "override": {
+    "giverLoc": {
+      "x": -410,
+      "y": -140
+    },
+    "steps": [
+      {
+        "id": "6e84945c",
+        "kind": "talk",
+        "npc": "Shakey Scarecrow",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Shakey Scarecrow",
+        "text": "Hail Shakey Scarecrow",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "290ce0db",
+        "kind": "talk",
+        "npc": "Reebo Leafsway",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What research?",
+        "text": "Hail Reebo Leafsway and ask about the research",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "158cb48a",
+        "kind": "talk",
+        "npc": "Sornita Eltern",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "What rare tomes",
+        "text": "Hail Sornita Eltern in Erudin and ask about the rare tomes",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "20 gold",
+        "id": "945fd15a",
+        "kind": "give",
+        "npc": "Sornita Eltern",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Torn Parchment"
+        ],
+        "text": "Give Sornita Eltern 20 gold to see the document",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Shakey the Scarecrow's Head",
+  "pageRev": 125227,
+  "pageid": 15375,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -410,
+      "y": -140
+    },
+    "handIns": [],
+    "page": "Shakey the Scarecrow's Head",
+    "pageRev": 125227,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked Does Not Exist and calls the quest broken: the steps stop at receiving Torn Parchment, with no turn-in or completion.",
+      "Torn Parchment is received from Sornita, not handed in, and the page names no hand-in for it.",
+      "The closing note names Dark Huntress and a Water-Stained Ancient Tome as needed, but no step gets or uses the tome.",
+      "Reebo's zone is not written; Rivervale, the start zone from the infobox, is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shakey Scarecrow",
+        "part": "Walkthrough",
+        "say": "Hail, Shakey Scarecrow",
+        "text": "Hail Shakey Scarecrow",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Reebo Leafsway",
+        "part": "Walkthrough",
+        "say": "What research?",
+        "text": "Hail Reebo Leafsway and ask about the research",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sornita Eltern",
+        "part": "Walkthrough",
+        "say": "What rare tomes",
+        "text": "Hail Sornita Eltern in Erudin and ask about the rare tomes",
+        "zone": "Erudin"
+      },
+      {
+        "coin": "20 gold",
+        "kind": "give",
+        "npc": "Sornita Eltern",
+        "part": "Walkthrough",
+        "receives": [
+          "Torn Parchment"
+        ],
+        "text": "Give Sornita Eltern 20 gold to see the document",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Keep the Does Not Exist marking and add one line saying where the chain ends, or add the missing ending step."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "73f5f3c8752f",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Keep the Does Not Exist marking and add one line saying where the chain ends, or add the missing ending step."
+}

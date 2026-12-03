@@ -1,0 +1,243 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Human Head identifies as Lyda's Head, with that spelling, per the page. Giz Dinree has two alternate lines, 'Tani sent me' and 'I was sent by Tani'; the say field uses the first. The Required Faction line names no faction. The Classes field lists Bard, Rogue and Shadow Knight; the steps do not say which class does which.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better on all steps."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Human Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "35bfbd74",
+        "kind": "talk",
+        "npc": "Tani N`Mar",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am new to the Hall",
+        "text": "Tell Tani N'Mar you are new to the Hall",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "96391407",
+        "kind": "talk",
+        "npc": "Tani N`Mar",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am ready to venture to Freeport",
+        "text": "Say you are ready to venture to Freeport",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "3817d066",
+        "kind": "travel",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find a way to the port of Freeport",
+        "zone": "Freeport"
+      },
+      {
+        "id": "8003a058",
+        "kind": "talk",
+        "npc": "Giz Dinree",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "Tani sent me",
+        "text": "Find Giz Dinree between 9 PM and 5 AM and say you were sent by Tani",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "3bf375d5",
+        "kind": "kill",
+        "npc": "Lyda Nasin",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Kill Lyda Nasin at 9pm in front of the bar on the second floor of the Seafarer's Roost",
+        "warn": "there is a high level Ogre right inside during the day that is KOS to Dark Elves",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "id": "de8cac10",
+        "kind": "give",
+        "npc": "Tani N`Mar",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Cinctured Whip"
+        ],
+        "text": "Hand Lyda's Head to Tani N'Mar at the Neriak Third Gate",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
+  "page": "Death of Lyda Nasin",
+  "pageRev": 174581,
+  "pageid": 15482,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better on all steps."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Human Head"
+      }
+    ],
+    "page": "Death of Lyda Nasin",
+    "pageRev": 174581,
+    "prereqQuests": [],
+    "problems": [
+      "The Human Head identifies as Lyda's Head, with that spelling, per the page.",
+      "Giz Dinree has two alternate lines, 'Tani sent me' and 'I was sent by Tani'; the say field uses the first.",
+      "The Required Faction line names no faction.",
+      "The Classes field lists Bard, Rogue and Shadow Knight; the steps do not say which class does which."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tani N`Mar",
+        "part": "Walkthrough",
+        "say": "I am new to the Hall",
+        "text": "Tell Tani N'Mar you are new to the Hall",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tani N`Mar",
+        "part": "Walkthrough",
+        "say": "I am ready to venture to Freeport",
+        "text": "Say you are ready to venture to Freeport",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Find a way to the port of Freeport",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Giz Dinree",
+        "part": "Walkthrough",
+        "say": "Tani sent me",
+        "text": "Find Giz Dinree between 9 PM and 5 AM and say you were sent by Tani",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lyda Nasin",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Head"
+        ],
+        "text": "Kill Lyda Nasin at 9pm in front of the bar on the second floor of the Seafarer's Roost",
+        "warn": "there is a high level Ogre right inside during the day that is KOS to Dark Elves",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -5,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Human Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tani N`Mar",
+        "part": "Walkthrough",
+        "receives": [
+          "Cinctured Whip"
+        ],
+        "text": "Hand Lyda's Head to Tani N'Mar at the Neriak Third Gate",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Name the faction in the Required Faction line and add a Checklist section for the talk, travel, kill and turn-in steps."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c4ec5d6c9238",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Required Faction line and add a Checklist section for the talk, travel, kill and turn-in steps."
+}

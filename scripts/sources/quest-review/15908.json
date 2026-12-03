@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step. Kylan O'Danos is placed only at 'the Pit of Doom', with no zone named.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "3ecc7dfc",
+        "kind": "give",
+        "npc": "Kylan O'Danos",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Patched Fur Tunic*"
+        ],
+        "text": "Hand the tattered note to Kylan O'Danos"
+      }
+    ]
+  },
+  "page": "Guild Summons - Wolves of the North",
+  "pageRev": 31865,
+  "pageid": 15908,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - Wolves of the North",
+    "pageRev": 31865,
+    "prereqQuests": [],
+    "problems": [
+      "No checklist: the hand-in is written as prose, and the tunic is a receipt line rather than a step.",
+      "Kylan O'Danos is placed only at 'the Pit of Doom', with no zone named."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kylan O'Danos",
+        "part": "Walkthrough",
+        "receives": [
+          "Patched Fur Tunic*"
+        ],
+        "text": "Hand the tattered note to Kylan O'Danos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand the tattered note to Kylan O'Danos (receive the Patched Fur Tunic*)."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Hand the tattered note to Kylan O'Danos (receive the Patched Fur Tunic*)."
+}

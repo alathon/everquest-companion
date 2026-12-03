@@ -1,0 +1,178 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "At amiable Opal says 'Please leave'; no dialogue at kindly or higher is given, though the page asks for it. The page says returning both items at kindly faction 'results in no reward', but the turn-in line says you should get the wand; whether the wand is the reward is not settled. 'You need a very high faction to get this quest' names no standing. The Orange Sash of Order is required, but the page does not say how to get it; Reyia Beslin's dialogue mentions an orange sash without the steps. The item identities (Blackened Wand, Blackened Sapphire) are stated as speculation; the page itself is unsure which item is which. The Red Sash of Order section is Reyia Beslin's dialogue for the Red Sash quest, not steps of this quest; it is not read as steps here.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Blackened Wand"
+      },
+      {
+        "item": "Blackened Sapphire"
+      },
+      {
+        "item": "Orange Sash of Order"
+      }
+    ],
+    "steps": [
+      {
+        "id": "25c28c73",
+        "kind": "talk",
+        "npc": "Opal Darkbriar",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Opal Darkbriar in the Freeport tunnels about the wand",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "85030681",
+        "kind": "kill",
+        "npc": "Priest Amiaz",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Blackened Wand"
+        ],
+        "text": "Kill Priest Amiaz in the bottom level of Befallen for Marnek's Wand (the Blackened Wand)",
+        "zone": "Befallen"
+      },
+      {
+        "id": "3e86a98e",
+        "kind": "kill",
+        "npc": "Ekeros",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Blackened Sapphire"
+        ],
+        "text": "Kill Ekeros in Najena for the Sapphire of Souls (the Blackened Sapphire)",
+        "zone": "Najena"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blackened Wand"
+          },
+          {
+            "item": "Blackened Sapphire"
+          },
+          {
+            "item": "Orange Sash of Order"
+          }
+        ],
+        "id": "45659eb8",
+        "kind": "give",
+        "npc": "Opal Darkbriar",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Wand of the Burning Dead"
+        ],
+        "text": "Bring the Blackened Wand, Blackened Sapphire and Orange Sash of Order to Opal Darkbriar",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "page": "The Burning Dead",
+  "pageRev": 178590,
+  "pageid": 15538,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Ashen Order",
+        "standing": "Kindly",
+        "text": "You'll need to be at least kindly faction to Ashen Order to finish the quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Blackened Wand"
+      },
+      {
+        "item": "Blackened Sapphire"
+      },
+      {
+        "item": "Orange Sash of Order"
+      }
+    ],
+    "page": "The Burning Dead",
+    "pageRev": 178590,
+    "prereqQuests": [],
+    "problems": [
+      "At amiable Opal says 'Please leave'; no dialogue at kindly or higher is given, though the page asks for it.",
+      "The page says returning both items at kindly faction 'results in no reward', but the turn-in line says you should get the wand; whether the wand is the reward is not settled.",
+      "'You need a very high faction to get this quest' names no standing.",
+      "The Orange Sash of Order is required, but the page does not say how to get it; Reyia Beslin's dialogue mentions an orange sash without the steps.",
+      "The item identities (Blackened Wand, Blackened Sapphire) are stated as speculation; the page itself is unsure which item is which.",
+      "The Red Sash of Order section is Reyia Beslin's dialogue for the Red Sash quest, not steps of this quest; it is not read as steps here."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Opal Darkbriar",
+        "part": "Walkthrough",
+        "text": "Talk to Opal Darkbriar in the Freeport tunnels about the wand",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Priest Amiaz",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackened Wand"
+        ],
+        "text": "Kill Priest Amiaz in the bottom level of Befallen for Marnek's Wand (the Blackened Wand)",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ekeros",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackened Sapphire"
+        ],
+        "text": "Kill Ekeros in Najena for the Sapphire of Souls (the Blackened Sapphire)",
+        "zone": "Najena"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blackened Wand"
+          },
+          {
+            "item": "Blackened Sapphire"
+          },
+          {
+            "item": "Orange Sash of Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Opal Darkbriar",
+        "part": "Walkthrough",
+        "receives": [
+          "Wand of the Burning Dead"
+        ],
+        "text": "Bring the Blackened Wand, Blackened Sapphire and Orange Sash of Order to Opal Darkbriar",
+        "zone": "East Freeport"
+      }
+    ],
+    "wikiFix": "Write a checklist: talk to Opal, get the Blackened Wand from Priest Amiaz and the Blackened Sapphire from Ekeros, then turn in both with the Orange Sash of Order at kindly Ashen Order, and state the reward."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5ace8fa6cff1",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write a checklist: talk to Opal, get the Blackened Wand from Priest Amiaz and the Blackened Sapphire from Ekeros, then turn in both with the Orange Sash of Order at kindly Ashen Order, and state the reward."
+}

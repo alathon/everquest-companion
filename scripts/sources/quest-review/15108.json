@@ -1,0 +1,606 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklists are 'get' lists; the walkthrough shows who gets each item, what is paid and the three Sultin hand-ins. The gloves and mask reward lines read 'You receive the .' so no reward is stated there. The page says the wand NPCs need no tip while dialogue says 50 gold; no coin is given for them.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Glowing Gloves"
+      },
+      {
+        "item": "Radiant Gloves"
+      },
+      {
+        "item": "Enchanted Gloves"
+      },
+      {
+        "item": "Gleaming Gloves"
+      },
+      {
+        "item": "bloodstone"
+      },
+      {
+        "item": "Glowing Mask"
+      },
+      {
+        "count": 3,
+        "item": "Rune of Fortune"
+      },
+      {
+        "item": "Silver Wand"
+      },
+      {
+        "item": "Blessed Silver Wand"
+      },
+      {
+        "item": "Glowing Silver Wand"
+      },
+      {
+        "item": "Pouch of Silver Dust"
+      }
+    ],
+    "steps": [
+      {
+        "id": "959c69c7",
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "order": 0,
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Glowing Gloves"
+        ],
+        "text": "Glowing Gloves from a shadowed man"
+      },
+      {
+        "id": "f5bf2557",
+        "kind": "kill",
+        "npc": "Radiant",
+        "order": 1,
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Radiant Gloves"
+        ],
+        "text": "Radiant Gloves from Radiant in The Temple of Cazic-Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "coin": "5 platinum",
+        "id": "0a01ea7b",
+        "kind": "buy",
+        "npc": "Tizina",
+        "order": 2,
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Enchanted Gloves"
+        ],
+        "text": "Enchanted Gloves by giving 5 pp to Tizina in Lavastorm Mountains",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "bloodstone"
+          }
+        ],
+        "id": "86698541",
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "order": 3,
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Gleaming Gloves"
+        ],
+        "text": "Gleaming Gloves by giving a bloodstone to Tarn Visilin in Highpass Keep",
+        "zone": "Highpass Keep"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Gloves"
+          },
+          {
+            "item": "Radiant Gloves"
+          },
+          {
+            "item": "Enchanted Gloves"
+          },
+          {
+            "item": "Gleaming Gloves"
+          }
+        ],
+        "id": "f0b3e0dc",
+        "kind": "give",
+        "npc": "Sultin",
+        "order": 4,
+        "part": "Incandescent Gloves",
+        "text": "Hand all four gloves to Sultin in The Temple of Solusek Ro",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "1deb0f0e",
+        "kind": "kill",
+        "npc": "a froglok scryer",
+        "order": 5,
+        "part": "Incandescent Mask",
+        "receives": [
+          "Glowing Mask"
+        ],
+        "text": "Glowing Mask, found on a froglok scryer or a skeleton monk in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "id": "7e54ce50",
+        "kind": "kill",
+        "npc": "Enynti",
+        "order": 6,
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Rune of Fortune (top), from Enynti in the Chasm below Mistmoore",
+        "zone": "Mistmoore"
+      },
+      {
+        "coin": "5 platinum",
+        "id": "5508d390",
+        "kind": "buy",
+        "npc": "Mizr N`Mar",
+        "order": 7,
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Rune of Fortune (middle) by giving 5 pp to Madame Serena in South Qeynos",
+        "zone": "Neriak"
+      },
+      {
+        "coin": "5 platinum",
+        "id": "e56fc06c",
+        "kind": "buy",
+        "npc": "Madame Serena",
+        "order": 8,
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Rune of Fortune (bottom) by giving 5 pp to Mizr N`Mar in Neriak Third Gate",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Mask"
+          },
+          {
+            "count": 3,
+            "item": "Rune of Fortune"
+          }
+        ],
+        "id": "1cc12087",
+        "kind": "give",
+        "npc": "Sultin",
+        "order": 9,
+        "part": "Incandescent Mask",
+        "text": "Give the Glowing Mask and the three different Runes of Fortune to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "1e1cd97f",
+        "kind": "kill",
+        "npc": "a dusty werebat",
+        "order": 10,
+        "part": "Incandescent Wand",
+        "receives": [
+          "Pouch of Silver Dust"
+        ],
+        "text": "Pouch of Silver Dust from the a dusty werebat in The Estate of Unrest",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "id": "2bb7f9b2",
+        "kind": "kill",
+        "npc": "a silvered guard",
+        "order": 11,
+        "part": "Incandescent Wand",
+        "receives": [
+          "Silver Wand"
+        ],
+        "text": "Silver Wand from a silvered guard in The Temple of Cazic-Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Silver Wand"
+          }
+        ],
+        "id": "5dc0c9d2",
+        "kind": "give",
+        "npc": "Ezmirella",
+        "order": 12,
+        "part": "Incandescent Wand",
+        "receives": [
+          "Blessed Silver Wand"
+        ],
+        "text": "Blessed Silver Wand from Ezmirella",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blessed Silver Wand"
+          }
+        ],
+        "id": "f3357569",
+        "kind": "give",
+        "npc": "Raine Beteria",
+        "order": 13,
+        "part": "Incandescent Wand",
+        "receives": [
+          "Glowing Silver Wand"
+        ],
+        "text": "Glowing Silver Wand from Raine Beteria",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Silver Wand"
+          },
+          {
+            "item": "Pouch of Silver Dust"
+          }
+        ],
+        "id": "0cae27ac",
+        "kind": "give",
+        "npc": "Sultin",
+        "order": 14,
+        "part": "Incandescent Wand",
+        "receives": [
+          "Incandescent Wand"
+        ],
+        "text": "Hand Sultin the Glowing Silver Wand and the Pouch of Silver Dust",
+        "zone": "The Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Incandescent Armor Quests",
+  "pageRev": 175766,
+  "pageid": 15108,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Glowing Gloves"
+      },
+      {
+        "item": "Radiant Gloves"
+      },
+      {
+        "item": "Enchanted Gloves"
+      },
+      {
+        "item": "Gleaming Gloves"
+      },
+      {
+        "item": "bloodstone"
+      },
+      {
+        "item": "Glowing Mask"
+      },
+      {
+        "count": 3,
+        "item": "Rune of Fortune"
+      },
+      {
+        "item": "Silver Wand"
+      },
+      {
+        "item": "Blessed Silver Wand"
+      },
+      {
+        "item": "Glowing Silver Wand"
+      },
+      {
+        "item": "Pouch of Silver Dust"
+      }
+    ],
+    "page": "Incandescent Armor Quests",
+    "pageRev": 175766,
+    "prereqQuests": [],
+    "problems": [
+      "The gloves and mask reward lines read 'You receive the .' with no item name, so no receives is given for those two hand-ins.",
+      "Sultin's dialogue spells the gypsy NPC 'Esmirella'; the walkthrough spells 'Ezmirella'. The steps use the walkthrough spelling.",
+      "Sultin's dialogue says the wand must be paid to Esmirella (50 gold) to enchant it; the walkthrough says 'You do not need to tip her'. No coin is given for her step.",
+      "Ezmirella's reply says to tip Raine 50 golden coins; the walkthrough says 'You do not need to tip her' for Raine. No coin is given for her step.",
+      "Sultin's dialogue places Mizr N'Mar in the 'Neriak City Library'; the step lines say 'Neriak Third Gate'."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a shadowed man",
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Glowing Gloves"
+        ],
+        "text": "Get Glowing Gloves from a shadowed man"
+      },
+      {
+        "kind": "kill",
+        "npc": "Radiant",
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Radiant Gloves"
+        ],
+        "text": "Get Radiant Gloves from Radiant in the Temple of Cazic-Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "coin": "5 platinum",
+        "kind": "buy",
+        "npc": "Tizina",
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Enchanted Gloves"
+        ],
+        "text": "Give 5 platinum to Tizina for Enchanted Gloves",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "bloodstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "part": "Incandescent Gloves",
+        "receives": [
+          "Gleaming Gloves"
+        ],
+        "text": "Give a bloodstone to Tarn Visilin for Gleaming Gloves",
+        "zone": "Highpass Keep"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Gloves"
+          },
+          {
+            "item": "Radiant Gloves"
+          },
+          {
+            "item": "Enchanted Gloves"
+          },
+          {
+            "item": "Gleaming Gloves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sultin",
+        "part": "Incandescent Gloves",
+        "text": "Hand the four gloves to Sultin for the Incandescent Gloves",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "a froglok scryer",
+        "part": "Incandescent Mask",
+        "receives": [
+          "Glowing Mask"
+        ],
+        "text": "Get Glowing Mask from a froglok scryer or a skeleton monk in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "kind": "kill",
+        "npc": "Enynti",
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Get Rune of Fortune (top) from Enynti in the Chasm below Mistmoore",
+        "zone": "Mistmoore"
+      },
+      {
+        "coin": "5 platinum",
+        "kind": "buy",
+        "npc": "Mizr N`Mar",
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Give 5 platinum to Mizr N`Mar in the Neriak library for Rune of Fortune (bottom)",
+        "zone": "Neriak"
+      },
+      {
+        "coin": "5 platinum",
+        "kind": "buy",
+        "npc": "Madame Serena",
+        "part": "Incandescent Mask",
+        "receives": [
+          "Rune of Fortune"
+        ],
+        "text": "Give 5 platinum to Madame Serena in South Qeynos for Rune of Fortune (middle)",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Mask"
+          },
+          {
+            "count": 3,
+            "item": "Rune of Fortune"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sultin",
+        "part": "Incandescent Mask",
+        "text": "Hand the Glowing Mask and the three Runes of Fortune to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "a dusty werebat",
+        "part": "Incandescent Wand",
+        "receives": [
+          "Pouch of Silver Dust"
+        ],
+        "text": "Get Pouch of Silver Dust from a dusty werebat in the Estate of Unrest",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "kind": "kill",
+        "npc": "a silvered guard",
+        "part": "Incandescent Wand",
+        "receives": [
+          "Silver Wand"
+        ],
+        "text": "Get Silver Wand from a silvered guard at the northwest pyramids in the Temple of Cazic-Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "gives": [
+          {
+            "item": "Silver Wand"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ezmirella",
+        "part": "Incandescent Wand",
+        "receives": [
+          "Blessed Silver Wand"
+        ],
+        "text": "Hand the Silver Wand to Ezmirella in the gypsy camp for a Blessed Silver Wand",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blessed Silver Wand"
+          }
+        ],
+        "kind": "give",
+        "npc": "Raine Beteria",
+        "part": "Incandescent Wand",
+        "receives": [
+          "Glowing Silver Wand"
+        ],
+        "text": "Hand the Blessed Silver Wand to Raine Beteria in the Erudin library for the Glowing Silver Wand",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Glowing Silver Wand"
+          },
+          {
+            "item": "Pouch of Silver Dust"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sultin",
+        "part": "Incandescent Wand",
+        "receives": [
+          "Incandescent Wand"
+        ],
+        "text": "Hand the Glowing Silver Wand and the Pouch of Silver Dust to Sultin",
+        "zone": "The Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Fill in the two 'You receive the .' lines with Incandescent Gloves and Incandescent Mask, and state one tip rule each for Ezmirella and Raine."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c199ad2f1d38",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Highpass Keep\": not in our data",
+      "zone \"Mistmoore\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Fill the two blank 'You receive the .' lines (Incandescent Gloves, Incandescent Mask); state one tip rule each for [[Ezmirella]] and [[Raine Beteria]]; write the checklists as Give ... to ... (to receive ...) lines."
+}

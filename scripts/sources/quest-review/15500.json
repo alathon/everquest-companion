@@ -1,0 +1,323 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The package is never named as an item, so the delivery step gives none. The note is named only as a note, not an item. Den Magason is usually at the docks or in Mermaid's Lure: no single zone. Returning the four items hits the same factions, but no receipt lines are given for that step. The reward is named only as a nice set of gloves; the Brown Leather Gloves name is not on the page.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Snake Scales"
+      },
+      {
+        "item": "High Quality Bear Skin"
+      },
+      {
+        "item": "High Quality Wolf Skin"
+      },
+      {
+        "item": "Bat Fur"
+      },
+      {
+        "item": "note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6f138315",
+        "kind": "talk",
+        "npc": "Ghil Starn",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Ghil Starn in the Qeynos Thieves' Guild to start the quest",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          }
+        ],
+        "id": "59d12918",
+        "kind": "give",
+        "npc": "Den Magason",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Deliver the package to Den Magason"
+      },
+      {
+        "id": "ffff6938",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "High Quality Wolf Skin"
+          },
+          {
+            "item": "Bat Fur"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Collect the items Den Magason needs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "High Quality Wolf Skin"
+          },
+          {
+            "item": "Bat Fur"
+          }
+        ],
+        "id": "f310efd7",
+        "kind": "give",
+        "npc": "Den Magason",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "text": "Return the four items to Den Magason and receive a note for Ghil Starn"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "id": "d247c7fd",
+        "kind": "give",
+        "npc": "Ghil Starn",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "a nice set of gloves"
+        ],
+        "text": "Return the note to Ghil Starn",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "The Package",
+  "pageRev": 125455,
+  "pageid": 15500,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Snake Scales"
+      },
+      {
+        "item": "High Quality Bear Skin"
+      },
+      {
+        "item": "High Quality Wolf Skin"
+      },
+      {
+        "item": "Bat Fur"
+      },
+      {
+        "item": "note"
+      }
+    ],
+    "page": "The Package",
+    "pageRev": 125455,
+    "prereqQuests": [],
+    "problems": [
+      "The package is never named as an item, so the delivery step gives none.",
+      "The note is named only as a note, not an item.",
+      "Den Magason is usually at the docks or in Mermaid's Lure: no single zone.",
+      "Returning the four items hits the same factions, but no receipt lines are given for that step.",
+      "The reward is named only as a nice set of gloves; the Brown Leather Gloves name is not on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ghil Starn",
+        "part": "Walkthrough",
+        "text": "Talk to Ghil Starn in the Qeynos Thieves' Guild to start the quest",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Den Magason",
+        "part": "Walkthrough",
+        "text": "Deliver the package to Den Magason"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "High Quality Wolf Skin"
+          },
+          {
+            "item": "Bat Fur"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect the items Den Magason needs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "item": "High Quality Bear Skin"
+          },
+          {
+            "item": "High Quality Wolf Skin"
+          },
+          {
+            "item": "Bat Fur"
+          }
+        ],
+        "kind": "give",
+        "npc": "Den Magason",
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "text": "Return the four items to Den Magason and receive a note for Ghil Starn"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ghil Starn",
+        "part": "Walkthrough",
+        "receives": [
+          "a nice set of gloves"
+        ],
+        "text": "Return the note to Ghil Starn",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: the package to Den, the four items, and the note to Ghil Starn, each with its receipt lines and the reward named."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3fb24ba55149",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"a nice set of gloves\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: the package to Den, the four items, and the note to Ghil Starn, each with its receipt lines and the reward named."
+}

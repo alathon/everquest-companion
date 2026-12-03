@@ -1,0 +1,182 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Honeycomb is combined in the jar, not handed in; the Full Honeycomb Jar is what goes back to Dok. The page says bixies are in 'various zones', so no zone is set for the hunt.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Full Honeycomb Jar"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b2a8be26",
+        "kind": "talk",
+        "npc": "Dok",
+        "order": 0,
+        "receives": [
+          "Empty Jar"
+        ],
+        "say": "I will collect the wax",
+        "text": "Say 'I will collect the wax' to Dok and take the Empty Jar",
+        "zone": "Halas"
+      },
+      {
+        "id": "dcdf0930",
+        "kind": "loot",
+        "npc": "bixies",
+        "order": 1,
+        "receives": [
+          "honeycomb"
+        ],
+        "text": "Hunt bixies and collect their honeycomb"
+      },
+      {
+        "id": "3159120a",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "honeycomb"
+          },
+          {
+            "item": "Empty Jar"
+          }
+        ],
+        "order": 2,
+        "receives": [
+          "Full Honeycomb Jar"
+        ],
+        "text": "Combine six honeycomb in the Empty Jar to make a Full Honeycomb Jar"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Honeycomb Jar"
+          }
+        ],
+        "id": "2535e75d",
+        "kind": "give",
+        "npc": "Dok",
+        "order": 3,
+        "receives": [
+          "Everburn Candle"
+        ],
+        "text": "Return the Full Honeycomb Jar to Dok",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "The Cigar",
+  "pageRev": 127386,
+  "pageid": 15329,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 274,
+      "y": 213
+    },
+    "handIns": [
+      {
+        "item": "Full Honeycomb Jar"
+      }
+    ],
+    "page": "The Cigar",
+    "pageRev": 127386,
+    "prereqQuests": [],
+    "problems": [
+      "The count of six honeycombs is in the sentence after the bixie hunt, not in the same sentence.",
+      "The bixie hunt says 'various zones' and names none; Misty Thicket is the only related zone.",
+      "The Empty Jar is said to hold six honeycomb, but the page does not say the jar is needed in a separate step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dok",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Jar"
+        ],
+        "say": "I will collect the wax",
+        "text": "Say 'I will collect the wax' to Dok and take the Empty Jar",
+        "zone": "Halas"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "honeycomb"
+          }
+        ],
+        "npc": "bixies",
+        "part": "Walkthrough",
+        "text": "Hunt bixies in the zone and collect their honeycomb",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Honeycomb Jar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dok",
+        "part": "Walkthrough",
+        "receives": [
+          "Everburn Candle"
+        ],
+        "text": "Fill the Empty Jar with six honeycomb, combine them, and return the Full Honeycomb Jar to Dok",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Name the zone for the bixie hunt and put the six-honeycomb count in the hunt line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "17bfca12309a",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Full Honeycomb Jar\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Say 'I will collect the wax' to [[Dok]] (receive [[Empty Jar]]); Loot six [[honeycomb]] from bixies (name the zone); Combine in the jar; Give the Full Honeycomb Jar to [[Dok]] (receive [[Everburn Candle]])."
+}

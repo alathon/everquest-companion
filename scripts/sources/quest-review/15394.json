@@ -1,0 +1,200 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name who receives the hand-in; read as Caleah Herblender, who gives the reward after it Bat Fur count 2 is read from the repeated 'Bat Fur, Bat Fur' in the hand-in order line The hand-in order line says 'Rat Whisker' (singular); read as Rat Whiskers 'Your Location is 303.76, -554.90, 3.36' does not say whose location it is; read as Caleah Herblender's",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Order of Three",
+        "standing": "Indifferent",
+        "text": "Faction: Order of Three, minimum Indifferent or better is required."
+      }
+    ],
+    "steps": [
+      {
+        "id": "4cf4e746",
+        "kind": "talk",
+        "npc": "Caleah Herblender",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What bat fur?",
+        "text": "Talk to Caleah Herblender and ask 'What bat fur?'",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "44b4b836",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Bat Fur"
+          },
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "fire beetle eye"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Collect Bat Fur, Rat Whiskers and a fire beetle eye from the newbie yard mobs outside the Qeynos north gate",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bat Fur"
+          },
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "fire beetle eye"
+          }
+        ],
+        "id": "a95d9818",
+        "kind": "give",
+        "npc": "Caleah Herblender",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in Bat Fur, Bat Fur, Rat Whiskers and fire beetle eye, in that order",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Bat Fur Quest",
+  "pageRev": 123991,
+  "pageid": 15394,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Order of Three",
+        "standing": "Indifferent",
+        "text": "Faction: Order of Three, minimum Indifferent or better is required."
+      }
+    ],
+    "giverLoc": {
+      "x": -554.9,
+      "y": 303.76
+    },
+    "handIns": [
+      {
+        "item": "Bat Fur"
+      },
+      {
+        "item": "Rat Whiskers"
+      },
+      {
+        "item": "fire beetle eye"
+      }
+    ],
+    "page": "Bat Fur Quest",
+    "pageRev": 123991,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name who receives the hand-in; read as Caleah Herblender, who gives the reward after it",
+      "Bat Fur count 2 is read from the repeated 'Bat Fur, Bat Fur' in the hand-in order line",
+      "The hand-in order line says 'Rat Whisker' (singular); read as Rat Whiskers",
+      "'Your Location is 303.76, -554.90, 3.36' does not say whose location it is; read as Caleah Herblender's"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Caleah Herblender",
+        "part": "Walkthrough",
+        "say": "What bat fur?",
+        "text": "Talk to Caleah Herblender and ask 'What bat fur?'",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Bat Fur"
+          },
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "fire beetle eye"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect Bat Fur, Rat Whiskers and a fire beetle eye from the newbie yard mobs outside the Qeynos north gate",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bat Fur"
+          },
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "fire beetle eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Caleah Herblender",
+        "part": "Walkthrough",
+        "text": "Hand in Bat Fur, Bat Fur, Rat Whiskers and fire beetle eye, in that order",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Name the NPC for the hand-in and write the Bat Fur count as 2x in the order line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "dbe1233bfa45",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "count 2 of \"Bat Fur\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the NPC for the hand-in and write the Bat Fur count as 2x in the order line."
+}

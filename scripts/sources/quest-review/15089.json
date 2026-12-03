@@ -1,0 +1,613 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page lists every component under the Left and Right undead knight headings; the parser read only the Left knight's list and dropped the Right knight's. The page has no hand-in sentence, so no give step exists.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Decayed Left Bracer"
+      },
+      {
+        "item": "Decayed Right Bracer"
+      },
+      {
+        "item": "Broken Minotaur Lord's Horn"
+      },
+      {
+        "item": "Decayed Chainmail"
+      },
+      {
+        "item": "Decayed Breastplate"
+      },
+      {
+        "count": 2,
+        "item": "Enchanted Platinum Bar"
+      },
+      {
+        "item": "Decayed Helm"
+      },
+      {
+        "item": "Decayed Visor"
+      },
+      {
+        "count": 2,
+        "item": "Damaged Militia Helm"
+      },
+      {
+        "item": "Decayed Left Vambrace"
+      },
+      {
+        "item": "Decayed Right Vambrace"
+      },
+      {
+        "item": "Qeynos Kite Shield"
+      },
+      {
+        "item": "Decayed Left Boot"
+      },
+      {
+        "item": "Decayed Right Boot"
+      },
+      {
+        "count": 2,
+        "item": "Fairy Dust"
+      },
+      {
+        "item": "Decayed Left Gauntlet"
+      },
+      {
+        "item": "Decayed Right Gauntlet"
+      },
+      {
+        "item": "Enchanted Platinum Bar"
+      },
+      {
+        "item": "Decayed Left Legplate"
+      },
+      {
+        "item": "Decayed Right Legplate"
+      },
+      {
+        "count": 2,
+        "item": "Melatite"
+      }
+    ],
+    "steps": [
+      {
+        "id": "14ebc1a1",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Left Bracer"
+          }
+        ],
+        "order": 0,
+        "part": "Darkforge Bracer",
+        "text": "Decayed Left Bracer"
+      },
+      {
+        "id": "13e6a81c",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Right Bracer"
+          }
+        ],
+        "order": 1,
+        "part": "Darkforge Bracer",
+        "text": "Decayed Right Bracer"
+      },
+      {
+        "id": "eeb845a1",
+        "kind": "loot",
+        "npc": "Minotaur Lord",
+        "order": 2,
+        "part": "Darkforge Bracer",
+        "receives": [
+          "Broken Minotaur Lord's Horn"
+        ],
+        "text": "Broken Minotaur Lord's Horn (Steamfont Mountains – Minotaur Lord in the minotaur mines around 1555, -2410)",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "4466e997",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Chainmail"
+          }
+        ],
+        "order": 3,
+        "part": "Darkforge Breastplate",
+        "text": "Decayed Chainmail"
+      },
+      {
+        "id": "f9d2c57e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Breastplate"
+          }
+        ],
+        "order": 4,
+        "part": "Darkforge Breastplate",
+        "text": "Decayed Breastplate"
+      },
+      {
+        "id": "c62ed614",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "order": 5,
+        "part": "Darkforge Breastplate",
+        "text": "Enchanted Platinum Bar x2 (Platinum Bars enchanted by an Enchanter)"
+      },
+      {
+        "id": "5f1fd8f4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Helm"
+          }
+        ],
+        "order": 6,
+        "part": "Darkforge Helm",
+        "text": "Decayed Helm"
+      },
+      {
+        "id": "2b6edec4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Visor"
+          }
+        ],
+        "order": 7,
+        "part": "Darkforge Helm",
+        "text": "Decayed Visor"
+      },
+      {
+        "id": "f6746a96",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Damaged Militia Helm"
+          }
+        ],
+        "order": 8,
+        "part": "Darkforge Helm",
+        "text": "Damaged Militia Helm x2 (dropped by militia guards in East Freeport, West Freeport, and the Northern Desert of Ro)"
+      },
+      {
+        "id": "2b3e5a3b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Left Vambrace"
+          }
+        ],
+        "order": 9,
+        "part": "Darkforge Vambraces",
+        "text": "Decayed Left Vambrace"
+      },
+      {
+        "id": "ad39c3e5",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Right Vambrace"
+          }
+        ],
+        "order": 10,
+        "part": "Darkforge Vambraces",
+        "text": "Decayed Right Vambrace"
+      },
+      {
+        "id": "55b90f6f",
+        "kind": "loot",
+        "npc": "Guard Shilster",
+        "order": 11,
+        "part": "Darkforge Vambraces",
+        "receives": [
+          "Qeynos Kite Shield"
+        ],
+        "text": "Qeynos Kite Shield (Northern Karana – Guard Shilster at 1380, -2764, in the northeastern corner of the zone)",
+        "zone": "Northern Karana"
+      },
+      {
+        "id": "f9d2cc73",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Left Boot"
+          }
+        ],
+        "order": 12,
+        "part": "Right Undead Knight",
+        "text": "Decayed Left Boot"
+      },
+      {
+        "id": "609edc42",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Right Boot"
+          }
+        ],
+        "order": 13,
+        "part": "Right Undead Knight",
+        "text": "Decayed Right Boot"
+      },
+      {
+        "id": "f328313a",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Fairy Dust"
+          }
+        ],
+        "order": 14,
+        "part": "Right Undead Knight",
+        "text": "Fairy Dust x2 (dropped by faeries in Lesser Faydark and Greater Faydark)"
+      },
+      {
+        "id": "60812034",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Left Gauntlet"
+          }
+        ],
+        "order": 15,
+        "part": "Right Undead Knight",
+        "text": "Decayed Left Gauntlet"
+      },
+      {
+        "id": "1f77e108",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Right Gauntlet"
+          }
+        ],
+        "order": 16,
+        "part": "Right Undead Knight",
+        "text": "Decayed Right Gauntlet"
+      },
+      {
+        "id": "ed5f8d9b",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Enchanted Platinum Bar"
+          }
+        ],
+        "order": 17,
+        "part": "Right Undead Knight",
+        "text": "Enchanted Platinum Bar (Platinum Bar enchanted by an Enchanter)"
+      },
+      {
+        "id": "09d3eb3a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Left Legplate"
+          }
+        ],
+        "order": 18,
+        "part": "Right Undead Knight",
+        "text": "Decayed Left Legplate"
+      },
+      {
+        "id": "fae03d3e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Decayed Right Legplate"
+          }
+        ],
+        "order": 19,
+        "part": "Right Undead Knight",
+        "text": "Decayed Right Legplate"
+      },
+      {
+        "id": "304ceb2d",
+        "kind": "loot",
+        "npc": "lettered CWG Model clockworks",
+        "order": 20,
+        "part": "Right Undead Knight",
+        "receives": [
+          "Melatite"
+        ],
+        "text": "Melatite x2 (dropped by lettered CWG Model clockworks in the upper gnome fort of Solusek A, entrance around -1100, -200)",
+        "zone": "Solusek's Eye"
+      }
+    ]
+  },
+  "page": "Darkforge Armor Quests",
+  "pageRev": 179949,
+  "pageid": 15089,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Decayed Left Bracer"
+      },
+      {
+        "item": "Decayed Right Bracer"
+      },
+      {
+        "item": "Broken Minotaur Lord's Horn"
+      },
+      {
+        "item": "Decayed Chainmail"
+      },
+      {
+        "item": "Decayed Breastplate"
+      },
+      {
+        "count": 2,
+        "item": "Enchanted Platinum Bar"
+      },
+      {
+        "item": "Decayed Helm"
+      },
+      {
+        "item": "Decayed Visor"
+      },
+      {
+        "count": 2,
+        "item": "Damaged Militia Helm"
+      },
+      {
+        "item": "Decayed Left Vambrace"
+      },
+      {
+        "item": "Decayed Right Vambrace"
+      },
+      {
+        "item": "Qeynos Kite Shield"
+      },
+      {
+        "item": "Decayed Left Boot"
+      },
+      {
+        "item": "Decayed Right Boot"
+      },
+      {
+        "count": 2,
+        "item": "Fairy Dust"
+      },
+      {
+        "item": "Decayed Left Gauntlet"
+      },
+      {
+        "item": "Decayed Right Gauntlet"
+      },
+      {
+        "item": "Enchanted Platinum Bar"
+      },
+      {
+        "item": "Decayed Left Legplate"
+      },
+      {
+        "item": "Decayed Right Legplate"
+      },
+      {
+        "count": 2,
+        "item": "Melatite"
+      }
+    ],
+    "page": "Darkforge Armor Quests",
+    "pageRev": 179949,
+    "prereqQuests": [],
+    "problems": [
+      "The page lists turn-in pieces under each undead knight heading but has no 'Hand X to the knight' sentence, so the hand-ins are read from those lists.",
+      "Damaged Militia Helm, Fairy Dust and Melatite each name several zones or sources; no single zone is tied to the step, so none is given for Damaged Militia Helm and Fairy Dust.",
+      "The two undead knights are not named on the page; the steps name no knight.",
+      "Guard Shilster note (lowers four factions, raises Guards of Qeynos by 5) is advice, not a receipt line, so it is not in factions."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Left Bracer"
+        ],
+        "text": "Get Decayed Left Bracer"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Right Bracer"
+        ],
+        "text": "Get Decayed Right Bracer"
+      },
+      {
+        "kind": "kill",
+        "npc": "Minotaur Lord",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Broken Minotaur Lord's Horn"
+        ],
+        "text": "Get Broken Minotaur Lord's Horn from the Minotaur Lord in the minotaur mines around 1555, -2410",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Chainmail"
+        ],
+        "text": "Get Decayed Chainmail"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Breastplate"
+        ],
+        "text": "Get Decayed Breastplate"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Enchanted Platinum Bar"
+        ],
+        "text": "Get Enchanted Platinum Bar x2 (Platinum Bars enchanted by an Enchanter)"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Helm"
+        ],
+        "text": "Get Decayed Helm"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Visor"
+        ],
+        "text": "Get Decayed Visor"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Damaged Militia Helm"
+        ],
+        "text": "Get Damaged Militia Helm x2 (dropped by militia guards in East Freeport, West Freeport, and the Northern Desert of Ro)"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Left Vambrace"
+        ],
+        "text": "Get Decayed Left Vambrace"
+      },
+      {
+        "kind": "get",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Decayed Right Vambrace"
+        ],
+        "text": "Get Decayed Right Vambrace"
+      },
+      {
+        "kind": "kill",
+        "npc": "Guard Shilster",
+        "part": "Left Undead Knight",
+        "receives": [
+          "Qeynos Kite Shield"
+        ],
+        "text": "Get Qeynos Kite Shield from Guard Shilster at 1380, -2764, in the northeastern corner of the zone",
+        "zone": "Northern Karana"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Left Boot"
+        ],
+        "text": "Get Decayed Left Boot"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Right Boot"
+        ],
+        "text": "Get Decayed Right Boot"
+      },
+      {
+        "kind": "kill",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Fairy Dust"
+        ],
+        "text": "Get Fairy Dust x2 (dropped by faeries in Lesser Faydark and Greater Faydark)"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Left Gauntlet"
+        ],
+        "text": "Get Decayed Left Gauntlet"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Right Gauntlet"
+        ],
+        "text": "Get Decayed Right Gauntlet"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Enchanted Platinum Bar"
+        ],
+        "text": "Get Enchanted Platinum Bar (Platinum Bar enchanted by an Enchanter)"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Left Legplate"
+        ],
+        "text": "Get Decayed Left Legplate"
+      },
+      {
+        "kind": "get",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Decayed Right Legplate"
+        ],
+        "text": "Get Decayed Right Legplate"
+      },
+      {
+        "kind": "kill",
+        "npc": "lettered CWG Model clockworks",
+        "part": "Right Undead Knight",
+        "receives": [
+          "Melatite"
+        ],
+        "text": "Get Melatite x2 (dropped by lettered CWG Model clockworks in the upper gnome fort of Solusek A, entrance northeast around -1100, -200)",
+        "zone": "Solusek's Eye"
+      }
+    ],
+    "wikiFix": "Add a line under each knight heading: 'Hand the items below to the left (or right) undead knight', and name the knight."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "ca5250ef1c25",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"lettered CWG Model clockworks\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a line under each knight heading: Hand the items below to the left (or right) undead knight, and say what each knight returns (the Darkforge piece)."
+}

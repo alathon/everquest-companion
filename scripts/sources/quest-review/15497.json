@@ -1,0 +1,251 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The amiable note is struck through in one place, and a comment after it says the Lorme portion does not need amiable; the amiable gate is written on the Caulria turn-in only. The wolves-and-bears sentence reads 'also in West Karana will occasionally drop' and gives no drop rate; the zone written is the first one named, Qeynos Hills. Lorme's reward is 'a fine steel weapon' with no item name. The page says return 'one of the orbs' but gives no count of orbs needed.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Fleshy Orb"
+      },
+      {
+        "item": "Fleshy Orb"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5be6cffb",
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Speak with Priestess Caulria in the North Qeynos temple",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "a5926b0b",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Fleshy Orb"
+        ],
+        "text": "Loot a Fleshy Orb from rabid wolves or bears (also West Karana)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must con amiable or above to do this quest!"
+        },
+        "gives": [
+          {
+            "item": "Fleshy Orb"
+          }
+        ],
+        "id": "40c9c8f6",
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Fleshy Orb"
+        ],
+        "text": "Return a Fleshy Orb to Priestess Caulria",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fleshy Orb"
+          }
+        ],
+        "id": "9cb50a92",
+        "kind": "give",
+        "npc": "Lorme Tredore",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "fine steel weapon"
+        ],
+        "text": "Hand the returned Fleshy Orb to Lorme Tredore in West Freeport",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Fleshy Orbs",
+  "pageRev": 31043,
+  "pageid": 15497,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Fleshy Orb"
+      },
+      {
+        "item": "Fleshy Orb"
+      }
+    ],
+    "page": "Fleshy Orbs",
+    "pageRev": 31043,
+    "prereqQuests": [],
+    "problems": [
+      "The amiable note is struck through in one place, and a comment after it says the Lorme portion does not need amiable; the amiable gate is written on the Caulria turn-in only.",
+      "The wolves-and-bears sentence reads 'also in West Karana will occasionally drop' and gives no drop rate; the zone written is the first one named, Qeynos Hills.",
+      "Lorme's reward is 'a fine steel weapon' with no item name.",
+      "The page says return 'one of the orbs' but gives no count of orbs needed."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "text": "Speak with Priestess Caulria in the North Qeynos temple",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Fleshy Orb"
+        ],
+        "text": "Loot a Fleshy Orb from rabid wolves or bears (also West Karana)",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must con amiable or above to do this quest!"
+        },
+        "gives": [
+          {
+            "item": "Fleshy Orb"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priestess Caulria",
+        "part": "Walkthrough",
+        "receives": [
+          "Fleshy Orb"
+        ],
+        "text": "Return a Fleshy Orb to Priestess Caulria",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fleshy Orb"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lorme Tredore",
+        "part": "Walkthrough",
+        "receives": [
+          "fine steel weapon"
+        ],
+        "text": "Hand the returned Fleshy Orb to Lorme Tredore in West Freeport",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Put the amiable requirement on one line for the Caulria turn-in, delete the struck note and its comment, and name the fine steel weapon item in the Lorme reward line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"fine steel weapon\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Put the amiable requirement on one line for the Caulria turn-in, delete the struck note and its comment, and name the fine steel weapon item in the Lorme reward line."
+}

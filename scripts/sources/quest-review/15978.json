@@ -1,0 +1,117 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone where Ranjor is; the start zone is Grobb and no hand-in zone is stated.",
+  "override": {
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "cf45007b",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Troll Warrior to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "1d24f1ab",
+        "kind": "give",
+        "npc": "Ranjor",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Mud Covered Tunic*"
+        ],
+        "text": "Hand the tattered note to Ranjor"
+      }
+    ]
+  },
+  "page": "Guild Summons - Da Bashers",
+  "pageRev": 32005,
+  "pageid": 15978,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Da Bashers",
+    "pageRev": 32005,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone where Ranjor is; the start zone is Grobb and no hand-in zone is stated."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Troll Warrior to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ranjor",
+        "part": "Walkthrough",
+        "receives": [
+          "Mud Covered Tunic*"
+        ],
+        "text": "Hand the tattered note to Ranjor"
+      }
+    ],
+    "wikiFix": "Name Ranjor's zone in the hand-in line of the Walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name Ranjor's zone in the hand-in line of the Walkthrough."
+}

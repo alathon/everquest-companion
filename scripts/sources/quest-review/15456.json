@@ -1,0 +1,155 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Summary's first bullet ends at 'a' with no item; the walkthrough names the Ruby. The page says the quest has been removed from EQL; the steps are written as the walkthrough gives them.",
+  "override": {
+    "giverLoc": {
+      "x": -80,
+      "y": 430
+    },
+    "steps": [
+      {
+        "id": "e1d263bd",
+        "kind": "talk",
+        "npc": "Ostorm",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Ostorm and ask about the crystal and the memories",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ruby"
+          }
+        ],
+        "id": "e7c60f15",
+        "kind": "give",
+        "npc": "Ostorm",
+        "order": 1,
+        "text": "Give Ruby to Ostorm",
+        "warn": "Be warned that once exposed to the crystal, I can not reverse the effects.",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "coin": "50 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "id": "1a355801",
+        "kind": "give",
+        "npc": "Ostorm",
+        "optional": true,
+        "order": 2,
+        "text": "Give 50 gold to Ostorm",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Respecialization",
+  "pageRev": 158484,
+  "pageid": 15456,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -80,
+      "y": 430
+    },
+    "handIns": [
+      {
+        "item": "Ruby"
+      }
+    ],
+    "page": "Respecialization",
+    "pageRev": 158484,
+    "prereqQuests": [],
+    "problems": [
+      "The Summary's first bullet ends at 'a' with no item; the walkthrough names the Ruby.",
+      "The page says the quest has been removed from EQL; the steps are written as the walkthrough gives them."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ostorm",
+        "part": "Walkthrough",
+        "text": "Hail Ostorm and ask about the crystal and the memories",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ruby"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ostorm",
+        "part": "Walkthrough",
+        "text": "Give a Ruby to Ostorm",
+        "warn": "Be warned that once exposed to the crystal, I can not reverse the effects.",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "coin": "50 gold",
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Ostorm",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Give 50 gold to Ostorm (faction only, no effect on specializations)",
+        "zone": "Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Finish the Summary's first bullet so it names the Ruby as the item given to Ostorm."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0a049102bf28",
+  "signals": [
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Finish the Summary's first bullet so it names the Ruby as the item given to Ostorm."
+}

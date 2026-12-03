@@ -1,0 +1,654 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Tearon's Bracer has no source: no step gives or receives it, and the 'You receive .' line after Tearon's 'Give her this' is blank. Several 'You receive .' lines are blank, so the Silent Watch Shield is named only in Tearon's dialogue, and the Tearon step names no item. Mistress Anna asks you to kill Marlin Shirtov for the shackle key; Marlin's own text says you do not need to, and the walkthrough gets the key by trading the tunic. The page does not say whether Anna's instruction is an alternative. Tolon Nurbyte's responses may be bugged (the page's own note); the replies to 'defend it' and 'effort and struggles' have no known response. Mistress Anna's zone and the Tyrana Slil kill's zone are not stated, and the page marks 'Missing Dialog?' under Tyrana Slil. The Fish Food Vial and Torn Parchment loot has no named source.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Clerics of Tunare",
+        "standing": "Indifferent",
+        "text": "You WILL need high Indifferent faction with Clerics of Tunare to start the quest with Tynkale"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Very Large Pelt"
+      },
+      {
+        "item": "Silk Evening Tunic"
+      },
+      {
+        "item": "Fish Food"
+      },
+      {
+        "item": "Brass Key"
+      },
+      {
+        "item": "Tearon's Bracer"
+      },
+      {
+        "item": "Highkeep Royal Suite"
+      },
+      {
+        "item": "Royal Amulet of Thex"
+      }
+    ],
+    "prereqQuests": [
+      "The Lottery Ticket"
+    ],
+    "steps": [
+      {
+        "id": "13886d54",
+        "kind": "talk",
+        "npc": "Tynkale",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Tynkale in Northern Felwithe and answer that you are a veteran of the good fight",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "id": "1328fef6",
+        "kind": "loot",
+        "npc": "Jojongua",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Very Large Pelt"
+        ],
+        "text": "Find Jojongua in Jojongua's Tower and loot the Very Large Pelt",
+        "warn": "Innothule is a very dangerous place even for a noble veteran",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Very Large Pelt"
+          }
+        ],
+        "id": "b41155fa",
+        "kind": "give",
+        "npc": "Tynkale",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Take the Very Large Pelt back to Tynkale",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable or better to get the follow up from Tolon"
+        },
+        "id": "ec76ae14",
+        "kind": "talk",
+        "npc": "Tolon Nurbyte",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "The glory of the Mother shines bright",
+        "text": "Head to Travelers Home Inn in North Felwithe, go upstairs and find Tolon Nurbyte at location 155, -350, 17",
+        "warn": "If you say 'I wish to leave', he attacks you.",
+        "zone": "North Felwithe"
+      },
+      {
+        "id": "f1f7ba27",
+        "kind": "talk",
+        "needs": [
+          {
+            "item": "Highkeep Royal Suite"
+          }
+        ],
+        "npc": "Tearon Bleanix",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Find Tearon Bleanix in High Keep and ask him about Princess Lenya Thex",
+        "zone": "High Keep"
+      },
+      {
+        "id": "1e42734f",
+        "kind": "talk",
+        "npc": "Mistress Anna",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "I was sent by someone else",
+        "text": "Find Mistress Anna and ask her about Princess Lenya"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Carson McCabe",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Highpass",
+            "up": false
+          }
+        ],
+        "id": "ae1782bf",
+        "kind": "kill",
+        "npc": "Tyrana Slil",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Find Tyrana Slil and attack"
+      },
+      {
+        "id": "f7db84d2",
+        "kind": "loot",
+        "order": 7,
+        "receives": [
+          "Fish Food Vial",
+          "Torn Parchment"
+        ],
+        "text": "Loot Fish Food Vial"
+      },
+      {
+        "id": "eb2b948d",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Fairy Dust"
+          },
+          {
+            "item": "Sand of Ro"
+          }
+        ],
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Fish Food"
+        ],
+        "text": "In the Fish Food Vial, combine three Fairy Dust and one Sand of Ro to make Fish Food"
+      },
+      {
+        "id": "e92d78a4",
+        "kind": "talk",
+        "npc": "Marlin Shirtov",
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Find Marlin Shirtov in Highpass Hold at 9 PM game time",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "98a9f6df",
+        "kind": "buy",
+        "npc": "Iala Lenard",
+        "order": 10,
+        "part": "Walkthrough",
+        "receives": [
+          "Silk Evening Tunic"
+        ],
+        "text": "Buy a Silk Evening Tunic from Iala Lenard in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Silk Evening Tunic"
+          }
+        ],
+        "id": "06e074b5",
+        "kind": "give",
+        "npc": "Marlin Shirtov",
+        "order": 11,
+        "receives": [
+          "Brass Key"
+        ],
+        "text": "Give Silk Evening Tunic to Marlin Shirtov",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "c3b73273",
+        "kind": "talk",
+        "npc": "a royal fish",
+        "order": 12,
+        "part": "Walkthrough",
+        "text": "Find a royal fish in Lake Rathetear and say hail to it",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fish Food"
+          }
+        ],
+        "id": "c90a272a",
+        "kind": "give",
+        "npc": "a royal fish",
+        "order": 13,
+        "part": "Walkthrough",
+        "text": "Give the Fish Food to a royal fish",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Brass Key"
+          },
+          {
+            "item": "Tearon's Bracer"
+          }
+        ],
+        "id": "53a07076",
+        "kind": "give",
+        "npc": "Princess Lenya Thex",
+        "order": 14,
+        "receives": [
+          "Royal Amulet of Thex"
+        ],
+        "text": "Give Tearon's Bracer to Princess Lenya Thex",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Highkeep Royal Suite"
+          },
+          {
+            "item": "Royal Amulet of Thex"
+          }
+        ],
+        "id": "f878aa74",
+        "kind": "give",
+        "npc": "Tearon Bleanix",
+        "order": 15,
+        "part": "Walkthrough",
+        "receives": [
+          "Silent Watch Shield"
+        ],
+        "text": "Return to High Keep and give Tearon Bleanix the Highkeep Royal Suite key and the Royal Amulet of Thex",
+        "zone": "High Keep"
+      }
+    ]
+  },
+  "page": "Princess Lenya (Quest)",
+  "pageRev": 172120,
+  "pageid": 15235,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Clerics of Tunare",
+        "standing": "Indifferent",
+        "text": "You WILL need high Indifferent faction with Clerics of Tunare to start the quest with Tynkale"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Very Large Pelt"
+      },
+      {
+        "item": "Silk Evening Tunic"
+      },
+      {
+        "item": "Fish Food"
+      },
+      {
+        "item": "Brass Key"
+      },
+      {
+        "item": "Tearon's Bracer"
+      },
+      {
+        "item": "Highkeep Royal Suite"
+      },
+      {
+        "item": "Royal Amulet of Thex"
+      }
+    ],
+    "page": "Princess Lenya (Quest)",
+    "pageRev": 172120,
+    "prereqQuests": [
+      "The Lottery Ticket"
+    ],
+    "problems": [
+      "Tearon's Bracer has no source: no step gives or receives it, and the 'You receive .' line after Tearon's 'Give her this' is blank.",
+      "Several 'You receive .' lines are blank, so the Silent Watch Shield is named only in Tearon's dialogue, and the Tearon step names no item.",
+      "Mistress Anna asks you to kill Marlin Shirtov for the shackle key; Marlin's own text says you do not need to, and the walkthrough gets the key by trading the tunic. The page does not say whether Anna's instruction is an alternative.",
+      "Tolon Nurbyte's responses may be bugged (the page's own note); the replies to 'defend it' and 'effort and struggles' have no known response.",
+      "Mistress Anna's zone and the Tyrana Slil kill's zone are not stated, and the page marks 'Missing Dialog?' under Tyrana Slil.",
+      "The Fish Food Vial and Torn Parchment loot has no named source."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tynkale",
+        "part": "Walkthrough",
+        "text": "Talk to Tynkale in Northern Felwithe and answer that you are a veteran of the good fight",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "kind": "loot",
+        "npc": "Jojongua",
+        "part": "Walkthrough",
+        "receives": [
+          "Very Large Pelt"
+        ],
+        "text": "Find Jojongua in Jojongua's Tower and loot the Very Large Pelt",
+        "warn": "Innothule is a very dangerous place even for a noble veteran",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Very Large Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tynkale",
+        "part": "Walkthrough",
+        "text": "Take the Very Large Pelt back to Tynkale",
+        "zone": "Northern Felwithe"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "Amiable or better to get the follow up from Tolon"
+        },
+        "kind": "talk",
+        "npc": "Tolon Nurbyte",
+        "part": "Walkthrough",
+        "say": "The glory of the Mother shines bright",
+        "text": "Head to Travelers Home Inn in North Felwithe, go upstairs and find Tolon Nurbyte at location 155, -350, 17",
+        "warn": "If you say 'I wish to leave', he attacks you.",
+        "zone": "North Felwithe"
+      },
+      {
+        "kind": "talk",
+        "needs": [
+          {
+            "item": "Highkeep Royal Suite"
+          }
+        ],
+        "npc": "Tearon Bleanix",
+        "part": "Walkthrough",
+        "text": "Find Tearon Bleanix in High Keep and ask him about Princess Lenya Thex",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mistress Anna",
+        "part": "Walkthrough",
+        "say": "I was sent by someone else",
+        "text": "Find Mistress Anna and ask her about Princess Lenya"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Carson McCabe",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Highpass",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Tyrana Slil",
+        "part": "Walkthrough",
+        "text": "Find Tyrana Slil and attack"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Fish Food Vial",
+          "Torn Parchment"
+        ],
+        "text": "Loot the Fish Food Vial and the Torn Parchment"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Fairy Dust"
+          },
+          {
+            "item": "Sand of Ro"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Fish Food"
+        ],
+        "text": "In the Fish Food Vial, combine three Fairy Dust and one Sand of Ro to make Fish Food"
+      },
+      {
+        "kind": "talk",
+        "npc": "Marlin Shirtov",
+        "part": "Walkthrough",
+        "text": "Find Marlin Shirtov in Highpass Hold at 9 PM game time",
+        "zone": "Highpass Hold"
+      },
+      {
+        "kind": "buy",
+        "npc": "Iala Lenard",
+        "part": "Walkthrough",
+        "receives": [
+          "Silk Evening Tunic"
+        ],
+        "text": "Buy a Silk Evening Tunic from Iala Lenard in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Highpass",
+            "up": true
+          },
+          {
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "faction": "Carson McCabe",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Silk Evening Tunic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marlin Shirtov",
+        "part": "Walkthrough",
+        "receives": [
+          "Brass Key"
+        ],
+        "text": "Give the Silk Evening Tunic to Marlin Shirtov",
+        "zone": "Highpass Hold"
+      },
+      {
+        "kind": "talk",
+        "npc": "a royal fish",
+        "part": "Walkthrough",
+        "text": "Find a royal fish in Lake Rathetear and say hail to it",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Fish Food"
+          }
+        ],
+        "kind": "give",
+        "npc": "a royal fish",
+        "part": "Walkthrough",
+        "text": "Give the Fish Food to a royal fish",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Brass Key"
+          },
+          {
+            "item": "Tearon's Bracer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Princess Lenya Thex",
+        "part": "Walkthrough",
+        "receives": [
+          "Royal Amulet of Thex"
+        ],
+        "text": "Give the Brass Key and Tearon's Bracer to Princess Lenya Thex",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Highkeep Royal Suite"
+          },
+          {
+            "item": "Royal Amulet of Thex"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tearon Bleanix",
+        "part": "Walkthrough",
+        "receives": [
+          "Silent Watch Shield"
+        ],
+        "text": "Return to High Keep and give Tearon Bleanix the Highkeep Royal Suite key and the Royal Amulet of Thex",
+        "zone": "High Keep"
+      }
+    ],
+    "wikiFix": "Add the source of Tearon's Bracer as a step, name the item in each blank 'You receive .' line, and put the Mistress Anna kill-or-not choice on its own line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "034c57c83229",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the source of Tearon's Bracer as a step, name the item in each blank 'You receive .' line, and put the Mistress Anna kill-or-not choice on its own line."
+}

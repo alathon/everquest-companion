@@ -1,0 +1,222 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Frosti's dialogue says the Emberberry Cluster is found in the lair of fire dragons; the ingredient list says from any goblins in Solusek's Eye. No zone is given for the Dew of First Light (from any willowisp). The infobox GM Event The Cracking of the Icestar is linked, but the walkthrough does not say how it ties in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Frostbitten Hide"
+      },
+      {
+        "item": "Emberberry Cluster"
+      },
+      {
+        "item": "Dew of First Light"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4b27a918",
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Frosti Bramblebrew",
+        "text": "Speak with Frosti Bramblebrew",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "e99a494d",
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What Emberfold Exchange",
+        "text": "Ask Frosti Bramblebrew about the Emberfold Exchange",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "4781391e",
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "What ingredients",
+        "text": "Ask Frosti Bramblebrew for the ingredients",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "b4532ca8",
+        "kind": "loot",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Frostbitten Hide"
+        ],
+        "text": "Loot Frostbitten Hide from any mammoth in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "7c6a2c01",
+        "kind": "loot",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Emberberry Cluster"
+        ],
+        "text": "Loot Emberberry Cluster from any goblins in Solusek's Eye",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "id": "69737422",
+        "kind": "loot",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Dew of First Light"
+        ],
+        "text": "Loot Dew of First Light from any willowisp"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostbitten Hide"
+          },
+          {
+            "item": "Emberberry Cluster"
+          },
+          {
+            "item": "Dew of First Light"
+          }
+        ],
+        "id": "b3e2649b",
+        "kind": "give",
+        "npc": "Frosti Bramblebrew",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Chapter IV, Of Flame and Frost",
+          "Holiday Gift"
+        ],
+        "text": "Hand Frostbitten Hide, Emberberry Cluster and Dew of First Light to Frosti Bramblebrew",
+        "zone": "Dreadlands"
+      }
+    ]
+  },
+  "page": "Emberfold Exchange",
+  "pageRev": 32059,
+  "pageid": 16005,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Frostbitten Hide"
+      },
+      {
+        "item": "Emberberry Cluster"
+      },
+      {
+        "item": "Dew of First Light"
+      }
+    ],
+    "page": "Emberfold Exchange",
+    "pageRev": 32059,
+    "prereqQuests": [],
+    "problems": [
+      "Frosti's dialogue says the Emberberry Cluster is found in the lair of fire dragons; the ingredient list says from any goblins in Solusek's Eye.",
+      "No zone is given for the Dew of First Light (from any willowisp).",
+      "The infobox GM Event The Cracking of the Icestar is linked, but the walkthrough does not say how it ties in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "part": "Walkthrough",
+        "say": "Hail, Frosti Bramblebrew",
+        "text": "Speak with Frosti Bramblebrew",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "part": "Walkthrough",
+        "say": "What Emberfold Exchange",
+        "text": "Ask Frosti Bramblebrew about the Emberfold Exchange",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "talk",
+        "npc": "Frosti Bramblebrew",
+        "part": "Walkthrough",
+        "say": "What ingredients",
+        "text": "Ask Frosti Bramblebrew for the ingredients",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Frostbitten Hide"
+        ],
+        "text": "Loot Frostbitten Hide from any mammoth in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Emberberry Cluster"
+        ],
+        "text": "Loot Emberberry Cluster from any goblins in Solusek's Eye",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Dew of First Light"
+        ],
+        "text": "Loot Dew of First Light from any willowisp"
+      },
+      {
+        "gives": [
+          {
+            "item": "Frostbitten Hide"
+          },
+          {
+            "item": "Emberberry Cluster"
+          },
+          {
+            "item": "Dew of First Light"
+          }
+        ],
+        "kind": "give",
+        "npc": "Frosti Bramblebrew",
+        "part": "Walkthrough",
+        "receives": [
+          "Chapter IV, Of Flame and Frost",
+          "Holiday Gift"
+        ],
+        "text": "Hand Frostbitten Hide, Emberberry Cluster and Dew of First Light to Frosti Bramblebrew",
+        "zone": "Dreadlands"
+      }
+    ],
+    "wikiFix": "Name one zone for the Dew of First Light and make the Emberberry Cluster source (goblins or fire dragons) match in the dialogue and the list."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "56fb96e62011",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name one zone for the Dew of First Light and make the Emberberry Cluster source (goblins or fire dragons) match in the dialogue and the list."
+}

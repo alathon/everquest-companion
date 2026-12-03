@@ -1,0 +1,149 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page gives Brandy once; the 20 is only an estimate in a faction note, and the buy line is in prose. The parser doubled the give step and made 20 a count.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Brandy"
+      }
+    ],
+    "steps": [
+      {
+        "id": "349c5c13",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Brandy"
+          }
+        ],
+        "order": 0,
+        "text": "Give Brandy to Captain Rohand"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -30,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Brandy"
+          }
+        ],
+        "id": "f02c9136",
+        "kind": "give",
+        "npc": "Captain Rohand",
+        "order": 1,
+        "text": "Give 20x Brandy to Captain Rohand",
+        "warn": "Be VERY careful of the roaming Wizard lady, Nostahla Westfend outside",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Rohand's Brandy",
+  "pageRev": 31039,
+  "pageid": 15495,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -39.44,
+      "y": 15.42
+    },
+    "handIns": [
+      {
+        "item": "Brandy"
+      }
+    ],
+    "page": "Rohand's Brandy",
+    "pageRev": 31039,
+    "prereqQuests": [],
+    "problems": [
+      "The note says roughly 20 Brandy at apprehensive may move faction; the walkthrough says to give Brandy once, so the step is one Brandy and the 20 is read as an estimate.",
+      "The gains shown as (10+) and (2+) are minimums, not amounts, so no amount is set for them."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Brandy"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Buy Brandy from a bar or tavern (the Lion's Mane Inn may be closest)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -30,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Brandy"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Rohand",
+        "part": "Walkthrough",
+        "text": "Give Brandy to Captain Rohand",
+        "warn": "Be VERY careful of the roaming Wizard lady, Nostahla Westfend outside",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "State the Brandy count in the give line (one, or roughly 20 at apprehensive) so it is not only in the note."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9315437dc05a",
+  "signals": [
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the Brandy count in the give line (one, or roughly 20 at apprehensive) and add a Checklist: Buy [[Brandy]]; Give [[Brandy]] to [[Captain Rohand]]."
+}

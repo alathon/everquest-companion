@@ -1,0 +1,219 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist gathers the four items; the final hand-in to Vilissia for the Runescale Cloak is only in the walkthrough, so the parser has no hand-in step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Lizardscale Cloak"
+      },
+      {
+        "count": 3,
+        "item": "Rune of Scale"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a77a7027",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lizardscale Cloak"
+          }
+        ],
+        "npc": "Tae Ew Templar",
+        "order": 0,
+        "text": "Lizardscale Cloak from Tae Ew Templar in Cazic Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "id": "f5f783b0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a saltwater croc",
+        "order": 1,
+        "text": "Rune of Scale (top) from a saltwater croc in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "id": "42c7bf27",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a deepwater crocodile",
+        "order": 2,
+        "text": "Rune of Scale (middle) from a deepwater crocodile and a deepwater caiman in Oasis of Marr",
+        "zone": "Oasis of Marr"
+      },
+      {
+        "id": "057af79e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a firescale crocodile",
+        "order": 3,
+        "text": "Rune of Scale (bottom) from a firescale crocodile in Lavastorm",
+        "zone": "Lavastorm"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lizardscale Cloak"
+          },
+          {
+            "count": 3,
+            "item": "Rune of Scale"
+          }
+        ],
+        "id": "5d5b7269",
+        "kind": "give",
+        "npc": "Vilissia",
+        "order": 4,
+        "receives": [
+          "Runescale Cloak"
+        ],
+        "text": "Hand Vilissia the Lizardscale Cloak and three Runes of Scale to receive the Runescale Cloak",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Runescale Cloak Quest",
+  "pageRev": 198002,
+  "pageid": 15300,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Lizardscale Cloak"
+      },
+      {
+        "count": 3,
+        "item": "Rune of Scale"
+      }
+    ],
+    "page": "Runescale Cloak Quest",
+    "pageRev": 198002,
+    "prereqQuests": [],
+    "problems": [
+      "Vilissia says the Lizardscale Cloak comes 'from the Feerrott'; the checklist and walkthrough say Tae Ew Templar in Cazic Thule.",
+      "Vilissia says the top rune's saltwater crocodiles are in the Caverns of Guk; the checklist says Upper Guk."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lizardscale Cloak"
+          }
+        ],
+        "npc": "Tae Ew Templar",
+        "part": "Checklist",
+        "text": "Lizardscale Cloak from Tae Ew Templar in Cazic Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a saltwater croc",
+        "part": "Checklist",
+        "text": "Rune of Scale (top) from a saltwater croc in Upper Guk",
+        "zone": "Upper Guk"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a deepwater crocodile",
+        "part": "Checklist",
+        "text": "Rune of Scale (middle) from a deepwater crocodile (looted off a deepwater caiman) in Oasis of Marr",
+        "zone": "Oasis of Marr"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Rune of Scale"
+          }
+        ],
+        "npc": "a firescale crocodile",
+        "part": "Checklist",
+        "text": "Rune of Scale (bottom) from a firescale crocodile in Lavastorm",
+        "zone": "Lavastorm"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lizardscale Cloak"
+          },
+          {
+            "count": 3,
+            "item": "Rune of Scale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vilissia",
+        "part": "Walkthrough",
+        "receives": [
+          "Runescale Cloak"
+        ],
+        "text": "Hand Vilissia the Lizardscale Cloak and three Runes of Scale to receive the Runescale Cloak",
+        "zone": "Temple of Solusek Ro"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "03951bf979a9",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Lavastorm\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Give [[Lizardscale Cloak]] and three [[Rune of Scale|Runes of Scale]] to [[Vilissia]] (to receive [[Runescale Cloak]])."
+}

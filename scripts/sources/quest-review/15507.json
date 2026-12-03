@@ -1,0 +1,232 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say what becomes of the Crate of Defective Arrows: Weleth says 'Here is the crate' and the page only says 'You receive' it, and no step hands it back or keeps it.",
+  "override": {
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must be Amiable with Qeynos Guards to get the crate from Guard Weleth."
+        },
+        "id": "e01fa119",
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Crate of Defective Arrows"
+        ],
+        "say": "arrows in this box",
+        "text": "Say arrows in this box to Guard Weleth and receive the Crate of Defective Arrows",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "id": "2e16031c",
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "A Slip of Parchment"
+        ],
+        "text": "Hail Nesiff Tallaherd and receive the invoice (A Slip of Parchment)",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Slip of Parchment"
+          }
+        ],
+        "id": "c4105ae4",
+        "kind": "give",
+        "npc": "Lieutenant Dagarok",
+        "order": 2,
+        "text": "Give A Slip of Parchment to Lieutenant Dagarok",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "The Crate (evil)",
+  "pageRev": 176483,
+  "pageid": 15507,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Slip of Parchment"
+      }
+    ],
+    "page": "The Crate (evil)",
+    "pageRev": 176483,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say what becomes of the Crate of Defective Arrows: Weleth says 'Here is the crate' and the page only says 'You receive' it, and no step hands it back or keeps it."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "You must be Amiable with Qeynos Guards to get the crate from Guard Weleth."
+        },
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "part": "Walkthrough",
+        "receives": [
+          "Crate of Defective Arrows"
+        ],
+        "say": "arrows in this box",
+        "text": "Say arrows in this box to Guard Weleth and receive the Crate of Defective Arrows",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "part": "Walkthrough",
+        "receives": [
+          "A Slip of Parchment"
+        ],
+        "text": "Hail Nesiff Tallaherd and receive the invoice (A Slip of Parchment)",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Circle Of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Bloodsabers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Slip of Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lieutenant Dagarok",
+        "part": "Walkthrough",
+        "text": "Give the Slip of Parchment to Lieutenant Dagarok",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a line after the crate receipt saying where the Crate of Defective Arrows goes (back to Guard Weleth, or kept), as the page does for the slip."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "79a2cdf1f104",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a line after the crate receipt saying where the Crate of Defective Arrows goes (back to Guard Weleth, or kept), as the page does for the slip."
+}

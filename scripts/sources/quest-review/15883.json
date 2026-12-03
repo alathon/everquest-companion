@@ -1,0 +1,168 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return line says to give the bread to Beth Breadmaker and the reward is said to come from Beth Breadmaker; the NPC in the conversation and the quest giver is Gretta Mottle, so the step is read as Gretta. Gretta is replaced by Buggle Palkin at night (page note); the page does not say whether the quest can be finished at night. Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route. The help-to-bake branch leads to Muffin Quests, not this quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "0f2d331c",
+        "kind": "talk",
+        "npc": "Gretta Mottle",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "fetch some bread",
+        "text": "Hail Gretta Mottle and choose to fetch bread for her",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "2 gold",
+        "id": "d6f394d6",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "e2786160",
+        "kind": "give",
+        "npc": "Gretta Mottle",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Gretta Mottle",
+        "zone": "Kaladim"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Kaladim)",
+  "pageRev": 31815,
+  "pageid": 15883,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Kaladim)",
+    "pageRev": 31815,
+    "prereqQuests": [],
+    "problems": [
+      "The return line says to give the bread to Beth Breadmaker and the reward is said to come from Beth Breadmaker; the NPC in the conversation and the quest giver is Gretta Mottle, so the step is read as Gretta.",
+      "Gretta is replaced by Buggle Palkin at night (page note); the page does not say whether the quest can be finished at night.",
+      "Bag of Bread Loaves can also be taken from RunnyEye Citadel goblins and Sporali; the page gives no step for that route.",
+      "The help-to-bake branch leads to Muffin Quests, not this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gretta Mottle",
+        "part": "Walkthrough",
+        "say": "fetch some bread",
+        "text": "Hail Gretta Mottle and choose to fetch bread for her",
+        "zone": "Kaladim"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "buy",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "say": "I am here to pick up some bread loaves.",
+        "text": "Hail Jarlen Meadowgreen and pay for a Bag of Bread Loaves",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 628",
+            "up": false
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gretta Mottle",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Bread Loaves to Gretta Mottle",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Change the return line 'Return and give to Beth Breadmaker' to Gretta Mottle, and the reward line to match."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5f78e84f5744",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the return line 'Return and give to Beth Breadmaker' to Gretta Mottle, and the reward line to match."
+}

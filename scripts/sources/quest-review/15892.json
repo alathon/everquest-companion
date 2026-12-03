@@ -1,0 +1,168 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in reward is called junk and no item is named. The turn-in gate says higher than dubious and names no faction; the standing is written as the page has it, Dubious. The warning names five North Karana guards (Guard Oystin, Guard Westyn, Guard Stanard, Guard Bartley, Guard Fredrick) that also drop bracelets; the steps name only the West Karana guards. The level line says 15 and notes that the lowest guard to kill is level 30; no step says which level applies.",
+  "override": {
+    "steps": [
+      {
+        "id": "822911b8",
+        "kind": "talk",
+        "npc": "Capt Linarius",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What corrupt guards?",
+        "text": "Ask Capt Linarius about the corrupt guards",
+        "zone": "Northern Karana"
+      },
+      {
+        "id": "035fd35a",
+        "kind": "kill",
+        "npc": "Guard McCluskey",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Guard Bracelet"
+        ],
+        "text": "Kill Guard McCluskey or Guard Donlan for a Guard Bracelet",
+        "warn": "if you try to hand them in Capt Linarius reacts badly",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Required higher than dubious faction for turn in."
+        },
+        "gives": [
+          {
+            "item": "Guard Bracelet"
+          }
+        ],
+        "id": "a900adfd",
+        "kind": "give",
+        "npc": "Capt Linarius",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Guard Bracelet to Capt Linarius",
+        "zone": "Northern Karana"
+      }
+    ]
+  },
+  "page": "Corrupt Guards",
+  "pageRev": 31833,
+  "pageid": 15892,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Guard Bracelet"
+      }
+    ],
+    "page": "Corrupt Guards",
+    "pageRev": 31833,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in reward is called junk and no item is named.",
+      "The turn-in gate says higher than dubious and names no faction; the standing is written as the page has it, Dubious.",
+      "The warning names five North Karana guards (Guard Oystin, Guard Westyn, Guard Stanard, Guard Bartley, Guard Fredrick) that also drop bracelets; the steps name only the West Karana guards.",
+      "The level line says 15 and notes that the lowest guard to kill is level 30; no step says which level applies."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Capt Linarius",
+        "part": "Walkthrough",
+        "say": "What corrupt guards?",
+        "text": "Ask Capt Linarius about the corrupt guards",
+        "zone": "Northern Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Guard McCluskey",
+        "part": "Walkthrough",
+        "receives": [
+          "Guard Bracelet"
+        ],
+        "text": "Kill Guard McCluskey or Guard Donlan for a Guard Bracelet",
+        "warn": "if you try to hand them in Capt Linarius reacts badly",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "Required higher than dubious faction for turn in."
+        },
+        "gives": [
+          {
+            "item": "Guard Bracelet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Capt Linarius",
+        "part": "Walkthrough",
+        "text": "Give the Guard Bracelet to Capt Linarius",
+        "zone": "Northern Karana"
+      }
+    ],
+    "wikiFix": "Name the reward item in the turn-in step and state the faction for the turn-in gate."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "c6559e1d2603",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item in the turn-in step and state the faction for the turn-in gate."
+}

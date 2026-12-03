@@ -1,0 +1,91 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note's text gives 'Follow Zulort... Follow Greenbloods' but the walkthrough names no steps for those; the page does not name the zone where Zulort is found. The Zulort dialogue 'When you [gonna help] u tell Zulort' is unclear and names no step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "id": "2cd3666a",
+        "kind": "give",
+        "npc": "Zulort",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Dirty Patched Fur Tunic*"
+        ],
+        "text": "Hand the tattered note to Zulort"
+      }
+    ]
+  },
+  "page": "Guild Summons - Greenblood Rock",
+  "pageRev": 32021,
+  "pageid": 15986,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "tattered note"
+      }
+    ],
+    "page": "Guild Summons - Greenblood Rock",
+    "pageRev": 32021,
+    "prereqQuests": [],
+    "problems": [
+      "The note's text gives 'Follow Zulort... Follow Greenbloods' but the walkthrough names no steps for those; the page does not name the zone where Zulort is found.",
+      "The Zulort dialogue 'When you [gonna help] u tell Zulort' is unclear and names no step."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Shamen of War",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zulort",
+        "part": "Walkthrough",
+        "receives": [
+          "Dirty Patched Fur Tunic*"
+        ],
+        "text": "Hand the tattered note to Zulort"
+      }
+    ]
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2cbe2cabe802",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

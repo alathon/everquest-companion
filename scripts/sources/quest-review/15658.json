@@ -1,0 +1,333 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Snow Fang camp where Grizlin Bloodfang is found is not named as a zone, so that step has no zone. The page spells the faction SnowfangGnolls without a space; it is written here as the page writes it, with no amounts given. Ritap's dialogue is written in the Iceclad zone as 'Icelcad'; the zone is taken from the infobox as Iceclad Ocean.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Frost Giant Scout Beard"
+      },
+      {
+        "item": "Runed Totem Staff"
+      },
+      {
+        "item": "Whale Bone"
+      },
+      {
+        "item": "Tinkered Rope"
+      },
+      {
+        "item": "Rune Shafted Harpoon"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5ba12abb",
+        "kind": "talk",
+        "npc": "Keref Spiritspear",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Keref Spiritspear about the harpoon and Groumshak",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "id": "13e43bac",
+        "kind": "talk",
+        "npc": "Grizlin Bloodfang",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Talk to Grizlin Bloodfang in the Snow Fang camp about the harpoon"
+      },
+      {
+        "id": "223469db",
+        "kind": "kill",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Runed Totem Staff"
+        ],
+        "text": "Kill gnolls on Antonica for a Runed Totem Staff",
+        "zone": "Antonica"
+      },
+      {
+        "id": "dfc1eb8b",
+        "kind": "loot",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Whale Bone"
+        ],
+        "text": "Loot a Whale Bone from sharks in Cobalt Scar",
+        "zone": "Cobalt Scar"
+      },
+      {
+        "id": "60d665d0",
+        "kind": "kill",
+        "npc": "a frost giant scout",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Frost Giant Scout Beard"
+        ],
+        "text": "Kill a frost giant scout for a Frost Giant Scout Beard",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Pirates of Iceclad",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frost Giant Scout Beard"
+          }
+        ],
+        "id": "cf327709",
+        "kind": "give",
+        "npc": "Ritap",
+        "order": 5,
+        "receives": [
+          "Tinkered Rope"
+        ],
+        "text": "Give Frost Giant Scout Beard to Ritap",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "factions": [
+          {
+            "faction": "SnowfangGnolls",
+            "up": true
+          },
+          {
+            "faction": "Ulthork",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Runed Totem Staff"
+          },
+          {
+            "item": "Whale Bone"
+          },
+          {
+            "item": "Tinkered Rope"
+          }
+        ],
+        "id": "de2c6ca1",
+        "kind": "give",
+        "npc": "Grizlin Bloodfang",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Rune Shafted Harpoon"
+        ],
+        "text": "Give the Runed Totem Staff, Whale Bone and Tinkered Rope to Grizlin Bloodfang for a Rune Shafted Harpoon",
+        "warn": "He may or may not at this point decide to attack you."
+      },
+      {
+        "factions": [
+          {
+            "faction": "SnowfangGnolls",
+            "up": true
+          },
+          {
+            "faction": "Ulthork",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rune Shafted Harpoon"
+          }
+        ],
+        "id": "5803b838",
+        "kind": "give",
+        "npc": "Keref Spiritspear",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Icy Totem of Protection"
+        ],
+        "text": "Bring the Rune Shafted Harpoon to Keref Spiritspear for an Icy Totem of Protection",
+        "warn": "Keref may get upset and attack you, so be prepared",
+        "zone": "Iceclad Ocean"
+      }
+    ]
+  },
+  "page": "The Mighty Snowfang Hero",
+  "pageRev": 125451,
+  "pageid": 15658,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Frost Giant Scout Beard"
+      },
+      {
+        "item": "Runed Totem Staff"
+      },
+      {
+        "item": "Whale Bone"
+      },
+      {
+        "item": "Tinkered Rope"
+      },
+      {
+        "item": "Rune Shafted Harpoon"
+      }
+    ],
+    "page": "The Mighty Snowfang Hero",
+    "pageRev": 125451,
+    "prereqQuests": [],
+    "problems": [
+      "The Snow Fang camp where Grizlin Bloodfang is found is not named as a zone, so that step has no zone.",
+      "The page spells the faction SnowfangGnolls without a space; it is written here as the page writes it, with no amounts given.",
+      "Ritap's dialogue is written in the Iceclad zone as 'Icelcad'; the zone is taken from the infobox as Iceclad Ocean."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Keref Spiritspear",
+        "part": "Walkthrough",
+        "text": "Talk to Keref Spiritspear about the harpoon and Groumshak",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "kind": "talk",
+        "npc": "Grizlin Bloodfang",
+        "part": "Walkthrough",
+        "text": "Talk to Grizlin Bloodfang in the Snow Fang camp about the harpoon"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Runed Totem Staff"
+        ],
+        "text": "Kill gnolls on Antonica for a Runed Totem Staff",
+        "zone": "Antonica"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Whale Bone"
+        ],
+        "text": "Loot a Whale Bone from sharks in Cobalt Scar",
+        "zone": "Cobalt Scar"
+      },
+      {
+        "kind": "kill",
+        "npc": "a frost giant scout",
+        "part": "Walkthrough",
+        "receives": [
+          "Frost Giant Scout Beard"
+        ],
+        "text": "Kill a frost giant scout for a Frost Giant Scout Beard",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Pirates of Iceclad",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frost Giant Scout Beard"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ritap",
+        "part": "Walkthrough",
+        "receives": [
+          "Tinkered Rope"
+        ],
+        "text": "Give the Frost Giant Scout Beard to Ritap for a Tinkered Rope",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "factions": [
+          {
+            "faction": "SnowfangGnolls",
+            "up": true
+          },
+          {
+            "faction": "Ulthork",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Runed Totem Staff"
+          },
+          {
+            "item": "Whale Bone"
+          },
+          {
+            "item": "Tinkered Rope"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grizlin Bloodfang",
+        "part": "Walkthrough",
+        "receives": [
+          "Rune Shafted Harpoon"
+        ],
+        "text": "Give the Runed Totem Staff, Whale Bone and Tinkered Rope to Grizlin Bloodfang for a Rune Shafted Harpoon",
+        "warn": "He may or may not at this point decide to attack you."
+      },
+      {
+        "factions": [
+          {
+            "faction": "SnowfangGnolls",
+            "up": true
+          },
+          {
+            "faction": "Ulthork",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rune Shafted Harpoon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Keref Spiritspear",
+        "part": "Walkthrough",
+        "receives": [
+          "Icy Totem of Protection"
+        ],
+        "text": "Bring the Rune Shafted Harpoon to Keref Spiritspear for an Icy Totem of Protection",
+        "warn": "Keref may get upset and attack you, so be prepared",
+        "zone": "Iceclad Ocean"
+      }
+    ],
+    "wikiFix": "Name the zone of the Snow Fang camp in Grizlin Bloodfang's step."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "12ee2b93c632",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Antonica\": not in our data",
+      "faction \"SnowfangGnolls\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone of the Snow Fang camp in Grizlin Bloodfang's step."
+}

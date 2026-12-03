@@ -1,0 +1,78 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Dialogue says 'Here is our guild tunic' but the page does not name the tunic as an item received.",
+  "override": {
+    "giverLoc": {
+      "x": -677,
+      "y": -206
+    }
+  },
+  "page": "Guild Summons - Temple of Life Paladin",
+  "pageRev": 31979,
+  "pageid": 15965,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -677,
+      "y": -206
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Temple of Life Paladin",
+    "pageRev": 31979,
+    "prereqQuests": [],
+    "problems": [
+      "Dialogue says 'Here is our guild tunic' but the page does not name the tunic as an item received."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Camlend Serbold",
+        "part": "Walkthrough",
+        "text": "Hand Camlend Serbold a tattered note",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Name the guild tunic on a 'You receive' line under the hand-in."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8e8db3804064",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the guild tunic on a 'You receive' line under the hand-in."
+}

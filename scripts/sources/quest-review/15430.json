@@ -1,0 +1,205 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The amiable requirement names no faction. The faction lines on the kill and the turn-in have no amounts.",
+  "override": {
+    "giverLoc": {
+      "x": -1034,
+      "y": 1082
+    },
+    "steps": [
+      {
+        "id": "3b61e9ed",
+        "kind": "talk",
+        "npc": "Tergon Brenclog",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will help Tergon",
+        "text": "Accept Tergon Brenclog's task"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          }
+        ],
+        "id": "92676458",
+        "kind": "kill",
+        "npc": "Bugglegupp",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Bugglegupp",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "8f954939",
+        "kind": "loot",
+        "npc": "Bugglegupp",
+        "order": 2,
+        "receives": [
+          "Iron Pellet"
+        ],
+        "text": "Loot Iron Pellet"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon (Faction)",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Iron Pellet"
+          }
+        ],
+        "id": "3d6cafef",
+        "kind": "give",
+        "npc": "Tergon Brenclog",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Iron Pellet to Tergon Brenclog"
+      }
+    ]
+  },
+  "page": "Bugglegupp (Quest)",
+  "pageRev": 30909,
+  "pageid": 15430,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "This quest requires at least amiable faction."
+      }
+    ],
+    "giverLoc": {
+      "x": -1034,
+      "y": 1082
+    },
+    "handIns": [
+      {
+        "item": "Iron Pellet"
+      }
+    ],
+    "page": "Bugglegupp (Quest)",
+    "pageRev": 30909,
+    "prereqQuests": [],
+    "problems": [
+      "The amiable requirement names no faction.",
+      "The faction lines on the kill and the turn-in have no amounts."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tergon Brenclog",
+        "part": "Walkthrough",
+        "say": "I will help Tergon",
+        "text": "Accept Tergon Brenclog's task"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Bugglegupp",
+        "part": "Walkthrough",
+        "text": "Kill Bugglegupp",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "Bugglegupp",
+        "part": "Walkthrough",
+        "receives": [
+          "Iron Pellet"
+        ],
+        "text": "Loot an Iron Pellet from the corpse of Bugglegupp"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "The Dead",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon (Faction)",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Iron Pellet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tergon Brenclog",
+        "part": "Walkthrough",
+        "text": "Return the Iron Pellet to Tergon Brenclog"
+      }
+    ],
+    "wikiFix": "Name the faction in the requirement line: 'This quest requires at least Amiable faction with [[faction]].'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d242e8032993",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the requirement line: 'This quest requires at least Amiable faction with [[faction]].'"
+}

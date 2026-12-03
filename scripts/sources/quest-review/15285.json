@@ -1,0 +1,582 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Vicus Nonad says to speak with his brother for a small reward; the page names no brother and gives no step for it. The reward is given as a range (a few silver to Copper Amulet, Brass Ring, Turquoise) and is not tied to any step. The notes say Mira Sayer can be bypassed by speaking with Flynn; the walkthrough shows Flynn only after Mira's line, so the bypass is not a step of its own. Flynn Merrington is placed in North Qeynos in the debtor list but the walkthrough heading says 'Back in Qeynos'; North Qeynos is used.",
+  "override": {
+    "giverLoc": {
+      "x": -285,
+      "y": 255
+    },
+    "handIns": [
+      {
+        "item": "Full Tax Collection Box"
+      },
+      {
+        "item": "List of Debtors"
+      }
+    ],
+    "steps": [
+      {
+        "id": "405bd6c3",
+        "kind": "talk",
+        "npc": "Vicus Nonad",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Tax Collection Box"
+        ],
+        "say": "I'll help with today's collections",
+        "text": "Hail Vicus Nonad and agree to help with today's collections",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "ff849172",
+        "kind": "talk",
+        "npc": "Vicus Nonad",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "List of Debtors"
+        ],
+        "say": "Tell me about this list",
+        "text": "Ask Vicus Nonad about the list",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "id": "9a851136",
+        "kind": "talk",
+        "npc": "Ton Firepride",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Firepride's Tax Payment"
+        ],
+        "text": "Hail Ton Firepride and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "60f0e7bb",
+        "kind": "talk",
+        "npc": "Mar Sedder",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Sedder's Tax Payment"
+        ],
+        "text": "Hail Mar Sedder and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "feaebfbe",
+        "kind": "talk",
+        "npc": "Sneed Galliway",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Galliway's Tax Payment"
+        ],
+        "text": "Hail Sneed Galliway and say you are here about the tax collection",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "77613393",
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Tallaherd's Tax Payment"
+        ],
+        "text": "Hail Nesiff Tallaherd and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "baa51a57",
+        "kind": "talk",
+        "npc": "Mira Sayer",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Hail Mira Sayer and say you are here about the tax collection; she says Flynn Merrington robbed them",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          }
+        ],
+        "id": "71b8ad86",
+        "kind": "talk",
+        "npc": "Flynn Merrington",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Sayer's Tax Payment"
+        ],
+        "say": "I am a gnoll loving weakling who isn't fit to comb your feet",
+        "text": "Ask Flynn Merrington about the taxes and say the gnoll line",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "be754db6",
+        "kind": "talk",
+        "npc": "Fhara Semhart",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Semhart's Tax Payment"
+        ],
+        "text": "Hail Fhara Semhart and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "097d83f8",
+        "kind": "talk",
+        "npc": "Tasya Huntlan",
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "Huntlan's Tax Payment"
+        ],
+        "text": "Hail Tasya Huntlan and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "a32d8f6f",
+        "kind": "talk",
+        "npc": "Captain Rohand",
+        "order": 10,
+        "part": "Walkthrough",
+        "receives": [
+          "Rohand's Tax Payment"
+        ],
+        "text": "Hail Captain Rohand and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "d8983b2c",
+        "kind": "talk",
+        "npc": "Fish Ranamer",
+        "order": 11,
+        "part": "Walkthrough",
+        "receives": [
+          "Ranamer's Tax Payment"
+        ],
+        "text": "Hail Fish Ranamer and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "id": "6b329712",
+        "kind": "talk",
+        "npc": "Voleen Tassen",
+        "order": 12,
+        "part": "Walkthrough",
+        "receives": [
+          "Tassen's Tax Payment"
+        ],
+        "text": "Hail Voleen Tassen and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "823977a8",
+        "kind": "craft",
+        "order": 13,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Tax Collection Box"
+        ],
+        "text": "Combine the tax payments in the box into a Full Tax Collection Box"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Tax Collection Box"
+          },
+          {
+            "item": "List of Debtors"
+          }
+        ],
+        "id": "949cbe79",
+        "kind": "give",
+        "npc": "Vicus Nonad",
+        "order": 14,
+        "part": "Walkthrough",
+        "text": "Hand Vicus Nonad the Full Tax Collection Box and the List of Debtors",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Taxes",
+  "pageRev": 30619,
+  "pageid": 15285,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -285,
+      "y": 255
+    },
+    "handIns": [
+      {
+        "item": "Full Tax Collection Box"
+      },
+      {
+        "item": "List of Debtors"
+      }
+    ],
+    "page": "Taxes",
+    "pageRev": 30619,
+    "prereqQuests": [],
+    "problems": [
+      "Vicus Nonad says to speak with his brother for a small reward; the page names no brother and gives no step for it.",
+      "The reward is given as a range (a few silver to Copper Amulet, Brass Ring, Turquoise) and is not tied to any step.",
+      "The notes say Mira Sayer can be bypassed by speaking with Flynn; the walkthrough shows Flynn only after Mira's line, so the bypass is not a step of its own.",
+      "Flynn Merrington is placed in North Qeynos in the debtor list but the walkthrough heading says 'Back in Qeynos'; North Qeynos is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vicus Nonad",
+        "part": "Walkthrough",
+        "receives": [
+          "Tax Collection Box"
+        ],
+        "say": "I'll help with today's collections",
+        "text": "Hail Vicus Nonad and agree to help with today's collections",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Vicus Nonad",
+        "part": "Walkthrough",
+        "receives": [
+          "List of Debtors"
+        ],
+        "say": "Tell me about this list",
+        "text": "Ask Vicus Nonad about the list",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Ton Firepride",
+        "part": "Walkthrough",
+        "receives": [
+          "Firepride's Tax Payment"
+        ],
+        "text": "Hail Ton Firepride and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Mar Sedder",
+        "part": "Walkthrough",
+        "receives": [
+          "Sedder's Tax Payment"
+        ],
+        "text": "Hail Mar Sedder and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Sneed Galliway",
+        "part": "Walkthrough",
+        "receives": [
+          "Galliway's Tax Payment"
+        ],
+        "text": "Hail Sneed Galliway and say you are here about the tax collection",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "part": "Walkthrough",
+        "receives": [
+          "Tallaherd's Tax Payment"
+        ],
+        "text": "Hail Nesiff Tallaherd and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Mira Sayer",
+        "part": "Walkthrough",
+        "text": "Hail Mira Sayer and say you are here about the tax collection; she says Flynn Merrington robbed them",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Flynn Merrington",
+        "part": "Walkthrough",
+        "receives": [
+          "Sayer's Tax Payment"
+        ],
+        "say": "I am a gnoll loving weakling who isn't fit to comb your feet",
+        "text": "Ask Flynn Merrington about the taxes and say the gnoll line",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Fhara Semhart",
+        "part": "Walkthrough",
+        "receives": [
+          "Semhart's Tax Payment"
+        ],
+        "text": "Hail Fhara Semhart and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Tasya Huntlan",
+        "part": "Walkthrough",
+        "receives": [
+          "Huntlan's Tax Payment"
+        ],
+        "text": "Hail Tasya Huntlan and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Captain Rohand",
+        "part": "Walkthrough",
+        "receives": [
+          "Rohand's Tax Payment"
+        ],
+        "text": "Hail Captain Rohand and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Fish Ranamer",
+        "part": "Walkthrough",
+        "receives": [
+          "Ranamer's Tax Payment"
+        ],
+        "text": "Hail Fish Ranamer and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Voleen Tassen",
+        "part": "Walkthrough",
+        "receives": [
+          "Tassen's Tax Payment"
+        ],
+        "text": "Hail Voleen Tassen and say you are here about the tax collection",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Tax Collection Box"
+        ],
+        "text": "Combine the tax payments in the box into a Full Tax Collection Box"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "faction": "Kane Bayle",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Tax Collection Box"
+          },
+          {
+            "item": "List of Debtors"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vicus Nonad",
+        "part": "Walkthrough",
+        "text": "Hand Vicus Nonad the Full Tax Collection Box and the List of Debtors",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per debtor (NPC, zone, payment item, faction hit), and name the brother who gives the reward or drop that line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "84a208794870",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"List of Debtors\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per debtor (NPC, zone, payment item, faction hit), and name the brother who gives the reward or drop that line."
+}

@@ -1,0 +1,183 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page carries the {{Delete}} and {{DNE}} templates; its status is unclear. The camp is given as 'pos100, pos500', not numbers, so no giver position is taken. The Requires line names no faction, though the note says the quest gives 'great Neriak faction hits'. The infobox rewards name 'Runes and Research Volume I' and 'II', while the text gives the book as 'Runes and Research'.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires to be Indifferent or better."
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lightstone"
+          }
+        ],
+        "id": "80b28421",
+        "kind": "give",
+        "npc": "Smith Tv`ysa",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Runes and Research"
+        ],
+        "text": "Hand in a Lightstone to Smith Tv`ysa",
+        "zone": "South Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Greater Lightstone"
+          }
+        ],
+        "id": "d4549aa7",
+        "kind": "give",
+        "npc": "Smith Tv`ysa",
+        "order": 1,
+        "receives": [
+          "Concordance of Research"
+        ],
+        "text": "Give Greater Lightstone to Smith Tv`ysa",
+        "zone": "South Ro"
+      }
+    ]
+  },
+  "page": "Evil Research",
+  "pageRev": 169321,
+  "pageid": 15216,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Requires to be Indifferent or better."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Lightstone"
+      },
+      {
+        "item": "Greater Lightstone"
+      }
+    ],
+    "page": "Evil Research",
+    "pageRev": 169321,
+    "prereqQuests": [],
+    "problems": [
+      "The page carries the {{Delete}} and {{DNE}} templates; its status is unclear.",
+      "The camp is given as 'pos100, pos500', not numbers, so no giver position is taken.",
+      "The Requires line names no faction, though the note says the quest gives 'great Neriak faction hits'.",
+      "The infobox rewards name 'Runes and Research Volume I' and 'II', while the text gives the book as 'Runes and Research'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lightstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Smith Tv`ysa",
+        "part": "Walkthrough",
+        "receives": [
+          "Runes and Research"
+        ],
+        "text": "Hand in a Lightstone to Smith Tv`ysa",
+        "zone": "South Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Greater Lightstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Smith Tv`ysa",
+        "part": "Walkthrough",
+        "receives": [
+          "Concordance of Research"
+        ],
+        "text": "Hand in a Greater Lightstone to Smith Tv`ysa",
+        "zone": "South Ro"
+      }
+    ],
+    "wikiFix": "Name the faction in the Requires line and give the camp position as /loc numbers in place of 'pos100, pos500'."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e7dc196d2cc3",
+  "signals": [
+    "stepsPartial",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Runes and Research\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Requires line and give the camp position as /loc numbers in place of 'pos100, pos500'."
+}

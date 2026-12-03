@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where to get a Polar Bear Skin; polar bears and cubs are the related NPCs, and the narrator says he had one in his bags. Karg's position is given only as wandering a big circle outside the Permafrost gates; no /loc is given for him. 'Tracking Karg's Whereabouts' is a narrative of three loops, not quest steps; it is one optional step here.",
+  "override": {
+    "steps": [
+      {
+        "id": "6ab21052",
+        "kind": "talk",
+        "npc": "Karg IceBear",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Pelts?",
+        "text": "Ask Karg IceBear about pelts",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "coin": "5 platinum",
+        "gives": [
+          {
+            "item": "Polar Bear Skin"
+          }
+        ],
+        "id": "4c949fd5",
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Polar Bear Cloak"
+        ],
+        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum for a Polar Bear Cloak",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "f8a17fa5",
+        "kind": "other",
+        "optional": true,
+        "order": 2,
+        "part": "Tracking Karg's Whereabouts",
+        "text": "Track Karg's loops across the tundra (narrative, not required)",
+        "warn": "that temple is base camp to the fierce Redwind and his band of icy orcs",
+        "zone": "Everfrost Peaks"
+      }
+    ]
+  },
+  "page": "Polar Bear Cloak Quest",
+  "pageRev": 129338,
+  "pageid": 15323,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Polar Bear Skin"
+      }
+    ],
+    "page": "Polar Bear Cloak Quest",
+    "pageRev": 129338,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where to get a Polar Bear Skin; polar bears and cubs are the related NPCs, and the narrator says he had one in his bags.",
+      "Karg's position is given only as wandering a big circle outside the Permafrost gates; no /loc is given for him.",
+      "'Tracking Karg's Whereabouts' is a narrative of three loops, not quest steps; it is one optional step here."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Karg IceBear",
+        "part": "Walkthrough",
+        "say": "Pelts?",
+        "text": "Ask Karg IceBear about pelts",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "coin": "5 platinum",
+        "gives": [
+          {
+            "item": "Polar Bear Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Karg IceBear",
+        "part": "Walkthrough",
+        "receives": [
+          "Polar Bear Cloak"
+        ],
+        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum for a Polar Bear Cloak",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "other",
+        "optional": true,
+        "part": "Tracking Karg's Whereabouts",
+        "text": "Track Karg's loops across the tundra (narrative, not required)",
+        "warn": "that temple is base camp to the fierce Redwind and his band of icy orcs",
+        "zone": "Everfrost Peaks"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: obtain a Polar Bear Skin, give it with 5 platinum to Karg IceBear; move the tracking story under a Notes heading."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2bc9ac6ebd3c",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: obtain a Polar Bear Skin, give it with 5 platinum to Karg IceBear; move the tracking story under a Notes heading."
+}

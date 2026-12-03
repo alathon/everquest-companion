@@ -1,0 +1,244 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The opening editor note ('Need all dialogues, /loc of quest mobs, current faction hits...') is a to-do for the wiki, not quest content. The page does not say which piranha drop Fresh Piranha in North Freeport; the Surefall Glade line's 'also' implies it, and the kill step is written that way. The intro says to combine and return 'it' (the Empty Fish Sack); the step hands in the Sack of Piranha, which is what the file records. The four-piranha count is stated only in the sack lines, not in the kill lines.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sack of Piranha"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4703d226",
+        "kind": "talk",
+        "npc": "Celsar Vestagon",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Fish Sack"
+        ],
+        "say": "I will eradicate the piranha!",
+        "text": "Tell Celsar Vestagon you will eradicate the piranha; he gives an Empty Fish Sack",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "id": "f5608b02",
+        "kind": "kill",
+        "npc": "a piranha",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Fresh Piranha"
+        ],
+        "text": "Kill piranha in North Freeport for the sack (no fewer than four)",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "96d5205a",
+        "kind": "kill",
+        "npc": "a piranha",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Fresh Piranha"
+        ],
+        "text": "Optional: kill piranha in Surefall Glade (no faction change); they also drop Fresh Piranha",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 4,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 2,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Piranha"
+          }
+        ],
+        "id": "18a9fbf1",
+        "kind": "give",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fresh Piranha"
+          }
+        ],
+        "npc": "Celsar Vestagon",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Put four Fresh Piranha in the sack, combine it, and give the Sack of Piranha to Celsar Vestagon",
+        "zone": "North Freeport"
+      }
+    ]
+  },
+  "page": "Piranha Hunting",
+  "pageRev": 31443,
+  "pageid": 15697,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Sack of Piranha"
+      }
+    ],
+    "page": "Piranha Hunting",
+    "pageRev": 31443,
+    "prereqQuests": [],
+    "problems": [
+      "The opening editor note ('Need all dialogues, /loc of quest mobs, current faction hits...') is a to-do for the wiki, not quest content.",
+      "The page does not say which piranha drop Fresh Piranha in North Freeport; the Surefall Glade line's 'also' implies it, and the kill step is written that way.",
+      "The intro says to combine and return 'it' (the Empty Fish Sack); the step hands in the Sack of Piranha, which is what the file records.",
+      "The four-piranha count is stated only in the sack lines, not in the kill lines."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Celsar Vestagon",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Fish Sack"
+        ],
+        "say": "I will eradicate the piranha!",
+        "text": "Tell Celsar Vestagon you will eradicate the piranha; he gives an Empty Fish Sack",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "a piranha",
+        "part": "Walkthrough",
+        "receives": [
+          "Fresh Piranha"
+        ],
+        "text": "Kill piranha in North Freeport for the sack (no fewer than four)",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "a piranha",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Fresh Piranha"
+        ],
+        "text": "Optional: kill piranha in Surefall Glade (no faction change); they also drop Fresh Piranha",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 4,
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "amount": 2,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sack of Piranha"
+          }
+        ],
+        "kind": "give",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fresh Piranha"
+          }
+        ],
+        "npc": "Celsar Vestagon",
+        "part": "Walkthrough",
+        "text": "Put four Fresh Piranha in the sack, combine it, and give the Sack of Piranha to Celsar Vestagon",
+        "zone": "North Freeport"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill four piranha, combine four Fresh Piranha into the Empty Fish Sack, give the Sack of Piranha to Celsar Vestagon; remove the editor note."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6716c00b0b6b",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill four piranha, combine four Fresh Piranha into the Empty Fish Sack, give the Sack of Piranha to Celsar Vestagon; remove the editor note."
+}

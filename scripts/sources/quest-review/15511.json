@@ -1,0 +1,171 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Classes reads Paladin, others with a question mark; not checked. The Kobold Shaman Artifacts quest the page links to is not in this page's steps.",
+  "override": {
+    "giverLoc": {
+      "x": -419,
+      "y": -1127
+    },
+    "handIns": [
+      {
+        "item": "Kobold Molar"
+      }
+    ],
+    "steps": [
+      {
+        "id": "3325fd15",
+        "kind": "talk",
+        "npc": "Tiam Khonsir",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I have come to serve our lord.",
+        "text": "Talk to Tiam Khonsir and say you have come to serve the lord",
+        "zone": "Erudin"
+      },
+      {
+        "id": "b3d9c3e7",
+        "kind": "kill",
+        "npc": "kobolds",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Molar"
+        ],
+        "text": "Kill kobolds in The Warrens until they drop Kobold Molars",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 7,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Molar"
+          }
+        ],
+        "id": "9e3f1f94",
+        "kind": "give",
+        "npc": "Tiam Khonsir",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in Kobold Molars to Tiam Khonsir, one or up to four at a time",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Kobold Molars (Good)",
+  "pageRev": 175333,
+  "pageid": 15511,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -419,
+      "y": -1127
+    },
+    "handIns": [
+      {
+        "item": "Kobold Molar"
+      }
+    ],
+    "page": "Kobold Molars (Good)",
+    "pageRev": 175333,
+    "prereqQuests": [],
+    "problems": [
+      "Classes reads Paladin, others with a question mark; not checked.",
+      "The Kobold Shaman Artifacts quest the page links to is not in this page's steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tiam Khonsir",
+        "part": "Walkthrough",
+        "say": "I have come to serve our lord.",
+        "text": "Talk to Tiam Khonsir and say you have come to serve the lord",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "kobolds",
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Molar"
+        ],
+        "text": "Kill kobolds in The Warrens until they drop Kobold Molars",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "amount": 7,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Molar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tiam Khonsir",
+        "part": "Walkthrough",
+        "text": "Hand in Kobold Molars to Tiam Khonsir, one or up to four at a time",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Tiam Khonsir in Erudin and say you have come to serve the lord; kill kobolds in The Warrens for Kobold Molars; hand them in to Tiam Khonsir."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "be3960d5a22f",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"kobolds\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Tiam Khonsir in Erudin and say you have come to serve the lord; kill kobolds in The Warrens for Kobold Molars; hand them in to Tiam Khonsir."
+}

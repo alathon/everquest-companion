@@ -1,0 +1,564 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the bottle named One Quarter of Elixir is actually 3/4 full; the name is wrong on the page. The final reward is a minor item and 1-3 silver, neither named, so no receives is set for it. The page names no zone for the Bryndin McMill, Arnis McLish and Megan O`Reilly steps; Everfrost Peaks is the related zone used here. Megan may be missing (the page says orcs attacked her): the page says wait for her return or respawn, with no other route.",
+  "override": {
+    "giverLoc": {
+      "x": -450,
+      "y": 470
+    },
+    "handIns": [
+      {
+        "item": "Full Bottle of Elixir"
+      },
+      {
+        "item": "One Quarter of Elixir"
+      },
+      {
+        "item": "One Half of Elixir"
+      },
+      {
+        "item": "Empty Bottle of Elixir"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4202423c",
+        "kind": "talk",
+        "npc": "Dargon McPherson",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Bottle of Elixir"
+        ],
+        "say": "deliver an elixir to young warriors",
+        "text": "Ask Dargon McPherson to deliver an elixir to young warriors",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Bottle of Elixir"
+          }
+        ],
+        "id": "b50650b2",
+        "kind": "give",
+        "npc": "Talin O`Donal",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "One Quarter of Elixir"
+        ],
+        "text": "Give the Full Bottle of Elixir to Talin O`Donal",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Quarter of Elixir"
+          }
+        ],
+        "id": "7227da59",
+        "kind": "give",
+        "npc": "Bryndin McMill",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "One Half of Elixir"
+        ],
+        "text": "Give the One Quarter of Elixir to Bryndin McMill",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Half of Elixir"
+          }
+        ],
+        "id": "295e57d8",
+        "kind": "give",
+        "npc": "Arnis McLish",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "One Quarter of Elixir"
+        ],
+        "text": "Give the One Half of Elixir to Arnis McLish",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "191446b5",
+        "kind": "talk",
+        "npc": "Snowflake",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Optional: go back to Snowflake and ask where Megan is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "f6cadf59",
+        "kind": "travel",
+        "npc": "Snowflake",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Follow Snowflake east to the North Tower",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Quarter of Elixir"
+          }
+        ],
+        "id": "faeac3e3",
+        "kind": "give",
+        "npc": "Megan O`Reilly",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bottle of Elixir"
+        ],
+        "text": "Give the One Quarter of Elixir to Megan O`Reilly",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Bottle of Elixir"
+          }
+        ],
+        "id": "3ea4efb9",
+        "kind": "give",
+        "npc": "Dargon McPherson",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Return the Empty Bottle of Elixir to Dargon McPherson",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Magic Elixir for the Warriors",
+  "pageRev": 174920,
+  "pageid": 15593,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -450,
+      "y": 470
+    },
+    "handIns": [
+      {
+        "item": "Full Bottle of Elixir"
+      },
+      {
+        "item": "One Quarter of Elixir"
+      },
+      {
+        "item": "One Half of Elixir"
+      },
+      {
+        "item": "Empty Bottle of Elixir"
+      }
+    ],
+    "page": "Magic Elixir for the Warriors",
+    "pageRev": 174920,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the bottle named One Quarter of Elixir is actually 3/4 full; the name is wrong on the page.",
+      "The final reward is a minor item and 1-3 silver, neither named, so no receives is set for it.",
+      "The page names no zone for the Bryndin McMill, Arnis McLish and Megan O`Reilly steps; Everfrost Peaks is the related zone used here.",
+      "Megan may be missing (the page says orcs attacked her): the page says wait for her return or respawn, with no other route."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dargon McPherson",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Bottle of Elixir"
+        ],
+        "say": "deliver an elixir to young warriors",
+        "text": "Ask Dargon McPherson to deliver an elixir to young warriors",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Bottle of Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Talin O`Donal",
+        "part": "Walkthrough",
+        "receives": [
+          "One Quarter of Elixir"
+        ],
+        "text": "Give the Full Bottle of Elixir to Talin O`Donal",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Quarter of Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bryndin McMill",
+        "part": "Walkthrough",
+        "receives": [
+          "One Half of Elixir"
+        ],
+        "text": "Give the One Quarter of Elixir to Bryndin McMill",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Half of Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Arnis McLish",
+        "part": "Walkthrough",
+        "receives": [
+          "One Quarter of Elixir"
+        ],
+        "text": "Give the One Half of Elixir to Arnis McLish",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "talk",
+        "npc": "Snowflake",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Where is Megan?",
+        "text": "Optional: go back to Snowflake and ask where Megan is",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "travel",
+        "npc": "Snowflake",
+        "part": "Walkthrough",
+        "text": "Follow Snowflake east to the North Tower",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "One Quarter of Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Megan O`Reilly",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bottle of Elixir"
+        ],
+        "text": "Give the One Quarter of Elixir to Megan O`Reilly",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Rogues of the White Rose",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Bottle of Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dargon McPherson",
+        "part": "Walkthrough",
+        "text": "Return the Empty Bottle of Elixir to Dargon McPherson",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing Talin O`Donal, Bryndin McMill, Arnis McLish, Megan O`Reilly and Dargon McPherson in order, with the zone for each."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "24c42b4bac16",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing Talin O`Donal, Bryndin McMill, Arnis McLish, Megan O`Reilly and Dargon McPherson in order, with the zone for each."
+}

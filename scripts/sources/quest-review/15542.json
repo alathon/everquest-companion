@@ -1,0 +1,269 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The oracle step's standing is unclear: the Oracle text says 'At kindly' for the next step, but the EDIT says amiable works now and kindly is no longer needed; no faction is named. Whether the oracle scroll is a drop or a given item is not stated ('one oracle scroll which any of them may have'). The oracles are 'Deathfish' here and 'Deathfist' elsewhere on the page. The Academy of Arcane Sciences is not named as a zone; the giver position is a /loc only. The reward is 'a minor item'; the item is not named.",
+  "override": {
+    "giverLoc": {
+      "x": -720,
+      "y": 112
+    },
+    "handIns": [
+      {
+        "item": "Illegible Cantrip"
+      },
+      {
+        "item": "Illegible Scroll"
+      }
+    ],
+    "steps": [
+      {
+        "id": "3d433ea7",
+        "kind": "talk",
+        "npc": "Tara Neklene",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Agree to assist Tara Neklene with the research",
+        "zone": "Freeport"
+      },
+      {
+        "id": "e3b22d08",
+        "kind": "kill",
+        "npc": "orc apprentice",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Illegible Cantrip"
+        ],
+        "text": "Kill an orc apprentice in East Commonlands to loot an Illegible Cantrip",
+        "zone": "East Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Illegible Cantrip"
+          }
+        ],
+        "id": "55645fb4",
+        "kind": "give",
+        "npc": "Tara Neklene",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Bring the Illegible Cantrip to Tara Neklene"
+      },
+      {
+        "id": "bc1abacc",
+        "kind": "talk",
+        "npc": "Tara Neklene",
+        "order": 3,
+        "part": "Oracle Scrolls",
+        "text": "Say 'I will test the might of the orc oracles' to Tara Neklene",
+        "zone": "Freeport"
+      },
+      {
+        "id": "c30f4277",
+        "kind": "kill",
+        "order": 4,
+        "part": "Oracle Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Get an oracle scroll (Illegible Scroll) from a Deathfish oracle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Illegible Scroll"
+          }
+        ],
+        "id": "b99fc558",
+        "kind": "give",
+        "npc": "Tara Neklene",
+        "order": 5,
+        "part": "Oracle Scrolls",
+        "text": "Turn in the Illegible Scroll to Tara Neklene"
+      }
+    ]
+  },
+  "page": "Illegible Cantrip Quest",
+  "pageRev": 159676,
+  "pageid": 15542,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -720,
+      "y": 112
+    },
+    "handIns": [
+      {
+        "item": "Illegible Cantrip"
+      },
+      {
+        "item": "Illegible Scroll"
+      }
+    ],
+    "page": "Illegible Cantrip Quest",
+    "pageRev": 159676,
+    "prereqQuests": [],
+    "problems": [
+      "The oracle step's standing is unclear: the Oracle text says 'At kindly' for the next step, but the EDIT says amiable works now and kindly is no longer needed; no faction is named.",
+      "Whether the oracle scroll is a drop or a given item is not stated ('one oracle scroll which any of them may have').",
+      "The oracles are 'Deathfish' here and 'Deathfist' elsewhere on the page.",
+      "The Academy of Arcane Sciences is not named as a zone; the giver position is a /loc only.",
+      "The reward is 'a minor item'; the item is not named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tara Neklene",
+        "part": "Walkthrough",
+        "text": "Agree to assist Tara Neklene with the research",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "orc apprentice",
+        "part": "Walkthrough",
+        "receives": [
+          "Illegible Cantrip"
+        ],
+        "text": "Kill an orc apprentice in East Commonlands to loot an Illegible Cantrip",
+        "zone": "East Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Illegible Cantrip"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tara Neklene",
+        "part": "Walkthrough",
+        "text": "Bring the Illegible Cantrip to Tara Neklene"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tara Neklene",
+        "part": "Oracle Scrolls",
+        "text": "Say 'I will test the might of the orc oracles' to Tara Neklene",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "part": "Oracle Scrolls",
+        "receives": [
+          "Illegible Scroll"
+        ],
+        "text": "Get an oracle scroll (Illegible Scroll) from a Deathfish oracle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Illegible Scroll"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tara Neklene",
+        "part": "Oracle Scrolls",
+        "text": "Turn in the Illegible Scroll to Tara Neklene"
+      }
+    ],
+    "wikiFix": "Name the faction and standing for the oracle step, and add a Checklist section for the Oracle Scrolls steps."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2dde13907312",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction and standing for the oracle step, and add a Checklist section for the Oracle Scrolls steps."
+}

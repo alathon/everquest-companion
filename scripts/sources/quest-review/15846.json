@@ -1,0 +1,487 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox requires 'Indifferent or better' but names no faction. The start zone is Qeynos Aqueducts, while the walkthrough places Garuc Anehm in the Qeynos Catacombs. The targets are placed in 'West Karana' in the walkthrough and 'Western Plains of Karana' in the related zones; the steps use West Karana as written. The page says Garuc will NOT accept Order of Thunder (Drosco); no step covers it. The page warns that Garuc is not pleased with Busted Prayer Beads but does not say whether that turn-in is allowed or what it yields. No faction hits are given for killing the ten targets.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Order of Thunder"
+      },
+      {
+        "item": "Prayer Beads"
+      },
+      {
+        "item": "Busted Prayer Beads"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6bed7486",
+        "kind": "kill",
+        "npc": "Gomo Limerin",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Kill Gomo Limerin",
+        "zone": "West Karana"
+      },
+      {
+        "id": "329c35cd",
+        "kind": "kill",
+        "npc": "Ronly Jogmill",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Ronly Jogmill",
+        "zone": "West Karana"
+      },
+      {
+        "id": "b062d6f0",
+        "kind": "kill",
+        "npc": "Kobot Dellin",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Kill Kobot Dellin",
+        "zone": "West Karana"
+      },
+      {
+        "id": "4d7772b5",
+        "kind": "kill",
+        "npc": "Lander Billkin",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Kill Lander Billkin",
+        "zone": "West Karana"
+      },
+      {
+        "id": "ed2ea0f4",
+        "kind": "kill",
+        "npc": "Parcil Vinder",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Kill Parcil Vinder",
+        "zone": "West Karana"
+      },
+      {
+        "id": "6a06da3a",
+        "kind": "kill",
+        "npc": "Grebin Sneztop",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Kill Grebin Sneztop",
+        "zone": "West Karana"
+      },
+      {
+        "id": "1ef6b79d",
+        "kind": "kill",
+        "npc": "Habastash Gikin",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Kill Habastash Gikin",
+        "zone": "West Karana"
+      },
+      {
+        "id": "50e20b61",
+        "kind": "kill",
+        "npc": "Kyle Rinlin",
+        "order": 7,
+        "part": "Walkthrough",
+        "text": "Kill Kyle Rinlin",
+        "zone": "West Karana"
+      },
+      {
+        "id": "3e8559af",
+        "kind": "kill",
+        "npc": "Quegin Hadder",
+        "order": 8,
+        "part": "Walkthrough",
+        "text": "Kill Quegin Hadder",
+        "zone": "West Karana"
+      },
+      {
+        "id": "cbad77e6",
+        "kind": "kill",
+        "npc": "Tolony Marle",
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Kill Tolony Marle",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder"
+          }
+        ],
+        "id": "62f6af7e",
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "order": 10,
+        "part": "On the turn-in of the Order of Thunder",
+        "receives": [
+          "Rusty Short Sword"
+        ],
+        "text": "Turn in Order of Thunder to Garuc Anehm",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prayer Beads"
+          }
+        ],
+        "id": "98355d7b",
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "order": 11,
+        "part": "On the turn-in of Prayer Beads",
+        "receives": [
+          "Wrist Pouch"
+        ],
+        "text": "Turn in Prayer Beads to Garuc Anehm",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "amount": 12,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Prayer Beads"
+          }
+        ],
+        "id": "1342c8f4",
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "order": 12,
+        "part": "Warning!",
+        "text": "Give Busted Prayer Beads to Garuc Anehm",
+        "warn": "Garuc is not pleased if you give him Brother Trintle's Busted Prayer Beads",
+        "zone": "Qeynos Catacombs"
+      }
+    ]
+  },
+  "page": "Paladin Hunting",
+  "pageRev": 31741,
+  "pageid": 15846,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Order of Thunder"
+      },
+      {
+        "item": "Prayer Beads"
+      },
+      {
+        "item": "Busted Prayer Beads"
+      }
+    ],
+    "page": "Paladin Hunting",
+    "pageRev": 31741,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox requires 'Indifferent or better' but names no faction.",
+      "The start zone is Qeynos Aqueducts, while the walkthrough places Garuc Anehm in the Qeynos Catacombs.",
+      "The targets are placed in 'West Karana' in the walkthrough and 'Western Plains of Karana' in the related zones; the steps use West Karana as written.",
+      "The page says Garuc will NOT accept Order of Thunder (Drosco); no step covers it.",
+      "The page warns that Garuc is not pleased with Busted Prayer Beads but does not say whether that turn-in is allowed or what it yields.",
+      "No faction hits are given for killing the ten targets."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Gomo Limerin",
+        "part": "Walkthrough",
+        "text": "Kill Gomo Limerin",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ronly Jogmill",
+        "part": "Walkthrough",
+        "text": "Kill Ronly Jogmill",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Kobot Dellin",
+        "part": "Walkthrough",
+        "text": "Kill Kobot Dellin",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lander Billkin",
+        "part": "Walkthrough",
+        "text": "Kill Lander Billkin",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Parcil Vinder",
+        "part": "Walkthrough",
+        "text": "Kill Parcil Vinder",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Grebin Sneztop",
+        "part": "Walkthrough",
+        "text": "Kill Grebin Sneztop",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Habastash Gikin",
+        "part": "Walkthrough",
+        "text": "Kill Habastash Gikin",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Kyle Rinlin",
+        "part": "Walkthrough",
+        "text": "Kill Kyle Rinlin",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Quegin Hadder",
+        "part": "Walkthrough",
+        "text": "Kill Quegin Hadder",
+        "zone": "West Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "Tolony Marle",
+        "part": "Walkthrough",
+        "text": "Kill Tolony Marle",
+        "zone": "West Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Order of Thunder"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "part": "On the turn-in of the Order of Thunder",
+        "receives": [
+          "Rusty Short Sword"
+        ],
+        "text": "Turn in Order of Thunder to Garuc Anehm",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Prayer Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "part": "On the turn-in of Prayer Beads",
+        "receives": [
+          "Wrist Pouch"
+        ],
+        "text": "Turn in Prayer Beads to Garuc Anehm",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "amount": -50,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 7,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "amount": 12,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Busted Prayer Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garuc Anehm",
+        "part": "Warning!",
+        "text": "Give Busted Prayer Beads to Garuc Anehm",
+        "warn": "Garuc is not pleased if you give him Brother Trintle's Busted Prayer Beads",
+        "zone": "Qeynos Catacombs"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per target, then '* Turn in [[Order of Thunder]] to [[Garuc Anehm]]' and '* Turn in [[Prayer Beads]] to [[Garuc Anehm]]' with their faction lines."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b5c9af1421a4",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per target, then '* Turn in [[Order of Thunder]] to [[Garuc Anehm]]' and '* Turn in [[Prayer Beads]] to [[Garuc Anehm]]' with their faction lines."
+}

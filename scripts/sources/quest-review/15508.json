@@ -1,0 +1,257 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Guard Weleth's location is marked '(/loc?)', so it is unconfirmed. 'If you wait long enough' gives no time, so when the crate event happens is unknown.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Crate of Defective Arrows"
+      },
+      {
+        "item": "A Slip of Parchment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c44bedd1",
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Find and talk to Guard Weleth near the North Gate",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "0200a37d",
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Crate of Defective Arrows"
+        ],
+        "say": "I will take the crate of arrows",
+        "text": "Say I will take the crate of arrows to Guard Weleth once he asks for help",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "4c9aa594",
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Talk to Nesiff Tallaherd in his shop in South Qeynos",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crate of Defective Arrows"
+          }
+        ],
+        "id": "08356c10",
+        "kind": "give",
+        "npc": "Nesiff Tallaherd",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "A Slip of Parchment"
+        ],
+        "text": "Give the crate to Nesiff Tallaherd for a new invoice",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Slip of Parchment"
+          }
+        ],
+        "id": "88e7b206",
+        "kind": "give",
+        "npc": "Guard Weleth",
+        "order": 4,
+        "text": "Give A Slip of Parchment to Guard Weleth",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "The Crate (good)",
+  "pageRev": 31065,
+  "pageid": 15508,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Crate of Defective Arrows"
+      },
+      {
+        "item": "A Slip of Parchment"
+      }
+    ],
+    "page": "The Crate (good)",
+    "pageRev": 31065,
+    "prereqQuests": [],
+    "problems": [
+      "Guard Weleth's location is marked '(/loc?)', so it is unconfirmed.",
+      "'If you wait long enough' gives no time, so when the crate event happens is unknown."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "part": "Walkthrough",
+        "text": "Find and talk to Guard Weleth near the North Gate",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Weleth",
+        "part": "Walkthrough",
+        "receives": [
+          "Crate of Defective Arrows"
+        ],
+        "say": "I will take the crate of arrows",
+        "text": "Say I will take the crate of arrows to Guard Weleth once he asks for help",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Nesiff Tallaherd",
+        "part": "Walkthrough",
+        "text": "Talk to Nesiff Tallaherd in his shop in South Qeynos",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Crate of Defective Arrows"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nesiff Tallaherd",
+        "part": "Walkthrough",
+        "receives": [
+          "A Slip of Parchment"
+        ],
+        "text": "Give the crate to Nesiff Tallaherd for a new invoice",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Slip of Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Weleth",
+        "part": "Walkthrough",
+        "text": "Give the slip of parchment to Guard Weleth",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Replace the '(/loc?)' after Guard Weleth's location with a confirmed /loc."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "059710e02319",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Replace the '(/loc?)' after Guard Weleth's location with a confirmed /loc."
+}

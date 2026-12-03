@@ -1,0 +1,162 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No zone is given for Brother Trintle; the page does not say where he is. 'When you kill Brother Trintle (others?)' leaves open which other NPCs carry the ring. The note says the Rat Shaped Ring from Hurrieta's Tunic Quest also works; no step covers that source. The hand-in says 'the rings' with no number.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Rat Shaped Ring"
+      }
+    ],
+    "steps": [
+      {
+        "id": "091d215f",
+        "kind": "talk",
+        "npc": "Suuspa Clanim",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I wish to join the fight",
+        "text": "Tell Suuspa Clanim you wish to join the fight",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "156de735",
+        "kind": "kill",
+        "npc": "Brother Trintle",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Kill Brother Trintle to loot a Rat Shaped Ring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Shaped Ring"
+          }
+        ],
+        "id": "7289c855",
+        "kind": "give",
+        "npc": "Suuspa Clanim",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Bring the Rat Shaped Rings back to Suuspa Clanim for a reward",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Rat Shaped Rings",
+  "pageRev": 30915,
+  "pageid": 15433,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Rat Shaped Ring"
+      }
+    ],
+    "page": "Rat Shaped Rings",
+    "pageRev": 30915,
+    "prereqQuests": [],
+    "problems": [
+      "No zone is given for Brother Trintle; the page does not say where he is.",
+      "'When you kill Brother Trintle (others?)' leaves open which other NPCs carry the ring.",
+      "The note says the Rat Shaped Ring from Hurrieta's Tunic Quest also works; no step covers that source.",
+      "The hand-in says 'the rings' with no number."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Suuspa Clanim",
+        "part": "Walkthrough",
+        "say": "I wish to join the fight",
+        "text": "Tell Suuspa Clanim you wish to join the fight",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Brother Trintle",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Shaped Ring"
+        ],
+        "text": "Kill Brother Trintle to loot a Rat Shaped Ring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Shaped Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Suuspa Clanim",
+        "part": "Walkthrough",
+        "text": "Bring the Rat Shaped Rings back to Suuspa Clanim for a reward",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Give the Brother Trintle kill step a zone, name the other NPCs that drop the ring, and state how many rings to hand in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e1e74cc5a984",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give the Brother Trintle kill step a zone, name the other NPCs that drop the ring, and state how many rings to hand in."
+}

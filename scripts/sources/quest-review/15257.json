@@ -1,0 +1,246 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox names the zone Northern Karana and the walkthrough names North Karana. The Gem Chopper faction hit for taking the box is in the page's prose only, with no receipt line or amount. The page says '(Exact Locs Needed)' for the quest mobs, and gives none.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Box Full Of Tiny Bones"
+      },
+      {
+        "item": "Box of Undead Brownie Bones"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9f153532",
+        "kind": "talk",
+        "npc": "Watchman Dexlin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Tin Box (Tiny Skeletons)"
+        ],
+        "say": "I am a brave fighter",
+        "text": "Say I am a brave fighter to Watchman Dexlin and receive the Empty Tin Box (Tiny Skeletons)",
+        "warn": "return them before his sundial reaches 8 PM, when he will de-spawn",
+        "zone": "North Karana"
+      },
+      {
+        "id": "582a3eea",
+        "kind": "kill",
+        "npc": "a tiny skeleton",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Very Tiny Crumpled Skeleton"
+        ],
+        "text": "Kill the tiny skeletons and collect Very Tiny Crumpled Skeletons",
+        "zone": "North Karana"
+      },
+      {
+        "id": "bb9e1083",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Very Tiny Crumpled Skeleton"
+          },
+          {
+            "item": "Empty Tin Box (Tiny Skeletons)"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Box Full Of Tiny Bones"
+        ],
+        "text": "Combine four Very Tiny Crumpled Skeletons in the Empty Tin Box to create the Box Full Of Tiny Bones"
+      },
+      {
+        "gives": [
+          {
+            "item": "Box Full Of Tiny Bones"
+          }
+        ],
+        "id": "41c6568b",
+        "kind": "give",
+        "npc": "Watchman Dexlin",
+        "order": 3,
+        "receives": [
+          "Box of Undead Brownie Bones"
+        ],
+        "text": "Give Box Full Of Tiny Bones to Watchman Dexlin",
+        "zone": "North Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Undead Brownie Bones"
+          }
+        ],
+        "id": "445d9a6d",
+        "kind": "give",
+        "npc": "Narron Jenork",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Watchman Boots"
+        ],
+        "text": "Deliver the Box of Undead Brownie Bones to Narron Jenork",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Tiny Skeletons",
+  "pageRev": 125493,
+  "pageid": 15257,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Box Full Of Tiny Bones"
+      },
+      {
+        "item": "Box of Undead Brownie Bones"
+      }
+    ],
+    "page": "Tiny Skeletons",
+    "pageRev": 125493,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox names the zone Northern Karana and the walkthrough names North Karana.",
+      "The Gem Chopper faction hit for taking the box is in the page's prose only, with no receipt line or amount.",
+      "The page says '(Exact Locs Needed)' for the quest mobs, and gives none."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Watchman Dexlin",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Tin Box (Tiny Skeletons)"
+        ],
+        "say": "I am a brave fighter",
+        "text": "Say I am a brave fighter to Watchman Dexlin and receive the Empty Tin Box (Tiny Skeletons)",
+        "warn": "return them before his sundial reaches 8 PM, when he will de-spawn",
+        "zone": "North Karana"
+      },
+      {
+        "kind": "kill",
+        "npc": "a tiny skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Very Tiny Crumpled Skeleton"
+        ],
+        "text": "Kill the tiny skeletons and collect Very Tiny Crumpled Skeletons",
+        "zone": "North Karana"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Very Tiny Crumpled Skeleton"
+          },
+          {
+            "item": "Empty Tin Box (Tiny Skeletons)"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Box Full Of Tiny Bones"
+        ],
+        "text": "Combine four Very Tiny Crumpled Skeletons in the Empty Tin Box to create the Box Full Of Tiny Bones"
+      },
+      {
+        "gives": [
+          {
+            "item": "Box Full Of Tiny Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "Watchman Dexlin",
+        "part": "Walkthrough",
+        "receives": [
+          "Box of Undead Brownie Bones"
+        ],
+        "text": "Give the Box Full Of Tiny Bones to Watchman Dexlin and receive the Box of Undead Brownie Bones",
+        "zone": "North Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "King Ak'Anon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Undead Brownie Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "Narron Jenork",
+        "part": "Walkthrough",
+        "receives": [
+          "Watchman Boots"
+        ],
+        "text": "Deliver the Box of Undead Brownie Bones to Narron Jenork",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Make the zone name match: use North Karana in the infobox, or Northern Karana in the walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fc3da880337c",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make the zone name match: use North Karana in the infobox, or Northern Karana in the walkthrough."
+}

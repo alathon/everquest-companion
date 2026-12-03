@@ -1,0 +1,187 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist stops at the three items; the hand-in to Errrak (Stage 4 is '???') appears only in the offered lines and the completion text, with Bone Talisman and Kerra Isle +20.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tiger Skin"
+      },
+      {
+        "item": "Odd Kobold Paw"
+      },
+      {
+        "item": "Snake Fang"
+      }
+    ],
+    "steps": [
+      {
+        "id": "848c2a5c",
+        "kind": "kill",
+        "npc": "a wild tiger",
+        "order": 0,
+        "part": "Tiger Skin",
+        "receives": [
+          "Tiger Skin"
+        ],
+        "text": "Locate and Kill a wild tiger found on the Southern Island of Kerra Isle near -514, -109, 5",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "4a620023",
+        "kind": "kill",
+        "npc": "a kobold shaman",
+        "order": 1,
+        "part": "Odd Kobold Paw",
+        "receives": [
+          "Odd Kobold Paw"
+        ],
+        "text": "Locate and Kill a kobold shaman found in Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "35a7a83d",
+        "kind": "kill",
+        "order": 2,
+        "receives": [
+          "Snake Fang"
+        ],
+        "text": "Snake Fang(s)",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tiger Skin"
+          },
+          {
+            "item": "Odd Kobold Paw"
+          },
+          {
+            "item": "Snake Fang"
+          }
+        ],
+        "id": "b52932ce",
+        "kind": "give",
+        "npc": "Errrak Thickshank",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Bone Talisman"
+        ],
+        "text": "Hand the Tiger Skin, Odd Kobold Paw and Snake Fang to Errrak Thickshank"
+      }
+    ]
+  },
+  "page": "Health Potion",
+  "pageRev": 164477,
+  "pageid": 15271,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Tiger Skin"
+      },
+      {
+        "item": "Odd Kobold Paw"
+      },
+      {
+        "item": "Snake Fang"
+      }
+    ],
+    "page": "Health Potion",
+    "pageRev": 164477,
+    "prereqQuests": [],
+    "problems": [
+      "Stage 4 is unfinished in the page's own text: 'Step - ???' and 'Text - ???.'",
+      "The stage 3 game line says 2 Snake Fang were looted; the requirement is one.",
+      "The snake step names 'various snakes' with no NPC; the NPC here is taken from the stage 3 game line ('a moss snake')."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "a wild tiger",
+        "part": "Checklist",
+        "receives": [
+          "Tiger Skin"
+        ],
+        "text": "Locate and kill a wild tiger on the Southern Island of Kerra Isle near -514, -109, 5, for a Tiger Skin",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "a kobold shaman",
+        "part": "Checklist",
+        "receives": [
+          "Odd Kobold Paw"
+        ],
+        "text": "Locate and kill a kobold shaman in Toxxulia Forest, for an Odd Kobold Paw",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "a moss snake",
+        "part": "Checklist",
+        "receives": [
+          "Snake Fang"
+        ],
+        "text": "Kill one of the various snakes in Toxxulia Forest, for a Snake Fang",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Kerra Isle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tiger Skin"
+          },
+          {
+            "item": "Odd Kobold Paw"
+          },
+          {
+            "item": "Snake Fang"
+          }
+        ],
+        "kind": "give",
+        "npc": "Errrak Thickshank",
+        "part": "Walkthrough",
+        "receives": [
+          "Bone Talisman"
+        ],
+        "text": "Hand the Tiger Skin, Odd Kobold Paw and Snake Fang to Errrak Thickshank",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Replace the stage 4 '???' lines with the hand-in: 'Hand the tiger skin, odd kobold paw and snake fang to Errrak Thickshank'."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8190f9a3a295",
+  "signals": [
+    "proseSteps",
+    "getNeverHandedIn",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Give [[Tiger Skin]], [[Odd Kobold Paw]] and [[Snake Fang]] to [[Errrak Thickshank]] (to receive [[Bone Talisman]]); replace the Stage 4 '???' lines."
+}

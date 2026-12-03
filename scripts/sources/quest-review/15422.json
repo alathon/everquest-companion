@@ -1,0 +1,214 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Fodin Frugrin has a second dialogue headed 'At amiable faction or higher' that also gives the box; the faction behind both gates is not named and the page does not say what changes Larkon's first question takes 'clean tasks' or 'dirty tasks' with the same response; the clean-tasks line is read The reward Larkon gives ('Take this') is not named",
+  "override": {
+    "giverLoc": {
+      "x": -978,
+      "y": 1029
+    },
+    "steps": [
+      {
+        "id": "0da938b6",
+        "kind": "talk",
+        "npc": "Larkon Theardor",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I want the clean tasks",
+        "text": "Talk to Larkon Theardor and say 'I want the clean tasks'",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "At Apprehensive faction"
+        },
+        "id": "d246971c",
+        "kind": "talk",
+        "npc": "Fodin Frugrin",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Air Tight Box"
+        ],
+        "say": "Larkon sent me",
+        "text": "Talk to Fodin Frugrin and say 'Larkon sent me' (Apprehensive dialogue, receives the box)",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "id": "929cb04a",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Infected Rat Livers"
+          }
+        ],
+        "npc": "an infected rat",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Combine 10 Infected Rat Livers in the Air Tight Box, looted from an infected rat",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Air Tight Box"
+          }
+        ],
+        "id": "e16a0cf7",
+        "kind": "give",
+        "npc": "Larkon Theardor",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the combined Air Tight Box to Larkon Theardor",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Air Tight Box Quest",
+  "pageRev": 174571,
+  "pageid": 15422,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -978,
+      "y": 1029
+    },
+    "handIns": [
+      {
+        "item": "Air Tight Box"
+      }
+    ],
+    "page": "Air Tight Box Quest",
+    "pageRev": 174571,
+    "prereqQuests": [],
+    "problems": [
+      "Fodin Frugrin has a second dialogue headed 'At amiable faction or higher' that also gives the box; the faction behind both gates is not named and the page does not say what changes",
+      "Larkon's first question takes 'clean tasks' or 'dirty tasks' with the same response; the clean-tasks line is read",
+      "The reward Larkon gives ('Take this') is not named"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Larkon Theardor",
+        "part": "Walkthrough",
+        "say": "I want the clean tasks",
+        "text": "Talk to Larkon Theardor and say 'I want the clean tasks'",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "At Apprehensive faction"
+        },
+        "kind": "talk",
+        "npc": "Fodin Frugrin",
+        "part": "Walkthrough",
+        "receives": [
+          "Air Tight Box"
+        ],
+        "say": "Larkon sent me",
+        "text": "Talk to Fodin Frugrin and say 'Larkon sent me' (Apprehensive dialogue, receives the box)",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Infected Rat Livers"
+          }
+        ],
+        "npc": "an infected rat",
+        "part": "Walkthrough",
+        "text": "Combine 10 Infected Rat Livers in the Air Tight Box, looted from an infected rat",
+        "zone": "Steamfont Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Eldritch Collective",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "The Dead",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Air Tight Box"
+          }
+        ],
+        "kind": "give",
+        "npc": "Larkon Theardor",
+        "part": "Walkthrough",
+        "text": "Hand the combined Air Tight Box to Larkon Theardor",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Name the faction for Fodin's Apprehensive and Amiable gates, and name the reward Larkon gives."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "9231971fbc36",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction for Fodin's Apprehensive and Amiable gates, and name the reward Larkon gives."
+}

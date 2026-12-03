@@ -1,0 +1,186 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The newbie mobs are named only as a group, and no zone is given for the mob drops or the hand-in.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Order of Three",
+        "standing": "Dubious",
+        "text": "You may get this quest at dubious Order of Three faction."
+      }
+    ],
+    "giverLoc": {
+      "x": -655,
+      "y": 285
+    },
+    "steps": [
+      {
+        "id": "c6425f19",
+        "kind": "talk",
+        "npc": "Unsar Koldhagon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What is Unsar's Glory?",
+        "text": "Ask Unsar Koldhagon what Unsar's Glory is"
+      },
+      {
+        "id": "8d401fd4",
+        "kind": "loot",
+        "npc": "newbie mobs",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Whiskers",
+          "Snake Scales",
+          "Bat Wing"
+        ],
+        "text": "Collect the common drops from the newbie mobs outside the North Gate"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "count": 2,
+            "item": "Bat Wing"
+          }
+        ],
+        "id": "0978b931",
+        "kind": "give",
+        "npc": "Unsar Koldhagon",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in the items to Unsar Koldhagon"
+      }
+    ]
+  },
+  "page": "Unsar's Glory",
+  "pageRev": 31671,
+  "pageid": 15811,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Order of Three",
+        "standing": "Dubious",
+        "text": "You may get this quest at dubious Order of Three faction."
+      }
+    ],
+    "giverLoc": {
+      "x": -655,
+      "y": 285
+    },
+    "handIns": [
+      {
+        "item": "Rat Whiskers"
+      },
+      {
+        "item": "Snake Scales"
+      },
+      {
+        "count": 2,
+        "item": "Bat Wing"
+      }
+    ],
+    "page": "Unsar's Glory",
+    "pageRev": 31671,
+    "prereqQuests": [],
+    "problems": [
+      "The newbie mobs are named only as a group, and no zone is given for the mob drops or the hand-in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Unsar Koldhagon",
+        "part": "Walkthrough",
+        "say": "What is Unsar's Glory?",
+        "text": "Ask Unsar Koldhagon what Unsar's Glory is"
+      },
+      {
+        "kind": "loot",
+        "npc": "newbie mobs",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Whiskers",
+          "Snake Scales",
+          "Bat Wing"
+        ],
+        "text": "Collect the common drops from the newbie mobs outside the North Gate"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Rat Whiskers"
+          },
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "count": 2,
+            "item": "Bat Wing"
+          }
+        ],
+        "kind": "give",
+        "npc": "Unsar Koldhagon",
+        "part": "Walkthrough",
+        "text": "Hand in the items to Unsar Koldhagon"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the three hand-in items under the walkthrough, and name the newbie mobs as their source."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0a5b1eff3e60",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the three hand-in items under the walkthrough, and name the newbie mobs as their source."
+}

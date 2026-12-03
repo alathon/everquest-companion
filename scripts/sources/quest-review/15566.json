@@ -1,0 +1,228 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward line reads Hurrieta's Tunic; the page's own note says the intended reward was a fishing pole and the tunic is a leftover item ID. Faren's zone is not named (the page says only the East Dock), so no zone is written for his steps. Dialogue calls the item 'my tacklebox'; the pickup line and hand-in name it Wooden Fishing Tackle.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Wooden Fishing Tackle"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1ce5168d",
+        "kind": "talk",
+        "npc": "Guard Beren",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Guard Beren",
+        "text": "Speak with Guard Beren",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "399f9baa",
+        "kind": "talk",
+        "npc": "Guard Beren",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Who is Faren?",
+        "text": "Ask Guard Beren who Faren is",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "c58b5f99",
+        "kind": "talk",
+        "npc": "Faren",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Hail, Faren",
+        "text": "Speak with Faren"
+      },
+      {
+        "id": "7a854a0e",
+        "kind": "talk",
+        "npc": "Faren",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "What happened to your tacklebox?",
+        "text": "Ask Faren what happened to his tacklebox"
+      },
+      {
+        "id": "f87b69ca",
+        "kind": "get",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Wooden Fishing Tackle"
+        ],
+        "text": "Jump in the water on the right side of the dock and pick up the Wooden Fishing Tackle"
+      },
+      {
+        "id": "9526eaa6",
+        "kind": "talk",
+        "npc": "Trumpy Irontoe",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "Who is Skippy?",
+        "text": "Ask Trumpy Irontoe who Skippy is"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wooden Fishing Tackle"
+          }
+        ],
+        "id": "5ccc5797",
+        "kind": "give",
+        "npc": "Faren",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Hurrieta's Tunic"
+        ],
+        "text": "Give Faren the Wooden Fishing Tackle"
+      }
+    ]
+  },
+  "page": "Faren's Tacklebox",
+  "pageRev": 31181,
+  "pageid": 15566,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Wooden Fishing Tackle"
+      }
+    ],
+    "page": "Faren's Tacklebox",
+    "pageRev": 31181,
+    "prereqQuests": [],
+    "problems": [
+      "The reward line reads Hurrieta's Tunic; the page's own note says the intended reward was a fishing pole and the tunic is a leftover item ID.",
+      "Faren's zone is not named (the page says only the East Dock), so no zone is written for his steps.",
+      "Dialogue calls the item 'my tacklebox'; the pickup line and hand-in name it Wooden Fishing Tackle."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guard Beren",
+        "part": "Walkthrough",
+        "say": "Hail, Guard Beren",
+        "text": "Speak with Guard Beren",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Beren",
+        "part": "Walkthrough",
+        "say": "Who is Faren?",
+        "text": "Ask Guard Beren who Faren is",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Faren",
+        "part": "Walkthrough",
+        "say": "Hail, Faren",
+        "text": "Speak with Faren"
+      },
+      {
+        "kind": "talk",
+        "npc": "Faren",
+        "part": "Walkthrough",
+        "say": "What happened to your tacklebox?",
+        "text": "Ask Faren what happened to his tacklebox"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Wooden Fishing Tackle"
+        ],
+        "text": "Jump in the water on the right side of the dock and pick up the Wooden Fishing Tackle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Trumpy Irontoe",
+        "part": "Walkthrough",
+        "say": "Who is Skippy?",
+        "text": "Ask Trumpy Irontoe who Skippy is"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Wooden Fishing Tackle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Faren",
+        "part": "Walkthrough",
+        "receives": [
+          "Hurrieta's Tunic"
+        ],
+        "text": "Give Faren the Wooden Fishing Tackle"
+      }
+    ],
+    "wikiFix": "Add a Checklist section (speak with Guard Beren, speak with Faren, pick up Wooden Fishing Tackle, give it to Faren) and move the fishing-pole note off the reward line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0c35834dc566",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section (speak with Guard Beren, speak with Faren, pick up Wooden Fishing Tackle, give it to Faren) and move the fishing-pole note off the reward line."
+}

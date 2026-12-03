@@ -1,0 +1,117 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name the zone where Kaglari is; the start zone is Grobb and no hand-in zone is stated.",
+  "override": {
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c4727c4a",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Troll Shaman to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "d5ccee47",
+        "kind": "give",
+        "npc": "Kaglari",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Muck Stained Tunic*"
+        ],
+        "text": "Give the note to Kaglari"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Ones",
+  "pageRev": 32007,
+  "pageid": 15979,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Dark Ones",
+    "pageRev": 32007,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name the zone where Kaglari is; the start zone is Grobb and no hand-in zone is stated."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "a tattered note"
+        ],
+        "text": "Create a Troll Shaman to receive a tattered note"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Ones",
+            "up": true
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kaglari",
+        "part": "Walkthrough",
+        "receives": [
+          "Muck Stained Tunic*"
+        ],
+        "text": "Give the note to Kaglari"
+      }
+    ],
+    "wikiFix": "Name Kaglari's zone in the hand-in line of the Walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name Kaglari's zone in the hand-in line of the Walkthrough."
+}

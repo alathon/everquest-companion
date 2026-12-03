@@ -1,0 +1,426 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says to combine the four substances but does not say where or how. The Reagent pouches are said to come from Najena mages, but no step gets them. The Cold Iron quest that this follows is not on this page; its Leggings of Ridossan are named only in the opening note.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Heavy Locked Chest"
+      },
+      {
+        "count": 3,
+        "item": "Reagent pouch"
+      },
+      {
+        "item": "Sealed Jar"
+      },
+      {
+        "item": "Harbinger of Bertoxxulous"
+      },
+      {
+        "item": "Empty Jar"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ee6dc61b",
+        "kind": "talk",
+        "npc": "Royal Guard Sheltuin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Heavy Locked Chest"
+        ],
+        "text": "Talk to Royal Guard Sheltuin in Paineel and take the chest",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heavy Locked Chest"
+          }
+        ],
+        "id": "2b57506c",
+        "kind": "give",
+        "npc": "Lyris Moonbane",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Thick Glass Jar"
+        ],
+        "text": "Take the Heavy Locked Chest to Lyris Moonbane in the Qeynos Aqueducts",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "id": "9d6cdc51",
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Vile Substance"
+          }
+        ],
+        "npc": "goblin janitor",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Kill goblin janitors in RunnyEye Citadel for 2 Vile Substance",
+        "zone": "Clan Runnyeye"
+      },
+      {
+        "id": "73b72ce7",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Green river sludge"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Obtain Green river sludge from the river near Oggok",
+        "zone": "The Feerrott"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Reagent pouch"
+          }
+        ],
+        "id": "bb3c674c",
+        "kind": "give",
+        "npc": "Driana Poxsbourne",
+        "order": 4,
+        "receives": [
+          "putrid substance"
+        ],
+        "text": "Give 3x Reagent pouch to Driana Poxsbourne",
+        "zone": "Freeport"
+      },
+      {
+        "id": "5b64c4fd",
+        "kind": "craft",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Jar"
+        ],
+        "text": "Combine the four substances in the Thick Glass Jar into a Sealed Jar"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Jar"
+          }
+        ],
+        "id": "53efb830",
+        "kind": "give",
+        "npc": "Lyris Moonbane",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Harbinger of Bertoxxulous"
+        ],
+        "text": "Return the Sealed Jar to Lyris Moonbane for a Harbinger of Bertoxxulous",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "gives": [
+          {
+            "item": "Harbinger of Bertoxxulous"
+          }
+        ],
+        "id": "f0a30eeb",
+        "kind": "give",
+        "npc": "river source",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Jar"
+        ],
+        "text": "Trade the Harbinger of Bertoxxulous to the river source in The Warrens for an Empty Jar",
+        "warn": "the disease will infest whatever living organisms it comes in contact with",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Jar"
+          }
+        ],
+        "id": "4cea0f30",
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Tunic of Ridossan"
+        ],
+        "text": "Take the Empty Jar to Royal Guard Sheltuin in Paineel for the Tunic of Ridossan",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Tunic of Ridossan Quest",
+  "pageRev": 130993,
+  "pageid": 15851,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Heavy Locked Chest"
+      },
+      {
+        "count": 3,
+        "item": "Reagent pouch"
+      },
+      {
+        "item": "Sealed Jar"
+      },
+      {
+        "item": "Harbinger of Bertoxxulous"
+      },
+      {
+        "item": "Empty Jar"
+      }
+    ],
+    "page": "Tunic of Ridossan Quest",
+    "pageRev": 130993,
+    "prereqQuests": [
+      "Cold Iron"
+    ],
+    "problems": [
+      "The page says to combine the four substances but does not say where or how.",
+      "The Reagent pouches are said to come from Najena mages, but no step gets them.",
+      "The Cold Iron quest that this follows is not on this page; its Leggings of Ridossan are named only in the opening note."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "receives": [
+          "Heavy Locked Chest"
+        ],
+        "text": "Talk to Royal Guard Sheltuin in Paineel and take the chest",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heavy Locked Chest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lyris Moonbane",
+        "part": "Walkthrough",
+        "receives": [
+          "Thick Glass Jar"
+        ],
+        "text": "Take the Heavy Locked Chest to Lyris Moonbane in the Qeynos Aqueducts",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Vile Substance"
+          }
+        ],
+        "npc": "goblin janitor",
+        "part": "Walkthrough",
+        "text": "Kill goblin janitors in RunnyEye Citadel for 2 Vile Substance",
+        "zone": "Clan Runnyeye"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Green river sludge"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain Green river sludge from the river near Oggok",
+        "zone": "The Feerrott"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "Reagent pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Driana Poxsbourne",
+        "part": "Walkthrough",
+        "receives": [
+          "putrid substance"
+        ],
+        "text": "Give 3 Reagent pouches to Driana Poxsbourne for a putrid substance",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Jar"
+        ],
+        "text": "Combine the four substances in the Thick Glass Jar into a Sealed Jar"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Jar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lyris Moonbane",
+        "part": "Walkthrough",
+        "receives": [
+          "Harbinger of Bertoxxulous"
+        ],
+        "text": "Return the Sealed Jar to Lyris Moonbane for a Harbinger of Bertoxxulous",
+        "zone": "Qeynos Aqueducts"
+      },
+      {
+        "gives": [
+          {
+            "item": "Harbinger of Bertoxxulous"
+          }
+        ],
+        "kind": "give",
+        "npc": "river source",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Jar"
+        ],
+        "text": "Trade the Harbinger of Bertoxxulous to the river source in The Warrens for an Empty Jar",
+        "warn": "the disease will infest whatever living organisms it comes in contact with",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Jar"
+          }
+        ],
+        "kind": "give",
+        "npc": "Royal Guard Sheltuin",
+        "part": "Walkthrough",
+        "receives": [
+          "Tunic of Ridossan"
+        ],
+        "text": "Take the Empty Jar to Royal Guard Sheltuin in Paineel for the Tunic of Ridossan",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Say where to combine the four substances and name the Najena source of the Reagent pouches."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7e353fc2d0e2",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"river source\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Say where to combine the four substances and name the Najena source of the Reagent pouches."
+}

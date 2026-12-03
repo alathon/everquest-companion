@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The search line reads 'until you obtain three s.' with the item name missing; the dialogue calls it 'insignia rings'. The page does not say whether the dervish cutthroats are in Oasis of Marr or Northern Desert of Ro, so the kill has no zone. The page gives no limit on turn-ins. Ortallius's position '+1100, 1275' has no height and no order label; it is read as /loc order (y, x).",
+  "override": {
+    "giverLoc": {
+      "x": 1275,
+      "y": 1100
+    },
+    "handIns": [
+      {
+        "count": 3,
+        "item": "insignia rings"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b8fd7ca4",
+        "kind": "kill",
+        "npc": "A Dervish Cutthroat",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "insignia rings"
+        ],
+        "text": "Kill dervish cutthroats until you have three insignia rings"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "insignia rings"
+          }
+        ],
+        "id": "bfab8cba",
+        "kind": "give",
+        "npc": "Ortallius",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand three insignia rings to Ortallius",
+        "zone": "Southern Desert of Ro"
+      }
+    ]
+  },
+  "page": "Ortallius' Cutthroat Rings",
+  "pageRev": 31647,
+  "pageid": 15799,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 1275,
+      "y": 1100
+    },
+    "handIns": [
+      {
+        "count": 3,
+        "item": "insignia rings"
+      }
+    ],
+    "page": "Ortallius' Cutthroat Rings",
+    "pageRev": 31647,
+    "prereqQuests": [],
+    "problems": [
+      "The search line reads 'until you obtain three s.' with the item name missing; the dialogue calls it 'insignia rings'.",
+      "The page does not say whether the dervish cutthroats are in Oasis of Marr or Northern Desert of Ro, so the kill has no zone.",
+      "The page gives no limit on turn-ins.",
+      "Ortallius's position '+1100, 1275' has no height and no order label; it is read as /loc order (y, x)."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "A Dervish Cutthroat",
+        "part": "Walkthrough",
+        "receives": [
+          "insignia rings"
+        ],
+        "text": "Kill dervish cutthroats until you have three insignia rings"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 3,
+            "item": "insignia rings"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ortallius",
+        "part": "Walkthrough",
+        "text": "Hand three insignia rings to Ortallius",
+        "zone": "Southern Desert of Ro"
+      }
+    ],
+    "wikiFix": "Restore the missing item name in the 'obtain three s.' line and link it, and name the zone the dervish cutthroats are in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fb97ab524f04",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"insignia rings\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Restore the missing item name in the 'obtain three s.' line and link it, and name the zone the dervish cutthroats are in."
+}

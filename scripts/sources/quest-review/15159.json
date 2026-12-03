@@ -1,0 +1,173 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver position +720, +900 has no /loc label; read in the wiki's (y, x) order. The bread is named Summoned: Black Bread in the hand-in line and food source in dialogue; the hand-in line form is used. The slight problem the giver sends you to is a follow-up not on this page. The multiquestable note is not a standing and is left out of the gate's standing.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, quest is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 900,
+      "y": 720
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Summoned: Dagger"
+      },
+      {
+        "count": 2,
+        "item": "Summoned: Black Bread"
+      }
+    ],
+    "steps": [
+      {
+        "id": "94ed39b9",
+        "kind": "talk",
+        "npc": "Vasile Jahnir",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Vasile Jahnir and answer his questions about the power of the Gatecallers",
+        "zone": "Erudin Palace"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Summoned: Dagger"
+          },
+          {
+            "count": 2,
+            "item": "Summoned: Black Bread"
+          }
+        ],
+        "id": "66af6834",
+        "kind": "give",
+        "npc": "Vasile Jahnir",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gloves of the Gatecaller"
+        ],
+        "text": "Hand in 2 summoned daggers and 2 summoned black bread to Vasile Jahnir for the Gloves of the Gatecaller"
+      }
+    ]
+  },
+  "page": "The Power of the Gatecallers",
+  "pageRev": 125458,
+  "pageid": 15159,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction, quest is multiquestable."
+      }
+    ],
+    "giverLoc": {
+      "x": 900,
+      "y": 720
+    },
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Summoned: Dagger"
+      },
+      {
+        "count": 2,
+        "item": "Summoned: Black Bread"
+      }
+    ],
+    "page": "The Power of the Gatecallers",
+    "pageRev": 125458,
+    "prereqQuests": [],
+    "problems": [
+      "The giver position +720, +900 has no /loc label; read in the wiki's (y, x) order.",
+      "The bread is named Summoned: Black Bread in the hand-in line and food source in dialogue; the hand-in line form is used.",
+      "The slight problem the giver sends you to is a follow-up not on this page.",
+      "The multiquestable note is not a standing and is left out of the gate's standing."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vasile Jahnir",
+        "part": "Walkthrough",
+        "text": "Hail Vasile Jahnir and answer his questions about the power of the Gatecallers",
+        "zone": "Erudin Palace"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Summoned: Dagger"
+          },
+          {
+            "count": 2,
+            "item": "Summoned: Black Bread"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vasile Jahnir",
+        "part": "Walkthrough",
+        "receives": [
+          "Gloves of the Gatecaller"
+        ],
+        "text": "Hand in 2 summoned daggers and 2 summoned black bread to Vasile Jahnir for the Gloves of the Gatecaller"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: the summoned-items hand-in with both counts, and the follow-up quest if it has a page."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2065fe2c89f2",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: the summoned-items hand-in with both counts, and the follow-up quest if it has a page."
+}

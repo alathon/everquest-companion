@@ -1,0 +1,157 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say which titan, or which related NPC (Old Ghostback, Prowler of the Jungle, Slyder the Ancient, Snowbeast), drops each sample. The receipt line 'You receive .' is blank; the page names no reward item.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Gigantic Gorilla Fang"
+      },
+      {
+        "item": "Giant Leopard Fang"
+      },
+      {
+        "item": "Giant Sabertooth Fang"
+      },
+      {
+        "item": "Ancient Snake Rattle"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9d91f37e",
+        "kind": "talk",
+        "npc": "Sejako Mujan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What is your current research?",
+        "text": "Ask Sejako Mujan upstairs in the Paineel inn about his research",
+        "zone": "Paineel"
+      },
+      {
+        "id": "be481e12",
+        "kind": "other",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gigantic Gorilla Fang",
+          "Giant Leopard Fang",
+          "Giant Sabertooth Fang",
+          "Ancient Snake Rattle"
+        ],
+        "text": "Obtain the leopard, sabretooth and gorilla titan fangs and the snake titan rattle",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gigantic Gorilla Fang"
+          },
+          {
+            "item": "Giant Leopard Fang"
+          },
+          {
+            "item": "Giant Sabertooth Fang"
+          },
+          {
+            "item": "Ancient Snake Rattle"
+          }
+        ],
+        "id": "bb00bf4d",
+        "kind": "give",
+        "npc": "Sejako Mujan",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Turn in the four titan samples to Sejako Mujan",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Titan Samples (evil)",
+  "pageRev": 131235,
+  "pageid": 15798,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Gigantic Gorilla Fang"
+      },
+      {
+        "item": "Giant Leopard Fang"
+      },
+      {
+        "item": "Giant Sabertooth Fang"
+      },
+      {
+        "item": "Ancient Snake Rattle"
+      }
+    ],
+    "page": "Titan Samples (evil)",
+    "pageRev": 131235,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say which titan, or which related NPC (Old Ghostback, Prowler of the Jungle, Slyder the Ancient, Snowbeast), drops each sample.",
+      "The receipt line 'You receive .' is blank; the page names no reward item."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sejako Mujan",
+        "part": "Walkthrough",
+        "say": "What is your current research?",
+        "text": "Ask Sejako Mujan upstairs in the Paineel inn about his research",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "receives": [
+          "Gigantic Gorilla Fang",
+          "Giant Leopard Fang",
+          "Giant Sabertooth Fang",
+          "Ancient Snake Rattle"
+        ],
+        "text": "Obtain the leopard, sabretooth and gorilla titan fangs and the snake titan rattle",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gigantic Gorilla Fang"
+          },
+          {
+            "item": "Giant Leopard Fang"
+          },
+          {
+            "item": "Giant Sabertooth Fang"
+          },
+          {
+            "item": "Ancient Snake Rattle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sejako Mujan",
+        "part": "Walkthrough",
+        "text": "Turn in the four titan samples to Sejako Mujan",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Name the reward in the 'You receive' line and say which NPC each titan sample drops from."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f6b9226b6e01",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward in the 'You receive' line and say which NPC each titan sample drops from."
+}

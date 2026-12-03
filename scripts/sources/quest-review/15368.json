@@ -1,0 +1,231 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Infobox start zone is Qeynos Aqueducts; the walkthrough places Kurne Rextula in Qeynos Catacombs (Bloodsabers Guild). The reward is 'a minor item (ex. Belt Pouch)'; the item is not named exactly, so Belt Pouch is written as the page's example only. Kurne asks for 'the note I placed upon his body' while the item is A Sealed Letter. The page does not say whether the placeholder A Gelatinous Cube drops the letter.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fd9dac3b",
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Kurne Rextula",
+        "text": "Speak with Kurne Rextula in the Bloodsabers Guild",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "id": "a1e29e9b",
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Who is Drosco?",
+        "text": "Ask Kurne Rextula who Drosco is",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "id": "6d38d8ea",
+        "kind": "kill",
+        "npc": "Drosco",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Kill Drosco (or his placeholder, A Gelatinous Cube) and loot A Sealed Letter",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "e835bdd9",
+        "kind": "give",
+        "npc": "Kurne Rextula",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Belt Pouch"
+        ],
+        "text": "Return A Sealed Letter to Kurne Rextula",
+        "zone": "Qeynos Catacombs"
+      }
+    ]
+  },
+  "page": "Drosco the Zombie (evil)",
+  "pageRev": 30785,
+  "pageid": 15368,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "page": "Drosco the Zombie (evil)",
+    "pageRev": 30785,
+    "prereqQuests": [],
+    "problems": [
+      "Infobox start zone is Qeynos Aqueducts; the walkthrough places Kurne Rextula in Qeynos Catacombs (Bloodsabers Guild).",
+      "The reward is 'a minor item (ex. Belt Pouch)'; the item is not named exactly, so Belt Pouch is written as the page's example only.",
+      "Kurne asks for 'the note I placed upon his body' while the item is A Sealed Letter.",
+      "The page does not say whether the placeholder A Gelatinous Cube drops the letter."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "part": "Walkthrough",
+        "say": "Hail, Kurne Rextula",
+        "text": "Speak with Kurne Rextula in the Bloodsabers Guild",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kurne Rextula",
+        "part": "Walkthrough",
+        "say": "Who is Drosco?",
+        "text": "Ask Kurne Rextula who Drosco is",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Drosco",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Kill Drosco (or his placeholder, A Gelatinous Cube) and loot A Sealed Letter",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kurne Rextula",
+        "part": "Walkthrough",
+        "receives": [
+          "Belt Pouch"
+        ],
+        "text": "Return A Sealed Letter to Kurne Rextula",
+        "zone": "Qeynos Catacombs"
+      }
+    ],
+    "wikiFix": "Add a Checklist section (Speak with Kurne, Kill Drosco, Return A Sealed Letter) and name the minor reward item."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "dc7c6037d580",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section (Speak with Kurne, Kill Drosco, Return A Sealed Letter) and name the minor reward item."
+}

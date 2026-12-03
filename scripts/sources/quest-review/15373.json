@@ -1,0 +1,192 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the quest is sometimes given after the 4 Bone Chips turn-in; it does not say when it is not. Dwarf Bones are said to be 'might have' on a dwarf skeleton, but the spawn is said to be usually a putrid skeleton near a Gnoll; the kill target is not settled. The reward section is unfinished: the page says it will be updated, and the spell level is a suspicion. The page carries an Expand notice. The faction names KazonStormhammer and MinersGuild249 are written without spaces.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "item": "Dwarf Bones"
+      }
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "if you have a high enough faction (amiable)"
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "c308eeb0",
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Return 4 Bone Chips to Gunlok Jure in the paladin guild hall, which sometimes gives the quest",
+        "zone": "North Kaladim"
+      },
+      {
+        "id": "b8b9cdc7",
+        "kind": "kill",
+        "npc": "a dwarf skeleton",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Bones"
+        ],
+        "text": "Kill a dwarf skeleton (rare spawn) in the camp where Lord Grimrot hangs out, for Dwarf Bones",
+        "warn": "Be warned that the location is very dangerous",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "KazonStormhammer",
+            "up": true
+          },
+          {
+            "faction": "MinersGuild249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Bones"
+          }
+        ],
+        "id": "f95c2a12",
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Spook the Dead"
+        ],
+        "text": "Turn in Dwarf Bones to Gunlok Jure",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Cromil's Remains",
+  "pageRev": 124209,
+  "pageid": 15373,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Quest requires amiable faction or better."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "item": "Dwarf Bones"
+      }
+    ],
+    "page": "Cromil's Remains",
+    "pageRev": 124209,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the quest is sometimes given after the 4 Bone Chips turn-in; it does not say when it is not.",
+      "Dwarf Bones are said to be 'might have' on a dwarf skeleton, but the spawn is said to be usually a putrid skeleton near a Gnoll; the kill target is not settled.",
+      "The reward section is unfinished: the page says it will be updated, and the spell level is a suspicion.",
+      "The page carries an Expand notice.",
+      "The faction names KazonStormhammer and MinersGuild249 are written without spaces."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "if you have a high enough faction (amiable)"
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "part": "Walkthrough",
+        "text": "Return 4 Bone Chips to Gunlok Jure in the paladin guild hall, which sometimes gives the quest",
+        "zone": "North Kaladim"
+      },
+      {
+        "kind": "kill",
+        "npc": "a dwarf skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Bones"
+        ],
+        "text": "Kill a dwarf skeleton (rare spawn) in the camp where Lord Grimrot hangs out, for Dwarf Bones",
+        "warn": "Be warned that the location is very dangerous",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "KazonStormhammer",
+            "up": true
+          },
+          {
+            "faction": "MinersGuild249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gunlok Jure",
+        "part": "Walkthrough",
+        "receives": [
+          "Spook the Dead"
+        ],
+        "text": "Turn in Dwarf Bones to Gunlok Jure",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the Bone Chips start, the Dwarf Bones kill and the turn-in, and check the spelling of the faction names KazonStormhammer and MinersGuild249."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b1ce3aa515ad",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Spook the Dead\": not in our data",
+      "faction \"KazonStormhammer\": not in our data",
+      "faction \"MinersGuild249\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the Bone Chips start, the Dwarf Bones kill and the turn-in, and check the spelling of the faction names KazonStormhammer and MinersGuild249."
+}

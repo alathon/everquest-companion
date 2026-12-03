@@ -1,0 +1,256 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction receipt names are written without spaces on the page (TempleofSolusekRo); recorded as written. The Sapphire price is 'as little as 105pp', a minimum, not a fixed price. The walkthrough's hand-in line is a placeholder '[Hand in the items]'; the receiving NPC is taken from Joyce's reply.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Globe of Mist"
+      },
+      {
+        "item": "Water Ring"
+      },
+      {
+        "item": "Ring of Evoluoy"
+      },
+      {
+        "item": "Sapphire"
+      }
+    ],
+    "steps": [
+      {
+        "id": "8351f4ae",
+        "kind": "talk",
+        "npc": "Joyce",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested in the circlet.",
+        "text": "Ask Joyce about the Circlet of Mist",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "id": "17bde7a2",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Globe of Mist"
+          }
+        ],
+        "npc": "A Festering Hag",
+        "order": 1,
+        "text": "A Globe of Mist (from A Festering Hag in The Estate of Unrest).",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "id": "5083888a",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Water Ring"
+          }
+        ],
+        "npc": "Aqua goblin tidal lord",
+        "order": 2,
+        "text": "A Water Ring (from Aqua goblin tidal lord in Dagnor's Cauldron).",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "982219e7",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Ring of Evoluoy"
+          }
+        ],
+        "npc": "An alligator",
+        "order": 3,
+        "text": "A Ring of Evoluoy ( from An alligator in Cazic Thule)",
+        "zone": "Cazic Thule"
+      },
+      {
+        "coin": "105 platinum",
+        "id": "2e4baab6",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "order": 4,
+        "text": "A Sapphire, bought from jewelry merchants for as little as 105pp."
+      },
+      {
+        "factions": [
+          {
+            "faction": "TempleofSolusekRo",
+            "up": true
+          },
+          {
+            "faction": "ShadowedMen",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Globe of Mist"
+          },
+          {
+            "item": "Water Ring"
+          },
+          {
+            "item": "Ring of Evoluoy"
+          },
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "id": "0f5b0ace",
+        "kind": "give",
+        "npc": "Joyce",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Circlet of Mist"
+        ],
+        "text": "Bring the Globe of Mist, Water Ring, Ring of Evoluoy and Sapphire to Joyce for the Circlet of Mist"
+      }
+    ]
+  },
+  "page": "Circlet of Mist Quest",
+  "pageRev": 178864,
+  "pageid": 15097,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Globe of Mist"
+      },
+      {
+        "item": "Water Ring"
+      },
+      {
+        "item": "Ring of Evoluoy"
+      },
+      {
+        "item": "Sapphire"
+      }
+    ],
+    "page": "Circlet of Mist Quest",
+    "pageRev": 178864,
+    "prereqQuests": [],
+    "problems": [
+      "The faction receipt names are written without spaces on the page (TempleofSolusekRo); recorded as written.",
+      "The Sapphire price is 'as little as 105pp', a minimum, not a fixed price.",
+      "The walkthrough's hand-in line is a placeholder '[Hand in the items]'; the receiving NPC is taken from Joyce's reply."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "say": "I am interested in the circlet.",
+        "text": "Ask Joyce about the Circlet of Mist",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Globe of Mist"
+          }
+        ],
+        "npc": "A Festering Hag",
+        "part": "Checklist",
+        "text": "Get a Globe of Mist from A Festering Hag",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Water Ring"
+          }
+        ],
+        "npc": "Aqua goblin tidal lord",
+        "part": "Checklist",
+        "text": "Get a Water Ring from Aqua goblin tidal lord",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Ring of Evoluoy"
+          }
+        ],
+        "npc": "An alligator",
+        "part": "Checklist",
+        "text": "Get a Ring of Evoluoy from An alligator",
+        "zone": "Cazic Thule"
+      },
+      {
+        "coin": "105 platinum",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Buy a Sapphire from jewelry merchants"
+      },
+      {
+        "factions": [
+          {
+            "faction": "TempleofSolusekRo",
+            "up": true
+          },
+          {
+            "faction": "ShadowedMen",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Globe of Mist"
+          },
+          {
+            "item": "Water Ring"
+          },
+          {
+            "item": "Ring of Evoluoy"
+          },
+          {
+            "item": "Sapphire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "receives": [
+          "Circlet of Mist"
+        ],
+        "text": "Bring the Globe of Mist, Water Ring, Ring of Evoluoy and Sapphire to Joyce for the Circlet of Mist"
+      }
+    ],
+    "wikiFix": "Name the faction receipts with spaces (Temple of Solusek Ro) and state the hand-in step in words, not as a placeholder."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4144b819efdf",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"TempleofSolusekRo\": not in our data",
+      "faction \"ShadowedMen\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction receipts with spaces (Temple of Solusek Ro) and state the hand-in step in words, not as a placeholder."
+}

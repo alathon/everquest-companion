@@ -1,0 +1,203 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is still marked as needing dialogues, mob locations and faction hits; none of those are given. The page says the rings are for the Paw of Opolla Quest, but names no prerequisite for this quest.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Guk Bracket Mildew"
+      },
+      {
+        "item": "Faerix Spores"
+      },
+      {
+        "item": "Degenerated Guk Weed"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ba51d471",
+        "kind": "talk",
+        "npc": "Melixis",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "what shiny tings",
+        "text": "Hail Melixis and ask about the shiny tings",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "5fb8dcf4",
+        "kind": "kill",
+        "npc": "A Fungus Mutant",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Guk Bracket Mildew",
+          "Faerix Spores",
+          "Degenerated Guk Weed"
+        ],
+        "text": "Kill a fungus mutant in Upper Guk for the three ring items",
+        "zone": "Upper Guk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Guk Bracket Mildew"
+          }
+        ],
+        "id": "4b44b23a",
+        "kind": "give",
+        "npc": "Melixis",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Copper Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Guk Bracket Mildew to Melixis for the dull ring",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Faerix Spores"
+          }
+        ],
+        "id": "f497dc36",
+        "kind": "give",
+        "npc": "Melixis",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Silver Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Faerix Spores to Melixis for the kinda shiny ring",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Degenerated Guk Weed"
+          }
+        ],
+        "id": "6cf99a84",
+        "kind": "give",
+        "npc": "Melixis",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Gold Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Degenerated Guk Weed to Melixis for the really shiny ring",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "Shiny Rings",
+  "pageRev": 30587,
+  "pageid": 15269,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Guk Bracket Mildew"
+      },
+      {
+        "item": "Faerix Spores"
+      },
+      {
+        "item": "Degenerated Guk Weed"
+      }
+    ],
+    "page": "Shiny Rings",
+    "pageRev": 30587,
+    "prereqQuests": [],
+    "problems": [
+      "The page is still marked as needing dialogues, mob locations and faction hits; none of those are given.",
+      "The page says the rings are for the Paw of Opolla Quest, but names no prerequisite for this quest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Melixis",
+        "part": "Walkthrough",
+        "say": "what shiny tings",
+        "text": "Hail Melixis and ask about the shiny tings",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Fungus Mutant",
+        "part": "Walkthrough",
+        "receives": [
+          "Guk Bracket Mildew",
+          "Faerix Spores",
+          "Degenerated Guk Weed"
+        ],
+        "text": "Kill a fungus mutant in Upper Guk for the three ring items",
+        "zone": "Upper Guk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Guk Bracket Mildew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Melixis",
+        "part": "Walkthrough",
+        "receives": [
+          "Copper Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Guk Bracket Mildew to Melixis for the dull ring",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Faerix Spores"
+          }
+        ],
+        "kind": "give",
+        "npc": "Melixis",
+        "part": "Walkthrough",
+        "receives": [
+          "Silver Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Faerix Spores to Melixis for the kinda shiny ring",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Degenerated Guk Weed"
+          }
+        ],
+        "kind": "give",
+        "npc": "Melixis",
+        "part": "Walkthrough",
+        "receives": [
+          "Gold Ring (Ring of Opolla)"
+        ],
+        "text": "Hand Degenerated Guk Weed to Melixis for the really shiny ring",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per ring: the item to hand in and the ring received, and say where the fungus mutant is found."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "76b63c367ef9",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per ring: the item to hand in and the ring received, and say where the fungus mutant is found."
+}

@@ -1,0 +1,145 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in note 'This can be turned in at Dubious' names no faction and does not say whether Dubious or better is needed. The Roaming Ela Foodcrafter warning is not tied to any step; it is placed on the turn-in step because that is the only step the page gives. No mob that drops the Deathfist Slashed Belt is named; only related NPCs are listed. Deputy Budo's zone is not stated in the walkthrough; Misty Thicket is taken from the start zone.",
+  "override": {
+    "giverLoc": {
+      "x": 561,
+      "y": -256
+    },
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "This can be turned in at Dubious"
+        },
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "id": "7dccd9e4",
+        "kind": "give",
+        "npc": "Deputy Budo",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hand a Deathfist Slashed Belt to Deputy Budo",
+        "warn": "Watch out for Roaming Ela Foodcrafter, red con at 40 she had a large aggro radius and cast dispell",
+        "zone": "Misty Thicket"
+      }
+    ]
+  },
+  "page": "Orc Belts",
+  "pageRev": 171522,
+  "pageid": 15406,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 561,
+      "y": -256
+    },
+    "handIns": [
+      {
+        "item": "Deathfist Slashed Belt"
+      }
+    ],
+    "page": "Orc Belts",
+    "pageRev": 171522,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in note 'This can be turned in at Dubious' names no faction and does not say whether Dubious or better is needed.",
+      "The Roaming Ela Foodcrafter warning is not tied to any step; it is placed on the turn-in step because that is the only step the page gives.",
+      "No mob that drops the Deathfist Slashed Belt is named; only related NPCs are listed.",
+      "Deputy Budo's zone is not stated in the walkthrough; Misty Thicket is taken from the start zone."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Dreadguard Outer",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "This can be turned in at Dubious"
+        },
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Deputy Budo",
+        "part": "Walkthrough",
+        "text": "Hand a Deathfist Slashed Belt to Deputy Budo",
+        "warn": "Watch out for Roaming Ela Foodcrafter, red con at 40 she had a large aggro radius and cast dispell",
+        "zone": "Misty Thicket"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Hand a [[Deathfist Slashed Belt]] to [[Deputy Budo]] (requires Dubious)', and name the orcs that drop the belt."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "40457648e376",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Hand a [[Deathfist Slashed Belt]] to [[Deputy Budo]] (requires Dubious)', and name the orcs that drop the belt."
+}

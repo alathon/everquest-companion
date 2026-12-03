@@ -1,0 +1,124 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note asks for 'High Priestess Margyn' while the walkthrough links Margyn McCann; read here as the same NPC. The page does not name the zone of Margyn McCann, where the hand-in happens.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": false
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "id": "6f093916",
+        "kind": "give",
+        "npc": "Margyn McCann",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Faded Blue Tunic*"
+        ],
+        "text": "Hand A tattered note to Margyn McCann"
+      }
+    ]
+  },
+  "page": "Guild Summons - Shamen of Justice",
+  "pageRev": 31867,
+  "pageid": 15909,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A tattered note"
+      }
+    ],
+    "page": "Guild Summons - Shamen of Justice",
+    "pageRev": 31867,
+    "prereqQuests": [],
+    "problems": [
+      "The note asks for 'High Priestess Margyn' while the walkthrough links Margyn McCann; read here as the same NPC.",
+      "The page does not name the zone of Margyn McCann, where the hand-in happens."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk Ill",
+            "up": false
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "A tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Margyn McCann",
+        "part": "Walkthrough",
+        "receives": [
+          "Faded Blue Tunic*"
+        ],
+        "text": "Hand A tattered note to Margyn McCann"
+      }
+    ],
+    "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Margyn McCann]] in [zone] (to receive [[Faded Blue Tunic*]])."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist line under Walkthrough: Hand [[A tattered note]] to [[Margyn McCann]] in [zone] (to receive [[Faded Blue Tunic*]])."
+}

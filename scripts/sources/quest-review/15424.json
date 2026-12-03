@@ -1,0 +1,176 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'bring me proof' is the only mention of the Blackbox XIVD after the kill; the page never says it is handed to Baxok Curhunter, though the quest requires it The infobox lists Classes as '?'",
+  "override": {
+    "steps": [
+      {
+        "id": "6a85d528",
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a new recruit.",
+        "text": "Say I am a new recruit to Baxok Curhunter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "83b24e83",
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will serve the Crown.",
+        "text": "Say I will serve the Crown to Baxok Curhunter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Fairie",
+            "up": false
+          }
+        ],
+        "id": "346964f1",
+        "kind": "kill",
+        "npc": "Gearheart",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XIVD"
+        ],
+        "text": "Kill Gearheart in Lesser Faydark and loot the Blackbox XIVD",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "id": "5b42d7ba",
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Finish with Baxok Curhunter",
+        "zone": "Ak'Anon"
+      }
+    ]
+  },
+  "page": "Gearheart (Quest)",
+  "pageRev": 198043,
+  "pageid": 15424,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -436,
+      "y": 851
+    },
+    "handIns": [],
+    "page": "Gearheart (Quest)",
+    "pageRev": 198043,
+    "prereqQuests": [],
+    "problems": [
+      "'bring me proof' is the only mention of the Blackbox XIVD after the kill; the page never says it is handed to Baxok Curhunter, though the quest requires it",
+      "The infobox lists Classes as '?'"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "part": "Walkthrough",
+        "say": "I am a new recruit.",
+        "text": "Say I am a new recruit to Baxok Curhunter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "part": "Walkthrough",
+        "say": "I will serve the Crown.",
+        "text": "Say I will serve the Crown to Baxok Curhunter",
+        "zone": "Ak'Anon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Fairie",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Gearheart",
+        "part": "Walkthrough",
+        "receives": [
+          "Blackbox XIVD"
+        ],
+        "text": "Kill Gearheart in Lesser Faydark and loot the Blackbox XIVD",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gem Choppers",
+            "up": true
+          },
+          {
+            "faction": "Merchants of AkAnon",
+            "up": true
+          },
+          {
+            "faction": "King AkAnon",
+            "up": true
+          },
+          {
+            "faction": "Dark Reflection",
+            "up": false
+          },
+          {
+            "faction": "Clan Grikbar",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Baxok Curhunter",
+        "part": "Walkthrough",
+        "text": "Finish with Baxok Curhunter",
+        "zone": "Ak'Anon"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill Gearheart in Lesser Faydark (loot Blackbox XIVD), then hand the Blackbox XIVD to Baxok Curhunter."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "81d972f02b8c",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: kill Gearheart in Lesser Faydark (loot Blackbox XIVD), then hand the Blackbox XIVD to Baxok Curhunter."
+}

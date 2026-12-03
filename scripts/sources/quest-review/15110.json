@@ -1,0 +1,709 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction gate says \"high amiably\", which is not one of the standing words; it is written as Amiable with the page's own words kept in the text. The Najena key chain (Guard's Keyring, from the Ogre guards; BoneCracker; The Guard Captain; Rathyl) is described as the way to reach Ekeros, not as steps. Guard's Keyring is a required item in the catalog and has no step here. The Ekeros and Priest Amiaz kill lines give zones but no spawn-timing detail; the Blackened Wand spawn position is on the page and was not copied.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "The sash quests require \"high amiably\" faction in order to do."
+      },
+      {
+        "faction": "Ashen Order",
+        "standing": "Kindly",
+        "text": "You'll need to be at least kindly faction to Ashen Order to finish the quest."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Deathfist Pawn Scalp"
+      },
+      {
+        "item": "Snake Fang"
+      },
+      {
+        "item": "Bone Chips"
+      },
+      {
+        "item": "White Training Sash"
+      },
+      {
+        "item": "Deathfist Slashed Belt"
+      },
+      {
+        "item": "Giant Snake Rattle"
+      },
+      {
+        "item": "Desert Tarantula Chitin"
+      },
+      {
+        "item": "Yellow Sash of Order"
+      },
+      {
+        "item": "Legionnaire's Bracer"
+      },
+      {
+        "item": "Greater Lightstone"
+      },
+      {
+        "item": "Cutthroat Insignia Ring"
+      },
+      {
+        "item": "Orange Sash of Order"
+      },
+      {
+        "item": "Blackened Sapphire"
+      },
+      {
+        "item": "Blackened Wand"
+      }
+    ],
+    "steps": [
+      {
+        "id": "195c8c04",
+        "kind": "talk",
+        "npc": "Velan Torresk",
+        "order": 0,
+        "part": "White Training Sash",
+        "text": "Hail Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "658d0661",
+        "kind": "kill",
+        "npc": "Deathfist Pawns",
+        "order": 1,
+        "part": "White Training Sash",
+        "receives": [
+          "Deathfist Pawn Scalp"
+        ],
+        "text": "Kill Deathfist Pawns outside the west gate for Deathfist Pawn Scalp",
+        "zone": "Freeport"
+      },
+      {
+        "id": "efcccdfd",
+        "kind": "kill",
+        "npc": "level 1 snakes",
+        "order": 2,
+        "part": "White Training Sash",
+        "receives": [
+          "Snake Fang"
+        ],
+        "text": "Kill the level 1 snakes outside the west gate for Snake Fang",
+        "zone": "Freeport"
+      },
+      {
+        "id": "3ddf09b6",
+        "kind": "kill",
+        "npc": "Decaying Skeletons",
+        "order": 3,
+        "part": "White Training Sash",
+        "receives": [
+          "Bone Chips"
+        ],
+        "text": "Loot Bone Chips from skeletons",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Deathfist Pawn Scalp"
+          },
+          {
+            "item": "Snake Fang"
+          },
+          {
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "5bb4e09f",
+        "kind": "give",
+        "npc": "Velan Torresk",
+        "order": 4,
+        "part": "White Training Sash",
+        "receives": [
+          "White Training Sash"
+        ],
+        "text": "Turn in 2 Deathfist Pawn Scalp, Snake Fang and Bone Chips to Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "ff5eb92b",
+        "kind": "kill",
+        "npc": "Deathfist orcs",
+        "order": 5,
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Deathfist Slashed Belt"
+        ],
+        "text": "Kill Deathfist orcs (Centurions and stronger) for Deathfist Slashed Belt",
+        "zone": "East Commons"
+      },
+      {
+        "id": "61d5548d",
+        "kind": "kill",
+        "npc": "Darkweed snakes",
+        "order": 6,
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Giant Snake Rattle"
+        ],
+        "text": "Kill Darkweed snakes for Giant Snake Rattle",
+        "warn": "Warning: snakes have powerful poison.",
+        "zone": "East Commons"
+      },
+      {
+        "id": "4d8a0607",
+        "kind": "kill",
+        "npc": "Dune Tarantulas",
+        "order": 7,
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Desert Tarantula Chitin"
+        ],
+        "text": "Kill Dune Tarantulas for Desert Tarantula Chitin",
+        "zone": "North Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          },
+          {
+            "item": "Giant Snake Rattle"
+          },
+          {
+            "item": "Desert Tarantula Chitin"
+          },
+          {
+            "item": "White Training Sash"
+          }
+        ],
+        "id": "2aa43164",
+        "kind": "give",
+        "npc": "Velan Torresk",
+        "order": 8,
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Yellow Sash of Order"
+        ],
+        "text": "Turn in Deathfist Slashed Belt, Giant Snake Rattle, Desert Tarantula Chitin and White Training Sash to Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "403f1086",
+        "kind": "talk",
+        "npc": "Reyia Beslin",
+        "order": 9,
+        "part": "Orange Sash of Order",
+        "text": "Hail Reyia Beslin and ask about the orange sash",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "fdf162fa",
+        "kind": "kill",
+        "npc": "Legionnaires",
+        "order": 10,
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Legionnaire's Bracer"
+        ],
+        "text": "Kill Legionnaires for Legionnaire's Bracer"
+      },
+      {
+        "id": "a1ac4cfa",
+        "kind": "kill",
+        "npc": "Willowisp type mobs",
+        "order": 11,
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Greater Lightstone"
+        ],
+        "text": "Kill Willowisp type mobs for Greater Lightstone"
+      },
+      {
+        "id": "09c8c1ad",
+        "kind": "kill",
+        "npc": "Dervish Cutthroat",
+        "order": 12,
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Cutthroat Insignia Ring"
+        ],
+        "text": "Kill Dervish Cutthroats for Cutthroat Insignia Ring",
+        "zone": "North Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legionnaire's Bracer"
+          },
+          {
+            "item": "Greater Lightstone"
+          },
+          {
+            "item": "Cutthroat Insignia Ring"
+          },
+          {
+            "item": "Yellow Sash of Order"
+          }
+        ],
+        "id": "3178cd50",
+        "kind": "give",
+        "npc": "Reyia Beslin",
+        "order": 13,
+        "part": "ATTENTION: DO NOT TURN INTO VELAN TORRESK!",
+        "receives": [
+          "Orange Sash of Order"
+        ],
+        "text": "Turn in Legionnaire's Bracer, Greater Lightstone, Cutthroat Insignia Ring and Yellow Sash of Order to Reyia Beslin",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "e61a95d6",
+        "kind": "kill",
+        "npc": "Ekeros",
+        "order": 14,
+        "part": "Red Sash of Order",
+        "receives": [
+          "Blackened Sapphire"
+        ],
+        "text": "Kill Ekeros in Najena for Blackened Sapphire",
+        "zone": "Najena"
+      },
+      {
+        "id": "ee86f4b4",
+        "kind": "kill",
+        "npc": "Priest Amiaz",
+        "order": 15,
+        "part": "Red Sash of Order",
+        "receives": [
+          "Blackened Wand"
+        ],
+        "text": "Kill Priest Amiaz in Befallen for Blackened Wand",
+        "zone": "Befallen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blackened Sapphire"
+          },
+          {
+            "item": "Blackened Wand"
+          },
+          {
+            "item": "Orange Sash of Order"
+          }
+        ],
+        "id": "0efcd93d",
+        "kind": "give",
+        "npc": "Reyia Beslin",
+        "order": 16,
+        "part": "Red Sash of Order",
+        "receives": [
+          "Red Sash of Order"
+        ],
+        "text": "Turn in Blackened Sapphire, Blackened Wand and Orange Sash of Order to Reyia Beslin",
+        "zone": "West Freeport"
+      }
+    ]
+  },
+  "page": "Monk Sash Quests",
+  "pageRev": 170797,
+  "pageid": 15110,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "The sash quests require \"high amiably\" faction in order to do."
+      },
+      {
+        "faction": "Ashen Order",
+        "standing": "Kindly",
+        "text": "You'll need to be at least kindly faction to Ashen Order to finish the quest."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Deathfist Pawn Scalp"
+      },
+      {
+        "item": "Snake Fang"
+      },
+      {
+        "item": "Bone Chips"
+      },
+      {
+        "item": "White Training Sash"
+      },
+      {
+        "item": "Deathfist Slashed Belt"
+      },
+      {
+        "item": "Giant Snake Rattle"
+      },
+      {
+        "item": "Desert Tarantula Chitin"
+      },
+      {
+        "item": "Yellow Sash of Order"
+      },
+      {
+        "item": "Legionnaire's Bracer"
+      },
+      {
+        "item": "Greater Lightstone"
+      },
+      {
+        "item": "Cutthroat Insignia Ring"
+      },
+      {
+        "item": "Orange Sash of Order"
+      },
+      {
+        "item": "Blackened Sapphire"
+      },
+      {
+        "item": "Blackened Wand"
+      }
+    ],
+    "page": "Monk Sash Quests",
+    "pageRev": 170797,
+    "prereqQuests": [],
+    "problems": [
+      "The faction gate says \"high amiably\", which is not one of the standing words; it is written as Amiable with the page's own words kept in the text.",
+      "The Najena key chain (Guard's Keyring, from the Ogre guards; BoneCracker; The Guard Captain; Rathyl) is described as the way to reach Ekeros, not as steps. Guard's Keyring is a required item in the catalog and has no step here.",
+      "The Ekeros and Priest Amiaz kill lines give zones but no spawn-timing detail; the Blackened Wand spawn position is on the page and was not copied."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Velan Torresk",
+        "part": "White Training Sash",
+        "text": "Hail Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Deathfist Pawns",
+        "part": "White Training Sash",
+        "receives": [
+          "Deathfist Pawn Scalp"
+        ],
+        "text": "Kill Deathfist Pawns outside the west gate for Deathfist Pawn Scalp",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "level 1 snakes",
+        "part": "White Training Sash",
+        "receives": [
+          "Snake Fang"
+        ],
+        "text": "Kill the level 1 snakes outside the west gate for Snake Fang",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Decaying Skeletons",
+        "part": "White Training Sash",
+        "receives": [
+          "Bone Chips"
+        ],
+        "text": "Loot Bone Chips from skeletons",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Deathfist Pawn Scalp"
+          },
+          {
+            "item": "Snake Fang"
+          },
+          {
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Velan Torresk",
+        "part": "White Training Sash",
+        "receives": [
+          "White Training Sash"
+        ],
+        "text": "Turn in 2 Deathfist Pawn Scalp, Snake Fang and Bone Chips to Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Deathfist orcs",
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Deathfist Slashed Belt"
+        ],
+        "text": "Kill Deathfist orcs (Centurions and stronger) for Deathfist Slashed Belt",
+        "zone": "East Commons"
+      },
+      {
+        "kind": "kill",
+        "npc": "Darkweed snakes",
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Giant Snake Rattle"
+        ],
+        "text": "Kill Darkweed snakes for Giant Snake Rattle",
+        "warn": "Warning: snakes have powerful poison.",
+        "zone": "East Commons"
+      },
+      {
+        "kind": "kill",
+        "npc": "Dune Tarantulas",
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Desert Tarantula Chitin"
+        ],
+        "text": "Kill Dune Tarantulas for Desert Tarantula Chitin",
+        "zone": "North Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Deathfist Slashed Belt"
+          },
+          {
+            "item": "Giant Snake Rattle"
+          },
+          {
+            "item": "Desert Tarantula Chitin"
+          },
+          {
+            "item": "White Training Sash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Velan Torresk",
+        "part": "Yellow Sash of Order",
+        "receives": [
+          "Yellow Sash of Order"
+        ],
+        "text": "Turn in Deathfist Slashed Belt, Giant Snake Rattle, Desert Tarantula Chitin and White Training Sash to Velan Torresk",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Reyia Beslin",
+        "part": "Orange Sash of Order",
+        "text": "Hail Reyia Beslin and ask about the orange sash",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Legionnaires",
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Legionnaire's Bracer"
+        ],
+        "text": "Kill Legionnaires for Legionnaire's Bracer"
+      },
+      {
+        "kind": "kill",
+        "npc": "Willowisp type mobs",
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Greater Lightstone"
+        ],
+        "text": "Kill Willowisp type mobs for Greater Lightstone"
+      },
+      {
+        "kind": "kill",
+        "npc": "Dervish Cutthroat",
+        "part": "Orange Sash of Order",
+        "receives": [
+          "Cutthroat Insignia Ring"
+        ],
+        "text": "Kill Dervish Cutthroats for Cutthroat Insignia Ring",
+        "zone": "North Ro"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legionnaire's Bracer"
+          },
+          {
+            "item": "Greater Lightstone"
+          },
+          {
+            "item": "Cutthroat Insignia Ring"
+          },
+          {
+            "item": "Yellow Sash of Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reyia Beslin",
+        "part": "ATTENTION: DO NOT TURN INTO VELAN TORRESK!",
+        "receives": [
+          "Orange Sash of Order"
+        ],
+        "text": "Turn in Legionnaire's Bracer, Greater Lightstone, Cutthroat Insignia Ring and Yellow Sash of Order to Reyia Beslin",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ekeros",
+        "part": "Red Sash of Order",
+        "receives": [
+          "Blackened Sapphire"
+        ],
+        "text": "Kill Ekeros in Najena for Blackened Sapphire",
+        "zone": "Najena"
+      },
+      {
+        "kind": "kill",
+        "npc": "Priest Amiaz",
+        "part": "Red Sash of Order",
+        "receives": [
+          "Blackened Wand"
+        ],
+        "text": "Kill Priest Amiaz in Befallen for Blackened Wand",
+        "zone": "Befallen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blackened Sapphire"
+          },
+          {
+            "item": "Blackened Wand"
+          },
+          {
+            "item": "Orange Sash of Order"
+          }
+        ],
+        "kind": "give",
+        "npc": "Reyia Beslin",
+        "part": "Red Sash of Order",
+        "receives": [
+          "Red Sash of Order"
+        ],
+        "text": "Turn in Blackened Sapphire, Blackened Wand and Orange Sash of Order to Reyia Beslin",
+        "zone": "West Freeport"
+      }
+    ],
+    "wikiFix": "Add the Najena key items (Guard's Keyring and the keys from BoneCracker, The Guard Captain and Rathyl) as steps in the Red Sash of Order list."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "89f1d9d16646",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Deathfist Pawns\": not in our data",
+      "npc \"level 1 snakes\": not in our data",
+      "npc \"Decaying Skeletons\": not in our data",
+      "npc \"Deathfist orcs\": not in our data",
+      "npc \"Darkweed snakes\": not in our data",
+      "npc \"Dune Tarantulas\": not in our data",
+      "npc \"Legionnaires\": not in our data",
+      "npc \"Willowisp type mobs\": not in our data",
+      "npc \"Dervish Cutthroat\": not in our data",
+      "zone \"East Commons\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add the Najena key items (Guard's Keyring and the keys from BoneCracker, The Guard Captain and Rathyl) as steps in the Red Sash of Order list."
+}

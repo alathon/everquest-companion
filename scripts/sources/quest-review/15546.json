@@ -1,0 +1,145 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward is 'a minor reward (such as a Grizzly Hide Cloak)'; the page does not fix the item. Faction names are written without spaces (SteelWarriors, GuardsofQeynos and others) and are not links.",
+  "override": {
+    "handIns": [
+      {
+        "item": "A Sealed Note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5e5b1bbb",
+        "kind": "talk",
+        "npc": "Plagus Ladeson",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Note"
+        ],
+        "text": "Tell Plagus Ladeson you have seen Milea in East Karana",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "SteelWarriors",
+            "up": true
+          },
+          {
+            "faction": "GuardsofQeynos",
+            "up": true
+          },
+          {
+            "faction": "CorruptQeynosGuards",
+            "up": false
+          },
+          {
+            "faction": "FreeportMilitia",
+            "up": false
+          },
+          {
+            "faction": "KnightsofTruth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Note"
+          }
+        ],
+        "id": "df44e30a",
+        "kind": "give",
+        "npc": "Milea Clothspinner",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand A Sealed Note to Milea Clothspinner",
+        "zone": "East Karana"
+      }
+    ]
+  },
+  "page": "Hopeless Love, Part 1",
+  "pageRev": 31141,
+  "pageid": 15546,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "A Sealed Note"
+      }
+    ],
+    "page": "Hopeless Love, Part 1",
+    "pageRev": 31141,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is 'a minor reward (such as a Grizzly Hide Cloak)'; the page does not fix the item.",
+      "Faction names are written without spaces (SteelWarriors, GuardsofQeynos and others) and are not links."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Plagus Ladeson",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Note"
+        ],
+        "text": "Tell Plagus Ladeson you have seen Milea in East Karana",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "SteelWarriors",
+            "up": true
+          },
+          {
+            "faction": "GuardsofQeynos",
+            "up": true
+          },
+          {
+            "faction": "CorruptQeynosGuards",
+            "up": false
+          },
+          {
+            "faction": "FreeportMilitia",
+            "up": false
+          },
+          {
+            "faction": "KnightsofTruth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Milea Clothspinner",
+        "part": "Walkthrough",
+        "text": "Hand A Sealed Note to Milea Clothspinner",
+        "zone": "East Karana"
+      }
+    ],
+    "wikiFix": "Write the five faction names with spaces and as links, for example [[Steel Warriors]], and name the reward item."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "cabffa2083b8",
+  "signals": [
+    "uncoveredHandIn",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"SteelWarriors\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write the five faction names with spaces and as links, for example [[Steel Warriors]], and name the reward item."
+}

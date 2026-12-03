@@ -1,0 +1,129 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Two items share the name Tanned Split Paw Skin. The page says the rolled-up scroll is wanted but does not name it outright; the plainer reading is the (lore) link, and the unrolled one is the plain link. The hand-in gives no count; 'any of the scrolls' may mean repeated hand-ins. The walkthrough says South Karana and the infobox says Southern Karana for the same area. Book Contents volumes 3 and 4 are cut off mid-sentence; they are lore, not steps.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Tanned Split Paw Skin (lore)"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c0bbb653",
+        "kind": "talk",
+        "npc": "Edvard Tommels",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Edvard Tommels and ask about the Tesch Val scrolls",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "0324c582",
+        "kind": "loot",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Tanned Split Paw Skin (lore)"
+        ],
+        "text": "Loot the rolled-up Tanned Split Paw Skin from gnolls outside Splitpaw Lair and inside it",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Qeynos Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tanned Split Paw Skin (lore)"
+          }
+        ],
+        "id": "600be1ed",
+        "kind": "give",
+        "npc": "Edvard Tommels",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand Edvard Tommels the rolled-up Tanned Split Paw Skin",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Tesch Val Scrolls",
+  "pageRev": 201710,
+  "pageid": 15289,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Tanned Split Paw Skin (lore)"
+      }
+    ],
+    "page": "Tesch Val Scrolls",
+    "pageRev": 201710,
+    "prereqQuests": [],
+    "problems": [
+      "Two items share the name Tanned Split Paw Skin. The page says the rolled-up scroll is wanted but does not name it outright; the plainer reading is the (lore) link, and the unrolled one is the plain link.",
+      "The hand-in gives no count; 'any of the scrolls' may mean repeated hand-ins.",
+      "The walkthrough says South Karana and the infobox says Southern Karana for the same area.",
+      "Book Contents volumes 3 and 4 are cut off mid-sentence; they are lore, not steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Edvard Tommels",
+        "part": "Walkthrough",
+        "text": "Hail Edvard Tommels and ask about the Tesch Val scrolls",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Tanned Split Paw Skin (lore)"
+        ],
+        "text": "Loot the rolled-up Tanned Split Paw Skin from gnolls outside Splitpaw Lair and inside it",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Qeynos Citizens",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Tanned Split Paw Skin (lore)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Edvard Tommels",
+        "part": "Walkthrough",
+        "text": "Hand Edvard Tommels the rolled-up Tanned Split Paw Skin",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Name the rolled-up scroll by its own item link and use one zone name for South Karana."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bfd9e56ac0dc",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the rolled-up scroll by its own item link and use one zone name for South Karana."
+}

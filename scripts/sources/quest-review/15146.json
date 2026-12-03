@@ -1,0 +1,238 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page states the Warmly gate with Camlend Serbold, which the parser kept without a faction name; the steps and receipt lines are in prose and several item names on the page are blank. The Decaying Heart source is not stated.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Camlend Serbold",
+        "standing": "Warmly",
+        "text": "NOTE: THIS QUEST REQUIRES WARMLY FACTION WITH CAMLEND SERBOLD TO DO TURN IN."
+      }
+    ],
+    "steps": [
+      {
+        "id": "ef1dfce9",
+        "kind": "talk",
+        "npc": "Capt Linarius",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Capt Linarius, who sends you to Camlend Serbold",
+        "zone": "Northern Karana"
+      },
+      {
+        "id": "1e50c209",
+        "kind": "talk",
+        "npc": "Camlend Serbold",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Talk to Camlend Serbold about Lord Grimrot",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "73e844a5",
+        "kind": "kill",
+        "npc": "Lord Grimrot",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Pestilence Scythe"
+        ],
+        "text": "Kill Lord Grimrot for the Pestilence Scythe with the proc (the live version drops two)",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "faction": "Camlend Serbold",
+          "standing": "Warmly",
+          "text": "NOTE: THIS QUEST REQUIRES WARMLY FACTION WITH CAMLEND SERBOLD TO DO TURN IN."
+        },
+        "gives": [
+          {
+            "item": "Pestilence Scythe"
+          },
+          {
+            "item": "Decaying Heart"
+          }
+        ],
+        "id": "3f03e370",
+        "kind": "give",
+        "npc": "Camlend Serbold",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Turn in both the Pestilence Scythe and the Decaying Heart to Camlend Serbold",
+        "warn": "IF YOU ARE NOT WARMLY FACTION YOU WILL LOSE YOUR ITEMS",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "id": "fd5fda73",
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "optional": true,
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Optional faction help: turn in 2 gold at a time to Lashun Novashine in the Qeynos newbie yard",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Aegis of Life Quest",
+  "pageRev": 198614,
+  "pageid": 15146,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Camlend Serbold",
+        "standing": "Warmly",
+        "text": "NOTE: THIS QUEST REQUIRES WARMLY FACTION WITH CAMLEND SERBOLD TO DO TURN IN."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Decaying Heart"
+      },
+      {
+        "item": "Pestilence Scythe"
+      }
+    ],
+    "page": "Aegis of Life Quest",
+    "pageRev": 198614,
+    "prereqQuests": [],
+    "problems": [
+      "The live Lord Grimrot drop to turn in is named only as 'The  with the proc' (item name blank), so the Pestilence Scythe is read from 'two Pestilence Scythes' in the line above it",
+      "The undead Lord Grimrot drop is blank ('The undead version drops the .'), and the source of the Decaying Heart is not stated",
+      "The reward line 'to receive the .' is blank, so no reward item is named",
+      "The Lashun Novashine turn-in is a side route to Warmly faction, not a required step; it is marked optional"
+    ],
+    "steps": [
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Turn in 2 gold at a time to Lashun Novashine (optional, for faction)",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Capt Linarius",
+        "part": "Dialogue",
+        "text": "Talk to Capt Linarius, who sends you to Camlend Serbold",
+        "zone": "Northern Karana"
+      },
+      {
+        "kind": "talk",
+        "npc": "Camlend Serbold",
+        "part": "Dialogue",
+        "text": "Talk to Camlend Serbold about Lord Grimrot",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lord Grimrot",
+        "part": "Walkthrough",
+        "receives": [
+          "Pestilence Scythe"
+        ],
+        "text": "Kill Lord Grimrot for a Pestilence Scythe (the live version drops two)",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          }
+        ],
+        "gate": {
+          "faction": "Camlend Serbold",
+          "standing": "Warmly",
+          "text": "NOTE: THIS QUEST REQUIRES WARMLY FACTION WITH CAMLEND SERBOLD TO DO TURN IN."
+        },
+        "gives": [
+          {
+            "item": "Pestilence Scythe"
+          },
+          {
+            "item": "Decaying Heart"
+          }
+        ],
+        "kind": "give",
+        "npc": "Camlend Serbold",
+        "part": "Walkthrough",
+        "text": "Turn in both the Pestilence Scythe and the Decaying Heart to Camlend Serbold",
+        "warn": "IF YOU ARE NOT WARMLY FACTION YOU WILL LOSE YOUR ITEMS",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Fill the blank item names (the proc scythe, the undead drop, the reward) and name where the Decaying Heart drops."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5ff630e18fad",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"Camlend Serbold\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Capt Linarius]]; Talk to [[Camlend Serbold]]; Kill [[Lord Grimrot]] (receive [[Pestilence Scythe]]); Give [[Pestilence Scythe]] and [[Decaying Heart]] to [[Camlend Serbold]]. Fill the blank item names (the proc scythe, the undead drop, the reward) and name where the Decaying Heart drops."
+}

@@ -1,0 +1,310 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Hand in one:' and 'If you hand in all four:' do not say whether a single card is enough; the step is written as all four. The page says he may not drop all four cards on one escort and that the author had to escort him twice; the drops are not guaranteed. The zone for Chesgard Sydwen is not stated; the infobox start zone is South Qeynos and it is recorded as Qeynos.",
+  "override": {
+    "giverLoc": {
+      "x": -500,
+      "y": -270
+    },
+    "handIns": [
+      {
+        "item": "Chrono Cyclone"
+      },
+      {
+        "item": "Diamond Vale"
+      },
+      {
+        "item": "Ebon Lotus (Item)"
+      },
+      {
+        "item": "Library of Erudin"
+      },
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "186be3d5",
+        "kind": "talk",
+        "npc": "Chesgard Sydwen",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Who is Cheslin?",
+        "text": "Ask Chesgard Sydwen who Cheslin is",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "23db4969",
+        "kind": "other",
+        "npc": "Guard Cheslin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Escort Guard Cheslin on his patrol in the Qeynos Hills, keeping him alive",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "9c895bca",
+        "kind": "loot",
+        "npc": "Guard Cheslin",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Chrono Cyclone",
+          "Diamond Vale",
+          "Ebon Lotus (Item)",
+          "Library of Erudin"
+        ],
+        "text": "Loot the four illusion cards Guard Cheslin drops on patrol",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chrono Cyclone"
+          },
+          {
+            "item": "Diamond Vale"
+          },
+          {
+            "item": "Ebon Lotus (Item)"
+          },
+          {
+            "item": "Library of Erudin"
+          }
+        ],
+        "id": "72c36766",
+        "kind": "give",
+        "npc": "Guard Cheslin",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Hand all four illusion cards to Guard Cheslin",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "61b32233",
+        "kind": "give",
+        "npc": "Chesgard Sydwen",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Raw Hide armor"
+        ],
+        "text": "Return the Sealed Letter to Chesgard Sydwen",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Cheslin's Illusion Cards",
+  "pageRev": 30921,
+  "pageid": 15436,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -500,
+      "y": -270
+    },
+    "handIns": [
+      {
+        "item": "Chrono Cyclone"
+      },
+      {
+        "item": "Diamond Vale"
+      },
+      {
+        "item": "Ebon Lotus (Item)"
+      },
+      {
+        "item": "Library of Erudin"
+      },
+      {
+        "item": "A Sealed Letter"
+      }
+    ],
+    "page": "Cheslin's Illusion Cards",
+    "pageRev": 30921,
+    "prereqQuests": [],
+    "problems": [
+      "'Hand in one:' and 'If you hand in all four:' do not say whether a single card is enough; the step is written as all four.",
+      "The page says he may not drop all four cards on one escort and that the author had to escort him twice; the drops are not guaranteed.",
+      "The zone for Chesgard Sydwen is not stated; the infobox start zone is South Qeynos and it is recorded as Qeynos."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Chesgard Sydwen",
+        "part": "Walkthrough",
+        "say": "Who is Cheslin?",
+        "text": "Ask Chesgard Sydwen who Cheslin is",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "other",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "text": "Escort Guard Cheslin on his patrol in the Qeynos Hills, keeping him alive",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "loot",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "receives": [
+          "Chrono Cyclone",
+          "Diamond Vale",
+          "Ebon Lotus (Item)",
+          "Library of Erudin"
+        ],
+        "text": "Loot the four illusion cards Guard Cheslin drops on patrol",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chrono Cyclone"
+          },
+          {
+            "item": "Diamond Vale"
+          },
+          {
+            "item": "Ebon Lotus (Item)"
+          },
+          {
+            "item": "Library of Erudin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Hand all four illusion cards to Guard Cheslin",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Chesgard Sydwen",
+        "part": "Walkthrough",
+        "receives": [
+          "Raw Hide armor"
+        ],
+        "text": "Return the Sealed Letter to Chesgard Sydwen",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist: escort Guard Cheslin in Qeynos Hills, loot the four cards, hand all four to him, then take the Sealed Letter to Chesgard Sydwen."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b9b1b1838520",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Raw Hide armor\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: escort Guard Cheslin in Qeynos Hills, loot the four cards, hand all four to him, then take the Sealed Letter to Chesgard Sydwen."
+}

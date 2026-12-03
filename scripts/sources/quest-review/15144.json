@@ -1,0 +1,295 @@
+{
+  "audit": true,
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Ribcage item is called Ribcage Breastplate in the lore text and Ribcage Chest Armor in the list and the step. Puab's dialogue names the kerran Clawfist, while the page lists the NPC only as a banished kerran. The page is marked {{expand}} (incomplete).",
+  "override": {
+    "steps": [
+      {
+        "id": "b6238846",
+        "kind": "talk",
+        "npc": "Puab Closk",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Puab's Token"
+        ],
+        "say": "I am a monk of great skill",
+        "text": "Tell Puab Closk you are a monk of great skill to receive Puab's Token",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Puab's Token"
+          }
+        ],
+        "id": "55719728",
+        "kind": "give",
+        "npc": "a banished kerran",
+        "order": 1,
+        "receives": [
+          "Box With Pawprints"
+        ],
+        "text": "Give Puab's Token to a banished kerran",
+        "zone": "Kerra Isle"
+      },
+      {
+        "id": "c6e509ab",
+        "kind": "kill",
+        "npc": "a goblin alchemist",
+        "order": 2,
+        "receives": [
+          "Ribcage Chest Armor"
+        ],
+        "text": "Kill a goblin alchemist and loot Ribcage Chest Armor",
+        "zone": "Misty Thicket"
+      },
+      {
+        "id": "71d35053",
+        "kind": "kill",
+        "npc": "a goblin alchemist",
+        "order": 3,
+        "receives": [
+          "Humerus Handled Mace"
+        ],
+        "text": "Kill a goblin alchemist and loot Humerus Handled Mace",
+        "zone": "Gorge of King Xorbb"
+      },
+      {
+        "id": "572f4693",
+        "kind": "kill",
+        "npc": "A Pickclaw Mindripper",
+        "order": 4,
+        "receives": [
+          "Cat Skull Cap"
+        ],
+        "text": "Kill A Pickclaw Mindripper and loot Cat Skull Cap",
+        "zone": "RunnyEye Citadel"
+      },
+      {
+        "id": "acb92557",
+        "kind": "kill",
+        "npc": "A Pickclaw bonemender",
+        "order": 5,
+        "receives": [
+          "Fractured Femur"
+        ],
+        "text": "Kill A Pickclaw bonemender and loot Fractured Femur",
+        "zone": "RunnyEye Citadel"
+      },
+      {
+        "id": "25fa930a",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Ribcage Chest Armor"
+          },
+          {
+            "item": "Humerus Handled Mace"
+          },
+          {
+            "item": "Cat Skull Cap"
+          },
+          {
+            "item": "Fractured Femur"
+          }
+        ],
+        "order": 6,
+        "receives": [
+          "A Box of Cat Bones"
+        ],
+        "text": "Make A Box of Cat Bones"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Box of Cat Bones"
+          }
+        ],
+        "id": "cadc514b",
+        "kind": "give",
+        "npc": "a banished kerran",
+        "order": 7,
+        "receives": [
+          "Tattered Parchment"
+        ],
+        "text": "Give A Box of Cat Bones to a banished kerran",
+        "zone": "Kerra Isle"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          }
+        ],
+        "id": "f9a07b92",
+        "kind": "give",
+        "npc": "Puab Closk",
+        "order": 8,
+        "receives": [
+          "Treant Fists"
+        ],
+        "text": "Give Tattered Parchment to Puab Closk",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "The Treant Fists",
+  "pageRev": 30337,
+  "pageid": 15144,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Puab's Token"
+      },
+      {
+        "item": "A Box of Cat Bones"
+      },
+      {
+        "item": "Tattered Parchment"
+      }
+    ],
+    "page": "The Treant Fists",
+    "pageRev": 30337,
+    "prereqQuests": [],
+    "problems": [
+      "The Ribcage item is called Ribcage Breastplate in the lore text and Ribcage Chest Armor in the list and the step.",
+      "Puab's dialogue names the kerran Clawfist, while the page lists the NPC only as a banished kerran.",
+      "The page is marked {{expand}} (incomplete)."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Puab Closk",
+        "part": "Walkthrough",
+        "receives": [
+          "Puab's Token"
+        ],
+        "say": "I am a monk of great skill",
+        "text": "Tell Puab Closk you are a monk of great skill to receive Puab's Token",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Puab's Token"
+          }
+        ],
+        "kind": "give",
+        "npc": "a banished kerran",
+        "part": "Walkthrough",
+        "receives": [
+          "Box With Pawprints"
+        ],
+        "text": "Hand Puab's Token to a banished kerran to receive Box With Pawprints",
+        "zone": "Kerra Isle"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin alchemist",
+        "part": "Walkthrough",
+        "receives": [
+          "Ribcage Chest Armor"
+        ],
+        "text": "Kill a goblin alchemist in Misty Thicket for Ribcage Chest Armor",
+        "zone": "Misty Thicket"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin alchemist",
+        "part": "Walkthrough",
+        "receives": [
+          "Humerus Handled Mace"
+        ],
+        "text": "Kill a goblin alchemist for Humerus Handled Mace",
+        "zone": "Gorge of King Xorbb"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Pickclaw Mindripper",
+        "part": "Walkthrough",
+        "receives": [
+          "Cat Skull Cap"
+        ],
+        "text": "Kill A Pickclaw Mindripper for Cat Skull Cap",
+        "zone": "RunnyEye Citadel"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Pickclaw bonemender",
+        "part": "Walkthrough",
+        "receives": [
+          "Fractured Femur"
+        ],
+        "text": "Kill A Pickclaw bonemender for Fractured Femur",
+        "zone": "RunnyEye Citadel"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Ribcage Chest Armor"
+          },
+          {
+            "item": "Humerus Handled Mace"
+          },
+          {
+            "item": "Cat Skull Cap"
+          },
+          {
+            "item": "Fractured Femur"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "A Box of Cat Bones"
+        ],
+        "text": "Combine the four items in the Box With Pawprints into A Box of Cat Bones"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Box of Cat Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "a banished kerran",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Parchment"
+        ],
+        "text": "Hand A Box of Cat Bones to a banished kerran to receive Tattered Parchment",
+        "zone": "Kerra Isle"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tattered Parchment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Puab Closk",
+        "part": "Walkthrough",
+        "receives": [
+          "Treant Fists"
+        ],
+        "text": "Bring Tattered Parchment to Puab Closk for Treant Fists",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bd60ce8ba4c4",
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

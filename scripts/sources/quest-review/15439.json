@@ -1,0 +1,321 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Sealed Letter run is marked optional in the quick walkthrough; the swords come from Orc Camp 1 (three on the ground, one from the orc weaponsmith), go to Larn Brugal, and his Reward Raw Short Sword goes to Groflah. The parser had the faction block of the last hand-in on the letter step and no swords hand-in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "count": 4,
+        "item": "Raw Short Sword 4"
+      },
+      {
+        "item": "Reward Raw Short Sword"
+      }
+    ],
+    "steps": [
+      {
+        "id": "de75ffec",
+        "kind": "talk",
+        "npc": "Larn Brugal",
+        "optional": true,
+        "order": 0,
+        "receives": [
+          "Sealed Letter"
+        ],
+        "say": "I will get your shipment!",
+        "text": "Talk to Larn Brugal behind the arena and take the shipment voucher",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "928fe20a",
+        "kind": "give",
+        "npc": "Groflah Steadirt",
+        "optional": true,
+        "order": 1,
+        "text": "Give Sealed Letter to Groflah Steadirt",
+        "zone": "Freeport"
+      },
+      {
+        "id": "e4625999",
+        "kind": "loot",
+        "order": 2,
+        "receives": [
+          "Raw Short Sword 4"
+        ],
+        "text": "Loot Raw Short Sword 4",
+        "zone": "Commonlands"
+      },
+      {
+        "id": "491dade1",
+        "kind": "kill",
+        "npc": "orc weaponsmith",
+        "order": 3,
+        "receives": [
+          "Raw Short Sword 4"
+        ],
+        "text": "Kill the orc weaponsmith at Orc Camp 1 for the fourth Raw Short Sword 4",
+        "zone": "Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Raw Short Sword 4"
+          }
+        ],
+        "id": "b3503722",
+        "kind": "give",
+        "npc": "Larn Brugal",
+        "order": 4,
+        "receives": [
+          "Reward Raw Short Sword"
+        ],
+        "text": "Give the four Raw Short Swords to Larn Brugal for a Reward Raw Short Sword",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Reward Raw Short Sword"
+          }
+        ],
+        "id": "cf6fccf3",
+        "kind": "give",
+        "npc": "Groflah Steadirt",
+        "order": 5,
+        "receives": [
+          "Groflah's Stoutbite"
+        ],
+        "text": "Give the Reward Raw Short Sword to Groflah Steadirt for Groflah's Stoutbite",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "Weapons Delivery",
+  "pageRev": 163925,
+  "pageid": 15439,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or higher faction is required."
+      }
+    ],
+    "giverLoc": {
+      "x": 58.29,
+      "y": -317.92
+    },
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      },
+      {
+        "count": 4,
+        "item": "Raw Short Sword 4"
+      },
+      {
+        "item": "Reward Raw Short Sword"
+      }
+    ],
+    "page": "Weapons Delivery",
+    "pageRev": 163925,
+    "prereqQuests": [],
+    "problems": [
+      "The Quick Walkthrough calls delivering the Sealed Letter optional; the full walkthrough says to give it to Groflah, and it is written here as required.",
+      "The faction that the Amiable gate applies to is not named.",
+      "The Death Fist orc kill faction hits are not tied to one step, so they are left out.",
+      "The reward line reads 'Reward Raw Short Sword', which may carry a template prefix; the item name is unconfirmed."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Larn Brugal",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Talk to Larn Brugal behind the arena and take the shipment voucher",
+        "zone": "Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Groflah Steadirt",
+        "part": "Walkthrough",
+        "text": "Give the Sealed Letter to Groflah Steadirt on the second floor of Groflah's Forge",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Raw Short Sword 4"
+        ],
+        "text": "Loot three Raw Short Swords from the tents at Orc Camp 1 in the Commonlands",
+        "zone": "Commonlands"
+      },
+      {
+        "kind": "kill",
+        "npc": "orc weaponsmith",
+        "part": "Walkthrough",
+        "receives": [
+          "Raw Short Sword 4"
+        ],
+        "text": "Kill the orc weaponsmith at Orc Camp 1 for the fourth Raw Short Sword 4",
+        "zone": "Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -3,
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Raw Short Sword 4"
+          }
+        ],
+        "kind": "give",
+        "npc": "Larn Brugal",
+        "part": "Walkthrough",
+        "receives": [
+          "Reward Raw Short Sword"
+        ],
+        "text": "Give the four Raw Short Swords to Larn Brugal for a Reward Raw Short Sword",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Reward Raw Short Sword"
+          }
+        ],
+        "kind": "give",
+        "npc": "Groflah Steadirt",
+        "part": "Walkthrough",
+        "receives": [
+          "Groflah's Stoutbite"
+        ],
+        "text": "Give the Reward Raw Short Sword to Groflah Steadirt for Groflah's Stoutbite",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Name the faction in the Amiable requirement and mark the Sealed Letter delivery as required or optional in both walkthroughs."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e54b93fd851d",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Reward Raw Short Sword\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section in order: Loot [[Raw Short Sword 4]] x4 (three in tents, one from [[orc Weaponsmith]]); Give them to [[Larn Brugal]]; Give Reward Raw Short Sword to [[Groflah Steadirt]]. Name the faction in the Amiable requirement and state whether the Sealed Letter is optional in both walkthroughs."
+}

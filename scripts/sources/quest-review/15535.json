@@ -1,0 +1,259 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says 'after completing the Fire Beetle Eyes quest' and does not link it; the title is as the page writes it. The filled chest is not named when it is made; 'Beetle Eye Chest' first appears at the hand-in. The beetle eyes are written 'Kerra Isle Beetle eyes' and 'Kerra Island beetle eyes' and are not linked as an item. The receipt faction names are written without spaces (TheDead, QueenCristanosThex, KingAythoxThex, KeepersoftheArt, EldritchCollective, PrimordialMalice). The KeepersoftheArt line says it could not possibly get any worse; no amount is given, so it is read as a worse change. The page says the follow-on line (assisting The Dead) was not implemented until an expansion it names; the rest of that line is not on this page. The reward list is unfinished: the page ends 'Need list of additional quest rewards'.",
+  "override": {
+    "prereqQuests": [
+      "Fire Beetle Eyes"
+    ],
+    "steps": [
+      {
+        "id": "4d0e63be",
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Noxhil V`Sek after completing the Fire Beetle Eyes quest",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "f77724b1",
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Chest"
+        ],
+        "say": "what other components?",
+        "text": "Ask Noxhil V`Sek what other components",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "0f490473",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Kerra Isle Beetle eyes"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Fill the chest with Kerra Isle Beetle eyes",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "c8191dd2",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Mammoth Tusks"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Get a wooly mammoth tusk",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "TheDead",
+            "up": true
+          },
+          {
+            "faction": "QueenCristanosThex",
+            "up": true
+          },
+          {
+            "faction": "KingAythoxThex",
+            "up": false
+          },
+          {
+            "faction": "KeepersoftheArt",
+            "up": false
+          },
+          {
+            "faction": "EldritchCollective",
+            "up": false
+          },
+          {
+            "faction": "PrimordialMalice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Beetle Eye Chest"
+          },
+          {
+            "item": "Mammoth Tusks"
+          }
+        ],
+        "id": "86beaef2",
+        "kind": "give",
+        "npc": "Noxhil V`Sek",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Engulfing Darkness"
+        ],
+        "text": "Hand in the combined Beetle Eye Chest and Mammoth Tusks to Noxhil V`Sek"
+      },
+      {
+        "id": "6e6aba8f",
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "order": 5,
+        "part": "Walkthrough",
+        "say": "what about the dead?",
+        "text": "Ask Noxhil V`Sek what about the dead; he sends you to Loveal S`Nez"
+      }
+    ]
+  },
+  "page": "Mammoth Tusks Quest",
+  "pageRev": 158525,
+  "pageid": 15535,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Beetle Eye Chest"
+      },
+      {
+        "item": "Mammoth Tusks"
+      }
+    ],
+    "page": "Mammoth Tusks Quest",
+    "pageRev": 158525,
+    "prereqQuests": [
+      "Fire Beetle Eyes"
+    ],
+    "problems": [
+      "The page says 'after completing the Fire Beetle Eyes quest' and does not link it; the title is as the page writes it.",
+      "The filled chest is not named when it is made; 'Beetle Eye Chest' first appears at the hand-in.",
+      "The beetle eyes are written 'Kerra Isle Beetle eyes' and 'Kerra Island beetle eyes' and are not linked as an item.",
+      "The receipt faction names are written without spaces (TheDead, QueenCristanosThex, KingAythoxThex, KeepersoftheArt, EldritchCollective, PrimordialMalice).",
+      "The KeepersoftheArt line says it could not possibly get any worse; no amount is given, so it is read as a worse change.",
+      "The page says the follow-on line (assisting The Dead) was not implemented until an expansion it names; the rest of that line is not on this page.",
+      "The reward list is unfinished: the page ends 'Need list of additional quest rewards'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "part": "Walkthrough",
+        "text": "Hail Noxhil V`Sek after completing the Fire Beetle Eyes quest",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Chest"
+        ],
+        "say": "what other components?",
+        "text": "Ask Noxhil V`Sek what other components",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Kerra Isle Beetle eyes"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Fill the chest with Kerra Isle Beetle eyes",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Mammoth Tusks"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get a wooly mammoth tusk",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "TheDead",
+            "up": true
+          },
+          {
+            "faction": "QueenCristanosThex",
+            "up": true
+          },
+          {
+            "faction": "KingAythoxThex",
+            "up": false
+          },
+          {
+            "faction": "KeepersoftheArt",
+            "up": false
+          },
+          {
+            "faction": "EldritchCollective",
+            "up": false
+          },
+          {
+            "faction": "PrimordialMalice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Beetle Eye Chest"
+          },
+          {
+            "item": "Mammoth Tusks"
+          }
+        ],
+        "kind": "give",
+        "npc": "Noxhil V`Sek",
+        "part": "Walkthrough",
+        "receives": [
+          "Engulfing Darkness"
+        ],
+        "text": "Hand in the combined Beetle Eye Chest and Mammoth Tusks to Noxhil V`Sek"
+      },
+      {
+        "kind": "talk",
+        "npc": "Noxhil V`Sek",
+        "part": "Walkthrough",
+        "say": "what about the dead?",
+        "text": "Ask Noxhil V`Sek what about the dead; he sends you to Loveal S`Nez"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: fill the chest with Kerra Isle Beetle eyes (Erud's Crossing), get a Mammoth Tusks (Everfrost Peaks), hand both to Noxhil V`Sek; link Fire Beetle Eyes."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "fc8b3372a589",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Empty Chest\": not in our data",
+      "item \"Kerra Isle Beetle eyes\": not in our data",
+      "item \"Engulfing Darkness\": not in our data",
+      "faction \"TheDead\": not in our data",
+      "faction \"QueenCristanosThex\": not in our data",
+      "faction \"KingAythoxThex\": not in our data",
+      "faction \"KeepersoftheArt\": not in our data",
+      "faction \"PrimordialMalice\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: fill the chest with Kerra Isle Beetle eyes (Erud's Crossing), get a Mammoth Tusks (Everfrost Peaks), hand both to Noxhil V`Sek; link Fire Beetle Eyes."
+}

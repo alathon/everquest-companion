@@ -1,0 +1,165 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Primordial Malice line reads 'got worse (-??)'; the amount is unknown, so it is left out. The intro writes the giver as Yegek B'Larin with one apostrophe; the infobox and links write Yegek B`Larin, which is used here. The giver's position is three numbers (-49.27, -1214.76, -24.87) with no /loc label, so it is not read as a giver position. The fire beetle eyes and Bone Chips are gathered from Nektulos Forest creatures, but the page gives no zone for that gathering.",
+  "override": {
+    "steps": [
+      {
+        "id": "3a9afbbe",
+        "kind": "talk",
+        "npc": "Yegek B`Larin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "Seloxia Punox sent me",
+        "text": "Tell Yegek B`Larin that Seloxia Punox sent you",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Eyes n Bones"
+          }
+        ],
+        "id": "0200e19c",
+        "kind": "give",
+        "needs": [
+          {
+            "count": 3,
+            "item": "fire beetle eye"
+          },
+          {
+            "count": 3,
+            "item": "Bone Chips"
+          }
+        ],
+        "npc": "Yegek B`Larin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand in the Bag of Eyes n Bones to Yegek B`Larin (Empty Bag filled, combined)",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "page": "Yegek's Test, Part 1",
+  "pageRev": 178714,
+  "pageid": 15412,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bag of Eyes n Bones"
+      }
+    ],
+    "page": "Yegek's Test, Part 1",
+    "pageRev": 178714,
+    "prereqQuests": [],
+    "problems": [
+      "The Primordial Malice line reads 'got worse (-??)'; the amount is unknown, so it is left out.",
+      "The intro writes the giver as Yegek B'Larin with one apostrophe; the infobox and links write Yegek B`Larin, which is used here.",
+      "The giver's position is three numbers (-49.27, -1214.76, -24.87) with no /loc label, so it is not read as a giver position.",
+      "The fire beetle eyes and Bone Chips are gathered from Nektulos Forest creatures, but the page gives no zone for that gathering."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Yegek B`Larin",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "Seloxia Punox sent me",
+        "text": "Tell Yegek B`Larin that Seloxia Punox sent you",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Indigo Brotherhood",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Emerald Warriors",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Steel Warriors",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Eyes n Bones"
+          }
+        ],
+        "kind": "give",
+        "needs": [
+          {
+            "count": 3,
+            "item": "fire beetle eye"
+          },
+          {
+            "count": 3,
+            "item": "Bone Chips"
+          }
+        ],
+        "npc": "Yegek B`Larin",
+        "part": "Walkthrough",
+        "text": "Hand in the Bag of Eyes n Bones to Yegek B`Larin (Empty Bag filled, combined)",
+        "zone": "Neriak"
+      }
+    ],
+    "wikiFix": "Label the giver position as /loc (y, x) and write Yegek's name with one apostrophe form throughout."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "aba9662e338d",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Label the giver position as /loc (y, x) and write Yegek's name with one apostrophe form throughout."
+}

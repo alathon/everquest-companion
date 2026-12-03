@@ -1,0 +1,204 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The top line says 'Higher than indifferent' and names no standing; read as Amiable, the next standing up. The page does not say which mob drops Bone Chips; it says only to fill the box with bones of the undead. Box For Bones and Box of Bones are the same item under two names. Lumi asks for the head of whoever creates the skeletons; no item or NPC is named, so no step is written for it.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Higher than indifferent faction"
+      }
+    ],
+    "giverLoc": {
+      "x": -90,
+      "y": -640
+    },
+    "handIns": [
+      {
+        "item": "Box of Bones"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1483bb47",
+        "kind": "talk",
+        "npc": "Lumi Stergnon",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Box For Bones"
+        ],
+        "say": "I will battle the undead.",
+        "text": "Hail Lumi Stergnon and choose to battle the undead",
+        "zone": "Erudin"
+      },
+      {
+        "id": "766dfe73",
+        "kind": "kill",
+        "npc": "a decaying skeleton",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill decaying skeletons in Toxxulia Forest for the bones",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "75feaafd",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Bone Chips"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Box of Bones"
+        ],
+        "text": "Fill the Box For Bones with 6 Bone Chips and combine it into a Box of Bones"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Bones"
+          }
+        ],
+        "id": "c0d46adf",
+        "kind": "give",
+        "npc": "Lumi Stergnon",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the Box of Bones to Lumi Stergnon",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Skeleton Killing",
+  "pageRev": 175462,
+  "pageid": 15358,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires Higher than indifferent faction"
+      }
+    ],
+    "giverLoc": {
+      "x": -90,
+      "y": -640
+    },
+    "handIns": [
+      {
+        "item": "Box of Bones"
+      }
+    ],
+    "page": "Skeleton Killing",
+    "pageRev": 175462,
+    "prereqQuests": [],
+    "problems": [
+      "The top line says 'Higher than indifferent' and names no standing; read as Amiable, the next standing up.",
+      "The page does not say which mob drops Bone Chips; it says only to fill the box with bones of the undead.",
+      "Box For Bones and Box of Bones are the same item under two names.",
+      "Lumi asks for the head of whoever creates the skeletons; no item or NPC is named, so no step is written for it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Lumi Stergnon",
+        "part": "Walkthrough",
+        "receives": [
+          "Box For Bones"
+        ],
+        "say": "I will battle the undead.",
+        "text": "Hail Lumi Stergnon and choose to battle the undead",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "kill",
+        "npc": "a decaying skeleton",
+        "part": "Walkthrough",
+        "text": "Kill decaying skeletons in Toxxulia Forest for the bones",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 6,
+            "item": "Bone Chips"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Box of Bones"
+        ],
+        "text": "Fill the Box For Bones with 6 Bone Chips and combine it into a Box of Bones"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Peace Keepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Box of Bones"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lumi Stergnon",
+        "part": "Walkthrough",
+        "text": "Hand the Box of Bones to Lumi Stergnon",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name the standing in the top line (for example 'Requires Amiable faction') and add a Checklist section: the box, the bones, the craft and the turn-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "f3ce28555112",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the standing in the top line (for example 'Requires Amiable faction') and add a Checklist section: the box, the bones, the craft and the turn-in."
+}

@@ -1,0 +1,166 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The return line reads only 'Return and give to Sal Drana'; the bag is read from 'You have returned' and 'put this bread on sale'. The walkthrough says 'Southern Plains of Karana' while the related zone is Southern Karana; the link target is used.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "steps": [
+      {
+        "id": "d22e3e0f",
+        "kind": "talk",
+        "npc": "Sal Drana",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "food shipments",
+        "text": "Speak to Sal Drana and say 'food shipments'",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "23061e19",
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "id": "6a7c5437",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "id": "fd31215c",
+        "kind": "give",
+        "npc": "Sal Drana",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Sal Drana",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ]
+  },
+  "page": "The Bread Shipment (Neriak)",
+  "pageRev": 31807,
+  "pageid": 15879,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bag of Bread Loaves"
+      }
+    ],
+    "page": "The Bread Shipment (Neriak)",
+    "pageRev": 31807,
+    "prereqQuests": [],
+    "problems": [
+      "The return line reads only 'Return and give to Sal Drana'; the bag is read from 'You have returned' and 'put this bread on sale'.",
+      "The walkthrough says 'Southern Plains of Karana' while the related zone is Southern Karana; the link target is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sal Drana",
+        "part": "Walkthrough",
+        "say": "food shipments",
+        "text": "Speak to Sal Drana and say 'food shipments'",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "talk",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "say": "I am here to pick up some bread loaves",
+        "text": "Say 'I am here to pick up some bread loaves' to Jarlen Meadowgreen",
+        "zone": "Southern Karana"
+      },
+      {
+        "coin": "2 gold",
+        "kind": "give",
+        "npc": "Jarlen Meadowgreen",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Bread Loaves"
+        ],
+        "text": "Give 2 gold to Jarlen Meadowgreen for a Bag of Bread Loaves",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Bread Loaves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sal Drana",
+        "part": "Walkthrough",
+        "text": "Return the Bag of Bread Loaves to Sal Drana",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ],
+    "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Sal Drana.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "090558b1675b",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the return line, for example 'Return the Bag of Bread Loaves and give it to Sal Drana.'"
+}

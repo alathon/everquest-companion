@@ -1,0 +1,223 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Uner turn-in says 'must be amiable' with no faction named; the quest-wide gate names Storm Reapers.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Storm Reapers",
+        "standing": "Amiable",
+        "text": "You must be at least amiable with Storm Reapers."
+      }
+    ],
+    "giverLoc": {
+      "x": -394,
+      "y": -126
+    },
+    "handIns": [
+      {
+        "item": "A Note"
+      },
+      {
+        "item": "Deputy Tagil's Payment"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e9f516c1",
+        "kind": "talk",
+        "npc": "Uner Gnarltrunk",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Uner Gnarltrunk",
+        "text": "Speak with Uner Gnarltrunk at Tagglefoot's Farmstead",
+        "zone": "Rivervale"
+      },
+      {
+        "id": "5c182355",
+        "kind": "talk",
+        "npc": "Uner Gnarltrunk",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "A Note"
+        ],
+        "say": "Who is Deputy Tagil?",
+        "text": "Ask Uner Gnarltrunk who Deputy Tagil is and receive A Note",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Note"
+          }
+        ],
+        "id": "d4c23c55",
+        "kind": "give",
+        "npc": "Deputy Tagil",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Deputy Tagil's Payment"
+        ],
+        "text": "Deliver A Note to Deputy Tagil",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "again, must be amiable"
+        },
+        "gives": [
+          {
+            "item": "Deputy Tagil's Payment"
+          }
+        ],
+        "id": "1bb0a4d3",
+        "kind": "give",
+        "npc": "Uner Gnarltrunk",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand Deputy Tagil's Payment to Uner Gnarltrunk",
+        "zone": "Rivervale"
+      }
+    ]
+  },
+  "page": "Deputy Tagil's Debt",
+  "pageRev": 124274,
+  "pageid": 15450,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Storm Reapers",
+        "standing": "Amiable",
+        "text": "You must be at least amiable with Storm Reapers."
+      }
+    ],
+    "giverLoc": {
+      "x": -394,
+      "y": -126
+    },
+    "handIns": [
+      {
+        "item": "A Note"
+      },
+      {
+        "item": "Deputy Tagil's Payment"
+      }
+    ],
+    "page": "Deputy Tagil's Debt",
+    "pageRev": 124274,
+    "prereqQuests": [],
+    "problems": [
+      "The Uner turn-in says 'must be amiable' with no faction named; the quest-wide gate names Storm Reapers."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Uner Gnarltrunk",
+        "part": "Walkthrough",
+        "say": "Hail, Uner Gnarltrunk",
+        "text": "Speak with Uner Gnarltrunk at Tagglefoot's Farmstead",
+        "zone": "Rivervale"
+      },
+      {
+        "kind": "talk",
+        "npc": "Uner Gnarltrunk",
+        "part": "Walkthrough",
+        "receives": [
+          "A Note"
+        ],
+        "say": "Who is Deputy Tagil?",
+        "text": "Ask Uner Gnarltrunk who Deputy Tagil is and receive A Note",
+        "zone": "Rivervale"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Deputy Tagil",
+        "part": "Walkthrough",
+        "receives": [
+          "Deputy Tagil's Payment"
+        ],
+        "text": "Deliver A Note to Deputy Tagil",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Amiable",
+          "text": "again, must be amiable"
+        },
+        "gives": [
+          {
+            "item": "Deputy Tagil's Payment"
+          }
+        ],
+        "kind": "give",
+        "npc": "Uner Gnarltrunk",
+        "part": "Walkthrough",
+        "text": "Hand Deputy Tagil's Payment to Uner Gnarltrunk",
+        "zone": "Rivervale"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the four steps and name the faction in the Uner turn-in line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "53b8cee9bb03",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Deputy Tagil's Payment\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the four steps and name the faction in the Uner turn-in line."
+}

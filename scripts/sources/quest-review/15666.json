@@ -1,0 +1,131 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page tells the player to kill Rognarog, loot his Kobold Head and return it to Shazda; the parser read it as a loot step only and missed the hand-in and faction receipt.",
+  "override": {
+    "steps": [
+      {
+        "id": "815303de",
+        "kind": "talk",
+        "npc": "Shazda Kaekwon",
+        "order": 0,
+        "text": "Talk to Shazda Kaekwon in Stonebrunt Mountains",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "id": "5134a9de",
+        "kind": "kill",
+        "npc": "Rognarog",
+        "order": 1,
+        "receives": [
+          "Kobold Head"
+        ],
+        "text": "Kill Rognarog",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Head"
+          }
+        ],
+        "id": "94398fbe",
+        "kind": "give",
+        "npc": "Shazda Kaekwon",
+        "order": 2,
+        "text": "Loot Kobold Head",
+        "zone": "Stonebrunt Mountains"
+      }
+    ]
+  },
+  "page": "Rognarog's Head",
+  "pageRev": 175460,
+  "pageid": 15666,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Kobold Head"
+      }
+    ],
+    "page": "Rognarog's Head",
+    "pageRev": 175460,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names Rognarog and also Rognarog the Infuriated (the infobox NPC); the kill step names Rognarog.",
+      "The infobox says Related Zones: None, but the kill is in Stonebrunt Mountains."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shazda Kaekwon",
+        "part": "Walkthrough",
+        "text": "Talk to Shazda Kaekwon in Stonebrunt Mountains",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Rognarog",
+        "part": "Walkthrough",
+        "receives": [
+          "Kobold Head"
+        ],
+        "text": "Find and kill Rognarog in Stonebrunt Mountains; loot his Kobold Head",
+        "zone": "Stonebrunt Mountains"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Kejek Village",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Peace Keepers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shazda Kaekwon",
+        "part": "Walkthrough",
+        "text": "Return the Kobold Head to Shazda Kaekwon",
+        "zone": "Stonebrunt Mountains"
+      }
+    ],
+    "wikiFix": "Use one name for the kill target in the infobox and the walkthrough, and list Stonebrunt Mountains as a related zone."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "092b3dff8758",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Shazda Kaekwon]]; Kill [[Rognarog]] (Stonebrunt Mountains) and loot [[Kobold Head]]; Give [[Kobold Head]] to [[Shazda Kaekwon]]. Use one name for the kill target in infobox and walkthrough."
+}

@@ -1,0 +1,116 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Both faction lines are struck through with 'No faction given on Legends.'; no faction changes are written for any step. The page gives no zone for Jailer Mkrarrg or the Bronze Shackle Key; Related Zones is empty.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bronze Shackle Key"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b1536bc3",
+        "kind": "talk",
+        "npc": "An Erudite Prisoner",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "hail an erudite prisoner",
+        "text": "Speak with An Erudite Prisoner in The Warrens",
+        "zone": "The Warrens"
+      },
+      {
+        "id": "9490017c",
+        "kind": "kill",
+        "npc": "Jailer Mkrarrg",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bronze Shackle Key"
+        ],
+        "text": "Kill Jailer Mkrarrg and loot the Bronze Shackle Key"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bronze Shackle Key"
+          }
+        ],
+        "id": "0bd5a883",
+        "kind": "give",
+        "npc": "An Erudite Prisoner",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Bronze Shackle Key to the erudite prisoner",
+        "zone": "The Warrens"
+      }
+    ]
+  },
+  "page": "Erudite Prisoners",
+  "pageRev": 169088,
+  "pageid": 15845,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bronze Shackle Key"
+      }
+    ],
+    "page": "Erudite Prisoners",
+    "pageRev": 169088,
+    "prereqQuests": [],
+    "problems": [
+      "Both faction lines are struck through with 'No faction given on Legends.'; no faction changes are written for any step.",
+      "The page gives no zone for Jailer Mkrarrg or the Bronze Shackle Key; Related Zones is empty."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "An Erudite Prisoner",
+        "part": "Walkthrough",
+        "say": "hail an erudite prisoner",
+        "text": "Speak with An Erudite Prisoner in The Warrens",
+        "zone": "The Warrens"
+      },
+      {
+        "kind": "kill",
+        "npc": "Jailer Mkrarrg",
+        "part": "Walkthrough",
+        "receives": [
+          "Bronze Shackle Key"
+        ],
+        "text": "Kill Jailer Mkrarrg and loot the Bronze Shackle Key"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bronze Shackle Key"
+          }
+        ],
+        "kind": "give",
+        "npc": "An Erudite Prisoner",
+        "part": "Walkthrough",
+        "text": "Give the Bronze Shackle Key to the erudite prisoner",
+        "zone": "The Warrens"
+      }
+    ],
+    "wikiFix": "Name the zone of Jailer Mkrarrg and remove the struck faction lines or state that none are given."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "224fb5688b74",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the zone of Jailer Mkrarrg and remove the struck faction lines or state that none are given."
+}

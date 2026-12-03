@@ -1,0 +1,31 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "page": "Necromancer Words - X`Ta Tompi",
+  "pageRev": 124907,
+  "pageid": 15562,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Necromancer Words - X`Ta Tompi",
+    "pageRev": 124907,
+    "prereqQuests": [],
+    "problems": [
+      "Every item name is missing from the Tompi walkthrough: its 14 list lines give only a source in parentheses, such as '(Unrest)', so no step or hand-in can be read.",
+      "The walkthrough says 12 words, but its four lists hold 14 source lines.",
+      "No turn-in, hand-in or dialogue is given on the page, so no steps can be read.",
+      "The related NPCs line runs 'zombie of an Unrest noble' and 'Garanel Rucksif' together with no comma."
+    ],
+    "steps": [],
+    "wikiFix": "Restore the item name on each list line, e.g. '* 1 x [[Item]] (Unrest)', and add the turn-in items for each word as the Timpi page does."
+  },
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "verdict": "agrees"
+}

@@ -1,0 +1,545 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Troll gut payment conflicts: Sansa asks for 10 gold in dialogue, the turn-in line says 1 pp; no coin cost is written for that step. The Note from Fabian is 'very rarely' received with no rate; its lore name 'Note to Sansa' differs from the item name Note from Fabian. The Lute Strings turn-in and the Etched Silver Coin return give the same faction receipts as the Sansa turn-in; the page gives no amounts other than those listed.",
+  "override": {
+    "giverLoc": {
+      "x": -749,
+      "y": 14
+    },
+    "handIns": [
+      {
+        "item": "Bag of Troll Guts"
+      },
+      {
+        "item": "Lute Strings"
+      },
+      {
+        "item": "Etched Silver Coin"
+      },
+      {
+        "item": "Note from Fabian"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1f69afbb",
+        "kind": "talk",
+        "npc": "Fabian",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Fabian",
+        "text": "Speak with Fabian in the Grub 'n Grog Tavern",
+        "zone": "Freeport"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "id": "7e628cdf",
+        "kind": "give",
+        "npc": "Fabian",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give Fabian 2 gold to ask for lute strings",
+        "zone": "Freeport"
+      },
+      {
+        "id": "d29bcb82",
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Hail, Sansa Nusk",
+        "text": "Speak with Sansa Nusk in Wind Spirits Song",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "5665ed50",
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "What special things?",
+        "text": "Ask Sansa Nusk about the special things",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "c545b8d9",
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "troll gut",
+        "text": "Ask Sansa Nusk about the troll gut",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "83062a74",
+        "kind": "kill",
+        "npc": "Zahal the Vile",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Troll Guts"
+        ],
+        "text": "Kill Zahal the Vile and loot the Bag of Troll Guts",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Troll Guts"
+          }
+        ],
+        "id": "6716bedf",
+        "kind": "give",
+        "npc": "Sansa Nusk",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Lute Strings"
+        ],
+        "text": "Hand the Bag of Troll Guts to Sansa Nusk",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lute Strings"
+          }
+        ],
+        "id": "8759a00c",
+        "kind": "give",
+        "npc": "Fabian",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Etched Silver Coin"
+        ],
+        "text": "Hand Lute Strings to Fabian",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Etched Silver Coin"
+          }
+        ],
+        "id": "52dd0641",
+        "kind": "give",
+        "npc": "Fabian",
+        "order": 8,
+        "part": "Walkthrough",
+        "text": "Give the Etched Silver Coin back to Fabian",
+        "zone": "Freeport"
+      },
+      {
+        "id": "7ae0c5fa",
+        "kind": "get",
+        "optional": true,
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "Note from Fabian"
+        ],
+        "text": "Very rarely receive the Note from Fabian"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note from Fabian"
+          }
+        ],
+        "id": "e465a741",
+        "kind": "give",
+        "npc": "Dionna",
+        "optional": true,
+        "order": 10,
+        "part": "Walkthrough",
+        "text": "Hand the Note from Fabian to Dionna in South Qeynos",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Fabian's Strings",
+  "pageRev": 178512,
+  "pageid": 15179,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -749,
+      "y": 14
+    },
+    "handIns": [
+      {
+        "item": "Bag of Troll Guts"
+      },
+      {
+        "item": "Lute Strings"
+      },
+      {
+        "item": "Etched Silver Coin"
+      },
+      {
+        "item": "Note from Fabian"
+      }
+    ],
+    "page": "Fabian's Strings",
+    "pageRev": 178512,
+    "prereqQuests": [],
+    "problems": [
+      "Troll gut payment conflicts: Sansa asks for 10 gold in dialogue, the turn-in line says 1 pp; no coin cost is written for that step.",
+      "The Note from Fabian is 'very rarely' received with no rate; its lore name 'Note to Sansa' differs from the item name Note from Fabian.",
+      "The Lute Strings turn-in and the Etched Silver Coin return give the same faction receipts as the Sansa turn-in; the page gives no amounts other than those listed."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Fabian",
+        "part": "Walkthrough",
+        "say": "Hail, Fabian",
+        "text": "Speak with Fabian in the Grub 'n Grog Tavern",
+        "zone": "Freeport"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Fabian",
+        "part": "Walkthrough",
+        "text": "Give Fabian 2 gold to ask for lute strings",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "part": "Walkthrough",
+        "say": "Hail, Sansa Nusk",
+        "text": "Speak with Sansa Nusk in Wind Spirits Song",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "part": "Walkthrough",
+        "say": "What special things?",
+        "text": "Ask Sansa Nusk about the special things",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Sansa Nusk",
+        "part": "Walkthrough",
+        "say": "troll gut",
+        "text": "Ask Sansa Nusk about the troll gut",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "Zahal the Vile",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Troll Guts"
+        ],
+        "text": "Kill Zahal the Vile and loot the Bag of Troll Guts",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Troll Guts"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sansa Nusk",
+        "part": "Walkthrough",
+        "receives": [
+          "Lute Strings"
+        ],
+        "text": "Hand the Bag of Troll Guts to Sansa Nusk",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lute Strings"
+          }
+        ],
+        "kind": "give",
+        "npc": "Fabian",
+        "part": "Walkthrough",
+        "receives": [
+          "Etched Silver Coin"
+        ],
+        "text": "Hand Lute Strings to Fabian",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore (Faction)",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Etched Silver Coin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Fabian",
+        "part": "Walkthrough",
+        "text": "Give the Etched Silver Coin back to Fabian",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "get",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Note from Fabian"
+        ],
+        "text": "Very rarely receive the Note from Fabian"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note from Fabian"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dionna",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Hand the Note from Fabian to Dionna in South Qeynos",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Write one troll gut payment (10 gold or 1 pp) on the Sansa turn-in line and delete the other."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "950c23bccdb5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Write one troll gut payment (10 gold or 1 pp) on the Sansa turn-in line and delete the other."
+}

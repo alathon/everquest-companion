@@ -1,0 +1,168 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where Froglok Meat or Froglok Tadpole Flesh come from; the related NPCs are 'a froglok tad' and 'various frogloks', and neither is tied to the items.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Froglok Meat"
+      },
+      {
+        "count": 2,
+        "item": "Froglok Tadpole Flesh"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9a88fdb3",
+        "kind": "talk",
+        "npc": "Ranjor",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I willin ta test",
+        "text": "Hail Ranjor and say you are willing to test",
+        "zone": "Grobb"
+      },
+      {
+        "id": "d3e107d6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Froglok Meat"
+          },
+          {
+            "count": 2,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "order": 1,
+        "text": "Obtain Froglok Meat, 2x Froglok Tadpole Flesh"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Froglok Meat"
+          },
+          {
+            "count": 2,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "id": "67ca9eec",
+        "kind": "give",
+        "npc": "Ranjor",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Two Handed Battle Axe"
+        ],
+        "text": "Give the Froglok Meat and two Froglok Tadpole Flesh to Ranjor"
+      }
+    ]
+  },
+  "page": "Ranjor's Test",
+  "pageRev": 31663,
+  "pageid": 15807,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Froglok Meat"
+      },
+      {
+        "count": 2,
+        "item": "Froglok Tadpole Flesh"
+      }
+    ],
+    "page": "Ranjor's Test",
+    "pageRev": 31663,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where Froglok Meat or Froglok Tadpole Flesh come from; the related NPCs are 'a froglok tad' and 'various frogloks', and neither is tied to the items."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ranjor",
+        "part": "Walkthrough",
+        "say": "I willin ta test",
+        "text": "Hail Ranjor and say you are willing to test",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Froglok Meat"
+          },
+          {
+            "count": 2,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain Froglok Meat and two Froglok Tadpole Flesh"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Da Bashers",
+            "up": true
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Froglok Meat"
+          },
+          {
+            "count": 2,
+            "item": "Froglok Tadpole Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ranjor",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Two Handed Battle Axe"
+        ],
+        "text": "Give the Froglok Meat and two Froglok Tadpole Flesh to Ranjor"
+      }
+    ],
+    "wikiFix": "Add a line naming which froglok (or tad) drops Froglok Meat and Froglok Tadpole Flesh, and where."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "17527c5ea89c",
+  "signals": [
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a line naming which froglok (or tad) drops Froglok Meat and Froglok Tadpole Flesh, and where."
+}

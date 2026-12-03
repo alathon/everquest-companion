@@ -1,0 +1,162 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction lines follow 'Buying one of the items' without naming which purchase, so they are not tied to one step and are left out. The reward items are named in plain words (pair of boots, wolf skin cloak, wolf-hide belt) rather than as item links.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Medium Quality Wolf Skin"
+      },
+      {
+        "item": "High Quality Wolf Skin"
+      },
+      {
+        "item": "Low Quality Wolf Skin"
+      }
+    ],
+    "steps": [
+      {
+        "coin": "15 gold pieces",
+        "gives": [
+          {
+            "item": "Medium Quality Wolf Skin"
+          }
+        ],
+        "id": "39797cbe",
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "pair of boots"
+        ],
+        "text": "Hand a medium quality wolf skin and 15 gold to Baobob Miller for boots"
+      },
+      {
+        "coin": "21 gold pieces",
+        "gives": [
+          {
+            "item": "High Quality Wolf Skin"
+          }
+        ],
+        "id": "d01d6ec2",
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "wolf skin cloak"
+        ],
+        "text": "Hand a high quality wolf skin and 21 gold to Baobob Miller for a cloak"
+      },
+      {
+        "coin": "5 gold pieces",
+        "gives": [
+          {
+            "item": "Low Quality Wolf Skin"
+          }
+        ],
+        "id": "122a40d0",
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "wolf-hide belt"
+        ],
+        "text": "Hand a lesser quality pelt and 5 gold to Baobob Miller for a belt"
+      }
+    ]
+  },
+  "page": "Wolf Hide Armor",
+  "pageRev": 176060,
+  "pageid": 15294,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Medium Quality Wolf Skin"
+      },
+      {
+        "item": "High Quality Wolf Skin"
+      },
+      {
+        "item": "Low Quality Wolf Skin"
+      }
+    ],
+    "page": "Wolf Hide Armor",
+    "pageRev": 176060,
+    "prereqQuests": [],
+    "problems": [
+      "The faction lines follow 'Buying one of the items' without naming which purchase, so they are not tied to one step and are left out.",
+      "The reward items are named in plain words (pair of boots, wolf skin cloak, wolf-hide belt) rather than as item links."
+    ],
+    "steps": [
+      {
+        "coin": "15 gold pieces",
+        "gives": [
+          {
+            "item": "Medium Quality Wolf Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "pair of boots"
+        ],
+        "text": "Hand a medium quality wolf skin and 15 gold to Baobob Miller for boots"
+      },
+      {
+        "coin": "21 gold pieces",
+        "gives": [
+          {
+            "item": "High Quality Wolf Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "wolf skin cloak"
+        ],
+        "text": "Hand a high quality wolf skin and 21 gold to Baobob Miller for a cloak"
+      },
+      {
+        "coin": "5 gold pieces",
+        "gives": [
+          {
+            "item": "Low Quality Wolf Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Baobob Miller",
+        "part": "Walkthrough",
+        "receives": [
+          "wolf-hide belt"
+        ],
+        "text": "Hand a lesser quality pelt and 5 gold to Baobob Miller for a belt"
+      }
+    ],
+    "wikiFix": "Give each purchase its own line naming the item it yields, and tie the faction lines to a step."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "038f648a3e08",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"pair of boots\": not in our data",
+      "item \"wolf skin cloak\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Give each purchase its own line naming the item it yields, and tie the faction lines to a step."
+}

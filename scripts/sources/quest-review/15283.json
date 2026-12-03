@@ -1,0 +1,668 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The final Grahan Rothkar line says 'Take this. It is the mark of a Steel Warrior' and names no item, so the reward is not in the walkthrough. The arena is named only as 'the arena in Qeynos' and 'the Qeynos Arena'; South Qeynos is used as the zone (the start zone). The same five faction lines repeat after six steps with no amounts; each is read as belonging to the step it sits under. The faction gate names no faction.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Note: you need amiable faction to start this quest."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Full Arena Sack"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Axe's Skeleton Skull"
+      },
+      {
+        "item": "Letter of Recommendation From Axe"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Grahan's Lion Skin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "aa1ddf22",
+        "kind": "talk",
+        "npc": "Brin Stolunger",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Arena Sack"
+        ],
+        "say": "I am a young steel warrior.",
+        "text": "Hail Brin Stolunger and say you are a young steel warrior",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "d56b00c5",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 5,
+            "item": "Bat Wing"
+          },
+          {
+            "count": 5,
+            "item": "Snake Scales"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Arena Sack"
+        ],
+        "text": "Fill the Empty Arena Sack with the items and combine it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Arena Sack"
+          }
+        ],
+        "id": "478a419a",
+        "kind": "give",
+        "npc": "Brin Stolunger",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the Full Arena Sack to Brin Stolunger",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "75be35f5",
+        "kind": "travel",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Head to Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "c52b2e3a",
+        "kind": "give",
+        "npc": "Axe Broadsmith",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hail Axe Broadsmith and give him the letter",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "faae16ee",
+        "kind": "kill",
+        "npc": "a strange skeleton",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Axe's Skeleton Skull"
+        ],
+        "text": "Kill the strange skeleton across the pond",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Axe's Skeleton Skull"
+          }
+        ],
+        "id": "e241c17c",
+        "kind": "give",
+        "npc": "Axe Broadsmith",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Letter of Recommendation From Axe"
+        ],
+        "text": "Give Axe Broadsmith the skull",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Letter of Recommendation From Axe"
+          }
+        ],
+        "id": "7a1402db",
+        "kind": "give",
+        "npc": "Brin Stolunger",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the letter of recommendation to Brin Stolunger",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "id": "8528331d",
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Pen Key # 5"
+        ],
+        "text": "Give the letter to Grahan Rothkar and take the pen key",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "1294ce15",
+        "kind": "kill",
+        "npc": "a young lion",
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "Grahan's Lion Skin"
+        ],
+        "text": "Unlock the pen with Pen Key # 5 and kill a young lion",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grahan's Lion Skin"
+          }
+        ],
+        "id": "680c420c",
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "order": 10,
+        "part": "Walkthrough",
+        "text": "Give the lion skin to Grahan Rothkar",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Steel Warrior Initiation",
+  "pageRev": 30615,
+  "pageid": 15283,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Note: you need amiable faction to start this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -588.16,
+      "y": 80.4
+    },
+    "handIns": [
+      {
+        "item": "Full Arena Sack"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Axe's Skeleton Skull"
+      },
+      {
+        "item": "Letter of Recommendation From Axe"
+      },
+      {
+        "item": "A Sealed Letter"
+      },
+      {
+        "item": "Grahan's Lion Skin"
+      }
+    ],
+    "page": "Steel Warrior Initiation",
+    "pageRev": 30615,
+    "prereqQuests": [],
+    "problems": [
+      "The final Grahan Rothkar line says 'Take this. It is the mark of a Steel Warrior' and names no item, so the reward is not in the walkthrough.",
+      "The arena is named only as 'the arena in Qeynos' and 'the Qeynos Arena'; South Qeynos is used as the zone (the start zone).",
+      "The same five faction lines repeat after six steps with no amounts; each is read as belonging to the step it sits under.",
+      "The faction gate names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Brin Stolunger",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Arena Sack"
+        ],
+        "say": "I am a young steel warrior.",
+        "text": "Hail Brin Stolunger and say you are a young steel warrior",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 5,
+            "item": "Bat Wing"
+          },
+          {
+            "count": 5,
+            "item": "Snake Scales"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Full Arena Sack"
+        ],
+        "text": "Fill the Empty Arena Sack with the items and combine it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Arena Sack"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brin Stolunger",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the Full Arena Sack to Brin Stolunger",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Head to Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Axe Broadsmith",
+        "part": "Walkthrough",
+        "text": "Hail Axe Broadsmith and give him the letter",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "kill",
+        "npc": "a strange skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Axe's Skeleton Skull"
+        ],
+        "text": "Kill the strange skeleton across the pond",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Axe's Skeleton Skull"
+          }
+        ],
+        "kind": "give",
+        "npc": "Axe Broadsmith",
+        "part": "Walkthrough",
+        "receives": [
+          "Letter of Recommendation From Axe"
+        ],
+        "text": "Give Axe Broadsmith the skull",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Letter of Recommendation From Axe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brin Stolunger",
+        "part": "Walkthrough",
+        "receives": [
+          "A Sealed Letter"
+        ],
+        "text": "Give the letter of recommendation to Brin Stolunger",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "receives": [
+          "Pen Key # 5"
+        ],
+        "text": "Give the letter to Grahan Rothkar and take the pen key",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "kill",
+        "npc": "a young lion",
+        "part": "Walkthrough",
+        "receives": [
+          "Grahan's Lion Skin"
+        ],
+        "text": "Unlock the pen with Pen Key # 5 and kill a young lion",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Grahan's Lion Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "text": "Give the lion skin to Grahan Rothkar",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Name the item in the final Grahan Rothkar line, which says only 'Take this'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "13bb6824a414",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Empty Arena Sack\": not in our data",
+      "item \"Full Arena Sack\": not in our data",
+      "item \"Axe's Skeleton Skull\": not in our data",
+      "item \"Letter of Recommendation From Axe\": not in our data",
+      "item \"Grahan's Lion Skin\": not in our data",
+      "npc \"a strange skeleton\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the final Grahan Rothkar line, which says only 'Take this'."
+}

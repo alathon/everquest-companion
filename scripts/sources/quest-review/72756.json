@@ -1,0 +1,196 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The summary's give-to-Nikko lines are inside kill/fish sentences and the Step 3 handover carries the Nerius Trade Association +10 receipt; the parser dropped both hand-ins and the faction, and kept only the first say word.",
+  "override": {
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Fresh Fish"
+      },
+      {
+        "item": "Defiled Fish Scales"
+      }
+    ],
+    "steps": [
+      {
+        "id": "e120f504",
+        "kind": "talk",
+        "npc": "Nikko Canti",
+        "order": 0,
+        "receives": [
+          "Rickety Fishing Pole",
+          "Fishing Bait"
+        ],
+        "say": "not, haven't seen, feed, help",
+        "text": "Hail Nikko Canti in Lake Nerius and say \"not\", \"haven't seen\", \"feed\", and \"help\"",
+        "zone": "Lake Nerius"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Fresh Fish"
+          }
+        ],
+        "id": "c50fe20e",
+        "kind": "give",
+        "npc": "Nikko Canti",
+        "order": 1,
+        "text": "Fish up 3 Fresh Fish in Lake Nerius and give them to Nikko",
+        "zone": "Lake Nerius"
+      },
+      {
+        "id": "85728697",
+        "kind": "kill",
+        "npc": "A large piranha",
+        "order": 2,
+        "text": "Kill 2 A large piranha in the river and return to Nikko"
+      },
+      {
+        "id": "64352347",
+        "kind": "kill",
+        "npc": "a ghost gill",
+        "order": 3,
+        "receives": [
+          "Defiled Fish Scales"
+        ],
+        "text": "Kill a ghost gill for Defiled Fish Scales and give them to Nikko",
+        "zone": "Lake Nerius"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Nerius Trade Association",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Defiled Fish Scales"
+          }
+        ],
+        "id": "ee0a23b5",
+        "kind": "give",
+        "npc": "Nikko Canti",
+        "order": 4,
+        "part": "Step 3",
+        "text": "Give the Defiled Fish Scales to Nikko Canti",
+        "zone": "Lake Nerius"
+      }
+    ]
+  },
+  "page": "Something Fishy",
+  "pageRev": 200272,
+  "pageid": 72756,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent at all steps"
+      }
+    ],
+    "handIns": [
+      {
+        "count": 3,
+        "item": "Fresh Fish"
+      },
+      {
+        "item": "Defiled Fish Scales"
+      }
+    ],
+    "page": "Something Fishy",
+    "pageRev": 200272,
+    "prereqQuests": [],
+    "problems": [
+      "The Rickety Fishing Pole and Fishing Bait are given to the player at the start and no step hands them in or uses them.",
+      "The Nerius Trade Association receipt is pasted after the Alchemical Solution assignment; it is tied to the Nikko scales handover by position.",
+      "The Notes say the scales can be traded back to Nikko right away, but the page does not say whether the scales stay with the player after the handover.",
+      "The piranha step names 'the river just south of the lake' and no zone name.",
+      "The quest's minimum level is written as '?'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Nikko Canti",
+        "part": "Walkthrough",
+        "receives": [
+          "Rickety Fishing Pole",
+          "Fishing Bait"
+        ],
+        "say": "not, haven't seen, feed, help",
+        "text": "Hail Nikko Canti and answer not, haven't seen, feed and help to get 20 Fishing Bait",
+        "zone": "Lake Nerius"
+      },
+      {
+        "gives": [
+          {
+            "count": 3,
+            "item": "Fresh Fish"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nikko Canti",
+        "part": "Step 1",
+        "text": "Fish up 3 Fresh Fish and give them to Nikko Canti",
+        "zone": "Lake Nerius"
+      },
+      {
+        "kind": "kill",
+        "npc": "A large piranha",
+        "part": "Step 2",
+        "text": "Kill 2 A large piranha in the river south of the lake, then hail Nikko Canti"
+      },
+      {
+        "kind": "kill",
+        "npc": "a ghost gill",
+        "part": "Step 3",
+        "receives": [
+          "Defiled Fish Scales"
+        ],
+        "text": "Kill a ghost gill in the lake for Defiled Fish Scales",
+        "zone": "Lake Nerius"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Nerius Trade Association",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Defiled Fish Scales"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nikko Canti",
+        "part": "Step 3",
+        "text": "Give the Defiled Fish Scales to Nikko Canti",
+        "zone": "Lake Nerius"
+      }
+    ],
+    "wikiFix": "Add a checklist line for the Rickety Fishing Pole and Fishing Bait, and put the Nerius Trade Association receipt under the Step 3 handover."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "44ab65c5e575",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "getNeverHandedIn",
+    "factionHitNoStep"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line for the Rickety Fishing Pole and Fishing Bait receipt, and split the Step 3 line into a kill step and a Give [[Defiled Fish Scales]] to [[Nikko Canti]] step."
+}

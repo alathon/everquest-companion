@@ -1,0 +1,179 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Note gives a stealth route for when Lady Shae is not KoS to you: hide, stand in the corner, con Pandos as indifferent, then give. It is an alternative method; the page does not make indifferent a requirement, so no gate is set. The four-muffin total (+20 and -4 to Orcs) is a worked sum of the per-muffin receipts, not a separate step. The page says this dovetails into the Hogcaller's Inn quest; that quest is not named as a prerequisite.",
+  "override": {
+    "steps": [
+      {
+        "id": "8feb2520",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Muffin"
+          }
+        ],
+        "npc": "Pincia Brownloe",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Buy muffins from Pincia Brownloe in West Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "d3b8eb88",
+        "kind": "talk",
+        "npc": "Pandos Flintside",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hail Pandos Flintside",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Muffin"
+          }
+        ],
+        "id": "66541a1a",
+        "kind": "give",
+        "npc": "Pandos Flintside",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give Pandos Flintside a Muffin (faction is per muffin)"
+      },
+      {
+        "id": "798fff05",
+        "kind": "talk",
+        "npc": "Pandos Flintside",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Tell Pandos the muffins came from the Brownloe bakery"
+      }
+    ]
+  },
+  "page": "Muffin for Pandos",
+  "pageRev": 178709,
+  "pageid": 15201,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Muffin"
+      }
+    ],
+    "page": "Muffin for Pandos",
+    "pageRev": 178709,
+    "prereqQuests": [],
+    "problems": [
+      "The Note gives a stealth route for when Lady Shae is not KoS to you: hide, stand in the corner, con Pandos as indifferent, then give. It is an alternative method; the page does not make indifferent a requirement, so no gate is set.",
+      "The four-muffin total (+20 and -4 to Orcs) is a worked sum of the per-muffin receipts, not a separate step.",
+      "The page says this dovetails into the Hogcaller's Inn quest; that quest is not named as a prerequisite."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Muffin"
+          }
+        ],
+        "npc": "Pincia Brownloe",
+        "part": "Walkthrough",
+        "text": "Buy muffins from Pincia Brownloe in West Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Pandos Flintside",
+        "part": "Walkthrough",
+        "text": "Hail Pandos Flintside",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Muffin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Pandos Flintside",
+        "part": "Walkthrough",
+        "text": "Give Pandos Flintside a Muffin (faction is per muffin)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Pandos Flintside",
+        "part": "Walkthrough",
+        "text": "Tell Pandos the muffins came from the Brownloe bakery"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a8f66969dc39",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

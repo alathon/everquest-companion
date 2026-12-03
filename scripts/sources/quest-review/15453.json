@@ -1,0 +1,192 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Empty Bag identifies as Zombie Flesh Bag, which the page notes as strange. The Pearl of Odus spawn list ends with 'any other /locs?', so the spawn points are not complete. The Known rewards line lists four items without saying which turn-in gives them.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or higher, will not give it to you at indifferent. Wolf form will take you from apprehensive to amiable and you can then do any of the Deepwater quests."
+      }
+    ],
+    "giverLoc": {
+      "x": -395,
+      "y": -1040
+    },
+    "handIns": [
+      {
+        "item": "Full Bag of Pearls"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a5eb28cd",
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Ask Weligon Steelherder about the Pearls of Odus",
+        "zone": "Erudin"
+      },
+      {
+        "id": "33229ed5",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pearl of Odus"
+          }
+        ],
+        "order": 1,
+        "text": "Obtain Pearl of Odus",
+        "warn": "They are guarded by level 8 a sand shark.",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Bag of Pearls"
+          }
+        ],
+        "id": "d803aa33",
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Full Bag of Pearls to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Odus Pearls",
+  "pageRev": 175890,
+  "pageid": 15453,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or higher, will not give it to you at indifferent. Wolf form will take you from apprehensive to amiable and you can then do any of the Deepwater quests."
+      }
+    ],
+    "giverLoc": {
+      "x": -395,
+      "y": -1040
+    },
+    "handIns": [
+      {
+        "item": "Full Bag of Pearls"
+      }
+    ],
+    "page": "Odus Pearls",
+    "pageRev": 175890,
+    "prereqQuests": [],
+    "problems": [
+      "The Empty Bag identifies as Zombie Flesh Bag, which the page notes as strange.",
+      "The Pearl of Odus spawn list ends with 'any other /locs?', so the spawn points are not complete.",
+      "The Known rewards line lists four items without saying which turn-in gives them."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Ask Weligon Steelherder about the Pearls of Odus",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pearl of Odus"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect 4 Pearl of Odus from the Erudin harbor and combine them in the bag",
+        "warn": "They are guarded by level 8 a sand shark.",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Bag of Pearls"
+          }
+        ],
+        "kind": "give",
+        "npc": "Weligon Steelherder",
+        "part": "Walkthrough",
+        "text": "Give the Full Bag of Pearls to Weligon Steelherder",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Put the Known rewards next to the turn-in that gives them, and finish the Pearl of Odus spawn list."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "887cff3b0f8d",
+  "signals": [
+    "unaccountedItems",
+    "factionWordNoGate",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Full Bag of Pearls\": not in our data",
+      "count 4 of \"Pearl of Odus\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Put the Known rewards next to the turn-in that gives them, and finish the Pearl of Odus spawn list."
+}

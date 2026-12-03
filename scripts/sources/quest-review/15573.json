@@ -1,0 +1,277 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Mare X`Lottl says the information 'will cost you' but gives no price, and the jasper's price is not stated. The jasper seller is not named ('the shop next door'). Brohan Ironforge's reward is 'a weapon' and no weapon is named. Mare's name is written as Mare X`Lottl in the walkthrough and Mare X'lottl in her dialogue; the link form is used.",
+  "override": {
+    "handIns": [
+      {
+        "item": "jasper"
+      },
+      {
+        "item": "Klok's Seal"
+      },
+      {
+        "item": "a sealed letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bf38e1ee",
+        "kind": "talk",
+        "npc": "Brohan Ironforge",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Accept Brohan Ironforge's request to find his daughter Tayla",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "9477af2b",
+        "kind": "talk",
+        "npc": "Mare X`Lottl",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Ask Mare X`Lottl in the basement of Maiden's Fancy about Tayla",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "id": "9a8c28ae",
+        "kind": "buy",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "jasper"
+        ],
+        "text": "Buy a jasper in the shop next door",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "jasper"
+          }
+        ],
+        "id": "3e729020",
+        "kind": "give",
+        "npc": "Mare X`Lottl",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Klok's Seal"
+        ],
+        "text": "Give the jasper to Mare X`Lottl",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "id": "1a911748",
+        "kind": "get",
+        "npc": "Haggle Baron Klok",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Key"
+        ],
+        "text": "Get the Key, a ground spawn in front of Haggle Baron Klok, and use it on the door to the Half Elf Maiden",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Klok's Seal"
+          }
+        ],
+        "id": "59f763bd",
+        "kind": "give",
+        "npc": "Half Elf Maiden",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "a sealed letter"
+        ],
+        "text": "Give Klok's Seal to the Half Elf Maiden",
+        "zone": "Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a sealed letter"
+          }
+        ],
+        "id": "ab56a43a",
+        "kind": "give",
+        "npc": "Brohan Ironforge",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Give the sealed letter to Brohan Ironforge",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
+  "page": "Tayla Ironforge",
+  "pageRev": 149281,
+  "pageid": 15573,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "jasper"
+      },
+      {
+        "item": "Klok's Seal"
+      },
+      {
+        "item": "a sealed letter"
+      }
+    ],
+    "page": "Tayla Ironforge",
+    "pageRev": 149281,
+    "prereqQuests": [],
+    "problems": [
+      "Mare X`Lottl says the information 'will cost you' but gives no price, and the jasper's price is not stated.",
+      "The jasper seller is not named ('the shop next door').",
+      "Brohan Ironforge's reward is 'a weapon' and no weapon is named.",
+      "Mare's name is written as Mare X`Lottl in the walkthrough and Mare X'lottl in her dialogue; the link form is used."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Brohan Ironforge",
+        "part": "Walkthrough",
+        "text": "Accept Brohan Ironforge's request to find his daughter Tayla",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mare X`Lottl",
+        "part": "Walkthrough",
+        "text": "Ask Mare X`Lottl in the basement of Maiden's Fancy about Tayla",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "kind": "buy",
+        "part": "Walkthrough",
+        "receives": [
+          "jasper"
+        ],
+        "text": "Buy a jasper in the shop next door",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "jasper"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mare X`Lottl",
+        "part": "Walkthrough",
+        "receives": [
+          "Klok's Seal"
+        ],
+        "text": "Give the jasper to Mare X`Lottl",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "kind": "get",
+        "npc": "Haggle Baron Klok",
+        "part": "Walkthrough",
+        "receives": [
+          "Key"
+        ],
+        "text": "Get the Key, a ground spawn in front of Haggle Baron Klok, and use it on the door to the Half Elf Maiden",
+        "zone": "Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Klok's Seal"
+          }
+        ],
+        "kind": "give",
+        "npc": "Half Elf Maiden",
+        "part": "Walkthrough",
+        "receives": [
+          "a sealed letter"
+        ],
+        "text": "Give Klok's Seal to the Half Elf Maiden",
+        "zone": "Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a sealed letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Brohan Ironforge",
+        "part": "Walkthrough",
+        "text": "Give the sealed letter to Brohan Ironforge",
+        "zone": "North Qeynos"
+      }
+    ],
+    "wikiFix": "Name the jasper seller in the Neriak 3rd Gate step and the weapon Brohan Ironforge gives."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Neriak 3rd Gate\": not in our data",
+      "zone \"Cabilis\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the jasper seller in the Neriak 3rd Gate step and the weapon Brohan Ironforge gives."
+}

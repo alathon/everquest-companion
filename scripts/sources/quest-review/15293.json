@@ -1,0 +1,352 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the quest may be completed at Dubious faction and that the worst it can be is dubious; no minimum is written as a gate. The Baby Joseph hand-in shows two Gnoll Slayer receipt lines (one plain, one as the intermediate version); read as one receipt. The Lteth Val Scribe's location is not stated; its zone comes from the Head to Splitpaw Lair line. The intermediate item is Gnoll Slayer and the final is Gnoll Slayer (final); both kept as written.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Baby Joseph Sayer"
+      },
+      {
+        "item": "Gnoll's Eye"
+      },
+      {
+        "item": "Journal of Greater Enchantment"
+      },
+      {
+        "item": "Gnoll Slayer"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ea2b5ce8",
+        "kind": "talk",
+        "npc": "Marton Sayer",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hail Marton Sayer and ask about the powerful dog and the Gnoll Slayer",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "3e92dc45",
+        "kind": "kill",
+        "npc": "Lord Elgnub",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Baby Joseph Sayer"
+        ],
+        "text": "Kill Lord Elgnub in the skull room of Blackburrow and loot Baby Joseph Sayer",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Baby Joseph Sayer"
+          }
+        ],
+        "id": "f1f5b346",
+        "kind": "give",
+        "npc": "Marton Sayer",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Slayer"
+        ],
+        "text": "Return Baby Joseph Sayer to Marton Sayer for the intermediate Gnoll Slayer"
+      },
+      {
+        "id": "53eb8d45",
+        "kind": "travel",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Head to Splitpaw Lair",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "id": "98bc203d",
+        "kind": "kill",
+        "npc": "a one-eyed gnoll",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll's Eye"
+        ],
+        "text": "Kill a one-eyed gnoll and loot a Gnoll's Eye",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "id": "f68964bc",
+        "kind": "kill",
+        "npc": "a Lteth Val Scribe",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Journal of Greater Enchantment"
+        ],
+        "text": "Kill a Lteth Val Scribe and loot a Journal of Greater Enchantment",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "factions": [
+          {
+            "amount": 125,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -40,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 30,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 40,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll's Eye"
+          },
+          {
+            "item": "Journal of Greater Enchantment"
+          },
+          {
+            "item": "Gnoll Slayer"
+          }
+        ],
+        "id": "2ba4d077",
+        "kind": "give",
+        "npc": "Marton Sayer",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Slayer (final)"
+        ],
+        "text": "Give the eye, the journal and the intermediate Gnoll Slayer to Marton Sayer"
+      }
+    ]
+  },
+  "page": "The Gnoll Slayer",
+  "pageRev": 176285,
+  "pageid": 15293,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 278,
+      "y": 1381
+    },
+    "handIns": [
+      {
+        "item": "Baby Joseph Sayer"
+      },
+      {
+        "item": "Gnoll's Eye"
+      },
+      {
+        "item": "Journal of Greater Enchantment"
+      },
+      {
+        "item": "Gnoll Slayer"
+      }
+    ],
+    "page": "The Gnoll Slayer",
+    "pageRev": 176285,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the quest may be completed at Dubious faction and that the worst it can be is dubious; no minimum is written as a gate.",
+      "The Baby Joseph hand-in shows two Gnoll Slayer receipt lines (one plain, one as the intermediate version); read as one receipt.",
+      "The Lteth Val Scribe's location is not stated; its zone comes from the Head to Splitpaw Lair line.",
+      "The intermediate item is Gnoll Slayer and the final is Gnoll Slayer (final); both kept as written."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Marton Sayer",
+        "part": "Walkthrough",
+        "text": "Hail Marton Sayer and ask about the powerful dog and the Gnoll Slayer",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lord Elgnub",
+        "part": "Walkthrough",
+        "receives": [
+          "Baby Joseph Sayer"
+        ],
+        "text": "Kill Lord Elgnub in the skull room of Blackburrow and loot Baby Joseph Sayer",
+        "zone": "Blackburrow"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -4,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Baby Joseph Sayer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marton Sayer",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Slayer"
+        ],
+        "text": "Return Baby Joseph Sayer to Marton Sayer for the intermediate Gnoll Slayer"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Head to Splitpaw Lair",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "kind": "kill",
+        "npc": "a one-eyed gnoll",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll's Eye"
+        ],
+        "text": "Kill a one-eyed gnoll and loot a Gnoll's Eye",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Lteth Val Scribe",
+        "part": "Walkthrough",
+        "receives": [
+          "Journal of Greater Enchantment"
+        ],
+        "text": "Kill a Lteth Val Scribe and loot a Journal of Greater Enchantment",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "factions": [
+          {
+            "amount": 125,
+            "faction": "Merchants of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -40,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": 30,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": 20,
+            "faction": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "amount": 40,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll's Eye"
+          },
+          {
+            "item": "Journal of Greater Enchantment"
+          },
+          {
+            "item": "Gnoll Slayer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marton Sayer",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Slayer (final)"
+        ],
+        "text": "Give the eye, the journal and the intermediate Gnoll Slayer to Marton Sayer"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the Baby Joseph hand-in and the final hand-in with their receipt lines, and drop the duplicate Gnoll Slayer receipt."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7ea1153710de",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the Baby Joseph hand-in and the final hand-in with their receipt lines, and drop the duplicate Gnoll Slayer receipt."
+}

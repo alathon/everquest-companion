@@ -1,0 +1,259 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's checklist is the four needs; the opening dialogue and the hand-in to Gardern are prose. Solusek's Flower is only a 'see' pointer for the Scepter, not a stated prerequisite.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Silver Wand"
+      },
+      {
+        "item": "Bloodblack Wand"
+      },
+      {
+        "item": "Twice-Woven Silk"
+      },
+      {
+        "item": "Scepter"
+      }
+    ],
+    "prereqQuests": [],
+    "steps": [
+      {
+        "id": "1357da2b",
+        "kind": "talk",
+        "npc": "Gardern",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am interested in the wand",
+        "text": "Tell Gardern you are interested in the wand"
+      },
+      {
+        "id": "1c5abfd8",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Silver Wand"
+          }
+        ],
+        "npc": "a silvered guard",
+        "order": 1,
+        "text": "A Silver Wand (from a silvered guard in Cazic)",
+        "zone": "Cazic Thule"
+      },
+      {
+        "id": "db86bb48",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bloodblack Wand"
+          }
+        ],
+        "npc": "a giant skeleton",
+        "order": 2,
+        "text": "A Bloodblack Wand (from giant skeletons in Mount Rathe)",
+        "zone": "Mount Rathe"
+      },
+      {
+        "id": "9722a30f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Twice-Woven Silk"
+          }
+        ],
+        "order": 3,
+        "text": "Twice-Woven Silk (from fairies)",
+        "zone": "Faydark"
+      },
+      {
+        "id": "da685082",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Scepter"
+          }
+        ],
+        "order": 4,
+        "text": "Scepter (from the Tomb in Castle Mistmoore - see the Solusek's Flower quest for more details)",
+        "zone": "Castle Mistmoore"
+      },
+      {
+        "factions": [
+          {
+            "faction": "TempleofSolusekRo",
+            "up": true
+          },
+          {
+            "faction": "ShadowedMen",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Silver Wand"
+          },
+          {
+            "item": "Bloodblack Wand"
+          },
+          {
+            "item": "Twice-Woven Silk"
+          },
+          {
+            "item": "Scepter"
+          }
+        ],
+        "id": "935673bf",
+        "kind": "give",
+        "npc": "Gardern",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Weeping Wand"
+        ],
+        "text": "Hand in the four items to Gardern for a Weeping Wand"
+      }
+    ]
+  },
+  "page": "Weeping Wand Quest",
+  "pageRev": 174974,
+  "pageid": 15299,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Silver Wand"
+      },
+      {
+        "item": "Bloodblack Wand"
+      },
+      {
+        "item": "Twice-Woven Silk"
+      },
+      {
+        "item": "Scepter"
+      }
+    ],
+    "page": "Weeping Wand Quest",
+    "pageRev": 174974,
+    "prereqQuests": [],
+    "problems": [
+      "The checklist says Scepter; the walkthrough says Scepter of Sorrow.",
+      "The checklist says twice-woven silk comes from fairies; the walkthrough says a faerie guard in Faydark, and the infobox lists Lesser Faydark.",
+      "The checklist says Mount Rathe for the Bloodblack Wand; the infobox links Rathe Mountains.",
+      "The faction receipts name 'TempleofSolusekRo' and 'ShadowedMen' with no spaces; the names are written as the page writes them.",
+      "The faction receipts give no amounts.",
+      "Solusek's Flower is a 'see' pointer for the Scepter, not a stated prerequisite, so it is not listed."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gardern",
+        "part": "Walkthrough",
+        "say": "I am interested in the wand",
+        "text": "Tell Gardern you are interested in the wand"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Silver Wand"
+          }
+        ],
+        "npc": "a silvered guard",
+        "part": "Gardern needs",
+        "text": "A Silver Wand from a silvered guard in Cazic",
+        "zone": "Cazic Thule"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bloodblack Wand"
+          }
+        ],
+        "npc": "a giant skeleton",
+        "part": "Gardern needs",
+        "text": "A Bloodblack Wand from giant skeletons in Mount Rathe",
+        "zone": "Mount Rathe"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Twice-Woven Silk"
+          }
+        ],
+        "part": "Gardern needs",
+        "text": "Twice-Woven Silk from fairies (a faerie guard in Faydark)",
+        "zone": "Faydark"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Scepter"
+          }
+        ],
+        "part": "Gardern needs",
+        "text": "Scepter from the Tomb in Castle Mistmoore (see the Solusek's Flower quest)",
+        "zone": "Castle Mistmoore"
+      },
+      {
+        "factions": [
+          {
+            "faction": "TempleofSolusekRo",
+            "up": true
+          },
+          {
+            "faction": "ShadowedMen",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Silver Wand"
+          },
+          {
+            "item": "Bloodblack Wand"
+          },
+          {
+            "item": "Twice-Woven Silk"
+          },
+          {
+            "item": "Scepter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gardern",
+        "part": "Walkthrough",
+        "receives": [
+          "Weeping Wand"
+        ],
+        "text": "Hand in the four items to Gardern for a Weeping Wand"
+      }
+    ],
+    "wikiFix": "Write the two faction names in the turn-in receipts with the spaces the other names use, and name one zone for the twice-woven silk."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4b5857d9f6cf",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Mount Rathe\": not in our data",
+      "zone \"Faydark\": not in our data",
+      "faction \"TempleofSolusekRo\": not in our data",
+      "faction \"ShadowedMen\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add Checklist lines: Say 'I am interested in the wand' to [[Gardern]]; Give the four items to [[Gardern]] (to receive [[Weeping Wand]]). Write the faction names with spaces."
+}

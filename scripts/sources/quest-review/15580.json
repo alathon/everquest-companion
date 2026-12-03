@@ -1,0 +1,191 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The talk, kill and hand-in are in prose and bold lines with faction blocks under the kill and the hand-in; the parser kept only the loot step and dropped the Amiable Gate Callers requirement.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Gate Callers",
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction with Gate Callers."
+      }
+    ],
+    "steps": [
+      {
+        "id": "73671e15",
+        "kind": "talk",
+        "npc": "Vasile Jahnir",
+        "order": 0,
+        "say": "What slight problem?",
+        "text": "Find Vasile Jahnir in the Tower of The Gatecallers in Erudin Palace and ask about the slight problem",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Ones",
+            "up": false
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          },
+          {
+            "faction": "Frogloks of Guk",
+            "up": true
+          }
+        ],
+        "id": "c9b3aa85",
+        "kind": "kill",
+        "npc": "Rungupp",
+        "order": 1,
+        "receives": [
+          "Troll Head"
+        ],
+        "text": "Loot Troll Head",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Head"
+          }
+        ],
+        "id": "5187ec33",
+        "kind": "give",
+        "npc": "Vasile Jahnir",
+        "order": 2,
+        "text": "Give the Troll Head to Vasile Jahnir",
+        "zone": "Erudin"
+      }
+    ]
+  },
+  "page": "Rungupp (Quest)",
+  "pageRev": 125164,
+  "pageid": 15580,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Gate Callers",
+        "standing": "Amiable",
+        "text": "Requires Amiable or better faction with Gate Callers."
+      }
+    ],
+    "giverLoc": {
+      "x": 900,
+      "y": 720
+    },
+    "handIns": [
+      {
+        "item": "Troll Head"
+      }
+    ],
+    "page": "Rungupp (Quest)",
+    "pageRev": 125164,
+    "prereqQuests": [],
+    "problems": [
+      "The reward is 'Fire Flux or Burn, whichever may be available' in one line and 'Among the possible rewards is the Spell: Fire Flux.' at the end; no step names the spell given.",
+      "The walkthrough begins 'At the end of the previous quest' but names no previous quest, so no prerequisite is given."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vasile Jahnir",
+        "part": "Walkthrough",
+        "say": "What slight problem?",
+        "text": "Find Vasile Jahnir in the Tower of The Gatecallers in Erudin Palace and ask about the slight problem",
+        "zone": "Erudin"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Ones",
+            "up": false
+          },
+          {
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          },
+          {
+            "faction": "Frogloks of Guk",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Rungupp",
+        "part": "Walkthrough",
+        "receives": [
+          "Troll Head"
+        ],
+        "text": "Find Rungupp in Toxxulia Forest and kill it; loot the Troll Head from its corpse",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Gate Callers",
+            "up": true
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vasile Jahnir",
+        "part": "Walkthrough",
+        "text": "Give the Troll Head to Vasile Jahnir",
+        "zone": "Erudin"
+      }
+    ],
+    "wikiFix": "Name the spell the quest gives in the final line instead of 'Fire Flux or Burn, whichever may be available', and link the previous quest."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "6f2e31d1e88b",
+  "signals": [
+    "stepsPartial",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Talk to [[Vasile Jahnir]]; Kill [[Rungupp]] (Toxxulia Forest) and loot [[Troll Head]]; Give [[Troll Head]] to [[Vasile Jahnir]]. Name the spell reward instead of 'Fire Flux or Burn' and link the previous quest."
+}

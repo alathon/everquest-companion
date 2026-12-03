@@ -1,0 +1,133 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not name Rilgor Plegnog's zone; the letter says the Dark Reflection is hidden in the Mines of Malfunction beneath Ak'Anon, but does not tie him to it.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1cd323e8",
+        "kind": "get",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Old Folded Letter"
+        ],
+        "text": "Create a Gnome Enchanter of Bertoxxulous to receive an Old Folded Letter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "id": "d9809ad7",
+        "kind": "give",
+        "npc": "Rilgor Plegnog",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Rilgor Plegnog"
+      }
+    ]
+  },
+  "page": "Guild Summons - Dark Reflection Enchanter",
+  "pageRev": 31893,
+  "pageid": 15922,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Old Folded Letter"
+      }
+    ],
+    "page": "Guild Summons - Dark Reflection Enchanter",
+    "pageRev": 31893,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name Rilgor Plegnog's zone; the letter says the Dark Reflection is hidden in the Mines of Malfunction beneath Ak'Anon, but does not tie him to it."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Old Folded Letter"
+        ],
+        "text": "Create a Gnome Enchanter of Bertoxxulous to receive an Old Folded Letter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Reflection",
+            "up": true
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Gem Choppers",
+            "up": false
+          },
+          {
+            "faction": "Deep Muses",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Old Folded Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rilgor Plegnog",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Gold Felt Robe*"
+        ],
+        "text": "Hand the Old Folded Letter to Rilgor Plegnog"
+      }
+    ],
+    "wikiFix": "Name Rilgor Plegnog's zone in the hand-in line of the Walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name Rilgor Plegnog's zone in the hand-in line of the Walkthrough."
+}

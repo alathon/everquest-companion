@@ -1,0 +1,398 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says 'Quest(s) have faction requirements' with no faction or standing named. The Jracol requirement is a note ('He could be given the bent playing card at dubious'); the page gives no rule for it. The item is called 'letter' when Zannsin and Prak hand it over, and 'note' in the Knargon and Jracol lines; the names are written as the page writes them. 'Bring him the badge' does not say who 'him' is; Prak is assumed. Hanns Krieghor and Zannsin Resdinet have no location on the page. The return step ends 'Returning the note results in a .' with the outcome missing. The page says you will receive a 'Cloak of the Unseen Hands' but no step says when. Guard Stald's zone is not named; Highpass Hold is assumed from the related zones and the Prak line.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bent Playing Card"
+      },
+      {
+        "item": "note"
+      },
+      {
+        "item": "letter"
+      },
+      {
+        "item": "badge"
+      }
+    ],
+    "steps": [
+      {
+        "id": "27f11717",
+        "kind": "talk",
+        "npc": "Knargon Lanenda",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Bent Playing Card"
+        ],
+        "say": "What is the shipment?",
+        "text": "Ask Knargon Lanenda what the shipment is; receive a Bent Playing Card",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "He could be given the bent playing card at dubious."
+        },
+        "gives": [
+          {
+            "item": "Bent Playing Card"
+          }
+        ],
+        "id": "2d307604",
+        "kind": "give",
+        "npc": "Jracol Brestiage",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "say": "Lovely night for a stroll.",
+        "text": "Hand the Bent Playing Card to Jracol Brestiage; receive a note",
+        "warn": "Jracol was apprehensive to me (earth elemental had worn off before spawn) and ate the card",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "id": "1dfffbcb",
+        "kind": "give",
+        "npc": "Knargon Lanenda",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand the note to Knargon Lanenda",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "90a7edb6",
+        "kind": "talk",
+        "npc": "Hanns Krieghor",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "Carson has a mole in the Highpass guards.",
+        "text": "Tell Hanns Krieghor that Carson has a mole in the Highpass guards"
+      },
+      {
+        "id": "648e2ec8",
+        "kind": "talk",
+        "npc": "Zannsin Resdinet",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "letter"
+        ],
+        "say": "Hanns wants you to send some of your men to Prak in Highpass.",
+        "text": "Tell Zannsin Resdinet that Hanns wants men sent to Prak; receive a letter"
+      },
+      {
+        "gives": [
+          {
+            "item": "letter"
+          }
+        ],
+        "id": "6b1102bc",
+        "kind": "give",
+        "npc": "Prak",
+        "order": 5,
+        "part": "Walkthrough",
+        "text": "Take the letter to Prak at Golden Rooster in Highpass",
+        "zone": "Highpass Hold"
+      },
+      {
+        "id": "25567eca",
+        "kind": "kill",
+        "npc": "Guard Stald",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "badge"
+        ],
+        "text": "Kill Guard Stald and take his badge",
+        "zone": "Highpass Hold"
+      },
+      {
+        "gives": [
+          {
+            "item": "badge"
+          }
+        ],
+        "id": "15348abd",
+        "kind": "give",
+        "npc": "Prak",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "text": "Bring Guard Stald's badge to Prak; receive a note to return to Qeynos",
+        "zone": "Highpass Hold"
+      }
+    ]
+  },
+  "page": "Rogue Errands",
+  "pageRev": 164928,
+  "pageid": 15292,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bent Playing Card"
+      },
+      {
+        "item": "note"
+      },
+      {
+        "item": "letter"
+      },
+      {
+        "item": "badge"
+      }
+    ],
+    "page": "Rogue Errands",
+    "pageRev": 164928,
+    "prereqQuests": [],
+    "problems": [
+      "The page says 'Quest(s) have faction requirements' with no faction or standing named.",
+      "The Jracol requirement is a note ('He could be given the bent playing card at dubious'); the page gives no rule for it.",
+      "The item is called 'letter' when Zannsin and Prak hand it over, and 'note' in the Knargon and Jracol lines; the names are written as the page writes them.",
+      "'Bring him the badge' does not say who 'him' is; Prak is assumed.",
+      "Hanns Krieghor and Zannsin Resdinet have no location on the page.",
+      "The return step ends 'Returning the note results in a .' with the outcome missing.",
+      "The page says you will receive a 'Cloak of the Unseen Hands' but no step says when.",
+      "Guard Stald's zone is not named; Highpass Hold is assumed from the related zones and the Prak line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Knargon Lanenda",
+        "part": "Walkthrough",
+        "receives": [
+          "Bent Playing Card"
+        ],
+        "say": "What is the shipment?",
+        "text": "Ask Knargon Lanenda what the shipment is; receive a Bent Playing Card",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Carson McCabe",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Highpass Guards",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Highpass",
+            "up": true
+          }
+        ],
+        "gate": {
+          "standing": "Dubious",
+          "text": "He could be given the bent playing card at dubious."
+        },
+        "gives": [
+          {
+            "item": "Bent Playing Card"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jracol Brestiage",
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "say": "Lovely night for a stroll.",
+        "text": "Hand the Bent Playing Card to Jracol Brestiage; receive a note",
+        "warn": "Jracol was apprehensive to me (earth elemental had worn off before spawn) and ate the card",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Circle of Unseen Hands",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Merchants of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Kane Bayle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Knargon Lanenda",
+        "part": "Walkthrough",
+        "text": "Hand the note to Knargon Lanenda",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Hanns Krieghor",
+        "part": "Walkthrough",
+        "say": "Carson has a mole in the Highpass guards.",
+        "text": "Tell Hanns Krieghor that Carson has a mole in the Highpass guards"
+      },
+      {
+        "kind": "talk",
+        "npc": "Zannsin Resdinet",
+        "part": "Walkthrough",
+        "receives": [
+          "letter"
+        ],
+        "say": "Hanns wants you to send some of your men to Prak in Highpass.",
+        "text": "Tell Zannsin Resdinet that Hanns wants men sent to Prak; receive a letter"
+      },
+      {
+        "gives": [
+          {
+            "item": "letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Prak",
+        "part": "Walkthrough",
+        "text": "Take the letter to Prak at Golden Rooster in Highpass",
+        "zone": "Highpass Hold"
+      },
+      {
+        "kind": "kill",
+        "npc": "Guard Stald",
+        "part": "Walkthrough",
+        "receives": [
+          "badge"
+        ],
+        "text": "Kill Guard Stald and take his badge",
+        "zone": "Highpass Hold"
+      },
+      {
+        "gives": [
+          {
+            "item": "badge"
+          }
+        ],
+        "kind": "give",
+        "npc": "Prak",
+        "part": "Walkthrough",
+        "receives": [
+          "note"
+        ],
+        "text": "Bring Guard Stald's badge to Prak; receive a note to return to Qeynos",
+        "zone": "Highpass Hold"
+      }
+    ],
+    "wikiFix": "Finish the sentence 'Returning the note results in a ...', name the zone for Guard Stald, and state who receives the badge and the cloak."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "d3429cd86d14",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Bent Playing Card\": not in our data",
+      "item \"letter\": not in our data",
+      "item \"badge\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Finish the sentence 'Returning the note results in a ...', name the zone for Guard Stald, and state who receives the badge and the cloak."
+}

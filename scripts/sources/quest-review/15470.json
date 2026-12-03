@@ -1,0 +1,221 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The six parts are one list collected together; the box and list are received from Blixkin and handed back together with the parts. The parser made six separate get steps and no hand-in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "box"
+      },
+      {
+        "item": "list"
+      }
+    ],
+    "steps": [
+      {
+        "id": "05781fcc",
+        "kind": "talk",
+        "npc": "Blixkin Entopop",
+        "order": 0,
+        "receives": [
+          "box",
+          "list"
+        ],
+        "say": "Hail, Blixkin Entopop",
+        "text": "Hail Blixkin Entopop and ask for a box and the list",
+        "zone": "Misty Thicket"
+      },
+      {
+        "id": "7f1235eb",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Spiderling Eye"
+          },
+          {
+            "item": "Spiderling Silk"
+          },
+          {
+            "item": "Fire Beetle Eye"
+          },
+          {
+            "item": "Giant Scarab Egg Sac"
+          },
+          {
+            "item": "Giant Fire Beetle Leg"
+          },
+          {
+            "item": "Giant Wasp Wing"
+          }
+        ],
+        "order": 1,
+        "text": "Obtain Spiderling Silk"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "box"
+          },
+          {
+            "item": "list"
+          }
+        ],
+        "id": "c3d1f2f4",
+        "kind": "give",
+        "npc": "Blixkin Entopop",
+        "order": 2,
+        "text": "Combine the parts and give the box and the list back to Blixkin Entopop",
+        "zone": "Misty Thicket"
+      }
+    ]
+  },
+  "page": "Bug Collection",
+  "pageRev": 198277,
+  "pageid": 15470,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "box"
+      },
+      {
+        "item": "list"
+      }
+    ],
+    "page": "Bug Collection",
+    "pageRev": 198277,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names no reward; the reward Blixkin gives is not written.",
+      "The box and the list are named only as 'box' and 'list', not as linked items.",
+      "The six bug parts are not tied to the NPCs or zones that drop them; the page lists related NPCs only."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Blixkin Entopop",
+        "part": "Walkthrough",
+        "receives": [
+          "box",
+          "list"
+        ],
+        "say": "Hail, Blixkin Entopop",
+        "text": "Hail Blixkin Entopop and ask for a box and the list",
+        "zone": "Misty Thicket"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Spiderling Eye"
+          },
+          {
+            "item": "Spiderling Silk"
+          },
+          {
+            "item": "Fire Beetle Eye"
+          },
+          {
+            "item": "Giant Scarab Egg Sac"
+          },
+          {
+            "item": "Giant Fire Beetle Leg"
+          },
+          {
+            "item": "Giant Wasp Wing"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect the six bug parts for the box"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Deeppockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "box"
+          },
+          {
+            "item": "list"
+          }
+        ],
+        "kind": "give",
+        "npc": "Blixkin Entopop",
+        "part": "Walkthrough",
+        "text": "Combine the parts and give the box and the list back to Blixkin Entopop",
+        "zone": "Misty Thicket"
+      }
+    ],
+    "wikiFix": "Name the reward in the final reward line, and link the box and the list as items."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "65aa2b7c6766",
+  "signals": [
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"box\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Ask [[Blixkin Entopop]] for the box and the list; Collect the six bug parts; Give the box and the list to [[Blixkin Entopop]]. Link the box and the list as items."
+}

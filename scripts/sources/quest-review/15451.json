@@ -1,0 +1,179 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Dleria's text asks for zombie flesh, but the page's note says four Zombie Skins are needed; the steps use the skins. The page says zombie skins can come from anywhere while it names Erud's Crossing for the zombies; the zone is Erud's Crossing and the note is kept in the text. The bag is named in plain words 'Bag of Zombie Flesh' with no link target.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bag of Zombie Flesh"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b1e14fd5",
+        "kind": "talk",
+        "npc": "Dleria Mausrel",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "I will protect the depths",
+        "text": "Tell Dleria Mausrel you will protect the depths"
+      },
+      {
+        "id": "efb3db08",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Zombie Skin"
+          }
+        ],
+        "npc": "a zombie",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Obtain four Zombie Skins (they can come from anywhere; the zombies are named in Erud's Crossing)",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "id": "6005bc5a",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Zombie Flesh"
+        ],
+        "text": "Combine four Zombie Skins in the Empty Bag to make a Bag of Zombie Flesh"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Zombie Flesh"
+          }
+        ],
+        "id": "84803cd7",
+        "kind": "give",
+        "npc": "Dleria Mausrel",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Zombie Flesh to Dleria Mausrel"
+      }
+    ]
+  },
+  "page": "Zombie Flesh Quest",
+  "pageRev": 30951,
+  "pageid": 15451,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bag of Zombie Flesh"
+      }
+    ],
+    "page": "Zombie Flesh Quest",
+    "pageRev": 30951,
+    "prereqQuests": [],
+    "problems": [
+      "Dleria's text asks for zombie flesh, but the page's note says four Zombie Skins are needed; the steps use the skins.",
+      "The page says zombie skins can come from anywhere while it names Erud's Crossing for the zombies; the zone is Erud's Crossing and the note is kept in the text.",
+      "The bag is named in plain words 'Bag of Zombie Flesh' with no link target."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dleria Mausrel",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "say": "I will protect the depths",
+        "text": "Tell Dleria Mausrel you will protect the depths"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Zombie Skin"
+          }
+        ],
+        "npc": "a zombie",
+        "part": "Walkthrough",
+        "text": "Obtain four Zombie Skins (they can come from anywhere; the zombies are named in Erud's Crossing)",
+        "zone": "Erud's Crossing"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Zombie Flesh"
+        ],
+        "text": "Combine four Zombie Skins in the Empty Bag to make a Bag of Zombie Flesh"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Zombie Flesh"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dleria Mausrel",
+        "part": "Walkthrough",
+        "text": "Hand the Bag of Zombie Flesh to Dleria Mausrel"
+      }
+    ],
+    "wikiFix": "Link Bag of Zombie Flesh and make the zombie skin note a Checklist line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7d0d0702bb50",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Bag of Zombie Flesh\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link Bag of Zombie Flesh and make the zombie skin note a Checklist line."
+}

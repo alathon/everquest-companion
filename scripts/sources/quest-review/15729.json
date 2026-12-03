@@ -1,0 +1,97 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked Unsolved and asks for all dialogues and faction hits; it gives neither. The dark elf spy and the spider-like critter are described but not given exact names. The prose spells the giver Dorn B'Dynn while the infobox link is Dorn B`Dynn; the infobox spelling is used. The Charasis Tome is named as a reward of the critter kill; the page gives no hand-in for it.",
+  "override": {
+    "steps": [
+      {
+        "id": "1eb275fa",
+        "kind": "kill",
+        "npc": "Dorn B`Dynn",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Kill Dorn B`Dynn; on occasion a dark elf spy appears and runs for the zone",
+        "zone": "Northern Desert of Ro"
+      },
+      {
+        "id": "e088e923",
+        "kind": "kill",
+        "npc": "dark elf spy",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Catch and kill the dark elf spy (the Dorn imposter); its body turns to dust",
+        "zone": "Northern Desert of Ro"
+      },
+      {
+        "id": "efae4c87",
+        "kind": "kill",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Charasis Tome"
+        ],
+        "text": "Kill the spider-like critter that springs forth",
+        "zone": "Northern Desert of Ro"
+      }
+    ]
+  },
+  "page": "The Broodling",
+  "pageRev": 173470,
+  "pageid": 15729,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "The Broodling",
+    "pageRev": 173470,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked Unsolved and asks for all dialogues and faction hits; it gives neither.",
+      "The dark elf spy and the spider-like critter are described but not given exact names.",
+      "The prose spells the giver Dorn B'Dynn while the infobox link is Dorn B`Dynn; the infobox spelling is used.",
+      "The Charasis Tome is named as a reward of the critter kill; the page gives no hand-in for it."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Dorn B`Dynn",
+        "part": "Walkthrough",
+        "text": "Kill Dorn B`Dynn; on occasion a dark elf spy appears and runs for the zone",
+        "zone": "Northern Desert of Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "dark elf spy",
+        "part": "Walkthrough",
+        "text": "Catch and kill the dark elf spy (the Dorn imposter); its body turns to dust",
+        "zone": "Northern Desert of Ro"
+      },
+      {
+        "kind": "kill",
+        "part": "Walkthrough",
+        "receives": [
+          "Charasis Tome"
+        ],
+        "text": "Kill the spider-like critter that springs forth",
+        "zone": "Northern Desert of Ro"
+      }
+    ],
+    "wikiFix": "Name the dark elf spy and the spider-like critter as the game names them, and add the Dorn death line and the faction hits."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"dark elf spy\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the dark elf spy and the spider-like critter as the game names them, and add the Dorn death line and the faction hits."
+}

@@ -1,0 +1,234 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Talrigar hail gives the black arts answer as an unless branch; the page does not say whether that answer is needed before the caps are offered. The Talrigar note gives faction hits with no amounts (Heretics better; High Council of Erudin, Craftkeepers, Crimson Hands and Gatecallers worse), and its warning line is struck through. Several rewards are unnamed or partly named: a low-level item (possibly a low level Necromancer Spell), Amber etc, Onyx etc, Bone Chips and Zombie Skin etc. The skeleton note says a turn-in at Threateningly fails and needed sneak, but the page names no standing needed for the skeleton turn-ins. The page says the quest can be completed at dubious faction; it does not say whether that is a minimum. Both skeletons are written as 'a skeleton'; they differ only by their section headings and hails.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "can be completed at dubious faction"
+      }
+    ],
+    "steps": [
+      {
+        "id": "921495c9",
+        "kind": "talk",
+        "npc": "Talrigar Eklorin",
+        "order": 0,
+        "part": "Talrigar Eklorin",
+        "say": "I will seek out two mining caps",
+        "text": "Hail Talrigar Eklorin as a practitioner of the black arts and agree to seek out two mining caps",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "53a9d446",
+        "kind": "loot",
+        "npc": "A kobold scout (Toxxulia)",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Useless Cloth Cap"
+        ],
+        "text": "Loot a Useless Cloth Cap from a kobold scout",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "id": "f1602da5",
+        "kind": "give",
+        "npc": "Talrigar Eklorin",
+        "order": 2,
+        "part": "Talrigar Eklorin",
+        "text": "Turn in two Useless Cloth Caps to Talrigar Eklorin",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "id": "c5c8673b",
+        "kind": "give",
+        "npc": "abandoned heretic pet",
+        "order": 3,
+        "part": "Abandoned heretic pet",
+        "receives": [
+          "Amber"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the abandoned heretic pet",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "id": "ca5f965e",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 4,
+        "part": "Lefthand Busy skeleton",
+        "receives": [
+          "Onyx"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the lefthand busy skeleton",
+        "warn": "a skeleton will attack if hailed or if too close",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "id": "f4e42823",
+        "kind": "give",
+        "npc": "a skeleton",
+        "order": 5,
+        "part": "Righthand skeleton",
+        "receives": [
+          "Bone Chips",
+          "Zombie Skin"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the righthand skeleton",
+        "warn": "a skeleton will attack if hailed or if too close",
+        "zone": "Toxxulia Forest"
+      }
+    ]
+  },
+  "page": "Mining Caps",
+  "pageRev": 30365,
+  "pageid": 15158,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "can be completed at dubious faction"
+      }
+    ],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Useless Cloth Cap"
+      }
+    ],
+    "page": "Mining Caps",
+    "pageRev": 30365,
+    "prereqQuests": [],
+    "problems": [
+      "The Talrigar hail gives the black arts answer as an unless branch; the page does not say whether that answer is needed before the caps are offered.",
+      "The Talrigar note gives faction hits with no amounts (Heretics better; High Council of Erudin, Craftkeepers, Crimson Hands and Gatecallers worse), and its warning line is struck through.",
+      "Several rewards are unnamed or partly named: a low-level item (possibly a low level Necromancer Spell), Amber etc, Onyx etc, Bone Chips and Zombie Skin etc.",
+      "The skeleton note says a turn-in at Threateningly fails and needed sneak, but the page names no standing needed for the skeleton turn-ins.",
+      "The page says the quest can be completed at dubious faction; it does not say whether that is a minimum.",
+      "Both skeletons are written as 'a skeleton'; they differ only by their section headings and hails."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Talrigar Eklorin",
+        "part": "Talrigar Eklorin",
+        "say": "I will seek out two mining caps",
+        "text": "Hail Talrigar Eklorin as a practitioner of the black arts and agree to seek out two mining caps",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "loot",
+        "npc": "A kobold scout (Toxxulia)",
+        "part": "Walkthrough",
+        "receives": [
+          "Useless Cloth Cap"
+        ],
+        "text": "Loot a Useless Cloth Cap from a kobold scout",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "kind": "give",
+        "npc": "Talrigar Eklorin",
+        "part": "Talrigar Eklorin",
+        "text": "Turn in two Useless Cloth Caps to Talrigar Eklorin",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "kind": "give",
+        "npc": "abandoned heretic pet",
+        "part": "Abandoned heretic pet",
+        "receives": [
+          "Amber"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the abandoned heretic pet",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "Lefthand Busy skeleton",
+        "receives": [
+          "Onyx"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the lefthand busy skeleton",
+        "warn": "a skeleton will attack if hailed or if too close",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Useless Cloth Cap"
+          }
+        ],
+        "kind": "give",
+        "npc": "a skeleton",
+        "part": "Righthand skeleton",
+        "receives": [
+          "Bone Chips",
+          "Zombie Skin"
+        ],
+        "text": "Turn in a Useless Cloth Cap to the righthand skeleton",
+        "warn": "a skeleton will attack if hailed or if too close",
+        "zone": "Toxxulia Forest"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: loot two Useless Cloth Caps, turn both in to Talrigar Eklorin, then one each to the abandoned heretic pet and the two skeletons; name the rewards and the standing the skeleton turn-ins need."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "076319569654",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: loot two Useless Cloth Caps, turn both in to Talrigar Eklorin, then one each to the abandoned heretic pet and the two skeletons; name the rewards and the standing the skeleton turn-ins need."
+}

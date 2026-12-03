@@ -1,0 +1,578 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page gives the whole chain in bold lines and faction blocks: flask, Draze Slashyn's note, Tillin, optional Gash, Raffel's chip. The parser's last step took the earlier note's faction numbers (15, -3); the block under the Black Wood Chip hand-in says 9 and -5.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Flask of Nitrates"
+      },
+      {
+        "item": "A Tattered Cloth Note"
+      },
+      {
+        "item": "Black Wood Chip"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5cce1498",
+        "kind": "talk",
+        "npc": "Gerael Woodone",
+        "order": 0,
+        "receives": [
+          "Flask of Nitrates"
+        ],
+        "say": "I will deliver a flask.",
+        "text": "Talk to Gerael Woodone and accept the flask delivery",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Flask of Nitrates"
+          }
+        ],
+        "id": "d3db07cd",
+        "kind": "give",
+        "npc": "Linaya Sowlin",
+        "order": 1,
+        "text": "Give Flask of Nitrates to Linaya Sowlin",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "QRG Protected Animals",
+            "up": false
+          }
+        ],
+        "id": "752d0196",
+        "kind": "kill",
+        "npc": "Draze Slashyn",
+        "order": 2,
+        "receives": [
+          "A Tattered Cloth Note",
+          "Rusty Axe",
+          "Human Blood"
+        ],
+        "text": "Kill Draze Slashyn, who spawns outside after the flask turn-in, for the note and its loot",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "id": "c25fba9e",
+        "kind": "give",
+        "npc": "Gerael Woodone",
+        "order": 3,
+        "receives": [
+          "A Tattered Cloth Note"
+        ],
+        "text": "Give the Tattered Cloth Note to Gerael Woodone for a returned note",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "id": "93187454",
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "order": 4,
+        "text": "Give the returned note to Captain Tillin in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "3f56c731",
+        "kind": "talk",
+        "npc": "Gash Flockwalker",
+        "optional": true,
+        "order": 5,
+        "say": "An assassin has been sent to kill you.",
+        "text": "Optionally warn Gash Flockwalker that an assassin has been sent",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": -5,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "QRG Protected Animals",
+            "up": false
+          }
+        ],
+        "id": "5f79bec4",
+        "kind": "kill",
+        "npc": "Raffel Minnmorn",
+        "order": 6,
+        "receives": [
+          "Rusty Dagger",
+          "Black Wood Chip"
+        ],
+        "text": "Kill Raffel Minnmorn in North Qeynos for a Rusty Dagger and a Black Wood Chip",
+        "warn": "He attacks, casting druid spells",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 9,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Wood Chip"
+          }
+        ],
+        "id": "dcba42d0",
+        "kind": "give",
+        "npc": "Gerael Woodone",
+        "order": 7,
+        "text": "Give Black Wood Chip to Gerael Woodone",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
+  "page": "The Nitrates and the Assassin",
+  "pageRev": 133706,
+  "pageid": 15407,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": -395,
+      "y": -180
+    },
+    "handIns": [
+      {
+        "item": "Flask of Nitrates"
+      },
+      {
+        "item": "A Tattered Cloth Note"
+      },
+      {
+        "item": "A Tattered Cloth Note"
+      },
+      {
+        "item": "Black Wood Chip"
+      }
+    ],
+    "page": "The Nitrates and the Assassin",
+    "pageRev": 133706,
+    "prereqQuests": [],
+    "problems": [
+      "Draze Slashyn's spawn is 'probably triggered' by the flask turn-in and the page says 'Need fight info', so the kill and its loot are not confirmed as required.",
+      "Rusty Axe and Human Blood are looted and never used or handed in.",
+      "The returned note has the same name as the first, but the page says it identifies as 'Returned Contract on Gash'.",
+      "Raffel Minnmorn does not respond at low Unkempt Druids faction, and the page gives no threshold.",
+      "The 'Amiable or better' gate names no faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gerael Woodone",
+        "part": "Walkthrough",
+        "receives": [
+          "Flask of Nitrates"
+        ],
+        "text": "Talk to Gerael Woodone and accept the flask delivery",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Flask of Nitrates"
+          }
+        ],
+        "kind": "give",
+        "npc": "Linaya Sowlin",
+        "part": "Walkthrough",
+        "text": "Give the Flask of Nitrates to Linaya Sowlin",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": -10,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 7,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "QRG Protected Animals",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Draze Slashyn",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Cloth Note",
+          "Rusty Axe",
+          "Human Blood"
+        ],
+        "text": "Kill Draze Slashyn, who spawns outside after the flask turn-in, for the note and its loot",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -3,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gerael Woodone",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Cloth Note"
+        ],
+        "text": "Give the Tattered Cloth Note to Gerael Woodone for a returned note",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Tattered Cloth Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Tillin",
+        "part": "Walkthrough",
+        "text": "Give the returned note to Captain Tillin in South Qeynos",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gash Flockwalker",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "An assassin has been sent to kill you.",
+        "text": "Optionally warn Gash Flockwalker that an assassin has been sent",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": -5,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": -2,
+            "faction": "QRG Protected Animals",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Raffel Minnmorn",
+        "part": "Walkthrough",
+        "receives": [
+          "Rusty Dagger",
+          "Black Wood Chip"
+        ],
+        "text": "Kill Raffel Minnmorn in North Qeynos for a Rusty Dagger and a Black Wood Chip",
+        "warn": "He attacks, casting druid spells",
+        "zone": "North Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "amount": 9,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "amount": -5,
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Black Wood Chip"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gerael Woodone",
+        "part": "Walkthrough",
+        "text": "Give the Black Wood Chip to Gerael Woodone",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Make the Draze Slashyn kill a step of its own with a confirmed fight and the loot it drops."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "29aaf04603e8",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing each step (talk, give, kill, give) with the NPC, item and receipt; give Draze Slashyn's kill as its own step."
+}

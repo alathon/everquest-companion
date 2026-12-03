@@ -1,0 +1,142 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough gives no required standing; the Notes say Indifferent (Iksar monk, or wolf form), Dubious accepted without wolf form, and Apprehensive for a KOS shaman in wolf form, which contradict each other The hand-in count is 1 in the walkthrough, while the Notes say 100 can be handed in at a time The Notes are player reports of their own runs, not steps of the quest",
+  "override": {
+    "giverLoc": {
+      "x": -2264,
+      "y": -852
+    },
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Once you're indifferent, give him the Bandages."
+        },
+        "gives": [
+          {
+            "item": "Bandages"
+          }
+        ],
+        "id": "964e8e57",
+        "kind": "give",
+        "npc": "Joogl Honeybugger",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Give 1 Bandages to Joogl Honeybugger",
+        "zone": "Misty Thicket"
+      }
+    ]
+  },
+  "page": "Bandages for Honeybugger",
+  "pageRev": 173139,
+  "pageid": 15374,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -2264,
+      "y": -852
+    },
+    "handIns": [
+      {
+        "item": "Bandages"
+      }
+    ],
+    "page": "Bandages for Honeybugger",
+    "pageRev": 173139,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough gives no required standing; the Notes say Indifferent (Iksar monk, or wolf form), Dubious accepted without wolf form, and Apprehensive for a KOS shaman in wolf form, which contradict each other",
+      "The hand-in count is 1 in the walkthrough, while the Notes say 100 can be handed in at a time",
+      "The Notes are player reports of their own runs, not steps of the quest"
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guardians of the Vale",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          }
+        ],
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Once you're indifferent, give him the Bandages."
+        },
+        "gives": [
+          {
+            "item": "Bandages"
+          }
+        ],
+        "kind": "give",
+        "npc": "Joogl Honeybugger",
+        "part": "Walkthrough",
+        "text": "Give 1 Bandages to Joogl Honeybugger",
+        "zone": "Misty Thicket"
+      }
+    ],
+    "wikiFix": "Put the required standing in one Required Faction row and move the Iksar and druid notes into a Tips section."
+  },
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3201ff355a48",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put the required standing in one Required Faction row and move the Iksar and druid notes into a Tips section."
+}

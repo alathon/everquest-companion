@@ -1,0 +1,376 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Possession dialogue says the dagger comes from Castle Mistmoore; the wiki's note says it is from the Estate of Unrest. The item is the same either way. The Haunting dialogue says the dagger comes from Castle Mistmoore and the note says Unrest; the item (Ebon Dagger) is the same. The Possession dialogue says 'a stone of blood' from a merchant, and the note names it bloodstone; the merchant is not named. The Collection dialogue says 'a globe of darkness' for Beza; the note names it Sphere of Unrest. Words of Detachment, Allure, Rupturing, Dark Paths, Suffering, Obligation, Requisition and Acquisition are named in the dialogue but have no walkthrough on the page. The faction lines under the Words of Haunting turn-in are tied to that step; the page says the other hand-ins' faction hits are still to be added. The page's X`Ta Tempi dialogue says ask the sister or brother for the other words; those NPCs are not named on the page.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Barbed Bone Chips"
+      },
+      {
+        "item": "Charred Dagger"
+      },
+      {
+        "item": "bloodstone"
+      },
+      {
+        "count": 2,
+        "item": "Dark Bone Chips"
+      },
+      {
+        "item": "Ebon Dagger"
+      },
+      {
+        "item": "jasper"
+      },
+      {
+        "item": "Sphere of Unrest"
+      },
+      {
+        "item": "Eye of Kor"
+      },
+      {
+        "item": "amber"
+      },
+      {
+        "item": "Globe of Fear"
+      },
+      {
+        "item": "Eye of Guk"
+      },
+      {
+        "item": "jade"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bd68282b",
+        "kind": "talk",
+        "npc": "X`Ta Tempi",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What reward?",
+        "text": "Hail X`Ta Tempi and ask what she needs for the words",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Barbed Bone Chips"
+          },
+          {
+            "item": "Charred Dagger"
+          },
+          {
+            "item": "bloodstone"
+          }
+        ],
+        "id": "b4b98e60",
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Possession"
+        ],
+        "text": "Turn in two Barbed Bone Chips, a Charred Dagger and a bloodstone to X`Ta Tempi for Words of Possession",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Dark Bone Chips"
+          },
+          {
+            "item": "Ebon Dagger"
+          },
+          {
+            "item": "jasper"
+          }
+        ],
+        "id": "c4ca4ac4",
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Haunting"
+        ],
+        "text": "Turn in two Dark Bone Chips, an Ebon Dagger and a jasper to X`Ta Tempi for Words of Haunting",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sphere of Unrest"
+          },
+          {
+            "item": "Eye of Kor"
+          },
+          {
+            "item": "amber"
+          }
+        ],
+        "id": "e2970060",
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Collection (Beza)"
+        ],
+        "text": "Turn in a Sphere of Unrest, an Eye of Kor and an amber to X`Ta Tempi for Words of Collection (Beza)",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Eye of Guk"
+          },
+          {
+            "item": "jade"
+          }
+        ],
+        "id": "4e6c7d86",
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Collection (Caza)"
+        ],
+        "text": "Turn in a Globe of Fear, an Eye of Guk and a jade to X`Ta Tempi for Words of Collection (Caza)",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ]
+  },
+  "page": "Necromancer Words - X`Ta Tempi",
+  "pageRev": 124903,
+  "pageid": 15537,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Barbed Bone Chips"
+      },
+      {
+        "item": "Charred Dagger"
+      },
+      {
+        "item": "bloodstone"
+      },
+      {
+        "count": 2,
+        "item": "Dark Bone Chips"
+      },
+      {
+        "item": "Ebon Dagger"
+      },
+      {
+        "item": "jasper"
+      },
+      {
+        "item": "Sphere of Unrest"
+      },
+      {
+        "item": "Eye of Kor"
+      },
+      {
+        "item": "amber"
+      },
+      {
+        "item": "Globe of Fear"
+      },
+      {
+        "item": "Eye of Guk"
+      },
+      {
+        "item": "jade"
+      }
+    ],
+    "page": "Necromancer Words - X`Ta Tempi",
+    "pageRev": 124903,
+    "prereqQuests": [],
+    "problems": [
+      "The Possession dialogue says the dagger comes from Castle Mistmoore; the wiki's note says it is from the Estate of Unrest. The item is the same either way.",
+      "The Haunting dialogue says the dagger comes from Castle Mistmoore and the note says Unrest; the item (Ebon Dagger) is the same.",
+      "The Possession dialogue says 'a stone of blood' from a merchant, and the note names it bloodstone; the merchant is not named.",
+      "The Collection dialogue says 'a globe of darkness' for Beza; the note names it Sphere of Unrest.",
+      "Words of Detachment, Allure, Rupturing, Dark Paths, Suffering, Obligation, Requisition and Acquisition are named in the dialogue but have no walkthrough on the page.",
+      "The faction lines under the Words of Haunting turn-in are tied to that step; the page says the other hand-ins' faction hits are still to be added.",
+      "The page's X`Ta Tempi dialogue says ask the sister or brother for the other words; those NPCs are not named on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "X`Ta Tempi",
+        "part": "Walkthrough",
+        "say": "What reward?",
+        "text": "Hail X`Ta Tempi and ask what she needs for the words",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Barbed Bone Chips"
+          },
+          {
+            "item": "Charred Dagger"
+          },
+          {
+            "item": "bloodstone"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Possession"
+        ],
+        "text": "Turn in two Barbed Bone Chips, a Charred Dagger and a bloodstone to X`Ta Tempi for Words of Possession",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "The Dead",
+            "up": true
+          },
+          {
+            "faction": "Queen Cristanos Thex",
+            "up": true
+          },
+          {
+            "faction": "King Naythox Thex",
+            "up": false
+          },
+          {
+            "faction": "Keepers of the Art",
+            "up": false
+          },
+          {
+            "faction": "Eldritch Collective",
+            "up": false
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Dark Bone Chips"
+          },
+          {
+            "item": "Ebon Dagger"
+          },
+          {
+            "item": "jasper"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Haunting"
+        ],
+        "text": "Turn in two Dark Bone Chips, an Ebon Dagger and a jasper to X`Ta Tempi for Words of Haunting",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sphere of Unrest"
+          },
+          {
+            "item": "Eye of Kor"
+          },
+          {
+            "item": "amber"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Collection (Beza)"
+        ],
+        "text": "Turn in a Sphere of Unrest, an Eye of Kor and an amber to X`Ta Tempi for Words of Collection (Beza)",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "gives": [
+          {
+            "item": "Globe of Fear"
+          },
+          {
+            "item": "Eye of Guk"
+          },
+          {
+            "item": "jade"
+          }
+        ],
+        "kind": "give",
+        "npc": "X`Ta Tempi",
+        "part": "Walkthrough",
+        "receives": [
+          "Words of Collection (Caza)"
+        ],
+        "text": "Turn in a Globe of Fear, an Eye of Guk and a jade to X`Ta Tempi for Words of Collection (Caza)",
+        "zone": "Neriak Foreign Quarter"
+      }
+    ],
+    "wikiFix": "Name the source of each component in the turn-in lines and add a section for the eight words not yet walked through."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "55e5fe173a12",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the source of each component in the turn-in lines and add a section for the eight words not yet walked through."
+}

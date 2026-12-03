@@ -1,0 +1,147 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Kindly line names no faction, so the faction Bumle offers at is not written. The Kindly line depends on the Aviak Chick Talon turn-in, which is a step of Aviak Chicks, not of this page. The talon loot is described as primarily in the southern region of Butcherblock Mountains between zone lines; the zone is written as Butcherblock Mountains.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "will offer at Kindly faction following the turn in of the Aviak Chick Talons"
+      }
+    ],
+    "giverLoc": {
+      "x": 132,
+      "y": 1382
+    },
+    "steps": [
+      {
+        "id": "b2a6eec1",
+        "kind": "loot",
+        "npc": "a krag elder",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Aviak Talon"
+        ],
+        "text": "Loot Aviak Talons from a krag elder",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Aviak Talon"
+          }
+        ],
+        "id": "e3e2407a",
+        "kind": "give",
+        "npc": "Bumle Reminjar",
+        "order": 1,
+        "text": "Give 4x Aviak Talon to Bumle Reminjar",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Aviak Talons",
+  "pageRev": 123963,
+  "pageid": 15588,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "will offer at Kindly faction following the turn in of the Aviak Chick Talons"
+      }
+    ],
+    "giverLoc": {
+      "x": 132,
+      "y": 1382
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Aviak Talon"
+      }
+    ],
+    "page": "Aviak Talons",
+    "pageRev": 123963,
+    "prereqQuests": [
+      "Aviak Chicks"
+    ],
+    "problems": [
+      "The Kindly line names no faction, so the faction Bumle offers at is not written.",
+      "The Kindly line depends on the Aviak Chick Talon turn-in, which is a step of Aviak Chicks, not of this page.",
+      "The talon loot is described as primarily in the southern region of Butcherblock Mountains between zone lines; the zone is written as Butcherblock Mountains."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "a krag elder",
+        "part": "Walkthrough",
+        "receives": [
+          "Aviak Talon"
+        ],
+        "text": "Loot Aviak Talons from a krag elder",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Clerics of Underfoot",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Aviak Talon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bumle Reminjar",
+        "part": "Walkthrough",
+        "text": "Hand 4 Aviak Talons to Bumle Reminjar",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Name the faction in the Kindly sentence as a Requires line, for example 'Requires Kindly faction with [[Faction]]'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "10b9ea5686ee",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Kindly sentence as a Requires line, for example 'Requires Kindly faction with [[Faction]]'."
+}

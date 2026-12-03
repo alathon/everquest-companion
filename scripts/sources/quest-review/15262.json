@@ -1,0 +1,397 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Bloody Mantle can spawn in Everfrost Peaks and The Feerrott; the step names Everfrost Peaks and keeps The Feerrott in the text. The other positions (Gorth, Jalen, the Tormented Soul) are bare pairs with no /loc label, so they are not read as giver positions. The Empty Crystal Sphere is a bullet in the checklist and is made in the mini-quest; the mini-quest steps supply it.",
+  "override": {
+    "giverLoc": {
+      "x": 899,
+      "y": 1136
+    },
+    "handIns": [
+      {
+        "item": "A Tattered Book"
+      },
+      {
+        "item": "Potion of Sorrow"
+      },
+      {
+        "item": "Completed Soul Trap"
+      }
+    ],
+    "steps": [
+      {
+        "id": "55a541cf",
+        "kind": "talk",
+        "npc": "Ernax the Scholar",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Book"
+        ],
+        "say": "I wish to speak to you on a matter of the soul",
+        "text": "Tell Ernax the Scholar you wish to speak on a matter of the soul",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Tattered Book"
+          }
+        ],
+        "id": "adaad1d9",
+        "kind": "give",
+        "npc": "Ernax the Scholar",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Soul Trap"
+        ],
+        "text": "Return the Tattered Book to Ernax the Scholar to receive a Soul Trap",
+        "zone": "Paineel"
+      },
+      {
+        "id": "47ee0551",
+        "kind": "loot",
+        "npc": "Dark Assassin",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bloody Mantle"
+        ],
+        "text": "Loot a Bloody Mantle from a Dark Assassin (it can spawn in Everfrost Peaks or The Feerrott)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "78e3fb8b",
+        "kind": "loot",
+        "npc": "Alania Peaceheart",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Heart of the Pure Druid"
+        ],
+        "text": "Loot the Heart of the Pure Druid from Alania Peaceheart at (1042, 1175)",
+        "zone": "Greater Faydark"
+      },
+      {
+        "gate": {
+          "faction": "Gate Callers",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Gate Callers to speak with her. Or bring a 40+ enchanter to charm."
+        },
+        "id": "c221b925",
+        "kind": "talk",
+        "npc": "Jalen Goldsinger",
+        "order": 4,
+        "part": "Obtaining the Crystal of Capturing",
+        "say": "How do I create a crystal of capturing?",
+        "text": "Ask Jalen Goldsinger how to create a crystal of capturing; she wants a Potion of Sorrow and 1000 gold",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "coin": "500 gold",
+        "gate": {
+          "faction": "Wolves of the North",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Wolves of the North to speak with him and turn-in. Or bring a 40+ enchanter to charm."
+        },
+        "id": "f506895d",
+        "kind": "give",
+        "npc": "Gorth Bearsoul",
+        "order": 5,
+        "receives": [
+          "Potion of Sorrow"
+        ],
+        "text": "Give 500 gold to Gorth Bearsoul",
+        "zone": "Halas"
+      },
+      {
+        "coin": "1000 gold",
+        "gate": {
+          "faction": "Gate Callers",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Gate Callers to turn-in with her. Or bring a 40+ enchanter to charm."
+        },
+        "gives": [
+          {
+            "item": "Potion of Sorrow"
+          }
+        ],
+        "id": "71d2f90c",
+        "kind": "give",
+        "npc": "Jalen Goldsinger",
+        "order": 6,
+        "part": "Obtaining the Crystal of Capturing",
+        "receives": [
+          "Empty Crystal Sphere"
+        ],
+        "text": "Give Jalen Goldsinger the Potion of Sorrow and 1000 gold for an Empty Crystal Sphere",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "f6cab194",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bloody Mantle"
+          },
+          {
+            "item": "Heart of the Pure Druid"
+          },
+          {
+            "item": "Empty Crystal Sphere"
+          }
+        ],
+        "order": 7,
+        "receives": [
+          "Completed Soul Trap"
+        ],
+        "text": "Make Completed Soul Trap in Soul Trap"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Completed Soul Trap"
+          }
+        ],
+        "id": "ed5e91f9",
+        "kind": "give",
+        "npc": "Tormented Soul",
+        "order": 8,
+        "receives": [
+          "Mantle of Souls"
+        ],
+        "text": "Give Completed Soul Trap to Tormented Soul",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Azraxs' Legacy",
+  "pageRev": 123969,
+  "pageid": 15262,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Heretics",
+        "standing": "Kindly",
+        "text": "Kindly or better (Heretics)"
+      }
+    ],
+    "giverLoc": {
+      "x": 899,
+      "y": 1136
+    },
+    "handIns": [
+      {
+        "item": "A Tattered Book"
+      },
+      {
+        "item": "Potion of Sorrow"
+      },
+      {
+        "item": "Completed Soul Trap"
+      }
+    ],
+    "page": "Azraxs' Legacy",
+    "pageRev": 123969,
+    "prereqQuests": [],
+    "problems": [
+      "The Bloody Mantle can spawn in Everfrost Peaks and The Feerrott; the step names Everfrost Peaks and keeps The Feerrott in the text.",
+      "The other positions (Gorth, Jalen, the Tormented Soul) are bare pairs with no /loc label, so they are not read as giver positions.",
+      "The Empty Crystal Sphere is a bullet in the checklist and is made in the mini-quest; the mini-quest steps supply it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ernax the Scholar",
+        "part": "Walkthrough",
+        "receives": [
+          "A Tattered Book"
+        ],
+        "say": "I wish to speak to you on a matter of the soul",
+        "text": "Tell Ernax the Scholar you wish to speak on a matter of the soul",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Tattered Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ernax the Scholar",
+        "part": "Walkthrough",
+        "receives": [
+          "Soul Trap"
+        ],
+        "text": "Return the Tattered Book to Ernax the Scholar to receive a Soul Trap",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "loot",
+        "npc": "Dark Assassin",
+        "part": "Walkthrough",
+        "receives": [
+          "Bloody Mantle"
+        ],
+        "text": "Loot a Bloody Mantle from a Dark Assassin (it can spawn in Everfrost Peaks or The Feerrott)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "npc": "Alania Peaceheart",
+        "part": "Walkthrough",
+        "receives": [
+          "Heart of the Pure Druid"
+        ],
+        "text": "Loot the Heart of the Pure Druid from Alania Peaceheart at (1042, 1175)",
+        "zone": "Greater Faydark"
+      },
+      {
+        "gate": {
+          "faction": "Gate Callers",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Gate Callers to speak with her. Or bring a 40+ enchanter to charm."
+        },
+        "kind": "talk",
+        "npc": "Jalen Goldsinger",
+        "part": "Obtaining the Crystal of Capturing",
+        "say": "How do I create a crystal of capturing?",
+        "text": "Ask Jalen Goldsinger how to create a crystal of capturing; she wants a Potion of Sorrow and 1000 gold",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "coin": "500 gold",
+        "gate": {
+          "faction": "Wolves of the North",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Wolves of the North to speak with him and turn-in. Or bring a 40+ enchanter to charm."
+        },
+        "kind": "give",
+        "npc": "Gorth Bearsoul",
+        "part": "Obtaining the Crystal of Capturing",
+        "receives": [
+          "Potion of Sorrow"
+        ],
+        "text": "Give Gorth Bearsoul 500 gold to obtain the Potion of Sorrow",
+        "zone": "Halas"
+      },
+      {
+        "coin": "1000 gold",
+        "gate": {
+          "faction": "Gate Callers",
+          "standing": "Dubious",
+          "text": "You need at least dubious faction with Gate Callers to turn-in with her. Or bring a 40+ enchanter to charm."
+        },
+        "gives": [
+          {
+            "item": "Potion of Sorrow"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jalen Goldsinger",
+        "part": "Obtaining the Crystal of Capturing",
+        "receives": [
+          "Empty Crystal Sphere"
+        ],
+        "text": "Give Jalen Goldsinger the Potion of Sorrow and 1000 gold for an Empty Crystal Sphere",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bloody Mantle"
+          },
+          {
+            "item": "Heart of the Pure Druid"
+          },
+          {
+            "item": "Empty Crystal Sphere"
+          }
+        ],
+        "part": "Final Combine",
+        "receives": [
+          "Completed Soul Trap"
+        ],
+        "text": "Combine the Bloody Mantle, Heart of the Pure Druid and Empty Crystal Sphere in the Soul Trap to make a Completed Soul Trap"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Completed Soul Trap"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tormented Soul",
+        "part": "Final Combine",
+        "receives": [
+          "Mantle of Souls"
+        ],
+        "text": "Give the Completed Soul Trap to the Tormented Soul in Paineel",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Put the Crystal of Capturing steps under a Checklist heading with the Final Combine, and label the coordinate pairs as /loc."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "196cfa68a000",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Put the Crystal of Capturing steps under a Checklist heading with the Final Combine, and label the coordinate pairs as /loc."
+}

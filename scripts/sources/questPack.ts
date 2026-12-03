@@ -102,6 +102,11 @@ function settleOverridden(details: QuestDetailIndex, pages: readonly string[], c
     else delete d.prereqQuests
     // "may miss steps" was said of the walkthrough's rule-read steps, not of the steps that replaced them
     if (d.stepsFrom !== 'walkthrough') delete d.stepsPartial
+    // an item the override hands in is no longer one the page only mentions
+    const handed = new Set((d.handIns ?? []).map((h) => h.item.toLowerCase()))
+    const mentioned = d.mentioned?.filter((m) => !handed.has(m.toLowerCase()))
+    if (mentioned?.length) d.mentioned = mentioned
+    else delete d.mentioned
     out[page] = d
   }
   return out

@@ -1,0 +1,170 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The muffin count is a range (1-4), so no count is given; the page also asks whether crafted muffins work. The Brass Ring is received only occasionally; the step lists it as received anyway. The escort note says the escort does not work and suggests pet commands; the page has no step for reaching the bakery. Wenbie's patrol position is given as three numbers at two points, not as a y, x pair.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Muffins"
+      }
+    ],
+    "steps": [
+      {
+        "id": "06b72616",
+        "kind": "talk",
+        "npc": "Guard Wenbie",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Where is Voleen's Bakery?",
+        "text": "Ask Guard Wenbie where Voleen's Bakery is",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "34863d11",
+        "kind": "buy",
+        "npc": "Voleen Tassen",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Muffins"
+        ],
+        "text": "Buy Muffins from Voleen Tassen or Karn Tassen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Muffins"
+          }
+        ],
+        "id": "d7db33a4",
+        "kind": "give",
+        "npc": "Guard Wenbie",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Brass Ring"
+        ],
+        "text": "Give 1-4 individual Muffins to Guard Wenbie",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Wenbie's Muffins",
+  "pageRev": 31085,
+  "pageid": 15518,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Muffins"
+      }
+    ],
+    "page": "Wenbie's Muffins",
+    "pageRev": 31085,
+    "prereqQuests": [],
+    "problems": [
+      "The muffin count is a range (1-4), so no count is given; the page also asks whether crafted muffins work.",
+      "The Brass Ring is received only occasionally; the step lists it as received anyway.",
+      "The escort note says the escort does not work and suggests pet commands; the page has no step for reaching the bakery.",
+      "Wenbie's patrol position is given as three numbers at two points, not as a y, x pair."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Guard Wenbie",
+        "part": "Walkthrough",
+        "say": "Where is Voleen's Bakery?",
+        "text": "Ask Guard Wenbie where Voleen's Bakery is",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "buy",
+        "npc": "Voleen Tassen",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Muffins"
+        ],
+        "text": "Buy Muffins from Voleen Tassen or Karn Tassen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": false
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Muffins"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Wenbie",
+        "part": "Walkthrough",
+        "receives": [
+          "Brass Ring"
+        ],
+        "text": "Give 1-4 individual Muffins to Guard Wenbie",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Give 1-4 individual Muffins to [[Guard Wenbie]] (daytime only)' so the hand-in reads as one step."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "91e1365f73d6",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Muffins\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Give 1-4 individual Muffins to [[Guard Wenbie]] (daytime only)' so the hand-in reads as one step."
+}

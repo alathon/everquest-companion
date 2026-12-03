@@ -1,0 +1,230 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the three Snake Fang come from; it says only to fill the bag in Nektulos with three moss snake skins and three snake fangs. 'Can be done with apprehensive faction' is written as a note, not as a requirement; it is read as the minimum standing. A stray fragment '3-12 silver' follows the reward line; no coin cost is stated for any step.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Can be done with apprehensive faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bag of Snake Parts"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f129f743",
+        "kind": "talk",
+        "npc": "Hekzin G`Zule",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Hail Hekzin G`Zule and say you are interested in joining the house of rogues",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "09301992",
+        "kind": "kill",
+        "npc": "a moss snake",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Scales"
+        ],
+        "text": "Get three moss snake skins from moss snakes in Nektulos Forest",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "id": "61de3df7",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Snake Scales"
+          },
+          {
+            "count": 3,
+            "item": "Snake Fang"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Snake Parts"
+        ],
+        "text": "Combine three Snake Scales and three Snake Fang in the Empty Bag"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Snake Parts"
+          }
+        ],
+        "id": "2f18fb2c",
+        "kind": "give",
+        "npc": "Hekzin G`Zule",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Shield of Ebon"
+        ],
+        "text": "Give the Bag of Snake Parts to Hekzin G`Zule"
+      }
+    ]
+  },
+  "page": "Moss Snakes",
+  "pageRev": 174550,
+  "pageid": 15444,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Can be done with apprehensive faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Bag of Snake Parts"
+      }
+    ],
+    "page": "Moss Snakes",
+    "pageRev": 174550,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the three Snake Fang come from; it says only to fill the bag in Nektulos with three moss snake skins and three snake fangs.",
+      "'Can be done with apprehensive faction' is written as a note, not as a requirement; it is read as the minimum standing.",
+      "A stray fragment '3-12 silver' follows the reward line; no coin cost is stated for any step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hekzin G`Zule",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Bag"
+        ],
+        "text": "Hail Hekzin G`Zule and say you are interested in joining the house of rogues",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "kill",
+        "npc": "a moss snake",
+        "part": "Walkthrough",
+        "receives": [
+          "Snake Scales"
+        ],
+        "text": "Get three moss snake skins from moss snakes in Nektulos Forest",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Snake Scales"
+          },
+          {
+            "count": 3,
+            "item": "Snake Fang"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Bag of Snake Parts"
+        ],
+        "text": "Combine three Snake Scales and three Snake Fang in the Empty Bag"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bag of Snake Parts"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hekzin G`Zule",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Shield of Ebon"
+        ],
+        "text": "Give the Bag of Snake Parts to Hekzin G`Zule"
+      }
+    ]
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "dd1b2fcfe294",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}

@@ -1,0 +1,109 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the High Quality Bear Skin comes from; the infobox lists bears but the text names no source Ged Twigborn's location is described as two wandering places, with no /loc The page says it still needs missing dialogues and faction hits; none are on the page Ged's gloves are read from 'Ged will make you some gloves'; the page names no separate reward",
+  "override": {
+    "handIns": [
+      {
+        "item": "High Quality Bear Skin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "4bd4a800",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Get a High Quality Bear Skin"
+      },
+      {
+        "coin": "25 gold",
+        "gives": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "id": "3f03702e",
+        "kind": "give",
+        "npc": "Ged Twigborn",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bearskin Gloves"
+        ],
+        "text": "Give 25 gold and a High Quality Bear Skin to Ged Twigborn for Bearskin Gloves",
+        "zone": "Kithicor Forest"
+      }
+    ]
+  },
+  "page": "Bearskin Gloves Quest",
+  "pageRev": 30801,
+  "pageid": 15376,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "High Quality Bear Skin"
+      }
+    ],
+    "page": "Bearskin Gloves Quest",
+    "pageRev": 30801,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the High Quality Bear Skin comes from; the infobox lists bears but the text names no source",
+      "Ged Twigborn's location is described as two wandering places, with no /loc",
+      "The page says it still needs missing dialogues and faction hits; none are on the page",
+      "Ged's gloves are read from 'Ged will make you some gloves'; the page names no separate reward"
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get a High Quality Bear Skin"
+      },
+      {
+        "coin": "25 gold",
+        "gives": [
+          {
+            "item": "High Quality Bear Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ged Twigborn",
+        "part": "Walkthrough",
+        "receives": [
+          "Bearskin Gloves"
+        ],
+        "text": "Give 25 gold and a High Quality Bear Skin to Ged Twigborn for Bearskin Gloves",
+        "zone": "Kithicor Forest"
+      }
+    ],
+    "wikiFix": "Add the bear skin source and a /loc for Ged, and add the dialogue and faction hits."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the bear skin source and a /loc for Ged, and add the dialogue and faction hits."
+}

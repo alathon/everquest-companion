@@ -1,0 +1,214 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say which zone the three tigers are in; it gives only pathing coordinates. The reward is not named: the page says 'an object from the past', so no reward item is written. The faction receipt line reads 'You faction standing with Knights of Truth' (typo); copied as Knights of Truth. The Required Faction row says 'Amiable or better' without naming a faction.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Unusual Tiger Pelt"
+      },
+      {
+        "item": "Peculiar Tiger Pelt"
+      },
+      {
+        "item": "Strange Tiger Pelt"
+      }
+    ],
+    "steps": [
+      {
+        "id": "54434d4c",
+        "kind": "talk",
+        "npc": "Grim Oakfist",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a fellow monk",
+        "text": "Say 'I am a fellow monk' to Grim Oakfist",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "2f27d361",
+        "kind": "kill",
+        "npc": "Eenot",
+        "order": 1,
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Unusual Tiger Pelt"
+        ],
+        "text": "Kill Eenot for an Unusual Tiger Pelt"
+      },
+      {
+        "id": "623ef5f2",
+        "kind": "kill",
+        "npc": "Reggit",
+        "order": 2,
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Peculiar Tiger Pelt"
+        ],
+        "text": "Kill Reggit for a Peculiar Tiger Pelt"
+      },
+      {
+        "id": "84100e09",
+        "kind": "kill",
+        "npc": "Kobb",
+        "order": 3,
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Strange Tiger Pelt"
+        ],
+        "text": "Kill Kobb for a Strange Tiger Pelt"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Unusual Tiger Pelt"
+          },
+          {
+            "item": "Peculiar Tiger Pelt"
+          },
+          {
+            "item": "Strange Tiger Pelt"
+          }
+        ],
+        "id": "e9b23999",
+        "kind": "give",
+        "npc": "Grim Oakfist",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand the three tiger pelts to Grim Oakfist",
+        "zone": "Kithicor Forest"
+      }
+    ]
+  },
+  "page": "Grim's Tiger Revenge",
+  "pageRev": 167494,
+  "pageid": 15145,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Unusual Tiger Pelt"
+      },
+      {
+        "item": "Peculiar Tiger Pelt"
+      },
+      {
+        "item": "Strange Tiger Pelt"
+      }
+    ],
+    "page": "Grim's Tiger Revenge",
+    "pageRev": 167494,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say which zone the three tigers are in; it gives only pathing coordinates.",
+      "The reward is not named: the page says 'an object from the past', so no reward item is written.",
+      "The faction receipt line reads 'You faction standing with Knights of Truth' (typo); copied as Knights of Truth.",
+      "The Required Faction row says 'Amiable or better' without naming a faction."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Grim Oakfist",
+        "part": "Walkthrough",
+        "say": "I am a fellow monk",
+        "text": "Say 'I am a fellow monk' to Grim Oakfist",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Eenot",
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Unusual Tiger Pelt"
+        ],
+        "text": "Kill Eenot for an Unusual Tiger Pelt"
+      },
+      {
+        "kind": "kill",
+        "npc": "Reggit",
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Peculiar Tiger Pelt"
+        ],
+        "text": "Kill Reggit for a Peculiar Tiger Pelt"
+      },
+      {
+        "kind": "kill",
+        "npc": "Kobb",
+        "part": "Find the three tigers and collect their pelts for Grim",
+        "receives": [
+          "Strange Tiger Pelt"
+        ],
+        "text": "Kill Kobb for a Strange Tiger Pelt"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Unusual Tiger Pelt"
+          },
+          {
+            "item": "Peculiar Tiger Pelt"
+          },
+          {
+            "item": "Strange Tiger Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grim Oakfist",
+        "part": "Walkthrough",
+        "text": "Hand the three tiger pelts to Grim Oakfist",
+        "zone": "Kithicor Forest"
+      }
+    ],
+    "wikiFix": "Name the reward item in Grim Oakfist's reply and state the tigers' zone in the checklist."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3513cd04a320",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the reward item in Grim Oakfist's reply and state the tigers' zone in the checklist."
+}

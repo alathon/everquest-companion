@@ -1,0 +1,204 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the pouch 'can drop' from a greater shaman and the bowl 'drops' from Krode the Diviner, with no drop rate; the only zone named is The Warrens (a related zone), and it is written for both drops as the page does not name the drop zone. Breya Nostulia's zone is not stated on the page (only the Temple of Deepwater Knights, second floor), so no zone is set for the talk steps. The page does not say whether Breya must be handed both items at once; her line says she needs both before she rewards, and the hand-in is written as one step.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Kobold Shaman's Pouch"
+      },
+      {
+        "item": "Diviner's Bowl"
+      }
+    ],
+    "steps": [
+      {
+        "id": "2caac4ae",
+        "kind": "talk",
+        "npc": "Tiam Khonsir",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Tiam Khonsir about the quest of greater importance",
+        "zone": "Erudin"
+      },
+      {
+        "id": "af536436",
+        "kind": "talk",
+        "npc": "Breya Nostulia",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Tell Breya Nostulia that Tiam sent you"
+      },
+      {
+        "id": "66994c6e",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Kobold Shaman's Pouch"
+          }
+        ],
+        "npc": "a greater shaman",
+        "order": 2,
+        "text": "Obtain Kobold Shaman's Pouch from a greater shaman",
+        "zone": "The Warrens"
+      },
+      {
+        "id": "d207d2f9",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Diviner's Bowl"
+          }
+        ],
+        "npc": "Krode the Diviner",
+        "order": 3,
+        "text": "Obtain Diviner's Bowl from Krode the Diviner",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Shaman's Pouch"
+          },
+          {
+            "item": "Diviner's Bowl"
+          }
+        ],
+        "id": "e260004f",
+        "kind": "give",
+        "npc": "Breya Nostulia",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Leggings of Midnight Sea"
+        ],
+        "text": "Hand the Kobold Shaman's Pouch and the Diviner's Bowl to Breya Nostulia"
+      }
+    ]
+  },
+  "page": "Kobold Shaman Artifacts",
+  "pageRev": 164831,
+  "pageid": 15512,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Kobold Shaman's Pouch"
+      },
+      {
+        "item": "Diviner's Bowl"
+      }
+    ],
+    "page": "Kobold Shaman Artifacts",
+    "pageRev": 164831,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the pouch 'can drop' from a greater shaman and the bowl 'drops' from Krode the Diviner, with no drop rate; the only zone named is The Warrens (a related zone), and it is written for both drops as the page does not name the drop zone.",
+      "Breya Nostulia's zone is not stated on the page (only the Temple of Deepwater Knights, second floor), so no zone is set for the talk steps.",
+      "The page does not say whether Breya must be handed both items at once; her line says she needs both before she rewards, and the hand-in is written as one step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tiam Khonsir",
+        "part": "Walkthrough",
+        "text": "Ask Tiam Khonsir about the quest of greater importance",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Breya Nostulia",
+        "part": "Walkthrough",
+        "text": "Tell Breya Nostulia that Tiam sent you"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Kobold Shaman's Pouch"
+          }
+        ],
+        "npc": "a greater shaman",
+        "part": "Walkthrough",
+        "text": "Obtain Kobold Shaman's Pouch from a greater shaman",
+        "zone": "The Warrens"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Diviner's Bowl"
+          }
+        ],
+        "npc": "Krode the Diviner",
+        "part": "Walkthrough",
+        "text": "Obtain Diviner's Bowl from Krode the Diviner",
+        "zone": "The Warrens"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Deepwater Knights",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kobold Shaman's Pouch"
+          },
+          {
+            "item": "Diviner's Bowl"
+          }
+        ],
+        "kind": "give",
+        "npc": "Breya Nostulia",
+        "part": "Walkthrough",
+        "receives": [
+          "Leggings of Midnight Sea"
+        ],
+        "text": "Hand the Kobold Shaman's Pouch and the Diviner's Bowl to Breya Nostulia"
+      }
+    ],
+    "wikiFix": "Add a Checklist with the two drop sources (name the zone for a greater shaman and for Krode the Diviner) and one hand-in line to Breya Nostulia listing both items."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1b852040187b",
+  "signals": [
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Leggings of Midnight Sea\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with the two drop sources (name the zone for a greater shaman and for Krode the Diviner) and one hand-in line to Breya Nostulia listing both items."
+}

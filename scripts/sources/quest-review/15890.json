@@ -1,0 +1,142 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The catch step names two zones (Kerra Isle or Tox Forest); it is tied to Kerra Island, and Tox Forest appears in the text only. A Fresh Fish is refused ('Take it back'); the page does not say whether it is a hand-in.",
+  "override": {
+    "giverLoc": {
+      "x": -87,
+      "y": -204
+    },
+    "handIns": [
+      {
+        "item": "Kerra Catfish"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a5c7be43",
+        "kind": "talk",
+        "npc": "Wislen Mamluk",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What about catfish",
+        "text": "Ask Wislen Mamluk about catfish",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "be3385e7",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Kerra Catfish"
+        ],
+        "text": "Catch a Kerra Catfish by fishing on Kerra Isle or in Tox Forest",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "faction": "KerraIsle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerra Catfish"
+          }
+        ],
+        "id": "839b0fcb",
+        "kind": "give",
+        "npc": "Wislen Mamluk",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Kerran Fishing Pole"
+        ],
+        "text": "Give a Kerra Catfish to Wislen Mamluk",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "Wislen Mamluk's Catfish",
+  "pageRev": 174653,
+  "pageid": 15890,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -87,
+      "y": -204
+    },
+    "handIns": [
+      {
+        "item": "Kerra Catfish"
+      }
+    ],
+    "page": "Wislen Mamluk's Catfish",
+    "pageRev": 174653,
+    "prereqQuests": [],
+    "problems": [
+      "The catch step names two zones (Kerra Isle or Tox Forest); it is tied to Kerra Island, and Tox Forest appears in the text only.",
+      "A Fresh Fish is refused ('Take it back'); the page does not say whether it is a hand-in."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Wislen Mamluk",
+        "part": "Walkthrough",
+        "say": "What about catfish",
+        "text": "Ask Wislen Mamluk about catfish",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Kerra Catfish"
+        ],
+        "text": "Catch a Kerra Catfish by fishing on Kerra Isle or in Tox Forest",
+        "zone": "Kerra Island"
+      },
+      {
+        "factions": [
+          {
+            "faction": "KerraIsle",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerra Catfish"
+          }
+        ],
+        "kind": "give",
+        "npc": "Wislen Mamluk",
+        "part": "Walkthrough",
+        "receives": [
+          "Kerran Fishing Pole"
+        ],
+        "text": "Give a Kerra Catfish to Wislen Mamluk",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Catch a Kerra Catfish (Kerra Isle or Tox Forest)' and '* Give a Kerra Catfish to [[Wislen Mamluk]]'."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4fe36a3e6caf",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"KerraIsle\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Catch a Kerra Catfish (Kerra Isle or Tox Forest)' and '* Give a Kerra Catfish to [[Wislen Mamluk]]'."
+}

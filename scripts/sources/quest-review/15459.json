@@ -1,0 +1,93 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page leaves the item name blank in both sentences; Bloodstone appears nowhere on the page, so the parser's hand-in is not supported. Read as two buy routes and an optional give to Tarn Visilin.",
+  "override": {
+    "handIns": [],
+    "steps": [
+      {
+        "coin": "50 gp",
+        "id": "0d17ab13",
+        "kind": "buy",
+        "npc": "Mizr N`Mar",
+        "order": 0,
+        "text": "Purchase the item from Mizr N`Mar to raise Beta Neutral faction",
+        "zone": "Neriak"
+      },
+      {
+        "coin": "5-7 gold",
+        "id": "1ee7cd68",
+        "kind": "buy",
+        "npc": "Merchant Edina",
+        "optional": true,
+        "order": 1,
+        "text": "Purchase the item from Merchant Edina for Tarn Visilin"
+      },
+      {
+        "id": "3a6c3b62",
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "optional": true,
+        "order": 2,
+        "text": "Give Bloodstone to Tarn Visilin"
+      }
+    ]
+  },
+  "page": "Beta Neutral",
+  "pageRev": 155520,
+  "pageid": 15459,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Beta Neutral",
+    "pageRev": 155520,
+    "prereqQuests": [],
+    "problems": [
+      "The item bought from Mizr N`Mar and the item given to Tarn Visilin are blank on the page (no item name is written).",
+      "The page carries the tag 'not present in game' yet gives steps for it.",
+      "No faction amount is stated for either route."
+    ],
+    "steps": [
+      {
+        "coin": "50 gp",
+        "kind": "buy",
+        "npc": "Mizr N`Mar",
+        "part": "Walkthrough",
+        "text": "Purchase the item from Mizr N`Mar to raise Beta Neutral faction",
+        "zone": "Neriak"
+      },
+      {
+        "coin": "5-7 gold",
+        "kind": "buy",
+        "npc": "Merchant Edina",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Purchase the item from Merchant Edina for Tarn Visilin"
+      },
+      {
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Give Tarn Visilin the item to raise Beta Neutral faction"
+      }
+    ],
+    "wikiFix": "Name the item in both sentences and remove or correct the 'not present in game' tag."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4a72be454b40",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in both sentences (the link is empty after 'purchase the' and 'give Tarn Visilin a') and remove or correct the 'not present in game' tag."
+}

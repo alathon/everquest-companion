@@ -1,0 +1,126 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reading names what is not on the page; the rules stand.",
+  "page": "All Positive Faction Quests",
+  "pageRev": 172127,
+  "pageid": 15834,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Red Wine"
+      },
+      {
+        "count": 4,
+        "item": "Red Wine"
+      },
+      {
+        "item": "Lightstone"
+      },
+      {
+        "item": "Greater Lightstone"
+      },
+      {
+        "item": "Kiola Nut"
+      },
+      {
+        "item": "Erud's Tonic"
+      },
+      {
+        "item": "Honey Jum"
+      },
+      {
+        "item": "Koalindl Fish"
+      },
+      {
+        "count": 2,
+        "item": "Metal Bits"
+      },
+      {
+        "item": "Small Piece of High Quality Ore"
+      },
+      {
+        "item": "Small Brick of High Quality Ore"
+      },
+      {
+        "item": "Rusty Short Sword"
+      },
+      {
+        "item": "Rusty Long Sword"
+      },
+      {
+        "item": "Rusty Broad Sword"
+      },
+      {
+        "item": "Rusty Bastard Sword"
+      },
+      {
+        "count": 2,
+        "item": "Crushbone Shoulderpads"
+      },
+      {
+        "item": "Crushbone Belt"
+      },
+      {
+        "count": 2,
+        "item": "Deathfist Shoulderpads"
+      },
+      {
+        "item": "Deathfist Slashed Belt"
+      },
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "item": "Rebby's Rat Whiskers"
+      },
+      {
+        "count": 3,
+        "item": "Gnoll Fang"
+      },
+      {
+        "item": "Grathin's Invoice"
+      },
+      {
+        "item": "White Wine"
+      },
+      {
+        "item": "Vastly Deep Ale"
+      },
+      {
+        "item": "Bandage"
+      }
+    ],
+    "page": "All Positive Faction Quests",
+    "pageRev": 172127,
+    "prereqQuests": [],
+    "problems": [
+      "This is an index page: about 25 quests, each a table row or bullet with its own requirements; the steps live on each quest's own page, so no steps are read here",
+      "Lightstone 'OR' Greater Lightstone is one hand-in choice; both are listed",
+      "Many faction amounts are written '?' and are left out; the Requirements column gates (for example Apprehensive with Dark Bargainers, Amiable Clurg) are not tied to one quest",
+      "The Gnoll Bounty row gives 'Give 3x Gnoll Fang' to Halas factions; the NPC receiving it is not named"
+    ],
+    "steps": [],
+    "wikiFix": "Give each quest its own page or checklist with steps and hand-in NPCs, and fill the '?' faction amounts."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7e1249e22f33",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": false,
+    "unmatched": [
+      "item \"Koalindl Fish\": not on the page",
+      "item \"Deathfist Slashed Belt\": not on the page"
+    ],
+    "unresolved": []
+  },
+  "verdict": "flagged"
+}

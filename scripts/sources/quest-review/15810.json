@@ -1,0 +1,160 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The dialogue says that for wolf or cougar armour twice as many materials are needed, but the amount for the sleeves is not stated. Turn-in 2 also names Cobalt Scar and Siren's Grotto as drop places; the step names Eastern Wastes only. Cougarskin Sleeves is named only in the infobox reward field, not in the walkthrough text. The page has no Walkthrough section; the steps come from the infobox dialogue and turn-in fields.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Low Quality Cougarskin"
+      },
+      {
+        "item": "Fatty Walrus Meat"
+      }
+    ],
+    "steps": [
+      {
+        "id": "d595b206",
+        "kind": "talk",
+        "npc": "Ergrez Shortpaw",
+        "order": 0,
+        "part": "dialogue",
+        "say": "What favor?",
+        "text": "Ask Ergrez Shortpaw what favor he wants",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "id": "3003ecf0",
+        "kind": "kill",
+        "npc": "a snow cougar",
+        "order": 1,
+        "part": "turn-in",
+        "receives": [
+          "Low Quality Cougarskin"
+        ],
+        "text": "Kill a snow cougar for a Low Quality Cougarskin",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "eb8b77df",
+        "kind": "kill",
+        "npc": "Ulthork",
+        "order": 2,
+        "part": "turn-in 2",
+        "receives": [
+          "Fatty Walrus Meat"
+        ],
+        "text": "Kill Ulthork or a walrus for Fatty Walrus Meat",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "gives": [
+          {
+            "item": "Low Quality Cougarskin"
+          },
+          {
+            "item": "Fatty Walrus Meat"
+          }
+        ],
+        "id": "a3e2fa81",
+        "kind": "give",
+        "npc": "Ergrez Shortpaw",
+        "order": 3,
+        "part": "dialogue",
+        "receives": [
+          "Cougarskin Sleeves"
+        ],
+        "text": "Hand Ergrez Shortpaw 1 Low Quality Cougarskin and 1 Fatty Walrus Meat",
+        "zone": "Iceclad Ocean"
+      }
+    ]
+  },
+  "page": "Cougarskin Sleeves Quest",
+  "pageRev": 31669,
+  "pageid": 15810,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Low Quality Cougarskin"
+      },
+      {
+        "item": "Fatty Walrus Meat"
+      }
+    ],
+    "page": "Cougarskin Sleeves Quest",
+    "pageRev": 31669,
+    "prereqQuests": [],
+    "problems": [
+      "The dialogue says that for wolf or cougar armour twice as many materials are needed, but the amount for the sleeves is not stated.",
+      "Turn-in 2 also names Cobalt Scar and Siren's Grotto as drop places; the step names Eastern Wastes only.",
+      "Cougarskin Sleeves is named only in the infobox reward field, not in the walkthrough text.",
+      "The page has no Walkthrough section; the steps come from the infobox dialogue and turn-in fields."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ergrez Shortpaw",
+        "part": "dialogue",
+        "say": "What favor?",
+        "text": "Ask Ergrez Shortpaw what favor he wants",
+        "zone": "Iceclad Ocean"
+      },
+      {
+        "kind": "kill",
+        "npc": "a snow cougar",
+        "part": "turn-in",
+        "receives": [
+          "Low Quality Cougarskin"
+        ],
+        "text": "Kill a snow cougar for a Low Quality Cougarskin",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ulthork",
+        "part": "turn-in 2",
+        "receives": [
+          "Fatty Walrus Meat"
+        ],
+        "text": "Kill Ulthork or a walrus for Fatty Walrus Meat",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "gives": [
+          {
+            "item": "Low Quality Cougarskin"
+          },
+          {
+            "item": "Fatty Walrus Meat"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ergrez Shortpaw",
+        "part": "dialogue",
+        "receives": [
+          "Cougarskin Sleeves"
+        ],
+        "text": "Hand Ergrez Shortpaw 1 Low Quality Cougarskin and 1 Fatty Walrus Meat",
+        "zone": "Iceclad Ocean"
+      }
+    ],
+    "wikiFix": "Add a Walkthrough section with the two drops and the turn-in, and state the material count for cougar and wolf armour."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "309063b8aa0e",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Ulthork\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Walkthrough section with the two drops and the turn-in, and state the material count for cougar and wolf armour."
+}

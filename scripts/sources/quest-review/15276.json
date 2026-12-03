@@ -1,0 +1,436 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page walks through the whole chain in prose (ale to Palatos, beacon mount, forge combine, beacon to Palatos or Lenka); the parser kept only the buy and craft lines and listed the Metal Disk and Copper Band as hand-ins, which are only crafted. The four-drink count is not stated with the item.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Capt. Orlin's Spiced Ale"
+      },
+      {
+        "item": "Boat Beacon"
+      },
+      {
+        "item": "Ak`Anon's Portrait"
+      }
+    ],
+    "steps": [
+      {
+        "id": "09fc5da0",
+        "kind": "talk",
+        "npc": "Danaria Hollin",
+        "order": 0,
+        "say": "I will find him",
+        "text": "Say I will find him to Danaria Hollin",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "192976d3",
+        "kind": "buy",
+        "npc": "Nesin Tapper",
+        "order": 1,
+        "receives": [
+          "Capt. Orlin's Spiced Ale"
+        ],
+        "text": "Buy Capt. Orlin's Spiced Ale from the bartender Nesin Tapper, next to Palatos",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Capt. Orlin's Spiced Ale"
+          }
+        ],
+        "id": "ca0222eb",
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "order": 2,
+        "receives": [
+          "Beacon Mount"
+        ],
+        "text": "Hand Palatos Kynarn the Capt. Orlin's Spiced Ale and receive the Beacon Mount",
+        "zone": "Freeport"
+      },
+      {
+        "id": "5b421b8e",
+        "kind": "buy",
+        "npc": "Svinal Wyspin",
+        "order": 3,
+        "receives": [
+          "Metal Disk",
+          "Copper Band"
+        ],
+        "text": "Buy Metal Disk, Copper Band",
+        "zone": "Freeport"
+      },
+      {
+        "id": "366bae65",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Metal Disk"
+          },
+          {
+            "item": "Copper Band"
+          },
+          {
+            "item": "Greater Lightstone"
+          },
+          {
+            "item": "Beacon Mount"
+          }
+        ],
+        "order": 4,
+        "receives": [
+          "Boat Beacon"
+        ],
+        "text": "Make Boat Beacon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Boat Beacon"
+          }
+        ],
+        "id": "7871351f",
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "order": 5,
+        "text": "Turn the Boat Beacon in to Palatos Kynarn (the quest is over)",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Boat Beacon"
+          }
+        ],
+        "id": "c791431b",
+        "kind": "give",
+        "npc": "Lenka Stoutheart",
+        "optional": true,
+        "order": 6,
+        "receives": [
+          "Ak`Anon's Portrait"
+        ],
+        "text": "Or turn the Boat Beacon in to Lenka Stoutheart and receive Ak`Anon's Portrait",
+        "warn": "Bronto Thudfoot is KoS to both wolf form and earth elemental illusion",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ak`Anon's Portrait"
+          }
+        ],
+        "id": "d15ae3f3",
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "optional": true,
+        "order": 7,
+        "text": "Turn Ak`Anon's Portrait over to Palatos Kynarn",
+        "zone": "Freeport"
+      }
+    ]
+  },
+  "page": "The Painting",
+  "pageRev": 201422,
+  "pageid": 15276,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Capt. Orlin's Spiced Ale"
+      },
+      {
+        "item": "Boat Beacon"
+      },
+      {
+        "item": "Ak`Anon's Portrait"
+      }
+    ],
+    "page": "The Painting",
+    "pageRev": 201422,
+    "prereqQuests": [],
+    "problems": [
+      "The Boat Beacon can go to Palatos (the page says the quest is over there) or to Lenka Stoutheart, who gives the portrait that then goes to Palatos; the Lenka route is written as optional.",
+      "Greater Lightstone is named with no link, and the page does not say where it is bought or found."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Danaria Hollin",
+        "part": "Walkthrough",
+        "say": "I will find him",
+        "text": "Say I will find him to Danaria Hollin",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "buy",
+        "npc": "Nesin Tapper",
+        "part": "Walkthrough",
+        "receives": [
+          "Capt. Orlin's Spiced Ale"
+        ],
+        "text": "Buy Capt. Orlin's Spiced Ale from the bartender Nesin Tapper, next to Palatos",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Capt. Orlin's Spiced Ale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "part": "Walkthrough",
+        "receives": [
+          "Beacon Mount"
+        ],
+        "text": "Hand Palatos Kynarn four Capt. Orlin's Spiced Ale and receive the Beacon Mount",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "buy",
+        "npc": "Svinal Wyspin",
+        "part": "Walkthrough",
+        "receives": [
+          "Metal Disk",
+          "Copper Band"
+        ],
+        "text": "Buy the Metal Disk and Copper Band from Svinal Wyspin in the Emporium",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Metal Disk"
+          },
+          {
+            "item": "Copper Band"
+          },
+          {
+            "item": "Greater Lightstone"
+          },
+          {
+            "item": "Beacon Mount"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Boat Beacon"
+        ],
+        "text": "Combine the Metal Disk, Copper Band, Greater Lightstone and Beacon Mount in a Forge (reported trivial 70) to create a Boat Beacon"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Boat Beacon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "part": "Walkthrough",
+        "text": "Turn the Boat Beacon in to Palatos Kynarn (the quest is over)",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Wolves of the North",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Boat Beacon"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lenka Stoutheart",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Ak`Anon's Portrait"
+        ],
+        "text": "Or turn the Boat Beacon in to Lenka Stoutheart and receive Ak`Anon's Portrait",
+        "warn": "Bronto Thudfoot is KoS to both wolf form and earth elemental illusion",
+        "zone": "Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ak`Anon's Portrait"
+          }
+        ],
+        "kind": "give",
+        "npc": "Palatos Kynarn",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Turn Ak`Anon's Portrait over to Palatos Kynarn",
+        "zone": "Freeport"
+      }
+    ],
+    "wikiFix": "Link Greater Lightstone and say where it is bought, as the page does for the Metal Disk and Copper Band."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3553ddf4fae7",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Buy [[Capt. Orlin's Spiced Ale]] from [[Nesin Tapper]]; Give it to [[Palatos Kynarn]] (to receive [[Beacon Mount]]); Buy [[Metal Disk]] and [[Copper Band]] from [[Svinal Wyspin]]; Combine with Greater Lightstone and Beacon Mount in a Forge (to create [[Boat Beacon]]); Give [[Boat Beacon]] to [[Palatos Kynarn]], or to [[Lenka Stoutheart]] (to receive [[Ak`Anon's Portrait]]). Link Greater Lightstone."
+}

@@ -1,0 +1,283 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver is Shamus Felligan in the infobox and the walkthrough, but the turn-in dialogue says Seamus Felligan; each is written as the page writes it The two bead turn-ins are written as conditional options; the page does not say which one the quest needs The Caster Beads faction changes are a summary list with no amounts",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "steps": [
+      {
+        "id": "2437eef1",
+        "kind": "talk",
+        "npc": "Shamus Felligan",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "hunt the goblin casters",
+        "text": "Ask Shamus Felligan to hunt the goblin casters",
+        "zone": "Halas"
+      },
+      {
+        "id": "fa60a05f",
+        "kind": "loot",
+        "npc": "ice goblin caster",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Shattered Caster Beads"
+        ],
+        "text": "Loot Shattered Caster Beads from an ice goblin caster (rare drop)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "d2f4060f",
+        "kind": "loot",
+        "npc": "ice goblin caster",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Caster Beads"
+        ],
+        "text": "Loot Caster Beads from an ice goblin caster (ultra-rare drop)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shattered Caster Beads"
+          }
+        ],
+        "id": "078fc704",
+        "kind": "give",
+        "npc": "Seamus Felligan",
+        "optional": true,
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Shattered Caster Beads to Seamus Felligan",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": false
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Caster Beads"
+          }
+        ],
+        "id": "96fad7e6",
+        "kind": "give",
+        "npc": "Seamus Felligan",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Gavel of Justice"
+        ],
+        "text": "Return the Caster Beads to Seamus Felligan",
+        "zone": "Halas"
+      }
+    ]
+  },
+  "page": "Goblin Caster Necklace",
+  "pageRev": 174722,
+  "pageid": 15325,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Requires amiable or better faction."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Shattered Caster Beads"
+      },
+      {
+        "item": "Caster Beads"
+      }
+    ],
+    "page": "Goblin Caster Necklace",
+    "pageRev": 174722,
+    "prereqQuests": [],
+    "problems": [
+      "The giver is Shamus Felligan in the infobox and the walkthrough, but the turn-in dialogue says Seamus Felligan; each is written as the page writes it",
+      "The two bead turn-ins are written as conditional options; the page does not say which one the quest needs",
+      "The Caster Beads faction changes are a summary list with no amounts"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shamus Felligan",
+        "part": "Walkthrough",
+        "say": "hunt the goblin casters",
+        "text": "Ask Shamus Felligan to hunt the goblin casters",
+        "zone": "Halas"
+      },
+      {
+        "kind": "loot",
+        "npc": "ice goblin caster",
+        "part": "Walkthrough",
+        "receives": [
+          "Shattered Caster Beads"
+        ],
+        "text": "Loot Shattered Caster Beads from an ice goblin caster (rare drop)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "loot",
+        "npc": "ice goblin caster",
+        "part": "Walkthrough",
+        "receives": [
+          "Caster Beads"
+        ],
+        "text": "Loot Caster Beads from an ice goblin caster (ultra-rare drop)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Shattered Caster Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seamus Felligan",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Return the Shattered Caster Beads to Seamus Felligan",
+        "zone": "Halas"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Merchants of Halas",
+            "up": true
+          },
+          {
+            "faction": "Shamen of Justice",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          },
+          {
+            "faction": "Coalition of Tradefolk",
+            "up": false
+          },
+          {
+            "faction": "Circle of Unseen Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Caster Beads"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seamus Felligan",
+        "part": "Walkthrough",
+        "receives": [
+          "Gavel of Justice"
+        ],
+        "text": "Return the Caster Beads to Seamus Felligan",
+        "zone": "Halas"
+      }
+    ],
+    "wikiFix": "Spell the turn-in NPC one way (Shamus or Seamus Felligan), and add a Checklist section: loot Shattered Caster Beads or Caster Beads from ice goblin casters in Everfrost Peaks, then return them."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "04ee8f8ec407",
+  "signals": [
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Seamus Felligan\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Spell the turn-in NPC one way (Shamus or Seamus Felligan), and add a Checklist section: loot Shattered Caster Beads or Caster Beads from ice goblin casters in Everfrost Peaks, then return them."
+}

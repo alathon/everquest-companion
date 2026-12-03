@@ -1,0 +1,386 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The loot step does not name the corpse the Dark Elf Decapitated Head drops from. The Oracle faction is written 'Oracle Of Karnon' while the NPC is 'Oracle of K`Arnon'; the faction is written as the page has it. The page hands over two different Notes (the brother's note to Rysva, then her note back); both are written 'Note'. Lokar's death lines give faction losses with no amounts. The Bottle of Red Wine quest is named only as the point the quest starts from.",
+  "override": {
+    "giverLoc": {
+      "x": -1245,
+      "y": 895
+    },
+    "handIns": [
+      {
+        "item": "Note"
+      },
+      {
+        "item": "Dark Elf Decapitated Head"
+      },
+      {
+        "item": "Book of Turmoil"
+      }
+    ],
+    "prereqQuests": [
+      "Bottle of Red Wine"
+    ],
+    "steps": [
+      {
+        "coin": "70 gold",
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "id": "bfe7eb62",
+        "kind": "give",
+        "npc": "Lokar To`Biath",
+        "order": 0,
+        "receives": [
+          "Note"
+        ],
+        "text": "Give 70 gold to Lokar To`Biath",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note"
+          }
+        ],
+        "id": "c9943190",
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Note"
+        ],
+        "text": "Give the Note to Rysva To`Biath",
+        "zone": "Neriak Commons"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": false
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": false
+          }
+        ],
+        "id": "4ef7444c",
+        "kind": "kill",
+        "npc": "Lokar To`Biath",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Kill Lokar To`Biath",
+        "zone": "Neriak"
+      },
+      {
+        "id": "0b664ba4",
+        "kind": "loot",
+        "order": 3,
+        "receives": [
+          "Dark Elf Decapitated Head"
+        ],
+        "text": "Loot Dark Elf Decapitated Head"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dark Elf Decapitated Head"
+          },
+          {
+            "item": "Note"
+          }
+        ],
+        "id": "0471ab50",
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Book of Turmoil"
+        ],
+        "text": "Hand the Head and the Note to Rysva To`Biath",
+        "zone": "Neriak Commons"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Oracle Of Karnon",
+            "up": true
+          },
+          {
+            "faction": "Oracle Of Marud",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Book of Turmoil"
+          }
+        ],
+        "id": "28fac4b6",
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Torch"
+        ],
+        "text": "Give Book of Turmoil to Oracle of K`Arnon",
+        "zone": "Ocean of Tears"
+      }
+    ]
+  },
+  "page": "Book of Turmoil Quest",
+  "pageRev": 178581,
+  "pageid": 15488,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -1245,
+      "y": 895
+    },
+    "handIns": [
+      {
+        "item": "Note"
+      },
+      {
+        "item": "Dark Elf Decapitated Head"
+      },
+      {
+        "item": "Book of Turmoil"
+      }
+    ],
+    "page": "Book of Turmoil Quest",
+    "pageRev": 178581,
+    "prereqQuests": [
+      "Bottle of Red Wine"
+    ],
+    "problems": [
+      "The loot step does not name the corpse the Dark Elf Decapitated Head drops from.",
+      "The Oracle faction is written 'Oracle Of Karnon' while the NPC is 'Oracle of K`Arnon'; the faction is written as the page has it.",
+      "The page hands over two different Notes (the brother's note to Rysva, then her note back); both are written 'Note'.",
+      "Lokar's death lines give faction losses with no amounts.",
+      "The Bottle of Red Wine quest is named only as the point the quest starts from."
+    ],
+    "steps": [
+      {
+        "coin": "70 gold",
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "kind": "give",
+        "npc": "Lokar To`Biath",
+        "part": "Walkthrough",
+        "receives": [
+          "Note"
+        ],
+        "text": "Give 70 gold to Lokar To`Biath",
+        "zone": "Neriak"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "part": "Walkthrough",
+        "receives": [
+          "Note"
+        ],
+        "text": "Give the Note to Rysva To`Biath",
+        "zone": "Neriak Commons"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dark Bargainers",
+            "up": false
+          },
+          {
+            "faction": "Dreadguard Outer",
+            "up": false
+          },
+          {
+            "faction": "Dreadguard Inner",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Lokar To`Biath",
+        "part": "Walkthrough",
+        "text": "Kill Lokar To`Biath",
+        "zone": "Neriak"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Dark Elf Decapitated Head"
+        ],
+        "text": "Loot Dark Elf Decapitated Head"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Dark Bargainers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Outer",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Dreadguard Inner",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dark Elf Decapitated Head"
+          },
+          {
+            "item": "Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "part": "Walkthrough",
+        "receives": [
+          "Book of Turmoil"
+        ],
+        "text": "Hand the Head and the Note to Rysva To`Biath",
+        "zone": "Neriak Commons"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Oracle Of Karnon",
+            "up": true
+          },
+          {
+            "faction": "Oracle Of Marud",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Book of Turmoil"
+          }
+        ],
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Torch"
+        ],
+        "text": "Give Book of Turmoil to Oracle of K`Arnon",
+        "zone": "Ocean of Tears"
+      }
+    ],
+    "wikiFix": "Name the corpse on the loot line: 'Loot Dark Elf Decapitated Head from the corpse of Lokar To`Biath.'"
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3c893183f9c9",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the corpse on the loot line: 'Loot Dark Elf Decapitated Head from the corpse of Lokar To`Biath.'"
+}

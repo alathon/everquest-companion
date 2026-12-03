@@ -1,0 +1,187 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Coalition of Tradefolk Underground receipt reads 'adjusted by ?': no amount and no direction, so it is left out. The turn-in names 'the result' and no item; the Bag is the container and is not named as handed in. The 4 Orc Pawn Pick hand-in is the lead line of the Orc Picks quest and the page does not name the NPC it goes to; Guard Valon is taken from the dialogue that follows. North and South Ro are named as ring drop zones, but the infobox says Related Zones: None.",
+  "override": {
+    "prereqQuests": [
+      "Orc Picks"
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "id": "f4f93556",
+        "kind": "give",
+        "npc": "Guard Valon",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Hand in 4 Orc Pawn Pick (Orc Picks quest)"
+      },
+      {
+        "id": "67cb600a",
+        "kind": "talk",
+        "npc": "Guard Valon",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Bag for Cutthroat Rings"
+        ],
+        "say": "I want to hunt dervish cutthroats",
+        "text": "Accept the hunt for dervish cutthroats from Guard Valon"
+      },
+      {
+        "id": "1f88a07a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Cutthroat Insignia Ring"
+          }
+        ],
+        "order": 2,
+        "text": "Obtain Cutthroat Insignia Ring",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "id": "1d4f0cf9",
+        "kind": "give",
+        "npc": "Guard Valon",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Militia Armory Token"
+        ],
+        "text": "Combine the rings in the Bag for Cutthroat Rings and turn in the result to Guard Valon"
+      }
+    ]
+  },
+  "page": "Cutthroat Rings",
+  "pageRev": 171075,
+  "pageid": 15405,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Freeport Militia",
+        "standing": "Indifferent",
+        "text": "You must have atleast Indifferent faction with the Freeport Militia in order to receive it."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Orc Pawn Pick"
+      }
+    ],
+    "page": "Cutthroat Rings",
+    "pageRev": 171075,
+    "prereqQuests": [
+      "Orc Picks"
+    ],
+    "problems": [
+      "The Coalition of Tradefolk Underground receipt reads 'adjusted by ?': no amount and no direction, so it is left out.",
+      "The turn-in names 'the result' and no item; the Bag is the container and is not named as handed in.",
+      "The 4 Orc Pawn Pick hand-in is the lead line of the Orc Picks quest and the page does not name the NPC it goes to; Guard Valon is taken from the dialogue that follows.",
+      "North and South Ro are named as ring drop zones, but the infobox says Related Zones: None."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Valon",
+        "part": "Walkthrough",
+        "text": "Hand in 4 Orc Pawn Pick (Orc Picks quest)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Valon",
+        "part": "Walkthrough",
+        "receives": [
+          "Bag for Cutthroat Rings"
+        ],
+        "say": "I want to hunt dervish cutthroats",
+        "text": "Accept the hunt for dervish cutthroats from Guard Valon"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Cutthroat Insignia Ring"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain Cutthroat Insignia Rings from dervish cutthroats",
+        "zone": "West Commonlands"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Freeport Militia",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Priests of Marr",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Guard Valon",
+        "part": "Walkthrough",
+        "receives": [
+          "Militia Armory Token"
+        ],
+        "text": "Combine the rings in the Bag for Cutthroat Rings and turn in the result to Guard Valon"
+      }
+    ],
+    "wikiFix": "Name the item turned in (the combined rings) and give the Coalition adjustment amount in its receipt."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "91eb021acc45",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item turned in (the combined rings) and give the Coalition adjustment amount in its receipt."
+}

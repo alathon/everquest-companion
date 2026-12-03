@@ -1,0 +1,398 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The Required Faction row says 'Amiable or better' and names no faction. The chest hand-in and Veisha's death are one step; the page shows her death after the hand-in line, so the kill is folded into that step.",
+  "override": {
+    "giverLoc": {
+      "x": 444,
+      "y": 863
+    },
+    "steps": [
+      {
+        "id": "5ca7c071",
+        "kind": "talk",
+        "npc": "Davorre Bloodthorn",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Rolled up Note"
+        ],
+        "say": "I am willing to assist.",
+        "text": "Accept the note from Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rolled up Note"
+          }
+        ],
+        "id": "3b2bd8ff",
+        "kind": "give",
+        "npc": "Veisha Fathomwalker",
+        "order": 1,
+        "receives": [
+          "Veisha's Engagement Ring"
+        ],
+        "text": "Give Rolled up Note to Veisha Fathomwalker",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Veisha's Engagement Ring"
+          }
+        ],
+        "id": "60b5875c",
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "order": 2,
+        "text": "Give Veisha's Engagement Ring to Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "id": "b7c79954",
+        "kind": "kill",
+        "npc": "Phaeril Nightshire",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Phaeril Nightshire's Head"
+        ],
+        "text": "Kill Phaeril Nightshire and loot his head",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Phaeril Nightshire's Head"
+          }
+        ],
+        "id": "c2d95ef6",
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "order": 4,
+        "receives": [
+          "A Locked Chest"
+        ],
+        "text": "Give Phaeril Nightshire's Head to Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Locked Chest"
+          }
+        ],
+        "id": "8346c499",
+        "kind": "give",
+        "npc": "Veisha Fathomwalker",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Veisha Fathomwalker's Head"
+        ],
+        "text": "Give the A Locked Chest to Veisha Fathomwalker; she is slain and her head is looted",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Veisha Fathomwalker's Head"
+          }
+        ],
+        "id": "3a703b8a",
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "order": 6,
+        "receives": [
+          "Battle Worn Halberd"
+        ],
+        "text": "Give Veisha Fathomwalker's Head to Davorre Bloodthorn",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Experienced Courier",
+  "pageRev": 133510,
+  "pageid": 15263,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": 444,
+      "y": 863
+    },
+    "handIns": [
+      {
+        "item": "Rolled up Note"
+      },
+      {
+        "item": "Veisha's Engagement Ring"
+      },
+      {
+        "item": "Phaeril Nightshire's Head"
+      },
+      {
+        "item": "Veisha Fathomwalker's Head"
+      },
+      {
+        "item": "A Locked Chest"
+      }
+    ],
+    "page": "Experienced Courier",
+    "pageRev": 133510,
+    "prereqQuests": [],
+    "problems": [
+      "The Required Faction row says 'Amiable or better' and names no faction.",
+      "The chest hand-in and Veisha's death are one step; the page shows her death after the hand-in line, so the kill is folded into that step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Davorre Bloodthorn",
+        "part": "Walkthrough",
+        "receives": [
+          "Rolled up Note"
+        ],
+        "say": "I am willing to assist.",
+        "text": "Accept the note from Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rolled up Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Veisha Fathomwalker",
+        "part": "Walkthrough",
+        "receives": [
+          "Veisha's Engagement Ring"
+        ],
+        "text": "Deliver the Rolled up Note to Veisha Fathomwalker",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Veisha's Engagement Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "part": "Walkthrough",
+        "text": "Return Veisha's Engagement Ring to Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "kill",
+        "npc": "Phaeril Nightshire",
+        "part": "Walkthrough",
+        "receives": [
+          "Phaeril Nightshire's Head"
+        ],
+        "text": "Kill Phaeril Nightshire and loot his head",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Phaeril Nightshire's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "part": "Walkthrough",
+        "receives": [
+          "A Locked Chest"
+        ],
+        "text": "Return Phaeril Nightshire's Head to Davorre Bloodthorn",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Locked Chest"
+          }
+        ],
+        "kind": "give",
+        "npc": "Veisha Fathomwalker",
+        "part": "Walkthrough",
+        "receives": [
+          "Veisha Fathomwalker's Head"
+        ],
+        "text": "Give the A Locked Chest to Veisha Fathomwalker; she is slain and her head is looted",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Veisha Fathomwalker's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Davorre Bloodthorn",
+        "part": "Walkthrough",
+        "receives": [
+          "Battle Worn Halberd"
+        ],
+        "text": "Return Veisha Fathomwalker's Head to Davorre Bloodthorn",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Name the faction in the Required Faction row, for example 'Amiable or better with [[faction]]'."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5db718b48e4a",
+  "signals": [
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Required Faction row, for example 'Amiable or better with [[faction]]'."
+}

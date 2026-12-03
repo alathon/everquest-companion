@@ -1,0 +1,181 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page's only hand-in is the Halfling Head to Pazin Punox; the Case of Jumjum Juice is a drop that the author 'guesses' can go to the treant, so it is not a hand-in.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Halfling Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b1e8b9fa",
+        "kind": "talk",
+        "npc": "Pazin Punox",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Take the contract to kill Lil Honeybugger from Pazin Punox",
+        "zone": "Neriak"
+      },
+      {
+        "id": "4549c5fe",
+        "kind": "kill",
+        "npc": "Lil Honeybugger",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Halfling Head",
+          "Bandage",
+          "Case of Jumjum Juice"
+        ],
+        "text": "Kill Lil Honeybugger in Misty Thicket for a Halfling Head",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Head"
+          }
+        ],
+        "id": "0d68810f",
+        "kind": "give",
+        "npc": "Pazin Punox",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Give the Halfling Head to Pazin Punox",
+        "zone": "Neriak"
+      }
+    ]
+  },
+  "page": "Honeybugger Assassin",
+  "pageRev": 192918,
+  "pageid": 15560,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Halfling Head"
+      }
+    ],
+    "page": "Honeybugger Assassin",
+    "pageRev": 192918,
+    "prereqQuests": [],
+    "problems": [
+      "The Case of Jumjum Juice goes to a treant only by the author's guess ('I guess'); no hand-in is on the page.",
+      "The Bandage is to reverse a faction hit by giving it to Joogl later; the page does not make that a step.",
+      "The reward is 'garbage from other guild exploits'; no item is named.",
+      "The level limit is 'below' Joogl's level (around 10), not a stated number."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Pazin Punox",
+        "part": "Walkthrough",
+        "text": "Take the contract to kill Lil Honeybugger from Pazin Punox",
+        "zone": "Neriak"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lil Honeybugger",
+        "part": "Walkthrough",
+        "receives": [
+          "Halfling Head",
+          "Bandage",
+          "Case of Jumjum Juice"
+        ],
+        "text": "Kill Lil Honeybugger",
+        "zone": "Misty Thicket"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Ebon Mask",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Wolves of the North",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Guardians of the Vale",
+            "up": false
+          },
+          {
+            "amount": -2,
+            "faction": "Carson McCabe",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Halfling Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Pazin Punox",
+        "part": "Walkthrough",
+        "text": "Give the Halfling Head to Pazin Punox",
+        "zone": "Neriak"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: kill Lil Honeybugger in Misty Thicket; give Halfling Head to Pazin Punox in Neriak; state whether the Case of Jumjum Juice is a hand-in."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a5e813503c5c",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Kill [[Lil Honeybugger]] (Misty Thicket); Give [[Halfling Head]] to [[Pazin Punox]]. State whether the [[Case of Jumjum Juice]] is handed in."
+}

@@ -1,0 +1,1316 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page is a long run of ranks written in prose; the parser kept only three hand-ins and one Kindly gate. The page states two Brood of Kotiz gates (high amiable for rank 6, Kindly for rank 7), kept on their steps and in factionGates. Rank 2 and rank 8 have blank item names.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Sarnak Hatchling Brain"
+      },
+      {
+        "item": "Mended Tapestry"
+      },
+      {
+        "item": "combined canopic"
+      },
+      {
+        "item": "Apprentice Skullcap - 2nd Rank"
+      },
+      {
+        "item": "Brood Sack"
+      },
+      {
+        "item": "Apprentice Skullcap - 3rd Rank"
+      },
+      {
+        "item": "Spectacle"
+      },
+      {
+        "item": "Green Death Rum"
+      },
+      {
+        "item": "Forsaken Pariah Mask"
+      },
+      {
+        "item": "Evergreen Ivy Ringband"
+      },
+      {
+        "item": "Metal Key"
+      },
+      {
+        "item": "tome (A Journal)"
+      },
+      {
+        "item": "Dark Binder Skullcap"
+      },
+      {
+        "item": "Stem of Candlestick"
+      },
+      {
+        "item": "Foot of Candlestick"
+      },
+      {
+        "item": "current Skullcap"
+      },
+      {
+        "item": "Stein"
+      },
+      {
+        "item": "Scepter of Emperor Vekin"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5f0fac68",
+        "kind": "talk",
+        "npc": "Master Xydoz",
+        "order": 0,
+        "part": "Necromancer 1st Rank",
+        "text": "Ask Master Xydoz about the Apprentice Skullcap",
+        "zone": "Tower of Death"
+      },
+      {
+        "id": "c8335cc1",
+        "kind": "kill",
+        "npc": "A Sarnak Hatchling",
+        "order": 1,
+        "part": "Necromancer 1st Rank",
+        "receives": [
+          "Sarnak Hatchling Brain",
+          "Torn Tapestry",
+          "Ripped Tapestry"
+        ],
+        "text": "Kill A Sarnak Hatchling for four Sarnak Hatchling Brain (also drops Torn Tapestry and Ripped Tapestry)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Sarnak Hatchling Brain"
+          }
+        ],
+        "id": "93a0e783",
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "order": 2,
+        "part": "Necromancer 1st Rank",
+        "receives": [
+          "Apprentice Skullcap - 1st Rank"
+        ],
+        "text": "Hand Master Xydoz four Sarnak Hatchling Brain",
+        "zone": "Tower of Death"
+      },
+      {
+        "id": "50e63ce6",
+        "kind": "talk",
+        "npc": "Master Xydoz",
+        "order": 3,
+        "part": "Necromancer 2nd Rank",
+        "text": "Ask Master Xydoz about the Second Rank Skullcap",
+        "zone": "Tower of Death"
+      },
+      {
+        "id": "75f04782",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Torn Tapestry"
+          },
+          {
+            "item": "Ripped Tapestry"
+          }
+        ],
+        "order": 4,
+        "part": "Necromancer 2nd Rank",
+        "receives": [
+          "Mended Tapestry"
+        ],
+        "text": "Tailor Torn Tapestry and Ripped Tapestry into a Mended Tapestry"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mended Tapestry"
+          }
+        ],
+        "id": "5ca21d77",
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "order": 5,
+        "part": "Necromancer 2nd Rank",
+        "text": "Hand Master Xydoz the Mended Tapestry",
+        "zone": "Tower of Death"
+      },
+      {
+        "id": "baae05d7",
+        "kind": "talk",
+        "npc": "Master Rixiz",
+        "order": 6,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "glass canopic"
+        ],
+        "text": "Ask Master Rixiz about the Third Rank Skullcap"
+      },
+      {
+        "id": "f8576145",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          },
+          {
+            "item": "Forging Hammer"
+          },
+          {
+            "item": "Pile of Granite Pebbles"
+          }
+        ],
+        "order": 7,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Bone Granite Powder"
+        ],
+        "text": "Make Bone Granite Powder in the Forge (Blacksmithing)"
+      },
+      {
+        "id": "6d552db2",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Bog Juice"
+          },
+          {
+            "item": "Bone Granite Powder"
+          },
+          {
+            "item": "Rubbing Alcohol"
+          }
+        ],
+        "order": 8,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Embalming Fluid (Item)"
+        ],
+        "text": "Brew Embalming Fluid in the Brewing Barrel"
+      },
+      {
+        "id": "4bfa236a",
+        "kind": "kill",
+        "npc": "Sarnak Crypt Raider",
+        "order": 9,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Sarnak Raider Brain"
+        ],
+        "text": "Kill Sarnak Crypt Raider near the Explorer Tower for its brain",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "1541eb7d",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sarnak Raider Brain"
+          },
+          {
+            "item": "Embalming Fluid (Item)"
+          }
+        ],
+        "order": 10,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "combined canopic"
+        ],
+        "text": "Put the Sarnak Raider Brain and Embalming Fluid in the glass canopic and combine"
+      },
+      {
+        "gives": [
+          {
+            "item": "combined canopic"
+          },
+          {
+            "item": "Apprentice Skullcap - 2nd Rank"
+          }
+        ],
+        "id": "ee4c6ec9",
+        "kind": "give",
+        "npc": "Master Rixiz",
+        "order": 11,
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Apprentice Skullcap - 3rd Rank"
+        ],
+        "text": "Turn in the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
+      },
+      {
+        "id": "32050fb2",
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "order": 12,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Brood Sack"
+        ],
+        "text": "Ask Master Kyvix about the Fourth Rank skullcap"
+      },
+      {
+        "id": "5e2f3874",
+        "kind": "kill",
+        "npc": "Man eating creeper",
+        "order": 13,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Creeper Cabbage"
+        ],
+        "text": "Kill Man eating creeper in the Swamp of No Hope for Creeper Cabbage",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "106f6fbf",
+        "kind": "kill",
+        "npc": "A Heartsting Scorpion",
+        "order": 14,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Scorpion Telson"
+        ],
+        "text": "Kill A Heartsting Scorpion (with the charge of Poison Bolt) for Scorpion Telson",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "f6e33a80",
+        "kind": "kill",
+        "npc": "A Skulking Brutling",
+        "order": 15,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Intact Brutling Choppers"
+        ],
+        "text": "Kill A Skulking Brutling for Intact Brutling Choppers",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "a47fa69a",
+        "kind": "kill",
+        "npc": "Greater Scalebone",
+        "order": 16,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "A Cracked Femur"
+        ],
+        "text": "Kill Greater Scalebone for A Cracked Femur",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "id": "af74f701",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Creeper Cabbage"
+          },
+          {
+            "item": "Scorpion Telson"
+          },
+          {
+            "item": "Intact Brutling Choppers"
+          },
+          {
+            "item": "A Cracked Femur"
+          }
+        ],
+        "order": 17,
+        "part": "Necromancer 4th Rank",
+        "text": "Combine the Creeper Cabbage, Scorpion Telson, Intact Brutling Choppers and A Cracked Femur in the Brood Sack"
+      },
+      {
+        "gives": [
+          {
+            "item": "Brood Sack"
+          },
+          {
+            "item": "Apprentice Skullcap - 3rd Rank"
+          }
+        ],
+        "id": "3295ee93",
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "order": 18,
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Dark Binder Skullcap"
+        ],
+        "text": "Hand Master Kyvix the combined Brood Sack and Apprentice Skullcap - 3rd Rank"
+      },
+      {
+        "id": "c26e12ff",
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "order": 19,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Spectacle"
+        ],
+        "text": "Ask Master Kyvix about the true mission"
+      },
+      {
+        "id": "5fd78da4",
+        "kind": "buy",
+        "order": 20,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Green Death Rum"
+        ],
+        "text": "Buy Green Death Rum in East Cabilis",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "b306d04e",
+        "kind": "kill",
+        "npc": "an Iksar Pariah",
+        "order": 21,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Forsaken Pariah Mask"
+        ],
+        "text": "Kill an Iksar Pariah for Forsaken Pariah Mask",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "9e2fa152",
+        "kind": "kill",
+        "npc": "Forest Giant Evergreens",
+        "order": 22,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Evergreen Ivy Ringband"
+        ],
+        "text": "Kill the Forest Giant Evergreens for Evergreen Ivy Ringband",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "gives": [
+          {
+            "item": "Spectacle"
+          }
+        ],
+        "id": "bd2e5016",
+        "kind": "give",
+        "npc": "Ryx",
+        "order": 23,
+        "part": "Necromancer 5th Rank",
+        "text": "Give Ryx the Spectacle first",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Green Death Rum"
+          },
+          {
+            "item": "Forsaken Pariah Mask"
+          },
+          {
+            "item": "Evergreen Ivy Ringband"
+          }
+        ],
+        "id": "68c79a4e",
+        "kind": "give",
+        "npc": "Ryx",
+        "order": 24,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Metal Key"
+        ],
+        "text": "Give Ryx the remaining three items",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Metal Key"
+          }
+        ],
+        "id": "15c793aa",
+        "kind": "give",
+        "npc": "Tin Banker Assistant",
+        "order": 25,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "tome (A Journal)"
+        ],
+        "text": "Give the Metal Key to Tin Banker Assistant at night",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "tome (A Journal)"
+          },
+          {
+            "item": "Dark Binder Skullcap"
+          }
+        ],
+        "id": "7d92925f",
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "order": 26,
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Occultist Skullcap"
+        ],
+        "text": "Give Master Kyvix the tome (A Journal) and Dark Binder Skullcap"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Amiable",
+          "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
+        },
+        "id": "b61a3116",
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "order": 27,
+        "part": "Necromancer 6th Rank",
+        "text": "Ask Master Kyvix about the Kor Sha Candlestick"
+      },
+      {
+        "id": "1aecde3d",
+        "kind": "talk",
+        "npc": "Keeper Rott",
+        "order": 28,
+        "part": "Necromancer 6th Rank",
+        "say": "I am the chosen occultist",
+        "text": "Talk to Keeper Rott to learn where the candlestick pieces are"
+      },
+      {
+        "id": "9de887cf",
+        "kind": "kill",
+        "npc": "A sarnak revenant",
+        "order": 29,
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Stem of Candlestick"
+        ],
+        "text": "Kill A sarnak revenant for Stem of Candlestick",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "f78a6f86",
+        "kind": "kill",
+        "npc": "a halfling swashbuckler",
+        "order": 30,
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Stein"
+        ],
+        "text": "Kill a halfling swashbuckler for the Stein",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stein"
+          }
+        ],
+        "id": "8ece38de",
+        "kind": "give",
+        "npc": "Grype",
+        "order": 31,
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Foot of Candlestick"
+        ],
+        "text": "Give Grype the Stein",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stem of Candlestick"
+          },
+          {
+            "item": "Foot of Candlestick"
+          },
+          {
+            "item": "current Skullcap"
+          }
+        ],
+        "id": "8c505014",
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "order": 32,
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Revenant Skullcap"
+        ],
+        "text": "Hand Master Kyvix the Stem of Candlestick, Foot of Candlestick and current Skullcap"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Kindly",
+          "text": "Kindly faction with Brood of Kotiz is required to be able to receive the Unfinished Scepter from Harbringer Glosk."
+        },
+        "id": "62a5ccaa",
+        "kind": "talk",
+        "npc": "Harbinger Glosk",
+        "order": 33,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Unfinished Scepter"
+        ],
+        "say": "I am the new revenant",
+        "text": "Hail Harbinger Glosk and say you are the new revenant"
+      },
+      {
+        "id": "d3a67cd3",
+        "kind": "kill",
+        "npc": "a burynai slave",
+        "order": 34,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Eye of RokGus"
+        ],
+        "text": "Kill a burynai slave in Mines of Nurga for Eye of RokGus",
+        "zone": "Mines of Nurga"
+      },
+      {
+        "id": "1134da92",
+        "kind": "kill",
+        "npc": "A Sarnak gem oracle",
+        "order": 35,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Gem of Yet to Come"
+        ],
+        "text": "Kill A Sarnak gem oracle for Gem of Yet to Come",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "a36d0e59",
+        "kind": "kill",
+        "npc": "Red Eye Jack",
+        "order": 36,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Jewel of Ganak"
+        ],
+        "text": "Kill Red Eye Jack for Jewel of Ganak",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "5b6cc912",
+        "kind": "kill",
+        "npc": "greater charbone",
+        "order": 37,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Shiny Emerald"
+        ],
+        "text": "Kill greater charbone for Shiny Emerald",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "id": "e3aba692",
+        "kind": "kill",
+        "npc": "An Undead Blacksmith",
+        "order": 38,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill An Undead Blacksmith for Forge Hammer of Dalnir",
+        "zone": "Dalnir"
+      },
+      {
+        "id": "18616f5a",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Unfinished Scepter"
+          },
+          {
+            "item": "Eye of RokGus"
+          },
+          {
+            "item": "Gem of Yet to Come"
+          },
+          {
+            "item": "Jewel of Ganak"
+          },
+          {
+            "item": "Shiny Emerald"
+          },
+          {
+            "item": "Forge Hammer of Dalnir"
+          }
+        ],
+        "order": 39,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Scepter of Emperor Vekin"
+        ],
+        "text": "Combine the Unfinished Scepter, the four gems and the Forge Hammer of Dalnir in the Forge of Dalnir",
+        "zone": "Dalnir"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scepter of Emperor Vekin"
+          }
+        ],
+        "id": "4c30c855",
+        "kind": "give",
+        "npc": "Harbinger Glosk",
+        "order": 40,
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Sorcerer Skullcap"
+        ],
+        "text": "Return the Scepter of Emperor Vekin to Harbinger Glosk"
+      }
+    ]
+  },
+  "page": "Necromancer Skullcap Quests",
+  "pageRev": 124899,
+  "pageid": 15188,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Sarnak Hatchling Brain"
+      },
+      {
+        "item": "Mended Tapestry"
+      },
+      {
+        "item": "combined canopic"
+      },
+      {
+        "item": "Apprentice Skullcap - 2nd Rank"
+      },
+      {
+        "item": "Brood Sack"
+      },
+      {
+        "item": "Apprentice Skullcap - 3rd Rank"
+      },
+      {
+        "item": "Spectacle"
+      },
+      {
+        "item": "Green Death Rum"
+      },
+      {
+        "item": "Forsaken Pariah Mask"
+      },
+      {
+        "item": "Evergreen Ivy Ringband"
+      },
+      {
+        "item": "Metal Key"
+      },
+      {
+        "item": "tome (A Journal)"
+      },
+      {
+        "item": "Dark Binder Skullcap"
+      },
+      {
+        "item": "Stem of Candlestick"
+      },
+      {
+        "item": "Foot of Candlestick"
+      },
+      {
+        "item": "current Skullcap"
+      },
+      {
+        "item": "Stein"
+      },
+      {
+        "item": "Scepter of Emperor Vekin"
+      }
+    ],
+    "page": "Necromancer Skullcap Quests",
+    "pageRev": 124899,
+    "prereqQuests": [],
+    "problems": [
+      "Rank 2's hand-in line has blanks ('along with your  for your .'), so the skullcap given with the Mended Tapestry and the one returned are not named.",
+      "Rank 4 says 'the combined result' with no name; the Brood Sack is written as the item handed in.",
+      "Rank 5 says the player must be at least level 20 (marked with ** and no footnote shown) and that the banker's general must be away (Evening, Nighttime); the window is stated only in these words.",
+      "Rank 6's hand-in says 'your current Skullcap' with no name; the rank 5 Occultist Skullcap is not named as the item here.",
+      "Rank 6 says both candlestick pieces drop from sarnak revenants, then says the revenants drop only the first piece; the step follows the second reading and the Foot comes from Grype.",
+      "The Brood of Kotiz gates are written as portion-level and item-level requirements; they are kept on the steps they name, not set quest-wide.",
+      "The Greater Scalebone drops from Lake of Ill Omen, Field of Bone and Kurn's Tower; the page names Kurn's as the best bet, so that zone is used.",
+      "The Iksar Pariah is found in Lake of Ill Omen, Warsliks Woods and Swamp of No Hope; the first is used as the zone.",
+      "Rank 8 has no solution: the item is blank ('I got the  on the west wall from a wulfware lonewolf') and no step is read from it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Master Xydoz",
+        "part": "Necromancer 1st Rank",
+        "text": "Ask Master Xydoz about the Apprentice Skullcap",
+        "zone": "Tower of Death"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Sarnak Hatchling",
+        "part": "Necromancer 1st Rank",
+        "receives": [
+          "Sarnak Hatchling Brain",
+          "Torn Tapestry",
+          "Ripped Tapestry"
+        ],
+        "text": "Kill A Sarnak Hatchling for four Sarnak Hatchling Brain (also drops Torn Tapestry and Ripped Tapestry)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Sarnak Hatchling Brain"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "part": "Necromancer 1st Rank",
+        "receives": [
+          "Apprentice Skullcap - 1st Rank"
+        ],
+        "text": "Hand Master Xydoz four Sarnak Hatchling Brain",
+        "zone": "Tower of Death"
+      },
+      {
+        "kind": "talk",
+        "npc": "Master Xydoz",
+        "part": "Necromancer 2nd Rank",
+        "text": "Ask Master Xydoz about the Second Rank Skullcap",
+        "zone": "Tower of Death"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Torn Tapestry"
+          },
+          {
+            "item": "Ripped Tapestry"
+          }
+        ],
+        "part": "Necromancer 2nd Rank",
+        "receives": [
+          "Mended Tapestry"
+        ],
+        "text": "Tailor Torn Tapestry and Ripped Tapestry into a Mended Tapestry"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mended Tapestry"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Xydoz",
+        "part": "Necromancer 2nd Rank",
+        "text": "Hand Master Xydoz the Mended Tapestry (items named as blank on the page)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Master Rixiz",
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "glass canopic"
+        ],
+        "text": "Ask Master Rixiz about the Third Rank Skullcap"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          },
+          {
+            "item": "Forging Hammer"
+          },
+          {
+            "item": "Pile of Granite Pebbles"
+          }
+        ],
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Bone Granite Powder"
+        ],
+        "text": "Make Bone Granite Powder in the Forge (Blacksmithing)"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Bog Juice"
+          },
+          {
+            "item": "Bone Granite Powder"
+          },
+          {
+            "item": "Rubbing Alcohol"
+          }
+        ],
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Embalming Fluid (Item)"
+        ],
+        "text": "Brew Embalming Fluid in the Brewing Barrel"
+      },
+      {
+        "kind": "kill",
+        "npc": "Sarnak Crypt Raider",
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Sarnak Raider Brain"
+        ],
+        "text": "Kill Sarnak Crypt Raider near the Explorer Tower for its brain",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sarnak Raider Brain"
+          },
+          {
+            "item": "Embalming Fluid (Item)"
+          }
+        ],
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "combined canopic"
+        ],
+        "text": "Put the Sarnak Raider Brain and Embalming Fluid in the glass canopic and combine"
+      },
+      {
+        "gives": [
+          {
+            "item": "combined canopic"
+          },
+          {
+            "item": "Apprentice Skullcap - 2nd Rank"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Rixiz",
+        "part": "Necromancer 3rd Rank",
+        "receives": [
+          "Apprentice Skullcap - 3rd Rank"
+        ],
+        "text": "Turn in the combined canopic and Apprentice Skullcap - 2nd Rank to Master Rixiz"
+      },
+      {
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Brood Sack"
+        ],
+        "text": "Ask Master Kyvix about the Fourth Rank skullcap"
+      },
+      {
+        "kind": "kill",
+        "npc": "Man eating creeper",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Creeper Cabbage"
+        ],
+        "text": "Kill Man eating creeper in the Swamp of No Hope for Creeper Cabbage",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Heartsting Scorpion",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Scorpion Telson"
+        ],
+        "text": "Kill A Heartsting Scorpion (with the charge of Poison Bolt) for Scorpion Telson",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Skulking Brutling",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Intact Brutling Choppers"
+        ],
+        "text": "Kill A Skulking Brutling for Intact Brutling Choppers",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "kill",
+        "npc": "Greater Scalebone",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "A Cracked Femur"
+        ],
+        "text": "Kill Greater Scalebone for A Cracked Femur",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Creeper Cabbage"
+          },
+          {
+            "item": "Scorpion Telson"
+          },
+          {
+            "item": "Intact Brutling Choppers"
+          },
+          {
+            "item": "A Cracked Femur"
+          }
+        ],
+        "part": "Necromancer 4th Rank",
+        "text": "Combine the Creeper Cabbage, Scorpion Telson, Intact Brutling Choppers and A Cracked Femur in the Brood Sack"
+      },
+      {
+        "gives": [
+          {
+            "item": "Brood Sack"
+          },
+          {
+            "item": "Apprentice Skullcap - 3rd Rank"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 4th Rank",
+        "receives": [
+          "Dark Binder Skullcap"
+        ],
+        "text": "Hand Master Kyvix the combined Brood Sack and Apprentice Skullcap - 3rd Rank"
+      },
+      {
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Spectacle"
+        ],
+        "text": "Ask Master Kyvix about the true mission"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Green Death Rum"
+          }
+        ],
+        "part": "Necromancer 5th Rank",
+        "text": "Buy Green Death Rum in East Cabilis",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "kill",
+        "npc": "an Iksar Pariah",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Forsaken Pariah Mask"
+        ],
+        "text": "Kill an Iksar Pariah for Forsaken Pariah Mask",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Forest Giant Evergreens",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Evergreen Ivy Ringband"
+        ],
+        "text": "Kill the Forest Giant Evergreens for Evergreen Ivy Ringband",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "gives": [
+          {
+            "item": "Spectacle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ryx",
+        "part": "Necromancer 5th Rank",
+        "text": "Give Ryx the Spectacle first",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Green Death Rum"
+          },
+          {
+            "item": "Forsaken Pariah Mask"
+          },
+          {
+            "item": "Evergreen Ivy Ringband"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ryx",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "metal key"
+        ],
+        "text": "Give Ryx the remaining three items",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Metal Key"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tin Banker Assistant",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "tome (A Journal)"
+        ],
+        "text": "Give the Metal Key to Tin Banker Assistant at night",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "tome (A Journal)"
+          },
+          {
+            "item": "Dark Binder Skullcap"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 5th Rank",
+        "receives": [
+          "Occultist Skullcap"
+        ],
+        "text": "Give Master Kyvix the tome (A Journal) and Dark Binder Skullcap"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Amiable",
+          "text": "High amiable faction with Brood of Kotiz is required to complete this portion of the quest."
+        },
+        "kind": "talk",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 6th Rank",
+        "text": "Ask Master Kyvix about the Kor Sha Candlestick"
+      },
+      {
+        "kind": "talk",
+        "npc": "Keeper Rott",
+        "part": "Necromancer 6th Rank",
+        "say": "I am the chosen occultist",
+        "text": "Talk to Keeper Rott to learn where the candlestick pieces are"
+      },
+      {
+        "kind": "kill",
+        "npc": "A sarnak revenant",
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Stem of Candlestick"
+        ],
+        "text": "Kill A sarnak revenant for Stem of Candlestick",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "a halfling swashbuckler",
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Stein"
+        ],
+        "text": "Kill a halfling swashbuckler for the Stein",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stein"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grype",
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Foot of Candlestick"
+        ],
+        "text": "Give Grype the Stein",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Stem of Candlestick"
+          },
+          {
+            "item": "Foot of Candlestick"
+          },
+          {
+            "item": "current Skullcap"
+          }
+        ],
+        "kind": "give",
+        "npc": "Master Kyvix",
+        "part": "Necromancer 6th Rank",
+        "receives": [
+          "Revenant Skullcap"
+        ],
+        "text": "Hand Master Kyvix the Stem of Candlestick, Foot of Candlestick and current Skullcap"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Kindly",
+          "text": "Kindly faction with Brood of Kotiz is required to be able to receive the Unfinished Scepter from Harbringer Glosk."
+        },
+        "kind": "talk",
+        "npc": "Harbinger Glosk",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Unfinished Scepter"
+        ],
+        "say": "I am the new revenant",
+        "text": "Hail Harbinger Glosk and say you are the new revenant"
+      },
+      {
+        "kind": "kill",
+        "npc": "a burynai slave",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Eye of RokGus"
+        ],
+        "text": "Kill a burynai slave in Mines of Nurga for Eye of RokGus",
+        "zone": "Mines of Nurga"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Sarnak gem oracle",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Gem of Yet to Come"
+        ],
+        "text": "Kill A Sarnak gem oracle for Gem of Yet to Come",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Red Eye Jack",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Jewel of Ganak"
+        ],
+        "text": "Kill Red Eye Jack for Jewel of Ganak",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "kill",
+        "npc": "greater charbone",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Shiny Emerald"
+        ],
+        "text": "Kill greater charbone for Shiny Emerald",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "kind": "kill",
+        "npc": "An Undead Blacksmith",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill An Undead Blacksmith for Forge Hammer of Dalnir",
+        "zone": "Dalnir"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Eye of RokGus"
+          },
+          {
+            "item": "Gem of Yet to Come"
+          },
+          {
+            "item": "Jewel of Ganak"
+          },
+          {
+            "item": "Shiny Emerald"
+          },
+          {
+            "item": "Forge Hammer of Dalnir"
+          }
+        ],
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Scepter of Emperor Vekin"
+        ],
+        "text": "Combine the Unfinished Scepter, the four gems and the Forge Hammer of Dalnir in the Forge of Dalnir",
+        "zone": "Dalnir"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scepter of Emperor Vekin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Harbinger Glosk",
+        "part": "Necromancer 7th Rank",
+        "receives": [
+          "Sorcerer Skullcap"
+        ],
+        "text": "Return the Scepter of Emperor Vekin to Harbinger Glosk"
+      }
+    ],
+    "wikiFix": "Name the items in the Rank 2 hand-in sentence and the Rank 8 note, and name the Rank 4 combined result and Rank 6 skullcap, so each hand-in is readable."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "b026abd58442",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"glass canopic\": not in our data",
+      "item \"combined canopic\": not in our data",
+      "item \"Metal Key\": not in our data",
+      "item \"tome (A Journal)\": not in our data",
+      "item \"current Skullcap\": not in our data",
+      "item \"Unfinished Scepter\": not in our data",
+      "item \"Scepter of Emperor Vekin\": not in our data",
+      "npc \"Forest Giant Evergreens\": not in our data",
+      "npc \"Ryx\": not in our data",
+      "zone \"Tower of Death\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section per rank with each hand-in; name the items in the Rank 2 hand-in sentence and the Rank 8 note, the Rank 4 combined result, and the Rank 6 current skullcap (Occultist Skullcap)."
+}

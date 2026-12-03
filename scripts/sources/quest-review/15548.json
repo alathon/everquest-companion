@@ -1,0 +1,205 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The infobox gives Required Faction as Amiable or better but names no faction. The page says the mob may also be an NPC titled Lydl the Great at -770, -1190; it does not say which name the kill uses. The return faction lines give no amounts.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Locked Book"
+      }
+    ],
+    "steps": [
+      {
+        "id": "fc86e7c5",
+        "kind": "talk",
+        "npc": "Hemia Skemner",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will teach Lydl a lesson.",
+        "text": "Ask Hemia Skemner about Lydl Mastat and agree to teach him a lesson",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": -5,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          }
+        ],
+        "id": "a7e13ae5",
+        "kind": "kill",
+        "npc": "Lydl Mastat",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Lydl Mastat with magic",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "72199ae6",
+        "kind": "loot",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Locked Book"
+        ],
+        "text": "Loot the Locked Book"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Locked Book"
+          }
+        ],
+        "id": "7818ae7e",
+        "kind": "give",
+        "npc": "Hemia Skemner",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Locked Book to Hemia Skemner"
+      }
+    ]
+  },
+  "page": "Lydl Mastat",
+  "pageRev": 159678,
+  "pageid": 15548,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Locked Book"
+      }
+    ],
+    "page": "Lydl Mastat",
+    "pageRev": 159678,
+    "prereqQuests": [],
+    "problems": [
+      "The infobox gives Required Faction as Amiable or better but names no faction.",
+      "The page says the mob may also be an NPC titled Lydl the Great at -770, -1190; it does not say which name the kill uses.",
+      "The return faction lines give no amounts."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hemia Skemner",
+        "part": "Walkthrough",
+        "say": "I will teach Lydl a lesson.",
+        "text": "Ask Hemia Skemner about Lydl Mastat and agree to teach him a lesson",
+        "zone": "West Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": -5,
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Opal Darkbriar",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Lydl Mastat",
+        "part": "Walkthrough",
+        "text": "Kill Lydl Mastat with magic",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Locked Book"
+        ],
+        "text": "Loot the Locked Book"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Arcane Scientists",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Opal Darkbriar",
+            "up": false
+          },
+          {
+            "faction": "The Freeport Militia",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Locked Book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hemia Skemner",
+        "part": "Walkthrough",
+        "text": "Return the Locked Book to Hemia Skemner"
+      }
+    ],
+    "wikiFix": "Name the faction in the Required Faction row, and add a Checklist section: kill Lydl Mastat, loot the Locked Book, return it to Hemia Skemner."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7816f2b4a4c7",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Lydl Mastat\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Name the faction in the Required Faction row, and add a Checklist section: kill Lydl Mastat, loot the Locked Book, return it to Hemia Skemner."
+}

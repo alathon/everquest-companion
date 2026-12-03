@@ -1,0 +1,508 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The parser kept the coin locations as unnamed 'other' steps and missed the pouch dialogue, the optional Tome of Tash (50 gold), the coin craft input and the page's turn-in warnings. Romar writes 'Tarn Vislin' once; the links and Tarn's own lines say Tarn Visilin.",
+  "override": {
+    "giverLoc": {
+      "x": 95,
+      "y": 395
+    },
+    "steps": [
+      {
+        "id": "f55e1c70",
+        "kind": "talk",
+        "npc": "Romar Sunto",
+        "order": 0,
+        "receives": [
+          "Coin Pouch"
+        ],
+        "say": "What coin pouch?",
+        "text": "Get Coin Pouch from Romar Sunto in The Temple of Solusek Ro",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "coin": "50 gold",
+        "id": "3b5c0399",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Tome of Tash"
+          }
+        ],
+        "npc": "Romar Sunto",
+        "optional": true,
+        "order": 1,
+        "text": "Buy the Tome of Tash from Romar Sunto (it lists where the coins are)"
+      },
+      {
+        "id": "e9eea337",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 2,
+        "text": "Collect the Old Silver Coins from cities across the world:",
+        "zone": "Ak'anon"
+      },
+      {
+        "id": "b4452a94",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 3,
+        "text": "Old Silver Coin from Beza, the Caster's Guild fountain",
+        "zone": "Erudin"
+      },
+      {
+        "id": "e11b9bb4",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 4,
+        "text": "Old Silver Coin from Caza, the fishing pond",
+        "zone": "Felwithe"
+      },
+      {
+        "id": "f535468f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 5,
+        "text": "Old Silver Coin from Dena, the pool under the Academy of Arcane Science",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "dce8e287",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 6,
+        "text": "Old Silver Coin from Ena, the pool near a bar",
+        "zone": "Grobb"
+      },
+      {
+        "id": "4043d239",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 7,
+        "text": "Old Silver Coin from Fana, the lake in front of the city",
+        "zone": "Halas"
+      },
+      {
+        "id": "73d6492f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 8,
+        "text": "Old Silver Coin from Geza, the pool by the warrior's guild",
+        "zone": "South Kaladim"
+      },
+      {
+        "id": "09f40dc8",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 9,
+        "text": "Old Silver Coin from Heda, the water by the big bridge",
+        "zone": "Neriak Commons"
+      },
+      {
+        "id": "5434596a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 10,
+        "text": "Old Silver Coin from Izah, the lake near the warrior guild",
+        "zone": "Oggok"
+      },
+      {
+        "id": "ea76f985",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 11,
+        "text": "Old Silver Coin from Jaka, the Koalindl Fish Pool",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "b85ee914",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "order": 12,
+        "receives": [
+          "Coin of Tash"
+        ],
+        "text": "Combine the 10 coins in the coin pouch to get a Coin of Tash."
+      },
+      {
+        "gives": [
+          {
+            "item": "Coin of Tash"
+          }
+        ],
+        "id": "aef6d298",
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "order": 13,
+        "receives": [
+          "Glowing Coin of Tash"
+        ],
+        "text": "Give Coin of Tash to Tarn Visilin in the library at High Keep, at (75, -220), to receive the Glowing Coin of Tash.",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Glowing Coin of Tash"
+          }
+        ],
+        "id": "b13aa42c",
+        "kind": "give",
+        "npc": "Mizr N`Mar",
+        "order": 14,
+        "receives": [
+          "Gleaming Coin of Tash"
+        ],
+        "text": "Give Glowing Coin of Tash to Mizr N`Mar in the Neriak 3rd Gate library at (913, -1314) to receive the Gleaming Coin of Tash.",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gleaming Coin of Tash"
+          }
+        ],
+        "id": "1773dd72",
+        "kind": "give",
+        "npc": "Raine Beteria",
+        "order": 15,
+        "receives": [
+          "Radiant Coin of Tash"
+        ],
+        "text": "Give Gleaming Coin of Tash to Raine Beteria in the Erudin library at (-1050, -212) to receive the Radiant Coin of Tash.",
+        "warn": "She will return the Gleaming Coin of Tash if your faction is not high enough.",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Radiant Coin of Tash"
+          }
+        ],
+        "id": "64b3d691",
+        "kind": "give",
+        "npc": "Romar Sunto",
+        "order": 16,
+        "receives": [
+          "Spell: Tashania"
+        ],
+        "text": "Give Radiant Coin of Tash to Romar Sunto in The Temple of Solusek Ro at (393, 90) to receive the Spell: Tashania.",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "The Temple of Solusek Ro"
+      }
+    ]
+  },
+  "page": "Coin of Tash (Tashania)",
+  "pageRev": 177188,
+  "pageid": 15315,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 95,
+      "y": 395
+    },
+    "handIns": [
+      {
+        "item": "Coin of Tash"
+      },
+      {
+        "item": "Glowing Coin of Tash"
+      },
+      {
+        "item": "Gleaming Coin of Tash"
+      },
+      {
+        "item": "Radiant Coin of Tash"
+      }
+    ],
+    "page": "Coin of Tash (Tashania)",
+    "pageRev": 177188,
+    "prereqQuests": [],
+    "problems": [
+      "Romar names the High Keep enchanter 'Tarn Vislin'; the checklist and Tarn's own lines read 'Tarn Visilin'.",
+      "The Tome of Tash is in the requirements but is only offered for sale as a guide to the coins; it is marked optional.",
+      "Raine Beteria's page warning says her regard may be too low and suggests Illusion-Erudite, but names no faction, so no gate is recorded.",
+      "The 'DO NOT do turn-ins while invisible' warning is stated for all turn-ins; it is attached to the Tarn, Mizr and Romar steps, and the Raine step carries her own warning instead."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Romar Sunto",
+        "part": "Walkthrough",
+        "receives": [
+          "Coin Pouch"
+        ],
+        "say": "What coin pouch?",
+        "text": "Ask Romar Sunto for the Coin Pouch",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "coin": "50 gold",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Tome of Tash"
+          }
+        ],
+        "npc": "Romar Sunto",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Buy the Tome of Tash from Romar Sunto (it lists where the coins are)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Azia, near the great wheel",
+        "zone": "Ak'anon"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Beza, the Caster's Guild fountain",
+        "zone": "Erudin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Caza, the fishing pond",
+        "zone": "Felwithe"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Dena, the pool under the Academy of Arcane Science",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Ena, the pool near a bar",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Fana, the lake in front of the city",
+        "zone": "Halas"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Geza, the pool by the warrior's guild",
+        "zone": "South Kaladim"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Heda, the water by the big bridge",
+        "zone": "Neriak Commons"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Izah, the lake near the warrior guild",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Collect the Old Silver Coins from cities across the world",
+        "text": "Old Silver Coin from Jaka, the Koalindl Fish Pool",
+        "zone": "North Qeynos"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Old Silver Coin"
+          }
+        ],
+        "part": "Checklist",
+        "receives": [
+          "Coin of Tash"
+        ],
+        "text": "Combine the 10 coins in the coin pouch to get a Coin of Tash"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coin of Tash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "part": "Walkthrough",
+        "receives": [
+          "Glowing Coin of Tash"
+        ],
+        "text": "Give Coin of Tash to Tarn Visilin in the High Keep library",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Glowing Coin of Tash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mizr N`Mar",
+        "part": "Walkthrough",
+        "receives": [
+          "Gleaming Coin of Tash"
+        ],
+        "text": "Give Glowing Coin of Tash to Mizr N`Mar in the Neriak 3rd Gate library",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "Neriak 3rd Gate"
+      },
+      {
+        "gives": [
+          {
+            "item": "Gleaming Coin of Tash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Raine Beteria",
+        "part": "Walkthrough",
+        "receives": [
+          "Radiant Coin of Tash"
+        ],
+        "text": "Give Gleaming Coin of Tash to Raine Beteria in the Erudin library",
+        "warn": "She will return the Gleaming Coin of Tash if your faction is not high enough.",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Radiant Coin of Tash"
+          }
+        ],
+        "kind": "give",
+        "npc": "Romar Sunto",
+        "part": "Walkthrough",
+        "receives": [
+          "Spell: Tashania"
+        ],
+        "text": "Give Radiant Coin of Tash to Romar Sunto in the Temple of Solusek Ro for the Tashania spell",
+        "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
+        "zone": "The Temple of Solusek Ro"
+      }
+    ],
+    "wikiFix": "Name the faction Raine Beteria needs in her step, and mark the Tome of Tash line optional."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "003bbe7fa248",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Neriak 3rd Gate\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Make each coin line a step ('Collect [[Old Silver Coin]] at Azia in [[Ak'anon]]'), add the Tome of Tash as an optional purchase line, and name the faction Raine Beteria needs."
+}

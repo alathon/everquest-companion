@@ -1,0 +1,145 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in dialogue names the brew 'Crow's special brew' with an apostrophe, while the list names Crows Special Brew; the Gharin page says the apostrophe version is a different item and is not accepted. Crows Special Brew is written here The giver position '(-2986, -13398)' has no /loc label, so its order is not stated and giverLoc is left out",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Spider Venom Sac"
+      },
+      {
+        "item": "Crows Special Brew"
+      }
+    ],
+    "steps": [
+      {
+        "id": "a686084b",
+        "kind": "loot",
+        "npc": "A Giant Spider",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Spider Venom Sac"
+        ],
+        "text": "Loot 2 Spider Venom Sacs from giant spiders in the area",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "id": "169a59ae",
+        "kind": "buy",
+        "npc": "Crow",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Crows Special Brew"
+        ],
+        "text": "Buy 1 Crows Special Brew from Crow in North Qeynos (limited quantity)",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "20 gold pieces",
+        "gives": [
+          {
+            "count": 2,
+            "item": "Spider Venom Sac"
+          },
+          {
+            "item": "Crows Special Brew"
+          }
+        ],
+        "id": "1189a823",
+        "kind": "give",
+        "npc": "Gindlin Toxfodder",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Spider Venom"
+        ],
+        "text": "Turn in 2 Spider Venom Sacs, 1 Crows Special Brew and 20 gold pieces to Gindlin Toxfodder",
+        "zone": "Western Plains of Karana"
+      }
+    ]
+  },
+  "page": "Gindlin's Poison",
+  "pageRev": 31221,
+  "pageid": 15586,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Spider Venom Sac"
+      },
+      {
+        "item": "Crows Special Brew"
+      }
+    ],
+    "page": "Gindlin's Poison",
+    "pageRev": 31221,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in dialogue names the brew 'Crow's special brew' with an apostrophe, while the list names Crows Special Brew; the Gharin page says the apostrophe version is a different item and is not accepted. Crows Special Brew is written here",
+      "The giver position '(-2986, -13398)' has no /loc label, so its order is not stated and giverLoc is left out"
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "A Giant Spider",
+        "part": "Walkthrough",
+        "receives": [
+          "Spider Venom Sac"
+        ],
+        "text": "Loot 2 Spider Venom Sacs from giant spiders in the area",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "kind": "buy",
+        "npc": "Crow",
+        "part": "Walkthrough",
+        "receives": [
+          "Crows Special Brew"
+        ],
+        "text": "Buy 1 Crows Special Brew from Crow in North Qeynos (limited quantity)",
+        "zone": "North Qeynos"
+      },
+      {
+        "coin": "20 gold pieces",
+        "gives": [
+          {
+            "count": 2,
+            "item": "Spider Venom Sac"
+          },
+          {
+            "item": "Crows Special Brew"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gindlin Toxfodder",
+        "part": "Walkthrough",
+        "receives": [
+          "Spider Venom"
+        ],
+        "text": "Turn in 2 Spider Venom Sacs, 1 Crows Special Brew and 20 gold pieces to Gindlin Toxfodder",
+        "zone": "Western Plains of Karana"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: loot 2 Spider Venom Sac from giant spiders, buy 1 Crows Special Brew from Crow in North Qeynos, then turn both in with 20 gold pieces to Gindlin Toxfodder."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "1bc56e748a54",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: loot 2 Spider Venom Sac from giant spiders, buy 1 Crows Special Brew from Crow in North Qeynos, then turn both in with 20 gold pieces to Gindlin Toxfodder."
+}

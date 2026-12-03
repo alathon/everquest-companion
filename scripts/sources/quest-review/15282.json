@@ -1,0 +1,101 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page never says where Piece of Rat Fur comes from; a giant rat is listed as a related NPC but no line ties it to the item. Related Zones is blank in the infobox.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Piece of Rat Fur"
+      }
+    ],
+    "steps": [
+      {
+        "coin": "3 gold",
+        "factions": [
+          {
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Piece of Rat Fur"
+          }
+        ],
+        "id": "59dccb1b",
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Fur Cap"
+        ],
+        "text": "Hand Menkes Tabolet 2 Piece of Rat Fur and 3 gold for a Rat Fur Cap",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "page": "Rat Fur Cap Quest",
+  "pageRev": 30613,
+  "pageid": 15282,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Piece of Rat Fur"
+      }
+    ],
+    "page": "Rat Fur Cap Quest",
+    "pageRev": 30613,
+    "prereqQuests": [],
+    "problems": [
+      "The page never says where Piece of Rat Fur comes from; a giant rat is listed as a related NPC but no line ties it to the item.",
+      "Related Zones is blank in the infobox."
+    ],
+    "steps": [
+      {
+        "coin": "3 gold",
+        "factions": [
+          {
+            "faction": "QeynosCitizen",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Piece of Rat Fur"
+          }
+        ],
+        "kind": "give",
+        "npc": "Menkes Tabolet",
+        "part": "Walkthrough",
+        "receives": [
+          "Rat Fur Cap"
+        ],
+        "text": "Hand Menkes Tabolet 2 Piece of Rat Fur and 3 gold for a Rat Fur Cap",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section that says where to get 2 Piece of Rat Fur, then the hand-in of 2 Piece of Rat Fur and 3 gold to Menkes Tabolet."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "abfbf53a69fd",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section that says where to get 2 Piece of Rat Fur, then the hand-in of 2 Piece of Rat Fur and 3 gold to Menkes Tabolet."
+}
