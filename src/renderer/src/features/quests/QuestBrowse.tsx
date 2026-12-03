@@ -4,6 +4,7 @@
 
 import type { CharacterSnap } from '@shared/types'
 import { questOverlayHere } from '@shared/quests/questOverlayZones'
+import { questsHere, questZoneIndex } from '@shared/quests/questHere'
 import { useModule } from '../../lib/useModule'
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Link, Stack, Typography } from '@mui/material'
@@ -107,10 +108,14 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const planPages = p.plan
   const planSet = useMemo(() => new Set(planPages), [planPages])
   const here = usePlayerZone()
+  // the per-zone index is built once per data load; a zone change or a keystroke is a lookup
+  const { items, npcs } = p.data
+  const zoneIndex = useMemo(() => questZoneIndex({ quests, details, items, npcs }), [quests, details, items, npcs])
+  const hereQuests = useMemo(() => (here === undefined ? undefined : questsHere(zoneIndex, here)), [zoneIndex, here])
   const result = useMemo(() => {
     void met
-    return browseQuests(quests, deferred, { details, pins, myClasses, ...(here === undefined ? {} : { here }) })
-  }, [quests, details, deferred, pins, myClasses, met, here])
+    return browseQuests(quests, deferred, { details, pins, myClasses, ...(hereQuests === undefined ? {} : { hereQuests }) })
+  }, [quests, details, deferred, pins, myClasses, met, hereQuests])
   const set = useCallback(
     (patch: Partial<QuestFilters>) => {
       onFilters({ ...filters, ...patch })

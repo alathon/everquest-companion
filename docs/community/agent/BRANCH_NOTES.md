@@ -1843,10 +1843,12 @@ Laws
   (`QuestPlanButton.tsx`, `QuestPlanContext` from QuestsView): browse rows, next-in-chain boxes, the
   "All done" list, quest-first nodes and their panel; explicit add / remove, held while loading.
   The star is the PIN, not the plan.
-- "Zone I'm in" (filter `hereOnly`, `questHere.ts`): the browse list keeps quests whose start zone or
-  a step's zone is the player's (`zoneIdentity`: the zone table's name, aliases one zone); the zone is
-  the character module's through `questOverlayHere`, live; unknown zone = the filter does nothing and
-  the chip is disabled; rows carry `here` ("starts here" / "N steps here").
+- "Zone I'm in" (filter `hereOnly`, `questHere.ts`): the browse list keeps quests with SOMETHING in the
+  player's zone: start zone or giver's home, a step's zone (or its NPC's home when it names none), a
+  related NPC's home, an in-era source of a needed item. `questZoneIndex` is built once per data load
+  (zone -> page -> counts); `questsHere` is a lookup. `zoneIdentity` = the zone table's name (aliases one
+  zone), cached. The zone is the character module's through `questOverlayHere`, live; unknown zone =
+  the filter does nothing and the chip is disabled; rows carry `here` (the "why" label).
 - Next in chain (`questNextChain.ts`): each final step's reward users as "Next: uses this reward"
   boxes (layout option `next`, one block per source at its final step's row, blocks pushed down, a
   shared box once with an edge from each source); the plan page skips planned quests; out-of-era

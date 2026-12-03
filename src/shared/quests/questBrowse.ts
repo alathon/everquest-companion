@@ -17,7 +17,7 @@ import { eraFromTag } from '../planner/era'
 import { questOutOfEra } from '../questEra'
 import type { QuestEntry } from '../types'
 import type { QuestDetail, QuestDetailIndex } from './types'
-import { questHereMatch, type QuestHereMatch } from './questHere'
+import type { QuestHereMatch } from './questHere'
 import { questHiddenByDefault, questWikiDeletedHasReason, questWikiDeletedLabel, questWikiDeletedReason } from './questWikiDeleted'
 
 // ---- classes ----------------------------------------------------------------------------------
@@ -292,8 +292,9 @@ export interface QuestBrowseContext {
   outOfEra?: (q: QuestEntry) => boolean
   /** the clock the lock label reads; defaults to the era clock */
   now?: Date
-  /** the player's zone, for "Zone I'm in"; absent while it is not known (the filter then does nothing) */
-  here?: string
+  /** "Zone I'm in": the quests with something in the player's zone (`questsHere` over the per-zone
+   *  index); absent while the zone is not known (the filter then does nothing) */
+  hereQuests?: ReadonlyMap<string, QuestHereMatch>
 }
 
 function byPinThenName(a: QuestBrowseRow, b: QuestBrowseRow): number {
@@ -346,7 +347,7 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
   const pinned = run.pins.has(q.page)
   if (!pinned && !f.showWikiDeleted && questHiddenByDefault(detail)) return undefined
   if (!filtersMatch(q, f, { epic, detail }, ctx.myClasses)) return null
-  const here = hereFact(q, detail, run)
+  const here = hereFact(q, run)
   if (here === null) return null
   const hit = searchHit(q, run.needle, detail)
   if (!hit.match) return null
@@ -364,10 +365,10 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
 
 /** "Zone I'm in": undefined when it does not apply (off, or the zone is unknown), null when the quest has
  *  nothing in the zone, else what it has there. */
-function hereFact(q: QuestEntry, detail: QuestDetail | undefined, run: BrowseRun): QuestHereMatch | null | undefined {
-  const here = run.ctx.here
-  if (!run.f.hereOnly || here === undefined || here === '') return undefined
-  return questHereMatch(q, detail, here)
+function hereFact(q: QuestEntry, run: BrowseRun): QuestHereMatch | null | undefined {
+  const here = run.ctx.hereQuests
+  if (!run.f.hereOnly || here === undefined) return undefined
+  return here.get(q.page) ?? null
 }
 
 /** An out-of-era quest the search and filters would list: it waits for its era. */
