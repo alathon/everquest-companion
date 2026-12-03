@@ -5,10 +5,6 @@
   ],
   "note": "The search line reads 'until you obtain three s.' with the item name missing; the dialogue calls it 'insignia rings'. The page does not say whether the dervish cutthroats are in Oasis of Marr or Northern Desert of Ro, so the kill has no zone. The page gives no limit on turn-ins. Ortallius's position '+1100, 1275' has no height and no order label; it is read as /loc order (y, x).",
   "override": {
-    "giverLoc": {
-      "x": 1275,
-      "y": 1100
-    },
     "handIns": [
       {
         "count": 3,
@@ -116,7 +112,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "fb97ab524f04",
+  "rulesHash": "3381e9b1af5c",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

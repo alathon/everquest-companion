@@ -62,6 +62,23 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   open (`run.json`).
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
+- Except a Sonnet ruling (2026-12-02): a judged review's `reading` is the READER's, so `compare`
+  compares the stored override itself with the new rules (`carriedRuling`, questReviewDecide.ts):
+  nothing left to differ retires it, only additive differences keep it re-stamped (cut to the
+  fields that still differ), a contradiction goes to a judge again from the reading. Without this a
+  rule change put the raw Haiku reading back over the judge's (The Cigar lost the judge's combine
+  step). An AI override stored with no reading (3 older ones) is compared the same way and is never
+  re-stamped away; one that contradicts the new rules is flagged with the `prepare --pages=` line
+  that reads it again (Warrior Epic Quest lost its override to a plain stamp before this fix; the
+  file was put back from git).
+- A judge's ruling is NOT carried across a contradiction: when a rule change moves the hash of a
+  page whose ruling contradicts the rules (it was judged because it does), the page needs a judge
+  again even when the field that moved is another one. 2026-12-02 data pass: 15 current-era and 4
+  Kunark rulings wait for a judge (most moved only by the new `giverLoc` rule) and stay unapplied
+  until then; `status` shows them as "stored reading to compare again". Run: `prepare --audit=0`,
+  `compare`, the Sonnet batches it names, `finish` (and the same with `--era=kunark`).
+- `compare` reads zones by the zone table's names (`zoneEntryFromCatalog`: a reading's `East Karana`
+  is the pack's folded `Eastern Plains of Karana`) and factions spacing-insensitively.
 - Subagents: one per batch (about 10 pages / 120 KB of wikitext for readers, 6 for judges);
   several at once within the session's size guideline. Prompt to wrap around the brief:
 

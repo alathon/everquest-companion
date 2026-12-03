@@ -6,10 +6,6 @@
   ],
   "note": "The checklist is clear, but the parser lost the standing gates (Telin, Alrik, Farios), the Teloa and Worn note hand-ins, the Resurrection hand-in, and rewrote the page's zone names. The faction receipts sit after the corruptor fight text and cannot be tied to one step, so none is put on a step. Telin's level (46 or 50), Dolgin's respawn (14h or 12h) and the corruptor spawn point (-700,-1450 or -1500,-1000) differ between sections but change no step.",
   "override": {
-    "giverLoc": {
-      "x": 2862,
-      "y": 3240
-    },
     "handIns": [
       {
         "item": "Worn note"
@@ -1873,7 +1869,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "ed139c46dbff",
+  "rulesHash": "2add1011126f",
   "signals": [
     "proseSteps",
     "factionWordNoGate",

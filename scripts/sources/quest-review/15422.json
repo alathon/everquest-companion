@@ -5,10 +5,6 @@
   ],
   "note": "Fodin Frugrin has a second dialogue headed 'At amiable faction or higher' that also gives the box; the faction behind both gates is not named and the page does not say what changes Larkon's first question takes 'clean tasks' or 'dirty tasks' with the same response; the clean-tasks line is read The reward Larkon gives ('Take this') is not named",
   "override": {
-    "giverLoc": {
-      "x": -978,
-      "y": 1029
-    },
     "steps": [
       {
         "id": "0da938b6",
@@ -198,7 +194,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "9231971fbc36",
+  "rulesHash": "26dc25d1084e",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",

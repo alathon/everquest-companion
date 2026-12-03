@@ -5,10 +5,6 @@
   ],
   "note": "The page says the quest comes after the goblin raider quest, but that quest is not linked, so it is not listed as a prerequisite. The zone where goblin battlemasters are hunted is not named; the related zones are not tied to the hunt. The catalog lists ten Faydark Ringmail pieces; the walkthrough names only 'a random piece of Faydark Ringmail Armor'. Goblin Bracer drops are only said to be sometimes; no rate is given.",
   "override": {
-    "giverLoc": {
-      "x": 3320,
-      "y": -3440
-    },
     "handIns": [
       {
         "item": "Goblin Bracer"
@@ -142,7 +138,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "bf21a9e8fbc5",
+  "rulesHash": "a5101d0c0c40",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
@@ -151,8 +147,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Faydark Ringmail Armor\": not in our data",
-      "count 4 of \"Goblin Bracer\": not stated with it on the page, dropped"
+      "item \"Faydark Ringmail Armor\": not in our data"
     ]
   },
   "verdict": "override",

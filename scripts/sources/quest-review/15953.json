@@ -3,13 +3,6 @@
   "models": [
     "haiku"
   ],
-  "note": "The tunic Perkon Malok gives ('your tunic') is not named on the page.",
-  "override": {
-    "giverLoc": {
-      "x": -355,
-      "y": 392
-    }
-  },
   "page": "Guild Summons - Shrine of Bertoxxulous Magician",
   "pageRev": 31955,
   "pageid": 15953,
@@ -46,13 +39,7 @@
     ],
     "wikiFix": "Name the tunic Perkon Malok gives."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "dfa61f5b4ad0",
-  "validation": {
-    "ok": true,
-    "unmatched": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the tunic Perkon Malok gives."
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5680f5c6d22a",
+  "verdict": "agrees"
 }

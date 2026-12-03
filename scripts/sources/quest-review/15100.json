@@ -221,7 +221,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "94cde05dd406",
+  "rulesHash": "b59f3726b021",
   "signals": [
     "proseSteps",
     "unaccountedItems",

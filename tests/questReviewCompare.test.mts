@@ -194,3 +194,11 @@ test("rulesHash: a step's factions and warn are outside it (settled on the final
   assert.equal(rulesHash(FAC_RULES), rulesHash(bare))
   assert.equal(rulesHash({ steps: [{ ...bare.steps![0], warn: 'x' }, bare.steps![1]] }), rulesHash(bare))
 })
+
+test("zones: the zone table's names, so a reading's East Karana is the pack's Eastern Plains of Karana", () => {
+  const rules: QuestDetail = { steps: [{ id: 'a', order: 0, kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'Eastern Plains of Karana' }] }
+  const same: ReadingFields = { steps: [{ kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'East Karana' }] }
+  assert.deepEqual(compareReading(same, rules).differences, [])
+  const other: ReadingFields = { steps: [{ kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'Befallen' }] }
+  assert.equal(compareReading(other, rules).differences.length, 1)
+})

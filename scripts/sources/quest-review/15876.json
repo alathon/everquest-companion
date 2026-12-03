@@ -3,13 +3,6 @@
   "models": [
     "haiku"
   ],
-  "note": "The tunic Maesyn gives ('put this on') is not named on the page. Maesyn sends the player to Samatansyn Flamecaller and says to return later; the page gives no step for either.",
-  "override": {
-    "giverLoc": {
-      "x": 525,
-      "y": -462
-    }
-  },
   "page": "Guild Summons - Faydark's Champions",
   "pageRev": 124535,
   "pageid": 15876,
@@ -47,13 +40,7 @@
     ],
     "wikiFix": "Name the tunic Maesyn gives, and add a step for Samatansyn Flamecaller or say that visit is optional."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "0f57be0bdf82",
-  "validation": {
-    "ok": true,
-    "unmatched": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the tunic Maesyn gives, and add a step for Samatansyn Flamecaller or say that visit is optional."
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7056a76421fa",
+  "verdict": "agrees"
 }

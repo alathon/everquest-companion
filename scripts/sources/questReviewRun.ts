@@ -8,12 +8,12 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { linkTargets, dedupe } from './questPage'
-import { decideReading, diffLines } from './questReviewDecide'
+import { carriedRuling, decideReading, diffLines } from './questReviewDecide'
 import type { PageContext } from './questReviewDecide'
 import { JUDGE_CAPS, READER_CAPS, auditSize, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
 import type { Batch, BatchItem, ReviewEra } from './questReviewSelect'
 import { needSignals } from './questReviewSignals'
-import { readQuestReviews } from './questReviewStore'
+import { readQuestReviews, readReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
 import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
@@ -108,7 +108,10 @@ function writeReaderFiles(c: Corpus, read: readonly RunPage[], reuse: readonly R
     const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid)))
     return { file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes }
   })
-  for (const p of reuse) writeJson(pageFile(w.out, p.pageid), reviews.get(p.pageid)?.reading)
+  for (const p of reuse) {
+    const reading = reviews.get(p.pageid)?.reading
+    if (reading) writeJson(pageFile(w.out, p.pageid), reading)
+  }
   const batches = makeBatches(items, READER_CAPS)
   writeJson(join(w.todo, 'BATCHES.json'), { brief: READER_BRIEF, model: 'haiku', batches })
   return batches
@@ -178,11 +181,20 @@ function judgeFile(c: Corpus, ctx: PageContext, p: RunPage, d: Extract<ReturnTyp
   return file
 }
 
-/** The page's decision, or why there is none. */
+/**
+ * The page's decision, or why there is none. A stored reading compared again (`reused`) whose
+ * review is a Sonnet ruling, or an AI override with no stored reading, is decided from the ruling
+ * itself first (`carriedRuling`, questReviewDecide.ts); only a contradiction falls back to the
+ * reading, and an override with no reading then needs a reader.
+ */
 function readPage(c: Corpus, p: RunPage): { ctx: PageContext; d: ReturnType<typeof decideReading> } | string {
   const ctx = pageContext(c, p.page, { signals: p.signals, audit: p.audit, today: today() })
   if (typeof ctx === 'string') return ctx
   if (ctx.pageRev !== p.pageRev || ctx.rulesHash !== p.rulesHash) return 'the page or the rules moved since prepare: prepare again'
+  const prior = p.reused ? readReview(c.work, p.pageid) : null
+  const carried = carriedRuling(prior, ctx)
+  if (carried) return { ctx, d: carried }
+  if (p.reused && !prior?.reading) return `an AI override with no stored reading, its rules moved and it contradicts them: read it again (prepare --pages="${p.page}")`
   const raw = readJsonFile(pageFile(workPaths(c.work).out, p.pageid))
   if (!raw.ok) return `reader output: ${raw.why}`
   const d = decideReading(raw.value, ctx)

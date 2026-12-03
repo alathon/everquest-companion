@@ -9,11 +9,6 @@
       "x": -410,
       "y": 566
     },
-    "handIns": [
-      {
-        "item": "Bag of Ice Necklaces"
-      }
-    ],
     "steps": [
       {
         "id": "fe3a0f1a",
@@ -194,7 +189,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "e7afb8ff8c7e",
+  "rulesHash": "0b7e31998cd2",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

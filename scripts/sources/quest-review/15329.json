@@ -6,11 +6,6 @@
   ],
   "note": "Honeycomb is combined in the jar, not handed in; the Full Honeycomb Jar is what goes back to Dok. The page says bixies are in 'various zones', so no zone is set for the hunt.",
   "override": {
-    "handIns": [
-      {
-        "item": "Full Honeycomb Jar"
-      }
-    ],
     "steps": [
       {
         "id": "b2a8be26",
@@ -164,7 +159,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "17bfca12309a",
+  "rulesHash": "55ee45e2aa1a",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

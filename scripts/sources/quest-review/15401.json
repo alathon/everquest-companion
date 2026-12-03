@@ -10,11 +10,7 @@
         "standing": "Amiable",
         "text": "Requires Amiable or better faction, is multiquestable."
       }
-    ],
-    "giverLoc": {
-      "x": 404,
-      "y": 84
-    }
+    ]
   },
   "page": "Rat Pelts",
   "pageRev": 30851,
@@ -85,7 +81,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "b83923fd0504",
+  "rulesHash": "06e4b0cc6ed1",
   "signals": [
     "factionWordNoGate"
   ],

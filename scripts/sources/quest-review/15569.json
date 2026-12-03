@@ -7,11 +7,6 @@
   ],
   "note": "The muffins are combined into the crate, not handed to Karn; only the Full Muffin Crate is handed in. The parser kept Muffin as a hand-in and no steps.",
   "override": {
-    "handIns": [
-      {
-        "item": "Full Muffin Crate"
-      }
-    ],
     "steps": [
       {
         "id": "73c561d9",
@@ -156,7 +151,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "f4687c8807f4",
+  "rulesHash": "b9a506928ef8",
   "validation": {
     "ok": true,
     "unmatched": [],

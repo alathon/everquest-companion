@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import type { ReaderStep, ReadingFields } from './questReviewSchema'
+import { zoneEntryFromCatalog } from '../../src/shared/zones'
 import { nameCore } from './questReviewText'
 
 export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines'
@@ -195,10 +196,14 @@ function compareValue(label: string, read: string | undefined, rules: string | u
 
 const LOOSE_KINDS = new Set(['get', 'other'])
 
-/** A zone counts only when both sides state one and neither name holds the other ("Freeport" / "East Freeport"). */
+/** A zone as the zone table names it, any spelling it knows (`East Karana` is `Eastern Plains of Karana`): the pack folds step zones so (questResolve.ts). */
+const zoneName = (z: string): string => k(zoneEntryFromCatalog(z)?.name ?? z)
+
+/** A zone counts only when both sides state one and neither name holds the other ("Freeport" / "East Freeport"), by the zone table's names. */
 function zonesDiffer(a: string | undefined, b: string | undefined): boolean {
   if (!a || !b) return false
-  return !k(a).includes(k(b)) && !k(b).includes(k(a))
+  const [x, y] = [zoneName(a), zoneName(b)]
+  return !x.includes(y) && !y.includes(x)
 }
 
 function compareStepItems(label: string, s: Step, r: Step, out: Out): void {
