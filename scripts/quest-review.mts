@@ -8,13 +8,14 @@
 //   npx tsx scripts/quest-review.mts compare
 //   npx tsx scripts/quest-review.mts collect
 //   npx tsx scripts/quest-review.mts status
+//   npx tsx scripts/quest-review.mts rehash                                 # after a change to rulesHash's definition: re-stamp, no model
 //   npx tsx scripts/quest-review.mts owner --page="<title>" --file=<json>   # a hand-written override (D15)
 //   npx tsx scripts/quest-review.mts owner --page="<title>" --keep          # re-stamp it at the page's new revision
 
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
-import { collect, owner, status } from './sources/questReviewCollect'
+import { collect, owner, rehash, status } from './sources/questReviewCollect'
 import { compare, prepare } from './sources/questReviewRun'
 import { erasFor } from './sources/questReviewSelect'
 import { clearScratch, today } from './sources/questReviewWork'
@@ -27,6 +28,7 @@ const KNOWN: Record<string, readonly string[]> = {
   compare: [],
   collect: [],
   status: [],
+  rehash: [],
   owner: ['--page', '--file', '--keep']
 }
 
@@ -68,6 +70,7 @@ function main(): void {
   else if (cmd === 'compare') compare(ROOT)
   else if (cmd === 'collect') collect(ROOT)
   else if (cmd === 'status') status(ROOT, new Date())
+  else if (cmd === 'rehash') rehash(ROOT)
   else {
     const page = f.get('--page')
     if (!page) throw new Error('owner needs --page="<title>"')

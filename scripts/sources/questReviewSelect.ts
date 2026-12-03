@@ -79,6 +79,11 @@ export function planPage(p: PlanInput): PagePlan {
 
 // ---- audit pages ------------------------------------------------------------------------------
 
+/** How many signal-free pages to audit: `--audit=N`, but no more than 10% of the pages selected (at least 5). */
+export function auditSize(asked: number, selected: number): number {
+  return Math.min(asked, Math.max(5, Math.ceil(selected / 10)))
+}
+
 function seedState(seed: string): number {
   let h = 2166136261
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)

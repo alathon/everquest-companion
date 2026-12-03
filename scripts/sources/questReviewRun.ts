@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { linkTargets, dedupe } from './questPage'
 import { decideReading, diffLines } from './questReviewDecide'
 import type { PageContext } from './questReviewDecide'
-import { JUDGE_CAPS, READER_CAPS, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
+import { JUDGE_CAPS, READER_CAPS, auditSize, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
 import type { Batch, BatchItem, ReviewEra } from './questReviewSelect'
 import { needSignals } from './questReviewSignals'
 import { readQuestReviews } from './questReviewStore'
@@ -63,7 +63,7 @@ export function sortPages(c: Corpus, candidates: readonly string[], forced: Read
       s.skipped.push(ctx)
       continue
     }
-    const sig = needSignals({ catalog: ctx.catalog, rules: ctx.rules, wikitext: ctx.wikitext, names: ctx.names })
+    const sig = needSignals({ catalog: ctx.catalog, rules: ctx.rules, wikitext: ctx.wikitext, names: ctx.names, ingredientsOf: c.ingredientsOf })
     const rp = runPage(ctx, reviewEraOf(ctx.catalog), sig)
     const plan = planPage({ review: reviews.get(ctx.pageid) ?? null, rev: ctx.pageRev, hash: ctx.rulesHash, signals: sig.signals, forced: forced.has(page) })
     if (plan === 'current') s.current++
@@ -102,7 +102,7 @@ function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unkn
 }
 
 function writeReaderFiles(c: Corpus, read: readonly RunPage[], reuse: readonly RunPage[], reviews: ReadonlyMap<number, QuestReview>): Batch[] {
-  const w = workPaths(c.root)
+  const w = workPaths(c.work)
   const items: BatchItem[] = read.map((p) => {
     const file = pageFile(w.todo, p.pageid)
     const fileBytes = writeJson(file, readerTodo(c, p, pageFile(w.out, p.pageid)), true)
@@ -133,10 +133,10 @@ function printPrepare(run: RunState, s: Sorted, batches: readonly Batch[]): void
   console.log(`run input: ${String(bud.readers)} pages in ${String(bud.batches)} batches, ~${String(bud.tokens)} tokens (whole pages would be ~${String(bud.fullTokens)}); wikitext ${kb(bud.wikitextBytes)} of ${kb(bud.fullWikitextBytes)}`)
 }
 
-export function prepare(root: string, opts: PrepareOptions): RunState {
-  if (existsSync(workPaths(root).run)) throw new Error('a run is open (scripts/sources/cache/quest-review/run.json): finish it with collect, or start over with prepare --fresh')
-  const c = loadCorpus(root)
-  const reviews = new Map(readQuestReviews(root).map((r) => [r.pageid, r]))
+/** `c` defaults to this checkout's data, with the store and scratch beside it (a test passes its own). */
+export function prepare(root: string, opts: PrepareOptions, c: Corpus = loadCorpus(root)): RunState {
+  if (existsSync(workPaths(c.work).run)) throw new Error('a run is open (scripts/sources/cache/quest-review/run.json): finish it with collect, or start over with prepare --fresh')
+  const reviews = new Map(readQuestReviews(c.work).map((r) => [r.pageid, r]))
   const named = opts.pages ? resolvePages(c, opts.pages) : { pages: [], unknown: [] }
   for (const u of named.unknown) console.log(`not a quest page of the catalog: ${u}`)
   const candidates = opts.pages ? named.pages : [...c.quests.values()].filter((q) => opts.eras.includes(reviewEraOf(q))).map((q) => q.page)
@@ -144,12 +144,12 @@ export function prepare(root: string, opts: PrepareOptions): RunState {
   const signalCounts = countSignals(s.read)
   const ranked = [...s.read].sort((a, b) => needRank(c.rules[a.page]) - needRank(c.rules[b.page]) || (a.page < b.page ? -1 : 1))
   const read = opts.limit === undefined ? ranked : ranked.slice(0, opts.limit)
-  const audit = opts.pages ? [] : seededShuffle(s.stamp, opts.seed).slice(0, opts.audit).map((p) => ({ ...p, audit: true }))
+  const audit = opts.pages ? [] : seededShuffle(s.stamp, opts.seed).slice(0, auditSize(opts.audit, read.length)).map((p) => ({ ...p, audit: true }))
   const auditIds = new Set(audit.map((p) => p.pageid))
   const toRead = [...read, ...audit]
   const batches = writeReaderFiles(c, toRead, s.reuse, reviews)
   const run: RunState = { createdAt: new Date().toISOString(), eras: opts.eras, seed: opts.seed, auditAsked: opts.audit, pages: [...toRead, ...s.reuse], stamps: s.stamp.filter((p) => !auditIds.has(p.pageid)), recheck: s.recheck, signalCounts, budget: budgetOf(batches), decided: [], judge: [], flagged: [], auditDiffs: [], compared: false }
-  writeRun(root, run)
+  writeRun(c.work, run)
   printPrepare(run, s, batches)
   return run
 }
@@ -157,7 +157,7 @@ export function prepare(root: string, opts: PrepareOptions): RunState {
 // ---- compare ----------------------------------------------------------------------------------
 
 function judgeFile(c: Corpus, ctx: PageContext, p: RunPage, d: Extract<ReturnType<typeof decideReading>, { kind: 'judge' }>): Record<string, unknown> {
-  const w = workPaths(c.root)
+  const w = workPaths(c.work)
   const file: Record<string, unknown> = {
     task: 'judge',
     brief: JUDGE_BRIEF,
@@ -183,7 +183,7 @@ function readPage(c: Corpus, p: RunPage): { ctx: PageContext; d: ReturnType<type
   const ctx = pageContext(c, p.page, { signals: p.signals, audit: p.audit, today: today() })
   if (typeof ctx === 'string') return ctx
   if (ctx.pageRev !== p.pageRev || ctx.rulesHash !== p.rulesHash) return 'the page or the rules moved since prepare: prepare again'
-  const raw = readJsonFile(pageFile(workPaths(c.root).out, p.pageid))
+  const raw = readJsonFile(pageFile(workPaths(c.work).out, p.pageid))
   if (!raw.ok) return `reader output: ${raw.why}`
   const d = decideReading(raw.value, ctx)
   return d.kind === 'flag' ? d.why : { ctx, d }
@@ -202,23 +202,23 @@ function comparePage(c: Corpus, run: RunState, p: RunPage, items: BatchItem[]): 
     run.decided.push(d.review)
     return
   }
-  const file = pageFile(workPaths(c.root).judge, p.pageid)
+  const file = pageFile(workPaths(c.work).judge, p.pageid)
   const fileBytes = writeJson(file, judgeFile(c, ctx, p, d), true)
   run.judge.push({ pageid: p.pageid, differences: d.differences, readingOk: d.validation.ok })
   items.push({ file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes })
 }
 
-export function compare(root: string): RunState {
-  const run = readRun(root)
+export function compare(root: string, corpus?: Corpus): RunState {
+  const run = readRun(corpus?.work ?? root)
   if (!run) throw new Error('no open run: run prepare first')
   if (run.compared) throw new Error('this run was compared already: run collect')
-  const c = loadCorpus(root)
+  const c = corpus ?? loadCorpus(root)
   const items: BatchItem[] = []
   for (const p of run.pages) comparePage(c, run, p, items)
   const batches = makeBatches(items, JUDGE_CAPS)
-  writeJson(join(workPaths(root).judge, 'BATCHES.json'), { brief: JUDGE_BRIEF, model: 'sonnet', batches })
+  writeJson(join(workPaths(c.work).judge, 'BATCHES.json'), { brief: JUDGE_BRIEF, model: 'sonnet', batches })
   run.compared = true
-  writeRun(root, run)
+  writeRun(c.work, run)
   const by = (v: string): number => run.decided.filter((r) => r.verdict === v).length
   console.log(`agrees ${String(by('agrees'))}; additive overrides (no judge) ${String(by('override'))}; flagged ${String(by('flagged') + run.flagged.length)}; contradictions for the judge ${String(run.judge.length)} in ${String(batches.length)} batches (~${String(batches.reduce((n, b) => n + b.tokens, 0))} tokens)`)
   for (const f of run.flagged) console.log(`flagged: ${f.page}: ${f.why}`)

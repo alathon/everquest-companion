@@ -7,6 +7,9 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   rules may have misread it (D18); every other in-era page gets a `rules` stamp, no model.
 - Haiku reads; a reading that only ADDS to the rules (and names only what the page states)
   becomes an override at once. Sonnet judges only a reading that CONTRADICTS the rules.
+- Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
+  the reading. A name on the page that our data lacks is kept as the page writes it and listed as
+  `unresolved`; a count the page does not state with the item is dropped and listed there too.
 - An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
@@ -32,8 +35,9 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
 - `prepare` flags: `--era=classic|nektropos|kunark|current` (default current: classic and
   Nektropos today, Kunark from `KUNARK_LAUNCH`), `--pages="A,B"` (titles or pageids; read even
   without a signal), `--limit=N` (neediest first: no steps, partial steps, prose steps),
-  `--audit=N` (default 20 signal-free pages by a seeded shuffle, `--seed=`), `--fresh` (drop an
-  open run). It refuses while a run is open (`run.json`).
+  `--audit=N` (signal-free pages by a seeded shuffle, `--seed=`: N, default 20, but no more than
+  10% of the pages selected, at least 5), `--fresh` (drop an open run). It refuses while a run is
+  open (`run.json`).
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
 - Subagents: one per batch (about 10 pages / 120 KB of wikitext for readers, 6 for judges);
@@ -54,8 +58,14 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
 - Counts: read, agreed, overrides (additive / judged), retired, flagged, stamps; need signals;
   the audit's error rate and, per wrong audit page, the differences ("signal to add?").
 - `retired: <page>`: the rules now agree; the override became a stamp.
-- Every LIVE override: page, by, reason, revision, note, its eqlwiki edit link, then `wikiFix`.
-  Hand these to the owner as the wiki edit list, the edit link above each suggested text.
+- Every LIVE override: page, by, reason, revision, note, `unresolved` when any, its eqlwiki edit
+  link, then `wikiFix`. Hand these to the owner as the wiki edit list, the edit link above each
+  suggested text.
+- `unresolved` (advisory, never a rejection): `npc "lizardman": not in our data` means the page
+  names it and our data has no page of that name: usually a Wiki Gaps row (a page the wiki or our
+  scrape lacks), sometimes a spelling the parser should fold (a redirect). `count N of "X": ...
+  dropped` means the page does not state the number with the item; the override keeps the item
+  without the count. Pass the names on to the owner with the override; do not edit them away.
 - `owner overrides to re-check`: owner or log overrides whose page moved; not applied until
   re-stamped (`owner --keep`) or rewritten.
 - `Patterns worth a parser rule`: live overrides grouped by the signals that picked them and by
@@ -80,6 +90,15 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   dialogue, the player's own says, trade, loot, task and faction lines; chat is refused.
 - Trust on screen and in the pack: log, then owner, then AI, then the rules.
 
+## When `rulesHash`'s definition changes
+
+`rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, step `id` or
+`order`), so a change to how the files store a detail does not move it. When the definition itself
+changes, run `bash scripts/community/quest-review.sh rehash` once and commit the re-stamped files:
+every review at the page's current revision takes the new hash, no model. A flagged review with no
+stored reading is left alone and listed with the `prepare --pages=...` command that reads it again.
+Never run `rehash` to hide a change in what the rules read: that is what `prepare` re-compares.
+
 ## Into the pack
 
 `applyQuestReviews(details, reviews, revs)` (`scripts/sources/questReviewStore.ts`) is the pack
@@ -92,13 +111,14 @@ overrides are skipped and counted.
 - `scripts/community/quest-review.sh`: the one entry (`npm run quest:review -- <stage>`).
 - `scripts/quest-review.mts`: the stages' CLI.
 - `scripts/sources/questReviewSchema.ts`: reader / judge / owner / witness shapes and checkers.
-- `scripts/sources/questReviewValidate.ts`: D14 names-on-page and in-data, counts, log evidence filter.
+- `scripts/sources/questReviewValidate.ts`: D14 names on the page (hard) and in our data (advisory), dropped counts, log evidence filter.
+- `scripts/sources/questReviewText.ts`: the page as searchable text; where a count is stated.
 - `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, `rulesHash`.
 - `scripts/sources/questReviewSignals.ts`: the seven need signals.
 - `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
 - `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.
 - `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
-- `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `owner`.
+- `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `owner`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
 - `scripts/sources/quest-review/<pageid>.json`: the store (committed). `READER.md`, `JUDGE.md`: the briefs.
@@ -112,10 +132,12 @@ overrides are skipped and counted.
 - A reader wrote malformed JSON: `compare` prints `flagged: <page>: reader output malformed: ...`.
   Hand that page alone to a new reader (`prepare --pages="<page>" --fresh` after this run's
   `finish`), or leave it: the rules stand and the next run picks it again.
-- Validation rejected a name: the override is not written; the flag lists `item "X": not on the page`
-  or `not in our data`. An additive reading is flagged; a judged one stays on the rules. Not on
-  the page = the subagent invented or "corrected" it. Not in our data = a page with no item or mob
-  page here: a Wiki Gaps row, or an owner override once the name is real.
+- Validation rejected a name: the flag lists `item "X": not on the page`: the subagent invented or
+  "corrected" it. The override is not written (an additive reading is flagged, a judged one stays
+  on the rules); the reading is stored, so a later rule change re-decides it with no model.
+  `not in our data` is never a rejection: see `unresolved` above.
+- A zone written as a list ("The Feerrott, Rathe Mountains"): checked place by place; the briefs
+  say a zone is one place.
 - The cache is behind the pack, or the data moved mid-run: `compare` flags `the page or the
   rules moved since prepare`. Run `npm run build:quest-pack`, then `prepare --fresh`.
 - An override will not retire: the rules still read the page differently. `status` shows it

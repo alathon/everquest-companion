@@ -131,7 +131,9 @@ test('rulesHash: stable under key order, blind to the revisions, moved by conten
   const a = rulesHash(RULES)
   const reordered = Object.fromEntries(Object.entries(RULES).reverse()) as QuestDetail
   assert.equal(rulesHash(reordered), a)
-  assert.equal(rulesHash({ ...RULES, pageRev: 10, reviewRev: 3 }), a)
+  assert.equal(rulesHash({ ...RULES, pageRev: 10, reviewRev: 3, pageId: 15206 }), a)
+  const slim = { ...RULES, steps: RULES.steps?.map(({ id: _i, order: _o, ...s }) => ({ ...s, id: '', order: 0 })) }
+  assert.equal(rulesHash(slim), a, "a step's derived id and order are not what the rules read")
   assert.notEqual(rulesHash({ ...RULES, prereqQuests: [] }), a)
   assert.match(a, /^[0-9a-f]{12}$/)
 })

@@ -28,16 +28,16 @@ export function isLive(c: Corpus, r: QuestReview): boolean {
   return isHandOrLog(r) || r.rulesHash === rulesHash(c.rules[r.page] ?? {})
 }
 
-function judged(c: Corpus, p: RunPage, readingOk: boolean): Decision {
+function judged(c: Corpus, p: RunPage): Decision {
   const ctx = pageContext(c, p.page, { signals: p.signals, audit: p.audit, today: today() })
   if (typeof ctx === 'string') return { kind: 'flag', why: ctx }
-  const w = workPaths(c.root)
+  const w = workPaths(c.work)
   const file = readJsonFile(pageFile(w.judge, p.pageid))
   const reading = file.ok ? (file.value as { reading?: ReaderOutput }).reading : undefined
   const raw = readJsonFile(pageFile(w.final, p.pageid))
   if (!reading) return { kind: 'flag', why: 'judge work file lost' }
   if (!raw.ok) return { kind: 'flag', why: `judge output: ${raw.why}` }
-  return decideJudge(raw.value, ctx, reading, readingOk)
+  return decideJudge(raw.value, ctx, reading)
 }
 
 const stampOf = (p: RunPage, day: string): QuestReview => ({ page: p.page, pageid: p.pageid, pageRev: p.pageRev, rulesHash: p.rulesHash, reviewedAt: day, verdict: 'rules' })
@@ -77,7 +77,14 @@ function fold(root: string, run: RunState, reviews: readonly QuestReview[]): Fol
 }
 
 function overrideBlock(r: QuestReview): string[] {
-  return [`== ${r.page} (${r.by ?? 'ai'}, ${r.reason ?? 'no reason'}, revision ${String(r.pageRev)})`, `   note: ${r.note ?? ''}`, `   edit: ${editLink(r.page)}`, `   wikiFix: ${r.wikiFix ?? '(none given)'}`]
+  const unresolved = r.validation?.unresolved ?? []
+  return [
+    `== ${r.page} (${r.by ?? 'ai'}, ${r.reason ?? 'no reason'}, revision ${String(r.pageRev)})`,
+    `   note: ${r.note ?? ''}`,
+    ...(unresolved.length > 0 ? [`   unresolved (kept as the page writes them; a Wiki Gaps row or a parser gap): ${unresolved.join('; ')}`] : []),
+    `   edit: ${editLink(r.page)}`,
+    `   wikiFix: ${r.wikiFix ?? '(none given)'}`
+  ]
 }
 
 function patterns(live: readonly QuestReview[]): string[] {
@@ -102,25 +109,26 @@ function recheckList(c: Corpus, all: readonly QuestReview[]): QuestReview[] {
   return all.filter((r) => isHandOrLog(r) && r.pageRev !== revOf(c, r.pageid))
 }
 
-export function collect(root: string): void {
-  const run = readRun(root)
+export function collect(root: string, corpus?: Corpus): void {
+  const run = readRun(corpus?.work ?? root)
   if (!run?.compared) throw new Error('no compared run: run prepare, the readers and compare first')
-  const c = loadCorpus(root)
+  const c = corpus ?? loadCorpus(root)
+  const work = c.work
   const decided = [...run.decided]
   for (const j of run.judge) {
     const p = run.pages.find((x) => x.pageid === j.pageid)
     if (!p) continue
-    const d = judged(c, p, j.readingOk)
+    const d = judged(c, p)
     if (d.kind === 'done') decided.push(d.review)
     else run.flagged.push({ page: p.page, pageid: p.pageid, why: d.kind === 'flag' ? d.why : 'judge output missing' })
   }
   const day = today()
-  const f = fold(root, run, [...decided, ...run.stamps.map((p) => stampOf(p, day))])
-  const all = readQuestReviews(root)
+  const f = fold(work, run, [...decided, ...run.stamps.map((p) => stampOf(p, day))])
+  const all = readQuestReviews(work)
   const live = all.filter((r) => isLive(c, r))
   const sum = Object.values(f.byEra).reduce<Tally>((a, t) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v + t[k as keyof Tally]])) as Tally, zero())
   const models = [...new Set(decided.flatMap((r) => r.models ?? []))].sort()
-  appendLedger(root, { date: day, kind: 'quest-review', models, pages: sum.pages, agreed: sum.agreed, overrides: sum.overrides, direct: decided.filter((r) => r.verdict === 'override' && r.models?.length === 1).length, judged: run.judge.length, retired: sum.retired, flagged: sum.flagged + run.flagged.length, stamps: sum.stamps, byEra: f.byEra, signals: run.signalCounts, audit: { pages: run.pages.filter((p) => p.audit).length, wrong: run.auditDiffs.length, seed: run.seed }, budget: run.budget })
+  appendLedger(work, { date: day, kind: 'quest-review', models, pages: sum.pages, agreed: sum.agreed, overrides: sum.overrides, direct: decided.filter((r) => r.verdict === 'override' && r.models?.length === 1).length, judged: run.judge.length, retired: sum.retired, flagged: sum.flagged + run.flagged.length, stamps: sum.stamps, byEra: f.byEra, signals: run.signalCounts, audit: { pages: run.pages.filter((p) => p.audit).length, wrong: run.auditDiffs.length, seed: run.seed }, budget: run.budget })
   const lines = [
     `reviewed ${String(sum.pages)}: agreed ${String(sum.agreed)}, overrides ${String(sum.overrides)} (additive, no judge ${String(decided.filter((r) => r.verdict === 'override' && r.models?.length === 1).length)}; judged ${String(run.judge.length)}), retired ${String(sum.retired)}, flagged ${String(sum.flagged + run.flagged.length)}; rules stamps ${String(sum.stamps)}`,
     `need signals: ${Object.entries(run.signalCounts).map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}`,
@@ -136,7 +144,7 @@ export function collect(root: string): void {
     ...patterns(live)
   ]
   console.log(lines.join('\n'))
-  clearScratch(root)
+  clearScratch(work)
 }
 
 // ---- status -----------------------------------------------------------------------------------
@@ -168,6 +176,35 @@ export function status(root: string, now: Date): void {
   console.log(eraLine(c, 'current eras', erasAt(now), reviews))
   if (!erasAt(now).includes('kunark')) console.log(eraLine(c, 'Kunark pre-analysis', ['kunark'], reviews))
   if (readRun(root)) console.log('a run is open: scripts/sources/cache/quest-review/run.json')
+}
+
+// ---- rehash -----------------------------------------------------------------------------------
+
+/**
+ * After a change to `rulesHash`'s definition (never after a change to what the rules read): every
+ * review at the page's current revision is re-stamped with the new hash, no model. A flagged review
+ * with no stored reading is left as it is, so the next `prepare` reads it again. Returns the pages
+ * left for a reader.
+ */
+export function rehash(root: string, corpus?: Corpus): string[] {
+  const c = corpus ?? loadCorpus(root)
+  const toRead: string[] = []
+  let restamped = 0
+  let same = 0
+  let moved = 0
+  for (const r of readQuestReviews(c.work)) {
+    const hash = rulesHash(c.rules[r.page] ?? {})
+    if (r.pageRev !== revOf(c, r.pageid)) moved++
+    else if (r.verdict === 'flagged' && !r.reading) toRead.push(r.page)
+    else if (hash === r.rulesHash) same++
+    else {
+      writeReview(c.work, { ...r, rulesHash: hash })
+      restamped++
+    }
+  }
+  console.log(`rehash: re-stamped ${String(restamped)}, already current ${String(same)}, page moved (left for prepare) ${String(moved)}, flagged with no stored reading (left for a reader) ${String(toRead.length)}`)
+  if (toRead.length > 0) console.log(`read them again: bash scripts/community/quest-review.sh prepare --pages="${toRead.join(',')}"`)
+  return toRead
 }
 
 // ---- owner ------------------------------------------------------------------------------------

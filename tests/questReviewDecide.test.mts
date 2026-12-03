@@ -37,9 +37,29 @@ test('an additive reading that names something off the page is flagged, not appl
   if (d.kind === 'done') {
     assert.equal(d.review.verdict, 'flagged')
     assert.equal(d.review.override, undefined)
-    assert.equal(d.review.reading, undefined, 'an invalid reading is not kept for re-use')
+    assert.equal(d.review.reading?.page, "Lenka's Pouch", 'the reading is kept, so a later rule change re-decides it with no model')
     assert.deepEqual(d.review.validation?.unmatched, ['item "Voucher Ticket": not on the page'])
   }
+})
+
+test('a name on the page our data lacks no longer blocks an override (the trial\'s six good readings)', () => {
+  const reading = lenkaReading()
+  reading.steps[0].zone = "Seafarer's Roost"
+  const d = decideReading(reading, lenkaContext())
+  assert.equal(d.kind, 'done')
+  if (d.kind === 'done') {
+    assert.equal(d.review.verdict, 'override')
+    assert.deepEqual(d.review.validation?.unresolved, ['zone "Seafarer\'s Roost": not in our data'])
+    assert.equal(d.review.override?.steps?.[0].zone, "Seafarer's Roost")
+  }
+})
+
+test('a count the page does not state is dropped and the rest of the override stands', () => {
+  const reading = lenkaReading()
+  reading.handIns[0].count = 4
+  const d = decideReading(reading, lenkaContext())
+  assert.equal(d.kind === 'done' && d.review.verdict, 'override')
+  if (d.kind === 'done') assert.deepEqual(d.review.override?.handIns?.[0], { item: 'L.S. Pouch' })
 })
 
 test('a contradiction goes to the judge', () => {

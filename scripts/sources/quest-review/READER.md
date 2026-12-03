@@ -24,7 +24,7 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
       "kind": "talk|give|kill|loot|get|buy|craft|faction|travel|other",
       "part": "<the page's section or checklist heading the step sits under>",
       "text": "<the step in a few words>",
-      "npc": "<NPC talked to, handed to or killed>", "zone": "<zone>",
+      "npc": "<NPC talked to, handed to or killed>", "zone": "<one zone>",
       "gives": [ { "item": "<item>", "count": <number> } ],
       "receives": [ "<item the step yields>" ],
       "needs": [ { "item": "<item to obtain, no hand-in>", "count": <number> } ],
@@ -85,11 +85,15 @@ and those four items go in `handIns` too, with Cloth Shirt. `Fabian's Strings` i
    of other wikis, guides or the old game): this server differs, and anything not on the page is
    rejected by the checker.
 2. Write every name exactly as the page writes it: the link target (`[[Target|label]]` -> Target)
-   or the plain words. Keep the page's "A", "An", "The". Never invent or "correct" a name.
-3. A count only when the page states it. A coin cost only when the page states it.
-4. When the page is ambiguous, contradicts itself or leaves something out, say so in `problems`
+   or the plain words. Keep the page's "A", "An", "The". Never invent or "correct" a name. Write it
+   whether or not you think the app knows it; never drop an NPC, zone or item to pass a check.
+3. A `zone` is ONE place. A step in several zones: name the one the page ties the step to, and
+   the others in `text` or `problems`; never "Zone A, Zone B".
+4. A count only when the page states the number in the same sentence or list line as the item, or
+   in the line that introduces that list ("Hand in the four runes:"). A coin cost only when stated.
+5. When the page is ambiguous, contradicts itself or leaves something out, say so in `problems`
    and do not guess. Two readings of one line: write the plainer one and name the other in `problems`.
-5. Dialogue is evidence: an NPC saying "bring me three bat wings" is a hand-in of 3 Bat Wing (as linked).
-6. Write only the files named in `outPath`, with the Write tool, as plain JSON (no comments, no
+6. Dialogue is evidence: an NPC saying "bring me three bat wings" is a hand-in of 3 Bat Wing (as linked).
+7. Write only the files named in `outPath`, with the Write tool, as plain JSON (no comments, no
    trailing commas, no Markdown fence). Read no other file, edit nothing, no web, no commands.
-7. When you finish, reply with one line per page: the page and `written`, or the reason you could not.
+8. When you finish, reply with one line per page: the page and `written`, or the reason you could not.

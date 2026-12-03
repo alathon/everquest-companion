@@ -21,7 +21,7 @@ import type { JudgeOutput, ReaderOutput, ReadingFields, ReviewReason, Witness } 
 import { overrideFrom } from './questReviewStore'
 import type { QuestReview, ReviewBy } from './questReviewStore'
 import { evidenceFaults, resolverFor, validateReading } from './questReviewValidate'
-import type { Validation } from './questReviewValidate'
+import type { CheckedReading, Validation } from './questReviewValidate'
 
 export interface PageContext {
   page: string
@@ -52,7 +52,7 @@ function base(ctx: PageContext, models: string[]): QuestReview {
   return r
 }
 
-export function validateFor(f: ReadingFields, ctx: PageContext): Validation {
+export function validateFor(f: ReadingFields, ctx: PageContext): CheckedReading {
   return validateReading(f, { wikitext: ctx.wikitext, witness: ctx.witness, resolves: resolverFor(ctx.names, ctx.catalog, ctx.rules) })
 }
 
@@ -83,16 +83,17 @@ export function decideReading(raw: unknown, ctx: PageContext): Decision {
   if (!checked.ok) return flag(`reader output malformed: ${checked.faults.slice(0, 4).join('; ')}`)
   const reading = checked.value
   if (reading.page !== ctx.page || reading.pageRev !== ctx.pageRev) return flag(`reader output is for "${reading.page}" at ${String(reading.pageRev)}, not this page at ${String(ctx.pageRev)}`)
-  const fields = readingFields(reading)
+  const { validation, fields } = validateFor(readingFields(reading), ctx)
+  const kept: ReaderOutput = { ...reading, ...fields }
   const cmp = compareReading(fields, ctx.rules)
-  if (cmp.differences.length === 0) return { kind: 'done', review: { ...base(ctx, ['haiku']), reading }, differences: [] }
-  const validation = validateFor(fields, ctx)
-  if (!allAdditive(cmp)) return { kind: 'judge', reading, differences: cmp.differences, validation }
-  const r = base(ctx, ['haiku'])
+  const r: QuestReview = { ...base(ctx, ['haiku']), reading: kept }
+  if (validation.unresolved.length > 0 || !validation.ok) r.validation = validation
+  if (cmp.differences.length === 0) return { kind: 'done', review: r, differences: [] }
+  if (!allAdditive(cmp)) return { kind: 'judge', reading: kept, differences: cmp.differences, validation }
   if (!validation.ok) {
-    return { kind: 'done', review: { ...r, verdict: 'flagged', reason: 'format', note: 'The reading names what is not on the page or not in our data; the rules stand.', validation }, differences: cmp.differences }
+    return { kind: 'done', review: { ...r, verdict: 'flagged', reason: 'format', note: 'The reading names what is not on the page; the rules stand.' }, differences: cmp.differences }
   }
-  const review: QuestReview = { ...r, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: reasonFrom(reading.problems), note: noteFrom(reading.problems, cmp.differences), wikiFix: reading.wikiFix ?? wikiFixFrom(cmp.differences), validation, reading }
+  const review: QuestReview = { ...r, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: reasonFrom(reading.problems), note: noteFrom(reading.problems, cmp.differences), wikiFix: reading.wikiFix ?? wikiFixFrom(cmp.differences), validation }
   return { kind: 'done', review, differences: cmp.differences }
 }
 
@@ -101,21 +102,20 @@ function npcsOf(ctx: PageContext): string[] {
 }
 
 /** Validation of an override's names, and of its evidence when it rests on the log. */
-function overrideFaults(f: ReadingFields, evidence: readonly string[] | undefined, ctx: PageContext): Validation {
-  const v = validateFor(f, ctx)
-  if (evidence === undefined) return v
+function overrideFaults(f: ReadingFields, evidence: readonly string[] | undefined, ctx: PageContext): CheckedReading {
+  const checked = validateFor(f, ctx)
+  if (evidence === undefined) return checked
   const ev = ctx.witness ? evidenceFaults(evidence, ctx.witness, npcsOf(ctx)) : ['evidence: no witness file for this page']
-  const unmatched = [...v.unmatched, ...ev]
-  return { ok: unmatched.length === 0, unmatched }
+  const unmatched = [...checked.validation.unmatched, ...ev]
+  return { fields: checked.fields, validation: { ...checked.validation, ok: unmatched.length === 0, unmatched } }
 }
 
-export function decideJudge(raw: unknown, ctx: PageContext, reading: ReaderOutput, readingOk: boolean): Decision {
+export function decideJudge(raw: unknown, ctx: PageContext, reading: ReaderOutput): Decision {
   const checked = checkJudgeOutput(raw)
   if (!checked.ok) return flag(`judge output malformed: ${checked.faults.slice(0, 4).join('; ')}`)
   const j = checked.value
   if (j.page !== ctx.page || j.pageRev !== ctx.pageRev) return flag(`judge output is for "${j.page}" at ${String(j.pageRev)}, not this page at ${String(ctx.pageRev)}`)
-  const r: QuestReview = { ...base(ctx, ['haiku', 'sonnet']), note: j.note }
-  if (readingOk) r.reading = reading
+  const r: QuestReview = { ...base(ctx, ['haiku', 'sonnet']), note: j.note, reading }
   if (j.wikiFix) r.wikiFix = j.wikiFix
   if (j.verdict === 'rules') return { kind: 'done', review: r, differences: [] }
   if (j.verdict === 'flagged') return { kind: 'done', review: { ...r, verdict: 'flagged', reason: j.reason ?? 'ambiguous' }, differences: [] }
@@ -123,14 +123,13 @@ export function decideJudge(raw: unknown, ctx: PageContext, reading: ReaderOutpu
 }
 
 function judgeOverride(j: JudgeOutput, r: QuestReview, ctx: PageContext): Decision {
-  const final = j.final ?? {}
-  const cmp = compareReading(final, ctx.rules)
-  if (cmp.differences.length === 0) return { kind: 'done', review: r, differences: [] }
   const evidence = j.restsOnWitness === true ? (j.evidence ?? []) : undefined
-  const validation = overrideFaults(final, evidence, ctx)
+  const { validation, fields } = overrideFaults(j.final ?? {}, evidence, ctx)
+  const cmp = compareReading(fields, ctx.rules)
+  if (cmp.differences.length === 0) return { kind: 'done', review: r, differences: [] }
   if (!validation.ok) return { kind: 'done', review: { ...r, verdict: 'flagged', reason: j.reason ?? 'format', validation }, differences: cmp.differences }
   const by: ReviewBy = evidence ? 'log' : 'ai'
-  const review: QuestReview = { ...r, by, verdict: 'override', override: overrideFrom(final, ctx.rules, cmp), reason: j.reason ?? 'prose', validation }
+  const review: QuestReview = { ...r, by, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: j.reason ?? 'prose', validation }
   if (evidence) review.evidence = evidence
   return { kind: 'done', review, differences: cmp.differences }
 }
@@ -143,11 +142,11 @@ export function decideOwner(raw: unknown, ctx: PageContext): OwnerResult {
   if (!checked.ok) return { ok: false, faults: checked.faults }
   const o = checked.value
   const by: ReviewBy = o.by ?? 'owner'
-  const validation = overrideFaults(o.override, by === 'log' ? (o.evidence ?? []) : undefined, ctx)
+  const { validation, fields } = overrideFaults(o.override, by === 'log' ? (o.evidence ?? []) : undefined, ctx)
   if (!validation.ok) return { ok: false, faults: validation.unmatched }
-  const cmp = compareReading(o.override, ctx.rules)
+  const cmp = compareReading(fields, ctx.rules)
   if (cmp.differences.length === 0) return { ok: false, faults: ['the rules already read the page this way: nothing to override'] }
-  const review: QuestReview = { page: ctx.page, pageid: ctx.pageid, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, by, verdict: 'override', override: overrideFrom(o.override, ctx.rules, cmp), reason: o.reason, note: o.note, validation }
+  const review: QuestReview = { page: ctx.page, pageid: ctx.pageid, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, by, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: o.reason, note: o.note, validation }
   if (o.wikiFix) review.wikiFix = o.wikiFix
   if (by === 'log') review.evidence = o.evidence
   return { ok: true, review }
@@ -156,7 +155,7 @@ export function decideOwner(raw: unknown, ctx: PageContext): OwnerResult {
 /** `owner --keep`: the stored owner or log override re-stamped at the page's new revision, names checked against it. */
 export function keepOwner(review: QuestReview, ctx: PageContext): OwnerResult {
   if (review.verdict !== 'override' || !review.override) return { ok: false, faults: ['the stored review is no override'] }
-  const validation = overrideFaults(review.override, review.by === 'log' ? (review.evidence ?? []) : undefined, ctx)
+  const { validation } = overrideFaults(review.override, review.by === 'log' ? (review.evidence ?? []) : undefined, ctx)
   if (!validation.ok) return { ok: false, faults: validation.unmatched }
   return { ok: true, review: { ...review, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, validation } }
 }

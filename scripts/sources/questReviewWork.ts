@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestDetailIndex } from '../../src/shared/quests/types'
+import { findItem } from './questItemPack'
 import { buildQuestPack, ITEM_WHERE_FILE } from './questPack'
 import type { ItemWhereFile } from './questItemWhere'
 import { questWikitext, readQuestPackInputs } from './questPackInputs'
@@ -131,13 +132,18 @@ export function writeRun(root: string, run: RunState): void {
 // ---- the corpus -------------------------------------------------------------------------------
 
 export interface Corpus {
+  /** where the committed data is read from */
   root: string
+  /** where the review store and the scratch folders are (the same checkout, or a test's temp folder) */
+  work: string
   inputs: QuestPackInputs
   /** rule-read details, no review applied */
   rules: QuestDetailIndex
   quests: Map<string, QuestEntry>
   idOf: Map<string, number>
   titleOf: Map<number, string>
+  /** the ingredients of an item's recipes (items.json), [] when it has none */
+  ingredientsOf: (name: string) => string[]
 }
 
 export function loadCorpus(root: string): Corpus {
@@ -145,7 +151,8 @@ export function loadCorpus(root: string): Corpus {
   const where = JSON.parse(readFileSync(join(root, ITEM_WHERE_FILE), 'utf8')) as ItemWhereFile
   const rules = buildQuestPack(inputs, where).details
   const idOf = new Map(inputs.members.map((m) => [m.title, m.pageid]))
-  return { root, inputs, rules, quests: new Map(inputs.quests.map((q) => [q.page, q])), idOf, titleOf: new Map(inputs.members.map((m) => [m.pageid, m.title])) }
+  const ingredientsOf = (name: string): string[] => (findItem(inputs.items, inputs.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
+  return { root, work: root, inputs, rules, quests: new Map(inputs.quests.map((q) => [q.page, q])), idOf, titleOf: new Map(inputs.members.map((m) => [m.pageid, m.title])), ingredientsOf }
 }
 
 export const revOf = (c: Corpus, pageid: number): number | undefined => c.inputs.revs[String(pageid)]
@@ -167,7 +174,7 @@ export function pageContext(c: Corpus, page: string, extra: { signals: readonly 
   const rev = revOf(c, pageid)
   if (wikitext === null || rev === undefined) return `"${page}" is not in the quest cache`
   const rules = c.rules[page] ?? {}
-  return { page, pageid, pageRev: rev, rulesHash: rulesHash(rules), rules, catalog, wikitext, names: c.inputs.names, witness: readWitness(c.root, pageid), ...extra }
+  return { page, pageid, pageRev: rev, rulesHash: rulesHash(rules), rules, catalog, wikitext, names: c.inputs.names, witness: readWitness(c.work, pageid), ...extra }
 }
 
 /** The catalog entry as a subagent needs it: names only, no faction amounts or class lists. */

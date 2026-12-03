@@ -232,7 +232,7 @@
     "wikiFix": "State one Deepwater Knights standing (Amiable or Warmly) in one place, remove the 2023 Kindly note, and fix the ':Fiery Avenger' link and the blank title."
   },
   "reviewedAt": "2026-12-02",
-  "rulesHash": "8ae28b34c97b",
+  "rulesHash": "8491e812747a",
   "signals": [
     "proseSteps",
     "unaccountedItems"
