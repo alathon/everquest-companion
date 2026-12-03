@@ -171,6 +171,19 @@ function SpellSetOverlayFeedGate(): JSX.Element | null {
   )
 }
 
+const LazyQuestOverlayPublisher = lazy(() => import('../features/quests/QuestOverlayPublisher'))
+
+/** The quest overlay's rows (owner, 2026-12-02, plan D30): the Quests tab plan's open steps, worked
+ *  out as the tab works them, only while that overlay is open (the quest data loads then). */
+function QuestOverlayFeedGate(): JSX.Element | null {
+  if (!useOverlayOpen('quests')) return null
+  return (
+    <Suspense fallback={null}>
+      <LazyQuestOverlayPublisher />
+    </Suspense>
+  )
+}
+
 /**
  * The celebration surface, mounted once by App and rendering only its own snackbars.
  *
@@ -211,6 +224,7 @@ export default function AppCelebrations(): JSX.Element {
       <UnreleasedSlayerOverlayFeed />
       <SkyOverlayFeedGate />
       <SpellSetOverlayFeedGate />
+      <QuestOverlayFeedGate />
       <UnreleasedGlobalPaste />
     </>
   )

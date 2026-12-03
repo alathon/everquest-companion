@@ -1861,6 +1861,42 @@ Traps
 - The item, mob and EoZ caches are gitignored; `|soldby` and ground-spawn text ride in the committed
   extract `scripts/sources/cache/quest-pack/item-where.json`, rewritten when a tree has the cache.
 
+## Quest overlay (plan D30; requirements/quests.md) — built 2026-12-02, seen in e2e screenshots only
+
+Kind `quests`, off by default, Overlay menu "Quests" (World & loot). Own spot: top-right, left of the
+Zone & loot column, 300 wide, at most half the screen tall; not in `METER_KINDS`; hot zone `chrome`.
+
+Laws
+- The overlay derives nothing. `features/quests/QuestOverlayPublisher.tsx` (main window, lazy, mounted
+  by AppCelebrations only while the overlay is open) builds the plan graph with `useRouteGraph`
+  (the tab's own), turns `questOpenSteps` into rows (`shared/quests/questOverlay.ts`), adds hops
+  (`questOverlayZones.ts`), writes `eq.questOverlay.rows` only on change. The overlay reads it and
+  sorts / filters through `questOverlayView.ts`.
+- A tick is a request, not a write: the overlay writes `eq.questOverlay.tick` (row key, value, a
+  nonce); the publisher sends it through the progress seam's `setTick` only if its own Done box for
+  that row still says the same (`questOverlayTickWrite`). One store, so tab and overlay agree; main's
+  push redraws both.
+- A row ticked from the overlay stays listed, struck, while the publisher lives (newest 5,
+  `QUEST_OVERLAY_RECENT_MAX`), so a slip can be unticked there. Other done steps are not listed.
+- Ready hides a row only for a KNOWN lack (item short, standing not reached, sub-quest);
+  coin and a standing with no dump stay, with "?" (a needs diamond already wearing "?" covers it).
+- Closest zone: here first (`hops` 0, also with no graph), then hops over the map files' zone
+  graph (`zoneTravel.zoneHops`, the port search's walk, era-gated, 12 hops), then by name; no zone
+  last. No map files: here, then names.
+- Sort and Ready live in the overlay's config `questOverlay: { sort, ready }`
+  (`applyQuestOverlayKnobs`); absent = Next, Ready off.
+- No character is main's `getCharacter` (null), not the character module (it waits for the engine).
+
+Traps
+- The overlay re-reads its storage key after attaching the `storage` listener: a write between the
+  first render and the effect fires at nobody, and an unchanging payload then stays unseen (the e2e
+  caught it on the empty-plan line).
+- Measured 2026-12-02 (e2e fixture, one quest planned): the overlay window ~44 MB private / 14 MB
+  JS heap, like the toast and con-card windows; the quest data and the evidence readers load in
+  the MAIN window while it is open (the tab's own cost, paid once).
+- e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
+  hidden overlay window never answers `page.screenshot`).
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

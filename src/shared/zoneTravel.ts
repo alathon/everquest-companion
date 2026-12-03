@@ -349,6 +349,8 @@ function pathBack(parents: ReadonlyMap<ZoneShort, Edge | null>, zone: ZoneShort)
 interface Walk {
   order: ZoneShort[]
   parents: Map<ZoneShort, Edge | null>
+  /** how many seams from `start` each reached zone is */
+  hops: Map<ZoneShort, number>
 }
 
 /** May the walk step into `zone`: not yet seen, and - by default - a zone the era has. */
@@ -381,7 +383,17 @@ function walkFrom(adj: ReadonlyMap<ZoneShort, Edge[]>, start: ZoneShort, opts: S
       order.push(edge.to)
     }
   }
-  return { order, parents }
+  return { order, parents, hops }
+}
+
+/**
+ * HOW MANY ZONES AWAY each zone within `maxHops` is, from `start` (0) - the quest overlay's "closest
+ * zone" sort (plan D30). The same undirected, era-gated walk the port search makes, so a seam only
+ * one side's map labels still counts and a zone the era lacks is no way through. A zone absent from
+ * the answer is unknown, never far.
+ */
+export function zoneHops(graph: ZoneGraph, start: ZoneShort, opts: SearchOptions = {}): Map<ZoneShort, number> {
+  return walkFrom(undirected(graph), start, opts).hops
 }
 
 /**

@@ -202,6 +202,7 @@ export function overlayDefaultSize(kind: OverlayKind, workArea?: Bounds): Size {
   if (kind === 'statLine') return { ...STAT_LINE_SIZE }
   if (kind === 'zoneLoot') return workArea ? zoneLootSize(workArea) : { ...ZONE_LOOT_SIZE }
   if (kind === 'spellSet') return workArea ? spellSetSize(workArea) : { ...SPELL_SET_SIZE }
+  if (kind === 'quests') return workArea ? questsSize(workArea) : { ...QUESTS_SIZE }
   return workArea ? meterSize(workArea) : { ...DEFAULT_SIZE }
 }
 
@@ -350,6 +351,25 @@ function spellSetBounds(workArea: Bounds): Bounds {
   }
 }
 
+/** The quest overlay (owner, 2026-12-02, plan D30): a narrow list of the plan's next steps. */
+const QUESTS_SIZE: Size = { width: 300, height: 380 }
+
+/** Its size on a work area: never taller than half the screen, like the Zone & loot list. */
+function questsSize(workArea: Bounds): Size {
+  return { width: QUESTS_SIZE.width, height: Math.max(200, Math.min(QUESTS_SIZE.height, Math.floor(workArea.height / 2) - MARGIN)) }
+}
+
+/** Its first-open placement: top-right, left of the Zone & loot column, above the meter stack. */
+function questsBounds(workArea: Bounds): Bounds {
+  const size = questsSize(workArea)
+  const x = workArea.x + workArea.width - ZONE_LOOT_SIZE.width - size.width - 2 * MARGIN
+  return {
+    ...size,
+    x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width)),
+    y: Math.max(workArea.y, Math.min(workArea.y + MARGIN, workArea.y + workArea.height - size.height))
+  }
+}
+
 /** The swing timer's first-open placement: bottom-LEFT, clear of the meter stack, which docks
  *  bottom-right and wraps leftward. */
 function swingBounds(workArea: Bounds): Bounds {
@@ -414,10 +434,10 @@ export function opaqueStripRests(kind: OverlayKind, builtOpaque: boolean | undef
  * would shift every meter's reserved slot out from under a user who has never opened it.
  */
 // The swing timer is left out too: a one-bar window opens at its own spot (`swingBounds`).
-// So is the stat line (statLineBounds), the Zone & loot list (zoneLootBounds) and the Spell set
-// list (spellSetBounds).
+// So is the stat line (statLineBounds), the Zone & loot list (zoneLootBounds), the Spell set
+// list (spellSetBounds) and the quest list (questsBounds).
 export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter(
-  (k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine' && k !== 'zoneLoot' && k !== 'spellSet'
+  (k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine' && k !== 'zoneLoot' && k !== 'spellSet' && k !== 'quests'
 )
 
 // ============================================================================================
@@ -588,6 +608,7 @@ export function defaultOverlayBounds(kind: OverlayKind, workArea: Bounds): Bound
   if (kind === 'statLine') return statLineBounds(workArea)
   if (kind === 'zoneLoot') return zoneLootBounds(workArea)
   if (kind === 'spellSet') return spellSetBounds(workArea)
+  if (kind === 'quests') return questsBounds(workArea)
   const size = overlayDefaultSize(kind, workArea)
   // No strip holds a slot in the meter stack, so none consumes an index (METER_KINDS).
   const idx = Math.max(0, METER_KINDS.indexOf(kind))
@@ -637,5 +658,6 @@ export const OVERLAY_TITLE: Partial<Record<OverlayKind, string>> = {
   swing: 'Swing Timer Overlay',
   statLine: 'Stat Line Overlay',
   zoneLoot: 'Zone and Loot Overlay',
-  spellSet: 'Spell Set Overlay (beta)'
+  spellSet: 'Spell Set Overlay (beta)',
+  quests: 'Quest Overlay'
 }

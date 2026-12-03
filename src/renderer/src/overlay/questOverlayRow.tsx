@@ -1,0 +1,182 @@
+// questOverlayRow — one step on the quest overlay (plan D30): its Done box, the step's verb line, the
+// zone (Next sort only; Closest zone puts it in the group header), the item count, and the marks as
+// ICONS in the player's legend colours (QuestMarkIcon, the same shapes as the tab). A step that lowers
+// a faction or carries a danger wears the tab's loud stripe down its left (solid lowers, dashed
+// danger). Hovering a row, while the overlay takes the mouse, opens a card with the words behind the
+// icons, what is missing, the quest it serves and the NPC's spot. No `title` anywhere (the overlay
+// tooltip rule, tests/overlayTooltipPolicy.test.mts): the card is the hover, aria-labels the names.
+//
+// MUI-FREE, plain divs and inline styles, like every file in this bundle.
+
+import { type JSX, useState } from 'react'
+import type { QuestMarkColors } from '@shared/quests/questLegend'
+import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
+import type { QuestOverlayRow } from '@shared/quests/questOverlay'
+import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe } from '@shared/quests/questOverlayView'
+import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
+import { HoverCardLayer } from './hoverCardLayer'
+
+const DIM = 'rgba(255,255,255,0.5)'
+const TEXT = '#f2f2f2'
+const SHORT = '#f0b45a'
+/** The Done box's size, the tab's 14 less a pixel for the narrow row. */
+const BOX = 13
+
+function MarkIcons({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
+  const badges = questMarkBadges(row.marks)
+  if (badges.length === 0) return null
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+      {badges.map((b) => (
+        <span key={b.kind} data-testid="quest-overlay-mark" data-mark={b.kind} data-need={b.need} style={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: m[b.kind], fontSize: 9 }}>
+          <QuestMarkIcon kind={b.kind} color={m[b.kind]} need={b.need} size={12} />
+          {b.count > 1 && <span>{String(b.count)}</span>}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** The hover card: the marks in words (loud first), what is missing, the quest, the NPC's spot. */
+function RowCard({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element {
+  const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
+  return (
+    <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
+      <div style={{ fontWeight: 700, marginBottom: 3 }}>{row.verb}</div>
+      {questMarkLines(row.marks).map((l, i) => (
+        <div key={`m${String(i)}`} style={{ ...line, color: m[l.kind] }}>
+          <QuestMarkIcon kind={l.kind} color={m[l.kind]} need={l.need} size={11} />
+          <span>{l.words}</span>
+        </div>
+      ))}
+      {row.lacks.map((l, i) => (
+        <div key={`l${String(i)}`} style={{ ...line, color: l.unknown === true ? DIM : SHORT }}>
+          {l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
+        </div>
+      ))}
+      {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
+      {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
+      {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
+    </div>
+  )
+}
+
+/** The Done box: the tab's tick law (questDoneBox), written through the main window. */
+function DoneBox({ row, onTick }: { row: QuestOverlayRow; onTick: (row: QuestOverlayRow) => void }): JSX.Element {
+  const box = row.box
+  if (box === null) return <span aria-hidden style={{ width: BOX, height: BOX, flexShrink: 0 }} />
+  return (
+    <input
+      type="checkbox"
+      data-testid="quest-overlay-done"
+      data-key={row.key}
+      aria-label={box.label}
+      checked={box.checked}
+      disabled={box.disabled}
+      onChange={() => {
+        onTick(row)
+      }}
+      style={{ width: BOX, height: BOX, margin: 0, flexShrink: 0, accentColor: '#5fbf72', cursor: box.disabled ? 'default' : 'pointer' }}
+    />
+  )
+}
+
+export interface QuestOverlayRowProps {
+  row: QuestOverlayRow
+  index: number
+  m: QuestMarkColors
+  /** the zone after the verb (the Next sort; Closest zone names it in the group header) */
+  showZone: boolean
+  /** the overlay takes the mouse: the hover card may open */
+  interactive: boolean
+  onTick: (row: QuestOverlayRow) => void
+}
+
+const CLIP: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+
+/** The verb line, struck once ticked here, a little dim while something known is missing; the zone
+ *  under it in small type (the Next sort; Closest zone names it in the group header), so neither
+ *  is cut to make room for the other. */
+function Verb({ row, showZone }: { row: QuestOverlayRow; showZone: boolean }): JSX.Element {
+  const done = row.state === 'done'
+  const dim = !done && !questOverlayRowReady(row)
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
+      <span style={{ ...CLIP, fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
+      {showZone && row.zone !== undefined && <span style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.zone}</span>}
+    </span>
+  )
+}
+
+/** The right end: the count (or how many things are missing), a "?" for what cannot be judged, the icons. */
+function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
+  if (row.state === 'done') return null
+  const missing = questOverlayMissing(row)
+  return (
+    <>
+      {row.count !== undefined && (
+        <span data-testid="quest-overlay-count" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: row.short === true ? SHORT : m.held }}>
+          {row.count}
+        </span>
+      )}
+      {missing > 0 && row.count === undefined && (
+        <span data-testid="quest-overlay-missing" style={{ flexShrink: 0, fontSize: 9, color: SHORT }}>{`lacks ${String(missing)}`}</span>
+      )}
+      {questOverlayRowUnknown(row) && (
+        <span data-testid="quest-overlay-unknown" aria-label="something it needs cannot be checked" style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, color: DIM }}>
+          ?
+        </span>
+      )}
+      <MarkIcons row={row} m={m} />
+    </>
+  )
+}
+
+/** The loud stripe: dashed for a danger, solid for a faction lowered, else an empty edge of the same width. */
+function stripeEdge(stripe: 'danger' | 'hurts' | null, m: QuestMarkColors): string {
+  if (stripe === 'danger') return `3px dashed ${m.danger}`
+  return stripe === 'hurts' ? `3px solid ${m.hurts}` : '3px solid transparent'
+}
+
+export function QuestOverlayRowLine({ row, index, m, showZone, interactive, onTick }: QuestOverlayRowProps): JSX.Element {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const leave = (): void => {
+    setAnchor(null)
+  }
+  const stripe = questOverlayStripe(row.marks)
+  return (
+    <div
+      data-testid="quest-overlay-row"
+      data-key={row.key}
+      data-state={row.state}
+      data-stripe={stripe ?? ''}
+      onMouseEnter={interactive ? (e) => setAnchor(e.currentTarget) : undefined}
+      onMouseLeave={interactive ? leave : undefined}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 5,
+        padding: '2px 4px',
+        minHeight: 18,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        background: index % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'transparent',
+        borderLeft: stripeEdge(stripe, m)
+      }}
+    >
+      <DoneBox row={row} onTick={onTick} />
+      {row.state === 'ready' && (
+        <span aria-label="ready" style={{ color: m.ready, fontSize: 9, flexShrink: 0 }}>
+          ●
+        </span>
+      )}
+      <Verb row={row} showZone={showZone} />
+      <RowTail row={row} m={m} />
+      {anchor !== null && (
+        <HoverCardLayer anchor={anchor} onDismiss={leave}>
+          <RowCard row={row} m={m} />
+        </HoverCardLayer>
+      )}
+    </div>
+  )
+}
