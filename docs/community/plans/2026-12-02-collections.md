@@ -69,7 +69,8 @@ facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).
 
 - C0 (done 2026-12-02): this plan and the mockup.
 - C1 (after the owner reviews the mockup): the catalogue reader, the inventory and achievements
-  joins, the tab. Blocked on Q3 below (where the catalogue comes from).
+  joins, the tab. Built 2026-12-02, reading the install at run time (Q3 below); e2e spec
+  `tests/e2e/collections-tab.e2e.mts`.
 - C2 (after launch): "In collection" and "On pet" from whatever source launch shows; the completion
   lines if logged.
 - C3 (after the post-launch delta): item cards for the 16 missing items.
@@ -77,7 +78,9 @@ facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).
 ## Open questions
 
 - Q3 (owner, 2026-12-02: decide later): read `Resources/Collection*.txt` from the player's install
-  at run time (as the app reads `spells_us.txt`), or ship a copy in the build.
+  at run time (as the app reads `spells_us.txt`), or ship a copy in the build. Kept as built, read at
+  run time (owner, 2026-12-02: "we'll find out when it goes live; it already built collections out
+  temporarily"). Open until launch: revisit after Dec 8.
 - Characters (decided 2026-12-02): the played character's dump only. One character per server
   and no item moves between servers (owner), so another character's copies can never be collected.
 </content>
