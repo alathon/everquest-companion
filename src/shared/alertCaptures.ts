@@ -311,7 +311,11 @@ export const APP_SIGNAL_CAPTURES: Record<AppSignal, readonly string[]> = {
   questComplete: [],
   bazaarWatch: ['item', 'seller', 'price', 'what', 'offer', 'why'],
   respawnSoon: ['mob', 'seconds', 'place', 'zone', 'when'],
-  aaPointsUnspent: ['points', 'cap']
+  aaPointsUnspent: ['points', 'cap'],
+  // The quest item warning (plan D31, shared/quests/questLootWarn.ts).
+  questItemKeep: ['item', 'quest', 'have', 'need'],
+  questItemOffer: ['item', 'quest', 'have', 'need', 'merchant'],
+  questItemLost: ['item', 'quest', 'have', 'need', 'verb', 'count']
 }
 
 /**
@@ -330,7 +334,10 @@ export const APP_SIGNAL_SAMPLE_CAPTURES: Record<AppSignal, Record<string, string
     why: 'at or under your 20k'
   },
   respawnSoon: { mob: 'Enynti', seconds: '20', place: 'open +0', zone: 'Lake Nerius', when: 'in 20 seconds' },
-  aaPointsUnspent: { points: '45', cap: '50' }
+  aaPointsUnspent: { points: '45', cap: '50' },
+  questItemKeep: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '2', need: '4' },
+  questItemOffer: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '2', need: '4', merchant: 'Klok Koglin' },
+  questItemLost: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '1', need: '4', verb: 'sold', count: '1' }
 }
 
 /**

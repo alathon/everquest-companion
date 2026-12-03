@@ -1802,7 +1802,10 @@ Traps
   is an engine input and is not changed for it; `questPageView.ts` cleans the name.
 - A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
   fan out; a compaction pass broke the bubble rules and was reverted). Open.
-- Items sold to a vendor or traded to a player still read as held: no evidence line for them yet.
+- Items sold to a merchant THIS LAUNCH come off the held count (plan D31, `heldFromRows` `sales`); a
+  sale from before a restart still reads held until the next inventory export (the engine's `crafting`
+  `sold` rows keep only a total and the newest time, so they cannot be windowed). Items traded to a
+  player still read held: no evidence line for them yet.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
@@ -1896,6 +1899,30 @@ Traps
   the MAIN window while it is open (the tab's own cost, paid once).
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
+
+## Quest item warning (plan D31; requirements/quests.md) — built 2026-12-02, proven in e2e only
+
+Laws
+- Tracked = in the Quests tab plan. Need = `questPlanItemNeeds` (open steps' summed counts, done
+  steps out); have = the evidence's held. Keep fires when the count before the loot was short; Offer
+  while have <= need; Lost when have < need after it (`questItemWarning`). Words and banner
+  templates in `shared/quests/questLootWarn.ts`.
+- Three seeded app-signal alerts (`main/alertQuestItemSeed.ts`, seeded once, all on, cooldown 0):
+  `questItemKeep` (volume 0.35, green), `questItemOffer` (alwaysPlay, red), `questItemLost` (orange).
+- Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
+  last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
+  count they change. Offers and sales come from main: an app-owned raw alert
+  (`main/questLootWatch.ts`, live lines only, `QUEST_MERCHANT_LINE_REGEX`). No engine change.
+- A sale states no count: its coin over the same merchant's fresh per-one offer when it divides, else
+  1 (`saleCount`). Coin at 10 per step, declared in `questLootLines.ts`.
+- The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily only while the plan holds a quest
+  (AppCelebrations): it then loads the quest data and the evidence readers in the main window.
+
+Traps
+- The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
+  character switch.
+- Ground pickups write no line the repo has a sample of; forage (`You have scrounged up`) is not read.
+- e2e: the three moments and the overlay's count are steps of `tests/e2e/quest-overlay.e2e.mts`.
 
 ## Open items with no feature area yet
 

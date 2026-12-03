@@ -9,6 +9,8 @@
  * MAIN window reaches the OVERLAY window through the storage the two share, a Done box ticked in the
  * overlay is the tab's own stored tick (the tab shows it done) and a tick taken back on the tab
  * reaches the overlay, the sort and Ready switches redraw the list, and a row's hover card opens.
+ * And the quest item warning (plan D31): a looted needed item, a merchant's offer for it and its sale
+ * each fire their alert, and the overlay's count follows the loot and the sale.
  *
  * Run: `npm run test:e2e -- quest-overlay`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the
  * overlay (both sorts, Ready on and off, a hover card); nothing asserts on them.
@@ -18,7 +20,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
-import { launchOnFixture } from './logFixture.mjs'
+import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -144,9 +146,43 @@ async function stepSwitches(overlay: Page): Promise<void> {
   await shoot(overlay, 'quest-overlay-hover')
 }
 
+/** The overlay row for the champagne purchase and its count text. */
+const champagneCount = (overlay: Page): Promise<string> =>
+  overlay.evaluate((row) => {
+    for (const r of document.querySelectorAll(row)) if ((r.textContent ?? '').includes("Drom's Champagne") && r.querySelector('[data-testid="quest-overlay-count"]')) return r.querySelector('[data-testid="quest-overlay-count"]')?.textContent ?? ''
+    return ''
+  }, ROW)
+
+interface FiresBridge {
+  getAppFires: () => Promise<Record<string, { matchedText: string }[]>>
+}
+const fires = (page: Page, id: string): Promise<string[]> =>
+  page.evaluate(async (k) => ((await (window as unknown as { eq: FiresBridge }).eq.getAppFires())[k] ?? []).map((f) => f.matchedText), id)
+
+/** Plan D31 wiring: a looted needed item raises the quiet note and the overlay's count at once; a
+ *  merchant's offer raises the loud warning; the sale raises the loss and the count goes back down. */
+async function stepItemWarning(page: Page, overlay: Page, log: FixtureLog): Promise<void> {
+  const before = await settle(() => champagneCount(overlay), (t) => t !== '', { timeoutMs: 10_000 })
+  if (!check('the champagne step shows its count', before !== '', before)) return
+  log.append("--You have looted a Drom's Champagne from a bartender's corpse.--")
+  const after = await settle(() => champagneCount(overlay), (t) => t !== before, { timeoutMs: 30_000 })
+  check("a looted needed item moves the overlay's count at once", after !== before, `${before} -> ${after}`)
+  const keep = await settle(() => fires(page, 'quest-item-keep'), (f) => f.length > 0, { timeoutMs: 15_000 })
+  check('…and raises the quiet "Keep" note', keep.some((t) => t.startsWith("Keep: Drom's Champagne")), keep.join(' | '))
+  log.append("Gnarl Fenwick told you, 'I'll give you 5 copper per Drom's Champagne'")
+  const offer = await settle(() => fires(page, 'quest-item-offer'), (f) => f.length > 0, { timeoutMs: 15_000 })
+  check("a merchant's offer for it raises the loud warning before any sale", offer.some((t) => t.includes('is needed for')), offer.join(' | '))
+  log.append("You receive 5 copper from Gnarl Fenwick for the Drom's Champagne(s).")
+  const lost = await settle(() => fires(page, 'quest-item-lost'), (f) => f.length > 0, { timeoutMs: 15_000 })
+  check('the sale raises the loss', lost.some((t) => t.startsWith("You sold a Drom's Champagne")), lost.join(' | '))
+  const back = await settle(() => champagneCount(overlay), (t) => t === before, { timeoutMs: 15_000 })
+  check('…and the sold one no longer reads held', back === before, `${after} -> ${back}`)
+  await shoot(overlay, 'quest-overlay-after-sale')
+}
+
 async function main(): Promise<void> {
   buildIfStale()
-  const { app, close } = await launchOnFixture('e2e-copy.log')
+  const { app, close, log } = await launchOnFixture('e2e-copy.log')
   APP = app
   const page = await mainWindow(app)
   const errors: string[] = []
@@ -164,6 +200,7 @@ async function main(): Promise<void> {
       if (await stepAddToPlan(page)) {
         await stepTick(page, overlay)
         await stepSwitches(overlay)
+        await stepItemWarning(page, overlay, log)
       }
     }
     check('no renderer console errors in either window', errors.length === 0, errors.slice(0, 3).join(' | '))
