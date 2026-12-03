@@ -17,10 +17,12 @@ import { mixHex, nodeMoreText, questNodeName, questNodeTitle, splitCount } from 
 import { questNodeHave } from '@shared/quests/questHeld'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
+import { questNodeItems } from '@shared/quests/questItemCard'
 import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
 import { questHeldWords } from './questHeldUi'
+import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
 import { useQuestStepView } from './questStepContext'
 
@@ -152,7 +154,9 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         <KindBar kind={n.kind} m={m} />
         <Box sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>{n.lines[0]}</Box>
         <Box className="qn-b" sx={{ display: 'flex', alignItems: 'baseline', fontSize: 13, lineHeight: '19px', height: 19, fontWeight: 600 }}>
-          <Box component="span" sx={{ ...LINE, minWidth: 0 }}>{v.name}</Box>
+          <Box component="span" sx={{ ...LINE, minWidth: 0 }}>
+            <QuestItemText text={v.name} items={questNodeItems(n)} />
+          </Box>
           {v.count !== '' && <Box component="span" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={{ flex: 'none', color: c.gold, fontSize: 11, ml: 0.5 }}>{v.count}</Box>}
         </Box>
         <Box sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>

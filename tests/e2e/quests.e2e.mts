@@ -6,7 +6,8 @@
  * added, a hand tick survives a remount and a relaunch, the Graph / List switch sits on the left, a
  * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
  * puts it back, a faction ignored from a step's panel quiets its node and shows ticked on the Factions
- * tab (one list, plan D32) and unticking it there brings the mark back, and a log line reaches a
+ * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
+ * item card and a node naming no item opens none, and a log line reaches a
  * graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
@@ -217,6 +218,44 @@ async function stepLegend(page: Page): Promise<void> {
   await page.click('[data-testid="quest-legend-edit"]')
 }
 
+const CARD = '.MuiTooltip-popper [data-testid="item-card"]'
+const cardShown = (page: Page): Promise<boolean> => page.evaluate((c) => document.querySelector(c) !== null, CARD)
+
+/** Hover `sel`, then report whether the app's item card opened (the card waits 250 ms to open). */
+async function hoverCard(page: Page, sel: string, opens: boolean): Promise<boolean> {
+  await page.mouse.move(0, 0)
+  await settle(() => cardShown(page), (s) => !s, { timeoutMs: 3_000 })
+  await page.hover(sel)
+  return settle(() => cardShown(page), (s) => s === opens, { timeoutMs: opens ? 5_000 : 900 })
+}
+
+/** Owner, 2026-12-02: the item card opens over an ITEM NAME (in a node, a list row, the tables), and
+ *  nowhere else on a node; a node naming no item opens none. */
+async function stepItemHover(page: Page): Promise<void> {
+  const name = `${NODE} [data-testid="quest-item-name"]`
+  await page.waitForSelector(name, { timeout: 15_000 })
+  check("hovering an item name in a graph node opens the app's item card", await hoverCard(page, name, true))
+  await shoot(page, 'node-item-card', '[data-testid="quests-view"]')
+  const gate = `${NODE}[data-kind="gate"]`
+  const none = (await page.$(gate)) === null ? true : !(await hoverCard(page, gate, false))
+  check('a node naming no item (a faction standing) opens no item card', none)
+  const multi = `${NODE} [data-testid="quest-item-name"][data-item="Bog Juice"]`
+  if ((await page.$(multi)) !== null) {
+    await hoverCard(page, multi, true)
+    await shoot(page, 'multi-item-node', '[data-testid="quests-view"]')
+  }
+  const still = '[data-testid="quest-items-needed"] [data-testid="quests-item"] .qname'
+  check('hovering an item in Items needed opens the item card', await hoverCard(page, still, true))
+  await shoot(page, 'items-needed-card', '[data-testid="quests-view"]')
+  await page.click('[data-testid="quest-mode-list"]')
+  const row = '[data-testid="quest-list"] [data-testid="quest-item-name"]'
+  check('hovering an item name in a list row opens the item card', await hoverCard(page, row, true))
+  await shoot(page, 'list-row-card', '[data-testid="quests-view"]')
+  await page.mouse.move(0, 0)
+  await page.click('[data-testid="quest-mode-graph"]')
+  await page.waitForSelector(NODE, { timeout: 10_000 })
+}
+
 async function stepRelaunch(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
   // The tab reopens on the page it was left on (a quest), so it is not necessarily the list.
@@ -332,6 +371,7 @@ async function main(): Promise<void> {
       await stepDoneBox(page)
       await stepLegend(page)
       await stepIgnore(page)
+      await stepItemHover(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {

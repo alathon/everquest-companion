@@ -5,6 +5,7 @@
 import type { JSX, ReactNode } from 'react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
+import { questItemCardName } from '@shared/quests/questItemCard'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
@@ -80,7 +81,7 @@ export function QuestItemButton({ name, count, info, fromThisQuest = false, onOp
       data-testid="quests-item"
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mr: 0.75, my: 0.25, textAlign: 'left', justifyContent: 'flex-start', borderRadius: 0.5, '&:hover .qname': { textDecoration: 'underline' } }}
     >
-      <KnownItemTooltip name={name} clickThrough>
+      <KnownItemTooltip name={questItemCardName(name, info)} clickThrough>
         <Typography component="span" variant="body2" className="qname">
           {name}
         </Typography>
