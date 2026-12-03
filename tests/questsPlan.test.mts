@@ -105,3 +105,18 @@ test('Items needed: every item the graph needs, a step\'s own yield marked from 
   for (let i = 1; i < zoned.length; i++) assert.ok((zoned[i - 1].zone ?? '') <= (zoned[i].zone ?? ''))
   assert.deepEqual(questAlsoMentioned(['Cloth Shirt', 'Water Flask', 'Water Flask'], rows), ['Water Flask'])
 })
+
+test('a kill dropping two items is two rows in Items needed and Still to get, each with its own have', async () => {
+  const { questItemsNeeded, questStillToGet } = await import('../src/shared/quests/questPlan')
+  const { detailWith, entry, step } = await import('./questsGraphFixtures.mts')
+  const steps = [
+    step({ id: 'k', kind: 'kill', text: 'Kill Miragul', npc: 'Miragul', receives: ["Miragul's Robe", "Miragul's Head"] }),
+    step({ id: 'g', kind: 'give', text: 'Give', npc: 'Gus', gives: [{ item: "Miragul's Robe" }, { item: "Miragul's Head" }], receives: ['Hat'] })
+  ]
+  const q = entry('Miragul', { giver: 'Gus', rewards: [{ name: 'Hat' }] })
+  const g = buildQuestGraph(input([q], { details: { Miragul: detailWith(steps) }, items: {}, evidence: ev({ held: { "miragul's head": 1 } }) }))
+  const rows = questItemsNeeded(g, [], {})
+  assert.deepEqual(rows.map((r) => [r.item, r.have]).sort(), [["Miragul's Head", 1], ["Miragul's Robe", 0]])
+  assert.equal(new Set(rows.map((r) => r.key)).size, 2)
+  assert.deepEqual(questStillToGet(g, [], {}).map((r) => r.item), ["Miragul's Robe"])
+})

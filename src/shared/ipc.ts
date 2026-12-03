@@ -1330,6 +1330,8 @@ export const IPC = {
   questProgressPin: 'questProgress:pin',
   // renderer -> main: start a quest over (older hand-ins stop counting, its ticks clear). Payload: (page: string). New state.
   questProgressStartOver: 'questProgress:startOver',
+  // renderer -> main: rewrite stored keys (title keys to page-id keys, plan D19). Payload: (mapping: Record<string, string>). New state.
+  questProgressRekey: 'questProgress:rekey',
   // main -> the main window: the active character's QuestProgressState after a change. Payload: QuestProgressState.
   onQuestProgress: 'questProgress:changed',
 

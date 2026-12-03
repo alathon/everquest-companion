@@ -89,6 +89,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         provenance={graph.sparse ? '' : prov.text}
         {...(prov.wikiLink && !graph.sparse && wiki !== undefined ? { provenanceLink: wiki } : {})}
         {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}
+        {...(prov.reviewNote === undefined || graph.sparse ? {} : { reviewNote: prov.reviewNote })}
         {...(graph.sparse ? { sparseNote: sparseNoteFor(p.detail) } : {})}
         pageState={p.pageState}
         onPageState={p.onPageState}
