@@ -1825,9 +1825,9 @@ Traps
 - A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
   fan out; a compaction pass broke the bubble rules and was reverted). Open.
 - Items sold to a merchant THIS LAUNCH come off the held count (plan D31, `heldFromRows` `sales`); a
-  sale from before a restart still reads held until the next inventory export (the engine's `crafting`
-  `sold` rows keep only a total and the newest time, so they cannot be windowed). Items traded to a
-  player still read held: no evidence line for them yet.
+  sale from before a restart reads held until the next inventory export, and that is decided, not open
+  (owner, 2026-12-02: "If they sold it and quit, their own loss, we can only be so helpful"). Items
+  traded to a player still read held: no evidence line for them yet.
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
