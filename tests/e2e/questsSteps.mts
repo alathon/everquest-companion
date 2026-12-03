@@ -161,3 +161,34 @@ export async function stepFold(page: Page): Promise<void> {
   check('the choice holds on another quest page', kept === 'true' && (await foldOpen(page, 'quests-npcs')) === 'false', String(kept))
   await page.click('[data-testid="quests-factions-toggle"]')
 }
+
+const TORRID = 'The Torrid Corruptor'
+const navPlan = (page: Page): Promise<string> => page.evaluate(() => document.querySelector('[data-testid="quests-nav-plan"]')?.textContent ?? '')
+/** The Plan page's quest chips, counted. */
+const planHeader = (page: Page): Promise<string> => page.evaluate(() => String(document.querySelectorAll('[data-testid="quest-plan-chip"]').length))
+
+/** Owner, relayed 2026-12-02: "I have the SoulFire quest in my plan ... it doesn't show the Torrid
+ *  Corrupter etc."; "I shouldn't have to exit the plan to go look at the next quest in the chain".
+ *  With SoulFire planned alone, the Plan page offers The Torrid Corruptor after SoulFire's final step;
+ *  adding it from there joins it to the plan and its steps to the graph without leaving the page. */
+export async function stepNextInChain(page: Page): Promise<void> {
+  // stepPlan leaves the tab on the Plan page (whose nav row has no Plan button)
+  if ((await page.$('[data-testid="quest-plan"]')) === null) await page.click('[data-testid="quests-nav-plan"]')
+  const box = `[data-testid="quest-used-by"][data-page="${TORRID}"]`
+  const offered = await page.waitForSelector(box, { timeout: 15_000 }).then(() => true, () => false)
+  if (!check('the Plan page offers The Torrid Corruptor after SoulFire\'s final step', offered)) return
+  const before = await page.evaluate((s) => document.querySelectorAll(s).length, NODE)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'plan-next-in-chain', '[data-testid="quest-steps"]')
+  await page.click(`${box} [data-testid="quest-used-by-plan"]`)
+  const count = await settle(() => planHeader(page), (t) => t.includes('2'), { timeoutMs: 10_000 })
+  const after = await settle(() => page.evaluate((s) => document.querySelectorAll(s).length, NODE), (n) => n > before, { timeoutMs: 15_000 })
+  const still = (await page.$('[data-testid="quest-plan"]')) !== null
+  check('adding it there makes the plan 2 and its steps join the graph, on the same page', count === '2' && after > before && still, `${count}; nodes ${String(before)} -> ${String(after)}; on the plan ${String(still)}`)
+  await shoot(page, 'plan-next-added', '[data-testid="quest-steps"]')
+  // back to SoulFire alone for the steps after this one
+  if (await openQuest(page, TORRID)) {
+    await page.click('[data-testid="quests-plan-toggle"]')
+    await settle(() => navPlan(page), (t) => t.includes('(1)'), { timeoutMs: 10_000 })
+  }
+}

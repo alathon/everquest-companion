@@ -24,7 +24,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
-import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNote, stepRowPlan } from './questsSteps.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNextInChain, stepNote, stepRowPlan } from './questsSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -375,6 +375,7 @@ async function main(): Promise<void> {
       await stepRowPlan(page)
       await stepPage(page)
       await stepPlan(page)
+      await stepNextInChain(page)
       await stepTick(page)
       await stepDoneBox(page)
       await stepLegend(page)

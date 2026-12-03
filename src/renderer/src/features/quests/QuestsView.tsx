@@ -30,6 +30,7 @@ import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
 import { QuestStepContext } from './questStepContext'
+import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
 
 export interface QuestsViewProps {
@@ -248,7 +249,22 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const { progress, setTick, loading, evidence } = prog
   const items = data.items
   const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items }), [progress, loading, setTick, evidence, items])
+  const { addToPlan, removeFromPlan } = prog
+  const planActions = useMemo<QuestPlanActions>(
+    () => ({
+      plan: new Set(progress.plan),
+      busy: loading,
+      // explicit operations, and none while progress is unknown (the quest page's own button waits too)
+      toggle: (page, planned) => {
+        if (loading) return
+        if (planned) removeFromPlan(page)
+        else addToPlan(page)
+      }
+    }),
+    [progress.plan, loading, addToPlan, removeFromPlan]
+  )
   return (
+    <QuestPlanContext.Provider value={planActions}>
     <QuestPanelContext.Provider value={panelView}>
       <QuestStepContext.Provider value={stepView}>
         <Box ref={rootRef} data-testid="quests-view" sx={{ pb: 4 }}>
@@ -269,5 +285,6 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
         </Box>
       </QuestStepContext.Provider>
     </QuestPanelContext.Provider>
+    </QuestPlanContext.Provider>
   )
 }

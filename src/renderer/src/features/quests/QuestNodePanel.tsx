@@ -19,6 +19,7 @@ import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestMarkIcon } from './QuestMarkIcons'
+import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton } from './questUi'
 
@@ -167,7 +168,8 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
     return (
       <Section title="Sub-quest">
         {known ? <NameLink text={`Open ${data.byPage.get(page)?.name ?? page}`} onOpen={() => links.onOpenQuest(page)} /> : <Box component="span" sx={dim}>{page} is not in the quest data.</Box>}
-        <Box sx={{ mt: 0.75 }}>
+        <Box sx={{ mt: 0.75, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+          {known && <QuestPlanToggle page={page} name={data.byPage.get(page)?.name ?? page} testId="quest-node-panel-plan" />}
           <Button size="small" variant="outlined" onClick={() => ctx.onToggleOpen(n.key)} data-testid="quest-node-expand">
             {n.open ? 'Collapse' : 'Expand in graph'}
           </Button>

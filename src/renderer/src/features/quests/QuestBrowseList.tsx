@@ -15,6 +15,7 @@ import StarBorderIcon from '@mui/icons-material/StarBorder'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
 import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
+import { QuestPlanButton, QUEST_PLAN_BUTTON_WIDTH } from './QuestPlanButton'
 
 const OUTER = '32px minmax(0,1fr) auto'
 const COLUMNS = { xs: 'minmax(0,1fr) 48px', sm: 'minmax(0,2.2fr) minmax(0,1.6fr) 56px minmax(0,1fr)' }
@@ -38,7 +39,7 @@ function HeaderRow(): JSX.Element {
           Classes
         </Typography>
       </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: PLAN_WIDTH }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: QUEST_PLAN_BUTTON_WIDTH }}>
         Plan
       </Typography>
     </Box>
@@ -53,30 +54,6 @@ function subtitleItems(row: QuestBrowseRow): string[] {
 function subtitle(row: QuestBrowseRow): string {
   if (row.hit !== undefined) return `Item: ${row.hit}`
   return (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name).join(', ')
-}
-
-/** Wide enough for "＋ Add to plan", so the button never changes the row's columns when it flips. */
-const PLAN_WIDTH = 104
-
-/** The quest page's plan button, in its words, on a row: never opens the quest. */
-function PlanButton({ name, planned, busy, onClick }: { name: string; planned: boolean; busy: boolean; onClick: () => void }): JSX.Element {
-  return (
-    <Button
-      size="small"
-      variant={planned ? 'contained' : 'outlined'}
-      color={planned ? 'success' : 'inherit'}
-      disabled={busy}
-      onClick={onClick}
-      aria-pressed={planned}
-      aria-label={planned ? `${name}: in plan. Remove from plan` : `Add ${name} to plan`}
-      title={planned ? 'In your plan: click to remove it from the plan' : 'Add to plan: the quests you are working on'}
-      data-testid="quests-row-plan"
-      data-planned={planned ? 'true' : 'false'}
-      sx={{ minWidth: PLAN_WIDTH, py: 0.1, px: 1, fontSize: 12, whiteSpace: 'nowrap', textTransform: 'none', boxShadow: 'none' }}
-    >
-      {planned ? '✓ In plan' : '＋ Add to plan'}
-    </Button>
-  )
 }
 
 interface RowProps {
@@ -132,7 +109,7 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
           </Typography>
         </Box>
       </ButtonBase>
-      <PlanButton name={q.name} planned={planned} busy={busy} onClick={() => onTogglePlan(q.page, planned)} />
+      <QuestPlanButton name={q.name} planned={planned} busy={busy} onClick={() => onTogglePlan(q.page, planned)} />
     </Box>
   )
 })

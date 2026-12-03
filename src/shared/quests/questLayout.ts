@@ -23,6 +23,9 @@ export interface QuestLayoutOptions {
   grouped?: boolean
   /** quest pages that need this quest's reward: a column right of the root */
   usedBy?: readonly string[]
+  /** the next quests in the chain (shared/quests/questNextChain.ts), each beside the final steps it
+   *  comes from; wins over `usedBy` */
+  next?: readonly { page: string; from: readonly string[]; via?: readonly string[]; more?: number }[]
   /** the width the graph may take before it scrolls sideways (default 1000) */
   availWidth?: number
   /** node box (default 176 x 66: three fixed-height lines, padding and border, 3px slack) */
@@ -48,11 +51,18 @@ export interface QuestLayoutNode {
 }
 
 export interface QuestLayoutUsed {
+  /** '' on a "+N more" box */
   page: string
   x: number
   y: number
   w: number
   h: number
+  /** the root keys its edges come from */
+  from: string[]
+  /** a "+N more" box: how many more */
+  more?: number
+  /** the source quest it comes from first (a "+N more" box opens that source's rest) */
+  via?: string
 }
 
 export interface QuestLayoutEdge {
@@ -156,11 +166,33 @@ function metrics(o: QuestLayoutOptions, cols: number): Metrics {
   }
 }
 
-/** The used-by column: centred on the root's row, kept inside the rows the graph has. */
-function usedByBoxes(pages: readonly string[], at: { rootRow: number; rows: number; x: number }, m: Metrics): QuestLayoutUsed[] {
-  const total = Math.max(at.rows, pages.length)
-  const start = Math.max(0, Math.min(total - pages.length, Math.round(at.rootRow - (pages.length - 1) / 2)))
-  return pages.map((page, i) => ({ page, x: at.x, y: m.PADT + (start + i) * m.RH, w: m.NW, h: m.NH }))
+type NextLink = NonNullable<QuestLayoutOptions['next']>[number]
+
+/**
+ * The next-quest column: each source's boxes as one block centred on the mean row of the final steps
+ * they come from (a shared box at the mean of all its sources), blocks in row order, each pushed below
+ * the one above so none overlap, kept inside the rows the graph has where they fit.
+ */
+function usedByBoxes(links: readonly NextLink[], at: { rowOf: (key: string) => number | undefined; rows: number; x: number }, m: Metrics): QuestLayoutUsed[] {
+  const blocks = new Map<string, { want: number; links: NextLink[] }>()
+  for (const l of links) {
+    const rows = l.from.map(at.rowOf).filter((r): r is number => r !== undefined)
+    if (rows.length === 0) continue
+    const want = rows.reduce((a, b) => a + b, 0) / rows.length
+    const k = l.from.join('|')
+    const b = blocks.get(k)
+    if (b) b.links.push(l)
+    else blocks.set(k, { want, links: [l] })
+  }
+  const total = Math.max(at.rows, links.length)
+  const out: QuestLayoutUsed[] = []
+  let next = 0
+  for (const b of [...blocks.values()].sort((a, c) => a.want - c.want)) {
+    const start = Math.max(next, Math.max(0, Math.min(total - b.links.length, Math.round(b.want - (b.links.length - 1) / 2))))
+    b.links.forEach((l, i) => out.push({ page: l.page, x: at.x, y: m.PADT + (start + i) * m.RH, w: m.NW, h: m.NH, from: [...l.from], ...(l.more === undefined ? {} : { more: l.more }), ...(l.via?.[0] === undefined ? {} : { via: l.via[0] }) }))
+    next = start + b.links.length
+  }
+  return out
 }
 
 /** One edge per kid -> parent link: from the kid's right middle to the parent's left middle. */
@@ -179,7 +211,8 @@ function edgesOf(byKey: Map<string, QuestLayoutNode>, g: LayoutGraph): QuestLayo
 
 /** Lay the graph out: node boxes, edges, used-by boxes, zone bubbles, total size. */
 export function layoutQuestGraph(g: LayoutGraph, o: QuestLayoutOptions = {}): QuestLayout {
-  const usedPages = o.usedBy ?? []
+  const root0 = g.roots[0]
+  const usedPages: readonly NextLink[] = o.next ?? (root0 === undefined ? [] : (o.usedBy ?? []).map((page) => ({ page, from: [root0] })))
   const row = assignRows(g, !!o.grouped)
   const rows = Math.max(0, ...row.values()) + 1
   const m = metrics(o, g.maxDepth + 1 + (usedPages.length ? 1 : 0))
@@ -188,17 +221,18 @@ export function layoutQuestGraph(g: LayoutGraph, o: QuestLayoutOptions = {}): Qu
     return { key: n.key, x: m.PAD + n.col * m.CW, y: m.PADT + r * m.RH, w: m.NW, h: m.NH, col: n.col, row: r }
   })
   const byKey = new Map(nodes.map((n) => [n.key, n]))
-  const root = g.roots.length ? byKey.get(g.roots[0]) : undefined
-  const usedBy = usedByBoxes(usedPages, { rootRow: root?.row ?? 0, rows, x: m.PAD + (g.maxDepth + 1) * m.CW }, m)
+  const usedBy = usedByBoxes(usedPages, { rowOf: (k) => byKey.get(k)?.row, rows, x: m.PAD + (g.maxDepth + 1) * m.CW }, m)
   const edges = edgesOf(byKey, g)
-  if (root) {
-    for (const u of usedBy) {
-      edges.push({ from: root.key, to: 'used:' + u.page, x1: root.x + root.w, y1: root.y + root.h / 2, x2: u.x, y2: u.y + u.h / 2, kind: 'usedBy' })
+  for (const u of usedBy) {
+    for (const k of u.from) {
+      const root = byKey.get(k)
+      if (root) edges.push({ from: root.key, to: 'used:' + (u.page === '' ? `more:${k}` : u.page), x1: root.x + root.w, y1: root.y + root.h / 2, x2: u.x, y2: u.y + u.h / 2, kind: 'usedBy' })
     }
   }
-  const cols = g.maxDepth + 1 + (usedPages.length ? 1 : 0)
+  const cols = g.maxDepth + 1 + (usedBy.length ? 1 : 0)
   const width = m.PAD * 2 + (cols - 1) * m.CW + m.NW
-  const height = m.PADT + Math.max(rows, usedPages.length) * m.RH - (m.RH - m.NH) + m.PAD + m.BP
+  const usedRows = usedBy.length === 0 ? 0 : Math.max(...usedBy.map((u) => (u.y - m.PADT) / m.RH)) + 1
+  const height = m.PADT + Math.max(rows, usedRows) * m.RH - (m.RH - m.NH) + m.PAD + m.BP
   const zones = new Map(g.nodes.map((n) => [n.key, n.zone]))
   const bubbles = o.grouped ? zoneBubbles(nodes, zones, usedBy, m) : []
   return { width, height, nodes, byKey, usedBy, edges, bubbles }
