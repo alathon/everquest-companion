@@ -70,6 +70,7 @@
  * Run: `npm run test:e2e -- sky-dropdowns`.
  */
 import type { Page } from 'playwright-core'
+import { itemDisplayName } from '../../src/shared/itemDisplayName'
 import {
   buildIfStale,
   check,
@@ -232,7 +233,20 @@ async function stepCardIsHarmless(page: Page, sel: string, what: string, expectC
     note(`could not put the pointer on the ${what}`)
     return
   }
-  const poppers = await settleStable(() => countOf(page, POPPER), { timeoutMs: 4000 })
+  // THE CARD HAS AN ENTER DELAY, AND THE READ MUST OUTWAIT IT (2026-12-03). `KnownItemTooltip`
+  // opens 250ms after the pointer arrives (`enterDelay`), and the popper commits ~255-275ms after
+  // the mouseover, MEASURED in this harness — the first open of the run is the slow one, since it
+  // mounts the card tree for the first time. A bare `settleStable` (three identical reads, 120ms
+  // apart) reads three 0s inside ~250ms and calls "no card" settled before the delay has run: it
+  // turned this check red on 2026-12-02 with nothing broken, while every later hover of the same
+  // chip, which waits with `settleCount`, found the card. So a card is WAITED FOR (at least one
+  // popper), then the count must hold steady at exactly one; and an absence is only believed
+  // once the reading has stood for well past the enter delay.
+  const poppers = expectCard
+    ? (await settleCount(page, POPPER, 1, { timeoutMs: 4000 })) > 0
+      ? await settleStable(() => countOf(page, POPPER), { timeoutMs: 4000 })
+      : 0
+    : await settleStable(() => countOf(page, POPPER), { timeoutMs: 4000, stable: 6 })
   if (!expectCard) {
     // The kill-target caption names MOBS, not items, and carries its roster as a native title —
     // no DOM node, no hit area. It is on this tab and it stays that way (JOS-143's rule survives
@@ -241,6 +255,23 @@ async function stepCardIsHarmless(page: Page, sel: string, what: string, expectC
     return
   }
   if (!check(`hovering the ${what} opens its item card`, poppers === 1, `poppers=${String(poppers)}`)) return
+  // …and it is THAT item's card: the card names the item it looked up (`data-item`, the real name,
+  // which is the lookup key), and that name drawn the way the chip draws it is the chip's own
+  // label. A wind rune proves the wind-rune-names rule here: the chip reads "Geza Wind Rune", the
+  // card looks up "Wind Rune Geza".
+  const pair = await page.evaluate(
+    (a) => ({
+      chip: (document.querySelector(a.anchor) as HTMLElement | null)?.innerText.trim() ?? '',
+      item: document.querySelector(`${a.popper} [data-testid="item-card"]`)?.getAttribute('data-item') ?? ''
+    }),
+    { anchor: sel, popper: POPPER }
+  )
+  const chipName = pair.chip.replace(/\s+\d+\/\d+$/, '')
+  check(
+    `…the card is the ${what}'s own item`,
+    pair.item !== '' && (itemDisplayName(pair.item) === chipName || itemDisplayName(pair.item, 2) === chipName),
+    `chip "${pair.chip}" card item "${pair.item}"`
+  )
 
   const facts = await cardFacts(page, sel)
   if (!check(`…and the ${what}'s card can be measured`, facts != null) || !facts) return
