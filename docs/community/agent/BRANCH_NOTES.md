@@ -1782,6 +1782,11 @@ Laws
   from one palette; every palette colour is >= 4.5:1 on every node ground (test). Picks live in
   localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
   (`questMarkColors.ts`) so a pick repaints every node at once.
+- Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
+  localStorage `eq.factionsDontCare`, `factionNameKey`s), matched past spelling (`factionSquash`:
+  pages run names together); a click on a quest page writes the Factions tab's own key when it knows
+  one (`ignoreToggleKey`). An ignored LOSS keeps its mark (`ignored`, dimmed, "(ignored)") but is not
+  loud, not in "lowers", not a conflict; a NEED is never ignored; raises unchanged.
 - A step hurt counts in the plan's "Order matters" conflicts (`questPlanConflicts` reads catalog
   hits and step hurts). The overlay (D30) reuses `questOpenSteps` / `questStepLacks` /
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).

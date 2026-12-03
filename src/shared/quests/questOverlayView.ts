@@ -11,7 +11,7 @@
 //                 standing with no faction export cannot be judged: such a step stays, marked "?"
 //                 (`questStepReady(lacks, false)`). A step ticked from the overlay stays too.
 
-import { marksLoud, type QuestNodeMarks } from './questMarks'
+import { caredHurts, marksLoud, type QuestNodeMarks } from './questMarks'
 import type { QuestOverlayRow } from './questOverlay'
 import { questStepReady } from './questReady'
 
@@ -54,7 +54,7 @@ export const questOverlayMissing = (row: Pick<QuestOverlayRow, 'lacks'>): number
 export function questOverlayStripe(marks: QuestNodeMarks): 'danger' | 'hurts' | null {
   if (!marksLoud(marks)) return null
   if (marks.danger !== undefined) return 'danger'
-  return marks.hurts.length > 0 ? 'hurts' : null
+  return caredHurts(marks).length > 0 ? 'hurts' : null
 }
 
 /** How far a zone is, for the sort: here 0, else its hops, else after every known distance. */

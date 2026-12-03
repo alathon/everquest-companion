@@ -80,6 +80,8 @@ export interface QuestOverlayRowsInput {
   npcs: QuestNpcIndex
   /** node keys ticked from the overlay this session, newest last */
   recent: readonly string[]
+  /** the factions the player marked don't care (plan D32): their losses are not loud */
+  ignored?: ReadonlySet<string>
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -107,7 +109,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
 
 /** The plan's open steps as overlay rows ("what is next" order), then the recent ticks still done. */
 export function questOverlayRows(x: QuestOverlayRowsInput): QuestOverlayRow[] {
-  const open = questOpenSteps(x.graph, x.standings).flatMap((s) => {
+  const open = questOpenSteps(x.graph, x.standings, x.ignored).flatMap((s) => {
     const n = x.graph.byKey.get(s.key)
     return n === undefined ? [] : [rowOf(n, { state: s.state === 'ready' ? 'ready' : 'todo', marks: s.marks, lacks: s.lacks }, x)]
   })

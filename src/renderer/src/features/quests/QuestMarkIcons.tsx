@@ -83,12 +83,14 @@ export interface QuestMarkChipProps extends QuestMarkIconProps {
   count?: number
   /** the words' size in px (default 11) */
   fontSize?: number
+  /** a loss on a faction the player ignores (plan D32): drawn dimmed */
+  quiet?: boolean
 }
 
 /** An icon with its words (or its count), coloured, in one inline run. */
-export function QuestMarkChip({ text, count, fontSize = 11, ...icon }: QuestMarkChipProps): JSX.Element {
+export function QuestMarkChip({ text, count, fontSize = 11, quiet = false, ...icon }: QuestMarkChipProps): JSX.Element {
   return (
-    <span data-testid="quest-mark" data-mark={icon.kind} title={icon.title} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: icon.color, whiteSpace: text === undefined ? 'nowrap' : 'normal', fontSize, lineHeight: `${String(fontSize + 3)}px` }}>
+    <span data-testid="quest-mark" data-mark={icon.kind} data-quiet={quiet ? 'true' : undefined} title={icon.title} style={{ opacity: quiet ? 0.45 : 1, display: 'inline-flex', alignItems: 'center', gap: 3, color: icon.color, whiteSpace: text === undefined ? 'nowrap' : 'normal', fontSize, lineHeight: `${String(fontSize + 3)}px` }}>
       <QuestMarkIcon {...icon} title={undefined} />
       {count !== undefined && count > 1 && <span>{count}</span>}
       {text !== undefined && <span>{text}</span>}

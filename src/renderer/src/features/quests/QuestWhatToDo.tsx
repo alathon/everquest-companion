@@ -16,6 +16,7 @@ import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, tog
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { useElementWidth } from './questGraphHooks'
+import { QuestPlanFactions } from './QuestFactionCare'
 import { QuestFactionLine } from './QuestFactionLine'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
@@ -133,6 +134,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
       <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
+      <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>
   )

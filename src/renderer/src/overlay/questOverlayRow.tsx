@@ -28,7 +28,7 @@ function MarkIcons({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JS
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
       {badges.map((b) => (
-        <span key={b.kind} data-testid="quest-overlay-mark" data-mark={b.kind} data-need={b.need} style={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: m[b.kind], fontSize: 9 }}>
+        <span key={b.kind} data-testid="quest-overlay-mark" data-mark={b.kind} data-need={b.need} data-quiet={b.quiet === true ? 'true' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: m[b.kind], fontSize: 9, opacity: b.quiet === true ? 0.45 : 1 }}>
           <QuestMarkIcon kind={b.kind} color={m[b.kind]} need={b.need} size={12} />
           {b.count > 1 && <span>{String(b.count)}</span>}
         </span>
@@ -44,7 +44,7 @@ function RowCard({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.
     <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
       <div style={{ fontWeight: 700, marginBottom: 3 }}>{row.verb}</div>
       {questMarkLines(row.marks).map((l, i) => (
-        <div key={`m${String(i)}`} style={{ ...line, color: m[l.kind] }}>
+        <div key={`m${String(i)}`} style={{ ...line, color: m[l.kind], opacity: l.quiet === true ? 0.55 : 1 }}>
           <QuestMarkIcon kind={l.kind} color={m[l.kind]} need={l.need} size={11} />
           <span>{l.words}</span>
         </div>
