@@ -12,6 +12,8 @@ import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
+import { QuestFactionName } from './QuestFactCards'
+import { useQuestStepView } from './questStepContext'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink } from './questUi'
 
@@ -164,8 +166,23 @@ function npcRows(info: QuestNpcInfo, onZone: (zone: string) => void): [string, R
   if (info.level !== undefined) rows.push(['Level', info.level])
   if (info.class !== undefined) rows.push(['Class', info.class])
   if (loc !== undefined) rows.push(['Loc', loc])
-  if ((info.factions ?? []).length > 0) rows.push(['Factions', (info.factions ?? []).join(', ')])
+  if ((info.factions ?? []).length > 0) rows.push(['Factions', <NpcFactions key="f" names={info.factions ?? []} />])
   return rows
+}
+
+/** The NPC's factions, each the app's usual link to the Factions tab (audit 2026-12-03, A8). */
+function NpcFactions({ names }: { names: readonly string[] }): JSX.Element {
+  const standings = useQuestStepView().evidence.standings
+  return (
+    <span data-testid="quests-npc-factions">
+      {names.map((f, i) => (
+        <span key={f}>
+          {i > 0 && ', '}
+          <QuestFactionName name={f} standings={standings} />
+        </span>
+      ))}
+    </span>
+  )
 }
 
 function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {

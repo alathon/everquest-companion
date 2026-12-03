@@ -14,6 +14,9 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import { removeCapturedItem } from './capturedItemsStore'
 import NoteAddIcon from '@mui/icons-material/NoteAdd'
 import SearchIcon from '@mui/icons-material/Search'
+import AssignmentIcon from '@mui/icons-material/Assignment'
+import { useQuestPageLink } from '../../lib/questPageLink'
+import { QUEST_TITLES } from './useGapsData'
 import PublishIcon from '@mui/icons-material/CloudUploadOutlined'
 import { GAP_CAPTURE, mobPageOf, onMobPage, wikiCreateUrl, wikiEditUrl, wikiSearchUrl, zoneTitledPage, type GapRow } from '@shared/gaps'
 import { forageButtons } from '@shared/gapForage'
@@ -246,10 +249,22 @@ function editorOf(row: GapRow): { target: string; create: string; existing: bool
  * Into the wiki in one click: its search, and its editor on a new page of this name; for a faction
  * row, the editor on the mob page the faction belongs on; for a forage update, the item's own page.
  */
+let catalogTitles: ReadonlySet<string> | null = null
+
+/** A quest row whose page the quest catalog holds: the Quests tab on it (audit 2026-12-03, B9). */
+function QuestsDoor({ row, compact }: { row: GapRow; compact: boolean }): JSX.Element | null {
+  const openPage = useQuestPageLink()
+  catalogTitles ??= new Set(QUEST_TITLES)
+  const page = row.page
+  if (row.domain !== 'quest' || page === undefined || openPage === null || !catalogTitles.has(page)) return null
+  return <ActionButton compact={compact} label="Open in Quests" tip={`The Quests tab on ${page}.`} icon={<AssignmentIcon fontSize="small" />} onClick={() => openPage(page)} testId="gaps-open-quest" />
+}
+
 function WikiLinks({ row, compact }: { row: GapRow; compact: boolean }): JSX.Element {
   const { target, create, existing, view = false } = editorOf(row)
   return (
     <>
+      <QuestsDoor row={row} compact={compact} />
       <ActionButton compact={compact} label="Search wiki" tip={`The wiki's search for ${target}.`} icon={<SearchIcon fontSize="small" />} href={wikiSearchUrl(target)} testId="gaps-wiki-search" />
       <ActionButton
         compact={compact}

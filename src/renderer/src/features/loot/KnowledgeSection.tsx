@@ -9,6 +9,7 @@ import { CellLink } from '../../lib/CellLink'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
 import { useQuestPageLink } from '../../lib/questPageLink'
+import { opensInQuestsTab } from '@shared/questCatalogUses'
 import { questUseOutcomes, questUseWhere } from '../../lib/itemKnowledgeView'
 import { QuestEraChip } from '../planner/PlannerChips'
 // What the item is on the way to (a race, a class, a deity), drawn under the quest uses.
@@ -97,7 +98,7 @@ function questUseLabel(u: ItemQuestUse): string {
  *  door; else a non-Sky use opens its wiki page (owner ask, 2026-10-11); a Sky use keeps the tab door. */
 function useQuestUseDoor(use: ItemQuestUse): { onPage?: () => void; wiki?: string } {
   const openPage = useQuestPageLink()
-  if (use.source === 'quests' && openPage !== null) {
+  if (opensInQuestsTab(use) && openPage !== null) {
     const page = use.page ?? use.quest
     return { onPage: () => openPage(page) }
   }

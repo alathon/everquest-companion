@@ -48,6 +48,7 @@ import { buildItemDbIndex, itemKey, knowledgeFromDb, type ItemDbEntry, type Item
 import { heldClickySpells as clickySpells, heldProcSpells as procSpells } from './itemClickies'
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
 import { questKey } from '../shared/poskyKey'
+import { markCatalogUses } from '../shared/questCatalogUses'
 import { marksOf, type ItemMarks } from '../shared/itemKnowledge'
 
 export { normalizeItemName, parseItemWikitext }
@@ -237,6 +238,7 @@ function poskyByItem(): Map<string, ItemQuestUse[]> {
 // ---- local (wiki quest catalog) cross-ref --------------------------------------
 
 const questData = questsJson as unknown as QuestData
+let catalogPages: ReadonlySet<string> | null = null
 
 /**
  * Index the scraped quest catalog by normalized item name → the quests that use it, from
@@ -318,7 +320,10 @@ const knowledge = createKnowledgeCache<ItemKnowledge>({
 
 /** Merge the LOCAL associations (posky + quest catalog) into a knowledge record; local
  *  wins on identity, so the wiki's `|relatedquests` links only ADD quests we didn't know. */
-function mergeLocal(base: Omit<ItemKnowledge, 'cached'>, local: ItemQuestUse[] | null): Omit<ItemKnowledge, 'cached'> {
+function mergeLocal(raw: Omit<ItemKnowledge, 'cached'>, local: ItemQuestUse[] | null): Omit<ItemKnowledge, 'cached'> {
+  // A wiki link to a page the catalog holds opens in the Quests tab (questCatalogUses.ts).
+  catalogPages ??= new Set((questData.quests ?? []).map((q) => q.page))
+  const base = raw.questUses.length === 0 ? raw : { ...raw, questUses: markCatalogUses(raw.questUses, catalogPages) }
   if (!local || local.length === 0) return base
   const uses = [...local]
   // Avoid listing the same quest twice. posky labels a quest "Class · Quest Name" where the
