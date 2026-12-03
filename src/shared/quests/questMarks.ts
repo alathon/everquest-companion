@@ -101,8 +101,13 @@ export function knownFactionKeys(standings: Readonly<Record<string, string>>, qu
 export function ignoreToggleKey(faction: string, ignored: ReadonlySet<string>, known: Iterable<string>): string {
   const sq = factionSquash(faction)
   for (const k of ignored) if (factionSquash(k) === sq) return k
-  const own = factionNameKey(faction)
-  for (const k of known) if (k !== own && factionSquash(k) === sq) return k
+  // The key of the faction the page's spelling stands for (the alias table), never of the alias
+  // itself: the Factions tab has no row for `Coalition of TradeFolk III`, so a mark stored under it
+  // could not be seen or taken back there.
+  const own = factionNameKey(questFactionName(faction))
+  const keys = [...known]
+  if (keys.includes(own)) return own
+  for (const k of keys) if (k !== own && factionSquash(k) === sq && factionNameKey(questFactionName(k)) === k) return k
   return own
 }
 
