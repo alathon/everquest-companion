@@ -33,6 +33,8 @@ import AaNavBadge from '../features/aa/AaNavBadge'
 import { useNavMenu } from './useNavMenu'
 import { NAV_ICON_SX, NAV_ROW_SX, NAV_TEXT_SX, NAV_WIDTH, RAIL_ICON_SX, RAIL_PAPER_SX, RAIL_ROW_SX, navVars } from './navSx'
 import { NavGroupSection, NavRowButton, RailTip, type NavGroup, type NavRow } from './NavRows'
+import { NavHiddenFoot } from './NavHiddenFoot'
+import { useNavHidden, type NavHidden } from './useNavHidden'
 import { useBoolPref } from '../features/combat/useCombatPrefs'
 import { NEW_ISSUE_URL } from '@shared/issueLink'
 import { NAV_ID, NAV_RAIL_DEFAULT, NAV_RAIL_KEY, navRailWidth } from '@shared/navRail'
@@ -147,25 +149,40 @@ const GROUPS: NavGroup[] = [
 /** The fold's key. '1'/'0' via `useBoolPref`; absent means OPEN, the state a new user starts in. */
 const groupOpenKey = (id: string): string => `eq.nav.open.${id}`
 
+/**
+ * Every row a player can hide, in menu order under its heading (null: Overview, under none). The
+ * foot's "Show hidden" list and Preferences > Appearance > Left menu read it. Preferences and the
+ * GitHub link are not in it: the first is how a player gets tabs back, the second is not a tab.
+ */
+export const NAV_TABS: readonly { heading: string | null; rows: readonly NavRow[] }[] = [
+  { heading: null, rows: [OVERVIEW] },
+  ...GROUPS.map((g) => ({ heading: g.heading, rows: g.rows }))
+]
+const HIDEABLE_ROWS: readonly NavRow[] = NAV_TABS.flatMap((g) => g.rows)
+
 /** Bottom-aligned, outside GROUPS — it is not a feature view and never moves. */
 const PREFERENCES: NavRow = { view: 'preferences', icon: <SettingsIcon /> }
 
 /** The link row's name, drawn expanded and the hover text in the rail. */
 const FEEDBACK_LABEL = 'Open GitHub issue'
-/** The bottom block: Open GitHub issue, Preferences, and the update chip. */
+/** The bottom block: "Show hidden (N)" while a tab is hidden, Open GitHub issue, Preferences, and
+ *  the update chip. */
 function NavFoot({
   view,
   rail,
   onSelect,
-  prefs
+  prefs,
+  hide
 }: {
   view: View
   rail: boolean
   onSelect: (v: View) => void
   prefs: PrefsRouting
+  hide: NavHidden
 }): JSX.Element {
   return (
     <Box sx={{ mt: 'auto' }}>
+      <NavHiddenFoot rows={HIDEABLE_ROWS} hide={hide} rail={rail} />
       <Divider />
       <List disablePadding>
         {/* Reports go to this project's GitHub issues (RULES.md rule 20). A link, not a view, so
@@ -217,6 +234,9 @@ function NavFoot({
  * Before this the drawer was always 220px wide at every window size (the window's minimum is
  * 900px); nothing auto-hid or overlaid it, and nothing does now. The button lives in the title
  * bar (`NavRailToggle`, owner 2026-12-02: no row of its own), and reads the same key.
+ *
+ * TABS CAN BE HIDDEN (owner, 2026-12-02: "add a tab to IGNORE (eye icon)"): `eq.nav.hidden`, read by
+ * `useNavHidden` here, in the foot's "Show hidden (N)" and in Preferences. See shared/navHidden.ts.
  */
 export default function NavDrawer({
   view,
@@ -233,6 +253,7 @@ export default function NavDrawer({
 }): JSX.Element {
   const menu = useNavMenu()
   const [rail] = useBoolPref(NAV_RAIL_KEY, NAV_RAIL_DEFAULT)
+  const hide = useNavHidden()
   const width = rail ? navRailWidth(menu.iconPx) : DRAWER_WIDTH
   return (
     <Drawer
@@ -258,16 +279,24 @@ export default function NavDrawer({
           a restyle cannot take it away. The bottom block scrolls with the rows, as it always has. */}
       <Box component="nav" id={NAV_ID} aria-label="Main menu" sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <List>
-          <NavRowButton row={OVERVIEW} view={view} rail={rail} onSelect={onSelect} />
+          <NavRowButton row={OVERVIEW} view={view} rail={rail} onSelect={onSelect} hide={hide} />
           {GROUPS.map((group) => (
-            <NavGroupSection key={group.id} group={group} foldKey={groupOpenKey(group.id)} view={view} rail={rail} onSelect={onSelect} />
+            <NavGroupSection
+              key={group.id}
+              group={group}
+              foldKey={groupOpenKey(group.id)}
+              view={view}
+              rail={rail}
+              onSelect={onSelect}
+              hide={hide}
+            />
           ))}
           {/* THE CHARACTER SHEET (JOS-45) USED TO HAVE A ROW HERE, and JOS-324 moved it INTO the gear
               area: it is now the area's last TAB. */}
         </List>
 
         {/* Bottom-aligned Preferences (Task #55) — replaces the old update-channel block. */}
-        <NavFoot view={view} rail={rail} onSelect={onSelect} prefs={prefs} />
+        <NavFoot view={view} rail={rail} onSelect={onSelect} prefs={prefs} hide={hide} />
       </Box>
     </Drawer>
   )

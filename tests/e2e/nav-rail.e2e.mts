@@ -8,6 +8,10 @@
  * narrow rail of icons and hands the width to the content, a hover or a keyboard focus shows the
  * tab's name, a click still navigates, a folded group is one "more" mark that reads selected while
  * its hidden row is on screen, the choice survives a reload, and expanding restores the folds.
+ * Then hiding (owner, 2026-12-02): the eye hides a row without navigating, a group of hidden rows
+ * loses its heading, the tab on screen keeps its row marked, a link still opens a hidden tab, the
+ * rail draws no hidden icon and no eye, the list survives a reload, and the foot's "Show hidden (N)"
+ * and Preferences > Appearance > Left menu both bring tabs back.
  *
  * Run: `npm run test:e2e -- nav-rail`. Set `EQ_E2E_SHOTS=<folder>` for pictures of each state.
  */
@@ -180,6 +184,98 @@ async function stepExpand(page: Page): Promise<void> {
   await settle(() => attr(page, nav('group-config'), 'aria-expanded'), (v) => v === 'true', { timeoutMs: 5_000 })
 }
 
+// ---- hiding tabs (owner, 2026-12-02: "add a tab to IGNORE (eye icon)") ----------------------------
+
+const FOOT = '[data-testid="nav-hidden-open"]'
+const opacity = (p: Page, sel: string): Promise<number> =>
+  p.$eval(sel, (el) => Number(getComputedStyle(el).opacity)).catch(() => -1)
+const text = (p: Page, sel: string): Promise<string> =>
+  p.$eval(sel, (el) => (el as HTMLElement).innerText).catch(() => '')
+const gone = (p: Page, sel: string): Promise<boolean> => settle(() => countOf(p, sel), (n) => n === 0, { timeoutMs: 5_000 }).then((n) => n === 0)
+const back = (p: Page, sel: string): Promise<boolean> => settle(() => countOf(p, sel), (n) => n === 1, { timeoutMs: 5_000 }).then((n) => n === 1)
+
+async function hideRow(p: Page, id: string): Promise<void> {
+  await hoverAt(p, nav(id), 0.5, 0.5)
+  await p.click(`[data-testid="nav-hide-${id}"]`)
+}
+
+async function stepHide(page: Page): Promise<void> {
+  await page.click(nav('overview'))
+  check('the eye is out of sight until a row is hovered', (await opacity(page, '[data-testid="nav-hide-mobs"]')) === 0)
+  await hoverAt(page, nav('maps'), 0.5, 0.5)
+  const shown = await settle(() => opacity(page, '[data-testid="nav-hide-maps"]'), (o) => o === 1, { timeoutMs: 5_000 })
+  check('hovering a row shows its eye', shown === 1, String(shown))
+  check('Preferences has no eye: it can never be hidden', (await countOf(page, '[data-testid="nav-hide-preferences"]')) === 0)
+  check('no row shows a "Show hidden" control while nothing is hidden', (await countOf(page, FOOT)) === 0)
+  await shoot(page, '5-eye-on-hover')
+  await page.click('[data-testid="nav-hide-maps"]')
+  check('the eye hides the Maps row', await gone(page, nav('maps')))
+  check('…without navigating', await selected(page, nav('overview')))
+  check('…and the foot says "Show hidden (1)"', (await text(page, FOOT)).includes('Show hidden (1)'), await text(page, FOOT))
+  for (const id of ['alerts', 'macros', 'overlays', 'timers']) await hideRow(page, id)
+  check('a group with every tab hidden loses its heading', await gone(page, nav('group-config')))
+  await page.click('[data-testid="overview-open-leveling"]')
+  await hideRow(page, 'leveling')
+  check('hiding the tab on screen keeps its row, marked hidden', (await attr(page, nav('leveling'), 'data-hidden')) === 'true' &&
+    (await attr(page, '[data-testid="nav-hide-leveling"]', 'data-pinned')) === 'true' && (await selected(page, nav('leveling'))))
+  await page.click(nav('overview'))
+  check('…and it goes once the player leaves the tab', await gone(page, nav('leveling')))
+  await page.click('[data-testid="overview-open-leveling"]')
+  check('a hidden tab still opens from a link, its row back while it is on screen', await back(page, nav('leveling')) && (await selected(page, nav('leveling'))))
+  await page.click(nav('overview'))
+  await pointerAway(page)
+  await shoot(page, '6-expanded-hidden')
+}
+
+async function stepHiddenInRail(page: Page): Promise<void> {
+  await page.click(TOGGLE)
+  await pointerAway(page)
+  await settle(() => railOn(page), (v) => v === 'true', { timeoutMs: 10_000 })
+  check('in the rail a hidden tab has no icon', (await countOf(page, nav('maps'))) === 0 && (await countOf(page, nav('group-config'))) === 0)
+  check('…the rail has no eye', (await countOf(page, '[data-testid^="nav-hide-"]')) === 0)
+  check('…and the foot keeps a "Show hidden" icon', (await attr(page, FOOT, 'aria-label')) === 'Show hidden (6)', String(await attr(page, FOOT, 'aria-label')))
+  await shoot(page, '7-rail-hidden')
+  await page.reload()
+  await page.waitForSelector(nav('overview'), { timeout: 60_000 })
+  check('the hidden tabs survive a reload', (await countOf(page, nav('maps'))) === 0 && (await countOf(page, FOOT)) === 1)
+  await page.click(TOGGLE)
+  await pointerAway(page)
+  await settle(() => railOn(page), (v) => v === 'false', { timeoutMs: 10_000 })
+}
+
+async function stepRestore(page: Page): Promise<void> {
+  await page.click(FOOT)
+  await settle(() => countOf(page, '[data-testid="nav-hidden-show-maps"]'), (n) => n === 1, { timeoutMs: 5_000 })
+  await shoot(page, '8-show-hidden-menu')
+  await page.click('[data-testid="nav-hidden-show-maps"]')
+  check('the foot list shows a tab again', await back(page, nav('maps')))
+  check('…and counts down', (await text(page, FOOT)).includes('Show hidden (5)'))
+  await page.click('[data-testid="nav-hidden-show-all"]')
+  check('"Show all" brings every tab back', await back(page, nav('group-config')) && (await countOf(page, nav('timers'))) === 1)
+  check('…and the foot control goes', await gone(page, FOOT))
+  await page.keyboard.press('Escape')
+}
+
+async function stepPrefs(page: Page): Promise<void> {
+  await hideRow(page, 'maps')
+  await page.click(nav('preferences'))
+  await page.click('[data-testid="prefs-rail-textsize"]', { timeout: 15_000 })
+  const box = '[data-testid="pref-nav-show-maps"]'
+  await page.waitForSelector(box, { timeout: 15_000 })
+  const ticked = (id: string): Promise<boolean> =>
+    page.$eval(`[data-testid="pref-nav-show-${id}"] input`, (el) => (el as HTMLInputElement).checked).catch(() => true)
+  check('Preferences lists the hidden tab unticked', !(await ticked('maps')) && (await ticked('quests')))
+  check('…and lists no Preferences box', (await countOf(page, '[data-testid="pref-nav-show-preferences"]')) === 0)
+  await page.locator('[data-testid="pref-nav-tabs"]').scrollIntoViewIfNeeded().catch(() => undefined)
+  await shoot(page, '9-prefs-tabs')
+  await page.click(box)
+  check('ticking it shows the tab in the menu again', await back(page, nav('maps')))
+  await page.click('[data-testid="pref-nav-show-quests"]')
+  check('unticking one hides it from the menu', await gone(page, nav('quests')))
+  await page.click('[data-testid="pref-nav-show-quests"]')
+  check('…and ticking brings it back', await back(page, nav('quests')))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const { app, close } = await launchOnFixture('e2e-leveling.log')
@@ -198,6 +294,10 @@ async function main(): Promise<void> {
     await stepFold(page)
     await stepReload(page)
     await stepExpand(page)
+    await stepHide(page)
+    await stepHiddenInRail(page)
+    await stepRestore(page)
+    await stepPrefs(page)
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {
     check('the spec ran to completion', false, String(err))

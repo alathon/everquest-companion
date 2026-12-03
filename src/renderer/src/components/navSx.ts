@@ -62,6 +62,16 @@ export const RAIL_PAPER_SX = {
   '&::-webkit-scrollbar-thumb': { borderWidth: 1 }
 } as const
 
+/** A hideable row's wrapper (owner, 2026-12-02): the eye (`NavHideEye`, class `eq-nav-eye`) shows on
+ *  hover or keyboard focus of the row or of the eye itself, and always on a kept hidden row. */
+export const NAV_ROW_WRAP_SX = {
+  position: 'relative',
+  '& .eq-nav-eye': { opacity: 0 },
+  '&:hover .eq-nav-eye, &:has(.Mui-focusVisible) .eq-nav-eye, & .eq-nav-eye:focus-visible, & .eq-nav-eye[data-pinned="true"]': {
+    opacity: 1
+  }
+} as const
+
 /** Rows under a group heading sit this far in (owner, 2026-11-26). */
 export const NAV_GROUP_INDENT = '4px'
 

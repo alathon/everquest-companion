@@ -904,6 +904,13 @@ where one exists.
   which it does at the default window. A new row needs an icon no other row wears
   (`tests/navRail.test.mts` checks). Wiring and pictures: `tests/e2e/nav-rail.e2e.mts`
   (`EQ_E2E_SHOTS=<dir>`).
+- Hidden tabs (owner, 2026-12-02): `eq.nav.hidden`, a JSON array of row view ids
+  (`shared/navHidden.ts`; `useNavHidden` in components). `rowShow` decides a row: shown, hidden (not
+  rendered, either mode), or `current` (hidden but its tab is on screen: kept, `data-hidden`, eye
+  pinned). `groupShown` drops a heading whose rows are all hidden. The eye is `NavHideEye`, a sibling
+  of the row button in its right gutter, expanded only; the foot is `NavHiddenFoot`; the Preferences
+  boxes are in `NavMenuSetting` (`TabsShown`), fed by `NAV_TABS` from NavDrawer.tsx. `NEVER_HIDDEN`
+  is `['preferences']`; Preferences and the GitHub link take no `hide` prop.
 
 ## The TEST build identity (was test-neutering)
 
