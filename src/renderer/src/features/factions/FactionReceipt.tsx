@@ -18,6 +18,8 @@ import type { FactionQuestRef, ReceiptHit } from './factionQuests'
 export interface ReceiptLinks {
   dontCare?: ReadonlySet<string>
   onToggleDontCare?: (key: string) => void
+  /** why the marks cannot change now (no character yet): the hover, and no click; null/absent = they can */
+  dontCareBlocked?: string | null
   /** factions some quest raises (factionQuests.raisedFactionKeys) */
   raisable?: ReadonlySet<string>
 }
@@ -47,13 +49,14 @@ function HitChip({
   links: ReceiptLinks
 }): JSX.Element {
   const marked = links.dontCare?.has(hit.key) === true
-  const toggle = links.onToggleDontCare
+  const blocked = links.dontCareBlocked ?? null
+  const toggle = blocked === null ? links.onToggleDontCare : undefined
   const lossColor = marked ? 'text.disabled' : 'error.main'
   return (
     <Box
       component="span"
       data-testid="factions-receipt-hit"
-      title={hitTitle(hit, marked, links.raisable)}
+      title={blocked ?? hitTitle(hit, marked, links.raisable)}
       onClick={
         toggle === undefined
           ? undefined

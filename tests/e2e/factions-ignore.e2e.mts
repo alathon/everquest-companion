@@ -1,14 +1,18 @@
 /**
- * Headless Electron integration test for THE IGNORED (DON'T CARE) FACTIONS, PER CHARACTER (owner,
- * 2026-12-02, asked whether ignores stay per machine: "ignores per character").
+ * Headless Electron integration test for THE IGNORED (DON'T CARE) FACTIONS, ONE LIST PER CHARACTER
+ * (owner, 2026-12-02: "ignores per character"; then "how do they have no character picked?", one
+ * character per server, no shared list).
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): with two characters staged in one install, a mark
  * made before the change (the old per-machine key, seeded and then a relaunch, as an upgrade sees it)
- * shows on the Factions tab for both characters on first sight; a mark made on one is not on the
- * other after a switch; a mark removed on the other does not come back; switching back finds the
- * first character's marks as it left them; the old key is kept. The switch is the app's own
- * `setCharacter` (what the title-bar picker calls; character-switch.e2e.mts does the same). The
- * carry-over and guard rules are unit-tested in tests/factionDontCareStore.test.mts.
+ * is migrated once to both characters in the folder; a mark made on one is not on the other after a
+ * switch; a mark removed on the other does not come back; switching back finds the first character's
+ * marks as it left them; the old key's bytes are unchanged. Then NO CHARACTER: main's `getCharacter`
+ * is made to answer null and the window reloaded (the moment at startup before main attaches, held
+ * open), and the Ignore box is greyed with its "No character yet." hover, a click on it changes
+ * nothing, and neither key's bytes move. The switch is the app's own `setCharacter` (what the
+ * title-bar picker calls; character-switch.e2e.mts does the same). The migration and no-character
+ * rules are unit-tested in tests/factionDontCareStore.test.mts.
  *
  * Both characters get the committed faction dump (`<char>_<server>-<CLASS>-Factions.txt`); the two
  * factions used are ones that dump has touched and not maxed, so the default view lists them.
@@ -17,7 +21,7 @@
  */
 import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
@@ -29,6 +33,8 @@ const SEEDED = 'Antonius Bayle'
 const MARKED = 'Arcane Scientists'
 const MACHINE_KEY = 'eq.factionsDontCare'
 const BY_CHARACTER_KEY = 'eq.factionsDontCare.byCharacter'
+const MIGRATED_KEY = 'eq.factionsDontCare.migrated'
+const CELL = '[data-testid="factions-dont-care-cell"]'
 const SEARCH = 'input[data-testid="factions-search"]'
 const TOGGLE = '[data-testid="factions-dont-care-toggle"]'
 
@@ -96,11 +102,12 @@ async function seedOldInstall(page: Page, log: FixtureLog): Promise<void> {
   await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
   await switchTo(page, log.logPath, 'Primitive')
   await page.evaluate(
-    ([m, b, v]) => {
+    ([m, b, s, v]) => {
       localStorage.removeItem(b)
+      localStorage.removeItem(s)
       localStorage.setItem(m, v)
     },
-    [MACHINE_KEY, BY_CHARACTER_KEY, JSON.stringify([SEEDED.toLowerCase()])] as const
+    [MACHINE_KEY, BY_CHARACTER_KEY, MIGRATED_KEY, JSON.stringify([SEEDED.toLowerCase()])] as const
   )
 }
 
@@ -109,12 +116,12 @@ async function stepPerCharacter(page: Page, log: FixtureLog): Promise<void> {
   await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
   if (!check('Primitive is attached', await switchTo(page, log.logPath, 'Primitive'))) return
   await openFactions(page)
-  check('a mark made before the change shows for Primitive on first sight', (await boxReads(page, SEEDED, true)) === true)
+  check('a mark made before the change is migrated to Primitive', (await boxReads(page, SEEDED, true)) === true)
   await flip(page, MARKED)
   check('ignoring a faction on Primitive ticks it', (await boxReads(page, MARKED, true)) === true)
 
   if (!check(`switching to ${OTHER} works`, await switchTo(page, other, OTHER))) return
-  check(`the old mark shows for ${OTHER} on first sight too`, (await boxReads(page, SEEDED, true)) === true)
+  check(`the old mark is migrated to ${OTHER} too (in the folder at the migration)`, (await boxReads(page, SEEDED, true)) === true)
   check(`Primitive's new mark is not on ${OTHER}`, (await boxReads(page, MARKED, false)) === false)
   await flip(page, SEEDED)
   check(`unticking the old mark on ${OTHER} unticks it`, (await boxReads(page, SEEDED, false)) === false)
@@ -127,6 +134,53 @@ async function stepPerCharacter(page: Page, log: FixtureLog): Promise<void> {
   check(`the mark removed on ${OTHER} does not come back`, (await boxReads(page, SEEDED, false)) === false)
   const machine = await page.evaluate((k) => localStorage.getItem(k), MACHINE_KEY)
   check('the old per-machine key is kept as it was', machine === JSON.stringify([SEEDED.toLowerCase()]), String(machine))
+}
+
+const keyBytes = (page: Page): Promise<[string | null, string | null]> =>
+  page.evaluate(([m, b]) => [localStorage.getItem(m), localStorage.getItem(b)] as [string | null, string | null], [MACHINE_KEY, BY_CHARACTER_KEY] as const)
+
+/** The row's Ignore box with no character: greyed (Mui-disabled) and its cell's hover, or null. */
+async function blockedBox(page: Page, name: string): Promise<{ id: string; disabled: boolean; title: string } | null> {
+  await page.fill(SEARCH, name)
+  return settle(
+    () =>
+      page.evaluate(
+        ([n, t, c]) => {
+          for (const r of document.querySelectorAll('[data-testid^="factions-row-"]')) {
+            if ((r.querySelector('td span')?.textContent?.trim().toLowerCase() ?? '') !== n) continue
+            const box = r.querySelector(t)
+            if (box === null) return null
+            return { id: r.getAttribute('data-testid') ?? '', disabled: box.classList.contains('Mui-disabled'), title: r.querySelector(c)?.getAttribute('title') ?? '' }
+          }
+          return null
+        },
+        [name.toLowerCase(), TOGGLE, CELL] as const
+      ),
+    (b) => b?.disabled === true,
+    { timeoutMs: 30_000 }
+  )
+}
+
+/** No character: main's `getCharacter` answers null (as in the moment at startup before main
+ *  attaches) and the window reloads. The Ignore box is greyed with its hover; a click moves nothing. */
+async function stepNoCharacter(app: ElectronApplication, page: Page): Promise<void> {
+  const before = await keyBytes(page)
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('character:get')
+    ipcMain.handle('character:get', () => null)
+  })
+  await page.reload()
+  await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
+  await openFactions(page)
+  const box = await blockedBox(page, SEEDED)
+  check('with no character the Ignore box is greyed', box?.disabled === true, JSON.stringify(box))
+  check('and its hover says why ("No character yet.")', box?.title.startsWith('No character yet.') === true, box?.title ?? '')
+  check('with no character the box shows no mark (no shared list)', (await boxReads(page, SEEDED, false)) === false)
+  if (box !== null) await page.click(`[data-testid="${box.id}"] ${CELL}`, { force: true })
+  if (box !== null) await page.click(`[data-testid="${box.id}"] ${TOGGLE} input`, { force: true })
+  check('a click with no character changes nothing on screen', (await boxReads(page, SEEDED, false)) === false)
+  const after = await keyBytes(page)
+  check('with no character neither key is written', after[0] === before[0] && after[1] === before[1], JSON.stringify({ before, after }))
 }
 
 async function main(): Promise<void> {
@@ -147,6 +201,7 @@ async function main(): Promise<void> {
     try {
       page = await mainWindow(second.app)
       await stepPerCharacter(page, log)
+      await stepNoCharacter(second.app, page)
       if (failures.length) await dumpArtifacts(page, 'factions-ignore-FAIL')
     } finally {
       await second.close()
