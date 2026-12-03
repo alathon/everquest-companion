@@ -15,6 +15,7 @@ import type { ReviewEra } from './questReviewSelect'
 import { isHandOrLog, readQuestReviews, readReview, writeReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { sortPages } from './questReviewRun'
+import type { NeedSignal } from './questReviewSignals'
 import { appendLedger, clearScratch, editLink, loadCorpus, pageContext, pageFile, readJsonFile, readRun, revOf, today, workPaths } from './questReviewWork'
 import type { Corpus, RunPage, RunState } from './questReviewWork'
 
@@ -149,6 +150,14 @@ export function collect(root: string, corpus?: Corpus): void {
 
 // ---- status -----------------------------------------------------------------------------------
 
+/** Pages one signal alone sends to a reader: no other signal names them. */
+function addedBy(read: readonly RunPage[], sig: NeedSignal): number {
+  return read.filter((p) => p.signals.length === 1 && p.signals[0] === sig).length
+}
+
+/** The signals added 2026-12-02 (D20, D26): what each adds to the due list on its own. */
+const NEW_SIGNALS: readonly NeedSignal[] = ['getNeverHandedIn', 'factionHitNoStep']
+
 function eraLine(c: Corpus, label: string, eras: readonly ReviewEra[], reviews: ReadonlyMap<number, QuestReview>): string {
   const pages = [...c.quests.values()].filter((q) => eras.includes(reviewEraOf(q))).map((q) => q.page)
   const s = sortPages(c, pages, new Set(), reviews)
@@ -156,8 +165,10 @@ function eraLine(c: Corpus, label: string, eras: readonly ReviewEra[], reviews: 
   for (const p of s.read) for (const sig of p.signals) counts[sig] = (counts[sig] ?? 0) + 1
   const bytes = s.read.reduce((n, p) => n + p.trimmedBytes, 0)
   const full = s.read.reduce((n, p) => n + p.fullBytes, 0)
+  const adds = NEW_SIGNALS.map((x) => `${x} ${String(addedBy(s.read, x))}`)
   return [
     `${label} (${eras.join(', ')}): ${String(pages.length)} quest pages; up to date ${String(s.current)}; to read ${String(s.read.length)}; stored reading to compare again ${String(s.reuse.length)}; rules stamps due ${String(s.stamp.length)}; owner/log to re-check ${String(s.recheck.length)}`,
+    `   pages a signal alone adds: ${adds.join(', ')}`,
     `   signals: ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}`,
     `   reader wikitext: ${String(Math.round(bytes / 1024))} KB trimmed of ${String(Math.round(full / 1024))} KB (~${String(Math.ceil(bytes / 4))} of ~${String(Math.ceil(full / 4))} tokens, before the work files' own fields); at least ${String(Math.ceil(s.read.length / 10))} batches (prepare gives the real split)`
   ].join('\n')

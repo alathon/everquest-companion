@@ -185,7 +185,11 @@ export function catalogView(q: QuestEntry): Record<string, unknown> {
 
 /** The rules' reading in the reader's own shape (no ids, positions, checklist copy or say lines). */
 export function rulesView(d: QuestDetail): Record<string, unknown> {
-  const steps = d.steps?.map(({ id: _i, order: _o, group: _g, loc: _l, container: _c, ...s }) => s)
+  // A kill's hits from our mob data are not on the page: the reader must not copy them (D14).
+  const steps = d.steps?.map(({ id: _i, order: _o, group: _g, loc: _l, container: _c, factions, ...s }) => {
+    const own = factions?.filter((f) => f.from !== 'mob')
+    return own?.length ? { ...s, factions: own } : s
+  })
   const v: Record<string, unknown> = { stepsFrom: d.stepsFrom, steps, handIns: d.handIns, factionGates: d.factionGates, prereqQuests: d.prereqQuests, giverLoc: d.giverLoc }
   return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined))
 }

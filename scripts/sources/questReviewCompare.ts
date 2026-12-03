@@ -108,7 +108,35 @@ const signature = (s: Step): string => `${s.kind}|${k(s.npc)}|${itemsOf(s).join(
 
 /** A step that states nothing but its text: dropping it loses no fact. */
 export function isBareStep(s: Step): boolean {
-  return s.kind === 'other' && !s.npc && itemsOf(s).length === 0 && !s.gate && !s.say && !s.coin
+  return s.kind === 'other' && !s.npc && itemsOf(s).length === 0 && !s.gate && !s.say && !s.coin && !s.warn && pageFactions(s).length === 0
+}
+
+type StepFaction = NonNullable<ReaderStep['factions']>[number]
+
+/** The changes a step states from the page: a kill's hits from our mob data (`from: 'mob'`) are no reading of the page. */
+export function pageFactions(s: Step): StepFaction[] {
+  return (s.factions ?? []).filter((f) => !('from' in f) || f.from !== 'mob')
+}
+
+const hitText = (f: StepFaction): string => `${f.faction} ${f.up ? 'up' : 'down'}${f.amount === undefined ? '' : ` ${String(f.amount)}`}`
+
+/**
+ * A paired step's faction changes (plan D20). A reading that states none makes no claim. One it
+ * states that the rules lack, or an amount the rules leave unstated, is additive; the other
+ * direction or another amount, or a rule change it leaves out while stating others, contradicts.
+ */
+function compareFactions(label: string, s: Step, r: Step, out: Out): void {
+  const read = pageFactions(s)
+  if (read.length === 0) return
+  const rules = new Map(pageFactions(r).map((f) => [k(f.faction), f]))
+  for (const f of read) {
+    const g = rules.get(k(f.faction))
+    if (!g) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}faction ${hitText(f)} the rules lack` })
+    else if (f.up !== g.up || (f.amount !== undefined && g.amount !== undefined && f.amount !== g.amount)) add(out, { field: 'steps', change: 'different', additive: false, what: `${label}faction ${hitText(f)} against the rules' ${hitText(g)}` })
+    else if (f.amount !== undefined && g.amount === undefined) add(out, { field: 'steps', change: 'different', additive: true, what: `${label}faction ${hitText(f)}: an amount the rules lack` })
+  }
+  const stated = new Set(read.map((f) => k(f.faction)))
+  for (const [key, g] of rules) if (!stated.has(key)) add(out, { field: 'steps', change: 'missing', additive: false, what: `${label}drops faction ${hitText(g)}` })
 }
 
 function stepLabel(s: Step): string {
@@ -183,6 +211,9 @@ function comparePair(s: Step, r: Step, out: Out): void {
   compareValue(`${label}coin `, s.coin, r.coin, out)
   compareStepItems(label, s, r, out)
   if (zonesDiffer(s.zone, r.zone)) compareValue(`${label}zone `, s.zone, r.zone, out)
+  compareFactions(label, s, r, out)
+  // a danger's words are text: only a warn the rules lack counts (additive)
+  if (s.warn !== undefined && r.warn === undefined) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}warn "${s.warn}" the rules lack` })
   const opt = s.optional === true
   if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` })
 }
@@ -239,7 +270,9 @@ function stable(v: unknown): unknown {
  */
 export function rulesHash(detail: QuestDetail): string {
   const { pageRev: _p, reviewRev: _r, pageId: _i, steps, ...rest } = detail
-  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, ...s }) => s) } : rest
+  // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
+  // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
+  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, factions: _f, warn: _w, ...s }) => s) } : rest
   return createHash('sha1').update(JSON.stringify(stable(read))).digest('hex').slice(0, 12)
 }
 

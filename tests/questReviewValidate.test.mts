@@ -118,3 +118,40 @@ test("evidence: another player's chat is never quoted", () => {
   assert.match(faults[7], /no NPC of this quest/)
   assert.deepEqual(evidenceFaults(["You say, 'Toala sent me'"], { lines: [] }, []), ['evidence "You say, \'Toala sent me\'": not a line of the witness file'])
 })
+
+// ---- a step's faction changes and warn (plan D20) -----------------------------------------------
+
+const FAC_WIKI = `${LENKA_WIKI}\n* Your faction standing with [[Steel Warriors]] has been adjusted by 5.\n`
+const facCtx = { wikitext: FAC_WIKI, resolves: resolverFor(NAMES, LENKA_QUEST, LENKA_RULES) }
+
+test('a faction a step names must be on the page: the hard rule, like any name', () => {
+  const r = lenkaReading()
+  r.steps[1].factions = [{ faction: 'Steel Warriors', up: true, amount: 5 }]
+  assert.deepEqual(validateReading(r, facCtx).validation, { ok: true, unmatched: [], unresolved: [] })
+  r.steps[1].factions.push({ faction: 'Knights of Truth', up: false })
+  assert.deepEqual(validateReading(r, facCtx).validation.unmatched, ['faction "Knights of Truth": not on the page'])
+})
+
+test("an amount the page does not state with the faction, or signed against the direction, is dropped and listed", () => {
+  const r = lenkaReading()
+  r.steps[1].factions = [{ faction: 'Steel Warriors', up: true, amount: 7 }]
+  const v = validateReading(r, facCtx)
+  assert.equal(v.validation.ok, true)
+  assert.deepEqual(v.fields.steps?.[1].factions, [{ faction: 'Steel Warriors', up: true }])
+  assert.deepEqual(v.validation.unresolved, ['amount 7 of faction "Steel Warriors": not stated with it on the page, dropped'])
+  r.steps[1].factions = [{ faction: 'Steel Warriors', up: false, amount: 5 }]
+  assert.deepEqual(validateReading(r, facCtx).fields.steps?.[1].factions, [{ faction: 'Steel Warriors', up: false }])
+})
+
+test("a warn is the page's own words, at most 120 characters: an invented one is dropped and listed, the reading stands", () => {
+  const r = lenkaReading()
+  r.steps[1].warn = "Lenka Stoutheart, at the Seafarer's Roost in East Freeport"
+  assert.deepEqual(validateReading(r, facCtx).validation, { ok: true, unmatched: [], unresolved: [] })
+  r.steps[1].warn = 'The dragon breathes fire on anyone nearby'
+  const v = validateReading(r, facCtx)
+  assert.equal(v.validation.ok, true)
+  assert.equal(v.fields.steps?.[1].warn, undefined)
+  assert.match(v.validation.unresolved[0], /^warn "The dragon breathes fire on anyone nearby": not the page's words \(dragon, breathes, fire\), dropped$/)
+  r.steps[1].warn = `Lenka ${'Stoutheart '.repeat(12)}`
+  assert.match(validateReading(r, facCtx).validation.unresolved[0], /longer than 120 characters, dropped$/)
+})

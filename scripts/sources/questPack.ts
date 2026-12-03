@@ -13,12 +13,16 @@ import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestNpcIndex, Ques
 import { buildQuestDetail } from './questDetail'
 import { buildQuestItems, findItem } from './questItemPack'
 import type { ItemWhereFile } from './questItemWhere'
-import { buildQuestNpcs } from './questNpcPack'
+import { buildQuestNpcs, questNpcMobs } from './questNpcPack'
 import { questWikitext } from './questPackInputs'
 import type { QuestPackInputs } from './questPackInputs'
 import { titleKey } from './questPage'
 import { applyQuestReviews, type QuestReview } from './questReviewStore'
+import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
+import type { PageFacts } from './questStepFacts'
 import { zoneEntryFor } from '../../src/shared/zones'
+import type { MobEntry } from '../../src/shared/mobTypes'
+import { nameCore } from './questReviewText'
 
 export interface QuestPack {
   details: QuestDetailIndex
@@ -44,7 +48,10 @@ function questTitles(inp: QuestPackInputs): (name: string) => string | undefined
   return (name) => pages.get(titleKey(name)) ?? pages.get(titleKey(inp.names.redirect(name)))
 }
 
-function detailsOf(inp: QuestPackInputs, missing: string[]): QuestDetailIndex {
+/** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps. */
+type FactsOf = Map<string, PageFacts>
+
+function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): QuestDetailIndex {
   const idOf = new Map(inp.members.map((m) => [m.title, m.pageid]))
   const questTitle = questTitles(inp)
   const out: QuestDetailIndex = {}
@@ -59,7 +66,8 @@ function detailsOf(inp: QuestPackInputs, missing: string[]): QuestDetailIndex {
       names: inp.names,
       pageId: pageid,
       rev: inp.revs[String(pageid)],
-      itemTitle: (name) => findItem(inp.items, inp.names, name)?.page,
+      // a name with a #fragment keeps the page's own spelling in the steps; its item record carries `page` (questItemPack.ts)
+      itemTitle: (name) => (name.includes('#') ? undefined : findItem(inp.items, inp.names, name)?.page),
       ingredientsOf: (name) => (findItem(inp.items, inp.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
     })
     if (detail.prereqQuests) {
@@ -67,6 +75,9 @@ function detailsOf(inp: QuestPackInputs, missing: string[]): QuestDetailIndex {
       if (pre.length > 0) detail.prereqQuests = pre
       else delete detail.prereqQuests
     }
+    const pageFacts: PageFacts = { catalog: q, blocks: receiptBlocks(wikitext, inp.names), key: (name) => nameCore(inp.names.redirect(name)) }
+    facts.set(q.page, pageFacts)
+    if (detail.steps) detail.steps = withPageFacts(detail.steps, pageFacts)
     if (Object.keys(detail).length > 0) out[q.page] = detail
   }
   return out
@@ -78,11 +89,14 @@ function detailsOf(inp: QuestPackInputs, missing: string[]): QuestDetailIndex {
  * name where it has one, and a prerequisite is a quest of the catalog (a page name our data lacks stays in
  * the review file's `unresolved` list, not in the shipped data).
  */
-function settleOverridden(details: QuestDetailIndex, pages: readonly string[], catalog: ReadonlySet<string>): QuestDetailIndex {
+function settleOverridden(details: QuestDetailIndex, pages: readonly string[], catalog: ReadonlySet<string>, facts: FactsOf): QuestDetailIndex {
   const out = { ...details }
   for (const page of pages) {
     const d = { ...out[page] }
     if (d.steps) d.steps = d.steps.map((s) => (s.zone === undefined ? s : { ...s, zone: zoneEntryFor(s.zone)?.name ?? s.zone }))
+    // the page's own faction changes and dangers, on the steps that replaced the rule-read ones
+    const pageFacts = facts.get(page)
+    if (d.steps && pageFacts) d.steps = withPageFacts(d.steps, pageFacts)
     const prereqs = d.prereqQuests?.filter((p) => p !== page && catalog.has(p))
     if (prereqs?.length) d.prereqQuests = prereqs
     else delete d.prereqQuests
@@ -92,13 +106,27 @@ function settleOverridden(details: QuestDetailIndex, pages: readonly string[], c
   }
   return out
 }
+/**
+ * Rule a of questStepFacts.ts on the FINAL steps, after any override: a kill is a kill whoever read
+ * the page, so an override's kill step takes its mob's hits the same as a rule-read one. The mob is
+ * the one page questNpcs.json's reading gives the name.
+ */
+function withKillFactions(details: QuestDetailIndex, mobs: ReadonlyMap<string, MobEntry>): QuestDetailIndex {
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) out[page] = d.steps ? { ...d, steps: withMobFactions(d.steps, (npc) => mobs.get(npc)) } : d
+  return out
+}
+
 /** `reviews`: the stored quest reviews (questReviewStore.ts); an override read at the cached revision replaces the rule-read fields. Without them: the rules alone, which is what the review compares against. */
 export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = []): QuestPack {
   const missing: string[] = []
-  const applied = applyQuestReviews(detailsOf(inp, missing), reviews, inp.revs)
-  const details = settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)))
+  const facts: FactsOf = new Map()
+  const applied = applyQuestReviews(detailsOf(inp, missing, facts), reviews, inp.revs)
+  const settled = settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts)
+  const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
+  const details = withKillFactions(settled, questNpcMobs(npcSrc))
   const items = buildQuestItems({ quests: inp.quests, details, items: inp.items, mobs: inp.mobs, where, names: inp.names })
-  const npcs = buildQuestNpcs({ quests: inp.quests, details, mobs: inp.mobs, redirects: inp.redirects })
+  const npcs = buildQuestNpcs(npcSrc)
   return { details, items, npcs, missing }
 }
 
