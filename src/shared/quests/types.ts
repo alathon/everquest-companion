@@ -55,6 +55,18 @@ export interface QuestFactionGate {
   text: string
 }
 
+/** A standing change one step causes (plan D20): a hand-in's receipt line, or the hit for killing the step's mob. */
+export interface QuestStepFaction {
+  /** the faction as the page (or the mob's page) names it */
+  faction: string
+  /** raised (true) or lowered */
+  up: boolean
+  /** the signed change, only when stated */
+  amount?: number
+  /** absent: the quest page states it at this step; 'mob': it comes from the killed mob's own data */
+  from?: 'mob'
+}
+
 /** One thing to do. Flat on purpose: the graph links a step that `receives` X to the step that `gives` X. */
 export interface QuestStep {
   /** stable across page edits that only reorder: a short hash of `part` + normalized `text` */
@@ -80,6 +92,12 @@ export interface QuestStep {
   /** items the step tells the player to obtain, with no hand-in ("Obtain Cloth Shirt") */
   needs?: QuestItemNeed[]
   gate?: QuestFactionGate
+  /** standing changes this step causes (plan D20). A change the page states for the quest but ties
+   *  to no step stays on `QuestEntry.factions` only, and the screen says "at some step". */
+  factions?: QuestStepFaction[]
+  /** a danger the page states for this step, in a few of the page's own words ("kills anyone in
+   *  wolf form"); never advice, never a guess (plan D20) */
+  warn?: string
   /** what to say at this step, without quotes */
   say?: string
   /** a coin cost stated in the step, as words ("50 platinum") */
