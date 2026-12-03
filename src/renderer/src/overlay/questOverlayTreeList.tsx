@@ -1,9 +1,11 @@
-// questOverlayTreeList — the Quests overlay's "Next" sort as an indented tree (owner, 2026-12-02: "I meant
-// a tree view list, with indented substeps"). It draws the lines shared/quests/questOverlayTree.ts
-// worked out: a header per planned quest (its done count; a click folds it, remembered), its steps
-// indented one guide line per level, a finished or left-out step above shown steps as a dimmed context
-// row, "(shown above)" for a step another quest already lists, and a quiet "2 not ready" under the
-// parent of steps Ready hides.
+// questOverlayTreeList — the Quests overlay's "Next" sort (owner, 2026-12-02: "I meant a tree view list,
+// with indented substeps"; then, on the first tree: "Ready should HIDE quests that are not doable" and
+// "This tree view makes me feel like I need to do 3 things before I can do the 500 platinum turn-in").
+// It draws the lines shared/quests/questOverlayTree.ts worked out, in doing order: a header per planned
+// quest (its done count, how many steps Ready holds back; a click folds it, remembered), its steps with
+// what you do first at the top and the final hand-in last, and after each run of steps that feed one
+// step a quiet "→ then: <that step>". With Ready off the not-ready steps show in place, dimmed, stepped
+// in by how many levels of steps feed them.
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle. No `title` (the overlay
 // tooltip rule): rows keep their hover card, headers their aria-labels.
@@ -34,30 +36,32 @@ function QuestHeader({ line, onToggle, interactive }: { line: QuestOverlayTreeLi
     >
       <span aria-hidden style={{ width: 9, flexShrink: 0 }}>{folded ? '▸' : '▾'}</span>
       <span style={{ ...TWO_LINES, flexGrow: 1, minWidth: 0 }}>{t.verb ?? t.quest}</span>
+      {line.notReady !== undefined && (
+        <span data-testid="quest-overlay-quest-not-ready" style={{ flexShrink: 0, fontWeight: 400, fontStyle: 'italic', color: DIM }}>{`${String(line.notReady)} not ready`}</span>
+      )}
       {t.total !== undefined && <span style={{ flexShrink: 0, fontWeight: 400, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{`${String(t.done ?? 0)}/${String(t.total)}`}</span>}
     </button>
   )
 }
 
-/** A dimmed line with no row of its own: a finished step above open ones, or a "(shown above)" repeat. */
-function PlainLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
+/** A "(shown above)" repeat: a step another quest of the plan already lists. */
+function RepeatLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
   const t = line.tree
-  const repeat = line.kind === 'repeat'
-  const finished = t.state === 'done' || t.state === 'held' || t.state === 'met'
   return (
-    <div data-testid={repeat ? 'quest-overlay-repeat' : 'quest-overlay-context'} data-key={t.key} data-level={line.level} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 4px', minHeight: 16, fontSize: 10.5, color: DIM, opacity: 0.8 }}>
+    <div data-testid="quest-overlay-repeat" data-key={t.key} data-level={line.level} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 4px', minHeight: 16, fontSize: 10.5, color: DIM, opacity: 0.8 }}>
       <TreeIndent level={line.level} />
-      <span aria-hidden style={{ width: 13, flexShrink: 0, textAlign: 'center' }}>{repeat ? '↑' : finished ? '✓' : ''}</span>
-      <span style={{ ...TWO_LINES, minWidth: 0 }}>{repeat ? `${t.verb ?? t.key} (shown above)` : (t.verb ?? t.key)}</span>
+      <span aria-hidden style={{ width: 13, flexShrink: 0, textAlign: 'center' }}>↑</span>
+      <span style={{ ...TWO_LINES, minWidth: 0 }}>{`${t.verb ?? t.key} (shown above)`}</span>
     </div>
   )
 }
 
-function NotReadyLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
+/** "→ then: Talk to Dason Goldblade": what the rows above lead to. */
+function ThenLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
   return (
-    <div data-testid="quest-overlay-not-ready" data-level={line.level} data-count={line.count} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '1px 4px', fontSize: 9.5, fontStyle: 'italic', color: DIM }}>
+    <div data-testid="quest-overlay-then" data-key={line.tree.key} data-level={line.level} style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '0 4px 3px', fontSize: 9.5, color: DIM }}>
       <TreeIndent level={line.level} />
-      <span>{`${String(line.count ?? 0)} not ready (Ready off shows them)`}</span>
+      <span style={{ ...TWO_LINES, minWidth: 0, paddingLeft: 18 }}>{`→ then: ${line.then ?? ''}`}</span>
     </div>
   )
 }
@@ -77,9 +81,9 @@ export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest }: 
       {lines.map((l, i) => {
         const id = `${l.kind}:${l.tree.key}:${String(i)}`
         if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} interactive={interactive} />
-        if (l.kind === 'notReady') return <NotReadyLine key={id} line={l} />
-        if (l.row === undefined || l.kind === 'repeat') return <PlainLine key={id} line={l} />
-        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} context={l.kind === 'context'} />
+        if (l.kind === 'then') return <ThenLine key={id} line={l} />
+        if (l.row === undefined || l.kind === 'repeat') return <RepeatLine key={id} line={l} />
+        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} />
       })}
     </div>
   )

@@ -23,7 +23,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
-import { stepFocusContext, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
+import { stepFocusContext, stepReadyOffOrder, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -107,14 +107,14 @@ const tabBox = (page: Page, key: string): Promise<string | null> =>
   }, key)
 
 async function stepTick(page: Page, overlay: Page): Promise<void> {
-  // in the tree a not-ready step with a ready step under it stays, dimmed, as context: count the steps drawn as steps
-  const STEP = `${ROW}:not([data-context])`
+  const STEP = ROW
   const readyRows = await settle(() => countOf(overlay, STEP), (n) => n > 0, { timeoutMs: 60_000 })
   await shoot(overlay, 'quest-overlay-ready-default')
   // Ready is on by default; the steps below want every open step, so it goes off (and is tested on again later)
   await overlay.click('[data-testid="quest-overlay-ready"]')
   const offRows = await settle(() => countOf(overlay, STEP), (n) => n > readyRows, { timeoutMs: 10_000 })
   check('Ready off from its default shows the steps it hid', offRows > readyRows && (await attr(overlay, OVERLAY, 'data-ready')) === 'false', `${String(readyRows)} -> ${String(offRows)}`)
+  await stepReadyOffOrder(overlay, shoot)
   const rows = await settle(() => countOf(overlay, ROW), (n) => n > 0, { timeoutMs: 60_000 })
   if (!check('the plan reaches the overlay as rows', rows > 0, `${String(rows)} rows`)) return
   const marks = await countOf(overlay, '[data-testid="quest-overlay-mark"] svg')
