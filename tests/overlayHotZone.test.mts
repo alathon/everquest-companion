@@ -79,6 +79,8 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     zoneLoot: 'chrome',
     // The Spell set overlay (beta): the header strip and its Buffs / Heals / Damage picker wake it.
     spellSet: 'chrome',
+    // The quest overlay (plan D30): the header strip wakes it, like the Sky quest list.
+    quests: 'chrome',
     // The LIST kinds hold capture over their whole window while hovered (`onMouseEnter={onEnter}`
     // on the root) — overlayScale.tsx calls it the same trade taken at the other extreme.
     events: 'window',

@@ -90,6 +90,10 @@ export type { LootDisposition, ItemStatBlock }
  *                 (Buffs / Heals / Damage), written by the main window to the storage both windows
  *                 share (shared/spellSetOverlay.ts). A panel that docks like the meters; default off.
  *                 Its menu row says beta.
+ *   - 'quests' (owner, 2026-12-02, plan D30): the QUEST overlay — the open steps of the Quests tab's
+ *                 plan as one flat list with their marks and Done boxes, written by the main window
+ *                 to the storage both windows share (shared/quests/questOverlay.ts). Its own spot;
+ *                 default off.
  * Each kind has its own independently-persisted OverlayConfig (bounds/alpha/lock/text size/drill)
  * and can be open simultaneously. IPC channels + the store are keyed by this.
  *
@@ -112,9 +116,9 @@ export type { LootDisposition, ItemStatBlock }
  * tests/overlayLayout.test.mts pins both halves.
  */
 // prettier-ignore
-export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot' | 'spellSet'
+export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot' | 'spellSet' | 'quests'
 // prettier-ignore
-export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'spellSet', 'alertBanner', 'conCard']
+export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'spellSet', 'quests', 'alertBanner', 'conCard']
 
 /** True for the two HEALING overlay kinds (they render HealMeter, not OverlayMeter). */
 export function isHealOverlayKind(kind: OverlayKind): boolean {
@@ -284,6 +288,9 @@ export interface OverlayConfig {
   lineStats?: StatLineId[]
   /** The Zone & loot overlay's chips, folds, hidden and pinned mobs (shared/zoneLoot.ts). */
   zoneLoot?: ZoneLootConfig
+  /** The quest overlay's sort, 'next' (the plan's order) or 'zone', and its Ready switch (hide steps
+   *  that lack something known) (plan D30). Absent means Next, Ready off. */
+  questOverlay?: { sort?: 'next' | 'zone'; ready?: boolean }
   // THE XP WINDOW'S DENOMINATOR AND ITS TIER MEMBERSHIP USED TO BE TWO MORE KEYS HERE (`xpBasis`,
   // JOS-288; `xpZoneScope`, JOS-291) AND THEY ARE GONE (JOS-332).
   //

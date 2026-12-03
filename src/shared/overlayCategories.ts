@@ -34,6 +34,7 @@ export const OVERLAY_KIND_CATEGORY: Record<OverlayKind, OverlayCategory> = {
   respawn: 'timers',
   mapPins: 'world',
   skyQuests: 'world',
+  quests: 'world',
   zoneLoot: 'world',
   conCard: 'world',
   xp: 'info',

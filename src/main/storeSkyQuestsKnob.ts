@@ -10,6 +10,16 @@ export function applySkyQuestsKnob(kind: OverlayKind, next: OverlayConfig): void
   delete next.skyIcons
 }
 
+/** The quest overlay's two knobs (plan D30): its sort and its Ready switch, on that kind only, each
+ *  only as a value it can hold. Absent means Next and Ready off. */
+export function applyQuestOverlayKnobs(kind: OverlayKind, next: OverlayConfig): void {
+  const o: unknown = next.questOverlay
+  delete next.questOverlay
+  if (kind !== 'quests' || typeof o !== 'object' || o === null) return
+  const { sort, ready } = o as Record<string, unknown>
+  next.questOverlay = { ...(sort === 'zone' || sort === 'next' ? { sort } : {}), ...(typeof ready === 'boolean' ? { ready } : {}) }
+}
+
 /** The one-line overlay's stat list (owner, 2026-11-27): known ids only, on that kind only. */
 export function applyStatLineKnob(kind: OverlayKind, next: OverlayConfig): void {
   const ids = normalizeStatLine(next.lineStats)

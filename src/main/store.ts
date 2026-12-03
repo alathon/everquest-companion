@@ -39,7 +39,7 @@ import { applyTimerOverlayKnobs } from '../shared/buffTimers'
 // The XP overlay's two persisted knobs (JOS-195), rebuilt in their own file (this one is at the
 // 400-code-line ceiling).
 import { applyXpOverlayKnobs } from './storeXpKnobs'
-import { applySkyQuestsKnob, applyStatLineKnob } from './storeSkyQuestsKnob'
+import { applyQuestOverlayKnobs, applySkyQuestsKnob, applyStatLineKnob } from './storeSkyQuestsKnob'
 import { applyZoneLootKnobs } from '../shared/zoneLoot'
 import type { ComboCorrection } from '../shared/classCombo'
 import {
@@ -471,6 +471,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   zoneLoot: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // The Spell set overlay (owner, 2026-11-29, fork #13, beta). Default off, no migration, as above.
   spellSet: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
+  // The quest overlay (owner, 2026-12-02, plan D30). Default off, no migration, as above.
+  quests: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.
@@ -574,6 +576,7 @@ export function setOverlayConfig(kind: OverlayKind, patch: Partial<OverlayConfig
   applyTimerOverlayKnobs(kind, next)
   applyXpOverlayKnobs(kind, next)
   applySkyQuestsKnob(kind, next)
+  applyQuestOverlayKnobs(kind, next)
   applyStatLineKnob(kind, next)
   applyZoneLootKnobs(kind, next)
   const all = store.get('overlays') ?? {}

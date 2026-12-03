@@ -1,0 +1,238 @@
+// shared/quests/questOverlay.ts — what the quest overlay draws, and how it gets there (plan D30: "a
+// quest overlay so they don't have to exit and come back to the app, it needs to be LIST VIEW only
+// and very very simple, but have all the icons"). Pure.
+//
+// THE SKY QUEST OVERLAY'S ARRANGEMENT. The main window builds the plan's graph with the tab's own
+// data, progress and evidence (features/quests/QuestOverlayPublisher.tsx, mounted only while the
+// overlay is open) and writes the open steps as rows to one localStorage key; the overlay window,
+// which shares that origin's storage, reads the key and follows its `storage` events. So the
+// overlay derives no step, count or mark of its own and never disagrees with the tab.
+//
+// A TICK GOES BACK THE SAME WAY. The overlay writes a request (row key, the keys its Done box
+// writes, the value) to a second key; the main window's publisher hears the `storage` event and
+// sends it through the tab's own write door (the progress seam), only when its own Done box for
+// that row still says the same thing. Main pushes the new progress to the main window, the rows
+// are rebuilt and written, and the overlay redraws: the tab and the overlay read one store.
+//
+// Both keys are the main window's data (defined here, not under overlay/), so an overlay reset
+// leaves them alone.
+
+import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
+import { questNodeHave } from './questHeld'
+import { NO_MARKS, type QuestNodeMarks } from './questMarks'
+import { questDoneBox, type QuestDoneBox } from './questNodeLog'
+import { questOpenSteps, type QuestLack } from './questReady'
+import { npcZone } from './questZone'
+import type { QuestNpcIndex } from './types'
+
+export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
+export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
+
+/** Ticked from the overlay this session: kept on screen, struck, so a slip can be taken back. */
+export const QUEST_OVERLAY_RECENT_MAX = 5
+
+export interface QuestOverlayRow {
+  /** the graph node key */
+  key: string
+  /** "Give Cloth Shirt to Altunic Jartin" */
+  verb: string
+  zone?: string
+  /** the quest pages the step serves */
+  quests: string[]
+  /** ready: everything it needs is in hand; done: ticked from the overlay while it is open */
+  state: 'ready' | 'todo' | 'done'
+  marks: QuestNodeMarks
+  lacks: QuestLack[]
+  /** "2 / 4", only where a count is needed or some is held (questNodeHave) */
+  count?: string
+  /** the count is short of the need */
+  short?: true
+  /** "Altunic Jartin (120, -340)": the NPC, with its spot when the data has one */
+  npc?: string
+  box: QuestDoneBox | null
+  /** zones between the player's zone and the step's (0 = here); absent when unknown */
+  hops?: number
+}
+
+export interface QuestOverlayPayload {
+  /** the quest data and the character's progress have both arrived */
+  loaded: boolean
+  /** the log's character; absent before one is known */
+  character?: string
+  /** main has no character at all (no log found yet); absent while it is being asked */
+  noCharacter?: true
+  /** the player's zone, from the log */
+  zone?: string
+  /** quests in the plan */
+  plan: number
+  /** open steps in "what is next" order, then the steps ticked from the overlay */
+  rows: QuestOverlayRow[]
+}
+
+export const EMPTY_QUEST_OVERLAY: QuestOverlayPayload = { loaded: false, plan: 0, rows: [] }
+
+export interface QuestOverlayRowsInput {
+  graph: QuestGraph
+  standings: Readonly<Record<string, string>>
+  ticks: Readonly<Partial<Record<string, boolean>>>
+  full: boolean
+  loading: boolean
+  npcs: QuestNpcIndex
+  /** node keys ticked from the overlay this session, newest last */
+  recent: readonly string[]
+}
+
+function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
+  if (n.npc === undefined) return undefined
+  const loc = npcs[n.npc]?.loc
+  return loc === undefined ? n.npc : `${n.npc} (${String(loc.y)}, ${String(loc.x)})`
+}
+
+function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
+  const zone = n.zone ?? npcZone(n.npc, x.npcs)
+  const count = questNodeHave(n)
+  const npc = npcLine(n, x.npcs)
+  return {
+    key: n.key,
+    verb: n.verb,
+    ...(zone === undefined ? {} : { zone }),
+    quests: n.qs,
+    ...base,
+    ...(count === '' ? {} : { count }),
+    ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
+    ...(npc === undefined ? {} : { npc }),
+    box: questDoneBox(n, x.ticks, { full: x.full, loading: x.loading })
+  }
+}
+
+/** The plan's open steps as overlay rows ("what is next" order), then the recent ticks still done. */
+export function questOverlayRows(x: QuestOverlayRowsInput): QuestOverlayRow[] {
+  const open = questOpenSteps(x.graph, x.standings).flatMap((s) => {
+    const n = x.graph.byKey.get(s.key)
+    return n === undefined ? [] : [rowOf(n, { state: s.state === 'ready' ? 'ready' : 'todo', marks: s.marks, lacks: s.lacks }, x)]
+  })
+  const shown = new Set(open.map((r) => r.key))
+  const done = x.recent.flatMap((k) => {
+    const n = x.graph.byKey.get(k)
+    if (n === undefined || shown.has(k) || n.state !== 'done') return []
+    return [rowOf(n, { state: 'done', marks: NO_MARKS, lacks: [] }, x)]
+  })
+  return [...open, ...done]
+}
+
+/** Keep `key` among the recent ticks (newest last, at most QUEST_OVERLAY_RECENT_MAX), or drop it. */
+export function questOverlayRecent(recent: readonly string[], key: string, keep: boolean): string[] {
+  const rest = recent.filter((k) => k !== key)
+  return keep ? [...rest, key].slice(-QUEST_OVERLAY_RECENT_MAX) : rest
+}
+
+export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[] }): QuestOverlayPayload {
+  return {
+    loaded: p.loaded,
+    ...(p.character === undefined || p.character === '' ? {} : { character: p.character }),
+    ...(p.noCharacter === true ? { noCharacter: true as const } : {}),
+    ...(p.zone === undefined || p.zone === '' ? {} : { zone: p.zone }),
+    plan: p.plan,
+    rows: p.loaded ? p.rows : []
+  }
+}
+
+// ---- reading it back in the overlay window ---------------------------------------------------
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
+const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [])
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? (v as unknown[]) : [])
+
+function readMarks(v: unknown): QuestNodeMarks {
+  if (!isObj(v)) return NO_MARKS
+  const m: QuestNodeMarks = {
+    needs: arr(v.needs).filter(isObj) as unknown as QuestNodeMarks['needs'],
+    hurts: arr(v.hurts).filter(isObj) as unknown as QuestNodeMarks['hurts'],
+    helps: arr(v.helps).filter(isObj) as unknown as QuestNodeMarks['helps']
+  }
+  const danger = str(v.danger)
+  return danger === undefined ? m : { ...m, danger }
+}
+
+function readBox(v: unknown): QuestDoneBox | null {
+  if (!isObj(v)) return null
+  const next = v.next === true || v.next === false ? v.next : null
+  const keys = strs(v.keys)
+  if (keys.length === 0) return null
+  return { checked: v.checked === true, next, keys, disabled: v.disabled === true, label: str(v.label) ?? 'Done' }
+}
+
+const STATES = new Set(['ready', 'todo', 'done'])
+
+function readRow(v: unknown): QuestOverlayRow | null {
+  if (!isObj(v)) return null
+  const key = str(v.key)
+  const verb = str(v.verb)
+  if (key === undefined || verb === undefined) return null
+  const state = typeof v.state === 'string' && STATES.has(v.state) ? (v.state as QuestOverlayRow['state']) : 'todo'
+  const lacks = arr(v.lacks).filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
+  const row: QuestOverlayRow = { key, verb, quests: strs(v.quests), state, marks: readMarks(v.marks), lacks, box: readBox(v.box) }
+  const zone = str(v.zone)
+  if (zone !== undefined) row.zone = zone
+  const count = str(v.count)
+  if (count !== undefined) row.count = count
+  if (v.short === true) row.short = true
+  const npc = str(v.npc)
+  if (npc !== undefined) row.npc = npc
+  if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
+  return row
+}
+
+/** What the main window last wrote; anything unreadable is the empty payload. */
+export function parseQuestOverlay(raw: string | null): QuestOverlayPayload {
+  if (raw === null || raw === '') return EMPTY_QUEST_OVERLAY
+  try {
+    const o: unknown = JSON.parse(raw)
+    if (!isObj(o)) return EMPTY_QUEST_OVERLAY
+    const rows = arr(o.rows)
+      .map(readRow)
+      .filter((r): r is QuestOverlayRow => r !== null)
+    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows })
+  } catch {
+    return EMPTY_QUEST_OVERLAY
+  }
+}
+
+// ---- a tick asked for by the overlay ---------------------------------------------------------
+
+export interface QuestOverlayTick {
+  /** the row's node key */
+  key: string
+  /** what the overlay's Done box writes: true, null (clear a hand tick) or false (take a log mark back) */
+  next: boolean | null
+  /** a nonce, so a second click on the same row still fires a `storage` event */
+  at: number
+}
+
+export function questOverlayTickRequest(row: Pick<QuestOverlayRow, 'key' | 'box'>, at: number): string | null {
+  if (row.box === null || row.box.disabled) return null
+  return JSON.stringify({ key: row.key, next: row.box.next, at })
+}
+
+export function parseQuestOverlayTick(raw: string | null): QuestOverlayTick | null {
+  if (raw === null || raw === '') return null
+  try {
+    const o: unknown = JSON.parse(raw)
+    if (!isObj(o)) return null
+    const key = str(o.key)
+    const next = o.next === true || o.next === false || o.next === null ? o.next : undefined
+    if (key === undefined || next === undefined || typeof o.at !== 'number') return null
+    return { key, next, at: o.at }
+  } catch {
+    return null
+  }
+}
+
+/** The write a request asks for, or null when the row's own Done box no longer says the same thing
+ *  (a second click that crossed an update, a row gone, a box now disabled). */
+export function questOverlayTickWrite(req: QuestOverlayTick, rows: readonly QuestOverlayRow[]): { keys: string[]; next: boolean | null } | null {
+  const box = rows.find((r) => r.key === req.key)?.box ?? null
+  if (box === null || box.disabled || box.next !== req.next) return null
+  return { keys: box.keys, next: box.next }
+}

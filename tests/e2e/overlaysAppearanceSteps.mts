@@ -78,7 +78,9 @@ const ALL_KINDS = [
   'alertBanner',
   'conCard',
   // The Spell set overlay (beta, fork #13, 0.1.60).
-  'spellSet'
+  'spellSet',
+  // The quest overlay (plan D30).
+  'quests'
 ]
 
 /** `TEXT_SCALE_STEP` and `BG_ALPHA_PREF_STEP` from src/shared, spelled out rather than imported: an
