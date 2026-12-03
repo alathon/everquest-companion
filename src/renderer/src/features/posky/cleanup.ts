@@ -253,6 +253,35 @@ export function cleanupRowsFor(
   return cleanupRows(shaped, progress, held, dumpLocations)
 }
 
+// ---------------------------------------------------------------------------
+// SAFE TO DESTROY, OR WORTH KEEPING (owner, 2026-12-02)
+// ---------------------------------------------------------------------------
+// "the cleanup should be about what is SAFE to clean up." Every row above passes the turn-in rule,
+// but a row whose bags hold a FULL SET for another turn-in is the one place this module argues to
+// keep (`decisionLine`'s "keep them"), so it is not safe to destroy. The tab shows the safe rows
+// by default and the worth-keeping ones behind a toggle. This is grouping only: the rows, their
+// counts and their sets are `cleanupRows`'s, untouched.
+
+/** A row is worth keeping when ANY turn-in it feeds has a full set in hand (`sets >= 1`). */
+export function isWorthKeeping(row: CleanupRow): boolean {
+  return row.turnIns.some((t) => t.sets >= 1)
+}
+
+/** The rows split into the two groups the tab draws, each in the model's own order. */
+export interface CleanupGroups {
+  /** every turn-in it feeds is done and no full set is held for another: safe to destroy */
+  safe: CleanupRow[]
+  /** at least one turn-in could be run again from the bags: keep, or turn in first */
+  keep: CleanupRow[]
+}
+
+export function groupCleanupRows(rows: readonly CleanupRow[]): CleanupGroups {
+  const safe: CleanupRow[] = []
+  const keep: CleanupRow[] = []
+  for (const row of rows) (isWorthKeeping(row) ? keep : safe).push(row)
+  return { safe, keep }
+}
+
 /** The tab's quest list as the model's three inputs. One reading, so the rows and the
  *  hand-hidden line below cannot disagree about a held count or a turn-in count. */
 function shapedFrom(quests: readonly QuestProgress[]): {
@@ -449,6 +478,54 @@ export function decisionLine(t: CleanupTurnIn): string {
 export function setsLine(t: CleanupTurnIn): string | null {
   if (t.sets < 1) return null
   return `you hold enough for ${String(t.sets)} more turn-in${t.sets === 1 ? '' : 's'}`
+}
+
+/**
+ * A safe row's one reason, in place of its per-quest list (which sits behind the row's toggle).
+ * "No full set" and not "gives nothing more": a part set can still become a set if more of the
+ * other items drop, and this line must not claim otherwise.
+ */
+export function safeReasonLine(row: CleanupRow): string {
+  const n = row.turnIns.length
+  if (n === 1) return 'Its one quest is turned in, and you hold no full set to turn it in again.'
+  return `All ${String(n)} quests that use it are turned in, and you hold no full set for another turn-in of any.`
+}
+
+/** A worth-keeping row's one reason: the turn-in(s) the bags could run again. */
+export function keepReasonLine(row: CleanupRow): string {
+  const runnable = row.turnIns.filter((t) => t.sets >= 1)
+  if (runnable.length !== 1) {
+    return `Keep: you hold enough for another turn-in of ${String(runnable.length)} of the quests it feeds.`
+  }
+  const [t] = runnable
+  const runs = `${String(t.sets)} more turn-in${t.sets === 1 ? '' : 's'}`
+  return `Keep: you hold enough for ${runs} of ${t.name} (${t.className})${t.reward ? `, each another ${t.reward}` : ''}.`
+}
+
+/** The count line above the safe rows. */
+export function safeCountLine(n: number): string {
+  return `${String(n)} item${n === 1 ? '' : 's'} safe to destroy: every Sky quest that uses ${n === 1 ? 'it' : 'them'} is turned in, and you hold no full set for another turn-in.`
+}
+
+/** When every listed row is worth keeping, so the safe list is empty but the tab is not. */
+export const CLEANUP_NONE_SAFE =
+  'Nothing is safe to destroy right now: every spare Sky item you hold is enough for another turn-in of a quest you have done.'
+
+/** The toggle at the top of the tab, off by default. */
+export function showKeepLabel(n: number): string {
+  return `Show items worth keeping (${String(n)})`
+}
+
+/** Its hover text (a native `title`: this tab draws no poppers but the item card). */
+export const CLEANUP_SHOW_KEEP_HINT =
+  'Items you hold a full set of for another turn-in of a quest you have already done. Turning it in again gives another copy of the reward, and two copies merge into a +1, so they are not safe to destroy. Off, the list shows only items that are.'
+
+/** The heading of the worth-keeping section, under the safe rows. */
+export const CLEANUP_KEEP_HEADING = 'Worth keeping: you could turn these in again'
+
+/** The row's toggle for its per-quest list. */
+export function questsToggleLabel(n: number, open: boolean): string {
+  return open ? 'Hide quests' : `Why: ${String(n)} quest${n === 1 ? '' : 's'}`
 }
 
 /** The observed upgrade level of the reward this character already owns, when itemTiers saw one. */

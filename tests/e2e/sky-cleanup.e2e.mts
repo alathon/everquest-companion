@@ -108,6 +108,10 @@ const CLEANUP = '[data-testid="posky-cleanup"]'
 const CAVEAT = '[data-testid="posky-cleanup-caveat"]'
 const EMPTY = '[data-testid="posky-cleanup-empty"]'
 const ROW = '[data-testid="posky-cleanup-row"]'
+/** The row's "Why: N quests" toggle: the per-quest lines are behind it (owner, 2026-12-02). */
+const ROW_WHY = `${ROW} [data-testid="posky-cleanup-why"]`
+/** "Show items worth keeping (N)", off by default. */
+const SHOW_KEEP = '[data-testid="posky-cleanup-show-keep"]'
 /** The item and every reward on this tab are the same component (QuestItemsTable's ItemNameLink). */
 const NAME_LINK = `${ROW} [data-testid="posky-item-link"]`
 /** …so the REWARD carries a handle of its own, because it is the one this spec is about. */
@@ -205,6 +209,11 @@ interface Row {
   item: string
   count: number
   where: string
+  /** `safe` or `keep` (cleanup.ts groupCleanupRows) */
+  verdict: string
+  /** the one reason line the row always shows */
+  reason: string
+  /** the per-quest lines, drawn only while the row's Why toggle is open */
   turnIns: string[]
 }
 
@@ -214,6 +223,8 @@ function rows(page: Page): Promise<Row[]> {
       item: el.getAttribute('data-item') ?? '',
       count: Number(el.getAttribute('data-count')),
       where: (el.querySelector('[data-testid="posky-cleanup-where"]') as HTMLElement | null)?.innerText.trim() ?? '',
+      verdict: el.getAttribute('data-verdict') ?? '',
+      reason: (el.querySelector('[data-testid="posky-cleanup-reason"]') as HTMLElement | null)?.innerText.trim() ?? '',
       turnIns: [...el.querySelectorAll('[data-testid="posky-cleanup-turnin"]')].map((t) =>
         (t as HTMLElement).innerText.replace(/\s+/g, ' ').trim()
       )
@@ -450,8 +461,33 @@ async function stepRefarmMakesItSpare(page: Page, log: FixtureLog): Promise<bool
     (r) => r.length === 1 && r[0].where !== NO_PLACE,
     { timeoutMs: 20_000 }
   )
-  const [row] = placed
-  check('…and placed where the DUMP says it is sitting', row.where === 'General 1', row.where)
+  check('…and placed where the DUMP says it is sitting', placed[0].where === 'General 1', placed[0].where)
+  // SAFE, SO SHOWN BY DEFAULT, WITH ONE REASON LINE (owner, 2026-12-02: the tab is about what is
+  // safe to clean up). Skins and no rune is no set for another turn-in, so nothing argues to keep.
+  check('…as a SAFE row, shown with the worth-keeping toggle off', placed[0].verdict === 'safe', placed[0].verdict)
+  check(
+    '…whose one reason line says its quest is done and no full set is held',
+    placed[0].reason === 'Its one quest is turned in, and you hold no full set to turn it in again.',
+    placed[0].reason
+  )
+  check('…and no per-quest lines until its Why is opened', placed[0].turnIns.length === 0, placed[0].turnIns.join(' | '))
+  const keepToggle = await page.evaluate((s) => {
+    const box = document.querySelector(s) as HTMLElement | null
+    const input = box?.querySelector('input') as HTMLInputElement | null
+    return { checked: input?.checked ?? null, label: box?.closest('label')?.textContent?.trim() ?? '' }
+  }, SHOW_KEEP)
+  check(
+    'the worth-keeping toggle is off by default and counts none here',
+    keepToggle.checked === false && keepToggle.label === 'Show items worth keeping (0)',
+    JSON.stringify(keepToggle)
+  )
+  await page.click(ROW_WHY, { timeout: 15_000 })
+  const opened = await settle(
+    () => rows(page),
+    (r) => r.length === 1 && r[0].turnIns.length === 1,
+    { timeoutMs: 10_000 }
+  )
+  const [row] = opened
   check(
     '…with the turn-in it feeds spelled out: who, how many times, and what it pays',
     row.turnIns.length === 1 &&
