@@ -3,9 +3,13 @@
 // sell somethihng they need"; "(fro tracked quests only)"). Tracked means in the Quests tab's plan.
 // Pure: what the plan still needs, which moment fires, and the words.
 //
-//   keep   an item was looted (the loot module's new row): quiet, "Keep: Bat Wing, 2 of 4 for X"
-//   offer  a merchant named a price for it (the offer line, before the sale): loud
+//   keep   an item was looted (the loot module's new row): "Keep: Bat Wing, 2 of 4 for X"
+//   offer  a merchant named a price for it (the offer line, before the sale): marked red
 //   lost   it was sold, sold on loot, or destroyed: "You sold a Bat Wing you need for X (now 1 of 4)"
+//
+// Each moment is a line in the Event log and the Quests overlay's Status section (owner, 2026-12-02:
+// "a message in the Event log"; shared/quests/questItemLog.ts) and its alert, silent unless the player
+// turns a sound on. "Don't warn on every loot": a loot the plan already had enough of raises nothing.
 //
 // THE PLAN'S SUMMED NEED AGAINST WHAT IS HELD (plan D25's counts): the need is every open step's
 // count of the item across the plan (`questItemsNeeded`, steps already done left out); the held count
@@ -52,8 +56,12 @@ export type QuestItemEvent =
 
 export interface QuestItemWarning {
   signal: QuestItemSignal
-  /** the full line for the history and the event log */
+  /** the full line for the alert's history */
   text: string
+  /** the short line for the Event log and the overlay's Status section ("Keep: Bat Wing, 2 of 4") */
+  short: string
+  /** the plan quests it serves, said once ("Zimel's Blades (SoulFire) and 1 more") */
+  quest: string
   /** the banner's and the voice's `{captures}` */
   captures: Record<string, string>
 }
@@ -66,6 +74,7 @@ export function questNames(quests: readonly string[]): string {
 }
 
 const LOST_VERB: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'sold', autosold: 'sold on loot', destroyed: 'destroyed' }
+const LOST_WORD: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'Sold', autosold: 'Sold on loot', destroyed: 'Destroyed' }
 
 /**
  * The warning an event raises, or null. `need` is the plan's need for the item with `have` read
@@ -78,16 +87,18 @@ export function questItemWarning(ev: QuestItemEvent, need: QuestItemNeed | undef
   if (ev.kind === 'looted') {
     // the loot was needed only when the count before it was short
     if (need.have - ev.count >= need.need) return null
-    return { signal: 'questItemKeep', text: `Keep: ${need.item}, ${String(need.have)} of ${String(need.need)} for ${quest}`, captures: base }
+    const short = `Keep: ${need.item}, ${String(need.have)} of ${String(need.need)}`
+    return { signal: 'questItemKeep', text: `${short} for ${quest}`, short, quest, captures: base }
   }
   if (ev.kind === 'offered') {
     // selling one would leave the plan short
     if (need.have > need.need) return null
-    return { signal: 'questItemOffer', text: `${need.item} is needed for ${quest} (you have ${String(need.have)} of ${String(need.need)})`, captures: { ...base, merchant: ev.merchant } }
+    return { signal: 'questItemOffer', text: `${need.item} is needed for ${quest} (you have ${String(need.have)} of ${String(need.need)})`, short: `Needed: ${need.item} offered to a merchant`, quest, captures: { ...base, merchant: ev.merchant } }
   }
   if (need.have >= need.need) return null
   const verb = LOST_VERB[ev.kind]
-  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, captures: { ...base, verb, count: String(ev.count) } }
+  const short = `${LOST_WORD[ev.kind]}: ${need.item}, now ${String(need.have)} of ${String(need.need)}`
+  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, short, quest, captures: { ...base, verb, count: String(ev.count) } }
 }
 
 // ---- new rows since the last look -------------------------------------------------------------

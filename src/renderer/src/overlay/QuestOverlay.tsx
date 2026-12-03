@@ -14,7 +14,7 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { type JSX, useEffect, useState } from 'react'
+import type { JSX } from 'react'
 import { BG_ALPHA_MAX, BG_ALPHA_MIN, BG_ALPHA_STEP } from '@shared/overlayBgAlpha'
 import { QUEST_MARK_COLORS_KEY, readMarkColors, type QuestMarkColors } from '@shared/quests/questLegend'
 import {
@@ -40,6 +40,7 @@ import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
+import { useSharedStorage } from './useSharedStorage'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 
 /** A quest gold, apart from the meters' darker gold and the other windows' accents. */
@@ -47,32 +48,6 @@ const ACCENT = '#e2c96b'
 const ACCENT_BG = 'rgba(226,201,107,0.2)'
 const DIM = 'rgba(255,255,255,0.5)'
 const EDGE = 'rgba(255,255,255,0.18)'
-
-function readStored<T>(key: string, parse: (raw: string | null) => T, fallback: T): T {
-  try {
-    return parse(localStorage.getItem(key))
-  } catch {
-    return fallback
-  }
-}
-
-/** A value the main window keeps in shared storage, kept current by the `storage` event. */
-function useStored<T>(key: string, parse: (raw: string | null) => T, fallback: T): T {
-  const [value, setValue] = useState(() => readStored(key, parse, fallback))
-  useEffect(() => {
-    const onStorage = (e: StorageEvent): void => {
-      if (e.key === key || e.key === null) setValue(readStored(key, parse, fallback))
-    }
-    window.addEventListener('storage', onStorage)
-    // Read again now the listener is on: a write that landed between the first render and this
-    // effect fired its event at nobody, and a payload that then never changes would stay unseen.
-    setValue(readStored(key, parse, fallback))
-    return () => {
-      window.removeEventListener('storage', onStorage)
-    }
-  }, [key, parse, fallback])
-  return value
-}
 
 const DEFAULT_COLORS = readMarkColors(null)
 
@@ -175,8 +150,8 @@ function QuestList({ payload, view, sort, m, interactive }: { payload: QuestOver
 }
 
 export default function QuestOverlay(): JSX.Element {
-  const payload = useStored(QUEST_OVERLAY_KEY, parseQuestOverlay, EMPTY_QUEST_OVERLAY)
-  const m = useStored(QUEST_MARK_COLORS_KEY, readMarkColors, DEFAULT_COLORS)
+  const payload = useSharedStorage(QUEST_OVERLAY_KEY, parseQuestOverlay, EMPTY_QUEST_OVERLAY)
+  const m = useSharedStorage(QUEST_MARK_COLORS_KEY, readMarkColors, DEFAULT_COLORS)
   const { locked, bgAlpha, textScale, hovering, patch, toggleLock, capture, dragRegion, noDrag, config } = useOverlayChrome()
   const knobs = config?.questOverlay
   const sort = readQuestOverlaySort(knobs?.sort)
