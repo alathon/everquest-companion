@@ -65,8 +65,10 @@ export interface QuestModeTogglesProps {
   mode: QuestViewMode
   graphAllowed: boolean
   zones: boolean
+  hideDone: boolean
   onMode: (m: QuestViewMode) => void
   onZones: (on: boolean) => void
+  onHideDone: (on: boolean) => void
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
@@ -75,6 +77,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       {p.graphAllowed && <Toggle label="Graph" on={p.mode === 'graph'} onClick={() => p.onMode('graph')} title="Show the steps as a chart, first steps on the left" testId="quest-mode-graph" />}
       {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
       <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
+      <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
     </Stack>
   )
 }

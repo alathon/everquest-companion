@@ -35,9 +35,9 @@ const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [
 const flat = (items: readonly QuestTreeItem[]): QuestTreeItem[] => items.flatMap((i) => [i, ...flat(i.kids)])
 
 test('page state reads back defensively and folds a node open or shut', () => {
-  assert.deepEqual(readQuestGraphState({}), { open: {}, zones: false })
-  assert.deepEqual(readQuestGraphState({ open: { a: true, b: false, c: 'yes' }, mode: 'list', zones: true }), { open: { a: true }, mode: 'list', zones: true })
-  assert.deepEqual(readQuestGraphState({ open: [1], mode: 'grid', zones: 1 }), { open: {}, zones: false })
+  assert.deepEqual(readQuestGraphState({}), { open: {}, zones: false, hideDone: false })
+  assert.deepEqual(readQuestGraphState({ open: { a: true, b: false, c: 'yes' }, mode: 'list', zones: true, hideDone: true }), { open: { a: true }, mode: 'list', zones: true, hideDone: true })
+  assert.deepEqual(readQuestGraphState({ open: [1], mode: 'grid', zones: 1, hideDone: 'yes' }), { open: {}, zones: false, hideDone: false })
   assert.deepEqual(toggledOpen({ a: true }, 'b'), { a: true, b: true })
   assert.deepEqual(toggledOpen({ a: true, b: true }, 'a'), { b: true })
 })

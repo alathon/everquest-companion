@@ -7,7 +7,8 @@
  * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
  * puts it back, a faction ignored from a step's panel quiets its node and shows ticked on the Factions
  * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
- * item card and a node naming no item opens none, and a log line reaches a
+ * item card and a node naming no item opens none, Hide complete hides finished steps (a fresh tick
+ * after a wait, an untick within it keeps the step), and a log line reaches a
  * graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
@@ -260,6 +261,40 @@ async function stepItemHover(page: Page): Promise<void> {
   await page.waitForSelector(NODE, { timeout: 10_000 })
 }
 
+const nodeThere = (page: Page, key: string): Promise<boolean> => page.evaluate((s) => document.querySelector(s) !== null, nodeSel(key))
+const hiddenCount = (page: Page): Promise<number> =>
+  page.evaluate(() => Number(document.querySelector('[data-testid="quest-hidden-line"]')?.getAttribute('data-hidden') ?? '0'))
+const clickBox = (page: Page, key: string): Promise<void> => page.click(`${DONE_BOX}[data-key="${key}"]`)
+
+/** Owner, 2026-12-02: "Hide complete" hides finished steps at once when switched on; a step ticked
+ *  while it is on stays a few seconds, then leaves; unticked within the wait it stays. */
+async function stepHide(page: Page): Promise<void> {
+  await page.mouse.move(0, 0)
+  await shoot(page, 'hide-off', '[data-testid="quest-graph"]')
+  await page.click('[data-testid="quest-hide-done"]')
+  const at = await settle(() => hiddenCount(page), (n) => n > 0, { timeoutMs: 5_000 })
+  check('Hide complete hides the finished steps at once and says how many', at > 0 && !(await nodeThere(page, TICK_KEY)), `hidden ${String(at)}`)
+  const key = await todoBoxKey(page)
+  if (!check('an open step to tick is on screen', key !== null)) return
+  await clickBox(page, key ?? '')
+  const stays = await nodeThere(page, key ?? '')
+  const gone = await settle(() => nodeThere(page, key ?? ''), (t) => !t, { timeoutMs: 9_000 })
+  const after = await hiddenCount(page)
+  check('a step ticked while it is on stays a few seconds, then leaves, and the count follows', stays && !gone && after === at + 1, `stayed ${String(stays)}, hidden ${String(at)} -> ${String(after)}`)
+  await shoot(page, 'hide-on', '[data-testid="quest-graph"]')
+  const slip = await todoBoxKey(page)
+  if (slip !== null) {
+    await clickBox(page, slip)
+    await clickBox(page, slip)
+    await new Promise((r) => setTimeout(r, 5_500))
+    check('unticked within the wait, the step stays', await nodeThere(page, slip))
+  }
+  await page.click('[data-testid="quest-hidden-show"]')
+  const back = await settle(() => nodeThere(page, key ?? ''), (t) => t, { timeoutMs: 5_000 })
+  check('"show" turns Hide complete off and brings the steps back', back && (await hiddenCount(page)) === 0)
+  await clickBox(page, key ?? '')
+}
+
 async function stepRelaunch(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
   // The tab reopens on the page it was left on (a quest), so it is not necessarily the list.
@@ -376,6 +411,7 @@ async function main(): Promise<void> {
       await stepLegend(page)
       await stepIgnore(page)
       await stepItemHover(page)
+      await stepHide(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
