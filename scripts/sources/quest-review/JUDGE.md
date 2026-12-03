@@ -35,7 +35,11 @@ sometimes `witness`: lines from the player's own game log for this quest.
 - `override`: `final` holds ONLY the fields that should replace the parser's, each one COMPLETE
   (overriding `steps` means the whole step list, in page order). Fields and step keys are the
   reader's (READER.md, same folder): `kind`, `part`, `text`, `npc`, `zone`, `gives`, `receives`,
-  `needs`, `gate`, `coin`, `say`, `optional`. `sayLines` items: `npc`, `say`, `reply`.
+  `needs`, `gate`, `coin`, `say`, `optional`, `factions` (`faction`, `up`, `amount` when the receipt
+  line states it), `warn` (a danger the page states for the step, in its own words, at most 100
+  characters, never advice). `sayLines` items: `npc`, `say`, `reply`.
+- A faction change belongs on the step whose receipt lines the page pastes under it; one you cannot
+  tie to a step stays off every step. A warn made of words not on the page is dropped.
 - `reason`: `prose` the facts are in sentences, not a fixed shape; `ambiguous` a line reads two
   ways; `contradiction` two lines disagree; `missing` the page leaves out a fact the steps need;
   `format` a template or list is broken. Required for `override` and `flagged`.

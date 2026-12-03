@@ -10,6 +10,18 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
 - Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
   the reading. A name on the page that our data lacks is kept as the page writes it and listed as
   `unresolved`; a count the page does not state with the item is dropped and listed there too.
+- A step's `factions` and `warn` (D20). The rules fill them first, no model
+  (`questStepFacts.ts`): a kill takes its mob page's hits (`from: 'mob'`), receipt lines under one
+  turn-in go on that give step, a quest's only hand-in takes the catalog's hits, a closed danger
+  list on the step's own line gives `warn`. The reader adds what the rules could not tie. A faction
+  it names must be on the page (hard); an amount the page does not state with the faction, or signed
+  against the direction, is dropped and listed; a `warn` longer than 120 characters or with a word of
+  four or more letters the page lacks (`warnFault`) is dropped and listed, never a rejection.
+  Compare: a change or a warn the rules lack is additive (an override, no judge); another
+  direction or amount, or a rule change left out while others are stated, goes to the judge; a
+  reading that states no factions makes no claim; a kill's mob hits are never compared.
+- Both are settled on the FINAL steps whoever read them (an override's steps get the same rules), so
+  they are outside `rulesHash`: adding them moved no stored hash (2026-12-02, no `rehash`).
 - An override is keyed to the page's wiki revision (`pageRev`) and the rules' output
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
@@ -114,7 +126,11 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewValidate.ts`: D14 names on the page (hard) and in our data (advisory), dropped counts, log evidence filter.
 - `scripts/sources/questReviewText.ts`: the page as searchable text; where a count is stated.
 - `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, `rulesHash`.
-- `scripts/sources/questReviewSignals.ts`: the seven need signals.
+- `scripts/sources/questReviewSignals.ts`: the nine need signals (2026-12-02: `getNeverHandedIn`, a get /
+  needs step whose item no step hands in or combines; `factionHitNoStep`, catalog changes, two or
+  more give / kill steps, none carrying one from the page). `status` prints what each of the two adds
+  on its own (measured that day: current eras 11 and 4 pages, Kunark 3 and 1).
+- `scripts/sources/questStepFacts.ts`: the rules for a step's `factions` and `warn` (D20).
 - `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
 - `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.
 - `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
