@@ -1854,6 +1854,9 @@ Laws
   `scripts/quest-unresolved.mts`.
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
+- A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
+  `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
+  pages, pages whose steps give, or `... Quests` pages (several quests share them).
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to

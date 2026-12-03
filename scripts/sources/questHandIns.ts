@@ -19,6 +19,7 @@
  *              without a link, or in a sentence no rule reads, landed there.)
  */
 import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
+import type { Combine } from './questCombine'
 import { numberOf } from './questLine'
 import { stripMarkup, titleKey } from './questPage'
 
@@ -107,22 +108,50 @@ export interface HandInSources {
   speech: () => QuestItemNeed[]
   /** the ingredients of an item's recipes (items.json), [] when it has none */
   ingredientsOf: (item: string) => readonly string[]
+  /** combines the page states whose result it says to hand in (questCombine.ts) */
+  combines?: () => readonly Combine[]
+}
+
+interface HandInsRead {
+  list: QuestItemNeed[]
+  /** the list is what the NPC's speech asks for, the last resort */
+  fromSpeech: boolean
 }
 
 /** What the page says is handed over. */
-function handInsOf(src: HandInSources): QuestItemNeed[] {
+function handInsOf(src: HandInSources): HandInsRead {
   const fromSteps = src.steps.flatMap((s) => s.gives ?? [])
-  if (src.summed !== undefined) return merged(src.summed, src.turnIns)
+  if (src.summed !== undefined) return { list: merged(src.summed, src.turnIns), fromSpeech: false }
   // A checklist that only lists what to obtain: the hand-in is in the page's own sentences (`Hand Joyce the [[Stone Marker]], ...`).
   const listed = src.fromChecklist ? merged(fromSteps, src.turnIns) : []
-  if (src.fromChecklist) return listed.length > 0 ? listed : merged(src.prose())
+  if (src.fromChecklist) return { list: listed.length > 0 ? listed : merged(src.prose()), fromSpeech: false }
   const stated = merged(fromSteps, src.prose())
-  return stated.length > 0 ? stated : merged(src.speech())
+  return stated.length > 0 ? { list: stated, fromSpeech: false } : { list: merged(src.speech()), fromSpeech: true }
+}
+
+/**
+ * On a page whose steps hand nothing over (the hand-ins are read from its sentences or the NPC's
+ * speech): a combine whose result the page says to hand in makes the result the hand-in, and what it
+ * consumed is none (questCombine.ts). Items its line consumes go; with hand-ins read from speech and
+ * one such combine on the page, every speech item goes (the NPC lists what goes in the container).
+ */
+function withCombines(read: HandInsRead, src: HandInSources): QuestItemNeed[] {
+  if (src.fromChecklist || src.steps.some((s) => s.kind === 'give')) return read.list
+  let list = read.list
+  const combines = src.combines?.() ?? []
+  // with hand-ins read from speech, the NPC listed what goes in the ONE container the page combines
+  const wipe = read.fromSpeech && combines.length === 1
+  for (const c of combines) {
+    const result = titleKey(c.result)
+    list = list.filter((h) => titleKey(h.item) === result || (!c.consumed.has(titleKey(h.item)) && !wipe))
+    if (!list.some((h) => titleKey(h.item) === result)) list = [...list, { item: c.result }]
+  }
+  return list
 }
 
 /** Split a quest's required items. */
 export function splitHandIns(src: HandInSources): HandInSplit {
-  const handIns = handInsOf(src)
+  const handIns = withCombines(handInsOf(src), src)
   const taken = new Set([...handIns.map((h) => titleKey(h.item)), ...namedBySteps(src.steps)])
   // What a named item is made of: every required item, hand-in and step item, one recipe level down.
   const parts = new Set([...src.required, ...handIns.map((h) => h.item)].flatMap((item) => src.ingredientsOf(item)).map(titleKey))

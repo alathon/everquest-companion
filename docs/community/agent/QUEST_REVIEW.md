@@ -140,6 +140,27 @@ way for rule-read and override steps:
 - What is left: `npx tsx scripts/quest-unresolved.mts` (wiki gap / generic / ambiguous / spell / not an
   NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list.
 
+## Parser rules the first review's overrides asked for (2026-12-02 data pass)
+
+Patterns the judges named, fixed in the rules so overrides can retire (measured on the rule output of
+all 913 pages, the stored reviews re-compared by `prepare` with no model):
+
+- A coin with a thousands comma and its unit run on (`Give 2,000pp`) was cut at the comma into `000
+  platinum` by the step reader (`questStepLine.ts thingsOf`): 1 page (The Etched Stone). The catalog's
+  `parseCoinCost` already read it whole (`quests.json` says `2000 platinum`), so no engine input moves.
+- A combine whose result is handed in (`questCombine.ts`): the result is the hand-in, the ingredients
+  are not. 12 pages read differently, all checked against the page: the 5 the judges named plus
+  Collect Drops of Shadow, Ice Goblin Necklaces, Piranha Hunting, Skeleton Killing, The Painting,
+  Trueshot Longbow Quest, Zombie Flesh Quest. Narrow on purpose: pages whose steps hand items over,
+  checklist pages and pages of several quests (`... Quests`) are left alone; a warning or "completes
+  the quest" after the combine is no hand-in (Shestar's Scaled Coif Quest keeps its Loose Scales).
+- A hand-in bracket that says how the item is made (`(made via [[Blacksmithing]] 2 [[Small Pieces of
+  Ore]] ...`, even unclosed) is no hand-in: part of the 12 (Supplies for the New Sebilisian Expedition).
+- The giver's position in the giver's own sentence also reads `is located at -206, -677`, `may be
+  found at 981.29, -101.52`, `located at (201,-243)` (`questInfo.ts`): 180 pages gain `giverLoc`; on the
+  59 of them an override had read, 58 agree and one (The Seax) has the AI's x and y swapped against
+  the page's `(553, -414)` in `/loc` order.
+
 ## When `rulesHash`'s definition changes
 
 `rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, step `id` or
