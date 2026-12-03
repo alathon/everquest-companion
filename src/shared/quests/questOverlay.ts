@@ -167,7 +167,8 @@ function readMarks(v: unknown): QuestNodeMarks {
     helps: arr(v.helps).filter(isObj) as unknown as QuestNodeMarks['helps']
   }
   const danger = str(v.danger)
-  return danger === undefined ? m : { ...m, danger }
+  const note = str(v.note)
+  return { ...m, ...(danger === undefined ? {} : { danger }), ...(note === undefined ? {} : { note }) }
 }
 
 function readBox(v: unknown): QuestDoneBox | null {

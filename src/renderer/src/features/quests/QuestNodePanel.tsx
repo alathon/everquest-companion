@@ -18,6 +18,8 @@ import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
+import { QuestMarkIcon } from './QuestMarkIcons'
+import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton } from './questUi'
 
 export interface QuestNodePanelCtx {
@@ -49,6 +51,20 @@ function Section({ title, children }: { title: string; children: ReactNode }): J
       </Typography>
       <Box sx={{ fontSize: 13 }}>{children}</Box>
     </Box>
+  )
+}
+
+/** The step's quiet note (`QuestStep.note`): a "Note" line with the small neutral "i", never marked. */
+function PanelNote({ note }: { note: string | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (note === undefined) return null
+  return (
+    <Section title="Note">
+      <Box component="span" data-testid="quest-node-note-line" sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.75 }}>
+        <QuestMarkIcon kind="note" color={m.note} size={13} />
+        <span>{note}</span>
+      </Box>
+    </Section>
   )
 }
 
@@ -230,6 +246,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
       )}
       <Gate {...b} />
       <QuestPanelMarks n={n} graph={ctx.graph} evidence={ctx.evidence} data={data} />
+      <PanelNote note={n.note} />
       <Npc {...b} />
       <Bring {...b} />
       {n.item !== undefined && n.kind !== 'quest' && (

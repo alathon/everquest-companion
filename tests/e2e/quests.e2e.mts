@@ -352,6 +352,34 @@ async function stepHideCarries(page: Page): Promise<void> {
   check('…and to the plan page', plan === 'true', String(plan))
 }
 
+const NOTE_QUESTS = ['Odus Pearls', "Rohand's Brandy", "Guard Shilster's Stout", 'Marr Minnows for Palon', 'Corrupt Guards']
+const noteNode = (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector('[data-testid="quest-node-marks"] [data-mark="note"]')?.closest('[data-testid="quest-node"]')?.getAttribute('data-key') ?? null)
+
+/** A step's quiet note (round 3): the small "i" on the node, its words in the node's hover, a "Note"
+ *  line in the step's panel, the legend names it. */
+async function stepNote(page: Page): Promise<void> {
+  let key: string | null = null
+  for (const q of NOTE_QUESTS) {
+    if (!(await openQuest(page, q))) continue
+    key = await settle(() => noteNode(page), (k) => k !== null, { timeoutMs: 5_000 })
+    if (key !== null) break
+  }
+  if (!check('a quest with a step note draws the small "i" on that node', key !== null)) return
+  const title = await page.getAttribute(nodeSel(key ?? ''), 'title')
+  check("the note's words are in the node's hover", (title ?? '').includes('Note: '), String(title))
+  check('the note mark is in the legend', (await page.$('[data-testid="quest-legend-entry"][data-mark="note"]')) !== null)
+  const loud = await page.evaluate((s) => document.querySelector(s)?.closest('[data-testid="quest-node-box"]')?.getAttribute('data-loud') ?? null, nodeSel(key ?? ''))
+  check('a note alone never highlights the node', loud === null, String(loud))
+  await page.mouse.move(0, 0)
+  await shoot(page, 'node-note-mark', '[data-testid="quest-steps"]')
+  await page.click(nodeSel(key ?? ''))
+  const line = await page.waitForSelector('[data-testid="quest-node-note-line"]', { timeout: 10_000 }).then(() => true, () => false)
+  check(`the step's panel has a "Note" line`, line)
+  await shoot(page, 'node-note-panel', '[data-testid="quests-view"]')
+  await page.keyboard.press('Escape')
+}
+
 async function stepRelaunch(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-quests"]', { timeout: 60_000 })
   // The tab reopens on the page it was left on (a quest), so it is not necessarily the list.
@@ -474,6 +502,7 @@ async function main(): Promise<void> {
       await stepItemHover(page)
       await stepHide(page)
       await stepLog(page, log)
+      await stepNote(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()

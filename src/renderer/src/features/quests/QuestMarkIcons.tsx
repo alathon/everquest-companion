@@ -2,12 +2,13 @@
 // components with no MUI and no theme: the graph node, the list row, the panel, the legend and the
 // quest overlay (D30) draw the same shapes. Each mark differs in SHAPE as well as colour, so a colour-
 // blind player reads it too: needs a diamond (filled met, ! not met, ? unknown), lowers a solid
-// downward triangle, raises a hollow upward triangle, danger an octagon with !.
+// downward triangle, raises a hollow upward triangle, danger an octagon with !, a quiet note a small
+// hollow circle with i (round, so it never reads as the danger octagon).
 
 import type { JSX } from 'react'
 import type { QuestNeedState } from '@shared/quests/questMarks'
 
-export type QuestMarkIconKind = 'needs' | 'hurts' | 'helps' | 'danger'
+export type QuestMarkIconKind = 'needs' | 'hurts' | 'helps' | 'danger' | 'note'
 
 export interface QuestMarkIconProps {
   kind: QuestMarkIconKind
@@ -38,6 +39,15 @@ function Shape({ kind, color, need }: Pick<QuestMarkIconProps, 'kind' | 'color' 
       return <polygon points="0.8,1.8 11.2,1.8 6,11.2" fill={color} />
     case 'helps':
       return <polygon points="6,1.6 10.8,10.4 1.2,10.4" fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
+    case 'note':
+      return (
+        <>
+          <circle cx="6" cy="6" r="5" fill="none" stroke={color} strokeWidth="1.2" />
+          <text x="6" y="9" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="Georgia, serif" fill={color}>
+            i
+          </text>
+        </>
+      )
     case 'danger':
       return (
         <>
