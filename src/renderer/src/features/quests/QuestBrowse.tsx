@@ -2,6 +2,9 @@
 // "Plan (N)" door when the plan holds quests. The list itself is `browseQuests` (shared), so this
 // file only draws it.
 
+import type { CharacterSnap } from '@shared/types'
+import { questOverlayHere } from '@shared/quests/questOverlayZones'
+import { useModule } from '../../lib/useModule'
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
@@ -56,12 +59,19 @@ function Header({ planCount, onOpenPlan }: { planCount: number; onOpenPlan: () =
   )
 }
 
-function EmptyLine({ total }: { total: number }): JSX.Element {
+function EmptyLine({ total, here }: { total: number; here: string | undefined }): JSX.Element {
+  const words = total === 0 ? 'This build carries no quest data.' : here !== undefined ? `No quest in the list has anything in ${here}.` : 'No quest matches. Clear a filter or try another word.'
   return (
     <Typography variant="body2" data-testid="quests-no-match" sx={{ color: 'text.secondary', py: 3, textAlign: 'center' }}>
-      {total === 0 ? 'This build carries no quest data.' : 'No quest matches. Clear a filter or try another word.'}
+      {words}
     </Typography>
   )
+}
+
+/** The player's zone as the zone tables name it (the overlay publisher's own source and identity):
+ *  undefined until the log has said where the player is. It follows zoning. */
+function usePlayerZone(): string | undefined {
+  return questOverlayHere(useModule<CharacterSnap>('character')?.zone)
 }
 
 /** A search's hits that wait for their era: said in one line, the epics one click away. */
@@ -96,10 +106,11 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { pins, myClasses } = p
   const planPages = p.plan
   const planSet = useMemo(() => new Set(planPages), [planPages])
+  const here = usePlayerZone()
   const result = useMemo(() => {
     void met
-    return browseQuests(quests, deferred, { details, pins, myClasses })
-  }, [quests, details, deferred, pins, myClasses, met])
+    return browseQuests(quests, deferred, { details, pins, myClasses, ...(here === undefined ? {} : { here }) })
+  }, [quests, details, deferred, pins, myClasses, met, here])
   const set = useCallback(
     (patch: Partial<QuestFilters>) => {
       onFilters({ ...filters, ...patch })
@@ -123,7 +134,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
         sx={{ width: '100%', '& input': { fontSize: 16 } }}
       />
       <QuestFilterRow f={filters} facets={facets} set={set} />
-      <QuestFlagChips f={filters} set={set} myClasses={p.myClasses} active={questFiltersActive(filters)} onClear={clear} notInGame={result.notInGame ?? 0} />
+      <QuestFlagChips f={filters} set={set} myClasses={p.myClasses} active={questFiltersActive(filters)} onClear={clear} notInGame={result.notInGame ?? 0} here={here} />
       {filters.epic && result.locked > 0 && (
         <Box data-testid="quests-epics-note" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderLeft: 3, borderLeftColor: 'primary.main', borderRadius: 1.5, px: 1.5, py: 1, mt: 1, fontSize: 13 }}>
           {EPICS_ARRIVE}
@@ -134,7 +145,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       </Typography>
       {result.later !== undefined && <LaterLine later={result.later} onShowEpics={() => set({ epic: true })} />}
       {result.rows.length === 0 ? (
-        <EmptyLine total={p.data.quests.length} />
+        <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} />
       ) : (
         <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}
