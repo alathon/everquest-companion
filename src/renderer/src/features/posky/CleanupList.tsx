@@ -10,9 +10,17 @@
 //   ADVICE — the owner asked for the warning in his own words and asked for it to stay up, on the
 //   argument that a player who deletes the wrong thing cannot undo it in the game.
 //
-//   ONE TABLE ROW PER ITEM, biggest stack first: the verdict, the name, how many, where the dump
-//   says they are, and then the other half of the decision — every turn-in the item feeds, how
-//   many times it has been run, what it pays, and whether the bags are good for another run.
+//   ONE TABLE ROW PER ITEM, biggest stack first: the name, how many, where the dump says they
+//   are, and one reason line. The other half of the decision (every turn-in the item feeds, how
+//   many times it has been run, what it pays, whether the bags are good for another run) sits
+//   behind the row's "Why" toggle.
+//
+//   SAFE FIRST, KEEP BEHIND A TOGGLE (owner, 2026-12-02: "a button at top to [hide not turned in]
+//   so I don't see all this noise"; "the cleanup should be about what is SAFE to clean up"). The
+//   rows split by `groupCleanupRows`: an item with a full set for another turn-in is worth keeping
+//   and is shown, in its own section under the safe ones, only while "Show items worth keeping"
+//   is on (off by default, remembered). The per-quest lines were the noise; they are one click
+//   away on each row.
 //
 // WHAT LEFT, AND WHY (JOS-401, owner report on his own character):
 //
@@ -36,10 +44,13 @@
 // rather than a second local wrapper is what makes the reward name hoverable at all, which is the
 // other half of the owner's report. `tests/tooltipCursor.test.mts` holds this file to it.
 
-import { type JSX, useCallback, useMemo } from 'react'
+import { type JSX, useCallback, useMemo, useState } from 'react'
 import {
   Alert,
   Box,
+  Button,
+  Checkbox,
+  FormControlLabel,
   Stack,
   Table,
   TableBody,
@@ -54,20 +65,30 @@ import { HandCountCell, OverrideChip, OverrideSummaryChip, type SetItemCount } f
 import { InventorySource } from './QuestFilterBar'
 import { ItemNameLink } from './QuestItemsTable'
 import { useCharacterSheet } from '../character/useCharacterSheet'
+import { useBoolPref } from '../combat/useCombatPrefs'
 import { observedTierOf, useItemTiers } from '../../lib/ObservedItemWindow'
 import type { QuestProgress } from './useProgress'
 import {
   CLEANUP_CAVEAT,
   CLEANUP_HAND_HIDDEN_LEAD,
   CLEANUP_HAND_HINT,
+  CLEANUP_KEEP_HEADING,
+  CLEANUP_NONE_SAFE,
+  CLEANUP_SHOW_KEEP_HINT,
   cleanupHandHiddenFor,
   cleanupRowsFor,
   decisionLine,
   dumpLocationsFrom,
+  groupCleanupRows,
   handHiddenLabel,
+  keepReasonLine,
   locationsLine,
+  questsToggleLabel,
   rewardTierLine,
+  safeCountLine,
+  safeReasonLine,
   setsLine,
+  showKeepLabel,
   timesLine,
   turnInHeading,
   type CleanupHandHidden,
@@ -78,6 +99,10 @@ import {
 
 /** Nothing anywhere claims to know where an item is. Module-scope so it is identity-stable. */
 export const NO_DUMP_LOCATIONS: DumpLocations = {}
+
+/** "Show items worth keeping", the one-bit view pref ('1'/'0'). Absent means OFF: the default
+ *  view is the safe rows only. Private, like the Quests tab's hide boxes (not in share bundles). */
+const SHOW_KEEP_KEY = 'eq.posky.cleanupShowKeep'
 
 export interface CleanupListProps {
   quests: QuestProgress[]
@@ -136,50 +161,135 @@ function TurnInLine({
   )
 }
 
-/** One item: the name, the count, where it sits, and the quests it would feed. */
+/** The inner box of a row's first three cells; see the note on the row. */
+const STICKY = { position: 'sticky', top: 0 } as const
+
+/** One item: the name, the count, where it sits, its reason, and (on demand) the quests it feeds. */
 function CleanupItemRow({
   row,
+  verdict,
   tierOf,
   onOpenLoot,
   override,
   onSetItemCount
 }: {
   row: CleanupRow
+  verdict: 'safe' | 'keep'
   tierOf: (reward: string | undefined) => number | undefined
   onOpenLoot?: (item: string) => void
   override?: ItemCountOverride
   onSetItemCount: SetItemCount
 }): JSX.Element {
+  const keep = verdict === 'keep'
+  const [open, setOpen] = useState(false)
   return (
-    <TableRow data-testid="posky-cleanup-row" data-item={row.name} data-count={row.quantity}>
+    <TableRow
+      data-testid="posky-cleanup-row"
+      data-item={row.name}
+      data-count={row.quantity}
+      data-verdict={verdict}
+    >
+      {/* The first three cells' contents are STICKY inside their cell: a row with its quest list
+          open can be taller than the pane, and scrolled part-way its name, count and places used
+          to sit above the fold, leaving a row that read as quest lines with no item (owner's
+          screenshot, 2026-12-02). */}
       <TableCell sx={{ verticalAlign: 'top', fontWeight: 600 }}>
         {/* No `row` for the card's drop roster: a Cleanup row is keyed by the counting key and can
             be claimed by several quests with different stated `where`s, so there is no ONE quest
             row to build it from. The card still draws the item window and what else it is for. */}
-        <ItemNameLink name={row.name} onOpenLoot={onOpenLoot} />
+        <Box sx={STICKY}>
+          <ItemNameLink name={row.name} onOpenLoot={onOpenLoot} />
+        </Box>
       </TableCell>
       <TableCell data-testid="posky-cleanup-qty" sx={{ verticalAlign: 'top' }}>
-        <HandCountCell
-          name={row.name}
-          held={row.quantity}
-          override={override}
-          onSetItemCount={onSetItemCount}
-        >
-          <span>x{row.quantity}</span>
-        </HandCountCell>
+        <Box sx={STICKY}>
+          <HandCountCell
+            name={row.name}
+            held={row.quantity}
+            override={override}
+            onSetItemCount={onSetItemCount}
+          >
+            <span>x{row.quantity}</span>
+          </HandCountCell>
+        </Box>
       </TableCell>
       <TableCell
         data-testid="posky-cleanup-where"
         sx={{ verticalAlign: 'top', color: 'text.secondary' }}
       >
-        {locationsLine(row.locations)}
+        <Box sx={STICKY}>{locationsLine(row.locations)}</Box>
       </TableCell>
       <TableCell sx={{ verticalAlign: 'top' }}>
-        {row.turnIns.map((t) => (
-          <TurnInLine key={t.questKey} t={t} tier={tierOf(t.reward)} onOpenLoot={onOpenLoot} />
-        ))}
+        <Typography
+          variant="body2"
+          component="div"
+          data-testid="posky-cleanup-reason"
+          sx={{ color: keep ? 'warning.main' : 'text.secondary' }}
+        >
+          {keep ? keepReasonLine(row) : safeReasonLine(row)}
+        </Typography>
+        <Button
+          size="small"
+          variant="text"
+          data-testid="posky-cleanup-why"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          sx={{ px: 0.5, minWidth: 0, textTransform: 'none' }}
+        >
+          {questsToggleLabel(row.turnIns.length, open)}
+        </Button>
+        {open
+          ? row.turnIns.map((t) => (
+              <TurnInLine key={t.questKey} t={t} tier={tierOf(t.reward)} onOpenLoot={onOpenLoot} />
+            ))
+          : null}
       </TableCell>
     </TableRow>
+  )
+}
+
+/** One group of rows as a table: the safe ones, or the worth-keeping ones. */
+function CleanupTable({
+  rows,
+  verdict,
+  testId,
+  tierOf,
+  onOpenLoot,
+  overrides,
+  onSetItemCount
+}: {
+  rows: readonly CleanupRow[]
+  verdict: 'safe' | 'keep'
+  testId: string
+  tierOf: (reward: string | undefined) => number | undefined
+  onOpenLoot?: (item: string) => void
+  overrides: Readonly<Record<string, ItemCountOverride>>
+  onSetItemCount: SetItemCount
+}): JSX.Element {
+  return (
+    <Table size="small" data-testid={testId}>
+      <TableHead>
+        <TableRow>
+          <TableCell>Item</TableCell>
+          <TableCell>Held</TableCell>
+          <TableCell>Where</TableCell>
+          <TableCell>Why</TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((row) => (
+          <CleanupItemRow
+            key={row.key}
+            row={row}
+            verdict={verdict}
+            tierOf={tierOf}
+            onOpenLoot={onOpenLoot}
+            override={overrides[row.key]}
+            onSetItemCount={onSetItemCount}
+          />
+        ))}
+      </TableBody>
+    </Table>
   )
 }
 
@@ -251,11 +361,14 @@ export default function CleanupList({
 
   const locations = useMemo(() => dumpLocationsFrom(sheet?.carry.rows), [sheet])
   const rows = useMemo(() => cleanupRowsFor(quests, locations), [quests, locations])
+  const { safe, keep } = useMemo(() => groupCleanupRows(rows), [rows])
+  const [showKeep, setShowKeep] = useBoolPref(SHOW_KEEP_KEY, false)
   const hidden = useMemo(() => cleanupHandHiddenFor(quests, overrides), [quests, overrides])
   const tierOf = useCallback(
     (reward: string | undefined) => (reward ? observedTierOf(tiers, reward) : undefined),
     [tiers]
   )
+  const tableProps = { tierOf, onOpenLoot, overrides, onSetItemCount }
 
   return (
     <Box
@@ -268,6 +381,18 @@ export default function CleanupList({
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', mb: 2 }}>
         {/* A row zeroed by hand is gone from the table; this is the trace it leaves on the tab. */}
         <OverrideSummaryChip overrides={itemOverrides} hint={CLEANUP_HAND_HINT} />
+        <FormControlLabel
+          title={CLEANUP_SHOW_KEEP_HINT}
+          disabled={keep.length === 0}
+          control={
+            <Checkbox
+              data-testid="posky-cleanup-show-keep"
+              checked={showKeep}
+              onChange={(e) => setShowKeep(e.target.checked)}
+            />
+          }
+          label={showKeepLabel(keep.length)}
+        />
         <Box sx={{ flexGrow: 1 }} />
         <InventorySource
           countSource={countSource}
@@ -286,35 +411,30 @@ export default function CleanupList({
           </Typography>
         ) : (
           <>
-            <Typography
-              variant="body2"
-              data-testid="posky-cleanup-count"
-              sx={{ color: 'text.secondary', mb: 1 }}
-            >
-              {rows.length} item{rows.length === 1 ? '' : 's'} no un-turned-in quest still needs.
-            </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Item</TableCell>
-                  <TableCell>Held</TableCell>
-                  <TableCell>Where</TableCell>
-                  <TableCell>Feeds</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {rows.map((row) => (
-                  <CleanupItemRow
-                    key={row.key}
-                    row={row}
-                    tierOf={tierOf}
-                    onOpenLoot={onOpenLoot}
-                    override={overrides[row.key]}
-                    onSetItemCount={onSetItemCount}
-                  />
-                ))}
-              </TableBody>
-            </Table>
+            {safe.length === 0 ? (
+              <Typography sx={{ color: 'text.secondary', mb: 1 }} data-testid="posky-cleanup-none-safe">
+                {CLEANUP_NONE_SAFE}
+              </Typography>
+            ) : (
+              <>
+                <Typography
+                  variant="body2"
+                  data-testid="posky-cleanup-count"
+                  sx={{ color: 'text.secondary', mb: 1 }}
+                >
+                  {safeCountLine(safe.length)}
+                </Typography>
+                <CleanupTable rows={safe} verdict="safe" testId="posky-cleanup-safe" {...tableProps} />
+              </>
+            )}
+            {showKeep && keep.length > 0 ? (
+              <Box data-testid="posky-cleanup-keep" sx={{ mt: 3 }}>
+                <Typography variant="subtitle2" sx={{ color: 'warning.main', mb: 1 }}>
+                  {CLEANUP_KEEP_HEADING} ({keep.length})
+                </Typography>
+                <CleanupTable rows={keep} verdict="keep" testId="posky-cleanup-keep-table" {...tableProps} />
+              </Box>
+            ) : null}
           </>
         )}
       </Box>
