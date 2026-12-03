@@ -6,6 +6,7 @@ import type { JSX, ReactNode } from 'react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
 import { questItemCardName } from '@shared/quests/questItemCard'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
@@ -83,7 +84,7 @@ export function QuestItemButton({ name, count, info, fromThisQuest = false, onOp
     >
       <KnownItemTooltip name={questItemCardName(name, info)} clickThrough>
         <Typography component="span" variant="body2" className="qname">
-          {name}
+          {itemDisplayName(name, count)}
         </Typography>
       </KnownItemTooltip>
       {count !== undefined && count > 1 && (

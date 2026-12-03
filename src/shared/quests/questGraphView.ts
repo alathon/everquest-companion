@@ -82,9 +82,10 @@ export interface QuestTreeItem {
 /** The deepest indent the list uses (a phone shows the list only, so depth must not run off it). */
 export const QUEST_TREE_MAX_LEVEL = 6
 
-/** The graph as an indented tree from its roots, each node expanded once. */
-export function questTree(g: QuestGraph): QuestTreeItem[] {
-  const shown = new Set<string>()
+/** The graph as an indented tree from its roots (or from `starts`: one quest's root keys, for the
+ *  overlay's per-quest tree), each node expanded once; pass one `shown` set across several calls so a
+ *  step two quests share is expanded under the first and a "(shown above)" repeat under the next. */
+export function questTree(g: Pick<QuestGraph, 'byKey' | 'roots'>, starts: readonly string[] = g.roots, shown = new Set<string>()): QuestTreeItem[] {
   const visit = (key: string, level: number): QuestTreeItem => {
     if (shown.has(key)) return { key, repeat: true, level, kids: [] }
     shown.add(key)
@@ -92,7 +93,7 @@ export function questTree(g: QuestGraph): QuestTreeItem[] {
     const next = kids.length > 1 ? Math.min(QUEST_TREE_MAX_LEVEL, level + 1) : level
     return { key, repeat: false, level, kids: kids.map((k) => visit(k, next)) }
   }
-  return g.roots.map((k) => visit(k, 0))
+  return starts.map((k) => visit(k, 0))
 }
 
 const QUEST_USED_BY_MAX = 5

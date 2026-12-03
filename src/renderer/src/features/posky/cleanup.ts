@@ -61,6 +61,7 @@
 import type { CarryRow } from '../../../../shared/carryAll'
 import { SECTION_LANE_PREFIX, laneLabel } from '../../../../shared/carryAll'
 import type { ItemCountOverride } from '../../../../shared/itemOverrides'
+import { itemDisplayName } from '../../../../shared/itemDisplayName'
 import { parsePlace, splitLocationPath, type ContainerKind } from '../../../../shared/outputs/inventory'
 import { itemCountKey, normalizeItemName } from '../../lib/itemName'
 import type { QuestProgress } from './useProgress'
@@ -396,7 +397,8 @@ export const CLEANUP_HAND_HIDDEN_LEAD = 'Off this list by a count you set:'
  */
 export function handHiddenLabel(h: CleanupHandHidden): string {
   const set = h.override.count
-  return set === 0 ? `${h.name}: 0` : `${h.name}: set ${String(set)}, now 0`
+  const name = itemDisplayName(h.name)
+  return set === 0 ? `${name}: 0` : `${name}: set ${String(set)}, now 0`
 }
 
 /** How to change a hand-set count FROM THIS TAB, for the hover of its "counts set by hand" chip.

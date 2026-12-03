@@ -47,6 +47,7 @@
 import type { JSX } from 'react'
 import { Box, Checkbox, Chip, FormControlLabel, Link, Stack, Typography } from '@mui/material'
 import type { CountSource } from '@shared/types'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { SkyItemCard } from './SkyItemCard'
 import { dropperFacts, islandLabel, islandNumber } from './poskyDroppers'
 import { DropperName } from './DropperCell'
@@ -76,7 +77,7 @@ function NeededItemLine({
     <Typography variant="body2" data-testid="sky-target-item">
       {item.shortfall}x{' '}
       <SkyItemCard name={item.name}>
-        <strong>{item.name}</strong>
+        <strong>{itemDisplayName(item.name, item.shortfall)}</strong>
       </SkyItemCard>
       <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>
         {' - '}

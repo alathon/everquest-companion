@@ -27,6 +27,7 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { itemIconUrl } from '../../lib/ItemWindow'
 import { formatTime } from '../../lib/formatDate'
 import type { DropRow } from './overviewData'
+import { itemDisplayName } from '@shared/itemDisplayName'
 
 /** The scroll box's height. Explicit, and the panel's whole size contract. */
 const FEED_HEIGHT = 258
@@ -112,7 +113,7 @@ function Row({ row, onOpenLoot }: { row: DropRow; onOpenLoot: (item?: string) =>
           }}
         >
           {row.count != null && row.count > 1 && `${String(row.count)}× `}
-          {row.item}
+          {itemDisplayName(row.item, row.count ?? undefined)}
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
         <Typography variant="caption" noWrap sx={{ color: 'text.secondary', flexShrink: 1, minWidth: 0 }}>

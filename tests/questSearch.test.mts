@@ -229,6 +229,20 @@ test('every island a quest names is searchable, not only the first', () => {
   assert.equal(questMatchesQuery(spread, 'island 5'), false)
 })
 
+test('a wind rune is found by the name the tab DRAWS ("Geza Wind Rune") as well as its item name', () => {
+  // Owner, 2026-12-02: the tab shows a rune the way the game's Currencies tab does
+  // (itemDisplayName), so typing what is on screen has to find it.
+  const rune = quest('Test of Wind', ['Wind Rune Geza', 'Plane of Sky'])
+  assert.equal(questMatchesQuery(rune, 'wind rune geza'), true)
+  assert.equal(questMatchesQuery(rune, 'geza wind rune'), true)
+  assert.equal(questMatchesQuery(rune, 'geza wind runes'), true)
+  assert.equal(questMatchesQuery(rune, 'neza wind rune'), false)
+  // Off the committed data: every quest whose rune is Neza is found by its drawn name.
+  const neza = ALL.filter((q) => q.items.some((i) => i.name === 'Wind Rune Neza'))
+  assert.ok(neza.length > 0)
+  assert.deepEqual(keys(filterByQuery(ALL, 'Neza Wind Rune')), keys(filterByQuery(ALL, 'wind rune neza')))
+})
+
 test('EMPTY IS NO FILTER — and returns the caller’s own array', () => {
   assert.equal(filterByQuery(ALL, ''), ALL)
   assert.equal(filterByQuery(ALL, '   '), ALL)

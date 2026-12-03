@@ -29,6 +29,7 @@
 //
 // Pure + React-free, node-tested in `tests/questSearch.test.mts` against the committed data.
 
+import { itemDisplayName } from '../../../../shared/itemDisplayName'
 import { questBosses, questIslands, type FacetItem, type FacetQuest } from './questFacets'
 
 /**
@@ -67,7 +68,9 @@ export function questMatchesQuery(q: SearchQuest, needle: string): boolean {
   // `?? false` only so the expression is a boolean; a quest with no reward matched nothing here
   // before either.
   if (q.reward?.toLowerCase().includes(needle) ?? false) return true
-  if (q.items.some((i) => i.name.toLowerCase().includes(needle))) return true
+  // The name as the tab DRAWS it matches too: a wind rune reads "Geza Wind Rune" on screen
+  // (itemDisplayName), so typing what you see finds it. The plural form contains the singular.
+  if (q.items.some((i) => i.name.toLowerCase().includes(needle) || itemDisplayName(i.name, 2).toLowerCase().includes(needle))) return true
   // JOS-207, through the facets' own derivations — see the header.
   if (questBosses(q).some((b) => b.toLowerCase().includes(needle))) return true
   return questIslands(q).some((i) => i.toLowerCase().includes(needle))

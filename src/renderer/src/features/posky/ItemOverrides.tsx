@@ -29,6 +29,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import type { ItemCountOverride } from '@shared/types'
 import { handCountProblem, parseHandCount } from '@shared/itemOverrides'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import type { ItemProgress } from './useProgress'
 // The one caveat that belongs in this cell without being about a statement (JOS-409) — see below.
 import { DUMP_BLIND_ITEM_NOTE, isDumpBlindItem } from './dumpBlindItems'
@@ -301,7 +302,7 @@ export function OverrideSummaryChip({
       variant="outlined"
       data-testid="posky-overrides-active"
       data-count={overrides.length}
-      title={`Counts you stated by hand: ${overrides.map((o) => `${o.name} = ${String(o.count)}`).join(', ')}. ${hint}`}
+      title={`Counts you stated by hand: ${overrides.map((o) => `${itemDisplayName(o.name)} = ${String(o.count)}`).join(', ')}. ${hint}`}
       label={`${String(overrides.length)} count${overrides.length === 1 ? '' : 's'} set by hand`}
       sx={{ height: 18, fontSize: 11, ml: 1 }}
     />

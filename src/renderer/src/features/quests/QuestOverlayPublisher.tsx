@@ -26,6 +26,7 @@ import {
   type QuestOverlayRow
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
+import { questOverlayTree } from '@shared/quests/questOverlayTree'
 import { useModule } from '../../lib/useModule'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
@@ -81,13 +82,15 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone })
     return withQuestOverlayHops(built, here, graph)
   }, [rg, evidence.standings, progress, loading, data.npcs, data.details, recent, here, graph, ignored])
+  // the "Next" sort's tree (questOverlayTree.ts): the List view's tree, open work only
+  const tree = useMemo(() => (rg === null ? [] : questOverlayTree({ graph: rg.graph, quests: rg.quests.map((q) => ({ page: q.page, name: q.name })), rows })), [rg, rows])
   useTickRequests(rows, (keys, next, key) => {
     setTick(keys, next)
     setRecent((r) => questOverlayRecent(r, key, next === true))
   })
   const raw = useMemo(
-    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows })),
-    [loading, data.loading, character, here, progress.plan.length, rows]
+    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows, tree })),
+    [loading, data.loading, character, here, progress.plan.length, rows, tree]
   )
   useEffect(() => {
     write(raw)

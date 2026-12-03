@@ -25,6 +25,7 @@
 
 import type { JSX, MouseEvent } from 'react'
 import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import type { QuestProgress } from './useProgress'
 import { DropperCell } from './DropperCell'
 import { SkyItemCard } from './SkyItemCard'
@@ -59,7 +60,8 @@ export function ItemNameLink({
   stats
 }: {
   name: string
-  /** display text when it differs from the item name */
+  /** display text when it differs from the item name (default: `itemDisplayName`, so a wind rune
+   *  reads as the game's Currencies tab names it; the link and the card keep the real name) */
   label?: string
   onOpenLoot?: (item: string) => void
   /** inside the AccordionSummary, where a bare click would also expand/collapse the quest */
@@ -91,7 +93,7 @@ export function ItemNameLink({
             : undefined
         }
       >
-        {label ?? name}
+        {label ?? itemDisplayName(name)}
       </Box>
     </SkyItemCard>
   )

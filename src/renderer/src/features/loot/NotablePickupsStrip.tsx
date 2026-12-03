@@ -4,6 +4,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
 import { recipeUseLabel } from '@shared/itemKnowledge'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { itemCountKey } from '../../lib/itemName'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { isTradeskillOnly } from '../../lib/itemKnowledgeView'
@@ -81,12 +82,13 @@ function PickupChip({
   const uses = n.knowledge.questUses
   // Nothing quest-side? A recipe that consumes it is the honest "what for" (Task #61).
   const firstRecipe = n.knowledge.recipes?.[0]
+  const shown = itemDisplayName(n.item)
   const label =
     uses.length > 0
-      ? `${n.item} → ${uses[0].quest}`
+      ? `${shown} → ${uses[0].quest}`
       : firstRecipe
-        ? `${n.item} → ${recipeUseLabel(firstRecipe)}`
-        : n.item
+        ? `${shown} → ${recipeUseLabel(firstRecipe)}`
+        : shown
   const key = itemCountKey(n.item)
   return (
     <KnownItemTooltip name={n.item} knowledge={n.knowledge} clickThrough>
