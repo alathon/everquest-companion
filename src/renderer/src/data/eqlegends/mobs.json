@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-02T08:16:15.676Z",
+  "scrapedAt": "2026-12-03T09:04:30.428Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -88843,10 +88843,6 @@
         "Silvered Spiroc Necklace",
         "Pulsating Ruby"
       ],
-      "otherNames": [
-        "Queen Bee",
-        "Queen bee"
-      ],
       "image": "npc_bazzt_zzzt.png",
       "commonDrops": [
         "Belt of Concordance",
@@ -88866,7 +88862,8 @@
         "Treant Tear",
         "Weight of the Gods",
         "White Satin Gloves",
-        "Whitened Treant Fists"
+        "Whitened Treant Fists",
+        "Bixie Stinger"
       ],
       "relatedQuests": [
         "Shadow Knight Epic Quest",
@@ -88887,9 +88884,9 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
-      "class": "Shadow Knight",
-      "raidZones": [
-        "Plane of Sky"
+      "otherNames": [
+        "Queen Bee",
+        "Queen bee"
       ]
     },
     {
@@ -176896,6 +176893,10 @@
         "Shaman Plane of Sky Tests",
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
+      ],
+      "class": "Shadow Knight",
+      "raidZones": [
+        "Plane of Sky"
       ]
     },
     {

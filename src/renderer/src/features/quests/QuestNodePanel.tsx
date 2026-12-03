@@ -1,5 +1,6 @@
 // quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card): the quests it
-// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item, the
+// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item (a
+// crafted one with "Open in Tradeskills", QuestRecipeDoor.tsx), the
 // sub-quest or recipe expand, the page's line and what to say, "From your log" with its source, and
 // the Done switch (a tick by hand; switching off a mark the log made takes it back).
 
@@ -21,6 +22,7 @@ import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
+import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton } from './questUi'
 
@@ -200,6 +202,24 @@ function HaveLine({ n, ctx }: BodyProps): JSX.Element | null {
   )
 }
 
+/** The step's item, with "Open in Tradeskills" for a combine or a crafted item the Tradeskills tab makes. */
+function ItemSection(b: BodyProps): JSX.Element | null {
+  const { n, data, links } = b
+  if (n.item === undefined || n.kind === 'quest') return null
+  const info = data.items[n.item]
+  return (
+    <Section title="Item">
+      <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} />
+      <HaveLine {...b} />
+      {(n.kind === 'combine' || info?.recipe !== undefined) && (
+        <Box sx={{ mt: 0.75 }}>
+          <QuestRecipeDoor item={n.item} skill={info?.recipe?.tradeskill} links={links} />
+        </Box>
+      )}
+    </Section>
+  )
+}
+
 function FromLog({ n, ctx }: BodyProps): JSX.Element {
   const line = questNodeLog(n, nodeTickOf(n, ctx.progress.ticks))
   const when = line.ts === undefined ? '' : ` on ${new Date(line.ts).toLocaleString()}`
@@ -252,12 +272,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
       <PanelNote note={n.note} />
       <Npc {...b} />
       <Bring {...b} />
-      {n.item !== undefined && n.kind !== 'quest' && (
-        <Section title="Item">
-          <QuestItemButton name={n.item} info={data.items[n.item]} onOpen={links.onOpenItem} />
-          <HaveLine {...b} />
-        </Section>
-      )}
+      <ItemSection {...b} />
       <Expand {...b} />
       {n.notes !== undefined && n.notes.length > 0 && (
         <Section title="Before this, the page says">

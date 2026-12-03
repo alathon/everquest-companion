@@ -8,7 +8,7 @@ import type { AppRouting } from '../../appRouting'
 
 const LazyQuestsView = lazy(() => import('./QuestsView'))
 
-/** Takes the router whole: its doors out (Mobs, Maps, Loot) and its link in (`openQuestPage`). */
+/** Takes the router whole: its doors out (Mobs, Maps, Loot, Tradeskills) and its link in (`openQuestPage`). */
 export function QuestsTab({ view, viewKey, routing }: { view: View; viewKey: string; routing: AppRouting }): JSX.Element | null {
   if (view !== 'quests') return null
   return (
@@ -22,6 +22,7 @@ export function QuestsTab({ view, viewKey, routing }: { view: View; viewKey: str
         onOpenMob={routing.openMob}
         onOpenMapZone={routing.openMapZoneBack}
         onOpenLoot={routing.openLoot}
+        onOpenTradeskills={routing.openTradeskills}
       />
     </Suspense>
   )

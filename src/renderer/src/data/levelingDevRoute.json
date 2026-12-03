@@ -1,5 +1,5 @@
 {
-  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 1, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
+  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 2, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
   "levels": [
     ["The Ruins of Old Guk 3 (Fused)",43,"G",0.633,0.973],
     ["Temple of Cazic-Thule 4 (Refined)",43,"S",0.367,1.91],
@@ -571,7 +571,7 @@
     ["Lake Nerius",50,"S",0.552,6.1,0],
     ["Lake Nerius 2 (Adaptive)",50,"S",0.012,1.2,0],
     ["Nektropos Castle",50,"S",0.041,142.9,0],
-    ["Nektropos Castle 4 (Refined)",50,"S",3.608,285.7,0],
+    ["Nektropos Castle 4 (Refined)",50,"S",3.608,285.7,619],
     ["The Rathe Mountains",50,"S",2.242,71.9,1.4],
     ["Toxxulia Forest",50,"S",0.872,6.6,1.2],
     ["The Ruins of Old Paineel - Group 4 (Refined)",50,"G",0.109,40.4,24.8],
@@ -601,7 +601,7 @@
     ["The Ruins of Old Paineel",43,"S",0.002,3.3,0],
     ["The Ruins of Old Paineel 4 (Refined)",43,"S",0.193,132.2,0],
     ["The Plane of Hate 4 (Refined)",46,"G",0.823,765.3,1142.9],
-    ["The Plane of Hate 4 (Refined)",48,"G",0.774,1298.6,1023.8],
+    ["The Plane of Hate 4 (Refined)",48,"G",2.348,4267.6,3404.8],
     ["The Plane of Hate 4 (Refined)",49,"G",0.898,1359.9,1285.7],
     ["Misty Thicket",49,"G",0.037,0.4,0],
     ["The Liberated Citadel of Runnyeye",49,"G",0.024,1.2,0],
@@ -727,7 +727,10 @@
     ["The Plane of Fear",49,"S",0.451,497.8,127.4],
     ["The Plane of Fear",50,"S",0.33,263.3,0],
     ["Nektulos Forest",50,"S",0.009,0.4,0],
-    ["Nektropos Castle 4 (Refined)",1,"S",0.315,0,0]
+    ["Nektropos Castle 4 (Refined)",1,"S",0.315,0,0],
+    ["The Plane of Fear 4 (Refined)",48,"S",0.063,55.3,190.5],
+    ["The Plane of Sky",48,"G",0.756,11.7,0],
+    ["The Plane of Sky 2 (Adaptive)",48,"G",0.003,0,0]
   ],
   "motes": [
     ["Temple of Cazic-Thule 4 (Refined)",42,1,"S"],
@@ -853,7 +856,7 @@
     ["The Ruins of Old Paineel 4 (Refined)",42,1,"S"],
     ["The Ruins of Old Paineel 4 (Refined)",43,1,"S"],
     ["The Plane of Hate 4 (Refined)",46,4,"G"],
-    ["The Plane of Hate 4 (Refined)",48,5,"G"],
+    ["The Plane of Hate 4 (Refined)",48,29,"G"],
     ["The Plane of Hate 4 (Refined)",49,20,"G"],
     ["The Plane of Hate 4 (Refined)",50,46,"G"],
     ["The Permafrost Caverns - Group 4 (Refined)",50,5,"G"],
@@ -868,14 +871,15 @@
     ["New Sebilis Expedition 4 (Refined)",7,24,"S"],
     ["New Sebilis Expedition 4 (Refined)",8,24,"S"],
     ["New Sebilis Expedition 4 (Refined)",9,12,"S"],
-    ["Nektropos Castle 4 (Refined)",1,1,"S"]
+    ["Nektropos Castle 4 (Refined)",1,1,"S"],
+    ["The Plane of Fear 4 (Refined)",48,1,"S"]
   ],
   "dc": [
     ["The Ruins of Old Guk 4 (Refined)",1,68.5],
     ["The Ruins of Old Paineel 4 (Refined)",2,184.5],
-    ["The Plane of Sky",4,71.7],
+    ["The Plane of Sky",5,67.5],
     ["The Castle of Mistmoore 4 (Refined)",1,63.6],
-    ["The Plane of Hate 4 (Refined)",5,123],
+    ["The Plane of Hate 4 (Refined)",6,118.2],
     ["The Plane of Fear 4 (Refined)",2,44.2],
     ["Nektropos Castle 4 (Refined)",1,258.3],
     ["The Ruins of Old Guk",1,33.1],

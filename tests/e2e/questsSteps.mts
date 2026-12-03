@@ -1,12 +1,13 @@
 // Steps of tests/e2e/quests.e2e.mts that round 3 added (2026-12-02), and the two helpers they share
 // with it (opening a quest, a picture), kept apart so the spec stays under the file-length rule: the
 // plan button on a browse row, Hide complete carrying across pages, a step's note, the folding fact
-// panels.
+// panels; and a crafted item's door to the Tradeskills tab and back (2026-12-03).
 
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
 import { check, settle } from './appHarness.mjs'
+import type { FixtureLog } from './logFixture.mjs'
 
 export const QUEST = "Zimel's Blades (SoulFire)"
 export const SEARCH = 'input[data-testid="quests-search"]'
@@ -252,4 +253,93 @@ export async function stepQuestFirstNode(page: Page): Promise<void> {
   await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-plan"]')?.getAttribute('data-planned') ?? null), (v) => v === 'false', { timeoutMs: 10_000 })
   await page.click('[data-testid="quests-to-list"]')
   await page.waitForSelector(SEARCH, { timeout: 15_000 })
+}
+
+const CRAFTED = 'Bog Juice'
+const PANEL = '[data-testid="quests-panel"]'
+const DOOR = `${PANEL} [data-testid="quests-open-tradeskills"]`
+const textOf = (page: Page, s: string): Promise<string> => page.evaluate((x) => (document.querySelector(x) as HTMLElement | null)?.innerText.trim() ?? '', s)
+
+/** Owner, 2026-12-03, on the item panel for Bog Juice: "crafted items should take us to the tradeskill
+ *  crafting or have a link for it". On SoulFire's page: Bog Juice's panel carries "Open in Tradeskills";
+ *  it opens the Brewing workbench on Bog Juice's recipe with a Back to Quests; Back finds the same quest
+ *  with the same panel open. */
+export async function stepCraftLink(page: Page): Promise<void> {
+  if (!(await openQuest(page, QUEST))) return
+  const clicked = await settle(
+    () =>
+      page.evaluate((name) => {
+        const btn = [...document.querySelectorAll('[data-testid="quests-item"]')].find((b) => (b.querySelector('.qname')?.textContent ?? '').trim().startsWith(name))
+        ;(btn as HTMLElement | undefined)?.click()
+        return btn !== undefined
+      }, CRAFTED),
+    (c) => c,
+    { timeoutMs: 15_000 }
+  )
+  if (!check(`SoulFire's page names ${CRAFTED} as an item to open`, clicked)) return
+  const door = await page.waitForSelector(DOOR, { timeout: 20_000 }).then(() => true, () => false)
+  const label = await page.getAttribute(PANEL, 'aria-label')
+  if (!check(`${CRAFTED}'s panel carries "Open in Tradeskills"`, door && label === CRAFTED, String(label))) return
+  await page.mouse.move(0, 0)
+  await shoot(page, 'craft-link-panel', PANEL)
+  await page.click(DOOR)
+  const bench = await settle(() => textOf(page, '[data-testid="tradeskill-name"]'), (t) => t === 'Brewing', { timeoutMs: 20_000 })
+  const picked = await settle(() => textOf(page, '[data-testid="tradeskill-picked"] [data-testid="planner-donor-name"]'), (t) => t === CRAFTED, { timeoutMs: 15_000 })
+  check(`…that opens the Brewing workbench on ${CRAFTED}'s recipe`, bench === 'Brewing' && picked === CRAFTED, `${bench} / ${picked}`)
+  const back = await textOf(page, '[data-testid="tradeskills-back"]')
+  check('…with a Back to Quests', /^back to quests$/i.test(back), back)
+  // the whole window: a clip of the section's full-height box comes out torn in the hidden window
+  await shoot(page, 'craft-link-tradeskills')
+  await page.click('[data-testid="tradeskills-back"]')
+  const onQuest = await page.waitForSelector(`[data-testid="quests-page"][data-page="${QUEST}"]`, { timeout: 20_000 }).then(() => true, () => false)
+  const again = await settle(() => page.evaluate((p) => document.querySelector(p)?.getAttribute('aria-label') ?? null, PANEL), (l) => l === CRAFTED, { timeoutMs: 10_000 })
+  check('…and Back returns to the same quest with the same panel open', onQuest && again === CRAFTED, `quest ${String(onQuest)}, panel ${String(again)}`)
+  await page.keyboard.press('Escape')
+}
+
+const HERE_CHIP = '[data-testid="quests-chip-here"]'
+const chipState = (page: Page): Promise<{ label: string; disabled: boolean; on: string | null }> =>
+  page.evaluate((c) => {
+    const el = document.querySelector(c)
+    return { label: el?.textContent ?? '', disabled: el?.classList.contains('Mui-disabled') === true, on: el?.getAttribute('aria-pressed') ?? null }
+  }, HERE_CHIP)
+
+/** "Zone I'm in" before any zone line: disabled (the hover says why). */
+export async function stepZoneChipUnknown(page: Page): Promise<void> {
+  const s = await chipState(page)
+  check('"Zone I\'m in" is disabled while the app does not know the zone', s.disabled && s.label === "Zone I'm in", JSON.stringify(s))
+}
+
+/** Owner, relayed 2026-12-02: "you can add a 'zone I'm in' to the app's Quests tab". The chip narrows the
+ *  list to quests with something in the player's zone, names the zone, follows zoning, is remembered. */
+export async function stepZoneChip(page: Page, log: FixtureLog): Promise<void> {
+  await reloadToList(page)
+  await page.fill(SEARCH, '')
+  const all = await page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
+  log.append('You have entered North Freeport.')
+  const known = await settle(() => chipState(page), (s) => !s.disabled, { timeoutMs: 20_000 })
+  if (!check('the chip is on offer once the app knows the zone', !known.disabled, JSON.stringify(known))) return
+  await page.click(HERE_CHIP)
+  const on = await settle(() => chipState(page), (s) => s.label === 'In North Freeport', { timeoutMs: 10_000 })
+  // the list follows the filters a frame later (a deferred value): wait for the rows to say why
+  const whyOf = (): Promise<boolean[]> => page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-row"]')].slice(0, 5).map((r) => /starts here|steps? here|items? drops? or sells? here|NPCs? here/.test(r.textContent ?? '')))
+  const why = await settle(whyOf, (w) => w.length > 0 && w.every(Boolean), { timeoutMs: 15_000 })
+  const count = await page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
+  check('on, it names the zone and narrows the list to quests with something there, each saying why', on.label === 'In North Freeport' && count !== all && why.length > 0 && why.every(Boolean), `${all} -> ${count}; ${JSON.stringify(why)}`)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'zone-chip-north-freeport', '[data-testid="quests-browse"]')
+  log.append('You have entered West Freeport.')
+  const moved = await settle(() => chipState(page), (s) => s.label === 'In West Freeport', { timeoutMs: 20_000 })
+  const count2 = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? ''), (t) => t !== count, { timeoutMs: 15_000 })
+  check('zoning changes the list without a click', moved.label === 'In West Freeport' && count2 !== count, `${count} -> ${count2}`)
+  await page.fill(SEARCH, 'zzzz no quest has this')
+  const empty = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-no-match"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 10_000 })
+  check('an empty result says no quest has anything in the zone', empty.includes('West Freeport'), empty)
+  await page.fill(SEARCH, '')
+  await reloadToList(page)
+  log.append('You have entered West Freeport.')
+  const kept = await settle(() => chipState(page), (s) => s.on === 'true', { timeoutMs: 20_000 })
+  check('the choice is remembered across a reload', kept.on === 'true', JSON.stringify(kept))
+  await shoot(page, 'zone-chip-after-reload', '[data-testid="quests-browse"]')
+  await page.click(HERE_CHIP)
 }

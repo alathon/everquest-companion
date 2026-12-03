@@ -276,6 +276,103 @@ async function stepPrefs(page: Page): Promise<void> {
   check('…and ticking brings it back', await back(page, nav('quests')))
 }
 
+// ---- the eye's size and gap; where the app opens (owner, 2026-12-02, round 3) --------------------
+
+interface EyeGeo { gap: number; size: number; markRight: number; eyeLeft: number; scrolls: boolean }
+
+/** The eye on `id`'s row: its gap from the menu's content edge (its scrollbar, when it scrolls), its
+ *  drawn icon size, and where "(beta)" ends against where the eye starts. */
+function eyeGeo(p: Page, id: string): Promise<EyeGeo | null> {
+  return p.evaluate((rowId) => {
+    const paper = document.querySelector<HTMLElement>('.MuiDrawer-paper')
+    const eye = document.querySelector(`[data-testid="nav-hide-${rowId}"]`)
+    if (paper === null || eye === null) return null
+    const box = paper.getBoundingClientRect()
+    const e = eye.getBoundingClientRect()
+    const svg = eye.querySelector('svg')?.getBoundingClientRect()
+    const mark = document.querySelector(`[data-testid="nav-${rowId}-beta"]`)?.getBoundingClientRect()
+    return {
+      gap: box.left + paper.clientLeft + paper.clientWidth - e.right,
+      size: svg?.width ?? 0,
+      markRight: mark?.right ?? 0,
+      eyeLeft: e.left,
+      scrolls: paper.scrollHeight > paper.clientHeight
+    }
+  }, id)
+}
+
+async function menuSizes(p: Page, textPx: number | null, rowPx: number | null): Promise<void> {
+  await p.evaluate(([t, r]) => {
+    for (const [k, v] of [['eq.nav.textPx', t], ['eq.nav.rowPx', r]] as const) {
+      if (v === null) localStorage.removeItem(k)
+      else localStorage.setItem(k, String(v))
+    }
+  }, [textPx, rowPx] as const)
+  await p.reload()
+  await p.waitForSelector(nav('quests'), { timeout: 60_000 })
+}
+
+/** One menu size: the eye's size, gap and clearance on the Quests row. Returns whether it scrolled. */
+async function checkEyeAt(page: Page, textPx: number, rowPx: number): Promise<boolean | null> {
+  await menuSizes(page, textPx, rowPx)
+  const g = await eyeGeo(page, 'quests')
+  const want = Math.round(Math.round(textPx * 1.5) * 0.75)
+  const tag = `${String(textPx)}px text, ${String(rowPx)}px rows (${g?.scrolls === true ? 'scrolling' : 'not scrolling'})`
+  const geo = JSON.stringify(g)
+  check(`${tag}: the eye is sized like the row (${String(want)}px)`, g !== null && Math.abs(g.size - want) < 0.5, geo)
+  check(`${tag}: …with a gap from the menu edge or its scrollbar`, g !== null && g.gap >= 3, geo)
+  check(`${tag}: …and clear of "(beta)"`, g !== null && g.markRight > 0 && g.eyeLeft >= g.markRight, geo)
+  return g?.scrolls ?? null
+}
+
+/** The crossed eye pinned on the tab on screen, at the largest menu. */
+async function checkPinnedEye(page: Page, want: number): Promise<void> {
+  await page.click(nav('quests'))
+  await hideRow(page, 'quests')
+  const pinned = await eyeGeo(page, 'quests')
+  check('the pinned crossed eye keeps the same size and gap', pinned !== null && Math.abs(pinned.size - want) < 0.5 && pinned.gap >= 3, JSON.stringify(pinned))
+  await hoverAt(page, nav('mobs'), 0.5, 0.5)
+  await shoot(page, '11-eye-16px-scrolling-pinned')
+  await page.click('[data-testid="nav-hide-quests"]')
+  await page.click(nav('overview'))
+}
+
+async function stepEyeSizes(page: Page): Promise<void> {
+  const seen = new Set<boolean | null>()
+  seen.add(await checkEyeAt(page, 12, 24))
+  await hoverAt(page, nav('mobs'), 0.5, 0.5)
+  await shoot(page, '10-eye-12px-not-scrolling')
+  seen.add(await checkEyeAt(page, 16, 24))
+  seen.add(await checkEyeAt(page, 12, 48))
+  seen.add(await checkEyeAt(page, 16, 48))
+  await checkPinnedEye(page, Math.round(Math.round(16 * 1.5) * 0.75))
+  check('both a scrolling and a non-scrolling menu were measured', seen.has(true) && seen.has(false), [...seen].join(','))
+  await menuSizes(page, null, null)
+}
+
+async function stepLanding(page: Page): Promise<void> {
+  await page.click(nav('overview'))
+  await hideRow(page, 'overview')
+  await page.click(nav('maps'))
+  check('Overview hidden: its row goes once the player leaves it', await gone(page, nav('overview')))
+  await page.reload()
+  await page.waitForSelector(nav('maps'), { timeout: 60_000 })
+  check('…and a relaunch opens on the last page, with no Overview row', (await settle(() => selected(page, nav('maps')), (v) => v, { timeoutMs: 10_000 })) &&
+    (await countOf(page, nav('overview'))) === 0)
+  await pointerAway(page)
+  await shoot(page, '12-landing-last-page')
+  await hideRow(page, 'maps')
+  await page.reload()
+  await page.waitForSelector(nav('combat'), { timeout: 60_000 })
+  check('the last page hidden too: a relaunch opens the first visible tab', (await settle(() => selected(page, nav('combat')), (v) => v, { timeoutMs: 10_000 })) &&
+    (await countOf(page, nav('maps'))) === 0 && (await countOf(page, nav('overview'))) === 0)
+  await pointerAway(page)
+  await shoot(page, '13-landing-first-visible')
+  await page.click(FOOT)
+  await page.click('[data-testid="nav-hidden-show-all"]')
+  check('Show all brings Overview back', await back(page, nav('overview')))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const { app, close } = await launchOnFixture('e2e-leveling.log')
@@ -298,6 +395,8 @@ async function main(): Promise<void> {
     await stepHiddenInRail(page)
     await stepRestore(page)
     await stepPrefs(page)
+    await stepEyeSizes(page)
+    await stepLanding(page)
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {
     check('the spec ran to completion', false, String(err))

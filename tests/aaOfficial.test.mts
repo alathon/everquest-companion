@@ -91,13 +91,30 @@ test('race rows take the game name; Drakkin is added; Race 18 (a placeholder) st
   assert.equal(aaRankOf(rankAas([], {}, ['Human', 'Human']), 'Race Reincarnation: Human'), 2, 'the cap still reads it')
 })
 
-test("Half Dark Elf: the game's /alt list (2026-11-29, #26148) confirms the wiki's row, renamed", () => {
+test("Half Dark Elf: the game's /alt list (2026-11-29, #26148) confirms the wiki's row, already named as the game names it", () => {
+  assert.ok(AA_TABLE.some((x) => x.name === 'Race Reincarnation: Half Dark Elf'), 'the wiki took the game name on 2026-12-03')
   const r = row('Race Reincarnation: Half Dark Elf')
   assert.equal(r.text, 'This passive ability will increase the range of your tracking and map awareness by 10%.')
-  assert.deepEqual([r.section, r.ranks, fields(r)], ['special', 3, ['name']], 'only the name changes; no second row is added')
+  assert.deepEqual([r.section, r.ranks, r.marks], ['special', 3, undefined], 'the rename changes nothing now; no second row is added')
   assert.equal(AA_ROWS.filter((x) => x.name.endsWith('Half Dark Elf')).length, 1)
-  const c = AA_CORRECTIONS.find((x) => x.name === 'Class Reincarnation: Half Dark Elf' && x.confirms === true)
+  const c = AA_CORRECTIONS.find((x) => x.name === 'Race Reincarnation: Half Dark Elf' && x.confirms === true)
   assert.deepEqual([c?.confirms, c?.source.date], [true, '2026-11-29'])
+  assert.ok(aaFactSources(r).some((f) => f.field === 'text' && f.by === 'game' && f.tip.includes('#26148')), "the /alt list backs the row's words")
+})
+
+test('a race row the page still spells Class Reincarnation (as until 2026-12-03) takes the game name', () => {
+  const old: AaTableRow[] = [
+    { section: 'special', name: 'Class Reincarnation: Half Elf', ranks: 3, cost: '', values: ['3', '6', '9'], text: 'This passive ability increases your base stat caps and all resists by 3.' },
+    { section: 'special', name: 'Class Reincarnation: Monk', ranks: 3, cost: '', values: ['1', '2', '3'], text: 'x', hk: 'Y: z' }
+  ]
+  const rows = applyAaCorrections(old)
+  const half = rows.find((r) => r.name === 'Race Reincarnation: Half Elf')
+  assert.ok(half, 'renamed')
+  assert.deepEqual([fields(half), half.values, half.hk], [['name'], ['3', '6', '9'], undefined], 'only the name changes; no hotkey')
+  assert.equal(aaKey(old[0]), 'Race Reincarnation: Half Elf')
+  assert.ok(rows.some((r) => r.name === 'Class Reincarnation: Monk'), 'a class row keeps its name')
+  assert.ok(!rows.some((r) => r.name === 'Class Reincarnation: Half Elf'))
+  assert.ok(aaFactSources(half).some((f) => f.field === 'text' && f.by === 'client'), "the client files still back the race line's words")
 })
 
 test("Turn Summoned (Malkil, 2026-12-01): one rank at cost 3; the wiki's rank 2 needs level 59, past the cap", () => {

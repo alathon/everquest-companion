@@ -7,7 +7,8 @@
  * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
  * puts it back, a faction ignored from a step's panel quiets its node and shows ticked on the Factions
  * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
- * item card and a node naming no item opens none, Hide complete hides finished steps (a fresh tick
+ * item card and a node naming no item opens none, a crafted item's "Open in Tradeskills" opens its
+ * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
  * after a wait, an untick within it keeps the step), and a log line reaches a
  * graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
@@ -24,7 +25,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
-import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan } from './questsSteps.mjs'
+import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -379,6 +380,7 @@ async function main(): Promise<void> {
       if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1600, 1400)))
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
+      await stepZoneChipUnknown(page)
       await stepSearch(page)
       await stepQuestFirstNode(page)
       await stepRowPlan(page)
@@ -390,12 +392,14 @@ async function main(): Promise<void> {
       await stepLegend(page)
       await stepIgnore(page)
       await stepItemHover(page)
+      await stepCraftLink(page)
       await stepHide(page)
       await stepLog(page, log)
       await stepNote(page)
       await stepFold(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
+      await stepZoneChip(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()
