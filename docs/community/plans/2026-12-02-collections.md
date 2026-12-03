@@ -41,6 +41,12 @@ facts: [2026-11-28-kunark/client-files.md](2026-11-28-kunark/client-files.md).
 - Spare copy: two held, so one can be collected while the other stays worn. Wearing only: the app
   warns that collecting takes it off.
 - Header figures: items held, spare copies, chapters done (from the achievements dump).
+- Two looks (owner, 2026-12-02), switched at the top: Display case (default in the mockup) and
+  Simple list. Display case: each page a case; armor slots placed on a mannequin by slot (Face,
+  Head, Neck / Shoulders, Chest, Back / Arms, Waist, Wrist / Hands, Legs, Wrist / Ear, Feet, Finger),
+  other slots on a rack row below; held items hang with icon, tier and state stripe; missing slots are
+  closed doors numbered across the chapter. Icons: `resources/wiki-images/item-<iconId>.png` via the
+  item data's `iconId`; the 16 items with no wiki page show a placeholder.
 - Era: the Rulers of Kunark book follows the Expansions boxes like everything else (owner,
   2026-11-28: "everything uses Current Era").
 
