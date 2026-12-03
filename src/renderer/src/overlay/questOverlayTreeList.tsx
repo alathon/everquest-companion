@@ -59,7 +59,7 @@ function RepeatLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
 /** "→ then: Talk to Dason Goldblade": what the rows above lead to. */
 function ThenLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
   return (
-    <div data-testid="quest-overlay-then" data-key={line.tree.key} data-level={line.level} style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '0 4px 3px', fontSize: 9.5, color: DIM }}>
+    <div data-testid="quest-overlay-then" data-key={line.tree.key} data-level={line.level} style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '1px 4px 4px', fontSize: 9.5, lineHeight: 1.4, color: DIM }}>
       <TreeIndent level={line.level} />
       <span style={{ ...TWO_LINES, minWidth: 0, paddingLeft: 18 }}>{`→ then: ${line.then ?? ''}`}</span>
     </div>
