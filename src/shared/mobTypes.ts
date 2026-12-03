@@ -204,6 +204,8 @@ export interface MobQuestUse {
   page?: string
   giver?: string
   zone?: string
+  /** true when the local quest catalog (quests.json) holds the page, so the Quests tab can open it (main's `markCatalogQuests`) */
+  catalog?: true
 }
 
 /** The "what does this drop" card for a single mob name. */

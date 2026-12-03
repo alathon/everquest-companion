@@ -96,6 +96,19 @@ export function knowledgeFromCatalog(display: string, e: MobEntry): MobKnowledge
 
 const questData = questsJson as unknown as QuestData
 
+let catalogPages: ReadonlySet<string> | null = null
+
+/**
+ * Mark the uses whose page the catalog holds (`catalog: true`), so the mob page opens those in the
+ * Quests tab and keeps the wiki for the rest (audit 2026-12-03). A mob page's own `|related_quests`
+ * link to a catalog page counts too: Xicotl's wiki page links SoulFire, whose catalog entry names no NPC.
+ */
+export function markCatalogQuests(uses: readonly MobQuestUse[]): MobQuestUse[] {
+  catalogPages ??= new Set((questData.quests ?? []).map((q) => q.page))
+  const pages = catalogPages
+  return uses.map((u) => (u.catalog === true || !pages.has(u.page ?? u.quest) ? u : { ...u, catalog: true }))
+}
+
 /**
  * Index the scraped quest catalog by mob name → the quests that name it under "Related NPCs".
  * 764 of the 905 catalog quests list at least one, covering 1,121 distinct NPC names — which is
@@ -117,7 +130,7 @@ function buildQuestIndex(): Map<string, MobQuestUse[]> {
       if (!key) continue
       const uses = index.get(key) ?? []
       if (!uses.some((u) => u.quest === q.name)) {
-        uses.push({ quest: q.name, page: q.page, giver: q.giver, zone: q.startZone })
+        uses.push({ quest: q.name, page: q.page, giver: q.giver, zone: q.startZone, catalog: true })
       }
       index.set(key, uses)
     }
@@ -186,5 +199,6 @@ export function mergeLocalKnowledge(
     }
     out.quests = merged
   }
+  if (out.quests) out.quests = markCatalogQuests(out.quests)
   return out
 }
