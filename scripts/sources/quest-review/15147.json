@@ -1,0 +1,1015 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Five sections of prose steps; the parser kept two hand-ins and wrongly set Cursed Wafers Quest as a prerequisite (the page says it is not needed). Dovan's dialogue names the Seer cudgel but the instruction line, Quarg's receipt and the Prophet reward all use the Mystic cudgel, so Mystic is kept. The final turn-in names no reward.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Logrin Skull"
+      },
+      {
+        "item": "Morgl Skull"
+      },
+      {
+        "item": "Waz Skull"
+      },
+      {
+        "item": "Iron Cudgel of the Petitioner"
+      },
+      {
+        "item": "Skull with I"
+      },
+      {
+        "item": "Skull with II"
+      },
+      {
+        "item": "Iron Cudgel of the Clairvoyant"
+      },
+      {
+        "item": "A Froglok Hex Doll"
+      },
+      {
+        "item": "a note"
+      },
+      {
+        "item": "Full C.O.B.B. Chest"
+      },
+      {
+        "item": "Iron Cudgel of the Seer"
+      },
+      {
+        "item": "Full C.O.R.N. Chest"
+      },
+      {
+        "item": "Iron Cudgel of the Mystic"
+      },
+      {
+        "item": "Ton Warrior Totem"
+      },
+      {
+        "item": "Dai Nozok skull canopic"
+      },
+      {
+        "item": "Iksar Skull Helm"
+      },
+      {
+        "item": "Iksar Skull"
+      },
+      {
+        "item": "Iron Cudgel of the Prophet"
+      }
+    ],
+    "prereqQuests": [],
+    "steps": [
+      {
+        "id": "a2ce6ff8",
+        "kind": "loot",
+        "npc": "an iksar outcast",
+        "order": 0,
+        "part": "Skull Quest No. 1",
+        "receives": [
+          "Logrin Skull",
+          "Morgl Skull",
+          "Waz Skull"
+        ],
+        "text": "Get the three skulls from an iksar outcast in the East Cabilis sewers (or the Swamp of No Hope)",
+        "zone": "East Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Logrin Skull"
+          },
+          {
+            "item": "Morgl Skull"
+          },
+          {
+            "item": "Waz Skull"
+          },
+          {
+            "item": "Iron Cudgel of the Petitioner"
+          }
+        ],
+        "id": "f893bab9",
+        "kind": "give",
+        "npc": "Hierophant Oxyn",
+        "order": 1,
+        "part": "Skull Quest No. 1",
+        "receives": [
+          "Iron Cudgel of the Clairvoyant"
+        ],
+        "text": "Give the three skulls and Iron Cudgel of the Petitioner to Hierophant Oxyn",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "513ffd18",
+        "kind": "kill",
+        "npc": "a rogue shaman",
+        "order": 2,
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Jawless Skull",
+          "A Tattered Note (Shaman Skull Quest 2)"
+        ],
+        "text": "Kill the rogue shaman in Warslik's Woods for a Jawless Skull and A Tattered Note",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "e97be4ec",
+        "kind": "kill",
+        "npc": "a rogue shaman",
+        "order": 3,
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "A Mandible"
+        ],
+        "text": "Kill the rogue shaman northeast of Kurn's Tower in Field of Bone for A Mandible",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "83c21188",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Mendglow Clay"
+          }
+        ],
+        "order": 4,
+        "part": "Skull Quest No. 2",
+        "text": "Forage Mendglow Clay in Burning Wood (it is tradeable, so it can be bought)",
+        "zone": "Burning Wood"
+      },
+      {
+        "id": "45554d97",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Jawless Skull"
+          },
+          {
+            "item": "A Mandible"
+          },
+          {
+            "item": "Mendglow Clay"
+          }
+        ],
+        "order": 5,
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Skull with II"
+        ],
+        "text": "Combine Jawless Skull, A Mandible and Mendglow Clay on a potters wheel"
+      },
+      {
+        "id": "81599cd6",
+        "kind": "loot",
+        "npc": "a stuffed barracuda",
+        "order": 6,
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Skull with I"
+        ],
+        "text": "Get Skull with I from a stuffed barracuda in Lake of Ill Omen (you need Enduring Breath)",
+        "warn": "Beware of a bloodgill goblin and Tainted barracuda",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skull with I"
+          },
+          {
+            "item": "Skull with II"
+          },
+          {
+            "item": "Iron Cudgel of the Clairvoyant"
+          }
+        ],
+        "id": "95776f0c",
+        "kind": "give",
+        "npc": "Hierophant Oxyn",
+        "order": 7,
+        "receives": [
+          "Iron Cudgel of the Seer"
+        ],
+        "text": "Give Skull with I, Skull with II, Iron Cudgel of the Clairvoyant to Hierophant Oxyn",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "b507288e",
+        "kind": "kill",
+        "npc": "A Goblin Hextracer",
+        "order": 8,
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "A Froglok Hex Doll"
+        ],
+        "text": "Kill A Goblin Hextracer near the lake south of the giant fort for A Froglok Hex Doll",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Froglok Hex Doll"
+          }
+        ],
+        "id": "d75c7c28",
+        "kind": "give",
+        "npc": "Hierophant Zand",
+        "order": 9,
+        "receives": [
+          "a note"
+        ],
+        "text": "Give A Froglok Hex Doll to Hierophant Zand"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a note"
+          }
+        ],
+        "id": "e93fe9cb",
+        "kind": "give",
+        "npc": "Crusader Quarg",
+        "order": 10,
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "A Skull Chest"
+        ],
+        "text": "Take the note to Crusader Quarg in Field of Bone for A Skull Chest",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "a8d59aab",
+        "kind": "kill",
+        "npc": "undead crusader",
+        "order": 11,
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Iksar Skull with an 'X' (Leader)",
+          "Iksar Skull with an 'X' (Caste)"
+        ],
+        "text": "Kill undead crusader at Kurn's Tower until you have one Iksar Skull with an 'X' (Leader) and five Iksar Skull with an 'X' (Caste)",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "id": "81121b9a",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "A Skull Chest"
+          }
+        ],
+        "order": 12,
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Full C.O.B.B. Chest"
+        ],
+        "text": "Combine the six skulls in the skull chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full C.O.B.B. Chest"
+          },
+          {
+            "item": "Iron Cudgel of the Seer"
+          }
+        ],
+        "id": "807ef6a8",
+        "kind": "give",
+        "npc": "Crusader Quarg",
+        "order": 13,
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Iron Cudgel of the Mystic"
+        ],
+        "text": "Give the Full C.O.B.B. Chest and Iron Cudgel of the Seer to Crusader Quarg",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "7e0c24d7",
+        "kind": "talk",
+        "npc": "Crusader Quarg",
+        "order": 14,
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "A Skull Chest"
+        ],
+        "say": "I will collect the crusaders of Rok Nilok",
+        "text": "Say you will collect the crusaders of Rok Nilok to Crusader Quarg and take the chest"
+      },
+      {
+        "id": "c33dcc9a",
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "order": 15,
+        "part": "Skull Quest No. 4",
+        "say": "What of the crusaders of Rok Nilok?",
+        "text": "Ask Mystic Dovan about the Crusaders of Rok Nilok (he spawns after 9pm on the building with Warlord Hikyg)",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "5eabc998",
+        "kind": "kill",
+        "npc": "a goblin bloodtracer",
+        "order": 16,
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Tiny Glowing Skull"
+        ],
+        "text": "Kill a goblin bloodtracer (placeholder a goblin battlemaster) at ruins #2, #6 or #7 for six Tiny Glowing Skulls",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "effe7fbd",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "A Skull Chest"
+          }
+        ],
+        "order": 17,
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Full C.O.R.N. Chest"
+        ],
+        "text": "Combine the six skulls in the skull chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full C.O.R.N. Chest"
+          },
+          {
+            "item": "Iron Cudgel of the Mystic"
+          }
+        ],
+        "id": "00ccee40",
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "order": 18,
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Iron Cudgel of the Prophet"
+        ],
+        "text": "Give the Full C.O.R.N. Chest and Iron Cudgel of the Mystic to Mystic Dovan",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "db1167a1",
+        "kind": "loot",
+        "npc": "a Sarnak adherant",
+        "order": 19,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Iksar Skull Helm"
+        ],
+        "text": "Get the Iksar Skull Helm from a Sarnak adherant in the Sarnak fort area",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "7d2724e8",
+        "kind": "kill",
+        "npc": "Overseer Dlubish",
+        "order": 20,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Dai Nozok skull canopic"
+        ],
+        "text": "Kill Overseer Dlubish in Nurga or Droga for the Dai Nozok skull canopic",
+        "zone": "Nurga"
+      },
+      {
+        "id": "8b5ec14d",
+        "kind": "loot",
+        "npc": "Froglok Ton Warrior",
+        "order": 21,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Ton Warrior Totem"
+        ],
+        "text": "Get a complete Ton Warrior Totem from Froglok Ton Warriors"
+      },
+      {
+        "id": "8b9338fe",
+        "kind": "loot",
+        "npc": "Froglok Ton Warrior",
+        "order": 22,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Piece of Totem"
+        ],
+        "text": "Get the three distinct Piece of Totem items from Froglok Ton Warriors"
+      },
+      {
+        "id": "8fb5d0c8",
+        "kind": "craft",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Piece of Totem"
+          },
+          {
+            "item": "Mendglow Clay"
+          }
+        ],
+        "order": 23,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Ton Warrior Totem"
+        ],
+        "text": "Combine the three Piece of Totem with mendglow clay on a pottery wheel (no-fail) for the second Ton Warrior Totem"
+      },
+      {
+        "coin": "400 gold",
+        "gives": [
+          {
+            "item": "Ton Warrior Totem"
+          },
+          {
+            "item": "Dai Nozok skull canopic"
+          }
+        ],
+        "id": "205f23e6",
+        "kind": "give",
+        "npc": "Galdon Vok Nir",
+        "order": 24,
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Iksar Skull"
+        ],
+        "text": "Give both Ton Warrior Totems, the Dai Nozok skull canopic and 400 gp to Galdon Vok Nir in the Overthere",
+        "warn": "Be careful of your faction here",
+        "zone": "the Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Iksar Skull Helm"
+          },
+          {
+            "item": "Iksar Skull"
+          },
+          {
+            "item": "Iron Cudgel of the Prophet"
+          }
+        ],
+        "id": "3fa1962f",
+        "kind": "give",
+        "npc": "Hierophant Zand",
+        "order": 25,
+        "part": "Skull Quest No. 5",
+        "text": "Turn in both skulls and your Cudgel of the Prophet to Hierophant Zand"
+      }
+    ]
+  },
+  "page": "Shaman Skull Quests",
+  "pageRev": 125233,
+  "pageid": 15147,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Logrin Skull"
+      },
+      {
+        "item": "Morgl Skull"
+      },
+      {
+        "item": "Waz Skull"
+      },
+      {
+        "item": "Iron Cudgel of the Petitioner"
+      },
+      {
+        "item": "Skull with I"
+      },
+      {
+        "item": "Skull with II"
+      },
+      {
+        "item": "Iron Cudgel of the Clairvoyant"
+      },
+      {
+        "item": "A Froglok Hex Doll"
+      },
+      {
+        "item": "a note"
+      },
+      {
+        "item": "Full C.O.B.B. Chest"
+      },
+      {
+        "item": "Iron Cudgel of the Seer"
+      },
+      {
+        "item": "Full C.O.R.N. Chest"
+      },
+      {
+        "item": "Iron Cudgel of the Mystic"
+      },
+      {
+        "item": "Ton Warrior Totem"
+      },
+      {
+        "item": "Ton Warrior Totem"
+      },
+      {
+        "item": "Dai Nozok skull canopic"
+      },
+      {
+        "item": "Iksar Skull Helm"
+      },
+      {
+        "item": "Iksar Skull"
+      },
+      {
+        "item": "Cudgel of the Prophet"
+      }
+    ],
+    "page": "Shaman Skull Quests",
+    "pageRev": 125233,
+    "prereqQuests": [],
+    "problems": [
+      "The opening note says the Cursed Wafers Quest is not needed to start this quest, so prereqQuests is empty.",
+      "Skull with II: the page says the exact trivial is unknown, then that it is trivial at skill 21; a failed combine returns only the Jawless Skull.",
+      "The skulls drop from an iksar outcast in the East Cabilis sewers or in the Swamp of No Hope; the step is placed in Cabilis, and the swamp option appears only in the text.",
+      "Skull Quest No. 3 hands a note to Crusader Quarg, but the page never names the note and never says 'give' for it; the hand-in is read from the dialogue.",
+      "Skull Quest No. 4 spells the crusaders Rok Nilok in one line and Rok Nolok in others; Dovan's dialogue asks for the Iron Cudgel of the Seer while the step says the Mystic cudgel.",
+      "Skull Quest No. 5: Dai Nozok skull canopic is dropped in Nurga or Droga (two zones); the three Piece of Totem items are not named, and the second Ton Warrior Totem shares the first one's name.",
+      "Skull Quest No. 5: the final turn-in line reads 'you will get .' with no reward named; the reward is blank."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "an iksar outcast",
+        "part": "Skull Quest No. 1",
+        "receives": [
+          "Logrin Skull",
+          "Morgl Skull",
+          "Waz Skull"
+        ],
+        "text": "Get the three skulls from an iksar outcast in the Cabilis sewers (or the Swamp of No Hope)",
+        "zone": "Cabilis"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Logrin Skull"
+          },
+          {
+            "item": "Morgl Skull"
+          },
+          {
+            "item": "Waz Skull"
+          },
+          {
+            "item": "Iron Cudgel of the Petitioner"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hierophant Oxyn",
+        "part": "Skull Quest No. 1",
+        "receives": [
+          "Iron Cudgel of the Clairvoyant"
+        ],
+        "text": "Give the three skulls and Iron Cudgel of the Petitioner to Hierophant Oxyn",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "kill",
+        "npc": "a rogue shaman",
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Jawless Skull",
+          "A Tattered Note (Shaman Skull Quest 2)"
+        ],
+        "text": "Kill the rogue shaman in Warslik's Woods for a Jawless Skull and A Tattered Note",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "kill",
+        "npc": "a rogue shaman",
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "A Mandible"
+        ],
+        "text": "Kill the rogue shaman northeast of Kurn's Tower in Field of Bone for A Mandible",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Mendglow Clay"
+          }
+        ],
+        "part": "Skull Quest No. 2",
+        "text": "Forage Mendglow Clay in Burning Wood (it is tradeable, so it can be bought)",
+        "zone": "Burning Wood"
+      },
+      {
+        "kind": "craft",
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Skull with II"
+        ],
+        "text": "Combine Jawless Skull, A Mandible and Mendglow Clay on a potters wheel"
+      },
+      {
+        "kind": "loot",
+        "npc": "a stuffed barracuda",
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Skull with I"
+        ],
+        "text": "Get Skull with I from a stuffed barracuda in Lake of Ill Omen (you need Enduring Breath)",
+        "warn": "Beware of a bloodgill goblin and Tainted barracuda",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Skull with I"
+          },
+          {
+            "item": "Skull with II"
+          },
+          {
+            "item": "Iron Cudgel of the Clairvoyant"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hierophant Oxyn",
+        "part": "Skull Quest No. 2",
+        "receives": [
+          "Iron Cudgel of the Seer"
+        ],
+        "text": "Give Skull with I, Skull with II and Iron Cudgel of the Clairvoyant to Hierophant Oxyn",
+        "zone": "Cabilis"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Goblin Hextracer",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "A Froglok Hex Doll"
+        ],
+        "text": "Kill A Goblin Hextracer near the lake south of the giant fort for A Froglok Hex Doll",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "A Froglok Hex Doll"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hierophant Zand",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "a note"
+        ],
+        "text": "Give A Froglok Hex Doll to Hierophant Zand"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Crusader Quarg",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "A Skull Chest"
+        ],
+        "text": "Take the note to Crusader Quarg in Field of Bone for A Skull Chest",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "kill",
+        "npc": "undead crusader",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Iksar Skull with an 'X' (Leader)",
+          "Iksar Skull with an 'X' (Caste)"
+        ],
+        "text": "Kill undead crusader at Kurn's Tower for one Iksar Skull with an 'X' (Leader) and five Iksar Skull with an 'X' (Caste)",
+        "zone": "Kurns tower"
+      },
+      {
+        "kind": "craft",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Full C.O.B.B. Chest"
+        ],
+        "text": "Combine the six skulls in the skull chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full C.O.B.B. Chest"
+          },
+          {
+            "item": "Iron Cudgel of the Seer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Crusader Quarg",
+        "part": "Skull Quest No. 3",
+        "receives": [
+          "Iron Cudgel of the Mystic"
+        ],
+        "text": "Give the Full C.O.B.B. Chest and Iron Cudgel of the Seer to Crusader Quarg",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "talk",
+        "npc": "Crusader Quarg",
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "A Skull Chest"
+        ],
+        "text": "Take the chest from Crusader Quarg to collect the crusaders of Rok Nilok"
+      },
+      {
+        "kind": "talk",
+        "npc": "Mystic Dovan",
+        "part": "Skull Quest No. 4",
+        "text": "Ask Mystic Dovan about the Crusaders of Rok Nilok (he spawns after 9pm on the building with Warlord Hikyg)",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "kill",
+        "npc": "a goblin bloodtracer",
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Tiny Glowing Skull"
+        ],
+        "text": "Kill a goblin bloodtracer (placeholder a goblin battlemaster) at ruins #2, #6 or #7 for six Tiny Glowing Skulls",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "craft",
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Full C.O.R.N. Chest"
+        ],
+        "text": "Combine the six skulls in the skull chest"
+      },
+      {
+        "factions": [
+          {
+            "faction": "ScaledMystics",
+            "up": true
+          },
+          {
+            "faction": "LegionofCabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full C.O.R.N. Chest"
+          },
+          {
+            "item": "Iron Cudgel of the Mystic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mystic Dovan",
+        "part": "Skull Quest No. 4",
+        "receives": [
+          "Iron Cudgel of the Prophet"
+        ],
+        "text": "Give the Full C.O.R.N. Chest and Iron Cudgel of the Mystic to Mystic Dovan",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "loot",
+        "npc": "a Sarnak adherant",
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Iksar Skull Helm"
+        ],
+        "text": "Get the Iksar Skull Helm from a Sarnak adherant in the Sarnak fort area",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Overseer Dlubish",
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Dai Nozok skull canopic"
+        ],
+        "text": "Kill Overseer Dlubish in Nurga (or Droga) for the Dai Nozok skull canopic",
+        "zone": "Nurga"
+      },
+      {
+        "kind": "loot",
+        "npc": "Froglok Ton Warrior",
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Ton Warrior Totem"
+        ],
+        "text": "Get a complete Ton Warrior Totem from Froglok Ton Warriors"
+      },
+      {
+        "kind": "loot",
+        "npc": "Froglok Ton Warrior",
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Piece of Totem"
+        ],
+        "text": "Get the three distinct Piece of Totem items from Froglok Ton Warriors"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Mendglow Clay"
+          }
+        ],
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Ton Warrior Totem"
+        ],
+        "text": "Combine the three Piece of Totem with mendglow clay on a pottery wheel (no-fail) for the second Ton Warrior Totem"
+      },
+      {
+        "coin": "400 gold",
+        "gives": [
+          {
+            "item": "Ton Warrior Totem"
+          },
+          {
+            "item": "Ton Warrior Totem"
+          },
+          {
+            "item": "Dai Nozok skull canopic"
+          }
+        ],
+        "kind": "give",
+        "npc": "Galdon Vok Nir",
+        "part": "Skull Quest No. 5",
+        "receives": [
+          "Iksar Skull"
+        ],
+        "text": "Give both Ton Warrior Totems, the Dai Nozok skull canopic and 400 gp to Galdon Vok Nir in the Overthere",
+        "warn": "Be careful of your faction here",
+        "zone": "the Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Iksar Skull Helm"
+          },
+          {
+            "item": "Iksar Skull"
+          },
+          {
+            "item": "Cudgel of the Prophet"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hierophant Zand",
+        "part": "Skull Quest No. 5",
+        "text": "Turn in both skulls and the Cudgel of the Prophet to Hierophant Zand"
+      }
+    ],
+    "wikiFix": "Split Skull Quest No. 5 into named steps for each Ton Warrior Totem and Piece of Totem, name the reward in the final turn-in line, and state which zone Dlubish is in."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2ec6548be26e",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Nurga\": not in our data",
+      "faction \"ScaledMystics\": not in our data",
+      "count 2 of \"Ton Warrior Totem\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist per Skull Quest. Fix Dovan's line (Seer vs Mystic cudgel), spell Rok Nilok one way, say which zone Overseer Dlubish is in (Nurga or Droga), and name the reward after 'you will get'."
+}

@@ -1,0 +1,728 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Each armor piece has a quote and a Requires list; the NPC (Sirtha or Sarth Scarscale) takes the whole list for that piece. The parser read each list as separate get steps and dropped the eight turn-ins, the half of the pieces by Sarth, and mixed up the order. Greaves quote says banded greaves and breastplate quote says banded tunic; the Requires lists (Banded Leggings, Banded Mail) are followed. The page states no zone for the two smiths.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Sarnak Berserker Head"
+      },
+      {
+        "item": "Sarnak Knight's Sword"
+      },
+      {
+        "item": "Ruby"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Skeletal Hand"
+      },
+      {
+        "count": 2,
+        "item": "Star Ruby"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "item": "Cactus Quills"
+      },
+      {
+        "item": "Skeletal Feet"
+      },
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "item": "Golra Skin"
+      },
+      {
+        "count": 2,
+        "item": "sapphire"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "item": "Bloodgill Scales"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Grachnist's Head"
+      },
+      {
+        "item": "Boots of Zorash"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "item": "Wings of the Drixie Queen"
+      },
+      {
+        "item": "Banded Mask"
+      },
+      {
+        "item": "Scorpion Chitin"
+      },
+      {
+        "item": "Sarnak War Braid"
+      },
+      {
+        "item": "Banded Mail"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1f3df9f8",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sarnak Berserker Head"
+          }
+        ],
+        "order": 0,
+        "text": "1x Sarnak Berserker Head - Dropped Overthere (Level 30-33)",
+        "zone": "Overthere"
+      },
+      {
+        "id": "a991ab95",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sarnak Knight's Sword"
+          }
+        ],
+        "npc": "a sarnak knight",
+        "order": 1,
+        "text": "1x Sarnak Knight's Sword - Dropped from a sarnak knight in Burning Wood (Level 33-37)",
+        "zone": "Burning Wood"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sarnak Berserker Head"
+          },
+          {
+            "item": "Sarnak Knight's Sword"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Banded Helm"
+          }
+        ],
+        "id": "3a21f696",
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "order": 2,
+        "receives": [
+          "Dreadscale Helm"
+        ],
+        "text": "1x Ruby - Bought"
+      },
+      {
+        "id": "c7476407",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skeletal Hand"
+          }
+        ],
+        "npc": "charbone skeleton",
+        "order": 3,
+        "part": "Dreadscale Gauntlets",
+        "text": "1x Skeletal Hand - Dropped from charbone skeleton in Lake of Ill Omen (Level 23-27)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Skeletal Hand"
+          },
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Banded Gauntlets"
+          }
+        ],
+        "id": "9f159db2",
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "order": 4,
+        "part": "Dreadscale Gauntlets",
+        "receives": [
+          "Dreadscale Gauntlets"
+        ],
+        "text": "2x Star Ruby - Bought"
+      },
+      {
+        "id": "8bb54f14",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Cactus Quills"
+          }
+        ],
+        "order": 5,
+        "part": "Dreadscale Boots",
+        "text": "1x Cactus Quills - Dropped Overthere (Level 31-33)",
+        "zone": "Overthere"
+      },
+      {
+        "id": "89150e8a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skeletal Feet"
+          }
+        ],
+        "order": 6,
+        "part": "Dreadscale Boots",
+        "text": "1x Skeletal Feet - Dropped Kurn's Tower (Level 15, but to get to the mob you need a group/duo in upper teens)",
+        "zone": "Kurn's Tower"
+      },
+      {
+        "gives": [
+          {
+            "item": "Cactus Quills"
+          },
+          {
+            "item": "Skeletal Feet"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Banded Boots"
+          }
+        ],
+        "id": "ea1dbb27",
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "order": 7,
+        "part": "Dreadscale Boots",
+        "receives": [
+          "Dreadscale Boots"
+        ],
+        "text": "1x Fire Emerald - Bought"
+      },
+      {
+        "id": "c720c293",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Golra Skin"
+          }
+        ],
+        "order": 8,
+        "part": "Dreadscale Vambraces",
+        "text": "1x Golra Skin - Dropped Timorous Deep (Level 34-35)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Golra Skin"
+          },
+          {
+            "count": 2,
+            "item": "sapphire"
+          },
+          {
+            "item": "Banded Sleeves"
+          }
+        ],
+        "id": "e2ef14e8",
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "order": 9,
+        "part": "Dreadscale Vambraces",
+        "receives": [
+          "Dreadscale Vambraces"
+        ],
+        "text": "1x Banded Sleeves - Crafted"
+      },
+      {
+        "id": "e3657d64",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bloodgill Scales"
+          }
+        ],
+        "order": 10,
+        "part": "Dreadscale Bracer",
+        "text": "Get Bloodgill Scales - dropped Lake of Ill Omen (Level 35-39)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bloodgill Scales"
+          },
+          {
+            "item": "sapphire"
+          },
+          {
+            "item": "Banded Bracer"
+          }
+        ],
+        "id": "3a95aa0f",
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "order": 11,
+        "part": "Dreadscale Vambraces",
+        "receives": [
+          "Dreadscale Bracer"
+        ],
+        "text": "2x sapphire - Bought"
+      },
+      {
+        "id": "66becd54",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Grachnist's Head"
+          }
+        ],
+        "order": 12,
+        "part": "Dreadscale Greaves",
+        "text": "Get Grachnist's Head - dropped Warsliks Woods (Level 32)",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "9e007458",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Boots of Zorash"
+          }
+        ],
+        "order": 13,
+        "part": "Dreadscale Greaves",
+        "text": "Get Boots of Zorash - dropped Overthere (Level 37)",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grachnist's Head"
+          },
+          {
+            "item": "Boots of Zorash"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Banded Leggings"
+          }
+        ],
+        "id": "45f9eeb2",
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "order": 14,
+        "part": "Dreadscale Greaves",
+        "receives": [
+          "Dreadscale Greaves"
+        ],
+        "text": "Give Grachnist's Head, Boots of Zorash, a Star Ruby and Banded Leggings to Sarth Scarscale"
+      },
+      {
+        "id": "16378d3f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Wings of the Drixie Queen"
+          }
+        ],
+        "order": 15,
+        "part": "Dreadscale Mask",
+        "text": "Get Wings of the Drixie Queen - dropped Firiona Vie (Level 25)",
+        "zone": "Firiona Vie"
+      },
+      {
+        "gives": [
+          {
+            "item": "Wings of the Drixie Queen"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Banded Mask"
+          }
+        ],
+        "id": "b3a66fbb",
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "order": 16,
+        "part": "Dreadscale Mask",
+        "receives": [
+          "Dreadscale Mask"
+        ],
+        "text": "Give Wings of the Drixie Queen, a Fire Emerald and a Banded Mask to Sarth Scarscale"
+      },
+      {
+        "id": "2ebd1367",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Scorpion Chitin"
+          }
+        ],
+        "order": 17,
+        "part": "Dreadscale Breastplate",
+        "text": "Get Scorpion Chitin - dropped Field of Bone (Level 17)",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "e7629a17",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Sarnak War Braid"
+          }
+        ],
+        "order": 18,
+        "part": "Dreadscale Breastplate",
+        "text": "Get a Sarnak War Braid - dropped Overthere (Level 31-33)",
+        "zone": "Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scorpion Chitin"
+          },
+          {
+            "item": "Sarnak War Braid"
+          },
+          {
+            "item": "ruby"
+          },
+          {
+            "item": "Banded Mail"
+          }
+        ],
+        "id": "f0493814",
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "order": 19,
+        "part": "Dreadscale Breastplate",
+        "receives": [
+          "Dreadscale Breastplate"
+        ],
+        "text": "Give Scorpion Chitin, Sarnak War Braid, a ruby and Banded Mail to Sarth Scarscale"
+      }
+    ]
+  },
+  "page": "Dreadscale Armor",
+  "pageRev": 156797,
+  "pageid": 15181,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Sarnak Berserker Head"
+      },
+      {
+        "item": "Sarnak Knight's Sword"
+      },
+      {
+        "item": "Ruby"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Skeletal Hand"
+      },
+      {
+        "count": 2,
+        "item": "Star Ruby"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "item": "Cactus Quills"
+      },
+      {
+        "item": "Skeletal Feet"
+      },
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "item": "Golra Skin"
+      },
+      {
+        "count": 2,
+        "item": "sapphire"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "item": "Bloodgill Scales"
+      },
+      {
+        "item": "sapphire"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Grachnist's Head"
+      },
+      {
+        "item": "Boots of Zorash"
+      },
+      {
+        "item": "Star Ruby"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "item": "Wings of the Drixie Queen"
+      },
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Banded Mask"
+      },
+      {
+        "item": "Scorpion Chitin"
+      },
+      {
+        "item": "Sarnak War Braid"
+      },
+      {
+        "item": "ruby"
+      },
+      {
+        "item": "Banded Mail"
+      }
+    ],
+    "page": "Dreadscale Armor",
+    "pageRev": 156797,
+    "prereqQuests": [],
+    "problems": [
+      "The page says both smiths are in the bottom of the Eastern Tower, but names no zone for the NPCs; the steps have no zone.",
+      "Sarth's breastplate line says 'your banded tunic' while the requirement lists Banded Mail; the requirement is used.",
+      "The link targets for Bloodgill Scales, Banded Bracer, Grachnist's Head, Boots of Zorash and Banded Leggings carry a leading colon (a wiki link escape); they are written without it.",
+      "The page says there is no faction reward for these quests; no faction is written, and no gate is set.",
+      "Several items are bought or crafted and have no source line (Ruby, Star Ruby, sapphire, Fire Emerald, the banded pieces); the page gives the source only for drops."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Sarnak Berserker Head"
+          },
+          {
+            "item": "Sarnak Knight's Sword"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Banded Helm"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "part": "Dreadscale Helm",
+        "receives": [
+          "Dreadscale Helm"
+        ],
+        "text": "Give a Sarnak Berserker Head, Sarnak Knight's Sword, Ruby and Banded Helm to Sirtha Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Skeletal Hand"
+          },
+          {
+            "count": 2,
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Banded Gauntlets"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "part": "Dreadscale Gauntlets",
+        "receives": [
+          "Dreadscale Gauntlets"
+        ],
+        "text": "Give a Skeletal Hand, two Star Ruby and Banded Gauntlets to Sirtha Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Cactus Quills"
+          },
+          {
+            "item": "Skeletal Feet"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Banded Boots"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "part": "Dreadscale Boots",
+        "receives": [
+          "Dreadscale Boots"
+        ],
+        "text": "Give Cactus Quills, Skeletal Feet, a Fire Emerald and Banded Boots to Sirtha Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Golra Skin"
+          },
+          {
+            "count": 2,
+            "item": "sapphire"
+          },
+          {
+            "item": "Banded Sleeves"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sirtha Scarscale",
+        "part": "Dreadscale Vambraces",
+        "receives": [
+          "Dreadscale Vambraces"
+        ],
+        "text": "Give a Golra Skin, two sapphire and Banded Sleeves to Sirtha Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bloodgill Scales"
+          },
+          {
+            "item": "sapphire"
+          },
+          {
+            "item": "Banded Bracer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "part": "Dreadscale Bracer",
+        "receives": [
+          "Dreadscale Bracer"
+        ],
+        "text": "Give Bloodgill Scales, a sapphire and a Banded Bracer to Sarth Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Grachnist's Head"
+          },
+          {
+            "item": "Boots of Zorash"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Banded Leggings"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "part": "Dreadscale Greaves",
+        "receives": [
+          "Dreadscale Greaves"
+        ],
+        "text": "Give Grachnist's Head, Boots of Zorash, a Star Ruby and Banded Leggings to Sarth Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Wings of the Drixie Queen"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Banded Mask"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "part": "Dreadscale Mask",
+        "receives": [
+          "Dreadscale Mask"
+        ],
+        "text": "Give Wings of the Drixie Queen, a Fire Emerald and a Banded Mask to Sarth Scarscale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Scorpion Chitin"
+          },
+          {
+            "item": "Sarnak War Braid"
+          },
+          {
+            "item": "ruby"
+          },
+          {
+            "item": "Banded Mail"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sarth Scarscale",
+        "part": "Dreadscale Breastplate",
+        "receives": [
+          "Dreadscale Breastplate"
+        ],
+        "text": "Give Scorpion Chitin, Sarnak War Braid, a ruby and Banded Mail to Sarth Scarscale"
+      }
+    ],
+    "wikiFix": "Name the smiths' zone, make the breastplate's banded tunic match Banded Mail, and drop the colon escapes from the link targets."
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7c02dbf12f0e",
+  "signals": [
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Under each armor piece add a line: Give [list] to [[Sirtha Scarscale]] or [[Sarth Scarscale]] (to receive [[Dreadscale ...]]). Name the smiths' zone. Make the greaves and breastplate quotes match Banded Leggings and Banded Mail."
+}

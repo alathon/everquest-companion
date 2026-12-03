@@ -1,0 +1,280 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The walkthrough and checklist say: Dyth gives three ornate bottles for the three gems, each bottle goes to its skeleton (Hampton, Ryla, Mardon) for Swirling Smoke, return the smoke to Dyth for Brain Bite. The parser read only skeleton location lines, one as a travel step holding the player's own location, and missed both Dyth hand-ins.",
+  "override": {
+    "giverLoc": {
+      "x": 2253,
+      "y": 3138
+    },
+    "handIns": [
+      {
+        "item": "Peridot"
+      },
+      {
+        "item": "Onyx"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "item": "An Ornate Bottle"
+      },
+      {
+        "item": "Bottle of Swirling Smoke"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Peridot"
+          },
+          {
+            "item": "Onyx"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "id": "45a2da1b",
+        "kind": "give",
+        "npc": "Dyth X`Teria",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "An Ornate Bottle"
+        ],
+        "text": "Give Dyth X`Teria a Peridot, an Onyx and a Star Rose Quartz for three ornate bottles",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "id": "b814b062",
+        "kind": "give",
+        "npc": "Hampton",
+        "order": 1,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Hampton bottle to Hampton, a human skeleton, at Trakanon's Teeth for a Bottle of Swirling Smoke",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "id": "435db61f",
+        "kind": "give",
+        "npc": "Ryla",
+        "order": 2,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Ryla bottle to Ryla, a human skeleton, in the Karnor's Castle jail for a Bottle of Swirling Smoke",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "id": "62a3adb9",
+        "kind": "give",
+        "npc": "Mardon",
+        "order": 3,
+        "part": "Checklist",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Mardon bottle to Mardon, a human skeleton, in the City of Mist reaver tower at +136 -641 for a Bottle of Swirling Smoke",
+        "warn": "The skeleton is kill-on-sight",
+        "zone": "City of Mist"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Venril Sathir (Faction)",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bottle of Swirling Smoke"
+          }
+        ],
+        "id": "7793b039",
+        "kind": "give",
+        "npc": "Dyth X`Teria",
+        "order": 4,
+        "part": "Checklist",
+        "receives": [
+          "Brain Bite"
+        ],
+        "text": "Return to Dyth X`Teria with the three bottles of smoke to receive the spell Brain Bite",
+        "zone": "The Overthere"
+      }
+    ]
+  },
+  "page": "Brain Bite (Evil)",
+  "pageRev": 176610,
+  "pageid": 15178,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2253,
+      "y": 3138
+    },
+    "handIns": [
+      {
+        "item": "Peridot"
+      },
+      {
+        "item": "Onyx"
+      },
+      {
+        "item": "Star Rose Quartz"
+      },
+      {
+        "count": 3,
+        "item": "An Ornate Bottle"
+      },
+      {
+        "item": "Bottle of Swirling Smoke"
+      }
+    ],
+    "page": "Brain Bite (Evil)",
+    "pageRev": 176610,
+    "prereqQuests": [],
+    "problems": [
+      "The Hampton checklist line gives 'Your Location is 275.07, -3801.88, -366.59': that is the player's position, not the skeleton's, and no spawn spot for Hampton is given on this page.",
+      "Mardon's turn-in note is struck through ('but you can do the turn-in from around the corner without aggro'); it is unclear whether that still applies.",
+      "The reward is a scroll ('Spell scroll is NO DROP'); the page names it only as the spell Brain Bite.",
+      "The three bottles are named only by their Item Lore (Hampton, Mardon, Ryla); the item is written as An Ornate Bottle from the dialogue."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Peridot"
+          },
+          {
+            "item": "Onyx"
+          },
+          {
+            "item": "Star Rose Quartz"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dyth X`Teria",
+        "part": "Walkthrough",
+        "receives": [
+          "An Ornate Bottle"
+        ],
+        "text": "Give Dyth X`Teria a Peridot, an Onyx and a Star Rose Quartz for three ornate bottles",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hampton",
+        "part": "Dialogue",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Hampton bottle to Hampton, a human skeleton, at Trakanon's Teeth for a Bottle of Swirling Smoke",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ryla",
+        "part": "Dialogue",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Ryla bottle to Ryla, a human skeleton, in the Karnor's Castle jail for a Bottle of Swirling Smoke",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "gives": [
+          {
+            "item": "An Ornate Bottle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mardon",
+        "part": "Dialogue",
+        "receives": [
+          "Bottle of Swirling Smoke"
+        ],
+        "text": "Give the Mardon bottle to Mardon, a human skeleton, in the City of Mist reaver tower at +136 -641 for a Bottle of Swirling Smoke",
+        "warn": "The skeleton is kill-on-sight",
+        "zone": "City of Mist"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Venril Sathir (Faction)",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Bottle of Swirling Smoke"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dyth X`Teria",
+        "part": "Dialogue",
+        "receives": [
+          "Brain Bite"
+        ],
+        "text": "Return the three bottles of smoke to Dyth X`Teria to receive the spell Brain Bite",
+        "zone": "The Overthere"
+      }
+    ],
+    "wikiFix": "Give the Hampton step its own spawn location, resolve the struck-through Mardon note, and name the reward scroll."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "42070f798304",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"An Ornate Bottle\": not in our data",
+      "item \"Brain Bite\": not in our data",
+      "npc \"Hampton\": not in our data",
+      "npc \"Ryla\": not in our data",
+      "npc \"Mardon\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add checklist lines: Give [[Peridot]], [[Onyx]] and [[Star Rose Quartz]] to [[Dyth X`Teria]] (to receive 3 x An Ornate Bottle); Give the Hampton bottle to Hampton (give his spawn location, not the player's); Give [[Bottle of Swirling Smoke]] x3 to [[Dyth X`Teria]] (to receive Brain Bite). Link the three skeleton names."
+}

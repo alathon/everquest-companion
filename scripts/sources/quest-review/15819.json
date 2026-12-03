@@ -1,0 +1,154 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'High amiable' names no standing number; Amiable is read from the page's word, and the faction is taken from the warning below it. The sentence setting the amiable requirement does not name the faction; the dialogue branches on Brood of Kotiz faction with no standing named. The page does not say which of the two mob types drops which of the four notes.",
+  "override": {
+    "factionGates": [
+      {
+        "faction": "Brood of Kotiz",
+        "standing": "Amiable",
+        "text": "Note that you don't have to be a necromancer to complete the quest but you will need high amiable faction."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Illegible Note"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9680ab0e",
+        "kind": "kill",
+        "npc": "A Goblin Soothsayer",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Illegible Note"
+        ],
+        "text": "Kill A Goblin Soothsayer or Goblin Spirit Caller for an Illegible Note (four types)",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "cbfd5fd8",
+        "kind": "talk",
+        "npc": "Keeper Rott",
+        "order": 1,
+        "part": "Dialog",
+        "say": "I am the chosen occultist",
+        "text": "Hail Keeper Rott and say you are the chosen occultist",
+        "zone": "West Cabilis"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Amiable",
+          "text": "he will NOT return the 4 Illegible Notes after hand in"
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Illegible Note"
+          }
+        ],
+        "id": "d03fd076",
+        "kind": "give",
+        "npc": "Keeper Rott",
+        "order": 2,
+        "part": "Dialog",
+        "receives": [
+          "Intensify Death"
+        ],
+        "text": "Hand in the four Illegible Notes to Keeper Rott",
+        "zone": "West Cabilis"
+      }
+    ]
+  },
+  "page": "Keeper Rott's Pages",
+  "pageRev": 124643,
+  "pageid": 15819,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Brood of Kotiz",
+        "standing": "Amiable",
+        "text": "Note that you don't have to be a necromancer to complete the quest but you will need high amiable faction."
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Illegible Note"
+      }
+    ],
+    "page": "Keeper Rott's Pages",
+    "pageRev": 124643,
+    "prereqQuests": [],
+    "problems": [
+      "'High amiable' names no standing number; Amiable is read from the page's word, and the faction is taken from the warning below it.",
+      "The sentence setting the amiable requirement does not name the faction; the dialogue branches on Brood of Kotiz faction with no standing named.",
+      "The page does not say which of the two mob types drops which of the four notes."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "A Goblin Soothsayer",
+        "part": "Walkthrough",
+        "receives": [
+          "Illegible Note"
+        ],
+        "text": "Kill A Goblin Soothsayer or Goblin Spirit Caller for an Illegible Note (four types)",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "talk",
+        "npc": "Keeper Rott",
+        "part": "Dialog",
+        "say": "I am the chosen occultist",
+        "text": "Hail Keeper Rott and say you are the chosen occultist",
+        "zone": "West Cabilis"
+      },
+      {
+        "gate": {
+          "faction": "Brood of Kotiz",
+          "standing": "Amiable",
+          "text": "he will NOT return the 4 Illegible Notes after hand in"
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Illegible Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Keeper Rott",
+        "part": "Dialog",
+        "receives": [
+          "Intensify Death"
+        ],
+        "text": "Hand in the four Illegible Notes to Keeper Rott",
+        "zone": "West Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the four notes and name the Brood of Kotiz standing needed for the turn-in."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7508fe50fbf6",
+  "signals": [
+    "uncoveredHandIn",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Intensify Death\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the four notes and name the Brood of Kotiz standing needed for the turn-in."
+}

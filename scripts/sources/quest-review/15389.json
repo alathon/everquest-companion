@@ -1,0 +1,142 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the Trooper wants a drink but does not write a hand-in; the lager is read as given to him from that line. The brewing recipe is only referred to ('see brewing recipes'), so the lager's ingredients are not on the page. The page says the Trooper was possibly removed from the game, and the quest is marked unsolved. The reward is 'some experience and small coin' with no amount.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Legion Lager"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bdf37b4c",
+        "kind": "craft",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Legion Lager"
+        ],
+        "text": "Brew Legion Lager (see brewing recipes)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Lager"
+          }
+        ],
+        "id": "d7168844",
+        "kind": "give",
+        "npc": "Trooper Neozite",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Give the Legion Lager to Trooper Neozite",
+        "zone": "West Cabilis"
+      }
+    ]
+  },
+  "page": "Legion Lager Quest",
+  "pageRev": 30827,
+  "pageid": 15389,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Legion Lager"
+      }
+    ],
+    "page": "Legion Lager Quest",
+    "pageRev": 30827,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the Trooper wants a drink but does not write a hand-in; the lager is read as given to him from that line.",
+      "The brewing recipe is only referred to ('see brewing recipes'), so the lager's ingredients are not on the page.",
+      "The page says the Trooper was possibly removed from the game, and the quest is marked unsolved.",
+      "The reward is 'some experience and small coin' with no amount."
+    ],
+    "steps": [
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Legion Lager"
+        ],
+        "text": "Brew Legion Lager (see brewing recipes)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Legion Lager"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trooper Neozite",
+        "part": "Walkthrough",
+        "text": "Give the Legion Lager to Trooper Neozite",
+        "zone": "West Cabilis"
+      }
+    ],
+    "wikiFix": "State the Legion Lager turn-in in a step line and link the brewing recipe by name."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the Legion Lager turn-in in a step line and link the brewing recipe by name."
+}

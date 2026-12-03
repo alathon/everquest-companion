@@ -1,0 +1,687 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Vygan's satchel quest leads to a note for one of three warlords (Hikyg, Zyzz, Vyzer); the page says complete only one, so the three branches are optional alternatives. The parser mixed the branches and dropped most hand-ins.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Full Pincer Satchel"
+      },
+      {
+        "item": "Note to Lord Hikyg"
+      },
+      {
+        "item": "Filled Slave Shackle Bag"
+      },
+      {
+        "item": "Note to Lord Zyzz"
+      },
+      {
+        "item": "Full Charred Bone Box"
+      },
+      {
+        "item": "Note to Lord Vyzer"
+      },
+      {
+        "item": "magically locked poem"
+      }
+    ],
+    "steps": [
+      {
+        "id": "29ca5eb5",
+        "kind": "talk",
+        "npc": "Drill Master Vygan",
+        "order": 0,
+        "receives": [
+          "Pincer Satchel"
+        ],
+        "say": "I want a geozite tool.",
+        "text": "Hail Drill Master Vygan and say 'I want a geozite tool.'",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "id": "ccc6fc7e",
+        "kind": "kill",
+        "npc": "a large scorpion",
+        "order": 1,
+        "receives": [
+          "Large Scorpion Pincer"
+        ],
+        "text": "Kill a large scorpion and loot Large Scorpion Pincer",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "3e823d21",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Large Scorpion Pincer"
+          }
+        ],
+        "order": 2,
+        "receives": [
+          "Full Pincer Satchel"
+        ],
+        "text": "Combine 2 Large Scorpion Pincer in the Pincer Satchel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Pincer Satchel"
+          }
+        ],
+        "id": "6ecd9377",
+        "kind": "give",
+        "npc": "Drill Master Vygan",
+        "order": 3,
+        "receives": [
+          "Note to Iksar Lord"
+        ],
+        "text": "Bring the Full Pincer Satchel back to Drill Master Vygan",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Hikyg"
+          }
+        ],
+        "id": "2a4be7f7",
+        "kind": "give",
+        "npc": "Warlord Hikyg",
+        "optional": true,
+        "order": 4,
+        "part": "Warlord Hikyg",
+        "receives": [
+          "Slave Shackle Bag"
+        ],
+        "say": "I am prepared to hunt escaped froglok slaves",
+        "text": "One of three warlord choices: give the Note to Lord Hikyg to Warlord Hikyg and agree to hunt escaped froglok slaves",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "555da483",
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 8,
+            "item": "Busted Froglok Slave Shackles"
+          }
+        ],
+        "npc": "an escaped froglok",
+        "optional": true,
+        "order": 5,
+        "part": "Warlord Hikyg",
+        "receives": [
+          "Filled Slave Shackle Bag"
+        ],
+        "text": "Kill escaped frogloks, fill the Slave Shackle Bag with 8 Busted Froglok Slave Shackles and combine",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Filled Slave Shackle Bag"
+          }
+        ],
+        "id": "a21dad4d",
+        "kind": "give",
+        "npc": "Warlord Hikyg",
+        "optional": true,
+        "order": 6,
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give Filled Slave Shackle Bag to Warlord Hikyg",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Zyzz"
+          }
+        ],
+        "id": "70c45fec",
+        "kind": "give",
+        "npc": "Warlord Zyzz",
+        "optional": true,
+        "order": 7,
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Charred Bone Box"
+        ],
+        "text": "Or: turn in the Note to Lord Zyzz to Warlord Zyzz",
+        "zone": "Field of Bone"
+      },
+      {
+        "id": "feff884f",
+        "kind": "kill",
+        "needs": [
+          {
+            "item": "Charred Bone Shards"
+          }
+        ],
+        "npc": "a militia skeleton",
+        "optional": true,
+        "order": 8,
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Full Charred Bone Box"
+        ],
+        "text": "Kill militia skeletons near the gate, fill the Charred Bone Box with Charred Bone Shards and combine",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Charred Bone Box"
+          }
+        ],
+        "id": "4e2df2e6",
+        "kind": "give",
+        "npc": "Warlord Zyzz",
+        "optional": true,
+        "order": 9,
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give the Full Charred Bone Box to Warlord Zyzz",
+        "zone": "Field of Bone"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Vyzer"
+          }
+        ],
+        "id": "d87bf69f",
+        "kind": "give",
+        "npc": "Warlord Vyzer",
+        "optional": true,
+        "order": 10,
+        "part": "Warlord Vyzer",
+        "receives": [
+          "Book Binder"
+        ],
+        "text": "Or: give the Note to Lord Vyzer to Warlord Vyzer",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "id": "fb4ef1c2",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "A Page of A Poem"
+          }
+        ],
+        "npc": "a goblin thief",
+        "optional": true,
+        "order": 11,
+        "text": "Kill a goblin thief"
+      },
+      {
+        "id": "2f4e5453",
+        "kind": "craft",
+        "optional": true,
+        "order": 12,
+        "part": "Warlord Vyzer",
+        "receives": [
+          "magically locked poem"
+        ],
+        "text": "Combine the four pages in the Book Binder to make the magically locked poem"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "magically locked poem"
+          }
+        ],
+        "id": "4775a54a",
+        "kind": "give",
+        "npc": "Warlord Vyzer",
+        "optional": true,
+        "order": 13,
+        "part": "Warlord Vyzer",
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give the magically locked poem to Warlord Vyzer",
+        "zone": "Warsliks Woods"
+      }
+    ]
+  },
+  "page": "Geozite Tool Quest",
+  "pageRev": 30825,
+  "pageid": 15388,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Full Pincer Satchel"
+      },
+      {
+        "item": "Note to Lord Hikyg"
+      },
+      {
+        "item": "Filled Slave Shackle Bag"
+      },
+      {
+        "item": "Note to Lord Zyzz"
+      },
+      {
+        "item": "Full Charred Bone Box"
+      },
+      {
+        "item": "Note to Lord Vyzer"
+      },
+      {
+        "item": "magically locked poem"
+      }
+    ],
+    "page": "Geozite Tool Quest",
+    "pageRev": 30825,
+    "prereqQuests": [],
+    "problems": [
+      "The three warlord sections say you only need to complete one; the walkthrough presents three alternatives, not one sequence.",
+      "Drill Master Vygan is said to be in Fortress Talishan, but the infobox start zone is East Cabilis.",
+      "The goblin thief has no zone; the page gives only map points between a succor point and a goblin pond.",
+      "The Charred Bone Shards have no count and no drop source.",
+      "The froglok hunt names no zone; Swamp of No Hope is taken from the Hikyg section and the related zones."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Drill Master Vygan",
+        "part": "Drill Master Vygan",
+        "receives": [
+          "Pincer Satchel"
+        ],
+        "say": "I want a geozite tool.",
+        "text": "Hail Drill Master Vygan and say 'I want a geozite tool.'",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "kind": "kill",
+        "npc": "a large scorpion",
+        "part": "Drill Master Vygan",
+        "text": "Kill a large scorpion in the center of Field of Bone to loot a Large Scorpion Pincer",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Large Scorpion Pincer"
+          }
+        ],
+        "part": "Drill Master Vygan",
+        "receives": [
+          "Full Pincer Satchel"
+        ],
+        "text": "Combine 2 Large Scorpion Pincer in the Pincer Satchel into a Full Pincer Satchel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Pincer Satchel"
+          }
+        ],
+        "kind": "give",
+        "npc": "Drill Master Vygan",
+        "part": "Drill Master Vygan",
+        "receives": [
+          "Note to Iksar Lord"
+        ],
+        "text": "Bring the Full Pincer Satchel back to Drill Master Vygan",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Hikyg"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Hikyg",
+        "part": "Warlord Hikyg",
+        "receives": [
+          "Slave Shackle Bag"
+        ],
+        "say": "I am prepared to hunt escaped froglok slaves",
+        "text": "Give the Note to Lord Hikyg to Warlord Hikyg and agree to hunt escaped froglok slaves",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 8,
+            "item": "Busted Froglok Slave Shackles"
+          }
+        ],
+        "npc": "an escaped froglok",
+        "part": "Warlord Hikyg",
+        "receives": [
+          "Filled Slave Shackle Bag"
+        ],
+        "text": "Kill escaped frogloks, fill the Slave Shackle Bag with 8 Busted Froglok Slave Shackles and combine",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Filled Slave Shackle Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Hikyg",
+        "part": "Warlord Hikyg",
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give the Filled Slave Shackle Bag to Warlord Hikyg",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Zyzz"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Zyzz",
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Charred Bone Box"
+        ],
+        "text": "Turn in the Note to Lord Zyzz to Warlord Zyzz",
+        "zone": "Field of Bone"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "item": "Charred Bone Shards"
+          }
+        ],
+        "npc": "a militia skeleton",
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Full Charred Bone Box"
+        ],
+        "text": "Kill militia skeletons near the gate, fill the Charred Bone Box with Charred Bone Shards and combine",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Charred Bone Box"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Zyzz",
+        "part": "Warlord Zyzz",
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give the Full Charred Bone Box to Warlord Zyzz",
+        "zone": "Field of Bone"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Lord Vyzer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Vyzer",
+        "part": "Warlord Vyzer",
+        "receives": [
+          "Book Binder"
+        ],
+        "text": "Give the Note to Lord Vyzer to Warlord Vyzer",
+        "zone": "Warsliks Woods"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "A Page of A Poem"
+          }
+        ],
+        "npc": "a goblin thief",
+        "part": "Warlord Vyzer",
+        "text": "Kill a goblin thief (goblin scouts also drop the pages) and loot four different LORE versions of A Page of A Poem"
+      },
+      {
+        "kind": "craft",
+        "part": "Warlord Vyzer",
+        "receives": [
+          "magically locked poem"
+        ],
+        "text": "Combine the four pages in the Book Binder to make the magically locked poem"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "magically locked poem"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Vyzer",
+        "part": "Warlord Vyzer",
+        "receives": [
+          "Geozite Tool"
+        ],
+        "text": "Give the magically locked poem to Warlord Vyzer",
+        "zone": "Warsliks Woods"
+      }
+    ],
+    "wikiFix": "Add a Checklist with one heading per warlord, each marked as one of three alternatives; give the zone of every kill and the count of Charred Bone Shards."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a16a5812690f",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Note to Iksar Lord\": not in our data",
+      "item \"Note to Lord Hikyg\": not in our data",
+      "item \"Note to Lord Zyzz\": not in our data",
+      "item \"Note to Lord Vyzer\": not in our data",
+      "item \"Book Binder\": not in our data",
+      "item \"magically locked poem\": not in our data",
+      "zone \"Fortress Talishan\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist with the shared Vygan steps, then one heading per warlord marked 'do one of three', each listing its note, container, collection and hand-in (to receive [[Geozite Tool]]); give a zone for the goblin thief and a count for the Charred Bone Shards."
+}

@@ -1,0 +1,127 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page does not say where the Cabilis Pale Ales are bought. Tink 'N Babble is named as the place; the zone is taken from the infobox start zone (East Cabilis). The 1 copper is a reward, not a cost, and no faction or experience is given.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Cabilis Pale Ale"
+      }
+    ],
+    "steps": [
+      {
+        "id": "45e6c460",
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Cabilis Pale Ale"
+          }
+        ],
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Buy four Cabilis Pale Ales"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Cabilis Pale Ale"
+          }
+        ],
+        "id": "4c1d5102",
+        "kind": "give",
+        "npc": "Grype",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hail Grype at night in Tink 'N Babble (he spawns where Clerk Doval does) and give him the four Cabilis Pale Ales; the reward is a loud burp and 1 copper",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "e2064907",
+        "kind": "talk",
+        "npc": "Grype",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Who are the Blue Talons?",
+        "text": "Ask Grype who the Blue Talons are (information only)",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Cabilis Pale Ale (Cabilis)",
+  "pageRev": 31369,
+  "pageid": 15660,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Cabilis Pale Ale"
+      }
+    ],
+    "page": "Cabilis Pale Ale (Cabilis)",
+    "pageRev": 31369,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Cabilis Pale Ales are bought.",
+      "Tink 'N Babble is named as the place; the zone is taken from the infobox start zone (East Cabilis).",
+      "The 1 copper is a reward, not a cost, and no faction or experience is given."
+    ],
+    "steps": [
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Cabilis Pale Ale"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Buy four Cabilis Pale Ales"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Cabilis Pale Ale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Grype",
+        "part": "Walkthrough",
+        "text": "Hail Grype at night in Tink 'N Babble (he spawns where Clerk Doval does) and give him the four Cabilis Pale Ales; the reward is a loud burp and 1 copper",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "talk",
+        "npc": "Grype",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Who are the Blue Talons?",
+        "text": "Ask Grype who the Blue Talons are (information only)",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: buy four Cabilis Pale Ale, then give them to Grype at night in Tink 'N Babble."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: buy four Cabilis Pale Ale, then give them to Grype at night in Tink 'N Babble."
+}

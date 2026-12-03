@@ -1,0 +1,169 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Fern Flowers drop from any of five man-eating plants (shrub, plant, fern, creeper, vine); the step names none of them. The page does not say whether the quest can be repeated.",
+  "override": {
+    "steps": [
+      {
+        "id": "b9b1ba2d",
+        "kind": "talk",
+        "npc": "Jondin",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Fern Flower Pouch"
+        ],
+        "say": "how do I collect fern flowers?",
+        "text": "Hail Jondin and ask how to collect fern flowers",
+        "zone": "West Cabilis"
+      },
+      {
+        "id": "c3b98787",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fern Flower"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Collect four Fern Flowers from man-eating plants in Swamp of No Hope",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "id": "8d93e76b",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Fern Flower Pouch"
+        ],
+        "text": "Combine the four Fern Flowers in the Fern Flower Pouch to make a Full Fern Flower Pouch"
+      },
+      {
+        "factions": [
+          {
+            "amount": 2,
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Fern Flower Pouch"
+          }
+        ],
+        "id": "4ba1f53c",
+        "kind": "give",
+        "npc": "Jondin",
+        "order": 3,
+        "receives": [
+          "Frogskin Shield"
+        ],
+        "text": "Give Full Fern Flower Pouch to Jondin",
+        "zone": "West Cabilis"
+      }
+    ]
+  },
+  "page": "Fern Flower Collection",
+  "pageRev": 31281,
+  "pageid": 15616,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Full Fern Flower Pouch"
+      }
+    ],
+    "page": "Fern Flower Collection",
+    "pageRev": 31281,
+    "prereqQuests": [],
+    "problems": [
+      "Fern Flowers drop from any of five man-eating plants (shrub, plant, fern, creeper, vine); the step names none of them.",
+      "The page does not say whether the quest can be repeated."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Jondin",
+        "part": "Walkthrough",
+        "receives": [
+          "Fern Flower Pouch"
+        ],
+        "say": "how do I collect fern flowers?",
+        "text": "Hail Jondin and ask how to collect fern flowers",
+        "zone": "West Cabilis"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Fern Flower"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Collect four Fern Flowers from man-eating plants in Swamp of No Hope",
+        "zone": "Swamp of No Hope"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Fern Flower Pouch"
+        ],
+        "text": "Combine the four Fern Flowers in the Fern Flower Pouch to make a Full Fern Flower Pouch"
+      },
+      {
+        "factions": [
+          {
+            "amount": 2,
+            "faction": "Brood of Kotiz",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Fern Flower Pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jondin",
+        "part": "Walkthrough",
+        "receives": [
+          "Frogskin Shield"
+        ],
+        "text": "Give the Full Fern Flower Pouch to Jondin",
+        "zone": "West Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist: get a Fern Flower Pouch from Jondin; collect four Fern Flowers from the man-eating plants in Swamp of No Hope and combine them in the pouch; give the Full Fern Flower Pouch back to Jondin."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "263a978d8556",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: get a Fern Flower Pouch from Jondin; collect four Fern Flowers from the man-eating plants in Swamp of No Hope and combine them in the pouch; give the Full Fern Flower Pouch back to Jondin."
+}

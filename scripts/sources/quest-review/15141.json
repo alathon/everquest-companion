@@ -1,0 +1,375 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The rat turn-in says 'Upon handing a fourth liver' but also 'Bring me four'; the page does not say whether all four go in one turn-in. Kerran Doll has a second source, Lomarc (a level 3 rogue in South Qeynos), in another zone. The undead rat step names Paineel, while the infected rat alternative is in Toxxulia Forest; the step has two zones. The page calls the undead rat a pack rat placeholder in one line and names An undead rat in the step.",
+  "override": {
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Infected Rat Livers"
+      },
+      {
+        "item": "Kerran Doll"
+      },
+      {
+        "item": "Giant Snake Fang"
+      },
+      {
+        "item": "Initiate Symbol of Cazic Thule"
+      },
+      {
+        "item": "ichor"
+      }
+    ],
+    "steps": [
+      {
+        "id": "bc5424d6",
+        "kind": "talk",
+        "npc": "Sern Adolia",
+        "order": 0,
+        "part": "Initiate Symbol of Cazic Thule",
+        "say": "I seek the knowledge.",
+        "text": "Hail Sern Adolia and say 'I seek the knowledge.'",
+        "zone": "Paineel"
+      },
+      {
+        "id": "7fd5a009",
+        "kind": "kill",
+        "npc": "An undead rat",
+        "order": 1,
+        "receives": [
+          "Infected Rat Livers"
+        ],
+        "text": "Kill An undead rat and loot Infected Rat Livers",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Infected Rat Livers"
+          }
+        ],
+        "id": "b27e28a7",
+        "kind": "give",
+        "npc": "Sern Adolia",
+        "order": 2,
+        "part": "Initiate Symbol of Cazic Thule",
+        "receives": [
+          "Initiate Symbol of Cazic Thule"
+        ],
+        "text": "Hand four Infected Rat Livers to Sern Adolia",
+        "zone": "Paineel"
+      },
+      {
+        "id": "3015f3b4",
+        "kind": "talk",
+        "npc": "Atdehim Sqonci",
+        "order": 3,
+        "part": "Disciple Symbol of Cazic Thule",
+        "say": "What rituals of fear?",
+        "text": "Hail Atdehim Sqonci and ask about the rituals of fear",
+        "zone": "Paineel"
+      },
+      {
+        "id": "cec5bb34",
+        "kind": "loot",
+        "npc": "A kerran awrat",
+        "order": 4,
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Kerran Doll"
+        ],
+        "text": "Obtain a Kerran Doll from A kerran awrat on Kerra Island (or from Lomarc in South Qeynos)",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "930e650e",
+        "kind": "loot",
+        "order": 5,
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Giant Snake Fang"
+        ],
+        "text": "Obtain a Giant Snake Fang from any large snake"
+      },
+      {
+        "id": "801e1cad",
+        "kind": "loot",
+        "npc": "a giant wooly spider",
+        "order": 6,
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "ichor"
+        ],
+        "text": "Obtain ichor from a giant wooly spider in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Doll"
+          },
+          {
+            "item": "Giant Snake Fang"
+          },
+          {
+            "item": "Initiate Symbol of Cazic Thule"
+          },
+          {
+            "item": "ichor"
+          }
+        ],
+        "id": "6b4e03ab",
+        "kind": "give",
+        "npc": "Atdehim Sqonci",
+        "order": 7,
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Disciple Symbol of Cazic Thule"
+        ],
+        "text": "Turn in Kerran Doll, Giant Snake Fang, Initiate Symbol of Cazic Thule and ichor to Atdehim Sqonci",
+        "zone": "Paineel"
+      }
+    ]
+  },
+  "page": "Cazic Thule Symbol Quests",
+  "pageRev": 124137,
+  "pageid": 15141,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Infected Rat Livers"
+      },
+      {
+        "item": "Kerran Doll"
+      },
+      {
+        "item": "Giant Snake Fang"
+      },
+      {
+        "item": "Initiate Symbol of Cazic Thule"
+      },
+      {
+        "item": "ichor"
+      }
+    ],
+    "page": "Cazic Thule Symbol Quests",
+    "pageRev": 124137,
+    "prereqQuests": [],
+    "problems": [
+      "The rat turn-in says 'Upon handing a fourth liver' but also 'Bring me four'; the page does not say whether all four go in one turn-in.",
+      "Kerran Doll has a second source, Lomarc (a level 3 rogue in South Qeynos), in another zone.",
+      "The undead rat step names Paineel, while the infected rat alternative is in Toxxulia Forest; the step has two zones.",
+      "The page calls the undead rat a pack rat placeholder in one line and names An undead rat in the step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Sern Adolia",
+        "part": "Initiate Symbol of Cazic Thule",
+        "say": "I seek the knowledge.",
+        "text": "Hail Sern Adolia and say 'I seek the knowledge.'",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "kill",
+        "npc": "An undead rat",
+        "part": "Initiate Symbol of Cazic Thule",
+        "receives": [
+          "Infected Rat Livers"
+        ],
+        "text": "Kill An undead rat in Paineel to loot Infected Rat Livers (an infected rat in Toxxulia Forest also works)",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Infected Rat Livers"
+          }
+        ],
+        "kind": "give",
+        "npc": "Sern Adolia",
+        "part": "Initiate Symbol of Cazic Thule",
+        "receives": [
+          "Initiate Symbol of Cazic Thule"
+        ],
+        "text": "Hand four Infected Rat Livers to Sern Adolia",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "talk",
+        "npc": "Atdehim Sqonci",
+        "part": "Disciple Symbol of Cazic Thule",
+        "say": "What rituals of fear?",
+        "text": "Hail Atdehim Sqonci and ask about the rituals of fear",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "loot",
+        "npc": "A kerran awrat",
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Kerran Doll"
+        ],
+        "text": "Obtain a Kerran Doll from A kerran awrat on Kerra Island (or from Lomarc in South Qeynos)",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "loot",
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Giant Snake Fang"
+        ],
+        "text": "Obtain a Giant Snake Fang from any large snake"
+      },
+      {
+        "kind": "loot",
+        "npc": "a giant wooly spider",
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "ichor"
+        ],
+        "text": "Obtain ichor from a giant wooly spider in Everfrost Peaks",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Kerran Doll"
+          },
+          {
+            "item": "Giant Snake Fang"
+          },
+          {
+            "item": "Initiate Symbol of Cazic Thule"
+          },
+          {
+            "item": "ichor"
+          }
+        ],
+        "kind": "give",
+        "npc": "Atdehim Sqonci",
+        "part": "Disciple Symbol of Cazic Thule",
+        "receives": [
+          "Disciple Symbol of Cazic Thule"
+        ],
+        "text": "Turn in Kerran Doll, Giant Snake Fang, Initiate Symbol of Cazic Thule and ichor to Atdehim Sqonci",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Add a Checklist per symbol: turn in four Infected Rat Livers to Sern Adolia (to receive Initiate Symbol of Cazic Thule), and turn in Kerran Doll, Giant Snake Fang, Initiate Symbol of Cazic Thule and ichor to Atdehim Sqonci (to receive Disciple Symbol of Cazic Thule)."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "30ef3d7b28d1",
+  "signals": [
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist per symbol: turn in four Infected Rat Livers to Sern Adolia (to receive Initiate Symbol of Cazic Thule), and turn in Kerran Doll, Giant Snake Fang, Initiate Symbol of Cazic Thule and ichor to Atdehim Sqonci (to receive Disciple Symbol of Cazic Thule)."
+}

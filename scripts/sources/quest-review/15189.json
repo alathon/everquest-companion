@@ -1,0 +1,195 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "'Once you have that book' does not name the book; the common drops are unnamed Iksar history books, and the uncommon drop is the temporary Venril the Chief. The step reads it as Venril the Chief. The source of the Emerald is not stated. The librarian is said to be 'on Brood of Kotiz (Iksar Necro) faction' with no standing or gate written. The Walkthrough is tagged {{expand}}, and the page says the librarian must be waited for if absent.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Emerald"
+      },
+      {
+        "item": "Venril the Chief"
+      },
+      {
+        "item": "Before Green"
+      }
+    ],
+    "steps": [
+      {
+        "id": "d0216385",
+        "kind": "talk",
+        "npc": "tortured librarian",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, tortured librarian",
+        "text": "Hail the tortured librarian in the Kaesora library",
+        "zone": "Kaesora"
+      },
+      {
+        "id": "bff329de",
+        "kind": "kill",
+        "npc": "an iksar tomb raider",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Venril the Chief"
+        ],
+        "text": "Kill an iksar tomb raider in the northwest of the Emerald Jungle (rare spawn, about 33-35th level); its uncommon drop is a temporary Venril the Chief",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "id": "4f76ea11",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Emerald"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Get an Emerald (the page does not say where)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emerald"
+          }
+        ],
+        "id": "67b23da4",
+        "kind": "give",
+        "npc": "Dom K`Perl",
+        "order": 3,
+        "receives": [
+          "Before Green"
+        ],
+        "text": "Give Emerald to Dom K`Perl",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Venril the Chief"
+          },
+          {
+            "item": "Before Green"
+          }
+        ],
+        "id": "7ec12257",
+        "kind": "give",
+        "npc": "tortured librarian",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Large Tassel Bookmark"
+        ],
+        "text": "Hand the tortured librarian the two temporary books, Venril the Chief and Before Green",
+        "zone": "Kaesora"
+      }
+    ]
+  },
+  "page": "The Tome Raider",
+  "pageRev": 30427,
+  "pageid": 15189,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Emerald"
+      },
+      {
+        "item": "Venril the Chief"
+      },
+      {
+        "item": "Before Green"
+      }
+    ],
+    "page": "The Tome Raider",
+    "pageRev": 30427,
+    "prereqQuests": [],
+    "problems": [
+      "'Once you have that book' does not name the book; the common drops are unnamed Iksar history books, and the uncommon drop is the temporary Venril the Chief. The step reads it as Venril the Chief.",
+      "The source of the Emerald is not stated.",
+      "The librarian is said to be 'on Brood of Kotiz (Iksar Necro) faction' with no standing or gate written.",
+      "The Walkthrough is tagged {{expand}}, and the page says the librarian must be waited for if absent."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "tortured librarian",
+        "part": "Walkthrough",
+        "say": "Hail, tortured librarian",
+        "text": "Hail the tortured librarian in the Kaesora library",
+        "zone": "Kaesora"
+      },
+      {
+        "kind": "kill",
+        "npc": "an iksar tomb raider",
+        "part": "Walkthrough",
+        "receives": [
+          "Venril the Chief"
+        ],
+        "text": "Kill an iksar tomb raider in the northwest of the Emerald Jungle (rare spawn, about 33-35th level); its uncommon drop is a temporary Venril the Chief",
+        "zone": "Emerald Jungle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Emerald"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get an Emerald (the page does not say where)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emerald"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dom K`Perl",
+        "part": "Walkthrough",
+        "receives": [
+          "Before Green"
+        ],
+        "text": "Give an Emerald to Dom K`Perl in The Overthere",
+        "zone": "The Overthere"
+      },
+      {
+        "gives": [
+          {
+            "item": "Venril the Chief"
+          },
+          {
+            "item": "Before Green"
+          }
+        ],
+        "kind": "give",
+        "npc": "tortured librarian",
+        "part": "Walkthrough",
+        "receives": [
+          "Large Tassel Bookmark"
+        ],
+        "text": "Hand the tortured librarian the two temporary books, Venril the Chief and Before Green",
+        "zone": "Kaesora"
+      }
+    ],
+    "wikiFix": "Name the book the tortured librarian's drop must be and where the Emerald comes from in the Walkthrough, and state the standing with Brood of Kotiz if one is needed."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "4610a1c2013d",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the book the tortured librarian's drop must be and where the Emerald comes from in the Walkthrough, and state the standing with Brood of Kotiz if one is needed."
+}

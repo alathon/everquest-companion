@@ -1,0 +1,74 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is incomplete: it gives the start and the loom but no rewards, hand-ins or next step; the page itself asks for the rest of the quest. Dionin's dialogue points to an 'ancient and ruined library' with no name or zone, so the next step cannot be read. Classes is '?' and the related zones and NPCs are blank in the infobox.",
+  "override": {
+    "steps": [
+      {
+        "id": "87e88bd9",
+        "kind": "talk",
+        "npc": "Dionin Needlespin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "How do you mend very large items?",
+        "text": "Hail Dionin Needlespin and ask how to mend very large items",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "5555f7bc",
+        "kind": "other",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Open the loom in Dionin Needlespin's house (it opens into a 12-slot Sewing Kit with a Combine button)",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
+  "page": "The Loom",
+  "pageRev": 31213,
+  "pageid": 15582,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "The Loom",
+    "pageRev": 31213,
+    "prereqQuests": [],
+    "problems": [
+      "The page is incomplete: it gives the start and the loom but no rewards, hand-ins or next step; the page itself asks for the rest of the quest.",
+      "Dionin's dialogue points to an 'ancient and ruined library' with no name or zone, so the next step cannot be read.",
+      "Classes is '?' and the related zones and NPCs are blank in the infobox."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dionin Needlespin",
+        "part": "Walkthrough",
+        "say": "How do you mend very large items?",
+        "text": "Hail Dionin Needlespin and ask how to mend very large items",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "Open the loom in Dionin Needlespin's house (it opens into a 12-slot Sewing Kit with a Combine button)",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add the rest of the quest (rewards, hand-ins, the library, the Sewing Kit step) as a Checklist section."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "0499590c50f4",
+  "signals": [
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add the rest of the quest (rewards, hand-ins, the library, the Sewing Kit step) as a Checklist section."
+}

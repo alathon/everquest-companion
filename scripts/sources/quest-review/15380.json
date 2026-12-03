@@ -1,0 +1,603 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Each armor section lists the four items 'You need' for Shezlie or Zazlan Furscale; the walkthrough says the items are eaten unless the last thing said is Payment, so each section is a hand-in. The page never names the armor piece returned.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Banded Mail"
+      },
+      {
+        "item": "Star Ruby"
+      },
+      {
+        "item": "Watchman's Spectacles"
+      },
+      {
+        "item": "Nectar of Isolation"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Sarnak Recruitment Letter"
+      },
+      {
+        "item": "Exiled Iksar Head"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "item": "Ruby"
+      },
+      {
+        "item": "Venomous Parchment"
+      },
+      {
+        "item": "Warlord Drawing Pen"
+      },
+      {
+        "item": "Banded Cloak"
+      },
+      {
+        "item": "Forest Giant Hammer"
+      },
+      {
+        "item": "Worn Charbone"
+      },
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "item": "Spirit Caller Beads"
+      },
+      {
+        "item": "Rhino Hoof"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Coercion Implant"
+      },
+      {
+        "item": "Gooey Adhesive"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Sapphire"
+      },
+      {
+        "item": "Bargynn's Digger"
+      },
+      {
+        "item": "Sythrax Building Plans"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "item": "Frenzied Gnawer Tail"
+      },
+      {
+        "item": "Froglok Treated Planks"
+      }
+    ],
+    "steps": [
+      {
+        "id": "3f03d533",
+        "kind": "talk",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Oxyn sent me.",
+        "text": "Start a piece by saying Oxyn sent me to either Furscale NPC",
+        "warn": "otherwise they will eat the items and not give the amour piece",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Mail"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Watchman's Spectacles"
+          },
+          {
+            "item": "Nectar of Isolation"
+          }
+        ],
+        "id": "28ef5b3c",
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "order": 1,
+        "say": "Payment",
+        "text": "Star Ruby",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Leggings"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Sarnak Recruitment Letter"
+          },
+          {
+            "item": "Exiled Iksar Head"
+          }
+        ],
+        "id": "e60b2b34",
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "order": 2,
+        "part": "Greaves",
+        "say": "Payment",
+        "text": "Banded Leggings",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Gauntlets"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Venomous Parchment"
+          },
+          {
+            "item": "Warlord Drawing Pen"
+          }
+        ],
+        "id": "bd2448dc",
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "order": 3,
+        "part": "Gauntlets",
+        "say": "Payment",
+        "text": "Banded Gauntlets",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Cloak"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Forest Giant Hammer"
+          },
+          {
+            "item": "Worn Charbone"
+          }
+        ],
+        "id": "7ccc2c31",
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "order": 4,
+        "part": "Cloak",
+        "say": "Payment",
+        "text": "Banded Cloak",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Boots"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Spirit Caller Beads"
+          },
+          {
+            "item": "Rhino Hoof"
+          }
+        ],
+        "id": "bdd90d07",
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "order": 5,
+        "part": "Greaves",
+        "say": "Payment",
+        "text": "Fire Emerald",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Bracer"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Coercion Implant"
+          },
+          {
+            "item": "Gooey Adhesive"
+          }
+        ],
+        "id": "78b78a35",
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "order": 6,
+        "part": "Gauntlets",
+        "say": "Payment",
+        "text": "Ruby",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Helm"
+          },
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Bargynn's Digger"
+          },
+          {
+            "item": "Sythrax Building Plans"
+          }
+        ],
+        "id": "8fe973f5",
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "order": 7,
+        "part": "Helm",
+        "say": "Payment",
+        "text": "Banded Helm",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Sleeves"
+          },
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Frenzied Gnawer Tail"
+          },
+          {
+            "item": "Froglok Treated Planks"
+          }
+        ],
+        "id": "7e9bb90e",
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "order": 8,
+        "part": "Helm",
+        "say": "Payment",
+        "text": "Sapphire",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Scaled Mystic Armor Quests",
+  "pageRev": 156928,
+  "pageid": 15380,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Banded Mail"
+      },
+      {
+        "item": "Star Ruby"
+      },
+      {
+        "item": "Watchman's Spectacles"
+      },
+      {
+        "item": "Nectar of Isolation"
+      },
+      {
+        "item": "Banded Leggings"
+      },
+      {
+        "item": "Fire Emerald"
+      },
+      {
+        "item": "Sarnak Recruitment Letter"
+      },
+      {
+        "item": "Exiled Iksar Head"
+      },
+      {
+        "item": "Banded Gauntlets"
+      },
+      {
+        "item": "Ruby"
+      },
+      {
+        "item": "Venomous Parchment"
+      },
+      {
+        "item": "Warlord Drawing Pen"
+      },
+      {
+        "item": "Banded Cloak"
+      },
+      {
+        "item": "Forest Giant Hammer"
+      },
+      {
+        "item": "Worn Charbone"
+      },
+      {
+        "item": "Banded Boots"
+      },
+      {
+        "item": "Spirit Caller Beads"
+      },
+      {
+        "item": "Rhino Hoof"
+      },
+      {
+        "item": "Banded Bracer"
+      },
+      {
+        "item": "Coercion Implant"
+      },
+      {
+        "item": "Gooey Adhesive"
+      },
+      {
+        "item": "Banded Helm"
+      },
+      {
+        "item": "Sapphire"
+      },
+      {
+        "item": "Bargynn's Digger"
+      },
+      {
+        "item": "Sythrax Building Plans"
+      },
+      {
+        "item": "Banded Sleeves"
+      },
+      {
+        "item": "Frenzied Gnawer Tail"
+      },
+      {
+        "item": "Froglok Treated Planks"
+      }
+    ],
+    "page": "Scaled Mystic Armor Quests",
+    "pageRev": 156928,
+    "prereqQuests": [],
+    "problems": [
+      "The page never names the armor piece that each turn-in returns; the reward names appear only in the catalog, not in the walkthrough text.",
+      "Each section gives a 'You need:' list without a turn-in sentence; the hand-in is taken from the warning that the items are eaten, and the ending statement 'Payment' is the only dialogue cue.",
+      "The walkthrough warns that the wrong ending statement makes the NPC eat the items; the warning is written with the typo 'amour'.",
+      "Breastplate, Greaves and Gauntlets say 'Talk to Shezlie Furscale' and Cloak, Boots, Bracers and Vambraces say Zazlan; the Helm section says Shezlie.",
+      "Several items are needed in two pieces (Star Ruby, Fire Emerald, Ruby, Sapphire); the page does not say whether each piece needs its own copy, so counts are entered as 2."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "part": "Walkthrough",
+        "say": "Oxyn sent me.",
+        "text": "Start a piece by saying Oxyn sent me to either Furscale NPC",
+        "warn": "otherwise they will eat the items and not give the amour piece",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Mail"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Watchman's Spectacles"
+          },
+          {
+            "item": "Nectar of Isolation"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "part": "Breastplate",
+        "say": "Payment",
+        "text": "Talk to Shezlie Furscale in East Cabilis and hand in the Breastplate items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Leggings"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Sarnak Recruitment Letter"
+          },
+          {
+            "item": "Exiled Iksar Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "part": "Greaves",
+        "say": "Payment",
+        "text": "Talk to Shezlie Furscale in East Cabilis and hand in the Greaves items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Gauntlets"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Venomous Parchment"
+          },
+          {
+            "item": "Warlord Drawing Pen"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "part": "Gauntlets",
+        "say": "Payment",
+        "text": "Talk to Shezlie Furscale in East Cabilis and hand in the Gauntlets items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Cloak"
+          },
+          {
+            "item": "Star Ruby"
+          },
+          {
+            "item": "Forest Giant Hammer"
+          },
+          {
+            "item": "Worn Charbone"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "part": "Cloak",
+        "say": "Payment",
+        "text": "Talk to Zazlan Furscale in East Cabilis and hand in the Cloak items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Boots"
+          },
+          {
+            "item": "Fire Emerald"
+          },
+          {
+            "item": "Spirit Caller Beads"
+          },
+          {
+            "item": "Rhino Hoof"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "part": "Boots",
+        "say": "Payment",
+        "text": "Talk to Zazlan Furscale in East Cabilis and hand in the Boots items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Bracer"
+          },
+          {
+            "item": "Ruby"
+          },
+          {
+            "item": "Coercion Implant"
+          },
+          {
+            "item": "Gooey Adhesive"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "part": "Bracers",
+        "say": "Payment",
+        "text": "Talk to Zazlan Furscale in East Cabilis and hand in the Bracers items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Helm"
+          },
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Bargynn's Digger"
+          },
+          {
+            "item": "Sythrax Building Plans"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shezlie Furscale",
+        "part": "Helm",
+        "say": "Payment",
+        "text": "Talk to Shezlie Furscale in East Cabilis and hand in the Helm items",
+        "zone": "East Cabilis"
+      },
+      {
+        "gives": [
+          {
+            "item": "Banded Sleeves"
+          },
+          {
+            "item": "Sapphire"
+          },
+          {
+            "item": "Frenzied Gnawer Tail"
+          },
+          {
+            "item": "Froglok Treated Planks"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zazlan Furscale",
+        "part": "Vambraces",
+        "say": "Payment",
+        "text": "Talk to Zazlan Furscale in East Cabilis and hand in the Vambraces items",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Name the armor piece each section returns, for example 'Returns Scaled Mystic Breastplate', and state the turn-in in a sentence per section."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "a6367efe91c6",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems",
+    "getNeverHandedIn"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Per section add a sentence: Give the four items to [[Shezlie Furscale]] (say Payment first) to receive [[Scaled Mystic Breastplate]] (and likewise for each piece); fix 'amour' to armor."
+}

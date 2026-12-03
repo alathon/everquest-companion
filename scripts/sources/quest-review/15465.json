@@ -1,0 +1,160 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the quest comes after the goblin raider quest, but that quest is not linked, so it is not listed as a prerequisite. The zone where goblin battlemasters are hunted is not named; the related zones are not tied to the hunt. The catalog lists ten Faydark Ringmail pieces; the walkthrough names only 'a random piece of Faydark Ringmail Armor'. Goblin Bracer drops are only said to be sometimes; no rate is given.",
+  "override": {
+    "giverLoc": {
+      "x": 3320,
+      "y": -3440
+    },
+    "handIns": [
+      {
+        "item": "Goblin Bracer"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9c618e5d",
+        "kind": "kill",
+        "npc": "goblin battlemaster",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Goblin Bracer"
+        ],
+        "text": "Hunt goblin battlemasters for Goblin Bracers (they sometimes drop them)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Goblin Bracer"
+          }
+        ],
+        "id": "c6d6f510",
+        "kind": "give",
+        "npc": "Captain Keatar",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Faydark Ringmail Armor"
+        ],
+        "text": "Bring Captain Keatar 4 Goblin Bracers to receive a random piece of Faydark Ringmail Armor",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
+  "page": "Goblin Battlemasters",
+  "pageRev": 157114,
+  "pageid": 15465,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 3320,
+      "y": -3440
+    },
+    "handIns": [
+      {
+        "item": "Goblin Bracer"
+      }
+    ],
+    "page": "Goblin Battlemasters",
+    "pageRev": 157114,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the quest comes after the goblin raider quest, but that quest is not linked, so it is not listed as a prerequisite.",
+      "The zone where goblin battlemasters are hunted is not named; the related zones are not tied to the hunt.",
+      "The catalog lists ten Faydark Ringmail pieces; the walkthrough names only 'a random piece of Faydark Ringmail Armor'.",
+      "Goblin Bracer drops are only said to be sometimes; no rate is given."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "goblin battlemaster",
+        "part": "Walkthrough",
+        "receives": [
+          "Goblin Bracer"
+        ],
+        "text": "Hunt goblin battlemasters for Goblin Bracers (they sometimes drop them)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Inhabitants of Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Goblin Bracer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Captain Keatar",
+        "part": "Walkthrough",
+        "receives": [
+          "Faydark Ringmail Armor"
+        ],
+        "text": "Bring Captain Keatar 4 Goblin Bracers to receive a random piece of Faydark Ringmail Armor",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Link the goblin raider quest as the prerequisite and name the zone where goblin battlemasters are hunted."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "bf21a9e8fbc5",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Faydark Ringmail Armor\": not in our data",
+      "count 4 of \"Goblin Bracer\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Link the goblin raider quest as the prerequisite and name the zone where goblin battlemasters are hunted."
+}

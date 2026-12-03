@@ -1,0 +1,158 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hunt line names both scaled wolf pups and scaled wolf cubs; the step names only pups. Klok says the small service can be performed again for another piece, but the page does not say whether the quest is repeatable.",
+  "override": {
+    "giverLoc": {
+      "x": -213,
+      "y": 384
+    },
+    "steps": [
+      {
+        "id": "ac933bda",
+        "kind": "talk",
+        "npc": "Klok Mugruk",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Curskin Bag"
+        ],
+        "say": "I will perform a small service",
+        "text": "Hail Klok Mugruk and agree to perform the small service",
+        "zone": "East Cabilis"
+      },
+      {
+        "id": "0db97527",
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 8,
+            "item": "scaled curskin"
+          }
+        ],
+        "npc": "a scaled wolf pup",
+        "order": 1,
+        "receives": [
+          "Full Curskin Bag"
+        ],
+        "text": "Kill a scaled wolf pup",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Curskin Bag"
+          }
+        ],
+        "id": "1610c3e8",
+        "kind": "give",
+        "npc": "Klok Mugruk",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Return the Full Curskin Bag to Klok Mugruk",
+        "zone": "East Cabilis"
+      }
+    ]
+  },
+  "page": "Curscale Armor Quest",
+  "pageRev": 156798,
+  "pageid": 15674,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -213,
+      "y": 384
+    },
+    "handIns": [
+      {
+        "item": "Full Curskin Bag"
+      }
+    ],
+    "page": "Curscale Armor Quest",
+    "pageRev": 156798,
+    "prereqQuests": [],
+    "problems": [
+      "The hunt line names both scaled wolf pups and scaled wolf cubs; the step names only pups.",
+      "Klok says the small service can be performed again for another piece, but the page does not say whether the quest is repeatable."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Klok Mugruk",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Curskin Bag"
+        ],
+        "say": "I will perform a small service",
+        "text": "Hail Klok Mugruk and agree to perform the small service",
+        "zone": "East Cabilis"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 8,
+            "item": "scaled curskin"
+          }
+        ],
+        "npc": "a scaled wolf pup",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Curskin Bag"
+        ],
+        "text": "Kill scaled wolf pups in Field of Bone, fill the Empty Curskin Bag with eight scaled curskin and combine",
+        "zone": "Field of Bone"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Curskin Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Klok Mugruk",
+        "part": "Walkthrough",
+        "text": "Return the Full Curskin Bag to Klok Mugruk",
+        "zone": "East Cabilis"
+      }
+    ],
+    "wikiFix": "Add a Checklist: one line to get the Empty Curskin Bag from Klok Mugruk, one to fill it in Field of Bone with 8 scaled curskin and combine, one to return the Full Curskin Bag to Klok Mugruk."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e48f9fba8e1d",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "stepsPartial"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist: one line to get the Empty Curskin Bag from Klok Mugruk, one to fill it in Field of Bone with 8 scaled curskin and combine, one to return the Full Curskin Bag to Klok Mugruk."
+}

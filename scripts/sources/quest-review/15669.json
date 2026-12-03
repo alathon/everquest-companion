@@ -1,0 +1,123 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The forge sentence ends 'you will get the .' with no item named, so the result of the combine is unknown. Rod Segment 'II' is given only as '(A Kly Imprecator)' inside the combine sentence; the page does not say how it is obtained. The blacksmith's zone is not named; the room is described only as on the same floor as the chapel. The page gives no quest giver; Crypt of Dalnir as the start zone comes from the infobox only. The Long Iron Rod's use is unknown, and the page lists missing dialogues, faction hits, /loc, and rewards. The page carries {{Unsolved}}.",
+  "override": {
+    "steps": [
+      {
+        "id": "174a833d",
+        "kind": "loot",
+        "npc": "A coerced revenant",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Memo",
+          "Rod Segment 'I'"
+        ],
+        "text": "Kill A coerced revenant and loot the Tattered Memo and Rod Segment 'I'",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "id": "ab768c06",
+        "kind": "loot",
+        "npc": "A Kly Imprecator",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Rod Segment 'II'"
+        ],
+        "text": "Get Rod Segment 'II' from A Kly Imprecator"
+      },
+      {
+        "id": "cafdc5c9",
+        "kind": "kill",
+        "npc": "an undead blacksmith",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill an undead blacksmith (room with 3 decapitated Iksar statues, same floor as the chapel) for the Forge Hammer of Dalnir"
+      },
+      {
+        "id": "5ed7d0ef",
+        "kind": "craft",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Combine Rod Segment 'I' and Rod Segment 'II' with the Forge Hammer of Dalnir in the Always Works forge"
+      }
+    ]
+  },
+  "page": "Long Iron Rod Quest",
+  "pageRev": 31387,
+  "pageid": 15669,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Long Iron Rod Quest",
+    "pageRev": 31387,
+    "prereqQuests": [],
+    "problems": [
+      "The forge sentence ends 'you will get the .' with no item named, so the result of the combine is unknown.",
+      "Rod Segment 'II' is given only as '(A Kly Imprecator)' inside the combine sentence; the page does not say how it is obtained.",
+      "The blacksmith's zone is not named; the room is described only as on the same floor as the chapel.",
+      "The page gives no quest giver; Crypt of Dalnir as the start zone comes from the infobox only.",
+      "The Long Iron Rod's use is unknown, and the page lists missing dialogues, faction hits, /loc, and rewards.",
+      "The page carries {{Unsolved}}."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "A coerced revenant",
+        "part": "Walkthrough",
+        "receives": [
+          "Tattered Memo",
+          "Rod Segment 'I'"
+        ],
+        "text": "Kill A coerced revenant and loot the Tattered Memo and Rod Segment 'I'",
+        "zone": "Crypt of Dalnir"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Kly Imprecator",
+        "part": "Walkthrough",
+        "receives": [
+          "Rod Segment 'II'"
+        ],
+        "text": "Get Rod Segment 'II' from A Kly Imprecator"
+      },
+      {
+        "kind": "kill",
+        "npc": "an undead blacksmith",
+        "part": "Walkthrough",
+        "receives": [
+          "Forge Hammer of Dalnir"
+        ],
+        "text": "Kill an undead blacksmith (room with 3 decapitated Iksar statues, same floor as the chapel) for the Forge Hammer of Dalnir"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "text": "Combine Rod Segment 'I' and Rod Segment 'II' with the Forge Hammer of Dalnir in the Always Works forge"
+      }
+    ],
+    "wikiFix": "Name the forge's result item and split the rods, memo and hammer into Checklist lines."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "8ce8ee5914ff",
+  "signals": [
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "unsolved"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the forge's result item and split the rods, memo and hammer into Checklist lines."
+}

@@ -1,0 +1,382 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The crush step says the pestle is lost and the diamond comes back; the step gives only the pestle, with the Dread Diamond kept. A powder that identifies differently drops in Firiona Vie only; the page says it is not the right Yun Shaman Powder. The Pirates of Gunthak line says the standing 'could not possibly get any worse'; no change amount is given. The Enchanter, Necro or Bard charm requirement for the gem cutter is in the text only, not as a gate.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Strange Ochre Clay"
+      },
+      {
+        "item": "Crushed Diamonds"
+      },
+      {
+        "item": "Yun Shaman Powder"
+      },
+      {
+        "item": "Greyish Bone Chips"
+      }
+    ],
+    "steps": [
+      {
+        "id": "779f032d",
+        "kind": "talk",
+        "npc": "Marlyn McMerin",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What rare alchemy components?",
+        "text": "Hail Marlyn McMerin and ask about the rare alchemy components",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "19761b5e",
+        "kind": "kill",
+        "npc": "an army behemoth",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Strange Ochre Clay"
+        ],
+        "text": "Kill an army behemoth in City of Mist for Strange Ochre Clay (identifies as Clay of Ghiosk)",
+        "zone": "City of Mist"
+      },
+      {
+        "id": "1caae2ac",
+        "kind": "get",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Easy way: pick up the ground spawn of Crushed Diamonds on the Golra island at -8850, -6040 (use invisibility and levitation to reach it)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "id": "26f3c16c",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hard way: buy a dufrenite (sold in several cities)"
+      },
+      {
+        "gives": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "id": "56e436e9",
+        "kind": "give",
+        "npc": "gem cutter skeleton",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Dread Diamond"
+        ],
+        "text": "Hard way: charm the gem cutter skeleton (Enchanter, Necro or Bard), hail him, ask 'what dread diamond', and give him the dufrenite for a Dread Diamond",
+        "warn": "He is KOS to everyone",
+        "zone": "Dreadlands"
+      },
+      {
+        "id": "3ed426f1",
+        "kind": "kill",
+        "npc": "spectral guardian",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "spectral pestle"
+        ],
+        "text": "Hard way: kill a spectral guardian for a spectral pestle (also found in Trakanon's Teeth)",
+        "zone": "Kaesora"
+      },
+      {
+        "gives": [
+          {
+            "item": "spectral pestle"
+          }
+        ],
+        "id": "073e9741",
+        "kind": "craft",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Hard way: combine the Dread Diamond with the spectral pestle to crush it (about 70 Alchemy skill); you lose the pestle and get the diamond back as Crushed Diamonds"
+      },
+      {
+        "id": "a3803cbd",
+        "kind": "kill",
+        "npc": "froglok yun shaman",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Yun Shaman Powder"
+        ],
+        "text": "Kill a froglok yun shaman for droppable Yun Shaman Powder (identifies as Powder of Yun)",
+        "warn": "he is lev41 so make sure you are prepared for a tough fight",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "id": "37f0559e",
+        "kind": "kill",
+        "npc": "skeletal warlord",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Greyish Bone Chips"
+        ],
+        "text": "Kill a named skeletal warlord for Greyish Bone Chips (identifies as Obulus Bone Chips); people often let you loot them",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Strange Ochre Clay"
+          },
+          {
+            "item": "Crushed Diamonds"
+          },
+          {
+            "item": "Yun Shaman Powder"
+          },
+          {
+            "item": "Greyish Bone Chips"
+          }
+        ],
+        "id": "3b4db7e5",
+        "kind": "give",
+        "npc": "Marlyn McMerin",
+        "order": 9,
+        "part": "Walkthrough",
+        "receives": [
+          "McMerin's Feast"
+        ],
+        "text": "Return all four items to Marlyn McMerin to receive McMerin's Feast",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
+  "page": "Cannibalize II (Good)",
+  "pageRev": 30317,
+  "pageid": 15134,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 1668,
+      "y": -3813
+    },
+    "handIns": [
+      {
+        "item": "Strange Ochre Clay"
+      },
+      {
+        "item": "Crushed Diamonds"
+      },
+      {
+        "item": "Yun Shaman Powder"
+      },
+      {
+        "item": "Greyish Bone Chips"
+      }
+    ],
+    "page": "Cannibalize II (Good)",
+    "pageRev": 30317,
+    "prereqQuests": [],
+    "problems": [
+      "The crush step says the pestle is lost and the diamond comes back; the step gives only the pestle, with the Dread Diamond kept.",
+      "A powder that identifies differently drops in Firiona Vie only; the page says it is not the right Yun Shaman Powder.",
+      "The Pirates of Gunthak line says the standing 'could not possibly get any worse'; no change amount is given.",
+      "The Enchanter, Necro or Bard charm requirement for the gem cutter is in the text only, not as a gate."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Marlyn McMerin",
+        "part": "Walkthrough",
+        "say": "What rare alchemy components?",
+        "text": "Hail Marlyn McMerin and ask about the rare alchemy components",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "kill",
+        "npc": "an army behemoth",
+        "part": "Walkthrough",
+        "receives": [
+          "Strange Ochre Clay"
+        ],
+        "text": "Kill an army behemoth in City of Mist for Strange Ochre Clay (identifies as Clay of Ghiosk)",
+        "zone": "City of Mist"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Easy way: pick up the ground spawn of Crushed Diamonds on the Golra island at -8850, -6040 (use invisibility and levitation to reach it)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Hard way: buy a dufrenite (sold in several cities)"
+      },
+      {
+        "gives": [
+          {
+            "item": "dufrenite"
+          }
+        ],
+        "kind": "give",
+        "npc": "gem cutter skeleton",
+        "part": "Walkthrough",
+        "receives": [
+          "Dread Diamond"
+        ],
+        "text": "Hard way: charm the gem cutter skeleton (Enchanter, Necro or Bard), hail him, ask 'what dread diamond', and give him the dufrenite for a Dread Diamond",
+        "warn": "He is KOS to everyone",
+        "zone": "Dreadlands"
+      },
+      {
+        "kind": "kill",
+        "npc": "spectral guardian",
+        "part": "Walkthrough",
+        "receives": [
+          "spectral pestle"
+        ],
+        "text": "Hard way: kill a spectral guardian for a spectral pestle (also found in Trakanon's Teeth)",
+        "zone": "Kaesora"
+      },
+      {
+        "gives": [
+          {
+            "item": "spectral pestle"
+          }
+        ],
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Crushed Diamonds"
+        ],
+        "text": "Hard way: combine the Dread Diamond with the spectral pestle to crush it (about 70 Alchemy skill); you lose the pestle and get the diamond back as Crushed Diamonds"
+      },
+      {
+        "kind": "kill",
+        "npc": "froglok yun shaman",
+        "part": "Walkthrough",
+        "receives": [
+          "Yun Shaman Powder"
+        ],
+        "text": "Kill a froglok yun shaman for droppable Yun Shaman Powder (identifies as Powder of Yun)",
+        "warn": "he is lev41 so make sure you are prepared for a tough fight",
+        "zone": "Trakanon's Teeth"
+      },
+      {
+        "kind": "kill",
+        "npc": "skeletal warlord",
+        "part": "Walkthrough",
+        "receives": [
+          "Greyish Bone Chips"
+        ],
+        "text": "Kill a named skeletal warlord for Greyish Bone Chips (identifies as Obulus Bone Chips); people often let you loot them",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Firiona Vie",
+            "up": true
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Legion of Cabilis",
+            "up": false
+          },
+          {
+            "faction": "Pirates of Gunthak",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Strange Ochre Clay"
+          },
+          {
+            "item": "Crushed Diamonds"
+          },
+          {
+            "item": "Yun Shaman Powder"
+          },
+          {
+            "item": "Greyish Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Marlyn McMerin",
+        "part": "Walkthrough",
+        "receives": [
+          "McMerin's Feast"
+        ],
+        "text": "Return all four items to Marlyn McMerin to receive McMerin's Feast",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per item and the two Crushed Diamonds ways as sub-lines, and state whether the Dread Diamond is used up."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "5a5dc3b8c7e9",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per item and the two Crushed Diamonds ways as sub-lines, and state whether the Dread Diamond is used up."
+}
