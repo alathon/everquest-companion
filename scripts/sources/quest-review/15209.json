@@ -1,0 +1,241 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "page": "The Fiery Avenger",
+  "pageRev": 181206,
+  "pageid": 15209,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Deepwater Knights",
+        "standing": "Warmly",
+        "text": "You'll need Warmly or higher Deepwater Knights faction for the turn ins."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Torn, burnt book"
+      },
+      {
+        "item": "Torn, Frost covered book"
+      },
+      {
+        "item": "Book of Scale"
+      },
+      {
+        "item": "Miragul's Phylactery"
+      },
+      {
+        "item": "SoulFire"
+      },
+      {
+        "item": "Ghoulbane"
+      },
+      {
+        "item": "Miragul's Head"
+      },
+      {
+        "item": "Miragul's Robe"
+      },
+      {
+        "item": "Blessing of Nobility"
+      },
+      {
+        "item": "Blessing of Sacrifice"
+      }
+    ],
+    "page": "The Fiery Avenger",
+    "pageRev": 181206,
+    "prereqQuests": [],
+    "problems": [
+      "Faction for the turn-ins conflicts: the checklist and step text say Warmly, the walkthrough says Amiable with Deepwater Knights is enough (dated 10/05/2026), and a 2023 note says Kindly will eat the items.",
+      "Two book turn-ins are given (Rysva To`Biath at 1000 platinum, Rineval Talyas with no price stated).",
+      "The walkthrough's last line has a blank title ('hand in ... TOGETHER for the .') and the checklist link is malformed (':Fiery Avenger').",
+      "SoulFire is needed but the page only says 'See also Zimel's Blades (SoulFire)'; no source is given here."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ghoulbane"
+          }
+        ],
+        "part": "Swords",
+        "text": "Obtain a Ghoulbane"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "SoulFire"
+          }
+        ],
+        "part": "Swords",
+        "text": "Obtain a SoulFire"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Torn, burnt book"
+          }
+        ],
+        "part": "Tome of Ages",
+        "text": "Obtain the Torn, burnt book"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Torn, Frost covered book"
+          }
+        ],
+        "part": "Tome of Ages",
+        "text": "Obtain the Torn, Frost covered book"
+      },
+      {
+        "coin": "1000 platinum",
+        "gives": [
+          {
+            "item": "Torn, burnt book"
+          },
+          {
+            "item": "Torn, Frost covered book"
+          }
+        ],
+        "kind": "give",
+        "npc": "Rysva To`Biath",
+        "part": "Tome of Ages",
+        "receives": [
+          "Book of Scale"
+        ],
+        "text": "Turn in 1000 platinum and both books to Rysva To`Biath (or Rineval Talyas) to obtain the Book of Scale"
+      },
+      {
+        "gives": [
+          {
+            "item": "Book of Scale"
+          }
+        ],
+        "kind": "give",
+        "npc": "Oracle of K`Arnon",
+        "part": "Miragul's Robe and Head",
+        "receives": [
+          "Miragul's Phylactery"
+        ],
+        "text": "Turn in the Book of Scale to Oracle of K`Arnon to obtain Miragul's Phylactery"
+      },
+      {
+        "gives": [
+          {
+            "item": "Miragul's Phylactery"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lich of Miragul",
+        "part": "Miragul's Robe and Head",
+        "text": "Hand Miragul's Phylactery to the Lich of Miragul to spawn Miragul",
+        "zone": "Everfrost"
+      },
+      {
+        "kind": "kill",
+        "npc": "Miragul",
+        "part": "Miragul's Robe and Head",
+        "receives": [
+          "Miragul's Robe",
+          "Miragul's Head"
+        ],
+        "text": "Kill Miragul to obtain Miragul's Robe and Miragul's Head; only the character who turned in the Phylactery receives them"
+      },
+      {
+        "kind": "other",
+        "part": "Final hand-in to Inte Akera",
+        "text": "Obtain access to Island 4 (Pegasus Island) of the Plane of Sky; this requires several keys",
+        "zone": "The Plane of Sky"
+      },
+      {
+        "coin": "500 platinum",
+        "kind": "give",
+        "npc": "Dason Goldblade",
+        "part": "Final hand-in to Inte Akera",
+        "text": "In the Plane of Sky Efreeti room, give Dason Goldblade 500 platinum to spawn Inte Akera in the windmill on Island 4; he stays only a few minutes",
+        "zone": "The Plane of Sky"
+      },
+      {
+        "gate": {
+          "standing": "Warmly",
+          "text": "Warmly Faction Needed"
+        },
+        "gives": [
+          {
+            "item": "SoulFire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Inte Akera",
+        "part": "Final hand-in to Inte Akera",
+        "receives": [
+          "Blessing of Nobility"
+        ],
+        "text": "Give Inte Akera the SoulFire ALONE for the Blessing of Nobility"
+      },
+      {
+        "gate": {
+          "standing": "Warmly",
+          "text": "Warmly Faction Needed"
+        },
+        "gives": [
+          {
+            "item": "Ghoulbane"
+          }
+        ],
+        "kind": "give",
+        "npc": "Inte Akera",
+        "part": "Final hand-in to Inte Akera",
+        "receives": [
+          "Blessing of Sacrifice"
+        ],
+        "text": "Give Inte Akera the Ghoulbane ALONE for the Blessing of Sacrifice"
+      },
+      {
+        "gate": {
+          "faction": "Deepwater Knights",
+          "standing": "Warmly",
+          "text": "Warmly Faction Needed with Deepwater Knights"
+        },
+        "gives": [
+          {
+            "item": "Miragul's Head"
+          },
+          {
+            "item": "Miragul's Robe"
+          },
+          {
+            "item": "Blessing of Nobility"
+          },
+          {
+            "item": "Blessing of Sacrifice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Inte Akera",
+        "part": "Final hand-in to Inte Akera",
+        "receives": [
+          "Fiery Avenger"
+        ],
+        "text": "Give Inte Akera the head, robe and both blessings TOGETHER for the Fiery Avenger"
+      }
+    ],
+    "wikiFix": "State one Deepwater Knights standing (Amiable or Warmly) in one place, remove the 2023 Kindly note, and fix the ':Fiery Avenger' link and the blank title."
+  },
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "8491e812747a",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems"
+  ],
+  "verdict": "agrees"
+}

@@ -1,0 +1,58 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The tunic Perkon Malok gives ('your tunic') is not named on the page.",
+  "override": {
+    "giverLoc": {
+      "x": -355,
+      "y": 392
+    }
+  },
+  "page": "Guild Summons - Shrine of Bertoxxulous Magician",
+  "pageRev": 31955,
+  "pageid": 15953,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -355,
+      "y": 392
+    },
+    "handIns": [
+      {
+        "item": "Blood Stained Note (Guild Summons)"
+      }
+    ],
+    "page": "Guild Summons - Shrine of Bertoxxulous Magician",
+    "pageRev": 31955,
+    "prereqQuests": [],
+    "problems": [
+      "The tunic Perkon Malok gives ('your tunic') is not named on the page."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Blood Stained Note (Guild Summons)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Perkon Malok",
+        "part": "Walkthrough",
+        "text": "Hand Perkon Malok your Blood Stained Note",
+        "zone": "Qeynos Catacombs"
+      }
+    ],
+    "wikiFix": "Name the tunic Perkon Malok gives."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "dfa61f5b4ad0",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the tunic Perkon Malok gives."
+}

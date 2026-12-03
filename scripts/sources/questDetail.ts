@@ -30,6 +30,8 @@ import { proseHandIns, statedHandIns, stepsFromWalkthrough } from './questWalkth
 
 export interface DetailContext {
   names: QuestNames
+  /** the wiki's id of the page (`quest-pages.json`) */
+  pageId?: number
   /** the cached page's revision */
   rev?: number
   /** an item page's title for a name in any spelling, or undefined when it is no item page */
@@ -159,6 +161,7 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   })
   const prereq = [...new Set([...headerPrereqs(wikitext), ...prosePrereqs(wikitext), ...read.prereq])].filter((p) => titleKey(p) !== titleKey(q.page))
   const d: QuestDetail = {}
+  put(d, 'pageId', ctx.pageId)
   put(d, 'pageRev', ctx.rev)
   put(d, 'epic', isEpic(q.page, q.eraTag))
   put(d, 'giverLoc', giverLoc(wikitext, q.giver))

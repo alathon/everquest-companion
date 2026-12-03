@@ -229,6 +229,7 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
     n.depth = parents.length ? Math.max(...parents.map((p) => p.depth)) + 1 : 0
     n.qs = orderQs(new Set([...n.own, ...parents.flatMap((p) => p.qs)]), order)
     n.have = heldCount(n.item, sc)
+    if (n.yields) n.yieldsHave = n.yields.map((y) => heldCount(y, sc))
     const v = nodeVerdict(n, parents, w.map.get(n.key)?.t.gives, sc)
     n.state = v.state
     n.why = v.why

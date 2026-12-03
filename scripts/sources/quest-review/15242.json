@@ -1,0 +1,268 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page buys the 10 Fuzzlecutter Formula 5000 from Ping Fuzzlecutter in prose, hands the Lock of Hair in to Ping with the toupee and gorilla hair, and gets A Wooden Heart from Jyle Windshot with Small Lanterns; the parser dropped these. The treant zone Karanas is not in our data so it is left off.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Small Lantern"
+      },
+      {
+        "item": "Crate of Tonic"
+      },
+      {
+        "item": "Tattered Toupee"
+      },
+      {
+        "count": 2,
+        "item": "Clump of Gorilla Hair"
+      },
+      {
+        "item": "Lock of Hair"
+      },
+      {
+        "item": "Mane Attraction"
+      },
+      {
+        "item": "A Glimmering Fairie Wing"
+      },
+      {
+        "item": "Pouch of Gold Dust"
+      },
+      {
+        "item": "A Wooden Heart"
+      },
+      {
+        "item": "Trueshot Longbow"
+      }
+    ],
+    "steps": [
+      {
+        "id": "31bb25ba",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Trueshot Longbow"
+          }
+        ],
+        "order": 0,
+        "text": "Obtain Trueshot Longbow through prerequisite quests"
+      },
+      {
+        "id": "0569f3c4",
+        "kind": "kill",
+        "npc": "a treant",
+        "order": 1,
+        "part": "Obtain A Wooden Heart",
+        "receives": [
+          "A Wooden Heart"
+        ],
+        "text": "Loot from either a treant (Karanas),"
+      },
+      {
+        "gives": [
+          {
+            "item": "Small Lantern"
+          }
+        ],
+        "id": "894c9d8a",
+        "kind": "give",
+        "npc": "Jyle Windshot",
+        "optional": true,
+        "order": 2,
+        "part": "Obtain A Wooden Heart",
+        "receives": [
+          "A Wooden Heart"
+        ],
+        "text": "Or hand Small Lanterns to Jyle Windshot until he gives A Wooden Heart (about 10% per lantern)",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "4c057208",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Crate for Tonics"
+          }
+        ],
+        "npc": "Sanfyrd Featherhead",
+        "order": 3,
+        "part": "Obtain Tattered Toupee",
+        "text": "Obtain Crate for Tonics from Sanfyrd Featherhead in Ak'Anon",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "65371e1d",
+        "kind": "buy",
+        "needs": [
+          {
+            "count": 10,
+            "item": "Fuzzlecutter Formula 5000"
+          }
+        ],
+        "npc": "Ping Fuzzlecutter",
+        "order": 4,
+        "part": "Obtain Tattered Toupee",
+        "text": "Buy 10 Fuzzlecutter Formula 5000 from Ping Fuzzlecutter outside the west gate of Freeport",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "be4e9b74",
+        "kind": "craft",
+        "order": 5,
+        "part": "Obtain Tattered Toupee",
+        "receives": [
+          "Crate of Tonic"
+        ],
+        "text": "Obtain 10x Fuzzlecutter Formula 5000 and combine in Crate (to yield Crate of Tonic)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Crate of Tonic"
+          }
+        ],
+        "id": "394bb64f",
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "order": 6,
+        "part": "Obtain Tattered Toupee",
+        "receives": [
+          "Tattered Toupee"
+        ],
+        "text": "Turn in Tonic Crate to Sanfyrd (to receive Tattered Toupee)",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "4211991c",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Clump of Gorilla Hair"
+          }
+        ],
+        "npc": "A Hulking Gorilla",
+        "order": 7,
+        "part": "Obtain Pouch of Gold Dust",
+        "text": "Obtain 2x Clump of Gorilla Hair from A Hulking Gorilla in Cazic Thule",
+        "zone": "Cazic Thule"
+      },
+      {
+        "id": "510763c9",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lock of Hair"
+          }
+        ],
+        "npc": "A Golden Haired Mermaid",
+        "order": 8,
+        "part": "Obtain Pouch of Gold Dust",
+        "text": "Obtain a Lock of Hair from A Golden Haired Mermaid in Kedge Keep",
+        "zone": "Kedge Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Tattered Toupee"
+          },
+          {
+            "count": 2,
+            "item": "Clump of Gorilla Hair"
+          },
+          {
+            "item": "Lock of Hair"
+          }
+        ],
+        "id": "101f4bc1",
+        "kind": "give",
+        "npc": "Ping Fuzzlecutter",
+        "order": 9,
+        "part": "Obtain Pouch of Gold Dust",
+        "receives": [
+          "Mane Attraction"
+        ],
+        "text": "Turn in Toupee, Gorilla Hairs and a Mermaid Lock to Ping Fuzzlecutter (to receive Mane Attraction)",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mane Attraction"
+          }
+        ],
+        "id": "af6b1cef",
+        "kind": "give",
+        "npc": "Sanfyrd Featherhead",
+        "order": 10,
+        "part": "Obtain Pouch of Gold Dust",
+        "receives": [
+          "A Glimmering Fairie Wing"
+        ],
+        "text": "Turn in Mane to Sanfyrd (to receive A Glimmering Fairie Wing)",
+        "zone": "Ak'Anon"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Glimmering Fairie Wing"
+          }
+        ],
+        "id": "8bd66584",
+        "kind": "give",
+        "npc": "Princess Joleena",
+        "order": 11,
+        "part": "Obtain Pouch of Gold Dust",
+        "receives": [
+          "Pouch of Gold Dust"
+        ],
+        "text": "Turn in Glimmering Wing to Princess Joleena (to receive Pouch of Gold Dust)",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "coin": "3000 gold",
+        "gives": [
+          {
+            "item": "Pouch of Gold Dust"
+          },
+          {
+            "item": "A Wooden Heart"
+          },
+          {
+            "item": "Trueshot Longbow"
+          }
+        ],
+        "id": "d24bbe86",
+        "kind": "give",
+        "npc": "Kinool Goldsinger",
+        "order": 12,
+        "part": "The Kinool Reward",
+        "receives": [
+          "Rain Caller"
+        ],
+        "text": "Turn in Gold Dust, Wooden Heart, Trueshot Longbow, and 3000 gold pieces to Kinool Goldsinger (to receive Rain Caller)",
+        "zone": "South Felwithe"
+      }
+    ]
+  },
+  "page": "Rain Caller Quest",
+  "pageRev": 176685,
+  "pageid": 15242,
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "23ecc2c2ed77",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add checklist lines: Buy 10x [[Fuzzlecutter Formula 5000]] from [[Ping Fuzzlecutter]]; add [[Lock of Hair]] to the turn-in to Ping Fuzzlecutter; make the [[Jyle Windshot]] lantern route a Give line (give [[Small Lantern]] to receive [[A Wooden Heart]])."
+}

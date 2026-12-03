@@ -1,0 +1,204 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The minimum faction is not documented; the page says only that kindly is sufficient. The bag is called Small Sealable Bag when received and Small Sealed Bag after the items are combined; the page uses both names. The instruction to make sure the bag is sealed appears only in Auhrik's dialogue, with no separate step.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "Minimum faction for this quest is not documented, but kindly is sufficient."
+      }
+    ],
+    "giverLoc": {
+      "x": 444,
+      "y": 863
+    },
+    "handIns": [
+      {
+        "item": "A Rolled Up Note"
+      },
+      {
+        "item": "Small Sealed Bag"
+      }
+    ],
+    "steps": [
+      {
+        "id": "6799feff",
+        "kind": "talk",
+        "npc": "Davorre Bloodthorn",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "A Rolled Up Note"
+        ],
+        "text": "Hail Davorre Bloodthorn in Paineel, say you are a neonate, then that you will make use of your pathetic cowardice; he gives you A Rolled Up Note",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Rolled Up Note"
+          }
+        ],
+        "id": "f6a81cdc",
+        "kind": "give",
+        "npc": "Auhrik Siet`ka",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Small Sealable Bag"
+        ],
+        "text": "Give A Rolled Up Note to Auhrik Siet`ka in The Abbatoir; he gives you a Small Sealable Bag",
+        "zone": "Paineel"
+      },
+      {
+        "id": "4cb15414",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bat Wing"
+          },
+          {
+            "item": "Rat Ears"
+          },
+          {
+            "item": "Snake Egg"
+          },
+          {
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Small Sealed Bag"
+        ],
+        "text": "Put one Bat Wing, one Rat Ears, one Snake Egg and one Fire Beetle Eye in the Small Sealable Bag and seal it",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Small Sealed Bag"
+          }
+        ],
+        "id": "25ec78f7",
+        "kind": "give",
+        "npc": "Auhrik Siet`ka",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return the Small Sealed Bag to Auhrik Siet`ka"
+      }
+    ]
+  },
+  "page": "Neonate Cowardice",
+  "pageRev": 31311,
+  "pageid": 15631,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "Minimum faction for this quest is not documented, but kindly is sufficient."
+      }
+    ],
+    "giverLoc": {
+      "x": 444,
+      "y": 863
+    },
+    "handIns": [
+      {
+        "item": "A Rolled Up Note"
+      },
+      {
+        "item": "Small Sealed Bag"
+      }
+    ],
+    "page": "Neonate Cowardice",
+    "pageRev": 31311,
+    "prereqQuests": [],
+    "problems": [
+      "The minimum faction is not documented; the page says only that kindly is sufficient.",
+      "The bag is called Small Sealable Bag when received and Small Sealed Bag after the items are combined; the page uses both names.",
+      "The instruction to make sure the bag is sealed appears only in Auhrik's dialogue, with no separate step."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Davorre Bloodthorn",
+        "part": "Walkthrough",
+        "receives": [
+          "A Rolled Up Note"
+        ],
+        "text": "Hail Davorre Bloodthorn in Paineel, say you are a neonate, then that you will make use of your pathetic cowardice; he gives you A Rolled Up Note",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Rolled Up Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Auhrik Siet`ka",
+        "part": "Walkthrough",
+        "receives": [
+          "Small Sealable Bag"
+        ],
+        "text": "Give A Rolled Up Note to Auhrik Siet`ka in The Abbatoir; he gives you a Small Sealable Bag",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bat Wing"
+          },
+          {
+            "item": "Rat Ears"
+          },
+          {
+            "item": "Snake Egg"
+          },
+          {
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Small Sealed Bag"
+        ],
+        "text": "Put one Bat Wing, one Rat Ears, one Snake Egg and one Fire Beetle Eye in the Small Sealable Bag and seal it",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Small Sealed Bag"
+          }
+        ],
+        "kind": "give",
+        "npc": "Auhrik Siet`ka",
+        "part": "Walkthrough",
+        "text": "Return the Small Sealed Bag to Auhrik Siet`ka"
+      }
+    ],
+    "wikiFix": "Add a Checklist section (talk to Davorre, hand the note to Auhrik, combine the four items, hand the sealed bag back) and use one name for the bag."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "b8a084b374e1",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section (talk to Davorre, hand the note to Auhrik, combine the four items, hand the sealed bag back) and use one name for the bag."
+}

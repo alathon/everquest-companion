@@ -82,6 +82,8 @@ handle, worktree and branch removed.
 
 - Tell the owner: pages changed, what changed (data-diff), the request count, and the merged
   commit. Push with the next work or with `--push`.
+- Once the data and the quest pack (`npm run build:quest-pack`) are built: then run the
+  quest-review skill (optional for a release).
 - Then the two tradeskill guides (owner, 2026-11-20; Google, not the wiki: 13 requests, about
   25 s, no wiki ledger line): in a work tree off the merged `main_community`,
   `npx tsx scripts/community/guides-pull.mts` (DATA_REFRESH.md, "The two tradeskill guides").

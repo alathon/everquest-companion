@@ -1,0 +1,248 @@
+/**
+ * A reading against the rule-read `QuestDetail`, field by field (plan Q4 revised, D10, D18).
+ * Text-only differences do not count (`text`, `part`, casing, the leading article); order counts
+ * only between steps both sides have. Each difference is ADDITIVE (the reading has a step,
+ * hand-in, gate, prereq, count or NPC the rules lack, or drops a rule step that carried no fact)
+ * or CONTRADICTING (a different NPC, item, count or order, or the reading drops something the
+ * rules state). Only a contradiction goes to the Sonnet judge. An absent field is no claim.
+ * Also `rulesHash`, the key that sends a page back for review when the parser changes (D11). PURE.
+ */
+import { createHash } from 'node:crypto'
+import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
+import type { ReaderStep, ReadingFields } from './questReviewSchema'
+import { nameCore } from './questReviewText'
+
+export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines'
+
+export interface Difference {
+  field: DiffField
+  change: 'missing' | 'extra' | 'different' | 'order'
+  additive: boolean
+  what: string
+}
+
+export interface Comparison {
+  differences: Difference[]
+  /** reading step index -> the rule step it is the same step as */
+  pairs: Map<number, number>
+}
+
+type Step = ReaderStep | QuestStep
+type Out = Difference[]
+interface Where {
+  field: DiffField
+  label: string
+}
+
+const k = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
+const add = (out: Out, d: Difference): void => {
+  out.push(d)
+}
+
+export function describeDiff(d: Difference): string {
+  return `${d.additive ? 'adds' : 'CONTRADICTS'} ${d.field}: ${d.what}`
+}
+
+// ---- named lists ------------------------------------------------------------------------------
+
+function needMap(list: readonly QuestItemNeed[]): Map<string, { item: string; count?: number }> {
+  const m = new Map<string, { item: string; count?: number }>()
+  for (const n of list) {
+    const prev = m.get(k(n.item))
+    const count = prev ? (prev.count ?? 1) + (n.count ?? 1) : n.count
+    m.set(k(n.item), count === undefined ? { item: n.item } : { item: n.item, count })
+  }
+  return m
+}
+
+/** Item lists with counts (`handIns`, a step's `gives` / `needs`). */
+function compareNeeds(at: Where, read: readonly QuestItemNeed[], rules: readonly QuestItemNeed[], out: Out): void {
+  const { field, label } = at
+  const a = needMap(read)
+  const b = needMap(rules)
+  for (const [key, n] of a) {
+    const r = b.get(key)
+    if (!r) add(out, { field, change: 'extra', additive: true, what: `${label}${n.item}${n.count ? ` x${String(n.count)}` : ''} the rules lack` })
+    else if (n.count !== r.count) {
+      const additive = r.count === undefined
+      add(out, { field, change: 'different', additive, what: `${label}${n.item}: count ${String(n.count ?? 'unstated')} against the rules' ${String(r.count ?? 'unstated')}` })
+    }
+  }
+  for (const [key, r] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${r.item}` })
+}
+
+function compareNames(at: Where, read: readonly string[], rules: readonly string[], out: Out): void {
+  const { field, label } = at
+  const a = new Map(read.map((n) => [k(n), n]))
+  const b = new Map(rules.map((n) => [k(n), n]))
+  for (const [key, n] of a) if (!b.has(key)) add(out, { field, change: 'extra', additive: true, what: `${label}${n} the rules lack` })
+  for (const [key, n] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${n}` })
+}
+
+const gateText = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${g.faction}` : ''}`
+
+function compareGates(read: readonly QuestFactionGate[], rules: readonly QuestFactionGate[], out: Out): void {
+  const a = new Map(read.map((g) => [k(g.faction), g]))
+  const b = new Map(rules.map((g) => [k(g.faction), g]))
+  for (const [key, g] of a) {
+    const r = b.get(key)
+    if (!r) add(out, { field: 'factionGates', change: 'extra', additive: true, what: `gate ${gateText(g)} the rules lack` })
+    else if (g.standing.toLowerCase() !== r.standing.toLowerCase()) add(out, { field: 'factionGates', change: 'different', additive: false, what: `gate ${gateText(g)} against the rules' ${gateText(r)}` })
+  }
+  for (const [key, r] of b) if (!a.has(key)) add(out, { field: 'factionGates', change: 'missing', additive: false, what: `drops gate ${gateText(r)}` })
+}
+
+function compareLoc(read: ReadingFields['giverLoc'], rules: QuestDetail['giverLoc'], out: Out): void {
+  if (!read) return
+  if (!rules) add(out, { field: 'giverLoc', change: 'extra', additive: true, what: `giver at ${String(read.y)}, ${String(read.x)} the rules lack` })
+  else if (Math.abs(read.y - rules.y) > 1 || Math.abs(read.x - rules.x) > 1) add(out, { field: 'giverLoc', change: 'different', additive: false, what: `giver at ${String(read.y)}, ${String(read.x)} against the rules' ${String(rules.y)}, ${String(rules.x)}` })
+}
+
+// ---- steps ------------------------------------------------------------------------------------
+
+function itemsOf(s: Step): string[] {
+  return [...new Set([...(s.gives ?? []), ...(s.needs ?? [])].map((n) => k(n.item)).concat((s.receives ?? []).map(k)))].sort()
+}
+
+const signature = (s: Step): string => `${s.kind}|${k(s.npc)}|${itemsOf(s).join(',')}`
+
+/** A step that states nothing but its text: dropping it loses no fact. */
+export function isBareStep(s: Step): boolean {
+  return s.kind === 'other' && !s.npc && itemsOf(s).length === 0 && !s.gate && !s.say && !s.coin
+}
+
+function stepLabel(s: Step): string {
+  const items = [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item).concat(s.receives ?? [])
+  return `${s.kind}${s.npc ? ` ${s.npc}` : ''}${items.length > 0 ? ` [${items.join(', ')}]` : ''} ("${s.text.slice(0, 60)}")`
+}
+
+function loosely(a: Step, b: Step): boolean {
+  if (k(a.npc) !== '' && k(a.npc) === k(b.npc)) return true
+  const items = new Set(itemsOf(b))
+  return itemsOf(a).some((i) => items.has(i))
+}
+
+/** How alike two steps are that share an NPC or an item: the NPC first, then what is handed over. */
+function likeness(a: Step, b: Step): number {
+  if (!loosely(a, b)) return 0
+  const items = new Set(itemsOf(b))
+  const gives = new Set((b.gives ?? []).map((n) => k(n.item)))
+  const sameNpc = k(a.npc) !== '' && k(a.npc) === k(b.npc)
+  return (sameNpc ? 4 : 0) + 2 * (a.gives ?? []).filter((n) => gives.has(k(n.item))).length + itemsOf(a).filter((i) => items.has(i)).length + (a.kind === b.kind ? 1 : 0)
+}
+
+/** Same signature first, in page order; then the most alike pairs of what is left. */
+function pairSteps(read: readonly Step[], rules: readonly Step[]): Map<number, number> {
+  const pairs = new Map<number, number>()
+  const used = new Set<number>()
+  read.forEach((s, i) => {
+    const j = rules.findIndex((r, n) => !used.has(n) && signature(s) === signature(r))
+    if (j < 0) return
+    pairs.set(i, j)
+    used.add(j)
+  })
+  const cands: [number, number, number][] = []
+  read.forEach((s, i) => {
+    if (!pairs.has(i)) rules.forEach((r, j) => (used.has(j) ? undefined : cands.push([likeness(s, r), i, j])))
+  })
+  for (const [score, i, j] of cands.sort((x, y) => y[0] - x[0] || Math.abs(x[1] - x[2]) - Math.abs(y[1] - y[2]))) {
+    if (score === 0 || pairs.has(i) || used.has(j)) continue
+    pairs.set(i, j)
+    used.add(j)
+  }
+  return pairs
+}
+
+/** One optional value of a paired step: added, changed or dropped. */
+function compareValue(label: string, read: string | undefined, rules: string | undefined, out: Out): void {
+  if (k(read) === k(rules)) return
+  const change = rules === undefined ? 'extra' : read === undefined ? 'missing' : 'different'
+  add(out, { field: 'steps', change, additive: rules === undefined, what: `${label}${read ?? '(none)'} against the rules' ${rules ?? '(none)'}` })
+}
+
+const LOOSE_KINDS = new Set(['get', 'other'])
+
+/** A zone counts only when both sides state one and neither name holds the other ("Freeport" / "East Freeport"). */
+function zonesDiffer(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false
+  return !k(a).includes(k(b)) && !k(b).includes(k(a))
+}
+
+function compareStepItems(label: string, s: Step, r: Step, out: Out): void {
+  compareNeeds({ field: 'steps', label: `${label}gives ` }, s.gives ?? [], r.gives ?? [], out)
+  compareNeeds({ field: 'steps', label: `${label}needs ` }, s.needs ?? [], r.needs ?? [], out)
+  compareNames({ field: 'steps', label: `${label}receives ` }, s.receives ?? [], r.receives ?? [], out)
+}
+
+function comparePair(s: Step, r: Step, out: Out): void {
+  const label = `step "${r.text.slice(0, 50)}": `
+  if (s.kind !== r.kind) add(out, { field: 'steps', change: 'different', additive: LOOSE_KINDS.has(r.kind), what: `${label}kind ${s.kind} against the rules' ${r.kind}` })
+  compareValue(`${label}npc `, s.npc, r.npc, out)
+  compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+  compareValue(`${label}say `, s.say, r.say, out)
+  compareValue(`${label}coin `, s.coin, r.coin, out)
+  compareStepItems(label, s, r, out)
+  if (zonesDiffer(s.zone, r.zone)) compareValue(`${label}zone `, s.zone, r.zone, out)
+  const opt = s.optional === true
+  if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` })
+}
+
+function compareSteps(read: readonly Step[], rules: readonly Step[], out: Out): Map<number, number> {
+  const pairs = pairSteps(read, rules)
+  const paired = new Set(pairs.values())
+  read.forEach((s, i) => {
+    const j = pairs.get(i)
+    if (j === undefined) add(out, { field: 'steps', change: 'extra', additive: true, what: `a step the rules lack: ${stepLabel(s)}` })
+    else comparePair(s, rules[j], out)
+  })
+  rules.forEach((r, j) => {
+    if (!paired.has(j)) add(out, { field: 'steps', change: 'missing', additive: isBareStep(r), what: `drops the rule step ${stepLabel(r)}` })
+  })
+  const order = [...pairs.entries()].sort((a, b) => a[0] - b[0]).map(([, j]) => j)
+  if (order.some((j, n) => n > 0 && j < order[n - 1])) add(out, { field: 'steps', change: 'order', additive: false, what: 'the steps both sides have stand in a different order' })
+  return pairs
+}
+
+/** Every real difference between a reading and the rules; none means the reading agrees. */
+export function compareReading(f: ReadingFields, rules: QuestDetail): Comparison {
+  const out: Out = []
+  const pairs = f.steps ? compareSteps(f.steps, rules.steps ?? [], out) : new Map<number, number>()
+  if (f.handIns) compareNeeds({ field: 'handIns', label: 'hand-in ' }, f.handIns, rules.handIns ?? [], out)
+  if (f.factionGates) compareGates(f.factionGates, rules.factionGates ?? [], out)
+  if (f.prereqQuests) compareNames({ field: 'prereqQuests', label: 'prereq ' }, f.prereqQuests, rules.prereqQuests ?? [], out)
+  compareLoc(f.giverLoc, rules.giverLoc, out)
+  if (f.sayLines) compareNames({ field: 'sayLines', label: 'say ' }, f.sayLines.map((l) => l.say), (rules.sayLines ?? []).map((l) => l.say), out)
+  return { differences: out, pairs }
+}
+
+export const allAdditive = (c: Comparison): boolean => c.differences.every((d) => d.additive)
+
+/** The fields a difference touches: an override holds only these (D10). */
+export function differingFields(c: Comparison): DiffField[] {
+  return [...new Set(c.differences.map((d) => d.field))]
+}
+
+// ---- the rules' key ---------------------------------------------------------------------------
+
+function stable(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(stable)
+  if (typeof v !== 'object' || v === null) return v
+  const rec = v as Record<string, unknown>
+  return Object.fromEntries(Object.keys(rec).sort().map((key) => [key, stable(rec[key])]))
+}
+
+/**
+ * A short stable hash of what the rules READ from the page: sorted keys, and none of the derived
+ * or volatile fields (`pageId`, `pageRev`, `reviewRev`, a step's `id` and `order`), so a change to
+ * how the files store the detail does not send every page back for review. Changing this
+ * definition: run `quest-review.sh rehash` once (it re-stamps the store with no model).
+ */
+export function rulesHash(detail: QuestDetail): string {
+  const { pageRev: _p, reviewRev: _r, pageId: _i, steps, ...rest } = detail
+  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, ...s }) => s) } : rest
+  return createHash('sha1').update(JSON.stringify(stable(read))).digest('hex').slice(0, 12)
+}
+
+export function sortedJson(v: unknown): string {
+  return JSON.stringify(stable(v), null, 2)
+}

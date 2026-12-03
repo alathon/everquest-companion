@@ -1,0 +1,334 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist says Brew/obtain Bog Juice and Bake/obtain Edible Goo; the walkthrough gives the recipes (Bottle, Snake Scales, Water Flask; Fire Beetle Eye, Rat Ears). The parser left the ingredients out. The walkthrough also says to turn in the Sealed Note ALONE first, and Brother Hayle hands it back opened.",
+  "override": {
+    "steps": [
+      {
+        "id": "eae10d1f",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bottle"
+          },
+          {
+            "item": "Snake Scales"
+          },
+          {
+            "item": "Water Flask"
+          }
+        ],
+        "order": 0,
+        "part": "A Sealed Note",
+        "receives": [
+          "Bog Juice"
+        ],
+        "text": "Brew/obtain Bog Juice"
+      },
+      {
+        "id": "75953ea2",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Fire Beetle Eye"
+          },
+          {
+            "item": "Rat Ears"
+          }
+        ],
+        "order": 1,
+        "part": "A Sealed Note",
+        "receives": [
+          "Edible Goo"
+        ],
+        "text": "Bake/obtain Edible Goo"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Drom's Champagne"
+          }
+        ],
+        "id": "d4da80b4",
+        "kind": "give",
+        "npc": "Tykar Renlin",
+        "order": 2,
+        "part": "A Sealed Note",
+        "receives": [
+          "Bunker Cell #1"
+        ],
+        "text": "Turn in 4x Drom's Champagne to Tykar Renlin in Seafarer's Roost bar in East Freeport (to receive Bunker Cell #1)",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Bog Juice"
+          },
+          {
+            "item": "Edible Goo"
+          },
+          {
+            "item": "Bunker Cell #1"
+          }
+        ],
+        "id": "b4b7f0ee",
+        "kind": "give",
+        "npc": "a prisoner",
+        "order": 3,
+        "part": "A Sealed Note",
+        "receives": [
+          "H. K. 102"
+        ],
+        "text": "Turn in Juice, Goo, and Bunker Cell #1 to a prisoner in West Freeport Arena prison (to receive H. K. 102)",
+        "zone": "West Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "H. K. 102"
+          }
+        ],
+        "id": "a18ac41b",
+        "kind": "give",
+        "npc": "Assistant Kiolna",
+        "order": 4,
+        "part": "A Sealed Note",
+        "receives": [
+          "Sealed Note"
+        ],
+        "text": "Turn in H. K. 102 to Assistant Kiolna in Highpass Keep bank (to receive A Sealed Note)"
+      },
+      {
+        "id": "2b801016",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Spider Venom Sac"
+          }
+        ],
+        "order": 5,
+        "part": "The Testimony",
+        "text": "Obtain A Spider Venom Sac"
+      },
+      {
+        "id": "f2216fd0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Cloth Shirt"
+          }
+        ],
+        "order": 6,
+        "part": "The Testimony",
+        "text": "Obtain Cloth Shirt"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "requires Amiable"
+        },
+        "gives": [
+          {
+            "item": "Cloth Shirt"
+          }
+        ],
+        "id": "0817c5eb",
+        "kind": "give",
+        "npc": "Altunic Jartin",
+        "order": 7,
+        "part": "The Testimony",
+        "receives": [
+          "Token of Generosity"
+        ],
+        "text": "Turn in Cloth Shirt to Altunic Jartin (requires Amiable) in East Commons (to receive Token of Generosity)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Spider Venom Sac"
+          }
+        ],
+        "id": "883a743d",
+        "kind": "give",
+        "npc": "Merko Quetalis",
+        "order": 8,
+        "part": "The Testimony",
+        "receives": [
+          "Token of Bravery"
+        ],
+        "text": "Turn in Venom Sac to Merko Quetalis in the North Freeport Hall of Truth (to receive Token of Bravery)",
+        "zone": "North Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Token of Generosity"
+          },
+          {
+            "item": "Token of Bravery"
+          }
+        ],
+        "id": "8175a5ae",
+        "kind": "give",
+        "npc": "Merko Quetalis",
+        "order": 9,
+        "part": "The Testimony",
+        "text": "Turn in both Tokens to Merko to spawn Guard Willia"
+      },
+      {
+        "id": "3ef3257c",
+        "kind": "kill",
+        "npc": "Guard Willia",
+        "order": 10,
+        "part": "The Testimony",
+        "receives": [
+          "Token of Truth"
+        ],
+        "text": "Kill Guard Willia (to loot Token of Truth)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Token of Truth"
+          }
+        ],
+        "id": "bb4c83ba",
+        "kind": "give",
+        "npc": "Merko Quetalis",
+        "order": 11,
+        "part": "The Testimony",
+        "receives": [
+          "Testimony"
+        ],
+        "text": "Turn in Truth Token to Merko (to receive Testimony)"
+      },
+      {
+        "id": "fe7ecf8b",
+        "kind": "kill",
+        "npc": "Xicotl",
+        "order": 12,
+        "part": "The Hilt",
+        "receives": [
+          "Glowing Sword Hilt"
+        ],
+        "text": "Kill Xicotl in Mistmoore Castle (to loot Glowing Sword Hilt)",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "c005b4f3",
+        "kind": "kill",
+        "npc": "Sir Lucan D'Lere",
+        "order": 13,
+        "part": "The Sword of Faith",
+        "receives": [
+          "Testimony of Truth"
+        ],
+        "text": "Kill Sir Lucan D'Lere (both GM and undead spawn) in West Freeport (to loot Testimony of Truth)",
+        "zone": "West Freeport"
+      },
+      {
+        "gate": {
+          "faction": "Knights of Truth",
+          "standing": "Warmly",
+          "text": "Obtain warmly faction with Knights of Truth"
+        },
+        "id": "9e994f34",
+        "kind": "faction",
+        "order": 14,
+        "part": "The Sword of Faith",
+        "text": "Obtain warmly faction with Knights of Truth (soon as you hit Warmly you can safely turn in the Testimony of Truth in the next step - Verified on EQL 8/8/2026) (see Fabian's Strings)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Testimony of Truth"
+          }
+        ],
+        "id": "cff5ba10",
+        "kind": "give",
+        "npc": "Valeron Dushire",
+        "order": 15,
+        "part": "The Sword of Faith",
+        "receives": [
+          "Brilliant Sword of Faith"
+        ],
+        "text": "Turn in Testimony of Truth to Valeron Dushire in the North Freeport Hall of Truth (to receive Brilliant Sword of Faith)",
+        "zone": "North Freeport"
+      },
+      {
+        "gate": {
+          "faction": "Priests of Life",
+          "standing": "Warmly",
+          "text": "Obtain warmly faction with Priests of Life"
+        },
+        "id": "1e4ccde9",
+        "kind": "faction",
+        "order": 16,
+        "part": "Note",
+        "text": "Obtain warmly faction with Priests of Life (see Bone Chips Qeynos or Werewolf Hunters)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Note"
+          }
+        ],
+        "id": "551344ac",
+        "kind": "give",
+        "npc": "Brother Hayle",
+        "order": 17,
+        "part": "Note",
+        "receives": [
+          "Note"
+        ],
+        "text": "Turn in A Sealed Note to Brother Hayle in Splitpaw (to receive Note)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note"
+          },
+          {
+            "item": "Testimony"
+          },
+          {
+            "item": "Glowing Sword Hilt"
+          },
+          {
+            "item": "Brilliant Sword of Faith"
+          }
+        ],
+        "id": "9c5b2466",
+        "kind": "give",
+        "npc": "Brother Hayle",
+        "order": 18,
+        "part": "Final Turn-ins",
+        "receives": [
+          "SoulFire"
+        ],
+        "text": "Turn in Note, Testimony, Glowing Sword Hilt, Brilliant Sword of Faith to Brother Hayle (to receive Soulfire)"
+      }
+    ]
+  },
+  "page": "Zimel's Blades (SoulFire)",
+  "pageRev": 174609,
+  "pageid": 15206,
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "ee3e125e8f4d",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add checklist lines: Brew [[Bog Juice]] from [[Bottle]], [[Snake Scales]] and [[Water Flask]]; Bake [[Edible Goo]] from [[Fire Beetle Eye]] and [[Rat Ears]]. Show the Sealed Note-alone turn-in to [[Brother Hayle]] before the final turn-in."
+}

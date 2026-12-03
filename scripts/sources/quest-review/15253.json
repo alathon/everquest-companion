@@ -1,0 +1,405 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Beno's dialogue calls the first item the Note of Release; the page names it Sealed Note everywhere else. The Kiolna step says Highpass Hold and the bank is called Highkeep; the Maryl step says High Keep. Each step is given the zone the page names for it, but the page does not say whether these are one place. Bronin is placed in Misty Thicket and sometimes in Rivervale; the walkthrough names only Misty Thicket for the hand-in. Tylfon says 'perhaps a few less Crushbone Orcs would prove your worth. Then we shall speak.' The page does not say whether a task is required before he will talk about the gem. The page does not say the Storm Guard gate applies to any one step; it is written as a quest-wide requirement.",
+  "override": {
+    "giverLoc": {
+      "x": 404,
+      "y": 83
+    },
+    "handIns": [
+      {
+        "item": "Sealed Note"
+      },
+      {
+        "item": "Froglok Leg"
+      },
+      {
+        "item": "H.K. 106"
+      },
+      {
+        "item": "Eye of Stormhammer"
+      }
+    ],
+    "prereqQuests": [
+      "Clockwork Cleaner"
+    ],
+    "steps": [
+      {
+        "id": "b3bfad35",
+        "kind": "talk",
+        "npc": "Beno Targnarle",
+        "order": 0,
+        "part": "Part 1: The Note of Release",
+        "receives": [
+          "Sealed Note"
+        ],
+        "say": "what important stormguard matter?",
+        "text": "With Clockwork Cleaner done, press Beno Targnarle and ask what important stormguard matter; he gives you a Sealed Note"
+      },
+      {
+        "coin": "42 platinum",
+        "id": "07b45a86",
+        "kind": "travel",
+        "optional": true,
+        "order": 1,
+        "part": "Part 1: The Note of Release",
+        "text": "Optional: reach High Keep from South Kaladim by two Translocator jumps (Butcherblock Mountains to Ocean of Tears, then Ocean of Tears to East Freeport), or bind in High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Note"
+          }
+        ],
+        "id": "96b56c58",
+        "kind": "give",
+        "npc": "Jail Clerk Maryl",
+        "order": 2,
+        "part": "Part 1: The Note of Release",
+        "receives": [
+          "Cracked Emerald"
+        ],
+        "text": "Give the Sealed Note to Jail Clerk Maryl in High Keep and receive the Cracked Emerald",
+        "zone": "High Keep"
+      },
+      {
+        "id": "978f471e",
+        "kind": "talk",
+        "npc": "Bronin Higginsbot",
+        "order": 3,
+        "part": "Part 2: Finding the Emerald Shard",
+        "say": "Where is the emerald shard?",
+        "text": "Speak to Bronin Higginsbot in Misty Thicket and ask for the small favor",
+        "zone": "Misty Thicket"
+      },
+      {
+        "id": "5102aace",
+        "kind": "kill",
+        "npc": "Slaythe",
+        "order": 4,
+        "part": "Part 2: Finding the Emerald Shard",
+        "receives": [
+          "Froglok Leg"
+        ],
+        "text": "After Bronin has spoken, kill Slaythe (level 21 Froglok, beyond the wall) and loot a Froglok Leg",
+        "zone": "Misty Thicket"
+      },
+      {
+        "gives": [
+          {
+            "item": "Froglok Leg"
+          }
+        ],
+        "id": "d3671a3b",
+        "kind": "give",
+        "npc": "Bronin Higginsbot",
+        "order": 5,
+        "part": "Part 2: Finding the Emerald Shard",
+        "receives": [
+          "H.K. 106"
+        ],
+        "text": "Hand the Froglok Leg to Bronin Higginsbot and receive H.K. 106"
+      },
+      {
+        "gives": [
+          {
+            "item": "H.K. 106"
+          }
+        ],
+        "id": "5160a780",
+        "kind": "give",
+        "npc": "Assistant Kiolna",
+        "order": 6,
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "Give H.K. 106 to Assistant Kiolna",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "42 platinum",
+        "id": "27861c63",
+        "kind": "travel",
+        "optional": true,
+        "order": 7,
+        "part": "Part 4: The Gem of Tunare",
+        "text": "Optional: reach The Greater Faydark from Highpass Hold by two Translocator jumps (East Freeport to Ocean of Tears, then Ocean of Tears to Butcherblock Mountains)"
+      },
+      {
+        "id": "818b53a9",
+        "kind": "talk",
+        "npc": "Tylfon",
+        "order": 8,
+        "part": "Part 4: The Gem of Tunare",
+        "say": "Where is the Gem of Tunare?",
+        "text": "In the Tunare's Scouts guild hall in Kelethin, speak to Tylfon about the Gem of Tunare and then about Elmion Hendrys",
+        "zone": "Kelethin"
+      },
+      {
+        "coin": "42 platinum",
+        "id": "7acf9dad",
+        "kind": "travel",
+        "optional": true,
+        "order": 9,
+        "part": "Part 5: The Second Emerald Shard",
+        "text": "Optional: reach Qeynos if you did not bind in High Keep (two Translocator jumps from Butcherblock Mountains, via Ocean of Tears to East Freeport)"
+      },
+      {
+        "id": "5e592f17",
+        "kind": "talk",
+        "npc": "Elmion Hendrys",
+        "order": 10,
+        "part": "Part 5: The Second Emerald Shard",
+        "say": "Where is Faldor?",
+        "text": "At the Fabulous Four camp in Dagnor's Cauldron, speak to Elmion Hendrys about his brother",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "id": "04f5b6f2",
+        "kind": "kill",
+        "npc": "Faldor Hendrys",
+        "order": 11,
+        "part": "Part 5: The Second Emerald Shard",
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "Find and kill Faldor Hendrys (level 19 rare spawn at Crow's Tavern) for the final Emerald Shard",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "d0d953c2",
+        "kind": "craft",
+        "order": 12,
+        "part": "Part 5: The Second Emerald Shard",
+        "receives": [
+          "Eye of Stormhammer"
+        ],
+        "text": "Combine the two Emerald Shards in the Cracked Emerald to make the Eye of Stormhammer"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Stormhammer"
+          }
+        ],
+        "id": "d7c50c57",
+        "kind": "give",
+        "npc": "Beno Targnarle",
+        "order": 13,
+        "part": "Part 6: Returning the Eye",
+        "receives": [
+          "Avenger Battle Axe"
+        ],
+        "text": "Give the Eye of Stormhammer to Beno Targnarle in South Kaladim for the Avenger Battle Axe",
+        "zone": "South Kaladim"
+      }
+    ]
+  },
+  "page": "Eye of Stormhammer",
+  "pageRev": 200896,
+  "pageid": 15253,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Storm Guard",
+        "standing": "Amiable",
+        "text": "Faction Required: Storm Guard (Min: Amiable)"
+      }
+    ],
+    "giverLoc": {
+      "x": 404,
+      "y": 83
+    },
+    "handIns": [
+      {
+        "item": "Sealed Note"
+      },
+      {
+        "item": "Froglok Leg"
+      },
+      {
+        "item": "H.K. 106"
+      },
+      {
+        "item": "Eye of Stormhammer"
+      }
+    ],
+    "page": "Eye of Stormhammer",
+    "pageRev": 200896,
+    "prereqQuests": [
+      "Clockwork Cleaner"
+    ],
+    "problems": [
+      "Beno's dialogue calls the first item the Note of Release; the page names it Sealed Note everywhere else.",
+      "The Kiolna step says Highpass Hold and the bank is called Highkeep; the Maryl step says High Keep. Each step is given the zone the page names for it, but the page does not say whether these are one place.",
+      "Bronin is placed in Misty Thicket and sometimes in Rivervale; the walkthrough names only Misty Thicket for the hand-in.",
+      "Tylfon says 'perhaps a few less Crushbone Orcs would prove your worth. Then we shall speak.' The page does not say whether a task is required before he will talk about the gem.",
+      "The page does not say the Storm Guard gate applies to any one step; it is written as a quest-wide requirement."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Beno Targnarle",
+        "part": "Part 1: The Note of Release",
+        "receives": [
+          "Sealed Note"
+        ],
+        "say": "what important stormguard matter?",
+        "text": "With Clockwork Cleaner done, press Beno Targnarle and ask what important stormguard matter; he gives you a Sealed Note"
+      },
+      {
+        "coin": "42 platinum",
+        "kind": "travel",
+        "optional": true,
+        "part": "Part 1: The Note of Release",
+        "text": "Optional: reach High Keep from South Kaladim by two Translocator jumps (Butcherblock Mountains to Ocean of Tears, then Ocean of Tears to East Freeport), or bind in High Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sealed Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jail Clerk Maryl",
+        "part": "Part 1: The Note of Release",
+        "receives": [
+          "Cracked Emerald"
+        ],
+        "text": "Give the Sealed Note to Jail Clerk Maryl in High Keep and receive the Cracked Emerald",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bronin Higginsbot",
+        "part": "Part 2: Finding the Emerald Shard",
+        "say": "Where is the emerald shard?",
+        "text": "Speak to Bronin Higginsbot in Misty Thicket and ask for the small favor",
+        "zone": "Misty Thicket"
+      },
+      {
+        "kind": "kill",
+        "npc": "Slaythe",
+        "part": "Part 2: Finding the Emerald Shard",
+        "receives": [
+          "Froglok Leg"
+        ],
+        "text": "After Bronin has spoken, kill Slaythe (level 21 Froglok, beyond the wall) and loot a Froglok Leg",
+        "zone": "Misty Thicket"
+      },
+      {
+        "gives": [
+          {
+            "item": "Froglok Leg"
+          }
+        ],
+        "kind": "give",
+        "npc": "Bronin Higginsbot",
+        "part": "Part 2: Finding the Emerald Shard",
+        "receives": [
+          "H.K. 106"
+        ],
+        "text": "Hand the Froglok Leg to Bronin Higginsbot and receive H.K. 106"
+      },
+      {
+        "gives": [
+          {
+            "item": "H.K. 106"
+          }
+        ],
+        "kind": "give",
+        "npc": "Assistant Kiolna",
+        "part": "Part 3: The High Keep Strongbox",
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "At the Highkeep bank, hand H.K. 106 to Assistant Kiolna and receive the Emerald Shard",
+        "zone": "Highpass Hold"
+      },
+      {
+        "coin": "42 platinum",
+        "kind": "travel",
+        "optional": true,
+        "part": "Part 4: The Gem of Tunare",
+        "text": "Optional: reach The Greater Faydark from Highpass Hold by two Translocator jumps (East Freeport to Ocean of Tears, then Ocean of Tears to Butcherblock Mountains)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tylfon",
+        "part": "Part 4: The Gem of Tunare",
+        "say": "Where is the Gem of Tunare?",
+        "text": "In the Tunare's Scouts guild hall in Kelethin, speak to Tylfon about the Gem of Tunare and then about Elmion Hendrys",
+        "zone": "Kelethin"
+      },
+      {
+        "coin": "42 platinum",
+        "kind": "travel",
+        "optional": true,
+        "part": "Part 5: The Second Emerald Shard",
+        "text": "Optional: reach Qeynos if you did not bind in High Keep (two Translocator jumps from Butcherblock Mountains, via Ocean of Tears to East Freeport)"
+      },
+      {
+        "kind": "talk",
+        "npc": "Elmion Hendrys",
+        "part": "Part 5: The Second Emerald Shard",
+        "say": "Where is Faldor?",
+        "text": "At the Fabulous Four camp in Dagnor's Cauldron, speak to Elmion Hendrys about his brother",
+        "zone": "Dagnor's Cauldron"
+      },
+      {
+        "kind": "kill",
+        "npc": "Faldor Hendrys",
+        "part": "Part 5: The Second Emerald Shard",
+        "receives": [
+          "Emerald Shard"
+        ],
+        "text": "Find and kill Faldor Hendrys (level 19 rare spawn at Crow's Tavern) for the final Emerald Shard",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "craft",
+        "part": "Part 5: The Second Emerald Shard",
+        "receives": [
+          "Eye of Stormhammer"
+        ],
+        "text": "Combine the two Emerald Shards in the Cracked Emerald to make the Eye of Stormhammer"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Stormhammer"
+          }
+        ],
+        "kind": "give",
+        "npc": "Beno Targnarle",
+        "part": "Part 6: Returning the Eye",
+        "receives": [
+          "Avenger Battle Axe"
+        ],
+        "text": "Give the Eye of Stormhammer to Beno Targnarle in South Kaladim for the Avenger Battle Axe",
+        "zone": "South Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the four hand-ins (Sealed Note to Jail Clerk Maryl, Froglok Leg to Bronin Higginsbot, H.K. 106 to Assistant Kiolna, Eye of Stormhammer to Beno Targnarle) and use the name Sealed Note in the dialogue."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "927193d5366a",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Kelethin\": not in our data",
+      "quest \"Clockwork Cleaner\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the four hand-ins (Sealed Note to Jail Clerk Maryl, Froglok Leg to Bronin Higginsbot, H.K. 106 to Assistant Kiolna, Eye of Stormhammer to Beno Targnarle) and use the name Sealed Note in the dialogue."
+}

@@ -11,8 +11,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
+import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
+import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
-import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestNpcIndex } from '../src/shared/quests/types'
+import type { QuestDetail, QuestItemInfo } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -111,10 +113,14 @@ function itemProblems(info: QuestItemInfo, questPages: Set<string>): string[] {
 /** The Quests tab's three files (scripts/build-quest-pack.mts) against quests.json and each other. */
 function checkQuestPack(): void {
   const dir = 'src/renderer/src/data/eqlegends'
-  const { quests } = read(`${dir}/quests.json`) as { quests: { page: string }[] }
-  const details = read(`${dir}/questDetails.json`) as QuestDetailIndex
-  const items = read(`${dir}/questItems.json`) as QuestItemIndex
-  const npcs = read(`${dir}/questNpcs.json`) as QuestNpcIndex
+  const { quests } = read(`${dir}/quests.json`) as { quests: QuestPackFiles['quests'] }
+  // The files are slim (no step id or order, no `usedBy`): what is checked is what the tab loads.
+  const { details, items, npcs } = hydrateQuestPack({
+    details: read(`${dir}/questDetails.json`) as QuestPackFiles['details'],
+    items: read(`${dir}/questItems.json`) as QuestPackFiles['items'],
+    npcs: read(`${dir}/questNpcs.json`) as QuestPackFiles['npcs'],
+    quests
+  })
   const pages = new Set(quests.map((q) => q.page))
   const orphans = Object.keys(details).filter((k) => !pages.has(k))
   if (orphans.length) fail(`questDetails: ${String(orphans.length)} keys are no quest of quests.json: ${sample(orphans)}`)

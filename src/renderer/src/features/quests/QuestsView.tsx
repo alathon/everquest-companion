@@ -194,7 +194,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null)
   const data = useQuestData()
   const tab = useQuestTabState(rootRef, !data.loading)
-  const prog = useQuestTabProgress()
+  const prog = useQuestTabProgress(data)
   const myClasses = useMyClasses()
   const [panel, setPanel] = useState<QuestPanelTarget | null>(null)
   const [fullItem, setFullItem] = useState<string | null>(null)

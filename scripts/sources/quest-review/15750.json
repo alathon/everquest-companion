@@ -1,0 +1,729 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The gem zones (Velketor's Labyrinth, Siren's Grotto, Cobalt Scar, The Wakening Land) are given as one list, not per gem, so the gem steps name no zone. The armor and gem drops name no NPC; the armor is 'dropped randomly in the West Wing (Dragon Faction) inside the Temple of Veeshan'. The checklist says 'Kael Drakkal' and the start zone says 'Kael Drakkel'; the zone steps use Kael Drakkel. The walkthrough names the pieces 'breastplate', 'armplates', 'bracers', 'gauntlets', 'greaves' while the checklist names Deceiver's Chestguard, Vambraces and the rest.",
+  "override": {
+    "steps": [
+      {
+        "id": "1f34f366",
+        "kind": "talk",
+        "npc": "Kelenek Bluadfeth",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a rogue",
+        "text": "Hail Kelenek Bluadfeth and say you are a rogue",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "009c17c6",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Coif"
+          }
+        ],
+        "order": 1,
+        "part": "Deceiver's Crown",
+        "text": "Ancient Tarnished Chain Coif",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "c15c5f7c",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Coral"
+          }
+        ],
+        "order": 2,
+        "part": "Deceiver's Crown",
+        "text": "3x Crushed Coral"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Coif"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Coral"
+          }
+        ],
+        "id": "5e272026",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 3,
+        "part": "Deceiver's Crown",
+        "receives": [
+          "Deceiver's Crown"
+        ],
+        "text": "Give Ancient Tarnished Chain Coif, 3x Crushed Coral to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "f40a7101",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Tunic"
+          }
+        ],
+        "order": 4,
+        "part": "Deceiver's Chestguard",
+        "text": "Ancient Tarnished Chain Tunic",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "3cae8206",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawless Diamond"
+          }
+        ],
+        "order": 5,
+        "part": "Deceiver's Chestguard",
+        "text": "3x Flawless Diamond"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Tunic"
+          },
+          {
+            "count": 3,
+            "item": "Flawless Diamond"
+          }
+        ],
+        "id": "db4efab3",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 6,
+        "part": "Deceiver's Chestguard",
+        "receives": [
+          "Deceiver's Chestguard"
+        ],
+        "text": "Give Ancient Tarnished Chain Tunic, 3x Flawless Diamond to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "12163bb7",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Sleeves"
+          }
+        ],
+        "order": 7,
+        "part": "Deceiver's Vambraces",
+        "text": "Ancient Tarnished Chain Sleeves",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "787e0cb7",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawed Emerald"
+          }
+        ],
+        "order": 8,
+        "part": "Deceiver's Vambraces",
+        "text": "3x Flawed Emerald"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Sleeves"
+          },
+          {
+            "count": 3,
+            "item": "Flawed Emerald"
+          }
+        ],
+        "id": "7a036671",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 9,
+        "part": "Deceiver's Vambraces",
+        "receives": [
+          "Deceiver's Vambraces"
+        ],
+        "text": "Give Ancient Tarnished Chain Sleeves, 3x Flawed Emerald to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "e59d9009",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Bracer"
+          }
+        ],
+        "order": 10,
+        "part": "Deceiver's Bracer",
+        "text": "Ancient Tarnished Chain Bracer",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "d76097ea",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Flame Emerald"
+          }
+        ],
+        "order": 11,
+        "part": "Deceiver's Bracer",
+        "text": "3x Crushed Flame Emerald"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Bracer"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Flame Emerald"
+          }
+        ],
+        "id": "67a8207c",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 12,
+        "part": "Deceiver's Bracer",
+        "receives": [
+          "Deceiver's Bracer"
+        ],
+        "text": "Give Ancient Tarnished Chain Bracer, 3x Crushed Flame Emerald to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "e7439c1a",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Gauntlets"
+          }
+        ],
+        "order": 13,
+        "part": "Deceiver's Gauntlets",
+        "text": "Ancient Tarnished Chain Gauntlets",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "ecd14642",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Topaz"
+          }
+        ],
+        "order": 14,
+        "part": "Deceiver's Gauntlets",
+        "text": "3x Crushed Topaz"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Gauntlets"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Topaz"
+          }
+        ],
+        "id": "c7705f54",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 15,
+        "part": "Deceiver's Gauntlets",
+        "receives": [
+          "Deceiver's Gauntlets"
+        ],
+        "text": "Give Ancient Tarnished Chain Gauntlets, 3x Crushed Topaz to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "8852f761",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Leggings"
+          }
+        ],
+        "order": 16,
+        "part": "Deceiver's Greaves",
+        "text": "Ancient Tarnished Chain Leggings",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "6f338a0f",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawed Sea Sapphire"
+          }
+        ],
+        "order": 17,
+        "part": "Deceiver's Greaves",
+        "text": "3x Flawed Sea Sapphire"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Leggings"
+          },
+          {
+            "count": 3,
+            "item": "Flawed Sea Sapphire"
+          }
+        ],
+        "id": "9e74f1f2",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 18,
+        "part": "Deceiver's Greaves",
+        "receives": [
+          "Deceiver's Greaves"
+        ],
+        "text": "Give Ancient Tarnished Chain Leggings, 3x Flawed Sea Sapphire to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "1c274b2c",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Boots"
+          }
+        ],
+        "order": 19,
+        "part": "Deceiver's Boots",
+        "text": "Ancient Tarnished Chain Boots",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "id": "9af59c0d",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Black Marble"
+          }
+        ],
+        "order": 20,
+        "part": "Deceiver's Boots",
+        "text": "3x Crushed Black Marble"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Boots"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Black Marble"
+          }
+        ],
+        "id": "8507ab3b",
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "order": 21,
+        "part": "Deceiver's Boots",
+        "receives": [
+          "Deceiver's Boots"
+        ],
+        "text": "Give Ancient Tarnished Chain Boots, 3x Crushed Black Marble to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      }
+    ]
+  },
+  "page": "Rogue Kael Armor Quests",
+  "pageRev": 156800,
+  "pageid": 15750,
+  "reading": {
+    "factionGates": [
+      {
+        "faction": "Kromzek",
+        "standing": "Ally",
+        "text": "Ally faction (Kromzek) is required for all Kael armor quests."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Ancient Tarnished Chain Coif"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Coral"
+      },
+      {
+        "item": "Ancient Tarnished Chain Tunic"
+      },
+      {
+        "count": 3,
+        "item": "Flawless Diamond"
+      },
+      {
+        "item": "Ancient Tarnished Chain Sleeves"
+      },
+      {
+        "count": 3,
+        "item": "Flawed Emerald"
+      },
+      {
+        "item": "Ancient Tarnished Chain Bracer"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Flame Emerald"
+      },
+      {
+        "item": "Ancient Tarnished Chain Gauntlets"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Topaz"
+      },
+      {
+        "item": "Ancient Tarnished Chain Leggings"
+      },
+      {
+        "count": 3,
+        "item": "Flawed Sea Sapphire"
+      },
+      {
+        "item": "Ancient Tarnished Chain Boots"
+      },
+      {
+        "count": 3,
+        "item": "Crushed Black Marble"
+      }
+    ],
+    "page": "Rogue Kael Armor Quests",
+    "pageRev": 156800,
+    "prereqQuests": [],
+    "problems": [
+      "The gem zones (Velketor's Labyrinth, Siren's Grotto, Cobalt Scar, The Wakening Land) are given as one list, not per gem, so the gem steps name no zone.",
+      "The armor and gem drops name no NPC; the armor is 'dropped randomly in the West Wing (Dragon Faction) inside the Temple of Veeshan'.",
+      "The checklist says 'Kael Drakkal' and the start zone says 'Kael Drakkel'; the zone steps use Kael Drakkel.",
+      "The walkthrough names the pieces 'breastplate', 'armplates', 'bracers', 'gauntlets', 'greaves' while the checklist names Deceiver's Chestguard, Vambraces and the rest."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Walkthrough",
+        "say": "I am a rogue",
+        "text": "Hail Kelenek Bluadfeth and say you are a rogue",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Coif"
+          }
+        ],
+        "part": "Deceiver's Crown",
+        "text": "Get Ancient Tarnished Chain Coif (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Coral"
+          }
+        ],
+        "part": "Deceiver's Crown",
+        "text": "Get 3x Crushed Coral from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Coif"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Coral"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Crown",
+        "receives": [
+          "Deceiver's Crown"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Coif and 3x Crushed Coral to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Tunic"
+          }
+        ],
+        "part": "Deceiver's Chestguard",
+        "text": "Get Ancient Tarnished Chain Tunic (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawless Diamond"
+          }
+        ],
+        "part": "Deceiver's Chestguard",
+        "text": "Get 3x Flawless Diamond from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Tunic"
+          },
+          {
+            "count": 3,
+            "item": "Flawless Diamond"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Chestguard",
+        "receives": [
+          "Deceiver's Chestguard"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Tunic and 3x Flawless Diamond to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Sleeves"
+          }
+        ],
+        "part": "Deceiver's Vambraces",
+        "text": "Get Ancient Tarnished Chain Sleeves (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawed Emerald"
+          }
+        ],
+        "part": "Deceiver's Vambraces",
+        "text": "Get 3x Flawed Emerald from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Sleeves"
+          },
+          {
+            "count": 3,
+            "item": "Flawed Emerald"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Vambraces",
+        "receives": [
+          "Deceiver's Vambraces"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Sleeves and 3x Flawed Emerald to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Bracer"
+          }
+        ],
+        "part": "Deceiver's Bracer",
+        "text": "Get Ancient Tarnished Chain Bracer (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Flame Emerald"
+          }
+        ],
+        "part": "Deceiver's Bracer",
+        "text": "Get 3x Crushed Flame Emerald from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Bracer"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Flame Emerald"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Bracer",
+        "receives": [
+          "Deceiver's Bracer"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Bracer and 3x Crushed Flame Emerald to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Gauntlets"
+          }
+        ],
+        "part": "Deceiver's Gauntlets",
+        "text": "Get Ancient Tarnished Chain Gauntlets (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Topaz"
+          }
+        ],
+        "part": "Deceiver's Gauntlets",
+        "text": "Get 3x Crushed Topaz from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Gauntlets"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Topaz"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Gauntlets",
+        "receives": [
+          "Deceiver's Gauntlets"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Gauntlets and 3x Crushed Topaz to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Leggings"
+          }
+        ],
+        "part": "Deceiver's Greaves",
+        "text": "Get Ancient Tarnished Chain Leggings (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Flawed Sea Sapphire"
+          }
+        ],
+        "part": "Deceiver's Greaves",
+        "text": "Get 3x Flawed Sea Sapphire from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Leggings"
+          },
+          {
+            "count": 3,
+            "item": "Flawed Sea Sapphire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Greaves",
+        "receives": [
+          "Deceiver's Greaves"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Leggings and 3x Flawed Sea Sapphire to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ancient Tarnished Chain Boots"
+          }
+        ],
+        "part": "Deceiver's Boots",
+        "text": "Get Ancient Tarnished Chain Boots (random drop in the West Wing of Temple of Veeshan)",
+        "zone": "Temple of Veeshan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Crushed Black Marble"
+          }
+        ],
+        "part": "Deceiver's Boots",
+        "text": "Get 3x Crushed Black Marble from various NPCs"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Tarnished Chain Boots"
+          },
+          {
+            "count": 3,
+            "item": "Crushed Black Marble"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kelenek Bluadfeth",
+        "part": "Deceiver's Boots",
+        "receives": [
+          "Deceiver's Boots"
+        ],
+        "text": "Turn in Ancient Tarnished Chain Boots and 3x Crushed Black Marble to Kelenek Bluadfeth",
+        "zone": "Kael Drakkel"
+      }
+    ],
+    "wikiFix": "Name the NPC or zone for each gem and armor drop in the checklist, and use one piece name set in both checklist and walkthrough."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "6636f3e56f85",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the NPC or zone for each gem and armor drop in the checklist, and use one piece name set in both checklist and walkthrough."
+}

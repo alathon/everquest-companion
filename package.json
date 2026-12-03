@@ -18,6 +18,7 @@
     "scrape:mobs": "tsx scripts/scrape-mobs.ts",
     "scrape:quests": "tsx scripts/scrape-quests.ts",
     "build:quest-pack": "tsx scripts/build-quest-pack.mts",
+    "quest:review": "bash scripts/community/quest-review.sh",
     "scrape:respawns": "tsx scripts/scrape-respawns.ts",
     "scrape:spells": "tsx scripts/scrape-spells.ts",
     "scrape:items": "tsx scripts/scrape-items.ts",

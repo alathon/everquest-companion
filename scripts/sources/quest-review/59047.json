@@ -1,0 +1,184 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The farming text has The Kerran Sha`rr take a Desecrated Kejaar Totem to activate This Means Warrr, but the walkthrough never lists that turn-in; the totem step is read from the farming text. Some lines spell The Kerran Sha'rr with an apostrophe where the link uses a backtick.",
+  "override": {
+    "giverLoc": {
+      "x": 347.27,
+      "y": 902.55
+    },
+    "handIns": [
+      {
+        "item": "Heretic Insurrection Orders"
+      },
+      {
+        "item": "Desecrated Kejaar Totem"
+      }
+    ],
+    "steps": [
+      {
+        "id": "5dc52321",
+        "kind": "talk",
+        "npc": "The Kerran Sha`rr",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Speak to The Kerran Sha`rr to be assigned the task",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "5d1cae06",
+        "kind": "kill",
+        "npc": "kerran tiger spahi",
+        "order": 1,
+        "part": "Step 1",
+        "receives": [
+          "Heretic Insurrection Orders"
+        ],
+        "text": "Kill the kerran tiger spahi in the center of the tiger platform on the south island",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heretic Insurrection Orders"
+          }
+        ],
+        "id": "f9acff3c",
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "order": 2,
+        "receives": [
+          "Talisman of Kejaar Kerrath"
+        ],
+        "text": "Give Heretic Insurrection Orders to The Kerran Sha`rr",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "1e3723c1",
+        "kind": "loot",
+        "npc": "a kerran `amir",
+        "optional": true,
+        "order": 3,
+        "part": "Farming the Talisman",
+        "receives": [
+          "Desecrated Kejaar Totem"
+        ],
+        "text": "Farm Desecrated Kejaar Totems from kerran `amirs",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Desecrated Kejaar Totem"
+          }
+        ],
+        "id": "c240b10f",
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "order": 4,
+        "part": "Farming the Talisman",
+        "text": "Turn in a Desecrated Kejaar Totem to The Kerran Sha`rr (the page says this activates This Means Warrr)",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "This Means Warrr",
+  "pageRev": 175398,
+  "pageid": 59047,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 347.27,
+      "y": 902.55
+    },
+    "handIns": [
+      {
+        "item": "Heretic Insurrection Orders"
+      },
+      {
+        "item": "Desecrated Kejaar Totem"
+      }
+    ],
+    "page": "This Means Warrr",
+    "pageRev": 175398,
+    "prereqQuests": [
+      "Something is Wrrrong"
+    ],
+    "problems": [
+      "The farming text has The Kerran Sha`rr take a Desecrated Kejaar Totem to activate This Means Warrr, but the walkthrough never lists that turn-in; the totem step is read from the farming text.",
+      "Some lines spell The Kerran Sha'rr with an apostrophe where the link uses a backtick."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "The Kerran Sha`rr",
+        "part": "Walkthrough",
+        "text": "Speak to The Kerran Sha`rr to be assigned the task",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "kerran tiger spahi",
+        "part": "Step 1",
+        "receives": [
+          "Heretic Insurrection Orders"
+        ],
+        "text": "Kill the kerran tiger spahi in the center of the tiger platform on the south island",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heretic Insurrection Orders"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "part": "Step 2",
+        "receives": [
+          "Talisman of Kejaar Kerrath"
+        ],
+        "text": "Give the Heretic Insurrection Orders to The Kerran Sha`rr",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "loot",
+        "npc": "a kerran `amir",
+        "optional": true,
+        "part": "Farming the Talisman",
+        "receives": [
+          "Desecrated Kejaar Totem"
+        ],
+        "text": "Farm Desecrated Kejaar Totems from kerran `amirs",
+        "zone": "Kerra Island"
+      },
+      {
+        "gives": [
+          {
+            "item": "Desecrated Kejaar Totem"
+          }
+        ],
+        "kind": "give",
+        "npc": "The Kerran Sha`rr",
+        "part": "Farming the Talisman",
+        "text": "Turn in a Desecrated Kejaar Totem to The Kerran Sha`rr (the page says this activates This Means Warrr)",
+        "zone": "Kerra Island"
+      }
+    ],
+    "wikiFix": "Make the totem turn-in a numbered step in the walkthrough, and mark the farming section as optional."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "f9439fe008ba",
+  "signals": [
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Make the totem turn-in a numbered step in the walkthrough, and mark the farming section as optional."
+}

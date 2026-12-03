@@ -1,0 +1,173 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Title and dialogue say Curscale Shield, but the reward link is Curscale Buckler. Infobox start zone is East Cabilis; the walkthrough says to find Dal in Fortress Talishan. The Legion soldier branch (proof of four Marrtail's Marauders for an armor item) has no steps; only the new recruit branch is written. The ingredient sources (goblin scout, sabertooth kitten, giant leech, skeletons) appear only in Dal's dialogue and name no zone for the hunts.",
+  "override": {
+    "giverLoc": {
+      "x": -124.09,
+      "y": -248.4
+    },
+    "steps": [
+      {
+        "id": "54e36576",
+        "kind": "talk",
+        "npc": "Drill Master Dal",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Partisan Pack"
+        ],
+        "say": "I am ready for my task.",
+        "text": "Talk to Drill Master Dal as a new recruit and accept the task to receive the Partisan Pack",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "id": "814bf65f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Goblin Scout Beads"
+          },
+          {
+            "item": "Sabertooth Kitten Canine"
+          },
+          {
+            "item": "Giant Blood Sac"
+          },
+          {
+            "count": 3,
+            "item": "Bone Chips"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Obtain the items to combine into the pack: scout beads from a goblin scout, a sabertooth kitten canine, a giant blood sac from the giant leech, and 3 bone chips from skeletons"
+      },
+      {
+        "id": "86ed6b98",
+        "kind": "craft",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Full Partisan Pack"
+        ],
+        "text": "Combine the items in the Partisan Pack to craft a Full Partisan Pack"
+      },
+      {
+        "gives": [
+          {
+            "item": "Full Partisan Pack"
+          }
+        ],
+        "id": "574d5648",
+        "kind": "give",
+        "npc": "Drill Master Dal",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Curscale Buckler"
+        ],
+        "text": "Give the Full Partisan Pack back to Dal for the Curscale Buckler"
+      }
+    ]
+  },
+  "page": "Curscale Shield",
+  "pageRev": 30815,
+  "pageid": 15383,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -124.09,
+      "y": -248.4
+    },
+    "handIns": [
+      {
+        "item": "Full Partisan Pack"
+      }
+    ],
+    "page": "Curscale Shield",
+    "pageRev": 30815,
+    "prereqQuests": [],
+    "problems": [
+      "Title and dialogue say Curscale Shield, but the reward link is Curscale Buckler.",
+      "Infobox start zone is East Cabilis; the walkthrough says to find Dal in Fortress Talishan.",
+      "The Legion soldier branch (proof of four Marrtail's Marauders for an armor item) has no steps; only the new recruit branch is written.",
+      "The ingredient sources (goblin scout, sabertooth kitten, giant leech, skeletons) appear only in Dal's dialogue and name no zone for the hunts."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Drill Master Dal",
+        "part": "Walkthrough",
+        "receives": [
+          "Partisan Pack"
+        ],
+        "say": "I am ready for my task.",
+        "text": "Talk to Drill Master Dal as a new recruit and accept the task to receive the Partisan Pack",
+        "zone": "Fortress Talishan"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Goblin Scout Beads"
+          },
+          {
+            "item": "Sabertooth Kitten Canine"
+          },
+          {
+            "item": "Giant Blood Sac"
+          },
+          {
+            "count": 3,
+            "item": "Bone Chips"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain the items to combine into the pack: scout beads from a goblin scout, a sabertooth kitten canine, a giant blood sac from the giant leech, and 3 bone chips from skeletons"
+      },
+      {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "receives": [
+          "Full Partisan Pack"
+        ],
+        "text": "Combine the items in the Partisan Pack to craft a Full Partisan Pack"
+      },
+      {
+        "gives": [
+          {
+            "item": "Full Partisan Pack"
+          }
+        ],
+        "kind": "give",
+        "npc": "Drill Master Dal",
+        "part": "Walkthrough",
+        "receives": [
+          "Curscale Buckler"
+        ],
+        "text": "Give the Full Partisan Pack back to Dal for the Curscale Buckler"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Partisan Pack from Drill Master Dal; Goblin Scout Beads, Sabertooth Kitten Canine, Giant Blood Sac, 3 Bone Chips; combine into Full Partisan Pack; give it to Drill Master Dal for the Curscale Buckler."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e3ae2cd24255",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "walkthroughNoSteps"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Fortress Talishan\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Partisan Pack from Drill Master Dal; Goblin Scout Beads, Sabertooth Kitten Canine, Giant Blood Sac, 3 Bone Chips; combine into Full Partisan Pack; give it to Drill Master Dal for the Curscale Buckler."
+}

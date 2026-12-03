@@ -30,6 +30,8 @@ export interface QuestWhatToDoProps {
   provenanceLink?: string
   /** a warning-tone note (the steps miss hand-ins the walkthrough names) */
   warnNote?: string
+  /** a small note beside the provenance: an override changed details, not the steps */
+  reviewNote?: string
   /** said when steps were built from an item list only */
   sparseNote?: string
   pageState: Readonly<Record<string, unknown>>
@@ -74,6 +76,12 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
             {count.done} of {count.total} steps done
             {p.provenance !== '' && ` · ${p.provenance}`}
+            {p.reviewNote !== undefined && (
+              <Box component="span" data-testid="quest-steps-review">
+                {' · '}
+                {p.reviewNote}
+              </Box>
+            )}
             {p.provenanceLink !== undefined && (
               <>
                 {' '}

@@ -1,0 +1,294 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist lists the four components; the walkthrough has the hail and question for Miadera, turning in the four items for a Mundane Mask, and handing the mask to an Avatar of Terror for the Terror Forged Mask. The parser kept only the four gets and no hand-ins. Miadera is at (1130, 535).",
+  "override": {
+    "giverLoc": {
+      "x": 535,
+      "y": 1130
+    },
+    "handIns": [
+      {
+        "item": "Eye of Urd"
+      },
+      {
+        "item": "Basalt Drake Scales"
+      },
+      {
+        "item": "Lens of Lord Soptyvr"
+      },
+      {
+        "item": "Widowmistress Hair"
+      },
+      {
+        "item": "Mundane Mask"
+      }
+    ],
+    "sayLines": [
+      {
+        "npc": "Miadera Shadowfyre",
+        "reply": "I would be most thrilled if you would bring me an eye of urd, some basalt drake scales, the lens of Lord Soptyver, and a lock of widowmistress hair.",
+        "say": "What is required for the summoning of Terror?"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1ad5caa0",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Eye of Urd"
+          }
+        ],
+        "npc": "An urd ghoul wizard",
+        "order": 0,
+        "text": "Eye of Urd from An urd ghoul wizard (in Lower Guk)",
+        "zone": "Lower Guk"
+      },
+      {
+        "id": "3ab8bf35",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Basalt Drake Scales"
+          }
+        ],
+        "order": 1,
+        "text": "Basalt Drake Scales (in Rathe Mountains)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "80679139",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lens of Lord Soptyvr"
+          }
+        ],
+        "npc": "Lord Soptyvr",
+        "order": 2,
+        "text": "Lens of Lord Soptyvr from Lord Soptyvr (in Gorge of King Xorbb)",
+        "zone": "Gorge of King Xorbb"
+      },
+      {
+        "id": "2081e517",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "npc": "The Widowmistress",
+        "order": 3,
+        "text": "Widowmistress Hair from The Widowmistress (in Najena)",
+        "zone": "Najena"
+      },
+      {
+        "id": "5a6cb6b2",
+        "kind": "talk",
+        "npc": "Miadera Shadowfyre",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "What is required for the summoning of Terror?",
+        "text": "Hail Miadera Shadowfyre in the Tabernacle of Terror in Paineel and ask what is required for the summoning",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Urd"
+          },
+          {
+            "item": "Basalt Drake Scales"
+          },
+          {
+            "item": "Lens of Lord Soptyvr"
+          },
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "id": "be7e7530",
+        "kind": "give",
+        "npc": "Miadera Shadowfyre",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Mundane Mask"
+        ],
+        "text": "Turn in the Eye of Urd, Basalt Drake Scales, Lens of Lord Soptyvr and Widowmistress Hair to Miadera Shadowfyre for a Mundane Mask"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mundane Mask"
+          }
+        ],
+        "id": "d0b86d2c",
+        "kind": "give",
+        "npc": "Avatar of Terror",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Terror Forged Mask"
+        ],
+        "text": "Take the Mundane Mask into the next room (east) and hand it to an Avatar of Terror for a Terror Forged Mask"
+      }
+    ]
+  },
+  "page": "The Summoning of Terror",
+  "pageRev": 180506,
+  "pageid": 15885,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "giverLoc": {
+      "x": 535,
+      "y": 1130
+    },
+    "handIns": [
+      {
+        "item": "Eye of Urd"
+      },
+      {
+        "item": "Basalt Drake Scales"
+      },
+      {
+        "item": "Lens of Lord Soptyvr"
+      },
+      {
+        "item": "Widowmistress Hair"
+      },
+      {
+        "item": "Mundane Mask"
+      }
+    ],
+    "page": "The Summoning of Terror",
+    "pageRev": 180506,
+    "prereqQuests": [],
+    "problems": [
+      "The required faction is not named: the infobox and the checklist say only Amiable or better.",
+      "The number of Basalt Drake Scales needed is not stated; the walkthrough says 'some basalt drake scales'.",
+      "The lens is 'Lord Soptyver' in the dialogue and 'Lord Soptyvr' in the checklist and link.",
+      "The Avatar of Terror is in 'the next room behind you (east)' and that room has no zone name."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Eye of Urd"
+          }
+        ],
+        "npc": "An urd ghoul wizard",
+        "part": "Checklist",
+        "text": "Eye of Urd from An urd ghoul wizard in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Basalt Drake Scales"
+          }
+        ],
+        "part": "Checklist",
+        "text": "Basalt Drake Scales in Rathe Mountains (the page gives no count)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Lens of Lord Soptyvr"
+          }
+        ],
+        "npc": "Lord Soptyvr",
+        "part": "Checklist",
+        "text": "Lens of Lord Soptyvr from Lord Soptyvr in Gorge of King Xorbb",
+        "zone": "Gorge of King Xorbb"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "npc": "The Widowmistress",
+        "part": "Checklist",
+        "text": "Widowmistress Hair from The Widowmistress in Najena",
+        "zone": "Najena"
+      },
+      {
+        "kind": "talk",
+        "npc": "Miadera Shadowfyre",
+        "part": "Walkthrough",
+        "say": "What is required for the summoning of Terror?",
+        "text": "Hail Miadera Shadowfyre in the Tabernacle of Terror in Paineel and ask what is required for the summoning",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Eye of Urd"
+          },
+          {
+            "item": "Basalt Drake Scales"
+          },
+          {
+            "item": "Lens of Lord Soptyvr"
+          },
+          {
+            "item": "Widowmistress Hair"
+          }
+        ],
+        "kind": "give",
+        "npc": "Miadera Shadowfyre",
+        "part": "Walkthrough",
+        "receives": [
+          "Mundane Mask"
+        ],
+        "text": "Turn in the Eye of Urd, basalt drake scales, Lens of Lord Soptyvr and Widowmistress Hair to Miadera Shadowfyre for a Mundane Mask"
+      },
+      {
+        "gives": [
+          {
+            "item": "Mundane Mask"
+          }
+        ],
+        "kind": "give",
+        "npc": "Avatar of Terror",
+        "part": "Walkthrough",
+        "receives": [
+          "Terror Forged Mask"
+        ],
+        "text": "Take the Mundane Mask into the next room (east) and hand it to an Avatar of Terror for a Terror Forged Mask"
+      }
+    ],
+    "wikiFix": "Name the required faction in the infobox and checklist, state how many Basalt Drake Scales are needed, and use one spelling for Lord Soptyvr."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "e9263c504307",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"Avatar of Terror\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add to the Checklist: Give the four components to [[Miadera Shadowfyre]] (to receive [[Mundane Mask]]); Give [[Mundane Mask]] to [[Avatar of Terror]] (to receive [[Terror Forged Mask]]). Name the required faction and use one spelling for Lord Soptyvr."
+}

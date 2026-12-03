@@ -1,0 +1,121 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Checklist's last line says only 'Return to Shazda Asad'; the Walkthrough shows hailing him first and offering the Emissary Head for the Shazda Turban.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Emissary Head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "917f08e0",
+        "kind": "talk",
+        "npc": "Shazda Asad",
+        "order": 0,
+        "part": "Emissary Head",
+        "text": "Return to Shazda Asad",
+        "zone": "Kerra Island"
+      },
+      {
+        "id": "39ebc857",
+        "kind": "kill",
+        "npc": "an Erudin Emissary",
+        "order": 1,
+        "part": "Emissary Head",
+        "receives": [
+          "Emissary Head"
+        ],
+        "text": "Locate and Kill an Erudin Emissary",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emissary Head"
+          }
+        ],
+        "id": "b446d46b",
+        "kind": "give",
+        "npc": "Shazda Asad",
+        "order": 2,
+        "receives": [
+          "Shazda Turban"
+        ],
+        "text": "Return to Shazda Asad with the Emissary Head",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "page": "First Test of Kejaar",
+  "pageRev": 177276,
+  "pageid": 15260,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent faction is sufficient to receive the reward for this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -281,
+      "y": 398
+    },
+    "handIns": [
+      {
+        "item": "Emissary Head"
+      }
+    ],
+    "page": "First Test of Kejaar",
+    "pageRev": 177276,
+    "prereqQuests": [],
+    "problems": [],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shazda Asad",
+        "part": "Walkthrough",
+        "text": "Hail Shazda Asad to start the task",
+        "zone": "Kerra Island"
+      },
+      {
+        "kind": "kill",
+        "npc": "an Erudin Emissary",
+        "part": "Emissary Head",
+        "receives": [
+          "Emissary Head"
+        ],
+        "text": "Locate and kill an Erudin Emissary in Toxxulia Forest and loot the Emissary Head",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "gives": [
+          {
+            "item": "Emissary Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shazda Asad",
+        "part": "Emissary Head",
+        "receives": [
+          "Shazda Turban"
+        ],
+        "text": "Return to Shazda Asad with the Emissary Head",
+        "zone": "Kerra Island"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "3455f807ae1f",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Change the last Checklist line to: Give [[Emissary Head]] to [[Shazda Asad]] (to receive [[Shazda Turban]]), and add a first line: Hail [[Shazda Asad]]."
+}

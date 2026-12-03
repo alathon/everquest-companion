@@ -1,0 +1,103 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Nultal gives 'one cleric scroll from our scribes' as the reward, but the scroll is not named on the page.",
+  "override": {
+    "giverLoc": {
+      "x": 158,
+      "y": 798
+    },
+    "steps": [
+      {
+        "id": "17d533bf",
+        "kind": "loot",
+        "npc": "a large skunk",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Skunk Scent Gland"
+        ],
+        "text": "Loot Skunk Scent Glands from a large skunk in Butcherblock Mountains",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Skunk Scent Gland"
+          }
+        ],
+        "id": "dd785705",
+        "kind": "give",
+        "npc": "Nultal Malfoot",
+        "order": 1,
+        "text": "Give 4x Skunk Scent Gland to Nultal Malfoot",
+        "zone": "North Kaladim"
+      }
+    ]
+  },
+  "page": "Skunk Hunting",
+  "pageRev": 175486,
+  "pageid": 15599,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You must have Amiable faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 158,
+      "y": 798
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Skunk Scent Gland"
+      }
+    ],
+    "page": "Skunk Hunting",
+    "pageRev": 175486,
+    "prereqQuests": [],
+    "problems": [
+      "Nultal gives 'one cleric scroll from our scribes' as the reward, but the scroll is not named on the page."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "a large skunk",
+        "part": "Walkthrough",
+        "receives": [
+          "Skunk Scent Gland"
+        ],
+        "text": "Loot Skunk Scent Glands from a large skunk in Butcherblock Mountains",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Skunk Scent Gland"
+          }
+        ],
+        "kind": "give",
+        "npc": "Nultal Malfoot",
+        "part": "Walkthrough",
+        "text": "Hand Nultal Malfoot 4 Skunk Scent Glands for a cleric scroll",
+        "zone": "North Kaladim"
+      }
+    ],
+    "wikiFix": "Name the cleric scroll Nultal gives."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "7b39e8891037",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the cleric scroll Nultal gives."
+}

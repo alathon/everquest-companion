@@ -18,6 +18,7 @@ export interface QuestProgressBridge {
   startQuestOver: (page: string) => Promise<QuestProgressState>
   removeQuestFromPlan: (page: string) => Promise<QuestProgressState>
   toggleQuestPin: (page: string) => Promise<QuestProgressState>
+  rekeyQuestProgress: (mapping: Readonly<Record<string, string>>) => Promise<QuestProgressState>
   onQuestProgress: (cb: (s: QuestProgressState) => void) => () => void
   onCharacter: (cb: (c: CharacterRef | null) => void) => () => void
 }
@@ -33,6 +34,12 @@ export interface QuestProgressStore {
   startOver: (page: string) => Promise<void>
   removeFromPlan: (page: string) => Promise<void>
   togglePin: (page: string) => Promise<void>
+  /**
+   * Carry title-keyed entries over to page-id keys (plan D19), AT MOST ONCE PER CHARACTER: a second
+   * call before the next character switch does nothing, so a rekey that leaves entries behind (they
+   * have no id) can never loop. Resolves true when it asked main.
+   */
+  rekeyOnce: (mapping: Readonly<Record<string, string>>) => Promise<boolean>
 }
 
 export function createQuestProgressStore(bridge: () => QuestProgressBridge): QuestProgressStore {
@@ -45,6 +52,8 @@ export function createQuestProgressStore(bridge: () => QuestProgressBridge): Que
   let inFlight = false
   let again = false
   let listening = false
+  /** The character epoch a rekey was last asked in (-1 = never). */
+  let rekeyedIn = -1
 
   const publish = (next: QuestProgressState | null): void => {
     writes++
@@ -111,7 +120,13 @@ export function createQuestProgressStore(bridge: () => QuestProgressBridge): Que
     addToPlan: (page) => write((b) => b.addQuestToPlan(page)),
     startOver: (page) => write((b) => b.startQuestOver(page)),
     removeFromPlan: (page) => write((b) => b.removeQuestFromPlan(page)),
-    togglePin: (page) => write((b) => b.toggleQuestPin(page))
+    togglePin: (page) => write((b) => b.toggleQuestPin(page)),
+    rekeyOnce: async (mapping) => {
+      if (rekeyedIn === switches || Object.keys(mapping).length === 0) return false
+      rekeyedIn = switches
+      await write((b) => b.rekeyQuestProgress(mapping))
+      return true
+    }
   }
 }
 
@@ -131,6 +146,8 @@ export interface UseQuestProgress {
   startOver: (page: string) => Promise<void>
   removeFromPlan: (page: string) => Promise<void>
   togglePin: (page: string) => Promise<void>
+  /** carry title keys over to page-id keys, once per character */
+  rekeyOnce: (mapping: Readonly<Record<string, string>>) => Promise<boolean>
 }
 
 /** The character's Quests progress and its writers, shared by every caller in the window. */
@@ -144,6 +161,7 @@ export function useQuestProgress(): UseQuestProgress {
     addToPlan: store.addToPlan,
     startOver: store.startOver,
     removeFromPlan: store.removeFromPlan,
-    togglePin: store.togglePin
+    togglePin: store.togglePin,
+    rekeyOnce: store.rekeyOnce
   }
 }

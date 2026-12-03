@@ -1,0 +1,173 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Xelha accepts Bone Chips at standings where the page says she does not talk to you, and the amiable line names no faction; Dismal Rage is named only in the indifferent bullet. The Fire Beetle Eye turn-in gives either Spell: Cavorting Bones or Spell: Reclaim Energy; the page does not say which you get.",
+  "override": {
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "id": "e31a7ace",
+        "kind": "talk",
+        "npc": "Xelha Nevagon",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will assist the great Xelha.",
+        "text": "Hail Xelha Nevagon and say you will assist the great Xelha",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "7103f921",
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "order": 1,
+        "text": "Give 4x Bone Chips to Xelha Nevagon"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "id": "09100628",
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "order": 2,
+        "text": "Give 4x Fire Beetle Eye to Xelha Nevagon"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "id": "38ec19c3",
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "order": 3,
+        "receives": [
+          "Xelha's Sparkler"
+        ],
+        "text": "Give 4x Spiderling Silk to Xelha Nevagon"
+      }
+    ]
+  },
+  "page": "Assist the Great Xelha",
+  "pageRev": 172831,
+  "pageid": 15471,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Bone Chips"
+      },
+      {
+        "count": 4,
+        "item": "Fire Beetle Eye"
+      },
+      {
+        "count": 4,
+        "item": "Spiderling Silk"
+      }
+    ],
+    "page": "Assist the Great Xelha",
+    "pageRev": 172831,
+    "prereqQuests": [],
+    "problems": [
+      "Xelha accepts Bone Chips at standings where the page says she does not talk to you, and the amiable line names no faction; Dismal Rage is named only in the indifferent bullet.",
+      "The Fire Beetle Eye turn-in gives either Spell: Cavorting Bones or Spell: Reclaim Energy; the page does not say which you get."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "kind": "talk",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "say": "I will assist the great Xelha.",
+        "text": "Hail Xelha Nevagon and say you will assist the great Xelha",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "count": 4,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "text": "Give 4 Bone Chips to Xelha Nevagon (multiples of 4 per turn-in)"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Fire Beetle Eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "text": "Give 4 Fire Beetle Eyes to Xelha Nevagon; she teaches you a spell"
+      },
+      {
+        "gate": {
+          "standing": "Amiable",
+          "text": "At amiable, she responds to hails and accepts Fire Beetle Eyes and Spiderling Silk."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "Spiderling Silk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "receives": [
+          "Xelha's Sparkler"
+        ],
+        "text": "Give 4 Spiderling Silk to Xelha Nevagon"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the three turn-ins and the standing each needs, naming the faction in the amiable line."
+  },
+  "reason": "missing",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "1bae1b4fe0bf",
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the three turn-ins and the standing each needs, naming the faction in the amiable line."
+}

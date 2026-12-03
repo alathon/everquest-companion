@@ -66,6 +66,8 @@ export interface QuestGraphNode {
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
   yields?: string[]
+  /** held count of each of `yields`, parallel to it */
+  yieldsHave?: number[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

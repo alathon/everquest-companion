@@ -12,8 +12,10 @@
 // junction), and is committed with the data; a checkout without the cache builds from the
 // committed extract and says so.
 //
-// Writes src/renderer/src/data/eqlegends/{questDetails,questItems,questNpcs}.json (types:
-// src/shared/quests/types.ts). quests.json and items.json are engine inputs and are never written.
+// Writes src/renderer/src/data/eqlegends/{questDetails,questItems,questNpcs}.json in their SLIM form
+// (no step id or order, no item `usedBy`: src/shared/quests/questPackCodec.ts derives them at load;
+// the renderer build ships a packed form, scripts/vite/questPackPlugin.ts). Types:
+// src/shared/quests/types.ts. quests.json and items.json are engine inputs and are never written.
 // Run it after anything rewrites quests.json, items.json or mobs.json (docs/community/agent/DATA_REFRESH.md).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -22,9 +24,10 @@ import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
 import { addItemPages } from './sources/questItemWhere'
 import type { ItemWhereFile } from './sources/questItemWhere'
-import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson } from './sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from './sources/questPack'
 import type { QuestPack } from './sources/questPack'
 import { readQuestPackInputs } from './sources/questPackInputs'
+import { readQuestReviews } from './sources/questReviewStore'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_ITEM_CACHE = 'scripts/sources/cache/items'
@@ -101,10 +104,12 @@ function main(): void {
   const opts = options(process.argv.slice(2))
   const writes = new Map<string, string>()
   const where = itemWhere(opts, writes)
-  const pack = buildQuestPack(readQuestPackInputs(ROOT), where)
-  writes.set(PACK_FILES.details, packJson(pack.details))
-  writes.set(PACK_FILES.items, packJson(pack.items))
-  writes.set(PACK_FILES.npcs, packJson(pack.npcs))
+  const pack = buildQuestPack(readQuestPackInputs(ROOT), where, readQuestReviews(ROOT))
+  // The files hold the slim form: no step id or order, no `usedBy` (the loader derives them).
+  const slim = slimQuestPack(pack)
+  writes.set(PACK_FILES.details, packJson(slim.details))
+  writes.set(PACK_FILES.items, packJson(slim.items))
+  writes.set(PACK_FILES.npcs, packJson(slim.npcs))
   summary(pack)
   const changed = [...writes].filter(([file, text]) => differs(join(ROOT, file), text))
   for (const [file, text] of changed) {

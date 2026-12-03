@@ -1,0 +1,139 @@
+// A reading against the rules, field by field (scripts/sources/questReviewCompare.ts):
+// agreement through order, article and text differences; each kind of real difference, and
+// whether it is additive (no judge) or a contradiction (D18). Recorded, hand-written readings.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { allAdditive, compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
+import type { Difference } from '../scripts/sources/questReviewCompare'
+import type { ReadingFields } from '../scripts/sources/questReviewSchema'
+import type { QuestDetail } from '../src/shared/quests/types'
+
+const RULES: QuestDetail = {
+  pageRev: 9,
+  steps: [
+    { id: 'a', order: 0, kind: 'give', text: 'Turn in 4x Drom\'s Champagne to Tykar Renlin', npc: 'Tykar Renlin', gives: [{ item: "Drom's Champagne", count: 4 }], receives: ['Bunker Cell #1'] },
+    { id: 'b', order: 1, kind: 'kill', text: 'Kill Xicotl (to loot Glowing Sword Hilt)', npc: 'Xicotl', receives: ['Glowing Sword Hilt'] }
+  ],
+  handIns: [{ item: "Drom's Champagne", count: 4 }, { item: 'A Sealed Note' }],
+  factionGates: [{ faction: 'Knights of Truth', standing: 'Warmly', text: 'warmly with Knights of Truth' }],
+  prereqQuests: ["Fabian's Strings"]
+}
+
+function reading(): Required<Omit<ReadingFields, 'giverLoc' | 'sayLines'>> {
+  return {
+    steps: [
+      { kind: 'give', text: 'Give four champagnes to Tykar', npc: 'tykar renlin', gives: [{ item: "drom's champagne", count: 4 }], receives: ['Bunker Cell #1'] },
+      { kind: 'kill', text: 'Slay Xicotl in Mistmoore', npc: 'Xicotl', receives: ['The Glowing Sword Hilt'] }
+    ],
+    handIns: [{ item: 'Sealed Note' }, { item: "Drom's Champagne", count: 4 }],
+    factionGates: [{ faction: 'Knights of Truth', standing: 'Warmly', text: 'Obtain warmly faction' }],
+    prereqQuests: ["fabian's strings"]
+  }
+}
+
+const one = (diffs: readonly Difference[]): Difference => {
+  assert.equal(diffs.length, 1, diffs.map((d) => d.what).join('\n'))
+  return diffs[0]
+}
+
+test('agrees despite order, casing, article and wording differences', () => {
+  const c = compareReading(reading(), RULES)
+  assert.deepEqual(c.differences, [])
+  assert.deepEqual([...c.pairs], [[0, 0], [1, 1]])
+})
+
+test('a hand-in the rules lack is additive; one the reading drops is a contradiction', () => {
+  const r = reading()
+  r.handIns.push({ item: 'L.S. Pouch' })
+  assert.deepEqual(one(compareReading(r, RULES).differences), { field: 'handIns', change: 'extra', additive: true, what: 'hand-in L.S. Pouch the rules lack' })
+  const d = reading()
+  d.handIns = [{ item: "Drom's Champagne", count: 4 }]
+  const diff = one(compareReading(d, RULES).differences)
+  assert.equal(diff.change, 'missing')
+  assert.equal(diff.additive, false)
+})
+
+test('a different count contradicts; a count the rules lack adds', () => {
+  const r = reading()
+  r.handIns[1].count = 3
+  assert.equal(one(compareReading(r, RULES).differences).additive, false)
+  const s = reading()
+  s.handIns[0].count = 2
+  const d = one(compareReading(s, RULES).differences)
+  assert.equal(d.change, 'different')
+  assert.equal(d.additive, true)
+})
+
+test('a different NPC contradicts; an NPC the rules lack adds', () => {
+  const r = reading()
+  r.steps[1].npc = 'Sir Lucan D\'Lere'
+  const diffs = compareReading(r, RULES).differences
+  assert.ok(diffs.some((d) => /npc Sir Lucan/.test(d.what) && !d.additive), diffs.map((d) => d.what).join('\n'))
+  const rules: QuestDetail = { ...RULES, steps: [{ ...RULES.steps![1], npc: undefined }] }
+  const s = { steps: [{ kind: 'kill' as const, text: 'x', npc: 'Xicotl', receives: ['Glowing Sword Hilt'] }] }
+  assert.equal(one(compareReading(s, rules).differences).additive, true)
+})
+
+test('an extra step adds; a dropped step contradicts unless it stated nothing', () => {
+  const r = reading()
+  r.steps.push({ kind: 'talk', text: 'Say ready', npc: 'Brother Hayle', say: 'I am ready' })
+  assert.deepEqual(one(compareReading(r, RULES).differences).change, 'extra')
+  assert.ok(allAdditive(compareReading(r, RULES)))
+  const d = reading()
+  d.steps.pop()
+  assert.equal(one(compareReading(d, RULES).differences).additive, false)
+  const bare: QuestDetail = { steps: [{ id: 'z', order: 0, kind: 'other', text: 'Read the walkthrough below.' }] }
+  assert.equal(one(compareReading({ steps: [] }, bare).differences).additive, true)
+})
+
+test('a step that adds a yield still pairs with its rule step, not with a neighbour sharing an item', () => {
+  const rules: QuestDetail = { steps: [{ id: 'x', order: 0, kind: 'give', npc: 'Olunea Miltin', gives: [{ item: 'Snapped Pole' }], text: 'Give Snapped Pole to Olunea Miltin' }] }
+  const r: ReadingFields = {
+    steps: [
+      { kind: 'give', text: 'Hand the pouch to Lenka', npc: 'Lenka Stoutheart', gives: [{ item: 'L.S. Pouch' }], receives: ['Snapped Pole'] },
+      { kind: 'give', text: 'Give the pole to Olunea', npc: 'Olunea Miltin', gives: [{ item: 'Snapped Pole' }], receives: ['Fishing Pole'] }
+    ]
+  }
+  const c = compareReading(r, rules)
+  assert.deepEqual([...c.pairs], [[1, 0]])
+  assert.ok(allAdditive(c), c.differences.map((d) => d.what).join('\n'))
+})
+
+test('gates: added is additive, another standing contradicts', () => {
+  const r = reading()
+  r.factionGates.push({ faction: 'Priests of Life', standing: 'Warmly', text: 'warmly with Priests of Life' })
+  assert.equal(one(compareReading(r, RULES).differences).additive, true)
+  const s = reading()
+  s.factionGates[0].standing = 'Amiable'
+  assert.equal(one(compareReading(s, RULES).differences).additive, false)
+})
+
+test('prereqs, the giver position and step order', () => {
+  const r = reading()
+  r.prereqQuests = []
+  assert.equal(one(compareReading(r, RULES).differences).field, 'prereqQuests')
+  assert.equal(one(compareReading({ giverLoc: { y: 10, x: 20 } }, RULES).differences).additive, true)
+  assert.equal(one(compareReading({ giverLoc: { y: 10, x: 20 } }, { giverLoc: { y: 300, x: 20 } }).differences).additive, false)
+  const o = reading()
+  o.steps.reverse()
+  const d = one(compareReading(o, RULES).differences)
+  assert.equal(d.change, 'order')
+  assert.equal(d.additive, false)
+})
+
+test('an absent field is no claim', () => {
+  assert.deepEqual(compareReading({}, RULES).differences, [])
+  assert.deepEqual(compareReading({ handIns: RULES.handIns }, RULES).differences, [])
+})
+
+test('rulesHash: stable under key order, blind to the revisions, moved by content', () => {
+  const a = rulesHash(RULES)
+  const reordered = Object.fromEntries(Object.entries(RULES).reverse()) as QuestDetail
+  assert.equal(rulesHash(reordered), a)
+  assert.equal(rulesHash({ ...RULES, pageRev: 10, reviewRev: 3, pageId: 15206 }), a)
+  const slim = { ...RULES, steps: RULES.steps?.map(({ id: _i, order: _o, ...s }) => ({ ...s, id: '', order: 0 })) }
+  assert.equal(rulesHash(slim), a, "a step's derived id and order are not what the rules read")
+  assert.notEqual(rulesHash({ ...RULES, prereqQuests: [] }), a)
+  assert.match(a, /^[0-9a-f]{12}$/)
+})

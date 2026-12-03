@@ -1,0 +1,216 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The L.S. Pouch step says Lenka gives either a Snapped Pole or Moggok's Right Eye; this reads Snapped Pole. The page marks the Moggok's Right Eye branch as unsolved or broken. Lenka's reward line ('Here you go... It looks like junk') does not name the item it hands over. Olunea is spelled 'Oliunea' in her dialogue; the link is Olunea Miltin.",
+  "override": {
+    "handIns": [
+      {
+        "item": "L.S. Pouch"
+      },
+      {
+        "item": "Snapped Pole"
+      }
+    ],
+    "steps": [
+      {
+        "id": "efed2fe2",
+        "kind": "talk",
+        "npc": "Toala Nehron",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I have time.",
+        "text": "Find Toala Nehron in West Freeport and agree to check on her friend",
+        "zone": "West Freeport"
+      },
+      {
+        "id": "e53abf20",
+        "kind": "talk",
+        "npc": "Lenka Stoutheart",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Toala sent me",
+        "text": "Find Lenka Stoutheart at the Seafarer's Roost (daytime only) and say Toala sent you",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "d43b810f",
+        "kind": "talk",
+        "npc": "Bronto Thudfoot",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Did you see the rogue?",
+        "text": "Ask Bronto Thudfoot whether he saw the rogue",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "fd20de74",
+        "kind": "talk",
+        "npc": "Brunar Rankin",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Find Brunar Rankin under the docks next to Seafarer's Roost",
+        "zone": "East Freeport"
+      },
+      {
+        "id": "e226c2fa",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "L.S. Pouch"
+          }
+        ],
+        "order": 4,
+        "part": "L.S. Pouch",
+        "text": "Pick up the L.S. Pouch in the Seafarer's Roost basement, through the fake wall",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "L.S. Pouch"
+          }
+        ],
+        "id": "09491446",
+        "kind": "give",
+        "npc": "Lenka Stoutheart",
+        "order": 5,
+        "part": "L.S. Pouch",
+        "receives": [
+          "Snapped Pole"
+        ],
+        "text": "Return the L.S. Pouch to Lenka Stoutheart",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Snapped Pole"
+          }
+        ],
+        "id": "8260939e",
+        "kind": "give",
+        "npc": "Olunea Miltin",
+        "order": 6,
+        "receives": [
+          "Fishing Pole"
+        ],
+        "text": "Give Snapped Pole to Olunea Miltin",
+        "zone": "East Freeport"
+      }
+    ]
+  },
+  "page": "Lenka's Pouch",
+  "pageRev": 174357,
+  "pageid": 15544,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "L.S. Pouch"
+      },
+      {
+        "item": "Snapped Pole"
+      }
+    ],
+    "page": "Lenka's Pouch",
+    "pageRev": 174357,
+    "prereqQuests": [],
+    "problems": [
+      "The L.S. Pouch step says Lenka gives either a Snapped Pole or Moggok's Right Eye; this reads Snapped Pole. The page marks the Moggok's Right Eye branch as unsolved or broken.",
+      "Lenka's reward line ('Here you go... It looks like junk') does not name the item it hands over.",
+      "Olunea is spelled 'Oliunea' in her dialogue; the link is Olunea Miltin."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Toala Nehron",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "I have time.",
+        "text": "Find Toala Nehron in West Freeport and agree to check on her friend",
+        "zone": "West Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lenka Stoutheart",
+        "part": "Walkthrough",
+        "say": "Toala sent me",
+        "text": "Find Lenka Stoutheart at the Seafarer's Roost (daytime only) and say Toala sent you",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Bronto Thudfoot",
+        "part": "Walkthrough",
+        "say": "Did you see the rogue?",
+        "text": "Ask Bronto Thudfoot whether he saw the rogue",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Brunar Rankin",
+        "part": "Walkthrough",
+        "text": "Find Brunar Rankin under the docks next to Seafarer's Roost",
+        "zone": "East Freeport"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "L.S. Pouch"
+          }
+        ],
+        "part": "L.S. Pouch",
+        "text": "Pick up the L.S. Pouch in the Seafarer's Roost basement, through the fake wall",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "L.S. Pouch"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lenka Stoutheart",
+        "part": "L.S. Pouch",
+        "receives": [
+          "Snapped Pole"
+        ],
+        "text": "Return the L.S. Pouch to Lenka Stoutheart",
+        "zone": "East Freeport"
+      },
+      {
+        "gives": [
+          {
+            "item": "Snapped Pole"
+          }
+        ],
+        "kind": "give",
+        "npc": "Olunea Miltin",
+        "part": "Snapped Pole",
+        "receives": [
+          "Fishing Pole"
+        ],
+        "text": "Hand the Snapped Pole to Olunea Miltin outside the tavern at the end of the EFP Docks",
+        "zone": "East Freeport"
+      }
+    ],
+    "wikiFix": "Move the Moggok's Right Eye branch into its own section marked unsolved, and name the item in Lenka's reward line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "3dd233ebd8b5",
+  "signals": [
+    "uncoveredHandIn",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Move the Moggok's Right Eye branch into its own section marked unsolved, and name the item in Lenka's reward line."
+}

@@ -10,8 +10,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertCorpusFloor } from './corpusFloor.mts'
 import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
-import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson } from '../scripts/sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from '../scripts/sources/questPack'
 import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { readQuestReviews } from '../scripts/sources/questReviewStore'
+import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
+import { stepIdsOf } from '../src/shared/quests/questStepId'
 import type { QuestDetail, QuestStepKind } from '../src/shared/quests/types'
 import { zoneEntryFor } from '../src/shared/zones'
 
@@ -20,16 +23,49 @@ const committed = (file: string): string => readFileSync(join(ROOT, file), 'utf8
 
 const inputs = readQuestPackInputs(ROOT)
 const where = JSON.parse(committed(ITEM_WHERE_FILE)) as ItemWhereFile
-const pack = buildQuestPack(inputs, where)
+// As build-quest-pack.mts builds it: the stored review overrides applied over the rules.
+const pack = buildQuestPack(inputs, where, readQuestReviews(ROOT))
 
 const KINDS: QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls']
 
 test('the committed files are what the committed inputs build to (run `npm run build:quest-pack`)', () => {
-  assert.equal(committed(PACK_FILES.details), packJson(pack.details), PACK_FILES.details)
-  assert.equal(committed(PACK_FILES.items), packJson(pack.items), PACK_FILES.items)
-  assert.equal(committed(PACK_FILES.npcs), packJson(pack.npcs), PACK_FILES.npcs)
+  // The files hold the slim form: no step id or order, no `usedBy`.
+  const slim = slimQuestPack(pack)
+  assert.equal(committed(PACK_FILES.details), packJson(slim.details), PACK_FILES.details)
+  assert.equal(committed(PACK_FILES.items), packJson(slim.items), PACK_FILES.items)
+  assert.equal(committed(PACK_FILES.npcs), packJson(slim.npcs), PACK_FILES.npcs)
   assert.deepEqual(pack.missing, [], 'every quest of quests.json has its page in the cache')
+})
+
+test('what the loader derives from the committed files is what the builder built: step ids and order, usedBy', () => {
+  const read = (file: string): unknown => JSON.parse(committed(file))
+  const loaded = hydrateQuestPack({
+    details: read(PACK_FILES.details) as Parameters<typeof hydrateQuestPack>[0]['details'],
+    items: read(PACK_FILES.items) as Parameters<typeof hydrateQuestPack>[0]['items'],
+    npcs: read(PACK_FILES.npcs) as Parameters<typeof hydrateQuestPack>[0]['npcs'],
+    quests: inputs.quests
+  })
+  assert.deepEqual(loaded.details, pack.details)
+  assert.deepEqual(loaded.items, pack.items)
+  assert.deepEqual(loaded.npcs, pack.npcs)
+})
+
+test('the committed files are slim, and every detail carries its page id', () => {
+  const details = JSON.parse(committed(PACK_FILES.details)) as Record<string, { pageId?: unknown; steps?: { part?: string; text: string; id?: string }[] }>
+  const items = JSON.parse(committed(PACK_FILES.items)) as Record<string, object>
+  for (const [page, d] of Object.entries(details)) {
+    assert.ok(typeof d.pageId === 'number' && d.pageId > 0, `${page}: pageId`)
+    // No `order`; an `id` only where the loader's rule would give another one (a line cut short is hashed whole).
+    const derived = stepIdsOf((d.steps ?? []).map(({ id: _id, ...s }) => s))
+    ;(d.steps ?? []).forEach((s, i) => {
+      assert.ok(!('order' in s), `${page}: a step carries no order`)
+      if (s.id !== undefined) assert.notEqual(s.id, derived[i], `${page}: a stored id is one the rule does not give`)
+    })
+  }
+  const ids = Object.values(details).map((d) => d.pageId)
+  assert.equal(new Set(ids).size, ids.length, 'a page id names one quest')
+  for (const [name, info] of Object.entries(items)) assert.ok(!('usedBy' in info), `${name}: no usedBy in the file`)
 })
 
 test('every detail belongs to a quest; step ids are unique in it, orders run 0..n, kinds and standings are closed sets', () => {
@@ -113,6 +149,6 @@ test("a step is with one NPC, a kill names who dies, a zone is the app's own nam
 
 test('the three files stay inside their size budget', () => {
   const bytes = Object.values(PACK_FILES).map((f) => Buffer.byteLength(committed(f)))
-  // 2,690,059 bytes on 2026-12-02; the plan budgeted about 2.5 MB (docs/community/audits/2026-12-02-quest-data.md, "Second pass").
-  assert.ok(bytes.reduce((a, b) => a + b, 0) < 3_000_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
+  // The slim files: 2,503,642 bytes on 2026-12-02 (docs/community/audits/2026-12-02-quest-data.md, "Size").
+  assert.ok(bytes.reduce((a, b) => a + b, 0) < 2_700_000, `quest pack is ${String(bytes.reduce((a, b) => a + b, 0))} bytes`)
 })

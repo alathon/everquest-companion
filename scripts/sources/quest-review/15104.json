@@ -1,0 +1,237 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The checklist's first line packs a hand-in to Vin Moltor and a kill alternative; the Gynok Moltor and Silver Ring lines are drops and a ground spawn, and the combine yields the Paw of Opolla (walkthrough). The Walkthrough says only 'Moltor' for the ring drops; the checklist and the Befallen heading give Gynok Moltor.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Rat Ear Pie"
+      },
+      {
+        "count": 3,
+        "item": "Bottle of Kalish"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Rat Ear Pie"
+          },
+          {
+            "count": 3,
+            "item": "Bottle of Kalish"
+          }
+        ],
+        "id": "6c5be63c",
+        "kind": "give",
+        "npc": "Vin Moltor",
+        "order": 0,
+        "receives": [
+          "Severed Paw"
+        ],
+        "text": "With room for a container in your inventory bring Vin Moltor a Rat Ear Pie and 3x Bottle of Kalish to get, or kill him until he drops, a Severed Paw",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "id": "ada96cd9",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Rat Ear Pie"
+          }
+        ],
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Or bake a Rat Ear Pie (Baking 135)"
+      },
+      {
+        "id": "a9fce0e4",
+        "kind": "kill",
+        "npc": "Vin Moltor",
+        "optional": true,
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Severed Paw"
+        ],
+        "text": "Or kill Vin Moltor until he drops the Severed Paw (25% drop)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "id": "7c16af54",
+        "kind": "kill",
+        "npc": "Gynok Moltor",
+        "order": 3,
+        "part": "Checklist",
+        "receives": [
+          "Platinum Ring",
+          "Gold Ring",
+          "Copper Ring"
+        ],
+        "text": "Camp Gynok Moltor outside room 4 on the 3rd floor of Befallen until he drops the rings",
+        "zone": "Befallen"
+      },
+      {
+        "id": "1af31530",
+        "kind": "get",
+        "order": 4,
+        "part": "Checklist",
+        "receives": [
+          "Silver Ring"
+        ],
+        "text": "Swim to the bottom of the pit in Blackburrow for the Silver Ring",
+        "zone": "Blackburrow"
+      },
+      {
+        "id": "81f92416",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Platinum Ring"
+          },
+          {
+            "item": "Gold Ring"
+          },
+          {
+            "item": "Copper Ring"
+          },
+          {
+            "item": "Silver Ring"
+          }
+        ],
+        "order": 5,
+        "receives": [
+          "Paw of Opolla"
+        ],
+        "text": "Combine the rings together in the Severed Paw"
+      }
+    ]
+  },
+  "page": "Paw of Opolla Quest",
+  "pageRev": 171775,
+  "pageid": 15104,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Rat Ear Pie"
+      },
+      {
+        "count": 3,
+        "item": "Bottle of Kalish"
+      }
+    ],
+    "page": "Paw of Opolla Quest",
+    "pageRev": 171775,
+    "prereqQuests": [],
+    "problems": [
+      "The Related Items list names 'Copper Ring (Ring of Opolla)' and 'Gold Ring (Ring of Opolla)' while the checklist names plain rings; the plain names are used.",
+      "The Gynok Moltor checklist line has an unclosed parenthesis."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Rat Ear Pie"
+          },
+          {
+            "count": 3,
+            "item": "Bottle of Kalish"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vin Moltor",
+        "part": "Checklist",
+        "receives": [
+          "Severed Paw"
+        ],
+        "text": "Bring Vin Moltor a Rat Ear Pie and 3x Bottle of Kalish for a Severed Paw",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Rat Ear Pie"
+          }
+        ],
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Or bake a Rat Ear Pie (Baking 135)"
+      },
+      {
+        "kind": "kill",
+        "npc": "Vin Moltor",
+        "optional": true,
+        "part": "Walkthrough",
+        "receives": [
+          "Severed Paw"
+        ],
+        "text": "Or kill Vin Moltor until he drops the Severed Paw (25% drop)",
+        "zone": "Qeynos Catacombs"
+      },
+      {
+        "kind": "kill",
+        "npc": "Gynok Moltor",
+        "part": "Checklist",
+        "receives": [
+          "Platinum Ring",
+          "Gold Ring",
+          "Copper Ring"
+        ],
+        "text": "Camp Gynok Moltor outside room 4 on the 3rd floor of Befallen until he drops the rings",
+        "zone": "Befallen"
+      },
+      {
+        "kind": "get",
+        "part": "Checklist",
+        "receives": [
+          "Silver Ring"
+        ],
+        "text": "Swim to the bottom of the pit in Blackburrow for the Silver Ring",
+        "zone": "Blackburrow"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Platinum Ring"
+          },
+          {
+            "item": "Gold Ring"
+          },
+          {
+            "item": "Copper Ring"
+          },
+          {
+            "item": "Silver Ring"
+          }
+        ],
+        "part": "Checklist",
+        "receives": [
+          "Paw of Opolla"
+        ],
+        "text": "Combine the four rings in the Severed Paw for the Paw of Opolla"
+      }
+    ],
+    "wikiFix": "Close the parenthesis on the Gynok Moltor checklist line."
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-02",
+  "rulesHash": "aab7aa7141e3",
+  "signals": [
+    "proseSteps",
+    "unaccountedItems"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": []
+  },
+  "verdict": "override",
+  "wikiFix": "Close the parenthesis on the Gynok Moltor checklist line; in Step 2 say 'Gynok Moltor' not 'Moltor'; use one ring name ([[Copper Ring]] vs [[Copper Ring (Ring of Opolla)]]) in the checklist and Related Items."
+}

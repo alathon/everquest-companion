@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import type { QuestData, QuestEntry } from '@shared/types'
+import { loadQuestPack } from '@shared/quests/questPackCodec'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from '@shared/quests/types'
 
 export interface QuestTabData {
@@ -33,12 +34,15 @@ async function load(): Promise<QuestTabData> {
     import('../../data/eqlegends/questNpcs.json')
   ])
   const quests = (catalog.default as unknown as QuestData).quests
+  // The three files are slim in the repo and packed in a build: loadQuestPack takes either form
+  // and fills what neither holds (step ids and order, usedBy).
+  const pack = loadQuestPack({ details: details.default, items: items.default, npcs: npcs.default, quests })
   return {
     quests,
     byPage: new Map(quests.map((q) => [q.page, q])),
-    details: details.default as unknown as QuestDetailIndex,
-    items: items.default as unknown as QuestItemIndex,
-    npcs: npcs.default as unknown as QuestNpcIndex
+    details: pack.details,
+    items: pack.items,
+    npcs: pack.npcs
   }
 }
 

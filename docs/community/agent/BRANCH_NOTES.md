@@ -1707,6 +1707,118 @@ reasons: `../audits/2026-11-28-eoz-pack-import.md`; how it runs: DATA_REFRESH.md
   totals join needs the engine to serve a duration histogram (counts per bin) per spell; then the
   merge adds bins and reads the median off the sum (size M, an engine change).
 
+## Quests tab (owner, 2026-12-01; requirements/quests.md; plans/2026-12-01-quests.md)
+
+Built 2026-12-02 (branch `quests-mvp`): the tab (browse, quest page, step graph, plan of several
+quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a separate, untouched tab.
+
+Where things are
+- Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
+  `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
+  `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
+  `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`; progress
+  `questProgressStore.ts`, `questProgressKeys.ts`, `questEvidence.ts`). UI:
+  `src/renderer/src/features/quests/`. Stored progress: `src/main/questProgress.ts`,
+  `src/main/ipc/questProgress.ts`, `src/preload/questProgress.ts`, `ProgressState.questProgress`.
+- Data: see "Quests tab data" below. AI review: `agent/QUEST_REVIEW.md`, the `quest-review` skill.
+- Tests: `tests/quests*.test.mts` (logic), `tests/questPack*.test.mts` (data),
+  `tests/questReview*.test.mts` (review), `tests/e2e/quests.e2e.mts` (wiring only).
+
+Laws
+- A player is never told a quest or a step is done when it is not. Holding a reward proves a quest
+  only when the reward is NO DROP and that quest is its only source (`rewardProvesQuest`, the Sky
+  tab's rule). A held intermediate item covers the steps under it; it does not prove them.
+- One graph for one quest or a whole plan (`buildQuestGraph`). Nodes merge by identity; a quest's
+  root is `r:<page>` (an armour-set piece `r:<page>#<item>`), never keyed by its reward: 48 reward
+  names are shared between quests.
+- A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
+  serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
+- Stored progress is keyed by the wiki page id (`#<pageId>`, `questProgressKeys.ts`), so a renamed
+  page keeps a player's plan, pins, ticks and start-over time. Everything above
+  `questProgressSeam.ts` works in page titles; `main` stores the strings it is given. Items, NPCs
+  and factions stay matched by name: the log speaks in names.
+- Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
+  tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
+  coin, a talk or travel: those are hand ticks and the panel says so.
+- "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
+  clear. Repeatable quests depend on it.
+- The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
+- Prose is never a node title: "Note:" lines and travel lines fold into the next step's panel.
+- Zone names go through `zoneEntryFor`: one zone, one bubble. Bubbles never intersect, never cover
+  a node of another zone, labels sit in their own band (property test over random graphs).
+- The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
+  graph pane. Below 900 px the list is the default; below 600 px it is the only view.
+- Where steps came from is always on screen: checklist, walkthrough ("may miss steps"), partial,
+  AI-read / set by hand / from a log with the page revision.
+- Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
+  the Epic quests chip. The tab itself is always visible.
+- Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
+
+Traps
+- The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
+  `tests/questFacets.test.mts` belong to Plane of Sky.
+- Before main answers, progress reads as empty: the seam reports `loading` until BOTH the progress
+  and the quest data have arrived, and add / remove are explicit operations (a toggle sent in that
+  window once removed a planned quest).
+- Title-keyed progress written before the page-id keys is carried over once per character
+  (`rekeyQuestProgress`, guarded by `rekeyOnce`); a title with no page id staying as it is, is the
+  steady state, not a failed migration.
+- `QuestEntry.giver` can hold a position or several NPCs ("Groflah Steadirt (-211, -884)"): quests.json
+  is an engine input and is not changed for it; `questPageView.ts` cleans the name.
+- A multi-quest plan graph is still about a third taller than its busiest column needs (siblings
+  fan out; a compaction pass broke the bubble rules and was reverted). Open.
+- Items sold to a vendor or traded to a player still read as held: no evidence line for them yet.
+- `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
+- `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
+  stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
+
+## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
+
+Three files beyond `quests.json`: `questDetails.json`, `questItems.json`, `questNpcs.json` under
+`src/renderer/src/data/eqlegends/`. Build: `npm run build:quest-pack` (offline, zero wiki requests).
+Measured 2026-12-02: committed 2.50 MB, shipped chunks 1.30 MB (3.03 MB before packing).
+
+Laws
+- Three forms. Committed (name-based, readable, slim), full (the contract), packed (what the bundle
+  ships). All in `src/shared/quests/questPackCodec.ts`.
+- Read the files only through `loadQuestPack` (packed or plain) or `hydrateQuestPack` (plain). Raw
+  JSON has no step `order`, almost no step `id`, no `usedBy`.
+- The committed files are written by the builder and nobody else. Never hand-edit one: the
+  staleness test (`tests/questPackData.test.mts`) fails.
+- A packed file is a build product (`scripts/vite/questPackPlugin.ts`). Never commit one, never
+  write one to disk, never hand-edit one.
+- No compression in any form (no zlib, no base64): the installer compresses; a packed file stays
+  plain `JSON.parse` input. No short keys or id tables in the committed files.
+- A step's `id` is `questStepId.ts`: SHA-1 of part + text, folded, 8 hex digits, `-2` for a repeat.
+  Builder and loader use the same function. Stored ticks hold step ids, so never change the fold,
+  the hash or the repeat rule once a build is released.
+- An `id` is in the file only where the loader's rule would give another one (a line cut at 260
+  characters is hashed whole; 29 steps today). A stated id always wins.
+- `order` is the array position. `usedBy` is derived from required items, hand-ins and step gives /
+  needs, not from rewards.
+- `pageId` is the wiki's page id (it survives a page rename); `pageRev` the revision read.
+- quests.json and items.json are engine inputs. The quest pack never writes them.
+- A wrong or missing value that comes from the wiki page is a wiki fix or a review override
+  (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
+
+Traps
+- Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to
+  the known-keys set, never renumber. A renumber needs a `v` bump.
+- In a tuple `0` means absent and ids count from 1; a value that can be 0 uses `null` for absent.
+- A field the codec does not know rides by name in `extras`: nothing is lost, but it hides a
+  forgotten codec update, so check the packed size when adding a field.
+- An enum word outside the codec's list is kept as a string. Append new words to the END.
+- Flags are true-only. Do not write `false` into a detail, a step or a row.
+- The plugin matches by path `/src/renderer/src/data/eqlegends/<file>` and sits in the renderer
+  section only. Moving the files means editing `DATA_DIR` in the plugin.
+- The e2e bundle is fresh by `src/` and `electron.vite.config.ts` mtimes only: after editing the
+  plugin file, delete `out-e2e`.
+- A test that reads the three files goes through the loader and is a property (no pinned record or
+  count): the files change at every wiki refresh.
+- The item, mob and EoZ caches are gitignored; `|soldby` and ground-spawn text ride in the committed
+  extract `scripts/sources/cache/quest-pack/item-where.json`, rewritten when a tree has the cache.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

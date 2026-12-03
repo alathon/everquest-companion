@@ -1,0 +1,119 @@
+// The committed review files and `applyQuestReviews`, the pack builder's step
+// (scripts/sources/questReviewStore.ts): a stable round trip, an override applied only at its
+// revision, owner over AI, retirement when the rules catch up, step ids that keep a player's ticks.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
+import { applyQuestReviews, readQuestReviews, readReview, reviewPath, toOverrideSteps, writeReview, REVIEW_DIR } from '../scripts/sources/questReviewStore'
+import type { QuestReview } from '../scripts/sources/questReviewStore'
+import { stepId } from '../scripts/sources/questSteps'
+import type { QuestDetailIndex } from '../src/shared/quests/types'
+import { LENKA_RULES, lenkaReading } from './questReviewFixtures.mts'
+
+const PAGE = "Lenka's Pouch"
+const REVS = { '15544': 174357 }
+const DETAILS: QuestDetailIndex = { [PAGE]: LENKA_RULES }
+
+function override(over: Partial<QuestReview> = {}): QuestReview {
+  const r = lenkaReading()
+  const cmp = compareReading(r, LENKA_RULES)
+  return {
+    page: PAGE,
+    pageid: 15544,
+    pageRev: 174357,
+    rulesHash: rulesHash(LENKA_RULES),
+    reviewedAt: '2026-12-02',
+    by: 'ai',
+    models: ['haiku'],
+    verdict: 'override',
+    override: { steps: toOverrideSteps(r.steps, LENKA_RULES.steps ?? [], cmp.pairs), handIns: r.handIns },
+    reason: 'prose',
+    note: 'The pouch and its hand-in are stated in prose.',
+    wikiFix: 'Add a Checklist section.',
+    ...over
+  }
+}
+
+test('a review file round-trips with sorted keys and a trailing newline', () => {
+  const root = mkdtempSync(join(tmpdir(), 'quest-review-'))
+  try {
+    const r = override()
+    writeReview(root, r)
+    const text = readFileSync(reviewPath(root, 15544), 'utf8')
+    assert.ok(text.endsWith('}\n'))
+    const keys = Object.keys(JSON.parse(text) as object)
+    assert.deepEqual(keys, [...keys].sort())
+    assert.deepEqual(readReview(root, 15544), JSON.parse(JSON.stringify(r)))
+    writeFileSync(join(root, REVIEW_DIR, '1.json'), '{"page": 3}')
+    assert.deepEqual(readQuestReviews(root).map((x) => x.pageid), [15544], 'a file that is no review is left out')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('an override at the cached revision replaces the stated fields', () => {
+  const res = applyQuestReviews(DETAILS, [override()], REVS)
+  assert.deepEqual(res.applied, [PAGE])
+  const d = res.details[PAGE]
+  assert.equal(d.stepsFrom, 'ai')
+  assert.equal(d.reviewRev, 174357)
+  assert.deepEqual(d.handIns, lenkaReading().handIns)
+  assert.deepEqual(d.steps?.map((s) => s.order), [0, 1, 2])
+  assert.equal(DETAILS[PAGE].steps?.length, 1, 'the input is not modified')
+})
+
+test('a stale override is skipped and counted', () => {
+  assert.deepEqual(applyQuestReviews(DETAILS, [override({ pageRev: 170000 })], REVS).stale, [PAGE])
+  const moved = applyQuestReviews(DETAILS, [override({ rulesHash: 'abcdefabcdef' })], REVS)
+  assert.deepEqual([moved.stale, moved.applied], [[PAGE], []], 'an AI override needs the rules it was compared with')
+  const hand = applyQuestReviews(DETAILS, [override({ by: 'owner', rulesHash: 'abcdefabcdef' })], REVS)
+  assert.deepEqual(hand.applied, [PAGE], 'an owner override stands while the page does')
+  assert.deepEqual(applyQuestReviews(DETAILS, [override()], {}).stale, [PAGE])
+})
+
+test('log over owner over AI', () => {
+  const ai = override()
+  const owner = override({ by: 'owner', override: { handIns: [{ item: 'L.S. Pouch' }] } })
+  const log = override({ by: 'log', override: { handIns: [{ item: 'Snapped Pole' }, { item: 'L.S. Pouch' }, { item: 'Fishing Pole' }] }, evidence: ['x'] })
+  assert.deepEqual(applyQuestReviews(DETAILS, [ai, owner], REVS).details[PAGE].handIns, [{ item: 'L.S. Pouch' }])
+  assert.equal(applyQuestReviews(DETAILS, [owner, ai, log], REVS).details[PAGE].handIns?.length, 3)
+  assert.equal(applyQuestReviews(DETAILS, [owner], REVS).details[PAGE].stepsFrom, 'walkthrough', 'no steps overridden: stepsFrom stays')
+})
+
+test('an override the rules now match retires instead of applying', () => {
+  const fixed = { [PAGE]: { ...LENKA_RULES, handIns: lenkaReading().handIns } }
+  const r = override({ override: { handIns: lenkaReading().handIns }, rulesHash: rulesHash(fixed[PAGE]) })
+  const res = applyQuestReviews(fixed, [r], REVS)
+  assert.deepEqual([res.retired, res.applied], [[PAGE], []])
+})
+
+test('an empty list in an override removes the field', () => {
+  const res = applyQuestReviews(DETAILS, [override({ override: { handIns: [] } })], REVS)
+  assert.equal('handIns' in res.details[PAGE], false)
+})
+
+test('step ids: a paired step keeps the rule id, a new one gets the rules\' own id', () => {
+  const steps = override().override?.steps ?? []
+  assert.equal(steps[2].id, '8260939e', 'the step both sides read keeps its id, so its tick survives')
+  assert.equal(steps[2].text, 'Give Snapped Pole to Olunea Miltin')
+  assert.equal(steps[0].id, stepId(undefined, "Pick up the L.S. Pouch in the basement of the Seafarer's Roost"))
+  const twice = toOverrideSteps([{ kind: 'other', text: 'Wait' }, { kind: 'other', text: 'Wait' }], [], new Map())
+  assert.deepEqual(twice.map((s) => s.id), [stepId(undefined, 'Wait'), `${stepId(undefined, 'Wait')}-2`])
+  const applied = applyQuestReviews(DETAILS, [override()], REVS).details[PAGE].steps ?? []
+  assert.deepEqual(applied.map((s) => s.id), steps.map((s) => s.id), 'applying keeps the stored ids')
+})
+
+test('an override kill step that names no mob is applied as a loot (or a plain step), the pack rule', () => {
+  const base = override()
+  const steps = [
+    { id: 'k1', order: 0, kind: 'kill' as const, text: 'Kill the mini-bosses for the Eye', receives: ['Eye of Innoruuk'] },
+    { id: 'k2', order: 1, kind: 'kill' as const, text: 'Kill things in the plane' },
+    { id: 'k3', order: 2, kind: 'kill' as const, text: 'Kill Broon', npc: 'Broon', receives: ["Broon's Eye"] }
+  ]
+  const res = applyQuestReviews(DETAILS, [{ ...base, override: { steps } }], REVS)
+  assert.deepEqual(res.details[PAGE].steps?.map((s) => s.kind), ['loot', 'other', 'kill'])
+})

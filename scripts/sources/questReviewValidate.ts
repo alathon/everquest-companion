@@ -1,0 +1,196 @@
+/**
+ * D14, amended after the trial of 2026-12-02: the AI interprets the page, it adds nothing.
+ *
+ *   - ON THE PAGE is the hard rule: every item, NPC, zone, faction and quest a reading names must
+ *     occur in the page's own wikitext (or the log witness's lines, D17). One that does not is an
+ *     invention: the reading is rejected (`ok: false`) and the page flagged.
+ *   - IN OUR DATA is advisory: a name on the page that our data does not know is kept as the page
+ *     writes it and listed in `unresolved` (usually a Wiki Gaps row).
+ *   - A count above 1 must be stated with the item (questReviewText.ts `countStated`); one that is
+ *     not is DROPPED from that entry and listed in `unresolved`, never a rejection.
+ *   - A zone is one place: a comma list ("The Feerrott, Rathe Mountains") is checked part by part.
+ *
+ * Also the evidence filter for a log override: only NPC dialogue, the player's own says, trade,
+ * loot, task and faction lines may be quoted, never another player's chat. PURE.
+ */
+import type { QuestEntry } from '../../src/shared/types'
+import type { QuestDetail, QuestItemNeed } from '../../src/shared/quests/types'
+import { zoneEntryFor } from '../../src/shared/zones'
+import type { QuestNames } from './questNames'
+import { titleKey } from './questPage'
+import type { ReaderStep, ReadingFields, Witness } from './questReviewSchema'
+import { countStated, nameCore, onPage, pageHaystack, pageLines } from './questReviewText'
+import type { PageLine } from './questReviewText'
+
+export { nameCore, normText, onPage, pageHaystack } from './questReviewText'
+
+export interface Validation {
+  /** false only for a name that is not on the page (or for refused log evidence) */
+  ok: boolean
+  /** the hard faults: names not on the page, refused evidence */
+  unmatched: string[]
+  /** advisory: names on the page our data lacks, counts dropped because the page does not state them */
+  unresolved: string[]
+}
+
+export type NameKind = 'item' | 'npc' | 'zone' | 'faction' | 'quest'
+
+/** Does a name of this kind resolve in our data? */
+export type Resolves = Record<NameKind, (name: string) => boolean>
+
+export interface ValidateContext {
+  wikitext: string
+  /** the witness's lines and names count as "on the page" (D17) */
+  witness?: Witness
+  resolves: Resolves
+}
+
+/** The validation and the fields as they may be stored: unstated counts dropped. */
+export interface CheckedReading {
+  validation: Validation
+  fields: ReadingFields
+}
+
+// ---- what a reading names ---------------------------------------------------------------------
+
+export interface Named {
+  kind: NameKind
+  name: string
+}
+
+const named = (kind: NameKind, names: readonly (string | undefined)[]): Named[] => names.filter((name): name is string => name !== undefined).map((name) => ({ kind, name }))
+
+/** A zone value is one place; a comma list is read as its parts. */
+const zoneParts = (zone: string | undefined): string[] => (zone ?? '').split(',').map((z) => z.trim()).filter(Boolean)
+
+export function namesIn(f: ReadingFields): Named[] {
+  const steps = f.steps ?? []
+  return [
+    ...named('item', steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item).concat(s.receives ?? []))),
+    ...named('npc', steps.map((s) => s.npc)),
+    ...named('zone', steps.flatMap((s) => zoneParts(s.zone))),
+    ...named('faction', steps.map((s) => s.gate?.faction)),
+    ...named('item', (f.handIns ?? []).map((h) => h.item)),
+    ...named('faction', (f.factionGates ?? []).map((g) => g.faction)),
+    ...named('quest', f.prereqQuests ?? []),
+    ...named('npc', (f.sayLines ?? []).map((l) => l.npc))
+  ]
+}
+
+function witnessText(w: Witness | undefined): string[] {
+  if (!w) return []
+  const steps = (w.steps ?? []).flatMap((s) => [s.npc ?? '', s.zone ?? '', ...(s.said ?? []), ...(s.given ?? []), ...(s.offered ?? []).map((o) => `${String(o.count ?? '')} ${o.item}`), ...(s.factions ?? []).map((x) => x.line)])
+  return [w.giver ?? '', w.zone ?? '', ...steps, ...(w.lines ?? [])]
+}
+
+// ---- counts -----------------------------------------------------------------------------------
+
+/** A list of item needs with every count the page does not state dropped (and named in `dropped`). */
+function keptCounts(list: readonly QuestItemNeed[] | undefined, lines: readonly PageLine[], dropped: Set<string>): QuestItemNeed[] | undefined {
+  return list?.map((n) => {
+    if (n.count === undefined || n.count <= 1 || countStated(lines, n.item, n.count)) return n
+    dropped.add(`count ${String(n.count)} of "${n.item}": not stated with it on the page, dropped`)
+    return { item: n.item }
+  })
+}
+
+function stepCounts(s: ReaderStep, lines: readonly PageLine[], dropped: Set<string>): ReaderStep {
+  const out = { ...s }
+  if (s.gives) out.gives = keptCounts(s.gives, lines, dropped)
+  if (s.needs) out.needs = keptCounts(s.needs, lines, dropped)
+  return out
+}
+
+function withStatedCounts(f: ReadingFields, lines: readonly PageLine[], dropped: Set<string>): ReadingFields {
+  const out: ReadingFields = { ...f }
+  if (f.steps) out.steps = f.steps.map((s) => stepCounts(s, lines, dropped))
+  if (f.handIns) out.handIns = keptCounts(f.handIns, lines, dropped)
+  return out
+}
+
+export function validateReading(f: ReadingFields, ctx: ValidateContext): CheckedReading {
+  const extra = witnessText(ctx.witness)
+  const hay = pageHaystack(ctx.wikitext, extra)
+  const unmatched = new Set<string>()
+  const unresolved = new Set<string>()
+  for (const { kind, name } of namesIn(f)) {
+    if (!onPage(hay, name)) unmatched.add(`${kind} "${name}": not on the page`)
+    else if (!ctx.resolves[kind](name)) unresolved.add(`${kind} "${name}": not in our data`)
+  }
+  const fields = withStatedCounts(f, pageLines(ctx.wikitext, extra), unresolved)
+  return { validation: { ok: unmatched.size === 0, unmatched: [...unmatched], unresolved: [...unresolved] }, fields }
+}
+
+/** Kept for the tests' readability: is `count` stated with `item` anywhere on this text? */
+export const countNear = (wikitext: string, item: string, count: number): boolean => countStated(pageLines(wikitext), item, count)
+
+// ---- our data ---------------------------------------------------------------------------------
+
+function ruleNames(d: QuestDetail): { items: string[]; npcs: string[]; factions: string[] } {
+  const steps = d.steps ?? []
+  const items = [...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => n.item)), ...steps.flatMap((s) => s.receives ?? []), ...(d.handIns ?? []).map((h) => h.item), ...(d.mentioned ?? [])]
+  const npcs = [...steps.map((s) => s.npc), ...(d.sayLines ?? []).map((l) => l.npc)].filter((n): n is string => n !== undefined)
+  const factions = [...steps.map((s) => s.gate?.faction), ...(d.factionGates ?? []).map((g) => g.faction)].filter((n): n is string => n !== undefined)
+  return { items, npcs, factions }
+}
+
+/**
+ * Our data for one quest: the name lists the pack uses, plus what the catalog entry and the rules
+ * already carry for this page (an item with no item page that the catalog lists is ours too).
+ */
+export function resolverFor(names: QuestNames, catalog: QuestEntry, rules: QuestDetail): Resolves {
+  const set = (list: readonly (string | undefined)[]): Set<string> => new Set(list.filter((n): n is string => n !== undefined).map(titleKey))
+  const r = ruleNames(rules)
+  const items = set([...(catalog.requiredItems ?? []), ...(catalog.rewards ?? []).map((x) => x.name), ...r.items])
+  const npcs = set([catalog.giver, ...(catalog.relatedNpcs ?? []), ...r.npcs])
+  const zones = set([catalog.startZone, ...(catalog.relatedZones ?? [])])
+  const factions = set([...(catalog.factions ?? []).flatMap((h) => [h.name, h.label]), ...r.factions])
+  return {
+    item: (n) => names.isItem(n) || items.has(titleKey(n)),
+    npc: (n) => names.isNpc(n) || npcs.has(titleKey(n)),
+    zone: (n) => zoneEntryFor(n) !== null || names.isZone(n) || zones.has(titleKey(n)),
+    faction: (n) => names.isFaction(n) || factions.has(titleKey(n)),
+    quest: (n) => names.isQuest(n)
+  }
+}
+
+// ---- log evidence (D17) -----------------------------------------------------------------------
+
+const STAMP_RE = /^\[[^\]]*\]\s*/
+const CHAT_RE = /\btells you\b|\btells (?:the )?(?:group|guild|raid|fellowship)\b|\btells [a-z]+:\d+|\bshouts\b|\bout of character\b|\bauctions\b|^You (?:tell|told|shout|auction)\b/i
+const SAYS_RE = /^(.+?) (?:says|whispers)(?: to you)?,? '/
+const ALLOWED_RE = [
+  /^You say, '/,
+  /^You (?:give|gave|hand) /,
+  /^You have been given\b/,
+  /^You complete the trade/,
+  /^You receive /,
+  /^-*You have looted /,
+  /^You have been assigned the task /,
+  /^Your task /,
+  /^Your faction standing with /,
+  /^You gain (?:party )?experience/,
+  /^You have completed achievement/,
+  /^You have entered /
+]
+
+/** Why one line may not be quoted, or undefined when it may. */
+function lineFault(raw: string, held: ReadonlySet<string>, known: ReadonlySet<string>): string | undefined {
+  const line = raw.trim().replace(STAMP_RE, '')
+  const says = SAYS_RE.exec(line)
+  if (!held.has(raw.trim())) return 'not a line of the witness file'
+  if (CHAT_RE.test(line)) return "another player's chat, never quoted"
+  if (says) return says[1] === 'You' || known.has(nameCore(says[1])) ? undefined : 'said by someone who is no NPC of this quest'
+  return ALLOWED_RE.some((re) => re.test(line)) ? undefined : 'not dialogue, trade, loot, task or faction'
+}
+
+/** Fault lines for evidence a log override quotes; [] when every line may be quoted. */
+export function evidenceFaults(lines: readonly string[], witness: Witness | undefined, npcs: readonly string[]): string[] {
+  const named = [...npcs, witness?.giver, ...(witness?.steps ?? []).map((s) => s.npc)]
+  const known = new Set(named.filter((n): n is string => n !== undefined).map((n) => nameCore(n)))
+  const held = new Set((witness?.lines ?? []).map((l) => l.trim()))
+  return lines.flatMap((raw) => {
+    const fault = lineFault(raw, held, known)
+    return fault === undefined ? [] : [`evidence "${raw}": ${fault}`]
+  })
+}
