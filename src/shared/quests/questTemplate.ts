@@ -9,7 +9,7 @@
 import type { QuestEntry } from '../types'
 import { questItemKinds } from './questItemTags'
 import type { QuestNodeHow, QuestNodeKind } from './questGraphTypes'
-import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, QuestStep } from './types'
+import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, QuestStep, QuestStepFaction } from './types'
 
 export interface TEdge {
   t: TNode
@@ -43,6 +43,9 @@ export interface TNode {
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
   yields?: string[]
+  /** the standing changes the step causes, and a danger the page states for it (plan D20) */
+  factions?: QuestStepFaction[]
+  warn?: string
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

@@ -11,6 +11,8 @@ import { planDots, questTabOrder, scrollToShow } from '@shared/quests/questGraph
 import type { QuestColors } from './questColors'
 import { QuestGraphBubbles } from './QuestGraphBubbles'
 import { QuestGraphNodeBox } from './QuestGraphNode'
+import { useQuestMarkColors } from './questMarkColors'
+import { useGraphMarks } from './questMarksUi'
 import { QUEST_PANEL_ROOM, useQuestPanelView } from './questPanelContext'
 
 export interface QuestGraphChartProps {
@@ -107,6 +109,8 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const order = useMemo(() => questTabOrder(lay), [lay])
   const pane = useRef<HTMLDivElement>(null)
   const panel = useQuestPanelView()
+  const marks = useGraphMarks(graph)
+  const markColors = useQuestMarkColors()
   useKeepInView(pane, lay, panel.nodeKey)
   // with the panel open, room on the right so the last column can scroll clear of it
   const room = panel.open && lay.width > width - QUEST_PANEL_ROOM ? QUEST_PANEL_ROOM : 0
@@ -119,7 +123,8 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
           const n = graph.byKey.get(key)
           const box = lay.byKey.get(key)
           if (n === undefined || box === undefined) return null
-          return <QuestGraphNodeBox key={key} node={n} box={box} colors={c} dots={planDots(n.qs, p.plan)} plan={p.plan} onClick={p.onNode} />
+          const mk = marks.get(key)
+          return <QuestGraphNodeBox key={key} node={n} box={box} colors={c} markColors={markColors} {...(mk === undefined ? {} : { marks: mk })} dots={planDots(n.qs, p.plan)} plan={p.plan} onClick={p.onNode} />
         })}
         {lay.usedBy.map((u) => (
           <UsedByBox key={u.page} u={u} name={p.usedByName(u.page)} colors={c} onOpen={p.onOpenQuest} />

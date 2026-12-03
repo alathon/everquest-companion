@@ -17,6 +17,7 @@ import { planColor, useQuestColors } from './questColors'
 import { questHeldWords } from './questHeldUi'
 import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
+import { QuestPanelMarks } from './QuestPanelMarks'
 import { NameLink, QuestItemButton } from './questUi'
 
 export interface QuestNodePanelCtx {
@@ -228,6 +229,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         </Section>
       )}
       <Gate {...b} />
+      <QuestPanelMarks n={n} graph={ctx.graph} evidence={ctx.evidence} data={data} />
       <Npc {...b} />
       <Bring {...b} />
       {n.item !== undefined && n.kind !== 'quest' && (

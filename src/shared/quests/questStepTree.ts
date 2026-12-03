@@ -34,6 +34,11 @@ function linked(a: QuestStep, b: QuestStep): boolean {
   return itemsOf(b).some((i) => mine.has(i))
 }
 
+/** The step's faction changes and danger (plan D20), only when stated. */
+function stepMarks(s: QuestStep): Pick<TNode, 'factions' | 'warn'> {
+  return { ...(s.factions !== undefined && s.factions.length > 0 ? { factions: s.factions } : {}), ...(s.warn !== undefined && s.warn !== '' ? { warn: s.warn } : {}) }
+}
+
 class StepTree {
   readonly nodes = new Map<string, TNode>()
   readonly parented = new Set<string>()
@@ -85,6 +90,7 @@ class StepTree {
       gives: s.gives,
       ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
       ...((s.receives?.length ?? 0) > 1 ? { yields: s.receives } : {}),
+      ...stepMarks(s),
       ...meta,
       kids: []
     }

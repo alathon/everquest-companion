@@ -74,6 +74,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const colors = useQuestColors()
   const { quest, data, progress, setTick } = p
   const usedBy = useMemo(() => questUsedBy(quest, data.items, data.quests), [quest, data])
+  const quests = useMemo(() => [quest], [quest])
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
   const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
@@ -86,6 +87,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         graph={graph}
         data={data}
         usedBy={usedBy}
+        quests={quests}
         caution={graph.sparse ? '' : prov.caution}
         {...(wiki === undefined ? {} : { wikiLink: wiki })}
         {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}

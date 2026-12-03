@@ -9,15 +9,18 @@
 
 import { type JSX, useCallback, useMemo, useRef } from 'react'
 import { Box, Link, Typography } from '@mui/material'
+import type { QuestEntry } from '@shared/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
 import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { useElementWidth } from './questGraphHooks'
+import { QuestFactionLine } from './QuestFactionLine'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
-import { QuestGraphLegend, QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+import { QuestGraphLegend } from './QuestGraphLegend'
+import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
 
 export interface QuestWhatToDoProps {
   title: string
@@ -26,6 +29,8 @@ export interface QuestWhatToDoProps {
   /** the plan's pages on the plan page (dots, colours, 4 tiles); undefined on a quest page */
   plan?: readonly string[]
   usedBy?: readonly string[]
+  /** the quests the graph is built for (the faction line: what they lower and need) */
+  quests?: readonly QuestEntry[]
   /** a short caution beside the step count ("May miss steps"), or '' (where the steps came from is
    *  said quietly at the foot of the quest page, plan D23) */
   caution?: string
@@ -110,25 +115,24 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           {p.sparseNote}
         </Box>
       )}
+      {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} />}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       {mode === 'graph' ? (
-        <>
-          <QuestGraphChart
-            graph={p.graph}
-            width={width}
-            grouped={st.zones}
-            usedBy={p.usedBy ?? NO_PAGES}
-            usedByName={usedByName}
-            plan={p.plan}
-            colors={colors}
-            onNode={onNode}
-            onOpenQuest={p.onOpenQuest}
-          />
-          <QuestGraphLegend zones={st.zones} colors={colors} />
-        </>
+        <QuestGraphChart
+          graph={p.graph}
+          width={width}
+          grouped={st.zones}
+          usedBy={p.usedBy ?? NO_PAGES}
+          usedByName={usedByName}
+          plan={p.plan}
+          colors={colors}
+          onNode={onNode}
+          onOpenQuest={p.onOpenQuest}
+        />
       ) : (
         <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       )}
+      <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>
   )
