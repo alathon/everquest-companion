@@ -145,3 +145,34 @@ test('held places join by item id, name only when the dump has no id; sockets ar
   assert.equal(held.get(1001), undefined, 'a row with another id is not matched by name')
   assert.equal(heldLine(undefined), 'Missing')
 })
+
+test('search finds rewards by achievement name, pages and items, each saying where it lives', async () => {
+  const { searchCollections } = await import('../src/shared/collections/search.ts')
+  assert.deepEqual(searchCollections(cat, 'a'), [], 'one letter searches nothing')
+  const reward = searchCollections(cat, 'collections: weapon')
+  assert.deepEqual(reward.map((h) => [h.kind, h.label, h.chapterId]), [['reward', 'Collections: Weapon Chapter', 2]])
+  const items = searchCollections(cat, 'earring')
+  assert.deepEqual(items.map((h) => [h.kind, h.label, h.where]), [
+    ['item', 'Left Earring', 'Jewels, Armor Chapter'],
+    ['item', 'Right Earring', 'Jewels, Armor Chapter'],
+    ['item', 'Third Earring', 'Jewels, Armor Chapter']
+  ])
+  assert.deepEqual(searchCollections(cat, 'swords').map((h) => [h.kind, h.pageId]), [['page', 3]])
+  assert.deepEqual(searchCollections(cat, 'cloak', (id) => (id === 2 ? 'a cloak' : '')).map((h) => h.kind), ['reward', 'item'])
+})
+
+test('the view counts held per chapter, marks done from the dump, and filters pages', async () => {
+  const { chapterPages, collectionsSummary, exampleItemFor } = await import('../src/shared/collections/view.ts')
+  const held = heldByItem(cat, [row({ itemId: 1002, place: 'equipped', tier: 10 }), row({ itemId: 1002, place: 'bank', tier: 4 }), row({ itemId: 2001 })])
+  const sum = collectionsSummary(cat, held, new Map([[1, false]]))
+  assert.deepEqual(sum.chapters.map((c) => [c.chapter.title, c.held, c.total, c.done]), [['Armor Chapter', 2, 9, false], ['Weapon Chapter', 0, 2, undefined]])
+  assert.deepEqual([sum.held, sum.total, sum.done], [2, 11, 0])
+  assert.deepEqual(sum.books.map((b) => b.chapters.length), [1, 1])
+  const tin = chapterPages(cat, 1, held, 'have')[0]
+  assert.deepEqual(tin.shown.map((v) => [v.item.name, v.topTier]), [['Tin Vest', 10]])
+  assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Vest')?.view.shows, true)
+  assert.equal(tin.body.find((b) => b.view.item.name === 'Tin Cap')?.view.shows, false, 'a case dims what the filter leaves out')
+  assert.deepEqual(chapterPages(cat, 1, held, 'spare')[0].shown.map((v) => v.item.name), ['Tin Vest'])
+  assert.equal(exampleItemFor(cat, 'Head'), 'Tin Cap')
+  assert.equal(exampleItemFor(cat, 'Charm'), null)
+})

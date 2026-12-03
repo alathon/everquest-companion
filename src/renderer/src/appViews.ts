@@ -28,6 +28,9 @@ export type View =
   // TRADESKILLS (fork #6, 2026-11-20): one tile per tradeskill and a workbench with its wiki recipe
   // book. One view: Home or a workbench is the tab's own remembered state.
   | 'tradeskills'
+  // COLLECTIONS (plans/2026-12-02-collections.md): the game's Collections book from the client's
+  // files, each item marked with where the character holds it.
+  | 'collections'
   // MACROS (fork #11, 2026-11-20): the app's own macro library, sets, and what each character's
   // game file holds. Proof of concept: the game's files are read, never written.
   | 'macros'
@@ -131,6 +134,7 @@ export const VIEW_LABELS: Record<View, string> = {
   skills: 'Skills',
   aa: 'Alt. Adv.',
   tradeskills: 'Tradeskills',
+  collections: 'Collections',
   macros: 'Macros',
   overlays: 'Overlays',
   loot: 'Loot',
@@ -193,6 +197,7 @@ const KNOWN_VIEWS: View[] = [
   'skills',
   'aa',
   'tradeskills',
+  'collections',
   'macros',
   'overlays',
   'loot',

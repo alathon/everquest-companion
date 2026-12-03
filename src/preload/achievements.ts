@@ -12,9 +12,13 @@
 import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
 import type { AchievementBook } from '../shared/outputs/achievementBook'
+import type { CollectionsPayload } from '../shared/collections/catalogue'
 
 export const achievementsApi = {
   /** The active character's dump as the tree the game draws, or `null` when there is no dump.
    *  Read on demand; the tab asks again when main re-reads the file. */
-  achievementsBook: (): Promise<AchievementBook | null> => ipcRenderer.invoke(IPC.achievementsBook)
+  achievementsBook: (): Promise<AchievementBook | null> => ipcRenderer.invoke(IPC.achievementsBook),
+  /** The Collections book from the install's `Resources/Collection*.txt` (collections are
+   *  achievements in the game: each chapter grants one). Never rejects; `missing` names absent files. */
+  collectionsCatalogue: (): Promise<CollectionsPayload> => ipcRenderer.invoke(IPC.collectionsCatalogue)
 }

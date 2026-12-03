@@ -5135,3 +5135,27 @@ test that failed before the fix.
   owner's current log: 58 of 59 completions found, times as measured (Kedge 19.4 min).
 - `tokenZones(dc, hidden)`: a hidden zone is listed but never in the fastest five; crawl names
   match with " - Solo/Group" stripped too.
+
+## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
+
+- **Where:** Research > Collections (`features/collections/`: `CollectionsTab` view check, `CollectionsView`
+  page, `CollectionCase` case/cells/mannequin, `CollectionsParts`, `useCollections`, `collectionsPrefs`).
+  Logic in `src/shared/collections/` (`catalogue.ts` parse + layout + `layoutProblems`, `held.ts` the dump
+  join, `search.ts`, `view.ts` every count and filter); tests `tests/collectionsCatalogue.test.mts`. Main:
+  `ipc/collections.ts` (`IPC.collectionsCatalogue`); the bridge method sits in `preload/achievements.ts`
+  (index.ts is at its line ceiling).
+- **Source:** the install's `Resources/Collection*.txt` (game patch 2026-11-30), read at run time and kept
+  by the five files' mtimes. Owner's source question (read the install, or copy at build time) is open;
+  only `ipc/collections.ts` changes if the answer is the copy.
+- **Design law: slots come from the data.** `collectionLayout` places every page and draws only the spots
+  and rack slots some item filled; never a list of every EQ slot (owner 2026-12-02, after the mockup drew
+  Charm and Ammo, which no collection item uses). `layoutProblems` checks both directions; keep the test.
+  On the 2026-11-30 files: 14 body spots (no second ear, wrist or ring), rack Primary/Secondary/Range.
+- **Design law: join by game item id.** The dump's ID column is the collection file's item id; a `+N` item
+  keeps its base id. Socketed rows (`containment: 'socket'`) are not copies. Name only when the row has no id.
+- **Design law: the character in play only** (owner: one character per server, no item moves between
+  servers). The tab is keyed by character in `App.tsx`.
+- The renderer draws views from `shared/collections/view.ts`; the no-domain-munging lint rule rejects a
+  `.filter`/`.reduce` over collection types in `features/collections/`.
+- Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
+  names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.

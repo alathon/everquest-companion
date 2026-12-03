@@ -40,6 +40,7 @@ import { registerQuestProgressIpc } from './questProgress'
 import { registerOutputsIpc } from './outputs'
 import { registerPerfIpc } from './perf'
 import { registerPlannerIpc } from './planner'
+import { registerCollectionsIpc } from './collections'
 // After planner.ts on purpose: it reads the item index and the era memo that module already loads.
 import { registerTradeskillsIpc } from './tradeskills'
 import { registerMacrosIpc } from './macros'
@@ -112,6 +113,7 @@ export function registerIpc(): void {
   registerSpeechIpc()
   registerKnowledgeIpc()
   registerPlannerIpc()
+  registerCollectionsIpc()
   registerTradeskillsIpc()
   registerMacrosIpc()
   registerSpellSetFilesIpc()

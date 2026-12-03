@@ -31,6 +31,7 @@ import LevelingTabs from './features/leveling/LevelingTabs'
 import { SkillsTab } from './features/skills/SkillsView'
 import { AaTab } from './features/aa/AaView'
 import { TradeskillsTab } from './features/tradeskills/TradeskillsView'
+import { CollectionsTab } from './features/collections/CollectionsTab'
 import { MacrosTab } from './features/macros/MacrosView'
 import PlannerView from './features/planner/PlannerView'
 import GearView from './features/gear/GearView'
@@ -188,6 +189,7 @@ function PlainView({
       <AaTab view={view} viewKey={viewKey} onGo={routing.selectView} onOpenTradeskill={routing.openTradeskills} />
       {/* TRADESKILLS (fork #6). Its view check lives in its own file, as the Skills tab's does. */}
       <TradeskillsTab view={view} viewKey={viewKey} routing={routing} />
+      <CollectionsTab view={view} viewKey={viewKey} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
       <MacrosTab view={view} />
       {/* The Plan tab (its place in the gear area's tab bar comes from appViews, not this list).
