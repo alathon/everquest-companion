@@ -4,30 +4,26 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page is a dialogue chain (Markus, Warden Lius, back to Markus) then a kill of Elial Brook for the Bones; the parser kept only a bare loot and the hand-in. The kill's faction lines are pasted under the kill.",
+  "note": "The walkthrough holds three talk steps, Elial Brook's kill (the Bones come from his corpse, with its own faction block) and the hand-in; the parser kept only a bare loot and the hand-in. Warden Lius is also called Jail Master Lius in one line.",
   "override": {
-    "giverLoc": {
-      "x": 915,
-      "y": 730
-    },
     "steps": [
       {
-        "id": "a4314ea7",
+        "id": "8ebbd61e",
         "kind": "talk",
         "npc": "Markus Jaevins",
         "order": 0,
         "say": "What about the heretics?",
-        "text": "Talk to Markus Jaevins on the top floor of the Tower of The Gate Callers and ask about the heretics",
-        "zone": "Erudin"
+        "text": "Ask Markus Jaevins about the heretics",
+        "zone": "Erudin Palace"
       },
       {
-        "id": "83d1ed37",
+        "id": "6458e593",
         "kind": "talk",
         "npc": "Warden Lius",
         "order": 1,
         "say": "I need the heretic remains.",
-        "text": "Talk to Warden Lius inside the City Office and ask for the heretic's remains",
-        "zone": "Erudin"
+        "text": "Ask Warden Lius inside the City Office for the heretic remains",
+        "zone": "Erudin Palace"
       },
       {
         "id": "c71c68cd",
@@ -36,7 +32,7 @@
         "order": 2,
         "say": "The heretic has escaped.",
         "text": "Tell Markus Jaevins the heretic has escaped",
-        "zone": "Erudin"
+        "zone": "Erudin Palace"
       },
       {
         "factions": [
@@ -119,7 +115,7 @@
         "npc": "Markus Jaevins",
         "order": 4,
         "text": "Give Bones to Markus Jaevins",
-        "zone": "Erudin"
+        "zone": "Erudin Palace"
       }
     ]
   },
@@ -256,7 +252,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "5fde1cbd3110",
+  "rulesHash": "1a01a260fb9b",
   "signals": [
     "factionWordNoGate"
   ],
@@ -266,5 +262,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: Talk to [[Markus Jaevins]]; Talk to Warden Lius; Tell Markus the heretic has escaped; Kill [[Elial Brook]] and loot [[Bones]]; Give [[Bones]] to [[Markus Jaevins]]. Use one name for the jailer (Jail Master Lius or Warden Lius)."
+  "wikiFix": "Add a Checklist section: Talk to [[Markus Jaevins]]; Talk to Warden Lius; Kill [[Elial Brook]] and loot [[Bones]]; Give [[Bones]] to [[Markus Jaevins]]. Use one name for Warden/Jail Master Lius."
 }

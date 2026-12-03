@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist has the player say 'I will champion for Najena'; the walkthrough has 'I am the champion.', so the opening say is left off. The page's vial turn-in to Zanotix Ixtaz is a give, not a travel, and the spirit and faction receipts belong on the steps shown.",
+  "note": "The checklist says to say 'I will champion for Najena' to the priestess but the walkthrough says 'I am the champion.'; the words are left out of that step. The turn-in gates, the priestess faction hits and the Vial hand-in to Zanotix Ixtaz are added.",
   "override": {
     "handIns": [
       {
@@ -244,7 +244,8 @@
         "receives": [
           "Blued Two-Handed Hammer"
         ],
-        "text": "Give the spirit the Scroll of Flayed Goblin Skin and receive the Blued Two-Handed Hammer."
+        "text": "Give the spirit the Scroll of Flayed Goblin Skin and receive the Blued Two-Handed Hammer.",
+        "zone": "Neriak"
       }
     ]
   },
@@ -498,7 +499,7 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "d2c77f9e32af",
+  "rulesHash": "f5bde9f34e45",
   "signals": [
     "factionWordNoGate",
     "getNeverHandedIn",
@@ -512,5 +513,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Make the opening line match: the checklist says 'I will champion for Najena', the walkthrough says 'I am the champion.'; state one."
+  "wikiFix": "Checklist says 'I will champion for Najena', walkthrough says 'I am the champion.': state the one that works. Also name the faction the priestess turn-in needs and add See Invisible to the spirit step."
 }

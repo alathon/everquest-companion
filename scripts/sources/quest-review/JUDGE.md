@@ -86,6 +86,10 @@ lists `npc "Oliunea Miltin": not in our data`. The link says Olunea, so you writ
    `You say` lines, and trade, loot, task and faction lines: never another player's chat (tells,
    group, guild, raid, shout, out of character, auction, or a `says` by anyone but an NPC). A name in
    the witness's lines counts as on the page.
-6. When the page contradicts itself and no witness settles it, answer `flagged`; do not pick a side.
+6. When the page contradicts itself and no witness settles it, do not pick a side. If the
+   contradiction is about ONE detail of a step (the words to say, a count, a zone, a standing),
+   answer `override` with that detail LEFT OUT of the step, and name both versions in `note` and
+   `wikiFix`: the rest of the page's corrections still land. Answer `flagged` only when the
+   contradiction decides which steps exist or their order, so no honest step list can be written.
 7. Write only the files named in `finalPath`, with the Write tool, as plain JSON. Read no other file,
    edit nothing, no web, no commands. Reply with one line per page: page and verdict.

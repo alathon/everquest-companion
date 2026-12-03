@@ -1,9 +1,10 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "'Requires amiable or better faction' names no faction, so the gate has no faction name. The page does not say where the snow orc troopers are; the zone is taken from the infobox related zone Everfrost Peaks.",
+  "note": "Page: bring four wrath orc wristbands from snow orc troopers to Lysbith for the Seax; amiable or better faction required (faction not named). The parser's giver position (y 553, x -414) is right, so it is left alone.",
   "override": {
     "factionGates": [
       {
@@ -11,27 +12,21 @@
         "text": "Requires amiable or better faction."
       }
     ],
-    "giverLoc": {
-      "x": 553,
-      "y": -414
-    },
     "steps": [
       {
-        "id": "feba0628",
+        "id": "6772fb30",
         "kind": "talk",
         "npc": "Lysbith McNaff",
         "order": 0,
-        "part": "Walkthrough",
         "say": "What Seax?",
         "text": "Ask Lysbith McNaff about the Seax",
         "zone": "Halas"
       },
       {
-        "id": "452ef243",
+        "id": "c88b7b99",
         "kind": "kill",
         "npc": "a snow orc trooper",
         "order": 1,
-        "part": "Walkthrough",
         "receives": [
           "Wrath Orc Wristbands"
         ],
@@ -72,11 +67,10 @@
             "item": "Wrath Orc Wristbands"
           }
         ],
-        "id": "4167fb83",
+        "id": "f6710399",
         "kind": "give",
         "npc": "Lysbith McNaff",
         "order": 2,
-        "part": "Walkthrough",
         "receives": [
           "Seax"
         ],
@@ -177,9 +171,9 @@
     ],
     "wikiFix": "Name the faction in the 'Requires amiable or better faction' line."
   },
-  "reason": "missing",
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "fb6add54c103",
+  "rulesHash": "56addaa95f96",
   "signals": [
     "factionWordNoGate"
   ],
@@ -189,5 +183,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the faction in the 'Requires amiable or better faction' line."
+  "wikiFix": "Add a Checklist: Kill [[a snow orc trooper]] (4 [[Wrath Orc Wristbands]]); Give 4 [[Wrath Orc Wristbands]] to [[Lysbith McNaff]] (to receive [[Seax]]). Name the faction in 'Requires amiable or better faction'."
 }

@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page lists the Shiny Card turn-ins to four Clockworks, the four-box hand-in to Manik, the Jogl log swap and Drekon's two log branches in prose; the parser kept only two give steps. The faction block after Drekon's replies is not tied to one reply and is left off.",
+  "note": "The page gives the four-clockwork card run, Manik, Jogl, then Drekon's two log-dependent replies in prose and bullets; the parser kept only two hand-ins. The faction block after Drekon's replies is not tied to one reply, so it is left off.",
   "override": {
     "handIns": [
       {
@@ -249,14 +249,14 @@
             "item": "Blackbox XXVIIC"
           }
         ],
-        "id": "06e50ce8",
+        "id": "c23d6afd",
         "kind": "give",
         "npc": "Manik Compolten",
         "order": 5,
         "receives": [
           "Blackbox XXVIIC"
         ],
-        "text": "Return to Manik Compolten and hand him the 4 Series C Blackboxes"
+        "text": "Return to Manik Compolten and hand him the four Series C Blackboxes"
       },
       {
         "factions": [
@@ -328,7 +328,7 @@
       },
       {
         "id": "3bd28b77",
-        "kind": "give",
+        "kind": "talk",
         "npc": "Sanfyrd Montop",
         "order": 10,
         "text": "Log 5673172 branch: take the scraps to Sanfyrd Montop, the operator of the scrapyard"
@@ -677,7 +677,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "402e2f21aa37",
+  "rulesHash": "6ba44eb1758a",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
@@ -692,5 +692,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Write each turn-in as a Checklist line naming the NPC, item given and item received; write Drekon's two replies as separate lines (Log 5663172 and Log 5673172) naming the NPC or item each sends the player to; finish the cut-off faction-change note."
+  "wikiFix": "Add a Checklist of Give lines for each Clockwork, Manik, Jogl and Drekon (naming the NPC each log sends the player to), and finish the cut-off 'replaced by and' faction note."
 }

@@ -4,12 +4,8 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page tells the pouch pick-up, the Chomper kill and both hand-ins in prose with faction lines under each hand-in; the parser kept only the two give steps and put the pouch in needs.",
+  "note": "The page tells it in bold prose lines: say dishwasher, pick up the pouch, hand it in, kill Chomper for the Large Ruby, hand it in; each hand-in has its own faction block. The parser dropped the talk, pick-up and kill steps and the factions.",
   "override": {
-    "giverLoc": {
-      "x": -197,
-      "y": -37
-    },
     "steps": [
       {
         "id": "333cfec5",
@@ -241,7 +237,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "09a988943590",
+  "rulesHash": "5c34c08c4681",
   "signals": [
     "factionHitNoStep"
   ],
@@ -251,5 +247,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: Loot [[Torn Old Pouch]] (bottom of the lake, Rivervale); Give it to [[Toelia Snuckery]]; Kill [[Chomper]] and loot [[Large Ruby]]; Give [[Large Ruby]] to [[Toelia Snuckery]]."
+  "wikiFix": "Add a Checklist section: Say 'I am the new dishwasher.' to [[Toelia Snuckery]]; Loot [[Torn Old Pouch]] (bottom of the lake); Give [[Torn Old Pouch]] to [[Toelia Snuckery]]; Kill [[Chomper]] to loot [[Large Ruby]]; Give [[Large Ruby]] to [[Toelia Snuckery]]."
 }
