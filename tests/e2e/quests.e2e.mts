@@ -234,7 +234,9 @@ async function stepRelaunch(page: Page): Promise<void> {
 }
 
 const BAR = '[data-testid="quest-node-hurts-bar"]'
-const IGNORED_KEY = 'eq.factionsDontCare'
+/** The ignored factions are per character since 2026-12-02 (factions-ignore.e2e.mts): Primitive's entry. */
+const IGNORED_KEY = 'eq.factionsDontCare.byCharacter'
+const IGNORED_WHO = 'primitive_freeport'
 const SEARCH_FACTIONS = 'input[data-testid="factions-search"]'
 
 /** The first node wearing the red "lowers a faction" bar, by key. */
@@ -242,7 +244,8 @@ const barredKey = (page: Page): Promise<string | null> =>
   page.evaluate((b) => document.querySelector(b)?.closest('[data-testid="quest-node"]')?.getAttribute('data-key') ?? null, BAR)
 const hasBar = (page: Page, key: string): Promise<boolean> =>
   page.evaluate(([k, b]) => document.querySelector(`[data-testid="quest-node"][data-key="${CSS.escape(k)}"] ${b}`) !== null, [key, BAR] as const)
-const storedIgnored = (page: Page): Promise<string[]> => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '[]') as string[], IGNORED_KEY)
+const storedIgnored = (page: Page): Promise<string[]> =>
+  page.evaluate(([k, who]) => (JSON.parse(localStorage.getItem(k) ?? '{}') as Record<string, string[]>)[who] ?? [], [IGNORED_KEY, IGNORED_WHO] as const)
 
 /** The Factions tab's row test id for a faction (its name, matched past case), or ''. */
 const rowIdOf = (page: Page, name: string): Promise<string> =>

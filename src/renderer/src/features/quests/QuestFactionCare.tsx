@@ -1,7 +1,7 @@
 // quests/QuestFactionCare.tsx — the player's ignored factions, set where a faction is seen (plan D32:
 // "some factions don't matter, like vox/naggy so the user should be able to decide what they don't
 // care about similar to the other faction area"). ONE LIST: the Factions tab's don't-care marks
-// (factions/useDontCareFactions.ts, kept per machine, keyed by `factionNameKey`), so a faction ignored
+// (factions/useDontCareFactions.ts, kept per character + server, keyed by `factionNameKey`), so a faction ignored
 // here is ignored there and the other way round, live. A click on a faction's name toggles it, with
 // the Factions tab's own hover words; "All ignored factions" opens that tab.
 

@@ -734,6 +734,12 @@ where one exists.
   receipt are shown separately with a neutral marker.
 - Class filter is inclusive on ambiguity (wiki class tokens are prose).
 - Factions: open: give `loadFactionsNow` its perf seam.
+- Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
+  `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
+  `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage. Trap:
+  the old machine key `eq.factionsDontCare` is the carry-over source and the no-character set;
+  never delete it, and never treat a missing character entry as "no marks" (absent = not seen yet,
+  gets the machine copy; present, even empty, = the guard).
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -1783,7 +1789,7 @@ Laws
   localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
   (`questMarkColors.ts`) so a pick repaints every node at once.
 - Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
-  localStorage `eq.factionsDontCare`, `factionNameKey`s), matched past spelling (`factionSquash`:
+  per character + server since 2026-12-02, `factionNameKey`s; storage in the Factions section), matched past spelling (`factionSquash`:
   pages run names together); a click on a quest page writes the Factions tab's own key when it knows
   one (`ignoreToggleKey`). An ignored LOSS keeps its mark (`ignored`, dimmed, "(ignored)") but is not
   loud, not in "lowers", not a conflict; a NEED is never ignored; raises unchanged.

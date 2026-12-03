@@ -1,54 +1,29 @@
-// factions/useDontCareFactions.ts — the factions the player has marked DON'T CARE (factionCare.ts
-// says what the mark is for), as a small localStorage-backed set: the favorites/useQuestFlags.ts
-// store shape, keyed by `factionNameKey` so the dump's spelling and the quest pages' agree.
+// factions/useDontCareFactions.ts — THE ONE DOOR to the factions the player has marked DON'T CARE
+// (factionCare.ts says what the mark is for), keyed by `factionNameKey` so the dump's spelling and
+// the quest pages' agree. Every reader goes through here: the Factions tab (its controller feeds the
+// rows, receipts, the "No loss I care about" filter and its count), the Quests tab (QuestFactionCare,
+// questMarksUi, the plan page) and the Quests overlay (QuestOverlayPublisher).
 //
-// PER MACHINE, not per character: the app's other picks (quest stars, the wishlist's reasons) are
-// per machine too. A player whose characters live in different cities will want different marks;
-// that is the day this grows a character key.
+// PER CHARACTER + SERVER since 2026-12-02 (owner: "ignores per character"). The storage, the one-time
+// carry-over of the old per-machine set and the no-character rule are dontCareStore.ts; this file is
+// the window's one store and its React face. A character switch (the title-bar picker) swaps the set
+// live for every reader.
 
 import { useSyncExternalStore } from 'react'
+import { createDontCareStore } from './dontCareStore'
 
-const STORAGE_KEY = 'eq.factionsDontCare'
-
-function load(): Set<string> {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    return new Set((Array.isArray(raw) ? raw : []).map((s) => String(s).toLowerCase()))
-  } catch {
-    return new Set()
-  }
-}
-
-let current: ReadonlySet<string> = load()
-const listeners = new Set<() => void>()
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-/** Flip one faction's mark. `key` is `factionNameKey(name)`. A fresh Set, so React sees it. */
-function toggle(key: string): void {
-  const next = new Set(current)
-  if (!next.delete(key)) next.add(key)
-  current = next
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
-  } catch {
-    // A full or blocked store keeps the mark for this run only.
-  }
-  for (const l of listeners) l()
-}
+const store = createDontCareStore(
+  () => localStorage,
+  () => window.eq
+)
 
 export interface DontCareFactions {
-  /** the marked factions' join keys; stable identity until a toggle, so a sound memo dependency */
+  /** the marked factions' join keys; stable identity until a toggle or a switch, so a sound memo dependency */
   keys: ReadonlySet<string>
   toggle: (key: string) => void
 }
 
 export function useDontCareFactions(): DontCareFactions {
-  const keys = useSyncExternalStore(subscribe, () => current)
-  return { keys, toggle }
+  const keys = useSyncExternalStore(store.subscribe, store.snapshot)
+  return { keys, toggle: store.toggle }
 }
