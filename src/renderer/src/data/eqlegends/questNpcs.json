@@ -806,6 +806,7 @@
 "Human Mercenary": {"zones":["The Wakening Land"],"level":"37","loc":{"y":-1386,"x":-2458},"factions":["King Tormax","Kromrif","Kromzek","Claws of Veeshan"]},
 "Hyrill Pon": {"zones":["West Freeport"],"level":"?","loc":{"y":-173,"x":-541},"factions":["Commons Residents","Freeport Militia","Knights of Truth","Priests of Marr"]},
 "Iala Lenard": {"zones":["South Qeynos"],"level":"45","loc":{"y":177,"x":-148},"class":"Merchant","factions":["Merchants of Qeynos"]},
+"Ice Giants": {"zones":["Permafrost"],"level":"35-50","class":"Warrior","factions":["Nagafen","Vox"],"page":"An Ice Giant (Permafrost)"},
 "Iceberg": {"zones":["Everfrost Peaks"],"level":"35","loc":{"y":2050,"x":-3800},"class":"Warrior","factions":["Merchants of Halas","Shamen of Justice","Steel Warriors","Wolves of the North"]},
 "Icebone Skeleton": {"zones":["Lake of Ill Omen","Swamp of No Hope"],"level":"22-24","loc":{"y":-382,"x":823},"class":"Warrior"},
 "Iksar Broodling": {"zones":["Plane of Fear"],"level":"1","class":"Warrior"},
