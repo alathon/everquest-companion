@@ -27,7 +27,10 @@ export interface QuestPlanStats {
 }
 
 export interface QuestStillToGetRow {
+  /** the row's own key: the node key, `#<item>` added for a kill's second drop */
   key: string
+  /** the graph node it comes from (never parse `key`: an item name can hold a '#', "Bunker Cell #1") */
+  node: string
   item: string
   need: number
   have: number
@@ -101,6 +104,7 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
     const have = i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)
     return {
       key: i === 0 ? n.key : n.key + '#' + item.toLowerCase(),
+      node: n.key,
       item,
       need: n.need,
       have,

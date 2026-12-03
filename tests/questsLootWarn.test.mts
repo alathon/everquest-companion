@@ -200,3 +200,9 @@ test('seeded once, all three on and all three silent (owner: "this better be opt
   assert.equal(data.alertQuestItemSeed, true)
   assert.deepEqual(seedQuestItemAlertsOnce([], store, copySeed), [], 'a player who deletes them keeps them deleted')
 })
+
+test("an item whose name holds a '#' is still a need (Bunker Cell #1)", () => {
+  const g = buildQuestGraph(input([zimel]))
+  const needs = questPlanItemNeeds(g, [ZIMEL], {}, key)
+  assert.equal(needs.get('bunker cell #1')?.item, 'Bunker Cell #1')
+})
