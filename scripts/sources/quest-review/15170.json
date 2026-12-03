@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The stave's source and the hand-in to Ssolet Dnaas are in bold prose lines; the parser kept only an 'obtain' step with no hand-in. The Notes say hailing is not needed, so no talk step.",
+  "note": "The page has the stave as a random sarnak drop in Chardok handed to Ssolet Dnaas for a Piece of a medallion, and says it works at apprehensive faction; the parser kept only a get step. The hail is optional (a 2022-01-05 note says just hand him the item).",
   "override": {
     "factionGates": [
       {
@@ -12,10 +12,6 @@
         "text": "Can be performed at apprehensive faction, as of 2022-05-12."
       }
     ],
-    "giverLoc": {
-      "x": 390,
-      "y": 4015
-    },
     "handIns": [
       {
         "item": "Burnished Wooden Stave"
@@ -23,9 +19,21 @@
     ],
     "steps": [
       {
+        "id": "a6c32de5",
+        "kind": "talk",
+        "npc": "Ssolet Dnaas",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Ssolet Dnaas",
+        "text": "Hail Ssolet Dnaas and ask what the search is",
+        "warn": "He is aggro to non-Iksar, so you may have to charm him to do this.",
+        "zone": "Warsliks Woods"
+      },
+      {
         "id": "7e9dcd9c",
         "kind": "loot",
-        "order": 0,
+        "order": 1,
         "receives": [
           "Burnished Wooden Stave"
         ],
@@ -38,15 +46,15 @@
             "item": "Burnished Wooden Stave"
           }
         ],
-        "id": "5bf33e24",
+        "id": "dc8ba26e",
         "kind": "give",
         "npc": "Ssolet Dnaas",
-        "order": 1,
+        "order": 2,
+        "part": "Walkthrough",
         "receives": [
           "Piece of a medallion"
         ],
         "text": "Give the Burnished Wooden Stave to Ssolet Dnaas",
-        "warn": "He is aggro to non-Iksar, so you may have to charm him to do this.",
         "zone": "Warsliks Woods"
       }
     ]
@@ -116,7 +124,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "86f7af03e546",
+  "rulesHash": "c2d7b55765b7",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
@@ -130,5 +138,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: Loot [[Burnished Wooden Stave]] (random drop from sarnak mobs in [[Chardok]]); Give [[Burnished Wooden Stave]] to [[Ssolet Dnaas]] (to receive [[Piece of a medallion]])."
+  "wikiFix": "Add a Checklist section: Loot [[Burnished Wooden Stave]] (random sarnak drop, [[Chardok]]); Give [[Burnished Wooden Stave]] to [[Ssolet Dnaas]] (to receive [[Piece of a medallion]]). Say whether the hail is needed (walkthrough hails, the 2022-01-05 note says it is not)."
 }

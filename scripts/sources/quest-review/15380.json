@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "Each armor section lists the four items 'You need' for Shezlie or Zazlan Furscale; the walkthrough says the items are eaten unless the last thing said is Payment, so each section is a hand-in. The page never names the armor piece returned.",
+  "note": "Each armor section says to talk to a Furscale NPC and lists the items you need, and the walkthrough says the last thing said must be Payment or the items are eaten; the page never states the hand-in or the armor piece returned. I read each section as a hand-in of its listed items with Payment, and left out what is received.",
   "override": {
     "handIns": [
       {
@@ -585,9 +585,9 @@
     ],
     "wikiFix": "Name the armor piece each section returns, for example 'Returns Scaled Mystic Breastplate', and state the turn-in in a sentence per section."
   },
-  "reason": "prose",
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "a6367efe91c6",
+  "rulesHash": "29179af953f0",
   "signals": [
     "proseSteps",
     "unaccountedItems",
@@ -599,5 +599,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Per section add a sentence: Give the four items to [[Shezlie Furscale]] (say Payment first) to receive [[Scaled Mystic Breastplate]] (and likewise for each piece); fix 'amour' to armor."
+  "wikiFix": "In each piece section say 'Give the items below to [[Shezlie Furscale]] (or [[Zazlan Furscale]]) after saying Payment (to receive [[Scaled Mystic Breastplate]])', naming the piece each section returns."
 }
