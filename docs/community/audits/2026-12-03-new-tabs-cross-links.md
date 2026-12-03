@@ -6,7 +6,7 @@ new pages correctly". The new pages are the two (beta) tabs, Quests (`features/q
 `requirements/collections.md`.
 
 How it was checked: every click handler followed to its end in the code; the doors and their Back driven
-in the e2e app by `tests/e2e/quests-crosslinks.e2e.mts` (21 checks, green). "e2e" below means that spec
+in the e2e app by `tests/e2e/quests-crosslinks.e2e.mts` (green). "e2e" below means that spec
 drove it; "code" means read only.
 
 Verdicts: **works**, **fixed** (commit on this branch), **missing**, **wrong**, **n/a** (nothing to link).
@@ -34,14 +34,14 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 | A5 | Quests: "loc x, y" (Start card, NPC panel, step panel, item sources) | Maps at that spot | nothing: text | missing | Give `QuestLinks` an `onOpenMapAt` (routing.openMapAt) and make the NPC panel's "Show on map" ring the NPC's pin where `mapFocus.pinTarget` finds it. S to M; `QuestSidePanel.tsx` is held by another lane |
 | A6 | Quests page: Factions card, receipt names and Needs lines | Factions | the faction name | fixed (99e8dbd78; e2e, with Back) | |
 | A7 | Quests step panel: "Faction gate", and gate rows under Hand over / First | Factions | the faction name | fixed (99e8dbd78) | |
-| A8 | Quests NPC panel: "Factions" row | Factions | nothing: plain text | missing | One `QuestFactionName` per name (the component this branch added). S; `QuestSidePanel.tsx` is held |
+| A8 | Quests NPC panel: "Factions" row | Factions | the faction name | fixed (round 2; e2e, with Back) | |
 | A9 | Quests: "Factions in this quest / plan" under the legend | ignore toggle; "All ignored factions" opens Factions | the name; the link | works (the name is the ignore toggle by design, plan D32) | |
 | A10 | Quests: spells | Spells | n/a: the quest data names no spell outside item names (a scroll is an item, with the item card) | n/a | |
-| A11 | Quests item panel: "Crafted" line (tradeskill, container, trivial) | Tradeskills | nothing: text | missing | Another lane is adding it now; not touched here |
+| A11 | Quests item panel: "Crafted" line (tradeskill, container, trivial) | Tradeskills | "Open in Tradeskills" | works (built by another lane: QuestRecipeDoor.tsx; its Back keeps the panel) | |
 | A12 | Quests page: "Wiki page ↗", foot "View on wiki" | eqlwiki in the browser | the link | works (main's open handler allows eqlwiki) | |
 | A13 | Quests and Plane of Sky | each other | nothing either way | missing | The class Sky tests are not in the quest catalog (only "Plane of Sky Keys" is), so the tabs track different quests; held counts agree (Quests reads the Sky tab's count). A line on a Sky-item quest page opening the Sky tab (`routing.openQuest`). S; see the owner question |
 | A14 | Collections: an item (case cell, compact cell, simple list) | item card | hover | works | |
-| A15 | Collections: an item | Loot drill-down | click: nothing | missing | Pass `routing.openLoot` to `CollectionsTab` and make a cell's click open it. S; needs `App.tsx`, held by another lane |
+| A15 | Collections: an item | Loot drill-down | click | fixed (round 2; e2e in collections-tab, with Back) | |
 | A16 | Collections: chapter reward "Collections: <chapter>" | Achievements | nothing: text | missing | No door into the Achievements tab exists yet: a focus slot like `openFactions`. M |
 | A17 | Collections: a piece that is an epic reward | Quests | nothing (the item card names the quest, but a click-through card takes no click) | missing | A quiet "Epic reward: <quest>" line on the piece, through `useQuestPageLink`. S to M |
 
@@ -50,14 +50,14 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 | # | From | To | The player clicks | Verdict | Fix, size |
 | --- | --- | --- | --- | --- | --- |
 | B1 | Loot drill-down: "Used in quests" chip, catalog quest | Quests | the chip | works | |
-| B2 | Loot drill-down: a chip from the item's own wiki page whose page the catalog holds | Quests | the chip opens the wiki instead | missing | Mark such uses in main the way `markCatalogQuests` marks mob quests (this branch), then link them. S |
+| B2 | Loot drill-down: a chip from the item's own wiki page whose page the catalog holds | Quests | the chip, and the item card line | fixed (round 2: main marks such uses `catalog`, shared/questCatalogUses.ts; unit test, not driven: the e2e app has no item wiki cache) | |
 | B3 | Item card "Used in quests" (interactive cards: Mobs drops, Overview cards, Character, Factions items, Sky item card, Unlocks) | Quests | the quest name; ↗ keeps the wiki | fixed (1e4acf031; e2e from a Mobs drop) | A click-through card (22 places) takes no click by design (JOS-181) |
 | B4 | Mobs page: "Quests that name it" | Quests | the chip | fixed (1e4acf031; e2e, with Back to Mobs) | A quest only the mob's wiki page links, and the catalog lacks, keeps the wiki |
 | B5 | Mob hover card: "Named by quests" | Quests | the name opens the wiki; most hosts make the card take no click | missing | Same as B4 where the card is interactive (the respawn edit dialog). S, low value |
 | B6 | Factions: a faction's quest rows | Quests | the quest name; ↗ keeps the wiki | works | |
 | B7 | Tradeskills > Faction route: "Quest: <name>" | Quests | the name; ↗ keeps the wiki | fixed (1e4acf031; code, not driven in e2e) | |
 | B8 | Unlocks: a task's quest chips | Quests | the chip opens the giver's Mobs page | missing | The name opens the quest, the giver stays in the hover. S; it changes a click the tab chose, so ask first |
-| B9 | Wiki Gaps: a quest row whose quest has a catalog page | Quests | nothing | missing | An "Open in Quests" button beside Edit page. S |
+| B9 | Wiki Gaps: a quest row whose quest has a catalog page | Quests | "Open in Quests" beside Edit page | fixed (round 2; code and typecheck, not driven: a quest gap row needs a log the fixture lacks) | |
 | B10 | Recommended (gear area): "quest: <name>" witness | Quests | nothing: text | missing | Carry the page on `QuestSource`, then link it. S to M |
 | B11 | Maps, Overview, Gear, Wish list, Best in slot, Achievements, Leveling, Timers, Character | Quests | n/a: they draw no quest name (Bazaar's Quest box is a filter) | n/a | |
 | B12 | Quest overlay rows | Quests | a click only folds the row | missing | Add `quests` with a page to the overlay focus allowlist and App's deep link. M; overlay files and `App.tsx` are held |
@@ -72,7 +72,7 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 | C1 | Quests -> Factions (a faction) -> Back | works (e2e) | same quest page |
 | C2 | Quests -> Maps (Start card Map) -> Back | works (e2e) | same quest page |
 | C3 | Quests -> Mobs (NPC panel) -> Back | works (e2e) | same quest page; scroll and page state from the session (code) |
-| C4 | Quests side panel across that round trip | missing | The panel comes back closed; Loot reopens its drill (`parkReturn`). Keep the panel target in the session and reopen it on a Back arrival. S (QuestsView / useQuestTabState) |
+| C4 | Quests side panel across that round trip | missing from Mobs and Loot, works by code from Maps and Tradeskills | Another lane parks the panel (useQuestPanel.ts). From Mobs it comes back closed (e2e, round 2); Loot parks its drill in the same slot, so likely the same (code): the Mobs Back notes no return, and Mobs parks its own page in the one return slot as it leaves, which replaces the panel. Fix: the Mobs Back calls `noteBack`, and `lib/navReturn.ts` keeps one slot per view. S to M; it changes navReturn, so not tonight |
 | C5 | Mobs page -> Quests (quest chip) -> Back to Mobs | works (e2e) | same mob page |
 | C6 | Factions -> Quests (quest row) -> Back to Factions | works (code) | same machinery as C5 |
 | C7 | Loot drill-down -> Quests -> Back to Loot | works (code) | Loot reopens its drill |
@@ -103,21 +103,19 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 
 ## Counts
 
-53 rows checked: 25 work (A1-A4, A9, A12, A14, B1, B6, B13, C1-C3, C5-C8, D2, E1-E6, E8), 7 fixed
-here (A6, A7, B3, B4, B7, E9, E10), 19 missing (A5, A8, A11, A13, A15-A17, B2, B5, B8-B10, B12, B14,
-B15, C4, D1, E7, E11; A11 is being built by another lane), 2 n/a (A10, B11). None wrong.
+After round 2 (2026-12-03, branch `crosslinks-r2`): 53 rows checked: 26 work, 11 fixed on the two branches
+(A6, A7, A8, A15, B2, B3, B4, B7, B9, E9, E10), 14 missing (A5, A13, A16, A17, B5, B8, B10, B12, B14, B15,
+C4, D1, E7, E11), 2 n/a (A10, B11). None wrong. A11 now works (another lane built it).
 
 ## Left, ranked by how much a player feels it
 
-1. E7 What's new names neither tab (tonight's release commit).
-2. A15 a Collections item click opens nothing (`App.tsx`, held).
-3. C4 the Quests side panel closes across a trip to Mobs or Maps.
-4. A8 NPC panel factions are plain text (`QuestSidePanel.tsx`, held).
-5. A5 a /loc is text; the NPC panel's "Show on map" opens the zone, not the spot.
-6. D1 / A17 epic pieces: neither tab says the other has them.
-7. B8 Unlocks task chips open the giver, not the quest (ask first).
-8. B9, B10, B2 Wiki Gaps, Recommended, wiki-sourced Loot chips: no door into Quests.
-9. A13 Quests and Plane of Sky never point at each other (owner question).
-10. B12 quest overlay rows cannot open the Quests tab (held files).
-11. A16, B14 no doors into Achievements or Collections.
-12. B5, B15, E11 small or pre-existing.
+1. E7 What's new names neither tab (the release commit writes it).
+2. C4 the Quests side panel comes back closed after Mobs or Loot (navReturn keeps one slot).
+3. A5 a /loc is text; the NPC panel's "Show on map" opens the zone, not the NPC's pin.
+4. B10 Recommended's quest witness has no door into Quests (`QuestSource` keeps no page).
+5. D1 / A17 epic pieces: neither tab says the other has them (owner).
+6. B8 Unlocks task chips open the giver, not the quest (owner).
+7. A13 Quests and Plane of Sky never point at each other (owner).
+8. B12 quest overlay rows cannot open the Quests tab (owner).
+9. A16, B14 no doors into Achievements or Collections (owner).
+10. B5, B15, E11 small or pre-existing.
