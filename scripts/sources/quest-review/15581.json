@@ -1,0 +1,188 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says the quest is not in Legends: Seta Bakindo does not exist, so the final hand-in cannot be completed. The Indifferent gate names no faction, and it is unclear whether Indifferent itself fails or only standings above it pass. A note says Tomer ignored the lead line on the first try at Kindly and followed on a second try; a retry, not a stated requirement.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "This quest is NOT available at Indifferent faction. Tomer will say \"Don't take this personally, but I cant trust you with such matters\" after returning his backpack."
+      }
+    ],
+    "steps": [
+      {
+        "id": "92794446",
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Seta sent me to find you",
+        "text": "Hail Tomer Instogle and say 'Seta sent me to find you'",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "52c6edbc",
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Ruined Backpack"
+        ],
+        "say": "I will carry your backpack",
+        "text": "Say 'I will carry your backpack' to receive the Ruined Backpack",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "6bbfe6c3",
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I will lead you back to Master Seta",
+        "text": "Say 'I will lead you back to Master Seta' so Tomer follows",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "76c3ba57",
+        "kind": "talk",
+        "npc": "Seta Bakindo",
+        "order": 3,
+        "part": "Walkthrough",
+        "say": "I found Tomer",
+        "text": "Talk to Seta Bakindo in the Silent Fist Clan guildhouse in North Qeynos",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ruined Backpack"
+          }
+        ],
+        "id": "aed390d0",
+        "kind": "give",
+        "npc": "Tomer Instogle",
+        "order": 4,
+        "text": "Give Ruined Backpack to Tomer Instogle",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "page": "Tomer's Rescue",
+  "pageRev": 170730,
+  "pageid": 15581,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "This quest is NOT available at Indifferent faction. Tomer will say \"Don't take this personally, but I cant trust you with such matters\" after returning his backpack."
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Ruined Backpack"
+      }
+    ],
+    "page": "Tomer's Rescue",
+    "pageRev": 170730,
+    "prereqQuests": [],
+    "problems": [
+      "The page says the quest is not in Legends: Seta Bakindo does not exist, so the final hand-in cannot be completed.",
+      "The Indifferent gate names no faction, and it is unclear whether Indifferent itself fails or only standings above it pass.",
+      "A note says Tomer ignored the lead line on the first try at Kindly and followed on a second try; a retry, not a stated requirement."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "part": "Walkthrough",
+        "say": "Seta sent me to find you",
+        "text": "Hail Tomer Instogle and say 'Seta sent me to find you'",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "part": "Walkthrough",
+        "receives": [
+          "Ruined Backpack"
+        ],
+        "say": "I will carry your backpack",
+        "text": "Say 'I will carry your backpack' to receive the Ruined Backpack",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Tomer Instogle",
+        "part": "Walkthrough",
+        "say": "I will lead you back to Master Seta",
+        "text": "Say 'I will lead you back to Master Seta' so Tomer follows",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Seta Bakindo",
+        "part": "Walkthrough",
+        "say": "I found Tomer",
+        "text": "Talk to Seta Bakindo in the Silent Fist Clan guildhouse in North Qeynos",
+        "zone": "Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Ashen Order",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ruined Backpack"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tomer Instogle",
+        "part": "Walkthrough",
+        "text": "Give Tomer the Ruined Backpack",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Add a Checklist section for the steps, and mark the Seta Bakindo step as not in Legends so the quest is not listed as doable."
+  },
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "2336a9c56bdc",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section for the steps, and mark the Seta Bakindo step as not in Legends so the quest is not listed as doable."
+}

@@ -1,0 +1,153 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The flower is never linked as an item; the page writes it as 'the flower' and 'The Flower'. The Faction Gain section is one player's count of turn-ins, not a stated requirement, so no gate is read from it.",
+  "override": {
+    "giverLoc": {
+      "x": 385,
+      "y": -55
+    },
+    "handIns": [
+      {
+        "item": "The Flower"
+      }
+    ],
+    "steps": [
+      {
+        "id": "81e5347a",
+        "kind": "talk",
+        "npc": "Ssynthi",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Ssynthi for a service",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "8233fbdf",
+        "kind": "get",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "The Flower"
+        ],
+        "text": "Take the flower from atop the coffin inside the tomb",
+        "warn": "Take care to not step to either side of the coffin, where there are pit traps",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "The Flower"
+          }
+        ],
+        "id": "a08b057c",
+        "kind": "give",
+        "npc": "Ssynthi",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Give the flower to Ssynthi",
+        "zone": "Mistmoore Castle"
+      }
+    ]
+  },
+  "page": "Solusek's Flower",
+  "pageRev": 168373,
+  "pageid": 15231,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 385,
+      "y": -55
+    },
+    "handIns": [
+      {
+        "item": "The Flower"
+      }
+    ],
+    "page": "Solusek's Flower",
+    "pageRev": 168373,
+    "prereqQuests": [],
+    "problems": [
+      "The flower is never linked as an item; the page writes it as 'the flower' and 'The Flower'.",
+      "The Faction Gain section is one player's count of turn-ins, not a stated requirement, so no gate is read from it."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ssynthi",
+        "part": "Walkthrough",
+        "text": "Ask Ssynthi for a service",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "kind": "get",
+        "part": "Walkthrough",
+        "receives": [
+          "The Flower"
+        ],
+        "text": "Take the flower from atop the coffin inside the tomb",
+        "warn": "Take care to not step to either side of the coffin, where there are pit traps",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Temple Of Sol Ro",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowed Men",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "The Flower"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ssynthi",
+        "part": "Walkthrough",
+        "receives": [
+          "Scepter"
+        ],
+        "text": "Give the flower to Ssynthi",
+        "zone": "Mistmoore Castle"
+      }
+    ]
+  },
+  "reason": "prose",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "66aa19e3f700",
+  "signals": [
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"The Flower\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+}
