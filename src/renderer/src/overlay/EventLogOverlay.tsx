@@ -45,6 +45,7 @@ import { type JSX, useEffect, useRef, useState } from 'react'
 import { MODULE_WORLD_CHANGED, type FeedEvent, type FeedSnap, type ModuleChanged } from '@shared/types'
 import { CONSIDER_FACTION_COLOR } from '@shared/logEvents'
 import { wikiPageUrl } from '@shared/wiki'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { formatTime } from '../lib/formatDate'
 import { isTradeskillOnly } from '../lib/itemKnowledgeView'
 import { ItemHoverCard, lookupItemCached } from './feedHoverCards'
@@ -208,6 +209,12 @@ function rowAffordances(e: FeedEvent, interactive: boolean): RowAffordances {
   }
 }
 
+/** The headline's TEXT: a loot row names its item the way the game's own tabs do (a wind rune reads
+ *  "Geza Wind Rune", `itemDisplayName`); the title itself stays the real name for links and cards. */
+function rowTitleText(e: FeedEvent): string {
+  return e.kind === 'loot' ? itemDisplayName(e.title) : e.title
+}
+
 /** The row's headline: a wiki link when the feed knows a page and we're interactive, else text. */
 function RowTitle({
   e,
@@ -244,7 +251,7 @@ function RowTitle({
           if (nameHover) onLeave()
         }}
       >
-        {e.title}
+        {rowTitleText(e)}
       </a>
     )
   }
@@ -257,7 +264,7 @@ function RowTitle({
       onMouseEnter={nameHover ? onEnter : undefined}
       onMouseLeave={nameHover ? onLeave : undefined}
     >
-      {e.title}
+      {rowTitleText(e)}
     </span>
   )
 }

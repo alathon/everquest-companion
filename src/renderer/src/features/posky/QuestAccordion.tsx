@@ -51,6 +51,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
 import StarIcon from '@mui/icons-material/Star'
 import LinkIcon from '@mui/icons-material/Link'
 import { skyQuestPage, wikiPageUrl } from '@shared/wiki'
+import { itemDisplayName } from '@shared/itemDisplayName'
 // The turn-in badge and the manual counter (JOS-131), in their own file.
 import { TurnInBadge, TurnInCounter } from './TurnInControls'
 import type { QuestProgress } from './useProgress'
@@ -154,7 +155,7 @@ function SharedItemsSection({
           <Stack key={si.key} direction="row" spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
             <SkyItemCard name={si.name}>
               <Typography variant="caption" sx={{ fontWeight: 600, minWidth: 150 }}>
-                {si.name}
+                {itemDisplayName(si.name)}
               </Typography>
             </SkyItemCard>
             {si.quests.map((sq) => (
@@ -297,7 +298,7 @@ function QuestItemChips({
                   e.stopPropagation()
                   toggleFavorite(it.name)
                 }}
-                label={it.need > 1 ? `${it.name} ${it.have}/${it.need}` : it.name}
+                label={it.need > 1 ? `${itemDisplayName(it.name, it.need)} ${it.have}/${it.need}` : itemDisplayName(it.name)}
                 sx={{ opacity: done && !fav ? 0.65 : 1 }}
               />
             </SkyItemCard>
@@ -321,7 +322,7 @@ function QuestDetailsToolbar({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }} useFlexGap>
-      {q.rune && <Chip size="small" label={`Rune: ${q.rune}`} />}
+      {q.rune && <Chip size="small" label={`Rune: ${itemDisplayName(q.rune)}`} />}
       {q.giver && <Chip size="small" label={`Giver: ${q.giver}`} />}
       {wikiHref && (
         <Link href={wikiHref} target="_blank" rel="noreferrer" variant="caption">

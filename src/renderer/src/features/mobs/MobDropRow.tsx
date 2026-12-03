@@ -18,6 +18,7 @@ import { type JSX, useState } from 'react'
 import { Box, Collapse, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { LootSnap } from '@shared/types'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { formatDate } from '../../lib/formatDate'
 // The app's Tooltip, never MUI's — the anchor has to wear the hand (lib/Tooltip.tsx).
 import { Tooltip } from '../../lib/Tooltip'
@@ -78,7 +79,7 @@ function ItemName({
           '&:hover': { color: 'primary.main' }
         }}
       >
-        {name}
+        {itemDisplayName(name)}
       </Box>
     </KnownItemTooltip>
   )

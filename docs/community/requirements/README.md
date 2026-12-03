@@ -85,6 +85,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | sky-cleanup-count.md | Sky Cleanup list counts | `posky` |
 | sky-quest-overlay.md | Sky quest overlay | `posky`, `overlays` |
 | sky-rune-count.md | Sky item count sources | `posky` |
+| sky-rune-names.md | How a wind rune is named on screen | `posky`, `loot`, `overview`, `mobs`, `quests`, `overlays` |
 | slayer-tab.md | Slayer tab | `slayer` |
 | spell-sets.md | Spells > Spell sets (includes the old Loadout) | `spells` |
 | spell-upgrades.md | Upgrades, Spellbook, New at this level | `spells` |

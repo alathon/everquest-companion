@@ -34,6 +34,7 @@ import type { JSX } from 'react'
 import { Box, Breadcrumbs, Chip, IconButton, Link, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import type { ZoneShort } from '@shared/maps'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
 import type { MobTarget } from '../mobs/mobTarget'
 import { ItemDetailContent, type ItemDetailProps } from './ItemDetailDialog'
@@ -78,7 +79,7 @@ function Breadcrumb({
       </Link>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
         <Typography data-testid="loot-detail-title" noWrap sx={{ color: EQ_ITEM_COLORS.name, minWidth: 0 }}>
-          {item}
+          {itemDisplayName(item)}
         </Typography>
         {isQuestItem && <Chip size="small" color="primary" variant="outlined" label="Plane of Sky" />}
       </Stack>

@@ -10,6 +10,7 @@
 
 import { type JSX, useEffect, useState } from 'react'
 import { classAbbrForDisplayName } from '@shared/spellLevels'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import {
   EMPTY_SKY_OVERLAY,
   SKY_OVERLAY_KEY,
@@ -85,7 +86,7 @@ function ItemChip({ item, icon }: { item: SkyOverlayItem; icon: boolean }): JSX.
         />
       )}
       {held ? '✓ ' : ''}
-      {item.name}
+      {item.need > 1 ? itemDisplayName(item.name, item.need) : itemDisplayName(item.name)}
       {item.need > 1 ? ` ${String(item.have)}/${String(item.need)}` : ''}
     </span>
   )
