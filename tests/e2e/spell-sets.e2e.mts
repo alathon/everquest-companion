@@ -5,7 +5,8 @@
  * a `[SpellLoadouts]` section and an invented `spells_us.txt` (spellSetsFixture.mts).
  *
  *   1. Spells > Spell sets mounts with its three panes; the reference is on its own Spell lines pane.
- *   2. The Suggested set: the Buffs / Heals / Combat chips each reach a list; the Undead box changes
+ *   2. The Suggested set: a cleric's chips are Buffs / Permanent / Heals / Combat in that order, no Pet;
+ *      Buffs, Heals and Combat each reach a list; the Undead box changes
  *      Cleric 50's combat list; Show ranks sits beside Copy as text and stores the shared setting;
  *      the save box (name prefilled, Save as new set, Overwrite) and the closest saved set's difference
  *      (Gamma Heals against the Heals list: what would go, come in, or be upgraded);
