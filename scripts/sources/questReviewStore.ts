@@ -153,9 +153,21 @@ export interface ApplyResult {
   retired: string[]
 }
 
+/** The pack's own rule (validate-data): a kill names its mob; a reading that names none is a loot or a plain step. */
+function settledKind(s: QuestStep): QuestStep {
+  if (s.kind !== 'kill' || s.npc) return s
+  return { ...s, kind: s.receives?.length ? 'loot' : 'other' }
+}
+
+/** The pack's shape rules: a flag is true or absent, a field is stated or absent (no false, null, '' or []). */
+function stated<T extends object>(o: T): T {
+  const keep = ([, v]: [string, unknown]): boolean => v !== false && v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
+  return Object.fromEntries(Object.entries(o).filter(keep)) as T
+}
+
 function steadySteps(steps: readonly QuestStep[]): QuestStep[] {
   const ids = new Ids()
-  return steps.map((s, i) => ({ ...s, order: i, id: ids.next(s.part, s.text, s.id) }))
+  return steps.map((s, i) => ({ ...settledKind(stated(s)), order: i, id: ids.next(s.part, s.text, s.id) }))
 }
 
 function applyOne(d: QuestDetail, r: QuestReview): QuestDetail {

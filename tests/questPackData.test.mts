@@ -12,6 +12,7 @@ import { assertCorpusFloor } from './corpusFloor.mts'
 import type { ItemWhereFile } from '../scripts/sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from '../scripts/sources/questPack'
 import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { readQuestReviews } from '../scripts/sources/questReviewStore'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../src/shared/quests/questStepId'
 import type { QuestDetail, QuestStepKind } from '../src/shared/quests/types'
@@ -22,7 +23,8 @@ const committed = (file: string): string => readFileSync(join(ROOT, file), 'utf8
 
 const inputs = readQuestPackInputs(ROOT)
 const where = JSON.parse(committed(ITEM_WHERE_FILE)) as ItemWhereFile
-const pack = buildQuestPack(inputs, where)
+// As build-quest-pack.mts builds it: the stored review overrides applied over the rules.
+const pack = buildQuestPack(inputs, where, readQuestReviews(ROOT))
 
 const KINDS: QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls']

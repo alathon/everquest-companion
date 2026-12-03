@@ -27,6 +27,7 @@ import type { ItemWhereFile } from './sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from './sources/questPack'
 import type { QuestPack } from './sources/questPack'
 import { readQuestPackInputs } from './sources/questPackInputs'
+import { readQuestReviews } from './sources/questReviewStore'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_ITEM_CACHE = 'scripts/sources/cache/items'
@@ -103,7 +104,7 @@ function main(): void {
   const opts = options(process.argv.slice(2))
   const writes = new Map<string, string>()
   const where = itemWhere(opts, writes)
-  const pack = buildQuestPack(readQuestPackInputs(ROOT), where)
+  const pack = buildQuestPack(readQuestPackInputs(ROOT), where, readQuestReviews(ROOT))
   // The files hold the slim form: no step id or order, no `usedBy` (the loader derives them).
   const slim = slimQuestPack(pack)
   writes.set(PACK_FILES.details, packJson(slim.details))

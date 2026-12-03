@@ -106,3 +106,14 @@ test('step ids: a paired step keeps the rule id, a new one gets the rules\' own 
   const applied = applyQuestReviews(DETAILS, [override()], REVS).details[PAGE].steps ?? []
   assert.deepEqual(applied.map((s) => s.id), steps.map((s) => s.id), 'applying keeps the stored ids')
 })
+
+test('an override kill step that names no mob is applied as a loot (or a plain step), the pack rule', () => {
+  const base = override()
+  const steps = [
+    { id: 'k1', order: 0, kind: 'kill' as const, text: 'Kill the mini-bosses for the Eye', receives: ['Eye of Innoruuk'] },
+    { id: 'k2', order: 1, kind: 'kill' as const, text: 'Kill things in the plane' },
+    { id: 'k3', order: 2, kind: 'kill' as const, text: 'Kill Broon', npc: 'Broon', receives: ["Broon's Eye"] }
+  ]
+  const res = applyQuestReviews(DETAILS, [{ ...base, override: { steps } }], REVS)
+  assert.deepEqual(res.details[PAGE].steps?.map((s) => s.kind), ['loot', 'other', 'kill'])
+})
