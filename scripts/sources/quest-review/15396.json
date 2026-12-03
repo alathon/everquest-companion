@@ -1,8 +1,192 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The kill of Blyle Bundin is implied by the loot line and is not written as a step; the kill step here rests on the page's Kaladim Citizens receipt line.",
+  "override": {
+    "steps": [
+      {
+        "id": "49f8f578",
+        "kind": "talk",
+        "npc": "Hogunk Ventille",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a warrior of the Stormguard",
+        "text": "Say you are a warrior of the Stormguard to Hogunk Ventille",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kaladim Citizens",
+            "up": false
+          }
+        ],
+        "id": "853a920e",
+        "kind": "kill",
+        "npc": "Blyle Bundin",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill Blyle Bundin",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "6fc19c5b",
+        "kind": "loot",
+        "npc": "Blyle Bundin",
+        "order": 2,
+        "receives": [
+          "Dwarf Head",
+          "Rusty Axe"
+        ],
+        "text": "Loot Dwarf Head, Rusty Axe",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          },
+          {
+            "item": "Rusty Axe"
+          }
+        ],
+        "id": "6659b89c",
+        "kind": "give",
+        "npc": "Hogunk Ventille",
+        "order": 3,
+        "text": "Give Dwarf Head, Rusty Axe to Hogunk Ventille",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "page": "Blyle Bundin's Head",
   "pageRev": 30841,
   "pageid": 15396,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 306,
+      "y": 142
+    },
+    "handIns": [
+      {
+        "item": "Dwarf Head"
+      },
+      {
+        "item": "Rusty Axe"
+      }
+    ],
+    "page": "Blyle Bundin's Head",
+    "pageRev": 30841,
+    "prereqQuests": [],
+    "problems": [
+      "The kill of Blyle Bundin is implied by the loot line and is not written as a step; the kill step here rests on the page's Kaladim Citizens receipt line."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hogunk Ventille",
+        "part": "Walkthrough",
+        "say": "I am a warrior of the Stormguard",
+        "text": "Say you are a warrior of the Stormguard to Hogunk Ventille",
+        "zone": "Kaladim"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Kaladim Citizens",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Blyle Bundin",
+        "part": "Walkthrough",
+        "text": "Kill Blyle Bundin",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "loot",
+        "npc": "Blyle Bundin",
+        "part": "Walkthrough",
+        "receives": [
+          "Dwarf Head",
+          "Rusty Axe"
+        ],
+        "text": "Loot Blyle Bundin's head and rusty axe",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Guard",
+            "up": true
+          },
+          {
+            "faction": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "faction": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "faction": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dwarf Head"
+          },
+          {
+            "item": "Rusty Axe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hogunk Ventille",
+        "part": "Walkthrough",
+        "text": "Hand the Dwarf Head and Rusty Axe to Hogunk Ventille",
+        "zone": "Kaladim"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Kill Blyle Bundin (Butcherblock Mountains); loot his head and rusty axe; return them to Hogunk Ventille (Kaladim)."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9ae4d98cf652",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Kill Blyle Bundin (Butcherblock Mountains); loot his head and rusty axe; return them to Hogunk Ventille (Kaladim)."
 }

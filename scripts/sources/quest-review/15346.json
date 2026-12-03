@@ -1,8 +1,248 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The minimum faction line reads 'Amiably+?' with a question mark; read as Amiable, and the uncertainty is not resolved on the page. 'If your faction is high enough' before the Hukulk section names no faction and no standing. The turn-in says that with too low a standing with Shadowknights you get nothing, and names no standing. Ratraz's head is mentioned only as 'his head' and is not named as an item, so it is not in receives.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Quest has a minimum faction requirement (Amiably+?)"
+      }
+    ],
+    "steps": [
+      {
+        "id": "9691afc6",
+        "kind": "talk",
+        "npc": "Hukulk",
+        "optional": true,
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Find Hukulk in the back of Grobb, in ShadowKnights of Night Keep, and make the deal",
+        "zone": "Grobb"
+      },
+      {
+        "id": "14117831",
+        "kind": "talk",
+        "npc": "Lynuga",
+        "optional": true,
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Find Lynuga roaming through Innothule Swamp and ask about the happy love bracers",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "id": "f1f159c0",
+        "kind": "talk",
+        "npc": "Guard Lumpin",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find Guard Lumpin in the Neriak Foreign Quarter and ask where the happy love bracers are",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Neriak Trolls",
+            "up": false
+          }
+        ],
+        "id": "d041b940",
+        "kind": "kill",
+        "npc": "Guard Lumpin",
+        "order": 3,
+        "receives": [
+          "Troll Head"
+        ],
+        "text": "Kill Guard Lumpin and loot Troll Head",
+        "warn": "that will lower your faction with the dark bargainers and Dread Guard Inner/Outer",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "b75197ff",
+        "kind": "kill",
+        "npc": "Ratraz",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Happy Love Bracers",
+          "a warclub"
+        ],
+        "text": "Find and kill Ratraz in Neriak Third Gate to get the Happy Love Bracers",
+        "warn": "DO NOT give Ratraz's head to Hukulk!",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Head"
+          },
+          {
+            "item": "Happy Love Bracers"
+          }
+        ],
+        "id": "4750e9eb",
+        "kind": "give",
+        "npc": "Hukulk",
+        "order": 5,
+        "receives": [
+          "Helm of Hukulk"
+        ],
+        "text": "Give Troll Head, Happy Love Bracers to Hukulk",
+        "zone": "Grobb"
+      }
+    ]
+  },
   "page": "Hukulk's Love",
   "pageRev": 179098,
   "pageid": 15346,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Quest has a minimum faction requirement (Amiably+?)"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Troll Head"
+      },
+      {
+        "item": "Happy Love Bracers"
+      }
+    ],
+    "page": "Hukulk's Love",
+    "pageRev": 179098,
+    "prereqQuests": [],
+    "problems": [
+      "The minimum faction line reads 'Amiably+?' with a question mark; read as Amiable, and the uncertainty is not resolved on the page.",
+      "'If your faction is high enough' before the Hukulk section names no faction and no standing.",
+      "The turn-in says that with too low a standing with Shadowknights you get nothing, and names no standing.",
+      "Ratraz's head is mentioned only as 'his head' and is not named as an item, so it is not in receives."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hukulk",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Find Hukulk in the back of Grobb, in ShadowKnights of Night Keep, and make the deal",
+        "zone": "Grobb"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lynuga",
+        "optional": true,
+        "part": "Walkthrough",
+        "text": "Find Lynuga roaming through Innothule Swamp and ask about the happy love bracers",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Lumpin",
+        "part": "Walkthrough",
+        "text": "Find Guard Lumpin in the Neriak Foreign Quarter and ask where the happy love bracers are",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Neriak Trolls",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Guard Lumpin",
+        "part": "Walkthrough",
+        "receives": [
+          "Troll Head"
+        ],
+        "text": "Slay Guard Lumpin and loot his Troll Head",
+        "warn": "that will lower your faction with the dark bargainers and Dread Guard Inner/Outer",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ratraz",
+        "part": "Walkthrough",
+        "receives": [
+          "Happy Love Bracers",
+          "a warclub"
+        ],
+        "text": "Find and kill Ratraz in Neriak Third Gate to get the Happy Love Bracers",
+        "warn": "DO NOT give Ratraz's head to Hukulk!",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "factions": [
+          {
+            "amount": 50,
+            "faction": "Shadowknights of Night Keep",
+            "up": true
+          },
+          {
+            "faction": "Green Blood Knights",
+            "up": false
+          },
+          {
+            "faction": "Broken Skull Clan",
+            "up": false
+          },
+          {
+            "faction": "DaBashers",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Troll Head"
+          },
+          {
+            "item": "Happy Love Bracers"
+          }
+        ],
+        "kind": "give",
+        "npc": "Hukulk",
+        "part": "Walkthrough",
+        "receives": [
+          "Helm of Hukulk"
+        ],
+        "text": "Give Hukulk the Guard Lumpin's Troll Head and Happy Love Bracers",
+        "zone": "Grobb"
+      }
+    ],
+    "wikiFix": "Add a Checklist section that lists the turn-in: * Hand [[Troll Head]] and [[Happy Love Bracers]] to [[Hukulk]] in Grobb (to receive [[Helm of Hukulk]]), and name the standing needed for the Shadowknights."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "45dbf10d0f1c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"a warclub\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section that lists the turn-in: * Hand [[Troll Head]] and [[Happy Love Bracers]] to [[Hukulk]] in Grobb (to receive [[Helm of Hukulk]]), and name the standing needed for the Shadowknights."
 }

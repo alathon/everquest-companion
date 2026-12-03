@@ -1,8 +1,201 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "No Checklist section; the steps are read from the Walkthrough prose. The turn-in reward is not named (Shevra says 'Wear this well').",
+  "override": {
+    "giverLoc": {
+      "x": 470,
+      "y": 863
+    },
+    "steps": [
+      {
+        "id": "b175067f",
+        "kind": "talk",
+        "npc": "Shevra Kollintar",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Accept the task from Shevra Kollintar",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": false
+          },
+          {
+            "faction": "Kerra Isle",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          }
+        ],
+        "id": "bd6e6d08",
+        "kind": "kill",
+        "npc": "Malik Zaren",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Kill Malik Zaren for the Sealed Letter",
+        "zone": "Highpass Hold"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "id": "75ca52e2",
+        "kind": "give",
+        "npc": "Shevra Kollintar",
+        "order": 2,
+        "text": "Give Sealed Letter to Shevra Kollintar",
+        "zone": "Paineel"
+      }
+    ]
+  },
   "page": "The Waylaid Courier",
   "pageRev": 31079,
   "pageid": 15515,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 470,
+      "y": 863
+    },
+    "handIns": [
+      {
+        "item": "Sealed Letter"
+      }
+    ],
+    "page": "The Waylaid Courier",
+    "pageRev": 31079,
+    "prereqQuests": [],
+    "problems": [
+      "No Checklist section; the steps are read from the Walkthrough prose.",
+      "The turn-in reward is not named (Shevra says 'Wear this well')."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Shevra Kollintar",
+        "part": "Walkthrough",
+        "text": "Accept the task from Shevra Kollintar",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": false
+          },
+          {
+            "faction": "Kerra Isle",
+            "up": true
+          },
+          {
+            "faction": "Ring of Scale",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Malik Zaren",
+        "part": "Walkthrough",
+        "receives": [
+          "Sealed Letter"
+        ],
+        "text": "Kill Malik Zaren for the Sealed Letter",
+        "zone": "Highpass Hold"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Sealed Letter"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shevra Kollintar",
+        "part": "Walkthrough",
+        "text": "Turn in Sealed Letter to Shevra Kollintar",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Kill Malik Zaren in Highpass Hold for a Sealed Letter; Turn in Sealed Letter to Shevra Kollintar in Paineel."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "21a339724009",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Kill Malik Zaren in Highpass Hold for a Sealed Letter; Turn in Sealed Letter to Shevra Kollintar in Paineel."
 }

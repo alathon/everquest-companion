@@ -1,8 +1,181 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The drop line is cut off: it begins \"s are dropped by bandits in East Karana only\". The infobox lists Qeynos as the related zone; the walkthrough places the drop in East Karana. The confirmed note says the quest can be turned in at amicable even though Gehna does not give the quest on 'I will hunt bandit binders'; no standing requirement is stated for the quest. The reward is 'some coin and a random spell scroll' with no item name.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Spectacle"
+      }
+    ],
+    "steps": [
+      {
+        "id": "91109b8d",
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Gehna Solbenya",
+        "text": "Hail Gehna Solbenya",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "4e44f10d",
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will hunt bandit binders.",
+        "text": "Say 'I will hunt bandit binders.' to Gehna Solbenya",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "523f959c",
+        "kind": "loot",
+        "npc": "a bandit",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Spectacle"
+        ],
+        "text": "Loot Spectacles from bandits in East Karana",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": -20,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Spectacle"
+          }
+        ],
+        "id": "22e61b88",
+        "kind": "give",
+        "npc": "Gehna Solbenya",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Hand 2 Spectacles to Gehna Solbenya for the bounty",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Bandit Spectacles",
   "pageRev": 31441,
   "pageid": 15696,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Spectacle"
+      }
+    ],
+    "page": "Bandit Spectacles",
+    "pageRev": 31441,
+    "prereqQuests": [],
+    "problems": [
+      "The drop line is cut off: it begins \"s are dropped by bandits in East Karana only\".",
+      "The infobox lists Qeynos as the related zone; the walkthrough places the drop in East Karana.",
+      "The confirmed note says the quest can be turned in at amicable even though Gehna does not give the quest on 'I will hunt bandit binders'; no standing requirement is stated for the quest.",
+      "The reward is 'some coin and a random spell scroll' with no item name."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "say": "Hail, Gehna Solbenya",
+        "text": "Hail Gehna Solbenya",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "say": "I will hunt bandit binders.",
+        "text": "Say 'I will hunt bandit binders.' to Gehna Solbenya",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "loot",
+        "npc": "a bandit",
+        "part": "Walkthrough",
+        "receives": [
+          "Spectacle"
+        ],
+        "text": "Loot Spectacles from bandits in East Karana",
+        "zone": "East Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": -20,
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "amount": 15,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 15,
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Spectacle"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "text": "Hand 2 Spectacles to Gehna Solbenya for the bounty",
+        "zone": "South Qeynos"
+      }
+    ],
+    "wikiFix": "Restore the cut-off word at the start of the drop line, for example 'Spectacles are dropped by bandits in East Karana only.'"
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "de98546518bb",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Restore the cut-off word at the start of the drop line, for example 'Spectacles are dropped by bandits in East Karana only.'"
 }

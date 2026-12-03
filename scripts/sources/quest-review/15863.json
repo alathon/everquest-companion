@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Miners Guild 628",
   "pageRev": 31775,
   "pageid": 15863,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 202,
+      "y": 564
+    },
+    "handIns": [
+      {
+        "item": "Small, Folded Note"
+      }
+    ],
+    "page": "Guild Summons - Miners Guild 628",
+    "pageRev": 31775,
+    "prereqQuests": [],
+    "problems": [
+      "The reward guild tunic is not named on the page; the reply does not name it."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Small, Folded Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Mater",
+        "part": "Walkthrough",
+        "text": "Hand Mater your Small, Folded Note",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "2ee491511dbe",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

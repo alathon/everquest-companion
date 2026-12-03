@@ -1,8 +1,94 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in takes one of four scrolls and names no single item, so handIns is empty. The reward is one random pick from four scrolls; receives lists all four. Related Zones and Related NPCs say 'Various', so no other zone or NPC is named.",
+  "override": {
+    "steps": [
+      {
+        "id": "2225946d",
+        "kind": "talk",
+        "npc": "Samitha Lightheart",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I will help you.",
+        "text": "Accept helping Samitha Lightheart find the scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "c85a779c",
+        "kind": "give",
+        "npc": "Samitha Lightheart",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Call of Karana",
+          "Egress",
+          "Glamour of Tunare",
+          "Upheaval"
+        ],
+        "text": "Hand in one of the four scrolls (Circle of Summer, Circle of Winter, Form of the Howler, Spirit of Scale) to Samitha Lightheart",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Quest:Druid Spells",
   "pageRev": 166173,
   "pageid": 59292,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2291,
+      "y": -3229
+    },
+    "handIns": [],
+    "page": "Quest:Druid Spells",
+    "pageRev": 166173,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in takes one of four scrolls and names no single item, so handIns is empty.",
+      "The reward is one random pick from four scrolls; receives lists all four.",
+      "Related Zones and Related NPCs say 'Various', so no other zone or NPC is named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Samitha Lightheart",
+        "part": "Walkthrough",
+        "say": "I will help you.",
+        "text": "Accept helping Samitha Lightheart find the scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "give",
+        "npc": "Samitha Lightheart",
+        "part": "Walkthrough",
+        "receives": [
+          "Call of Karana",
+          "Egress",
+          "Glamour of Tunare",
+          "Upheaval"
+        ],
+        "text": "Hand in one of the four scrolls (Circle of Summer, Circle of Winter, Form of the Howler, Spirit of Scale) to Samitha Lightheart",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the four scrolls to hand in to Samitha Lightheart, and name the zones in Related Zones instead of 'Various'."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "1c76ac5d3d9b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Call of Karana\": not in our data",
+      "item \"Egress\": not in our data",
+      "item \"Glamour of Tunare\": not in our data",
+      "item \"Upheaval\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the four scrolls to hand in to Samitha Lightheart, and name the zones in Related Zones instead of 'Various'."
 }

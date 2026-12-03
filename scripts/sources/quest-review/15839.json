@@ -1,8 +1,56 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is dialogue only: no quest steps, rewards or faction hits; the page itself lists these as missing The seekers are written as '[The seekers of Dark Truth]' in one line and 'the seekers of the Dark Truth' in another",
+  "override": {
+    "steps": [
+      {
+        "id": "85bff603",
+        "kind": "talk",
+        "npc": "Yvonne Ani",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Yvonne Ani",
+        "text": "Hail Yvonne Ani and ask about the seekers and herbs",
+        "zone": "Paineel"
+      }
+    ]
+  },
   "page": "Herb Shop",
   "pageRev": 31727,
   "pageid": 15839,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Herb Shop",
+    "pageRev": 31727,
+    "prereqQuests": [],
+    "problems": [
+      "The page is dialogue only: no quest steps, rewards or faction hits; the page itself lists these as missing",
+      "The seekers are written as '[The seekers of Dark Truth]' in one line and 'the seekers of the Dark Truth' in another"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Yvonne Ani",
+        "part": "Walkthrough",
+        "say": "Hail, Yvonne Ani",
+        "text": "Hail Yvonne Ani and ask about the seekers and herbs",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Mark the page as a story line with no quest steps, or add the missing steps and rewards."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "96aeff9791a3",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Mark the page as a story line with no quest steps, or add the missing steps and rewards."
 }

@@ -1,8 +1,167 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Ingot's source (a giant skeleton in Rathe Mountains) is only in the walkthrough prose, so the parser's Ingot step lacks it. The turn-in under the Caduceus of Sacrament heading yields the Caduceus; the parser had that right and the reader dropped it, so it is kept. The Ostorm enchanted-platinum trade names no item or result beyond the bars.",
+  "override": {
+    "steps": [
+      {
+        "id": "81e68de9",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Magnetized Platinum Bar"
+          }
+        ],
+        "order": 0,
+        "part": "Caduceus of Sacrament",
+        "text": "2x Magnetized Platinum Bars. (give enchanted platinum to Ostorm for this)"
+      },
+      {
+        "id": "d6046cb9",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Icon of Sacrament"
+          }
+        ],
+        "order": 1,
+        "part": "Caduceus of Sacrament",
+        "text": "Icon of Sacrament (ground spawn found in the jail in Mistmoore Castle (-68, 280))",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "id": "7d648993",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ingot of Sacrament"
+          }
+        ],
+        "npc": "a giant skeleton",
+        "order": 2,
+        "part": "Caduceus of Sacrament",
+        "text": "Ingot of Sacrament",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Magnetized Platinum Bar"
+          },
+          {
+            "item": "Icon of Sacrament"
+          },
+          {
+            "item": "Ingot of Sacrament"
+          }
+        ],
+        "id": "54631c2e",
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "order": 3,
+        "part": "Caduceus of Sacrament",
+        "receives": [
+          "Caduceus of Sacrament"
+        ],
+        "text": "Give 2x Magnetized Platinum Bar, Icon of Sacrament, Ingot of Sacrament to Gavel the Temperant"
+      }
+    ]
+  },
   "page": "Caduceus of Sacrament Quest",
   "pageRev": 30959,
   "pageid": 15455,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Magnetized Platinum Bar"
+      },
+      {
+        "item": "Icon of Sacrament"
+      },
+      {
+        "item": "Ingot of Sacrament"
+      }
+    ],
+    "page": "Caduceus of Sacrament Quest",
+    "pageRev": 30959,
+    "prereqQuests": [],
+    "problems": [
+      "The Magnetized Platinum Bar step says to give enchanted platinum to Ostorm, but names no item for that turn-in and no result.",
+      "The final turn-in does not say what it yields; the infobox lists Caduceus of Sacrament as the reward.",
+      "The Ingot's skeleton and zone appear only in the walkthrough, not on the checklist line.",
+      "The page says it still needs all dialogues, /loc of quest mobs and faction hits; no dialogue is given, so no say or standing is read."
+    ],
+    "steps": [
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Magnetized Platinum Bar"
+          }
+        ],
+        "part": "Caduceus of Sacrament",
+        "text": "Get 2x Magnetized Platinum Bar (give enchanted platinum to Ostorm for this)"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Icon of Sacrament"
+          }
+        ],
+        "part": "Caduceus of Sacrament",
+        "text": "Get Icon of Sacrament (ground spawn in the jail in Mistmoore Castle at -68, 280)",
+        "zone": "Mistmoore Castle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Ingot of Sacrament"
+          }
+        ],
+        "npc": "a giant skeleton",
+        "part": "Caduceus of Sacrament",
+        "text": "Get Ingot of Sacrament (dropped by a giant skeleton in the ruins, Rathe Mountains at -600, -1600)",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Magnetized Platinum Bar"
+          },
+          {
+            "item": "Icon of Sacrament"
+          },
+          {
+            "item": "Ingot of Sacrament"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gavel the Temperant",
+        "part": "Caduceus of Sacrament",
+        "text": "Turn in 2x Magnetized Platinum Bar, Icon of Sacrament, Ingot of Sacrament to Gavel the Temperant"
+      }
+    ],
+    "wikiFix": "Add checklist lines: 'Give enchanted platinum to Ostorm for 2x Magnetized Platinum Bar' and 'Ingot of Sacrament from a giant skeleton in Rathe Mountains (-600, -1600)'."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "f65bdcc4cb5e",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a checklist line: Ingot of Sacrament (dropped by [[a giant skeleton]] in [[Rathe Mountains]]), and add (to receive [[Caduceus of Sacrament]]) to the turn-in line."
 }

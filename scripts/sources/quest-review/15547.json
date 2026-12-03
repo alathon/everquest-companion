@@ -1,8 +1,70 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page is marked {{expand}} and calls this a story line, not a quest; it has no turn-in, reward or faction lines The zone where Toala Nehron is found is not stated",
+  "override": {
+    "steps": [
+      {
+        "id": "aa1f6728",
+        "kind": "talk",
+        "npc": "Plagus Ladeson",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Ask Plagus Ladeson about Toala",
+        "zone": "Freeport"
+      },
+      {
+        "id": "cdd14fee",
+        "kind": "talk",
+        "npc": "Toala Nehron",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "Who is Cain Darkmoore?",
+        "text": "Ask Toala Nehron about Cain Darkmoore"
+      }
+    ]
+  },
   "page": "Hopeless Love, Part 2",
   "pageRev": 31143,
   "pageid": 15547,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Hopeless Love, Part 2",
+    "pageRev": 31143,
+    "prereqQuests": [],
+    "problems": [
+      "The page is marked {{expand}} and calls this a story line, not a quest; it has no turn-in, reward or faction lines",
+      "The zone where Toala Nehron is found is not stated"
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Plagus Ladeson",
+        "part": "Walkthrough",
+        "text": "Ask Plagus Ladeson about Toala",
+        "zone": "Freeport"
+      },
+      {
+        "kind": "talk",
+        "npc": "Toala Nehron",
+        "part": "Walkthrough",
+        "say": "Who is Cain Darkmoore?",
+        "text": "Ask Toala Nehron about Cain Darkmoore"
+      }
+    ],
+    "wikiFix": "Say whether this is a quest or a story line only, and where Toala Nehron is found."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "9c870adc1b78",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Say whether this is a quest or a story line only, and where Toala Nehron is found."
 }

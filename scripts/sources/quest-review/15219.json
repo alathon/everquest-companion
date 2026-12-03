@@ -1,8 +1,195 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Lashun wanders between the temple and the front gate; the one stop the page gives (-158, -350) is not a fixed giver position, so no giverLoc is written. The 2 gold hand-in may be copper pieces at times, depending on his personal gold; the page does not say when.",
+  "override": {
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          }
+        ],
+        "id": "8703278e",
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "order": 0,
+        "text": "Give 2x Bone Chips to Lashun Novashine",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "id": "49cb6128",
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "order": 1,
+        "text": "Give 2 gold to Lashun Novashine",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Bone Chips Qeynos",
   "pageRev": 172719,
   "pageid": 15219,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Bone Chips"
+      }
+    ],
+    "page": "Bone Chips Qeynos",
+    "pageRev": 172719,
+    "prereqQuests": [],
+    "problems": [
+      "Lashun wanders between the temple and the front gate; the one stop the page gives (-158, -350) is not a fixed giver position, so no giverLoc is written.",
+      "The 2 gold hand-in may be copper pieces at times, depending on his personal gold; the page does not say when."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 2,
+            "item": "Bone Chips"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "part": "Walkthrough",
+        "text": "Turn in two Bone Chips to Lashun Novashine",
+        "zone": "Qeynos"
+      },
+      {
+        "coin": "2 gold",
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Antonius Bayle",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Bloodsabers",
+            "up": false
+          }
+        ],
+        "kind": "give",
+        "npc": "Lashun Novashine",
+        "part": "Walkthrough",
+        "text": "Hand 2 gold to Lashun Novashine",
+        "zone": "Qeynos"
+      }
+    ],
+    "wikiFix": "Give Lashun's fixed position as a /loc line, or state that he wanders and has no fixed spot."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "2a7dcec182b0",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give Lashun's fixed position as a /loc line, or state that he wanders and has no fixed spot."
 }

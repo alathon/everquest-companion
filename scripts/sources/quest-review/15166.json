@@ -1,8 +1,713 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "Checklist order is read (crown to Shmendrik first); the walkthrough's alternate order (kill Shmendrik first) is a side note and ignored. Parser steps are right but kill-vs-loot kinds, the Orb of Vapor receipt and the final orb hand-ins (Jhassad, Avatar of Water) are in plain text it dropped. The second shell is written Ornate Sea Shell (v2). Orb of Vapor and Orb of Triumvirate are not in our data.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Lord Bergurgle's Crown"
+      },
+      {
+        "item": "Damaged Goblin Crown"
+      },
+      {
+        "item": "Ornate Sea Shell"
+      },
+      {
+        "item": "Coral Statue of Tarew"
+      },
+      {
+        "item": "Blood Soaked Plasmatic Priest Robe"
+      },
+      {
+        "item": "Lord Gimblox's Signet Ring"
+      },
+      {
+        "item": "Sceptre of Ixiblat Fer"
+      },
+      {
+        "item": "Singed Scroll"
+      },
+      {
+        "item": "Message to Natasha"
+      },
+      {
+        "item": "Shimmering Pearl*"
+      },
+      {
+        "item": "Heart of Zordak Ragefire"
+      },
+      {
+        "item": "Orb of Frozen Water"
+      },
+      {
+        "item": "Orb of Clear Water"
+      },
+      {
+        "item": "Orb of Vapor"
+      },
+      {
+        "item": "Orb of Triumvirate"
+      }
+    ],
+    "steps": [
+      {
+        "id": "ef31837c",
+        "kind": "loot",
+        "npc": "Lord Bergurgle",
+        "order": 0,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Lord Bergurgle's Crown"
+        ],
+        "text": "Loot Lord Bergurgle's Crown from Lord Bergurgle in Lake Rathetear",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lord Bergurgle's Crown"
+          }
+        ],
+        "id": "53407da9",
+        "kind": "give",
+        "npc": "Shmendrik Lavawalker",
+        "order": 1,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Oil of Fennin Ro"
+        ],
+        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker in Lake Rathetear to spawn Natasha Whitewater nearby - receive Oil of Fennin Ro (Natasha Whitewater will despawn 5 minutes after spawning in Lake Rathetear unless engaged in combat and after turning in the D…",
+        "warn": "Natasha Whitewater will despawn 5 minutes after spawning unless engaged in combat",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "id": "54f33932",
+        "kind": "kill",
+        "npc": "Shmendrik Lavawalker",
+        "order": 2,
+        "part": "Orb of Frozen Water",
+        "text": "Kill Shmendrik Lavawalker to spawn A Spirit of Flame"
+      },
+      {
+        "id": "56aef8fc",
+        "kind": "loot",
+        "npc": "A Spirit of Flame",
+        "order": 3,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Damaged Goblin Crown"
+        ],
+        "text": "Loot Damaged Goblin Crown from A Spirit of Flame (Do not let Natasha Whitewater get the last hit or the corpse will disappear)",
+        "warn": "Do not let Natasha Whitewater get the last hit or the corpse will disappear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Damaged Goblin Crown"
+          }
+        ],
+        "id": "f3c2f5f3",
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "order": 4,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Ornate Sea Shell"
+        ],
+        "text": "Give Damaged Goblin Crown to Natasha Whitewater -- receive Ornate Sea Shell (Natasha Whitewater will despawn 5 minutes after spawning in Lake Rathetear unless engaged in combat and after turning in the Damaged Goblin Crown.)",
+        "warn": "Natasha Whitewater will despawn 5 minutes after spawning unless engaged in combat"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ornate Sea Shell"
+          }
+        ],
+        "id": "29ff11de",
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "order": 5,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Coral Statue of Tarew"
+        ],
+        "text": "Give Ornate Sea Shell to Omat Vastsea in Timorous Deep -- receive Coral Statue of Tarew",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coral Statue of Tarew"
+          }
+        ],
+        "id": "706fae92",
+        "kind": "give",
+        "npc": "A Seeker",
+        "order": 6,
+        "part": "Orb of Frozen Water",
+        "text": "Give the Coral Statue of Tarew to a Seeker in The Temple of Solusek Ro causing them to become A Plasmatic Priest",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "id": "c13c3633",
+        "kind": "kill",
+        "npc": "A Plasmatic Priest",
+        "order": 7,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Blood Soaked Plasmatic Priest Robe"
+        ],
+        "text": "Kill A Plasmatic Priest in The Temple of Solusek Ro and loot Blood Soaked Plasmatic Priest Robe",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blood Soaked Plasmatic Priest Robe"
+          }
+        ],
+        "id": "0d9e0efc",
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "order": 8,
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Orb of Frozen Water"
+        ],
+        "text": "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water (This spawns Natasha inside the hut, It is suggested you wait to turn in until you have Lord Gimblox's Signet Ring)"
+      },
+      {
+        "id": "fd9b3cf6",
+        "kind": "loot",
+        "npc": "Lord Gimblox",
+        "order": 9,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Lord Gimblox's Signet Ring"
+        ],
+        "text": "Loot Lord Gimblox's Signet Ring from Lord Gimblox in Solusek's Eye",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lord Gimblox's Signet Ring"
+          }
+        ],
+        "id": "276cd84d",
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "order": 10,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Ornate Sea Shell"
+        ],
+        "text": "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep –- receive Ornate Sea Shell(v2) (This despawns Natasha)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ornate Sea Shell"
+          }
+        ],
+        "id": "997e7ab7",
+        "kind": "give",
+        "npc": "Naxot Deepwater",
+        "order": 11,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Message to Natasha"
+        ],
+        "text": "Give Ornate Sea Shell(v2) to Naxot Deepwater in Burning Woods - receive Message to Natasha (This spawns Ixiblat Fer)",
+        "zone": "Burning Woods"
+      },
+      {
+        "id": "1e25ad8f",
+        "kind": "loot",
+        "npc": "Ixiblat Fer",
+        "order": 12,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Sceptre of Ixiblat Fer"
+        ],
+        "text": "Loot Sceptre of Ixiblat Fer from Ixiblat Fer in Burning Woods",
+        "zone": "Burning Woods"
+      },
+      {
+        "id": "6d5a1cfb",
+        "kind": "loot",
+        "npc": "Overking Bathezid",
+        "order": 13,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Singed Scroll"
+        ],
+        "text": "Loot Singed Scroll from Overking Bathezid in Chardok",
+        "zone": "Chardok"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sceptre of Ixiblat Fer"
+          },
+          {
+            "item": "Singed Scroll"
+          }
+        ],
+        "id": "4ae6ee40",
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "order": 14,
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Orb of Clear Water"
+        ],
+        "text": "Give Sceptre of Ixiblat Fer and Singed Scroll to Omat Vastsea -– receive Orb of Clear Water (This spawns Natasha inside the hut)"
+      },
+      {
+        "gives": [
+          {
+            "item": "Message to Natasha"
+          }
+        ],
+        "id": "acee1eff",
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "order": 15,
+        "part": "Orb of Vapor (Classic)",
+        "receives": [
+          "Shimmering Pearl*"
+        ],
+        "text": "Give Message to Natasha (Received when spawning Ixiblat Fer) to Natasha Whitewater in Timorous Deep –- receive Shimmering Pearl* (This does not despawn Natasha)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shimmering Pearl*"
+          }
+        ],
+        "id": "4f61f92d",
+        "kind": "give",
+        "npc": "Zordak Ragefire",
+        "order": 16,
+        "part": "Orb of Vapor (Classic)",
+        "receives": [
+          "Heart of Zordak Ragefire"
+        ],
+        "text": "Give Shimmering Pearl to Zordak Ragefire in Nagafen's Lair -- causes him to repop as Zordakalicus Ragefire and attack you - kill and loot Heart of Zordak Ragefire",
+        "warn": "causes him to repop as Zordakalicus Ragefire and attack you",
+        "zone": "Nagafen's Lair"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heart of Zordak Ragefire"
+          }
+        ],
+        "id": "9491f238",
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "order": 17,
+        "part": "Orb of Vapor (Classic)",
+        "receives": [
+          "Orb of Vapor"
+        ],
+        "text": "Give Heart of Zordak Ragefire to Omat Vastsea – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)",
+        "warn": "Do NOT do this until ready to turn all orbs into Jhassad"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orb of Frozen Water"
+          },
+          {
+            "item": "Orb of Clear Water"
+          },
+          {
+            "item": "Orb of Vapor"
+          }
+        ],
+        "id": "0af0f048",
+        "kind": "give",
+        "npc": "Jhassad Oceanson",
+        "order": 18,
+        "part": "Water Sprinkler of Nem Ankh",
+        "receives": [
+          "Orb of Triumvirate"
+        ],
+        "text": "Give all three orbs (Frozen Water / Clear Water / Vapor) to Jhassad Oceanson in Timorous Deep -- receive Orb of Triumvirate (This spawns the Avatar of Water in the lake)",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orb of Triumvirate"
+          }
+        ],
+        "id": "1cf84325",
+        "kind": "give",
+        "npc": "Avatar of Water",
+        "order": 19,
+        "part": "Water Sprinkler of Nem Ankh",
+        "receives": [
+          "Water Sprinkler of Nem Ankh"
+        ],
+        "text": "Give Orb of Triumvirate to Avatar of Water –- receive Water Sprinkler of Nem Ankh"
+      }
+    ]
+  },
   "page": "Cleric Epic Quest",
   "pageRev": 124170,
   "pageid": 15166,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 0,
+      "y": 3600
+    },
+    "handIns": [
+      {
+        "item": "Lord Bergurgle's Crown"
+      },
+      {
+        "item": "Damaged Goblin Crown"
+      },
+      {
+        "item": "Ornate Sea Shell"
+      },
+      {
+        "item": "Coral Statue of Tarew"
+      },
+      {
+        "item": "Blood Soaked Plasmatic Priest Robe"
+      },
+      {
+        "item": "Lord Gimblox's Signet Ring"
+      },
+      {
+        "item": "Sceptre of Ixiblat Fer"
+      },
+      {
+        "item": "Singed Scroll"
+      },
+      {
+        "item": "Message to Natasha"
+      },
+      {
+        "item": "Shimmering Pearl*"
+      },
+      {
+        "item": "Heart of Zordak Ragefire"
+      },
+      {
+        "item": "Orb of Frozen Water"
+      },
+      {
+        "item": "Orb of Clear Water"
+      },
+      {
+        "item": "Orb of Vapor"
+      },
+      {
+        "item": "Orb of Triumvirate"
+      }
+    ],
+    "page": "Cleric Epic Quest",
+    "pageRev": 124170,
+    "prereqQuests": [],
+    "problems": [
+      "Two items are called Ornate Sea Shell: the first, and the second written Ornate Sea Shell (v2) in the checklist and Ornate Sea Shell II in the walkthrough.",
+      "The checklist gives one order for Shmendrik (crown first, then kill); the walkthrough adds a second order (kill Shmendrik first, give the crown later).",
+      "The last walkthrough step says Orb of Water where the checklist says Orb of Clear Water.",
+      "Ixiblat Fer's sceptre is spelled Ixiblat Fir in the walkthrough and Ixiblat Fer in the checklist.",
+      "Lord Gimblox's item is Signet Ring on the checklist and Ring in the walkthrough.",
+      "The Orb of Vapor section is headed Orb of Vapor (Classic); the reward it gives is named Orb of Vapor."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "Lord Bergurgle",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Lord Bergurgle's Crown"
+        ],
+        "text": "Loot Lord Bergurgle's Crown from Lord Bergurgle in Lake Rathetear",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lord Bergurgle's Crown"
+          }
+        ],
+        "kind": "give",
+        "npc": "Shmendrik Lavawalker",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Oil of Fennin Ro"
+        ],
+        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker in Lake Rathetear to spawn Natasha Whitewater nearby, receive Oil of Fennin Ro",
+        "warn": "Natasha Whitewater will despawn 5 minutes after spawning unless engaged in combat",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "kill",
+        "npc": "Shmendrik Lavawalker",
+        "part": "Orb of Frozen Water",
+        "text": "Kill Shmendrik Lavawalker to spawn A Spirit of Flame",
+        "zone": "Lake Rathetear"
+      },
+      {
+        "kind": "loot",
+        "npc": "A Spirit of Flame",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Damaged Goblin Crown"
+        ],
+        "text": "Loot Damaged Goblin Crown from A Spirit of Flame",
+        "warn": "Do not let Natasha Whitewater get the last hit or the corpse will disappear"
+      },
+      {
+        "gives": [
+          {
+            "item": "Damaged Goblin Crown"
+          }
+        ],
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Ornate Sea Shell"
+        ],
+        "text": "Give Damaged Goblin Crown to Natasha Whitewater, receive Ornate Sea Shell",
+        "warn": "Natasha Whitewater will despawn 5 minutes after spawning unless engaged in combat"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ornate Sea Shell"
+          }
+        ],
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Coral Statue of Tarew"
+        ],
+        "text": "Give Ornate Sea Shell to Omat Vastsea in Timorous Deep, receive Coral Statue of Tarew",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coral Statue of Tarew"
+          }
+        ],
+        "kind": "give",
+        "npc": "A Seeker",
+        "part": "Orb of Frozen Water",
+        "text": "Give the Coral Statue of Tarew to a Seeker in The Temple of Solusek Ro, causing them to become A Plasmatic Priest",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "kind": "kill",
+        "npc": "A Plasmatic Priest",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Blood Soaked Plasmatic Priest Robe"
+        ],
+        "text": "Kill A Plasmatic Priest in The Temple of Solusek Ro, loot Blood Soaked Plasmatic Priest Robe",
+        "zone": "The Temple of Solusek Ro"
+      },
+      {
+        "gives": [
+          {
+            "item": "Blood Soaked Plasmatic Priest Robe"
+          }
+        ],
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "part": "Orb of Frozen Water",
+        "receives": [
+          "Orb of Frozen Water"
+        ],
+        "text": "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea, receive Orb of Frozen Water"
+      },
+      {
+        "kind": "loot",
+        "npc": "Lord Gimblox",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Lord Gimblox's Signet Ring"
+        ],
+        "text": "Loot Lord Gimblox's Signet Ring from Lord Gimblox in Solusek's Eye",
+        "zone": "Solusek's Eye"
+      },
+      {
+        "gives": [
+          {
+            "item": "Lord Gimblox's Signet Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Ornate Sea Shell"
+        ],
+        "text": "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep, receive Ornate Sea Shell (v2); this despawns Natasha",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ornate Sea Shell"
+          }
+        ],
+        "kind": "give",
+        "npc": "Naxot Deepwater",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Message to Natasha"
+        ],
+        "text": "Give Ornate Sea Shell (v2) to Naxot Deepwater in Burning Woods, receive Message to Natasha; this spawns Ixiblat Fer",
+        "zone": "Burning Woods"
+      },
+      {
+        "kind": "loot",
+        "npc": "Ixiblat Fer",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Sceptre of Ixiblat Fer"
+        ],
+        "text": "Loot Sceptre of Ixiblat Fer from Ixiblat Fer in Burning Woods",
+        "zone": "Burning Woods"
+      },
+      {
+        "kind": "loot",
+        "npc": "Overking Bathezid",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Singed Scroll"
+        ],
+        "text": "Loot Singed Scroll from Overking Bathezid in Chardok",
+        "zone": "Chardok"
+      },
+      {
+        "gives": [
+          {
+            "item": "Sceptre of Ixiblat Fer"
+          },
+          {
+            "item": "Singed Scroll"
+          }
+        ],
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "part": "Orb of Clear Water",
+        "receives": [
+          "Orb of Clear Water"
+        ],
+        "text": "Give Sceptre of Ixiblat Fer and Singed Scroll to Omat Vastsea, receive Orb of Clear Water; this spawns Natasha inside the hut"
+      },
+      {
+        "gives": [
+          {
+            "item": "Message to Natasha"
+          }
+        ],
+        "kind": "give",
+        "npc": "Natasha Whitewater",
+        "part": "Orb of Vapor (Classic)",
+        "receives": [
+          "Shimmering Pearl*"
+        ],
+        "text": "Give Message to Natasha to Natasha Whitewater in Timorous Deep, receive Shimmering Pearl*; this does not despawn Natasha",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shimmering Pearl*"
+          }
+        ],
+        "kind": "give",
+        "npc": "Zordak Ragefire",
+        "part": "Orb of Vapor (Classic)",
+        "text": "Give Shimmering Pearl* to Zordak Ragefire in Nagafen's Lair; kill Zordakalicus Ragefire and loot Heart of Zordak Ragefire",
+        "warn": "causes him to repop as Zordakalicus Ragefire and attack you",
+        "zone": "Nagafen's Lair"
+      },
+      {
+        "gives": [
+          {
+            "item": "Heart of Zordak Ragefire"
+          }
+        ],
+        "kind": "give",
+        "npc": "Omat Vastsea",
+        "part": "Orb of Vapor (Classic)",
+        "receives": [
+          "Orb of Vapor"
+        ],
+        "text": "Give Heart of Zordak Ragefire to Omat Vastsea, receive Orb of Vapor",
+        "warn": "Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orb of Frozen Water"
+          },
+          {
+            "item": "Orb of Clear Water"
+          },
+          {
+            "item": "Orb of Vapor"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jhassad Oceanson",
+        "part": "Water Sprinkler of Nem Ankh",
+        "receives": [
+          "Orb of Triumvirate"
+        ],
+        "text": "Give Orb of Frozen Water, Orb of Clear Water and Orb of Vapor to Jhassad Oceanson in Timorous Deep, receive Orb of Triumvirate; this spawns the Avatar of Water in the lake",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orb of Triumvirate"
+          }
+        ],
+        "kind": "give",
+        "npc": "Avatar of Water",
+        "part": "Water Sprinkler of Nem Ankh",
+        "receives": [
+          "Water Sprinkler of Nem Ankh"
+        ],
+        "text": "Give Orb of Triumvirate to Avatar of Water, receive Water Sprinkler of Nem Ankh"
+      }
+    ],
+    "wikiFix": "Give the second Ornate Sea Shell its own item name in the checklist and walkthrough, and state one Shmendrik order (crown first) in place of the alternate."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "4b0654b86c6e",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Orb of Vapor\": not in our data",
+      "item \"Orb of Triumvirate\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Give the second shell its own link/name instead of Ornate Sea Shell(v2); link [[Orb of Vapor]] and [[Orb of Triumvirate]] on the checklist; in the walkthrough fix Orb of Water to Orb of Clear Water, Ixiblat Fir to Ixiblat Fer."
 }

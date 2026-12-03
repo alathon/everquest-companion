@@ -1,8 +1,104 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says only gold works and that other denominations need confirmation. The carapace item name is unknown: the page says 'two flawless carapaces (called what?)'. The page says the quest appears never to have been finished on live and that no Giant Hate Tail Scorpions may exist. Dialogue, faction hits, exact quest-item names and mob locations are missing; classes and related zones are '?'.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "flawless carapaces"
+      }
+    ],
+    "steps": [
+      {
+        "id": "0e0e7608",
+        "kind": "loot",
+        "npc": "Giant Hate Tail Scorpions",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "flawless carapaces"
+        ],
+        "text": "Get two flawless carapaces from Giant Hate Tail Scorpions"
+      },
+      {
+        "coin": "100 gold",
+        "gives": [
+          {
+            "count": 2,
+            "item": "flawless carapaces"
+          }
+        ],
+        "id": "722e624f",
+        "kind": "give",
+        "npc": "Gearin Gaxx",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Pay Gearin Gaxx 100 gold and hand in two flawless carapaces",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Hate Tail Guard Shield",
   "pageRev": 80116,
   "pageid": 15712,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "flawless carapaces"
+      }
+    ],
+    "page": "Hate Tail Guard Shield",
+    "pageRev": 80116,
+    "prereqQuests": [],
+    "problems": [
+      "The page says only gold works and that other denominations need confirmation.",
+      "The carapace item name is unknown: the page says 'two flawless carapaces (called what?)'.",
+      "The page says the quest appears never to have been finished on live and that no Giant Hate Tail Scorpions may exist.",
+      "Dialogue, faction hits, exact quest-item names and mob locations are missing; classes and related zones are '?'."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "npc": "Giant Hate Tail Scorpions",
+        "part": "Walkthrough",
+        "receives": [
+          "flawless carapaces"
+        ],
+        "text": "Get two flawless carapaces from Giant Hate Tail Scorpions"
+      },
+      {
+        "coin": "100 gold",
+        "gives": [
+          {
+            "count": 2,
+            "item": "flawless carapaces"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gearin Gaxx",
+        "part": "Walkthrough",
+        "text": "Pay Gearin Gaxx 100 gold and hand in two flawless carapaces",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with the gold payment, the exact carapace item name, and where the Giant Hate Tail Scorpions are."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf21a9e8fbc5",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"flawless carapaces\": not in our data",
+      "npc \"Giant Hate Tail Scorpions\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with the gold payment, the exact carapace item name, and where the Giant Hate Tail Scorpions are."
 }

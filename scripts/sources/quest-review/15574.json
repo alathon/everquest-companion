@@ -1,8 +1,163 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in line and the receipt lines spell the giver 'Corun Finisk'; the infobox, the dialogue and the link say 'Corun Finisc'. The reward is coin only (8 copper, 9 silver, 2 gold); the page names no reward item. The kill names no NPC beyond 'a skulking gnoll', and the receipt lines give no amounts. A stray line, 'Lynaria saved.', ends the page with no context.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Gnoll Paw"
+      }
+    ],
+    "steps": [
+      {
+        "id": "69965ad3",
+        "kind": "talk",
+        "npc": "Corun Finisc",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Reward?",
+        "text": "Hail Corun Finisc and ask about the reward",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "233b4b48",
+        "kind": "kill",
+        "npc": "a skulking gnoll",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Paw"
+        ],
+        "text": "Slay a skulking gnoll in the caves of Surefall Glade",
+        "warn": "Bren Treeclimber kills this gnoll when she encounters it, so be faster than her.",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Paw"
+          }
+        ],
+        "id": "1879e28d",
+        "kind": "give",
+        "npc": "Corun Finisc",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand Gnoll Paw to Corun Finisc",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
   "page": "Gnoll Paws",
   "pageRev": 156323,
   "pageid": 15574,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Gnoll Paw"
+      }
+    ],
+    "page": "Gnoll Paws",
+    "pageRev": 156323,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in line and the receipt lines spell the giver 'Corun Finisk'; the infobox, the dialogue and the link say 'Corun Finisc'.",
+      "The reward is coin only (8 copper, 9 silver, 2 gold); the page names no reward item.",
+      "The kill names no NPC beyond 'a skulking gnoll', and the receipt lines give no amounts.",
+      "A stray line, 'Lynaria saved.', ends the page with no context."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Corun Finisc",
+        "part": "Walkthrough",
+        "say": "Reward?",
+        "text": "Hail Corun Finisc and ask about the reward",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "a skulking gnoll",
+        "part": "Walkthrough",
+        "receives": [
+          "Gnoll Paw"
+        ],
+        "text": "Slay a skulking gnoll in the caves of Surefall Glade",
+        "warn": "Bren Treeclimber kills this gnoll when she encounters it, so be faster than her.",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "QRG Protected Animals",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Paw"
+          }
+        ],
+        "kind": "give",
+        "npc": "Corun Finisc",
+        "part": "Walkthrough",
+        "text": "Hand Gnoll Paw to Corun Finisc",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: slay the skulking gnoll, hand Gnoll Paw to Corun Finisc, and spell the giver the same way in the receipt lines."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "8e230e597a82",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"a skulking gnoll\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: slay the skulking gnoll, hand Gnoll Paw to Corun Finisc, and spell the giver the same way in the receipt lines."
 }

@@ -1,8 +1,156 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in line names Soonog, but Grevak's dialogue says he takes the tails; the hand-in NPC is unclear. The second reward (two lizardman shaman dolls for a great reward) is stated but not written as steps. Lizard Tails drop in three zones; the loot step names The Feerrott only. The reward is 'minor coin and a minor item'; neither is named.",
+  "override": {
+    "steps": [
+      {
+        "id": "db8cc70c",
+        "kind": "talk",
+        "npc": "Grevak",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I am a new peon",
+        "text": "Hail Grevak and say you are a new peon",
+        "zone": "Oggok"
+      },
+      {
+        "id": "56946429",
+        "kind": "loot",
+        "npc": "any lizardman",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Lizard Tail"
+        ],
+        "text": "Loot Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule",
+        "zone": "The Feerrott"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Storm Guard",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Lizard Tail"
+          }
+        ],
+        "id": "7d51e8b5",
+        "kind": "give",
+        "npc": "Soonog",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand 4 Lizard Tails to Soonog"
+      }
+    ]
+  },
   "page": "Lizard Tails No 2",
   "pageRev": 178925,
   "pageid": 15587,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Lizard Tail"
+      }
+    ],
+    "page": "Lizard Tails No 2",
+    "pageRev": 178925,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in line names Soonog, but Grevak's dialogue says he takes the tails; the hand-in NPC is unclear.",
+      "The second reward (two lizardman shaman dolls for a great reward) is stated but not written as steps.",
+      "Lizard Tails drop in three zones; the loot step names The Feerrott only.",
+      "The reward is 'minor coin and a minor item'; neither is named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Grevak",
+        "part": "Walkthrough",
+        "say": "I am a new peon",
+        "text": "Hail Grevak and say you are a new peon",
+        "zone": "Oggok"
+      },
+      {
+        "kind": "loot",
+        "npc": "any lizardman",
+        "part": "Walkthrough",
+        "receives": [
+          "Lizard Tail"
+        ],
+        "text": "Loot Lizard Tails from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule",
+        "zone": "The Feerrott"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Green Blood Knights",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Clurg",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Storm Guard",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Shadowknights of Night Keep",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Lizard Tail"
+          }
+        ],
+        "kind": "give",
+        "npc": "Soonog",
+        "part": "Walkthrough",
+        "text": "Hand 4 Lizard Tails to Soonog"
+      }
+    ]
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "cb8aeb61b449",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "npc \"any lizardman\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

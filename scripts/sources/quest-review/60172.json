@@ -1,8 +1,82 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The final line does not name the item received, and the infobox has no reward row.",
+  "override": {
+    "steps": [
+      {
+        "id": "5e4b2d0e",
+        "kind": "talk",
+        "npc": "Qaelin Hailstorm",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Qaelin Hailstorm",
+        "text": "Hail Qaelin Hailstorm",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "5f334432",
+        "kind": "talk",
+        "npc": "Qaelin Hailstorm",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I need a mark.",
+        "text": "Say 'I need a mark.' to Qaelin Hailstorm, with Qaelin untargeted and Karana the active deity",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
   "page": "Acquire a Mark of Karana",
   "pageRev": 176726,
   "pageid": 60172,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "Indifferent or better"
+      }
+    ],
+    "giverLoc": {
+      "x": 135,
+      "y": 170
+    },
+    "handIns": [],
+    "page": "Acquire a Mark of Karana",
+    "pageRev": 176726,
+    "prereqQuests": [],
+    "problems": [
+      "The final line does not name the item received, and the infobox has no reward row."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Qaelin Hailstorm",
+        "part": "Walkthrough",
+        "say": "Hail, Qaelin Hailstorm",
+        "text": "Hail Qaelin Hailstorm",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "talk",
+        "npc": "Qaelin Hailstorm",
+        "part": "Walkthrough",
+        "say": "I need a mark.",
+        "text": "Say 'I need a mark.' to Qaelin Hailstorm, with Qaelin untargeted and Karana the active deity",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Name the item in the last step (the page names none), for example 'You receive a Mark of Karana'."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "c85fa28dadf9",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the item in the last step (the page names none), for example 'You receive a Mark of Karana'."
 }

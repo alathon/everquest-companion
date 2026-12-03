@@ -1,8 +1,142 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page sends the player to Master Ulazia W'selo for healing and to Mistress Ulazia W'selo for cures, but the infobox and links name only Ulazia W`Selo; the page does not say whether these are the same NPC.",
+  "override": {
+    "steps": [
+      {
+        "id": "7cd5be0a",
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I require healing",
+        "text": "Say you require healing to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "10 gold",
+        "id": "e29b7507",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "order": 1,
+        "text": "Give 10 gold to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "b1d9efa3",
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I require curing of disease",
+        "text": "Say you require curing of disease to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "6 gold",
+        "id": "ed367430",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "order": 3,
+        "text": "Give 6 gold to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "id": "b7e9aa7b",
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "I require curing of poison",
+        "text": "Say you require curing of poison to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "8 gold",
+        "id": "5a801c51",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "order": 5,
+        "text": "Give 8 gold to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      }
+    ]
+  },
   "page": "Divine Duty",
   "pageRev": 31857,
   "pageid": 15904,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Divine Duty",
+    "pageRev": 31857,
+    "prereqQuests": [],
+    "problems": [
+      "The page sends the player to Master Ulazia W'selo for healing and to Mistress Ulazia W'selo for cures, but the infobox and links name only Ulazia W`Selo; the page does not say whether these are the same NPC."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "say": "I require healing",
+        "text": "Say you require healing to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "10 gold",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "text": "Give 10 gold to Ulazia W`Selo for healing",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "say": "I require curing of disease",
+        "text": "Say you require curing of disease to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "6 gold",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "text": "Give 6 gold to Ulazia W`Selo to cure disease",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "say": "I require curing of poison",
+        "text": "Say you require curing of poison to Ulazia W`Selo",
+        "zone": "Neriak Third Gate"
+      },
+      {
+        "coin": "8 gold",
+        "kind": "give",
+        "npc": "Ulazia W`Selo",
+        "part": "Walkthrough",
+        "text": "Give 8 gold to Ulazia W`Selo to cure poison",
+        "zone": "Neriak Third Gate"
+      }
+    ],
+    "wikiFix": "Give each service its own Checklist line with the NPC it needs (Master or Mistress Ulazia W'selo) and its coin cost."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "92e8a5e8dd3d",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give each service its own Checklist line with the NPC it needs (Master or Mistress Ulazia W'selo) and its coin cost."
 }

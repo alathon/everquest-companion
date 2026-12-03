@@ -1,8 +1,71 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - The Abbatoir",
   "pageRev": 32039,
   "pageid": 15995,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Harbingers of Fear Guild Note"
+      }
+    ],
+    "page": "Guild Summons - The Abbatoir",
+    "pageRev": 32039,
+    "prereqQuests": [],
+    "problems": [
+      "Coriante Verisue says she rewards every two bat wings and two snake fangs brought to her, but neither item is linked and no hand-in step is stated, so no step is written for them.",
+      "The walkthrough names no reward robe: the NPC gives no item name, and the reward name is in the infobox data only."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Harbingers of Fear Guild Note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Coriante Verisue",
+        "part": "Walkthrough",
+        "text": "Hand the Harbingers of Fear Guild Note to Coriante Verisue",
+        "zone": "Tabernacle of Terror"
+      }
+    ],
+    "wikiFix": "Link [[Bat Wing]] and [[Snake Fang]] in the dialogue and add a Checklist line for the bat wings and snake fangs turn-in, or state that it is optional."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "608eff90ecf7",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Tabernacle of Terror\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

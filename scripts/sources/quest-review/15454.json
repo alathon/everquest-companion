@@ -1,8 +1,196 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Dzan Amo asks for four infected rat livers, but no line shows them handed in before the reward line. The line 'I need no fewer than four infected rat livers' appears three times in a row; the page does not say whether these are three prompts. The hand-in line writes 'Fire Beetle Leg' with a stray quote mark.",
+  "override": {
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Bat Fur"
+      },
+      {
+        "count": 2,
+        "item": "Fire Beetle Leg"
+      }
+    ],
+    "steps": [
+      {
+        "id": "c37c9b50",
+        "kind": "talk",
+        "npc": "Dzan Amo",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What service?",
+        "text": "Hail Dzan Amo and ask what service he needs",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Bat Fur"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          }
+        ],
+        "id": "95506709",
+        "kind": "give",
+        "npc": "Dzan Amo",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand Dzan Amo 2 Bat Fur and 2 Fire Beetle Leg",
+        "zone": "Paineel"
+      },
+      {
+        "id": "93401702",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "infected rat livers"
+          }
+        ],
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Obtain four infected rat livers (Dzan Amo's second request)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "id": "f3e227ea",
+        "kind": "talk",
+        "npc": "Dzan Amo",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "Return to Dzan Amo for the reward (the page shows no hand-in of the rat livers)",
+        "zone": "Paineel"
+      }
+    ]
+  },
   "page": "Bat Fur and Beetle Legs",
   "pageRev": 30957,
   "pageid": 15454,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "count": 2,
+        "item": "Bat Fur"
+      },
+      {
+        "count": 2,
+        "item": "Fire Beetle Leg"
+      }
+    ],
+    "page": "Bat Fur and Beetle Legs",
+    "pageRev": 30957,
+    "prereqQuests": [],
+    "problems": [
+      "Dzan Amo asks for four infected rat livers, but no line shows them handed in before the reward line.",
+      "The line 'I need no fewer than four infected rat livers' appears three times in a row; the page does not say whether these are three prompts.",
+      "The hand-in line writes 'Fire Beetle Leg' with a stray quote mark."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Dzan Amo",
+        "part": "Walkthrough",
+        "say": "What service?",
+        "text": "Hail Dzan Amo and ask what service he needs",
+        "zone": "Paineel"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Bat Fur"
+          },
+          {
+            "count": 2,
+            "item": "Fire Beetle Leg"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dzan Amo",
+        "part": "Walkthrough",
+        "text": "Hand Dzan Amo 2 Bat Fur and 2 Fire Beetle Leg",
+        "zone": "Paineel"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "count": 4,
+            "item": "infected rat livers"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Obtain four infected rat livers (Dzan Amo's second request)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "faction": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "kind": "talk",
+        "npc": "Dzan Amo",
+        "part": "Walkthrough",
+        "text": "Return to Dzan Amo for the reward (the page shows no hand-in of the rat livers)",
+        "zone": "Paineel"
+      }
+    ],
+    "wikiFix": "Add a hand-in line for the infected rat livers (for example 'Hand 4 infected rat livers to Dzan Amo') before the reward."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "623c994351b0",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a hand-in line for the infected rat livers (for example 'Hand 4 infected rat livers to Dzan Amo') before the reward."
 }

@@ -1,8 +1,80 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The reward guild tunic is not named on the page; the reply says only 'here's your guild tunic'.",
+  "override": {
+    "giverLoc": {
+      "x": -183,
+      "y": 229
+    }
+  },
   "page": "Guild Summons - Hall of Truth Paladin",
   "pageRev": 32029,
   "pageid": 15990,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -183,
+      "y": 229
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Hall of Truth Paladin",
+    "pageRev": 32029,
+    "prereqQuests": [],
+    "problems": [
+      "The reward guild tunic is not named on the page; the reply says only 'here's your guild tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Valeron Dushire",
+        "part": "Walkthrough",
+        "text": "Give a tattered note to Valeron Dushire",
+        "zone": "North Freeport"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "f09cc33beb6b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "State the missing facts in the Walkthrough as plain lines with links."
 }

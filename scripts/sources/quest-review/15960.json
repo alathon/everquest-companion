@@ -1,8 +1,123 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough names no item given after the hand-in; the NPC only gives teaching directions.",
+  "override": {
+    "steps": [
+      {
+        "id": "5618f7aa",
+        "kind": "talk",
+        "npc": "Gahlith Wrannstad",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Gahlith Wrannstad",
+        "text": "Say hail to Gahlith Wrannstad",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "e2f17ed7",
+        "kind": "give",
+        "npc": "Gahlith Wrannstad",
+        "order": 1,
+        "text": "Give a tattered note to Gahlith Wrannstad",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
   "page": "Guild Summons - Hall of Sorcery Wizard",
   "pageRev": 31969,
   "pageid": 15960,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -670,
+      "y": 314
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Hall of Sorcery Wizard",
+    "pageRev": 31969,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough names no item given after the hand-in; the NPC only gives teaching directions."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gahlith Wrannstad",
+        "part": "Walkthrough",
+        "say": "Hail, Gahlith Wrannstad",
+        "text": "Say hail to Gahlith Wrannstad",
+        "zone": "South Qeynos"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Order of Three",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gahlith Wrannstad",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Gahlith Wrannstad",
+        "zone": "South Qeynos"
+      }
+    ]
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "f6af526e3b39",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

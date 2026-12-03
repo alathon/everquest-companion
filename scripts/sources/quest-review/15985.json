@@ -1,8 +1,77 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "Page carries a 'No longer in game' delete template; the walkthrough is dialogue, not a checklist. The Walkthrough has a hand-in but no reward item; the result is a player-kill flag, stated only in the page's red text.",
+  "override": {
+    "giverLoc": {
+      "x": 523,
+      "y": 207
+    },
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Tome of Order and Discord"
+          }
+        ],
+        "id": "d8269796",
+        "kind": "give",
+        "npc": "Priest of Discord",
+        "order": 0,
+        "text": "Give Tome of Order and Discord to Priest of Discord",
+        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord",
+        "zone": "Oggok"
+      }
+    ]
+  },
   "page": "Become PvP (Oggok)",
   "pageRev": 159102,
   "pageid": 15985,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 523,
+      "y": 207
+    },
+    "handIns": [
+      {
+        "item": "Tome of Order and Discord"
+      }
+    ],
+    "page": "Become PvP (Oggok)",
+    "pageRev": 159102,
+    "prereqQuests": [],
+    "problems": [
+      "Page carries a 'No longer in game' delete template; the walkthrough is dialogue, not a checklist.",
+      "The Walkthrough has a hand-in but no reward item; the result is a player-kill flag, stated only in the page's red text."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Tome of Order and Discord"
+          }
+        ],
+        "kind": "give",
+        "npc": "Priest of Discord",
+        "part": "Walkthrough",
+        "text": "Hand Tome of Order and Discord to Priest of Discord",
+        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord",
+        "zone": "Oggok"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: '* Hand [[Tome of Order and Discord]] to [[Priest of Discord]] (in [[Oggok]])'"
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "a1c9919885f2",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Hand [[Tome of Order and Discord]] to [[Priest of Discord]] (in [[Oggok]])'"
 }

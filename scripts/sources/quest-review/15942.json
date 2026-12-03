@@ -1,8 +1,60 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Crimson Hands",
   "pageRev": 31933,
   "pageid": 15942,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 712,
+      "y": 887
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Crimson Hands",
+    "pageRev": 31933,
+    "prereqQuests": [],
+    "problems": [],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Craftkeepers",
+            "up": true
+          },
+          {
+            "faction": "High Council of Erudin",
+            "up": true
+          },
+          {
+            "faction": "Heretics",
+            "up": false
+          },
+          {
+            "faction": "High Guard of Erudin",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ghanlin Skyphire",
+        "part": "Walkthrough",
+        "text": "Hand Ghanlin Skyphire a tattered note",
+        "zone": "Erudin Palace"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "b728d24d961d",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

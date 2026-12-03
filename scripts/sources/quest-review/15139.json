@@ -1,8 +1,117 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in line names no NPC; read as Barnal Flamehand, the quest giver. The reward line points to a 'Reward' section above, and the page has no such section; the reward is not named. Any one of the four scrolls is handed in, not all four.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Atol's Spectral Shackles"
+      },
+      {
+        "item": "Inferno of Al'Kabor"
+      },
+      {
+        "item": "Pillar of Frost"
+      },
+      {
+        "item": "Tears of Druzzil"
+      }
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Atol's Spectral Shackles"
+          },
+          {
+            "item": "Inferno of Al'Kabor"
+          },
+          {
+            "item": "Pillar of Frost"
+          },
+          {
+            "item": "Tears of Druzzil"
+          }
+        ],
+        "id": "3bda530d",
+        "kind": "give",
+        "npc": "Barnal Flamehand",
+        "order": 0,
+        "part": "Dialogue",
+        "text": "Hand in one of the four scrolls to Barnal Flamehand"
+      }
+    ]
+  },
   "page": "Wizard Spells (Good)",
   "pageRev": 178173,
   "pageid": 15139,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 3076,
+      "y": -3268
+    },
+    "handIns": [
+      {
+        "item": "Atol's Spectral Shackles"
+      },
+      {
+        "item": "Inferno of Al'Kabor"
+      },
+      {
+        "item": "Pillar of Frost"
+      },
+      {
+        "item": "Tears of Druzzil"
+      }
+    ],
+    "page": "Wizard Spells (Good)",
+    "pageRev": 178173,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in line names no NPC; read as Barnal Flamehand, the quest giver.",
+      "The reward line points to a 'Reward' section above, and the page has no such section; the reward is not named.",
+      "Any one of the four scrolls is handed in, not all four."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Atol's Spectral Shackles"
+          },
+          {
+            "item": "Inferno of Al'Kabor"
+          },
+          {
+            "item": "Pillar of Frost"
+          },
+          {
+            "item": "Tears of Druzzil"
+          }
+        ],
+        "kind": "give",
+        "npc": "Barnal Flamehand",
+        "part": "Dialogue",
+        "text": "Hand in one of the four scrolls to Barnal Flamehand"
+      }
+    ],
+    "wikiFix": "Write the turn-in as '''Hand [[Barnal Flamehand]] one of the four scrolls above.''' and point the reward line at the list above instead of a Reward section."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b45289a30cac",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Atol's Spectral Shackles\": not in our data",
+      "item \"Inferno of Al'Kabor\": not in our data",
+      "item \"Pillar of Frost\": not in our data",
+      "item \"Tears of Druzzil\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Write the turn-in as '''Hand [[Barnal Flamehand]] one of the four scrolls above.''' and point the reward line at the list above instead of a Reward section."
 }

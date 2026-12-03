@@ -1,8 +1,270 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page has two turn-ins: a Gnoll Head (bow, faction 25/6) and a Poacher's Head (faction 15/5). The parser put the Gnoll Head's faction hits on the Poacher's Head step and dropped the spawn steps and the bow.",
+  "override": {
+    "giverLoc": {
+      "x": -35.15,
+      "y": 179.39
+    },
+    "steps": [
+      {
+        "id": "f7198109",
+        "kind": "loot",
+        "order": 0,
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Loot a Poacher's Head from one of the 5 named poachers in Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "id": "48b8f4c6",
+        "kind": "kill",
+        "npc": "Poacher",
+        "order": 1,
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill the Poacher at Waterfall Cave for a Poacher's Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "5f55df60",
+        "kind": "kill",
+        "npc": "Gnoll Poacher",
+        "order": 2,
+        "receives": [
+          "Gnoll Head"
+        ],
+        "text": "Kill the Gnoll Poacher at Hidden Cave for a Gnoll Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "id": "bb5ed7ef",
+        "kind": "kill",
+        "npc": "a poacher",
+        "order": 3,
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill a poacher at Hidden Cave for a Poacher's Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Head"
+          }
+        ],
+        "id": "c48132fc",
+        "kind": "give",
+        "npc": "Gillarian Naelev",
+        "order": 4,
+        "receives": [
+          "Rough Elm Recurve Bow"
+        ],
+        "text": "Hand Gillarian Naelev a Gnoll Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Poacher's Head"
+          }
+        ],
+        "id": "71142ea7",
+        "kind": "give",
+        "npc": "Gillarian Naelev",
+        "order": 5,
+        "text": "Give Poacher's Head to Gillarian Naelev",
+        "zone": "Surefall Glade"
+      }
+    ]
+  },
   "page": "Poacher's Head Quest (Surefall Glade)",
   "pageRev": 201613,
   "pageid": 15571,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Gnoll Head"
+      },
+      {
+        "item": "Poacher's Head"
+      }
+    ],
+    "page": "Poacher's Head Quest (Surefall Glade)",
+    "pageRev": 201613,
+    "prereqQuests": [],
+    "problems": [
+      "The Surefall Glade poacher spawns are marked partially verified, with further verification needed.",
+      "The page does not say which of the five named Toxxulia Forest poachers drops Poacher's Head, so the loot step has no npc.",
+      "The Gnoll Head is said to identify in game as 'Gnoll Poacher Head'.",
+      "Open questions on the page: what dialogs, faction hits and rewards other versions of Gnoll Head give, and the list of quest rewards."
+    ],
+    "steps": [
+      {
+        "kind": "loot",
+        "part": "Poacher Spawns in Surefall Glade and Toxxulia Forest",
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Loot a Poacher's Head from one of the 5 named poachers in Toxxulia Forest",
+        "zone": "Toxxulia Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Poacher",
+        "part": "Poacher Spawns in Surefall Glade and Toxxulia Forest",
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill the Poacher at Waterfall Cave for a Poacher's Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "Gnoll Poacher",
+        "part": "Poacher Spawns in Surefall Glade and Toxxulia Forest",
+        "receives": [
+          "Gnoll Head"
+        ],
+        "text": "Kill the Gnoll Poacher at Hidden Cave for a Gnoll Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "kind": "kill",
+        "npc": "a poacher",
+        "part": "Poacher Spawns in Surefall Glade and Toxxulia Forest",
+        "receives": [
+          "Poacher's Head"
+        ],
+        "text": "Kill a poacher at Hidden Cave for a Poacher's Head",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 25,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 6,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Gnoll Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gillarian Naelev",
+        "part": "Turn Ins:",
+        "receives": [
+          "Rough Elm Recurve Bow"
+        ],
+        "text": "Hand a Gnoll Head to Gillarian Naelev",
+        "zone": "Surefall Glade"
+      },
+      {
+        "factions": [
+          {
+            "amount": 15,
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Sabertooths of Blackburrow",
+            "up": false
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Poacher's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gillarian Naelev",
+        "part": "Turn Ins:",
+        "text": "Hand a Poacher's Head to Gillarian Naelev",
+        "zone": "Surefall Glade"
+      }
+    ],
+    "wikiFix": "Give each Surefall Glade spawn its own Checklist line with the zone, the mob and the item it drops, and remove the open-question lines from the walkthrough."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "917b6c2063a1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Give each spawn its own Checklist line (zone, mob, item dropped) and mark the two turn-ins as separate steps. Remove the open-question lines from the walkthrough."
 }

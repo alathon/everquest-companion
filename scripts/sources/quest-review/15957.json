@@ -1,8 +1,74 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Shrine of Bertoxxulous Wizard",
   "pageRev": 31963,
   "pageid": 15957,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -354,
+      "y": 319
+    },
+    "handIns": [
+      {
+        "item": "Blood Stained Note (Guild Summons)"
+      }
+    ],
+    "page": "Guild Summons - Shrine of Bertoxxulous Wizard",
+    "pageRev": 31963,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where the Blood Stained Note (Guild Summons) comes from."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Blood Stained Note (Guild Summons)"
+          }
+        ],
+        "kind": "give",
+        "npc": "Trenon Callust",
+        "part": "Walkthrough",
+        "text": "Hand Blood Stained Note (Guild Summons) to Trenon Callust",
+        "zone": "Shrine of Bertoxxulous Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where the Blood Stained Note (Guild Summons) is obtained."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "dc41f13e851b",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Shrine of Bertoxxulous Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

@@ -1,8 +1,46 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Wino",
   "pageRev": 31003,
   "pageid": 15477,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 388,
+      "y": 577
+    },
+    "handIns": [
+      {
+        "item": "Elven Wine"
+      }
+    ],
+    "page": "Wino",
+    "pageRev": 31003,
+    "prereqQuests": [],
+    "problems": [
+      "No barkeep or vendor is named for the Elven Wine; the page says most any barkeep in Kelethin.",
+      "The quest reward is not stated."
+    ],
+    "steps": [
+      {
+        "gives": [
+          {
+            "item": "Elven Wine"
+          }
+        ],
+        "kind": "give",
+        "npc": "a drunkard",
+        "part": "Walkthrough",
+        "text": "Hand a drunkard an Elven Wine bought from a barkeep",
+        "zone": "Greater Faydark"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Hand a drunkard an Elven Wine (buy from any barkeep in Kelethin)."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "2c0e5f2f4709",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

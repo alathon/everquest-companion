@@ -1,8 +1,350 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The last walkthrough line reads 'You are holding a .' with the reward name missing; the checklist names the reward Ghoulbane sword. The walkthrough ends 'The quest may continue from here', and says what follows is not written. Drop sources are uncertain on the page: ghouls 'and other monsters?', and Amstaf's Scroll 'can come off of any goblin in the basement ... it seems'. The Hilt's skeleton is named only as 'a skeleton' in the walkthrough; which mob drops it is not clear.",
+  "override": {
+    "steps": [
+      {
+        "id": "40c6c5f8",
+        "kind": "talk",
+        "npc": "Ryshon Hunsti",
+        "optional": true,
+        "order": 0,
+        "receives": [
+          "Note to Kanthuk"
+        ],
+        "text": "Talk to Ryshon Hunsti to obtain Note to Kanthuk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Kanthuk"
+          }
+        ],
+        "id": "97416d7a",
+        "kind": "give",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "order": 1,
+        "text": "Trade the Note to Kanthuk Ogrebane"
+      },
+      {
+        "id": "c71bef98",
+        "kind": "talk",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "order": 2,
+        "receives": [
+          "A Pendant"
+        ],
+        "text": "Talk to Kanthuk to receive A Pendant"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Pendant"
+          }
+        ],
+        "id": "69bbef3b",
+        "kind": "give",
+        "npc": "Llara",
+        "optional": true,
+        "order": 3,
+        "text": "Trade the Pendant to Llara"
+      },
+      {
+        "id": "d9642bcd",
+        "kind": "talk",
+        "npc": "Llara",
+        "optional": true,
+        "order": 4,
+        "receives": [
+          "Note to Ruathey"
+        ],
+        "text": "Talk to Llara to receive Note to Ruathey"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Ruathey"
+          }
+        ],
+        "id": "0bd404c3",
+        "kind": "give",
+        "npc": "Ruathey",
+        "optional": true,
+        "order": 5,
+        "text": "Trade the Note to Ruathey"
+      },
+      {
+        "id": "a159c035",
+        "kind": "talk",
+        "npc": "Ruathey",
+        "optional": true,
+        "order": 6,
+        "receives": [
+          "Nobleman's Bag"
+        ],
+        "say": "What bag",
+        "text": "Ask Ruathey, \"What bag\" to receive a Nobleman's Bag"
+      },
+      {
+        "id": "bb9d039e",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          }
+        ],
+        "order": 7,
+        "text": "Obtain Amstaf's Scroll from High Keep goblins",
+        "zone": "High Keep"
+      },
+      {
+        "id": "13d52802",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Blade of Nobility"
+          }
+        ],
+        "npc": "A crazed goblin (Butcherblock)",
+        "order": 8,
+        "text": "Obtain Blade of Nobility from Butcherblock Mountains A crazed goblin (Butcherblock)",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "id": "07e5c680",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Ghoul's Heart"
+          }
+        ],
+        "order": 9,
+        "text": "Obtain A Ghoul's Heart from Unrest ghouls",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "id": "5099c931",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Hilt of the Nobleman"
+          }
+        ],
+        "order": 10,
+        "text": "Obtain Hilt of the Nobleman from Najena skeletons",
+        "zone": "Najena"
+      },
+      {
+        "id": "1c516ee9",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          },
+          {
+            "item": "Blade of Nobility"
+          },
+          {
+            "item": "A Ghoul's Heart"
+          },
+          {
+            "item": "Hilt of the Nobleman"
+          }
+        ],
+        "order": 11,
+        "receives": [
+          "Ghoulbane"
+        ],
+        "text": "Combine Scroll, Blade, Heart, Hilt in Nobleman's Bag to receive Ghoulbane sword"
+      }
+    ]
+  },
   "page": "The Sword of Nobility",
   "pageRev": 170082,
   "pageid": 15900,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Note to Kanthuk"
+      },
+      {
+        "item": "A Pendant"
+      },
+      {
+        "item": "Note to Ruathey"
+      }
+    ],
+    "page": "The Sword of Nobility",
+    "pageRev": 170082,
+    "prereqQuests": [],
+    "problems": [
+      "The last walkthrough line reads 'You are holding a .' with the reward name missing; the checklist names the reward Ghoulbane sword.",
+      "The walkthrough ends 'The quest may continue from here', and says what follows is not written.",
+      "Drop sources are uncertain on the page: ghouls 'and other monsters?', and Amstaf's Scroll 'can come off of any goblin in the basement ... it seems'.",
+      "The Hilt's skeleton is named only as 'a skeleton' in the walkthrough; which mob drops it is not clear."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ryshon Hunsti",
+        "optional": true,
+        "part": "Checklist",
+        "receives": [
+          "Note to Kanthuk"
+        ],
+        "text": "(Optional) Talk to Ryshon Hunsti to obtain Note to Kanthuk"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Kanthuk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "part": "Checklist",
+        "text": "(Optional) Trade the Note to Kanthuk Ogrebane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Kanthuk Ogrebane",
+        "optional": true,
+        "part": "Checklist",
+        "receives": [
+          "A Pendant"
+        ],
+        "text": "(Optional) Talk to Kanthuk to receive A Pendant"
+      },
+      {
+        "gives": [
+          {
+            "item": "A Pendant"
+          }
+        ],
+        "kind": "give",
+        "npc": "Llara",
+        "optional": true,
+        "part": "Checklist",
+        "text": "(Optional) Trade the Pendant to Llara"
+      },
+      {
+        "kind": "talk",
+        "npc": "Llara",
+        "optional": true,
+        "part": "Checklist",
+        "receives": [
+          "Note to Ruathey"
+        ],
+        "text": "(Optional) Talk to Llara to receive Note to Ruathey"
+      },
+      {
+        "gives": [
+          {
+            "item": "Note to Ruathey"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ruathey",
+        "optional": true,
+        "part": "Checklist",
+        "text": "(Optional) Trade the Note to Ruathey"
+      },
+      {
+        "kind": "talk",
+        "npc": "Ruathey",
+        "optional": true,
+        "part": "Checklist",
+        "receives": [
+          "Nobleman's Bag"
+        ],
+        "say": "What bag",
+        "text": "(Optional) Ask Ruathey, What bag, to receive a Nobleman's Bag"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          }
+        ],
+        "part": "Components",
+        "text": "Obtain Amstaf's Scroll from High Keep goblins",
+        "zone": "High Keep"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Blade of Nobility"
+          }
+        ],
+        "npc": "A crazed goblin (Butcherblock)",
+        "part": "Components",
+        "text": "Obtain Blade of Nobility from a crazed goblin in Butcherblock Mountains",
+        "zone": "Butcherblock Mountains"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "A Ghoul's Heart"
+          }
+        ],
+        "part": "Components",
+        "text": "Obtain A Ghoul's Heart from Unrest ghouls",
+        "zone": "The Estate of Unrest"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Hilt of the Nobleman"
+          }
+        ],
+        "part": "Components",
+        "text": "Obtain Hilt of the Nobleman from Najena skeletons",
+        "zone": "Najena"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Amstaf's Scroll"
+          },
+          {
+            "item": "Blade of Nobility"
+          },
+          {
+            "item": "A Ghoul's Heart"
+          },
+          {
+            "item": "Hilt of the Nobleman"
+          }
+        ],
+        "part": "Components",
+        "receives": [
+          "Ghoulbane"
+        ],
+        "text": "Combine Scroll, Blade, Heart, Hilt in Nobleman's Bag to receive Ghoulbane sword"
+      }
+    ],
+    "wikiFix": "Fill in the reward name in the last walkthrough line (You are holding a .) and name the one mob that drops each component."
+  },
+  "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
   "rulesHash": "a6cb579ff7ec",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Fill in the reward name in the last walkthrough line (You are holding a .) and name the one mob that drops each component."
 }

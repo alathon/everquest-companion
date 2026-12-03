@@ -1,8 +1,77 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Rat Patrol",
   "pageRev": 174112,
   "pageid": 15699,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Indifferent",
+        "text": "You must have Indifferent faction to complete this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": 193,
+      "y": 563
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Giant Rat Pelt"
+      }
+    ],
+    "page": "Rat Patrol",
+    "pageRev": 174112,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough strikes out Amiable and says Indifferent; the infobox also says Indifferent.",
+      "The faction gate names no faction.",
+      "A user note reports a dwarf cleric at Indifferent could not complete the quest; the page calls it a possible bug.",
+      "The hand-in text says Jeet gives armor as payment, but no 'You receive' line names an item.",
+      "A 628 Mining Cap is said to need the Cleaner smashed; no step names it."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Miners Guild 628",
+            "up": true
+          },
+          {
+            "faction": "Circle Of Unseen Hands",
+            "up": false
+          },
+          {
+            "faction": "Butcherblock Bandits",
+            "up": false
+          },
+          {
+            "faction": "DeepPockets",
+            "up": true
+          },
+          {
+            "faction": "Hall of the Ebon Mask",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Giant Rat Pelt"
+          }
+        ],
+        "kind": "give",
+        "npc": "Jeet",
+        "part": "Walkthrough",
+        "text": "Hand Jeet 4 Giant Rat Pelts",
+        "zone": "Kaladim"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "0b0ded6afa3a",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

@@ -1,8 +1,129 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The page says kill Toko Binlittle, bring back his Teir`Dal Head and receive the Elemental Grimoire, with five faction lines. It never names who takes the head, so the step has no npc. Faction names are as the page writes them.",
+  "override": {
+    "steps": [
+      {
+        "id": "e313037b",
+        "kind": "kill",
+        "npc": "Toko Binlittle",
+        "order": 0,
+        "receives": [
+          "Teir`Dal Head"
+        ],
+        "text": "Kill Toko Binlittle on Seafury Island and bring back his head",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "EldritchCollective",
+            "up": true
+          },
+          {
+            "faction": "DarkReflection",
+            "up": false
+          },
+          {
+            "faction": "TheDead",
+            "up": false
+          },
+          {
+            "faction": "GemChoppers",
+            "up": true
+          },
+          {
+            "faction": "KingAk'Anon",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Teir`Dal Head"
+          }
+        ],
+        "id": "732b197d",
+        "kind": "other",
+        "order": 1,
+        "receives": [
+          "Elemental Grimoire"
+        ],
+        "text": "Loot Elemental Grimoire"
+      }
+    ]
+  },
   "page": "Toko's Head",
   "pageRev": 30993,
   "pageid": 15472,
+  "reading": {
+    "factionGates": [],
+    "handIns": [],
+    "page": "Toko's Head",
+    "pageRev": 30993,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not name who takes the Teir`Dal Head or who gives the Elemental Grimoire, so no hand-in is written.",
+      "The quest before this one (returning the Spell Book to Tergon) is not linked, so no prerequisite is written."
+    ],
+    "steps": [
+      {
+        "kind": "kill",
+        "npc": "Toko Binlittle",
+        "part": "Walkthrough",
+        "receives": [
+          "Teir`Dal Head"
+        ],
+        "text": "Kill Toko Binlittle and bring back his head",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "factions": [
+          {
+            "faction": "EldritchCollective",
+            "up": true
+          },
+          {
+            "faction": "DarkReflection",
+            "up": false
+          },
+          {
+            "faction": "TheDead",
+            "up": false
+          },
+          {
+            "faction": "GemChoppers",
+            "up": true
+          },
+          {
+            "faction": "KingAk'Anon",
+            "up": true
+          }
+        ],
+        "kind": "other",
+        "part": "Walkthrough",
+        "receives": [
+          "Elemental Grimoire"
+        ],
+        "text": "Bring back the Teir`Dal Head to receive the Elemental Grimoire"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: Kill Toko Binlittle in Ocean of Tears and loot Teir`Dal Head; Turn in Teir`Dal Head to [name the NPC] to receive Elemental Grimoire."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "bf0ea65f27e9",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "faction \"TheDead\": not in our data",
+      "faction \"KingAk'Anon\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: Kill [[Toko Binlittle]] in [[Ocean of Tears]] (drops [[Teir`Dal Head]]); Give [[Teir`Dal Head]] to [name the NPC, presumably [[Tergon Brenclog]]] (to receive [[Elemental Grimoire]]). Link the factions."
 }

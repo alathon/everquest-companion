@@ -1,8 +1,250 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note is signed 'Valen Nostrolo' while the NPC is Vhalen Nostrolo elsewhere on the page. The bard guild location for Cassius Messus gives coordinates only; no zone is named for it. The note is named only in the receipt as 'a Note to Cassius'; the item is not linked.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Lisera Lute"
+      },
+      {
+        "item": "Note to Cassius"
+      }
+    ],
+    "steps": [
+      {
+        "id": "f7081be3",
+        "kind": "talk",
+        "npc": "Cassius Messus",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Lisera Lute"
+        ],
+        "say": "I am interested in the job.",
+        "text": "Accept Cassius Messus's task to take Lisera to Vhalen Nostrolo"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lisera Lute"
+          }
+        ],
+        "id": "3a008f52",
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Note to Cassius"
+        ],
+        "text": "Give Lisera to Vhalen Nostrolo to be tuned",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Cassius"
+          }
+        ],
+        "id": "31184b97",
+        "kind": "give",
+        "npc": "Cassius Messus",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Song: Hymn of Restoration"
+        ],
+        "text": "Give the note to Cassius Messus for the songsheet"
+      }
+    ]
+  },
   "page": "Broken Lute",
   "pageRev": 178401,
   "pageid": 15355,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Lisera Lute"
+      },
+      {
+        "item": "Note to Cassius"
+      }
+    ],
+    "page": "Broken Lute",
+    "pageRev": 178401,
+    "prereqQuests": [],
+    "problems": [
+      "The note is signed 'Valen Nostrolo' while the NPC is Vhalen Nostrolo elsewhere on the page.",
+      "The bard guild location for Cassius Messus gives coordinates only; no zone is named for it.",
+      "The note is named only in the receipt as 'a Note to Cassius'; the item is not linked."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Cassius Messus",
+        "part": "Walkthrough",
+        "receives": [
+          "Lisera Lute"
+        ],
+        "say": "I am interested in the job.",
+        "text": "Accept Cassius Messus's task to take Lisera to Vhalen Nostrolo"
+      },
+      {
+        "factions": [
+          {
+            "amount": 20,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 3,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Lisera Lute"
+          }
+        ],
+        "kind": "give",
+        "npc": "Vhalen Nostrolo",
+        "part": "Walkthrough",
+        "receives": [
+          "Note to Cassius"
+        ],
+        "text": "Give Lisera to Vhalen Nostrolo to be tuned",
+        "zone": "South Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "League of Antonican Bards",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "amount": 1,
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Ring of Scale",
+            "up": false
+          },
+          {
+            "amount": -1,
+            "faction": "Mayong Mistmoore",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note to Cassius"
+          }
+        ],
+        "kind": "give",
+        "npc": "Cassius Messus",
+        "part": "Walkthrough",
+        "receives": [
+          "Song: Hymn of Restoration"
+        ],
+        "text": "Give the note to Cassius Messus for the songsheet"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with one line per hand-in (Lisera Lute to Vhalen Nostrolo in South Karana, Note to Cassius to Cassius Messus) and link the note item."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "b864300a94a7",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Lisera Lute\": not in our data",
+      "item \"Note to Cassius\": not in our data",
+      "item \"Song: Hymn of Restoration\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with one line per hand-in (Lisera Lute to Vhalen Nostrolo in South Karana, Note to Cassius to Cassius Messus) and link the note item."
 }

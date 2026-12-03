@@ -1,8 +1,326 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The page says 'locations needed' for the shadowed men camps; the position of each camp inside its zone is missing. The camp list names South Karana; the infobox names Southern Karana. Ytyrs the Reborn and Ytyrs Reborn are both named; the page does not say whether killing the first is a separate kill from the second. A minion of Ytyrs spawns with Ytyrs Reborn; the page does not say whether they must be killed. The page ends with '(Closing dialogue?)'; the closing dialogue is missing.",
+  "override": {
+    "steps": [
+      {
+        "id": "cda4b624",
+        "kind": "talk",
+        "npc": "Ssynthi",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Cauldron of Shadow Essence"
+        ],
+        "say": "I will help you.",
+        "text": "Agree to help Ssynthi collect shadow"
+      },
+      {
+        "id": "521aed51",
+        "kind": "kill",
+        "npc": "deathspeaker",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill deathspeakers to collect the drops of shadow"
+      },
+      {
+        "id": "4d66838a",
+        "kind": "loot",
+        "order": 2,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Innothule Swamp camp",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "id": "3257dabe",
+        "kind": "loot",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Nektulos Forest camp",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "id": "35970757",
+        "kind": "loot",
+        "order": 4,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Lavastorm Mountains camp",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "id": "ff853f37",
+        "kind": "loot",
+        "order": 5,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Lesser Faydark camp",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "1c0d77fa",
+        "kind": "loot",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the South Karana camp",
+        "zone": "South Karana"
+      },
+      {
+        "id": "3ff8741a",
+        "kind": "loot",
+        "order": 7,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Commonlands camp",
+        "zone": "Commonlands"
+      },
+      {
+        "id": "4c3ac1e7",
+        "kind": "loot",
+        "order": 8,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Kithicor Forest camp",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "id": "1669e506",
+        "kind": "kill",
+        "npc": "Ytyrs the Reborn",
+        "order": 9,
+        "part": "Walkthrough",
+        "text": "Kill Ytyrs the Reborn to spawn Ytyrs Reborn",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "a8a5d078",
+        "kind": "kill",
+        "npc": "Ytyrs Reborn",
+        "order": 10,
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Kill Ytyrs Reborn for the eighth Vial of Shadow"
+      },
+      {
+        "id": "b032d958",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Vial of Shadow"
+          }
+        ],
+        "order": 11,
+        "part": "Walkthrough",
+        "receives": [
+          "Concoction of Shadow"
+        ],
+        "text": "Combine the eight vials in the cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Concoction of Shadow"
+          }
+        ],
+        "id": "891d1508",
+        "kind": "give",
+        "npc": "Ssynthi",
+        "order": 12,
+        "part": "Walkthrough",
+        "receives": [
+          "Penumbral Rod"
+        ],
+        "text": "Give the Concoction of Shadow to Ssynthi"
+      }
+    ]
+  },
   "page": "Collect Drops of Shadow",
   "pageRev": 31653,
   "pageid": 15802,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 385,
+      "y": -55
+    },
+    "handIns": [
+      {
+        "item": "Concoction of Shadow"
+      }
+    ],
+    "page": "Collect Drops of Shadow",
+    "pageRev": 31653,
+    "prereqQuests": [],
+    "problems": [
+      "The page says 'locations needed' for the shadowed men camps; the position of each camp inside its zone is missing.",
+      "The camp list names South Karana; the infobox names Southern Karana.",
+      "Ytyrs the Reborn and Ytyrs Reborn are both named; the page does not say whether killing the first is a separate kill from the second.",
+      "A minion of Ytyrs spawns with Ytyrs Reborn; the page does not say whether they must be killed.",
+      "The page ends with '(Closing dialogue?)'; the closing dialogue is missing."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ssynthi",
+        "part": "Walkthrough",
+        "receives": [
+          "Cauldron of Shadow Essence"
+        ],
+        "say": "I will help you.",
+        "text": "Agree to help Ssynthi collect shadow"
+      },
+      {
+        "kind": "kill",
+        "npc": "deathspeaker",
+        "part": "Walkthrough",
+        "text": "Kill deathspeakers to collect the drops of shadow"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Innothule Swamp camp",
+        "zone": "Innothule Swamp"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Nektulos Forest camp",
+        "zone": "Nektulos Forest"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Lavastorm Mountains camp",
+        "zone": "Lavastorm Mountains"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Lesser Faydark camp",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the South Karana camp",
+        "zone": "South Karana"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Commonlands camp",
+        "zone": "Commonlands"
+      },
+      {
+        "kind": "loot",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Get the Vial of Shadow at the Kithicor Forest camp",
+        "zone": "Kithicor Forest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ytyrs the Reborn",
+        "part": "Walkthrough",
+        "text": "Kill Ytyrs the Reborn to spawn Ytyrs Reborn",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Ytyrs Reborn",
+        "part": "Walkthrough",
+        "receives": [
+          "Vial of Shadow"
+        ],
+        "text": "Kill Ytyrs Reborn for the eighth Vial of Shadow"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Vial of Shadow"
+          }
+        ],
+        "part": "Walkthrough",
+        "receives": [
+          "Concoction of Shadow"
+        ],
+        "text": "Combine the eight vials in the cauldron"
+      },
+      {
+        "gives": [
+          {
+            "item": "Concoction of Shadow"
+          }
+        ],
+        "kind": "give",
+        "npc": "Ssynthi",
+        "part": "Walkthrough",
+        "receives": [
+          "Penumbral Rod"
+        ],
+        "text": "Give the Concoction of Shadow to Ssynthi"
+      }
+    ],
+    "wikiFix": "Add a Checklist section with a line per camp (zone and location), the two Ytyrs kills, the craft, and the hand-in of the Concoction of Shadow to Ssynthi."
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "4f9a92132d3c",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Cauldron of Shadow Essence\": not in our data",
+      "item \"Vial of Shadow\": not in our data",
+      "item \"Penumbral Rod\": not in our data",
+      "npc \"deathspeaker\": not in our data",
+      "npc \"Ytyrs the Reborn\": not in our data",
+      "count 8 of \"Vial of Shadow\": not stated with it on the page, dropped"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section with a line per camp (zone and location), the two Ytyrs kills, the craft, and the hand-in of the Concoction of Shadow to Ssynthi."
 }

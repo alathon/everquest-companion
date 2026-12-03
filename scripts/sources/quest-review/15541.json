@@ -1,8 +1,145 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The cyclops eye line has no closing bold mark, and a second position, 'Your Location is -1409.67, 547.72, -49.54', sits beside the 'located at -168, -235' line; giverLoc uses the located-at line. The page says the quest was broken on live until 2003; no step is marked as unavailable.",
+  "override": {
+    "giverLoc": {
+      "x": -235,
+      "y": -168
+    },
+    "steps": [
+      {
+        "gate": {
+          "standing": "Kindly",
+          "text": "You must have kindly faction to do this quest."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "spiderling silk"
+          }
+        ],
+        "id": "8ef06fe2",
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Bring Xelha Nevagon four spiderling silk"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "cyclops eye"
+          }
+        ],
+        "id": "a67f8368",
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Bring Xelha Nevagon a cyclops eye"
+      }
+    ]
+  },
   "page": "Xelha's Cyclops Eye",
   "pageRev": 173281,
   "pageid": 15541,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Kindly",
+        "text": "You must have kindly faction to do this quest."
+      }
+    ],
+    "giverLoc": {
+      "x": -235,
+      "y": -168
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "spiderling silk"
+      },
+      {
+        "item": "cyclops eye"
+      }
+    ],
+    "page": "Xelha's Cyclops Eye",
+    "pageRev": 173281,
+    "prereqQuests": [],
+    "problems": [
+      "The cyclops eye line has no closing bold mark, and a second position, 'Your Location is -1409.67, 547.72, -49.54', sits beside the 'located at -168, -235' line; giverLoc uses the located-at line.",
+      "The page says the quest was broken on live until 2003; no step is marked as unavailable."
+    ],
+    "steps": [
+      {
+        "gate": {
+          "standing": "Kindly",
+          "text": "You must have kindly faction to do this quest."
+        },
+        "gives": [
+          {
+            "count": 4,
+            "item": "spiderling silk"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "text": "Bring Xelha Nevagon four spiderling silk"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "faction": "Opal Dark Briar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "cyclops eye"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xelha Nevagon",
+        "part": "Walkthrough",
+        "text": "Bring Xelha Nevagon a cyclops eye"
+      }
+    ],
+    "wikiFix": "Close the bold on the cyclops eye line and write it as '''Hand [[Xelha Nevagon]] a [[cyclops eye]].''' like the other hand-ins."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "1deafe3abea1",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Close the bold on the cyclops eye line and write it as '''Hand [[Xelha Nevagon]] a [[cyclops eye]].''' like the other hand-ins."
 }

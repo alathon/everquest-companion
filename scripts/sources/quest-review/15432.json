@@ -1,8 +1,162 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The walkthrough places Warlord Geot 'upstairs... as you exit Cabilis' while the start zone is Lake of Ill Omen. The giver position has three unlabeled numbers (5982.67, -6586.45, 73.63); read as y, x, z and the z is dropped. The reward is 'a small reward' and names no item on the page.",
+  "override": {
+    "giverLoc": {
+      "x": -6586.45,
+      "y": 5982.67
+    },
+    "steps": [
+      {
+        "id": "3a8e7b18",
+        "kind": "talk",
+        "npc": "Warlord Geot",
+        "order": 0,
+        "part": "Walkthrough",
+        "text": "Talk to Warlord Geot about the sarnak hatchlings",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "c8dbdd0b",
+        "kind": "kill",
+        "npc": "a Sarnak hatchling",
+        "order": 1,
+        "part": "Walkthrough",
+        "receives": [
+          "Sarnak Hatchling Brain"
+        ],
+        "text": "Kill a sarnak hatchling for its brain",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Sarnak Hatchling Brain"
+          }
+        ],
+        "id": "a5224479",
+        "kind": "give",
+        "npc": "Warlord Geot",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Hand in four Sarnak Hatchling Brains to Warlord Geot",
+        "zone": "Lake of Ill Omen"
+      }
+    ]
+  },
   "page": "Sarnak Hatchling Brains",
   "pageRev": 30913,
   "pageid": 15432,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -6586.45,
+      "y": 5982.67
+    },
+    "handIns": [
+      {
+        "count": 4,
+        "item": "Sarnak Hatchling Brain"
+      }
+    ],
+    "page": "Sarnak Hatchling Brains",
+    "pageRev": 30913,
+    "prereqQuests": [],
+    "problems": [
+      "The walkthrough places Warlord Geot 'upstairs... as you exit Cabilis' while the start zone is Lake of Ill Omen.",
+      "The giver position has three unlabeled numbers (5982.67, -6586.45, 73.63); read as y, x, z and the z is dropped.",
+      "The reward is 'a small reward' and names no item on the page."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Warlord Geot",
+        "part": "Walkthrough",
+        "text": "Talk to Warlord Geot about the sarnak hatchlings",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "a Sarnak hatchling",
+        "part": "Walkthrough",
+        "receives": [
+          "Sarnak Hatchling Brain"
+        ],
+        "text": "Kill a sarnak hatchling for its brain",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "faction": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "faction": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "faction": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "faction": "Swift Tails",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Sarnak Hatchling Brain"
+          }
+        ],
+        "kind": "give",
+        "npc": "Warlord Geot",
+        "part": "Walkthrough",
+        "text": "Hand in four Sarnak Hatchling Brains to Warlord Geot",
+        "zone": "Lake of Ill Omen"
+      }
+    ],
+    "wikiFix": "Add a Checklist section: talk to Warlord Geot; kill a sarnak hatchling for a Sarnak Hatchling Brain; hand in four brains to Warlord Geot; and name the reward item."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "01084d6f9c25",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: talk to Warlord Geot; kill a sarnak hatchling for a Sarnak Hatchling Brain; hand in four brains to Warlord Geot; and name the reward item."
 }

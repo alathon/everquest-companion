@@ -1,8 +1,78 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in is one of four scrolls (Bristlebane's Bundle, Gift of Xev, Quiver of Marr, Scars of Sigil); no single hand-in item is written. The reward is a random selection from the four scrolls, not a fixed item, so no receives is written. The last dialogue line is cut off after 'We have both'. The table lists Related NPCs and Related Zones as 'Various'.",
+  "override": {
+    "steps": [
+      {
+        "id": "28a169d1",
+        "kind": "talk",
+        "npc": "Slicia J`Singe",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "What something do you need?",
+        "text": "Hail Slicia J`Singe and ask what she needs",
+        "zone": "The Overthere"
+      },
+      {
+        "id": "bbcf9110",
+        "kind": "give",
+        "npc": "Slicia J`Singe",
+        "order": 1,
+        "part": "Dialogue",
+        "text": "Hand in one of the four spell scrolls to Slicia J`Singe",
+        "zone": "The Overthere"
+      }
+    ]
+  },
   "page": "Magician Spells (Evil)",
   "pageRev": 178177,
   "pageid": 15175,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2390,
+      "y": 2790
+    },
+    "handIns": [],
+    "page": "Magician Spells (Evil)",
+    "pageRev": 178177,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in is one of four scrolls (Bristlebane's Bundle, Gift of Xev, Quiver of Marr, Scars of Sigil); no single hand-in item is written.",
+      "The reward is a random selection from the four scrolls, not a fixed item, so no receives is written.",
+      "The last dialogue line is cut off after 'We have both'.",
+      "The table lists Related NPCs and Related Zones as 'Various'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Slicia J`Singe",
+        "part": "Dialogue",
+        "say": "What something do you need?",
+        "text": "Hail Slicia J`Singe and ask what she needs",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "give",
+        "npc": "Slicia J`Singe",
+        "part": "Dialogue",
+        "text": "Hand in one of the four spell scrolls to Slicia J`Singe",
+        "zone": "The Overthere"
+      }
+    ],
+    "wikiFix": "Name the hand-in as a list in one line: Hand in one of [[Bristlebane's Bundle]], [[Gift of Xev]], [[Quiver of Marr]] or [[Scars of Sigil]] to Slicia J`Singe."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "12b55933d568",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Name the hand-in as a list in one line: Hand in one of [[Bristlebane's Bundle]], [[Gift of Xev]], [[Quiver of Marr]] or [[Scars of Sigil]] to Slicia J`Singe."
 }

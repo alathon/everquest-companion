@@ -1,8 +1,66 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Illegible Scrolls",
   "pageRev": 30935,
   "pageid": 15443,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "Amiable or better"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Illegible Scroll"
+      },
+      {
+        "count": 2,
+        "item": "Illegible Cantrip"
+      }
+    ],
+    "page": "Illegible Scrolls",
+    "pageRev": 30935,
+    "prereqQuests": [],
+    "problems": [
+      "The two turn-ins are joined by OR on the page; the cantrip step is an alternative to the scroll step, not an extra one.",
+      "The page gives no /loc for Lozani, only the third floor of High Keep.",
+      "The Required Faction line (Amiable or better) names no faction."
+    ],
+    "steps": [
+      {
+        "coin": "4 gold",
+        "gives": [
+          {
+            "item": "Illegible Scroll"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lozani",
+        "part": "Walkthrough",
+        "text": "Give an Illegible Scroll and 4 gold to Lozani",
+        "zone": "High Keep"
+      },
+      {
+        "gives": [
+          {
+            "count": 2,
+            "item": "Illegible Cantrip"
+          }
+        ],
+        "kind": "give",
+        "npc": "Lozani",
+        "part": "Walkthrough",
+        "text": "Give two Illegible Cantrips to Lozani (the OR alternative to the scroll turn-in)",
+        "zone": "High Keep"
+      }
+    ],
+    "wikiFix": "Put the two turn-ins under a Checklist heading as two lines, the second marked (or), so each step is its own line."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "6ceaed1dc515",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

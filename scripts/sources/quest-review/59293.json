@@ -1,8 +1,77 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The hand-in takes one of four scrolls (Convergence, Defoliation, Splurt, Thrall of Bones) and the step names none, so handIns is empty. The Walkthrough says the reward is a random pick from the four listed scrolls; the dialogue says a scroll of his and names none, so no receives is set. The dialogue spells 'Covergence'; the list spells 'Convergence'.",
+  "override": {
+    "steps": [
+      {
+        "id": "3cd1f251",
+        "kind": "talk",
+        "npc": "Vaean the Night",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What mortal bidding?",
+        "text": "Ask Vaean the Night about the mortal bidding",
+        "zone": "The Overthere"
+      },
+      {
+        "id": "c8e8db03",
+        "kind": "give",
+        "npc": "Vaean the Night",
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Hand in one of the requested scrolls to Vaean the Night",
+        "zone": "The Overthere"
+      }
+    ]
+  },
   "page": "Quest:Necromancer Spells",
   "pageRev": 166175,
   "pageid": 59293,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 2330,
+      "y": 2765
+    },
+    "handIns": [],
+    "page": "Quest:Necromancer Spells",
+    "pageRev": 166175,
+    "prereqQuests": [],
+    "problems": [
+      "The hand-in takes one of four scrolls (Convergence, Defoliation, Splurt, Thrall of Bones) and the step names none, so handIns is empty.",
+      "The Walkthrough says the reward is a random pick from the four listed scrolls; the dialogue says a scroll of his and names none, so no receives is set.",
+      "The dialogue spells 'Covergence'; the list spells 'Convergence'."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Vaean the Night",
+        "part": "Walkthrough",
+        "say": "What mortal bidding?",
+        "text": "Ask Vaean the Night about the mortal bidding",
+        "zone": "The Overthere"
+      },
+      {
+        "kind": "give",
+        "npc": "Vaean the Night",
+        "part": "Walkthrough",
+        "text": "Hand in one of the requested scrolls to Vaean the Night",
+        "zone": "The Overthere"
+      }
+    ],
+    "wikiFix": "Add a Checklist section listing the four scrolls to hand in to Vaean the Night, and name the reward scrolls in a Reward section."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "da25f611a399",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section listing the four scrolls to hand in to Vaean the Night, and name the reward scrolls in a Reward section."
 }

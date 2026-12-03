@@ -1,8 +1,59 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Order of the Silent Fist",
   "pageRev": 31971,
   "pageid": 15961,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 301,
+      "y": 342
+    },
+    "handIns": [
+      {
+        "item": "Note with Fist Insignia"
+      }
+    ],
+    "page": "Guild Summons - Order of the Silent Fist",
+    "pageRev": 31971,
+    "prereqQuests": [],
+    "problems": [
+      "The note spells the guild master 'Lu'Sun'; the walkthrough and the reply spell 'LuSun'. The step uses LuSun.",
+      "The reward guild tunic is not named on the page; the reply says only 'Don our guild tunic'."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Ashen Order",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Silent Fist Clan",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note with Fist Insignia"
+          }
+        ],
+        "kind": "give",
+        "npc": "LuSun",
+        "part": "Walkthrough",
+        "text": "Hand LuSun your Note with Fist Insignia",
+        "zone": "North Qeynos"
+      }
+    ]
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "7018a236ea32",
-  "verdict": "rules"
+  "verdict": "agrees"
 }

@@ -1,8 +1,252 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The faction behind the Apprehensive line is not named, and the page does not say whether Apprehensive blocks the quest or is the lowest standing allowed. The page does not say where the Full Chalice comes from. The alternative path (hunt bandit binders, for a skilled cleric) is in the dialogue but is not written as steps. The scroll Gehna gives as the reward is not named.",
+  "override": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "(On Aprehensive, her reply instead is: \"[...]But this matter is of vital importance to us and we need more proof of your devotion to our cause.\" And the quest does not start.)"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Full Chalice"
+      },
+      {
+        "item": "Empty Chalice"
+      }
+    ],
+    "steps": [
+      {
+        "id": "93afbc42",
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "I desire to serve Karana's flock",
+        "text": "Talk to Gehna Solbenya and say you desire to serve Karana's flock",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "e23f9c1d",
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "I will deliver blessings to the flock",
+        "text": "Tell Gehna Solbenya you will deliver blessings to the flock",
+        "zone": "Qeynos"
+      },
+      {
+        "id": "4798a41f",
+        "kind": "talk",
+        "npc": "Minda",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "Do you require Karana's blessings?",
+        "text": "Find Minda at the farm house on the southern boundary of Western Plains of Karana and ask if she requires Karana's blessings",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Chalice"
+          }
+        ],
+        "id": "a313878b",
+        "kind": "give",
+        "npc": "Minda",
+        "order": 3,
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Chalice"
+        ],
+        "text": "Hand Minda the Full Chalice",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Chalice"
+          }
+        ],
+        "id": "187edca2",
+        "kind": "give",
+        "npc": "Gehna Solbenya",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Hand the Empty Chalice to Gehna Solbenya in Qeynos",
+        "zone": "Qeynos"
+      }
+    ]
+  },
   "page": "Karana's Blessing",
   "pageRev": 30751,
   "pageid": 15351,
+  "reading": {
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "(On Aprehensive, her reply instead is: \"[...]But this matter is of vital importance to us and we need more proof of your devotion to our cause.\" And the quest does not start.)"
+      }
+    ],
+    "handIns": [
+      {
+        "item": "Full Chalice"
+      },
+      {
+        "item": "Empty Chalice"
+      }
+    ],
+    "page": "Karana's Blessing",
+    "pageRev": 30751,
+    "prereqQuests": [],
+    "problems": [
+      "The faction behind the Apprehensive line is not named, and the page does not say whether Apprehensive blocks the quest or is the lowest standing allowed.",
+      "The page does not say where the Full Chalice comes from.",
+      "The alternative path (hunt bandit binders, for a skilled cleric) is in the dialogue but is not written as steps.",
+      "The scroll Gehna gives as the reward is not named."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "say": "I desire to serve Karana's flock",
+        "text": "Talk to Gehna Solbenya and say you desire to serve Karana's flock",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "say": "I will deliver blessings to the flock",
+        "text": "Tell Gehna Solbenya you will deliver blessings to the flock",
+        "zone": "Qeynos"
+      },
+      {
+        "kind": "talk",
+        "npc": "Minda",
+        "part": "Walkthrough",
+        "say": "Do you require Karana's blessings?",
+        "text": "Find Minda at the farm house on the southern boundary of Western Plains of Karana and ask if she requires Karana's blessings",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Karana Residents",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Full Chalice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Minda",
+        "part": "Walkthrough",
+        "receives": [
+          "Empty Chalice"
+        ],
+        "text": "Hand Minda the Full Chalice",
+        "zone": "Western Plains of Karana"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Knights of Thunder",
+            "up": true
+          },
+          {
+            "faction": "Bloodsabers",
+            "up": false
+          },
+          {
+            "faction": "Priests of Life",
+            "up": true
+          },
+          {
+            "faction": "Guards of Qeynos",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Empty Chalice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Gehna Solbenya",
+        "part": "Walkthrough",
+        "text": "Hand the Empty Chalice to Gehna Solbenya in Qeynos",
+        "zone": "Qeynos"
+      }
+    ]
+  },
+  "reason": "missing",
   "reviewedAt": "2026-12-03",
   "rulesHash": "6ffc5c3eecc7",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Full Chalice\": not in our data",
+      "item \"Empty Chalice\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

@@ -1,8 +1,127 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The giver is spelt Ilscent Tagglefoot in the infobox and Llscent Tagglefoot in the walkthrough; the infobox spelling is used. The walkthrough says 'you no longer have to levitate' as a player note, not a step; no levitation step is read.",
+  "override": {
+    "steps": [
+      {
+        "id": "83b540b0",
+        "kind": "talk",
+        "npc": "Ilscent Tagglefoot",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Case of Jumjum Juice"
+        ],
+        "say": "I will take the Jumjum Juice",
+        "text": "Ask Ilscent Tagglefoot for the Jumjum Juice",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Jumjum Juice"
+          }
+        ],
+        "id": "6fec6bce",
+        "kind": "give",
+        "npc": "Xanuusus",
+        "order": 1,
+        "text": "Give Case of Jumjum Juice to Xanuusus",
+        "zone": "Northern Karana"
+      }
+    ]
+  },
   "page": "The Bind",
   "pageRev": 125413,
   "pageid": 15591,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Case of Jumjum Juice"
+      }
+    ],
+    "page": "The Bind",
+    "pageRev": 125413,
+    "prereqQuests": [],
+    "problems": [
+      "The giver is spelt Ilscent Tagglefoot in the infobox and Llscent Tagglefoot in the walkthrough; the infobox spelling is used.",
+      "The walkthrough says 'you no longer have to levitate' as a player note, not a step; no levitation step is read."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Ilscent Tagglefoot",
+        "part": "Walkthrough",
+        "receives": [
+          "Case of Jumjum Juice"
+        ],
+        "say": "I will take the Jumjum Juice",
+        "text": "Ask Ilscent Tagglefoot for the Jumjum Juice",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Case of Jumjum Juice"
+          }
+        ],
+        "kind": "give",
+        "npc": "Xanuusus",
+        "part": "Walkthrough",
+        "text": "Deliver the Case of Jumjum Juice to Xanuusus",
+        "zone": "Northern Karana"
+      }
+    ],
+    "wikiFix": "Use one spelling for the giver: the walkthrough says Llscent Tagglefoot, the infobox says Ilscent Tagglefoot."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "4533c826a164",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Use one spelling for the giver: the walkthrough says Llscent Tagglefoot, the infobox says Ilscent Tagglefoot."
 }

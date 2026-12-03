@@ -1,8 +1,144 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The note text sits as plain text under the Walkthrough heading, and the note block after the hand-in is empty.",
+  "override": {
+    "giverLoc": {
+      "x": -126,
+      "y": 186
+    },
+    "steps": [
+      {
+        "id": "d6aed9f5",
+        "kind": "talk",
+        "npc": "Eestyana Naestra",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Eestyana Naestra",
+        "text": "Say hail to Eestyana Naestra",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "id": "1814f34f",
+        "kind": "give",
+        "npc": "Eestyana Naestra",
+        "order": 1,
+        "receives": [
+          "tunic of Marr"
+        ],
+        "text": "Give a tattered note to Eestyana Naestra",
+        "zone": "North Freeport"
+      }
+    ]
+  },
   "page": "Guild Summons - Hall of Truth Cleric",
   "pageRev": 32027,
   "pageid": 15989,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -126,
+      "y": 186
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Hall of Truth Cleric",
+    "pageRev": 32027,
+    "prereqQuests": [],
+    "problems": [
+      "The note text sits as plain text under the Walkthrough heading, and the note block after the hand-in is empty."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Eestyana Naestra",
+        "part": "Walkthrough",
+        "say": "Hail, Eestyana Naestra",
+        "text": "Say hail to Eestyana Naestra",
+        "zone": "North Freeport"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Priests of Marr",
+            "up": true
+          },
+          {
+            "faction": "Freeport Militia",
+            "up": false
+          },
+          {
+            "faction": "Knights of Truth",
+            "up": true
+          },
+          {
+            "faction": "Dismal Rage",
+            "up": false
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Eestyana Naestra",
+        "part": "Walkthrough",
+        "receives": [
+          "tunic of Marr"
+        ],
+        "text": "Hand a tattered note to Eestyana Naestra",
+        "zone": "North Freeport"
+      }
+    ],
+    "wikiFix": "Put the note text in the note block after the hand-in line, in the form the other Guild Summons pages use."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "eef68dacc102",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"tunic of Marr\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Put the note text in the note block after the hand-in line, in the form the other Guild Summons pages use."
 }

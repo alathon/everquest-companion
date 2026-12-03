@@ -1,8 +1,67 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
   "page": "Guild Summons - Soldiers of Tunare",
   "pageRev": 31799,
   "pageid": 15875,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": 213,
+      "y": -637
+    },
+    "handIns": [
+      {
+        "item": "a tattered note"
+      }
+    ],
+    "page": "Guild Summons - Soldiers of Tunare",
+    "pageRev": 31799,
+    "prereqQuests": [],
+    "problems": [
+      "The page does not say where a tattered note comes from.",
+      "The location line names the guild hall; the infobox start zone is Kelethin (Greater Faydark)."
+    ],
+    "steps": [
+      {
+        "factions": [
+          {
+            "faction": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "faction": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "faction": "Faydarks Champions",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "a tattered note"
+          }
+        ],
+        "kind": "give",
+        "npc": "Heartwood Master",
+        "part": "Walkthrough",
+        "text": "Hand a tattered note to Heartwood Master",
+        "zone": "Soldiers of Tunare (Druid) Guild Hall"
+      }
+    ],
+    "wikiFix": "Add a line saying where a tattered note comes from."
+  },
   "reviewedAt": "2026-12-03",
   "rulesHash": "90c518987125",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "zone \"Soldiers of Tunare (Druid) Guild Hall\": not in our data"
+    ]
+  },
+  "verdict": "agrees"
 }

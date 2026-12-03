@@ -1,8 +1,115 @@
 {
+  "by": "ai",
+  "models": [
+    "haiku"
+  ],
+  "note": "The turn-in names no single scroll: any one of the four links is handed in, and the reward is a random one of the four (receives lists all four). The Dialogue says 'Bring them back to me as soon as you find one' while the turn-in line says 'one of the requested scrolls'; the one-scroll reading is used here.",
+  "override": {
+    "handIns": [
+      {
+        "item": "Bristlebane's Bundle"
+      },
+      {
+        "item": "Gift of Xev"
+      },
+      {
+        "item": "Quiver of Marr"
+      },
+      {
+        "item": "Scars of Sigil"
+      }
+    ],
+    "steps": [
+      {
+        "id": "1e37b70c",
+        "kind": "talk",
+        "npc": "Hiptal Frizzleboth",
+        "order": 0,
+        "part": "Dialogue",
+        "say": "I will help locate the scrolls",
+        "text": "Agree to help locate the scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "02ac71b3",
+        "kind": "give",
+        "npc": "Hiptal Frizzleboth",
+        "order": 1,
+        "part": "Dialogue",
+        "receives": [
+          "Bristlebane's Bundle",
+          "Gift of Xev",
+          "Quiver of Marr",
+          "Scars of Sigil"
+        ],
+        "text": "Turn in one of the requested scrolls",
+        "zone": "Firiona Vie"
+      }
+    ]
+  },
   "page": "Magician Spells (Good)",
   "pageRev": 178176,
   "pageid": 15137,
+  "reading": {
+    "factionGates": [],
+    "handIns": [
+      {
+        "item": "Bristlebane's Bundle"
+      },
+      {
+        "item": "Gift of Xev"
+      },
+      {
+        "item": "Quiver of Marr"
+      },
+      {
+        "item": "Scars of Sigil"
+      }
+    ],
+    "page": "Magician Spells (Good)",
+    "pageRev": 178176,
+    "prereqQuests": [],
+    "problems": [
+      "The turn-in names no single scroll: any one of the four links is handed in, and the reward is a random one of the four (receives lists all four).",
+      "The Dialogue says 'Bring them back to me as soon as you find one' while the turn-in line says 'one of the requested scrolls'; the one-scroll reading is used here."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Hiptal Frizzleboth",
+        "part": "Dialogue",
+        "say": "I will help locate the scrolls",
+        "text": "Agree to help locate the scrolls",
+        "zone": "Firiona Vie"
+      },
+      {
+        "kind": "give",
+        "npc": "Hiptal Frizzleboth",
+        "part": "Dialogue",
+        "receives": [
+          "Bristlebane's Bundle",
+          "Gift of Xev",
+          "Quiver of Marr",
+          "Scars of Sigil"
+        ],
+        "text": "Turn in one of the requested scrolls",
+        "zone": "Firiona Vie"
+      }
+    ],
+    "wikiFix": "Give the turn-in its own checklist line naming the four scroll links as alternatives, so a parser can read the hand-in."
+  },
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
   "rulesHash": "24511e79e5a0",
-  "verdict": "rules"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": [
+      "item \"Bristlebane's Bundle\": not in our data",
+      "item \"Gift of Xev\": not in our data",
+      "item \"Scars of Sigil\": not in our data"
+    ]
+  },
+  "verdict": "override",
+  "wikiFix": "Give the turn-in its own checklist line naming the four scroll links as alternatives, so a parser can read the hand-in."
 }
