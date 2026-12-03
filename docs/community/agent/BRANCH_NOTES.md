@@ -854,7 +854,8 @@ where one exists.
 
 ## Sidebar groups (was sidebar-groups)
 
-- One `GROUPS` table in `NavDrawer.tsx`. A change that adds a tab places it in a group in the
+- One `GROUPS` table in `NavDrawer.tsx` (the row and heading components are `NavRows.tsx` since
+  2026-12-02). A change that adds a tab places it in a group in the
   same change. Maps under Research was an agent's choice; the owner never placed
   it.
 - Row metrics (fork #10) come from `shared/navMenu.ts` (two px ladders, defaults 14px text / 28px
@@ -886,6 +887,22 @@ where one exists.
   `tests/overlayIndependent.test.mts` pins the other four names.
 - The window zoom (In-app text size) multiplies these px values; at 90% with 28px rows a row is
   about 25 device px.
+- Beta marks (owner, 2026-12-02): to mark a tab beta, add its view id to `BETA_VIEWS` in
+  `appViews.ts`; to unmark it, take it out. The row then reads "Name (beta)" (the mark smaller and
+  dimmer, clipping before the name wraps) and is named "Name, beta" (`shared/navRail.ts`
+  `navRowName` / `navRowTip`). `VIEW_LABELS` stays plain on purpose: Back buttons, the Overlays
+  menu, Preferences and What's new say the name without the mark. Never a chip (2026-11-28 row).
+- The icon rail (owner, 2026-12-02): `eq.nav.rail` ('1'/'0', `useBoolPref`, absent = expanded).
+  The toggle is in the sticky head bar (`RailHead` in NavDrawer.tsx, testid `nav-rail-toggle`).
+  Rows and headings live in `NavRows.tsx` and take a `rail` prop: a row drops its text and wears
+  its name in `RailTip` (the app Tooltip, title empty when expanded so toggling never remounts a
+  row); a badge moves to the icon's corner (`RAIL_BADGE_SX`); an open group is a divider, a folded
+  one a "more" mark, both from `railHeading`, both writing the one fold. `UpdateChip rail` keeps
+  only icons. Width is `navRailWidth(iconPx)`: icon + 12px pad + a 4px scrollbar gutter on BOTH
+  edges (`scrollbarGutter: 'stable both-edges'`), so the icons stay centred when the rail scrolls,
+  which it does at the default window. A new row needs an icon no other row wears
+  (`tests/navRail.test.mts` checks). Wiring and pictures: `tests/e2e/nav-rail.e2e.mts`
+  (`EQ_E2E_SHOTS=<dir>`).
 
 ## The TEST build identity (was test-neutering)
 

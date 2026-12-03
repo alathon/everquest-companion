@@ -180,6 +180,19 @@ export const VIEW_LABELS: Record<View, string> = {
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */
 export const SPELL_AREA_LABEL = 'Spells'
 
+/**
+ * Tabs still in BETA: their nav row reads "Quests (beta)" (owner, 2026-12-02: "mark quests and the
+ * new collections tabs with the (beta) next to them on the side panel"). Marking or unmarking a tab
+ * is one word here. Kept out of `VIEW_LABELS` on purpose: a drill's Back button says "Back to
+ * Quests", and the Overlays menu, Preferences and What's new keep the plain name too.
+ */
+export const BETA_VIEWS: readonly View[] = ['quests', 'collections']
+
+/** Is this tab marked beta in the nav? */
+export function isBetaView(view: View): boolean {
+  return BETA_VIEWS.includes(view)
+}
+
 // Every member of `View` this BUILD can actually render. A view missing here is silently
 // bounced to the default on the next launch, so the two lists are edited together — always.
 const KNOWN_VIEWS: View[] = [
