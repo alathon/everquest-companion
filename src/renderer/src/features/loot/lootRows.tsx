@@ -2,6 +2,7 @@ import { type JSX, memo } from 'react'
 import { Box, Stack, TableCell, TableRow, Typography } from '@mui/material'
 import { TagChip } from '../../lib/TagChip'
 import type { ItemKnowledge, LootDisposition, LootEvent } from '@shared/types'
+import { itemDisplayName } from '@shared/itemDisplayName'
 // The SERVED row's cells (JOS-484). A `Cell` is `string | number | boolean | null` and that is all
 // this file is allowed to know about one — see `EngineFlatRow` below.
 import type { Cells } from '@shared/dataServer/protocol.generated'
@@ -138,7 +139,7 @@ export const GroupedRow = memo(function GroupedRow({
           <ItemIcon name={g.item} />
           <KnownItemTooltip name={g.item} knowledge={knowledge} clickThrough>
             <Box component="span" data-testid="loot-item-name">
-              {g.item}
+              {itemDisplayName(g.item)}
             </Box>
           </KnownItemTooltip>
           {posky && <TagChip color="primary" variant="outlined" label="PoSky" />}
@@ -263,7 +264,7 @@ export const EngineFlatRow = memo(function EngineFlatRow({
           <ItemIcon name={item} />
           <KnownItemTooltip name={item} knowledge={knowledge} clickThrough>
             <Box component="span" data-testid="loot-item-name">
-              {count !== null && count > 1 ? `${String(count)} × ${item}` : item}
+              {count !== null && count > 1 ? `${String(count)} × ${itemDisplayName(item, count)}` : itemDisplayName(item)}
             </Box>
           </KnownItemTooltip>
           {posky && <TagChip color="primary" variant="outlined" label="PoSky" />}
@@ -308,7 +309,7 @@ export const FlatRow = memo(function FlatRow({
           <ItemIcon name={e.item} />
           <KnownItemTooltip name={e.item} knowledge={knowledge} clickThrough>
             <Box component="span" data-testid="loot-item-name">
-              {e.count && e.count > 1 ? `${e.count} × ${e.item}` : e.item}
+              {e.count && e.count > 1 ? `${e.count} × ${itemDisplayName(e.item, e.count)}` : itemDisplayName(e.item)}
             </Box>
           </KnownItemTooltip>
           {posky && <TagChip color="primary" variant="outlined" label="PoSky" />}

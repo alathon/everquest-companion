@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { itemBaseName } from '@shared/itemStats'
+import { itemDisplayName } from '@shared/itemDisplayName'
 import { hasWish } from '@shared/planner/wishlist'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
 import type { ZoneShort } from '@shared/maps'
@@ -431,7 +432,7 @@ export function ItemDetailDialog({
       <DialogTitle sx={{ pr: 6 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Box component="span" sx={{ color: EQ_ITEM_COLORS.name }}>
-            {item}
+            {itemDisplayName(item)}
           </Box>
           {isQuestItem && <Chip size="small" color="primary" variant="outlined" label="Plane of Sky" />}
           {onOpenLoot !== undefined && (
