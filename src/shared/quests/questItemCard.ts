@@ -17,6 +17,16 @@ export function questItemCardName(name: string, info: Pick<QuestItemInfo, 'page'
   return page !== undefined && page !== '' ? page : name
 }
 
+/**
+ * The item a quest name's card shows (owner, relayed 2026-12-02, of the "used by" names: "Hovering over
+ * these should maybe show the item?"): the quest's first reward in the catalog, the one its final step
+ * hands over first. A quest with no reward item gets none, so no empty card opens.
+ */
+export function questRewardItem(q: { rewards?: readonly { name: string }[] } | undefined): string | undefined {
+  const name = q?.rewards?.find((r) => r.name.trim() !== '')?.name.trim()
+  return name === undefined || name === '' ? undefined : name
+}
+
 type ItemNode = Pick<QuestGraphNode, 'kind' | 'item' | 'gives' | 'rewards' | 'yields'>
 
 /**
