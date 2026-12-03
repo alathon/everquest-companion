@@ -8,7 +8,11 @@ compares your reading with what our parser read; the page is the only truth you 
 You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each holds:
 
 - `page`, `pageid`, `pageRev`: the wiki page and its revision. Copy `page` and `pageRev` into your output.
-- `wikitext`: the page's text (infobox and instruction sections; furniture removed). Your only source.
+- `wikitext`: the page's text as a list, one entry per line of the page (infobox and instruction
+  sections; furniture removed). Your only source.
+- A work file can be long. When a Read stops before the file's last line (a lone `}`), Read again
+  with `offset` set to the next line, and repeat until you have seen that last line. Write nothing
+  for a page until you have read its whole work file.
 - `signals` and `why`: why the page was picked (for example `uncoveredHandIn: a hand-in sentence
   names L.S. Pouch, which no step carries`). Look there first; read the whole text all the same.
 - `rules`: what our parser read. For reference only: do NOT copy it; read the page yourself.

@@ -145,6 +145,12 @@ overrides are skipped and counted.
 
 ## When something goes wrong
 
+- A subagent work file is written by `writeWorkFile` (`questReviewWork.ts`): valid JSON, one short line per
+  value, the page text one line per list entry. Never write one compact: a file on one line cannot be
+  read in parts, and a reader given 66 KB saw the first 52 KB and never the end of the page
+  (2026-12-02, Qeynos Badge Quests; found by a judge that said so). The briefs tell the subagent to
+  keep reading with `offset` until the file's last line.
+
 - A reader wrote malformed JSON: `compare` prints `flagged: <page>: reader output malformed: ...`.
   Hand that page alone to a new reader (`prepare --pages="<page>" --fresh` after this run's
   `finish`), or leave it: the rules stand and the next run picks it again.
