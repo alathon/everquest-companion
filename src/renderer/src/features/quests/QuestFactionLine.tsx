@@ -1,5 +1,5 @@
 // quests/QuestFactionLine.tsx — one line summing what a quest or a plan does to faction (plan D20:
-// "This plan lowers: X, Y. Needs: Z Warmly (you: Amiable)"), and, per quest, the hits its page states
+// "This plan lowers these factions: X, Y. Needs: Z Warmly (you: Amiable)"), and, per quest, the hits its page states
 // but ties to no step ("At some step of this quest"). Said only when the data has any. Each lowered
 // faction is its ignore toggle (plan D32); ignored ones leave the sum and are listed apart, dimmed,
 // so a click can care again.
@@ -51,7 +51,7 @@ export function QuestFactionLine({ graph, quests, details, who }: QuestFactionLi
         <span data-testid="quest-faction-sum">
           {s.lowers.length > 0 && (
             <>
-              {who} lowers: <Names names={s.lowers} care={care} />.{' '}
+              {who} lowers these factions: <Names names={s.lowers} care={care} />.{' '}
             </>
           )}
           {needs !== '' && `Needs: ${needs}.`}

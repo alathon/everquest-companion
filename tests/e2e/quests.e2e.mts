@@ -6,7 +6,9 @@
  * added, a hand tick survives a remount and a relaunch, the Graph / List switch sits on the left, a
  * node's Done box ticks it without opening the panel, the legend's colour editor recolours a mark and
  * puts it back, a faction ignored from a step's panel quiets its node and shows ticked on the Factions
- * tab (one list, plan D32) and unticking it there brings the mark back, and a log line reaches a
+ * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
+ * item card and a node naming no item opens none, Hide complete hides finished steps (a fresh tick
+ * after a wait, an untick within it keeps the step), and a log line reaches a
  * graph node. What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
@@ -125,6 +127,8 @@ async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   log.append(LOOT_LINE)
   const after = await settle(() => stateOf(page, LOOT_KEY), (s) => s === 'held', { timeoutMs: 30_000 })
   check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  await page.mouse.move(0, 0)
+  await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
 }
 
 /** A screenshot for a person to look at, only when `EQ_E2E_SHOTS` names a folder (never asserted on). */
@@ -138,7 +142,9 @@ async function shoot(page: Page, name: string, selector?: string): Promise<void>
   await el?.scrollIntoViewIfNeeded().catch(() => undefined)
   const box = (await el?.boundingBox()) ?? undefined
   const clip = box === undefined ? undefined : { x: Math.max(0, box.x), y: Math.max(0, box.y), width: box.width, height: box.height }
-  await page.screenshot({ path: join(dir, `${name}.png`), timeout: 10_000, ...(clip === undefined ? {} : { clip }) }).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
+  const take = (): Promise<unknown> => page.screenshot({ path: join(dir, `${name}.png`), timeout: 15_000, ...(clip === undefined ? {} : { clip }) })
+  // a hidden window now and then misses a frame: one more try before giving up on a picture
+  await take().catch(() => take()).catch((err: unknown) => console.log(`shot ${name}: ${String(err)}`))
 }
 
 const DONE_BOX = '[data-testid="quest-done-box"]'
@@ -215,6 +221,78 @@ async function stepLegend(page: Page): Promise<void> {
   const cleared = await page.evaluate((k) => localStorage.getItem(k), LEGEND_KEY)
   check('Back to defaults puts the colour back', reset === before && cleared === null, `${String(reset)}; stored ${String(cleared)}`)
   await page.click('[data-testid="quest-legend-edit"]')
+}
+
+const CARD = '.MuiTooltip-popper [data-testid="item-card"]'
+const cardShown = (page: Page): Promise<boolean> => page.evaluate((c) => document.querySelector(c) !== null, CARD)
+
+/** Hover `sel`, then report whether the app's item card opened (the card waits 250 ms to open). */
+async function hoverCard(page: Page, sel: string, opens: boolean): Promise<boolean> {
+  await page.mouse.move(0, 0)
+  await settle(() => cardShown(page), (s) => !s, { timeoutMs: 3_000 })
+  await page.hover(sel)
+  return settle(() => cardShown(page), (s) => s === opens, { timeoutMs: opens ? 5_000 : 900 })
+}
+
+/** Owner, 2026-12-02: the item card opens over an ITEM NAME (in a node, a list row, the tables), and
+ *  nowhere else on a node; a node naming no item opens none. */
+async function stepItemHover(page: Page): Promise<void> {
+  const name = `${NODE} [data-testid="quest-item-name"]`
+  await page.waitForSelector(name, { timeout: 15_000 })
+  check("hovering an item name in a graph node opens the app's item card", await hoverCard(page, name, true))
+  await shoot(page, 'node-item-card', '[data-testid="quests-view"]')
+  const gate = `${NODE}[data-kind="gate"]`
+  const none = (await page.$(gate)) === null ? true : !(await hoverCard(page, gate, false))
+  check('a node naming no item (a faction standing) opens no item card', none)
+  const multi = `${NODE} [data-testid="quest-item-name"][data-item="Bog Juice"]`
+  if ((await page.$(multi)) !== null) {
+    await hoverCard(page, multi, true)
+    await shoot(page, 'multi-item-node', '[data-testid="quests-view"]')
+  }
+  const still = '[data-testid="quest-items-needed"] [data-testid="quests-item"] .qname'
+  check('hovering an item in Items needed opens the item card', await hoverCard(page, still, true))
+  await shoot(page, 'items-needed-card', '[data-testid="quests-view"]')
+  await page.click('[data-testid="quest-mode-list"]')
+  const row = '[data-testid="quest-list"] [data-testid="quest-item-name"]'
+  check('hovering an item name in a list row opens the item card', await hoverCard(page, row, true))
+  await shoot(page, 'list-row-card', '[data-testid="quests-view"]')
+  await page.mouse.move(0, 0)
+  await page.click('[data-testid="quest-mode-graph"]')
+  await page.waitForSelector(NODE, { timeout: 10_000 })
+}
+
+const nodeThere = (page: Page, key: string): Promise<boolean> => page.evaluate((s) => document.querySelector(s) !== null, nodeSel(key))
+const hiddenCount = (page: Page): Promise<number> =>
+  page.evaluate(() => Number(document.querySelector('[data-testid="quest-hidden-line"]')?.getAttribute('data-hidden') ?? '0'))
+const clickBox = (page: Page, key: string): Promise<void> => page.click(`${DONE_BOX}[data-key="${key}"]`)
+
+/** Owner, 2026-12-02: "Hide complete" hides finished steps at once when switched on; a step ticked
+ *  while it is on stays a few seconds, then leaves; unticked within the wait it stays. */
+async function stepHide(page: Page): Promise<void> {
+  await page.mouse.move(0, 0)
+  await shoot(page, 'hide-off', '[data-testid="quest-graph"]')
+  await page.click('[data-testid="quest-hide-done"]')
+  const at = await settle(() => hiddenCount(page), (n) => n > 0, { timeoutMs: 5_000 })
+  check('Hide complete hides the finished steps at once and says how many', at > 0 && !(await nodeThere(page, TICK_KEY)), `hidden ${String(at)}`)
+  const key = await todoBoxKey(page)
+  if (!check('an open step to tick is on screen', key !== null)) return
+  await clickBox(page, key ?? '')
+  const stays = await nodeThere(page, key ?? '')
+  const gone = await settle(() => nodeThere(page, key ?? ''), (t) => !t, { timeoutMs: 9_000 })
+  const after = await hiddenCount(page)
+  check('a step ticked while it is on stays a few seconds, then leaves, and the count follows', stays && !gone && after === at + 1, `stayed ${String(stays)}, hidden ${String(at)} -> ${String(after)}`)
+  await shoot(page, 'hide-on', '[data-testid="quest-graph"]')
+  const slip = await todoBoxKey(page)
+  if (slip !== null) {
+    await clickBox(page, slip)
+    await clickBox(page, slip)
+    await new Promise((r) => setTimeout(r, 5_500))
+    check('unticked within the wait, the step stays', await nodeThere(page, slip))
+  }
+  await page.click('[data-testid="quest-hidden-show"]')
+  const back = await settle(() => nodeThere(page, key ?? ''), (t) => t, { timeoutMs: 5_000 })
+  check('"show" turns Hide complete off and brings the steps back', back && (await hiddenCount(page)) === 0)
+  await clickBox(page, key ?? '')
 }
 
 async function stepRelaunch(page: Page): Promise<void> {
@@ -335,6 +413,8 @@ async function main(): Promise<void> {
       await stepDoneBox(page)
       await stepLegend(page)
       await stepIgnore(page)
+      await stepItemHover(page)
+      await stepHide(page)
       await stepLog(page, log)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {

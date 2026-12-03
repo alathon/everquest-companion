@@ -1,11 +1,12 @@
 // quests/QuestPage.tsx — one quest: header (name, chips, plan button, wiki link), the out-of-era
 // note, Start here and Factions, Related zones and NPCs, What to do (QuestStepsSection, the step
-// graph's seat), the page's own checklist under "From the wiki", and the quiet foot: where the steps
-// came from, the "AI enhanced" tag (plan D23) and the attribution.
+// graph's seat), and the quiet foot: where the steps came from, the "AI enhanced" tag (plan D23), the
+// attribution and "View on wiki". The wiki's own checklist lines are not shown (plan D24; owner,
+// 2026-12-02: "i'm thining just a single link saysing View on Wiki for this section"): every quest
+// with a checklist also has steps, which the graph and list already show.
 
 import type { JSX, ReactNode } from 'react'
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
@@ -100,39 +101,6 @@ function Note({ children, tone = 'note' }: { children: ReactNode; tone?: 'note' 
   )
 }
 
-function FromTheWiki({ detail, wiki }: { detail: QuestDetail | undefined; wiki: string | undefined }): JSX.Element {
-  const lines = detail?.checklist ?? []
-  return (
-    <Accordion disableGutters data-testid="quests-from-wiki" sx={{ my: 1.25, border: 1, borderColor: 'divider', borderRadius: 2, '&:before': { display: 'none' } }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          From the wiki
-        </Typography>
-      </AccordionSummary>
-      <AccordionDetails>
-        {lines.length === 0 ? (
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            The page has no checklist. Read the walkthrough on the wiki.
-          </Typography>
-        ) : (
-          <Box component="ul" sx={{ m: 0, pl: 2.25, fontSize: 13 }}>
-            {lines.map(([depth, text], i) => (
-              <Box component="li" key={`${String(i)}:${text}`} sx={{ ml: depth > 1 ? 2 : 0, listStyle: depth > 1 ? 'circle' : 'disc' }}>
-                {text}
-              </Box>
-            ))}
-          </Box>
-        )}
-        {wiki !== undefined && (
-          <Link href={wiki} target="_blank" rel="noreferrer" variant="body2" color="secondary" sx={{ display: 'inline-block', mt: 1 }}>
-            Full walkthrough on eqlwiki ↗
-          </Link>
-        )}
-      </AccordionDetails>
-    </Accordion>
-  )
-}
-
 /** The quiet foot (plan D23): where the steps came from, the "AI enhanced" tag with the page revision in
  *  its hover, the attribution and the wiki link. */
 function PageFoot({ detail, wiki }: { detail: QuestDetail | undefined; wiki: string | undefined }): JSX.Element {
@@ -149,8 +117,8 @@ function PageFoot({ detail, wiki }: { detail: QuestDetail | undefined; wiki: str
       {wiki !== undefined && (
         <>
           {' · '}
-          <Link href={wiki} target="_blank" rel="noreferrer" color="secondary">
-            Wiki page
+          <Link href={wiki} target="_blank" rel="noreferrer" color="secondary" data-testid="quests-view-wiki">
+            View on wiki
           </Link>
         </>
       )}
@@ -200,7 +168,6 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
         setTick={props.setTick}
         {...(props.graph === undefined ? {} : { graph: props.graph })}
       />
-      <FromTheWiki detail={detail} wiki={wiki} />
       <PageFoot detail={detail} wiki={wiki} />
     </Box>
   )

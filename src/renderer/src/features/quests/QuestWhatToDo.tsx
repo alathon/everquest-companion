@@ -14,7 +14,8 @@ import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
 import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
-import { useQuestColors } from './questColors'
+import { useQuestColors, type QuestColors } from './questColors'
+import { useHideComplete } from './useHideComplete'
 import { useElementWidth } from './questGraphHooks'
 import { QuestPlanFactions } from './QuestFactionCare'
 import { QuestFactionLine } from './QuestFactionLine'
@@ -64,6 +65,45 @@ function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (ke
   )
 }
 
+interface StepsPaneProps {
+  p: QuestWhatToDoProps
+  hideDone: boolean
+  grouped: boolean
+  mode: QuestViewMode
+  width: number
+  colors: QuestColors
+  onNode: (key: string) => void
+  usedByName: (page: string) => string
+}
+
+/** The graph or the list, less the finished steps under "Hide complete" (useHideComplete: a step
+ *  finished while it is on waits a few seconds, drawn finished, before it leaves), the quiet line
+ *  that says how many are hidden with the way back, and "All done" when nothing is left to draw. */
+function StepsPane({ p, hideDone, grouped, mode, width, colors, onNode, usedByName }: StepsPaneProps): JSX.Element {
+  const { shown, hidden } = useHideComplete(p.graph, hideDone)
+  return (
+    <>
+      {hidden > 0 && (
+        <Box data-testid="quest-hidden-line" data-hidden={hidden} sx={{ ...dim, mb: 0.75 }}>
+          {hidden} finished {hidden === 1 ? 'step' : 'steps'} hidden ·{' '}
+          <Link component="button" type="button" color="secondary" onClick={() => p.onPageState({ hideDone: false })} data-testid="quest-hidden-show" sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
+            show
+          </Link>
+        </Box>
+      )}
+      {shown.nodes.length === 0 ? (
+        <Box data-testid="quest-all-hidden" sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.75, py: 1.5, fontWeight: 600 }}>
+          All done
+        </Box>
+      ) : mode === 'graph' ? (
+        <QuestGraphChart graph={shown} width={width} grouped={grouped} usedBy={p.usedBy ?? NO_PAGES} usedByName={usedByName} plan={p.plan} colors={colors} onNode={onNode} onOpenQuest={p.onOpenQuest} />
+      ) : (
+        <QuestStepList graph={shown} grouped={grouped} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
+      )}
+    </>
+  )
+}
+
 export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const ref = useRef<HTMLElement>(null)
   const width = useElementWidth(ref)
@@ -82,8 +122,10 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           mode={mode}
           graphAllowed={graphAllowed}
           zones={st.zones}
+          hideDone={st.hideDone}
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
+          onHideDone={(on) => onPageState({ hideDone: on })}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -118,21 +160,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       )}
       {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} />}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
-      {mode === 'graph' ? (
-        <QuestGraphChart
-          graph={p.graph}
-          width={width}
-          grouped={st.zones}
-          usedBy={p.usedBy ?? NO_PAGES}
-          usedByName={usedByName}
-          plan={p.plan}
-          colors={colors}
-          onNode={onNode}
-          onOpenQuest={p.onOpenQuest}
-        />
-      ) : (
-        <QuestStepList graph={p.graph} grouped={st.zones} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
-      )}
+      <StepsPane p={p} hideDone={st.hideDone} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} />
       <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}

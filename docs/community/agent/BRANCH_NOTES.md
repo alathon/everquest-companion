@@ -1788,6 +1788,17 @@ Laws
   from one palette; every palette colour is >= 4.5:1 on every node ground (test). Picks live in
   localStorage `eq.questMarkColors` (only the changes; per install, no IPC), one store
   (`questMarkColors.ts`) so a pick repaints every node at once.
+- Item names carry the app's item card (KnownItemTooltip, click-through) and ONLY the names
+  (`QuestItemText` + `questTextParts`): the node's words hover (native title) stays on the rest of
+  the node; a name carries `title=""` so the two never show at once. A node's items come from
+  `questNodeItems`, the lookup name from `questItemCardName` (the pack's `page`), one place each.
+- A finished step (done / held / met, `questNodeFinished`) dims its TEXT only (`QUEST_DIM_TEXT`, >= 3:1
+  on every node ground, tested); border, state word, Done box and marks stay full.
+- "Hide complete" (`questHide.ts`, `useHideComplete`): a step hides only with its whole sub-tree
+  finished (never orphans an open step; the final step only when the quest is done). Newly finished
+  steps wait `QUEST_HIDE_DELAY_MS` and the waits SETTLE TOGETHER (newest + delay: one re-layout); the
+  waiting list is worked out in the same render as the graph change, or a fresh tick blinks out for
+  a frame. The hidden graph drops edges to hidden steps and closes up empty columns.
 - Ignored factions (D32) are ONE list, the Factions tab's don't-care set (`useDontCareFactions`,
   per character + server since 2026-12-02, `factionNameKey`s; storage in the Factions section), matched past spelling (`factionSquash`:
   pages run names together); a click on a quest page writes the Factions tab's own key when it knows

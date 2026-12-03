@@ -224,7 +224,7 @@ export interface QuestFactionSummary {
   needs: QuestNeedMark[]
   /** per quest, the hits no step carries */
   unpinned: { page: string; hits: QuestUnpinnedHits }[]
-  /** "This plan lowers: X, Y. Needs: Z Warmly (you: Amiable)." or '' */
+  /** "This plan lowers these factions: X, Y. Needs: Z Warmly (you: Amiable)." or '' */
   text: string
 }
 
@@ -248,7 +248,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
     return { faction, standing, ...(mine === undefined ? {} : { mine }), state: needState(standing, mine, true) }
   })
   const parts = [
-    lowers.size > 0 ? `${who} lowers: ${[...lowers.values()].join(', ')}.` : '',
+    lowers.size > 0 ? `${who} lowers these factions: ${[...lowers.values()].join(', ')}.` : '',
     needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (you: ${x.mine ?? '?'})`).join(', ')}.` : ''
   ]
   return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }
