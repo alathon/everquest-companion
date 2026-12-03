@@ -1900,6 +1900,10 @@ Traps
 - e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
   bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
   defined`). Inline the code.
+- e2e window size: after `setContentSize(1600, 1400)` (the quests spec does it when `EQ_E2E_SHOTS`
+  is set) a smaller `setContentSize` or `setBounds` on the HIDDEN main window changes its bounds but
+  the page keeps 1600x1400 (`window.innerHeight`). For a measure at a set size use
+  `page.setViewportSize` and run that step last (questPlanTidySteps.mts).
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
