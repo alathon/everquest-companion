@@ -5,10 +5,6 @@
   ],
   "note": "The farming text has The Kerran Sha`rr take a Desecrated Kejaar Totem to activate This Means Warrr, but the walkthrough never lists that turn-in; the totem step is read from the farming text. Some lines spell The Kerran Sha'rr with an apostrophe where the link uses a backtick.",
   "override": {
-    "giverLoc": {
-      "x": 347.27,
-      "y": 902.55
-    },
     "handIns": [
       {
         "item": "Heretic Insurrection Orders"
@@ -170,14 +166,15 @@
     "wikiFix": "Make the totem turn-in a numbered step in the walkthrough, and mark the farming section as optional."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "f9439fe008ba",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "7e2498bf72fe",
   "signals": [
     "unaccountedItems"
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Make the totem turn-in a numbered step in the walkthrough, and mark the farming section as optional."

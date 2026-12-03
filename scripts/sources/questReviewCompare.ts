@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import type { ReaderStep, ReadingFields } from './questReviewSchema'
+import { zoneEntryFromCatalog } from '../../src/shared/zones'
 import { nameCore } from './questReviewText'
 
 export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines'
@@ -35,6 +36,9 @@ interface Where {
 }
 
 const k = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
+/** A faction's key: spaces and punctuation ignored, so the pack's spelling (`Temple of Solusek Ro`,
+ *  questResolve.ts) meets a reading's run-together one (`TempleofSolusekRo`). */
+const fk = (s: string | undefined): string => k(s).replace(/[^a-z0-9]/g, '')
 const add = (out: Out, d: Difference): void => {
   out.push(d)
 }
@@ -80,10 +84,12 @@ function compareNames(at: Where, read: readonly string[], rules: readonly string
 }
 
 const gateText = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${g.faction}` : ''}`
+/** A gate as compareValue sees it: the faction by its key, so a spelling alone is no difference. */
+const gateKey = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${fk(g.faction)}` : ''}`
 
 function compareGates(read: readonly QuestFactionGate[], rules: readonly QuestFactionGate[], out: Out): void {
-  const a = new Map(read.map((g) => [k(g.faction), g]))
-  const b = new Map(rules.map((g) => [k(g.faction), g]))
+  const a = new Map(read.map((g) => [fk(g.faction), g]))
+  const b = new Map(rules.map((g) => [fk(g.faction), g]))
   for (const [key, g] of a) {
     const r = b.get(key)
     if (!r) add(out, { field: 'factionGates', change: 'extra', additive: true, what: `gate ${gateText(g)} the rules lack` })
@@ -128,14 +134,14 @@ const hitText = (f: StepFaction): string => `${f.faction} ${f.up ? 'up' : 'down'
 function compareFactions(label: string, s: Step, r: Step, out: Out): void {
   const read = pageFactions(s)
   if (read.length === 0) return
-  const rules = new Map(pageFactions(r).map((f) => [k(f.faction), f]))
+  const rules = new Map(pageFactions(r).map((f) => [fk(f.faction), f]))
   for (const f of read) {
-    const g = rules.get(k(f.faction))
+    const g = rules.get(fk(f.faction))
     if (!g) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}faction ${hitText(f)} the rules lack` })
     else if (f.up !== g.up || (f.amount !== undefined && g.amount !== undefined && f.amount !== g.amount)) add(out, { field: 'steps', change: 'different', additive: false, what: `${label}faction ${hitText(f)} against the rules' ${hitText(g)}` })
     else if (f.amount !== undefined && g.amount === undefined) add(out, { field: 'steps', change: 'different', additive: true, what: `${label}faction ${hitText(f)}: an amount the rules lack` })
   }
-  const stated = new Set(read.map((f) => k(f.faction)))
+  const stated = new Set(read.map((f) => fk(f.faction)))
   for (const [key, g] of rules) if (!stated.has(key)) add(out, { field: 'steps', change: 'missing', additive: false, what: `${label}drops faction ${hitText(g)}` })
 }
 
@@ -190,10 +196,14 @@ function compareValue(label: string, read: string | undefined, rules: string | u
 
 const LOOSE_KINDS = new Set(['get', 'other'])
 
-/** A zone counts only when both sides state one and neither name holds the other ("Freeport" / "East Freeport"). */
+/** A zone as the zone table names it, any spelling it knows (`East Karana` is `Eastern Plains of Karana`): the pack folds step zones so (questResolve.ts). */
+const zoneName = (z: string): string => k(zoneEntryFromCatalog(z)?.name ?? z)
+
+/** A zone counts only when both sides state one and neither name holds the other ("Freeport" / "East Freeport"), by the zone table's names. */
 function zonesDiffer(a: string | undefined, b: string | undefined): boolean {
   if (!a || !b) return false
-  return !k(a).includes(k(b)) && !k(b).includes(k(a))
+  const [x, y] = [zoneName(a), zoneName(b)]
+  return !x.includes(y) && !y.includes(x)
 }
 
 function compareStepItems(label: string, s: Step, r: Step, out: Out): void {
@@ -202,18 +212,29 @@ function compareStepItems(label: string, s: Step, r: Step, out: Out): void {
   compareNames({ field: 'steps', label: `${label}receives ` }, s.receives ?? [], r.receives ?? [], out)
 }
 
+/** A paired step's gate: the faction by its key, so a spelling alone is no difference. */
+function compareGate(label: string, s: Step, r: Step, out: Out): void {
+  if ((s.gate ? gateKey(s.gate) : undefined)?.toLowerCase() === (r.gate ? gateKey(r.gate) : undefined)?.toLowerCase()) return
+  compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+}
+
+/** A danger's words are text: only a warn the rules lack counts (additive); a rule step's `note` is a warn the triage moved. */
+function compareWarn(label: string, s: Step, r: Step, out: Out): void {
+  if (s.warn === undefined || r.warn !== undefined || ('note' in r && r.note !== undefined)) return
+  add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}warn "${s.warn}" the rules lack` })
+}
+
 function comparePair(s: Step, r: Step, out: Out): void {
   const label = `step "${r.text.slice(0, 50)}": `
   if (s.kind !== r.kind) add(out, { field: 'steps', change: 'different', additive: LOOSE_KINDS.has(r.kind), what: `${label}kind ${s.kind} against the rules' ${r.kind}` })
   compareValue(`${label}npc `, s.npc, r.npc, out)
-  compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+  compareGate(label, s, r, out)
   compareValue(`${label}say `, s.say, r.say, out)
   compareValue(`${label}coin `, s.coin, r.coin, out)
   compareStepItems(label, s, r, out)
   if (zonesDiffer(s.zone, r.zone)) compareValue(`${label}zone `, s.zone, r.zone, out)
   compareFactions(label, s, r, out)
-  // a danger's words are text: only a warn the rules lack counts (additive)
-  if (s.warn !== undefined && r.warn === undefined) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}warn "${s.warn}" the rules lack` })
+  compareWarn(label, s, r, out)
   const opt = s.optional === true
   if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` })
 }
@@ -272,7 +293,8 @@ export function rulesHash(detail: QuestDetail): string {
   const { pageRev: _p, reviewRev: _r, pageId: _i, steps, ...rest } = detail
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
-  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, factions: _f, warn: _w, ...s }) => s) } : rest
+  // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.
+  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, factions: _f, warn: _w, note: _n, ...s }) => s) } : rest
   return createHash('sha1').update(JSON.stringify(stable(read))).digest('hex').slice(0, 12)
 }
 

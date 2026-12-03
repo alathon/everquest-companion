@@ -5,11 +5,6 @@
   ],
   "note": "Dleria's text asks for zombie flesh, but the page's note says four Zombie Skins are needed; the steps use the skins. The page says zombie skins can come from anywhere while it names Erud's Crossing for the zombies; the zone is Erud's Crossing and the note is kept in the text. The bag is named in plain words 'Bag of Zombie Flesh' with no link target.",
   "override": {
-    "handIns": [
-      {
-        "item": "Bag of Zombie Flesh"
-      }
-    ],
     "steps": [
       {
         "id": "b1e14fd5",
@@ -162,7 +157,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "7d0d0702bb50",
+  "rulesHash": "07aa1bada08b",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
@@ -170,9 +165,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Bag of Zombie Flesh\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Link Bag of Zombie Flesh and make the zombie skin note a Checklist line."

@@ -11,10 +11,6 @@
         "text": "If your faction is high enough (indifferent)"
       }
     ],
-    "giverLoc": {
-      "x": -70,
-      "y": -1170
-    },
     "handIns": [
       {
         "item": "Ancient Snake Fang"
@@ -501,7 +497,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "61bf77ab76f9",
+  "rulesHash": "73352c63f4cf",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

@@ -5,11 +5,6 @@
   ],
   "note": "The opening editor note ('Need all dialogues, /loc of quest mobs, current faction hits...') is a to-do for the wiki, not quest content. The page does not say which piranha drop Fresh Piranha in North Freeport; the Surefall Glade line's 'also' implies it, and the kill step is written that way. The intro says to combine and return 'it' (the Empty Fish Sack); the step hands in the Sack of Piranha, which is what the file records. The four-piranha count is stated only in the sack lines, not in the kill lines.",
   "override": {
-    "handIns": [
-      {
-        "item": "Sack of Piranha"
-      }
-    ],
     "steps": [
       {
         "id": "4703d226",
@@ -228,7 +223,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "6716c00b0b6b",
+  "rulesHash": "6db15ee94843",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

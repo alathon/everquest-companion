@@ -72,7 +72,8 @@ export function planPage(p: PlanInput): PagePlan {
   if (r && isHandOrLog(r)) return r.pageRev === p.rev ? 'current' : 'recheck'
   if (r?.pageRev === p.rev) {
     if (r.rulesHash === p.hash && !p.forced) return 'current'
-    if (r.reading && !p.forced) return 'reuse'
+    // an AI override with no stored reading is compared as it stands (carriedRuling), never re-stamped away
+    if ((r.reading || r.verdict === 'override') && !p.forced) return 'reuse'
   }
   return p.signals.length > 0 || p.forced ? 'read' : 'stamp'
 }

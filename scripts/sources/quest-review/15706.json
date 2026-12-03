@@ -270,7 +270,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "287b3b97f4a3",
+  "rulesHash": "a2365363a431",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

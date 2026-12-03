@@ -5,10 +5,6 @@
   ],
   "note": "After the first Tattered Note is turned in, a second note 'with the same name, flagged as a new note' is received; the page does not say whether it is the same item The armor reward is a random low-level piece 'such as' Raw Hide Tunic, so no fixed reward is written",
   "override": {
-    "giverLoc": {
-      "x": -18,
-      "y": 244
-    },
     "handIns": [
       {
         "item": "Gnoll Head"
@@ -330,7 +326,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "d32a494c3c8c",
+  "rulesHash": "dc6eda1d764e",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

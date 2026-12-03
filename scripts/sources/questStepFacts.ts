@@ -13,6 +13,8 @@
  *               blocks move different factions (`repeatMixed`).
  *   e. warn     a step's own line states a danger in one of a closed list of phrases (DANGER_RE),
  *               not negated: that sentence, in the page's words, at most WARN_MAX characters.
+ *   f. triage   every step's `warn`, whoever wrote it, is held to questWarnTriage.ts' closed list of
+ *               danger shapes: one that fails becomes a quiet `note` (or goes, when it is dialogue).
  *
  * Never a guess: a change no rule ties to one step stays on `QuestEntry.factions` only (the screen
  * says "at some step"). A step that already states `factions` or `warn` (an override's reading)
@@ -27,6 +29,7 @@ import type { QuestStep, QuestStepFaction } from '../../src/shared/quests/types'
 import type { QuestNames } from './questNames'
 import { linkTargets, parseFactionHits, stripMarkup, transclusionTargets } from './questPage'
 import { nameCore } from './questReviewText'
+import { withTriagedWarn } from './questWarnTriage'
 
 /** A warn longer than this is cut (rules) or dropped (a reading: questReviewValidate.ts). */
 export const WARN_MAX = 120
@@ -196,7 +199,7 @@ function receiptHits(steps: readonly QuestStep[], facts: PageFacts): Map<number,
   return out
 }
 
-/** Rules b, c and e on one quest's steps. A step's own `factions` / `warn` stand; nothing is guessed. */
+/** Rules b, c, e and f on one quest's steps. A step's own `factions` / `warn` stand (a warn as a danger only: f); nothing is guessed. */
 export function withPageFacts(steps: readonly QuestStep[], facts: PageFacts): QuestStep[] {
   const out = steps.map((s) => ({ ...s }))
   for (const [i, hits] of receiptHits(out, facts)) {
@@ -212,7 +215,7 @@ export function withPageFacts(steps: readonly QuestStep[], facts: PageFacts): Qu
     const warn = ruleWarn(s.text)
     if (warn !== undefined) s.warn = warn
   }
-  return out
+  return out.map(withTriagedWarn)
 }
 
 // ---- a. the killed mob's own hits -------------------------------------------------------------

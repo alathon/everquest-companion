@@ -173,8 +173,8 @@ function readThing(line: Line, piece: string, into: Things): void {
 
 function thingsOf(line: Line, text: string): Things {
   const into: Things = { items: [] }
-  // `10,000 gold` is one number, not two pieces.
-  const whole = text.replace(/(\d),(?=\d{3}\b)/g, '$1')
+  // `10,000 gold` is one number, not two pieces; so is `2,000pp`, its unit run on (The Etched Stone).
+  const whole = text.replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
   for (const piece of whole.split(PIECE_SPLIT_RE)) if (piece.trim()) readThing(line, piece.trim(), into)
   return into
 }

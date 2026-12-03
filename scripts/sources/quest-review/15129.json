@@ -11,10 +11,6 @@
         "text": "Requires Indifferent or better faction, is multiquestable."
       }
     ],
-    "giverLoc": {
-      "x": 920,
-      "y": 4105
-    },
     "handIns": [
       {
         "item": "Red Dragon Scales"
@@ -147,7 +143,7 @@
   },
   "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "bd57dc89f7e8",
+  "rulesHash": "74badd0636de",
   "signals": [
     "proseSteps",
     "factionWordNoGate",

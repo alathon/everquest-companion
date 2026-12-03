@@ -5,10 +5,6 @@
   ],
   "note": "Troll gut payment conflicts: Sansa asks for 10 gold in dialogue, the turn-in line says 1 pp; no coin cost is written for that step. The Note from Fabian is 'very rarely' received with no rate; its lore name 'Note to Sansa' differs from the item name Note from Fabian. The Lute Strings turn-in and the Etched Silver Coin return give the same faction receipts as the Sansa turn-in; the page gives no amounts other than those listed.",
   "override": {
-    "giverLoc": {
-      "x": -749,
-      "y": 14
-    },
     "handIns": [
       {
         "item": "Bag of Troll Guts"
@@ -529,7 +525,7 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "950c23bccdb5",
+  "rulesHash": "eec23aec9ca6",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

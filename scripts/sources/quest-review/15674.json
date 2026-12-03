@@ -5,10 +5,6 @@
   ],
   "note": "The hunt line names both scaled wolf pups and scaled wolf cubs; the step names only pups. Klok says the small service can be performed again for another piece, but the page does not say whether the quest is repeatable.",
   "override": {
-    "giverLoc": {
-      "x": -213,
-      "y": 384
-    },
     "steps": [
       {
         "id": "ac933bda",
@@ -142,7 +138,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "e48f9fba8e1d",
+  "rulesHash": "c614f5921394",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

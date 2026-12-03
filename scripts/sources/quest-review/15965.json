@@ -1,16 +1,8 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku"
   ],
-  "note": "Dialogue says 'Here is our guild tunic' but the page does not name the tunic as an item received.",
-  "override": {
-    "giverLoc": {
-      "x": -677,
-      "y": -206
-    }
-  },
   "page": "Guild Summons - Temple of Life Paladin",
   "pageRev": 31979,
   "pageid": 15965,
@@ -65,14 +57,7 @@
     ],
     "wikiFix": "Name the guild tunic on a 'You receive' line under the hand-in."
   },
-  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "8e8db3804064",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the guild tunic on a 'You receive' line under the hand-in."
+  "rulesHash": "0888b7e071d9",
+  "verdict": "agrees"
 }

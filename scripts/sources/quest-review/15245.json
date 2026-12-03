@@ -4,13 +4,8 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The token from Geeda is the Useless Token (not Geeda's Scout Coin); Kelynn returns the Sealed Note and Geeda gives the cape. The page warns the quest looks impossible in Legends.",
+  "note": "Geeda hands out a Useless Token (not a Scout Coin); it goes to Kelynn for a Sealed Note, which goes back to Geeda for the Scout Cape. The page warns Kelynn appears removed.",
   "override": {
-    "giverLoc": {
-      "x": -145,
-      "y": -566,
-      "z": 161
-    },
     "handIns": [
       {
         "item": "Useless Token"
@@ -149,7 +144,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "0a007fd0cb3b",
+  "rulesHash": "24e9522b9ddc",
   "signals": [
     "uncoveredHandIn"
   ],
@@ -161,5 +156,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist: Ask [[Geeda]] (receive [[Useless Token]]); Give [[Useless Token]] to [[Kelynn]] (receive [[Sealed Note]]); Give [[Sealed Note]] to [[Geeda]] (receive [[Scouts Cape]])."
+  "wikiFix": "Add a Checklist: Receive [[Useless Token]] from [[Geeda]]; Give [[Useless Token]] to [[Kelynn]] (to receive [[Sealed Note]]); Give [[Sealed Note]] to [[Geeda]] (to receive [[Scouts Cape]])."
 }

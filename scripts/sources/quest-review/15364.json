@@ -5,10 +5,6 @@
   ],
   "note": "The hunt line says reef sharks; the note says the skin can come from any shark. The steps write reef sharks. The page gives no location for the sharks beyond the Ocean of Tears.",
   "override": {
-    "giverLoc": {
-      "x": -147.8,
-      "y": 238.46
-    },
     "steps": [
       {
         "id": "839568ec",
@@ -141,7 +137,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "ddae6b3b117b",
+  "rulesHash": "2e887744b671",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

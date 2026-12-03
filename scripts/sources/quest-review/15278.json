@@ -5,10 +5,6 @@
   ],
   "note": "The reward is called only an anklet in dialogue; the page never names the item. The zone for the Feerrott kill is written as Feerrott water and the zone link is The Feerrott.",
   "override": {
-    "giverLoc": {
-      "x": -412,
-      "y": -240
-    },
     "handIns": [
       {
         "item": "Algae Covered Flesh"
@@ -178,15 +174,17 @@
     "wikiFix": "Add a Checklist section: three kills with their zones, then the hand-in of the three fleshes to Gapeers Johhanis, and name the anklet reward."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "5b73580fac1c",
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "87f445f0c8d1",
   "signals": [
     "unaccountedItems",
-    "stepsPartial"
+    "stepsPartial",
+    "factionHitNoStep"
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: three kills with their zones, then the hand-in of the three fleshes to Gapeers Johhanis, and name the anklet reward."

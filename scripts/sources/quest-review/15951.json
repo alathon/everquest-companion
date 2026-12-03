@@ -3,13 +3,6 @@
   "models": [
     "haiku"
   ],
-  "note": "The tunic Te`Anara gives ('wear this tunic') is not named on the page. Te`Anara sends the player to Gerael Woodone for training; the page gives no step for it. The note text spells her name Te'Anara with an apostrophe; the link and dialogue use Te`Anara.",
-  "override": {
-    "giverLoc": {
-      "x": -441,
-      "y": -209
-    }
-  },
   "page": "Guild Summons - Jaggedpine Treefolk",
   "pageRev": 31951,
   "pageid": 15951,
@@ -48,13 +41,7 @@
     ],
     "wikiFix": "Name the tunic Te`Anara gives, and add a step for Gerael Woodone's training or say it is optional."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "cec7985be204",
-  "validation": {
-    "ok": true,
-    "unmatched": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the tunic Te`Anara gives, and add a step for Gerael Woodone's training or say it is optional."
+  "reviewedAt": "2026-12-03",
+  "rulesHash": "3a8e80253d51",
+  "verdict": "agrees"
 }

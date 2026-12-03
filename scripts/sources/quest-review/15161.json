@@ -6,10 +6,6 @@
   ],
   "note": "The page tells the quest in dialogue and bold lines with no step list; the parser kept only the pearl hand-in. The high Amiable Peace Keepers requirement sits under the Lumi line, so it is kept on that step rather than as a quest-wide gate.",
   "override": {
-    "giverLoc": {
-      "x": -90,
-      "y": -640
-    },
     "handIns": [
       {
         "item": "A Sealed Letter"
@@ -475,7 +471,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "6074a188325f",
+  "rulesHash": "b956beb37cd7",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

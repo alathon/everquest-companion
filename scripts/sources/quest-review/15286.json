@@ -1,15 +1,10 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku"
   ],
   "note": "The page does not say where to get a Rat Foot, Rat Whiskers or a Honey Mead.",
   "override": {
-    "giverLoc": {
-      "x": -298,
-      "y": -229
-    },
     "steps": [
       {
         "id": "e8bbb6fe",
@@ -117,7 +112,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "0e4d9c12341b",
+  "rulesHash": "98f74d37b883",
   "validation": {
     "ok": true,
     "unmatched": [],

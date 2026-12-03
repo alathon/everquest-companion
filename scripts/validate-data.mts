@@ -14,6 +14,7 @@ import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
+import { triageWarn } from './sources/questWarnTriage'
 import type { QuestDetail, QuestItemInfo, QuestStep } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
@@ -98,8 +99,12 @@ function detailProblems(d: QuestDetail): string[] {
   return out
 }
 
-/** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a short one-line warn. */
+/** A step's faction changes and danger (plan D20, questStepFacts.ts): named, signed as their direction, one per faction; a short one-line warn that is a danger, a short one-line note. */
 function stepFactProblems(s: QuestStep): string[] {
+  return [...stepHitProblems(s), ...stepTextProblems(s)]
+}
+
+function stepHitProblems(s: QuestStep): string[] {
   const out: string[] = []
   const hits = s.factions ?? []
   if (s.factions !== undefined && hits.length === 0) out.push('an empty factions list')
@@ -107,8 +112,20 @@ function stepFactProblems(s: QuestStep): string[] {
   if (hits.some((f) => f.amount !== undefined && (f.amount === 0 || f.amount > 0 !== f.up))) out.push("a faction amount whose sign is not its direction")
   if (hits.some((f) => f.from !== undefined && (f.from !== 'mob' || s.kind !== 'kill'))) out.push("a mob's faction change on a step that is no kill")
   if (new Set(hits.map((f) => f.faction.toLowerCase())).size !== hits.length) out.push('a faction twice on one step')
-  if (s.warn !== undefined && (s.warn.trim() === '' || s.warn.length > 120 || s.warn.includes('\n'))) out.push('a warn that is empty, longer than 120 characters or more than one line')
   return out
+}
+
+/** A one-line text of at most 120 characters, or what is wrong with it. */
+const lineProblem = (what: string, text: string | undefined): string[] =>
+  text !== undefined && (text.trim() === '' || text.length > 120 || text.includes('\n')) ? [`a ${what} that is empty, longer than 120 characters or more than one line`] : []
+
+/** A warn is a danger of questWarnTriage.ts' closed list; warn and note are short single lines. */
+function stepTextProblems(s: QuestStep): string[] {
+  return [
+    ...lineProblem('warn', s.warn),
+    ...(s.warn !== undefined && triageWarn(s.warn).kind !== 'danger' ? ['a warn that states no danger shape (questWarnTriage.ts)'] : []),
+    ...lineProblem('note', s.note)
+  ]
 }
 
 /** One item record: source kinds from the closed list, in the fixed order, a total only where rows were left out. */

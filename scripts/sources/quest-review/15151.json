@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The Darkwood Staff line is a hand-in of a Lambent Stone to Romar Sunto, and the other three are drops; the parser kept all as bare needs. Gardern's dialogue names a Staff of Ro as a fourth component while the list names the Darkwood Staff.",
+  "note": "The Darkwood Staff line says it comes from giving Romar Sunto a Lambent Stone, so that is a give step, and the mobs drop (loot) the hearts and rod. Gardern's dialogue names a Staff of Ro where the checklist has the Darkwood Staff; I followed the checklist.",
   "override": {
     "giverLoc": {
       "x": -70,
@@ -215,7 +215,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "4affbd7ac217",
+  "rulesHash": "ece8a2f76f52",
   "signals": [
     "unaccountedItems"
   ],
@@ -225,5 +225,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist line: Give [[Lambent Stone]] to [[Romar Sunto]] (to receive [[Darkwood Staff]]); and make the dialogue's Staff of Ro and the list's Darkwood Staff agree."
+  "wikiFix": "Make the Gardern dialogue say Darkwood Staff (or add Staff of Ro to the checklist) and name where the Lambent Stone comes from."
 }

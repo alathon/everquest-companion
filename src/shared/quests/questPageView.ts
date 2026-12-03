@@ -3,6 +3,7 @@
 // helper copes with an absent detail (every field of the contract is optional).
 
 import { factionNameKey } from '../outputs/factions'
+import { questFactionName, squashFactionName } from './questFactionNames'
 import type { QuestEntry } from '../types'
 import { QUEST_ITEM_SOURCE_ORDER } from './types'
 import type {
@@ -191,6 +192,9 @@ export function standingFor(standings: Readonly<Record<string, string>>, faction
   if (faction === undefined) return undefined
   const key = factionNameKey(faction)
   for (const [name, word] of Object.entries(standings)) if (factionNameKey(name) === key) return word
+  // past spelling, and through the committed aliases (`Temple Of Sol Ro` is `Temple of Solusek Ro`): questFactionNames.ts
+  const squashed = squashFactionName(questFactionName(faction))
+  for (const [name, word] of Object.entries(standings)) if (squashFactionName(questFactionName(name)) === squashed) return word
   return undefined
 }
 

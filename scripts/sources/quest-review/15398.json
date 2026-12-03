@@ -5,10 +5,6 @@
   ],
   "note": "Canloe says 'Return their belts to me', but the only hand-in is two shoulder pads; the Crushbone Belts link is never explained. Minimum level reads '6 (May be even lower. Needs testing.)', which is not a single level.",
   "override": {
-    "giverLoc": {
-      "x": 536,
-      "y": -16
-    },
     "steps": [
       {
         "id": "7270cdc7",
@@ -107,7 +103,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "206e3e0d8ba4",
+  "rulesHash": "c7cdb8cb8333",
   "validation": {
     "ok": true,
     "unmatched": [],

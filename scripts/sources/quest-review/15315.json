@@ -4,12 +4,8 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The parser kept the coin locations as unnamed 'other' steps and missed the pouch dialogue, the optional Tome of Tash (50 gold), the coin craft input and the page's turn-in warnings. Romar writes 'Tarn Vislin' once; the links and Tarn's own lines say Tarn Visilin.",
+  "note": "The page gives Romar's pouch as a receipt after 'What coin pouch?' (the parser wrongly needs it), the Tome of Tash as an optional 50 gp purchase, and the invisibility warning for turn-ins; the parser's coin lines were location notes, not steps.",
   "override": {
-    "giverLoc": {
-      "x": 95,
-      "y": 395
-    },
     "steps": [
       {
         "id": "f55e1c70",
@@ -21,140 +17,119 @@
         ],
         "say": "What coin pouch?",
         "text": "Get Coin Pouch from Romar Sunto in The Temple of Solusek Ro",
-        "zone": "The Temple of Solusek Ro"
+        "zone": "Temple of Solusek Ro"
       },
       {
         "coin": "50 gold",
-        "id": "3b5c0399",
+        "id": "131ea83c",
         "kind": "buy",
-        "needs": [
-          {
-            "item": "Tome of Tash"
-          }
-        ],
         "npc": "Romar Sunto",
         "optional": true,
         "order": 1,
-        "text": "Buy the Tome of Tash from Romar Sunto (it lists where the coins are)"
+        "receives": [
+          "Tome of Tash"
+        ],
+        "text": "Buy the Tome of Tash from Romar Sunto for 50 gold (it tells where the coins are)",
+        "zone": "Temple of Solusek Ro"
       },
       {
         "id": "e9eea337",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 2,
+        "receives": [
+          "Old Silver Coin"
+        ],
         "text": "Collect the Old Silver Coins from cities across the world:",
-        "zone": "Ak'anon"
+        "zone": "Ak'Anon"
       },
       {
-        "id": "b4452a94",
+        "id": "a049505f",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 3,
-        "text": "Old Silver Coin from Beza, the Caster's Guild fountain",
-        "zone": "Erudin"
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Beza - Erudin Palace - in the Caster's Guild fountain, on the rocks",
+        "zone": "Erudin Palace"
       },
       {
-        "id": "e11b9bb4",
+        "id": "96162657",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 4,
-        "text": "Old Silver Coin from Caza, the fishing pond",
-        "zone": "Felwithe"
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Caza - Northern Felwithe - in the fishing pond",
+        "zone": "Northern Felwithe"
       },
       {
-        "id": "f535468f",
+        "id": "c42448f7",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 5,
-        "text": "Old Silver Coin from Dena, the pool under the Academy of Arcane Science",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Dena - West Freeport - in the pool under the Academy of Arcane Science",
         "zone": "West Freeport"
       },
       {
-        "id": "dce8e287",
+        "id": "ccc77781",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 6,
-        "text": "Old Silver Coin from Ena, the pool near a bar",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Ena - Grobb - in the pool near a bar",
         "zone": "Grobb"
       },
       {
-        "id": "4043d239",
+        "id": "44d6fd6c",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 7,
-        "text": "Old Silver Coin from Fana, the lake in front of the city",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Fana - Halas - in the lake in front of the city",
         "zone": "Halas"
       },
       {
-        "id": "73d6492f",
+        "id": "0a5b1dc0",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 8,
-        "text": "Old Silver Coin from Geza, the pool by the warrior's guild",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Geza - South Kaladim - pool by the warrior's guild",
         "zone": "South Kaladim"
       },
       {
-        "id": "09f40dc8",
+        "id": "018bb1c4",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 9,
-        "text": "Old Silver Coin from Heda, the water by the big bridge",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Heda - Neriak Commons - in the water by the big bridge",
         "zone": "Neriak Commons"
       },
       {
-        "id": "5434596a",
+        "id": "25b34a8f",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 10,
-        "text": "Old Silver Coin from Izah, the lake near the warrior guild",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Izah - Oggok - in the lake near the warrior guild",
         "zone": "Oggok"
       },
       {
-        "id": "ea76f985",
+        "id": "91658fb3",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Old Silver Coin"
-          }
-        ],
         "order": 11,
-        "text": "Old Silver Coin from Jaka, the Koalindl Fish Pool",
+        "receives": [
+          "Old Silver Coin"
+        ],
+        "text": "Jaka - North Qeynos - in the Koalindl Fish Pool",
         "zone": "North Qeynos"
       },
       {
@@ -163,6 +138,9 @@
         "needs": [
           {
             "item": "Old Silver Coin"
+          },
+          {
+            "item": "Coin Pouch"
           }
         ],
         "order": 12,
@@ -203,7 +181,7 @@
         ],
         "text": "Give Glowing Coin of Tash to Mizr N`Mar in the Neriak 3rd Gate library at (913, -1314) to receive the Gleaming Coin of Tash.",
         "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
-        "zone": "Neriak 3rd Gate"
+        "zone": "Neriak Third Gate"
       },
       {
         "gives": [
@@ -237,7 +215,7 @@
         ],
         "text": "Give Radiant Coin of Tash to Romar Sunto in The Temple of Solusek Ro at (393, 90) to receive the Spell: Tashania.",
         "warn": "DO NOT do turn-ins while invisible, though you can use Sneak",
-        "zone": "The Temple of Solusek Ro"
+        "zone": "Temple of Solusek Ro"
       }
     ]
   },
@@ -490,7 +468,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "003bbe7fa248",
+  "rulesHash": "f2e078923439",
   "signals": [
     "proseSteps",
     "unaccountedItems",
@@ -500,9 +478,9 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "zone \"Neriak 3rd Gate\": not in our data"
+      "count 10 of \"Old Silver Coin\": not stated with it on the page, dropped"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Make each coin line a step ('Collect [[Old Silver Coin]] at Azia in [[Ak'anon]]'), add the Tome of Tash as an optional purchase line, and name the faction Raine Beteria needs."
+  "wikiFix": "Change the first Checklist line to: Ask [[Romar Sunto]] 'What coin pouch?' (to receive [[Coin Pouch]]). Mark the Tome of Tash purchase as optional in the Checklist. Make each coin line start 'Get [[Old Silver Coin]]'."
 }

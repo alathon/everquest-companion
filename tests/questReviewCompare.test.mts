@@ -173,6 +173,14 @@ test('factions: a change or an amount the rules lack is additive; another direct
   assert.deepEqual(d.map((x) => x.additive).sort(), [false, true], 'adds Bloodsabers, drops Priests of Life')
 })
 
+test("factions: a run-together spelling (the reader's) and the pack's spelling with spaces are one faction", () => {
+  const run = facReading()
+  run.steps![0].factions = [{ faction: 'PriestsofLife', up: true }]
+  run.factionGates = [{ faction: 'KnightsofTruth', standing: 'Warmly', text: 'warmly' }]
+  const rules: QuestDetail = { ...FAC_RULES, factionGates: [{ faction: 'Knights of Truth', standing: 'Warmly', text: 'warmly with Knights of Truth' }] }
+  assert.deepEqual(compareReading(run, rules).differences, [])
+})
+
 test('warn: one the rules lack is additive; other words for a warn the rules have are text, no difference', () => {
   const w = facReading()
   w.steps![1].warn = 'The gnoll will attack you'
@@ -185,4 +193,12 @@ test("rulesHash: a step's factions and warn are outside it (settled on the final
   const bare: QuestDetail = { steps: FAC_RULES.steps!.map(({ factions: _f, ...s }) => s) }
   assert.equal(rulesHash(FAC_RULES), rulesHash(bare))
   assert.equal(rulesHash({ steps: [{ ...bare.steps![0], warn: 'x' }, bare.steps![1]] }), rulesHash(bare))
+})
+
+test("zones: the zone table's names, so a reading's East Karana is the pack's Eastern Plains of Karana", () => {
+  const rules: QuestDetail = { steps: [{ id: 'a', order: 0, kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'Eastern Plains of Karana' }] }
+  const same: ReadingFields = { steps: [{ kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'East Karana' }] }
+  assert.deepEqual(compareReading(same, rules).differences, [])
+  const other: ReadingFields = { steps: [{ kind: 'kill', text: 'Kill a griffon', npc: 'a griffon', zone: 'Befallen' }] }
+  assert.equal(compareReading(other, rules).differences.length, 1)
 })

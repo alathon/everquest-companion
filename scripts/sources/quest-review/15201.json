@@ -165,7 +165,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "a8f66969dc39",
+  "rulesHash": "cbf0bf317ad4",
   "signals": [
     "factionWordNoGate"
   ],

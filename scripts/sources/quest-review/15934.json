@@ -5,10 +5,6 @@
   ],
   "note": "The page says the Full Muffin Crate can be delivered in a different town (see Muffin Quests) but gives no details here. Baking the muffins is not given as a step; the page does not say how muffins are made. The page does not say whether the empty Muffin Crate is used up by the combine. Gretta despawns overnight and is replaced by Buggle Palkin; the page does not say whether turn-ins go to him. The location is given as 196, 298, 3 with no /loc label; the third number is dropped from giverLoc.",
   "override": {
-    "giverLoc": {
-      "x": 298,
-      "y": 196
-    },
     "steps": [
       {
         "id": "a73cd414",
@@ -171,7 +167,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "ef092e527c86",
+  "rulesHash": "0b486c04a37b",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

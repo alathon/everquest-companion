@@ -96,8 +96,13 @@ export interface QuestStep {
    *  to no step stays on `QuestEntry.factions` only, and the screen says "at some step". */
   factions?: QuestStepFaction[]
   /** a danger the page states for this step, in a few of the page's own words ("kills anyone in
-   *  wolf form"); never advice, never a guess (plan D20) */
+   *  wolf form"); never advice, never a guess (plan D20). Only what can hurt the player: an attack,
+   *  items lost, a turn-in that fails, becoming attackable, an enemy spawned
+   *  (scripts/sources/questWarnTriage.ts) */
   warn?: string
+  /** a plain tip the page states for this step that is no danger ("Duggin Scumber is a fast runner.",
+   *  "large Qeynos faction hits"): shown quietly, never with the danger mark */
+  note?: string
   /** what to say at this step, without quotes */
   say?: string
   /** a coin cost stated in the step, as words ("50 platinum") */
@@ -199,7 +204,8 @@ export interface QuestItemInfo {
   /** NO DROP / LORE and the like, as the item page states them */
   flags?: string[]
   /** the item's wiki page when the name as the quest writes it is no page title: a link with a
-   *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`). Link to this. */
+   *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`), or a
+   *  looser spelling (`bandage` is `Bandages`: scripts/sources/questResolve.ts). Link to this. */
   page?: string
 }
 
@@ -217,6 +223,9 @@ export interface QuestNpcInfo {
   factions?: string[]
   /** the name has no mob page in our data */
   noPage?: true
+  /** the mob page the name stands for when the quest spells it otherwise (`barkeep`, `gnolls`: a
+   *  leading article or a plural, scripts/sources/questResolve.ts). Link to this. */
+  page?: string
 }
 
 /** questNpcs.json: keyed by the NPC name as quest pages write it. */

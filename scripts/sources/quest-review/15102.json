@@ -1,11 +1,14 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The page lists the components for both smiths (Shakrn and Ulan), but the parser read only Shakrn's; Ulan's whole list is added. The page never says what to hand either smith or what they return.",
+  "note": "The page never says what to give Shakrn or Ulan, or what they make, so no hand-in step exists for either smith. Fire Emerald is listed as x2 under Shakrn and with no count under Ulan; the page does not total them. Ruby has no source line under either smith. Griffon Eye, Werewolf Talon, Bunch of Optic Nerves and Goblin Fire Totem each name more than one NPC; the step records the first named.",
   "override": {
+    "giverLoc": {
+      "x": -2217,
+      "y": 160
+    },
     "steps": [
       {
         "id": "74376781",
@@ -23,12 +26,14 @@
       {
         "id": "18d3c356",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Griffon Eye"
+          }
+        ],
         "npc": "a Griffon",
         "order": 1,
         "part": "Crafted Vambraces",
-        "receives": [
-          "Griffon Eye"
-        ],
         "text": "Griffon Eye (Northern Karana - a Griffon or Grimfeather)",
         "zone": "Northern Karana"
       },
@@ -48,12 +53,14 @@
       {
         "id": "1c964ad4",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Goblin Frost Totem"
+          }
+        ],
         "npc": "a Goblin Patriarch",
         "order": 3,
         "part": "Crafted Plate Boots",
-        "receives": [
-          "Goblin Frost Totem"
-        ],
         "text": "Goblin Frost Totem (Permafrost - a Goblin Patriarch)",
         "zone": "Permafrost"
       },
@@ -73,12 +80,14 @@
       {
         "id": "703c9582",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Aviak Charm"
+          }
+        ],
         "npc": "Aviak avocet",
         "order": 5,
         "part": "Crafted Gauntlets",
-        "receives": [
-          "Aviak Charm"
-        ],
         "text": "Aviak Charm (Southern Karana - Aviak avocet)",
         "zone": "Southern Karana"
       },
@@ -97,17 +106,19 @@
       {
         "id": "ac68d3d4",
         "kind": "loot",
-        "npc": "Fire goblin shaman",
+        "needs": [
+          {
+            "item": "Goblin Fire Totem"
+          }
+        ],
+        "npc": "fire goblin shaman",
         "order": 7,
         "part": "Crafted Helm",
-        "receives": [
-          "Goblin Fire Totem"
-        ],
         "text": "Goblin Fire Totem (Solusek A - Fire goblin shaman or inferno goblin shaman)",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "948a632e",
+        "id": "3b39a3fa",
         "kind": "get",
         "needs": [
           {
@@ -117,18 +128,20 @@
         ],
         "order": 8,
         "part": "Ulan Meadowgreen",
-        "text": "Get Ruby x3"
+        "text": "Get 3 Ruby (the page gives no source)"
       },
       {
-        "id": "b31eb531",
+        "id": "97ba8ba1",
         "kind": "loot",
-        "npc": "A gypsy musician",
+        "needs": [
+          {
+            "item": "Werewolf Talon"
+          }
+        ],
+        "npc": "A Werewolf",
         "order": 9,
         "part": "Ulan Meadowgreen",
-        "receives": [
-          "Werewolf Talon"
-        ],
-        "text": "Get a Werewolf Talon from A gypsy musician or A Werewolf in Mistmoore",
+        "text": "Get a Werewolf Talon from a gypsy musician or A Werewolf",
         "zone": "Mistmoore"
       },
       {
@@ -144,19 +157,21 @@
         "text": "Get a Sapphire"
       },
       {
-        "id": "396a1e3c",
+        "id": "a12599af",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Bunch of Optic Nerves"
+          }
+        ],
         "npc": "an Evil Eye prisoner",
         "order": 11,
         "part": "Ulan Meadowgreen",
-        "receives": [
-          "Bunch of Optic Nerves"
-        ],
-        "text": "Get a Bunch of Optic Nerves from an Evil Eye prisoner or an Evil Eye (Runnyeye) in Runnyeye Citadel",
+        "text": "Get a Bunch of Optic Nerves from an Evil Eye",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "80be7cce",
+        "id": "203e6863",
         "kind": "get",
         "needs": [
           {
@@ -166,22 +181,24 @@
         ],
         "order": 12,
         "part": "Ulan Meadowgreen",
-        "text": "Get Star Ruby x2"
+        "text": "Get 2 Star Ruby"
       },
       {
-        "id": "ceefae28",
+        "id": "7b73a72b",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Dark Circlet"
+          }
+        ],
         "npc": "Trazdon",
         "order": 13,
         "part": "Ulan Meadowgreen",
-        "receives": [
-          "Dark Circlet"
-        ],
-        "text": "Get a Dark Circlet from Trazdon in Najena",
+        "text": "Get a Dark Circlet from Trazdon",
         "zone": "Najena"
       },
       {
-        "id": "1c9d514e",
+        "id": "9ea4fd72",
         "kind": "get",
         "needs": [
           {
@@ -190,20 +207,26 @@
         ],
         "order": 14,
         "part": "Ulan Meadowgreen",
-        "text": "Get a Fire Emerald"
+        "text": "Get a Fire Emerald (no count on the page)"
       },
       {
-        "id": "b425435d",
+        "id": "603ee66e",
         "kind": "loot",
+        "needs": [
+          {
+            "item": "Bottom of a Fractured Rune"
+          },
+          {
+            "item": "Middle of a Fractured Rune"
+          },
+          {
+            "item": "Top of a Fractured Rune"
+          }
+        ],
         "npc": "an Evil Eye prisoner",
         "order": 15,
         "part": "Ulan Meadowgreen",
-        "receives": [
-          "Bottom of a Fractured Rune",
-          "Middle of a Fractured Rune",
-          "Top of a Fractured Rune"
-        ],
-        "text": "Get the Bottom, Middle and Top of a Fractured Rune from an Evil Eye prisoner or an Evil Eye (Runnyeye) in Runnyeye Citadel",
+        "text": "Get the Bottom, Middle and Top of a Fractured Rune from an Evil Eye prisoner or Evil Eye (Runnyeye)",
         "zone": "Runnyeye Citadel"
       }
     ]
@@ -418,9 +441,9 @@
     ],
     "wikiFix": "Add a hand-in line for each smith (what to give Shakrn or Ulan and what they return) and a source for Ruby."
   },
-  "reason": "missing",
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "3c1fc107e6e6",
+  "rulesHash": "74713e8b6fc1",
   "signals": [
     "unaccountedItems",
     "getNeverHandedIn"
@@ -431,5 +454,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a hand-in line for each armor piece (Give the listed items to [[Shakrn Meadowgreen]] or [[Ulan Meadowgreen]] to receive the piece), and give Ruby a source."
+  "wikiFix": "Add a hand-in line for each smith (what to give Shakrn or Ulan and what they return) and a source for Ruby."
 }

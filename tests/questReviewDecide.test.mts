@@ -128,3 +128,26 @@ test('retirement: once the rules read what the override says, the same reading i
 test('the reason an additive reading names comes from its problems', () => {
   assert.deepEqual([reasonFrom([]), reasonFrom(['Two lines contradict each other']), reasonFrom(['It is unclear which NPC']), reasonFrom(['The count is not stated'])], ['prose', 'contradiction', 'ambiguous', 'missing'])
 })
+
+test("a Sonnet ruling whose rules moved is compared itself: kept when it only adds, retired when the rules caught up, re-judged on a contradiction", async () => {
+  const { carriedRuling } = await import('../scripts/sources/questReviewDecide')
+  const ctx = lenkaContext()
+  const prior = {
+    page: "Lenka's Pouch", pageid: 15544, pageRev: 174357, rulesHash: 'old', reviewedAt: 'd', by: 'ai' as const, models: ['haiku', 'sonnet'], verdict: 'override' as const,
+    override: { handIns: [{ item: 'Snapped Pole' }, { item: 'Lenka Pouch' }] }, reading: lenkaReading()
+  }
+  const kept = carriedRuling(prior, ctx)
+  assert.equal(kept?.kind, 'done')
+  if (kept?.kind === 'done') {
+    assert.deepEqual([kept.review.verdict, kept.review.rulesHash, kept.review.models], ['override', ctx.rulesHash, ['haiku', 'sonnet']])
+    assert.deepEqual(kept.review.override, { handIns: [{ item: 'Snapped Pole' }, { item: 'Lenka Pouch' }] })
+  }
+  const caught = carriedRuling({ ...prior, override: { handIns: [{ item: 'Snapped Pole' }] } }, ctx)
+  assert.equal(caught?.kind === 'done' ? caught.review.verdict : undefined, 'agrees')
+  // a contradiction (the ruling drops the rules' hand-in) goes back to a judge: no decision here
+  assert.equal(carriedRuling({ ...prior, override: { handIns: [{ item: 'Lenka Pouch' }] } }, ctx), undefined)
+  // a Haiku-only override with its reading is decided from that reading, as before
+  assert.equal(carriedRuling({ ...prior, models: ['haiku'] }, ctx), undefined)
+  // with no reading stored, any AI override is compared as it stands
+  assert.equal(carriedRuling({ ...prior, models: ['haiku'], reading: undefined }, ctx)?.kind, 'done')
+})

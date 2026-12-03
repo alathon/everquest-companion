@@ -11,15 +11,6 @@
         "text": "Requires Higher than indifferent faction"
       }
     ],
-    "giverLoc": {
-      "x": -90,
-      "y": -640
-    },
-    "handIns": [
-      {
-        "item": "Box of Bones"
-      }
-    ],
     "steps": [
       {
         "id": "1483bb47",
@@ -187,7 +178,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "f3ce28555112",
+  "rulesHash": "bab36ac5e9b6",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

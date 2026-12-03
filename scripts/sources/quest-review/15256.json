@@ -5,10 +5,6 @@
   ],
   "note": "The buy step writes 'Freeport stout' and 'Dwarven ale'; the give step writes 'Freeport Stout' and 'Dwarven Ale'. Each is kept as its line has it. The Rat Sandwich's source is not stated; the page gives only '(Baking, Trivial: 26)'. The page says to combine the items 'in the Holy Cask' but does not say the cask is handed back, so the Holy Cask is not in handIns. Preserved hops is named as dropped by two NPCs (an undead barkeep and An Undead Brewer); both are written and the page does not say which applies. The Initiate turn-in gives no zone; the page places Bronlor in the Kaladim Warrior's Guild Hall only in the giver line. The goblin spawn line has a struck-through old timer beside the 15 minute respawn; only the current text was read.",
   "override": {
-    "giverLoc": {
-      "x": 416,
-      "y": -88
-    },
     "handIns": [
       {
         "count": 4,
@@ -495,7 +491,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "42192935503d",
+  "rulesHash": "4b04bedb5237",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

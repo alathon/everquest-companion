@@ -5,10 +5,6 @@
   ],
   "note": "Expin offers 'some used armor' and 'it is all we have'; the reward item is not named on the page. The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related. The disambiguation links the Ranger version, Pixie Dust (Kelethin Ranger), a separate quest page with the same pouch steps.",
   "override": {
-    "giverLoc": {
-      "x": -157,
-      "y": -553
-    },
     "steps": [
       {
         "id": "284e16ca",
@@ -134,7 +130,7 @@
   },
   "reason": "ambiguous",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "c9efb34d632d",
+  "rulesHash": "59db6e1bab63",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"

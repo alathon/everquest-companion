@@ -11,10 +11,6 @@
         "text": "No matter what you do, you will need to con Indifferent for the final turn-in."
       }
     ],
-    "giverLoc": {
-      "x": -844.42,
-      "y": -326.57
-    },
     "handIns": [
       {
         "item": "Dwarven Ale"
@@ -286,7 +282,7 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "d1af8a087b46",
+  "rulesHash": "375d9e9b31fd",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

@@ -3,13 +3,6 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says 1 platinum also works in place of 10 gold; the coin field keeps the 10 gold line. The reward item is not named; the Ogre Butcher Apron line is a vendor note, not the reward. Hailing Chef Dooga shows Preserved Meat Delivery dialogue, though this quest still works. The Faction Notes are player reports: one character reached Dubious after 33 turn-ins, another after 101 or 102, so the page gives no fixed count.",
-  "override": {
-    "giverLoc": {
-      "x": -243,
-      "y": 201
-    }
-  },
   "page": "Pickled Frogloks",
   "pageRev": 173892,
   "pageid": 15341,
@@ -79,17 +72,10 @@
     ],
     "wikiFix": "Name the reward item the Chef Dooga line hands over."
   },
-  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "313d09e1adea",
+  "rulesHash": "ad16c73a8004",
   "signals": [
     "factionWordNoGate"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the reward item the Chef Dooga line hands over."
+  "verdict": "agrees"
 }

@@ -5,10 +5,6 @@
   ],
   "note": "The Faction tips say a Prexus start failed at Apprehensive or low Indifferent; Prexus is not in the walkthrough, and no gate is written for this quest. The Faction tips describe turn-ins at Dubious and Scowls; the walkthrough gives no standing requirement for these steps. The reward chance list (Potion of Light Healing 15/24 and others) is recorded data, not steps. Niclaus's position is not given; he roams Qeynos Hills.",
   "override": {
-    "giverLoc": {
-      "x": -127.12,
-      "y": -123.51
-    },
     "handIns": [
       {
         "item": "Note to Niclaus"
@@ -340,7 +336,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "35ea3f7911fd",
+  "rulesHash": "42a82bfc665d",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

@@ -5,10 +5,6 @@
   ],
   "note": "The infobox gives Classes as '?'. The page does not say where Giant Rat Pelt drops; the NPC says only 'those big ol' rats out in the hills'. Related Zones is blank in the infobox.",
   "override": {
-    "giverLoc": {
-      "x": -298,
-      "y": -229
-    },
     "steps": [
       {
         "id": "7a98ce01",
@@ -107,7 +103,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "79bf9c565037",
+  "rulesHash": "962b873d916b",
   "signals": [
     "walkthroughNoSteps"
   ],

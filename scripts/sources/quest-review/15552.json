@@ -1,15 +1,10 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku"
   ],
   "note": "The orc runner spawn line says near the zone line into Greater Faydark, while Jyleel says the runner is on the Butcherblock Mountains road; the zone of the kill is not stated outright (Butcherblock Mountains used). The Crushbone Orcs and Emerald Warriors receipts sit under the loot line with no number; the page does not say which step they belong to beyond that placement.",
   "override": {
-    "giverLoc": {
-      "x": -198,
-      "y": 18
-    },
     "steps": [
       {
         "id": "6f580314",
@@ -233,7 +228,7 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "88089b35228d",
+  "rulesHash": "d9e7fcadf9c7",
   "validation": {
     "ok": true,
     "unmatched": [],

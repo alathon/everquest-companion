@@ -1859,13 +1859,31 @@ Laws
 - `pageId` is the wiki's page id (it survives a page rename); `pageRev` the revision read.
 - quests.json and items.json are engine inputs. The quest pack never writes them.
 - A step's `factions` and `warn` (D20) are set by rule on the FINAL steps, after any override
-  (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent. A kill's
+  (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent.
+  A `warn` is a danger only (`questWarnTriage.ts`, closed list of shapes, QUEST_REVIEW.md); one that
+  is no danger is the step's quiet `note` (contract field, step tuple slot 18, outside `rulesHash`)
+  or is dropped as dialogue. `questMarks.ts` reads `warn` only; nothing on screen reads `note` yet
+  (the UI lane shows it later, quietly, never with the danger mark). validate-data FAILs a warn with
+  no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
 - An item link with a `#fragment` is its page (`questNames.ts pageKey`); the step keeps the page's
   spelling and `QuestItemInfo.page` names the page to link.
+- A name the page spells otherwise is found by `questResolve.ts` (exact, case, redirect, fragment,
+  article, plural; spacing for zones), UNIQUE only. Items and NPCs keep the page's
+  spelling on the step and carry `page` (the record found) on their info; a looser NPC match counts
+  only when the quest's zones settle one page. Step zones (every page) are rewritten to the zone
+  table's name (`withResolvedNames`, questPack.ts). Faction names keep the page's spelling; read them
+  through `questFactionName` / `factionSquash` (questFactionNames.ts: suffix rule + an alias table each
+  row proved by committed data), which `standingFor` and `isIgnored` already do.
+  `QuestNpcInfo.page` is a contract field (NPC tuple slot 6). The UI does not read `page` yet (items or
+  NPCs); a held count still matches the step's spelling, not the record's. What stays unresolved:
+  `scripts/quest-unresolved.mts`.
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
+- A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
+  `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
+  pages, pages whose steps give, or `... Quests` pages (several quests share them).
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to

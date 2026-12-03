@@ -5,10 +5,6 @@
   ],
   "note": "The amiable requirement names no faction. The faction lines on the kill and the turn-in have no amounts.",
   "override": {
-    "giverLoc": {
-      "x": -1034,
-      "y": 1082
-    },
     "steps": [
       {
         "id": "3b61e9ed",
@@ -191,7 +187,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "d242e8032993",
+  "rulesHash": "2b9524a5450f",
   "signals": [
     "stepsPartial"
   ],

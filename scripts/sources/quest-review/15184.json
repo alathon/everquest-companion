@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The Clay quest lives in dialogue, not a checklist, and the Stone, Rock, Copper and Bronze hand-ins name their shackles in prose or not at all; the parser dropped the Raska rite, the crafts, the Copper quest and the faction receipts. Steps follow page order (Copper No. 4 before Bronze No. 5).",
+  "note": "Checklists cover only part of each shackle; the dialogue carries the rest (the First Rite Pack for Clay, the sack-combine and Oowomp/skeleton steps, Kwinn's head, the Veltar keys). The reader had the iksar master's trigger as 'Rinmark' and the key-part trigger as 'Rinmark'; the page's lines are 'I will return the hand to Cabilis.' and 'Where is your student?' (Rinmark is the NPC's name). Torn Sash has no zone: the summary says Oasis of Marr, the details say Oasis. Faction lines are pasted under the Raska, Rinmark and Niska hand-ins and kept there.",
   "override": {
     "factionGates": [
       {
@@ -17,14 +17,14 @@
         "item": "Full First Rite Pack"
       },
       {
+        "count": 2,
+        "item": "Iksar Bandit Mask"
+      },
+      {
         "item": "Shackle of Dust"
       },
       {
         "item": "Shackle of Clay"
-      },
-      {
-        "count": 2,
-        "item": "Iksar Bandit Mask"
       },
       {
         "item": "Full Sack for Master"
@@ -36,6 +36,12 @@
         "item": "Iksar Left Hand"
       },
       {
+        "item": "Tin Box"
+      },
+      {
+        "item": "Pebble Filled Box"
+      },
+      {
         "item": "Shackle of Stone"
       },
       {
@@ -43,12 +49,6 @@
       },
       {
         "item": "An Outlander's Head"
-      },
-      {
-        "item": "Tin Box"
-      },
-      {
-        "item": "Pebble Filled Box"
       },
       {
         "item": "Shackle of Copper"
@@ -234,7 +234,7 @@
         "receives": [
           "Tattered Sack from Rinmark"
         ],
-        "say": "Rinmark",
+        "say": "I will return the hand to Cabilis.",
         "text": "Talk to an Iksar master \"Rinmark\" to receive Tattered Sack from Rinmark (container)",
         "zone": "Timorous Deep"
       },
@@ -274,8 +274,7 @@
         ],
         "order": 14,
         "part": "Right Hand",
-        "text": "Obtain Torn Sash",
-        "zone": "Oasis of Marr"
+        "text": "Obtain Torn Sash"
       },
       {
         "id": "5198bddc",
@@ -360,6 +359,7 @@
         "receives": [
           "Hand With Only a Thumb"
         ],
+        "say": "I will return the hand to Cabilis.",
         "text": "Talk to dancing skeleton to receive Hand With Only a Thumb (container)"
       },
       {
@@ -422,6 +422,20 @@
       {
         "id": "edbbb34b",
         "kind": "craft",
+        "needs": [
+          {
+            "item": "Withered 2.5 Inch Finger"
+          },
+          {
+            "item": "Withered 3 Inch Finger"
+          },
+          {
+            "item": "Withered 3.1 Inch Finger"
+          },
+          {
+            "item": "Withered 4 Inch Finger"
+          }
+        ],
         "order": 25,
         "part": "Left Hand with Left Hand of Talon Southpaw",
         "receives": [
@@ -475,15 +489,13 @@
       },
       {
         "id": "bc09851f",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "An Outlander's Head"
-          }
-        ],
+        "kind": "kill",
         "npc": "Kwinn the Outlander",
         "order": 30,
         "part": "Shackle Quest No. 4 (Copper)",
+        "receives": [
+          "An Outlander's Head"
+        ],
         "text": "Obtain An Outlander's Head from Kwinn the Outlander in Firiona Vie",
         "zone": "Firiona Vie"
       },
@@ -528,6 +540,7 @@
         "receives": [
           "Tin Box"
         ],
+        "say": "I will be your personal courier.",
         "text": "Talk to Master Niska (to receive Tin Box) (optional)"
       },
       {
@@ -736,28 +749,14 @@
         "text": "Give Filled Box to An Iksar Master (to receive Shackle of Bronze)"
       },
       {
-        "id": "3493cf18",
-        "kind": "other",
-        "order": 47,
-        "part": "Shackle Quest No. 6 (Steel)",
-        "text": "Obtain a Shackle of Copper"
-      },
-      {
-        "id": "303b8fd8",
-        "kind": "other",
-        "order": 48,
-        "part": "Shackle Quest No. 6 (Steel)",
-        "text": "Obtain a Shackle of Bronze"
-      },
-      {
         "id": "7e925b35",
         "kind": "talk",
         "npc": "an Iksar master",
-        "order": 49,
+        "order": 47,
         "receives": [
           "Part of a Large Key"
         ],
-        "say": "Rinmark",
+        "say": "Where is your student?",
         "text": "Talk to an Iksar master \"Rinmark\" (to receive Part of a Large Key)"
       },
       {
@@ -769,7 +768,7 @@
           }
         ],
         "npc": "a coerced penkeeper",
-        "order": 50,
+        "order": 48,
         "text": "Obtain a Nickel Key from a coerced penkeeper in Dalnir",
         "zone": "Dalnir"
       },
@@ -782,7 +781,7 @@
           }
         ],
         "npc": "a goblin interrogator",
-        "order": 51,
+        "order": 49,
         "text": "Obtain a Copper Key from a goblin interrogator in Droga Jail area",
         "zone": "Droga Jail area"
       },
@@ -797,7 +796,7 @@
             "item": "Copper Key"
           }
         ],
-        "order": 52,
+        "order": 50,
         "receives": [
           "Coppernickel Key"
         ],
@@ -813,7 +812,7 @@
         ],
         "npc": "a goblin penkeeper",
         "optional": true,
-        "order": 53,
+        "order": 51,
         "text": "OPTIONAL Obtain A Bronze Key from a goblin penkeeper to gain access to slave cell, Note if you walk into the cell doors near the hinge side of the door you can clip through even as an iksar 5/28/2020"
       },
       {
@@ -831,7 +830,7 @@
         "id": "74d92c7c",
         "kind": "give",
         "npc": "an iksar slave",
-        "order": 54,
+        "order": 52,
         "receives": [
           "Shackle of Steel"
         ],
@@ -1588,7 +1587,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "0e700d845320",
+  "rulesHash": "38d26f7ea467",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",
@@ -1605,5 +1604,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist to Shackle Quest No. 1 (Talk to [[Master Raska]]; fill [[First Rite Pack]]; give [[Full First Rite Pack]] to [[Master Raska]]), give Excavator Claws and Torn Sash one zone each (Kurn's Tower, Oasis of Marr), and spell Skipping Stone and Coppernickel Key one way each."
+  "wikiFix": "Give Torn Sash one zone (summary says [[Oasis of Marr]], details say [[Oasis]]); give Excavator Claws one zone (summary says Field of Bone or Kurn's Tower, details Kurn's Tower); spell Coppernickel Key once (checklist says Coppernickle); add Checklist lines for the First Rite Pack hand-in to Raska and the Master Niska/Kwinn steps."
 }

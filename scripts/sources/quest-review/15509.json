@@ -4,12 +4,14 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The coin line reads 'Kill anyone (besides Buzzlin Bornahm' with the bracket unclosed; the coin comes from Grendin Maze or Buzzlin Bornahm, so the parser's Buzzlin step is the one the page excludes. The Lenya Wisk kill and the Patchwork Armor reward are also on the page. The Apprehensive line names no faction.",
+  "note": "The coin line is broken ('Kill anyone (besides Buzzlin Bornahm to loot A Nicked Coin'), so the page says kill anyone but Buzzlin, not kill Buzzlin; the parser's Buzzlin step is wrong. Talk step, Lenya Wisk faction block and Patchwork Armor reward added.",
   "override": {
-    "giverLoc": {
-      "x": -399,
-      "y": -1109
-    },
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "This quest can be completed at Apprehensive faction."
+      }
+    ],
     "steps": [
       {
         "id": "22927b25",
@@ -23,7 +25,6 @@
       {
         "id": "77e344e8",
         "kind": "kill",
-        "npc": "Grendin Maze",
         "order": 1,
         "receives": [
           "A Nicked Coin"
@@ -54,11 +55,12 @@
             "up": true
           }
         ],
-        "id": "6bc930a2",
+        "id": "ec81391c",
         "kind": "kill",
         "npc": "Lenya Wisk",
+        "optional": true,
         "order": 2,
-        "text": "Kill Lenya Wisk",
+        "text": "Kill Lenya Wisk, one of the swimmers in Erudin Bay",
         "zone": "Erudin"
       },
       {
@@ -202,7 +204,7 @@
   },
   "reason": "format",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "71313bf7b93a",
+  "rulesHash": "4bf55937b93c",
   "signals": [
     "factionWordNoGate"
   ],
@@ -214,5 +216,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Close the bracket in 'Kill anyone (besides [[Buzzlin Bornahm]]) to loot [[A Nicked Coin]]' and name the faction in the 'completed at Apprehensive faction' line."
+  "wikiFix": "Fix the line to: Kill anyone (besides [[Buzzlin Bornahm]]) to loot [[A Nicked Coin]] (uncommon drop). Add a Checklist section: Talk to [[Laoni Reista]]; Loot [[A Nicked Coin]]; Give [[A Nicked Coin]] to [[Laoni Reista]] (to receive [[Patchwork Armor]])."
 }

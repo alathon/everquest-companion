@@ -4,13 +4,8 @@
     "haiku",
     "sonnet"
   ],
-  "note": "Three armor turn-ins each state their own faction level (indifferent, amiable, indifferent); the parser's single Amiable gate applies only to the breastplate. The faction receipt block follows all three and is tied to none.",
+  "note": "The page has one bolded hand-in per armor piece, each with its own faction need (helm and boots indifferent, breastplate amiable); the parser had no steps and one blanket Amiable gate. The faction receipt block is not tied to any one turn-in.",
   "override": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": 408,
-      "y": 33
-    },
     "steps": [
       {
         "id": "5add166c",
@@ -19,7 +14,7 @@
         "order": 0,
         "say": "What rare talent",
         "text": "Ask Vacto Molunel about his rare talent",
-        "zone": "Kaladim"
+        "zone": "South Kaladim"
       },
       {
         "coin": "5 gold",
@@ -41,7 +36,7 @@
           "Small Scarab Helm"
         ],
         "text": "Hand 2 Scarab Carapace and 5 gold to Vacto Molunel for a Small Scarab Helm",
-        "zone": "Kaladim"
+        "zone": "South Kaladim"
       },
       {
         "coin": "23 gold",
@@ -62,7 +57,7 @@
           "Small Scarab Breastplate"
         ],
         "text": "Hand a Pristine Giant Scarab Carapace and 23 gold to Vacto Molunel for a Small Scarab Breastplate",
-        "zone": "Kaladim"
+        "zone": "South Kaladim"
       },
       {
         "coin": "17 gold",
@@ -87,7 +82,7 @@
           "Small Scarab Boots"
         ],
         "text": "Hand a Cracked Giant Scarab Carapace, 2 Scarab Legs and 17 gold to Vacto Molunel for Small Scarab Boots",
-        "zone": "Kaladim"
+        "zone": "South Kaladim"
       }
     ]
   },
@@ -202,9 +197,9 @@
     ],
     "wikiFix": "Add a Checklist section with one line per armor piece (items, gold, faction), and put each receipt line under the turn-in it belongs to."
   },
-  "reason": "format",
+  "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "3796db6de500",
+  "rulesHash": "e3df57c3c80e",
   "signals": [
     "walkthroughNoSteps"
   ],
@@ -214,5 +209,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section with one line per armor piece (items, gold, faction), put each faction receipt under its turn-in, and use 'Cracked Giant Scarab Carapace' in the boots dialogue instead of 'shell'."
+  "wikiFix": "Add a Checklist section with one line per piece: Give 2 [[Scarab Carapace]] and 5 gold to [[Vacto Molunel]] (to receive [[Small Scarab Helm]]), and likewise for the breastplate and boots; put the faction block under each turn-in."
 }

@@ -5,10 +5,6 @@
   ],
   "note": "The flower is never linked as an item; the page writes it as 'the flower' and 'The Flower'. The Faction Gain section is one player's count of turn-ins, not a stated requirement, so no gate is read from it.",
   "override": {
-    "giverLoc": {
-      "x": 385,
-      "y": -55
-    },
     "handIns": [
       {
         "item": "The Flower"
@@ -137,7 +133,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-03",
-  "rulesHash": "66aa19e3f700",
+  "rulesHash": "110fdb78f2ce",
   "signals": [
     "factionWordNoGate"
   ],
