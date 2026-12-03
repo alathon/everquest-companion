@@ -120,6 +120,24 @@ async function stepMobQuestChip(page: Page): Promise<void> {
   check('Back returns to the mob page', await appears(page, '[data-testid="mob-drop-row"]', 15_000))
 }
 
+/** A faction in the NPC panel (Aegis of Life Quest's giver, Capt Linarius, lists two) opens Factions; Back returns (audit A8). */
+async function stepNpcFaction(page: Page): Promise<void> {
+  const quest = 'Aegis of Life Quest'
+  await page.click('[data-testid="nav-quests"]')
+  if (!check('the Aegis of Life quest page opens', await openQuest(page, quest))) return
+  await page.evaluate(() => {
+    const dd = [...document.querySelectorAll('[data-testid="quests-start"] dt')].find((d) => d.textContent === 'Giver')?.nextElementSibling
+    ;(dd?.querySelector('[role="button"]') as HTMLElement | null)?.click()
+  })
+  const link = '[data-testid="quests-panel"] [data-testid="quests-npc-factions"] [data-testid="faction-link"] [role="button"]'
+  if (!check("the NPC panel's factions are links", await appears(page, link, 10_000))) return
+  await page.click(link)
+  check('it opens the Factions tab', await appears(page, 'input[data-testid="factions-search"]', 20_000))
+  if (!check('the Factions tab shows a Back', await appears(page, '[data-testid="factions-back"]', 15_000))) return
+  await page.click('[data-testid="factions-back"]')
+  check('Back returns to the same quest page', await appears(page, `[data-testid="quests-page"][data-page="${quest}"]`, 15_000))
+}
+
 async function stepItemCard(page: Page): Promise<void> {
   if (!check(`the Mobs tab opens ${MOB}`, await openMob(page, MOB))) return
   const name = '[data-testid="mob-drop-row"] [role="button"]'
@@ -161,6 +179,7 @@ async function main(): Promise<void> {
       await stepMobs(page)
       await stepMobQuestChip(page)
       await stepItemCard(page)
+      await stepNpcFaction(page)
       check('no renderer console errors on the way', errors.length === 0, errors.slice(0, 3).join(' | '))
       if (failures.length) await dumpArtifacts(page, 'quests-crosslinks-FAIL')
     } finally {
