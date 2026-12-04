@@ -22,6 +22,13 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   reading that states no factions makes no claim; a kill's mob hits are never compared.
 - Both are settled on the FINAL steps whoever read them (an override's steps get the same rules), so
   they are outside `rulesHash`: adding them moved no stored hash (2026-12-02, no `rehash`).
+- A gate whose line names no faction (2026-12-03, owner: The Fiery Avenger's "Standing: Warmly" node) is
+  named by RULE on the final details, after any override (`questGateFaction.ts`: the page's one faction
+  for a required standing, else the NPC's primary faction, `factionFrom` 'page' / 'npc'). The review's
+  corpus builds WITHOUT it (`loadCorpus`: `buildQuestPack(..., { nameGates: false })`), so a reader is
+  shown only what the page states, the compare and `rulesHash` see the rule-read gates, and no stored hash
+  moved. An owner or AI override that states a gate's faction wins (a named gate is never renamed); that
+  is the route for a gate the rule leaves unnamed or names wrong, never a hand edit of the data.
 - A step's `role` (2026-12-03, prepared, no reader run for it yet): on a line that names no NPC or item,
   `action` or `advice` (READER.md; owner: "the app only needs to show ACTION items"). Never compared, so
   it makes no override and sends no page to a judge; outside `rulesHash` (no rule step states one, so
