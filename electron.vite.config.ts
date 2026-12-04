@@ -65,6 +65,22 @@ export default defineConfig({
           fontReaderWorker: resolve(__dirname, 'src/main/fontReaderWorker.ts'),
           jsonChunkWorker: resolve(__dirname, 'src/main/jsonChunkWorker.ts'),
           gameRunningWorker: resolve(__dirname, 'src/main/macros/gameRunningWorker.ts')
+        },
+        // ---- ASCII OUTPUT (efficiency review 2026-12-03) ---------------------------------
+        // One character above U+00FF anywhere in a script (an em dash in a comment or a string)
+        // makes V8 hold that WHOLE script's source at 2 bytes a character, for as long as the
+        // script lives. `charset: 'ascii'` writes every such character as a `\uXXXX` escape,
+        // which is the same string at run time. Measured: two-byte scripts 9 -> 0, and index.js
+        // 5.3 -> 4.1 MB (its source held by V8 ~10.2 -> ~4.0 MB).
+        //
+        // An escape cannot be written inside a comment, so the comments go too. This bundle is
+        // not minified (errors.log stacks read its lines), and unminified Vite keeps JSDoc
+        // blocks, which are full of em dashes. They are dropped, and so are `/*#__PURE__*/`
+        // marks: nothing minifies this output later, so the marks have no reader. Licence
+        // comments stay.
+        output: {
+          charset: 'ascii',
+          comments: { legal: true, annotation: false, jsdoc: false }
         }
       }
     }
@@ -87,6 +103,14 @@ export default defineConfig({
           overlay: resolve(__dirname, 'src/preload/overlay.ts'),
           cursor: resolve(__dirname, 'src/preload/cursor.ts'),
           tray: resolve(__dirname, 'src/preload/tray.ts')
+        },
+        // ASCII output and the same comment trim, for the reasons on the main bundle above
+        // (unminified too, and every window and overlay loads one of these). The trim is not
+        // optional here: an escape cannot be written inside a comment, so a JSDoc block with an
+        // em dash kept these scripts two-byte under `charset: 'ascii'` alone.
+        output: {
+          charset: 'ascii',
+          comments: { legal: true, annotation: false, jsdoc: false }
         }
       }
     }
@@ -143,7 +167,11 @@ export default defineConfig({
           overlay: resolve(__dirname, 'src/renderer/overlay.html'),
           cursor: resolve(__dirname, 'src/renderer/cursor.html'),
           tray: resolve(__dirname, 'src/renderer/tray.html')
-        }
+        },
+        // ASCII output, for the reason on the main bundle above: two-byte chunks 90 -> 0, the
+        // 3.5 MB mob catalog among them, which held five. No `comments` line: with
+        // `minify: true` Vite already drops every comment from this bundle.
+        output: { charset: 'ascii' }
       }
     }
   }
