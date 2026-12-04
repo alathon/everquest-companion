@@ -1,8 +1,11 @@
 // quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card): the quests it
 // serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item (a
 // crafted one with "Open in Tradeskills", QuestRecipeDoor.tsx), the
-// sub-quest or recipe expand, the page's line and what to say, "From your log" with its source, and
-// the Done switch (a tick by hand; switching off a mark the log made takes it back).
+// sub-quest or recipe expand, the page's line and what to say, "From your log" with its source (a
+// hand-in also says the faction lines its trade printed, questLogHits.ts), and the Done switch (a tick
+// by hand; switching off a mark the log made takes it back). The quests served, the NPC and each item
+// carry a quiet ↗ to their wiki page (`QuestWikiLink`); an item with no source data has its chip as
+// that link instead.
 
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
@@ -12,9 +15,10 @@ import { questNodeHave } from '@shared/quests/questHeld'
 import { questNodeFinished } from '@shared/quests/questLegend'
 import { questInHand } from '@shared/quests/questTakes'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
+import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/questPageView'
-import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
 import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
@@ -28,7 +32,7 @@ import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
-import { NameLink, QuestItemButton } from './questUi'
+import { NameLink, QuestItemButton, QuestWikiLink } from './questUi'
 
 export interface QuestNodePanelCtx {
   graph: QuestGraph
@@ -89,6 +93,7 @@ function Serves({ n, ctx, data, links }: BodyProps): JSX.Element | null {
           <Box key={page}>
             <Box component="i" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', mr: 0.75, bgcolor: planColor(c, i) }} />
             <NameLink text={data.byPage.get(page)?.name ?? page} onOpen={() => links.onOpenQuest(page)} />
+            <QuestWikiLink page={page} what={data.byPage.get(page)?.name ?? page} />
           </Box>
         )
       })}
@@ -116,6 +121,9 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   )
 }
 
+/** The NPC's wiki page: the record the pack found (`QuestNpcInfo.page`), else the name as written. */
+const npcPage = (npc: string, info: QuestTabData['npcs'][string] | undefined): string => info?.page ?? npc
+
 function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   if (n.npc === undefined) return null
   const npc = n.npc
@@ -125,6 +133,7 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   return (
     <Section title={n.kind === 'kill' ? 'Kill' : 'NPC'}>
       <NameLink text={npc} onOpen={() => links.onOpenNpc(npc)} />
+      <QuestWikiLink page={npcPage(npc, info)} what={npc} />
       {zone !== undefined && (
         <>
           {' · '}
@@ -178,7 +187,7 @@ function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: n
   if (k.item === undefined) return <Box>{k.lines[1]}</Box>
   return (
     <Box>
-      <QuestItemButton name={k.item} count={count} info={data.items[k.item]} onOpen={links.onOpenItem} />
+      <QuestItemButton name={k.item} count={count} info={data.items[k.item]} onOpen={links.onOpenItem} wiki />
     </Box>
   )
 }
@@ -260,7 +269,7 @@ function ItemSection(b: BodyProps): JSX.Element | null {
   const info = data.items[n.item]
   return (
     <Section title="Item">
-      <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} />
+      <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} wiki />
       <HaveLine {...b} />
       {(n.kind === 'combine' || info?.recipe !== undefined) && (
         <Box sx={{ mt: 0.75 }}>
@@ -268,6 +277,25 @@ function ItemSection(b: BodyProps): JSX.Element | null {
         </Box>
       )}
     </Section>
+  )
+}
+
+/** "Faction: ▲ Oracle of K`Arnon +10, ▼ Oracle of Marud -10": what a logged hand-in's trade moved,
+ *  with the raises / lowers icons the marks wear. */
+function LogFactions({ fs }: { fs: readonly QuestLogFaction[] | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (fs === undefined || fs.length === 0) return null
+  return (
+    <Box data-testid="quest-node-log-factions" aria-label={logFactionLine(fs)} sx={{ color: 'text.primary' }}>
+      {'Faction: '}
+      {fs.map((f, i) => (
+        <Box component="span" key={f.faction} sx={{ whiteSpace: 'nowrap' }}>
+          {i > 0 && ', '}
+          <QuestMarkIcon kind={f.up ? 'helps' : 'hurts'} color={f.up ? m.helps : m.hurts} size={11} />
+          {' ' + logFactionWords(f)}
+        </Box>
+      ))}
+    </Box>
   )
 }
 
@@ -279,6 +307,7 @@ function FromLog({ n, ctx }: BodyProps): JSX.Element {
       {line.tone === 'ok' ? (
         <Box data-testid="quest-node-log" sx={{ font: '12px/1.5 Consolas, "Cascadia Mono", monospace', bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 1.5, px: 1, py: 0.75, color: 'success.light', overflowWrap: 'anywhere' }}>
           {line.text + when}
+          <LogFactions fs={line.factions} />
         </Box>
       ) : (
         <Box data-testid="quest-node-log" sx={dim}>{line.text}</Box>
