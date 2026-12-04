@@ -72,6 +72,8 @@
     "src/preload/wikiDrops.ts",
     // …and `lootFrame.ts` (the loot ledger as what a window lacks), likewise.
     "src/preload/lootFrame.ts",
+    // …and `moduleCursors.ts` (one beat's cursors as one message, and an overlay's watch list), likewise.
+    "src/preload/moduleCursors.ts",
     // …and `questProgress.ts` (the Quests tab's stored progress), likewise.
     "src/preload/questProgress.ts",
     // …and `zoneLoot.ts` (the Zone & loot overlay's slice of the overlay bridge), likewise.

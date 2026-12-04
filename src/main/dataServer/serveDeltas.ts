@@ -76,7 +76,7 @@
 
 import { IPC } from '../../shared/ipc'
 import { MODULE_WORLD_CHANGED, type ModuleChanged } from '../../shared/types'
-import { sendToCharacterAwareOverlays, sendToModuleOverlays } from '../worldRebuilt'
+import { sendCursorsToModuleOverlays, sendToCharacterAwareOverlays } from '../worldRebuilt'
 import { sendToMain } from '../windows'
 import { getOverlayWindow } from '../windows'
 import { noteTailLine } from '../switchNudge'
@@ -90,10 +90,38 @@ import { noteModuleMoved } from '../gapSourceMoves'
  */
 const SERVE_ASKED = true
 
+/**
+ * THE ENGINE'S METER CURSOR, which is not a module (engined `ingest.rs COMBAT_CURSOR`). It moves
+ * when the combat engine takes a world or combat line, and it is the ONE cursor that pings the
+ * meters: before it, every module cursor did, so a chat line kept every meter polling at up to 4 Hz
+ * for half a minute in town (efficiency review 2026-12-03). No window holds a snapshot of it, so
+ * it is forwarded to none.
+ */
+export const COMBAT_CURSOR = 'combat'
+
+/**
+ * ONE BEAT'S CURSORS, SENT AS ONE MESSAGE PER WINDOW (efficiency review 2026-12-03). The engine
+ * sends a beat's cursors together, one frame per module that moved; each was its own IPC message
+ * to every module-reading window, which in a raid with nine overlays was hundreds of sends a
+ * second. They are gathered until the turn ends (`setImmediate`) and go out once: the whole beat
+ * to the main window, and to each overlay only the modules it reads (`worldRebuilt.ts
+ * sendCursorsToModuleOverlays`). The preloads hand them on one frame at a time
+ * (`preload/moduleCursors.ts`), so no reader sees the batching.
+ */
+let beat: ModuleChanged[] = []
+
 /** Every window that folds a module — the main window and `pipeline.ts`'s own overlay list. */
 function push(frame: ModuleChanged): void {
-  sendToMain(IPC.onModuleChanged, frame)
-  sendToModuleOverlays(IPC.onModuleChanged, frame)
+  if (beat.push(frame) === 1) setImmediate(flushBeat)
+}
+
+/** Send the cursors gathered this turn, if any. */
+function flushBeat(): void {
+  if (beat.length === 0) return
+  const frames = beat
+  beat = []
+  sendToMain(IPC.onModulesChanged, frames)
+  sendCursorsToModuleOverlays(frames)
 }
 
 /**
@@ -107,14 +135,19 @@ function push(frame: ModuleChanged): void {
  */
 export function pushModuleChanged(moduleId: string, seq: number): void {
   if (!SERVE_ASKED) return
-  push({ moduleId, seq })
-  // The Gaps save asks the engine only for what moved (gapSourceMoves.ts).
-  noteModuleMoved(moduleId)
   // THE TWO LIVE SIGNALS THAT USED TO RIDE THE TAIL (JOS-499). Both were fed by
   // `session.ts startTailer`'s line handler — the app's hottest path — and both are questions
   // about whether the world is moving rather than about what it says. A cursor is that same
-  // evidence, arriving from the process that folds the lines now.
-  notifyCombatActivity()
+  // evidence, arriving from the process that folds the lines now. The meter's ping rides the
+  // meter's own cursor alone (`COMBAT_CURSOR`), which goes to no window.
+  if (moduleId === COMBAT_CURSOR) {
+    notifyCombatActivity()
+    noteTailLine()
+    return
+  }
+  push({ moduleId, seq })
+  // The Gaps save asks the engine only for what moved (gapSourceMoves.ts).
+  noteModuleMoved(moduleId)
   // …and the quiet-switch clock. It asks whether OUR file is being written to at all, so it
   // deliberately counted every RAW line rather than only the ones that parsed. A cursor is a
   // coarser instrument — the engine coalesces to ~10 Hz and says nothing for a module that did
@@ -130,9 +163,8 @@ export function pushModuleChanged(moduleId: string, seq: number): void {
  * cheap. A trailing timer guarantees a final ping after a burst so the last hit is not missed.
  *
  * IT KEEPS ITS OWN THROTTLE EVEN THOUGH THE ENGINE ALREADY COALESCES. The engine bounds how often
- * a CURSOR arrives, per module; this bounds how often the RENDERER is told to go and fetch a whole
- * combat snapshot, and twenty modules moving in one beat is twenty cursors and should still be
- * one fetch.
+ * the meter's cursor arrives (once per serve beat, ~10 Hz); this bounds how often the RENDERER is
+ * told to go and fetch a whole combat snapshot, which the meter overlays take at 4 Hz.
  */
 const COMBAT_ACTIVITY_THROTTLE_MS = 250
 let combatActivityLast = 0
@@ -187,6 +219,8 @@ export function pushWorldChanged(): void {
   // (an empty snapshot, the previous name kept). Going live is their cue to ask again, so this
   // frame takes the character-aware list; the per-cursor firehose above stays module-only.
   const frame: ModuleChanged = { moduleId: MODULE_WORLD_CHANGED, seq: -1 }
+  // The old world's cursors still gathered go first, so no window hears one after this frame.
+  flushBeat()
   sendToMain(IPC.onModuleChanged, frame)
   sendToCharacterAwareOverlays(IPC.onModuleChanged, frame)
 }

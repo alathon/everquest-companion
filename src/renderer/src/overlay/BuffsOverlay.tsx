@@ -178,8 +178,6 @@ function useWholeSnapshot<S>(moduleId: string, empty: S): { state: S; hydrations
         if (rebuilt) setHydrations((n) => n + 1)
       })
     }
-    // The FIRST read is a rebuild by definition: nothing was held before it.
-    hydrate(true)
     // THE INCREMENT IS A CURSOR NOW (JOS-499 item 7), not a delta. Main's own fold is deleted, so
     // there is no `module:delta` to ride: `module:changed` carries a name and a revision and no
     // state at all, and the answer to it is the read above. This module is a WHOLE-SNAPSHOT one, so
@@ -195,10 +193,13 @@ function useWholeSnapshot<S>(moduleId: string, empty: S): { state: S; hydrations
       // A CURSOR IS THE MODEL MOVING, not a rebuild — see `hydrate`. This is the read whose result
       // the drop flash is entitled to compare against what it was holding.
       hydrate(false)
-    })
+    }, moduleId)
     const offChar = window.eqOverlay.onCharacter(() => {
       hydrate(true)
     })
+    // The FIRST read is a rebuild by definition: nothing was held before it. Asked after the
+    // listener, which tells main this window reads the module (preload/moduleCursors.ts).
+    hydrate(true)
     return () => {
       alive = false
       off()

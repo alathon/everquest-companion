@@ -16,6 +16,7 @@ import type {
 import { OVERLAY_KINDS } from '../shared/types'
 import { mapsBridge } from './maps'
 import { lootFrameBridge } from './lootFrame'
+import { createModuleWatch, listenModuleChanged } from './moduleCursors'
 import { zoneLootBridge } from './zoneLoot'
 import type { OverlayTextSizePrefs } from '../shared/overlayTextScale'
 import type { OverlayBgAlphaPrefs } from '../shared/overlayBgAlpha'
@@ -53,6 +54,9 @@ function readKind(): OverlayKind {
   }
 }
 const KIND: OverlayKind = readKind()
+
+/** What this window reads, reported to main so it is sent only those cursors (moduleCursors.ts). */
+const watchModule = createModuleWatch()
 
 /**
  * A one-shot push channel that holds what lands before the surface listens. Main sends at
@@ -98,7 +102,9 @@ const overlayApi = {
   ...lootFrameBridge,
   /**
    * Subscribe to `module:changed` pushes — the SERVED world's dirty bit (JOS-493); the caller
-   * filters by moduleId.
+   * filters by moduleId. Naming the module (`moduleId`) also tells main this window reads it, so
+   * the window is sent only the cursors of modules it reads; a listener that names none is sent
+   * all of them (moduleCursors.ts). The world-changed frame reaches every listener either way.
    *
    * THE SAME MEMBER, UNDER THE SAME NAME AND ON THE SAME CHANNEL as the main app's bridge, for the
    * reason `onCharacter` below is duplicated: an overlay that folds a module hydrates through the
@@ -106,10 +112,13 @@ const overlayApi = {
    * holds an ENGINE snapshot and has exactly the main window's two-numbering-space problem. A
    * second name for one signal is how the two windows end up folding two different worlds.
    */
-  onModuleChanged: (cb: (c: ModuleChanged) => void): (() => void) => {
-    const listener = (_e: unknown, c: ModuleChanged): void => cb(c)
-    ipcRenderer.on(IPC.onModuleChanged, listener)
-    return () => ipcRenderer.removeListener(IPC.onModuleChanged, listener)
+  onModuleChanged: (cb: (c: ModuleChanged) => void, moduleId?: string): (() => void) => {
+    const off = listenModuleChanged(cb)
+    const unwatch = watchModule(moduleId)
+    return () => {
+      off()
+      unwatch()
+    }
   },
   /**
    * THE OTHER HALF OF THAT TRANSPORT (JOS-172): "the world for this character was rebuilt in

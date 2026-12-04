@@ -43,6 +43,7 @@ import {
   type ModuleSnap
 } from '../dataServer/serveShim'
 import type { LootFrame } from '../../shared/lootFrame'
+import { noteModuleWatch } from '../worldRebuilt'
 
 /**
  * `limit`, as this channel has always clamped it: a renderer bug can't ask for an unbounded payload
@@ -94,6 +95,10 @@ export function registerWorldIpc(): void {
     (_e, moduleId: string): Promise<ModuleSnap | null> => serveModuleSnapshot(moduleId)
   )
   ipcMain.handle(IPC.getLootFrame, (_e, known: unknown): Promise<LootFrame | null> => serveLootFrame(known))
+  // An overlay window's watch list: it is sent only the cursors of the modules it reads.
+  ipcMain.on(IPC.moduleWatch, (e, ids: unknown) => {
+    noteModuleWatch(e.sender, ids)
+  })
   ipcMain.handle(
     IPC.getCombatSnapshot,
     (_e, opts: SnapshotOpts | undefined): Promise<CombatSnapshot> =>

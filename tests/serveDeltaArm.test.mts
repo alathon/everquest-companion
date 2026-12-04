@@ -86,21 +86,19 @@ test('the increment channel and the cursor channel are DISTINCT names', () => {
   assert.equal(IPC.onModuleChanged, 'module:changed')
 })
 
-test('ONE HOOK, BOTH BUNDLES: both preload bridges expose onModuleChanged, on that channel', () => {
+test('ONE HOOK, BOTH BUNDLES: both preload bridges expose onModuleChanged, on those channels', () => {
+  // Both bridges go through the one helper (efficiency review 2026-12-03): one beat's cursors come
+  // as one message, the world-changed frame alone, and both reach the same callback.
   for (const bridge of ['../src/preload/index.ts', '../src/preload/overlay.ts']) {
     const mod = code(bridge)
     assert.match(mod, /\bonModuleChanged:/, `${bridge} is missing onModuleChanged`)
-    assert.match(
-      mod,
-      /ipcRenderer\.on\(IPC\.onModuleChanged, listener\)/,
-      `${bridge} subscribes onModuleChanged to some other channel`
-    )
-    assert.match(
-      mod,
-      /removeListener\(IPC\.onModuleChanged, listener\)/,
-      `${bridge} hands back a way to stop listening that does not stop this listener`
-    )
+    assert.match(mod, /listenModuleChanged\(cb\)/, `${bridge} subscribes onModuleChanged some other way`)
   }
+  const helper = code('../src/preload/moduleCursors.ts')
+  assert.match(helper, /ipcRenderer\.on\(IPC\.onModuleChanged, listener\)/)
+  assert.match(helper, /ipcRenderer\.on\(IPC\.onModulesChanged, batch\)/)
+  assert.match(helper, /removeListener\(IPC\.onModuleChanged, listener\)/, 'the world-changed listener is never removed')
+  assert.match(helper, /removeListener\(IPC\.onModulesChanged, batch\)/, 'the batch listener is never removed')
 })
 
 test('the world-change id is one nothing registers, so it can never collide with a module', () => {
@@ -180,10 +178,10 @@ test('every subscription is unsubscribed — an arm that leaked one would fold a
 
 test('the cursor fan-out reaches the SAME windows the increments do', () => {
   const mod = code('../src/main/dataServer/serveDeltas.ts')
-  assert.match(mod, /sendToMain\(IPC\.onModuleChanged, frame\)/)
+  assert.match(mod, /sendToMain\(IPC\.onModulesChanged, frames\)/)
   // pipeline.ts owns the module-reading overlay list, and a second copy of it is exactly how the
   // overlays came to be missing from a fan-out once already (JOS-172).
-  assert.match(mod, /sendToModuleOverlays\(IPC\.onModuleChanged, frame\)/)
+  assert.match(mod, /sendCursorsToModuleOverlays\(frames\)/)
   assert.doesNotMatch(mod, /OVERLAY_KINDS/, 'the overlay list was copied instead of reused')
 })
 
@@ -213,7 +211,7 @@ test('the world-rebuilt signal reaches the damage-meter overlay, without widenin
   const body = /export function sendWorldRebuilt\([\s\S]*?\n\}/.exec(mod)
   assert.ok(body, 'sendWorldRebuilt not found')
   assert.match(body[0], /sendToCharacterAwareOverlays\(IPC\.onCharacter, character\)/)
-  assert.doesNotMatch(body[0], /sendToModuleOverlays\(/, 'the rebuild still uses the module-only fan-out')
+  assert.doesNotMatch(body[0], /sendCursorsToModuleOverlays\(/, 'the rebuild still uses the module-only fan-out')
 
   // The character-aware helper iterates the character-aware list; the module helper is untouched.
   const aware = /export function sendToCharacterAwareOverlays\([\s\S]*?\n\}/.exec(mod)
@@ -223,8 +221,8 @@ test('the world-rebuilt signal reaches the damage-meter overlay, without widenin
   assert.match(aware[0], /!w\.isDestroyed\(\)/)
   assert.match(aware[0], /w\.webContents\.send\(channel, \.\.\.args\)/)
 
-  const moduleFanout = /export function sendToModuleOverlays\([\s\S]*?\n\}/.exec(mod)
-  assert.ok(moduleFanout, 'sendToModuleOverlays not found')
+  const moduleFanout = /export function sendCursorsToModuleOverlays\([\s\S]*?\n\}/.exec(mod)
+  assert.ok(moduleFanout, 'sendCursorsToModuleOverlays not found')
   assert.match(moduleFanout[0], /for \(const kind of MODULE_READING_OVERLAYS\)/)
   assert.doesNotMatch(
     moduleFanout[0],
@@ -237,9 +235,9 @@ test('the ~10x/s cursor firehose still targets the module-reading set only, not 
   // serveDeltas.ts drives IPC.onModuleChanged (the cursor bump, up to ~10x/s). It must keep using
   // the module-only fan-out — the meter overlay reads character.name, which never bumps a cursor.
   const mod = code('../src/main/dataServer/serveDeltas.ts')
-  const push = /\nfunction push\([\s\S]*?\n\}/.exec(mod)
-  assert.ok(push, 'push not found')
-  assert.match(push[0], /sendToModuleOverlays\(IPC\.onModuleChanged, frame\)/)
+  const push = /\nfunction flushBeat\([\s\S]*?\n\}/.exec(mod)
+  assert.ok(push, 'flushBeat not found')
+  assert.match(push[0], /sendCursorsToModuleOverlays\(frames\)/)
   assert.doesNotMatch(push[0], /sendToCharacterAwareOverlays|CHARACTER_AWARE_OVERLAYS/)
   const cursor = /export function pushModuleChanged\([\s\S]*?\n\}/.exec(mod)
   assert.ok(cursor, 'pushModuleChanged not found')
