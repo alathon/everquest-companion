@@ -2046,6 +2046,29 @@ Laws
   line (`quest-overlay-card-focus`). Tests: `tests/questsFocus.test.mts` (every kind, SoulFire from the sub-quest),
   e2e `questFocusSteps.mts` (first block reads Turn in / Reward, Before that's fold remembered) and the overlay's
   hover check.
+- A SPAWN STEP COMES BEFORE ITS NPC'S STEPS (owner 2026-12-03, The Fiery Avenger's Kill Miragul: "it's not obvious
+  that you need to turn something in to get him to fight you"). `shared/quests/questSpawn.ts` is the ONE parser (questWay's
+  spawner spot reads it too): "spawn / spawns / spawning / respawn <name>", or "<name> (will) spawn(s)" only where the name
+  starts a clause (after punctuation, so / then / once / until / when / makes) or follows an article ("an aggro Enraged
+  spectral librarian will spawn" is not "a Spectral librarian"); the name whole by `questNpcFold` (case, quotes, a leading
+  `#` and article); "despawn" and "spawned" never count; a name read only inside a longer name read at the same place does
+  not count ("spawn Stanos Herkanor" is not a step's "Stanos"); a step never spawns its own NPC; the advice tail of the line
+  is read too. `questSpawnPairs` pairs each step naming an NPC with the nearest EARLIER step spawning it, else the first
+  later one (Ranger Epic lists its steps before the walkthrough). `StepTree.linkSpawns` (after `chainLoose`): an edge NPC
+  step -> spawn step unless a path already leads there; an edge closing a loop is refused (no `spawnedBy` then); once fed,
+  the place `chainLoose` gave the spawn step (`placedAt`) is dropped where a path already reaches it (`dropIfLed`: the Lich
+  hand-in is off the final). The NPC step carries `spawnedBy` (keys; direct or by a path: Torrid's "Invis and run up" sits
+  between Dason and the kill), the spawn step `spawns` (names). `readyPass` also waits on `spawnedBy`; `questStepLacks` /
+  `questFocusStatus` give a lack of kind `spawn` ("Spawn first: give Miragul's Phylactery to Lich of Miragul (spawns
+  Miragul)", `questSpawnWords`: the spawn step's list verb), the status reads that line when nothing known comes before
+  it; the focus block draws `spawnFirst` on its own line when the status leads with another lack, and the spawn step's
+  "Spawns: Miragul" with the caution of its OWN line (`questLineRole(...).advice`, never a neighbour's folded note). The
+  overlay card writes a spawn lack as "Spawn first: …" and the focus's `spawns`. Measured 2026-12-03: 47 spawn steps
+  linked to 57 NPC steps in 25 quests; 23 quests' graphs changed (+41 edges, -30 old loose places), no node lost. Fiery
+  Avenger: Dason now gates Blessing of Sacrifice too (Nobility already, the final through them). Torrid: unchanged (the
+  kill already waited on Dason through the run line). A coin-only spawn (Dason) is a tick; a hand-in spawn (the Lich) is
+  done by the log. Trap: ticking the step between (the run line) covers Dason by the done-parent law, so the kill reads
+  ready; that is the old law, not this rule's.
 - A MET STANDING IS NO MARK (owner 2026-12-03, Warmly with Deepwater Knights: "maybe not show the faction warning
   anymore?"): `questNodeMarks` skips a gate kid whose `needState` is met, so no panel line, no needs badge, no
   overlay icon, no count anywhere; not met / unknown stay. The gate node itself still reads met. A SUB-QUEST NODE
