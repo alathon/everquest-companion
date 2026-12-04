@@ -10,9 +10,9 @@ import { useCallback, useRef, useState, type JSX } from 'react'
 import { Alert, Snackbar } from '@mui/material'
 import type { GapsSnap } from '@shared/gaps'
 import { copyText } from '../../lib/clipboard'
-import { resolveWaypoint, zNote, type CopySpot } from './waypoint'
+import { copiedText, resolveWaypoint, zNote, type CopySpot } from './waypoint'
 
-interface Copied {
+export interface Copied {
   ok: boolean
   text: string
   at: number
@@ -29,7 +29,14 @@ export interface WaypointCopy {
 }
 
 // `'gaps'` is GAPS_MODULE_ID, written out so the Maps chunk does not take shared/gaps.ts's values.
-const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eq.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
+export const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eq.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
+
+/** Copy a spot's waypoint and hand back the notice for it (the Maps tab and components/CopyLoc.tsx). */
+export function copyWaypoint(p: CopySpot, stem: string | null, what?: string): Promise<Copied> {
+  return resolveWaypoint(p, stem, readMobLocs).then(({ line, pick }) =>
+    copyText(line).then((ok) => ({ ok, text: copiedText(ok, line, what, pick.from), at: Date.now(), long: ok && zNote(pick.from) !== null }))
+  )
+}
 
 /** `stem`: the zone on screen, read at the click (the player's /loc beside a mob is kept per zone). */
 export function useWaypointCopy(stem: string | null): WaypointCopy {
@@ -37,15 +44,7 @@ export function useWaypointCopy(stem: string | null): WaypointCopy {
   const zone = useRef(stem)
   zone.current = stem
   const copy = useCallback((p: CopySpot, what?: string) => {
-    void resolveWaypoint(p, zone.current, readMobLocs).then(({ line, pick }) =>
-      copyText(line).then((ok) => {
-        const note = zNote(pick.from)
-        const text = ok
-          ? `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.${note === null ? '' : ` ${note}`}`
-          : 'Could not reach the clipboard.'
-        setNotice({ ok, text, at: Date.now(), long: ok && note !== null })
-      })
-    )
+    void copyWaypoint(p, zone.current, what).then(setNotice)
   }, [])
   const dismiss = useCallback(() => {
     setNotice(null)

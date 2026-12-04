@@ -127,6 +127,15 @@ export function zNote(from: ZFrom): string | null {
   return null
 }
 
+/** The main window's copy notice: the exact line on the clipboard, what it is (`what`), and where its
+ *  height came from (`zNote`); or that the clipboard could not be reached. One wording for the Maps
+ *  tab's copies and every click-to-copy location (components/CopyLoc.tsx). */
+export function copiedText(ok: boolean, line: string, what: string | undefined, from: ZFrom): string {
+  if (!ok) return 'Could not reach the clipboard.'
+  const note = zNote(from)
+  return `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.${note === null ? '' : ` ${note}`}`
+}
+
 /** The player's /loc points beside the named mob in the zone on screen (`mobLocs`, by name and zone). */
 export function logPointsFor(
   mobLocs: readonly { mob: string; zone: string; points: number[][] }[] | undefined,

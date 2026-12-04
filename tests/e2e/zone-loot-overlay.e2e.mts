@@ -16,7 +16,7 @@
  * Run: `npm run test:e2e -- zone-loot-overlay` (or node --import tsx this file).
  */
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 
@@ -189,6 +189,30 @@ async function stepWatchAndWish(page: Page, overlay: Page): Promise<void> {
   check('…and the heart shows it', pressed === 'true', pressed)
 }
 
+/** The OS clipboard, read (and first written, when `write` is given) in main, the only side that sees it (copy.e2e.mts). */
+async function mainClipboard(app: Parameters<typeof overlayWindow>[0], write?: string): Promise<string> {
+  return app.evaluate(async ({ clipboard }, w: string | undefined): Promise<string> => {
+    if (w !== undefined) clipboard.writeText(w)
+    return clipboard.readText()
+  }, write)
+}
+
+/** The open row's spawn spot is a click that copies its /waypoint (owner, 2026-12-03). The user's clipboard goes back after. */
+async function stepSpotCopy(app: Parameters<typeof overlayWindow>[0], overlay: Page): Promise<void> {
+  const spot = `${MOB}[data-k="king tranix"] [data-testid="zone-loot-spot"]`
+  const shown = await attr(overlay, spot, 'aria-label')
+  check("the open row's spot is a copy control named Copy /waypoint", shown.startsWith('Copy /waypoint ('), shown)
+  const userText = await mainClipboard(app)
+  const sentinel = `e2e-nothing-was-copied-${String(Date.now())}`
+  const usable = (await mainClipboard(app, sentinel)) === sentinel
+  await overlay.click(spot)
+  const after = await settle(() => mainClipboard(app), (t) => t !== sentinel, { timeoutMs: 10_000 })
+  if (userText) await mainClipboard(app, userText)
+  // King Tranix's wiki spot is /loc (-1552, -385) with no height; the log may give one.
+  if (usable) check('…and a click puts its /waypoint line on the OS clipboard', /^\/waypoint -1552, -385(, -?\d+)?$/.test(after), after)
+  else note('the OS clipboard does not hold this spec’s own write (a locked workstation?): the copy was not read back')
+}
+
 async function stepPin(overlay: Page): Promise<void> {
   await overlay.click('button[aria-label^="Lock"]')
   const gone = await settle(() => countOf(overlay, '[data-testid="zone-loot-filter"]'), (n) => n === 0, { timeoutMs: 10_000 })
@@ -215,6 +239,7 @@ async function main(): Promise<void> {
       await stepSort(overlay)
       await stepEvents(overlay, log)
       await stepWatchAndWish(page, overlay)
+      await stepSpotCopy(app, overlay)
       await stepPin(overlay)
     }
     check('no renderer console errors in either window', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

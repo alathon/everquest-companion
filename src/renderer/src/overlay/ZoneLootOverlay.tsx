@@ -196,7 +196,9 @@ function rowState(m: ZoneLootMob, inHidden: boolean, env: RowEnv): MobRowState {
     tag: rowTag(m, list, now, { revealed, flat: !cfg.categories }),
     kind: cfg.categories ? null : flatTag(m),
     levelColor: levelConColor(env.myLevel, m.hi),
-    meta: metaLine(m, killCount(live.kills.mobs, m), spotOf(m)),
+    // The spot is drawn apart, as a click that copies (zoneLootRows.tsx `Spot`), before the rest.
+    meta: metaLine(m, killCount(live.kills.mobs, m), null),
+    spot: spotOf(m),
     onCopy: m.loc ? () => copyWaypoint(m, env) : null,
     onToggle: () => list.toggleOpen(m.key),
     onHide: () => {
