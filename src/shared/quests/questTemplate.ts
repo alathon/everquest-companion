@@ -26,6 +26,9 @@ export interface TNode {
   quest?: string
   faction?: string
   standing?: string
+  /** a gate whose line names no faction, named by the pack (`QuestFactionGate.factionFrom`) */
+  factionFrom?: QuestFactionGate['factionFrom']
+  factionNpc?: string
   coin?: string
   container?: string
   say?: string
@@ -82,7 +85,27 @@ export function gateKey(gate: QuestFactionGate, page: string): string {
 }
 
 export function gateNode(gate: QuestFactionGate, page: string): TNode {
-  return { kind: 'gate', key: gateKey(gate, page), page, faction: gate.faction, standing: gate.standing, text: gate.text, kids: [] }
+  return { kind: 'gate', key: gateKey(gate, page), page, faction: gate.faction, standing: gate.standing, text: gate.text, ...gateFrom(gate, {}), kids: [] }
+}
+
+const FROM_RANK = { page: 1, npc: 2 } as const
+
+type GateFrom = Pick<TNode, 'factionFrom' | 'factionNpc'>
+
+/** Of two gates on one node, where its faction's name came from: the weaker source says it (an NPC's
+ *  faction over the page's other line over the gate's own line), so a guess is never hidden by a merge. */
+export function gateFrom(a: GateFrom, b: GateFrom): GateFrom {
+  const rank = (g: GateFrom): number => (g.factionFrom === undefined ? 0 : FROM_RANK[g.factionFrom])
+  const w = rank(b) > rank(a) ? b : a
+  if (w.factionFrom === undefined) return {}
+  return w.factionNpc === undefined ? { factionFrom: w.factionFrom } : { factionFrom: w.factionFrom, factionNpc: w.factionNpc }
+}
+
+/** What a gate node takes from a second gate of its key: the weaker name source, and the words of a line
+ *  that names the faction itself over one that does not ("Warmly Faction Needed with Deepwater Knights"). */
+export function gateMerged(a: GateFrom & Pick<TNode, 'text'>, b: GateFrom & Pick<TNode, 'text'>): GateFrom & Pick<TNode, 'text'> {
+  const text = a.factionFrom !== undefined && b.factionFrom === undefined && b.text !== undefined ? b.text : a.text
+  return { ...gateFrom(a, b), text }
 }
 
 export function coinNode(text: string, page: string): TNode {

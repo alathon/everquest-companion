@@ -36,6 +36,8 @@ export interface QuestNeedMark {
   /** the player's standing, from the faction dump */
   mine?: string
   state: QuestNeedState
+  /** the gate's line names no faction and the pack took this NPC's primary faction (questGateFaction.ts) */
+  inferredFrom?: string
 }
 
 export interface QuestFactionMark {
@@ -157,7 +159,8 @@ export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standi
     const kid = g.byKey.get(k)
     if (kid?.kind !== 'gate' || kid.standing === undefined) continue
     const mine = standingFor(standings, kid.faction)
-    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), state: needState(kid.standing, mine, kid.faction !== undefined) })
+    const inferred = kid.factionFrom === 'npc' && kid.factionNpc !== undefined ? { inferredFrom: kid.factionNpc } : {}
+    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), state: needState(kid.standing, mine, kid.faction !== undefined), ...inferred })
   }
   const mark = (f: NonNullable<MarkNode['factions']>[number]): QuestFactionMark => {
     const at = f.up ? undefined : needed.get(factionNameKey(f.faction))
@@ -194,7 +197,8 @@ const amt = (a: number | undefined): string => (a === undefined ? '' : ` (${a > 
 /** "Needs Knights of Truth Warmly (you: Amiable, not met)". */
 export function needWords(x: QuestNeedMark): string {
   const you = x.state === 'unknown' ? (x.faction === undefined ? 'the page names no faction' : 'your standing is unknown: load a faction dump') : `you: ${x.mine ?? '?'}${x.state === 'met' ? ', met' : ', not met'}`
-  return `Needs ${x.faction ?? 'a faction'} ${x.standing} (${you})`
+  const from = x.inferredFrom === undefined ? '' : `; faction inferred from ${x.inferredFrom}`
+  return `Needs ${x.faction ?? 'a faction'} ${x.standing} (${you}${from})`
 }
 
 /** "Lowers Knights of Truth (-15); Warmly with it is needed at another step". */

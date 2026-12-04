@@ -10,7 +10,7 @@
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questBringSplit, questGateNameWords } from '@shared/quests/questGraphView'
 import { questNodeHave } from '@shared/quests/questHeld'
 import { questNodeFinished } from '@shared/quests/questLegend'
 import { questInHand } from '@shared/quests/questTakes'
@@ -104,6 +104,7 @@ function Serves({ n, ctx, data, links }: BodyProps): JSX.Element | null {
 function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   if (n.kind !== 'gate') return null
   const mine = standingFor(ctx.evidence.standings, n.faction)
+  const from = questGateNameWords(n)
   return (
     <Section title="Faction gate">
       Needs <b>{n.standing}</b> with {n.faction === undefined ? 'this faction' : <QuestFactionName name={n.faction} standings={ctx.evidence.standings} />}.{' '}
@@ -116,6 +117,11 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
           You: <b>{mine}</b>
           {n.state === 'met' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
         </>
+      )}
+      {from !== undefined && (
+        <Box data-testid="quest-gate-from" sx={{ ...dim, mt: 0.5 }}>
+          {from}.
+        </Box>
       )}
     </Section>
   )

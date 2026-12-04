@@ -12,7 +12,7 @@ import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
 import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
 import { questTemplate } from './questStepTree'
-import { leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
+import { gateMerged, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -93,6 +93,9 @@ class Walker {
     } else if (!rich(n.t) && rich(t)) {
       n.t = t
       expand = true
+    } else if (n.t.kind === 'gate' && t !== n.t) {
+      // one gate node for a faction and standing, whichever quest or line named it: keep the weaker source
+      n.t = { ...n.t, ...gateMerged(n.t, t) }
     }
     n.own.add(t.page)
     if (expand) {
@@ -175,6 +178,8 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     quest: t.quest,
     faction: t.faction,
     standing: t.standing,
+    ...(t.factionFrom === undefined ? {} : { factionFrom: t.factionFrom }),
+    ...(t.factionNpc === undefined ? {} : { factionNpc: t.factionNpc }),
     coin: t.coin,
     container: t.container,
     say: t.say,

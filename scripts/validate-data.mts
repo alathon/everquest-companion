@@ -95,6 +95,9 @@ function detailProblems(d: QuestDetail): string[] {
   if ((d.stepsFrom !== undefined) !== steps.length > 0 || (d.stepsFrom !== undefined && !STEPS_FROM.has(d.stepsFrom))) out.push('stepsFrom does not go with steps')
   const gates = [...(d.factionGates ?? []), ...steps.flatMap((s) => (s.gate ? [s.gate] : []))]
   if (gates.some((g) => !STANDINGS.has(g.standing))) out.push('an unknown standing')
+  // a gate the pack named (questGateFaction.ts): it names its faction, and an NPC exactly when the NPC's faction was taken
+  if (gates.some((g) => g.factionFrom !== undefined && (g.faction === undefined || (g.factionFrom === 'npc') !== (g.factionNpc !== undefined)))) out.push('a named gate without its faction or NPC')
+  if (gates.some((g) => g.factionFrom === undefined && g.factionNpc !== undefined)) out.push("a gate's NPC with no factionFrom")
   out.push(...steps.flatMap((s) => stepFactProblems(s)))
   out.push(...wikiDeletedProblems(d.wikiDeleted))
   return out

@@ -11,6 +11,7 @@ import type { SlimQuestDetailIndex, SlimQuestStep } from '../../src/shared/quest
 import { stepIdsOf } from '../../src/shared/quests/questStepId'
 import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestStep } from '../../src/shared/quests/types'
 import { buildQuestDetail } from './questDetail'
+import { pageGateFactions, withGateFactions } from './questGateFaction'
 import { buildQuestItems, findItem } from './questItemPack'
 import type { ItemWhereFile } from './questItemWhere'
 import { buildQuestNpcs, questNpcMobs } from './questNpcPack'
@@ -49,8 +50,9 @@ function questTitles(inp: QuestPackInputs): (name: string) => string | undefined
   return (name) => pages.get(titleKey(name)) ?? pages.get(titleKey(inp.names.redirect(name)))
 }
 
-/** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps. */
-type FactsOf = Map<string, PageFacts>
+/** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps;
+ *  `stated`: the factions the page's requirement sentences name (questGateFaction.ts rule a). */
+type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string }>
 
 function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): QuestDetailIndex {
   const idOf = new Map(inp.members.map((m) => [m.title, m.pageid]))
@@ -77,7 +79,7 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
       else delete detail.prereqQuests
     }
     const pageFacts: PageFacts = { catalog: q, blocks: receiptBlocks(wikitext, inp.names), key: (name) => nameCore(inp.names.redirect(name)) }
-    facts.set(q.page, pageFacts)
+    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)) })
     if (detail.steps) detail.steps = withPageFacts(detail.steps, pageFacts)
     if (Object.keys(detail).length > 0) out[q.page] = detail
   }
@@ -122,6 +124,19 @@ function withKillFactions(details: QuestDetailIndex, mobs: ReadonlyMap<string, M
   return out
 }
 
+/**
+ * questGateFaction.ts on the FINAL details: a gate whose line names no faction takes the one the page
+ * names for a required standing, else its NPC's primary faction (the giver's for a quest-wide gate).
+ */
+function withNamedGates(details: QuestDetailIndex, facts: FactsOf, mobs: ReadonlyMap<string, MobEntry>): QuestDetailIndex {
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) {
+    const f = facts.get(page)
+    out[page] = f ? withGateFactions(d, { stated: f.stated, giver: f.giver, mob: (npc) => mobs.get(npc) }) : d
+  }
+  return out
+}
+
 /** A zone name as the app's zone table spells it, or the name as written when it does not know it. */
 interface NameFold {
   zone: (name: string) => string
@@ -147,8 +162,14 @@ function withResolvedNames(details: QuestDetailIndex, fold: NameFold): QuestDeta
   return out
 }
 
+export interface QuestPackOptions {
+  /** name the gates whose line names no faction (questGateFaction.ts); default true. The review's corpus
+   *  passes false: a reader is shown what the page states, and nothing it would have to repeat. */
+  nameGates?: boolean
+}
+
 /** `reviews`: the stored quest reviews (questReviewStore.ts); an override read at the cached revision replaces the rule-read fields. Without them: the rules alone, which is what the review compares against. */
-export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = []): QuestPack {
+export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = [], opts: QuestPackOptions = {}): QuestPack {
   const missing: string[] = []
   const facts: FactsOf = new Map()
   const fold = nameFold(inp)
@@ -159,7 +180,9 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const labelled = withReadingRoles(applied.details, reviews, inp.revs)
   const settled = withResolvedNames(settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
-  const details = withKillFactions(settled, questNpcMobs(npcSrc))
+  const mobs = questNpcMobs(npcSrc)
+  const killed = withKillFactions(settled, mobs)
+  const details = opts.nameGates === false ? killed : withNamedGates(killed, facts, mobs)
   const items = buildQuestItems({ quests: inp.quests, details, items: inp.items, mobs: inp.mobs, where, names: inp.names })
   const npcs = buildQuestNpcs(npcSrc)
   return { details, items, npcs, missing }

@@ -69,6 +69,10 @@ export interface QuestGraphNode {
   quest?: string
   faction?: string
   standing?: string
+  /** a gate whose line names no faction, named by the pack: 'page' (the page names this faction for
+   *  its turn-ins) or 'npc' (`factionNpc`'s primary faction). Merged gates keep the weaker source. */
+  factionFrom?: 'page' | 'npc'
+  factionNpc?: string
   coin?: string
   container?: string
   say?: string

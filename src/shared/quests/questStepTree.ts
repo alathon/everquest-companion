@@ -6,6 +6,7 @@ import {
   addQuestExtras,
   coinNode,
   consumes,
+  gateMerged,
   gateKey,
   gateNode,
   giverName,
@@ -106,6 +107,8 @@ class StepTree {
     const key = gateKey(g, this.page)
     let n = this.gates.get(key)
     if (!n) this.gates.set(key, (n = gateNode(g, this.page)))
+    // a gate named by the pack merges with the page's own: the node says where the name came from
+    else Object.assign(n, gateMerged(n, g))
     return n
   }
 
