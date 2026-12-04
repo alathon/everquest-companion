@@ -151,7 +151,12 @@ export interface ObservedRead {
   readonly op: string
   /** The question: `<op> <stableKey(params)>`, the key requests are joined on. */
   readonly key: string
+  /** The module a `module.snapshot` asked for (slowReads.ts tallies by it). */
+  readonly module?: string
+  /** The wait for the engine: the request on the wire until its reply was parsed in main. */
   readonly ms: number
+  /** Main's own time on a served reply after that: the projection (slowReads.ts splits by it). */
+  readonly projectMs?: number
   /** The fallback phrase and the reason, when it went unserved. */
   readonly unserved?: string
   readonly why?: FallbackReason
@@ -244,6 +249,12 @@ export interface ReadShim {
   flushNotes: () => void
 }
 
+/** The module a request names (`module.snapshot`'s `module`), for the slow-read tally. */
+function moduleOf(params: unknown): string | undefined {
+  const named = (params as { module?: unknown } | null)?.module
+  return typeof named === 'string' ? named : undefined
+}
+
 /** The sentinel a raced deadline resolves with — a private object, so no result can impersonate it. */
 const DEADLINE = Symbol('deadline')
 
@@ -333,7 +344,7 @@ export function createReadShim(deps: ShimDeps): ReadShim {
   const wires = createInFlight()
 
   /** One unserved read: observed, and returned as the outcome. */
-  const unserved = <T>(asked: Pick<ObservedRead, 'op' | 'key'>, ms: number, no: NoReply): ServeOutcome<T> => {
+  const unserved = <T>(asked: Pick<ObservedRead, 'op' | 'key' | 'module'>, ms: number, no: NoReply): ServeOutcome<T> => {
     const { why } = no
     deps.observe?.({ ...asked, ms, unserved: REASON_PHRASE[why], why, code: no.code })
     return { served: false, why, detail: no.detail ?? REASON_PHRASE[why] }
@@ -386,7 +397,7 @@ export function createReadShim(deps: ShimDeps): ReadShim {
     // saying the wrong thing about WHY — and `why` is the whole value of the note.
     const ready = deps.readiness()
     const key = `${op} ${stableKey(params)}`
-    const asked = { op, key }
+    const asked = { op, key, module: moduleOf(params) }
     if (!ready.ok) return unserved(asked, 0, ready)
     if (blocked(key)) return unserved(asked, 0, { why: 'tooLarge' })
     const t0 = deps.now()
@@ -399,9 +410,10 @@ export function createReadShim(deps: ShimDeps): ReadShim {
     if (!still.ok) return unserved(asked, ms, still)
     // Main read it, but it is over what a window may be handed: the gate heard before the reply did.
     if (blocked(key)) return unserved(asked, ms, { why: 'tooLarge' })
+    const t1 = deps.now()
     const value = project(got.reply)
     if (value === null) return unserved(asked, ms, { why: 'guess', detail: `${op} answered, unusably` })
-    deps.observe?.({ ...asked, ms })
+    deps.observe?.({ ...asked, ms, projectMs: deps.now() - t1 })
     return { served: true, value }
   }
 

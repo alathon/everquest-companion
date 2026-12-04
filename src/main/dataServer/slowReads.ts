@@ -7,7 +7,19 @@
 // tallied per op, and once a minute — only if anything was tallied — one line per op is appended
 // to `userData/slow-reads.log`:
 //
-//   2026-10-20T21:40:00.000Z combat.snapshot: 7 slow (max 1840 ms), 3 unserved (the engine did not answer in time ×3)
+//   2026-10-20T21:40:00.000Z combat.snapshot: 7 slow, 3 unserved (the engine did not answer in time ×3) (max 1840 ms)
+//
+// WHICH MODULE, HOW BIG, AND WHERE THE TIME WENT (efficiency review 2026-12-03: the owner's file
+// had 454 slow reads and said nothing about why). A module read is tallied per module
+// (`module.snapshot (gaps)`), and the slowest read's time is split into the engine's part (the
+// request on the wire until its reply was parsed in main) and main's own part (the history merge
+// and the rest of the projection), with the largest reply seen when main knew its size
+// (replySizes.ts, every reply of 256 KB or more):
+//
+//   2026-12-03T21:40:00.000Z module.snapshot (gaps): 3 slow (max 1840 ms: engine 1700, merge 140; reply up to 1.9 MB)
+//
+// What it cannot split is the copy into the window: Electron clones the answer after the handler
+// returns, out of this process's sight.
 //
 // NOT errors.log: that file's lines are counted as errors fleet-wide (consoleForward.ts), and a
 // slow read is a measurement, not an error. The file is capped: past MAX_BYTES it is moved to
@@ -22,27 +34,64 @@ export const SLOW_READ_MS = 500
 const FLUSH_EVERY_MS = 60_000
 const MAX_BYTES = 256 * 1024
 
+/** One finished read, as the tally is told of it. */
+export interface SlowRead {
+  readonly op: string
+  /** The module a `module.snapshot` asked for. */
+  readonly module?: string
+  /** The engine's part: the request on the wire until its reply was parsed in main. */
+  readonly ms: number
+  /** Main's own part after the reply: the projection, with the history merge. */
+  readonly mergeMs?: number
+  /** The reply's size in characters, when main knew it (replySizes.ts). */
+  readonly chars?: number
+  /** The fallback phrase when main answered with the empty shape. */
+  readonly unserved?: string
+}
+
 interface OpTally {
   slow: number
   maxMs: number
+  /** The slowest read's split, engine then main. */
+  maxSplit: [number, number] | null
+  maxChars: number
   unserved: Map<string, number>
 }
 
 export interface SlowReads {
-  /** One finished read: `unserved` is the fallback phrase when main answered with the empty shape. */
-  record: (op: string, ms: number, unserved?: string) => void
+  /** One finished read. */
+  record: (read: SlowRead) => void
   /** The lines owed since the last drain, one per op; empty when nothing was slow or unserved. */
   drain: (at: Date) => string[]
+}
+
+function humanChars(chars: number): string {
+  return chars >= 1024 * 1024 ? `${(chars / (1024 * 1024)).toFixed(1)} MB` : `${String(Math.round(chars / 1024))} KB`
+}
+
+/** `max 1840 ms`, with the slowest read's split and the largest reply when they are known. */
+function maxPart(t: OpTally): string {
+  const split = t.maxSplit === null || t.maxSplit[1] === 0 ? '' : `: engine ${String(t.maxSplit[0])}, merge ${String(t.maxSplit[1])}`
+  const size = t.maxChars > 0 ? `; reply up to ${humanChars(t.maxChars)}` : ''
+  return `max ${String(t.maxMs)} ms${split}${size}`
 }
 
 export function createSlowReads(): SlowReads {
   const ops = new Map<string, OpTally>()
   return {
-    record(op, ms, unserved) {
+    record(read) {
+      const { unserved } = read
+      const mergeMs = Math.round(read.mergeMs ?? 0)
+      const ms = Math.round(read.ms) + mergeMs
       if (unserved === undefined && ms < SLOW_READ_MS) return
-      const t = ops.get(op) ?? { slow: 0, maxMs: 0, unserved: new Map<string, number>() }
-      ops.set(op, t)
-      t.maxMs = Math.max(t.maxMs, Math.round(ms))
+      const name = read.module === undefined ? read.op : `${read.op} (${read.module})`
+      const t = ops.get(name) ?? { slow: 0, maxMs: 0, maxSplit: null, maxChars: 0, unserved: new Map<string, number>() }
+      ops.set(name, t)
+      if (ms >= t.maxMs) {
+        t.maxMs = ms
+        t.maxSplit = unserved === undefined ? [ms - mergeMs, mergeMs] : null
+      }
+      t.maxChars = Math.max(t.maxChars, read.chars ?? 0)
       if (unserved === undefined) t.slow++
       else t.unserved.set(unserved, (t.unserved.get(unserved) ?? 0) + 1)
     },
@@ -53,7 +102,7 @@ export function createSlowReads(): SlowReads {
         const un = Array.from(t.unserved, ([why, n]) => `${why} ×${String(n)}`)
         const unN = Array.from(t.unserved.values()).reduce((a, b) => a + b, 0)
         if (unN > 0) bits.push(`${String(unN)} unserved (${un.join(', ')})`)
-        return `${at.toISOString()} ${op}: ${bits.join(', ')} (max ${String(t.maxMs)} ms)`
+        return `${at.toISOString()} ${op}: ${bits.join(', ')} (${maxPart(t)})`
       })
       ops.clear()
       return lines

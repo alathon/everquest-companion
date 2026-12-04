@@ -293,13 +293,18 @@ export interface ByteChannel {
  * an in-memory pipe, and the supervisor will hand it a `net.Socket` adapter without this file
  * changing.
  */
-export function createNdjsonTransport<Out, In>(channel: ByteChannel): Transport<Out, In> {
+export function createNdjsonTransport<Out, In>(
+  channel: ByteChannel,
+  opts: { readonly noticeChars?: number } = {}
+): Transport<Out, In> {
   let onMessage: ((message: In) => void) | undefined
   let onError: ((error: TransportError) => void) | undefined
   let onOversize: Parameters<NonNullable<Transport<Out, In>['onOversize']>>[0] | undefined
   let closed = false
+  // `noticeChars`: the smallest delivered line reported through `onOversize` (default: a large
+  // one). Main's own connection asks for smaller ones, to know the size of a slow reply.
   const decoder = new LineDecoder(MAX_MESSAGE_CHARS, {
-    noticeChars: LARGE_MESSAGE_CHARS,
+    noticeChars: opts.noticeChars ?? LARGE_MESSAGE_CHARS,
     onLine: (seen) => {
       onOversize?.({ id: messageIdOf(seen.head), size: seen.chars, refused: seen.refused })
     }

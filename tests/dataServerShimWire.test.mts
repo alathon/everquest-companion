@@ -394,5 +394,5 @@ test('A REFUSAL IS OBSERVED WITH THE ENGINE-S CODE, so a request that ran out it
 test('a read that was never sent is observed under its question too', async () => {
   const r = rig({ readiness: () => ({ ok: false, why: 'notLive' }) })
   assert.equal(await pollLoot(r), EMPTY)
-  assert.deepEqual(r.reads, [{ op: MODULE, key: LOOT_KEY, ms: 0, unserved: 'the engine is still folding', why: 'notLive', code: undefined }])
+  assert.deepEqual(r.reads, [{ op: MODULE, key: LOOT_KEY, module: 'loot', ms: 0, unserved: 'the engine is still folding', why: 'notLive', code: undefined }])
 })

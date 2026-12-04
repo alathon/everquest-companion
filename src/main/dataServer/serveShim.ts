@@ -162,7 +162,14 @@ function readShim(): ReadShim {
     noteEveryMs: NOTE_EVERY_MS,
     delay,
     observe: (read) => {
-      record(read.op, read.ms, read.unserved)
+      record({
+        op: read.op,
+        module: read.module,
+        ms: read.ms,
+        mergeMs: read.projectMs,
+        chars: replySizes.charsOf(read.key),
+        unserved: read.unserved
+      })
       // Each meter question's newest fate, for the log-read status (fork #9).
       if (read.op === 'combat.snapshot') noteCombatRead(read, Date.now())
     }
