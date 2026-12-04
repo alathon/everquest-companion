@@ -23,6 +23,19 @@ import type { BuffConflictRow, BuffConflictsSnap } from '@shared/buffConflicts'
 import { conflictKey, conflictOutcome, conflictTarget } from '@shared/buffConflicts'
 import { useModule } from '../../lib/useModule'
 import { formatTime } from '../../lib/formatDate'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+
+type ConflictCol = 'spell' | 'outcome' | 'target' | 'count' | 'last'
+// The rows start in the order the snapshot serves them; a third click returns there.
+const SORT: ColumnSortSpec<ConflictCol> = { keys: ['spell', 'outcome', 'target', 'count', 'last'], initial: null, natural: namesUpNumbersDown<ConflictCol>(['spell', 'outcome', 'target']) }
+function conflictValue(r: BuffConflictRow, k: ConflictCol): SortValue {
+  if (k === 'spell') return r.spell
+  if (k === 'outcome') return conflictOutcome(r)
+  if (k === 'target') return conflictTarget(r)
+  return k === 'count' ? r.count : r.lastTs
+}
 
 function ConflictRow({ row }: { row: BuffConflictRow }): JSX.Element {
   return (
@@ -45,7 +58,9 @@ function ConflictRow({ row }: { row: BuffConflictRow }): JSX.Element {
 export const BuffConflicts = memo(function BuffConflicts(): JSX.Element | null {
   const rows = useModule<BuffConflictsSnap>('buffConflicts')?.rows ?? []
   const [open, setOpen] = useState(true)
+  const sort = useColumnSort(TABLE_SORT_KEYS.buffConflicts, SORT)
   if (rows.length === 0) return null
+  const sorted = sortByColumn(rows, sort.sort, conflictValue, (r) => r.spell)
   return (
     <Box data-testid="buff-conflicts">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5 }}>
@@ -71,15 +86,25 @@ export const BuffConflicts = memo(function BuffConflicts(): JSX.Element | null {
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell>Your spell</TableCell>
-                <TableCell>What happened</TableCell>
-                <TableCell>On</TableCell>
-                <TableCell align="right">Times</TableCell>
-                <TableCell align="right">Last</TableCell>
+                <SortHeadCell col="spell" state={sort} testid="buff-conflicts-sort-spell">
+                  Your spell
+                </SortHeadCell>
+                <SortHeadCell col="outcome" state={sort} testid="buff-conflicts-sort-outcome">
+                  What happened
+                </SortHeadCell>
+                <SortHeadCell col="target" state={sort} testid="buff-conflicts-sort-target">
+                  On
+                </SortHeadCell>
+                <SortHeadCell col="count" state={sort} align="right" testid="buff-conflicts-sort-count">
+                  Times
+                </SortHeadCell>
+                <SortHeadCell col="last" state={sort} align="right" testid="buff-conflicts-sort-last">
+                  Last
+                </SortHeadCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((r) => (
+              {sorted.map((r) => (
                 <ConflictRow key={conflictKey(r)} row={r} />
               ))}
             </TableBody>

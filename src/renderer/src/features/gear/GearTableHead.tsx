@@ -1,4 +1,4 @@
-// gear/GearTableHead.tsx — the Gear table's HEADER ROW: the sortable and plain header cells, the
+// gear/GearTableHead.tsx — the Gear table's HEADER ROW: the sortable header cells (every column sorts since 2026-12-03), the
 // column resize handles (fork decision, kaltinril 2026-08-15) and the one row that assembles them. Split from
 // GearTable.tsx when the wish column pushed that file over the repo's 400-code-line ceiling — the
 // rule is to split, never to ratchet. The body rows, the windowing and the cell text stay with the
@@ -202,6 +202,7 @@ function SortHeader({
   width,
   align,
   title,
+  testId,
   onSort,
   onWidths
 }: {
@@ -211,6 +212,7 @@ function SortHeader({
   align?: 'right'
   /** the hover sentence a wordy column carries (the drop trio); the stat headers say it in data */
   title?: string
+  testId?: string
   onSort: (key: GearSortKey) => void
   onWidths: (next: GearColumnWidths | null) => void
 }): JSX.Element {
@@ -220,6 +222,7 @@ function SortHeader({
       align={align}
       title={title}
       data-col={column.key}
+      data-testid={testId}
       // A right-aligned label ends where the GRIP sits, so the numeric headers state extra right
       // padding to clear it (fork decision, kaltinril 2026-08-15: `STR` read `STI` at a narrow width). Body
       // cells keep `NUMERIC_PAD` — no grip lives there. No `position` stated: the table is
@@ -238,30 +241,6 @@ function SortHeader({
       >
         {column.label}
       </TableSortLabel>
-      <ResizeHandle onWidths={onWidths} />
-    </TableCell>
-  )
-}
-
-/** A plain (non-sorting) header cell: its id, its width, its words, its handle. */
-function PlainHeader({
-  id,
-  width,
-  title,
-  testId,
-  onWidths,
-  children
-}: {
-  id: string
-  width: string | undefined
-  title?: string
-  testId?: string
-  onWidths: (next: GearColumnWidths | null) => void
-  children: React.ReactNode
-}): JSX.Element {
-  return (
-    <TableCell data-col={id} title={title} data-testid={testId} sx={{ width }}>
-      {children}
       <ResizeHandle onWidths={onWidths} />
     </TableCell>
   )
@@ -312,20 +291,10 @@ export const GearHead = memo(function GearHead({
             leave (LootTables.tsx); in pixel mode every column is stated, because the SUM is what
             makes the table wider than the pane. */}
         <SortHeader column={{ key: 'name', label: 'Item' }} sort={sort} width={w('name', layout.name)} onSort={onSort} onWidths={onWidths} />
-        <PlainHeader
-          id="wish"
-          width={w('wish', layout.wish)}
-          title="Add to or remove from the wish list"
-          onWidths={onWidths}
-        >
-          Wish list
-        </PlainHeader>
-        <PlainHeader id="slot" width={w('slot', layout.slot)} onWidths={onWidths}>
-          Slot
-        </PlainHeader>
-        <PlainHeader id="classes" width={w('classes', layout.classes)} onWidths={onWidths}>
-          Classes
-        </PlainHeader>
+        {/* Every column sorts (owner, 2026-12-03): wished first, then Slot and Classes by their text. */}
+        <SortHeader column={{ key: 'wish', label: 'Wish list' }} sort={sort} width={w('wish', layout.wish)} title="Add to or remove from the wish list" onSort={onSort} onWidths={onWidths} />
+        <SortHeader column={{ key: 'slot', label: 'Slot' }} sort={sort} width={w('slot', layout.slot)} onSort={onSort} onWidths={onWidths} />
+        <SortHeader column={{ key: 'classes', label: 'Classes' }} sort={sort} width={w('classes', layout.classes)} onSort={onSort} onWidths={onWidths} />
         {/* The three drop columns (fork decision, kaltinril 2026-08-15): where it drops, from whom, and the
             MOB's stated level — the catalog states no zone-level range, so claiming one would be
             an invented number; the mob's own level is the fact it does state (law 1). Toggleable
@@ -365,14 +334,12 @@ export const GearHead = memo(function GearHead({
         {columns.map((c) => (
           <SortHeader key={c.key} column={c} sort={sort} width={w(c.key, numericColumnWidth(layout, c.key))} align="right" title={c.key === 'BIS' ? BEST_TITLE : undefined} onSort={onSort} onWidths={onWidths} />
         ))}
-        {/* The one column that is not a number and not sortable: it reports a live file, and the
+        {/* The one column that is not a number: it reports a live file (sorted by its text), and the
             header carries the two things a reader has to know about it — that a `+N` is its own
             copy, and which key rings the fold left out. It stays LAST whatever the picker shows
             (JOS-297): the numerics are what an item reads, this is what you have. */}
         {hasOwned && (
-          <PlainHeader id="owned" width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onWidths={onWidths}>
-            Owned
-          </PlainHeader>
+          <SortHeader column={{ key: 'owned', label: 'Owned' }} sort={sort} width={w('owned', layout.owned)} title={ownedHint} testId="gear-owned-header" onSort={onSort} onWidths={onWidths} />
         )}
       </TableRow>
     </TableHead>

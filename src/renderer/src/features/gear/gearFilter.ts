@@ -500,7 +500,28 @@ export function filterGearRows<T extends GearRow>(
  * `SKILL_MOD` (owner, 2026-11-20) reads the row's `skillMods`, not the vector: its number is the
  * largest percent the item states, and its cell is words (`gearColumns.gearCellText`).
  */
-export type GearSortKey = 'name' | GearDropSortKey | 'RATIO' | 'EFF_HP' | 'EFF_DMG' | 'BIS' | 'SKILL_MOD' | GearStatKey
+export type GearSortKey = 'name' | GearDropSortKey | GearListSortKey | 'RATIO' | 'EFF_HP' | 'EFF_DMG' | 'BIS' | 'SKILL_MOD' | GearStatKey
+
+/** The identity columns between Item and the numbers, sortable since 2026-12-03 (owner: every column sorts). */
+export type GearListSortKey = 'wish' | 'slot' | 'classes' | 'owned'
+
+export function isListSortKey(key: GearSortKey): key is GearListSortKey {
+  return key === 'wish' || key === 'slot' || key === 'classes' || key === 'owned'
+}
+
+/** Sixteen classes is `Class: ALL`, and sixteen chips would be the widest cell in the table. */
+export function classesCellText(classes: readonly string[]): string {
+  if (classes.length === 0) return ''
+  if (classes.length >= 16) return 'ALL'
+  return classes.join(' ')
+}
+
+/** What the Wish list and Owned columns sort by, which the rows do not carry: the host's own answers. */
+export interface GearSortMarks {
+  wished?: ReadonlySet<string>
+  /** the Owned cell's text for a row, '' when it shows nothing */
+  ownedText?: (row: GearRow) => string
+}
 
 /**
  * The drop trio's own axes (fork decision, kaltinril 2026-08-18: *I'd be in a zone like Unrest and want to see
@@ -543,7 +564,7 @@ export const DEFAULT_GEAR_SORT: GearSort = { key: 'AC', dir: 'desc' }
  * never learn that two of the keys are not vector fields.
  */
 export function sortValue(row: GearRow, key: GearSortKey, opts: GearDerivedOpts = {}): number | undefined {
-  if (key === 'name' || isDropSortKey(key)) return undefined
+  if (key === 'name' || isDropSortKey(key) || isListSortKey(key)) return undefined
   if (key === 'RATIO') return gearRatio(row.stats)
   if (key === 'EFF_HP') return gearEffectiveHp(row.stats)
   if (key === 'EFF_DMG') return gearEffectiveDamage(row.stats, opts)
@@ -579,17 +600,24 @@ export function readsDerivedOpts(key: GearSortKey): boolean {
 export function sortGearRows<T extends GearRow & DropSortFields>(
   rows: readonly T[],
   sort: GearSort,
-  opts: GearDerivedOpts = {}
+  opts: GearDerivedOpts = {},
+  marks: GearSortMarks = {}
 ): T[] {
   const sign = sort.dir === 'asc' ? 1 : -1
   if (sort.key === 'name') return [...rows].sort((a, b) => sign * a.name.localeCompare(b.name))
-  if (sort.key === 'zone' || sort.key === 'mob') return sortByDropText(rows, sort.key, sign)
+  if (sort.key === 'zone' || sort.key === 'mob') return sortByText(rows, (r) => (sort.key === 'zone' ? r.dropZones?.[0] : r.dropMobs?.[0]), sign)
+  if (sort.key === 'slot') return sortByText(rows, (r) => r.slots.join(' '), sign)
+  if (sort.key === 'classes') return sortByText(rows, (r) => classesCellText(r.classes), sign)
+  if (sort.key === 'owned') return sortByText(rows, (r) => marks.ownedText?.(r), sign)
+  if (sort.key === 'wish') return sortGearRowsBy(rows, (r) => (marks.wished?.has(r.key) === true ? 1 : 0), sign)
   // `zoneLevel` decorates like the numeric keys — the value is just read from the trio, not the
   // vector — so the once-per-row rule and the unstated-sorts-last rule hold without restatement.
-  const decorated = rows.map((row) => ({
-    row,
-    value: sort.key === 'zoneLevel' ? dropLevelMin(row) : sortValue(row, sort.key, opts)
-  }))
+  return sortGearRowsBy(rows, (row) => (sort.key === 'zoneLevel' ? dropLevelMin(row) : sortValue(row, sort.key, opts)), sign)
+}
+
+/** Decorated once per row (the rule above): unstated last both ways, the name settling ties. */
+function sortGearRowsBy<T extends GearRow>(rows: readonly T[], valueOf: (row: T) => number | undefined, sign: number): T[] {
+  const decorated = rows.map((row) => ({ row, value: valueOf(row) }))
   decorated.sort(({ row: a, value: av }, { row: b, value: bv }) => {
     if (av === undefined || bv === undefined) {
       if (av === bv) return a.name.localeCompare(b.name)
@@ -601,24 +629,24 @@ export function sortGearRows<T extends GearRow & DropSortFields>(
 }
 
 /**
- * The two TEXT axes of the trio, by the FIRST entry — the name the cell actually shows (the rest
- * live on hover, and ranking by an invisible value would make the order look broken). A row with
- * no stated source sorts last both ways, the same rule the numeric path applies to `undefined`.
+ * The TEXT axes: the two of the trio by the FIRST entry — the name the cell actually shows (the rest
+ * live on hover, and ranking by an invisible value would make the order look broken) — and the
+ * Slot, Classes and Owned cells by their text. A row with nothing stated sorts last both ways, the
+ * same rule the numeric path applies to `undefined`.
  */
-function sortByDropText<T extends GearRow & DropSortFields>(rows: readonly T[], key: 'zone' | 'mob', sign: number): T[] {
-  const first = (r: T): string | undefined => {
-    const v = key === 'zone' ? r.dropZones?.[0] : r.dropMobs?.[0]
-    return v === '' ? undefined : v
-  }
-  return [...rows].sort((a, b) => {
-    const av = first(a)
-    const bv = first(b)
+function sortByText<T extends GearRow>(rows: readonly T[], textOf: (row: T) => string | undefined, sign: number): T[] {
+  const decorated = rows.map((row) => {
+    const v = textOf(row)
+    return { row, value: v === '' ? undefined : v }
+  })
+  decorated.sort(({ row: a, value: av }, { row: b, value: bv }) => {
     if (av === undefined || bv === undefined) {
       if (av === bv) return a.name.localeCompare(b.name)
       return av === undefined ? 1 : -1
     }
     return av === bv ? a.name.localeCompare(b.name) : sign * av.localeCompare(bv)
   })
+  return decorated.map(({ row }) => row)
 }
 
 /**

@@ -191,7 +191,7 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   const verdicts = useGapVerdicts(domain, visible)
   const [sort, onSort] = useGapSort()
   // The table and Copy list read the same order, so a copied list matches what is on screen.
-  const sorted = useMemo(() => sortGaps(visible, sort, verdicts), [visible, sort, verdicts])
+  const sorted = useMemo(() => sortGaps(visible, sort, verdicts, marks.done), [visible, sort, verdicts, marks.done])
   // prettier-ignore
   return { me, allChars, data, domain, setDomain, query: shownQuery, setQuery, hereOnly, setHereOnly, current, zone, playerList, rows, marks, showDone, setShowDone, holding, job, readiness, mine, sure, visible, verdicts, sort, onSort, sorted }
 }

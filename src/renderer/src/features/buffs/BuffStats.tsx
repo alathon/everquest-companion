@@ -54,6 +54,11 @@ import { BuffAllowCheck } from './BuffAllowCheck'
 import { useBuffAllow } from './useBuffAllow'
 import { useWindowedRows, type WindowedRows } from '../../lib/useWindowedRows'
 import { characterEpoch, heldNow, holdFor, type Held } from '../../lib/characterEpoch'
+import { timerNameKey } from '@shared/buffTimers'
+import { buffAllowAllowed, type BuffAllowPrefs } from '@shared/buffAllow'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
 
 /** Every durations row is this tall (the windowing hook is fixed-height): the small edit button
  *  (18 px) is the tallest thing on it, with the cell's padding. */
@@ -101,6 +106,24 @@ function EstimateCell({ ms, src }: { ms?: number | null; src?: string }): JSX.El
       ) : null}
     </span>
   )
+}
+
+type StatCol = 'on' | 'spell' | 'estimate' | 'n' | 'median' | 'middle' | 'range'
+// One sort for both class tables; the default is the rows' own order, most samples first.
+const SORT: ColumnSortSpec<StatCol> = {
+  keys: ['on', 'spell', 'estimate', 'n', 'median', 'middle', 'range'],
+  initial: { key: 'n', dir: 'desc' },
+  natural: namesUpNumbersDown<StatCol>(['spell'])
+}
+
+/** What each column shows: the box (ticked first), the estimate, n, and each span by its low end. */
+function statValue(s: BuffStat, k: StatCol, allow: BuffAllowPrefs): SortValue {
+  if (k === 'on') return buffAllowAllowed(allow, timerNameKey(s.spell)) ? 1 : 0
+  if (k === 'spell') return s.spell
+  if (k === 'estimate') return rowEstimate(s).ms
+  if (k === 'n') return s.n
+  if (k === 'median') return s.medianMs
+  return k === 'middle' ? (s.p75 == null ? null : s.p25) : (s.maxMs == null ? null : s.minMs)
 }
 
 /** Opens the duration dialog for one line (fork issue #4). */
@@ -172,19 +195,24 @@ function PadRow({ height, colSpan }: { height: number; colSpan: number }): JSX.E
 }
 
 /** The dense per-spell stats table for ONE class, sorted by sample count; `win` is its slice. */
-function StatsTable({ rows, withBoxes, onEdit, win }: { rows: KeyedBuffStat[]; withBoxes: boolean; onEdit: OnEdit; win: WindowedRows }): JSX.Element {
+function StatsTable({ rows, withBoxes, onEdit, win, sort }: { rows: KeyedBuffStat[]; withBoxes: boolean; onEdit: OnEdit; win: WindowedRows; sort: ColumnSortState<StatCol> }): JSX.Element {
   const colSpan = withBoxes ? 7 : 6
+  const head = (col: StatCol, text: string, right = true): JSX.Element => (
+    <SortHeadCell col={col} state={sort} align={right ? 'right' : undefined} padding={col === 'on' ? 'checkbox' : undefined} testid={`buff-stats-sort-${col}`}>
+      {text}
+    </SortHeadCell>
+  )
   return (
     <Table size="small" stickyHeader sx={{ '& th': { py: 0.5 } }}>
       <TableHead>
         <TableRow>
-          {withBoxes ? <TableCell padding="checkbox">on</TableCell> : null}
-          <TableCell>Spell</TableCell>
-          <TableCell align="right">estimate</TableCell>
-          <TableCell align="right">n</TableCell>
-          <TableCell align="right">median</TableCell>
-          <TableCell align="right">IQR (p25-p75)</TableCell>
-          <TableCell align="right">min-max</TableCell>
+          {withBoxes ? head('on', 'on', false) : null}
+          {head('spell', 'Spell', false)}
+          {head('estimate', 'estimate')}
+          {head('n', 'n')}
+          {head('median', 'median')}
+          {head('middle', 'IQR (p25-p75)')}
+          {head('range', 'min-max')}
         </TableRow>
       </TableHead>
       <TableBody>
@@ -204,12 +232,14 @@ function StatsSection({
   cls,
   rows,
   withBoxes,
-  onEdit
+  onEdit,
+  sort
 }: {
   cls: BuffClass
   rows: KeyedBuffStat[]
   withBoxes: boolean
   onEdit: OnEdit
+  sort: ColumnSortState<StatCol>
 }): JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: rows.length, rowHeight: STAT_ROW_HEIGHT, scrollRef })
@@ -227,7 +257,7 @@ function StatsSection({
         data-testid="buff-stats-scroll"
         sx={{ maxHeight: SECTION_MAX_HEIGHT, overflow: 'auto', borderLeft: '3px solid', borderLeftColor: classAccent(cls) }}
       >
-        <StatsTable rows={rows} withBoxes={withBoxes} onEdit={onEdit} win={win} />
+        <StatsTable rows={rows} withBoxes={withBoxes} onEdit={onEdit} win={win} sort={sort} />
       </Paper>
     </Box>
   )
@@ -283,14 +313,21 @@ export const BuffStats = memo(function BuffStats({ stats }: { stats: Record<stri
   const [query, setQuery] = useState('')
   // The input echoes instantly; the FILTER is deferred (AGENTS.md's search rule).
   const needle = useDeferredValue(query).trim().toLowerCase()
-  const sections = useMemo(
-    () => CLASS_ORDER.map((cls) => ({ cls, rows: buffStatRows(stats, cls, needle) })).filter((s) => s.rows.length > 0),
-    [stats, needle]
-  )
-  const mined = useMemo(() => Object.keys(stats).length > 0, [stats])
+  const sort = useColumnSort(TABLE_SORT_KEYS.buffStats, SORT)
   // The boxes and their column exist only in opt-in mode; the search stays in both, because the
   // tables are worth searching whether or not you are ticking them.
-  const withBoxes = useBuffAllow(window.eq).prefs.optIn
+  const allow = useBuffAllow(window.eq).prefs
+  const withBoxes = allow.optIn
+  // The box column sorts only while it is shown; otherwise the rows keep their own order.
+  const by = sort.sort?.key === 'on' && !withBoxes ? SORT.initial : sort.sort
+  const sections = useMemo(
+    () =>
+      CLASS_ORDER.map((cls) => ({ cls, rows: sortByColumn(buffStatRows(stats, cls, needle), by, (r, k) => statValue(r.s, k, allow), (r) => r.s.spell) })).filter(
+        (s) => s.rows.length > 0
+      ),
+    [stats, needle, by, allow]
+  )
+  const mined = useMemo(() => Object.keys(stats).length > 0, [stats])
   const { durations, setDuration } = useBuffDurations()
   const [editing, setEditing] = useState<string | null>(null)
   const editStat = editing === null ? undefined : stats[editing]
@@ -330,7 +367,7 @@ export const BuffStats = memo(function BuffStats({ stats }: { stats: Record<stri
       ) : (
         <Stack spacing={1.5}>
           {sections.map((s) => (
-            <StatsSection key={s.cls} cls={s.cls} rows={s.rows} withBoxes={withBoxes} onEdit={setEditing} />
+            <StatsSection key={s.cls} cls={s.cls} rows={s.rows} withBoxes={withBoxes} onEdit={setEditing} sort={sort} />
           ))}
         </Stack>
       )}

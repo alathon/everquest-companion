@@ -3,14 +3,14 @@
 
 import { type JSX, Fragment, useEffect, useRef } from 'react'
 import { Box, TableSortLabel, Typography } from '@mui/material'
-import { AA_WIKI_ORDER, aaNotFor, aaSortGroups, aaStartLevel, type AaBoardRow, type AaListGroup, type AaSort } from '@shared/aaBoard'
+import { AA_WIKI_ORDER, aaNotFor, aaSortGroups, aaStartLevel, type AaBoardRow, type AaListGroup, type AaSort, type AaSortKey } from '@shared/aaBoard'
 import { aaCostText } from '@shared/aaCost'
 import { aaEffectLine } from '@shared/aaEffects'
 import type { ClassAbbr } from '@shared/classCombo'
 import { Tooltip } from '../../lib/Tooltip'
 import { aaDomId, aaRowId, useAaNav } from './aaNav'
 import { AaRowDetail, type SetPick } from './AaRowDetail'
-import { nextSort } from '@shared/tableSort'
+import { namesUpNumbersDown, nextSort } from '@shared/tableSort'
 
 /** Name · level · pips · rank · effect · points · next: the pips column is fixed so every row lines up. */
 const GRID = 'minmax(130px, 1.3fr) 44px 112px 84px minmax(120px, 2fr) 92px 72px'
@@ -37,19 +37,22 @@ function LevelCell({ b }: { b: AaBoardRow }): JSX.Element {
   )
 }
 
-/** The column headings; Name and Level sort the list when the list is sortable. */
+/** Name, Level and What it does open A to Z; the counts and points open biggest first. */
+const AA_NATURAL = namesUpNumbersDown<AaSortKey>(['wiki', 'name', 'level', 'effect'])
+
+/** The column headings; every one sorts the list when the list is sortable. */
 function HeaderRow({ sort, setSort }: { sort?: AaSort; setSort?: (s: AaSort) => void }): JSX.Element {
   const sortable = sort !== undefined && setSort !== undefined
-  const head = (key: 'name' | 'level', label: string): JSX.Element => {
+  const head = (key: Exclude<AaSortKey, 'wiki'>, label: string): JSX.Element => {
     if (!sortable) return <span>{label}</span>
     const active = sort.key === key
     // The shared header rule with the wiki's order as its source: up, down, back to the wiki's order
     // (requirements/alt-advancement.md 2026-11-26).
     const next = (): void => {
-      setSort(nextSort<AaSort['key']>(sort, key, () => 'asc', AA_WIKI_ORDER))
+      setSort(nextSort<AaSortKey>(sort, key, AA_NATURAL, AA_WIKI_ORDER))
     }
     return (
-      <TableSortLabel active={active} direction={active ? sort.dir : 'asc'} onClick={next} data-testid={`aa-sort-${key}`}>
+      <TableSortLabel active={active} direction={active ? sort.dir : AA_NATURAL(key)} onClick={next} data-testid={`aa-sort-${key}`}>
         {label}
       </TableSortLabel>
     )
@@ -59,11 +62,11 @@ function HeaderRow({ sort, setSort }: { sort?: AaSort; setSort?: (s: AaSort) => 
     <Box sx={{ display: 'grid', gridTemplateColumns: GRID, gap: 1.5, px: 1, pb: 0.25, borderBottom: 1, borderColor: 'divider', typography: 'caption', color: 'text.disabled' }} data-testid="aa-list-head">
       {head('name', 'Name')}
       <Tooltip title={LEVEL_TIP}>{level}</Tooltip>
-      <span>Ranks</span>
-      <span>Have</span>
-      <span>What it does</span>
-      <span>Points</span>
-      <span>Next</span>
+      {head('ranks', 'Ranks')}
+      {head('have', 'Have')}
+      {head('effect', 'What it does')}
+      {head('points', 'Points')}
+      {head('next', 'Next')}
     </Box>
   )
 }
