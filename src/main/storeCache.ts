@@ -125,6 +125,9 @@ export function cachedStore<T extends object>(backing: StoreBacking<T>, options:
       return value === undefined ? defaultValue : copy(value)
     },
     set(key, value) {
+      // conf's own refusal, said to the caller now: written behind, it would fail every later
+      // flush and take the other pending keys with it.
+      if (value === undefined) throw new TypeError('Use `delete()` to clear values')
       if (batchDepth > 0 || behindMs > 0) {
         loaded()[key] = copy(value)
         dirty.add(key)

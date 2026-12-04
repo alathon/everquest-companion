@@ -176,6 +176,17 @@ describe('storeCache', () => {
       })
     })
 
+    it('an undefined value is refused at the set, as conf refuses it, and never poisons the pending keys', () => {
+      withClock(() => {
+        const backing = fake({ count: 0 })
+        const store = cachedStore(backing, { writeBehindMs: 400 })
+        store.set('count', 2)
+        assert.throws(() => store.set('gone', undefined), /delete\(\)/)
+        mock.timers.tick(400)
+        assert.deepEqual(backing.writes, ['{count}'])
+      })
+    })
+
     it('a failed timed write is reported and stays owed for the next flush', () => {
       withClock(() => {
         const backing = fake({ count: 0 })
