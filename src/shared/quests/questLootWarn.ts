@@ -46,6 +46,17 @@ export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items
   return out
 }
 
+/**
+ * Every item any step of the plan could need, whatever its state: the keys `questPlanItemNeeds` can
+ * ever answer for this plan. The node set does not read the evidence or the ticks (only the states do),
+ * so this holds while the plan and the data stand, and an item outside it can raise no warning.
+ */
+export function questPlanItemKeys(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Set<string> {
+  const out = new Set<string>()
+  for (const r of questItemsNeeded(g, plan, items)) if (r.item !== '') out.add(itemKey(r.item))
+  return out
+}
+
 export type QuestItemSignal = 'questItemKeep' | 'questItemOffer' | 'questItemLost'
 
 /** What happened to the item, as the log said it. */
@@ -114,12 +125,23 @@ export interface SeenMark {
 
 export const NO_MARK: SeenMark = { ts: Number.NEGATIVE_INFINITY, atTs: 0 }
 
-/** The rows newer than the mark that are still live, and the new mark. Rows need not arrive sorted. */
+const byTs = (a: { ts: number }, b: { ts: number }): number => a.ts - b.ts
+
+/**
+ * The rows newer than the mark that are still live, and the new mark. Rows need not arrive sorted.
+ * One pass, no copy of the list: a row is read as if the list were sorted by time (stably), so the
+ * rows at the mark's own second are skipped in list order, and only the fresh few are sorted.
+ */
 export function freshRows<T extends { ts: number }>(rows: readonly T[], mark: SeenMark, now: number): { fresh: T[]; mark: SeenMark } {
-  const sorted = [...rows].sort((a, b) => a.ts - b.ts)
   let skip = mark.atTs
+  let top = Number.NEGATIVE_INFINITY
+  let atTop = 0
   const fresh: T[] = []
-  for (const r of sorted) {
+  for (const r of rows) {
+    if (r.ts > top) {
+      top = r.ts
+      atTop = 1
+    } else if (r.ts === top) atTop++
     if (r.ts < mark.ts) continue
     if (r.ts === mark.ts && skip > 0) {
       skip--
@@ -127,9 +149,52 @@ export function freshRows<T extends { ts: number }>(rows: readonly T[], mark: Se
     }
     if (now - r.ts <= QUEST_ITEM_LIVE_MS) fresh.push(r)
   }
-  const top = sorted.at(-1)?.ts
-  if (top === undefined || top < mark.ts) return { fresh, mark }
-  return { fresh, mark: { ts: top, atTs: sorted.filter((r) => r.ts === top).length } }
+  fresh.sort(byTs)
+  if (rows.length === 0 || top < mark.ts) return { fresh, mark }
+  return { fresh, mark: { ts: top, atTs: atTop } }
+}
+
+/**
+ * A mark that also remembers the list it was taken from (its length and last row), so a list that only
+ * grew is read from where the last look stopped (efficiency review 2026-12-03, #4: the loot module's
+ * snapshot is append-only, `basis.rows.concat(...)` in shared/lootFrame.ts, and holds 11k rows).
+ * `len` 0 means the next look reads the whole list.
+ */
+export interface TailMark extends SeenMark {
+  len: number
+  last: unknown
+}
+
+export const NO_TAIL: TailMark = { ...NO_MARK, len: 0, last: undefined }
+
+/**
+ * `freshRows` for a list that usually grows at the end: the same rows, in the same order, and the same
+ * mark. When the list still starts with the one the mark was taken from (same length reached, same last
+ * row), only the rows after it are read; anything else (a character switch, a history swap) reads the
+ * whole list. The tail read needs the mark to be the list's own top, which a whole read only promises
+ * when it moved the mark (a list whose newest row is older than the mark keeps the old mark).
+ */
+export function freshTail<T extends { ts: number }>(rows: readonly T[], mark: TailMark, now: number): { fresh: T[]; mark: TailMark } {
+  const grew = mark.len > 0 && rows.length >= mark.len && rows[mark.len - 1] === mark.last
+  if (!grew) {
+    const whole = freshRows(rows, mark, now)
+    const own = whole.mark !== mark
+    return { fresh: whole.fresh, mark: { ts: whole.mark.ts, atTs: whole.mark.atTs, len: own ? rows.length : 0, last: own ? rows.at(-1) : undefined } }
+  }
+  // Every earlier row was seen, and the mark is their top: a new row at the mark's second or later is news.
+  let top = mark.ts
+  let atTop = mark.atTs
+  const fresh: T[] = []
+  for (let i = mark.len; i < rows.length; i++) {
+    const r = rows[i]
+    if (r.ts > top) {
+      top = r.ts
+      atTop = 1
+    } else if (r.ts === top) atTop++
+    if (r.ts >= mark.ts && now - r.ts <= QUEST_ITEM_LIVE_MS) fresh.push(r)
+  }
+  fresh.sort(byTs)
+  return { fresh, mark: { ts: top, atTs: atTop, len: rows.length, last: rows.at(-1) } }
 }
 
 /** A loot module row as the warning reads it: kept (looted), sold on loot, destroyed, or none. */
