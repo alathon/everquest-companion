@@ -19,7 +19,7 @@
 // ring is complete and correct during the startup replay, so a spinner over a list of real past
 // kills would be a lie in the other direction.
 
-import { useMemo } from 'react'
+import { useRef } from 'react'
 import type { ProgressionKill, ProgressionSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
@@ -31,7 +31,23 @@ import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 export const KILL_FEED_CAP = 25
 
 /** The feed's rows, NEWEST FIRST. The ring serves oldest→newest, so the tail is reversed. */
+export function recentKillRows(ring: readonly ProgressionKill[]): ProgressionKill[] {
+  return ring.slice(-KILL_FEED_CAP).reverse()
+}
+
+/**
+ * The feed's rows, rebuilt only when the RING moved. The progression snapshot is a new object on
+ * every log second (its `lastTs` is the log's clock), and a fresh row array each second re-rendered
+ * the whole feed for a ring that had not changed (efficiency review, 2026-12-03). A delta copies
+ * the ring but keeps its row objects, and a kill always appends one, so the ring's length and its
+ * newest row's identity are what move when a kill lands, and nothing else does.
+ */
 export function useRecentKills(): ProgressionKill[] {
-  const prog = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
-  return useMemo(() => prog.recentKills.slice(-KILL_FEED_CAP).reverse(), [prog])
+  const ring = (useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION).recentKills
+  const newest = ring.at(-1)
+  const held = useRef<{ length: number; newest: ProgressionKill | undefined; rows: ProgressionKill[] } | null>(null)
+  if (held.current?.length !== ring.length || held.current.newest !== newest) {
+    held.current = { length: ring.length, newest, rows: recentKillRows(ring) }
+  }
+  return held.current.rows
 }

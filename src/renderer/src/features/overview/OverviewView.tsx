@@ -72,7 +72,7 @@ import { QuietNote } from '../combat/combatShared'
 import { ZoneStrip } from './ZoneStrip'
 import { OverviewCustomize } from './OverviewCustomize'
 import { OverviewEditToggle, type OverviewEditProps } from './OverviewEditBar'
-import { OverviewWidget, type OverviewLinks } from './overviewWidgets'
+import { OverviewWidget, widgetSnap, type OverviewLinks } from './overviewWidgets'
 import { useOverviewCombat } from './useOverviewCombat'
 import { useOverviewLayout } from './useOverviewLayout'
 import { useOverviewColumns, useOverviewDrag, type OverviewDrag } from './useOverviewGrid'
@@ -195,7 +195,7 @@ function OverviewCards({ layout, hydrating, editing, columns, drag, snap, links,
             entry={entry}
             span={overviewDisplaySpan(b.width, columns)}
             edit={editing && layout ? editPropsFor({ layout, id: b.id, width: b.width, shown }, drag, save) : null}
-            snap={snap}
+            snap={widgetSnap(entry, snap)}
             links={links}
           />
         )
