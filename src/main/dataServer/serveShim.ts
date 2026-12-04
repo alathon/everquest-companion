@@ -58,6 +58,8 @@ import { engineLogMtimeMs, engineRequest, engineServeReadiness } from './engineC
 import { createReadShim, type ReadShim } from './readShim'
 import { replySizes } from './replySizes'
 import { startSlowReadLog } from './slowReads'
+import { createInFlight } from './inFlight'
+import { liveZoneUnknowable, settleLiveZone } from './liveZoneAsk'
 import { noteCombatRead } from './logReadState'
 import { liveHistory } from '../logArchive/liveHistory'
 import { withArchivedDrops } from '../../shared/logArchive/mergeDropsSeen'
@@ -295,12 +297,20 @@ function projectModule(moduleId: string, r: ModuleSnapshotResult): ModuleSnap | 
 export async function serveModuleSnapshot(moduleId: string): Promise<ModuleSnap | null> {
   // Asked first, so the history merge inside the projection already knows the live log's first
   // zone line (docs/plans/log-archive, step 3.8). Only with history shown, and only until it is known.
-  if (liveHistory.wantsLiveZone(moduleId)) liveHistory.noteLiveProgression(await serveLiveState('progression'))
+  // Not once it has said it never can (liveZoneAsk.ts), and one read for every kills read waiting.
+  if (liveHistory.wantsLiveZone(moduleId) && !liveZoneUnknowable()) {
+    const live = await liveZoneReads.share('progression', () => serveLiveState('progression'))
+    settleLiveZone(live)
+    liveHistory.noteLiveProgression(live)
+  }
   // SHARED (readShim.ts header): every window hydrates off the same modules at once, and one
   // request per module id is all the engine needs to answer them. The projection is decided by the
   // module id alone, which is what makes joining safe.
   return readShim().serveShared('module.snapshot', { module: moduleId }, (r) => projectModule(moduleId, r), () => null)
 }
+
+/** The live progression reads the kills merge is waiting on, joined (`serveModuleSnapshot`). */
+const liveZoneReads = createInFlight()
 
 /** The last ledger any window was answered from. */
 const lootFrames = createLootFrames()

@@ -78,6 +78,7 @@ import { wireEngineClient } from './engineClientWiring'
 import { openEngineLink, type EngineLink } from './engineLink'
 import type { LinkFacts } from './linkKeeper'
 import { replySizes } from './replySizes'
+import { forgetLiveZone } from './liveZoneAsk'
 import { readDefine } from './appKnowledge'
 import { DEFINE_OPS, setAppKnowledgePusher, setLogDirPusher, type DefineOp } from './definePush'
 // WHERE THE CHARACTER LOGS LIVE (JOS-498, decision sheet 1a). THE APP NAMES THE DIRECTORY, so this
@@ -226,6 +227,8 @@ function bumpGen(): number {
   resetMirrors()
   // What was known about reply sizes was known about the last read (replySizes.ts).
   replySizes.reset()
+  // …and whether the last fold's progression could say where its first zone line was (liveZoneAsk.ts).
+  forgetLiveZone()
   noteLogReadTurn(Date.now(), attachTarget())
   // Whatever was armed to read the last world again must not fire into this one.
   noteReadEdge('turn', null)
