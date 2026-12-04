@@ -10,6 +10,8 @@ import { CON_COLOR_HEX, type ConColor } from '@shared/conColor'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { ZONE_LOOT_SECTION_LABEL, type ZoneLootDrop, type ZoneLootFold, type ZoneLootMob } from '@shared/zoneLoot'
 import { groupLooted, groupPreview, splitDrops, tieredStats, type TierLens, type ZoneLootGroup } from '@shared/zoneLootStats'
+import { slainTag } from '@shared/zoneLootView'
+import { useSecondsClock } from '../lib/useSecondsClock'
 import { ICONS, IconSlot, RowIcon } from './zoneLootIcons'
 
 const TEXT = '#f2f2f2'
@@ -22,7 +24,8 @@ const NAME_TONE: Readonly<Record<string, string>> = { raid: '#e8b45f', rare: '#e
 const TIER_TONE: Readonly<Record<string, string>> = { S: '#ff7a7a', A: '#ffb36b', B: '#f2d14b', C: '#7fd18b', D: '#8ec5ff', F: '#9aa0a6' }
 const TAG_TONE = { plain: FAINT, ph: '#8ec5ff', slain: '#ffb38a', back: '#e8b45f', reveal: '#f2d14b' } as const
 
-export type RowTag = { text: string; tone: keyof typeof TAG_TONE } | null
+/** A fixed tag, or a kill whose respawn counts down in the tag itself (`SlainCountdown`). */
+export type RowTag = { text: string; tone: keyof typeof TAG_TONE } | { killedAt: number } | null
 
 /** Everything a row needs that is not the mob itself: the list's state and its handlers. */
 export interface RowCtx {
@@ -259,8 +262,30 @@ function KindTags({ kind, rareSpawn }: { kind: MobRowState['kind']; rareSpawn: b
   )
 }
 
+function TagText({ text, tone }: { text: string; tone: keyof typeof TAG_TONE }): JSX.Element {
+  const bold = tone === 'ph' || tone === 'back'
+  return (
+    <span data-testid="zone-loot-tag" style={{ fontSize: '0.8em', color: TAG_TONE[tone], whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: bold ? 600 : 400 }}>
+      {text}
+    </span>
+  )
+}
+
+/**
+ * A kill's "back in 4:12", then "may be up". THE CLOCK IS THIS TAG'S OWN (efficiency review,
+ * 2026-12-03): it ticks only until the respawn has passed, and redraws this span alone, not the
+ * whole list every second for the rest of the zone visit.
+ */
+function SlainCountdown({ m, killedAt }: { m: ZoneLootMob; killedAt: number }): JSX.Element {
+  const until = killedAt + (m.respawnSec ?? 0) * 1000
+  const running = Date.now() < until
+  const now = useSecondsClock(running)
+  // Stopped means the respawn has passed, even when the last tick fell just short of it.
+  const t = slainTag(m, killedAt, running ? now : until)
+  return <TagText text={t.text} tone={t.back ? 'back' : 'slain'} />
+}
+
 function TitleRow({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
-  const tagBold = s.tag?.tone === 'ph' || s.tag?.tone === 'back'
   return (
     <div
       role="button"
@@ -280,11 +305,7 @@ function TitleRow({ m, s }: { m: ZoneLootMob; s: MobRowState }): JSX.Element {
         {m.name}
       </span>
       <KindTags kind={s.kind} rareSpawn={m.rareSpawn === true} />
-      {s.tag && (
-        <span data-testid="zone-loot-tag" style={{ fontSize: '0.8em', color: TAG_TONE[s.tag.tone], whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: tagBold ? 600 : 400 }}>
-          {s.tag.text}
-        </span>
-      )}
+      {s.tag && ('killedAt' in s.tag ? <SlainCountdown m={m} killedAt={s.tag.killedAt} /> : <TagText text={s.tag.text} tone={s.tag.tone} />)}
       <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, fontSize: '0.95em', color: s.levelColor ? CON_COLOR_HEX[s.levelColor] : DIM }}>{m.level}</span>
       <Icons m={m} s={s} />
     </div>
