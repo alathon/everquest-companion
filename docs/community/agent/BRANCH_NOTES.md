@@ -430,6 +430,12 @@ where one exists.
   dynamic import did). The Map pins overlay gets a slim copy over `maps:mobPlaces` instead, and
   `useZoneTrack.ts` (catalog) is kept out of `useMapTrack.ts` (overlay). Check after a build:
   `grep -c 'Sandgiant Husam' out*/renderer/assets/conCard-*.js` must be 0.
+- The same trap one door over (efficiency review, 2026-12-03): `features/maps/mobPins.ts` (which
+  the Map pins overlay imports) takes `sourceItemKey` from `shared/itemSources`, never from
+  `lib/itemSources`, which imports `mobs.json`; and `maps/AreaCircle.tsx` keeps its own `alpha()`
+  rather than importing `@mui/material/styles`. Check after a build: the static imports of
+  `out*/renderer/assets/MapPinsOverlay-*.js` and the chunks they import never reach `mobs-*.js` or
+  `colorManipulator-*.js`.
 - Owner ruling (2026-10-13): the app may READ the game's `UI_<char>_<server>*.ini` at runtime for the
   Map pins overlay's optional Follow map (`[MapViewWnd] Show=`, re-saved by EQ on every M press).
   Zoom and pan are never saved anywhere (measured). Read-only; nothing else in that file is used.
@@ -2329,6 +2335,11 @@ Traps
   never fills it. Each taken fire logs one `data-server fire ... taken by the app` line, so a
   `/who all` in a city writes hundreds of dev.log lines. Last listing and the list live in
   `eq.who.last` / `eq.friends` (main window localStorage).
+- Strip overlays (con card, toast, banner) since the efficiency review (2026-12-03): the queue's
+  clock is ONE timeout to the next deadline (`useCardClock`, `overlay/cardQueue.ts`), no 100 ms
+  tick. Every action must go through the dispatch `useCardClock` returns, never the reducer's own,
+  or the hold clocks are not brought up to date first. Nothing redraws a card on a timer any more,
+  so a card that shows a live time keeps its own (BannerLine's `useSecondTurns` for `dueAt`).
 
 ## Session start: login or New session press (fork #16, 2026-12-02; requirements/xp-overlay.md)
 
@@ -2466,6 +2477,10 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
 - Not done / open: the mockup's level-colour estimate stands in where no /con has landed; the
   overlay does not read the player's own /loc heights for the quiet line (the waypoint copy does,
   through `resolveWaypoint`).
+- Kill tags (efficiency review, 2026-12-03): a respawn countdown ticks in its own tag
+  (`zoneLootRows.tsx SlainCountdown`, stopping at "may be up"); the window's own clock runs only for
+  a reveal or a kill's brief light. `killedAt` keeps every kill of the visit: "slain" and "may be
+  up" stay on the row, so an entry cannot be dropped once its respawn passes.
 
 ## Overlay on/off list: groups, and the copy in Preferences (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen
 
