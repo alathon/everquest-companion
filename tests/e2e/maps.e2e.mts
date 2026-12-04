@@ -240,6 +240,13 @@ async function stepMount(page: Page): Promise<boolean> {
   // (JOS-205). Reading geometry after the fact can only ever find the settled answer.
   await installBouncelessProbe(page)
   await page.click(NAV, { timeout: 15_000 })
+  // the tab lands on the World map (owner, 2026-12-04); the zone maps are its Zone view
+  const world = await page.waitForSelector('[data-testid="world-map"]', { timeout: 30_000 }).then(
+    () => true,
+    () => false
+  )
+  check('the Maps tab lands on the World map', world)
+  await page.click('[data-testid="maps-tab-map"]', { timeout: 15_000 }).catch(() => undefined)
   const mounted = await page.waitForSelector(HEADER, { timeout: 30_000 }).then(
     () => true,
     () => false

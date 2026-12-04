@@ -23,6 +23,7 @@ export function QuestsTab({ view, viewKey, routing }: { view: View; viewKey: str
         onOpenMapZone={routing.openMapZoneBack}
         onOpenLoot={routing.openLoot}
         onOpenTradeskills={routing.openTradeskills}
+        onOpenWorldMap={routing.openWorldMap}
       />
     </Suspense>
   )

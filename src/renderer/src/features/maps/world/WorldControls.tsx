@@ -1,0 +1,78 @@
+// maps/world/WorldControls.tsx — the World map's controls row: where the route starts, its order, whether
+// it shows, the map style (Painted, Dark, Parchment, Ink; remembered), the two optional layers (off by
+// default, remembered) and the line settings (WorldLineSettings.tsx).
+
+import { useState, type JSX } from 'react'
+import { Box, Chip, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import TuneIcon from '@mui/icons-material/Tune'
+import { WORLD_STYLES, WORLD_STYLE_LABEL, type WorldStyle } from '@shared/worldMap/linePrefs'
+import { ROUTE_MODES, type RouteMode } from '@shared/worldMap/route'
+import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
+import { WorldLineSettings } from './WorldLineSettings'
+
+const MODE_LABEL: Readonly<Record<RouteMode, string>> = { short: 'Fewest hops', near: 'Nearest next', gain: 'Most per hop' }
+const MODE_HINT: Readonly<Record<RouteMode, string>> = {
+  short: 'Visit the zones in the order that crosses the fewest zone lines',
+  near: 'Always go to the nearest zone with a ready step',
+  gain: 'Go where the most ready steps per zone line are'
+}
+
+export interface ControlsProps {
+  options: readonly { id: string; name: string; ready: number }[]
+  start: string | null
+  here: string | null
+  onStart: (zone: string) => void
+}
+
+function Toggle({ label, on, onClick, testId, title }: { label: string; on: boolean; onClick: () => void; testId: string; title: string }): JSX.Element {
+  return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} data-testid={testId} aria-pressed={on} title={title} />
+}
+
+export function WorldControls({ options, start, here, onStart }: ControlsProps): JSX.Element {
+  const prefs = useWorldPrefs()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-controls">
+      <TextField
+        select
+        size="small"
+        label="Start in"
+        value={start ?? ''}
+        onChange={(e) => onStart(e.target.value)}
+        sx={{ minWidth: 200, maxWidth: 260 }}
+        slotProps={{ htmlInput: { 'data-testid': 'world-start' } }}
+      >
+        {options.map((o) => (
+          <MenuItem key={o.id} value={o.id} data-testid="world-start-option">
+            {o.name}
+            {o.id === here ? ' (you are here)' : ''}
+            {o.ready > 0 ? ` · ${String(o.ready)} ready` : ''}
+          </MenuItem>
+        ))}
+      </TextField>
+      <ToggleButtonGroup size="small" exclusive value={prefs.mode} onChange={(_e, v: RouteMode | null) => v !== null && setWorldPrefs({ mode: v })} aria-label="Route order">
+        {ROUTE_MODES.map((m) => (
+          <ToggleButton key={m} value={m} title={MODE_HINT[m]} data-testid={`world-mode-${m}`} sx={{ py: 0.25, textTransform: 'none' }}>
+            {MODE_LABEL[m]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <Toggle label="Route" on={prefs.route} onClick={() => setWorldPrefs({ route: !prefs.route })} testId="world-route-toggle" title="Show the suggested route" />
+      <ToggleButtonGroup size="small" exclusive value={prefs.style} onChange={(_e, v: WorldStyle | null) => v !== null && setWorldPrefs({ style: v })} aria-label="Map style">
+        {WORLD_STYLES.map((s) => (
+          <ToggleButton key={s} value={s} data-testid={`world-style-${s}`} sx={{ py: 0.25, textTransform: 'none' }}>
+            {WORLD_STYLE_LABEL[s]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <Box sx={{ display: 'flex', gap: 1 }}>
+        <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />
+        <Toggle label="Where to level" on={prefs.level} onClick={() => setWorldPrefs({ level: !prefs.level })} testId="world-layer-level" title="Ring zones by how they suit your level" />
+      </Box>
+      <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} aria-label="Map settings" title="Map settings: route and zone line colour, glow, width, type" data-testid="world-settings">
+        <TuneIcon fontSize="small" />
+      </IconButton>
+      <WorldLineSettings anchor={anchor} onClose={() => setAnchor(null)} />
+    </Stack>
+  )
+}

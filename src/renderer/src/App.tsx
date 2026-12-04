@@ -151,6 +151,7 @@ function PlainView({
           onOpenLeveling={() => {
             routing.openLeveling()
           }}
+          onOpenStep={routing.openQuestStep}
         />
       )}
       {/* Leveling stays MOUNTED across a deep link like Loot and Mobs: the level a toast asked

@@ -23,6 +23,8 @@ export interface QuestLinks {
   onOpenMob?: (name: string) => void
   /** the Tradeskills tab on the recipe that makes an item (QuestRecipeDoor.tsx) */
   onOpenTradeskills?: (door: TradeskillItemDoor) => void
+  /** the Maps tab's World map with the plan's route (the plan page's "World map") */
+  onOpenWorldMap?: () => void
 }
 
 /** The zone's level band, as the Maps tab reads its mobs; null when no mob states a level. */

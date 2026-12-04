@@ -7,6 +7,7 @@
 
 import { type JSX, useMemo } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
+import PublicIcon from '@mui/icons-material/Public'
 import { questOldSteps } from '@shared/quests/questGraphView'
 import { questPlanSummary } from '@shared/quests/questPlan'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
@@ -43,7 +44,7 @@ const NO_PLAN: readonly string[] = []
 const PLAN_TITLE = 'The plan'
 const PLAN_FOOT = "A step serving several quests is drawn once, its count summed. Conflicts compare each quest's faction losses with the other quests' faction gates."
 
-function Header({ count, onAdd }: { count: number; onAdd: () => void }): JSX.Element {
+function Header({ count, onAdd, onMap }: { count: number; onAdd: () => void; onMap?: () => void }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
       <Box>
@@ -54,9 +55,16 @@ function Header({ count, onAdd }: { count: number; onAdd: () => void }): JSX.Ele
           {count} {count === 1 ? 'quest' : 'quests'} in one graph. Shared steps appear once.
         </Typography>
       </Box>
-      <Button variant="outlined" color="inherit" onClick={onAdd} data-testid="quest-plan-add">
-        ＋ Add quests
-      </Button>
+      <Stack direction="row" spacing={1}>
+        {onMap !== undefined && (
+          <Button variant="outlined" color="secondary" startIcon={<PublicIcon />} onClick={onMap} data-testid="quest-plan-world" title="The plan's steps and a route on the map of Norrath">
+            World map
+          </Button>
+        )}
+        <Button variant="outlined" color="inherit" onClick={onAdd} data-testid="quest-plan-add">
+          ＋ Add quests
+        </Button>
+      </Stack>
     </Stack>
   )
 }
@@ -103,7 +111,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const sparse = rg === null ? [] : rg.graph.sparseQuests.map((page) => data.byPage.get(page)?.name ?? page)
   return (
     <Box data-testid="quest-plan">
-      <Header count={progress.plan.length} onAdd={p.onAddQuests} />
+      <Header count={progress.plan.length} onAdd={p.onAddQuests} {...(p.links.onOpenWorldMap === undefined ? {} : { onMap: p.links.onOpenWorldMap })} />
       <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.actions.removeFromPlan} onStartOver={p.actions.startOver} />
       {rg !== null && summary !== null && (
         <>

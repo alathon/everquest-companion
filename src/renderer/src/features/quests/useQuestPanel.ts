@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { takeReturn, parkReturn } from '../../lib/navReturn'
-import type { QuestRoute } from './questHistory'
+import { sameRoute, type QuestRoute } from './questHistory'
 import type { QuestPanelTarget } from './QuestSidePanel'
 
 const KINDS: ReadonlySet<string> = new Set(['item', 'npc', 'zone', 'node'])
@@ -32,7 +32,8 @@ export function useQuestPanel(route: QuestRoute): [QuestPanelTarget | null, (t: 
   useEffect(() => () => parkReturn('quests', last.current), [])
   const shownOn = useRef(route)
   useEffect(() => {
-    if (shownOn.current === route) return
+    // the same page under a new trail (a link from another tab re-arriving on it) keeps its panel
+    if (sameRoute(shownOn.current, route)) return
     shownOn.current = route
     setPanel(null)
   }, [route])

@@ -1,0 +1,127 @@
+// maps/world/WorldZones.tsx — the zones in the SVG layer: a bubble per zone with open plan steps (sized by
+// how many, a green arc for the ready ones, the count inside), a dot for every other zone (a diamond for a
+// city, a ring for a dungeon; Ink draws little towers and gates), the route's stop numbers, and the two
+// optional layers' marks (a wish count badge, a ring in the Where to level words).
+
+import { memo, type JSX } from 'react'
+import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
+import type { LevelHere } from '@shared/worldMap/layers'
+import type { ZoneDraw } from '@shared/worldMap/scene'
+import type { WorldTheme } from './worldTheme'
+
+const f = (v: number): string => v.toFixed(1)
+
+/** The arc length pair for a ring of radius `r` filled to `frac`. */
+const arc = (r: number, frac: number): string => {
+  const C = 2 * Math.PI * r
+  return `${f(C * frac)} ${f(C)}`
+}
+
+/** The Where to level ring's colour per fit (the Leveling tab's chip colours). */
+const FIT_RING: Readonly<Record<LevelHere['fit'], string>> = { even: '#5fbf72', hard: '#e0a94a', green: '#9aa0ab', deadly: '#e07a6a' }
+
+interface Ctx {
+  k: number
+  theme: WorldTheme
+  routeColor: string
+}
+
+function Badge({ text, x, y, fill, txt, ctx }: { text: string; x: number; y: number; fill: string; txt: string; ctx: Ctx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  const bw = Math.max(18, 8 + text.length * 7) / sk
+  const bh = 18 / sk
+  return (
+    <g transform={`translate(${f(x)},${f(y)})`}>
+      <rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={bh / 2} fill={fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.5 / sk} />
+      <text y={bh * 0.18} textAnchor="middle" fontSize={11 / sk} fontWeight={700} fill={txt} style={{ stroke: 'none' }}>
+        {text}
+      </text>
+    </g>
+  )
+}
+
+function Bubble({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+  const t = ctx.theme
+  const r = z.p.r
+  const rr = r + 4
+  const big = Math.min(22, Math.max(11, r * 0.75))
+  const fill = t.mix === 0 ? t.bub : `color-mix(in srgb, ${z.region} ${String(t.mix)}%, ${t.bub})`
+  const rim = t.rim ?? (t.light ? `color-mix(in srgb, ${z.region} 70%, #2a1f12)` : z.region)
+  return (
+    <>
+      <circle r={r + 10} fill="transparent" />
+      <circle r={r} style={{ fill }} stroke={rim} strokeOpacity={0.9} strokeWidth={t.rim === undefined ? 1.4 : 1.8} />
+      {t.shine && <circle r={r * 0.92} cx={-r * 0.18} cy={-r * 0.22} fill="url(#world-shine)" />}
+      <circle r={rr} fill="none" stroke={t.track} strokeWidth={4} />
+      {z.ready > 0 && <circle r={rr} fill="none" stroke={t.ready} strokeWidth={4} strokeLinecap={z.ready === z.n ? 'butt' : 'round'} strokeDasharray={arc(rr, z.ready / z.n)} transform="rotate(-90)" data-testid="world-ready-arc" />}
+      {z.sel && <circle r={rr + 7} fill="none" stroke={t.ink} strokeWidth={1.5} />}
+      {z.start && <circle r={rr + 7} fill="none" stroke={ctx.routeColor} strokeWidth={1.5} strokeDasharray="4 4" />}
+      <text y={big * 0.36} textAnchor="middle" fontSize={big} fontWeight={700} fill={t.count} style={{ stroke: 'none' }}>
+        {z.n}
+      </text>
+    </>
+  )
+}
+
+function inkIcon(mark: ZoneMark, u: number, stroke: string, sw: number): JSX.Element | null {
+  if (mark === 'city')
+    return <path d={`M${f(-u)} ${f(u)}V${f(-u * 0.4)}h${f(u * 0.5)}v${f(-u * 0.4)}h${f(u * 0.4)}v${f(u * 0.4)}h${f(u * 0.2)}v${f(-u * 0.4)}h${f(u * 0.4)}v${f(u * 0.4)}h${f(u * 0.2)}v${f(-u * 0.4)}h${f(u * 0.4)}v${f(u * 0.4)}h${f(u * 0.5)}V${f(u)}ZM0 ${f(-u * 0.8)}V${f(-u * 1.9)}l${f(u * 0.8)} ${f(u * 0.3)}l${f(-u * 0.8)} ${f(u * 0.3)}`} fill="#f7f4ec" stroke={stroke} strokeWidth={sw} />
+  if (mark === 'dungeon') return <path d={`M${f(-u * 0.6)} ${f(u)}V${f(-u * 0.5)}L0 ${f(-u * 1.3)}L${f(u * 0.6)} ${f(-u * 0.5)}V${f(u)}ZM${f(-u * 0.2)} ${f(u)}v${f(-u * 0.7)}h${f(u * 0.4)}v${f(u * 0.7)}`} fill="#f7f4ec" stroke={stroke} strokeWidth={sw} />
+  return null
+}
+
+function Dot({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+  const t = ctx.theme
+  const sk = Math.sqrt(ctx.k)
+  const gr = 4 / sk
+  const gf = z.lit ? t.minorLit : t.minor
+  const mark = zoneMark(z.zone.id, z.zone.city)
+  const icon = t.icons ? inkIcon(mark, (mark === 'city' ? 4.5 : 4) / sk, '#1d1a16', 1 / sk) : null
+  let shape: JSX.Element
+  if (icon !== null) shape = icon
+  else if (mark === 'city') shape = <rect x={-gr} y={-gr} width={2 * gr} height={2 * gr} transform="rotate(45)" fill={gf} stroke={t.halo} strokeWidth={0.8 / sk} />
+  else if (mark === 'dungeon') shape = <circle r={gr} fill={t.halo} stroke={gf} strokeWidth={1.6 / sk} />
+  else shape = <circle r={gr * 1.05} fill={gf} stroke={t.dotRing ?? z.region} strokeOpacity={t.dotRing === undefined ? 0.6 : 1} strokeWidth={1.4 / sk} />
+  return (
+    <>
+      <circle r={9} fill="transparent" />
+      {shape}
+    </>
+  )
+}
+
+function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
+  const big = z.n > 0
+  const r = big ? z.p.r + 4 : 5
+  const sk = Math.sqrt(ctx.k)
+  return (
+    <>
+      {z.level !== undefined && <circle r={r + 11 / sk} fill="none" stroke={FIT_RING[z.level.fit]} strokeWidth={2.4 / sk} strokeOpacity={0.85} strokeDasharray={z.level.best === undefined ? undefined : `${f(5 / sk)} ${f(3 / sk)}`} data-testid="world-level-ring" data-fit={z.level.fit} />}
+      {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill="#5fbf72" txt="#0f1115" ctx={ctx} />}
+      {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
+    </>
+  )
+}
+
+function Zone({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+  const big = z.n > 0
+  const cls = `world-zone${z.lit ? ' world-lit' : ''}${z.sel ? ' world-sel' : ''}`
+  return (
+    <g className={cls} data-z={z.zone.id} data-testid="world-zone" data-steps={z.n} data-ready={z.ready} transform={`translate(${f(z.p.x)},${f(z.p.y)})`}>
+      {big ? <Bubble z={z} ctx={ctx} /> : <Dot z={z} ctx={ctx} />}
+      <LayerMarks z={z} ctx={ctx} />
+      {z.stops.length > 0 && <Badge text={z.stops.join(',')} x={big ? z.p.r * 0.72 : 6} y={big ? -z.p.r * 0.72 : -6} fill={ctx.theme.badge} txt={ctx.theme.badgeTxt} ctx={ctx} />}
+    </g>
+  )
+}
+
+export const WorldZones = memo(function WorldZones({ zones, k, theme, routeColor }: { zones: readonly ZoneDraw[]; k: number; theme: WorldTheme; routeColor: string }): JSX.Element {
+  const ctx = { k, theme, routeColor }
+  return (
+    <g data-testid="world-zones">
+      {zones.map((z) => (
+        <Zone key={z.zone.id} z={z} ctx={ctx} />
+      ))}
+    </g>
+  )
+})
