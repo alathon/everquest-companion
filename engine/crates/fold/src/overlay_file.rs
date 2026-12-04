@@ -51,16 +51,18 @@ pub struct OverlayRegisterFile {
 /// required state, and the active character's log re-mines itself on the next fold.
 #[must_use]
 pub fn read_register(text: &str) -> Vec<OverlaySourceCounts> {
-    let Ok(doc) = serde_json::from_str::<serde_json::Value>(text) else {
+    let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(text) else {
         return Vec::new();
     };
     if doc.get("version").and_then(serde_json::Value::as_i64) != Some(OVERLAY_REGISTER_VERSION) {
         return Vec::new();
     }
-    let Some(raw) = doc.get("sources").and_then(serde_json::Value::as_array) else {
+    // Taken out of the document, so each bucket goes to the typed read whole rather than copied.
+    let Some(serde_json::Value::Array(raw)) = doc.get_mut("sources").map(serde_json::Value::take)
+    else {
         return Vec::new();
     };
-    raw.iter()
+    raw.into_iter()
         .filter(|entry| {
             entry.get("key").and_then(serde_json::Value::as_str)
                 != Some(crate::message_overlay::BASELINE_SOURCE)
@@ -68,7 +70,7 @@ pub fn read_register(text: &str) -> Vec<OverlaySourceCounts> {
                     .get("messages")
                     .is_some_and(serde_json::Value::is_array)
         })
-        .filter_map(|entry| serde_json::from_value::<OverlaySourceCounts>(entry.clone()).ok())
+        .filter_map(|entry| serde_json::from_value::<OverlaySourceCounts>(entry).ok())
         .collect()
 }
 

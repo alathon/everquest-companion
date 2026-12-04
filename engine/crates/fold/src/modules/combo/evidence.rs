@@ -81,7 +81,8 @@ struct ClassesJson {
     abilities: HashMap<String, Vec<String>>,
 }
 
-const CLASSES_JSON: &str = include_str!("../../../../../../src/main/data/classes.json");
+// `gaps_keys`' copy of the text: one in the binary.
+use crate::modules::gaps_keys::CLASSES_JSON;
 
 struct Tables {
     stances: HashMap<String, Vec<ClassAbbr>>,

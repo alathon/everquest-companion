@@ -47,8 +47,8 @@ struct File {
     spells: Vec<Row>,
 }
 
-const SPELLS_JSON: &str = include_str!("../../../../../src/main/data/spells.json");
-const OVERLAY_JSON: &str = include_str!("../../../eqlog/data/spell-overlay.json");
+// The parser's own copies of `spells.json` and `spell-overlay.json`: one of each in the binary.
+use eqlog::spelldb::{SPELLS_JSON, SPELL_OVERLAY_JSON as OVERLAY_JSON};
 
 /// The `name` corrections of the spell overlay, as `data/spell-overlay.json` projects them.
 ///

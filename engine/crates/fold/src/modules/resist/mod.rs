@@ -774,7 +774,7 @@ impl ResistModule {
     ///
     /// Nothing in this crate calls it — the one caller is `engined::foldsink`, which is handed the
     /// sources at attach. That is what keeps the parity oracle's world file-free by construction.
-    pub fn seed(&mut self, sources: &[ledger_file::LedgerSource]) {
+    pub fn seed(&mut self, sources: Vec<ledger_file::LedgerSource>) {
         ledger_file::seed_store(&mut self.ledger, sources);
     }
 
@@ -783,6 +783,14 @@ impl ResistModule {
     #[must_use]
     pub fn user_ledger_file(&self) -> ledger_file::UserLedgerFile {
         ledger_file::ledger_file_of(&self.ledger)
+    }
+
+    /// The ledger's change signal, for the state writer: equal readings mean
+    /// [`ResistModule::user_ledger_file`] would build the same file. See
+    /// [`ResistLedgerStore::revision`].
+    #[must_use]
+    pub fn ledger_revision(&self) -> (u64, u64) {
+        self.ledger.revision()
     }
 
     /// The pull seam for one creature's level, since this module publishes only counts and has no

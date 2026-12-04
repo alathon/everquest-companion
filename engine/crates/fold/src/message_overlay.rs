@@ -543,11 +543,11 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
-/// The committed baseline, `include_str!`d: one copy of the file in the repo, two readers, and a
-/// re-generation reaches both at once. The baseline alone is what the parity harness seeds, because
-/// the user's own mined overlay lives in userData and a golden recorded against a machine-local
-/// file would not be a fact about the log.
-const BASELINE_JSON: &str = include_str!("../../../../src/main/data/messageOverlay.baseline.json");
+// The committed baseline, `include_str!`d by `eqlog`: one copy of the file in the repo and in the
+// binary, two readers, and a re-generation reaches both at once. The baseline alone is what the
+// parity harness seeds, because the user's own mined overlay lives in userData and a golden recorded
+// against a machine-local file would not be a fact about the log.
+use eqlog::spelldb::MESSAGE_OVERLAY_BASELINE_JSON as BASELINE_JSON;
 
 /// Parse the committed baseline into `merge`'s argument shape.
 pub fn baseline_counts() -> Vec<SeedMessage> {

@@ -18,6 +18,7 @@ use crate::combat::poisons::is_slow_capable;
 use crate::combat::routing::Attribution;
 use crate::combat::state::EngineState;
 use serde::Serialize;
+use std::collections::VecDeque;
 
 /// One row of the snapshot's `segments` array.
 #[derive(Debug, Clone, Serialize)]
@@ -246,9 +247,16 @@ pub fn finalize_current(st: &mut EngineState) {
     // Timeline memory bound: keep the event ring only for the most recent `TIMELINE_HISTORY_CAP`
     // finalized encounters. The aggregate and the summary are untouched — only the raw per-event
     // ring is released, and the view says so by returning no timeline for that fight.
+    //
+    // Released means a fresh deque, not `clear()`: `clear()` drops the rows but keeps the buffer, up
+    // to `TIMELINE_CAP` slots per fight, and over thousands of fights that held memory nothing
+    // reads. The markers go with it: they are read only by the timeline view, which answers `None`
+    // for a fight with no ring.
     if st.history.len() > TIMELINE_HISTORY_CAP {
         let drop_idx = st.history.len() - 1 - TIMELINE_HISTORY_CAP;
-        st.history[drop_idx].events.clear();
+        let old = &mut st.history[drop_idx];
+        old.events = VecDeque::new();
+        old.markers = VecDeque::new();
     }
 }
 
@@ -534,5 +542,42 @@ mod tests {
         assert_eq!(segs.len(), 2);
         assert_eq!(segs[0].kind, "current");
         assert_eq!(segs[1].id, "e3");
+    }
+
+    /// A fight past the timeline cap gives its ring and markers BACK: a fresh deque, not a cleared
+    /// one holding its buffer. The summary stays, so the fight still lists.
+    #[test]
+    fn a_fight_past_the_timeline_cap_releases_its_ring_and_markers() {
+        let mut st = EngineState::new();
+        for i in 0..=TIMELINE_HISTORY_CAP {
+            let at = i64::try_from(i).expect("small") * 100_000;
+            ensure_encounter(&mut st, at);
+            let enc = st.current.as_mut().expect("open");
+            enc.agg.add_out(&you(), &hit(10), false);
+            enc.events.reserve(512);
+            enc.markers.push_back(crate::combat::encounter::MarkerRaw {
+                ts: at,
+                kind: "stance",
+                label: "a stance".into(),
+                detail: None,
+            });
+            finalize_current(&mut st);
+        }
+        assert_eq!(st.history.len(), TIMELINE_HISTORY_CAP + 1);
+        let oldest = &st.history[0];
+        assert_eq!(oldest.events.capacity(), 0, "the ring's buffer is released");
+        assert!(oldest.markers.is_empty());
+        assert_eq!(
+            oldest.markers.capacity(),
+            0,
+            "the markers' buffer is released"
+        );
+        assert!(oldest.summary.is_some(), "the fight still lists");
+        let newest = &st.history[TIMELINE_HISTORY_CAP];
+        assert!(
+            newest.events.capacity() >= 512,
+            "a recent fight keeps its ring"
+        );
+        assert_eq!(newest.markers.len(), 1);
     }
 }
