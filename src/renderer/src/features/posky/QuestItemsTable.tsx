@@ -23,19 +23,37 @@
 // moment a pointer goes down. HOVER EXPLAINS, CLICK INVESTIGATES — the click still opens the Loot
 // drill-down, which is the deep dive the card is a preview of.
 
-import type { JSX, MouseEvent } from 'react'
+import { useMemo, type JSX, type MouseEvent } from 'react'
 import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import type { QuestProgress } from './useProgress'
 import { DropperCell } from './DropperCell'
 import { SkyItemCard } from './SkyItemCard'
-import type { ItemDropRow } from './poskyDroppers'
+import { dropperLabel, type ItemDropRow } from './poskyDroppers'
 import type { MobTarget } from '../mobs/mobTarget'
 import { FavoriteStar } from '../favorites/FavoriteStar'
 // The hand-correction (JOS-186) draws INSIDE the Have cell, because the number it corrects is
 // the number in that cell. Its own file argues where it lives and why the Ready tab needs no
 // second control of its own.
 import { ItemHaveCell, type SetItemCount } from './ItemOverrides'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+
+type ItemsCol = 'item' | 'have' | 'droppers' | 'where'
+type QuestItem = QuestProgress['items'][number]
+/** Every named column sorts (owner, 2026-12-03); the rows start in the quest's own order. */
+const ITEMS_SORT: ColumnSortSpec<ItemsCol> = { keys: ['item', 'have', 'droppers', 'where'], initial: null, natural: namesUpNumbersDown<ItemsCol>(['item', 'droppers', 'where']) }
+const itemsValue = (it: QuestItem, key: ItemsCol): SortValue =>
+  key === 'item'
+    ? itemDisplayName(it.name)
+    : key === 'have'
+      ? it.have
+      : key === 'droppers'
+        ? it.droppers.length > 0
+          ? dropperLabel(it.droppers)
+          : (it.who ?? []).join(', ')
+        : it.where
 
 /**
  * An item NAME that opens that item's Loot drill-down, and hovers into the item card. The cursor
@@ -116,19 +134,29 @@ export function QuestItemsTable({
   /** state or clear one item's held count by hand (JOS-186); absent hides the control */
   onSetItemCount?: SetItemCount
 }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.skyQuestItems, ITEMS_SORT)
+  const items = useMemo(() => sortByColumn(q.items, sort.sort, itemsValue, (it) => it.name), [q.items, sort.sort])
   return (
     <Table size="small">
       <TableHead>
         <TableRow>
           <TableCell padding="checkbox" />
-          <TableCell>Item</TableCell>
-          <TableCell>Have</TableCell>
-          <TableCell>Dropped by</TableCell>
-          <TableCell>Where</TableCell>
+          <SortHeadCell col="item" state={sort} testid="posky-items-sort-item">
+            Item
+          </SortHeadCell>
+          <SortHeadCell col="have" state={sort} testid="posky-items-sort-have">
+            Have
+          </SortHeadCell>
+          <SortHeadCell col="droppers" state={sort} testid="posky-items-sort-droppers">
+            Dropped by
+          </SortHeadCell>
+          <SortHeadCell col="where" state={sort} testid="posky-items-sort-where">
+            Where
+          </SortHeadCell>
         </TableRow>
       </TableHead>
       <TableBody>
-        {q.items.map((it) => {
+        {items.map((it) => {
           const done = it.have >= it.need
           return (
             <TableRow key={it.name}>

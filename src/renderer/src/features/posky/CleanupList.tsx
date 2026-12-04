@@ -68,6 +68,9 @@ import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { observedTierOf, useItemTiers } from '../../lib/ObservedItemWindow'
 import type { QuestProgress } from './useProgress'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import {
   CLEANUP_CAVEAT,
   CLEANUP_HAND_HIDDEN_LEAD,
@@ -248,6 +251,10 @@ function CleanupItemRow({
   )
 }
 
+type CleanupCol = 'item' | 'held' | 'where' | 'why'
+/** Every column sorts (owner, 2026-12-03); the rows start as `cleanup.ts` orders them (biggest stack first). */
+const CLEANUP_SORT: ColumnSortSpec<CleanupCol> = { keys: ['item', 'held', 'where', 'why'], initial: null, natural: namesUpNumbersDown<CleanupCol>(['item', 'where', 'why']) }
+
 /** One group of rows as a table: the safe ones, or the worth-keeping ones. */
 function CleanupTable({
   rows,
@@ -266,18 +273,32 @@ function CleanupTable({
   overrides: Readonly<Record<string, ItemCountOverride>>
   onSetItemCount: SetItemCount
 }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.skyCleanup, CLEANUP_SORT)
+  const sorted = useMemo(() => {
+    const value = (row: CleanupRow, key: CleanupCol): SortValue =>
+      key === 'item' ? row.name : key === 'held' ? row.quantity : key === 'where' ? locationsLine(row.locations) : verdict === 'keep' ? keepReasonLine(row) : safeReasonLine(row)
+    return sortByColumn(rows, sort.sort, value, (row) => row.name)
+  }, [rows, sort.sort, verdict])
   return (
     <Table size="small" data-testid={testId}>
       <TableHead>
         <TableRow>
-          <TableCell>Item</TableCell>
-          <TableCell>Held</TableCell>
-          <TableCell>Where</TableCell>
-          <TableCell>Why</TableCell>
+          <SortHeadCell col="item" state={sort} testid="posky-cleanup-sort-item">
+            Item
+          </SortHeadCell>
+          <SortHeadCell col="held" state={sort} testid="posky-cleanup-sort-held">
+            Held
+          </SortHeadCell>
+          <SortHeadCell col="where" state={sort} testid="posky-cleanup-sort-where">
+            Where
+          </SortHeadCell>
+          <SortHeadCell col="why" state={sort} testid="posky-cleanup-sort-why">
+            Why
+          </SortHeadCell>
         </TableRow>
       </TableHead>
       <TableBody>
-        {rows.map((row) => (
+        {sorted.map((row) => (
           <CleanupItemRow
             key={row.key}
             row={row}

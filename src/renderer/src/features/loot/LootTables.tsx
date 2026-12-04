@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material'
 import type { ItemKnowledge } from '@shared/types'
 // The engine's served rows (JOS-484) — `{key, cells}`, identity outside the data.
@@ -8,6 +8,42 @@ import type { InventoryRow } from '../inventory/reconcile'
 import type { GroupRow, KeyedLoot } from './lootGrouping'
 import { EngineFlatRow, FlatRow, GroupedRow } from './lootRows'
 import type { LootSort, LootSortKey } from './lootSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+
+/** The flat ledgers' four columns. Every one sorts (owner, 2026-12-03); newest first is the start. */
+export type FlatLootCol = 'time' | 'item' | 'from' | 'zone'
+export const FLAT_LOOT_SORT: ColumnSortSpec<FlatLootCol> = {
+  keys: ['time', 'item', 'from', 'zone'],
+  initial: { key: 'time', dir: 'desc' },
+  natural: namesUpNumbersDown<FlatLootCol>(['item', 'from', 'zone'])
+}
+const flatValue = (e: KeyedLoot, key: FlatLootCol): SortValue =>
+  key === 'time' ? e.ts : key === 'item' ? e.item : key === 'from' ? e.source : e.zone
+
+/** The flat ledger's header. */
+function FlatHead({ sort }: { sort: ColumnSortState<FlatLootCol> }): JSX.Element {
+  return (
+    <TableHead>
+      <TableRow>
+        <SortHeadCell col="time" state={sort} testid="loot-flat-sort-time" sx={{ width: '15%' }}>
+          Time
+        </SortHeadCell>
+        {/* No width: the item NAME takes whatever the stated columns leave. */}
+        <SortHeadCell col="item" state={sort} testid="loot-flat-sort-item">
+          Item
+        </SortHeadCell>
+        <SortHeadCell col="from" state={sort} testid="loot-flat-sort-from" sx={{ width: '24%' }}>
+          From
+        </SortHeadCell>
+        <SortHeadCell col="zone" state={sort} testid="loot-flat-sort-zone" sx={{ width: '20%' }}>
+          Zone
+        </SortHeadCell>
+      </TableRow>
+    </TableHead>
+  )
+}
 
 /**
  * `tableLayout: fixed` — the other half of the fixed-height contract (JOS-260, lootRows.tsx).
@@ -187,7 +223,8 @@ export function EngineLootTable({
   win,
   knowledgeByKey,
   keyOf,
-  onSelect
+  onSelect,
+  sort
 }: {
   rows: readonly Row[]
   win: WindowedRows
@@ -196,15 +233,25 @@ export function EngineLootTable({
    *  item NAME is app knowledge (`itemCountKey`) and this file joins rather than derives. */
   keyOf: (row: Row) => string
   onSelect: (item: string) => void
+  /** the header's order; the ENGINE sorts by it (the ledger's descriptor), this table only draws */
+  sort: ColumnSortState<FlatLootCol>
 }): JSX.Element {
   return (
     <Table size="small" stickyHeader sx={FIXED_TABLE}>
       <TableHead>
         <TableRow>
-          <TableCell sx={{ width: '15%' }}>Time</TableCell>
-          <TableCell>Item</TableCell>
-          <TableCell sx={{ width: '24%' }}>From</TableCell>
-          <TableCell sx={{ width: '20%' }}>Zone</TableCell>
+          <SortHeadCell col="time" state={sort} testid="loot-engine-sort-time" sx={{ width: '15%' }}>
+            Time
+          </SortHeadCell>
+          <SortHeadCell col="item" state={sort} testid="loot-engine-sort-item">
+            Item
+          </SortHeadCell>
+          <SortHeadCell col="from" state={sort} testid="loot-engine-sort-from" sx={{ width: '24%' }}>
+            From
+          </SortHeadCell>
+          <SortHeadCell col="zone" state={sort} testid="loot-engine-sort-zone" sx={{ width: '20%' }}>
+            Zone
+          </SortHeadCell>
         </TableRow>
       </TableHead>
       <TableBody>
@@ -238,20 +285,15 @@ export function FlatLootTable({
   knowledgeByKey: Map<string, ItemKnowledge>
   onSelect: (item: string) => void
 }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.lootFlat, FLAT_LOOT_SORT)
+  // The whole ledger is ordered, then the viewport window is cut from it.
+  const sorted = useMemo(() => sortByColumn(events, sort.sort, flatValue, (e) => e.item), [events, sort.sort])
   return (
     <Table size="small" stickyHeader sx={FIXED_TABLE}>
-      <TableHead>
-        <TableRow>
-          <TableCell sx={{ width: '15%' }}>Time</TableCell>
-          {/* No width: the item NAME takes whatever the stated columns leave. */}
-          <TableCell>Item</TableCell>
-          <TableCell sx={{ width: '24%' }}>From</TableCell>
-          <TableCell sx={{ width: '20%' }}>Zone</TableCell>
-        </TableRow>
-      </TableHead>
+      <FlatHead sort={sort} />
       <TableBody>
         <PadRow height={win.topPad} colSpan={4} />
-        {events.slice(win.start, win.end).map((e, i) => (
+        {sorted.slice(win.start, win.end).map((e, i) => (
           <FlatRow
             key={`${e.ts}-${e.item}-${win.start + i}`}
             e={e}
