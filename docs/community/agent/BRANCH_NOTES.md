@@ -460,6 +460,13 @@ where one exists.
   shared storage, no chip of its own; not an `eq.maps.overlay*` key, so the reset keeps it.
   `MapPinsCrawl.tsx` mounts the kills/progression feed only while it is on (each overlay
   `module:changed` refetches a whole snapshot). Only POI mob marks dim.
+- Every shown location copies (owner, 2026-12-03; requirements/map-waypoints.md last row, branch
+  `copy-loc-1203`). Main window: `components/CopyLoc.tsx` (from `quest-way-1203`) is the one control;
+  a written loc goes through `components/locFromText.ts` first (a tradeskill guide's "2888. -3400").
+  Overlays: no MUI, no `title`, so the Zone & loot spot is `zoneLootRows.tsx Spot`, a plain span whose
+  name is the hint, calling the row's own `onCopy`. A new place that prints coordinates uses CopyLoc
+  (main) or that pattern (overlay); the inventory of every place is in the requirements row.
+  `waypoint.ts copiedText` is the one notice wording.
 
 ## Bazaar tab (was bazaar-tab)
 

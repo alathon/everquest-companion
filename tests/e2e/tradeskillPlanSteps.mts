@@ -153,6 +153,28 @@ async function stepFromWorkbench(page: Page): Promise<void> {
   await settle(() => countOf(page, PLANNER), (n) => n === 1, { timeoutMs: 20_000 })
 }
 
+/**
+ * A guide's merchant loc is a click that copies its /waypoint (owner, 2026-12-03: "all locations in
+ * the app should be copiable /way commands"), and the Maps tab's own notice states the line. The
+ * clipboard itself is read back by zone-loot-overlay.e2e.mts; here the notice, which shows only on
+ * main's "written" reply, is the proof.
+ */
+async function stepGuideLocCopy(page: Page): Promise<void> {
+  const loc = `${sel('tradeskill-plan-tree')} ${sel('copy-loc')}`
+  if ((await countOf(page, loc)) === 0) {
+    note('no guide merchant in the plan states a loc: the loc copy was not clicked')
+    return
+  }
+  const shown = await textOf(page, loc)
+  check("a guide merchant's loc is shown as its /loc numbers", /^-?\d+, -?\d+(, -?\d+)?$/.test(shown), shown)
+  await page.click(`${loc} >> nth=0`)
+  const said = await settle(() => textOf(page, sel('maps-waypoint-copied')), (t) => t !== '', { timeoutMs: 10_000 })
+  const [y, x] = shown.split(', ')
+  check('…a click copies its /waypoint and the notice states the line', said.startsWith(`Copied /waypoint ${y ?? ''}, ${x ?? ''}`), said)
+  // Closed, so it covers nothing the next step clicks.
+  if (said !== '') await page.click(`${sel('maps-waypoint-copied')} button`)
+}
+
 /** The owner's own example. Soft: a data refresh that drops the item turns this into a note. */
 async function stepQuiverAndMap(page: Page): Promise<void> {
   if (!(await planByName(page, 'Fleeting Quiver'))) {
@@ -168,6 +190,8 @@ async function stepQuiverAndMap(page: Page): Promise<void> {
   // Nesting moves the name only: Need sits in one column at every depth.
   const needs = await page.evaluate((row) => [...document.querySelectorAll(row)].map((r) => Math.round((r.children[1] as HTMLElement).getBoundingClientRect().left)), `${PLAN} ${sel('tradeskill-plan-node')}`)
   check('…and Need stays in one column at every depth', new Set(needs).size === 1, JSON.stringify(needs))
+
+  await stepGuideLocCopy(page)
 
   const link = `${sel('tradeskill-plan-tree')} ${sel('tradeskill-map-link')} [role="button"]`
   if ((await countOf(page, link)) === 0) {
