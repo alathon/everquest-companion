@@ -202,6 +202,13 @@ pub trait EventSink {
         Vec::new()
     }
 
+    /// The combat engine's own cursor: how many meter lines it has taken, or `None` when this sink
+    /// folds no combat engine. Announced beside the module cursors under [`COMBAT_CURSOR`], and as
+    /// cheap: one counter read per beat.
+    fn combat_cursor(&self) -> Option<i64> {
+        None
+    }
+
     /// The combat engine's whole snapshot, and the instant it was taken at.
     ///
     /// `None` when this sink folds no combat engine, which the world turns into `unavailable`.
@@ -1212,6 +1219,14 @@ struct Serving {
     kept: kept::Kept,
 }
 
+/// The id the combat engine's cursor is announced under, beside the module cursors.
+///
+/// NOT A MODULE: `module.snapshot` refuses it, and nothing holds a snapshot keyed by it. It is the
+/// dirty bit of the meter (`combat.snapshot`), which before this rode every module cursor: a chat
+/// line woke every meter in the app (efficiency review 2026-12-03). The app pings its meters on
+/// this id alone and forwards it to no window.
+pub const COMBAT_CURSOR: &str = "combat";
+
 impl Serving {
     fn new() -> Self {
         Self {
@@ -1231,7 +1246,8 @@ impl Serving {
     /// reporting a cursor has said nothing, which is not the same as saying it went back to zero.
     fn changed_modules(&mut self, sink: &dyn EventSink) -> Vec<(&'static str, i64)> {
         let mut changed = Vec::new();
-        for (module, seq) in sink.module_seqs() {
+        let combat = sink.combat_cursor().map(|seq| (COMBAT_CURSOR, seq));
+        for (module, seq) in sink.module_seqs().into_iter().chain(combat) {
             if self.announced_seqs.get(module) == Some(&seq) {
                 continue;
             }

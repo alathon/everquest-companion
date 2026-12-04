@@ -144,6 +144,12 @@ pub struct EngineState {
     /// ts of the last encounter-relevant activity (attributed damage OR a CC event). Drives the
     /// `FALLBACK_IDLE_MS` closure independent of the damage timeline.
     pub last_activity_ts: i64,
+    /// How many events the meter's own two families took — the world lines (zone, charm, pet,
+    /// CC, death) and the combat lines (damage, heals, misses, resists, mitigation) — counted up
+    /// and never reset by a fold. The engine announces it as the `combat` cursor so the app wakes
+    /// its meters on a fight rather than on any line at all (efficiency review 2026-12-03). Read by
+    /// nothing in this crate: no count, total or attribution moves with it.
+    pub meter_lines: u64,
 
     pub stance: Option<Modifier>,
     pub invocation: Option<Modifier>,
@@ -231,6 +237,7 @@ impl EngineState {
             recording: false,
             recent: VecDeque::new(),
             last_activity_ts: 0,
+            meter_lines: 0,
             stance: None,
             invocation: None,
             specials: SpecialAttacks::new(),

@@ -63,10 +63,10 @@ pub fn ingest_event(st: &mut EngineState, ev: &Event) {
     // resist or a heal that opened the next pull was booked in the fight that had ended, and the
     // same log read differently after a restart (tests/replay_matches_live.rs).
     eval_closure(st, ev.ts());
-    if ingest_world(st, ev) {
-        return;
-    }
-    if ingest_combat(st, ev) {
+    // The two families a meter is drawn from are counted for the `combat` cursor
+    // (`EngineState::meter_lines`); casts, choices and annotations move no meter row by themselves.
+    if ingest_world(st, ev) || ingest_combat(st, ev) {
+        st.meter_lines += 1;
         return;
     }
     if ingest_cast(st, ev) {

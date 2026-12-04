@@ -424,6 +424,12 @@ impl EventSink for FoldSink {
         self.fold.registry.published_seqs()
     }
 
+    /// The meter's dirty bit: the combat engine's count of meter lines (`COMBAT_CURSOR`).
+    fn combat_cursor(&self) -> Option<i64> {
+        let engine = self.fold.combat.as_ref()?;
+        Some(i64::try_from(engine.meter_lines()).unwrap_or(i64::MAX))
+    }
+
     fn take_fires(&mut self) -> Vec<crate::ingest::Fire> {
         self.fold
             .registry

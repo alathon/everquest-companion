@@ -846,3 +846,45 @@ fn a_melee_round_leaves_the_modules_it_has_nothing_to_do_with_silent() {
         conn.changed.iter().filter(|m| m.module == "loot").collect();
     assert_eq!(loot.len(), 1, "exactly once: {loot:?}");
 }
+
+/// The meter's own dirty bit (efficiency review 2026-12-03): a fight moves the `combat` cursor and
+/// a loot line does not. The app wakes its meters on that id alone; before it, every module cursor
+/// did, so a chat line kept every meter polling fast for half a minute.
+#[test]
+fn the_combat_cursor_moves_on_a_fight_and_not_on_loot() {
+    let staged = Staged::new("combat-cursor", ZONE);
+    let engine = Engine::start();
+    let mut conn = Conn::new(engine.connected());
+    conn.client.send(&subscribe(1, "loot.ledger"));
+    conn.reply(1);
+    conn.client.send(&attach(2, &staged.path()));
+    conn.wait_for_live(3);
+    conn.wait_until("the first beat", |c| !c.changed.is_empty());
+    conn.changed.clear();
+
+    staged.append(A_LIVE_LOOT);
+    conn.wait_until("the loot module's dirty bit", |c| {
+        c.changed.iter().any(|m| m.module == "loot")
+    });
+    assert!(
+        !conn.changed.iter().any(|m| m.module == "combat"),
+        "a loot line moved the meter's cursor: {:?}",
+        conn.changed
+    );
+
+    conn.changed.clear();
+    staged.append(&line(
+        5,
+        "You slash a fire giant warlord for 42 points of damage.",
+    ));
+    conn.wait_until("the meter's dirty bit", |c| {
+        c.changed.iter().any(|m| m.module == "combat")
+    });
+    let combat: Vec<&ModuleChangedMessage> = conn
+        .changed
+        .iter()
+        .filter(|m| m.module == "combat")
+        .collect();
+    assert_eq!(combat.len(), 1, "one frame per beat: {combat:?}");
+    assert!(combat[0].seq > 0);
+}
