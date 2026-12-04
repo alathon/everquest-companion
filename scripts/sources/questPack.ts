@@ -17,7 +17,7 @@ import { buildQuestNpcs, questNpcMobs } from './questNpcPack'
 import { questWikitext } from './questPackInputs'
 import type { QuestPackInputs } from './questPackInputs'
 import { titleKey } from './questPage'
-import { applyQuestReviews, type QuestReview } from './questReviewStore'
+import { applyQuestReviews, withReadingRoles, type QuestReview } from './questReviewStore'
 import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
 import type { PageFacts } from './questStepFacts'
 import { ZONES, zoneEntryFromCatalog } from '../../src/shared/zones'
@@ -155,7 +155,9 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   // Folded before the overrides are applied, so the rules an override is checked against (`rulesHash`)
   // are the rules `prepare` and `status` see: the same names on both sides.
   const applied = applyQuestReviews(withResolvedNames(detailsOf(inp, missing, facts), fold), reviews, inp.revs)
-  const settled = withResolvedNames(settleOverridden(applied.details, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
+  // a reading's action / advice labels ride onto the steps they pair with (never an override: outside `rulesHash`)
+  const labelled = withReadingRoles(applied.details, reviews, inp.revs)
+  const settled = withResolvedNames(settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
   const details = withKillFactions(settled, questNpcMobs(npcSrc))
   const items = buildQuestItems({ quests: inp.quests, details, items: inp.items, mobs: inp.mobs, where, names: inp.names })

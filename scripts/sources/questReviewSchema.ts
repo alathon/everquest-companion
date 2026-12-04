@@ -30,6 +30,10 @@ export interface ReaderStep {
   factions?: { faction: string; up: boolean; amount?: number }[]
   /** a danger the page states for this step, in a few of its own words (at most 120 characters); never advice */
   warn?: string
+  /** a line naming no NPC or item to link: something the player does, or a caution / tip / condition
+   *  (the app shows advice as a step's quiet note, never as a step). Never compared with the rules; the
+   *  pack carries it onto the paired step (`withReadingRoles`, questReviewStore.ts). */
+  role?: 'action' | 'advice'
 }
 
 /** The fields a review may state; an absent field is no claim, an empty list is "none". */
@@ -178,7 +182,8 @@ const step = obj({
   say: [str, 'opt'],
   optional: [bool, 'opt'],
   factions: [arr(stepFaction), 'opt'],
-  warn: [str, 'opt']
+  warn: [str, 'opt'],
+  role: [oneOf(['action', 'advice']), 'opt']
 })
 const fields = obj({
   steps: [arr(step), 'opt'],
