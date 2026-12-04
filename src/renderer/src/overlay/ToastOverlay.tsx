@@ -29,15 +29,10 @@ import { DEFAULT_TOAST_CONFIG, introToastPayload, type ToastPayload } from '@sha
 import type { OverlayConfig } from '@shared/types'
 import { ToastCard } from './ToastCard'
 import { ScaledContent } from './overlayScale'
-import { useCardTick, useUnpinOnPointerExit } from './cardQueue'
+import { useCardClock, useUnpinOnPointerExit } from './cardQueue'
 import { toastReduce, type ToastAction, type ToastCardState } from './toastQueue'
 import { DragFrame } from './DragFrame'
 import { useOverlayChrome } from './useOverlayChrome'
-
-/** How often the queue's clocks advance. 100 ms is imperceptible against a 6 s hold and costs
- *  nothing: the reducer returns the SAME array when no card moved, so React re-renders only
- *  when something actually changed. */
-const TICK_MS = 100
 
 /**
  * Keep main's click-through state in step with the queue.
@@ -89,17 +84,17 @@ function useIntroduction(
 
 export default function ToastOverlay(): JSX.Element {
   const chrome = useOverlayChrome()
-  const [cards, dispatch] = useReducer(toastReduce, [] as ToastCardState[])
+  const [cards, reduce] = useReducer(toastReduce, [] as ToastCardState[])
+  // Every action goes through the queue's clock, which also ends a hold on its own deadline. Only
+  // while a card is on screen: an empty strip keeps no timer (the banner's and con card's way).
+  const dispatch = useCardClock<ToastAction>(cards, reduce)
   useIntroduction(chrome.config, chrome.patch, dispatch)
 
   // A toast overlay with nothing queued renders literally nothing — that empty, transparent,
   // click-through window IS the resting state, and it is why the window can stay open forever.
   useEffect(() => {
     return window.eqOverlay.onToast((payload: ToastPayload) => dispatch({ type: 'show', payload }))
-  }, [])
-
-  // Only while a card is on screen: an empty strip keeps no timer (the banner's and con card's way).
-  useCardTick(cards.length > 0, () => dispatch({ type: 'tick', dtMs: TICK_MS }))
+  }, [dispatch])
 
   useMouseCapture(chrome.ready, chrome.locked, cards.length > 0)
   // A pointer that left without saying so must not leave a card pinned forever (JOS-381) — the
