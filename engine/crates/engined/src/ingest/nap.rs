@@ -31,12 +31,19 @@
 //!
 //! THE NAP BACKS OFF ON A QUIET LOG. With EverQuest closed the tail used to wake forty times a
 //! second to find nothing. Once the log has not grown for [`QUIET_AFTER`] the nap is the whole poll
-//! interval instead ([`Quiet`]), and the first line that lands puts it back to [`TAIL_NAP`]. That
-//! costs a first line nothing: lines are only ever looked for at the poll, every
-//! `DEFAULT_POLL_INTERVAL`, whatever the nap. What a long nap could have delayed — an ask, a write,
-//! a new subscription — wakes it, and a disowned door is noticed as above. The
-//! one thing left on the long nap is a view frame the serve cadence deferred, and a log quiet for
-//! seconds has none owed.
+//! interval instead ([`Quiet`]), and the first line that lands puts it back to [`TAIL_NAP`]. What a
+//! long nap could have delayed — an ask, a write, a new subscription — wakes it, and a disowned door
+//! is noticed as above. The one thing left on the long nap is a view frame the serve cadence
+//! deferred, and a log quiet for seconds has none owed.
+//!
+//! THE POLL SPEEDS UP WHILE LINES FLOW. Lines are only ever looked for at the poll, and the poll
+//! was `DEFAULT_POLL_INTERVAL` (400 ms) whatever the log was doing, so every line mid-fight waited
+//! 0-400 ms for the file to be read: alert sounds, con cards and the swing timer behind by about
+//! 230-300 ms at the median (efficiency review 2026-12-03, #9). While the log has grown within
+//! [`QUIET_AFTER`] the poll is [`BUSY_POLL`] instead; once it goes quiet it is the long poll again,
+//! so an idle tail still wakes once per `DEFAULT_POLL_INTERVAL` and the first line after a quiet
+//! spell still waits up to one of them. A busy poll costs one `metadata` call when nothing new has
+//! landed.
 
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::thread;
@@ -50,6 +57,9 @@ const QUIET_AFTER: Duration = Duration::from_secs(3);
 
 /// The nap on a quiet log: the whole poll interval, so an idle tail wakes once per poll.
 const IDLE_NAP: Duration = eqlog::tail::DEFAULT_POLL_INTERVAL;
+
+/// The poll while lines are flowing: see the module header.
+pub(super) const BUSY_POLL: Duration = Duration::from_millis(40);
 
 /// When the log last grew, and therefore how long the tail may nap.
 pub(super) struct Quiet {
@@ -73,11 +83,25 @@ impl Quiet {
 
     /// The nap this turn of the tail may take.
     pub(super) fn nap(&self) -> Duration {
-        if self.since.elapsed() < QUIET_AFTER {
+        if self.busy() {
             TAIL_NAP
         } else {
             IDLE_NAP
         }
+    }
+
+    /// How long until the tail next looks at the file: short while lines flow, the whole default
+    /// interval once the log is quiet.
+    pub(super) fn poll(&self) -> Duration {
+        if self.busy() {
+            BUSY_POLL
+        } else {
+            eqlog::tail::DEFAULT_POLL_INTERVAL
+        }
+    }
+
+    fn busy(&self) -> bool {
+        self.since.elapsed() < QUIET_AFTER
     }
 }
 
@@ -140,7 +164,7 @@ fn wait_for_ask(answers: &Receiver<Ask>, at_most: Duration) -> Option<Ask> {
 
 #[cfg(test)]
 mod tests {
-    use super::{wait_for_ask, Quiet, IDLE_NAP, QUIET_AFTER, TAIL_NAP};
+    use super::{wait_for_ask, Quiet, BUSY_POLL, IDLE_NAP, QUIET_AFTER, TAIL_NAP};
     use crate::ingest::{Ask, PerfAsk};
     use std::sync::mpsc::channel;
     use std::time::{Duration, Instant};
@@ -235,5 +259,23 @@ mod tests {
         );
         quiet.folded(true);
         assert_eq!(quiet.nap(), TAIL_NAP, "the first line snaps it back");
+    }
+
+    #[test]
+    fn the_poll_is_short_while_lines_arrive_and_the_default_once_the_log_has_been_quiet() {
+        let mut quiet = Quiet::new();
+        assert_eq!(quiet.poll(), BUSY_POLL, "a fold that just landed is busy");
+        assert!(BUSY_POLL < eqlog::tail::DEFAULT_POLL_INTERVAL);
+        quiet.since = Instant::now()
+            .checked_sub(QUIET_AFTER)
+            .expect("a past instant");
+        quiet.folded(false);
+        assert_eq!(
+            quiet.poll(),
+            eqlog::tail::DEFAULT_POLL_INTERVAL,
+            "an idle tail looks once per default interval, as before"
+        );
+        quiet.folded(true);
+        assert_eq!(quiet.poll(), BUSY_POLL, "the first line snaps it back");
     }
 }
