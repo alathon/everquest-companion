@@ -5322,3 +5322,27 @@ test that failed before the fix.
   `.filter`/`.reduce` over collection types in `features/collections/`.
 - Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
   names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.
+
+## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
+
+- **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
+  did not move builds nothing: `ResistModule::ledger_revision` (bucket generation plus every row
+  minted, seeded or handed out by `ResistBucket::row_at`) and `BuffsModule::overlay_revision`
+  (every fed line, seed and discarded bucket; never reset). TRAP: a new way to change a ledger row
+  or the overlay miner must move its revision, or the change is never written. A failed write
+  records no revision, so it retries. There is still no quit-final write (state.rs header).
+- **The tail polls every 40 ms while lines flow** (`ingest/nap.rs` `BUSY_POLL`, `Quiet::poll`), and
+  every 400 ms once the log has been quiet for 3 s. Measured line-to-fold on the owner's 97 MB log,
+  jittered appends: p50 182 ms to 22 ms, p90 366 to 37, max 400 to 47; idle CPU unchanged. The first
+  line after a quiet spell still waits up to 400 ms.
+- **Old fights give their timeline ring and markers back** (`combat/lifecycle.rs`): a fresh
+  `VecDeque`, not `clear()`. Engine private memory after the big log 491 MB to 354 MB.
+- **One copy per embedded file:** `spells.json`, `messageOverlay.baseline.json` and
+  `spell-overlay.json` are `pub static`s in `eqlog::spelldb`; `classes.json` is `gaps_keys`'
+  `CLASSES_JSON`. A `const` holding an `include_str!` is copied into every crate that names it, so a
+  new reader names the static. `engined.exe` 29.24 MB to 26.53 MB. Minifying at build was left
+  out: a `build.rs` moves the embeds into `OUT_DIR`, which the binary-reuse stamp (dep-info paths
+  under `engine/target`) and `tests/engineStamp.test.mts` (literal `include_str!` paths) do not
+  handle; the gain is disk only and the installer's compression takes most of it.
+- **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
+  of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
