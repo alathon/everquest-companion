@@ -8,7 +8,7 @@
 // On the Fishing workbench the tab opens with GatherPanel.tsx: the log's casts, catches and what
 // was caught. Fishing has recipes too, so its combines follow as on any other workbench.
 
-import type { JSX } from 'react'
+import { type JSX, useMemo } from 'react'
 import { Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { CRAFTING_MODULE } from '@shared/crafting'
 import {
@@ -32,6 +32,9 @@ import type { BenchFacts } from './benchFacts'
 import { GatherPanel } from './GatherPanel'
 import { NoticeChip } from './RecipeYou'
 import { ItemLabel } from './tradeskillLinks'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 
 const OPEN_TIP = 'Open this recipe on the recipes tab.'
 
@@ -69,17 +72,44 @@ function Totals({ history }: { history: SkillHistory }): JSX.Element | null {
   )
 }
 
-function Head(): JSX.Element {
+type HistoryCol = 'item' | 'made' | 'failed' | 'success' | 'raises' | 'levels' | 'last'
+
+/** Newest combine first, as the fold orders it; the item column opens A to Z. */
+const HISTORY_SORT: ColumnSortSpec<HistoryCol> = {
+  keys: ['item', 'made', 'failed', 'success', 'raises', 'levels', 'last'],
+  initial: { key: 'last', dir: 'desc' },
+  natural: namesUpNumbersDown<HistoryCol>(['item'])
+}
+
+function historyValue({ row, successRate }: HistoryRow, key: HistoryCol): SortValue {
+  if (key === 'item') return row.item
+  if (key === 'made') return row.made
+  if (key === 'failed') return row.failed
+  if (key === 'success') return successRate
+  if (key === 'raises') return row.raises
+  if (key === 'levels') return row.firstRaise
+  return row.lastTs
+}
+
+const HEADS: readonly { col: HistoryCol; label: string; right?: boolean }[] = [
+  { col: 'item', label: 'Item' },
+  { col: 'made', label: 'Made', right: true },
+  { col: 'failed', label: 'Failed', right: true },
+  { col: 'success', label: 'Success', right: true },
+  { col: 'raises', label: 'Raises', right: true },
+  { col: 'levels', label: 'Levels' },
+  { col: 'last', label: 'Last combine' }
+]
+
+function Head({ sort }: { sort: ColumnSortState<HistoryCol> }): JSX.Element {
   return (
     <TableHead>
       <TableRow>
-        <TableCell>Item</TableCell>
-        <TableCell align="right">Made</TableCell>
-        <TableCell align="right">Failed</TableCell>
-        <TableCell align="right">Success</TableCell>
-        <TableCell align="right">Raises</TableCell>
-        <TableCell>Levels</TableCell>
-        <TableCell>Last combine</TableCell>
+        {HEADS.map((h) => (
+          <SortHeadCell key={h.col} col={h.col} state={sort} align={h.right === true ? 'right' : undefined} testid={`tradeskill-history-sort-${h.col}`}>
+            {h.label}
+          </SortHeadCell>
+        ))}
       </TableRow>
     </TableHead>
   )
@@ -117,6 +147,8 @@ export interface HistoryPanelProps {
 
 export function HistoryPanel({ tradeskill, facts, history, onOpenRecipe }: HistoryPanelProps): JSX.Element {
   const { craft } = facts
+  const sort = useColumnSort(TABLE_SORT_KEYS.tradeskillHistory, HISTORY_SORT)
+  const rows = useMemo(() => sortByColumn(history.rows, sort.sort, historyValue, (l) => l.row.item), [history.rows, sort.sort])
   // Until the engine has served the module nothing is known: say what the app waits on, not "none".
   if (!craft.served) {
     return (
@@ -139,9 +171,9 @@ export function HistoryPanel({ tradeskill, facts, history, onOpenRecipe }: Histo
       {history.rows.length > 0 && (
         <Box sx={{ flexGrow: 1, minHeight: 120, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="tradeskill-history-scroll">
           <Table size="small" stickyHeader data-testid="tradeskill-history-table">
-            <Head />
+            <Head sort={sort} />
             <TableBody>
-              {history.rows.map((line) => (
+              {rows.map((line) => (
                 <ItemRow key={line.row.item} line={line} onOpenRecipe={onOpenRecipe} />
               ))}
             </TableBody>

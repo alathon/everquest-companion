@@ -15,7 +15,7 @@
 //
 // The lines, their order and their marks are shared/tradeskillBook.ts `recipeLadder`.
 
-import { type JSX, memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { type JSX, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import {
   materialsText,
@@ -36,6 +36,9 @@ import { EraChip } from '../planner/PlannerChips'
 import { NoticeMark } from './RecipeYou'
 import { ItemLabel, ItemLink } from './tradeskillLinks'
 import { WikiPageLink } from './WikiGap'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type ColumnSort, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 
 export const ROW_HEIGHT = 36
 const COLUMNS = 6
@@ -245,30 +248,63 @@ function PadRow({ height }: { height: number }): JSX.Element | null {
   )
 }
 
-function Head(): JSX.Element {
+type RecipeCol = 'trivial' | 'item' | 'materials' | 'cost' | 'sells' | 'you'
+
+/** Starts as the ladder (trivial order, the unrated set apart); a column sorts every recipe, the heading dropped. */
+const RECIPE_SORT: ColumnSortSpec<RecipeCol> = {
+  keys: ['trivial', 'item', 'materials', 'cost', 'sells', 'you'],
+  initial: null,
+  natural: namesUpNumbersDown<RecipeCol>(['item', 'materials'])
+}
+
+function recipeValue(recipe: BookRecipe, key: RecipeCol, log: RowLog): SortValue {
+  if (key === 'trivial') return recipe.trivial
+  if (key === 'item') return recipe.item
+  if (key === 'materials') return recipe.ingredients.map((i) => i.name).join(', ')
+  if (key === 'cost') return log.money.of(recipe).perCombine
+  if (key === 'sells') return log.money.of(recipe).sale?.lastCopper
+  return recipeHistory(log.craft, recipe)?.made
+}
+
+/** The lines in the picked order, the anchor moved with its recipe, and a reset when the order changes. */
+function sortedLines(p: RecipeTableProps, sort: ColumnSort<RecipeCol> | null): { lines: readonly LadderLine[]; anchorLine: number; resetKey: string } {
+  if (sort === null) return p
+  const recipes: Extract<LadderLine, { kind: 'recipe' }>[] = []
+  for (const line of p.lines) if (line.kind === 'recipe') recipes.push(line)
+  const lines = sortByColumn(recipes, sort, (line, key) => recipeValue(line.recipe, key, p.log), (line) => line.recipe.item)
+  const anchor = p.lines[p.anchorLine]
+  const at = anchor?.kind === 'recipe' ? lines.findIndex((l) => l.recipe.id === anchor.recipe.id) : -1
+  return { lines, anchorLine: Math.max(0, at), resetKey: `${p.resetKey}|${sort.key}:${sort.dir}` }
+}
+
+function Head({ sort }: { sort: ColumnSortState<RecipeCol> }): JSX.Element {
   return (
     <TableHead>
       <TableRow>
-        <TableCell align="right" sx={{ width: 72 }}>
+        <SortHeadCell col="trivial" state={sort} align="right" sx={{ width: 72 }} testid="tradeskill-recipes-sort-trivial">
           Trivial
-        </TableCell>
-        <TableCell sx={{ width: ITEM_WIDTH }}>Item</TableCell>
-        <TableCell>Materials</TableCell>
-        <TableCell align="right" sx={{ ...PRICE_SX, width: PRICE_WIDTH }}>
+        </SortHeadCell>
+        <SortHeadCell col="item" state={sort} sx={{ width: ITEM_WIDTH }} testid="tradeskill-recipes-sort-item">
+          Item
+        </SortHeadCell>
+        <SortHeadCell col="materials" state={sort} testid="tradeskill-recipes-sort-materials">
+          Materials
+        </SortHeadCell>
+        <SortHeadCell col="cost" state={sort} align="right" sx={{ ...PRICE_SX, width: PRICE_WIDTH }} testid="tradeskill-recipes-sort-cost">
           <Tooltip title={COST_TIP}>
             <span>Cost</span>
           </Tooltip>
-        </TableCell>
-        <TableCell align="right" sx={{ ...PRICE_SX, width: PRICE_WIDTH }}>
+        </SortHeadCell>
+        <SortHeadCell col="sells" state={sort} align="right" sx={{ ...PRICE_SX, width: PRICE_WIDTH }} testid="tradeskill-recipes-sort-sells">
           <Tooltip title={SELLS_TIP}>
             <span>Sells</span>
           </Tooltip>
-        </TableCell>
-        <TableCell sx={{ width: YOU_WIDTH, px: 1 }}>
+        </SortHeadCell>
+        <SortHeadCell col="you" state={sort} sx={{ width: YOU_WIDTH, px: 1 }} testid="tradeskill-recipes-sort-you">
           <Tooltip title={YOU_TIP}>
             <span>You</span>
           </Tooltip>
-        </TableCell>
+        </SortHeadCell>
       </TableRow>
     </TableHead>
   )
@@ -322,10 +358,13 @@ function usePlacement(scrollRef: React.RefObject<HTMLDivElement | null>, p: Reci
 }
 
 export function RecipeTable(p: RecipeTableProps): JSX.Element {
-  const { lines, pickedId, onPick, parkAs, parkOnLeave, log, makeable } = p
+  const { pickedId, onPick, parkAs, parkOnLeave, log, makeable } = p
+  const sort = useColumnSort(TABLE_SORT_KEYS.tradeskillRecipes, RECIPE_SORT)
+  const order = useMemo(() => sortedLines(p, sort.sort), [p, sort.sort])
+  const { lines } = order
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: lines.length, rowHeight: ROW_HEIGHT, scrollRef })
-  usePlacement(scrollRef, p)
+  usePlacement(scrollRef, { ...p, ...order })
   // The unmount parks where the table was. It reads a value kept from the last render: the
   // scroller's node is already gone when an effect's cleanup runs. The PIXEL comes from the node,
   // kept on every scroll: the hook's `scrollTop` moves a row at a time (useWindowedRows.ts).
@@ -351,7 +390,7 @@ export function RecipeTable(p: RecipeTableProps): JSX.Element {
       data-testid="tradeskill-recipes-scroll"
     >
       <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: TABLE_MIN_WIDTH }} data-testid="tradeskill-recipes">
-        <Head />
+        <Head sort={sort} />
         <TableBody>
           <PadRow height={win.topPad} />
           {lines.slice(win.start, win.end).map((line) =>

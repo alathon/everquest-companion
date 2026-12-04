@@ -38,6 +38,9 @@ import { GuideSourceLine, PaidLine } from './MaterialWhere'
 import { useCombines } from './routeMemory'
 import { ItemLabel, MobLink, ZoneList } from './tradeskillLinks'
 import { WikiGapLine } from './WikiGap'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { SortLabel } from '../../lib/SortHeadCell'
 
 /** Material, Need, Have, To buy, Where. */
 const GRID_SX = {
@@ -135,20 +138,44 @@ function LineRow({ line }: { line: ShoppingLine }): JSX.Element {
   )
 }
 
-function ColumnHeads(): JSX.Element {
+type ShopCol = 'material' | 'need' | 'have' | 'buy' | 'where'
+
+/** Starts in the list's own order (a rolled-up material under what it goes into); a third click returns to it. */
+const SHOP_SORT: ColumnSortSpec<ShopCol> = {
+  keys: ['material', 'need', 'have', 'buy', 'where'],
+  initial: null,
+  natural: namesUpNumbersDown<ShopCol>(['material', 'where'])
+}
+
+/** The Where column by the kind of fact it shows, strongest first: bought, the guide, drops, then the rest. */
+const WHERE_ORDER: Readonly<Record<ShoppingWhere['kind'], number>> = { paid: 0, guide: 1, found: 2, made: 3, enchant: 4, words: 5, none: 6 }
+
+function shopValue(line: ShoppingLine, key: ShopCol): SortValue {
+  if (key === 'material') return line.name
+  if (key === 'need') return line.need
+  if (key === 'have') return line.have
+  if (key === 'buy') return line.short
+  return WHERE_ORDER[line.where.kind]
+}
+
+const HEADS: readonly { col: ShopCol; label: string; right?: boolean }[] = [
+  { col: 'material', label: 'Material' },
+  { col: 'need', label: 'Need', right: true },
+  { col: 'have', label: 'Have', right: true },
+  { col: 'buy', label: 'To buy', right: true },
+  { col: 'where', label: 'Where' }
+]
+
+function ColumnHeads({ sort }: { sort: ColumnSortState<ShopCol> }): JSX.Element {
   return (
     <Box sx={{ ...GRID_SX, color: 'text.secondary', borderBottom: 1, borderColor: 'divider', mb: 0.5 }}>
-      <Typography variant="caption">Material</Typography>
-      <Typography variant="caption" align="right">
-        Need
-      </Typography>
-      <Typography variant="caption" align="right">
-        Have
-      </Typography>
-      <Typography variant="caption" align="right">
-        To buy
-      </Typography>
-      <Typography variant="caption">Where</Typography>
+      {HEADS.map((h) => (
+        <Typography key={h.col} variant="caption" align={h.right === true ? 'right' : undefined}>
+          <SortLabel col={h.col} state={sort} testid={`tradeskill-shopping-sort-${h.col}`}>
+            {h.label}
+          </SortLabel>
+        </Typography>
+      ))}
     </Box>
   )
 }
@@ -222,6 +249,8 @@ function HaveFrom(): JSX.Element | null {
 
 /** The lines, the total, and the notes that say what the list could not know. */
 function ListBody({ list }: { list: ShoppingList }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.tradeskillShopping, SHOP_SORT)
+  const lines = useMemo(() => sortByColumn(list.lines, sort.sort, shopValue, (l) => l.name), [list.lines, sort.sort])
   if (list.lines.length === 0) {
     // One line: the wiki page lists no materials, so there is nothing to shop for, and the page is where to add them.
     return (
@@ -234,8 +263,8 @@ function ListBody({ list }: { list: ShoppingList }): JSX.Element {
     <>
       {/* A list made of the recipe guide's materials: the gap line says whose they are and links the wiki page. */}
       {list.fromGuide && <WikiGapLine recipe={list.recipe} />}
-      <ColumnHeads />
-      {list.lines.map((line) => (
+      <ColumnHeads sort={sort} />
+      {lines.map((line) => (
         <LineRow key={line.key} line={line} />
       ))}
       {list.recipe.container !== undefined && (

@@ -41,9 +41,13 @@ import {
   Typography
 } from '@mui/material'
 import type { SpellDetail } from '@shared/spellDetail'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 import { spellStatText } from '@shared/spellStats'
 import {
   CONFIDENCE_LABEL,
+  type SpellTierReading,
   UPGRADE_CATEGORY_LABEL,
   UPGRADE_RATES,
   upgradePayoffSentence
@@ -91,6 +95,25 @@ export function GrantsSection({ detail }: { detail: SpellDetail }): JSX.Element 
       </Stack>
     </Box>
   )
+}
+
+type TierCol = 'tier' | 'mana' | 'cast' | 'reuse' | 'duration' | 'payoff' | 'motes'
+
+/** The ladder starts at base and climbs; every other column opens biggest-first. */
+const TIER_SORT: ColumnSortSpec<TierCol> = {
+  keys: ['tier', 'mana', 'cast', 'reuse', 'duration', 'payoff', 'motes'],
+  initial: { key: 'tier', dir: 'asc' },
+  natural: namesUpNumbersDown<TierCol>(['tier'])
+}
+
+function tierValue(r: SpellTierReading, key: TierCol): SortValue {
+  if (key === 'tier') return r.tier
+  if (key === 'mana') return r.mana
+  if (key === 'cast') return r.castSeconds
+  if (key === 'reuse') return r.reuseSeconds
+  if (key === 'duration') return r.durationTicks !== undefined && r.durationTicks > 0 ? r.durationTicks : null
+  if (key === 'payoff') return r.damage ?? r.heal
+  return r.tier === 0 ? null : r.motesTotal
 }
 
 /** One rung. The row you are observed to hold is marked, the way the line ladder marks yours. */
@@ -141,11 +164,13 @@ function LadderRow({
  * character at base, he is one nobody has observed (law 1).
  */
 export function UpgradeSection({ detail }: { detail: SpellDetail }): JSX.Element | null {
+  const sort = useColumnSort(TABLE_SORT_KEYS.spellTiers, TIER_SORT)
   const ladder = detail.tierLadder
   const payoff = detail.payoff
   if (ladder === undefined || payoff === undefined || detail.upgradeCategory === undefined) {
     return null
   }
+  const rows = sortByColumn(ladder, sort.sort, tierValue, (r) => r.tier)
   const rates = UPGRADE_RATES[detail.upgradeCategory]
   const confidence = payoff.confidence
   return (
@@ -175,19 +200,37 @@ export function UpgradeSection({ detail }: { detail: SpellDetail }): JSX.Element
       <Table size="small" data-testid="spell-tier-table">
         <TableHead>
           <TableRow>
-            <TableCell>Tier</TableCell>
-            <TableCell align="right">Mana</TableCell>
-            <TableCell align="right">Cast</TableCell>
-            <TableCell align="right">Reuse</TableCell>
-            <TableCell align="right">Duration</TableCell>
-            <TableCell align="right">{payoff.magnitude ? 'Dmg / heal' : '-'}</TableCell>
-            <Tooltip title="Total motes spent to stand at this tier. Each tier costs double the last, so the tenth alone costs more than the first nine together.">
-              <TableCell align="right">Motes</TableCell>
-            </Tooltip>
+            <SortHeadCell col="tier" state={sort} testid="spell-tier-sort-tier">
+              Tier
+            </SortHeadCell>
+            <SortHeadCell col="mana" state={sort} align="right" testid="spell-tier-sort-mana">
+              Mana
+            </SortHeadCell>
+            <SortHeadCell col="cast" state={sort} align="right" testid="spell-tier-sort-cast">
+              Cast
+            </SortHeadCell>
+            <SortHeadCell col="reuse" state={sort} align="right" testid="spell-tier-sort-reuse">
+              Reuse
+            </SortHeadCell>
+            <SortHeadCell col="duration" state={sort} align="right" testid="spell-tier-sort-duration">
+              Duration
+            </SortHeadCell>
+            {payoff.magnitude ? (
+              <SortHeadCell col="payoff" state={sort} align="right" testid="spell-tier-sort-payoff">
+                Dmg / heal
+              </SortHeadCell>
+            ) : (
+              <TableCell align="right">-</TableCell>
+            )}
+            <SortHeadCell col="motes" state={sort} align="right" testid="spell-tier-sort-motes">
+              <Tooltip title="Total motes spent to stand at this tier. Each tier costs double the last, so the tenth alone costs more than the first nine together.">
+                <span>Motes</span>
+              </Tooltip>
+            </SortHeadCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {ladder.map((r) => (
+          {rows.map((r) => (
             <LadderRow key={r.tier} reading={r} here={r.tier === (detail.metricsRank ?? -1)} />
           ))}
         </TableBody>
