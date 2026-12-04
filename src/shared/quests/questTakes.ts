@@ -33,3 +33,40 @@ export function questTakesLines(n: Pick<QuestGraphNode, 'takes' | 'state'>): str
   if (head === '') return []
   return [`Takes, ${head}:`, ...(n.takes ?? []).map((x) => `${x.done ? '✓' : '○'} ${x.label}`)]
 }
+
+/** One thing a step hands over, as the overlay's hover card says it ("Book of Scale (0 of 1; from: Give …
+ *  to Rysva To`Biath)"). */
+export interface QuestHandOver {
+  label: string
+  done: boolean
+}
+
+/** Kinds whose node is a step that makes its item (an intermediate item is keyed to the step yielding it). */
+const MAKER_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])
+
+/**
+ * What a step hands over (owner, 2026-12-03, on the overlay's Oracle of K`Arnon card: "is it missing some
+ * information?"): its coin and its own `gives`, as `questTakes` counts them, each with its have / need
+ * (the input's own, summed over every step taking it, as its node and the "Missing:" line show). An input
+ * whose own step is done but is not counted in hand says "done" (a hand-in the log saw before an inventory
+ * export); an unmet one an earlier step makes names that step. A coin carries no count: the app cannot see
+ * coin, so it says "ticked" only when ticked.
+ */
+export function questHandsOver(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestHandOver[] {
+  return questBringSplit(n, byKey).bring.map(([k]) => {
+    const done = questNodeFinished(k.state)
+    if (k.kind === 'coin' || k.item === undefined) return { label: (k.coin ?? k.lines[1]) + (done ? ' (ticked)' : ''), done }
+    const tally = done && k.have < k.need ? 'done' : `${String(Math.min(k.have, k.need))} of ${String(k.need)}`
+    const from = !done && MAKER_KINDS.has(k.kind) && k.verb !== '' ? `; from: ${k.verb}` : ''
+    return { label: `${k.item} (${tally}${from})`, done }
+  })
+}
+
+/** What a step gives: every item it yields, else its one item; [] for a step that yields nothing or a
+ *  plain item row (the row is the item). A quest's own root names its rewards. */
+export function questStepGives(n: Pick<QuestGraphNode, 'kind' | 'item' | 'yields' | 'rewards'>): string[] {
+  if (!MAKER_KINDS.has(n.kind)) return []
+  if (n.yields !== undefined && n.yields.length > 0) return [...n.yields]
+  if (n.rewards !== undefined && n.rewards.length > 1) return [...n.rewards]
+  return n.item === undefined ? [] : [n.item]
+}
