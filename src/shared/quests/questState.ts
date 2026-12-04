@@ -11,7 +11,7 @@ import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } 
 import { rewardProvesQuest } from './questItemTags'
 import { standingFor } from './questPageView'
 import { nodeTickOf } from './questProgressStore'
-import type { QuestEvidence, QuestItemIndex, QuestItemNeed } from './types'
+import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
 export function standingRank(word: string | undefined): number {
@@ -83,13 +83,15 @@ export function handInVerdict(n: Pick<QuestGraphNode, 'npc' | 'own' | 'need'>, g
   const who = npc.toLowerCase()
   const after = sinceOf(n.own, ctx)
   let ts = 0
+  let factions: QuestHandInEvidence['factions']
   for (const g of gives) {
     const key = ctx.countKey(g.item)
     const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
     if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1) * Math.max(1, n.need)) return undefined
-    ts = Math.max(ts, ...hits.map((h) => h.ts))
+    // the newest trade's faction lines (questLogHits.ts): what this hand-in moved
+    for (const h of hits) if (h.ts > ts || (h.ts === ts && factions === undefined)) [ts, factions] = [h.ts, h.factions]
   }
-  return { state: 'done', why: 'handIn', evidence: { ts, npc } }
+  return { state: 'done', why: 'handIn', evidence: { ts, npc, ...(factions === undefined ? {} : { factions }) } }
 }
 
 /** The held count of a node's item (0 when the node yields no item). */

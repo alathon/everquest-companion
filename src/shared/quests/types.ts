@@ -251,12 +251,22 @@ export interface QuestProgressState {
 
 export const EMPTY_QUEST_PROGRESS: QuestProgressState = { ticks: {}, plan: [], pins: [] }
 
+/** One faction a logged hand-in moved (`TurnInEvent.factions`): `amount` absent for a cap line
+ *  ("could not possibly get any better" says the way, not how far). */
+export interface QuestLogFaction {
+  faction: string
+  up: boolean
+  amount?: number
+}
+
 /** One hand-in the log proved: `You complete the trade with <NPC>.` and what the trade took. */
 export interface QuestHandInEvidence {
   ts: number
   npc: string
   item: string
   count: number
+  /** the faction lines of the trade (one array per trade, shared by its items) */
+  factions?: readonly QuestLogFaction[]
 }
 
 /** The newest loot of an item, for the "From your log" line. */

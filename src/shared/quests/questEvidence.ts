@@ -69,8 +69,9 @@ export function handInsFrom(turnIns: readonly TurnInEvent[], itemCountKey: ItemK
   const out: QuestHandInEvidence[] = []
   for (const t of turnIns) {
     const npc = t.npc.trim().toLowerCase()
+    const factions = t.factions !== undefined && t.factions.length > 0 ? { factions: t.factions } : {}
     for (const { item, count } of netGiven(t, itemCountKey).values()) {
-      if (count > 0) out.push({ ts: t.ts, npc, item, count })
+      if (count > 0) out.push({ ts: t.ts, npc, item, count, ...factions })
     }
   }
   return out

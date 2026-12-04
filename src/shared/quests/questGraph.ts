@@ -8,6 +8,7 @@
 
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
+import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
 import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
 import { questTemplate } from './questStepTree'
@@ -302,6 +303,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     since: progress.since ?? {}
   })
   const maxDepth = settle(nodes, byKey, w, sc)
+  pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)
   assignZones(nodes, input.items, input.npcs)
   const textCtx = { items: input.items, npcs: input.npcs, standingOf: (f: string | undefined) => standingOf(f, sc) }
   for (const n of nodes) {

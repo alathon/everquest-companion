@@ -7,7 +7,7 @@
 import type { JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { graphNeeds, questNodeMarks, questPanelMarkLines, questUnpinnedHits, unpinnedWords } from '@shared/quests/questMarks'
+import { graphNeeds, questNodeMarks, questPanelMarkLines, questUnpinnedFor, unpinnedWords } from '@shared/quests/questMarks'
 import type { QuestEvidence } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { FactionCareButton, useIgnoredFactions } from './QuestFactionCare'
@@ -21,7 +21,8 @@ function unpinnedFor(n: QuestGraphNode, g: QuestGraph, data: QuestTabData, ignor
   const pages = Object.entries(g.questRoots).filter(([, key]) => key === n.key).map(([page]) => page)
   return pages.flatMap((page) => {
     const q = data.byPage.get(page)
-    const words = q === undefined ? '' : unpinnedWords(questUnpinnedHits(q, data.details[page]?.steps), ignored)
+    // a hit this player's log pinned to a step is on that step's marks, not here (questLogHits.ts)
+    const words = q === undefined ? '' : unpinnedWords(questUnpinnedFor(g, q, data.details), ignored)
     return words === '' ? [] : [{ name: q?.name ?? page, words }]
   })
 }
