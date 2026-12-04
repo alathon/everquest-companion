@@ -19,7 +19,6 @@ export type View =
   | 'posky'
   // QUESTS (plans/2026-12-01-quests.md): any wiki quest page, where to start, what to fetch.
   | 'quests'
-  | 'epics'
   | 'alerts'
   | 'leveling'
   // SKILLS (fork #6, 2026-11-19): every skill the log has seen go up, at its newest level.
@@ -130,7 +129,6 @@ export const VIEW_LABELS: Record<View, string> = {
   unlocks: 'Unlocks',
   posky: 'Plane of Sky',
   quests: 'Quests',
-  epics: 'Epics',
   alerts: 'Alerts',
   leveling: 'Leveling',
   skills: 'Skills',
@@ -207,7 +205,6 @@ const KNOWN_VIEWS: View[] = [
   'unlocks',
   'posky',
   'quests',
-  'epics',
   'alerts',
   'leveling',
   'skills',

@@ -21,7 +21,6 @@ import TerminalIcon from '@mui/icons-material/Terminal'
 // The title bar's Overlay button wears this icon; the Overlays row wears the same one.
 import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
 import PetsIcon from '@mui/icons-material/Pets'
 import MapIcon from '@mui/icons-material/Map'
 import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard'
@@ -116,7 +115,6 @@ const GROUPS: NavGroup[] = [
       { view: 'posky', icon: <ShieldMoonIcon /> },
       // QUESTS sits under Plane of Sky, which stays its own tab (owner, 2026-12-02).
       { view: 'quests', icon: <AssignmentIcon /> },
-      { view: 'epics', icon: <LocalFireDepartmentIcon /> },
       // THE SPELLS AREA is research too: what exists, what a mote buys and what you ought to have
       // up. Its log-side counterpart, Buffs, is what is on you RIGHT NOW and sits under Stats/Data.
       // The row is named for the AREA rather than for its landing view — see `NavRow.label`.

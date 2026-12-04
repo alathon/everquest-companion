@@ -37,7 +37,6 @@ import { loadMobCatalog } from './features/mobs/mobCatalog'
 const PoskyView = lazy(async () => (await Promise.all([import('./features/posky/PoskyView'), loadMobCatalog()]))[0])
 const LootView = lazy(() => import('./features/loot/LootView'))
 const LevelingTabs = lazy(() => import('./features/leveling/LevelingTabs'))
-const EpicsTab = lazyTab('epics', async () => (await import('./features/epics/EpicsView')).EpicsTab)
 const SkillsTab = lazyTab('skills', async () => (await import('./features/skills/SkillsView')).SkillsTab)
 const AaTab = lazyTab('aa', async () => (await import('./features/aa/AaView')).AaTab)
 const TradeskillsTab = lazyTab('tradeskills', async () => (await import('./features/tradeskills/TradeskillsView')).TradeskillsTab)
@@ -232,7 +231,6 @@ function PlainView({
           ceiling, and this file is at its line ceiling already. */}
       <UnreleasedSpellsView view={view} viewKey={viewKey} />
       <QuestsTab view={view} viewKey={viewKey} routing={routing} />
-      <EpicsTab view={view} />
     </>
   )
 }
