@@ -12,7 +12,7 @@ import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
 import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
 import { questTemplate } from './questStepTree'
-import { gateMerged, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
+import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -43,6 +43,8 @@ class Walker {
   readonly map = new Map<string, Acc>()
   readonly stack = new Set<string>()
   readonly templates = new Map<string, TNode | undefined>()
+  /** item key -> the step in view yielding that item among others (`collectYieldSteps`) */
+  readonly yieldSteps = new Map<string, TNode>()
   readonly ctx: TemplateCtx
   readonly open: Partial<Record<string, boolean>>
   readonly inPlan: ReadonlySet<string>
@@ -67,6 +69,34 @@ class Walker {
     return this.templates.get(page)
   }
 
+  /**
+   * A step that yields several items is the node for all of them (owner 2026-12-03, The Fiery Avenger: "why is
+   * head and robe split"): a plain item leaf any tree in view names is walked as the step of a quest in view
+   * that yields it, unless some step is keyed by that item itself. Built once, before the walk.
+   */
+  collectYieldSteps(roots: readonly TNode[]): void {
+    const steps = new Map<string, TNode>()
+    const keyed = new Set<string>()
+    const seen = new Set<TNode>()
+    const visit = (t: TNode): void => {
+      if (seen.has(t)) return
+      seen.add(t)
+      if (rich(t) || t.stepId !== undefined) keyed.add(t.key)
+      if (t.yields && t.yields.length > 1) for (const y of t.yields) if (!steps.has(itemKey(y))) steps.set(itemKey(y), t)
+      for (const e of t.kids) visit(e.t)
+      for (const r of t.alsoRoots ?? []) visit(r)
+    }
+    roots.forEach(visit)
+    for (const [k, t] of steps) if (k !== t.key && !keyed.has(k)) this.yieldSteps.set(k, t)
+  }
+
+  /** The step a plain item leaf stands for when a step in view yields its item among others. */
+  yieldStep(t: TNode): TNode | undefined {
+    if (t.kind !== 'item' || t.kids.length > 0 || t.stepId !== undefined) return undefined
+    const s = this.yieldSteps.get(t.key)
+    return s === t ? undefined : s
+  }
+
   /** The root of an in-plan quest a quest node stands for: the piece yielding its item, else the first. */
   mergedRoot(t: TNode): TNode | undefined {
     const root = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
@@ -83,6 +113,10 @@ class Walker {
       m?.alsoTicks.add(questTickKey(t.page, t.key))
       return m
     }
+    const step = this.yieldStep(t)
+    // a leaf the step itself takes (handed over and handed back) stays a leaf: the step is on the path
+    const made = step === undefined ? null : this.walk(step, sub)
+    if (made) return made
     if (this.stack.has(t.key)) return null
     let n = this.map.get(t.key)
     let expand = false
@@ -284,6 +318,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
   const questRoots: Record<string, string> = {}
   const questRootKeys: Record<string, string[]> = {}
+  w.collectYieldSteps(input.quests.flatMap((q) => w.template(q.page, q) ?? []))
   for (const q of input.quests) {
     const root = w.template(q.page, q)
     const accs = root ? [root, ...(root.alsoRoots ?? [])].map((r) => w.walk(r, 0)) : []

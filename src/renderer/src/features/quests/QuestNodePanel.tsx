@@ -10,10 +10,9 @@
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots, questBringSplit, questGateNameWords } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questBringSplit, questGateNameWords, questNodeYields, questYieldHave, type QuestBringRow } from '@shared/quests/questGraphView'
 import { questNodeHave } from '@shared/quests/questHeld'
-import { questNodeFinished } from '@shared/quests/questLegend'
-import { questInHand } from '@shared/quests/questTakes'
+import { questInHand, questInputDone } from '@shared/quests/questTakes'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
@@ -179,7 +178,7 @@ function StepSpot({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.E
   )
 }
 
-function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks; standings: Readonly<Record<string, string>> }): JSX.Element {
+function Kid({ k, count, item = k.item, data, links, standings }: { k: QuestGraphNode; count: number; item?: string; data: QuestTabData; links: QuestLinks; standings: Readonly<Record<string, string>> }): JSX.Element {
   if (k.kind === 'gate') return <Box>{k.faction === undefined ? 'Faction' : <QuestFactionName name={k.faction} standings={standings} />}{`: ${k.standing ?? ''}`}</Box>
   if (k.kind === 'coin') return <Box>{k.coin}</Box>
   if (k.kind === 'quest') {
@@ -190,10 +189,10 @@ function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: n
       </Box>
     )
   }
-  if (k.item === undefined) return <Box>{k.lines[1]}</Box>
+  if (item === undefined) return <Box>{k.lines[1]}</Box>
   return (
     <Box>
-      <QuestItemButton name={k.item} count={count} info={data.items[k.item]} onOpen={links.onOpenItem} wiki />
+      <QuestItemButton name={item} count={count} info={data.items[item]} onOpen={links.onOpenItem} wiki />
     </Box>
   )
 }
@@ -213,13 +212,15 @@ function InHandRow({ done, children }: { done: boolean; children: ReactNode }): 
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
   const { bring, first } = questBringSplit(n, ctx.graph.byKey)
-  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />)
-  // a step taking several things: how many are in hand, each one ticked once its step is finished
+  // a kill dropping two items handed over here is a row per item (one kid, `questBringSplit`)
+  const rowKey = (k: QuestGraphNode, item: string | undefined): string => (item === undefined || item === k.item ? k.key : `${k.key}#${item}`)
+  const list = (rows: QuestBringRow[]): JSX.Element[] => rows.map(([k, count, item]) => <Kid key={rowKey(k, item)} k={k} count={count} item={item} data={data} links={links} standings={ctx.evidence.standings} />)
+  // a step taking several things: how many are in hand, each one ticked once its step is finished (or that item held)
   const inHand = questInHand(n)
-  const ticked = (rows: [QuestGraphNode, number][]): JSX.Element[] =>
-    rows.map(([k, count]) => (
-      <InHandRow key={k.key} done={questNodeFinished(k.state)}>
-        <Kid k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />
+  const ticked = (rows: QuestBringRow[]): JSX.Element[] =>
+    rows.map(([k, count, item]) => (
+      <InHandRow key={rowKey(k, item)} done={questInputDone(k, item)}>
+        <Kid k={k} count={count} item={item} data={data} links={links} standings={ctx.evidence.standings} />
       </InHandRow>
     ))
   return (
@@ -256,13 +257,15 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   )
 }
 
-/** "Have 2 of 4 · inventory export, Dec 1" (plan D25), where a count is needed or some is held. */
-function HaveLine({ n, ctx }: BodyProps): JSX.Element | null {
-  if (n.item === undefined || questNodeHave(n) === '') return null
-  const w = questHeldWords(n.item, n.have, ctx.evidence)
+/** "Have 2 of 4 · inventory export, Dec 1" (plan D25), where a count is needed or some is held; `item` is one
+ *  of several a step yields (each with its own count). */
+function HaveLine({ n, ctx, item = n.item }: BodyProps & { item?: string }): JSX.Element | null {
+  const have = questYieldHave(n, item)
+  if (item === undefined || questNodeHave({ ...n, have, yields: undefined }) === '') return null
+  const w = questHeldWords(item, have, ctx.evidence)
   return (
     <Box data-testid="quest-node-have-line" sx={{ mt: 0.25 }}>
-      Have <b>{n.have}</b> of {n.need}
+      Have <b>{have}</b> of {n.need}
       {w.caption !== '' && <Box component="span" sx={dim}>{` · ${w.caption}`}</Box>}
     </Box>
   )
@@ -273,10 +276,18 @@ function ItemSection(b: BodyProps): JSX.Element | null {
   const { n, data, links } = b
   if (n.item === undefined || n.kind === 'quest') return null
   const info = data.items[n.item]
+  // a step yielding several items (Kill Miragul: Robe and Head) names each, with its own count and card
+  const more = questNodeYields(n).slice(1)
   return (
-    <Section title="Item">
+    <Section title={more.length > 0 ? 'Items' : 'Item'}>
       <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} wiki />
       <HaveLine {...b} />
+      {more.map((y) => (
+        <Box key={y} sx={{ mt: 0.75 }}>
+          <QuestItemButton name={y} info={data.items[y]} onOpen={links.onOpenItem} wiki />
+          <HaveLine {...b} item={y} />
+        </Box>
+      ))}
       {(n.kind === 'combine' || info?.recipe !== undefined) && (
         <Box sx={{ mt: 0.75 }}>
           <QuestRecipeDoor item={n.item} skill={info?.recipe?.tradeskill} links={links} />

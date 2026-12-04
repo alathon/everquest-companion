@@ -71,10 +71,12 @@ export function questExportLine(inv: QuestInventoryExport | undefined, date: (ms
   return `Have counts your inventory export${when}${what} and your log.`
 }
 
-/** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held. */
-export function questNodeHave(n: { have: number; need: number; item?: string; kind: string; state: string }): string {
+/** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held.
+ *  A step yielding several items counts the one held least (its hover names each, `questYieldsLine`). */
+export function questNodeHave(n: { have: number; need: number; item?: string; kind: string; state: string; yields?: string[]; yieldsHave?: number[] }): string {
   // a done step's items may be handed in already: "0 / 4" there would read as missing
   if (n.item === undefined || n.state === 'done' || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return ''
-  if (n.need <= 1 && n.have <= 0) return ''
-  return `${String(n.have)} / ${String(n.need)}`
+  const have = n.yields !== undefined && n.yields.length > 1 ? Math.min(n.have, ...n.yields.slice(1).map((_, i) => n.yieldsHave?.[i + 1] ?? 0)) : n.have
+  if (n.need <= 1 && have <= 0) return ''
+  return `${String(have)} / ${String(n.need)}`
 }

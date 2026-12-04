@@ -299,7 +299,7 @@ function reaches(from: TNode, to: TNode): boolean {
   return walk(from)
 }
 
-/** Every item a tree names (its nodes' items and the rewards its quest nodes stand for). */
+/** Every item a tree names (its nodes' items, every item a step yields, and the rewards its quest nodes stand for). */
 function itemsIn(root: TNode): Set<string> {
   const out = new Set<string>()
   const seen = new Set<TNode>()
@@ -307,6 +307,8 @@ function itemsIn(root: TNode): Set<string> {
     if (seen.has(t)) return
     seen.add(t)
     if (t.item) out.add(lower(t.item))
+    // a kill dropping Miragul's Robe AND Head is the source of both: the Head is no hand-in the tree lacks
+    for (const y of t.yields ?? []) out.add(lower(y))
     for (const e of t.kids) walk(e.t)
   }
   walk(root)
