@@ -11,7 +11,7 @@
 // carried on the row so the view can say what was corrected and how confidently. Split out of
 // FactionsView.tsx at the 400-code-line file ceiling (split, never ratchet).
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { factionNameKey, type FactionStanding } from '@shared/outputs/factions'
 import type { RaceUnlockClaim } from '@shared/outputs/achievements'
 import type { HeldCounts, ProgressState } from '@shared/types'
@@ -25,8 +25,9 @@ import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL } from '@shared/consider
 import { rulesOf } from '@shared/unlocks/unlockGraph'
 import { FACTION_TIER_FLOORS, factionTier } from './factionTiers'
 import { factionWorkIndex, type FactionWork } from './factionQuests'
-import { trailingRefresh } from './evidenceRefresh'
-import { useHeldProgress } from '../posky/progressStore'
+import { factionEvidenceStore } from './factionEvidenceStore'
+import { kept, type Kept } from '../../lib/kept'
+import { heldProgressNow, useHeldProgress } from '../posky/progressStore'
 
 /** The dump's floor — the far end every bar is measured from (measured ±2000, factions.ts). */
 const SCALE_FLOOR = -2000
@@ -198,63 +199,33 @@ export interface FactionsData {
  * The log-evidence report, re-asked when the dump reloads (that resets the window) and, while the
  * tab is open, after the log moves or the window regains focus — a quest hand-in's "standing
  * adjusted" line reaches the row without a tab revisit. The live asks are coalesced
- * (evidenceRefresh.ts) because each one reads the log tail.
+ * (evidenceRefresh.ts) because each one reads the log tail, and every reader in the window shares
+ * one report and one ask (factionEvidenceStore.ts).
  */
 function useFactionEvidence(progress: ProgressState | null, recentMinutes: number): FactionEvidenceReport | null {
-  const [report, setReport] = useState<FactionEvidenceReport | null>(null)
-  const [asks, setAsks] = useState(0)
   const loadedAt = progress?.factionsSource?.loadedAt
+  const subscribe = useCallback((onChange: () => void) => factionEvidenceStore().subscribe(recentMinutes, onChange), [recentMinutes])
+  const report = useSyncExternalStore(subscribe, () => factionEvidenceStore().current(recentMinutes))
   useEffect(() => {
-    const refresh = trailingRefresh(() => setAsks((n) => n + 1))
-    // ONLY WHILE THE WINDOW CAN BE SEEN (the 2026-11-06 renderer pass): each ask reads the log
-    // tail on main, and a minimized app re-asked it per combat ping and per minute for a tab
-    // nobody was looking at. The focus nudge below re-asks the moment it is looked at again.
-    const nudge = (): void => {
-      if (document.visibilityState === 'visible') refresh.nudge()
-    }
-    // The engine's "a module moved" ping is the existing signal that the log has new lines.
-    const off = window.eq.onCombatActivity(nudge)
-    window.addEventListener('focus', refresh.nudge)
-    // A quiet log still ages the recent window: re-ask once a minute so old moves drop out.
-    const tick = setInterval(nudge, 60_000)
-    return () => {
-      refresh.cancel()
-      off()
-      clearInterval(tick)
-      window.removeEventListener('focus', refresh.nudge)
-    }
-  }, [])
-  useEffect(() => {
-    let alive = true
-    window.eq
-      .factionsEvidence(recentMinutes)
-      .then((r) => {
-        // The same report as last time keeps its identity, so the rows memoized on it hold: a
-        // combat ping that moved no standing is the ordinary answer.
-        if (alive) setReport((prev) => (prev !== null && r !== null && JSON.stringify(prev) === JSON.stringify(r) ? prev : r))
-      })
-      .catch(() => {
-        // A build whose handler is absent (packaged: the gate) or a read that failed — the dump
-        // alone is the honest fallback, which is what a null report renders.
-        if (alive) setReport(null)
-      })
-    return () => {
-      alive = false
-    }
-  }, [loadedAt, asks, recentMinutes])
+    factionEvidenceStore().wanted(recentMinutes, loadedAt)
+  }, [loadedAt, recentMinutes])
   return report
 }
 
-/** Everything the tab draws, live on the same push every progress consumer rides. `recentMinutes`
- *  sizes each row's recent tally (the "moved recently" filter's window). */
-export function useFactionData(recentMinutes = 30): FactionsData {
-  // THE WINDOW'S ONE HELD PROGRESS (posky/progressStore.ts; the 2026-11-06 renderer pass): the tab
-  // used to ask main for the whole state on every mount and render once empty and once filled.
-  const [progress] = useHeldProgress()
-  const evidence = useFactionEvidence(progress, recentMinutes)
+/** One slot per recent window (the Factions tab may ask for a longer one than the 30 minutes the
+ *  other readers take), so the readers of one window share the rows built on its report. */
+const ROWS = new Map<number, Kept<FactionRowVm[] | null>>()
+
+/** The rows from the dump's standings and the log's report, one answer per window and recent window. */
+function factionRowsOf(progress: ProgressState | null, evidence: FactionEvidenceReport | null, recentMinutes: number): FactionRowVm[] | null {
   const standings = progress?.factionStandings
   const races = progress?.raceUnlocks
-  const rows = useMemo(() => {
+  let slot = ROWS.get(recentMinutes)
+  if (slot === undefined) {
+    slot = { last: null }
+    ROWS.set(recentMinutes, slot)
+  }
+  return kept(slot, [standings, evidence, races], () => {
     if (standings === undefined) return null
     const byName = new Map<string, FactionEvidence>()
     for (const ev of evidence?.rows ?? []) byName.set(factionNameKey(ev.name), ev)
@@ -267,7 +238,26 @@ export function useFactionData(recentMinutes = 30): FactionsData {
       unlocksByName: unlockNeeds(races)
     }
     return standings.map((r) => toRowVm(r, joins))
-  }, [standings, evidence, races])
+  })
+}
+
+/**
+ * The rows as they stand, for a reader that must not ask main for anything (the quest item warning):
+ * the held progress and whatever report the window's readers last took, none at all when nobody
+ * reads factions. The same objects `useFactionData` hands out when the inputs agree.
+ */
+export function factionRowsNow(recentMinutes = 30): FactionRowVm[] | null {
+  return factionRowsOf(heldProgressNow(), factionEvidenceStore().current(recentMinutes), recentMinutes)
+}
+
+/** Everything the tab draws, live on the same push every progress consumer rides. `recentMinutes`
+ *  sizes each row's recent tally (the "moved recently" filter's window). */
+export function useFactionData(recentMinutes = 30): FactionsData {
+  // THE WINDOW'S ONE HELD PROGRESS (posky/progressStore.ts; the 2026-11-06 renderer pass): the tab
+  // used to ask main for the whole state on every mount and render once empty and once filled.
+  const [progress] = useHeldProgress()
+  const evidence = useFactionEvidence(progress, recentMinutes)
+  const rows = factionRowsOf(progress, evidence, recentMinutes)
   return {
     rows,
     readAt: progress?.factionsSource?.readAt ?? null,
