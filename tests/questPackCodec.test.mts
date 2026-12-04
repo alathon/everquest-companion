@@ -37,12 +37,12 @@ const SMALL: QuestPackFiles = {
       giverLoc: { y: -4.05, x: 0, z: 3 },
       sayLines: [{ npc: 'Merko', say: 'Hail, Merko', reply: '' }, { say: 'What hilt?' }],
       keywords: ['hilt'],
-      factionGates: [{ standing: 'Amiable', text: 'Amiable or better' }, { faction: 'Steel Warriors', standing: 'Kindly', text: 'Kindly' }],
+      factionGates: [{ standing: 'Amiable', text: 'Amiable or better' }, { faction: 'Steel Warriors', standing: 'Kindly', text: 'Kindly' }, { faction: 'Merko Guards', standing: 'Ally', text: 'Ally or better', factionFrom: 'npc', factionNpc: 'Merko' }],
       checklist: [[1, 'The Hilt'], [2, 'Obtain 2x Cloth Shirt'], [2, 'Obtain 2x Cloth Shirt'], [2, 'Give the shirts to Merko']],
       steps: [
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }] },
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }], optional: true },
-        { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { standing: 'Amiable', text: 'requires Amiable' }, coin: '50 platinum', say: 'here', factions: [{ faction: 'Steel Warriors', up: true, amount: 10 }, { faction: 'Craknek Warriors', up: false }], warn: 'The guards attack anyone in wolf form' },
+        { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { faction: 'Steel Warriors', standing: 'Amiable', text: 'requires Amiable', factionFrom: 'page' }, coin: '50 platinum', say: 'here', factions: [{ faction: 'Steel Warriors', up: true, amount: 10 }, { faction: 'Craknek Warriors', up: false }], warn: 'The guards attack anyone in wolf form' },
         { id: 'abcd1234', kind: 'craft', text: 'Words no checklist line holds', container: 'Forge', receives: [] },
         { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }], note: 'The rat is a fast runner.' },
         { kind: 'other', text: 'Make sure you are keyed to Island 4', role: 'advice' }

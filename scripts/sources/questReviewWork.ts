@@ -168,7 +168,8 @@ export interface Corpus {
 export function loadCorpus(root: string): Corpus {
   const inputs = readQuestPackInputs(root)
   const where = JSON.parse(readFileSync(join(root, ITEM_WHERE_FILE), 'utf8')) as ItemWhereFile
-  const rules = buildQuestPack(inputs, where).details
+  // the rules as the page states them: no gate named by questGateFaction.ts (a reader would only echo it)
+  const rules = buildQuestPack(inputs, where, [], { nameGates: false }).details
   const idOf = new Map(inputs.members.map((m) => [m.title, m.pageid]))
   const ingredientsOf = (name: string): string[] => (findItem(inputs.items, inputs.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
   return { root, work: root, inputs, rules, quests: new Map(inputs.quests.map((q) => [q.page, q])), idOf, titleOf: new Map(inputs.members.map((m) => [m.pageid, m.title])), ingredientsOf }

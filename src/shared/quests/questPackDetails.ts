@@ -48,6 +48,8 @@ const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines'
 const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn', 'note', 'role'])
 /** `QuestStep.role` (an AI reading's label for a line with nothing to link) */
 const ROLES = enumOf<NonNullable<QuestStep['role']>>(['action', 'advice'])
+/** `QuestFactionGate.factionFrom` (a faction the pack named for a gate whose line names none) */
+const GATE_FROM = enumOf<NonNullable<QuestFactionGate['factionFrom']>>(['page', 'npc'])
 
 interface Tables {
   items: NameTable
@@ -62,9 +64,9 @@ type Names = Record<keyof Tables, readonly string[]>
 
 // ---- pack --------------------------------------------------------------------------------------
 
-/** `[standing, text, faction]`. */
+/** `[standing, text, faction, factionFrom, factionNpc]`. */
 function packGate(g: QuestFactionGate | undefined, t: Tables): Cell {
-  return g === undefined ? 0 : trimmed([STANDINGS.id(g.standing), g.text, t.factions.id(g.faction)])
+  return g === undefined ? 0 : trimmed([STANDINGS.id(g.standing), g.text, t.factions.id(g.faction), GATE_FROM.id(g.factionFrom), t.npcs.id(g.factionNpc)])
 }
 
 /** `[faction, 1 up | 2 down, amount, 1 from the mob]`; the amount `null` when unstated. */
@@ -154,7 +156,9 @@ function unpackGate(c: Cell | undefined, n: Names): QuestFactionGate | undefined
   return record<QuestFactionGate>([
     ['faction', nameOf(n.factions, g[2])],
     ['standing', STANDINGS.word(g[0]) ?? ''],
-    ['text', str(g[1]) ?? '']
+    ['text', str(g[1]) ?? ''],
+    ['factionFrom', GATE_FROM.word(g[3])],
+    ['factionNpc', nameOf(n.npcs, g[4])]
   ])
 }
 

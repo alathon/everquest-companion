@@ -2004,6 +2004,15 @@ Laws
   the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
   to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
   take these rows (QUEST_REVIEW.md, D17).
+- A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
+  by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
+  (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
+  the Factions fold counts the faction once). Merged gates keep the WEAKER source (`gateMerged`,
+  questTemplate.ts: an NPC guess over a page name over the line's own) and the words of the line that
+  names the faction. `questGateNameWords` (questGraphView.ts) is the node hover's last line and the panel's
+  `quest-gate-from` line ("Where a line names no faction, the page names X for these turn-ins" / "... it is
+  inferred from <NPC> (the NPC's primary faction)"); an NPC-inferred need says "; faction inferred from
+  <NPC>" in its mark words. A tick stored on an old `g:@<page>:<standing>` node key is an Old step now.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
@@ -2111,6 +2120,19 @@ Laws
   no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- A gate whose line names no faction is named on the FINAL details, after any override and the kill hits
+  (`questGateFaction.ts`, `withNamedGates` in questPack.ts), each rule only when it gives ONE faction:
+  a. the page: a named gate elsewhere on it (a step's or a quest-wide one) or a requirement sentence that
+  links a faction (`proseFactionGates`, plus "You'll need Warmly or higher [[X]] faction"; the header's
+  `Required Faction` names none); several, a named gate on a step with the same NPC decides; b. the NPC
+  (the step's; a quest-wide gate's is the quest's one giver), its ONE mob page (`questNpcMobs`): the
+  faction a kill lowers most (one lowered faction, or one strictly largest stated amount; NOT
+  `factions[0]`, which is page order). Else it stays unnamed. `factionFrom` 'page' | 'npc' and `factionNpc`
+  are gate tuple slots 3 and 4. The faction keeps the page's spelling when the page names it. A quest-wide
+  gate named here that repeats a page-named one (faction and standing) goes. Measured 2026-12-03: steps 83
+  unnamed -> 15 page, 23 NPC, 45 left; quest-wide 191 -> 4 page, 48 giver, 139 left. Many left-overs are
+  the parser's misreads ("does not work at Indifferent", "higher than dubious"): a gate's words, not its
+  faction, and not this rule's to fix. The review's corpus builds without it (QUEST_REVIEW.md).
 - An item link with a `#fragment` is its page (`questNames.ts pageKey`); the step keeps the page's
   spelling and `QuestItemInfo.page` names the page to link.
 - A name the page spells otherwise is found by `questResolve.ts` (exact, case, redirect, fragment,

@@ -254,10 +254,21 @@ export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'
 }
 
 /** A node's hover text: its three lines in full, and the page's own line when the name was cut. */
-export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'>): string {
+export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'> & Partial<GateNameNode>): string {
   const lines = n.lines.filter((s) => s !== '')
   const full = n.text !== undefined && !lines.some((l) => l.startsWith(n.text ?? '')) ? [n.text] : []
-  return [...lines, ...full].join('\n')
+  const from = questGateNameWords(n)
+  return [...lines, ...full, ...(from === undefined ? [] : [from])].join('\n')
+}
+
+type GateNameNode = Pick<QuestGraphNode, 'kind' | 'faction' | 'factionFrom' | 'factionNpc'>
+
+/** Where a gate's faction name came from when its own line names none (scripts/sources/questGateFaction.ts):
+ *  the node's hover and the step panel. Undefined for a gate the line names, and for anything else. */
+export function questGateNameWords(n: Partial<GateNameNode>): string | undefined {
+  if (n.kind !== 'gate' || n.faction === undefined || n.factionFrom === undefined) return undefined
+  if (n.factionFrom === 'page') return `Where a line names no faction, the page names ${n.faction} for these turn-ins`
+  return `Where a line names no faction, it is inferred from ${n.factionNpc ?? 'the NPC'} (the NPC's primary faction)`
 }
 
 /** A name line split from its trailing count ("Drom's Champagne", "×4"), so the count can wear the accent. */

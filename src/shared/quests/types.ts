@@ -53,6 +53,11 @@ export interface QuestFactionGate {
   standing: string
   /** the page's own words for the requirement */
   text: string
+  /** the line names no faction and the pack named it (scripts/sources/questGateFaction.ts): 'page' the
+   *  same page names this one faction for a required standing; 'npc' the primary faction of `factionNpc` */
+  factionFrom?: 'page' | 'npc'
+  /** the NPC whose faction it is, with `factionFrom: 'npc'` */
+  factionNpc?: string
 }
 
 /** A standing change one step causes (plan D20): a hand-in's receipt line, or the hit for killing the step's mob. */
