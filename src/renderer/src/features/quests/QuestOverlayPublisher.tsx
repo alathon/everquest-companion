@@ -28,8 +28,9 @@ import {
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
 import { questOverlayTree } from '@shared/quests/questOverlayTree'
-import { withQuestOverlayWays } from '@shared/quests/questWay'
-import { useModule } from '../../lib/useModule'
+import { questRowWantsLog, withQuestOverlayLogWays, withQuestOverlayWays, type QuestMobLocs } from '@shared/quests/questWay'
+import type { GapsSnap } from '@shared/gaps'
+import { useHeldModule, useModule } from '../../lib/useModule'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
 import { useQuestData } from './questData'
@@ -69,7 +70,21 @@ function useTickRequests(rows: readonly QuestOverlayRow[], apply: (keys: string[
   }, [])
 }
 
-function Feed({ character, zone }: { character: string | undefined; zone: string | undefined }): null {
+/** How often the log's NPC spots are re-read for the overlay at most: the gaps snapshot is large (~1.9 MB
+ *  merged) and a spot the player /locs beside an NPC can wait a minute. */
+const LOG_LOCS_HOLD_MS = 60_000
+
+/** The player's own /loc beside each mob (the gaps module's `mobLocs`), held: mounted only while a row the
+ *  data gives no spot has an NPC the log might have placed. */
+function LogLocs({ onLocs }: { onLocs: (locs: QuestMobLocs | undefined) => void }): null {
+  const locs = useHeldModule<GapsSnap>('gaps', LOG_LOCS_HOLD_MS)?.mobLocs
+  useEffect(() => {
+    onLocs(locs)
+  }, [locs, onLocs])
+  return null
+}
+
+function Feed({ character, zone }: { character: string | undefined; zone: string | undefined }): JSX.Element | null {
   const data = useQuestData()
   const prog = useQuestTabProgress(data)
   const graph = useZoneGraph()
@@ -78,7 +93,8 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   const here = questOverlayHere(zone)
   const { progress, loading, evidence, setTick } = prog
   const ignored = useDontCareFactions().keys
-  const rows = useMemo(() => {
+  const [mobLocs, setMobLocs] = useState<QuestMobLocs | undefined>(undefined)
+  const stated = useMemo(() => {
     if (rg === null) return []
     const gone = questWikiDeletedPages(progress.plan, data.details)
     const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone })
@@ -86,6 +102,9 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     const ways = { details: data.details, items: data.items, npcs: data.npcs, byPage: data.byPage }
     return withQuestOverlayWays(withQuestOverlayHops(built, here, graph), rg.graph, ways)
   }, [rg, evidence.standings, progress, loading, data.npcs, data.details, data.items, data.byPage, recent, here, graph, ignored])
+  // then the player's own /loc beside an NPC the data gives no spot (questWay.ts `questLogWay`), same zone only
+  const wantLog = rg !== null && stated.some((r) => questRowWantsLog(r, rg.graph))
+  const rows = useMemo(() => (rg === null || !wantLog ? stated : withQuestOverlayLogWays(stated, rg.graph, mobLocs)), [rg, stated, wantLog, mobLocs])
   // the "Next" sort's tree (questOverlayTree.ts): the List view's tree, open work only
   const tree = useMemo(() => (rg === null ? [] : questOverlayTree({ graph: rg.graph, quests: rg.quests.map((q) => ({ page: q.page, name: q.name })), rows })), [rg, rows])
   useTickRequests(rows, (keys, next, key) => {
@@ -99,7 +118,7 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   useEffect(() => {
     write(raw)
   }, [raw])
-  return null
+  return wantLog ? <LogLocs onLocs={setMobLocs} /> : null
 }
 
 /** No character: say so at once, without loading the quest data. */

@@ -248,15 +248,16 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   return row
 }
 
-const WAY_FROM = new Set<string>(['step', 'giver', 'npc', 'source'])
+const WAY_FROM = new Set<string>(['step', 'giver', 'npc', 'spawner', 'source', 'log'])
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-/** A row's spot, kept only whole: a name, two numbers, a known source; a height only as a number. */
+/** A row's spot, kept only whole: a name, two numbers, a known source; a height only as a number, `via` only as a name. */
 function readWay(v: unknown): QuestWay | undefined {
   if (!isObj(v)) return undefined
   const who = str(v.who)
   if (who === undefined || !finite(v.y) || !finite(v.x) || typeof v.from !== 'string' || !WAY_FROM.has(v.from)) return undefined
-  return { who, y: v.y, x: v.x, ...(finite(v.z) ? { z: v.z } : {}), from: v.from as QuestWay['from'] }
+  const via = str(v.via)
+  return { who, y: v.y, x: v.x, ...(finite(v.z) ? { z: v.z } : {}), from: v.from as QuestWay['from'], ...(via === undefined ? {} : { via }) }
 }
 
 const TREE_KINDS = new Set<string>(['quest', 'step', 'context', 'repeat'])

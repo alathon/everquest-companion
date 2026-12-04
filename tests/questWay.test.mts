@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import { buildQuestOverlayPayload, parseQuestOverlay, questOverlayRows, type QuestOverlayRow } from '../src/shared/quests/questOverlay'
-import { questNodeWay, withQuestOverlayWays, type QuestWayData } from '../src/shared/quests/questWay'
+import { questLogWay, questNodeWay, questRowWantsLog, withQuestOverlayLogWays, withQuestOverlayWays, type QuestWayData } from '../src/shared/quests/questWay'
 import { NO_MARKS } from '../src/shared/quests/questMarks'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS, type QuestDetailIndex, type QuestItemIndex, type QuestNpcIndex } from '../src/shared/quests/types'
 import { spotAtLoc, waypointFor } from '../src/renderer/src/features/maps/waypoint'
@@ -139,9 +139,90 @@ test("the copied line is the Zone & loot overlay's: /waypoint in /loc order, the
 
 test('the note after a copy names the line, whom and where, and the height note', () => {
   assert.equal(
-    questWayNote({ ok: true, line: '/waypoint 1377, 1172', from: 'unknown', who: 'Lord Grimrot', zone: 'The Southern Plains of Karana' }),
+    questWayNote({ ok: true, line: '/waypoint 1377, 1172', from: 'unknown', way: { who: 'Lord Grimrot', from: 'npc' }, zone: 'The Southern Plains of Karana' }),
     'Copied /waypoint 1377, 1172 (Lord Grimrot, The Southern Plains of Karana). Height unknown.'
   )
-  assert.equal(questWayNote({ ok: true, line: '/waypoint 726, 856, -54', from: 'stated', who: 'Jotayi Ibupran' }), 'Copied /waypoint 726, 856, -54 (Jotayi Ibupran)')
-  assert.equal(questWayNote({ ok: false, line: '/waypoint 1, 2', from: 'stated', who: 'X' }), 'The clipboard refused: /waypoint 1, 2')
+  assert.equal(questWayNote({ ok: true, line: '/waypoint 726, 856, -54', from: 'stated', way: { who: 'Jotayi Ibupran', from: 'npc' } }), 'Copied /waypoint 726, 856, -54 (Jotayi Ibupran)')
+  assert.equal(questWayNote({ ok: false, line: '/waypoint 1, 2', from: 'stated', way: { who: 'X', from: 'npc' } }), 'The clipboard refused: /waypoint 1, 2')
+  // a spot that is not the NPC's own says whose it is
+  assert.equal(
+    questWayNote({ ok: true, line: '/waypoint 4929, -4772', from: 'unknown', way: { who: 'Miragul', from: 'spawner', via: 'Lich of Miragul' }, zone: 'Everfrost Peaks' }),
+    'Copied /waypoint 4929, -4772 (Miragul, Everfrost Peaks). Spot: where Lich of Miragul stands, which spawns it. Height unknown.'
+  )
+  assert.equal(
+    questWayNote({ ok: true, line: '/waypoint 10, 20, 30', from: 'stated', way: { who: 'Inte Akera', from: 'log' }, zone: 'The Plane of Sky' }),
+    'Copied /waypoint 10, 20, 30 (Inte Akera, The Plane of Sky). Spot from your own /loc beside it'
+  )
+})
+
+// The Fiery Avenger as the data has it (2026-12-03): Miragul's mob page states no spot; the step before
+// says the Lich of Miragul spawns him, and the Lich's page states one.
+const FIERY = 'The Fiery Avenger'
+const fieryData = data({
+  details: {
+    [FIERY]: {
+      steps: [
+        { id: 'lich', order: 0, kind: 'give', text: "Hand Miragul's Phylactery to the Lich of Miragul to spawn Miragul", npc: 'Lich of Miragul', gives: [{ item: "Miragul's Phylactery" }] },
+        { id: 'kill', order: 1, kind: 'kill', text: "Obtain Miragul's Robe and Miragul's Head by killing Miragul", npc: 'Miragul', receives: ["Miragul's Robe", "Miragul's Head"] }
+      ]
+    }
+  },
+  npcs: {
+    'Lich of Miragul': { zones: ['Everfrost Peaks'], level: '45', loc: { y: 4929, x: -4772 } },
+    Miragul: { zones: ['Everfrost Peaks'], level: '53' }
+  }
+})
+
+test('a mob with no spot that a step of the quest says another NPC spawns takes that NPC\'s spot, named (Miragul)', () => {
+  const kill = node({ key: 'k', kind: 'kill', npc: 'Miragul', zone: 'Everfrost Peaks', own: [FIERY], qs: [FIERY] })
+  assert.deepEqual(questNodeWay(kill, fieryData), { who: 'Miragul', y: 4929, x: -4772, from: 'spawner', via: 'Lich of Miragul' })
+  // the loot of what he drops, from Miragul, the same
+  const loot = node({ key: 'h', kind: 'item', item: "Miragul's Head", from: 'Miragul', zone: 'Everfrost Peaks', qs: [FIERY] })
+  assert.deepEqual(questNodeWay(loot, fieryData), { who: 'Miragul', y: 4929, x: -4772, from: 'spawner', via: 'Lich of Miragul' })
+  // the Lich's own hand-in: its own page spot (no "Lich of Miragul" confused with "Miragul")
+  assert.deepEqual(questNodeWay(node({ key: 'l', kind: 'hand', npc: 'Lich of Miragul', zone: 'Everfrost Peaks', own: [FIERY] }), fieryData), { who: 'Lich of Miragul', y: 4929, x: -4772, from: 'npc' })
+  // a step that only names him without "spawn" lends nothing, nor does another quest's page
+  assert.equal(questNodeWay({ ...kill, own: ['Other'], qs: ['Other'] }, fieryData), undefined)
+  // the spawner's spot keeps to its zone like any mob-page spot
+  assert.equal(questNodeWay({ ...kill, zone: 'Permafrost' }, fieryData), undefined)
+  // a name that only starts the same is not the mob spawned
+  const longer = data({ details: { [FIERY]: { steps: [{ id: 's', order: 0, kind: 'give', text: 'Give it to spawn Miragul`s Shade', npc: 'Lich of Miragul' }] } }, npcs: fieryData.npcs })
+  assert.equal(questNodeWay(kill, longer), undefined)
+})
+
+const SKY_LOCS = [
+  { mob: 'Inte Akera', zone: 'Plane of Sky', points: [[-1250, 640, -170], [-1300, 700, -170]] },
+  { mob: 'Dason Goldblade', zone: 'East Freeport', points: [[5, 6, 7]] }
+]
+
+test("the player's own /loc beside an NPC the data gives no spot: the first spot the log kept, in that zone only", () => {
+  assert.deepEqual(questLogWay('Inte Akera', 'The Plane of Sky', SKY_LOCS), { who: 'Inte Akera', y: -1250, x: 640, z: -170, from: 'log' })
+  // the name as the log folds it (case, article)
+  assert.equal(questLogWay('inte akera', 'Plane of Sky', SKY_LOCS)?.from, 'log')
+  // another zone's /loc is not this step's
+  assert.equal(questLogWay('Dason Goldblade', 'The Plane of Sky', SKY_LOCS), undefined)
+  // no zone known, no log, nobody placed: none
+  assert.equal(questLogWay('Inte Akera', undefined, SKY_LOCS), undefined)
+  assert.equal(questLogWay('Inte Akera', 'The Plane of Sky', undefined), undefined)
+  assert.equal(questLogWay('Nobody', 'The Plane of Sky', SKY_LOCS), undefined)
+})
+
+test('the log fills only rows the data gives no spot, whose NPC it placed in the row\'s zone', () => {
+  const g = { byKey: new Map<string, QuestGraphNode>([
+    ['inte', node({ key: 'inte', kind: 'hand', npc: 'Inte Akera' })],
+    ['grim', node({ key: 'grim', kind: 'kill', npc: 'Lord Grimrot' })],
+    ['coin', node({ key: 'coin', kind: 'coin', coin: '500 platinum' })],
+    ['note', node({ key: 'note', kind: 'other', text: 'Right-click the soul' })]
+  ]) } as unknown as Parameters<typeof withQuestOverlayLogWays>[1]
+  const stated = { who: 'Lord Grimrot', y: 1377, x: 1172, from: 'npc' as const }
+  const rows = [row({ key: 'inte', zone: 'The Plane of Sky' }), row({ key: 'grim', zone: 'The Plane of Sky', way: stated }), row({ key: 'coin', zone: 'The Plane of Sky' }), row({ key: 'note', zone: 'The Plane of Sky' })]
+  assert.deepEqual(rows.map((r) => questRowWantsLog(r, g)), [true, false, false, false])
+  const out = withQuestOverlayLogWays(rows, g, [...SKY_LOCS, { mob: 'Lord Grimrot', zone: 'Plane of Sky', points: [[1, 1, 1]] }])
+  assert.deepEqual(out.map((r) => r.way?.from), ['log', 'npc', undefined, undefined])
+  assert.deepEqual(out[1]?.way, stated, 'a stated spot is never replaced by the log')
+  // nothing placed: the same array back, so the payload does not change
+  assert.equal(withQuestOverlayLogWays(rows, g, []), rows)
+  // a log spot and a spawner spot cross the payload whole
+  const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows: [row({ key: 'a', way: { who: 'Miragul', y: 1, x: 2, from: 'spawner', via: 'Lich of Miragul' } }), out[0] ?? row({ key: 'x' })] })))
+  assert.deepEqual(back.rows.map((r) => r.way), [{ who: 'Miragul', y: 1, x: 2, from: 'spawner', via: 'Lich of Miragul' }, { who: 'Inte Akera', y: -1250, x: 640, z: -170, from: 'log' }])
 })

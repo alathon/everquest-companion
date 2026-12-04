@@ -152,7 +152,7 @@ function WayCopy({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.El
         size="small"
         data-testid="quest-node-way"
         aria-label={`Copy a waypoint to ${way.who}`}
-        onClick={() => w.copy(spotAtLoc({ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }, way.who), way.who)}
+        onClick={() => w.copy(spotAtLoc({ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }, way.who), way.via === undefined ? way.who : `${way.who}: where ${way.via} stands, which spawns it`)}
         sx={{ minWidth: 0, p: 0, px: 0.5, fontSize: 12, textTransform: 'none', verticalAlign: 'baseline' }}
       >
         Copy waypoint
