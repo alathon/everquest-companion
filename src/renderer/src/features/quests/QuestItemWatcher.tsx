@@ -160,9 +160,10 @@ function QuestItemWatcher(): null {
   })
   useFreshRows(loot, lootItemEvent, take)
   useFreshRows(sales, saleItemEvent, take)
-  // The data landed, or the progress did: what waited for them is news still, if it is fresh.
+  // The data landed, or the progress did: what waited for them is news still, if it is fresh. (The
+  // data may have come from the Quests tab instead, so `take` reads it again rather than `data`.)
   useEffect(() => {
-    if (data !== null && stored !== null && pending.current.length) take([])
+    if (stored !== null && pending.current.length) take([])
   }, [data, stored, take])
   useEffect(
     () =>
