@@ -744,6 +744,9 @@
           "items": {
             "$ref": "#/$defs/PerfServeSource"
           }
+        },
+        "turns": {
+          "$ref": "#/$defs/PerfTurns"
         }
       },
       "required": [
@@ -751,6 +754,54 @@
         "epoch",
         "uptimeMs",
         "ingest",
+        "serve"
+      ],
+      "additionalProperties": false
+    },
+    "PerfTurns": {
+      "title": "PerfTurns",
+      "description": "HOW LONG THE INGEST THREAD WAS BUSY AT A STRETCH on the live tail, cumulative for this generation. Every read the app asks waits for the thread's current stretch to end, so a slow stretch is a slow read. A stretch is one turn of the tail loop (drain the file, tick the clock, answer asks, serve) or one wake of its nap (answer asks, serve). Each stretch of 100 ms or more is counted under the phase that took most of it: `drain` the file read and fold, `tick` the heartbeat (the minute's state save rides it), `asks` the reads and writes answered, `serve` the alerts, cards and view frames. ABSENT until the tail is live: a historical scan is one long stretch by design.",
+      "type": "object",
+      "properties": {
+        "timed": {
+          "description": "Stretches timed.",
+          "type": "integer"
+        },
+        "over100Ms": {
+          "type": "integer"
+        },
+        "over250Ms": {
+          "type": "integer"
+        },
+        "over1000Ms": {
+          "type": "integer"
+        },
+        "maxMs": {
+          "description": "The longest stretch, in milliseconds.",
+          "type": "integer"
+        },
+        "drain": {
+          "type": "integer"
+        },
+        "tick": {
+          "type": "integer"
+        },
+        "asks": {
+          "type": "integer"
+        },
+        "serve": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timed",
+        "over100Ms",
+        "over250Ms",
+        "over1000Ms",
+        "maxMs",
+        "drain",
+        "tick",
+        "asks",
         "serve"
       ],
       "additionalProperties": false

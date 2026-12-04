@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:8bbe496fa8471e0cb2ffb81a8685662e57da3fef2f05503923f6404a2c00c763
+//! schema-digest: sha256:c65ea041e03b93797514d13578994dcd4530dffcacfffe46023132b675324dd0
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -3277,6 +3277,8 @@ pub struct PerfSnapshotResult {
     ///One row per view source that has served a frame in this generation. A source nobody has subscribed to is ABSENT rather than a row of zeros — the same rule the panel applies to a process type with no process behind it.
     pub serve: ::std::vec::Vec<PerfServeSource>,
     pub status: PerfSnapshotResultStatus,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub turns: ::std::option::Option<PerfTurns>,
     ///How long THIS PROCESS has been up. Process metadata, never world state: it survives an attach, which the epoch does not.
     #[serde(rename = "uptimeMs")]
     pub uptime_ms: i64,
@@ -3470,6 +3472,26 @@ pub struct PerfTimelineResult {
     pub epoch: Epoch,
     ///The moments, OLDEST FIRST, at most `capacity` of them. Order is the server's and a caller re-sorting it would be munging a served view (ruling 4); a panel wanting newest-first draws it backwards rather than sorting it.
     pub timeline: ::std::vec::Vec<PerfMoment>,
+}
+///HOW LONG THE INGEST THREAD WAS BUSY AT A STRETCH on the live tail, cumulative for this generation. Every read the app asks waits for the thread's current stretch to end, so a slow stretch is a slow read. A stretch is one turn of the tail loop (drain the file, tick the clock, answer asks, serve) or one wake of its nap (answer asks, serve). Each stretch of 100 ms or more is counted under the phase that took most of it: `drain` the file read and fold, `tick` the heartbeat (the minute's state save rides it), `asks` the reads and writes answered, `serve` the alerts, cards and view frames. ABSENT until the tail is live: a historical scan is one long stretch by design.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct PerfTurns {
+    pub asks: i64,
+    pub drain: i64,
+    ///The longest stretch, in milliseconds.
+    #[serde(rename = "maxMs")]
+    pub max_ms: i64,
+    #[serde(rename = "over1000Ms")]
+    pub over1000_ms: i64,
+    #[serde(rename = "over100Ms")]
+    pub over100_ms: i64,
+    #[serde(rename = "over250Ms")]
+    pub over250_ms: i64,
+    pub serve: i64,
+    pub tick: i64,
+    ///Stretches timed.
+    pub timed: i64,
 }
 ///`ProtocolError`
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]

@@ -54,7 +54,7 @@
 
 import { app } from 'electron'
 import { logInfo } from '../errorLog'
-import { engineLogMtimeMs, engineRequest, engineServeReadiness } from './engineClientHost'
+import { engineLogMtimeMs, enginePerfSnapshot, engineRequest, engineServeReadiness } from './engineClientHost'
 import { createReadShim, type ReadShim } from './readShim'
 import { replySizes } from './replySizes'
 import { startSlowReadLog } from './slowReads'
@@ -148,7 +148,7 @@ let shim: ReadShim | null = null
 function readShim(): ReadShim {
   if (shim !== null) return shim
   // Slow and unserved reads, to a file a tester can send (slowReads.ts).
-  const record = startSlowReadLog(app.getPath('userData'))
+  const record = startSlowReadLog(app.getPath('userData'), async () => (await enginePerfSnapshot())?.turns)
   shim = createReadShim({
     readiness: engineServeReadiness,
     request: engineRequest,

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { appendSlowReads, createSlowReads, SLOW_READ_MS } from '../src/main/dataServer/slowReads'
+import { appendSlowReads, createSlowReads, engineTurnsLine, SLOW_READ_MS } from '../src/main/dataServer/slowReads'
 
 const AT = new Date('2026-10-20T21:40:00.000Z')
 
@@ -51,4 +51,13 @@ test('a module read is tallied per module, with the slowest read split and the l
     '2026-10-20T21:40:00.000Z module.snapshot (gaps): 2 slow (max 1840 ms: engine 1700, merge 140; reply up to 2.0 MB)',
     '2026-10-20T21:40:00.000Z module.snapshot (kills): 1 slow (max 600 ms: engine 400, merge 200)'
   ])
+})
+
+test('the engine busy stretches ride along, when it said anything about them', () => {
+  assert.equal(engineTurnsLine(AT, null), null)
+  assert.equal(engineTurnsLine(AT, undefined), null)
+  assert.equal(
+    engineTurnsLine(AT, { timed: 900, over100Ms: 7, over250Ms: 3, over1000Ms: 1, maxMs: 1210, drain: 1, tick: 5, asks: 1, serve: 0 }),
+    '2026-10-20T21:40:00.000Z engine stretches: 900 timed, 7 of 100 ms or more (250 ms+ 3, 1 s+ 1; by phase: drain 1, tick 5, asks 1, serve 0), longest 1210 ms'
+  )
 })

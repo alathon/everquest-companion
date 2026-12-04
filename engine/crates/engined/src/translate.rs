@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 
 use protocol::generated::{
-    HealthResultStatus, PerfMoment, PerfServeSource, PerfSnapshotResultStatus,
+    HealthResultStatus, PerfMoment, PerfServeSource, PerfSnapshotResultStatus, PerfTurns,
 };
 
 use crate::views;
@@ -43,6 +43,21 @@ pub fn moment_row(moment: &views::Moment) -> PerfMoment {
         frames: clamp_i64(moment.frames),
         payload_weight: clamp_i64(moment.bytes),
         fold_to_frame_us_max: moment.worst_us.map(clamp_i64),
+    }
+}
+
+/// The live tail's stretches (`ingest/turns.rs`) on the wire: counters, and the slow ones by phase.
+pub fn perf_turns(t: crate::ingest::Turns) -> PerfTurns {
+    PerfTurns {
+        timed: clamp_i64(t.timed),
+        over100_ms: clamp_i64(t.over_100),
+        over250_ms: clamp_i64(t.over_250),
+        over1000_ms: clamp_i64(t.over_1000),
+        max_ms: clamp_i64(t.max_ms),
+        drain: clamp_i64(t.by_phase[0]),
+        tick: clamp_i64(t.by_phase[1]),
+        asks: clamp_i64(t.by_phase[2]),
+        serve: clamp_i64(t.by_phase[3]),
     }
 }
 

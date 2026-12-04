@@ -122,9 +122,57 @@ export function appendSlowReads(dir: string, lines: readonly string[]): void {
   }
 }
 
-/** The process-wide tally, flushed to `dir` once a minute. Returns the recorder readShim feeds. */
-export function startSlowReadLog(dir: string): SlowReads['record'] {
+/** What `perf.snapshot` says of the engine's busy stretches (`PerfTurns`), as far as this file reads. */
+export interface EngineTurns {
+  readonly timed: number
+  readonly over100Ms: number
+  readonly over250Ms: number
+  readonly over1000Ms: number
+  readonly maxMs: number
+  readonly drain: number
+  readonly tick: number
+  readonly asks: number
+  readonly serve: number
+}
+
+/**
+ * THE ENGINE'S HALF, beside main's (efficiency review 2026-12-03): a read waits out whatever
+ * stretch of work the engine's ingest thread is in, so a minute with slow reads also says how long
+ * that thread was busy at a stretch, and doing what. Counts are for the engine's current read of
+ * the log. Null when the engine said nothing about it.
+ */
+export function engineTurnsLine(at: Date, turns: EngineTurns | null | undefined): string | null {
+  if (turns === null || turns === undefined) return null
+  const n = String
+  return (
+    `${at.toISOString()} engine stretches: ${n(turns.timed)} timed, ${n(turns.over100Ms)} of 100 ms or more ` +
+    `(250 ms+ ${n(turns.over250Ms)}, 1 s+ ${n(turns.over1000Ms)}; by phase: drain ${n(turns.drain)}, ` +
+    `tick ${n(turns.tick)}, asks ${n(turns.asks)}, serve ${n(turns.serve)}), longest ${n(turns.maxMs)} ms`
+  )
+}
+
+/**
+ * The process-wide tally, flushed to `dir` once a minute. Returns the recorder readShim feeds.
+ * `engine` (optional) is asked for the engine's stretches only in a minute that has lines to write.
+ */
+export function startSlowReadLog(dir: string, engine?: () => Promise<EngineTurns | null | undefined>): SlowReads['record'] {
   const tally = createSlowReads()
-  setInterval(() => appendSlowReads(dir, tally.drain(new Date())), FLUSH_EVERY_MS).unref()
+  setInterval(() => {
+    const at = new Date()
+    const lines = tally.drain(at)
+    if (lines.length === 0 || engine === undefined) {
+      appendSlowReads(dir, lines)
+      return
+    }
+    void engine().then(
+      (turns) => {
+        const extra = engineTurnsLine(at, turns)
+        appendSlowReads(dir, extra === null ? lines : [...lines, extra])
+      },
+      () => {
+        appendSlowReads(dir, lines)
+      }
+    )
+  }, FLUSH_EVERY_MS).unref()
   return tally.record
 }
