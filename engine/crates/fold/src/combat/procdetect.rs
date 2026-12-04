@@ -359,7 +359,39 @@ pub fn sides_count(s: Option<&LaneSides>) -> i64 {
     s.map_or(0, |s| s.damage().max(s.heal()).max(s.landing()))
 }
 
-/// One accumulated proc lane: exact counts and the damage/healing those lines carried. Keyed by
+/// EQ timestamps have one-second precision. For a known area spell, the largest per-target
+/// frequency within that second is the minimum number of firings evidenced by the log. This
+/// preserves repeated procs in one second without counting each victim as a separate firing.
+/// Same-named NPCs and disjoint target sets remain ambiguous; there is no cast ID in the log.
+/// Retain only the current timestamp's targets per lane and side, never encounter history.
+#[derive(Debug, Clone, Default)]
+struct AreaProcBurst {
+    ts: Option<i64>,
+    targets: HashMap<String, i64>,
+    firings: i64,
+}
+
+impl AreaProcBurst {
+    fn observe(&mut self, ts: i64, target: &str) -> bool {
+        if self.ts != Some(ts) {
+            self.ts = Some(ts);
+            self.targets.clear();
+            self.firings = 0;
+        }
+        let count = self
+            .targets
+            .entry(eqlog::names::id_key(target))
+            .or_default();
+        *count += 1;
+        if *count > self.firings {
+            self.firings = *count;
+            return true;
+        }
+        false
+    }
+}
+
+/// One accumulated proc lane: inferred firings and the damage/healing those lines carried. Keyed by
 /// `spell_canon_key`, displayed by the raw name first seen.
 #[derive(Debug, Clone)]
 pub struct SpellProcLane {
@@ -377,6 +409,8 @@ pub struct SpellProcLane {
     /// States overlap, so these never sum to the lane count: each entry answers only "how many of
     /// this lane's firings happened with X on".
     pub by_state: JsMap<LaneSides>,
+    area: bool,
+    bursts: [AreaProcBurst; 3],
 }
 
 /// One lane's firings, the number every rate and every link is built from.
@@ -389,6 +423,8 @@ pub fn lane_count(l: &SpellProcLane) -> i64 {
 /// did nothing" when nothing was measured.
 pub struct SpellProcFold<'a> {
     pub spell: &'a str,
+    pub ts: i64,
+    pub target: &'a str,
     pub side: ProcSide,
     /// `Some` on a measured (damage/heal) fold, `None` on a landing.
     pub amount: Option<i64>,
@@ -398,7 +434,7 @@ pub struct SpellProcFold<'a> {
     pub click: bool,
 }
 
-/// Fold one detected proc into a lane map. Every fold bumps its own side of the count; only a
+/// Fold one detected proc effect into a lane map. Only a new firing bumps its side; every
 /// measured one moves an amount, and no fold moves a damage total the meter already owns.
 pub fn add_spell_proc(lanes: &mut JsMap<SpellProcLane>, f: &SpellProcFold) {
     let key = spell_canon_key(f.spell);
@@ -412,18 +448,24 @@ pub fn add_spell_proc(lanes: &mut JsMap<SpellProcLane>, f: &SpellProcFold) {
                 heal: 0,
                 click: false,
                 by_state: JsMap::new(),
+                area: crate::combat::spellfacts::is_area_spell(f.spell),
+                bursts: std::array::from_fn(|_| AreaProcBurst::default()),
             },
         );
     }
     let lane = lanes.get_mut(&key).expect("just inserted");
-    if f.click {
-        lane.click = true;
+    lane.click |= f.click;
+    let firing = !lane.area || lane.bursts[f.side.slot()].observe(f.ts, f.target);
+    if firing {
+        lane.hits.bump(f.side);
     }
-    lane.hits.bump(f.side);
     match f.side {
         ProcSide::Damage => lane.damage += f.amount.unwrap_or(0),
         ProcSide::Heal => lane.heal += f.amount.unwrap_or(0),
         ProcSide::Landing => {}
+    }
+    if !firing {
+        return;
     }
     for state_key in f.active {
         if !lane.by_state.contains_key(state_key) {
@@ -529,6 +571,8 @@ mod tests {
                 &mut lanes,
                 &SpellProcFold {
                     spell: "Lifetap Strike",
+                    ts: 1_000,
+                    target: "a target",
                     side: ProcSide::Damage,
                     amount: Some(10),
                     active: &active,
@@ -539,6 +583,8 @@ mod tests {
                 &mut lanes,
                 &SpellProcFold {
                     spell: "Lifetap Strike",
+                    ts: 1_000,
+                    target: "a target",
                     side: ProcSide::Heal,
                     amount: Some(9),
                     active: &active,
@@ -562,6 +608,8 @@ mod tests {
             &mut lanes,
             &SpellProcFold {
                 spell: "Blessing of the Theurgist",
+                ts: 1_000,
+                target: "self",
                 side: ProcSide::Landing,
                 amount: None,
                 active: &active,

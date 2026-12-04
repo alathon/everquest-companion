@@ -272,6 +272,8 @@ pub fn route_self_landing_proc(st: &mut EngineState, ts: i64, target: &str, cand
     // fight in progress only while that fight is fresh, and always into the zone aggregate.
     let fold = SpellProcFold {
         spell: def.name,
+        ts,
+        target,
         side: ProcSide::Landing,
         amount: None,
         active: &st.state_timeline.active,

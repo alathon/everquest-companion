@@ -72,6 +72,7 @@ struct Tables {
     cast_ms: HashMap<String, i64>,
     duration_ms: HashMap<String, i64>,
     pet_target: HashSet<String>,
+    area_target: HashSet<String>,
     charm_other_message: HashSet<String>,
     pet_summon: HashSet<String>,
     charm_roster: HashSet<String>,
@@ -129,6 +130,20 @@ fn build() -> Tables {
     let cast_ms = longest_by_key(&raw, |s| s.cast_time_ms);
     let duration_ms = longest_by_key(&raw, |s| s.duration_ms);
 
+    // Keep the explicit catalog shapes in sync with shared/aoeSpells.ts.
+    let mut area_target = HashSet::new();
+    for (i, s) in raw.iter().enumerate() {
+        let shape = s
+            .target_type
+            .as_deref()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        if matches!(shape.as_str(), "targeted ae" | "pb ae" | "pbaoe" | "ae") {
+            area_target.insert(spell_canon_key(&s.name));
+            area_target.insert(spell_canon_key(&corrected_names[i]));
+        }
+    }
     let mut pet_target = HashSet::new();
     for s in &raw {
         if s.target_type.as_deref() == Some("Pet") {
@@ -206,6 +221,7 @@ fn build() -> Tables {
         cast_ms,
         duration_ms,
         pet_target,
+        area_target,
         charm_other_message,
         pet_summon,
         charm_roster,
@@ -329,6 +345,11 @@ pub const PROMOTE_MS: i64 = 600_000;
 /// A single capitalized word with no space in it. One definition, in `eqlog::names`, re-exported
 /// here so the ally and others folds keep their path.
 pub use eqlog::names::is_player_shaped_name;
+
+/// Only catalog-known area spells group multi-target proc effects into firings.
+pub fn is_area_spell(spell: &str) -> bool {
+    tables().area_target.contains(&spell_canon_key(spell))
+}
 
 #[cfg(test)]
 mod tests {
