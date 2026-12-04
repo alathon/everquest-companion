@@ -2160,6 +2160,12 @@ Laws
 - Status section (`questOverlayStatus.tsx`): the newest 2 quest item lines of the last 10 minutes
   from `eq.questItemLog`; empty takes no room.
 - No character is main's `getCharacter` (null), not the character module (it waits for the engine).
+- An intermediate item's node IS the step that makes it (`i:book of scale` is Rysva's hand-in), so a
+  consumer's `lacks` already says "Book of Scale 0 / 1" while that maker is todo OR ready, and clears
+  once the item is held (`held`) or the maker is done (owner 2026-12-03 on Oracle of K`Arnon; pinned in
+  tests/questsTakes.test.mts). The hover card's "Hands over" / "Gives" are the row's `hands`
+  (`questHandsOver`: questBringSplit's coin + gives, have/need, "from: <maker verb>" for an unmet input a
+  hand/kill/combine/talk node makes) and `yields` (`questStepGives`); optional payload fields, no bump.
 
 Traps
 - The overlay re-reads its storage key after attaching the `storage` listener: a write between the
