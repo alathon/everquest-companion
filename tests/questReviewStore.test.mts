@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
-import { applyQuestReviews, readQuestReviews, readReview, reviewPath, toOverrideSteps, writeReview, REVIEW_DIR } from '../scripts/sources/questReviewStore'
+import { applyQuestReviews, readQuestReviews, readReview, reviewPath, toOverrideSteps, withReadingRoles, writeReview, REVIEW_DIR } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
 import { stepId } from '../scripts/sources/questSteps'
 import type { QuestDetailIndex } from '../src/shared/quests/types'
@@ -125,4 +125,22 @@ test('an override step that names one faction twice states it once', () => {
   ]
   const res = applyQuestReviews(DETAILS, [{ ...base, override: { steps } }], REVS)
   assert.deepEqual(res.details[PAGE].steps?.[0]?.factions?.map((f) => f.faction), ['Opal Dark Briar', 'Dismal Rage'])
+})
+
+test("a stored reading's action / advice labels ride onto the steps they pair with, at the page's revision only, never as an override", () => {
+  const base = override()
+  const reading = lenkaReading()
+  reading.steps = reading.steps.map((s, i) => (i === 2 ? { ...s, role: 'advice' as const } : s))
+  const agrees: QuestReview = { ...base, verdict: 'agrees', override: undefined, reading }
+  // the label is no reading of the rules: neither the hash nor the comparison sees it
+  const labelled = { ...LENKA_RULES, steps: (LENKA_RULES.steps ?? []).map((s) => ({ ...s, role: 'advice' as const })) }
+  assert.equal(rulesHash(labelled), rulesHash(LENKA_RULES))
+  assert.deepEqual(compareReading(reading, LENKA_RULES).differences, compareReading(lenkaReading(), LENKA_RULES).differences)
+  const out = withReadingRoles(DETAILS, [agrees], REVS)
+  const paired = compareReading(reading, LENKA_RULES).pairs.get(2)
+  assert.ok(paired !== undefined)
+  assert.equal(out[PAGE].steps?.[paired].role, 'advice')
+  assert.equal(DETAILS[PAGE].steps?.[paired].role, undefined, 'the input is not modified')
+  // another revision: no label
+  assert.equal(withReadingRoles(DETAILS, [{ ...agrees, pageRev: 1 }], REVS)[PAGE].steps?.[paired].role, undefined)
 })

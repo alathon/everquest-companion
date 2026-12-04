@@ -45,7 +45,9 @@ const DOWN = 2
 const FROM_MOB = 1
 
 const DETAIL_KEYS = new Set(['pageId', 'pageRev', 'epic', 'giverLoc', 'sayLines', 'keywords', 'factionGates', 'steps', 'stepsFrom', 'handIns', 'mentioned', 'checklist', 'prereqQuests', 'unsolved', 'stepsPartial', 'wikiDeleted'])
-const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn', 'note'])
+const STEP_KEYS = new Set(['id', 'order', 'part', 'group', 'optional', 'kind', 'text', 'npc', 'zone', 'loc', 'gives', 'receives', 'needs', 'gate', 'say', 'coin', 'container', 'factions', 'warn', 'note', 'role'])
+/** `QuestStep.role` (an AI reading's label for a line with nothing to link) */
+const ROLES = enumOf<NonNullable<QuestStep['role']>>(['action', 'advice'])
 
 interface Tables {
   items: NameTable
@@ -73,7 +75,7 @@ const packSay = (s: QuestSayLine, t: Tables): Cell => trimmed([t.npcs.id(s.npc),
 
 /**
  * `[kind, text, part, npc, gives, receives, needs, zone, flags, gate, say, coin, container, loc,
- * group, id, factions, warn, note, extras]`. `text` is a position in `lines`, counted from 1, when the step is that
+ * group, id, factions, warn, note, role, extras]`. `text` is a position in `lines`, counted from 1, when the step is that
  * checklist line. `id` is held only when it is not `derived`, the id the loader's rule gives.
  */
 function packStep(s: SlimQuestStep, t: Tables, lines: ReadonlyMap<string, number>, derived: string): Cell[] {
@@ -97,6 +99,7 @@ function packStep(s: SlimQuestStep, t: Tables, lines: ReadonlyMap<string, number
     s.factions?.map((f) => packFaction(f, t)) ?? 0,
     s.warn ?? 0,
     s.note ?? 0,
+    ROLES.id(s.role),
     extrasOf(s, STEP_KEYS)
   ])
 }
@@ -197,9 +200,10 @@ function unpackStep(c: Cell, n: Names, lines: readonly string[]): SlimQuestStep 
       ['container', nameOf(n.items, s[12])],
       ['factions', list(s[16])?.map((f) => unpackFaction(f, n))],
       ['warn', str(s[17])],
-      ['note', str(s[18])]
+      ['note', str(s[18])],
+      ['role', ROLES.word(s[19])]
     ]),
-    ...extrasIn(s[19])
+    ...extrasIn(s[20])
   }
 }
 
