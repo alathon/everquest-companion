@@ -8,8 +8,8 @@
 //                         the tab's List view draws (`questTree`, one `shown` set across the plan's
 //                         quests, so a shared step is expanded once and "(shown above)" after): a header
 //                         row per planned quest, then its final hand-in, then under each step the steps
-//                         that feed it, with their depth. A finished sub-tree is left out by the tab's
-//                         Hide complete rule (`questHideable`). Faction gates are not rows (they are the
+//                         that feed it, with their depth. A finished sub-tree is left out whole
+//                         (`questFinishedTrees`). Faction gates are not rows (they are the
 //                         step's needs mark).
 //   questOverlayTreeView  (the overlay window) turns that round: per quest, a step's feeders BEFORE it
 //                         (post-order), the final hand-in last, a quiet "then" line after each run of rows
@@ -18,7 +18,7 @@
 
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { questTree, QUEST_TREE_MAX_LEVEL, type QuestTreeItem } from './questGraphView'
-import { questHideable } from './questHide'
+import { questFinishedTrees } from './questHide'
 import { questNodeFinished } from './questLegend'
 import type { QuestOverlayRow } from './questOverlay'
 import { questFocusRows, questOverlayRowReady, questRowHere } from './questOverlayView'
@@ -55,8 +55,9 @@ const isGate = (n: QuestGraphNode | undefined): boolean => n?.kind === 'gate'
 export function questOverlayTree(x: { graph: QuestGraph; quests: readonly { page: string; name: string }[]; rows: readonly QuestOverlayRow[] }): QuestOverlayTreeRow[] {
   const g = x.graph
   const stepKeys = new Set(x.rows.map((r) => r.key))
-  // a finished sub-tree goes as a whole (Hide complete's rule), except a step ticked here a moment ago
-  const hidden = new Set([...questHideable(g)].filter((k) => !stepKeys.has(k)))
+  // a finished sub-tree goes as a whole, except a step ticked here a moment ago. Not Hide complete's
+  // keep-the-feeder rule: the overlay draws open steps only, and a hand-in's own words name all it takes
+  const hidden = new Set([...questFinishedTrees(g)].filter((k) => !stepKeys.has(k)))
   const shown = new Set<string>()
   const out: QuestOverlayTreeRow[] = []
   for (const q of x.quests) {

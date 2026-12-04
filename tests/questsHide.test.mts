@@ -9,25 +9,49 @@ import { QUEST_HIDE_DELAY_MS, questHiddenNow, questHideable, questHideGraph, que
 import { layoutQuestGraph } from '../src/shared/quests/questLayout'
 import { questTree } from '../src/shared/quests/questGraphView'
 import { EMPTY_QUEST_EVIDENCE } from '../src/shared/quests/types'
-import { input, RZ, torrid, zimel, ZIMEL, TORRID } from './questsGraphFixtures.mts'
+import { detailWith, entry, input, RZ, step, torrid, zimel, ZIMEL, TORRID } from './questsGraphFixtures.mts'
 
 const tick = (page: string, key: string): Record<string, boolean> => ({ [`${page}|${key}`]: true })
 function graph(ticks: Record<string, boolean> = {}, held: Record<string, number> = {}, quests = [zimel]) {
   return buildQuestGraph(input(quests, { progress: { ticks, plan: [], pins: [] }, evidence: { ...EMPTY_QUEST_EVIDENCE, held } }))
 }
 
-test('a finished leaf hides; an open step and anything with an open step under it never does', () => {
-  const g = graph(tick(ZIMEL, 'i:cloth shirt'), { 'a spider venom sac': 1 })
+test('a finished step under a finished one hides; an open step, anything with an open step under it, and a finished input of an open step never do', () => {
+  const g = graph({ ...tick(ZIMEL, 'i:cloth shirt'), ...tick(ZIMEL, 'i:token of generosity') }, { 'a spider venom sac': 1 })
   const h = questHideable(g)
-  assert.ok(h.has('i:cloth shirt'), 'ticked done')
-  assert.ok(h.has('i:a spider venom sac'), 'held')
+  assert.equal(g.byKey.get('i:token of generosity')?.state, 'done')
+  assert.ok(h.has('i:cloth shirt'), 'done, and its hand-in (Altunic) is done too')
+  assert.ok(!h.has('i:token of generosity'), 'done, but Guard Willia still waits for it')
+  assert.ok(!h.has('i:a spider venom sac'), "held, but Merko's hand-in is still open: it stays in sight")
   assert.ok(!h.has(RZ), 'the final step never hides while the quest is open')
   for (const k of h) {
     const n = g.byKey.get(k)!
     assert.ok(['done', 'held', 'met'].includes(n.state), k)
     for (const kid of n.kids) assert.ok(h.has(kid), `${k} hides only with its whole sub-tree (${kid})`)
+    for (const p of n.parents) assert.ok(['done', 'held', 'met'].includes(g.byKey.get(p)!.state), `${k} feeds an open ${p}`)
   }
   for (const n of g.nodes) if (n.state === 'todo' || n.state === 'ready') assert.ok(!h.has(n.key))
+})
+
+test("Hide complete keeps an open hand-in's held input (owner: \"it was not obvious that i had to turn in 3\"); a done chain under a done hand-in still hides", () => {
+  const steps = [
+    step({ id: 'burnt', part: 'Tome', kind: 'loot', text: 'Loot the burnt book', receives: ['Torn, burnt book'] }),
+    step({ id: 'vox', part: 'Tome', kind: 'kill', text: 'Kill Lady Vox', npc: 'Lady Vox', receives: ['Torn, Frost covered book'] }),
+    step({ id: 'rysva', part: 'Tome', kind: 'give', text: 'Turn in 1000pp and the books', npc: 'Rysva To`Biath', gives: [{ item: 'Torn, burnt book' }, { item: 'Torn, Frost covered book' }], coin: '1000 platinum', receives: ['Book of Scale'] }),
+    step({ id: 'key', part: 'Key', kind: 'loot', text: 'Loot the key', receives: ['Rusty Key'] }),
+    step({ id: 'door', part: 'Key', kind: 'give', text: 'Give the key', npc: 'Gus', gives: [{ item: 'Rusty Key' }], receives: ['Old Map'] }),
+    step({ id: 'end', part: 'Final', kind: 'give', text: 'Final', npc: 'Inte Akera', gives: [{ item: 'Book of Scale' }, { item: 'Old Map' }], receives: ['Avenger'] })
+  ]
+  const q = entry('Avenger Q', { rewards: [{ name: 'Avenger' }] })
+  const g = buildQuestGraph(input([q], { details: { 'Avenger Q': detailWith(steps) }, progress: { ticks: tick('Avenger Q', 'i:old map'), plan: [], pins: [] }, evidence: { ...EMPTY_QUEST_EVIDENCE, held: { 'torn, burnt book': 1 } } }))
+  assert.equal(g.byKey.get('i:torn, burnt book')?.state, 'held')
+  const h = questHideable(g)
+  assert.ok(!h.has('i:torn, burnt book'), 'the held book stays beside the open hand-in')
+  const shown = questHideGraph(g, h)
+  assert.deepEqual(shown.byKey.get('i:book of scale')?.kids.sort(), ['c:Avenger Q:1000 platinum', 'i:torn, burnt book', 'i:torn, frost covered book'], 'all three things the hand-in takes are drawn')
+  assert.ok(h.has('i:rusty key'), 'the key under the done map hand-in hides')
+  assert.ok(!h.has('i:old map'), 'the done map stays: the final hand-in is open')
+  assert.equal(h.size, 1, '"N finished steps hidden" counts only what is hidden')
 })
 
 test('a finished sub-tree goes as a whole; a done quest hides every step', () => {
@@ -61,7 +85,7 @@ test('unticked within the wait it stays; a wait already over does not hold back 
 })
 
 test('the shrunk graph: no edge to a hidden step, closed-up columns, kids left of parents, no overlaps', () => {
-  const ticks = { ...tick(ZIMEL, 'i:cloth shirt'), ...tick(ZIMEL, "i:drom's champagne"), ...tick(TORRID, 'i:burning soul of the pious') }
+  const ticks = { ...tick(ZIMEL, 'i:cloth shirt'), ...tick(ZIMEL, "i:drom's champagne"), ...tick(ZIMEL, 'i:sealed note'), ...tick(TORRID, 'i:burning soul of the pious') }
   const full = graph(ticks, { 'a spider venom sac': 1, 'glowing sword hilt': 1, 'bog juice': 1 }, [zimel, torrid])
   const hidden = questHideable(full)
   assert.ok(hidden.size > 2)

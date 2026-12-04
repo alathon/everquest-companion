@@ -1873,7 +1873,10 @@ Laws
 - A finished step (done / held / met, `questNodeFinished`) dims its TEXT only (`QUEST_DIM_TEXT`, >= 3:1
   on every node ground, tested); border, state word, Done box and marks stay full.
 - "Hide complete" (`questHide.ts`, `useHideComplete`): a step hides only with its whole sub-tree
-  finished (never orphans an open step; the final step only when the quest is done). Newly finished
+  finished (never orphans an open step; the final step only when the quest is done) AND feeding no
+  open step: a finished input of an open hand-in stays, drawn finished (owner 2026-12-03: "it was not
+  obvious that i had to turn in 3"). The overlay's tree leaves out every finished sub-tree
+  (`questFinishedTrees`): it draws open steps only. Newly finished
   steps wait `QUEST_HIDE_DELAY_MS` and the waits SETTLE TOGETHER (newest + delay: one re-layout); the
   waiting list is worked out in the same render as the graph change, or a fresh tick blinks out for
   a frame. The hidden graph drops edges to hidden steps and closes up empty columns.
@@ -1928,6 +1931,13 @@ Laws
 - Next-in-chain names (the "is used by" line, the graph's used-by boxes) carry the item card of the
   quest's FIRST reward (`questRewardItem`, `QuestItemCardOn`); no reward item, no card. The used-by
   box's "Open <quest>" title sits on the box, the name carries `title=""` (one hover at a time).
+- Coin (owner 2026-12-03, branch `quest-coin-1203`): a hand-in's verb names its coin kids first
+  ("Give 1000 platinum + <items> to <NPC>", `questText.ts giveVerb`); a coin's verb names the NPC (else
+  item) of the steps it feeds ("Bring 1000 platinum for Rysva To`Biath", "+N more"; `nodeVerb` takes
+  the parents); grouped by zone a coin sits in its first parent's zone (`questGroupZone`), while the
+  node's own `zone` stays empty so the graph's bubbles are unchanged. The panel's "Hand over" lists the
+  coin first (`questBringSplit`). A coin node is keyed per quest and text (`c:<page>:<text>`), so one
+  coin can feed several steps of its quest.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
