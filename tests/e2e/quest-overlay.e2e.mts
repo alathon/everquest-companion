@@ -27,6 +27,7 @@ import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 import { stepFocusContext, stepReadyOffOrder, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
 import { stepWayCopy } from './questOverlayWaySteps.mjs'
+import { stepSortFocus } from './questOverlayFocusSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -286,6 +287,7 @@ async function main(): Promise<void> {
         await stepTree(overlay, shoot)
         await stepTick(page, overlay)
         await stepWayCopy(app, overlay)
+        await stepSortFocus(app, overlay)
         await stepSwitches(overlay)
         await stepItemWarning(page, overlay, log)
         await stepThisZone(overlay, log, shoot)

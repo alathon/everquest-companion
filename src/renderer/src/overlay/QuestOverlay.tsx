@@ -270,6 +270,31 @@ function usePrunePlanPages(payload: QuestOverlayPayload, k: QuestOverlayKnobs, s
   }, [pages, collapsed.join('|'), revealed.join('|')])
 }
 
+/**
+ * A MOUSE CLICK NEVER LEAVES A CONTROL FOCUSED (owner, 2026-12-03: after Next -> Closest zone a Done box
+ * wore a focus ring he never gave it). A button or a box pressed with the mouse would otherwise keep the
+ * focus; the player goes back to the game (alt-tab, a key), and when the window is active again Chromium
+ * gives that control the focus back and, the last input being a key, draws its ring. So a mouse press on
+ * one does not take the focus (its click still acts), and leaving the window drops whatever had it. Tab
+ * still moves the focus and shows the ring: keyboard use keeps working.
+ */
+function keepFocusOnMouse(e: React.MouseEvent): void {
+  if (e.target instanceof Element && e.target.closest('button, input[type="checkbox"]') !== null) e.preventDefault()
+}
+
+function useNoStaleFocus(): void {
+  useEffect(() => {
+    const drop = (): void => {
+      const el = document.activeElement
+      if (el instanceof HTMLElement && el !== document.body) el.blur()
+    }
+    window.addEventListener('blur', drop)
+    return () => {
+      window.removeEventListener('blur', drop)
+    }
+  }, [])
+}
+
 export default function QuestOverlay(): JSX.Element {
   const payload = useSharedStorage(QUEST_OVERLAY_KEY, parseQuestOverlay, EMPTY_QUEST_OVERLAY)
   const m = useSharedStorage(QUEST_MARK_COLORS_KEY, readMarkColors, DEFAULT_COLORS)
@@ -290,6 +315,7 @@ export default function QuestOverlay(): JSX.Element {
   }
   usePrunePlanPages(payload, k, set)
   const way = useQuestWayCopy()
+  useNoStaleFocus()
 
   return (
     <div
@@ -300,6 +326,7 @@ export default function QuestOverlay(): JSX.Element {
       data-focus={k.focus ? 'true' : 'false'}
       data-here={here === undefined ? 'false' : 'true'}
       data-tree={tree === null ? 'false' : 'true'}
+      onMouseDown={keepFocusOnMouse}
       style={{
         width: '100%',
         height: '100%',
