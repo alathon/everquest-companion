@@ -80,14 +80,14 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
   )
 }
 
-/** A link from another tab: open that quest, then retire the ask. */
-function useArrival(props: QuestsViewProps, go: QuestTabState['go']): void {
+/** A link from another tab: open that quest on a fresh trail (Back leaves for that tab), then retire the ask. */
+function useArrival(props: QuestsViewProps, arrive: QuestTabState['arrive']): void {
   const { focusPage, focusNonce, onFocusConsumed } = props
   useEffect(() => {
     if (focusPage === undefined || focusPage === null || focusPage === '') return
-    go({ kind: 'quest', page: focusPage })
+    arrive({ kind: 'quest', page: focusPage })
     onFocusConsumed?.()
-  }, [focusPage, focusNonce, go, onFocusConsumed])
+  }, [focusPage, focusNonce, arrive, onFocusConsumed])
 }
 
 /** Alt+Left / Alt+Right walk the trail; the mouse's Back button walks it too, then leaves for the origin. */
@@ -222,7 +222,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
     noteBack(origin.view)
     return true
   }, [appNav])
-  useArrival(props, tab.go)
+  useArrival(props, tab.arrive)
   useQuestKeys(tab, originBack)
   const closePanel = useCallback(() => setPanel(null), [setPanel])
   const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)

@@ -148,3 +148,18 @@ test('stored colour picks: only palette colours and known marks are read back; o
   assert.equal(writeMarkColors(QUEST_MARK_DEFAULTS), '')
   assert.deepEqual(JSON.parse(writeMarkColors(c)), { hurts: '#5fbf72' })
 })
+
+test("a lack's count is the item's own have / need, never one edge's count capped by what is held (no 'Bone Chips 1 / 1')", () => {
+  const Q = 'Two Chips'
+  const steps: QuestStep[] = [
+    { id: 'a', order: 1, kind: 'give', text: 'Give a chip to Ann', npc: 'Ann', gives: [{ item: 'Bone Chips' }], receives: ['Token A'] },
+    { id: 'b', order: 2, kind: 'give', text: 'Give a chip to Bob', npc: 'Bob', gives: [{ item: 'Bone Chips' }], receives: ['Token B'] },
+    { id: 'c', order: 3, kind: 'give', text: 'Give both tokens to Cy', npc: 'Cy', gives: [{ item: 'Token A' }, { item: 'Token B' }], receives: ['Prize'] }
+  ]
+  const q = { name: Q, page: Q }
+  const g = buildQuestGraph(input([q], { catalog: (p) => (p === Q ? q : undefined), details: { [Q]: { steps } }, evidence: { ...EMPTY_QUEST_EVIDENCE, held: { 'bone chips': 1 } } }))
+  const chips = g.byKey.get('i:bone chips')!
+  assert.deepEqual([chips.state, chips.have, chips.need], ['todo', 1, 2])
+  const ann = g.nodes.find((n) => n.npc === 'Ann')!
+  assert.deepEqual(questStepLacks(ann, g, {}).map((l) => l.label), ['Bone Chips 1 / 2'])
+})

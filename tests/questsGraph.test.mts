@@ -299,3 +299,13 @@ test('an open crafted item expands one recipe level', () => {
   assert.equal(g.byKey.get('i:bog muck')?.need, 2)
   assert.deepEqual(bog?.lines[0], 'Crafted  ▾ recipe')
 })
+
+test("a gate's state reads the standing past the alias table, as its mark does (Temple Of Sol Ro is Temple of Solusek Ro)", () => {
+  const ROD = 'Rod of Insidious Glamour Quest'
+  const rod = entry(ROD)
+  const steps = [step({ id: 'rod', part: 'Rod', kind: 'give', text: 'Give the gem', npc: 'Hyrill Woodsong', gives: [{ item: 'Gem' }], receives: ['Rod'], gate: { faction: 'Temple Of Sol Ro', standing: 'Amiable', text: 'amiable' } })]
+  const evidence = ev({ standings: { 'Temple of Solusek Ro': 'Ally' } })
+  const g = buildQuestGraph(input([rod], { catalog: (p) => (p === ROD ? rod : undefined), details: { [ROD]: detailWith(steps) }, evidence }))
+  const gate = g.nodes.find((n) => n.kind === 'gate')
+  assert.deepEqual([gate?.state, gate?.why, gate?.evidence?.standing], ['met', 'standing', 'Ally'])
+})

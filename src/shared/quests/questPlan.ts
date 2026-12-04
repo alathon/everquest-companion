@@ -8,7 +8,7 @@
 
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
-import { isIgnored, NO_IGNORED } from './questMarks'
+import { factionSquash, isIgnored, NO_IGNORED } from './questMarks'
 import { standingRank } from './questState'
 import { itemSourceLine } from './questText'
 import type { QuestItemIndex } from './types'
@@ -27,7 +27,10 @@ export interface QuestPlanStats {
 }
 
 export interface QuestStillToGetRow {
+  /** the row's own key: the node key, `#<item>` added for a kill's second drop */
   key: string
+  /** the graph node it comes from (never parse `key`: an item name can hold a '#', "Bunker Cell #1") */
+  node: string
   item: string
   need: number
   have: number
@@ -101,6 +104,7 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
     const have = i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)
     return {
       key: i === 0 ? n.key : n.key + '#' + item.toLowerCase(),
+      node: n.key,
       item,
       need: n.need,
       have,
@@ -160,10 +164,10 @@ interface Hit {
 /** What a plan quest lowers: its catalog hits and the hurts its own steps carry (plan D20), each faction once. */
 function lowersOf(q: QuestEntry, g: QuestGraph): { name: string; amount?: number }[] {
   const out = new Map<string, { name: string; amount?: number }>()
-  for (const f of q.factions ?? []) if (!f.up) out.set(f.name.toLowerCase(), { name: f.name, ...(f.amount === undefined ? {} : { amount: f.amount }) })
+  for (const f of q.factions ?? []) if (!f.up) out.set(factionSquash(f.name), { name: f.name, ...(f.amount === undefined ? {} : { amount: f.amount }) })
   for (const n of g.nodes) {
     if (!n.own.includes(q.page)) continue
-    for (const f of n.factions ?? []) if (!f.up && !out.has(f.faction.toLowerCase())) out.set(f.faction.toLowerCase(), { name: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }) })
+    for (const f of n.factions ?? []) if (!f.up && !out.has(factionSquash(f.faction))) out.set(factionSquash(f.faction), { name: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }) })
   }
   return [...out.values()]
 }
@@ -178,7 +182,8 @@ function conflictHits(g: QuestGraph, plan: readonly QuestEntry[], ignored: Reado
       .filter((f) => !isIgnored(ignored, f.name))
       .flatMap((f) =>
         gates
-          .filter((n) => n.faction?.toLowerCase() === f.name.toLowerCase())
+          // one faction past spelling and the alias table (`Temple Of Sol Ro` is `Temple of Solusek Ro`)
+          .filter((n) => n.faction !== undefined && factionSquash(n.faction) === factionSquash(f.name))
           .flatMap((n) => n.own.filter((b) => b !== q.page && pages.includes(b)).map((b) => ({ q, f, n, b })))
       )
   )

@@ -378,6 +378,7 @@ function laterHit(q: QuestEntry, run: BrowseRun): { epic: boolean } | null {
   const epic = isEpicQuest(q, detail)
   const f = { ...run.f, epic: false }
   if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, run.ctx.myClasses)) return null
+  if (hereFact(q, run) === null) return null
   return searchHit(q, run.needle, detail).match ? { epic } : null
 }
 

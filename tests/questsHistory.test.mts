@@ -1,7 +1,7 @@
 // questsHistory — the Quests tab's Back / Forward between quests (features/quests/questHistory.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BROWSE, navBack, navForward, navGo, sanitizeRoute, type QuestNav } from '../src/renderer/src/features/quests/questHistory'
+import { BROWSE, navArrive, navBack, navForward, navGo, sanitizeRoute, type QuestNav } from '../src/renderer/src/features/quests/questHistory'
 
 const here = (scroll: number) => ({ scroll, pageState: { mode: 'list' } })
 const quest = (page: string) => ({ kind: 'quest' as const, page })
@@ -43,4 +43,15 @@ test('a stored route is sanitized', () => {
   assert.deepEqual(sanitizeRoute({ kind: 'quest' }), BROWSE)
   assert.deepEqual(sanitizeRoute({ kind: 'plan' }), { kind: 'plan' })
   assert.deepEqual(sanitizeRoute('junk'), BROWSE)
+})
+
+test('a link from another tab opens its quest on a fresh trail: Back then leaves for that tab, not the page seen before', () => {
+  // the session remembers the tab on Fiery Avenger, with SoulFire behind it
+  const was = navGo(navGo(START, quest('SoulFire'), here(0)), quest('Fiery Avenger'), here(10))
+  const arrived = navArrive(was, quest('Torrid Corruptor'))
+  assert.deepEqual(arrived, { route: quest('Torrid Corruptor'), back: [], fwd: [] })
+  assert.equal(navBack(arrived, here(0)), null, 'nothing behind: the app Back goes to the origin tab')
+  // arriving on the page already on screen drops its trail too; with no trail it changes nothing
+  assert.deepEqual(navArrive(was, quest('Fiery Avenger')).back, [])
+  assert.equal(navArrive(arrived, quest('Torrid Corruptor')), arrived)
 })

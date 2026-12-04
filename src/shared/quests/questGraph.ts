@@ -8,6 +8,7 @@
 
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
+import { questTickKey } from './questProgressStore'
 import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
 import { questTemplate } from './questStepTree'
 import { leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
@@ -28,6 +29,8 @@ interface Acc {
   kidCounts: number[]
   parentKeys: string[]
   own: Set<string>
+  /** `<page>|q:<quest>` tick keys of the sub-quest nodes this planned quest's root stands in for */
+  alsoTicks: Set<string>
   need: number
   more?: QuestNodeMore
 }
@@ -72,12 +75,17 @@ class Walker {
 
   walk(t: TNode, sub: number): Acc | null {
     const merged = this.mergedRoot(t)
-    if (merged) return this.walk(merged, sub)
+    if (merged) {
+      // the sub-quest node is gone from the plan graph: its tick (`<page>|q:<quest>`) rides on the root
+      const m = this.walk(merged, sub)
+      m?.alsoTicks.add(questTickKey(t.page, t.key))
+      return m
+    }
     if (this.stack.has(t.key)) return null
     let n = this.map.get(t.key)
     let expand = false
     if (!n) {
-      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), need: 0 }
+      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), need: 0 }
       this.map.set(t.key, n)
       expand = true
     } else if (!rich(n.t) && rich(t)) {
@@ -189,6 +197,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     from: t.from,
     qs: [],
     own: [...a.own],
+    ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}),
     kids: a.kidKeys,
     kidCounts: a.kidCounts,
     parents: a.parentKeys,
@@ -243,6 +252,26 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
   return Math.max(0, ...nodes.map((n) => n.depth))
 }
 
+/** Every crafted node's recipe ingredients (and theirs), as the tick keys an open recipe's nodes would carry. */
+function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string> {
+  const out = new Set<string>()
+  const visit = (item: string, page: string, qs: readonly string[], seen: Set<string>): void => {
+    for (const g of w.input.items[item]?.recipe?.ingredients ?? []) {
+      const leaf = leafNode(g.item, page, w.ctx)
+      for (const p of qs) out.add(questTickKey(p, leaf.key))
+      if (leaf.kind === 'item' && !seen.has(leaf.key)) {
+        seen.add(leaf.key)
+        visit(g.item, page, qs, seen)
+      }
+    }
+  }
+  for (const n of nodes) {
+    const t = w.map.get(n.key)?.t
+    if (n.kind === 'item' && n.item !== undefined && t !== undefined) visit(n.item, t.page, n.qs, new Set([n.key]))
+  }
+  return out
+}
+
 /** Build the graph for the quests in view. */
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
@@ -289,6 +318,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     questRootKeys,
     maxDepth,
     sparse: sparseQuests.length > 0,
-    sparseQuests
+    sparseQuests,
+    recipeTicks: recipeTickKeys(nodes, w)
   }
 }

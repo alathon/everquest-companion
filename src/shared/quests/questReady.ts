@@ -25,7 +25,7 @@ export interface QuestLack {
 
 const SATISFIED = new Set(['done', 'held', 'met'])
 
-function lackOf(kid: QuestGraphNode, count: number, standings: Readonly<Record<string, string>>): QuestLack | null {
+function lackOf(kid: QuestGraphNode, standings: Readonly<Record<string, string>>): QuestLack | null {
   if (SATISFIED.has(kid.state)) return null
   if (kid.kind === 'gate') {
     const mine = standingFor(standings, kid.faction)
@@ -35,19 +35,20 @@ function lackOf(kid: QuestGraphNode, count: number, standings: Readonly<Record<s
   }
   if (kid.kind === 'coin') return { kind: 'coin', label: kid.coin ?? 'coin', unknown: true }
   if (kid.kind === 'quest') return { kind: 'step', label: kid.quest ?? kid.lines[1] }
-  const need = Math.max(1, count)
-  return { kind: 'item', label: kid.item === undefined ? kid.lines[1] : `${kid.item} ${String(Math.min(kid.have, need))} / ${String(need)}` }
+  // the kid's own have / need (summed over every step taking it, as its node shows): one edge's count
+  // read "Bone Chips 1 / 1" as the reason a step was not ready when two steps take one each
+  return { kind: 'item', label: kid.item === undefined ? kid.lines[1] : `${kid.item} ${String(Math.min(kid.have, kid.need))} / ${String(kid.need)}` }
 }
 
 /** What an open step still lacks before it can be done; [] when it lacks nothing (or is done). */
-export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids' | 'kidCounts'>, g: Pick<QuestGraph, 'byKey'>, standings: Readonly<Record<string, string>>): QuestLack[] {
+export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids'>, g: Pick<QuestGraph, 'byKey'>, standings: Readonly<Record<string, string>>): QuestLack[] {
   if (SATISFIED.has(n.state)) return []
   const out: QuestLack[] = []
-  n.kids.forEach((k, i) => {
+  for (const k of n.kids) {
     const kid = g.byKey.get(k)
-    const lack = kid === undefined ? null : lackOf(kid, n.kidCounts[i] ?? 1, standings)
+    const lack = kid === undefined ? null : lackOf(kid, standings)
     if (lack !== null) out.push(lack)
-  })
+  }
   return out
 }
 

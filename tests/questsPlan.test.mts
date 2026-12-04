@@ -8,7 +8,7 @@ import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { questPlanConflicts, questPlanSummary, questZoneGroups } from '../src/shared/quests/questPlan'
 import type { QuestEntry } from '../src/shared/types'
 import type { QuestEvidence } from '../src/shared/quests/types'
-import { FIERY, TORRID, ZIMEL, fiery, input, items, torrid, zimel } from './questsGraphFixtures.mts'
+import { FIERY, TORRID, ZIMEL, detailWith, fiery, input, items, step, torrid, zimel } from './questsGraphFixtures.mts'
 
 const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [], looted: {}, standings: {}, ...o })
 const planOf = (plan: QuestEntry[], evidence?: QuestEvidence) =>
@@ -119,4 +119,17 @@ test('a kill dropping two items is two rows in Items needed and Still to get, ea
   assert.deepEqual(rows.map((r) => [r.item, r.have]).sort(), [["Miragul's Head", 1], ["Miragul's Robe", 0]])
   assert.equal(new Set(rows.map((r) => r.key)).size, 2)
   assert.deepEqual(questStillToGet(g, [], {}).map((r) => r.item), ["Miragul's Robe"])
+})
+
+test('conflicts: a loss and a gate on one faction spelled two ways (the alias table) still conflict', () => {
+  const ROD = 'Rod of Insidious Glamour Quest'
+  const LOWER = 'Lowers Sol Ro'
+  const rod: QuestEntry = { name: ROD, page: ROD }
+  const lower: QuestEntry = { name: LOWER, page: LOWER, factions: [{ name: 'Temple of Solusek Ro', up: false, amount: -20 }] }
+  const steps = [step({ id: 'rod', part: 'Rod', kind: 'give', text: 'Give the gem', npc: 'Hyrill Woodsong', gives: [{ item: 'Gem' }], receives: ['Rod'], gate: { faction: 'Temple Of Sol Ro', standing: 'Amiable', text: 'amiable' } })]
+  const plan = [lower, rod]
+  const byPage = new Map(plan.map((q) => [q.page, q]))
+  const g = buildQuestGraph(input(plan, { catalog: (p) => byPage.get(p), details: { [ROD]: detailWith(steps) }, inPlan: new Set(plan.map((q) => q.page)) }))
+  const c = questPlanConflicts(g, plan)
+  assert.deepEqual(c.map((x) => [x.a, x.b]), [[LOWER, ROD]])
 })

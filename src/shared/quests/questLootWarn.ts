@@ -36,7 +36,7 @@ export interface QuestItemNeed {
 export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Map<string, QuestItemNeed> {
   const out = new Map<string, QuestItemNeed>()
   for (const r of questItemsNeeded(g, plan, items)) {
-    const node = g.byKey.get(r.key.split('#')[0] ?? r.key)
+    const node = g.byKey.get(r.node)
     if (node === undefined || node.state === 'done' || r.item === '') continue
     const k = itemKey(r.item)
     const prev = out.get(k)

@@ -7,9 +7,9 @@
 // every kid is done, held or met = ready.
 
 import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
-import { factionNameKey } from '../outputs/factions'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { rewardProvesQuest } from './questItemTags'
+import { standingFor } from './questPageView'
 import { nodeTickOf } from './questProgressStore'
 import type { QuestEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
@@ -25,8 +25,6 @@ export interface StateCtx {
   ticks: Partial<Record<string, boolean>>
   evidence: QuestEvidence
   countKey: (name: string) => string
-  /** faction, by the dump's join key (factionNameKey) -> standing word */
-  standings: Map<string, string>
   /** item data, for the reward-proof rule */
   items: QuestItemIndex
   /** a quest's root node key -> its page */
@@ -45,8 +43,7 @@ export interface StateInput {
 }
 
 export function makeStateCtx(x: StateInput): StateCtx {
-  const standings = new Map(Object.entries(x.evidence.standings).map(([f, s]) => [factionNameKey(f), s]))
-  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, standings, items: x.items ?? {}, rootOf: x.rootOf ?? new Map<string, string>(), since: x.since ?? {} }
+  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, items: x.items ?? {}, rootOf: x.rootOf ?? new Map<string, string>(), since: x.since ?? {} }
 }
 
 interface Verdict {
@@ -55,9 +52,13 @@ interface Verdict {
   evidence?: QuestNodeEvidence
 }
 
-/** The faction a gate needs, as the player stands with it now (undefined when the dump says nothing). */
+/**
+ * The faction a gate needs, as the player stands with it now (undefined when the dump says nothing).
+ * The same lookup as the marks, the panel and the overlay (`standingFor`: join key, then the alias
+ * table and spelling squash), so a node's state never disagrees with its mark.
+ */
 export function standingOf(faction: string | undefined, ctx: StateCtx): string | undefined {
-  return faction ? ctx.standings.get(factionNameKey(faction)) : undefined
+  return standingFor(ctx.evidence.standings, faction)
 }
 
 function gateVerdict(n: QuestGraphNode, ctx: StateCtx): Verdict | undefined {

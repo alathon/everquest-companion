@@ -1933,6 +1933,19 @@ Traps
 - `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
+- A faction name from a page is never compared by exact key or lower case: every standing lookup
+  goes through `standingFor`, every faction-to-faction match through `factionSquash` (questState's
+  `standingOf` and questPlan's conflicts once did not: a node read todo while its mark read met).
+- A tick key must still match a node after the graph changes shape: a planned sub-quest's `q:<B>`
+  merges into B's root (it carries the tick as `alsoTicks`), and a recipe's ingredients exist only
+  while it is open (`recipeTicks`). `questOldSteps` honours both, or Clear deletes a valid tick.
+- Never parse a node key out of a row key: item names hold '#' ("Bunker Cell #1"); rows carry `node`.
+- A lack or a count label reads the node's own have / need (summed over its parents), never one
+  edge's count: the node's state comes from the sum.
+- Everything that counts browse hits (the "N more arrive with" line too) applies the same filters as
+  the list, "Zone I'm in" included.
+- A quest opened from another tab starts a fresh trail (`navArrive`): the session keeps the tab's last
+  page, and `navGo` would push it, sending Back there instead of to the origin tab.
 
 ## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
 

@@ -235,3 +235,32 @@ test('a clicked node scrolls clear of the side panel; one already in view stays 
   assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 0, paneLeft: 0, paneRight: 1000, panelLeft: 876 }), 0)
   assert.equal(scrollToShow({ boxX: 100, boxW: 176, scrollLeft: 400, paneLeft: 0, paneRight: 1000, panelLeft: Number.POSITIVE_INFINITY }), 88)
 })
+
+test("a sub-quest ticked on its parent's page (`A|q:B`) stays ticked when both are planned, and is no Old step", () => {
+  const sub = FIERY + '|q:' + ZIMEL
+  // on The Fiery Avenger's own page SoulFire is the sub-quest node q:<Zimel's Blades>: that is where the tick lands
+  const own = buildQuestGraph(input([fiery]))
+  assert.ok(nodeTickKeys(own.byKey.get('q:' + ZIMEL)!).includes(sub))
+  const progress = { ticks: { [sub]: true }, plan: [ZIMEL, FIERY], pins: [] }
+  const plan = [zimel, fiery]
+  const g = buildQuestGraph(input(plan, { inPlan: new Set(plan.map((q) => q.page)), progress }))
+  assert.equal(g.byKey.get('q:' + ZIMEL), undefined, "planned, Zimel's Blades merges inline as its root")
+  const root = g.byKey.get(RZ)!
+  assert.deepEqual([root.state, root.why], ['done', 'tick'])
+  assert.deepEqual(questOldSteps(progress, g, [ZIMEL, FIERY]), [])
+  // the Done box clears the tick it reads
+  assert.ok(nodeTickKeys(root).includes(sub))
+  assert.equal(nodeTickOf(root, { [sub]: true, [ZIMEL + '|' + RZ]: false }), true)
+})
+
+test('a tick on a recipe ingredient made while the recipe was open is no Old step once it is folded', () => {
+  const tick = ZIMEL + '|i:water flask'
+  const progress = { ticks: { [tick]: true }, plan: [], pins: [] }
+  const open = buildQuestGraph(input([zimel], { open: { 'i:bog juice': true }, progress }))
+  assert.ok(nodeTickKeys(open.byKey.get('i:water flask')!).includes(tick), 'the open recipe is where the tick lands')
+  const folded = buildQuestGraph(input([zimel], { progress }))
+  assert.equal(folded.byKey.get('i:water flask'), undefined)
+  assert.deepEqual(questOldSteps(progress, folded, [ZIMEL]), [])
+  // a tick on an item no recipe names is still old
+  assert.deepEqual(questOldSteps({ ...progress, ticks: { [ZIMEL + '|i:not an ingredient']: true } }, folded, [ZIMEL]), [ZIMEL + '|i:not an ingredient'])
+})
