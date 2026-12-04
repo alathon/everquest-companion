@@ -21,7 +21,7 @@ test('a page\'s own state no longer carries it, so Back / Forward cannot switch 
 })
 
 test('the fact panels: folded by default, one remembered choice per panel', () => {
-  const shut = { planOrder: false, planFactions: false }
+  const shut = { planOrder: false, planFactions: false, stepBefore: false, stepPage: false }
   assert.deepEqual(readQuestViewPrefs(null).open, { factions: false, zones: false, npcs: false, ...shut })
   const p = withPanelOpen(DEFAULT_QUEST_VIEW_PREFS, 'factions', true)
   assert.deepEqual(readQuestViewPrefs(writeQuestViewPrefs(p)).open, { factions: true, zones: false, npcs: false, ...shut })

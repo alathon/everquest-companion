@@ -2,9 +2,9 @@
 // zone (Next sort only; Closest zone puts it in the group header), the item count, and the marks as
 // ICONS in the player's legend colours (QuestMarkIcon, the same shapes as the tab). A step that lowers
 // a faction or carries a danger wears the tab's loud stripe down its left (solid lowers, dashed
-// danger). Hovering a row, while the overlay takes the mouse, opens a card with the words behind the
-// icons, what is missing, what the step hands over (have / need each) and gives, the quest it serves
-// and the NPC's spot. No `title` anywhere (the overlay
+// danger). Hovering a row, while the overlay takes the mouse, opens a card that starts with what
+// the step takes and gives ("Turn in: X → Reward: Y", have / need each: the step panel's focus block in
+// one line), then the words behind the icons, what is missing, the quest it serves and the NPC's spot. No `title` anywhere (the overlay
 // tooltip rule, tests/overlayTooltipPolicy.test.mts): the card is the hover, aria-labels the names.
 // A step whose spot the quest data states ends in the Zone & loot overlay's map-marker button, which
 // copies a `/waypoint` to it (questWayCopy.ts), drawn only while the overlay takes clicks.
@@ -41,31 +41,41 @@ function MarkIcons({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JS
   )
 }
 
-/** The card's "Hands over": one input on its line; several under "Hands over, 1 of 3 in hand:", each
- *  ticked when in hand (the tab's Takes wording). Each says its have / need, an unmet one the step that
- *  makes it (questHandsOver). */
-function HandsOver({ row, line }: { row: QuestOverlayViewRow; line: React.CSSProperties }): JSX.Element | null {
-  const hands = row.hands ?? []
-  const [one] = hands
-  if (one === undefined) return null
-  if (hands.length === 1) return <div data-testid="quest-overlay-card-hands" style={{ ...line, color: one.done ? DIM : SHORT }}>{`Hands over: ${one.label}`}</div>
+/** The card's first line, the step panel's focus block in one line (questFocus.ts): "Turn in: SoulFire (0 of
+ *  1; from: Zimel's Blades) → Reward: Blessing of Nobility". Several inputs are ticked under "Turn in, 1 of 3
+ *  in hand:"; an input still short reads in the short colour, one in hand dim. */
+function FocusLine({ row }: { row: QuestOverlayViewRow }): JSX.Element | null {
+  const f = row.focus
+  if (f === undefined) return null
+  const several = f.inputs.length > 1
   return (
-    <div data-testid="quest-overlay-card-hands">
-      <div style={{ ...line, color: DIM }}>{row.inHand === undefined ? 'Hands over:' : `Hands over, ${row.inHand}:`}</div>
-      {hands.map((h, i) => (
-        <div key={`h${String(i)}`} style={{ ...line, paddingLeft: 8, color: h.done ? DIM : SHORT }}>{`${h.done ? '✓' : '○'} ${h.label}`}</div>
+    <div data-testid="quest-overlay-card-focus" style={{ lineHeight: 1.35, marginBottom: 3 }}>
+      <b>{f.inHand === undefined ? `${f.inVerb}: ` : `${f.inVerb}, ${f.inHand}: `}</b>
+      {f.inputs.length === 0 && <span style={{ color: DIM }}>nothing named</span>}
+      {f.inputs.map((h, i) => (
+        <span key={`h${String(i)}`} data-testid="quest-overlay-card-input" data-done={h.done ? 'true' : undefined} style={{ color: h.done ? DIM : SHORT }}>
+          {(i > 0 ? ', ' : '') + (several ? `${h.done ? '✓' : '○'} ` : '') + h.label}
+        </span>
       ))}
+      {f.tail !== undefined && <span>{` ${f.tail}`}</span>}
+      {f.outVerb !== undefined && f.outputs !== undefined && (
+        <>
+          <b>{` → ${f.outVerb}: `}</b>
+          <span data-testid="quest-overlay-card-gives">{f.outputs.join(' + ')}</span>
+        </>
+      )}
     </div>
   )
 }
 
-/** The hover card: the marks in words (loud first), what is missing, what it hands over and gives, the
- *  quest, the NPC's spot. */
+/** The hover card: what the step takes and gives (its first line), the step, the marks in words (loud
+ *  first), what is missing, the quest, the NPC's spot. */
 function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): JSX.Element {
   const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
   return (
     <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
-      <div style={{ fontWeight: 700, marginBottom: 3 }}>{row.verb}</div>
+      <FocusLine row={row} />
+      <div style={{ color: DIM, marginBottom: 3 }}>{row.verb}</div>
       {questMarkLines(row.marks).map((l, i) => (
         <div key={`m${String(i)}`} style={{ ...line, color: m[l.kind], opacity: l.quiet === true ? 0.55 : 1 }}>
           <QuestMarkIcon kind={l.kind} color={m[l.kind]} need={l.need} size={11} />
@@ -77,8 +87,6 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
           {l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
         </div>
       ))}
-      <HandsOver row={row} line={line} />
-      {row.yields !== undefined && <div data-testid="quest-overlay-card-gives" style={{ ...line, color: DIM }}>{`Gives: ${row.yields.join(' + ')}`}</div>}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
       {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}

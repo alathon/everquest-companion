@@ -9,10 +9,11 @@ export const QUEST_VIEW_PREFS_KEY = 'eq.quests.viewPrefs'
 /** The quest page's fact panels that fold (owner, relayed 2026-12-02: "the Factions, Related zones and
  *  NPCs panels should be collapsed by default; the user expands one if they want. Start here stays open"),
  *  and the Plan page's two folds, "Order matters" and the faction list (owner, relayed 2026-12-02: "there
- *  is a BARRAGE of information here, can we clean this up somehow?"). */
-export type QuestFactPanel = 'factions' | 'zones' | 'npcs' | 'planOrder' | 'planFactions'
+ *  is a BARRAGE of information here, can we clean this up somehow?"), and the step panel's "Before that"
+ *  and "The page says" (owner, 2026-12-03: "so much here it's hard to focus on what i need to do"). */
+export type QuestFactPanel = 'factions' | 'zones' | 'npcs' | 'planOrder' | 'planFactions' | 'stepBefore' | 'stepPage'
 
-const PANELS: readonly QuestFactPanel[] = ['factions', 'zones', 'npcs', 'planOrder', 'planFactions']
+const PANELS: readonly QuestFactPanel[] = ['factions', 'zones', 'npcs', 'planOrder', 'planFactions', 'stepBefore', 'stepPage']
 
 export interface QuestViewPrefs {
   /** finished steps leave the graph and the list (plan: "Hide complete"); off by default */
@@ -21,7 +22,7 @@ export interface QuestViewPrefs {
   open: Record<QuestFactPanel, boolean>
 }
 
-export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = { hideComplete: false, open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false } }
+export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = { hideComplete: false, open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false, stepBefore: false, stepPage: false } }
 
 /** What is stored, over the defaults; anything not a boolean is the default. */
 export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {

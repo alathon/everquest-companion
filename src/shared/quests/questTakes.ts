@@ -50,8 +50,8 @@ export function questYieldsLine(n: Pick<QuestGraphNode, 'yields' | 'yieldsHave' 
   return 'Gives: ' + n.yields.map((y) => `${y} ${String(questYieldHave(n, y))} / ${String(n.need)}`).join(', ')
 }
 
-/** One thing a step hands over, as the overlay's hover card says it ("Book of Scale (0 of 1; from: Give …
- *  to Rysva To`Biath)"). */
+/** One thing a step takes, in words, as the overlay's hover card draws it ("Book of Scale (0 of 1; from: Give
+ *  … to Rysva To`Biath)"): questFocus.ts words it, questOverlay.ts carries it. */
 export interface QuestHandOver {
   label: string
   done: boolean
@@ -59,25 +59,6 @@ export interface QuestHandOver {
 
 /** Kinds whose node is a step that makes its item (an intermediate item is keyed to the step yielding it). */
 const MAKER_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])
-
-/**
- * What a step hands over (owner, 2026-12-03, on the overlay's Oracle of K`Arnon card: "is it missing some
- * information?"): its coin and its own `gives`, as `questTakes` counts them, each with its have / need
- * (the input's own, summed over every step taking it, as its node and the "Missing:" line show). An input
- * whose own step is done but is not counted in hand says "done" (a hand-in the log saw before an inventory
- * export); an unmet one an earlier step makes names that step. A coin carries no count: the app cannot see
- * coin, so it says "ticked" only when ticked.
- */
-export function questHandsOver(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestHandOver[] {
-  return questBringSplit(n, byKey).bring.map(([k, , item]) => {
-    const done = questInputDone(k, item)
-    if (k.kind === 'coin' || item === undefined) return { label: (k.coin ?? k.lines[1]) + (done ? ' (ticked)' : ''), done }
-    const have = questYieldHave(k, item)
-    const tally = done && have < k.need ? 'done' : `${String(Math.min(have, k.need))} of ${String(k.need)}`
-    const from = !done && MAKER_KINDS.has(k.kind) && k.verb !== '' ? `; from: ${k.verb}` : ''
-    return { label: `${item} (${tally}${from})`, done }
-  })
-}
 
 /** What a step gives: every item it yields, else its one item; [] for a step that yields nothing or a
  *  plain item row (the row is the item). A quest's own root names its rewards. */

@@ -14,7 +14,8 @@ import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import { questBringSplit } from '../src/shared/quests/questGraphView'
 import { questNodeHave } from '../src/shared/quests/questHeld'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
-import { questHandsOver, questInHand, questYieldsLine } from '../src/shared/quests/questTakes'
+import { questFocus, questFocusLine } from '../src/shared/quests/questFocus'
+import { questInHand, questYieldsLine } from '../src/shared/quests/questTakes'
 import { EMPTY_QUEST_EVIDENCE } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { detailWith, entry, input, step } from './questsGraphFixtures.mts'
@@ -56,9 +57,21 @@ test('the final hands over each item: a row per item from the one kill, each cou
   assert.deepEqual(bring.map(([, , item]) => item), [ROBE, HEAD])
   assert.deepEqual(final.takes?.map((t) => [t.label, t.done]), [[ROBE, true], [HEAD, false], ['Blessing of Nobility', false]])
   assert.equal(questInHand(final), '1 of 3 in hand')
-  assert.deepEqual(questHandsOver(final, g.byKey).slice(0, 2).map((h) => h.label.replace(/; from:.*\)/, ')')), [`${ROBE} (1 of 1)`, `${HEAD} (0 of 1)`])
+  // the focus block's Turn in lists the Robe, the Head and the Blessing separately, each with its own count
+  const f = questFocus(final, { byKey: g.byKey, standings: {} })
+  assert.deepEqual(f.inputs.map((i) => [i.name, i.tally, i.done]), [[ROBE, '1 of 1', true], [HEAD, '0 of 1', false], ['Blessing of Nobility', '0 of 1', false]])
+  assert.equal(f.inputs[1]?.from, 'Kill Miragul', 'the unmet Head names the kill it comes from')
   const keys = final.takes?.map((t) => t.key) ?? []
   assert.equal(new Set(keys).size, keys.length, 'each row has its own key')
+})
+
+test("the kill's focus block reads Kill: Miragul -> Loot: both items, each with its own have / need", () => {
+  const g = build({ "miragul's robe": 1 })
+  const f = questFocus(must(g.byKey, KILL), { byKey: g.byKey, standings: {} })
+  assert.equal(questFocusLine(f), `Kill: Miragul → Loot: ${ROBE} (1 of 1) + ${HEAD} (0 of 1)`)
+  assert.deepEqual(f.outTallies, ['1 of 1', '0 of 1'])
+  const done = build({ "miragul's robe": 1, "miragul's head": 1 })
+  assert.equal(questFocus(must(done.byKey, KILL), { byKey: done.byKey, standings: {} }).outTallies, undefined, 'a finished step counts nothing')
 })
 
 test('the kill is held only once both items are; its hover counts each', () => {

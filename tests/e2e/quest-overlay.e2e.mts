@@ -160,6 +160,11 @@ async function stepSwitches(overlay: Page): Promise<void> {
   await overlay.hover(`${ROW} >> nth=0`)
   const card = await settle(() => countOf(overlay, '[data-testid="quest-overlay-card"]'), (n) => n === 1, { timeoutMs: 5_000 })
   check('hovering a row opens its card', card === 1)
+  const top = await overlay.evaluate(() => {
+    const c = document.querySelector('[data-testid="quest-overlay-card"]')
+    return { id: c?.firstElementChild?.getAttribute('data-testid') ?? '', text: c?.firstElementChild?.textContent ?? '' }
+  })
+  check("the card's first line says what the step takes (and gives)", top.id === 'quest-overlay-card-focus' && /^(Turn in|Kill|Loot|Buy|Get|Say|Talk to|Go to|Bring|Combine|Do quest|Do)[,:]/.test(top.text), `${top.id}: ${top.text}`)
   await shoot(overlay, 'quest-overlay-hover')
   await overlay.mouse.move(0, 0)
   await stepFocus(overlay, before)

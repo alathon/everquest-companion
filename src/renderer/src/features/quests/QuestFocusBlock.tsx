@@ -1,0 +1,213 @@
+// quests/QuestFocusBlock.tsx — the step panel's first block (owner, 2026-12-03, on Blessing of Nobility: "i
+// need also a quick way to know what's the INPUT and OUTPUT here. TURN IN and REWARD. so much here it's
+// hard to focus on what i need to do"): what the step takes, each with have / need and a tick, what it
+// gives, where to go (with the copyable spot when the data has one), one status line (Ready, or the first
+// thing it lacks), and the step's danger, which is never folded away. The words are shared/quests/
+// questFocus.ts; this file only draws them. The Done switch sits at its top right (`done`).
+
+import type { JSX, ReactNode } from 'react'
+import { Box, Typography } from '@mui/material'
+import type { QuestGraphNode } from '@shared/quests/questGraphTypes'
+import { questFocus, type QuestFocus, type QuestFocusInput, type QuestFocusTone } from '@shared/quests/questFocus'
+import { questItemCardName } from '@shared/quests/questItemCard'
+import { formatQuestLoc } from '@shared/quests/questPageView'
+import { questNodeWay } from '@shared/quests/questWay'
+import { CopyLoc } from '../../components/CopyLoc'
+import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import type { QuestTabData } from './questData'
+import type { QuestLinks } from './questPlaces'
+import { QuestMarkIcon } from './QuestMarkIcons'
+import { useQuestMarkColors } from './questMarkColors'
+import { NameLink, QuestWikiLink } from './questUi'
+
+const dim = { color: 'text.secondary' }
+const LABEL = { ...dim, fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' } as const
+
+const TONE: Record<QuestFocusTone, { color: string; mark: string }> = {
+  done: { color: 'success.main', mark: '✓' },
+  ready: { color: 'success.light', mark: '●' },
+  blocked: { color: 'warning.main', mark: '✕' },
+  unknown: { color: 'text.secondary', mark: '?' }
+}
+
+/** An item's name: its card on hover, a click opens it in the side panel. */
+function ItemName({ item, data, links }: { item: string; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  return (
+    <KnownItemTooltip name={questItemCardName(item, data.items[item])} clickThrough>
+      <Box
+        component="span"
+        role="button"
+        tabIndex={0}
+        data-testid="quest-focus-item"
+        onClick={() => links.onOpenItem(item)}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            links.onOpenItem(item)
+          }
+        }}
+        sx={{ cursor: 'pointer', '&:hover, &:focus-visible': { textDecoration: 'underline' }, outline: 'none' }}
+      >
+        {item}
+      </Box>
+    </KnownItemTooltip>
+  )
+}
+
+/** One input: a tick (in hand) or a ring on a step that hands things over, the name large with its quiet
+ *  wiki ↗ (the old "Hand over" list's door), its have / need, and where an unmet one comes from ("from:
+ *  Zimel's Blades"). */
+function InputRow({ i, ticked, b }: { i: QuestFocusInput; ticked: boolean; b: Pick<FocusProps, 'data' | 'links'> }): JSX.Element {
+  const shown = i.item === undefined ? i.name : <ItemName item={i.item} data={b.data} links={b.links} />
+  return (
+    <Box data-testid="quest-focus-input" data-done={i.done ? 'true' : undefined} sx={{ display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+      {ticked && (
+        <Box component="span" aria-label={i.done ? 'in hand' : 'not yet'} sx={{ width: 14, flex: 'none', color: i.done ? 'success.main' : 'text.disabled' }}>
+          {i.done ? '✓' : '○'}
+        </Box>
+      )}
+      <Box sx={{ minWidth: 0 }}>
+        <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>
+          {shown}
+          {i.count !== undefined && ` ×${String(i.count)}`}
+        </Box>
+        {i.item !== undefined && <QuestWikiLink page={questItemCardName(i.item, b.data.items[i.item])} what={i.item} />}
+        {i.tally !== undefined && <Box component="span" sx={{ ...dim, fontSize: 12, ml: 0.75 }}>{i.tally}</Box>}
+        {i.from !== undefined && (
+          <Box data-testid="quest-focus-from" sx={{ ...dim, fontSize: 12 }}>
+            {`from: ${i.from}`}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+interface FocusProps {
+  f: QuestFocus
+  n: QuestGraphNode
+  data: QuestTabData
+  links: QuestLinks
+}
+
+function Inputs({ f, n, data, links }: FocusProps): JSX.Element {
+  const ticked = n.kind === 'hand' || n.kind === 'combine'
+  return (
+    <Box data-testid="quest-focus-in">
+      <Typography component="h4" data-testid="quest-focus-in-verb" sx={LABEL}>
+        {f.inHand === '' ? f.inVerb : `${f.inVerb} · ${f.inHand}`}
+      </Typography>
+      {f.inputs.length === 0 && <Box sx={{ ...dim, fontSize: 13 }}>Nothing the page names</Box>}
+      {f.inputs.map((i, at) => (
+        <InputRow key={`${String(at)}:${i.name}`} i={i} ticked={ticked} b={{ data, links }} />
+      ))}
+      {f.tail !== undefined && <Box sx={{ ...dim, fontSize: 13 }}>{f.tail}</Box>}
+    </Box>
+  )
+}
+
+function Outputs({ f, data, links }: FocusProps): JSX.Element | null {
+  if (f.outVerb === '' || f.outputs.length === 0) return null
+  return (
+    <Box data-testid="quest-focus-out" sx={{ mt: 1 }}>
+      <Typography component="h4" data-testid="quest-focus-out-verb" sx={LABEL}>
+        {`→ ${f.outVerb}`}
+      </Typography>
+      {f.outputs.map((o, i) => (
+        <Box key={o} sx={{ fontSize: 15, fontWeight: 600, color: 'secondary.main' }}>
+          {data.items[o] === undefined ? o : <ItemName item={o} data={data} links={links} />}
+          {/* a kill dropping two items: each with its own have / need */}
+          {f.outTallies?.[i] !== undefined && (
+            <Box component="span" data-testid="quest-focus-out-tally" sx={{ ...dim, fontSize: 12, fontWeight: 400, ml: 0.75 }}>
+              {f.outTallies[i]}
+            </Box>
+          )}
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
+/** "To: Inte Akera · The Plane of Sky · loc 12, 34" (the spot copies its /waypoint). */
+function ToLine({ f, n, data, links }: FocusProps): JSX.Element | null {
+  const to = f.to
+  if (to === undefined) return null
+  const way = questNodeWay(n, data)
+  const zone = to.zone
+  return (
+    <Box data-testid="quest-focus-to" sx={{ mt: 1, fontSize: 13 }}>
+      <Box component="span" sx={dim}>{`${to.word}: `}</Box>
+      {to.who !== undefined && <NameLink text={to.who} onOpen={() => links.onOpenNpc(to.who ?? '')} />}
+      {to.who !== undefined && zone !== undefined && ' · '}
+      {zone !== undefined && <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />}
+      {way !== undefined && (
+        <Box component="span" sx={dim}>
+          {' · '}
+          <CopyLoc loc={{ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }} mob={way.who} {...(zone === undefined ? {} : { zone })} testId="quest-focus-loc">
+            {formatQuestLoc(way)}
+          </CopyLoc>
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+/** The one status line: Ready, "Can't yet: ..." (every lack in its hover), "Ready if: ...", Done. */
+function StatusLine({ f }: { f: QuestFocus }): JSX.Element {
+  const t = TONE[f.status.tone]
+  return (
+    <Box data-testid="quest-focus-status" data-tone={f.status.tone} title={f.status.all.length > 1 ? f.status.all.join('\n') : undefined} sx={{ mt: 1, fontSize: 13, fontWeight: 600, color: t.color, display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+      <Box component="span" aria-hidden sx={{ flex: 'none' }}>
+        {t.mark}
+      </Box>
+      <span>{f.status.text}</span>
+    </Box>
+  )
+}
+
+/** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
+function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (warn === undefined) return null
+  return (
+    <Box data-testid="quest-focus-danger" sx={{ mt: 0.75, fontSize: 13, color: m.danger, display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+      <QuestMarkIcon kind="danger" color={m.danger} size={13} />
+      <span>{warn}</span>
+    </Box>
+  )
+}
+
+export interface QuestFocusBlockProps {
+  n: QuestGraphNode
+  graph: { byKey: ReadonlyMap<string, QuestGraphNode> }
+  standings: Readonly<Record<string, string>>
+  data: QuestTabData
+  links: QuestLinks
+  /** the Done switch, at the top right */
+  done: ReactNode
+}
+
+export function QuestFocusBlock({ n, graph, standings, data, links, done }: QuestFocusBlockProps): JSX.Element {
+  const m = useQuestMarkColors()
+  const f = questFocus(n, { byKey: graph.byKey, standings, npcs: data.npcs, details: data.details, questName: (page) => data.byPage.get(page)?.name })
+  const b: FocusProps = { f, n, data, links }
+  return (
+    <Box
+      data-testid="quest-focus"
+      data-kind={n.kind}
+      data-tone={f.status.tone}
+      sx={{ bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1.25, mt: 0.5, ...(n.warn === undefined ? {} : { borderLeft: `3px dashed ${m.danger}` }) }}
+    >
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Inputs {...b} />
+        </Box>
+        <Box sx={{ flex: 'none', mt: -0.75, mr: -0.5 }}>{done}</Box>
+      </Box>
+      <Outputs {...b} />
+      <ToLine {...b} />
+      <StatusLine f={f} />
+      <DangerLine warn={n.warn} />
+    </Box>
+  )
+}

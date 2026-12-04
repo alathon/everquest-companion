@@ -1,8 +1,8 @@
 // A step of tests/e2e/quests.e2e.mts, run from stepGateName while The Fiery Avenger is open (owner,
 // 2026-12-03: "why is head and robe split, is that because i need to do it twice?"): on the committed data
 // the one kill of Miragul is the node for Miragul's Robe AND Miragul's Head, no "Dropped / Miragul's Head"
-// node is drawn, the kill's hover counts each item, and the final hand-in's panel lists the Head among what
-// it hands over. WIRING ONLY: the rule is tests/questsMultiYield.test.mts.
+// node is drawn, the kill's hover counts each item, the final's focus block (Turn in) lists the Robe and the
+// Head separately, and the kill's focus block loots both with their own counts. WIRING ONLY: the rule is tests/questsMultiYield.test.mts.
 
 import type { Page } from 'playwright-core'
 import { check } from './appHarness.mjs'
@@ -19,9 +19,16 @@ export async function stepMultiYield(page: Page): Promise<void> {
   check("the kill's hover counts each item it drops", title.includes("Gives: Miragul's Robe") && title.includes("Miragul's Head 0 / 1"), title)
   await page.click(nodeSel(FINAL))
   const items = await page
-    .waitForSelector(`[data-testid="quest-node-panel"][data-key="${FINAL}"]`, { timeout: 10_000 })
-    .then(() => page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node-panel"] [data-testid="quests-item"]')].map((n) => n.textContent ?? '')))
+    .waitForSelector(`[data-testid="quest-node-panel"][data-key="${FINAL}"] [data-testid="quest-focus-input"]`, { timeout: 10_000 })
+    .then(() => page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node-panel"] [data-testid="quest-focus-input"]')].map((n) => n.textContent ?? '')))
     .catch(() => [] as string[])
-  check("the final hand-in's panel hands over both Miragul's Robe and Miragul's Head", items.some((t) => t.includes("Miragul's Robe")) && items.some((t) => t.includes("Miragul's Head")), items.join(' | '))
+  check("the final's Turn in lists Miragul's Robe and Miragul's Head separately", items.some((t) => t.includes("Miragul's Robe")) && items.some((t) => t.includes("Miragul's Head")), items.join(' | '))
+  await page.keyboard.press('Escape')
+  await page.click(nodeSel(KILL))
+  const tallies = await page
+    .waitForSelector(`[data-testid="quest-node-panel"][data-key="${KILL}"] [data-testid="quest-focus-out-tally"]`, { timeout: 10_000 })
+    .then(() => page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node-panel"] [data-testid="quest-focus-out"]')].map((n) => n.textContent ?? '')))
+    .catch(() => [] as string[])
+  check("the kill's focus block loots both items, each with its own have / need", tallies.some((t) => t.includes("Miragul's Robe0 of 1") && t.includes("Miragul's Head0 of 1")), tallies.join(' | '))
   await page.keyboard.press('Escape')
 }

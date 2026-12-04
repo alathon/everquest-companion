@@ -24,7 +24,8 @@ import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
 import type { QuestWay } from './questWay'
-import { questHandsOver, questInHand, questStepGives, type QuestHandOver } from './questTakes'
+import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
+import { questInHand, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
@@ -53,11 +54,9 @@ export interface QuestOverlayRow {
   short?: true
   /** "1 of 3 in hand": a step that takes several things (its verb names them) */
   inHand?: string
-  /** the hover card's "Hands over:": the step's coin and items, each with have / need, an unmet one an
-   *  earlier step makes naming that step (questHandsOver); absent when it hands over nothing */
-  hands?: QuestHandOver[]
-  /** the hover card's "Gives:": what the step yields (questStepGives); absent when nothing */
-  yields?: string[]
+  /** the hover card's first line, "Turn in: SoulFire (0 of 1; from: Zimel's Blades) → Reward: Blessing of
+   *  Nobility" (questFocus.ts, the step panel's focus block): each input already in words */
+  focus?: QuestOverlayFocus
   /** "Altunic Jartin (120, -340)": the NPC, with its spot when the data has one */
   npc?: string
   box: QuestDoneBox | null
@@ -75,6 +74,31 @@ export interface QuestOverlayRow {
   /** where the step happens, when the quest data states a spot (questWay.ts): the row's copy-a-waypoint
    *  icon; absent = no icon */
   way?: QuestWay
+}
+
+/** The hover card's "Turn in → Reward" line: the verbs, each input in words with its tick, what follows them
+ *  ("from Lord Nagafen"), what the step gives. An optional payload field (no version bump). */
+export interface QuestOverlayFocus {
+  inVerb: string
+  inputs: QuestHandOver[]
+  /** "1 of 3 in hand" when the step takes several */
+  inHand?: string
+  tail?: string
+  /** "Reward", "Loot", "Makes"; absent when the step gives nothing to name */
+  outVerb?: string
+  outputs?: string[]
+}
+
+/** The focus block's words as the overlay carries them. */
+export function questOverlayFocus(f: QuestFocus): QuestOverlayFocus {
+  return {
+    inVerb: f.inVerb,
+    inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done })),
+    ...(f.inHand === '' ? {} : { inHand: f.inHand }),
+    ...(f.tail === undefined ? {} : { tail: f.tail }),
+    // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
+    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) })
+  }
 }
 
 /** The payload's shape version: 2 added `tree`. An older overlay window ignores what it does not know;
@@ -114,6 +138,10 @@ export interface QuestOverlayRowsInput {
   ignored?: ReadonlySet<string>
   /** quest pages the wiki marks for deletion (`questIsWikiDeleted`): their rows wear a mark */
   gone?: ReadonlySet<string>
+  /** the quest data's details (a plain step's own kind for the focus line, questFocus.ts) */
+  details?: QuestDetailIndex
+  /** a quest page's name, when the catalog has it (a sub-quest input's "from:") */
+  questName?: (page: string) => string | undefined
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -143,8 +171,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
-  const hands = questHandsOver(n, x.graph.byKey)
-  const yields = questStepGives(n)
+  const focus = questOverlayFocus(questFocus(n, { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }) }))
   return {
     key: n.key,
     verb: n.verb,
@@ -154,8 +181,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(inHand === '' ? {} : { inHand }),
-    ...(hands.length === 0 ? {} : { hands }),
-    ...(yields.length === 0 ? {} : { yields }),
+    focus,
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
@@ -250,15 +276,32 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
     if (t !== undefined) row[k] = t
   }
   if (v.short === true) row.short = true
-  const hands = arr(v.hands).filter((h): h is QuestHandOver => isObj(h) && str(h.label) !== undefined && typeof h.done === 'boolean')
-  if (hands.length > 0) row.hands = hands.map((h) => ({ label: h.label, done: h.done }))
-  const yields = strs(v.yields).filter((y) => y !== '')
-  if (yields.length > 0) row.yields = yields
+  const focus = readFocus(v.focus)
+  if (focus !== undefined) row.focus = focus
   if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   const way = readWay(v.way)
   if (way !== undefined) row.way = way
   return row
+}
+
+/** The focus line, kept only whole: a verb, inputs each a label with a done flag (a broken one dropped). */
+function readFocus(v: unknown): QuestOverlayFocus | undefined {
+  if (!isObj(v)) return undefined
+  const inVerb = str(v.inVerb)
+  if (inVerb === undefined) return undefined
+  const inputs = arr(v.inputs).flatMap((h) => (isObj(h) && str(h.label) !== undefined && typeof h.done === 'boolean' ? [{ label: h.label as string, done: h.done }] : []))
+  const outputs = strs(v.outputs).filter((y) => y !== '')
+  const outVerb = str(v.outVerb)
+  const inHand = str(v.inHand)
+  const tail = str(v.tail)
+  return {
+    inVerb,
+    inputs,
+    ...(inHand === undefined ? {} : { inHand }),
+    ...(tail === undefined ? {} : { tail }),
+    ...(outVerb === undefined || outputs.length === 0 ? {} : { outVerb, outputs })
+  }
 }
 
 const WAY_FROM = new Set<string>(['step', 'giver', 'npc', 'spawner', 'source', 'log'])

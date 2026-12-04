@@ -2024,8 +2024,36 @@ Laws
   `questBringSplit` rows are `[node, count, item]` (one row per handed-over item of a multi-yield kid; a
   later yield handed over alone is still "bring", not "first"); `questYieldHave`, `questInputDone`
   (questTakes.ts) count each; `heldVerdict` holds the step only when every yield is held; `questNodeHave` is
-  the item held least; `questYieldsLine` is the node hover's "Gives: A 1 / 1, B 0 / 1". Trap: a React key
-  or takes key per row is `<node key>#<item>` for a later yield (two rows share a node).
+  the item held least; `questYieldsLine` is the node hover's "Gives: A 1 / 1, B 0 / 1". The focus block
+  (questFocus.ts) takes the row's item: the final's Turn in lists Robe and Head as two inputs, and an open
+  multi-yield step carries `outTallies` ("Kill: Miragul → Loot: Miragul's Robe (1 of 1) + Miragul's Head (0 of
+  1)", `questFocusOutWords`, the overlay's outputs too); the step panel's "Items" section, below the divider,
+  names each yield with its own Have line. Trap: a takes key per row is `<node key>#<item>` for a later yield
+  (two rows share a node).
+- THE STEP PANEL OPENS ON ITS FOCUS BLOCK (owner 2026-12-03, Blessing of Nobility: "TURN IN and REWARD. so much
+  here it's hard to focus on what i need to do"). `shared/quests/questFocus.ts` (`questFocus(n, ctx)`) gives the
+  verbs per kind (Turn in -> Reward, Kill -> Loot, Loot / Buy ... from X, Say 'x' to X, Go to (a travel step: the
+  node is `other`, `questNodeStepKind` reads the step's own kind from details), Reach, Bring, Combine -> Makes, Do
+  quest -> Reward), the inputs (questBringSplit's bring; a combine with no `gives` takes its item kids), each with
+  tally / `from` (a sub-quest: `questSourceName`, its "(<item>)" dropped; a maker: `questMakerWords`, "Give … to
+  <NPC>" past 40 characters; a plain item: its mob / vendor), the To line, and ONE status from `questKidLack`
+  (questReady.ts, so it agrees with Ready): standing first, "+N more", every lack in `all`; unknowns (coin, no
+  dump) are "Ready if:". `QuestFocusBlock.tsx` draws it with the Done switch at its top right and `n.warn` (the
+  danger, dashed edge) inside; `questFocusBefore` is what "Before that" lists (never an input twice). Below a
+  divider: the old sections, "Hand over" gone (the Turn in list), "Before that" / "The page says" as dense
+  `QuestFoldCard`s (`questViewPrefs` panels `stepBefore` / `stepPage`). The overlay row carries `focus`
+  (`questOverlayFocus`: inputs already in words) in place of `hands` / `yields`, drawn as the hover card's first
+  line (`quest-overlay-card-focus`). Tests: `tests/questsFocus.test.mts` (every kind, SoulFire from the sub-quest),
+  e2e `questFocusSteps.mts` (first block reads Turn in / Reward, Before that's fold remembered) and the overlay's
+  hover check.
+- A MET STANDING IS NO MARK (owner 2026-12-03, Warmly with Deepwater Knights: "maybe not show the faction warning
+  anymore?"): `questNodeMarks` skips a gate kid whose `needState` is met, so no panel line, no needs badge, no
+  overlay icon, no count anywhere; not met / unknown stay. The gate node itself still reads met. A SUB-QUEST NODE
+  (`q:<page>`) is held when its item is (heldVerdict, as before) and DONE when the sub-quest's own root is ticked
+  (`subQuestTicked`, questState.ts: tick key `<sub>|r:<sub>`; the node's own false tick wins). A " +N" item
+  counts as the plain one (itemCountKey / questCountKey strip it, the Sky reconcile's rule): splitting it is the
+  owner's call. The Fiery Avenger's Blessing of Nobility also needs Dason's 500 pp step (page place), which
+  Sacrifice does not: a coin-only give the log cannot prove, so a tick.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
@@ -2245,9 +2273,9 @@ Laws
 - An intermediate item's node IS the step that makes it (`i:book of scale` is Rysva's hand-in), so a
   consumer's `lacks` already says "Book of Scale 0 / 1" while that maker is todo OR ready, and clears
   once the item is held (`held`) or the maker is done (owner 2026-12-03 on Oracle of K`Arnon; pinned in
-  tests/questsTakes.test.mts). The hover card's "Hands over" / "Gives" are the row's `hands`
-  (`questHandsOver`: questBringSplit's coin + gives, have/need, "from: <maker verb>" for an unmet input a
-  hand/kill/combine/talk node makes) and `yields` (`questStepGives`); optional payload fields, no bump.
+  tests/questsTakes.test.mts). The hover card's first line is the row's `focus` (2026-12-03, was `hands` / `yields`: "Hands over" /
+  "Gives"): the step panel's focus block in one line (questFocus.ts `questOverlayFocus`), each input with
+  have / need and, unmet, "from: <maker>"; optional payload field, no bump.
 
 Traps
 - The overlay re-reads its storage key after attaching the `storage` listener: a write between the

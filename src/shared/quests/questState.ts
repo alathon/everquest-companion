@@ -10,7 +10,7 @@ import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { rewardProvesQuest } from './questItemTags'
 import { standingFor } from './questPageView'
-import { nodeTickOf } from './questProgressStore'
+import { nodeTickOf, questTickKey } from './questProgressStore'
 import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
@@ -135,6 +135,13 @@ function parentVerdict(parents: readonly QuestGraphNode[]): Verdict {
   return held?.item ? { state: 'done', why: 'parent', evidence: { source: 'held', item: held.item } } : { state: 'done', why: 'parent' }
 }
 
+/** A sub-quest node whose quest the player ticked done on its own page (its root's tick), owner 2026-12-03:
+ *  "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is done". Holding
+ *  the item is `heldVerdict`'s; a tick of false on the node itself still wins (checked before). */
+function subQuestTicked(n: Pick<QuestGraphNode, 'kind' | 'quest'>, ctx: StateCtx): boolean {
+  return n.kind === 'quest' && n.quest !== undefined && ctx.ticks[questTickKey(n.quest, `r:${n.quest}`)] === true
+}
+
 /** A node's state before the ready pass; its parents are already decided. */
 export function nodeVerdict(
   n: QuestGraphNode,
@@ -145,6 +152,7 @@ export function nodeVerdict(
   const tick = nodeTickOf(n, ctx.ticks)
   if (tick === true) return { state: 'done', why: 'tick' }
   if (tick === false) return { state: 'todo' }
+  if (subQuestTicked(n, ctx)) return { state: 'done', why: 'tick' }
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
