@@ -231,6 +231,9 @@ export interface GearOwnershipState {
 /** The last payload this window read, for its character, so a remount paints with it instead of re-rendering on the read. */
 let heldPayload: Held<OwnershipPayload> | null = null
 const LOOTED_NAMES: Kept<string[]> = { last: null }
+
+/** The same names in the same order (first-loot order, so a grown ledger of known names keeps it). */
+const sameNames = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((n, i) => n === b[i])
 const OWNERSHIP_MAP: Kept<GearOwnershipMap | null> = { last: null }
 
 /** The same dump (path and mtime) as the held one: keep the held object, so nothing downstream moves. */
@@ -292,10 +295,14 @@ export function useGearOwnership(): GearOwnershipState {
   // owner's 12,045 loot events are `sold`, and 467 distinct base names appear in his log ONLY that
   // way. Each one of them used to print `Looted` in a column that means "you have one".
   // Both kept across remounts (lib/kept.ts): every tab that reads ownership re-asked them per visit.
-  const lootedNames = kept(LOOTED_NAMES, [history, characterEpoch()], () =>
+  // A loot push of a name already held leaves the same list: the last one is kept, so the ownership
+  // map below (and every reader memoized on it) does not rebuild for it (efficiency review 2026-12-03).
+  const prevNames = LOOTED_NAMES.last
+  const lootedNames = kept(LOOTED_NAMES, [history, characterEpoch()], () => {
     // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
-    [...new Set(history.filter(isKept).map((e) => e.item))]
-  )
+    const next = [...new Set(history.filter(isKept).map((e) => e.item))]
+    return prevNames !== null && sameNames(prevNames.value, next) ? prevNames.value : next
+  })
 
   const map = kept(OWNERSHIP_MAP, [payload.entries, lootedNames, characterEpoch()], () => {
     if (payload.entries.length === 0 && lootedNames.length === 0) return null
