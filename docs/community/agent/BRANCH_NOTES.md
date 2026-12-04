@@ -1830,6 +1830,27 @@ Laws
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
 - Prose is never a node title: "Note:" lines and travel lines fold into the next step's panel.
+- ONLY ACTIONS ARE STEPS (owner 2026-12-03, The Torrid Corruptor: "the app only needs to show ACTION items
+  to users"). A step that links nothing (`isUnlinkedStep`: it would draw a plain `other` node) is read by
+  `questStepRole.ts` after `foldProse`: ADVICE (a check, caution, tip, explanation, pointer, "not
+  required") is no step, its words join the quiet `note` of the step it follows in its part (the NEXT one
+  for a check like "make sure" or a lead-in ending "..."; never a gate, gates are shared); a line that is
+  both keeps the act as its `text` and the advice tail as its `note`; unsure is an ACTION. A step's own
+  `role` (an AI reading's label) wins. Ids never change, so node and tick keys stand; a tick on a line
+  that became advice is an Old step (`questOldSteps`), labelled with its words. Measured on the 114
+  plain-step lines of 2026-12-03: 94 action, 11 advice, 9 split. An advice line with no step to ride on
+  (Coldain Prayer Shawl Quests: its only drawn line) stays a step.
+- An ACTION line takes its page place (`chainLoose`, `actionTargets`): it feeds the next real step of its
+  part (one sharing its NPC or item first); a run of them are siblings there, never a chain (lists of
+  names are any order); after the part's last real step it sits beside that step, under what the step
+  feeds (else the root). A loose step right before an action line (nothing of another part between)
+  feeds it, and a "Kill X" yielding nothing right before a "Loot Y" naming no NPC feeds that loot
+  (`lootAfterKill`: right on The Torrid Corruptor, Lydl Mastat, Crusader's Tests, Qeynos Badge Quests; on
+  Collect Drops of Shadow the loot is a camp pickup, an order hint only). Trap: a page place that would
+  close a loop is refused and the step goes where the old rule put it (`reaches`): the data has loops of
+  its own (Bard Lambent Gems' handed-back Lambent Stone) and a blanket guard dropped steps from the
+  graph. `tests/questsActionPlace.test.mts` holds a real-files property that every drawn step keeps a
+  node. 46 quests' graphs moved (2026-12-03).
 - Zone names go through `zoneEntryFor`: one zone, one bubble. Bubbles never intersect, never cover
   a node of another zone, labels sit in their own band (property test over random graphs).
 - The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
@@ -2041,7 +2062,9 @@ Laws
 - A step's `factions` and `warn` (D20) are set by rule on the FINAL steps, after any override
   (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent.
   A `warn` is a danger only (`questWarnTriage.ts`, closed list of shapes, QUEST_REVIEW.md); one that
-  is no danger is the step's quiet `note` (contract field, step tuple slot 18, outside `rulesHash`)
+  is no danger is the step's quiet `note` (contract field, step tuple slot 18, outside `rulesHash`;
+  `role`, an AI reading's action / advice label, is slot 19, outside it too, set only by
+  `withReadingRoles` from a stored reading)
   or is dropped as dialogue. `questMarks.ts` reads `warn` only; nothing on screen reads `note` yet
   (the UI lane shows it later, quietly, never with the danger mark). validate-data FAILs a warn with
   no danger shape. A kill's
