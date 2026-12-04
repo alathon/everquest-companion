@@ -111,6 +111,8 @@ applyGraphicsCompatibilityFlags()
 
 /** How long after `ready` the gear index starts building on its own (see where it is armed). */
 const GEAR_PREWARM_DELAY_MS = 5_000
+/** How long after the main window is created the spell data's boot summary is printed. */
+const SPELL_SUMMARY_DELAY_MS = 3_000
 
 // --- startup profile, phases 1 and 2 (docs/plans/perf-profiling.md P4) ---
 //
@@ -265,7 +267,10 @@ if (!gotSingleInstanceLock) {
     // The spell data's boot summary, off the pre-`ready` path (audit item 6). It printed at
     // `pipeline.ts` module scope until JOS-499; the catalog is built lazily, so the root asks for
     // it rather than a side effect happening during an import, and asks once the window is up.
-    setTimeout(logSpellDbSummary, 0)
+    // …and a few seconds later, once the window has usually drawn (efficiency review 2026-12-03
+    // #1): it only writes log lines, and at the next tick it shared main with the renderer's first
+    // IPC. Unref'd, like the gear prewarm below, so it never holds a quitting process open.
+    setTimeout(logSpellDbSummary, SPELL_SUMMARY_DELAY_MS).unref()
     // THE TRAY, AND WHAT THE X MEANS (JOS-139). Straight after the window exists, because the
     // icon's whole job is to bring that window back — and because the quitting latch it arms has
     // to be in place before anything can ask this process to quit. It creates no icon under
