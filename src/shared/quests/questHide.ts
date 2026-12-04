@@ -4,13 +4,10 @@
 //
 // WHAT HIDES. A step the player is done WITH: finished (done, held, met: `questNodeFinished`) AND
 // everything under it finished too, so a finished sub-tree goes as a whole and no open step is ever
-// orphaned (an open step's every ancestor-to-be-hidden would need it finished, which it is not). A
-// finished step that directly feeds a step still open STAYS, drawn as finished, so an open hand-in
-// always shows everything it takes (owner, 2026-12-03: "with hide complete, it was not obvious that i
-// had to turn in 3"; the held Torn, burnt book had left Rysva To`Biath's hand-in). What feeds that
-// finished feeder hides as before: its consumer is finished. A quest's final step is finished only
-// when the quest is, so it never hides while the quest is open; when every step is done the pane says
-// "All done" instead of drawing nothing.
+// orphaned (an open step's every ancestor-to-be-hidden would need it finished, which it is not). An
+// open hand-in whose items are all held stays and says so itself ("ready", its counts), so its held
+// inputs can go. A quest's final step is finished only when the quest is, so it never hides while
+// the quest is open; when every step is done the pane says "All done" instead of drawing nothing.
 //
 // THE DELAY. A step that becomes hideable while the switch is on waits, drawn as finished, so the
 // player sees what they did and can untick a slip; unticked within the wait it simply stays. The
@@ -24,20 +21,8 @@ import { questNodeFinished } from './questLegend'
 /** About four seconds: long enough to see the tick land and take a slip back. */
 export const QUEST_HIDE_DELAY_MS = 4000
 
-/**
- * Every node that may hide: finished, with every node under it finished, and feeding no step that is
- * still open (a finished input of an open hand-in stays in sight).
- */
+/** Every node that may hide: finished, with every node under it finished. */
 export function questHideable(g: Pick<QuestGraph, 'nodes' | 'byKey'>): Set<string> {
-  const open = (key: string): boolean => {
-    const p = g.byKey.get(key)
-    return p !== undefined && !questNodeFinished(p.state)
-  }
-  return new Set([...questFinishedTrees(g)].filter((k) => !(g.byKey.get(k)?.parents ?? []).some(open)))
-}
-
-/** Every node finished with every node under it finished (the overlay's tree leaves these out whole). */
-export function questFinishedTrees(g: Pick<QuestGraph, 'nodes' | 'byKey'>): Set<string> {
   const memo = new Map<string, boolean>()
   const done = (key: string, path: Set<string>): boolean => {
     const known = memo.get(key)
