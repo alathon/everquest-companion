@@ -28,7 +28,9 @@
 // SERVE. `gaps:allCharacters` answers every OTHER character's inputs (the attached one's the tab
 // already has, served live): its saved snapshot with its eligible archive segments folded in when
 // Summarize and archive log is on, each cut to the player's day window by whole segments. The
-// listing is remembered until a file in either folder changes or the window moves.
+// listing is remembered until a file in either folder changes or the window moves. The attached
+// character's own saved file is left out of that key: the answer never holds that character, and
+// its ten-minute save changed the key and re-joined everyone (efficiency review, 2026-12-03).
 
 import { app, ipcMain } from 'electron'
 import { createHash } from 'node:crypto'
@@ -44,7 +46,7 @@ import {
   type SavedGaps,
   type SavedLog
 } from '../shared/gapsAllCharacters'
-import { HEAD_BYTES, logStampKey, parseSegment, type Segment } from '../shared/logArchive/segment'
+import { HEAD_BYTES, logStampKey, type Segment } from '../shared/logArchive/segment'
 import { characterId } from './log/config'
 import { getActiveCharacter } from './session'
 import { setBeforeSwitch } from './switchController'
@@ -52,6 +54,7 @@ import { engineRequest, engineServeReadiness } from './dataServer/engineClientHo
 import { engineGapsWithSamples } from './gapKillFactionSamples'
 import { readHeadBytes } from './logArchive/history'
 import { logArchiveDir } from './logArchive/liveHistory'
+import { listSegments, prewarmSegments } from './logArchive/segmentStore'
 import { logArchiveOn } from './storeLogArchive'
 import { loadInventoryDump } from './outputs'
 import { ownershipPayload, type OwnershipPayload } from '../shared/planner/ownership'
@@ -139,12 +142,17 @@ const readSaved = (): Promise<SavedGaps[]> =>
     return s !== null && `${s.character}.json` === file ? s : null
   })
 
-/** The archive's segments, read as `segmentStore.listSegments` reads them (same parser, same name check). */
-const readSegments = (): Promise<Segment[]> =>
-  readJsonFiles(logArchiveDir(), '.segment.json', (raw, file) => {
-    const p = parseSegment(raw)
-    return p.ok && `${p.segment.id}.segment.json` === file ? p.segment : null
-  })
+/**
+ * The archive's segments, through `segmentStore`'s parse cache (one parse per file, mtime and
+ * size, shared with the history merge): the prewarm reads only a file the cache does not hold,
+ * off the main thread, and the listing then only stats. Reading them here ourselves re-parsed
+ * ~32 MB on every miss (efficiency review, 2026-12-03).
+ */
+const readSegments = async (): Promise<Segment[]> => {
+  const dir = logArchiveDir()
+  await prewarmSegments(dir)
+  return listSegments(dir).segments
+}
 
 /**
  * What the listing depends on: each file's name, size and time in both folders. The sweep (one
@@ -153,29 +161,36 @@ const readSegments = (): Promise<Segment[]> =>
  * change of our own is seen at once and an outside change within a few seconds.
  */
 const FOLDER_MARK_TTL_MS = 5_000
-const folderMarks = new Map<string, { at: number; mark: string }>()
+interface FileMark {
+  file: string
+  mark: string
+}
+const folderMarks = new Map<string, { at: number; marks: FileMark[] }>()
 
-function folderMark(dir: string): string {
-  const known = folderMarks.get(dir)
+/** The folder's mark, with the file named `skip` left out of it. */
+function folderMark(dir: string, skip: string | null = null): string {
+  let known = folderMarks.get(dir)
   const now = Date.now()
-  if (known !== undefined && now - known.at < FOLDER_MARK_TTL_MS) return known.mark
-  const mark = sweepFolder(dir)
-  folderMarks.set(dir, { at: now, mark })
-  return mark
+  if (known === undefined || now - known.at >= FOLDER_MARK_TTL_MS) {
+    known = { at: now, marks: sweepFolder(dir) }
+    folderMarks.set(dir, known)
+  }
+  return known.marks
+    .filter((m) => m.file !== skip)
+    .map((m) => m.mark)
+    .join('|')
 }
 
-function sweepFolder(dir: string): string {
-  if (!existsSync(dir)) return ''
-  return readdirSync(dir)
-    .map((f) => {
-      try {
-        const s = statSync(join(dir, f))
-        return `${f}:${s.size}:${s.mtimeMs}`
-      } catch {
-        return f
-      }
-    })
-    .join('|')
+function sweepFolder(dir: string): FileMark[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).map((file) => {
+    try {
+      const s = statSync(join(dir, file))
+      return { file, mark: `${file}:${s.size}:${s.mtimeMs}` }
+    } catch {
+      return { file, mark: file }
+    }
+  })
 }
 
 let cache: { key: string; value: CharacterGaps[] } | null = null
@@ -204,7 +219,9 @@ export async function allCharacterGaps(sinceStamp: string | null): Promise<Chara
   const active = getActiveCharacter()
   const except = active === null ? null : characterId(active)
   const archiveOn = logArchiveOn()
-  const key = [sinceStamp, except, archiveOn, folderMark(savedDir()), archiveOn ? folderMark(logArchiveDir()) : ''].join('\n')
+  // The attached character's own saved file is not in the key: `othersGaps` never answers for it.
+  const savedMark = folderMark(savedDir(), except === null ? null : `${except}.json`)
+  const key = [sinceStamp, except, archiveOn, savedMark, archiveOn ? folderMark(logArchiveDir()) : ''].join('\n')
   if (cache?.key === key) return cache.value.map((c) => ({ ...c, inventory: ownInventory(c) }))
   const [saved, segments] = await Promise.all([readSaved(), archiveOn ? readSegments() : Promise.resolve([])])
   const unreadable = (id: string, err: unknown): void => logInfo(`[everquest-companion] gaps characters: ${id} could not be joined: ${(err as Error).message}`)
