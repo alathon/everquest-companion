@@ -3,30 +3,33 @@
 // Two item hovers open in "click-through" mode: the item card (KnownItemTooltip `clickThrough`,
 // JOS-181) and the compare-with-what-I-wear pair (GearCompareCard `GearRowCompare`, JOS-344). The mode
 // is three facts, and before this file each card wrote them itself, line for line:
-//   1. it opens BELOW its anchor and can only slide sideways (`bottom-start`, the modifiers below),
+//   1. it opens BELOW its anchor (`bottom-start`) when it fits there, and ABOVE when it does not
+//      (owner rule, 2026-12-03: "popup's should not be allowed to go off the screen, they should go
+//      up or at least be bound by the screen"); it is slid to stay inside the window and scrolls when
+//      taller than it (lib/popupBounds.ts). Until 2026-12-03 it could never open upward (JOS-181), so
+//      a card on the last rows of a list was cut off by the window's bottom edge;
 //   2. it takes no pointer events,
 //   3. it closes on the first pointerdown anywhere, capture phase.
+// Facts 2 and 3 are what keep a toolbar above the list usable (JOS-127, JOS-143): a card that opens
+// up over a dropdown takes no click there and is gone on the press, before the dropdown opens.
 // The cards stay separate (they draw different things); only the mode is shared. Each card's header
 // still says why its surface needs the mode. The Best in slot slot hover is NOT in this mode: it is
 // interactive and right-placed on purpose (BisCells.tsx).
 
 import { useCallback, useEffect, useState } from 'react'
+import { POPUP_MODIFIERS } from './popupBounds'
 
 /**
- * For a `bottom` placement Popper's `mainAxis` is the HORIZONTAL axis and `altAxis` the vertical
- * (`getMainAxisFromPlacement` gives 'x'), so this pair slides the card sideways to stay on screen and
- * never moves it vertically; `flip` off means it cannot jump above its anchor either. The card's top
- * edge is always its anchor's bottom edge, and the anchor is always below the toolbar. The 8px padding
- * keeps a clamped card off the glass rather than flush against it. JOS-344's measured pair
- * (GearCompareCard.tsx's header has the measurement); tests/clickThroughCardAxes.test.mts pins it.
+ * The app's popup modifiers (lib/popupBounds.ts), unchanged: `flip` to `top-start` when the card does
+ * not fit below, `preventOverflow` on both axes with the 8 px edge gap (for a `bottom` placement
+ * `mainAxis` is the HORIZONTAL axis, JOS-344's finding, GearCompareCard.tsx's header), the height cap
+ * and the re-place on resize. Named here so a reader of the mode sees where its geometry comes from;
+ * tests/clickThroughCardAxes.test.mts pins that it is the shared list and writes no options of its own.
  */
-export const CLICK_THROUGH_MODIFIERS = [
-  { name: 'flip', enabled: false },
-  { name: 'preventOverflow', options: { mainAxis: true, altAxis: false, padding: 8 } }
-]
+export const CLICK_THROUGH_MODIFIERS = POPUP_MODIFIERS
 
 /**
- * The popper slot props of the mode: the modifiers and no pointer events. `disableInteractive` already
+ * The popper slot props of the mode: the shared modifiers and no pointer events. `disableInteractive` already
  * leaves MUI's popper at `pointer-events: none`; it is written out because that is a library default
  * and this is the defect the whole mode exists for. Module scope, so a list of anchors shares one
  * object (JOS-206).

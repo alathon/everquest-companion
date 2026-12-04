@@ -19,8 +19,8 @@
 // at them (the owner's report; JOS-127 is the same defect on the Loot ledger). Removal was the
 // answer then; the owner's v0.18.0 ruling is that the card is worth more than the removal, and the
 // defect is now fixed IN THE POPPER instead: every card on this tab goes through `SkyItemCard`,
-// which opens downward, cannot flip up onto the toolbar, holds no pointer events, and closes the
-// moment a pointer goes down. HOVER EXPLAINS, CLICK INVESTIGATES — the click still opens the Loot
+// which opens downward (up only when it does not fit below, owner's popup rule 2026-12-03), holds
+// no pointer events, and closes the moment a pointer goes down. HOVER EXPLAINS, CLICK INVESTIGATES — the click still opens the Loot
 // drill-down, which is the deep dive the card is a preview of.
 
 import type { JSX, MouseEvent } from 'react'

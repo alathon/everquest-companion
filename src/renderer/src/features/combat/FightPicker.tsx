@@ -54,6 +54,7 @@ import { useRef } from 'react'
 import { Box, ButtonBase, ClickAwayListener, InputBase, Paper, Popper, Stack, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import { formatRate } from '../../lib/formatRate'
+import { POPUP_MODIFIERS } from '../../lib/popupBounds'
 import {
   EmptyRow,
   FreezeNote,
@@ -65,6 +66,14 @@ import {
 import { rowTiming } from './fightPickerRows'
 import { useFightPicker, type PickerState } from './useFightPicker'
 import type { CombatScope, ScopeOptions } from './dashboardData'
+
+/**
+ * The app's popup modifiers (lib/popupBounds.ts: flip above when it does not fit below, kept inside
+ * the window) plus the picker's 4 px gap under its trigger. A call site's `modifiers` replaces the
+ * theme's default, so the shared list is spread first. Module scope: an inline array was a new
+ * identity every render, and BasePopper rebuilds its Popper.js instance when `modifiers` changes.
+ */
+const PICKER_MODIFIERS = [...POPUP_MODIFIERS, { name: 'offset', options: { offset: [0, 4] } }]
 
 export interface FightPickerProps {
   /** the LIVE scope-filtered rows. Read for the trigger every tick; FROZEN for the open list. */
@@ -237,7 +246,7 @@ export function FightPicker(props: FightPickerProps): React.JSX.Element {
         anchorEl={anchorRef.current}
         placement="bottom-start"
         sx={{ zIndex: (t) => t.zIndex.modal }}
-        modifiers={[{ name: 'offset', options: { offset: [0, 4] } }]}
+        modifiers={PICKER_MODIFIERS}
       >
         <ClickAwayListener
           // The trigger owns its own toggle; letting click-away ALSO fire for it would race the
