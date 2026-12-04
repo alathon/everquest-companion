@@ -32,6 +32,8 @@ export async function stepLevelSort(page: Page): Promise<void> {
 
 /** Under the Epic chip, with no search, the Monk Epic Quest's row names Celestial Fists, its last reward. */
 export async function stepFinalReward(page: Page): Promise<void> {
+  const count = (): Promise<string> => page.evaluate(() => document.querySelector('[data-testid="quests-count"]')?.textContent ?? '')
+  const before = await count()
   await page.click(EPIC)
   const text = await settle(
     () => page.evaluate((s) => document.querySelector(`${s}[data-page="Monk Epic Quest"] [data-testid="quests-row-rewards"]`)?.textContent ?? null, ROW),
@@ -40,4 +42,6 @@ export async function stepFinalReward(page: Page): Promise<void> {
   )
   check('the Monk Epic Quest row names its final reward, Celestial Fists, without a search', (text ?? '').includes('Celestial Fists'), String(text))
   await page.click(EPIC)
+  // the list follows the chip a render later: wait for it to be back before the next step counts
+  await settle(count, (t) => t === before, { timeoutMs: 15_000 })
 }

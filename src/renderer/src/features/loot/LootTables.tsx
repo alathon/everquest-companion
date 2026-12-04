@@ -10,7 +10,7 @@ import { EngineFlatRow, FlatRow, GroupedRow } from './lootRows'
 import type { LootSort, LootSortKey } from './lootSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
-import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type ColumnSort, type SortValue } from '@shared/tableSort'
 
 /** The flat ledgers' four columns. Every one sorts (owner, 2026-12-03); newest first is the start. */
 export type FlatLootCol = 'time' | 'item' | 'from' | 'zone'
@@ -21,6 +21,14 @@ export const FLAT_LOOT_SORT: ColumnSortSpec<FlatLootCol> = {
 }
 const flatValue = (e: KeyedLoot, key: FlatLootCol): SortValue =>
   key === 'time' ? e.ts : key === 'item' ? e.item : key === 'from' ? e.source : e.zone
+
+/** The events arrive newest first, which is the log's own order for equal times (the engine ledger's
+ *  `at, seq`): Time keeps it, or reverses it, instead of breaking ties by name. */
+function sortFlat(events: KeyedLoot[], sort: ColumnSort<FlatLootCol> | null): KeyedLoot[] {
+  if (sort === null || (sort.key === 'time' && sort.dir === 'desc')) return events
+  if (sort.key === 'time') return [...events].reverse()
+  return sortByColumn(events, sort, flatValue, (e) => e.item)
+}
 
 /** The flat ledger's header. */
 function FlatHead({ sort }: { sort: ColumnSortState<FlatLootCol> }): JSX.Element {
@@ -287,7 +295,7 @@ export function FlatLootTable({
 }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.lootFlat, FLAT_LOOT_SORT)
   // The whole ledger is ordered, then the viewport window is cut from it.
-  const sorted = useMemo(() => sortByColumn(events, sort.sort, flatValue, (e) => e.item), [events, sort.sort])
+  const sorted = useMemo(() => sortFlat(events, sort.sort), [events, sort.sort])
   return (
     <Table size="small" stickyHeader sx={FIXED_TABLE}>
       <FlatHead sort={sort} />
