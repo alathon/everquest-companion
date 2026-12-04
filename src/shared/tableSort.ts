@@ -26,7 +26,34 @@ export const TABLE_SORT_KEYS = {
   bazaarOffers: 'eq.bazaar.offers.sort',
   factions: 'eq.factions.sort',
   levelingZones: 'eq.leveling.rangeZones.sort',
-  mapsZoneHistory: 'eq.maps.zoneHistory.sort'
+  mapsZoneHistory: 'eq.maps.zoneHistory.sort',
+  // every table sortable (owner, 2026-12-03)
+  quests: 'eq.quests.browse.sort',
+  bazaarTiers: 'eq.bazaar.tiers.sort',
+  buffConflicts: 'eq.buffs.conflicts.sort',
+  buffStats: 'eq.buffs.stats.sort',
+  buffMessages: 'eq.buffs.messages.sort',
+  carryAll: 'eq.character.carry.sort',
+  bisTotals: 'eq.gear.bisTotals.sort',
+  voidMotes: 'eq.gear.motes.sort',
+  reincarnations: 'eq.leveling.reincarnations.sort',
+  guideClimbs: 'eq.leveling.guideClimbs.sort',
+  guideTokens: 'eq.leveling.guideTokens.sort',
+  guideHeatmap: 'eq.leveling.guideHeatmap.sort',
+  bestSpellsCatalogue: 'eq.leveling.bestSpellsCatalogue.sort',
+  itemZones: 'eq.loot.itemZones.sort',
+  lootFlat: 'eq.loot.flat.sort',
+  lootEngine: 'eq.loot.engine.sort',
+  macrosGameNow: 'eq.macros.gameNow.sort',
+  skyCleanup: 'eq.sky.cleanup.sort',
+  skyQuestItems: 'eq.sky.questItems.sort',
+  skills: 'eq.skills.sort',
+  spellTiers: 'eq.spells.tiers.sort',
+  spellUpgrades: 'eq.spells.upgrades.sort',
+  tradeskillHistory: 'eq.tradeskills.history.sort',
+  tradeskillRecipes: 'eq.tradeskills.recipes.sort',
+  tradeskillGather: 'eq.tradeskills.gather.sort',
+  tradeskillShopping: 'eq.tradeskills.shopping.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */
@@ -62,4 +89,81 @@ export function sanitizeColumnSort<K extends string>(raw: unknown, keys: readonl
   const key = keys.find((k) => k === o.key)
   if (key === undefined) return fallback
   return { key, dir: o.dir === 'asc' || o.dir === 'desc' ? o.dir : fallback.dir }
+}
+
+// ---- every table sortable (owner, 2026-12-03: "all tabular grids need columns to be sortable always") ----
+//
+// A table with no sort of its own states, per column, the value the column SHOWS (`SortValue`), and
+// `sortByColumn` orders the rows: numbers by size (a date as its time), text case-blind in natural
+// order ("Tier 2" before "Tier 10"), an unknown value ('?', '-', blank, null) last in BOTH directions.
+// Equal values fall back to the row's main key (usually its name) A to Z in either direction, then
+// to the order the rows came in. A table whose rows arrive in an order of their own
+// (a search's ranking, the log's order) starts with no column sorted (`null`), and the click on a
+// column already at its reversed end goes back to that order, as AA does.
+
+/** What a column sorts by: a number (a date as its time), text, or unknown (null, undefined, NaN, ''). */
+export type SortValue = number | string | null | undefined
+
+const TEXT = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+
+/** Text in reading order: case-blind, digits as numbers ("Tier 2" before "Tier 10"). */
+export function compareText(a: string, b: string): number {
+  return TEXT.compare(a, b)
+}
+
+function isUnknown(v: SortValue): v is null | undefined {
+  return v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v))
+}
+
+/** Two values in ascending order: unknown last, numbers by size, text by `compareText`, a number before text. */
+export function compareSortValues(a: SortValue, b: SortValue): number {
+  const ua = isUnknown(a)
+  const ub = isUnknown(b)
+  if (ua || ub) return ua === ub ? 0 : ua ? 1 : -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  if (typeof a === 'number') return -1
+  if (typeof b === 'number') return 1
+  return compareText(a, b)
+}
+
+/**
+ * The rows in the order `sort` names (a new array; `null` keeps the order they came in). `value` is
+ * what the column shows; `tie` (the row's main key, usually its name) settles equal values.
+ */
+export function sortByColumn<T, K extends string>(
+  rows: readonly T[],
+  sort: ColumnSort<K> | null,
+  value: (row: T, key: K) => SortValue,
+  tie?: (row: T) => SortValue
+): T[] {
+  if (sort === null) return [...rows]
+  const sign = sort.dir === 'asc' ? 1 : -1
+  const keyed = rows.map((row, i) => ({ row, i, v: value(row, sort.key), t: tie === undefined ? undefined : tie(row) }))
+  keyed.sort((a, b) => {
+    const ua = isUnknown(a.v)
+    if (ua !== isUnknown(b.v)) return ua ? 1 : -1
+    return sign * compareSortValues(a.v, b.v) || compareSortValues(a.t, b.t) || a.i - b.i
+  })
+  return keyed.map((k) => k.row)
+}
+
+/**
+ * The header click for a table that may start in its own order (`initial` null): as `nextSort`,
+ * and with no `initial` column the click on a column already at its reversed end returns `null`,
+ * the rows' own order (natural, reversed, own order).
+ */
+export function nextColumnSort<K extends string>(
+  cur: ColumnSort<K> | null,
+  key: K,
+  natural: (key: K) => SortDir,
+  initial: ColumnSort<K> | null
+): ColumnSort<K> | null {
+  if (initial === null && cur?.key === key && cur.dir !== natural(key)) return null
+  return nextSort(cur, key, natural)
+}
+
+/** A stored sort read back for a table that may start in its own order: as `sanitizeColumnSort`, `initial` for anything else. */
+export function sanitizeColumnSortOrNone<K extends string>(raw: unknown, keys: readonly K[], initial: ColumnSort<K> | null): ColumnSort<K> | null {
+  if (raw === null || typeof raw !== 'object' || !keys.some((k) => k === (raw as { key?: unknown }).key)) return initial
+  return sanitizeColumnSort(raw, keys, initial ?? { key: (raw as { key: K }).key, dir: 'asc' })
 }
