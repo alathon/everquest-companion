@@ -199,7 +199,7 @@ test('no steps: a sparse hand-in to the giver, kids from handIns else requiredIt
   assert.deepEqual(none.roots, ['r:Nothing'])
 })
 
-test("loose steps chain only when they share an NPC or an item; otherwise siblings under the part's hand-in or the root", () => {
+test("loose steps chain only when they share an NPC or an item; otherwise siblings under the part's hand-in or the root; a line with nothing to link keeps its page place", () => {
   const steps = [
     step({ id: 'hail', part: 'Start', kind: 'talk', text: 'Hail Gus', npc: 'Gus', say: 'ready' }),
     step({ id: 'walk', part: 'Start', kind: 'travel', text: 'Go to the docks' }),
@@ -215,8 +215,8 @@ test("loose steps chain only when they share an NPC or an item; otherwise siblin
     npc: 'Gus',
     kids: [
       { k: 'coin', n: '' },
-      { k: 'other', n: 'Go to the docks' },
-      { k: 'talk', n: 'Hail Gus again', npc: 'Gus', kids: [{ k: 'talk', n: 'Hail Gus', npc: 'Gus' }] },
+      // owner 2026-12-03 ("the app only needs to show ACTION items"): an action line sits between the steps around it, never on the root
+      { k: 'talk', n: 'Hail Gus again', npc: 'Gus', kids: [{ k: 'other', n: 'Go to the docks', kids: [{ k: 'talk', n: 'Hail Gus', npc: 'Gus' }] }] },
       { k: 'kill', n: 'Kill the boss', npc: 'Boss' }
     ]
   })

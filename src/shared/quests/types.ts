@@ -109,6 +109,10 @@ export interface QuestStep {
   coin?: string
   /** a container the combine happens in, for `craft` */
   container?: string
+  /** a line with nothing to link: something the player does (`action`) or a caution or tip (`advice`,
+   *  shown as a step's quiet note, never a step). Stated only by an AI reading (plan Q4); absent, the
+   *  app's rules decide (questStepRole.ts). Outside `rulesHash`, like `note`. */
+  role?: 'action' | 'advice'
 }
 
 /** One exchange of the start conversation. */
