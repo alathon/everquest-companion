@@ -52,10 +52,10 @@ import { markCatalogUses } from '../shared/questCatalogUses'
 import { marksOf, type ItemMarks } from '../shared/itemKnowledge'
 
 export { normalizeItemName, parseItemWikitext }
-// The COMMITTED wiki item database — the PRIMARY source (see the design note above).
-// Imported directly, like posky/quests/spells, so electron-vite INLINES it into the main
-// bundle; a path-relative read would miss it in out/main/ in production.
-import itemsJson from './data/items.json'
+// The COMMITTED wiki item database — the PRIMARY source (see the design note above). A file
+// read on first use since 2026-12-03, no longer an inlined import: data/corpusFiles.ts says how
+// the bundle finds its copy in out/main/ (and in the asar), and why.
+import { readCorpus } from './data/corpusFiles'
 import { hasItemTemplate } from '../shared/wikiTemplates'
 // The scraped Plane of Sky dataset is the local-first source. Imported directly so
 // electron-vite INLINES it into the main bundle (same reason spells.json is imported,
@@ -131,19 +131,19 @@ let itemDbIndex: Map<string, ItemDbEntry> | null = null
 /** The committed corpus keyed for lookup, built on first use. See the section header. EXPORTED for
  *  the character sheet (ipc/characterSheet.ts), which built the same index a second time. */
 export function itemDb(): Map<string, ItemDbEntry> {
-  itemDbIndex ??= buildItemDbIndex(itemsJson as unknown as ItemDbFile)
+  itemDbIndex ??= buildItemDbIndex(readCorpus('items') as ItemDbFile)
   return itemDbIndex
 }
 
 /** When the committed item data was scraped (the file's own `scrapedAt`): what a screen that names its sources states. */
 export function itemDbScrapedAt(): string {
-  return (itemsJson as unknown as ItemDbFile).scrapedAt
+  return (readCorpus('items') as ItemDbFile).scrapedAt
 }
 
 /** The committed records as the file keys them, no index built (the loot reports' wiki titles,
  *  dropObs/titles.ts, which must see two pages answering one name rather than the first). */
 export function itemDbRecords(): Readonly<Record<string, ItemDbEntry>> {
-  return (itemsJson as unknown as ItemDbFile).items
+  return (readCorpus('items') as ItemDbFile).items
 }
 
 /**
@@ -155,12 +155,23 @@ export function itemDbRecords(): Readonly<Record<string, ItemDbEntry>> {
  * binding and nothing else.
  */
 export function heldClickySpells(counts: HeldCounts): ReadonlySet<string> {
-  return clickySpells((itemsJson as unknown as ItemDbFile).items, counts)
+  if (holdsNothing(counts)) return new Set()
+  return clickySpells((readCorpus('items') as ItemDbFile).items, counts)
 }
 
 /** The held-proc catalog (upstream issue #69), bound to the committed DB on the same terms. */
 export function heldProcSpells(counts: HeldCounts): ReadonlySet<string> {
-  return procSpells((itemsJson as unknown as ItemDbFile).items, counts)
+  if (holdsNothing(counts)) return new Set()
+  return procSpells((readCorpus('items') as ItemDbFile).items, counts)
+}
+
+/**
+ * No count above zero (no inventory dump read yet): both catalogs are empty by their own loops, so
+ * the corpus is not read and walked to say so. The engine's attach asks for the proc catalog every
+ * time (dataServer/appKnowledge.ts), and without a dump that ask no longer parses the item file.
+ */
+function holdsNothing(counts: HeldCounts): boolean {
+  return !Object.values(counts).some((n) => n > 0)
 }
 
 /**

@@ -10,12 +10,13 @@
 // ELECTRON-FREE, the gapItemMobs.ts precedent: tests drive it under the node runner.
 
 import { itemKey, type ItemDbEntry, type ItemDbFile } from './itemsDb'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { itemsByAnyName } from './itemOtherNames'
 import type { ItemRecipeUse } from '../shared/types'
 
 // Memoized per corpus in itemOtherNames.ts and asked for on the first call: shared, never at import.
-const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((itemsJson as unknown as ItemDbFile).items)
+const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((readCorpus('items') as ItemDbFile).items)
 
 /** A recipe use's tradeskill: its group's, else the skill page it links (`Skill Alchemy` → `Alchemy`). */
 const tradeOf = (r: ItemRecipeUse): string | undefined => r.tradeskill ?? (r.page?.startsWith('Skill ') === true ? r.page.slice('Skill '.length) : undefined)

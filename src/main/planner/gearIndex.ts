@@ -69,10 +69,10 @@ import type { ItemEffect, ItemStat, ItemStatBlock } from '../../shared/itemStats
 import type { ItemUpgradeState } from '../../shared/itemUpgrade'
 // THE DROP COLUMNS ARE BUILT HERE (fork decision, kaltinril 2026-08-25 — data-server ruling 4, the
 // renderer never munges domain data). The mob catalog is the same committed JSON `eraDerive.ts`
-// beside this file already ES-imports, so electron-vite inlines it into the main bundle once; the
+// beside this file reads too, one held copy (a file read on first use, data/corpusFiles.ts); the
 // inversion is `shared/itemSources.buildSourceIndex`, the exact fold the renderer's own singleton
 // runs, so the Loot drill-down and a Gear row can never disagree about who drops what.
-import mobsJson from '../../renderer/src/data/eqlegends/mobs.json'
+import { readCorpus } from '../data/corpusFiles'
 import type { MobData } from '../../shared/types'
 import { buildSourceIndex, dropDetails, mergeItemSources, type SourceIndex } from '../../shared/itemSources'
 import { isShieldLike } from '../../shared/planner/shield'
@@ -477,7 +477,7 @@ function addPage(acc: Acc, entry: ItemDbEntry, deps: BuildDeps): void {
 let COMMITTED_SOURCES: SourceIndex | null = null
 function committedSources(): SourceIndex {
   // Read through `unknown`: the JSON's inferred type changes with the data (a refreshed catalog's rows infer as any[]), and this reads the same either way.
-  const mobsRaw: unknown = mobsJson
+  const mobsRaw: unknown = readCorpus('mobs')
   COMMITTED_SOURCES ??= buildSourceIndex((mobsRaw as MobData).mobs)
   return COMMITTED_SOURCES
 }

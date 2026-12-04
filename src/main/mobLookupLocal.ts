@@ -18,14 +18,14 @@
 import { type MobLootIndex, mobKey } from './mobLookupParse'
 import type { MobIdentity } from './mobAliases'
 import type { MobData, MobDrop, MobEntry, MobKnowledge, MobQuestUse, QuestData } from '../shared/types'
-import mobsJson from '../renderer/src/data/eqlegends/mobs.json'
+import { readCorpus } from './data/corpusFiles'
 import questsJson from '../renderer/src/data/eqlegends/quests.json'
 
 // ---- LOCAL 1: the scraped mob catalog (the definitive drop table) ---------------
 
-// Read through `unknown`: the JSON's inferred type changes with the data (a refreshed catalog's rows infer as any[]), and this reads the same either way.
-const mobsRaw: unknown = mobsJson
-const mobData = mobsRaw as MobData
+// A file read on first use (data/corpusFiles.ts), not an inlined import: nothing below reads it at
+// module evaluation.
+const mobData = (): MobData => readCorpus('mobs') as MobData
 
 /**
  * Index the committed mob catalog by canonical name. Keyed BOTH ways a mob can be named:
@@ -45,7 +45,7 @@ function mobByName(): Map<string, MobEntry> {
 }
 function buildMobIndex(): Map<string, MobEntry> {
   const index = new Map<string, MobEntry>()
-  const mobs = mobData.mobs ?? []
+  const mobs = mobData().mobs ?? []
   const fill = (m: MobEntry, name: string): void => {
     const key = mobKey(name)
     if (key && !index.has(key)) index.set(key, m)
@@ -64,16 +64,18 @@ export function localMobEntry(name: string): MobEntry | null {
 
 /** The whole committed catalog (the Zone & loot overlay's zone join, main/zoneLootPack.ts). */
 export function mobCatalog(): readonly MobEntry[] {
-  return mobData.mobs ?? []
+  return mobData().mobs ?? []
 }
 
 /** How many mobs the committed catalog holds (diagnostic / startup log). */
-export const MOB_CATALOG_SIZE = mobData.mobs?.length ?? 0
+export function mobCatalogSize(): number {
+  return mobData().mobs?.length ?? 0
+}
 
 let places: MobEntry[] | null = null
 /** Every catalog mob that states a position, cut to the fields that place it (`maps:mobPlaces`). */
 export function mobPlaces(): MobEntry[] {
-  places ??= (mobData.mobs ?? [])
+  places ??= (mobData().mobs ?? [])
     .filter((m) => (m.loc?.length ?? 0) > 0)
     .map((m) => ({ page: m.page, name: m.name, ...(m.level === undefined ? {} : { level: m.level }), ...(m.zones === undefined ? {} : { zones: m.zones }), loc: m.loc }))
   return places

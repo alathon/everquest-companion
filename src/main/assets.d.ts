@@ -1,4 +1,4 @@
-// assets.d.ts — the one non-code import the MAIN bundle makes (JOS-139).
+// assets.d.ts — the non-code imports the MAIN bundle makes (JOS-139; the corpora since 2026-12-03).
 //
 // `import icon from '../../build/icon.png?asset'` hands a file to electron-vite's asset pipeline:
 // it is emitted beside the main bundle (so electron-builder's `out/**` ships it with no change to
@@ -12,6 +12,13 @@
 // (AGENTS.md: never reference a vite `define` bare). One module pattern, one line.
 
 declare module '*.png?asset' {
+  const src: string
+  export default src
+}
+
+// The big committed corpora (data/corpusAssets.ts, efficiency review 2026-12-03): emitted beside
+// the bundle the same way and read as files on first use (data/corpusFiles.ts).
+declare module '*.json?asset' {
   const src: string
   export default src
 }

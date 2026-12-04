@@ -34,14 +34,13 @@
 
 import { itemKey, type ItemDbEntry, type ItemDbFile } from './itemsDb'
 import type { MobDrop, MobKnowledge } from '../shared/types'
-// ES-imported so electron-vite INLINES it into the main bundle — a path-relative readFile would
-// miss in out/main/ (AGENTS.md toolchain note). Same module instance as itemLookup.ts's import.
-import itemsJson from './data/items.json'
+// A file read on first use (data/corpusFiles.ts), the same held copy itemLookup.ts reads.
+import { readCorpus } from './data/corpusFiles'
 import { itemsByAnyName } from './itemOtherNames'
 
 // By any name the wiki gives the page: a mob page's link that is a redirect finds the item (itemOtherNames.ts).
 // Memoized per corpus there, so this and the gap modules share one build, made on the first ask.
-const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((itemsJson as unknown as ItemDbFile).items)
+const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((readCorpus('items') as ItemDbFile).items)
 
 /**
  * ONE drop, annotated with what the ITEM PAGE says about its era. Returns the drop UNCHANGED when

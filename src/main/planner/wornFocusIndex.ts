@@ -45,7 +45,8 @@ import type { SpellDbFile, SpellEntry } from '../../shared/types'
 // next door in `wornFocusCurrent.ts` rather than here: the node runner drives the join below
 // against the committed dump (`tests/wornFocus.test.mts`), and one `import { app }` three modules
 // deep would take that away. Same split `shared/planner/inventorySlots.ts` already keeps.
-import itemsJson from '../data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 import spellsJson from '../data/spells.json'
 
 /** The effect-name → its own spell page's slot lines lookup. Case-folded, first entry wins. */
@@ -121,5 +122,8 @@ export function committedFocusLines(): FocusLinesIndex {
   return lines
 }
 
-/** The committed item corpus, cast once, for the one caller that resolves a live dump against it. */
-export const COMMITTED_ITEMS = itemsJson as unknown as ItemDbFile
+/** The committed item corpus, for the one caller that resolves a live dump against it. A function,
+ *  not a const: the corpus is read on first use (data/corpusFiles.ts), never at module evaluation. */
+export function committedItems(): ItemDbFile {
+  return readCorpus('items') as ItemDbFile
+}

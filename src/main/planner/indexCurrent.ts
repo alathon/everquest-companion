@@ -18,7 +18,8 @@
 // nobody opens the Exaltation board or a spell page pays for neither - and again after the era
 // scope moves (below).
 
-import itemsJson from '../data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 import type { ItemDbFile } from '../itemsDb'
 import { buildPlannerIndex, type PlannerIndex } from './effectIndex'
 import { buildSpellItemIndex, type SpellItemIndex } from './spellItemIndex'
@@ -46,7 +47,7 @@ const derivations = versionedMemo<ReadonlyMap<string, EraDerivation>>(eraVersion
  * two things that can drift.
  */
 export function eraDerivations(): ReadonlyMap<string, EraDerivation> {
-  return derivations.get(() => buildEraDerivations(itemsJson as unknown as ItemDbFile))
+  return derivations.get(() => buildEraDerivations(readCorpus('items') as ItemDbFile))
 }
 
 /**
@@ -57,14 +58,14 @@ export function* eraDerivationsSteps(): Steps<ReadonlyMap<string, EraDerivation>
   const hit = derivations.peek()
   if (hit !== undefined) return hit
   const at = eraVersion()
-  const built = yield* eraDerivationSteps(itemsJson as unknown as ItemDbFile)
+  const built = yield* eraDerivationSteps(readCorpus('items') as ItemDbFile)
   // The scope moved during the walk: hand this build back without keeping it; the next ask rebuilds.
   return eraVersion() === at ? derivations.get(() => built) : built
 }
 
 /** The donor + item indices, built on first use. */
 export function plannerIndex(): PlannerIndex {
-  return index.get(() => buildPlannerIndex(itemsJson as unknown as ItemDbFile, undefined, undefined, eraDerivations()))
+  return index.get(() => buildPlannerIndex(readCorpus('items') as ItemDbFile, undefined, undefined, eraDerivations()))
 }
 
 /**

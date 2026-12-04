@@ -2,8 +2,8 @@
 // and the pure index builder. Electron-free on purpose, so both `scripts/scrape-items.ts`
 // (which WRITES the file) and `tests/itemsDb.test.mts` (which asserts on the committed
 // bytes) can import the exact same definitions the app reads it with. Nothing here loads
-// the JSON — `itemLookup.ts` owns that import, so a script or a test pays for the 8 MB
-// only when it actually wants it.
+// the JSON — `data/corpusFiles.ts` reads it on first use, so a script or a test pays for the
+// 9 MB only when it actually wants it.
 //
 // WHY A COMMITTED DATABASE AT ALL (owner decision, 2026-08-03: "we should be shipping the
 // database with the bundle and committing it"). Item pages are static wiki content, and
@@ -16,8 +16,8 @@
 //
 // SHAPE. A record is *literally* the `ItemKnowledge` fields `parseItemWikitext` produces —
 // no projection, no renaming, so the lookup path needs no translation layer. Two
-// concessions to bundle size (the JSON is ES-imported, so electron-vite INLINES it into
-// every user's main bundle):
+// concessions to size (the file ships in every install and is parsed whole on first use,
+// data/corpusFiles.ts; until 2026-12-03 it was inlined into the main bundle):
 //   * false / empty fields are OMITTED rather than stored (`lore: false`, `questUses: []`
 //     for ~11k records is pure weight). `knowledgeFromDb` restores the defaults.
 //   * `name` is stored only when the page's `|itemname` DIFFERS from its title, which is

@@ -34,7 +34,8 @@
 
 import spellsJson from './data/spells.json'
 import { applySpellRemovals } from './data/spellRemovals'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { resolveZone, type PortVia, type ZonePort } from '../shared/zoneTravel'
 // The scrape's own row type, rather than a local restatement of it: this module reads four of its
 // fields and a private interface would be a second place to keep them right.
@@ -132,7 +133,7 @@ function itemPorts(castable: ReadonlyMap<string, ZonePort>): ZonePort[] {
   const out: ZonePort[] = []
   const seen = new Set<string>()
   const items = (
-    itemsJson as unknown as {
+    readCorpus('items') as {
       items: Record<string, { page?: string; stats?: { effects?: RawItemEffect[] } }>
     }
   ).items
