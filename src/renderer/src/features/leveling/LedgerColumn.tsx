@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { memo, type JSX } from 'react'
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import type { AASpendEvent } from '@shared/types'
 import { formatDate } from '../../lib/formatDate'
@@ -104,7 +104,7 @@ function ProgressFeedPanel({ feed, scopeLabel }: { feed: FeedItem[]; scopeLabel:
  * SCOPE, and a scope exists exactly when the charts do. The left column has the opposite
  * obligation (see LevelingView's placement law) — it must render with no log at all.
  */
-export function LedgerColumn(p: {
+export const LedgerColumn = memo(function LedgerColumn(p: {
   spends: readonly AASpendEvent[]
   allocated: number
   scope: ScopedStats
@@ -124,4 +124,4 @@ export function LedgerColumn(p: {
       <ProgressFeedPanel feed={p.feed} scopeLabel={p.scope.label} />
     </Stack>
   )
-}
+})

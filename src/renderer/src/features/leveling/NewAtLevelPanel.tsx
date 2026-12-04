@@ -48,7 +48,7 @@
 // and pulses its edge for two seconds on arrival — on EVERY link, including a repeat of the same
 // level, and on no plain tab switch at all.
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, memo, useMemo, useState } from 'react'
 import { Box, Paper, Stack, Typography, Chip } from '@mui/material'
 import { comboClassSet, unlocksAtLevel } from '@shared/levelUnlocks'
 import { tokenizeSpellQuery } from '@shared/spellSearch'
@@ -122,7 +122,7 @@ export interface NewAtLevelPanelProps {
   onFocusConsumed: () => void
 }
 
-export function NewAtLevelPanel({
+export const NewAtLevelPanel = memo(function NewAtLevelPanel({
   currentLevel,
   viewed,
   focusLevel,
@@ -261,4 +261,4 @@ export function NewAtLevelPanel({
 
     </Paper>
   )
-}
+})
