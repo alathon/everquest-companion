@@ -25,7 +25,14 @@
 // frame on a fresh install and then vanishes is worse than one that appears a frame late.
 
 import { useSyncExternalStore } from 'react'
-import { latestReleaseVersion, whatsNewState, type WhatsNewState } from '@shared/releaseNotes'
+import type { WhatsNewState } from '@shared/releaseNotes'
+
+// THE NOTES THEMSELVES LOAD WITH THE ANSWER, NOT WITH THE WINDOW (efficiency review 2026-12-03):
+// `@shared/releaseNotes` is ~110 KB of release text, and a static import put it in the main
+// window's boot chunk for a teaser that renders nothing until main has answered anyway (below).
+// So every derivation here goes through this one dynamic import; the What's new panel, a lazy tab's
+// section, imports the same module.
+const notes = (): Promise<typeof import('@shared/releaseNotes')> => import('@shared/releaseNotes')
 
 let snapshot: WhatsNewState | null = null
 /** What the store held when this launch STARTED — what "reset to real" restores. Captured before
@@ -48,7 +55,7 @@ function subscribe(listener: () => void): () => void {
   // The first subscriber starts the one read. Later mounts join the answer already held.
   if (!started) {
     started = true
-    void window.eq.getReleaseNotesSeen().then((v) => {
+    void Promise.all([window.eq.getReleaseNotesSeen(), notes()]).then(([v, { whatsNewState }]) => {
       realLastSeen = v
       snapshot = whatsNewState(v)
       emit()
@@ -79,7 +86,7 @@ export function useWhatsNew(): WhatsNewState | null {
  */
 export function markReleaseNotesSeen(): void {
   if (simulated) return
-  void window.eq.setReleaseNotesSeen(latestReleaseVersion())
+  void notes().then(({ latestReleaseVersion }) => window.eq.setReleaseNotesSeen(latestReleaseVersion()))
 }
 
 /** What the store held at launch — the value "reset to real" puts back. */
@@ -94,8 +101,10 @@ export function realLastSeenVersion(): string | null {
  */
 export function simulateLastSeen(lastSeen: string | null): void {
   simulated = true
-  snapshot = whatsNewState(lastSeen)
-  emit()
+  void notes().then(({ whatsNewState }) => {
+    snapshot = whatsNewState(lastSeen)
+    emit()
+  })
   void window.eq.setReleaseNotesSeen(lastSeen)
 }
 
@@ -108,7 +117,9 @@ export function simulateLastSeen(lastSeen: string | null): void {
  */
 export function resetToRealLastSeen(): void {
   simulated = false
-  snapshot = whatsNewState(realLastSeen)
-  emit()
+  void notes().then(({ whatsNewState }) => {
+    snapshot = whatsNewState(realLastSeen)
+    emit()
+  })
   void window.eq.setReleaseNotesSeen(realLastSeen)
 }
