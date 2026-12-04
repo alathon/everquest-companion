@@ -282,7 +282,7 @@ function MoreLadders({
  * state the equality rather than re-derive it — the two are the same identity by construction
  * (tests/aaLedger.test.mts pins it against the real log).
  */
-export function AaLedgerPanel({
+export const AaLedgerPanel = memo(function AaLedgerPanel({
   spends,
   allocated
 }: {
@@ -342,4 +342,4 @@ export function AaLedgerPanel({
       </Typography>
     </Paper>
   )
-}
+})

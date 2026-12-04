@@ -250,7 +250,7 @@ pub struct LedgerLoad {
 /// is an under-count that looks exactly like a fact.
 #[must_use]
 pub fn read_ledger(text: &str) -> LedgerLoad {
-    let Ok(doc) = serde_json::from_str::<serde_json::Value>(text) else {
+    let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(text) else {
         return LedgerLoad {
             sources: Vec::new(),
             notice: Some("resist-ledger.json is not valid JSON; starting empty".to_owned()),
@@ -265,7 +265,10 @@ pub fn read_ledger(text: &str) -> LedgerLoad {
             ..LedgerLoad::default()
         };
     }
-    let Some(raw) = doc.get("sources").and_then(serde_json::Value::as_array) else {
+    // Taken out of the document rather than borrowed, so each bucket is handed to the typed read
+    // whole instead of copied first: a long-played ledger is tens of thousands of rows.
+    let Some(serde_json::Value::Array(raw)) = doc.get_mut("sources").map(serde_json::Value::take)
+    else {
         return LedgerLoad::default();
     };
     let mut sources = Vec::new();
@@ -279,7 +282,7 @@ pub fn read_ledger(text: &str) -> LedgerLoad {
         if !entry.get("rows").is_some_and(serde_json::Value::is_array) {
             continue;
         }
-        match serde_json::from_value::<LedgerSource>(entry.clone()) {
+        match serde_json::from_value::<LedgerSource>(entry) {
             Ok(source) => sources.push(source),
             Err(_) => dropped += 1,
         }
@@ -331,14 +334,17 @@ pub fn ledger_file_of(store: &ResistLedgerStore) -> UserLedgerFile {
 /// Seed a store from what a read found. `read_ledger` has already rejected the baseline, so this
 /// does not re-check for it.
 ///
+/// It takes the read by value and moves each row in: the read is thrown away after the seed, and
+/// copying every row of a long-played ledger only to drop the original doubled the attach's cost.
+///
 /// It does not call `begin_source`: seeding puts every persisted bucket back, and the fold's own
 /// source is discarded afterwards by the one call that names it. Doing both here would either
 /// discard a bucket before it was seeded or seed a bucket the fold is about to double.
-pub fn seed_store(store: &mut ResistLedgerStore, sources: &[LedgerSource]) {
+pub fn seed_store(store: &mut ResistLedgerStore, sources: Vec<LedgerSource>) {
     for source in sources {
         let bucket: &mut ResistBucket = store.bucket_mut(&source.key);
-        for row in &source.rows {
-            bucket.seed_row(row.clone().into_row());
+        for row in source.rows {
+            bucket.seed_row(row.into_row());
         }
     }
 }
@@ -449,11 +455,11 @@ mod tests {
     fn the_write_drops_the_baseline_and_the_empties_and_sorts_both_levels() {
         let load = read_ledger(APP_FILE);
         let mut store = ResistLedgerStore::new();
-        seed_store(&mut store, &load.sources);
+        seed_store(&mut store, load.sources.clone());
         // A baseline bucket and an empty bucket, both deliberate: neither may be written.
         seed_store(
             &mut store,
-            &[LedgerSource {
+            vec![LedgerSource {
                 key: BASELINE_SOURCE_KEY.to_owned(),
                 rows: vec![primitive(&load).rows[0].clone()],
             }],
@@ -463,7 +469,7 @@ mod tests {
         // reorder rather than merely to preserve.
         seed_store(
             &mut store,
-            &[LedgerSource {
+            vec![LedgerSource {
                 key: "aardvark_bertox".to_owned(),
                 rows: vec![primitive(&load).rows[1].clone()],
             }],
@@ -491,11 +497,11 @@ mod tests {
     fn seeding_the_same_bucket_twice_replaces_its_rows_rather_than_doubling_them() {
         let load = read_ledger(APP_FILE);
         let mut store = ResistLedgerStore::new();
-        seed_store(&mut store, &load.sources);
+        seed_store(&mut store, load.sources.clone());
         let (rows_once, _) = store.counts();
         // A second seed of the same bytes, which is the shape a cold launch has. Rows are keyed by
         // their pooling key, so they land on themselves.
-        seed_store(&mut store, &load.sources);
+        seed_store(&mut store, load.sources.clone());
         assert_eq!(store.counts().0, rows_once);
         assert_eq!(rows_once, 2);
     }
@@ -504,7 +510,7 @@ mod tests {
     fn begin_source_discards_the_seeded_bucket_so_a_re_fold_replaces_it() {
         let load = read_ledger(APP_FILE);
         let mut store = ResistLedgerStore::new();
-        seed_store(&mut store, &load.sources);
+        seed_store(&mut store, load.sources.clone());
         assert_eq!(store.counts().0, 2);
         // The character about to be folded has its bucket discarded before a byte is read, because
         // the fold is about to state that bucket's whole content again.
@@ -514,12 +520,39 @@ mod tests {
         // re-derive it.
         seed_store(
             &mut store,
-            &[LedgerSource {
+            vec![LedgerSource {
                 key: "other_bertox".to_owned(),
                 rows: vec![primitive(&load).rows[0].clone()],
             }],
         );
         store.begin_source("primitive_freeport");
         assert_eq!(store.counts().0, 1);
+    }
+
+    /// The state writer skips a minute whose revision did not move, so every way the ledger's
+    /// content can change must move it: a minted row, a row handed out for writing, a seeded row,
+    /// a replaced bucket. A read moves nothing.
+    #[test]
+    fn the_revision_moves_on_every_write_path_and_stays_on_a_read() {
+        let mut store = ResistLedgerStore::new();
+        store.begin_source("me");
+        let start = store.revision();
+        let spec = primitive(&read_ledger(APP_FILE)).rows[0].clone().into_row().spec;
+        let slot = store.bucket_mut("me").slot_of(spec, 1_000);
+        let minted = store.revision();
+        assert_ne!(minted, start, "a minted row");
+        store.bucket_mut("me").row_at(slot, 2_000).resist += 1;
+        let counted = store.revision();
+        assert_ne!(counted, minted, "a row handed out for writing");
+        let _ = (store.counts(), store.bucket("me").map(ResistBucket::rows_in_key_order));
+        assert_eq!(store.revision(), counted, "a read");
+        let row = store.bucket("me").and_then(|b| b.rows().next()).cloned();
+        store.bucket_mut("other").seed_row(row.expect("a row"));
+        let seeded = store.revision();
+        assert_ne!(seeded, counted, "a seeded row");
+        // A replaced bucket restarts its own count; the generation keeps the readings apart.
+        store.begin_source("me");
+        assert_ne!(store.revision(), seeded, "a replaced bucket");
+        assert_ne!(store.revision(), start);
     }
 }

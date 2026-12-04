@@ -430,6 +430,12 @@ where one exists.
   dynamic import did). The Map pins overlay gets a slim copy over `maps:mobPlaces` instead, and
   `useZoneTrack.ts` (catalog) is kept out of `useMapTrack.ts` (overlay). Check after a build:
   `grep -c 'Sandgiant Husam' out*/renderer/assets/conCard-*.js` must be 0.
+- The same trap one door over (efficiency review, 2026-12-03): `features/maps/mobPins.ts` (which
+  the Map pins overlay imports) takes `sourceItemKey` from `shared/itemSources`, never from
+  `lib/itemSources`, which imports `mobs.json`; and `maps/AreaCircle.tsx` keeps its own `alpha()`
+  rather than importing `@mui/material/styles`. Check after a build: the static imports of
+  `out*/renderer/assets/MapPinsOverlay-*.js` and the chunks they import never reach `mobs-*.js` or
+  `colorManipulator-*.js`.
 - Owner ruling (2026-10-13): the app may READ the game's `UI_<char>_<server>*.ini` at runtime for the
   Map pins overlay's optional Follow map (`[MapViewWnd] Show=`, re-saved by EQ on every M press).
   Zoom and pan are never saved anywhere (measured). Read-only; nothing else in that file is used.
@@ -743,6 +749,12 @@ where one exists.
   receipt are shown separately with a neutral marker.
 - Class filter is inclusive on ambiguity (wiki class tokens are prose).
 - Factions: open: give `loadFactionsNow` its perf seam.
+- The log evidence is ONE report per window and recent window (`factionEvidenceStore.ts`, efficiency
+  review 2026-12-03 #6), one ask in flight: mount asks unless an ask is out or an answer is under 3 s
+  old, a new dump (`loadedAt`) asks once, the activity/focus/minute nudges are attached once while
+  anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
+  `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
+  without asking).
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -853,6 +865,10 @@ where one exists.
   second engine, totals kept as `<id>.guide.json`) were prototyped and checked on the owner's archive
   (9 pieces, 0 rows aged out, about 85 s) and not landed: with the merge uncut they give the same
   rows. They are the answer if the uncut merge ever grows too large (audit #C).
+- The launch check (`engineBuckets.ts placeArchivedBuckets`, every boot) parses each engine file
+  at most once and writes it at most once (2026-12-03). A sealed stash whose `archive:<id>` key both
+  files already hold is not read; the id is taken from the stash's FILE NAME, so a stash must stay
+  named `<segment id>.buckets.json` (`stashPath`). A withdrawn stash is deleted after the write.
 
 ## Sidebar groups (was sidebar-groups)
 
@@ -974,6 +990,18 @@ where one exists.
   `src/**/*.cjs` is its loader and must ship.
 - Electron 44+: `clipboard` is promise-based and `readImage` is gone (`shotIpc.ts` reads an
   `image/png` item).
+- Efficiency review 2026-12-03 (branch `eff-startup-1203`): the renderer is minified again
+  (`build.minify: true`; electron-vite 6 had set every bundle to false). Main and preload are NOT:
+  minified, main's 21.7 MB (mostly inlined JSON) is 17.3 MB on 61 lines, and errors.log stacks plus
+  the error budget's `file:line:func` fingerprint read those lines. Revisit only with a reason.
+- `chokidar` and `electron-store` are bundled into main (`externalizeDeps.exclude`) and still listed
+  in `dependencies`, so electron-builder also packs them (with `conf`, ajv and the rest). Moving
+  them to devDependencies is blocked by `scripts/community/publish-release.sh`, which fails a build
+  whose asar has no `node_modules/conf` (a check from test.13, when electron-store was external).
+  Drop that check in the same change, then `npm install --package-lock-only` and a real dist.
+- `electron-updater` and `tesseract.js` are required on first need (`updater.ts loadLibrary` from
+  `runCheck`; `shot/ocr.ts start`). `autoUpdater` is undefined until the first check: a new use goes
+  behind `runCheck` or `libraryLoaded`, never at `initUpdater` time.
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
@@ -1930,7 +1958,18 @@ Traps
   is set) a smaller `setContentSize` or `setBounds` on the HIDDEN main window changes its bounds but
   the page keeps 1600x1400 (`window.innerHeight`). For a measure at a set size use
   `page.setViewportSize` and run that step last (questPlanTidySteps.mts).
-- `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
+- `useQuestEvidence` mounts the Factions reader, so the tab pays its ask while open. The evidence
+  itself is one per window (efficiency review 2026-12-03 #5): `questEvidenceOf` (questEvidenceStore.ts)
+  is a chain of `kept()` slots over `posky/progressFolds.ts` (the Sky reconcile's own slots), the
+  decoded progress is kept (`questTabProgressOf`), and the plan graph is ONE slot for the tab (plan
+  page, no node opened), the overlay feed and the item warning (`PLAN_GRAPH`, questGraphHooks.ts).
+  Trap: a kept slot's key must name every input its compute reads (a new reconcile input goes in the
+  `HELD.reconcile` key too), and the inputs must be the window's shared snapshots, or every reader
+  recomputes (no wrong answer, just the old cost).
+- THE GRAPH IS REUSED WHILE THE EVIDENCE AGREES ON WHAT IT READ (`shared/quests/questGraphReuse.ts`):
+  node items' and yields' held, witness and newest loot, the hand-ins and standings by identity.
+  Trap: a graph build that starts reading any other evidence field (or a per-item map by another
+  key) must add it to `graphEvidenceRead` / `sameGraphEvidence`, or the graph goes stale on screen.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
 - A faction name from a page is never compared by exact key or lower case: every standing lookup
@@ -2110,12 +2149,18 @@ Laws
   "Don't warn on every loot": a loot the plan already has enough of writes and fires nothing.
 - Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
   last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
-  count they change. Offers and sales come from main: an app-owned raw alert
+  count they change. Read from where the last look stopped (`freshTail`, efficiency review 2026-12-03
+  #4): the loot snapshot is append-only (`lootFrame.ts` concat), so a list that still ends with the
+  last look's row at the same index only has its tail read; any other list is read whole. Offers and sales come from main: an app-owned raw alert
   (`main/questLootWatch.ts`, live lines only, `QUEST_MERCHANT_LINE_REGEX`). No engine change.
 - A sale states no count: its coin over the same merchant's fresh per-one offer when it divides, else
   1 (`saleCount`). Coin at 10 per step, declared in `questLootLines.ts`.
 - The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily only while the plan holds a quest
-  (AppCelebrations): it then loads the quest data and the evidence readers in the main window.
+  (AppCelebrations). Since 2026-12-03 it holds only the inputs: the quest data loads on the first
+  news, and the evidence and plan graph are built only when a fresh row's item is one the plan can
+  need at all (`planItemKeys`, from a graph built without evidence: the node set never reads it).
+  It asks main for no faction evidence (`factionRowsNow`): standings make a gate met, never a step
+  done, so they cannot change what the plan still needs.
 
 Traps
 - The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
@@ -2273,6 +2318,11 @@ Traps
   rebuilds its names from each segment's `kills`/`loot`/`consider`/`progression`.
 - The always-mounted Sky pieces are split: `useQuestTurnInWatch` (celebrate, persist turn-ins; no
   loot) always; `SkyOverlayFeed` (the loot-based counts) only while the Sky quest overlay is open.
+  Since 2026-12-03 it is the ONLY writer of the log's turn-ins (`persist: true`); `useProgress` and
+  `useInventoryRows` instances only read, so a window without AppCelebrations persists none.
+- The quest item warning (plan D31) does watch `loot` while the plan holds a quest: it needs each new
+  row. It reads only the tail of the append-only snapshot and builds nothing for an item the plan
+  cannot need (Quest item warning, above).
 - Measuring: `read_path_bench.rs` `met_cursor_moves` replays a log copy and counts cursor moves per
   kill window; `one_connection_in_order` times a small ask behind a fresh `loot` build. Results:
   audits/2026-10-20-performance-review.md, "Done 2026-10-29".
@@ -2329,6 +2379,11 @@ Traps
   never fills it. Each taken fire logs one `data-server fire ... taken by the app` line, so a
   `/who all` in a city writes hundreds of dev.log lines. Last listing and the list live in
   `eq.who.last` / `eq.friends` (main window localStorage).
+- Strip overlays (con card, toast, banner) since the efficiency review (2026-12-03): the queue's
+  clock is ONE timeout to the next deadline (`useCardClock`, `overlay/cardQueue.ts`), no 100 ms
+  tick. Every action must go through the dispatch `useCardClock` returns, never the reducer's own,
+  or the hold clocks are not brought up to date first. Nothing redraws a card on a timer any more,
+  so a card that shows a live time keeps its own (BannerLine's `useSecondTurns` for `dueAt`).
 
 ## Session start: login or New session press (fork #16, 2026-12-02; requirements/xp-overlay.md)
 
@@ -2466,6 +2521,10 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
 - Not done / open: the mockup's level-colour estimate stands in where no /con has landed; the
   overlay does not read the player's own /loc heights for the quiet line (the waypoint copy does,
   through `resolveWaypoint`).
+- Kill tags (efficiency review, 2026-12-03): a respawn countdown ticks in its own tag
+  (`zoneLootRows.tsx SlainCountdown`, stopping at "may be up"); the window's own clock runs only for
+  a reveal or a kill's brief light. `killedAt` keeps every kill of the visit: "slain" and "may be
+  up" stay on the row, so an entry cannot be dropped once its respawn passes.
 
 ## Overlay on/off list: groups, and the copy in Preferences (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen
 
@@ -4265,6 +4324,13 @@ what a later change must know. Each fix has a unit test that failed before it.
   bindingPoll` mirrors `poll()` and must be kept in step with it.
 - A new preload module must be listed in `tsconfig.web.json` or typecheck fails with TS6307;
   `preload/index.ts` has room under the 440 ceiling for small additions.
+- 2026-12-03 (`eff-mainrt-1203`): the settings store writes BEHIND (`storeCache.ts writeBehindMs`,
+  400 ms quiet, 2 s cap). Reads see a set at once; the FILE lags. Trap: anything that reads
+  `everquest-companion-progress.json` from disk while the app runs (a script, an e2e step) may see
+  the value from up to 2 s ago; read it after quit. The flushes: `flushSettingsStore` LAST in
+  index.ts `flushStoreForQuit` (before-quit and the updater's pre-install call), and store.ts's own
+  `will-quit`, `exit` (`app.exit()` emits no quit event: Put back's restart) and `uncaughtException`
+  listeners. A new way out of the process must flush too.
 
 ### Updates
 
@@ -4403,6 +4469,7 @@ what a later change must know. Each fix has a unit test that failed before it.
   post-read check (capture.ts, after historyIfStill) is never exercised.
 - 2026-11-23: an archive that cannot be finished is undone at launch: the moved log is joined back in front of the live one (journal step `returning`), never archived half-joined; a sealed archive is never undone; a leftover `.moving` file refuses a new archive.
 - 2026-11-23: Put back and the recovery share `joinLive.ts`: a hard link, else a copy created exclusively at the log's name (`COPYFILE_EXCL`). Nothing writes onto the log's name with an operation that can replace a file. A file id of 0 is never trusted as the same file.
+- 2026-12-03: `joinAndName` is async: the piece append streams, the prefix check reads 1 MB at a time, the copy is `fs.promises.copyFile`. The metadata steps stay synchronous and every step is awaited in the old order. The `RestoreIo.append` seam is now `(to, fromPath)`, not `(path, bytes)`, and may return a Promise. The launch recovery must stay awaited before `startTailing` (index.ts).
 
 ### Engine: combat crediting
 
@@ -4586,6 +4653,7 @@ what a later change must know. Each fix has a unit test that failed before it.
   `questGaps` (`mergeGaps.ts mergeRow` spreads the older row's field); main's re-check runs only on
   other characters.
 - 2026-11-23: `mergeGaps(..., join)`: `oneCharacter` (archives) adds `turnedInTo` per NPC; `acrossCharacters` never sums. Open: in All characters a row the attached character never turned in shows another character's count.
+- 2026-12-03: All characters reads segments through `segmentStore` (`prewarmSegments` then `listSegments`), the parse cache the history merge shares; its cache key leaves out the attached character's own `<id>.json` because `othersGaps` never answers for it. If All characters ever shows the attached character, put that file back in the key. Dump discovery (`outputs/rootListing.ts`) keeps the install root's NAMES 2 s; the shared root watcher's `add` drops them, so a new dump is re-found at once. A new name nobody watches for waits up to 2 s.
 
 ### Bazaar
 
@@ -5322,3 +5390,52 @@ test that failed before the fix.
   `.filter`/`.reduce` over collection types in `features/collections/`.
 - Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
   names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.
+
+## Live tabs rendering (2026-12-03, branch `eff-livetabs-1203`; audits/2026-12-03-efficiency-review.md)
+
+- **`useWindowedRows().scrollTop` moves a row at a time.** State is written only when the first row or
+  the top changes (`sameWindowRow`). `floor(scrollTop / rowHeight)` and `scrollTop > 0` stay exact for a
+  list at the top of its scroller; a consumer that needs the pixel reads the element (RecipeTable parks
+  from its own `onScroll`). Do not key new logic on the hook's raw pixel.
+- **`createFeed(..., hold)` skips an answer deep-equal to the one on screen.** A surface that draws a
+  wall-clock value at render time (Combat's "4 minutes ago") must pass a finite `holdSameMs` (Combat:
+  `IDLE_POLL_MS`), or it freezes. The Overview holds for good, so an Overview card that wants a clock
+  runs its own (`useSecondsClock`); the overlay feed passes no hold.
+- **Overview widgets are memoized and only `SNAP_CARDS` (dps, target, dpsCurve) get the combat
+  snapshot** (`widgetSnap`, overviewWidgets.tsx). A new card that reads `snap` goes in that set, or it
+  draws `null` forever.
+- **Leveling reads two progression copies.** `live` for the stated level and the AA estimate's clock;
+  `prog`, throttled to 5 s (`useThrottled`), for the slice, the scope, both charts and the ledger column.
+  A new per-second read on the tab takes `live`; anything heavy takes `prog`.
+- **Row keys without an id:** `lib/rowKeys.ts occurrenceKeys` (content plus a repeat count), never the
+  index of a sliding window (Combat log, Overview kills).
+- **Left, with reasons:** the lazy `lib/Tooltip` (MUI's Tooltip renders `Fragment[clone(child), Popper]`,
+  so swapping it in on first hover changes the anchor's tree position and REMOUNTS the anchor: focus is
+  lost, a field's state is lost, and the first hover needs a second mouse move to open); the Combat
+  Timeline as canvas or one path per style (one path fills overlapping ticks once where separate rects
+  compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
+  the guides behind the ticks).
+
+## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
+
+- **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
+  did not move builds nothing: `ResistModule::ledger_revision` (bucket generation plus every row
+  minted, seeded or handed out by `ResistBucket::row_at`) and `BuffsModule::overlay_revision`
+  (every fed line, seed and discarded bucket; never reset). TRAP: a new way to change a ledger row
+  or the overlay miner must move its revision, or the change is never written. A failed write
+  records no revision, so it retries. There is still no quit-final write (state.rs header).
+- **The tail polls every 40 ms while lines flow** (`ingest/nap.rs` `BUSY_POLL`, `Quiet::poll`), and
+  every 400 ms once the log has been quiet for 3 s. Measured line-to-fold on the owner's 97 MB log,
+  jittered appends: p50 182 ms to 22 ms, p90 366 to 37, max 400 to 47; idle CPU unchanged. The first
+  line after a quiet spell still waits up to 400 ms.
+- **Old fights give their timeline ring and markers back** (`combat/lifecycle.rs`): a fresh
+  `VecDeque`, not `clear()`. Engine private memory after the big log 491 MB to 354 MB.
+- **One copy per embedded file:** `spells.json`, `messageOverlay.baseline.json` and
+  `spell-overlay.json` are `pub static`s in `eqlog::spelldb`; `classes.json` is `gaps_keys`'
+  `CLASSES_JSON`. A `const` holding an `include_str!` is copied into every crate that names it, so a
+  new reader names the static. `engined.exe` 29.24 MB to 26.53 MB. Minifying at build was left
+  out: a `build.rs` moves the embeds into `OUT_DIR`, which the binary-reuse stamp (dep-info paths
+  under `engine/target`) and `tests/engineStamp.test.mts` (literal `include_str!` paths) do not
+  handle; the gain is disk only and the installer's compression takes most of it.
+- **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
+  of the parsed document, and `seed_persisted`/`seed_store` take the read by value.

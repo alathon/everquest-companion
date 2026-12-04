@@ -24,7 +24,7 @@ use protocol::generated::HealthResultStatus;
 
 use eqlog::event::Ev;
 use eqlog::parse::Parser;
-use eqlog::tail::{FileTail, TailCore, TailStart, DEFAULT_POLL_INTERVAL, LIVE};
+use eqlog::tail::{FileTail, TailCore, TailStart, LIVE};
 use eqlog::{spelldb, Clock};
 
 use crate::views::{self, Meter};
@@ -1128,7 +1128,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             return Ok(Ended::Preempted);
         }
         nap(
-            DEFAULT_POLL_INTERVAL,
+            quiet.poll(),
             quiet.nap(),
             world,
             generation,
@@ -1145,8 +1145,9 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
 /// One per attach, constructed at the landing rather than at the top of the ingest: a heartbeat
 /// belongs to a live world, and that is where the value is created rather than a policy in a flag.
 ///
-/// The interval is the app's `setInterval(…, 1000)`; the tail polls every 400 ms, so a beat lands
-/// on roughly every third turn of the loop. It is a ceiling and not a promise: a turn that ran late
+/// The interval is the app's `setInterval(…, 1000)`; the tail polls every 400 ms on a quiet log and
+/// every `nap::BUSY_POLL` while lines flow, so a beat lands on every third to twenty-fifth turn of
+/// the loop. It is a ceiling and not a promise: a turn that ran late
 /// beats once, not twice, because "age the model to now" is idempotent in `now`.
 struct Ticking {
     cadence: Cadence,
@@ -2173,7 +2174,7 @@ mod tests {
         // Nothing to settle on — this is an absence. Waiting out poll intervals of the tail is what
         // makes the claim mean something, and it is the one place in this suite that waits on a
         // clock.
-        std::thread::sleep(super::DEFAULT_POLL_INTERVAL * 3);
+        std::thread::sleep(eqlog::tail::DEFAULT_POLL_INTERVAL * 3);
         assert_eq!(world.mark().events, scanned, "half a line is not a line");
         assert_eq!(
             world.mark().checkpoint,

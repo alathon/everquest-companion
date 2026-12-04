@@ -31,7 +31,7 @@
 // Zone swatches come from `zoneBands.zoneColor`, the same function the chart strip uses, so a
 // row and its band are always the same hue.
 
-import { type JSX } from 'react'
+import { type JSX, memo } from 'react'
 import {
   Box,
   Chip,
@@ -425,7 +425,7 @@ function HeaderRow({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps)
   )
 }
 
-export function RangeStatsPanel({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps): JSX.Element {
+export const RangeStatsPanel = memo(function RangeStatsPanel({ stats, scope, zoneCaption, onClear }: RangeStatsPanelProps): JSX.Element {
   const { basis } = useRateBasis()
   const footnote = unstatedCaption(stats)
   return (
@@ -465,4 +465,4 @@ export function RangeStatsPanel({ stats, scope, zoneCaption, onClear }: RangeSta
       )}
     </Paper>
   )
-}
+})

@@ -22,7 +22,9 @@ pub struct Correction {
     pub to: String,
 }
 
-const SIDECAR_JSON: &str = include_str!("../../data/spell-overlay.json");
+/// The sidecar's text: one copy in the binary, shared with `fold`'s spell facts (see `SPELLS_JSON`
+/// in `mod.rs` for why a static).
+pub static SIDECAR_JSON: &str = include_str!("../../data/spell-overlay.json");
 
 pub fn sidecar() -> Sidecar {
     serde_json::from_str(SIDECAR_JSON).expect("spell-overlay.json is not readable")

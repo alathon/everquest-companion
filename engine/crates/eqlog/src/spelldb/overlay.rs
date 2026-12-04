@@ -16,7 +16,9 @@ use crate::names::spell_canon_key;
 use serde::Deserialize;
 use std::collections::HashMap;
 
-const BASELINE_JSON: &str =
+/// The committed baseline's text: one copy in the binary, shared with `fold`'s message overlay
+/// (see `SPELLS_JSON` in `mod.rs` for why a static).
+pub static BASELINE_JSON: &str =
     include_str!("../../../../../src/main/data/messageOverlay.baseline.json");
 
 #[derive(Deserialize)]

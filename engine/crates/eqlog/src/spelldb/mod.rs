@@ -19,6 +19,9 @@
 mod overlay;
 mod passes;
 
+pub use overlay::BASELINE_JSON as MESSAGE_OVERLAY_BASELINE_JSON;
+pub use passes::SIDECAR_JSON as SPELL_OVERLAY_JSON;
+
 pub use overlay::derive_landing_corrections;
 
 use crate::names::spell_canon_key;
@@ -224,7 +227,13 @@ fn last_word_key(suffix: &str) -> Option<String> {
     }
 }
 
-const SPELLS_JSON: &str = include_str!("../../../../../src/main/data/spells.json");
+/// The committed spell catalog's text, for every reader in the binary.
+///
+/// A `pub static` rather than a private `const` per reader: a `const` holding an `include_str!` is
+/// a fresh copy of the bytes in every crate that names it, and `engined.exe` carried `spells.json`
+/// three times (efficiency review 2026-12-03). A static is one copy, linked to by name. The same
+/// holds for [`MESSAGE_OVERLAY_BASELINE_JSON`] and [`SPELL_OVERLAY_JSON`].
+pub static SPELLS_JSON: &str = include_str!("../../../../../src/main/data/spells.json");
 
 /// The process's one spell database. [`load`] is a pure function of committed bytes and costs
 /// 386 ms in a release build, so every caller that wanted the catalog used to pay for its own.

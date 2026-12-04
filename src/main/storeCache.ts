@@ -12,6 +12,16 @@
 // mutation that was never written back leak into the next read. Writes go through to the file
 // and then into the copy. Nothing else writes the file while the app runs: the schema migration
 // and the legacy seed both run before `new Store()`.
+//
+// WRITE-BEHIND (docs/community/audits/2026-12-03-efficiency-review.md, Main process). A slider
+// (background alpha, cursor ring, voice, trail, crosshair) sets its key on every input event, and
+// each write is a whole-file write with fsync (8.2 ms measured), so a 1 s drag held main for
+// 250-500 ms. With `writeBehindMs` set, a `set` lands in the copy at once (every read sees it) and
+// the file is written once the sets have been quiet that long, or `maxWriteBehindMs` after the
+// first pending one, whichever comes first. `flush()` writes what is pending NOW: the quit path
+// (index.ts `flushStoreForQuit`, which the updater runs before `quitAndInstall`), `will-quit`,
+// `exit` and the crash guard call it (store.ts). Without the option every `set` is still its own
+// write, as before.
 
 /** The slice of `electron-store`'s API the accessors use, so a test can hand in a fake. */
 export interface StoreBacking<T extends object> {
@@ -34,6 +44,8 @@ export interface CachedStore<T extends object> {
    * wrote the 141 KB store six times back to back, 11 ms of fsync each (audit item 1).
    */
   batch<R>(fn: () => R): R
+  /** Write every pending key to the file now, synchronously; a no-op when nothing is pending. */
+  flush(): void
   /** How many times the file was read — the test's proof, and nothing else reads it. */
   readonly reads: number
 }
@@ -45,12 +57,26 @@ function copy<V>(value: V): V {
     : structuredClone(value)
 }
 
-export function cachedStore<T extends object>(backing: StoreBacking<T>): CachedStore<T> {
+export interface CachedStoreOptions {
+  /** Quiet time before pending sets reach the file; absent or 0 = every `set` writes at once. */
+  writeBehindMs?: number
+  /** The longest a pending set waits, however busy the sets keep coming. Default 2000 ms. */
+  maxWriteBehindMs?: number
+  /** A timed flush that threw (the keys stay pending for the next try); a direct call rethrows. */
+  onFlushError?: (err: unknown) => void
+}
+
+export function cachedStore<T extends object>(backing: StoreBacking<T>, options: CachedStoreOptions = {}): CachedStore<T> {
+  const behindMs = options.writeBehindMs ?? 0
+  const maxBehindMs = options.maxWriteBehindMs ?? 2000
   let snapshot: T | undefined
   let reads = 0
   let batchDepth = 0
-  // Keys set inside the open batch, flushed together when it closes.
+  // Keys set inside the open batch, or waiting out the write-behind, flushed together.
   const dirty = new Set<keyof T>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // When the oldest pending write-behind set landed: the cap on how long the file can lag.
+  let firstPendingAt = 0
   const loaded = (): T => {
     if (snapshot === undefined) {
       snapshot = backing.store
@@ -59,11 +85,39 @@ export function cachedStore<T extends object>(backing: StoreBacking<T>): CachedS
     return snapshot
   }
   const flush = (): void => {
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timer = undefined
+    }
     if (dirty.size === 0) return
+    const keys = [...dirty]
     const patch: Partial<T> = {}
-    for (const key of dirty) patch[key] = loaded()[key]
+    for (const key of keys) patch[key] = loaded()[key]
     dirty.clear()
-    backing.set(patch)
+    try {
+      backing.set(patch)
+    } catch (err) {
+      // Still owed: a later set, the next timer or the quit flush tries again.
+      for (const key of keys) dirty.add(key)
+      throw err
+    }
+  }
+  const timedFlush = (): void => {
+    timer = undefined
+    try {
+      flush()
+    } catch (err) {
+      options.onFlushError?.(err)
+    }
+  }
+  const scheduleFlush = (): void => {
+    const now = Date.now()
+    if (timer === undefined) firstPendingAt = now
+    else clearTimeout(timer)
+    const wait = Math.max(0, Math.min(behindMs, firstPendingAt + maxBehindMs - now))
+    timer = setTimeout(timedFlush, wait)
+    // Never what keeps a quitting process (or a test) alive: the quit path flushes by hand.
+    timer.unref?.()
   }
   return {
     get<K extends keyof T>(key: K, defaultValue?: Required<T>[K]) {
@@ -71,9 +125,13 @@ export function cachedStore<T extends object>(backing: StoreBacking<T>): CachedS
       return value === undefined ? defaultValue : copy(value)
     },
     set(key, value) {
-      if (batchDepth > 0) {
+      // conf's own refusal, said to the caller now: written behind, it would fail every later
+      // flush and take the other pending keys with it.
+      if (value === undefined) throw new TypeError('Use `delete()` to clear values')
+      if (batchDepth > 0 || behindMs > 0) {
         loaded()[key] = copy(value)
         dirty.add(key)
+        if (batchDepth === 0) scheduleFlush()
         return
       }
       backing.set(key, value)
@@ -94,6 +152,7 @@ export function cachedStore<T extends object>(backing: StoreBacking<T>): CachedS
         if (batchDepth === 0) flush()
       }
     },
+    flush,
     get reads() {
       return reads
     }

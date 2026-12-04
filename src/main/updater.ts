@@ -140,7 +140,9 @@
 // backoff).
 
 import { app, ipcMain, powerMonitor, type BrowserWindow } from 'electron'
-import electronUpdater from 'electron-updater'
+// TYPES ONLY at the top: the library is required by `loadLibrary`, on first need.
+import type * as ElectronUpdater from 'electron-updater'
+import type { AppUpdater } from 'electron-updater'
 import { IPC } from '../shared/ipc'
 import type { UpdateChannel, UpdateStatus } from '../shared/types'
 import {
@@ -174,7 +176,16 @@ import {
   setUpdateStagedVersion
 } from './storeAutoUpdate'
 
-const { autoUpdater } = electronUpdater
+/**
+ * electron-updater, REQUIRED ON FIRST NEED (efficiency review 2026-12-03, Startup). A top-level
+ * import loaded it, and its dependency tree, during main's evaluation: 130-190 ms warm and up to
+ * ~1.9 s cold, before the window, on every launch, dev included, where it never runs. It is now
+ * required by `initUpdater`'s packaged path when the first check is about to run (the startup check
+ * waits ~45 s anyway), and every use below is reached only after that.
+ */
+let autoUpdater: AppUpdater
+/** Set once `loadLibrary` has required and configured it. */
+let libraryLoaded = false
 
 /**
  * THE TWO SINKS `updateLog.ts` ROUTES THROUGH (JOS-295). They are handed over rather than
@@ -692,45 +703,6 @@ export function initUpdater(
     push(status)
   }
 
-  // --- electron-updater configuration -------------------------------------
-  //
-  // WHY autoDownload IS OFF (it was on before Task #60): with autoDownload the
-  // download starts inside checkForUpdates(), BEFORE our `update-available`
-  // handler can veto it. We need that veto for two cases:
-  //   (a) the anti-loop guard — a version whose download has already failed
-  //       MAX_DOWNLOAD_ATTEMPTS times must stop being re-pulled every cycle;
-  //   (b) the updated-away guard — never pull a build we already run.
-  // Behaviour is otherwise identical: we call downloadUpdate() immediately, so
-  // downloads are still fully automatic and silent.
-  // WHERE THE LIBRARY'S OWN DIAGNOSTICS GO (JOS-295). Set before anything else can make it talk:
-  // until now electron-updater logged its whole life — including a full stack for every error
-  // event — to its default logger, which is `console`, which in a packaged app is a stdout nobody
-  // reads. Assigned HERE rather than above the dev guard because that guard is what keeps the
-  // machinery off in dev: nothing runs to narrate.
-  autoUpdater.logger = LIBRARY_LOGGER
-  autoUpdater.autoDownload = false
-  // THE load-bearing flag for "transparent": a staged update is applied when the
-  // app quits, with no window, no prompt and no UAC (it spawns `--updated /S`).
-  // Ignoring the chip forever still gets you updated.
-  //
-  // Caveat that shapes the flow below: the quit handler is registered from
-  // executeDownload's `done` callback (BaseUpdater.js:28-37, :69-90), so it only
-  // exists once a download RESOLVES IN THIS PROCESS. A build staged during a
-  // previous session therefore needs this session's first check to re-resolve it
-  // (which costs no network — it validates the cached file) before apply-on-quit
-  // is armed. That is why we never persist a 'ready' state across restarts: the
-  // startup check must be allowed to run and re-arm it. Also why a non-zero exit
-  // code skips the install — a crash never installs anything.
-  // Off when the user switched automatic updates off; electron-updater reads it again at quit,
-  // so a build staged before the switch is not applied either. Switching back ON needs more than
-  // the flag: see `rearmApplyOnQuit`.
-  autoUpdater.autoInstallOnAppQuit = !autoUpdateOff
-  // We ship an NSIS target, never the web installer. Left at its default (false)
-  // electron-updater logs a deprecation nag on EVERY download
-  // (NsisUpdater.js:44-46).
-  autoUpdater.disableWebInstaller = true
-  applyChannel(getUpdateChannel())
-
   // THE SINKS, BUILT ONCE. Both the event handlers and `runCheck`'s rejection path route through
   // the same four, which is what makes "one failure counts exactly once" checkable rather than
   // remembered. `schedule` is a `const` further down and is only ever REACHED from a timer, an IPC
@@ -742,7 +714,6 @@ export function initUpdater(
     retryOnResume: () => schedule('resume'),
     retrySoon: () => schedule('periodic')
   }
-  registerUpdaterEvents(currentVersion, sinks)
 
   // renderer -> main: apply the downloaded update NOW. Guarded on 'ready' because BaseUpdater
   // latches `quitAndInstallCalled` on the first call and ignores every later one — we get exactly
@@ -759,6 +730,7 @@ export function initUpdater(
    * genuinely retries.
    */
   const runCheck = async (manual: boolean): Promise<UpdateStatus> => {
+    loadLibrary(currentVersion, sinks)
     if (manual) {
       consecutiveFailures = 0
       interruptedInARow = 0
@@ -823,8 +795,11 @@ export function initUpdater(
 
   // The switch flipped: re-arm or stop apply-on-quit, and the poll (switching on checks soon).
   applyAutoUpdate = () => {
-    autoUpdater.autoInstallOnAppQuit = !autoUpdateOff
-    rearmApplyOnQuit()
+    // Before the library is loaded there is nothing to steer: `loadLibrary` reads the switch itself.
+    if (libraryLoaded) {
+      autoUpdater.autoInstallOnAppQuit = !autoUpdateOff
+      rearmApplyOnQuit()
+    }
     schedule('resume')
     push(lastStatus)
   }
@@ -850,4 +825,56 @@ export function initUpdater(
     if (timer) clearTimeout(timer)
     timer = null
   })
+}
+
+// --- electron-updater configuration -------------------------------------
+//
+// Lifted out of `initUpdater` for size, and run on first need (see `autoUpdater`).
+//
+// WHY autoDownload IS OFF (it was on before Task #60): with autoDownload the
+// download starts inside checkForUpdates(), BEFORE our `update-available`
+// handler can veto it. We need that veto for two cases:
+//   (a) the anti-loop guard — a version whose download has already failed
+//       MAX_DOWNLOAD_ATTEMPTS times must stop being re-pulled every cycle;
+//   (b) the updated-away guard — never pull a build we already run.
+// Behaviour is otherwise identical: we call downloadUpdate() immediately, so
+// downloads are still fully automatic and silent.
+// WHERE THE LIBRARY'S OWN DIAGNOSTICS GO (JOS-295). Set before anything else can make it talk:
+// until now electron-updater logged its whole life — including a full stack for every error
+// event — to its default logger, which is `console`, which in a packaged app is a stdout nobody
+// reads. Assigned HERE rather than above the dev guard because that guard is what keeps the
+// machinery off in dev: nothing runs to narrate.
+//
+// ALL OF IT RUNS ONCE, from `runCheck`, before the first check, automatic or manual. Nothing that
+// uses the library can be reached earlier: a status of 'ready', the only way to the install and
+// re-arm paths, comes from the events registered here.
+function loadLibrary(currentVersion: string, sinks: StatusSinks): void {
+  if (libraryLoaded) return
+  libraryLoaded = true
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  autoUpdater = (require('electron-updater') as typeof ElectronUpdater).autoUpdater
+  autoUpdater.logger = LIBRARY_LOGGER
+  autoUpdater.autoDownload = false
+  // THE load-bearing flag for "transparent": a staged update is applied when the
+  // app quits, with no window, no prompt and no UAC (it spawns `--updated /S`).
+  // Ignoring the chip forever still gets you updated.
+  //
+  // Caveat that shapes the flow below: the quit handler is registered from
+  // executeDownload's `done` callback (BaseUpdater.js:28-37, :69-90), so it only
+  // exists once a download RESOLVES IN THIS PROCESS. A build staged during a
+  // previous session therefore needs this session's first check to re-resolve it
+  // (which costs no network — it validates the cached file) before apply-on-quit
+  // is armed. That is why we never persist a 'ready' state across restarts: the
+  // startup check must be allowed to run and re-arm it. Also why a non-zero exit
+  // code skips the install — a crash never installs anything.
+  // Off when the user switched automatic updates off; electron-updater reads it again at quit,
+  // so a build staged before the switch is not applied either. Switching back ON needs more than
+  // the flag: see `rearmApplyOnQuit`.
+  autoUpdater.autoInstallOnAppQuit = !autoUpdateOff
+  // We ship an NSIS target, never the web installer. Left at its default (false)
+  // electron-updater logs a deprecation nag on EVERY download
+  // (NsisUpdater.js:44-46).
+  autoUpdater.disableWebInstaller = true
+  applyChannel(getUpdateChannel())
+  registerUpdaterEvents(currentVersion, sinks)
 }

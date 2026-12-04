@@ -47,7 +47,7 @@ import {
 import type { OverlayConfig } from '@shared/types'
 import { ConCard } from './ConCard'
 import { ScaledContent } from './overlayScale'
-import { cardReduce, useCardTick, useQueueMouseCapture, useUnpinOnPointerExit } from './cardQueue'
+import { cardReduce, useCardClock, useQueueMouseCapture, useUnpinOnPointerExit } from './cardQueue'
 import type { CardAction, CardState } from './cardQueue'
 import { DragFrame } from './DragFrame'
 import { useOverlayChrome } from './useOverlayChrome'
@@ -154,10 +154,11 @@ function useFitWindowHeight(el: HTMLElement | null, quiet: boolean): void {
 
 export default function ConCardOverlay(): JSX.Element {
   const chrome = useOverlayChrome()
-  const [cards, dispatch] = useReducer(cardReduce<ConCardPayload>, [] as ConState)
+  const [cards, reduce] = useReducer(cardReduce<ConCardPayload>, [] as ConState)
+  // Every action goes through the queue's clock, which also ends the hold on its own deadline.
+  const dispatch = useCardClock<ConAction>(cards, reduce)
   const cfg = conCardConfig(chrome.config)
   useCardFeed(cfg, dispatch)
-  useCardTick(cards.length > 0, () => dispatch({ type: 'tick', dtMs: 100 }))
   useQueueMouseCapture(chrome.ready, chrome.locked, cards.length > 0)
   // A pointer that left without saying so must not leave a card pinned forever (JOS-381) — and a
   // card with an INFINITE hold is exactly the case that would never recover from it.

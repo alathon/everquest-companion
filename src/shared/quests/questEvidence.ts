@@ -212,6 +212,8 @@ export interface QuestEvidenceInput {
   held: Record<string, number>
   heldFrom?: Record<string, 'loot' | 'inventory'>
   turnIns: readonly TurnInEvent[]
+  /** `handInsFrom(turnIns)` already folded, when the caller holds it (so a rebuild keeps its identity) */
+  handIns?: QuestHandInEvidence[]
   loot: readonly LootEvent[]
   standings: Record<string, string>
   itemKey: ItemKey
@@ -222,7 +224,7 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
   return {
     held: x.held,
     ...(x.heldFrom ? { heldFrom: x.heldFrom } : {}),
-    handIns: handInsFrom(x.turnIns, x.itemKey),
+    handIns: x.handIns ?? handInsFrom(x.turnIns, x.itemKey),
     looted: lootedFrom(x.loot, x.itemKey),
     standings: x.standings,
     ...(x.inventory === undefined ? {} : { inventory: x.inventory })

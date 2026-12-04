@@ -1,11 +1,12 @@
 // The Combat tab's classification-ring readout — the append-only "Combat log" card at the
 // bottom of the view. Split out of CombatView.tsx.
 
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import { Box, FormControlLabel, Switch, Typography } from '@mui/material'
 import { DashCard, QuietNote } from './combatShared'
 import { formatTime } from '../../lib/formatDate'
 import { isAtBottom } from './followScroll'
+import { occurrenceKeys } from '../../lib/rowKeys'
 import type { ClassifiedLine } from '@shared/combat'
 
 const ROLE_COLOR: Record<string, string> = {
@@ -17,15 +18,19 @@ const ROLE_COLOR: Record<string, string> = {
 }
 
 // One classification-ring line. Memoized by value so that on each tick only the
-// newly-appended lines mount — the ~150 stable prior lines skip re-render.
+// newly-appended lines mount — the ~150 stable prior lines skip re-render. A plain div, not a
+// `Box sx`: 150 of them per poll each paid for an sx resolve. The colour falls back to the log
+// box's `text.primary` (set once on the box below) for a role with no entry here.
+const LINE_STYLE = { display: 'flex', gap: 8, lineHeight: 1.5 } as const
+
 const LogLine = memo(
   function LogLine({ l }: { l: ClassifiedLine }): React.JSX.Element {
     return (
-      <Box sx={{ display: 'flex', gap: 1, color: ROLE_COLOR[l.role] ?? 'text.primary', lineHeight: 1.5 }}>
+      <div style={{ ...LINE_STYLE, color: ROLE_COLOR[l.role] }}>
         <span style={{ color: 'var(--mui-palette-text-disabled)', opacity: 0.7 }}>{formatTime(l.ts)}</span>
         <span style={{ minWidth: 62, opacity: 0.8 }}>{l.cat}</span>
         <span style={{ whiteSpace: 'pre-wrap' }}>{l.text}</span>
-      </Box>
+      </div>
     )
   },
   (p, n) => p.l.ts === n.l.ts && p.l.cat === n.l.cat && p.l.role === n.l.role && p.l.text === n.l.text
@@ -50,6 +55,11 @@ export function ProcessingLog({
     const el = ref.current
     if (el && following.current) el.scrollTop = el.scrollHeight
   }, [lines])
+  // KEYED BY CONTENT, NOT POSITION (efficiency review, 2026-12-03). The ring is a sliding window:
+  // once full, every append drops the oldest line, so an index in the key shifted every line's key
+  // and all 150 remounted per poll. The lines carry no sequence number, so the key is the line
+  // itself plus a repeat count (lib/rowKeys.ts).
+  const keys = useMemo(() => occurrenceKeys(lines, (l) => `${String(l.ts)}|${l.cat}|${l.role}|${l.text}`), [lines])
   // FIXED height, not minHeight (Task #56): this card's body is an append-only ring that grows
   // to 150 lines. As `flex: 0 0 auto` it sized to that CONTENT and — being unshrinkable —
   // squeezed the entire dashboard down to its `minHeight: 0`, so a few seconds after the live
@@ -74,11 +84,18 @@ export function ProcessingLog({
           const el = e.currentTarget
           following.current = isAtBottom(el.scrollTop, el.scrollHeight, el.clientHeight)
         }}
-        sx={{ overflow: 'auto', flexGrow: 1, minHeight: 0, fontFamily: '"Consolas","Courier New",monospace', fontSize: 11 }}
+        sx={{
+          overflow: 'auto',
+          flexGrow: 1,
+          minHeight: 0,
+          fontFamily: '"Consolas","Courier New",monospace',
+          fontSize: 11,
+          color: 'text.primary'
+        }}
       >
         {lines.length === 0 && <QuietNote>Waiting for combat…</QuietNote>}
         {lines.map((l, i) => (
-          <LogLine key={`${l.ts}|${l.cat}|${i}`} l={l} />
+          <LogLine key={keys[i]} l={l} />
         ))}
       </Box>
     </DashCard>

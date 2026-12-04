@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { CombatSnapshot } from '../src/shared/combat'
-import { coalesced, createFeed, forgetKept, keptSnapshot } from '../src/renderer/src/features/combat/combatFeed'
+import { coalesced, createFeed, forgetKept, keptSnapshot, sameSnapshot } from '../src/renderer/src/features/combat/combatFeed'
 
 const snap = (hydrating: boolean, id = 'a'): CombatSnapshot => ({ hydrating, selectedId: id }) as unknown as CombatSnapshot
 
@@ -96,4 +96,56 @@ test('each surface keeps its own answer: the Overview never paints the Combat ta
   const shown: { snap: CombatSnapshot | null; updating: boolean }[] = []
   createFeed('w', (v) => shown.push(v), 'overview')(snap(true))
   assert.equal(shown[0]?.snap, overview, 'a slow Overview answer holds the Overview’s own last answer')
+})
+
+// ── a settled fight does not redraw on every poll (efficiency review, 2026-12-03) ─────────
+
+test('the deep compare: equal answers match, any changed leaf, length or key does not', () => {
+  const a = { selectedId: 'x', segments: [{ id: 's1', dps: 10, by: { melee: 3 } }], inCombat: false, recent: [] }
+  assert.ok(sameSnapshot(a, structuredClone(a)))
+  assert.ok(!sameSnapshot(a, { ...a, inCombat: true }))
+  assert.ok(!sameSnapshot(a, { ...a, segments: [{ id: 's1', dps: 10, by: { melee: 4 } }] }))
+  assert.ok(!sameSnapshot(a, { ...a, segments: [] }))
+  assert.ok(!sameSnapshot(a, { ...a, zone: 'Qeynos' }), 'an added key is a change')
+  assert.ok(!sameSnapshot({ v: [1] }, { v: { 0: 1 } }), 'an array is not an object with the same keys')
+  assert.ok(sameSnapshot({ v: Number.NaN }, { v: Number.NaN }))
+})
+
+test('with a hold, an equal answer is skipped until the hold runs out; a changed one is drawn at once', () => {
+  forgetKept()
+  let t = 0
+  const shown: unknown[] = []
+  const accept = createFeed('w', (v) => shown.push(v), 'combat', { holdSameMs: 10_000, now: () => t })
+  accept(snap(false))
+  t = 1_000
+  accept(snap(false)) // a new object, the same answer
+  assert.equal(shown.length, 1, 'an identical poll was drawn again')
+  t = 2_000
+  accept(snap(false, 'b'))
+  assert.equal(shown.length, 2, 'a changed answer was held back')
+  t = 11_999
+  accept(snap(false, 'b'))
+  assert.equal(shown.length, 2)
+  t = 12_000
+  accept(snap(false, 'b'))
+  assert.equal(shown.length, 3, 'the hold ran out and the equal answer was still not drawn')
+})
+
+test('with a hold, the updating flag is part of the answer; without one every answer is drawn', () => {
+  forgetKept()
+  const shown: { updating: boolean }[] = []
+  const held = createFeed('w', (v) => shown.push(v), 'combat', { holdSameMs: Number.POSITIVE_INFINITY, now: () => 0 })
+  const real = snap(false)
+  held(real)
+  held(snap(true)) // slow answer: the kept one, marked updating
+  held(snap(true))
+  assert.deepEqual(shown.map((v) => v.updating), [false, true])
+  held(snap(false))
+  assert.deepEqual(shown.map((v) => v.updating), [false, true, false])
+
+  const plain: unknown[] = []
+  const open = createFeed('w', (v) => plain.push(v))
+  open(snap(false))
+  open(snap(false))
+  assert.equal(plain.length, 2, 'a surface that asked for no hold lost an answer')
 })

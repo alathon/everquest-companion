@@ -325,7 +325,6 @@ export function ToastCard({
         borderRadius: 10,
         border: '1px solid rgba(217,178,95,0.35)',
         background: `rgba(15,17,21,${String(bgAlpha)})`,
-        backdropFilter: 'blur(6px)',
         boxShadow: '0 8px 22px rgba(0,0,0,0.45)',
         ...motionStyle(entering, exiting)
       }}

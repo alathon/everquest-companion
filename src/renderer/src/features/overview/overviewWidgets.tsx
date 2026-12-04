@@ -5,8 +5,14 @@
 //
 // FIXED CARDS ARE KEYED BY ID, ADDED WIDGETS BY TYPE (plan Phase 2): an added widget is handed its
 // own entry, so each copy draws its own saved settings.
+//
+// A WIDGET RE-RENDERS ONLY WHEN ITS OWN INPUTS MOVE (efficiency review, 2026-12-03). The page
+// re-renders on every combat poll, and every card used to re-render with it. `OverviewWidget` is
+// memoized, and the snapshot reaches only the cards that read it (`widgetSnap`); every other card
+// gets `null` for good, so a poll passes it by. Nothing on those cards reads the wall clock off
+// the page's render: the ones with a countdown run their own seconds clock.
 
-import type { JSX } from 'react'
+import { memo, type JSX } from 'react'
 import { Box } from '@mui/material'
 import type { CombatSnapshot } from '@shared/combat'
 import { isAddedEntry, type OverviewAddedEntry, type OverviewCardId, type OverviewWidgetEntry } from '@shared/overviewLayout'
@@ -69,6 +75,14 @@ function KillsWidget({ links }: WidgetProps): JSX.Element {
   return <RecentKillsCard rows={useRecentKills()} onOpenLeveling={links.onOpenLeveling} onOpenMob={links.onOpenMob} />
 }
 
+/** The fixed cards that read the combat snapshot. Every other widget is handed `null`. */
+const SNAP_CARDS: ReadonlySet<OverviewCardId> = new Set<OverviewCardId>(['dps', 'target', 'dpsCurve'])
+
+/** The snapshot this widget is given: the page's, for a card that reads it, else `null`. */
+export function widgetSnap(entry: OverviewWidgetEntry, snap: CombatSnapshot | null): CombatSnapshot | null {
+  return !isAddedEntry(entry) && SNAP_CARDS.has(entry.id) ? snap : null
+}
+
 const WIDGETS: Readonly<Record<OverviewCardId, (p: WidgetProps) => JSX.Element>> = {
   dps: ({ snap, links }) => <DpsCard snap={snap} onOpenCombat={links.onOpenCombat} />,
   leveling: LevelingWidget,
@@ -127,7 +141,7 @@ interface OverviewWidgetProps extends WidgetProps {
  * card itself takes no clicks (so a drag never opens a tab), and the drop marker shows on the
  * side the dragged card would land.
  */
-export function OverviewWidget({ entry, span, edit, snap, links }: OverviewWidgetProps): JSX.Element {
+export const OverviewWidget = memo(function OverviewWidget({ entry, span, edit, snap, links }: OverviewWidgetProps): JSX.Element {
   const id = entry.id
   const dragging = edit?.drag.drag
   const marker = dragging?.slot?.id === id ? dragging.slot.side : null
@@ -154,4 +168,4 @@ export function OverviewWidget({ entry, span, edit, snap, links }: OverviewWidge
       {marker && <DropMarker side={marker} />}
     </Box>
   )
-}
+})

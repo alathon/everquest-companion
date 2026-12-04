@@ -221,6 +221,26 @@ export function nextStepDelay(state: ObsState, now: number): number {
   return due > 0 ? due + TIMER_SLACK_MS : BATCH_SPACING_MS
 }
 
+/**
+ * A step that found nothing ready, and what it read: the caller's key over the loot and kills
+ * cursors, the character and the booked counts (service.ts). While the key holds, the next step
+ * would read the same snapshots and find the same nothing, so it is skipped (efficiency review,
+ * 2026-12-03: a 30 s re-read of loot, progression and kills with nothing new). The events are
+ * still read again every IDLE_RECHECK_MS: a cursor can be missed while the engine restarts, a
+ * credited kill can land a beat after its `kills` cursor, and the history merge follows a setting.
+ */
+export interface IdleMark {
+  key: string
+  at: number
+}
+
+export const IDLE_RECHECK_MS = 5 * 60_000
+
+/** Whether a step may be skipped as idle: the mark's key unchanged and not yet due a re-read. */
+export function stillIdle(mark: IdleMark | null, key: string, now: number): boolean {
+  return mark !== null && mark.key === key && now - mark.at < IDLE_RECHECK_MS
+}
+
 export interface DrainLoop {
   /** Run a step after `ms` (sooner than the timer would): a mode change, a Send press. */
   kick(ms: number): void

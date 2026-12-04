@@ -26,6 +26,15 @@
 //! an app left open at the character select would otherwise rewrite hundreds of kilobytes an hour to
 //! say the same thing.
 //!
+//! Before the fingerprint, a revision: each file's owner keeps a counter that moves whenever its
+//! content may have (`ResistModule::ledger_revision`, `BuffsModule::overlay_revision`), and a beat
+//! at the reading the last landed write was taken at builds nothing at all. Building, serializing
+//! and hashing a long-played ledger (19 MB) and overlay (4 MB) took 200-250 ms of the ingest thread
+//! once a minute even when nothing had changed (efficiency review 2026-12-03, #8). A counter that
+//! moves with nothing changed costs one build the fingerprint then declines; one that missed a
+//! change would lose a write, so both owners bump on every path that hands out a row or feeds the
+//! miner.
+//!
 //! Three app behaviours are deliberately absent. There is no quit-final write, so up to 60 s of
 //! accretion for the folded character can be lost — the one bucket the next attach re-derives in
 //! full, while every other character's is seeded and rewritten unchanged. There is no retry backoff,
@@ -78,6 +87,10 @@ pub struct StateDir {
     dir: PathBuf,
     last_ledger: Option<String>,
     last_overlay: Option<String>,
+    /// The owners' revisions at the last write that landed (or was declined as identical): see the
+    /// module header. `None` until the first, so the first beat of a generation always builds.
+    ledger_at: Option<(u64, u64)>,
+    overlay_at: Option<u64>,
     /// False once the read found a ledger that must not be written over (see the module header).
     ledger_writable: bool,
 }
@@ -89,6 +102,8 @@ impl StateDir {
             dir: dir.to_path_buf(),
             last_ledger: None,
             last_overlay: None,
+            ledger_at: None,
+            overlay_at: None,
             ledger_writable: true,
         }
     }
@@ -126,6 +141,14 @@ impl StateDir {
         }
     }
 
+    /// Forget what was last written, keeping the revisions: a beat that still writes nothing can
+    /// then only have skipped the build, since the fingerprint would no longer decline it.
+    #[cfg(test)]
+    pub(crate) fn forget_fingerprints(&mut self) {
+        self.last_ledger = None;
+        self.last_overlay = None;
+    }
+
     /// A file's whole text, `""` for a missing one, or `None` for one that exists but could not be
     /// read.
     ///
@@ -145,24 +168,39 @@ impl StateDir {
     }
 
     /// Write both artifacts, coalesced. Called on every 60th live beat and never during a replay.
+    ///
+    /// A file whose owner's revision has not moved since the last landed write is not even built
+    /// (module header). A failed write records no revision, so the next beat builds and tries again.
     pub fn write(&mut self, registry: &fold::Registry) {
         if let Some(resist) = registry.resist().filter(|_| self.ledger_writable) {
-            let file = resist.user_ledger_file();
-            if let Ok(text) = serde_json::to_string(&file) {
-                self.put(RESIST_LEDGER, &text, true);
+            let at = resist.ledger_revision();
+            if self.ledger_at != Some(at) {
+                let file = resist.user_ledger_file();
+                if let Ok(text) = serde_json::to_string(&file) {
+                    if self.put(RESIST_LEDGER, &text, true) {
+                        self.ledger_at = Some(at);
+                    }
+                }
             }
         }
         if let Some(buffs) = registry.buffs() {
-            let file = fold::overlay_file::register_file_of(buffs.overlay_register());
-            if let Ok(text) = serde_json::to_string(&file) {
-                self.put(MESSAGE_OVERLAY, &text, false);
+            let at = buffs.overlay_revision();
+            if self.overlay_at != Some(at) {
+                let file = fold::overlay_file::register_file_of(buffs.overlay_register());
+                if let Ok(text) = serde_json::to_string(&file) {
+                    if self.put(MESSAGE_OVERLAY, &text, false) {
+                        self.overlay_at = Some(at);
+                    }
+                }
             }
         }
     }
 
     /// One coalesced, atomic write. `is_ledger` picks which fingerprint slot this file owns — two
     /// files, two memories, because one shared slot would make each write cancel the other's.
-    fn put(&mut self, name: &str, text: &str, is_ledger: bool) {
+    ///
+    /// `true` when the disk now holds `text`: written, or declined because it already did.
+    fn put(&mut self, name: &str, text: &str, is_ledger: bool) -> bool {
         let stamp = fingerprint(text);
         let last = if is_ledger {
             &mut self.last_ledger
@@ -170,11 +208,14 @@ impl StateDir {
             &mut self.last_overlay
         };
         if last.as_deref() == Some(stamp.as_str()) {
-            return;
+            return true;
         }
         let path = self.dir.join(name);
         match write_durable(&path, text) {
-            Ok(()) => *last = Some(stamp),
+            Ok(()) => {
+                *last = Some(stamp);
+                true
+            }
             Err(e) => {
                 // Never fatal. The fold is untouched, the in-memory ledger is the truth every reader
                 // comes through, and the next attach re-derives this character's whole bucket from
@@ -183,6 +224,7 @@ impl StateDir {
                     "{DIAGNOSTIC_PREFIX} state: {} could not be written ({e}); the fold carries on",
                     path.display()
                 );
+                false
             }
         }
     }

@@ -14,9 +14,10 @@
 // stacks at most three celebrations, the banner shows as many lines as the user asked for.
 //
 // Every timing rule lives here as data arithmetic over an explicit `dtMs`, with no `setTimeout`,
-// no `Date.now()` and no DOM: the component owns exactly one interval and dispatches `tick`. That
-// is what makes "hover pins the card", "the clock resumes with a grace period" and "a burst of
-// four leaves the oldest behind" testable in `npm test` instead of by watching the screen.
+// no `Date.now()` and no DOM: the component owns exactly one timeout (`useCardClock`) and
+// dispatches `tick`. That is what makes "hover pins the card", "the clock resumes with a grace
+// period" and "a burst of four leaves the oldest behind" testable in `npm test` instead of by
+// watching the screen.
 //
 // THE RULES:
 //   * A card holds for the `holdMs` its arrival named, then plays a 300 ms exit and is gone.
@@ -33,7 +34,7 @@
 // A card that has begun EXITING cannot be caught by the pointer: it is fading and its hit box is
 // going away, and "sometimes a hover re-opens it" is a worse contract than "the card left".
 
-import { useEffect, useRef } from 'react'
+import { type Dispatch, useCallback, useEffect, useRef } from 'react'
 import { onOverlayPointerExit } from './pointerExit'
 
 /** Enter animation (slide + fade). The reducer does not time it — CSS does — but the components
@@ -137,15 +138,23 @@ export function cardReduce<P extends QueuedPayload>(
 }
 
 /**
- * How often a strip's clocks advance. 100 ms is imperceptible against a 4-6 s hold and costs
- * nothing: the reducer returns the SAME array when no card moved, so React re-renders only when
- * something actually changed.
- *
- * AND THE INTERVAL RUNS ONLY WHILE SOMETHING IS ON SCREEN (`useCardTick` below). An idle strip is
- * the overwhelmingly common state for both kinds, and a timer ticking ten times a second over a
- * running game for a window that is drawing nothing is pure cost.
+ * How long until the queue next moves on its own: a holding card's exit starts, or an exiting
+ * card is gone. Null when nothing will move without the user (an empty queue, every card pinned).
  */
-export const CARD_TICK_MS = 100
+export function nextCardDeadlineMs(cards: readonly CardState<QueuedPayload>[]): number | null {
+  let next: number | null = null
+  for (const c of cards) {
+    const left = c.exitingMs !== null ? CARD_EXIT_MS - c.exitingMs : c.pinned ? null : c.remainingMs
+    if (left !== null && (next === null || left < next)) next = left
+  }
+  return next
+}
+
+/** The reducer's own clock action, as both strips' reducers spell it. */
+interface CardTick {
+  type: 'tick'
+  dtMs: number
+}
 
 /**
  * Keep main's click-through state in step with the queue — the rule BOTH strips obey, and the one
@@ -182,7 +191,7 @@ export function useQueueMouseCapture(ready: boolean, locked: boolean, hasCards: 
  * dismisses a card early: the pointer having left is not the user having read it.
  *
  * The cards are read through a REF so the subscription is made once per window rather than rebuilt
- * whenever the queue moves — `useCardTick`'s arrangement, for the same reason.
+ * whenever the queue moves.
  */
 export function useUnpinOnPointerExit<P extends QueuedPayload>(
   cards: readonly CardState<P>[],
@@ -202,20 +211,41 @@ export function useUnpinOnPointerExit<P extends QueuedPayload>(
 }
 
 /**
- * The one interval a strip owns, running only while it has something to time.
+ * THE ONE TIMEOUT A STRIP OWNS, set for the queue's next deadline (efficiency review, 2026-12-03).
  *
- * `hasCards` in the dependency list is what makes an empty strip genuinely free: the effect tears
- * the timer down when the last card leaves and stands a fresh one up when the next arrives, so
- * the resting state of both windows is a React tree with no timers in it at all.
+ * It was a 100 ms interval for as long as a card was up, and every tick moved `remainingMs`, so
+ * the window re-rendered ten times a second for a card's whole hold. Now the clocks are brought up
+ * to date only when something has to happen: at the next deadline (`nextCardDeadlineMs`), and just
+ * before every other action, with the real time that passed. The dispatch this returns does that
+ * catch-up first, so a card that arrives, a hover and a dismiss each land on clocks that are
+ * current, exactly as they did on the 100 ms tick (and without its rounding). A pinned card's
+ * clock does not move in a tick, so a hover that ends after a minute costs it nothing.
+ *
+ * The returned dispatch is stable: hand it to every subscriber in place of the reducer's own.
+ * An empty queue keeps no timer at all, as before.
  */
-export function useCardTick(hasCards: boolean, tick: () => void): void {
-  // The callback is read through a REF rather than depended on: the caller re-creates its dispatch
-  // wrapper every render, and an interval rebuilt every frame is the one thing this must not do.
-  const latest = useRef(tick)
-  latest.current = tick
+export function useCardClock<A>(cards: readonly CardState<QueuedPayload>[], dispatch: Dispatch<A | CardTick>): Dispatch<A> {
+  /** When the queue's clocks were last brought up to date (performance.now()). */
+  const synced = useRef(0)
+  const latest = useRef(cards)
+  latest.current = cards
+  const advance = useCallback(() => {
+    const now = performance.now()
+    const dtMs = now - synced.current
+    synced.current = now
+    if (latest.current.length > 0 && dtMs > 0) dispatch({ type: 'tick', dtMs })
+  }, [dispatch])
   useEffect(() => {
-    if (!hasCards) return
-    const id = setInterval(() => latest.current(), CARD_TICK_MS)
-    return () => clearInterval(id)
-  }, [hasCards])
+    const wait = nextCardDeadlineMs(cards)
+    if (wait === null) return
+    const id = setTimeout(advance, Math.max(0, wait - (performance.now() - synced.current)))
+    return () => clearTimeout(id)
+  }, [cards, advance])
+  return useCallback(
+    (a: A) => {
+      advance()
+      dispatch(a)
+    },
+    [advance, dispatch]
+  )
 }

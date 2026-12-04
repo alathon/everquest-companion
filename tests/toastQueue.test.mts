@@ -21,6 +21,7 @@ import {
   toastReduce,
   type ToastCardState
 } from '../src/renderer/src/overlay/toastQueue'
+import { nextCardDeadlineMs } from '../src/renderer/src/overlay/cardQueue'
 import type { ToastPayload } from '../src/shared/toast'
 
 function payload(id: string, durationMs = 6000): ToastPayload {
@@ -32,7 +33,7 @@ const tick = (s: ToastCardState[], dtMs: number): ToastCardState[] => toastReduc
 const hover = (s: ToastCardState[], id: string, over: boolean): ToastCardState[] =>
   toastReduce(s, { type: 'hover', id, over })
 
-/** Advance in 100 ms steps, the way the component's one interval does. */
+/** Advance in 100 ms steps (the component now ticks at each deadline: `nextCardDeadlineMs`). */
 function run(s: ToastCardState[], ms: number): ToastCardState[] {
   let out = s
   for (let t = 0; t < ms; t += 100) out = tick(out, 100)
@@ -130,4 +131,29 @@ test('dismissing removes exactly one card, immediately', () => {
   s = toastReduce(s, { type: 'dismiss', id: 'a' })
   assert.deepEqual(ids(s), ['b'])
   assert.equal(toastReduce(s, { type: 'dismiss', id: 'nope' }), s)
+})
+
+// THE STRIP WAKES AT ITS DEADLINES (efficiency review, 2026-12-03): `useCardClock` sets one timeout
+// for `nextCardDeadlineMs` instead of ticking every 100 ms, so the deadline must be the hold's end,
+// then the exit's end, and nothing while every card is pinned.
+test('the next deadline is the nearest hold or exit end, and none while all are pinned or empty', () => {
+  assert.equal(nextCardDeadlineMs([]), null)
+  let s = show(show([], payload('a', 6000)), payload('b', 2000))
+  assert.equal(nextCardDeadlineMs(s), 2000)
+  s = tick(s, 2000)
+  assert.equal(s[1].exitingMs, 0)
+  assert.equal(nextCardDeadlineMs(s), TOAST_EXIT_MS, 'b is leaving: its exit ends first')
+  s = tick(s, TOAST_EXIT_MS)
+  assert.deepEqual(s.map((c) => c.payload.id), ['a'])
+  assert.equal(nextCardDeadlineMs(s), 6000 - 2000 - TOAST_EXIT_MS)
+  s = hover(s, 'a', true)
+  assert.equal(nextCardDeadlineMs(s), null, 'a pinned card waits for the pointer')
+  s = hover(s, 'a', false)
+  assert.equal(nextCardDeadlineMs(s), 6000 - 2000 - TOAST_EXIT_MS)
+})
+
+test('one tick of the whole hold ends it exactly as 100 ms steps do', () => {
+  const s = show([], payload('a', 6000))
+  assert.deepEqual(tick(s, 6000), run(s, 6000))
+  assert.deepEqual(tick(tick(s, 6000), TOAST_EXIT_MS), [])
 })

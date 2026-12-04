@@ -19,13 +19,14 @@
 //     from pet-binding lines and never stated on the kill line. The log never names the pet
 //     there either, so the chip carries no name — one is not available to carry.
 
-import type { JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import { Box, Chip, Stack, Typography } from '@mui/material'
 import type { ProgressionKill } from '@shared/types'
 import { DashCard, QuietNote } from '../combat/combatShared'
 import { formatTime } from '../../lib/formatDate'
 import type { MobTarget } from '../mobs/mobTarget'
 import { Tooltip } from '../../lib/Tooltip'
+import { occurrenceKeys } from '../../lib/rowKeys'
 
 /** The scroll box's height. Explicit, and the panel's whole size contract. */
 const FEED_HEIGHT = 258
@@ -69,7 +70,7 @@ function ExpCell({ row }: { row: ProgressionKill }): JSX.Element {
   )
 }
 
-function Row({ row, onOpenMob }: { row: ProgressionKill; onOpenMob: (t: MobTarget) => void }): JSX.Element {
+const Row = memo(function Row({ row, onOpenMob }: { row: ProgressionKill; onOpenMob: (t: MobTarget) => void }): JSX.Element {
   const party = ((row.expFlag ?? 0) & EXP_PARTY) !== 0
   const open = (): void => {
     onOpenMob({ mob: row.name })
@@ -126,9 +127,13 @@ function Row({ row, onOpenMob }: { row: ProgressionKill; onOpenMob: (t: MobTarge
       </Typography>
     </Stack>
   )
-}
+})
 
-export function RecentKillsCard({ rows, onOpenLeveling, onOpenMob }: RecentKillsCardProps): JSX.Element {
+// MEMOIZED, AND KEYED BY THE KILL (efficiency review, 2026-12-03): the feed is newest first, so an
+// index key renumbered every row on each kill and all 25 remounted. The rows carry no id, so the key
+// is the kill's own second and name plus a repeat count (lib/rowKeys.ts).
+export const RecentKillsCard = memo(function RecentKillsCard({ rows, onOpenLeveling, onOpenMob }: RecentKillsCardProps): JSX.Element {
+  const keys = useMemo(() => occurrenceKeys(rows, (r) => `${String(r.ts)}|${r.name}`, true), [rows])
   return (
     <DashCard
       title="Recent kills"
@@ -151,11 +156,9 @@ export function RecentKillsCard({ rows, onOpenLeveling, onOpenMob }: RecentKills
         {rows.length === 0 ? (
           <QuietNote>Nothing killed yet - your kills land here as you make them.</QuietNote>
         ) : (
-          rows.map((row, i) => (
-            <Row key={`${String(row.ts)}|${row.name}|${String(i)}`} row={row} onOpenMob={onOpenMob} />
-          ))
+          rows.map((row, i) => <Row key={keys[i]} row={row} onOpenMob={onOpenMob} />)
         )}
       </Box>
     </DashCard>
   )
-}
+})

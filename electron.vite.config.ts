@@ -126,6 +126,13 @@ export default defineConfig({
       // Sourcemaps, as above — and the renderer's are the ones that matter most, because its is
       // the bundle a minifier renames and re-lines most aggressively.
       sourcemap: true,
+      // ---- MINIFIED (efficiency review 2026-12-03 #10) -------------------------------------
+      // electron-vite 6 sets `minify: false` for every environment (259e0bfec, 10-29); Vite 7's
+      // default had minified this bundle until then. Measured: the main window's JS 11.3 -> 6.8 MB
+      // and the react-dom chunk every overlay loads 552 -> 217 KB. Nothing here reads a function's
+      // or a class's `.name` (an Error's `name` is a property, untouched by renaming); the maps
+      // above turn a renamed frame back into source terms.
+      minify: true,
       rolldownOptions: {
         // Four HTML entries: the main app (index), the floating overlay meters (overlay,
         // Task #52), the cursor ring (cursor) — one <div> and no framework — and the tray

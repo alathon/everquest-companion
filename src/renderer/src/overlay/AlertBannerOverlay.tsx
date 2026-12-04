@@ -8,9 +8,9 @@
 // them, it stays cheap to paint over the game.
 //
 // ALL THE TIMING IS IN cardQueue.ts, as a pure reducer over an explicit `dtMs`, SHARED with the
-// celebration toast rather than copied. This file owns exactly one interval — and only while a
-// line is actually on screen (`useCardTick`), so the resting state of this window is a React tree
-// with no timers in it at all.
+// celebration toast rather than copied. This file owns exactly one timeout, set for the queue's
+// next deadline — and only while a line is actually on screen (`useCardClock`), so the resting
+// state of this window is a React tree with no timers in it at all.
 //
 // THE MOUSE RULE: the window is PERSISTENT while enabled and fully click-through when the queue is
 // empty — an invisible strip across the middle of the screen must never eat a click meant for the
@@ -44,7 +44,7 @@ import { BannerLine } from './BannerLine'
 import { ScaledContent } from './overlayScale'
 import {
   cardReduce,
-  useCardTick,
+  useCardClock,
   useQueueMouseCapture,
   useUnpinOnPointerExit,
   type CardAction,
@@ -120,11 +120,12 @@ function useBannerFeed(cfg: AlertBannerOverlayConfig, dispatch: Dispatch<BannerA
 
 export default function AlertBannerOverlay(): JSX.Element {
   const chrome = useOverlayChrome()
-  const [lines, dispatch] = useReducer(cardReduce<AlertBannerPayload>, [] as BannerState)
+  const [lines, reduce] = useReducer(cardReduce<AlertBannerPayload>, [] as BannerState)
+  // Every action goes through the queue's clock, which also ends a hold on its own deadline.
+  const dispatch = useCardClock<BannerAction>(lines, reduce)
   const cfg = bannerConfig(chrome.config)
   useIntroduction(chrome.config, chrome.patch, dispatch)
   useBannerFeed(cfg, dispatch)
-  useCardTick(lines.length > 0, () => dispatch({ type: 'tick', dtMs: 100 }))
   useQueueMouseCapture(chrome.ready, chrome.locked, lines.length > 0)
   // A pointer that left without saying so must not leave a line pinned forever (JOS-381) — the
   // strip's own route into the stuck state, argued at `useUnpinOnPointerExit`.

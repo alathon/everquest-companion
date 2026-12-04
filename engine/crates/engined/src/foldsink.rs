@@ -95,7 +95,7 @@ impl FoldSink {
         let state = inputs.state_dir.map(|dir| {
             let mut store = crate::state::StateDir::new(dir);
             fold.registry
-                .seed_persisted(&source_key(inputs), &store.read());
+                .seed_persisted(&source_key(inputs), store.read());
             store
         });
         Self {
@@ -930,6 +930,76 @@ mod tests {
         // No scratch file left behind by either write.
         assert!(!dir.join("resist-ledger.json.tmp").exists());
         assert!(!dir.join("message-overlay.json.tmp").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// One cast, the overlay miner's anchor: it moves the overlay and nothing in the ledger.
+    fn cast(sink: &mut dyn EventSink, seq: i64) {
+        let mut ev = eqlog::event::Ev::new();
+        ev.begin(eqlog::event::Kind::CastBegin);
+        ev.envelope(seq, 1_787_181_707_000, "You begin casting Bramblecoat.");
+        ev.s(eqlog::event::Key::Spell, "Bramblecoat");
+        let (json, payload) = ev.done();
+        sink.event(&Event {
+            json,
+            payload,
+            seq,
+            live: true,
+        });
+    }
+
+    #[test]
+    fn a_minute_with_nothing_new_builds_nothing_and_a_real_change_is_still_written() {
+        let dir = scratch("revision");
+        let ledger = dir.join("resist-ledger.json");
+        let overlay = dir.join("message-overlay.json");
+        let clock = super::test_clock();
+        let log = Path::new("C:/nowhere/eqlog_Primitive_freeport.txt");
+        let inputs = inputs_with_state(log, &clock, &dir);
+        let mut sink = FoldSink::new(&inputs);
+        let minute = |sink: &mut FoldSink| {
+            for _ in 0..crate::state::WRITE_EVERY_BEATS {
+                sink.tick(1_787_181_707_000);
+            }
+        };
+
+        // The first minute of a generation always writes.
+        minute(&mut sink);
+        assert!(ledger.exists() && overlay.exists());
+
+        // Nothing new: the files are deleted and the fingerprints forgotten, so a beat that built
+        // either file would write it back. Neither comes back — the build was skipped.
+        std::fs::remove_file(&ledger).expect("removed");
+        std::fs::remove_file(&overlay).expect("removed");
+        sink.state
+            .as_mut()
+            .expect("a state dir")
+            .forget_fingerprints();
+        minute(&mut sink);
+        assert!(!ledger.exists(), "an unchanged ledger was rebuilt");
+        assert!(!overlay.exists(), "an unchanged overlay was rebuilt");
+
+        // A line the miner takes: the overlay is written, the ledger still is not.
+        cast(&mut sink, 1);
+        minute(&mut sink);
+        assert!(overlay.exists(), "a changed overlay was not written");
+        assert!(!ledger.exists(), "the ledger did not change");
+
+        // A ledger change — another character's bucket arriving — is written at the next minute.
+        let other = fold::modules::resist::ledger_file::read_ledger(&ledger_of(&[(
+            "other_bertox",
+            "a bat",
+        )]));
+        sink.fold.registry.seed_persisted(
+            &source_key(&inputs),
+            fold::PersistedState {
+                resist: other.sources,
+                overlay: Vec::new(),
+            },
+        );
+        minute(&mut sink);
+        let text = std::fs::read_to_string(&ledger).expect("a changed ledger was written");
+        assert!(text.contains(r#""key":"other_bertox""#), "{text}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

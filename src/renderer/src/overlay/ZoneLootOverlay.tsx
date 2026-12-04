@@ -25,7 +25,7 @@ import { zoneShortName } from '@shared/zones'
 import { normalizeZoneLootConfig, toggleHidden, toggleKey, type ZoneLootConfig, type ZoneLootFold, type ZoneLootMob, type ZoneLootPack } from '@shared/zoneLoot'
 import { lootCounts } from '@shared/zoneLootStats'
 import { ringRareCons, withRareSpawns } from '@shared/zoneLootRare'
-import { filterHitsDrop, flatTag, interactionMap, killCount, levelConColor, metaLine, revealLeft, shortRespawn, slainTag, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
+import { filterHitsDrop, flatTag, interactionMap, killCount, levelConColor, metaLine, revealLeft, shortRespawn, zoneLootView, type ZoneLootView } from '@shared/zoneLootView'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
 import { mapFromLoc } from '../features/maps/mapGeometry'
@@ -56,14 +56,16 @@ const NO_HAILS: HailsSnap = []
 
 const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eqOverlay.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
 
-/** The one short tag a title row carries: a reveal's countdown, a kill, PH, then the respawn. In the flat list PH is the row's kind tag instead. */
+/**
+ * The one short tag a title row carries: a reveal's countdown, a kill, PH, then the respawn. In the
+ * flat list PH is the row's kind tag instead. A kill with a respawn counts down on the tag's own
+ * clock (zoneLootRows.tsx `SlainCountdown`), so this window's clock runs only for a reveal or a
+ * kill's brief light.
+ */
 function rowTag(m: ZoneLootMob, list: ZoneLootList, now: number, { revealed, flat }: { revealed: boolean; flat: boolean }): RowTag {
   if (revealed) return { text: `${String(revealLeft(list.reveal, now))}s`, tone: 'reveal' }
   const killed = list.killedAt[m.key]
-  if (killed !== undefined) {
-    const t = slainTag(m, killed, now)
-    return { text: t.text, tone: t.back ? 'back' : 'slain' }
-  }
+  if (killed !== undefined) return m.respawnSec === undefined ? { text: 'slain', tone: 'slain' } : { killedAt: killed }
   if (m.section === 'ph' && !flat) return { text: 'PH', tone: 'ph' }
   if (m.respawnSec !== undefined) return { text: shortRespawn(m.respawnSec), tone: 'plain' }
   if (m.section === 'rare' && m.loc?.pct !== undefined && m.loc.pct < 100) return { text: `${String(m.loc.pct)}%`, tone: 'plain' }
@@ -132,13 +134,19 @@ function useLive(cfg: ZoneLootConfig): {
         : new Map<string, number>(),
     [byInteraction, kills.mobs, consider, hails, trades, crafting]
   )
+  // Kept across renders that did not move their module: the ledger's counts take ms at 12k rows.
+  const counts = useMemo(() => lootCounts(loot), [loot])
+  const watches = respawn.prefs.watches
+  const watched = useMemo(() => new Set(watches.map((w) => w.key)), [watches])
+  const current = combo.current
+  const classes = useMemo(() => (current ? resolvedClasses(current) : []), [current])
   return {
     kills,
     killMap: kills === NO_KILLS ? null : kills.mobs,
     consider: consider === NO_CONS ? null : consider,
-    counts: lootCounts(loot),
-    watched: new Set(respawn.prefs.watches.map((w) => w.key)),
-    classes: combo.current ? resolvedClasses(combo.current) : [],
+    counts,
+    watched,
+    classes,
     seen
   }
 }
@@ -314,7 +322,8 @@ function Header({ zone, shown, chrome }: { zone: string; shown: number; chrome: 
 export default function ZoneLootOverlay(): JSX.Element {
   const chrome = useOverlayChrome()
   const { locked, bgAlpha, textScale, patch, capture, noDrag } = chrome
-  const cfg = normalizeZoneLootConfig(chrome.config?.zoneLoot)
+  const rawCfg = chrome.config?.zoneLoot
+  const cfg = useMemo(() => normalizeZoneLootConfig(rawCfg), [rawCfg])
   const write = (p: Partial<ZoneLootConfig>): void => patch({ zoneLoot: { ...cfg, ...p } })
   const [filter, setFilter] = useState('')
   const who = useOverlayModule<CharacterSnap>('character', NO_CHARACTER)
@@ -328,10 +337,10 @@ export default function ZoneLootOverlay(): JSX.Element {
   const interact = useZoneInteract(chrome)
   const list = useZoneLootList(zone, cfg, filter)
   useZoneLootEvents(pack, live.consider, live.killMap, list.onEvent)
-  const now = useSecondsClock(list.reveal !== null || Object.keys(list.killedAt).length > 0)
+  const now = useSecondsClock(list.reveal !== null || list.hit?.until !== undefined)
   useEffect(() => list.tick(now), [now]) // eslint-disable-line react-hooks/exhaustive-deps -- the tick reads this render's list
 
-  const view = zoneLootView(pack, cfg, filter, { reveal: list.reveal, seen: live.seen })
+  const view = useMemo(() => zoneLootView(pack, cfg, filter, { reveal: list.reveal, seen: live.seen }), [pack, cfg, filter, list.reveal, live.seen])
   const env: RowEnv = { cfg, write, list, filter, now, zone, myLevel: levelOf(who), live }
   const ctx = rowCtx({ filter, cfg, lens, live, wish, list })
 

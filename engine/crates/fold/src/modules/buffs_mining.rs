@@ -29,6 +29,10 @@ pub struct OverlayMining {
     announce: crate::announce::Announce,
     /// The overlay built at a cursor, see the header.
     built: RefCell<Option<(i64, Value)>>,
+    /// Moves on every change to the miner (a fed line, a seed, a discarded bucket) and, unlike the
+    /// announce cursor, is never reset: the state writer compares it against the reading it last
+    /// wrote at, and a reset world must not repeat a reading.
+    revision: u64,
 }
 
 impl OverlayMining {
@@ -44,6 +48,7 @@ impl OverlayMining {
             miner,
             announce: crate::announce::Announce::default(),
             built: RefCell::new(None),
+            revision: 0,
         }
     }
 
@@ -57,8 +62,15 @@ impl OverlayMining {
         self.announce.reset();
     }
 
+    /// The persistence change signal: equal readings mean [`OverlayMining::register`] would give
+    /// the same register. See the field.
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
     /// A change with no event behind it (a seed, a discarded bucket).
     fn moved(&mut self) {
+        self.revision += 1;
         let at = self.announce.cursor();
         self.announce.changed(at);
     }
@@ -78,6 +90,7 @@ impl OverlayMining {
     /// count, and the announce law says to bump whenever the served state may have moved.
     pub fn observe(&mut self, ev: &Event) {
         if self.feed(ev) {
+            self.revision += 1;
             self.announce.changed(ev.seq());
         }
     }

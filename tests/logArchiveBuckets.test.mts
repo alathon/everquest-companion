@@ -118,6 +118,48 @@ test('buckets: a second launch does not copy again', async () => {
   assert.deepEqual(notes, [])
 })
 
+// Efficiency review 2026-12-03 #7: the launch check ran at every boot and re-read every stash and
+// both engine files once per stash. A placed stash is now not read at all, and the files are
+// parsed once and written once however many stashes one launch places or withdraws.
+test('buckets: a stash whose key both files already hold is not read at launch', async () => {
+  resetArchiveBucketsForTests()
+  const f = fixture()
+  await archive(f)
+  placeArchivedBuckets(placeDeps(f, 'sealed'))
+  const once = [readFileSync(join(f.userData, LEDGER), 'utf8'), readFileSync(join(f.userData, OVERLAY), 'utf8')]
+  // A body that, if read, would place a key of its own: the launch must not open it.
+  const stashPath = join(f.dir, `${SEG}.buckets.json`)
+  const body = JSON.parse(readFileSync(stashPath, 'utf8'))
+  writeFileSync(stashPath, JSON.stringify({ ...body, segmentId: 'primitive_freeport-20260803100000-99' }))
+  const notes: string[] = []
+  placeArchivedBuckets(placeDeps(f, 'sealed', { note: (l) => notes.push(l) }))
+  assert.deepEqual([readFileSync(join(f.userData, LEDGER), 'utf8'), readFileSync(join(f.userData, OVERLAY), 'utf8')], once)
+  assert.deepEqual(notes, [])
+})
+
+test('buckets: one launch places one stash and withdraws another, in both files', async () => {
+  resetArchiveBucketsForTests()
+  const f = fixture()
+  const OTHER = 'primitive_freeport-20260803100000-99'
+  await archive(f)
+  placeArchivedBuckets(placeDeps(f, 'sealed'))
+  // A second archive's stash, as an earlier run of the app left it.
+  const body = JSON.parse(readFileSync(join(f.dir, `${SEG}.buckets.json`), 'utf8'))
+  writeFileSync(join(f.dir, `${OTHER}.buckets.json`), JSON.stringify({ ...body, segmentId: OTHER }))
+  // SEG was put back, OTHER is sealed.
+  const notes: string[] = []
+  placeArchivedBuckets(placeDeps(f, null, { stateOf: (id) => (id === SEG ? 'backed-up' : 'sealed'), note: (l) => notes.push(l) }))
+  for (const name of [LEDGER, OVERLAY]) {
+    assert.equal(bucket(f, name, archiveKey(SEG)), undefined)
+    assert.ok(bucket(f, name, archiveKey(OTHER)) !== undefined)
+    assert.ok(bucket(f, name, ME) !== undefined)
+  }
+  assert.ok(!existsSync(join(f.dir, `${SEG}.buckets.json`)))
+  assert.ok(existsSync(join(f.dir, `${OTHER}.buckets.json`)))
+  assert.equal(notes.length, 2)
+  assert.ok(!readdirSync(f.userData).some((n) => n.endsWith('.tmp')))
+})
+
 test('buckets: a file of an unknown version is left alone, at the archive and at launch', async () => {
   resetArchiveBucketsForTests()
   const f = fixture()

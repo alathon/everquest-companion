@@ -1,4 +1,4 @@
-import { type JSX, useMemo } from 'react'
+import { type JSX, memo, useMemo } from 'react'
 import { Box, Paper, Stack, Typography } from '@mui/material'
 import type { AASpendEvent, LevelingSnap, ProgressionSnap } from '@shared/types'
 import { aaPace, type AaPace } from '@shared/aaPace'
@@ -60,6 +60,10 @@ import { LedgerColumn, type FeedItem } from './LedgerColumn'
 import { AaPacePanel } from './AaPacePanel'
 import { ReincarnationPanel } from './ReincarnationPanel'
 import { useCreditedProgression } from './useCreditedProgression'
+import { useThrottled } from '../../lib/useThrottled'
+
+/** How long the charts and the scope hold a progression snapshot before taking the next one. */
+const LEVELING_HOLD_MS = 5_000
 
 /**
  * Cumulative AA gained. Deliberately NOT the earned headline: this is Σ of the gain
@@ -74,7 +78,7 @@ import { useCreditedProgression } from './useCreditedProgression'
  * wonder whether this curve is a bug will look. `shared/aa.ts` remains the derivation of record.
  * Nothing is drawn until there are two points to draw a line between.
  */
-function AaOverTimePanel({
+const AaOverTimePanel = memo(function AaOverTimePanel({
   points,
   drawn,
   aaEarned,
@@ -98,7 +102,7 @@ function AaOverTimePanel({
       <AreaChart points={drawn} color="#6fb3d2" chrome={chrome} />
     </Paper>
   )
-}
+})
 
 /**
  * Level over time, with the caption that says what the curve is made of.
@@ -108,7 +112,7 @@ function AaOverTimePanel({
  * where it stopped stating them. The class-swap clause is unchanged and still appears only when
  * this character has one.
  */
-function LevelOverTimePanel({
+const LevelOverTimePanel = memo(function LevelOverTimePanel({
   segments,
   curve,
   levelCount,
@@ -144,7 +148,7 @@ function LevelOverTimePanel({
       <ZoneLegendStrip legend={legend} fmtDuration={fmtDelta} />
     </Paper>
   )
-}
+})
 
 interface LevelingCharts {
   /** null only when NOTHING in any series carries a timestamp — the view shows its empty state. */
@@ -487,11 +491,19 @@ export default function LevelingView({
   // the zone bands and the range panel. Deliberately separate from `leveling`, whose
   // contract is "everything, forever" (see src/main/modules/progression.ts).
   // Merchant sales credited to where their items dropped (useCreditedProgression.ts).
-  const prog = useCreditedProgression()
+  const live = useCreditedProgression()
+  // THE CHARTS AND THE SCOPE FOLLOW IT AT MOST EVERY FIVE SECONDS (efficiency review, 2026-12-03).
+  // The snapshot is new on every log second (its `lastTs` is the log's clock), and each one re-ran
+  // the scope, both curves, the zone bands and the in-window drops over the whole loot ledger. None
+  // of those reads is a per-second fact; the two that are stay on `live`: the stated level (a ding
+  // lands at once) and the AA estimate's clock, which counts down by the second in its last minute.
+  // So the view still renders each log second, and the panels (both charts, the range read, the
+  // ledger column, the two right-column readouts) are memoized so that render passes them by.
+  const prog = useThrottled(live, LEVELING_HOLD_MS)
   // The THIRD module, through its own hook: `character`, for the stated level fact (JOS-192). It
   // is the only one carrying your own `/who` row's number, which is what corrects the level after
   // a loadout swap the log never announced.
-  const stated = useStatedLevel(prog)
+  const stated = useStatedLevel(live)
 
   // EVERY FOLD OVER THE `leveling` SNAPSHOT, ONCE, in its own file (useLevelingSeries.ts) — the
   // sorted series, the segments, the cumulative AA curve, the uncut feed, the bounds' extra
@@ -530,7 +542,7 @@ export default function LevelingView({
   const { scope } = charts
   // The feed and the AA pace both follow that scope (JOS-75): the pace was its own hour-wide
   // window until the timescale existed, and now the tab has ONE answer to "which stretch".
-  const { feed: scopedFeed, pace } = useScopedReads({ scope, feed, state, prog })
+  const { feed: scopedFeed, pace } = useScopedReads({ scope, feed, state, prog: live })
 
   const nothing = sortedLevels.length === 0 && sortedAAs.length === 0
   // ONE GATE, TWO PLACEMENTS — see `chartedOf` for why the test is not spelled inline any more.

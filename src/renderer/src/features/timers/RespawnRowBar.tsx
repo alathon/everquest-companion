@@ -76,10 +76,14 @@
 // new claim and not a new source: the same numbers, un-minimised, said plainly, so "where did that
 // estimate come from" is answerable without opening the hover. What they are NOT is spawns
 // observed; see `respawnGapsLabel` in shared/respawn.ts for why that wording is load-bearing.
+//
+// THE ROW RENDERS EVERY SECOND, ITS STILL PARTS DO NOT (efficiency review, 2026-12-03). `nowMs`
+// reaches only the clock line, the seen line and the bar; the where line, the duration unit and the
+// gaps line read nothing that ticks, so they are memoized and the clock's render passes them by.
 
 import { Box, Button, IconButton, LinearProgress, Stack, Typography } from '@mui/material'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
-import { useState, type JSX } from 'react'
+import { memo, useCallback, useState, type JSX } from 'react'
 import {
   RESPAWN_CONFIRM_TITLE,
   respawnBasisLabel,
@@ -192,7 +196,7 @@ function SeenRow({
  * the line to themselves and the same numbers are in the edit modal beside the field that overrules
  * them.
  */
-function WorkingLine({ row }: { row: RespawnRow }): JSX.Element | null {
+const WorkingLine = memo(function WorkingLine({ row }: { row: RespawnRow }): JSX.Element | null {
   const gaps = respawnGapsLabel(row, fmtDuration)
   if (gaps.length === 0) return null
   return (
@@ -213,7 +217,7 @@ function WorkingLine({ row }: { row: RespawnRow }): JSX.Element | null {
       {gaps}
     </Typography>
   )
-}
+})
 
 /**
  * THE DURATION AND WHERE IT CAME FROM, AS ONE THING (owner ruling, round 9).
@@ -228,7 +232,13 @@ function WorkingLine({ row }: { row: RespawnRow }): JSX.Element | null {
  * under, and its click is about ITSELF — the row is a hover-card anchor and the propagation stop is
  * the same one Unwatch and the confirm button make.
  */
-function DurationUnit({ row, onEdit }: { row: RespawnRow; onEdit?: () => void }): JSX.Element {
+const DurationUnit = memo(function DurationUnit({
+  row,
+  onEdit
+}: {
+  row: RespawnRow
+  onEdit?: (() => void) | undefined
+}): JSX.Element {
   const over = respawnOverridden(row)
   return (
     <Stack
@@ -271,7 +281,7 @@ function DurationUnit({ row, onEdit }: { row: RespawnRow; onEdit?: () => void })
       )}
     </Stack>
   )
-}
+})
 
 /**
  * THE ESTIMATE RUNNING DOWN — and the two states that draw NO bar at all.
@@ -351,7 +361,7 @@ function NameAndClock({
  * Where it died, and (only when it is not the norm) what the clock counts from. The RUNG is no
  * longer here: round 9 moved it into the duration unit it describes.
  */
-function WhereLine({
+const WhereLine = memo(function WhereLine({
   zone,
   basis,
   links
@@ -376,7 +386,7 @@ function WhereLine({
       {basis.length > 0 ? ` · ${basis}` : ''}
     </Typography>
   )
-}
+})
 
 export function RespawnRowBar({
   row,
@@ -406,6 +416,10 @@ export function RespawnRowBar({
   const t = tone(r)
   /** Whether this row's modal is open. Local, because it is a view state about this row's controls. */
   const [editing, setEditing] = useState(false)
+  // Stable, so the memoized duration unit is passed by on the clock's per-second render.
+  const openEdit = useCallback(() => {
+    setEditing(true)
+  }, [])
   return (
     <>
       <Tooltip
@@ -463,16 +477,7 @@ export function RespawnRowBar({
             <NameAndClock row={row} nowMs={nowMs} r={r} t={t} onUnwatch={onUnwatch} links={links} />
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.25 }}>
             <WhereLine zone={row.zone} basis={basis} links={links} />
-            <DurationUnit
-              row={row}
-              {...(onSetCustom === undefined
-                ? {}
-                : {
-                    onEdit: () => {
-                      setEditing(true)
-                    }
-                  })}
-            />
+            <DurationUnit row={row} onEdit={onSetCustom === undefined ? undefined : openEdit} />
           </Stack>
           <WorkingLine row={row} />
           {r.seen && <SeenRow row={row} nowMs={nowMs} onConfirmSighting={onConfirmSighting} />}

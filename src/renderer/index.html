@@ -35,9 +35,27 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: eqimg:; media-src 'self' blob: eqspeech:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>EQ Legends Companion CE</title>
+    <!--
+      THE BOOT SKELETON (efficiency review 2026-12-03, Startup): the title bar's strip, in the
+      theme's own colours (theme.ts background.paper, the dark divider; TitleBar.tsx BAR_HEIGHT),
+      drawn before any script runs and draggable like the real one. It sits BESIDE #root rather
+      than in it, so "React mounted" still means #root has children, and it goes the moment #root
+      gets its first one. The window's own backgroundColor (windows.ts) is background.default.
+      An inline <style> is what style-src 'unsafe-inline' above already allows.
+    -->
+    <style>
+      body { margin: 0; background: #0f1115; }
+      #boot-skeleton {
+        position: fixed; top: 0; left: 0; right: 0; height: 40px; box-sizing: border-box;
+        background: #171a21; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        -webkit-app-region: drag;
+      }
+      #root:not(:empty) ~ #boot-skeleton { display: none; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-skeleton"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
