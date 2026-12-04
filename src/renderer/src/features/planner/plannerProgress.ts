@@ -27,8 +27,9 @@ import { useMemo } from 'react'
 import type { ExtractTier } from '@shared/planner/types'
 import { observedTierOf, useItemTiers } from '../../lib/ObservedItemWindow'
 import { itemCountKey } from '../../lib/itemName'
+import { useLootHistory } from '../loot/useLootHistory'
 import { computeHeldCounts } from '../posky/heldCounts'
-import { useProgress } from '../posky/useProgress'
+import { useHeldProgress } from '../posky/progressStore'
 
 /**
  * How far a planned donor has got. Ordered by how much it settles: `ready` ends the question,
@@ -95,7 +96,10 @@ export function foldInventory(inventory: Readonly<Record<string, number>>): Reco
  * read the same three sources rather than subscribing twice.
  */
 export function usePlannerProgress(): PlannerProgressApi {
-  const { progress, lootHistory } = useProgress()
+  // The two inputs alone (efficiency review 2026-12-03): the whole `useProgress` here ran the Sky
+  // reconcile and every Sky quest's fold on each loot push for a dump and a ledger it already shares.
+  const [progress] = useHeldProgress()
+  const lootHistory = useLootHistory()
   const tiers = useItemTiers()
 
   const held = useMemo(() => foldInventory(progress?.inventory ?? {}), [progress])

@@ -5,6 +5,7 @@
 import type { CharacterSnap } from '@shared/types'
 import { questOverlayHere } from '@shared/quests/questOverlayZones'
 import { questsHere, questZoneIndex } from '@shared/quests/questHere'
+import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Link, Stack, Typography } from '@mui/material'
@@ -93,16 +94,18 @@ function LaterLine({ later, onShowEpics }: { later: NonNullable<QuestBrowseResul
   )
 }
 
+const FACETS: Kept<ReturnType<typeof questFacets>> = { last: null }
+const ZONE_INDEX: Kept<ReturnType<typeof questZoneIndex>> = { last: null }
+
 export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { filters, onFilters, onLimit } = p
   const met = useMetVersion()
   // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
   const { quests, details } = p.data
   const showWikiDeleted = filters.showWikiDeleted === true
-  const facets = useMemo(() => {
-    void met
-    return questFacets(quests, undefined, { details, showWikiDeleted })
-  }, [quests, details, showWikiDeleted, met])
+  // Kept across visits (lib/kept.ts): the data is the session's one load, so a revisit with the same
+  // eras and toggle takes the last answer instead of rebuilding both indexes (7–27 and 8–19 ms).
+  const facets = kept(FACETS, [quests, details, showWikiDeleted, met], () => questFacets(quests, undefined, { details, showWikiDeleted }))
   const deferred = useDeferredValue(filters)
   const { pins, myClasses } = p
   const planPages = p.plan
@@ -110,7 +113,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const here = usePlayerZone()
   // the per-zone index is built once per data load; a zone change or a keystroke is a lookup
   const { items, npcs } = p.data
-  const zoneIndex = useMemo(() => questZoneIndex({ quests, details, items, npcs }), [quests, details, items, npcs])
+  const zoneIndex = kept(ZONE_INDEX, [quests, details, items, npcs], () => questZoneIndex({ quests, details, items, npcs }))
   const hereQuests = useMemo(() => (here === undefined ? undefined : questsHere(zoneIndex, here)), [zoneIndex, here])
   const result = useMemo(() => {
     void met

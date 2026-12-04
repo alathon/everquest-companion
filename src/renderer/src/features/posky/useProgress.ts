@@ -10,38 +10,26 @@ import type {
   TurnInSnap
 } from '@shared/types'
 import { getPoskyData } from '../../data'
-import { itemCountKey, normalizeItemName } from '../../lib/itemName'
-import {
-  computeDestroyedAfter,
-  computeDestroyedAfterPerKey,
-  computeHeldCounts,
-  computeHeldCountsAfter,
-  computeHeldCountsAfterPerKey,
-  computeLastLootedAt,
-  computeLogOnlyCounts
-} from './heldCounts'
+import { itemCountKey } from '../../lib/itemName'
 import { useModule } from '../../lib/useModule'
 import { characterEpoch, heldNow, holdFor, type Held } from '../../lib/characterEpoch'
 import { onHistorySwapped } from '../../lib/historySwapped'
-import { reconcile, type InventoryRow } from '../inventory/reconcile'
-import { rebaselineInstant } from '../inventory/countSource'
+import type { InventoryRow } from '../inventory/reconcile'
 import { setCountSource, useCountSource } from './useCountSource'
 import { questKey } from './keys'
 import { ambiguousQuestNames, computeSharedItems, type SharedItemsMap } from './sharedItems'
 import { skyDroppersFor, type DropperMob } from './poskyDroppers'
-import { countTurnIns, newlyCompletedTurnIns, settleRefusals } from './turnInCelebration'
+import { newlyCompletedTurnIns } from './turnInCelebration'
 import { questDropRecency } from './questSort'
 import { useDerivedCompletions } from './derivedCompletions'
 import { useHeldProgress } from './progressStore'
+import { heldItemsOf, itemOverridesOf, turnInLedgerOf } from './progressFolds'
 // The turn-in ledger (JOS-131) — the ONE place a turn-in count is decided, shared with main's
 // store so the renderer and the persisted file cannot disagree about what a count means.
 // Relative value import, per the repo's node-tested-module rule.
 import {
-  rejectedTurnIns,
-  resolveTurnIns,
   turnInsToPersist,
   undoRejections,
-  withoutRejected,
   type DerivedEvidence,
   type QuestTurnIns,
   type TurnInInstants
@@ -50,14 +38,9 @@ import { useTurnInActions, type TurnInActions } from './turnInActions'
 // The hand-stated held counts (JOS-186) — same deal, same relative-import rule: the fold that
 // turns a stored list into the counting path's inputs is shared with main's store, so the two
 // cannot disagree about what a statement is.
-import {
-  itemOverrideInstants,
-  itemOverridesByKey,
-  sanitizeItemOverrides
-} from '../../../../shared/itemOverrides'
+import { itemOverridesByKey } from '../../../../shared/itemOverrides'
 
 const EMPTY_LOOT: LootEvent[] = []
-const EMPTY_TRADES: TurnInEvent[] = []
 
 const posky = getPoskyData()
 
@@ -73,26 +56,6 @@ const questByKey = new Map<string, PoskyQuest>(posky.quests.map((q) => [questKey
 
 export { questKey }
 
-/**
- * Display names keyed by the SAME normalized counting key logCounts uses, so the
- * reconcile rows (keyed by counting key) resolve a name. We prefer the BASE
- * (un-suffixed) display when we've seen it, so a `Sphinx Claw` + `Sphinx Claw +1`
- * pool reads as "Sphinx Claw" (the quest item), not the variant.
- *
- * A DESTROY ROW IS A NAME LIKE ANY OTHER (JOS-401, the census). This map is about SPELLING, not
- * about holdings — `You successfully destroyed 1 Efreeti Belt.` carries the game's own capitals
- * for that item exactly as a loot line does, which is the only thing being read here.
- */
-function deriveLootNames(lootHistory: LootEvent[]): Record<string, string> {
-  const m: Record<string, string> = {}
-  for (const e of lootHistory) {
-    const k = itemCountKey(e.item)
-    const base = normalizeItemName(e.item)
-    // First writer wins, but a base (un-suffixed) name upgrades a variant one.
-    if (m[k] === undefined || (m[k] !== base && base === e.item)) m[k] = base
-  }
-  return m
-}
 
 export interface ItemProgress {
   name: string
@@ -326,144 +289,6 @@ export interface UseProgressOptions {
   onQuestComplete?: (quest: PoskyQuest, count: number) => void
 }
 
-/** What the held-item fold hands back: the reconciled counts, the table rows, and recency. */
-interface HeldItems {
-  net: Record<string, number>
-  inventoryRows: InventoryRow[]
-  lastLootedAt: Record<string, number>
-}
-
-/**
- * Everything derived from the loot ledger plus the loaded dump — the three folds and the
- * reconcile, kept together because they are one derivation and split out of `useProgress`
- * because that hook was at its factoring ceiling.
- *
- * The disposition → held-vs-gone rule lives in computeHeldCounts (heldCounts.ts, the ONE place
- * counts derive — Tasks #40/#47): sold and combined rows are excluded, everything else
- * (kept/currency/hoard/depot) counts, stacked loots count their stack size. Turn-in subtraction
- * downstream (reconcile) operates on these held counts, so excluding sold there also keeps it
- * from ever subtracting an item that was never held.
- *
- * THE HELD-COUNT FOLD IS NOT WINDOWED BY THE DUMP (JOS-141). JOS-128 folded a SECOND held-count map
- * here, narrowed to loot after `inventorySource.generatedAt`, because a dump load reset the model
- * and the log accumulated from that instant. The owner reverted that after field-testing: a dump
- * only covers what was open when it was written, so the reset was eating banked Sky items. The fold
- * is the all-time one again, and the combination rule (reconcile.ts) is fully additive.
- *
- * WHAT THE DUMP'S INSTANT DOES WINDOW is the two DISCOUNTS reconcile applies to the dump witness
- * itself — the destroys recorded after it (JOS-401) and the turn-ins recorded after it (JOS-403) —
- * and, since JOS-409, the one CREDIT that balances them under `both`: the loot recorded after it.
- * All three are zero without an instant to date the dump, and none of them touches the all-time
- * baseline the reverted ticket was about — `computeHeldCounts` above is still the whole log.
- *
- * THE CREDIT IS NOT A SECOND FOLD: it is `lootSinceRebaseline`, the JOS-186 fold that has been here
- * since the fourth source shipped, asked for under one more mode. The turn-in discount needs no fold
- * at all — `detectedTurnIns` is already the ledger's own list and reconcile windows it.
- */
-function useHeldItems(x: {
-  lootHistory: LootEvent[]
-  progress: ProgressState | null
-  countSource: CountSource
-  turnIns: QuestTurnIns
-  /**
-   * THE LOG'S OWN TURN-IN INSTANTS (JOS-409) — the subset of `turnIns.instants` that came off a
-   * line the game printed, rather than off a click on the hand counter. Only these may window the
-   * DUMP; reconcile.ts's `detectedTurnInInstants` argues why, and `useTurnInLedger` is where the
-   * two provenances part.
-   */
-  detectedTurnIns: TurnInInstants
-  /** the hand statements in force, already sanitized (JOS-186) */
-  overrides: ItemCountOverride[]
-  /** every completed trade the log shows, for the `handins` count (fork issue #2) */
-  trades: readonly TurnInEvent[]
-}): HeldItems {
-  const { lootHistory, progress, countSource, turnIns, detectedTurnIns, overrides, trades } = x
-  const logCounts = useMemo(() => computeHeldCounts(lootHistory), [lootHistory])
-  const logOnly = useMemo(
-    () => (countSource === 'handins' ? computeLogOnlyCounts(lootHistory, trades) : undefined),
-    [countSource, lootHistory, trades]
-  )
-  const lootNames = useMemo(() => deriveLootNames(lootHistory), [lootHistory])
-  // Per-item drop recency, same counting key as the held counts — the whole plumbing the
-  // "most recent drop" sort needs, folded from the loot history that is already here.
-  const lastLootedAt = useMemo(() => computeLastLootedAt(lootHistory), [lootHistory])
-  // THE TWO FORWARD WINDOWS (JOS-186). Each is the same loot fold over fewer rows: what has
-  // dropped since the dump was generated, and what has dropped since each hand statement was made.
-  //
-  // `rebaselineAt` ITSELF IS COMPUTED UNDER EVERY SOURCE and passed unconditionally — it is the
-  // DUMP'S instant, and reconcile reads it for the two discounts every dump-reading source owes
-  // (JOS-401's destroys, JOS-403's turn-ins), not only for the rebaseline baseline it was named
-  // after.
-  //
-  // AND THE LOOT FOLD IS NO LONGER GATED TO `rebaseline` (JOS-409). `both` reads it too, because
-  // its dump witness now earns in the same window it pays in — reconcile.ts carries the whole
-  // argument and the rune report behind it. The gate SHRANK rather than vanished: `inventory` is
-  // "as dumped" on its own label and `log` never opens the file, so neither pays for this pass, and
-  // neither does an install whose dump cannot be dated.
-  const rebaselineAt = rebaselineInstant(progress?.inventorySource)
-  const readsDumpForward = countSource === 'rebaseline' || countSource === 'both'
-  const lootSinceRebaseline = useMemo(
-    () =>
-      readsDumpForward && rebaselineAt !== null
-        ? computeHeldCountsAfter(lootHistory, rebaselineAt)
-        : {},
-    [lootHistory, readsDumpForward, rebaselineAt]
-  )
-  const lootSinceOverride = useMemo(
-    () => computeHeldCountsAfterPerKey(lootHistory, itemOverrideInstants(overrides)),
-    [lootHistory, overrides]
-  )
-  // THE DESTROY DISCOUNTS (JOS-401) — what the log says left your bags after each witness spoke.
-  // The dump one is computed under EVERY count source, not only `rebaseline`: 'inventory' and
-  // 'both' read the file as a witness too, and it is exactly as stale. Undatable dump ⇒ no window
-  // ⇒ no discount, which is the same degradation `rebaseline` makes rather than a guessed instant.
-  const destroyedSinceDump = useMemo(
-    () => (rebaselineAt === null ? {} : computeDestroyedAfter(lootHistory, rebaselineAt)),
-    [lootHistory, rebaselineAt]
-  )
-  const destroyedSinceOverride = useMemo(
-    () => computeDestroyedAfterPerKey(lootHistory, itemOverrideInstants(overrides)),
-    [lootHistory, overrides]
-  )
-  // Reconcile held items (log + inventory), subtracting anything consumed by quests that have
-  // been turned in, and letting a hand statement answer for the items it speaks about.
-  const { net, rows: inventoryRows } = useMemo(
-    () =>
-      reconcile({
-        log: logCounts,
-        inv: progress?.inventory ?? {},
-        lootNames,
-        countSource,
-        turnIns: turnIns.all,
-        turnInInstants: turnIns.instants,
-        detectedTurnInInstants: detectedTurnIns,
-        quests: posky.quests,
-        overrides: itemOverridesByKey(overrides),
-        lootSinceOverride,
-        rebaselineAt,
-        lootSinceRebaseline,
-        destroyedSinceDump,
-        destroyedSinceOverride,
-        logOnly
-      }),
-    [
-      logCounts,
-      lootNames,
-      progress,
-      countSource,
-      turnIns,
-      detectedTurnIns,
-      overrides,
-      lootSinceOverride,
-      rebaselineAt,
-      lootSinceRebaseline,
-      destroyedSinceDump,
-      destroyedSinceOverride,
-      logOnly
-    ]
-  )
-  return { net, inventoryRows, lastLootedAt }
-}
 
 /** What the turn-in ledger hands back: the counts the tab reads, and the two ways to change them. */
 interface TurnInLedger extends TurnInActions {
@@ -485,6 +310,7 @@ interface TurnInLedger extends TurnInActions {
   trades: readonly TurnInEvent[]
 }
 
+
 /**
  * THE TURN-IN LEDGER (JOS-131), split out of `useProgress` because that hook was at its measured
  * factoring ceiling and because this is one subject: where turn-in counts come from, when they
@@ -493,8 +319,9 @@ interface TurnInLedger extends TurnInActions {
 function useTurnInLedger(
   progress: ProgressState | null,
   setProgress: (p: ProgressState) => void,
-  onQuestComplete?: (quest: PoskyQuest, count: number) => void
+  opts: { onQuestComplete?: (quest: PoskyQuest, count: number) => void; persist: boolean }
 ): TurnInLedger {
+  const { onQuestComplete, persist } = opts
   // Raw (nullable) turn-in snapshot: null until the module hydrates. We gate the
   // celebration baseline on hydration so the historical turn-ins that arrive WITH the
   // snapshot seed the baseline silently instead of looking like live transitions.
@@ -522,28 +349,7 @@ function useTurnInLedger(
     })
   }, [])
 
-  // The log's own turn-ins, quest key → instants. Null until the module hydrates; an empty
-  // ledger until then, so nothing derived from it has to special-case the gap. MINUS the ones the
-  // user took back (upstream issue #72): a rejected detection is absent here, so it neither
-  // counts, nor windows the dump, nor charges the items it never spent — the log's own share
-  // (`logCounts`, the reconcile window) reads this list and needs no second filter.
-  const rejected = useMemo(() => rejectedTurnIns(progress), [progress])
-  // Every reader below takes the trades with each refusal on the item it really handed back.
-  const trades = useMemo(() => settleRefusals(turnInsRaw ?? EMPTY_TRADES, posky.quests), [turnInsRaw])
-  const detected = useMemo<TurnInInstants>(
-    () => withoutRejected(countTurnIns(trades, posky.quests), rejected),
-    [trades, rejected]
-  )
-  // The log's turn-ins merged with the persisted ones, as the all-time count the rest of the tab
-  // reads. No since-the-dump count any more (JOS-141): consumption is windowed by SOURCE rather
-  // than by instant now, and reconcile.ts argues why.
-  const turnIns = useMemo(() => resolveTurnIns(progress, detected), [progress, detected])
-  // The log's share of each count, for the "can this be undone" question (see UseProgress).
-  const logCounts = useMemo<Record<string, number>>(() => {
-    const out: Record<string, number> = {}
-    for (const [key, list] of Object.entries(detected)) out[key] = list.length
-    return out
-  }, [detected])
+  const { rejected, trades, detected, turnIns, logCounts } = turnInLedgerOf(progress, turnInsRaw)
 
   // Persist the turn-ins the log knows about and celebrate ONLY genuine live transitions (never
   // the historical baseline). Gated on the turn-in snapshot being HYDRATED (turnInsRaw != null)
@@ -562,6 +368,9 @@ function useTurnInLedger(
       if (quest) onQuestCompleteRef.current?.(quest, t.count)
     }
     matchedBaselineRef.current = turnIns.all
+    // One reader writes (the app's always-mounted watch below): every other instance would send
+    // the same idempotent writes again, once per mounted tab.
+    if (!persist) return
 
     // A detected turn-in is written to the store, the way the old auto-complete wrote a
     // completion: the log is re-scanned per character epoch and logs get truncated, and a
@@ -574,7 +383,7 @@ function useTurnInLedger(
         if (results.length) setProgress(results[results.length - 1])
       }
     )
-  }, [turnInsRaw, progress, turnIns, setProgress])
+  }, [turnInsRaw, progress, turnIns, setProgress, persist])
 
   // The statements — record, undo, reset — live in turnInActions.ts (upstream issue #72 added the
   // reset and this file crossed its ceiling). They restate a quest from the ledger derived above.
@@ -590,7 +399,7 @@ function useTurnInLedger(
  */
 export function useQuestTurnInWatch(opts: UseProgressOptions): void {
   const [progress, setProgress] = useHeldProgress()
-  useTurnInLedger(progress, setProgress, opts.onQuestComplete)
+  useTurnInLedger(progress, setProgress, { onQuestComplete: opts.onQuestComplete, persist: true })
 }
 
 /** The character name this window last heard (lib/characterEpoch.ts), so a remount starts from it instead of re-rendering on the ask. */
@@ -628,7 +437,7 @@ function useProgressCore(opts?: UseProgressOptions): ProgressCore {
   const countSource = useCountSource()
   const loot = useModule<LootSnap>('loot')
   const lootHistory = loot ?? EMPTY_LOOT
-  const ledger = useTurnInLedger(progress, setProgress, opts?.onQuestComplete)
+  const ledger = useTurnInLedger(progress, setProgress, { onQuestComplete: opts?.onQuestComplete, persist: false })
 
   const reloadInventory = useCallback(async (): Promise<string> => {
     const res = await window.eq.reloadInventory()
@@ -639,13 +448,7 @@ function useProgressCore(opts?: UseProgressOptions): ProgressCore {
     return res.error ?? 'Failed to load inventory'
   }, [setProgress])
 
-  // The statements in force, cleaned on the way out of the store the same way main cleans them on
-  // the way in. Memoized on the stored array so the two folds below (and the reconcile memo they
-  // feed) do not see a new list on every render.
-  const itemOverrides = useMemo(
-    () => sanitizeItemOverrides(progress?.itemOverrides),
-    [progress?.itemOverrides]
-  )
+  const itemOverrides = itemOverridesOf(progress)
 
   /**
    * State (or take back) one item's held count. The counting key is derived HERE — a control hands
@@ -659,7 +462,7 @@ function useProgressCore(opts?: UseProgressOptions): ProgressCore {
     [setProgress]
   )
 
-  const { net, inventoryRows, lastLootedAt } = useHeldItems({
+  const { net, inventoryRows, lastLootedAt } = heldItemsOf({
     lootHistory,
     progress,
     countSource,

@@ -46,20 +46,36 @@ async function load(): Promise<QuestTabData> {
   }
 }
 
+/** The data if it has loaded, for a reader that loads it only when it needs it (the item warning). */
+export const questDataNow = (): QuestTabData | null => loaded
+
+/** Load the data (once for the session; a failed load is tried again on the next ask). */
+export function loadQuestData(): Promise<QuestTabData> {
+  if (loaded) return Promise.resolve(loaded)
+  pending ??= load()
+  return pending.then(
+    (data) => {
+      loaded = data
+      return data
+    },
+    (e: unknown) => {
+      pending = null
+      throw e
+    }
+  )
+}
+
 /** The tab's data; `loading` until the first load lands, then the same object for the session. */
 export function useQuestData(): QuestDataState {
   const [state, setState] = useState<QuestDataState>(() => (loaded ? { ...loaded, loading: false } : { ...EMPTY, loading: true }))
   useEffect(() => {
     if (loaded) return
     let live = true
-    pending ??= load()
-    pending.then(
+    loadQuestData().then(
       (data) => {
-        loaded = data
         if (live) setState({ ...data, loading: false })
       },
       () => {
-        pending = null
         if (live) setState({ ...EMPTY, loading: false, error: 'Could not read the quest data. Restart the app to try again.' })
       }
     )

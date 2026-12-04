@@ -20,6 +20,7 @@ import {
   encodePage
 } from '@shared/quests/questProgressKeys'
 import { EMPTY_QUEST_PROGRESS, type QuestDetailIndex, type QuestEvidence, type QuestProgressState } from '@shared/quests/types'
+import { kept, type Kept } from '../../lib/kept'
 import { useQuestEvidence } from './useQuestEvidence'
 import { useQuestProgress, type UseQuestProgress } from './useQuestProgress'
 
@@ -66,10 +67,27 @@ function seamWriters(p: StoreWriters, stored: QuestProgressState, pageToId: Read
   }
 }
 
+const MAPS: Kept<ReturnType<typeof questIdMaps>> = { last: null }
+const DECODED: Kept<QuestProgressState> = { last: null }
+
+/** The page id tables, one per window for the session's quest data. */
+const idMapsOf = (details: QuestDetailIndex): ReturnType<typeof questIdMaps> => kept(MAPS, [details], () => questIdMaps(details))
+
+/**
+ * The stored progress as the screens read it (titles, not ids), or the empty progress while either
+ * the store or the quest data is loading. One answer per window (lib/kept.ts), so the tab, its
+ * overlay feed and the item warning hand the plan graph the same object (questGraphHooks.ts).
+ */
+export function questTabProgressOf(stored: QuestProgressState | null, data: QuestSeamData): QuestProgressState {
+  if (stored === null || data.loading) return EMPTY_QUEST_PROGRESS
+  const maps = idMapsOf(data.details)
+  return kept(DECODED, [stored, maps.idToTitle], () => decodeQuestProgress(stored, maps.idToTitle))
+}
+
 export function useQuestTabProgress(data: QuestSeamData): QuestTabProgress {
   const { state: stored, rekeyOnce, addToPlan, removeFromPlan, startOver, togglePin, setTicks } = useQuestProgress()
   const evidence = useQuestEvidence()
-  const maps = useMemo(() => questIdMaps(data.details), [data.details])
+  const maps = idMapsOf(data.details)
   const ready = stored !== null && !data.loading
   useEffect(() => {
     // never while either is loading: an empty id table would carry nothing, or the wrong thing
@@ -78,11 +96,11 @@ export function useQuestTabProgress(data: QuestSeamData): QuestTabProgress {
   }, [stored, data.loading, maps, rekeyOnce])
   return useMemo(
     () => ({
-      progress: stored !== null && ready ? decodeQuestProgress(stored, maps.idToTitle) : EMPTY_QUEST_PROGRESS,
+      progress: questTabProgressOf(stored, data),
       loading: !ready,
       evidence,
       ...seamWriters({ addToPlan, removeFromPlan, startOver, togglePin, setTicks }, stored ?? EMPTY_QUEST_PROGRESS, maps.pageToId)
     }),
-    [ready, stored, maps, evidence, addToPlan, removeFromPlan, startOver, togglePin, setTicks]
+    [ready, stored, data, maps, evidence, addToPlan, removeFromPlan, startOver, togglePin, setTicks]
   )
 }

@@ -1,0 +1,59 @@
+// shared/quests/questGraphReuse.ts — may a built graph stand for new evidence? (efficiency review
+// 2026-12-03, #5: "skip the rebuild when the plan items' counts did not move").
+//
+// The evidence is rebuilt on every loot push (the looted map and the held counts are new objects), but
+// a graph reads only a sliver of it: the held count, the witness and the newest loot of each node's own
+// item and yields (questState.ts `heldCount`, `heldVerdict`), the hand-ins and the standings (`handInVerdict`,
+// `gateVerdict`, the lines' standing words). The node set itself never reads the evidence (the walk
+// runs before the states). So a graph built from evidence A is the graph evidence B would build when
+// B agrees with A on that sliver: a loot of an item no node takes moves nothing on the plan.
+//
+// THE HAND-INS AND STANDINGS ARE COMPARED BY IDENTITY: the caller keeps them stable while their
+// sources do not move (quests/questEvidenceStore.ts). PURE.
+
+import type { QuestGraph } from './questGraphTypes'
+import type { QuestEvidence, QuestLootEvidence } from './types'
+
+/** What a built graph read of its evidence, to compare new evidence against. */
+export interface GraphEvidenceRead {
+  handIns: QuestEvidence['handIns']
+  standings: QuestEvidence['standings']
+  /** every counting key a node's item or yield carries */
+  keys: string[]
+  held: (number | undefined)[]
+  from: (string | undefined)[]
+  looted: (QuestLootEvidence | undefined)[]
+}
+
+/** The counting keys of every node's item and yields: all the graph reads of the per-item maps. */
+export function graphItemKeys(g: QuestGraph, countKey: (name: string) => string): string[] {
+  const keys = new Set<string>()
+  for (const n of g.nodes) {
+    if (n.item) keys.add(countKey(n.item))
+    for (const y of n.yields ?? []) keys.add(countKey(y))
+  }
+  return [...keys]
+}
+
+export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (name: string) => string): GraphEvidenceRead {
+  const keys = graphItemKeys(g, countKey)
+  return {
+    handIns: ev.handIns,
+    standings: ev.standings,
+    keys,
+    held: keys.map((k) => ev.held[k]),
+    from: keys.map((k) => ev.heldFrom?.[k]),
+    looted: keys.map((k) => ev.looted[k])
+  }
+}
+
+function sameLoot(a: QuestLootEvidence | undefined, b: QuestLootEvidence | undefined): boolean {
+  if (a === undefined || b === undefined) return a === b
+  return a.ts === b.ts && a.source === b.source && a.zone === b.zone
+}
+
+/** True when `ev` agrees with what the graph read: building again from it would give the same graph. */
+export function sameGraphEvidence(read: GraphEvidenceRead, ev: QuestEvidence): boolean {
+  if (read.handIns !== ev.handIns || read.standings !== ev.standings) return false
+  return read.keys.every((k, i) => ev.held[k] === read.held[i] && ev.heldFrom?.[k] === read.from[i] && sameLoot(ev.looted[k], read.looted[i]))
+}
