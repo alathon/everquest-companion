@@ -160,6 +160,31 @@ function rowGiven(key: string, given: Totals, sold: Totals, dumpAt: number | und
   return { all: given.all.get(key) ?? 0, after: given.after.get(key) ?? 0, soldAll, soldAfter }
 }
 
+/** One row's count filed under `key`; two spellings joined sum, and the log stands behind the sum when it stands behind either. */
+function fileHeld(out: HeldOut, key: string, net: number, from: 'loot' | 'inventory'): void {
+  out.held[key] = (out.held[key] ?? 0) + net
+  out.heldFrom[key] = out.heldFrom[key] === 'loot' ? 'loot' : from
+}
+
+interface HeldOut {
+  held: Record<string, number>
+  heldFrom: Record<string, 'loot' | 'inventory'>
+}
+
+const asIs: ItemKey = (k) => k
+
+/** The hand-ins' and sales' totals per row key, and the key the result is filed under. */
+function handTotals(hand: HeldHandIns | undefined): { given: Totals; sold: Totals; counted: boolean; dumpAt: number | undefined; fold: ItemKey } {
+  if (hand === undefined) return { given: NO_TOTALS, sold: NO_TOTALS, counted: false, dumpAt: undefined, fold: asIs }
+  return {
+    given: totalsOf(hand.handIns, hand.itemKey, hand.dumpAt),
+    sold: hand.sales ? totalsOf(hand.sales, hand.itemKey, hand.dumpAt) : NO_TOTALS,
+    counted: hand.counted === true,
+    dumpAt: hand.dumpAt,
+    fold: hand.fold ?? asIs
+  }
+}
+
 /**
  * Held counts from the Sky tab's reconcile rows, less the hand-ins it does not see (`heldAfterHandIns`).
  * `from` says which witness stands behind it: the inventory dump when the count source reads the
@@ -169,23 +194,16 @@ export function heldFromRows(
   rows: readonly HeldRow[],
   readsDump: boolean,
   hand?: HeldHandIns
-): { held: Record<string, number>; heldFrom: Record<string, 'loot' | 'inventory'> } {
-  const held: Record<string, number> = {}
-  const heldFrom: Record<string, 'loot' | 'inventory'> = {}
-  const given = hand ? totalsOf(hand.handIns, hand.itemKey, hand.dumpAt) : NO_TOTALS
-  const sold = hand?.sales ? totalsOf(hand.sales, hand.itemKey, hand.dumpAt) : NO_TOTALS
-  const counted = hand?.counted === true
-  const dumpKnown = readsDump && hand?.dumpAt !== undefined
+): HeldOut {
+  const out: HeldOut = { held: {}, heldFrom: {} }
+  const h = handTotals(hand)
+  const dumpKnown = readsDump && h.dumpAt !== undefined
   for (const r of rows) {
     const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
-    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, given, sold, hand?.dumpAt), counted, dumpKnown })
-    if (net <= 0) continue
-    const key = hand?.fold ? hand.fold(r.key) : r.key
-    held[key] = (held[key] ?? 0) + net
-    // two spellings joined: the log stands behind the sum when it stands behind either
-    heldFrom[key] = heldFrom[key] === 'loot' ? 'loot' : from
+    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted, dumpKnown })
+    if (net > 0) fileHeld(out, h.fold(r.key), net, from)
   }
-  return { held, heldFrom }
+  return out
 }
 
 const STANDING_WORD: Record<ConsiderFaction, string> = {
