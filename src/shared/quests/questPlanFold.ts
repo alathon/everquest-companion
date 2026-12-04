@@ -15,7 +15,7 @@
 import { factionNameKey } from '../outputs/factions'
 import type { QuestGraph } from './questGraphTypes'
 import type { QuestConflict } from './questPlan'
-import type { QuestFactionSummary, QuestNeedMark } from './questMarks'
+import { needYou, type QuestFactionSummary, type QuestNeedMark } from './questMarks'
 
 export interface QuestOrderFold {
   /** every order note the fold holds */
@@ -58,7 +58,7 @@ export interface QuestPlanNeed {
   mine?: string
   /** a need already met is never listed */
   state: 'unmet' | 'unknown'
-  /** "you: Dubious", or the unknown words */
+  /** "you: 300 points (≈ Amiable before race/deity)", "your /con: indifferent", or the unknown words */
   you: string
   /** which quests and steps need it: "for Shaman Epic Quest (Give to Neh`Ashiir; Final: Spirit Sentinel)"; '' when the graph does not say */
   where: string
@@ -128,7 +128,7 @@ export function questPlanNeeds(needs: readonly QuestNeedMark[], g?: NeedGraph, n
   const out: QuestPlanNeed[] = []
   for (const n of needs) {
     if (n.state === 'met') continue
-    const you = n.state === 'unknown' ? QUEST_STANDING_UNKNOWN : `you: ${n.mine ?? '?'}`
+    const you = n.state === 'unknown' ? QUEST_STANDING_UNKNOWN : needYou(n)
     out.push({ faction: n.faction ?? 'Faction', standing: n.standing, ...(n.mine === undefined ? {} : { mine: n.mine }), state: n.state, you, where: needWhere(g, n, name) })
   }
   return out.sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])
@@ -149,12 +149,14 @@ export function questFactionFold(s: Pick<QuestFactionSummary, 'lowers' | 'ignore
     s.ignoredLowers.length > 0 ? `${String(s.ignoredLowers.length)} ignored` : '',
     s.unpinned.length > 0 ? `${plural(s.unpinned.length, 'quest', 'quests')} with hits not tied to a step` : ''
   ]
-  const allMet = s.needs.length > 0 && unmet.length === 0 ? (s.needs.length === 1 ? 'The one faction need is met.' : `All ${String(s.needs.length)} faction needs met.`) : ''
+  // met by points alone is likely, not confirmed (owner, 2026-12-04): the line says so
+  const byPoints = s.needs.some((n) => n.state === 'met' && n.con === undefined) ? ' by points: /con to confirm' : ''
+  const allMet = s.needs.length > 0 && unmet.length === 0 ? (s.needs.length === 1 ? `The one faction need is met${byPoints}.` : `All ${String(s.needs.length)} faction needs met${byPoints}.`) : ''
   return { lowers: s.lowers.length, ignored: s.ignoredLowers.length, needs: s.needs.length, met, unmet, allMet, unpinned: s.unpinned.length, text: parts.filter((p) => p !== '').join(' · ') }
 }
 
 /** One need in words, as the quest page's open line says it: "Dismal Rage Kindly (you: Indifferent)". */
-export const questNeedText = (n: QuestNeedMark): string => `${n.faction ?? 'Faction'} ${n.standing} (you: ${n.mine ?? '?'})`
+export const questNeedText = (n: QuestNeedMark): string => `${n.faction ?? 'Faction'} ${n.standing} (${needYou(n)})`
 
 /** How many lowered factions the fold names before "Show all N" (the Foraging tile shows its top 5 the same way). */
 export const QUEST_LOWERS_TOP = 8

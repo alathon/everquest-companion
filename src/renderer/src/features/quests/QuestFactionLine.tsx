@@ -24,6 +24,7 @@ import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questFactionSummary, unpinnedWords, type QuestFactionSummary } from '@shared/quests/questMarks'
 import { QUEST_UNPINNED_LABEL, questFactionFold, questLowersShown, questNeedText, type QuestFactionFold, type QuestPlanNeed } from '@shared/quests/questPlanFold'
 import type { QuestDetailIndex } from '@shared/quests/types'
+import { QUEST_FACTION_NOTE } from '@shared/quests/questFactionCon'
 import { FactionCareButton, useIgnoredFactions, type IgnoredFactions } from './QuestFactionCare'
 import { QuestFactionName } from './QuestFactCards'
 import { QuestFoldCard } from './QuestFoldCard'
@@ -188,6 +189,11 @@ function PlanBody({ s, f, quests, care, m, standings }: { s: QuestFactionSummary
         <Box data-testid="quest-faction-allmet" sx={{ fontSize: 13, color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <QuestMarkIcon kind="needs" need="met" color={m.needs} size={13} />
           {f.allMet}
+        </Box>
+      )}
+      {f.needs > 0 && (
+        <Box data-testid="quest-faction-note" sx={{ fontSize: 12, color: 'text.secondary' }}>
+          ⓘ {QUEST_FACTION_NOTE}
         </Box>
       )}
       <LowersList s={s} care={care} m={m} />

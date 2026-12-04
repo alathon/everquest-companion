@@ -3,6 +3,7 @@
 
 import type { QuestEntry } from '../types'
 import type {
+  QuestCon,
   QuestDetailIndex,
   QuestEvidence,
   QuestItemNeed,
@@ -39,6 +40,10 @@ export interface QuestNodeEvidence {
   item?: string
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]
+  /** a gate: the export's raw points (the word in `standing` is an estimate from them, source 'faction') */
+  points?: number
+  /** a gate: the player's newest /con of the NPC the gate is for (source 'con' when it decided the state) */
+  con?: QuestCon
 }
 
 /** How a leaf item is got where the node's zone came from. */

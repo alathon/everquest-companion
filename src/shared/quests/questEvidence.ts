@@ -16,7 +16,7 @@
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
 import { factionNameKey } from '../outputs/factions'
-import type { QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestLootEvidence } from './types'
+import type { QuestCon, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestLootEvidence } from './types'
 
 interface Counted {
   item: string
@@ -265,6 +265,8 @@ export interface QuestEvidenceInput {
   handIns?: QuestHandInEvidence[]
   loot: readonly LootEvent[]
   standings: Record<string, string>
+  standingPoints?: Record<string, number>
+  cons?: Record<string, QuestCon>
   itemKey: ItemKey
   inventory?: QuestInventoryExport
 }
@@ -276,6 +278,8 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     handIns: x.handIns ?? handInsFrom(x.turnIns, x.itemKey),
     looted: lootedFrom(x.loot, x.itemKey),
     standings: x.standings,
+    ...(x.standingPoints === undefined ? {} : { standingPoints: x.standingPoints }),
+    ...(x.cons === undefined ? {} : { cons: x.cons }),
     ...(x.inventory === undefined ? {} : { inventory: x.inventory })
   }
 }

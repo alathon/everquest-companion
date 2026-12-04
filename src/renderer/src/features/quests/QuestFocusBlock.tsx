@@ -188,6 +188,24 @@ function SpawnLines({ f }: { f: QuestFocus }): JSX.Element | null {
   )
 }
 
+/** A step needing faction: the player's /con of its NPC (warning when below the tier), then the plain note
+ *  that race, class, deity and illusion move the tier (owner, 2026-12-04). Never folded. */
+function FactionLines({ f }: { f: QuestFocus }): JSX.Element | null {
+  if (f.factionNote === undefined) return null
+  return (
+    <>
+      {(f.cons ?? []).map((c) => (
+        <Box key={c} data-testid="quest-focus-con" sx={{ mt: 0.75, fontSize: 13, color: c.endsWith('not ready') ? 'warning.main' : 'text.primary' }}>
+          {c}
+        </Box>
+      ))}
+      <Box data-testid="quest-focus-faction-note" sx={{ ...dim, mt: 0.75, fontSize: 12 }}>
+        ⓘ {f.factionNote}
+      </Box>
+    </>
+  )
+}
+
 /** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
 function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
   const m = useQuestMarkColors()
@@ -231,6 +249,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       <ToLine {...b} />
       <StatusLine f={f} />
       <SpawnLines f={f} />
+      <FactionLines f={f} />
       <DangerLine warn={n.warn} />
     </Box>
   )

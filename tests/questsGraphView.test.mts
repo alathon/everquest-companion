@@ -178,7 +178,7 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.deepEqual(questNodeLog(at('i:bunker cell #1'), undefined), { tone: 'ok', text: 'Handed in to Tykar Renlin', ts: 5 })
   assert.equal(questNodeLog(at('i:cloth shirt'), undefined).text, 'Held ×1: in your bags (inventory)')
   assert.deepEqual(questNodeLog(at('i:a spider venom sac'), undefined), { tone: 'ok', text: 'Held ×1: seen in your log, looted from a giant spider in West Commonlands', ts: 9 })
-  assert.equal(questNodeLog(at('g:Knights of Truth:Amiable'), undefined).text, 'Your standing: Ally (faction dump)')
+  assert.equal(questNodeLog(at('g:Knights of Truth:Amiable'), undefined).text, 'Your standing: Ally (faction dump); /con the NPC to confirm')
   assert.equal(questNodeLog(at("i:drom's champagne"), undefined).text, 'Done: the step it feeds is done')
   assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
   assert.equal(questNodeLog(at(RZ), false).tone, 'dim')

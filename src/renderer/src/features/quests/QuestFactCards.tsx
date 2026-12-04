@@ -20,7 +20,8 @@ import { useQuestMarkColors } from './questMarkColors'
 import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail } from '@shared/quests/types'
-import { factionSearchName, questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, type QuestGateRow } from '@shared/quests/questPageView'
+import { factionSearchName, questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow } from '@shared/quests/questPageView'
+import { QUEST_FACTION_NOTE, questPointsWords } from '@shared/quests/questFactionCon'
 import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
@@ -54,9 +55,10 @@ export function QuestFactionName({ name, standings }: { name: string; standings:
   return <FactionLink name={name} openAs={factionSearchName(standings, name)} />
 }
 
-function GateLine({ row, standings }: { row: QuestGateRow; standings: Readonly<Record<string, string>> }): JSX.Element {
-  const mark = row.met === null ? '?' : row.met ? '✓' : '✗'
-  const color = row.met === null ? 'text.secondary' : row.met ? 'success.main' : 'warning.main'
+function GateLine({ row, standings, points }: { row: QuestGateRow; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>> }): JSX.Element {
+  // met by the export's points is likely, not confirmed: race, class, deity and illusion move the tier (2026-12-04)
+  const mark = row.met === null ? '?' : row.met ? '≈' : '✗'
+  const color = row.met === null ? 'text.secondary' : row.met ? 'info.main' : 'warning.main'
   return (
     <Typography variant="body2" data-testid="quests-gate" title={row.gate.text} sx={{ fontSize: 13 }}>
       <Box component="span" sx={{ color, fontWeight: 700, mr: 0.75 }}>
@@ -64,13 +66,13 @@ function GateLine({ row, standings }: { row: QuestGateRow; standings: Readonly<R
       </Box>
       {row.gate.faction === undefined ? 'Faction' : <QuestFactionName name={row.gate.faction} standings={standings} />} <b>{row.gate.standing}</b>{' '}
       <Box component="span" sx={dim}>
-        (you: {row.have ?? '?'})
+        (you: {questPointsWords(standingPointsFor(points, row.gate.faction), row.have)})
       </Box>
     </Typography>
   )
 }
 
-export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEntry; detail: QuestDetail | undefined; standings: Readonly<Record<string, string>> }): JSX.Element {
+export function QuestFactionsCard({ quest, detail, standings, points }: { quest: QuestEntry; detail: QuestDetail | undefined; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>> }): JSX.Element {
   const receipt = questReceiptRows(quest, standings)
   const gates = questGateRows(detail, standings)
   const noStandings = Object.keys(standings).length === 0
@@ -105,8 +107,11 @@ export function QuestFactionsCard({ quest, detail, standings }: { quest: QuestEn
             Needs
           </Typography>
           {gates.map((g) => (
-            <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} />
+            <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} {...(points === undefined ? {} : { points })} />
           ))}
+          <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
+            ⓘ {QUEST_FACTION_NOTE}
+          </Typography>
         </>
       )}
       {noStandings && (receipt.length > 0 || gates.length > 0) && (

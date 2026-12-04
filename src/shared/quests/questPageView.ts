@@ -202,12 +202,21 @@ export function standingRank(word: string | undefined): number {
 
 /** The player's standing with a faction, matched on the faction join key. */
 export function standingFor(standings: Readonly<Record<string, string>>, faction: string | undefined): string | undefined {
+  return factionLookup(standings, faction)
+}
+
+/** The export's raw points for a faction (`QuestEvidence.standingPoints`), matched as `standingFor` matches. */
+export function standingPointsFor(points: Readonly<Record<string, number>> | undefined, faction: string | undefined): number | undefined {
+  return points === undefined ? undefined : factionLookup(points, faction)
+}
+
+function factionLookup<T>(byName: Readonly<Record<string, T>>, faction: string | undefined): T | undefined {
   if (faction === undefined) return undefined
   const key = factionNameKey(faction)
-  for (const [name, word] of Object.entries(standings)) if (factionNameKey(name) === key) return word
+  for (const [name, v] of Object.entries(byName)) if (factionNameKey(name) === key) return v
   // past spelling, and through the committed aliases (`Temple Of Sol Ro` is `Temple of Solusek Ro`): questFactionNames.ts
   const squashed = squashFactionName(questFactionName(faction))
-  for (const [name, word] of Object.entries(standings)) if (squashFactionName(questFactionName(name)) === squashed) return word
+  for (const [name, v] of Object.entries(byName)) if (squashFactionName(questFactionName(name)) === squashed) return v
   return undefined
 }
 

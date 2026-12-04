@@ -5,6 +5,7 @@
 import { type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL } from '@shared/considerFaction'
+import { QUEST_FACTION_NOTE } from '@shared/quests/questFactionCon'
 import { TIER_BANDS, factionTier, ladderPosition, nextTier, type TierBand } from './factionTiers'
 
 const range = (b: TierBand): string => `${String(b.floor)} to ${String(b.ceiling)}`
@@ -64,6 +65,10 @@ export function LadderLegend(): JSX.Element {
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: 10, pt: 0.25 }}>
         Rungs as /con names them, hostile to friendly, drawn equal width. The ranges are the classic
         EverQuest thresholds; the faction file states the number, never the rung.
+      </Typography>
+      {/* owner, 2026-12-04: the file's points are raw; the game's rung adds race, class, deity, illusion */}
+      <Typography variant="caption" data-testid="factions-con-note" sx={{ color: 'warning.main', display: 'block', fontSize: 11, pt: 0.25 }}>
+        ⓘ Each rung below is an estimate from raw points. {QUEST_FACTION_NOTE}
       </Typography>
     </Box>
   )

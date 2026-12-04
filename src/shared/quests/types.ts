@@ -7,6 +7,8 @@
 //
 // Types only: no value import, so the node runner, main and the renderer can all load it.
 
+import type { ConsiderFaction } from '../considerFaction'
+
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
   y: number
@@ -295,8 +297,24 @@ export interface QuestEvidence {
   looted: Record<string, QuestLootEvidence>
   /** faction name -> standing word, from the faction dump and consider lines */
   standings: Record<string, string>
+  /** faction name (`factionNameKey`) -> the export's RAW points (log receipts since folded in), before
+   *  the game's race, class, deity and illusion adjustments (owner, 2026-12-04): the word above is an
+   *  estimate from these */
+  standingPoints?: Record<string, number>
+  /** NPC (`mobKey`) -> the player's newest /con of it in the log: the game's own tier (questFactionCon.ts) */
+  cons?: Record<string, QuestCon>
   /** the last `/outputfile inventory` export, when one is loaded (plan D25) */
   inventory?: QuestInventoryExport
+}
+
+/** One /con of an NPC from the log (the consider ring, one row per NPC, the newest con wins). */
+export interface QuestCon {
+  /** the NPC as the log names it */
+  npc: string
+  /** the rung the game printed: the tier after race, class, deity and illusion */
+  tier: ConsiderFaction
+  /** when (epoch ms) */
+  ts: number
 }
 
 /** What the tab knows of the last inventory export: its own count per item and when it was written. */
