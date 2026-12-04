@@ -1965,6 +1965,30 @@ Laws
   own hand-in and sale netting stays on `itemCountKey` (`heldFromRows` `itemKey`) and only the result
   is folded (`fold`). Nothing stored uses it.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
+- A hand-in's faction lines (owner 2026-12-03, branch `quest-loghits-1203`: "it says no faction hit but i
+  just got one when i turned this thing in"). The ENGINE ties them: `turnins.rs` keeps the faction lines
+  printed while a trade is open and at most `FACTION_MS` (3 s) before "You complete the trade with X." on
+  the row as `factions` (one per faction, amounts summed: a trade of two prints every line twice; a cap
+  line once, no amount). A death line drops the lines before it (a kill prints its own just before its
+  death line), so do a cancel and an offer to another NPC. Measured on the owner's log to 2026-12-03:
+  all 67 trades with faction lines print them before the trade line, in its second; none after.
+  `TurnInEvent` lives in `shared/turnInEvent.ts` (types.ts is at its line budget; re-exported). The row
+  rides `handInsFrom` -> `QuestHandInEvidence.factions` (one array per trade) -> `handInVerdict`
+  (the newest trade's) -> `QuestNodeEvidence.factions` -> the panel's "Faction: X +10, Y -10" with the
+  marks' up / down icons (`logFactionWords`, questLogHits.ts). PINNING (`pinLogHits`, run in
+  `buildQuestGraph` after `settle`): a quest's unpinned catalog hit the hand-in moved the same way
+  (`factionSquash` + direction) goes onto that node's `factions` with `from: 'log'` (`QuestNodeFaction`,
+  graph-only: the contract's `QuestStepFaction` is unchanged) and reads "(seen in your log)"; every
+  unpinned list goes through `questUnpinnedFor(g, q, details)` so it leaves them. Per player, per graph;
+  the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
+  to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
+  take these rows (QUEST_REVIEW.md, D17).
+- Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
+  is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
+  (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
+  ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
+  inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
+  window-open handler gives it to the system browser; the app sends the wiki nothing.
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
 Traps
