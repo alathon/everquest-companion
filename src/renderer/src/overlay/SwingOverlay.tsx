@@ -25,8 +25,10 @@ const DIM = 'rgba(255,255,255,0.5)'
 /**
  * THE BAR MOVES BY CSS, THE CAPTION BY A SLOW CLOCK (the 2026-11-06 renderer pass). The window used
  * to re-render whole at 50 ms for the bar's width; the fill is linear in time, which is exactly
- * what a `width` transition draws for free, so the bar is set once per swing (keyed on the last
- * swing's instant) and told how long it has. The caption prints tenths and ticks at 100 ms in its
+ * what a transition draws for free, so the bar is set once per swing (keyed on the last swing's
+ * instant) and told how long it has. The transition is a `scaleX` from the left edge, not `width`
+ * (efficiency review, 2026-12-03): the same picture, drawn by the compositor instead of a layout
+ * and paint every frame. The caption prints tenths and ticks at 100 ms in its
  * own leaf; the window above it re-reads the cadence at 500 ms, enough to notice a pause.
  */
 const CAPTION_TICK_MS = 100
@@ -71,9 +73,11 @@ function SwingFill({ start, leftMs }: { start: number; leftMs: number }): JSX.El
       data-testid="swing-overlay-fill"
       style={{
         height: '100%',
-        width: `${String((full ? 1 : start) * 100)}%`,
+        width: '100%',
+        transform: `scaleX(${String(full ? 1 : start)})`,
+        transformOrigin: 'left',
         background: full ? DUE : ACCENT,
-        transition: armed ? `width ${String(ms)}ms linear, background ${String(0)}ms linear ${String(ms)}ms` : 'none'
+        transition: armed ? `transform ${String(ms)}ms linear, background ${String(0)}ms linear ${String(ms)}ms` : 'none'
       }}
     />
   )
