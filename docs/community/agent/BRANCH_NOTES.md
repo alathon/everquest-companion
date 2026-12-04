@@ -5439,3 +5439,38 @@ test that failed before the fix.
   handle; the gain is disk only and the installer's compression takes most of it.
 - **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
   of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
+
+## Bundle shape and data formats (2026-12-03, branch `eff-bundle-1203`; audits/2026-12-03-efficiency-review.md)
+
+- **Every tab is lazy** (`App.tsx`): views are `lazy(() => import(…))` under ONE `Suspense` around
+  `ViewContentMemo`. A self-gating tab (it renders `null` off its own view, rendered unconditionally
+  by `PlainView`) goes through `lazyTab(view, load)` (`lazyTab.tsx`), which answers the view check
+  BEFORE the fetch; a bare `lazy()` of such a tab fetches its chunk at boot. A new tab: add it the
+  same way, never as a static import, or its whole graph (and any corpus it imports) rides the boot
+  chunk again. Check with a build: index.html's script plus its static import closure.
+- **The renderer mob catalog stays off the boot path.** A module the boot reaches (App, AppCelebrations,
+  appRouting, their imports) must not import `mobSearch.ts`, `lib/itemSources.ts` (it bundles mobs.json;
+  the pure half is `shared/itemSources`) or `mobs.json`. `poskyDroppers` reads the catalog through
+  `features/mobs/mobCatalog.ts` (a dynamic import) and answers no droppers until it is in; the Sky tab's
+  lazy loader awaits `loadMobCatalog()` beside the view, so it never draws that gap. A new surface that
+  shows droppers outside the Sky tab must await the catalog the same way.
+- **Main reads five corpora as files** (`data/corpusFiles.ts`): items, mobs, resistBaseline,
+  messageOverlay.baseline, pageEra. The bundle learns their paths from `data/corpusAssets.ts`
+  (electron-vite `?asset`, imported THIRD in index.ts; the files land in `out/main/chunks/` and the asar).
+  Tests and scripts read the committed sources (tsx runs src/main as CommonJS, so `__dirname` works).
+  TRAP: a new main reader uses `readCorpus(name)` inside a function, never `import x from '…json'` of
+  those five (that inlines the file into the bundle again) and never a module-level `readCorpus` (that
+  reads it at evaluation). A sixth corpus: a name in `CorpusName` and `SOURCE`, an `?asset` line in
+  corpusAssets.ts, a row in tests/corpusFiles.test.mts. The data-weight ledger still prices these five
+  as if they were parsed at boot; they are now parsed on first use.
+- **resistBaseline.json is packed as tuples** (`resist/baselineFile.ts`). Read it through
+  `unpackBaseline` (store.ts does, once); a regenerated baseline goes through `packBaseline`, which
+  refuses a row it could not restore.
+- **Left, with reasons:** items.json trims (the engine's `knowledge` crate `include_str!`s the file and
+  hands records to clients verbatim, so a trim needs a matching restore there, and with the corpus read on
+  first use the gain is ~0.9 MB of file and ~10 ms of one-time parse); mobs.json tuples (the engine's
+  resist catalog and 13 renderer readers); a build-time table of items with effects (the held-proc walk
+  now runs only with an inventory dump, after the window; a table would need a regeneration step in the
+  wiki delta).
+- **Do not edit sources while an e2e run is going:** the harness rebuilds `out-e2e/` for every spec
+  that finds it stale, so a spec starting mid-edit runs half-changed code (three false reds here).
