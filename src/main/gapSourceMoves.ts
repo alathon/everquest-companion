@@ -1,4 +1,5 @@
-// gapSourceMoves — which modules have moved since the Gaps save last looked (gapsCharacters.ts).
+// gapSourceMoves — which modules have moved since the Gaps save last looked (gapsCharacters.ts),
+// and how often each has moved in all (the drop-observations drain's idle skip, dropObs/service.ts).
 //
 // A leaf on purpose: serveDeltas.ts notes every engine cursor here, and gapsCharacters.ts reads the
 // set before it asks the engine for anything. Without it the save pulled whole `gaps`, `loot` and
@@ -7,10 +8,21 @@
 // the test.28 regression behind a tester's "Reading log…").
 
 const moved = new Set<string>()
+/** Every cursor ever noted, per module: a reader that keeps its own mark (dropObs/service.ts) and
+ *  must not take the Gaps save's set from it. */
+const moves = new Map<string, number>()
 
 /** A module's cursor moved (called for every cursor main receives). */
 export function noteModuleMoved(moduleId: string): void {
   moved.add(moduleId)
+  moves.set(moduleId, (moves.get(moduleId) ?? 0) + 1)
+}
+
+/** How many cursors `ids` have had in all; a reader compares it with the count it last saw. */
+export function moveCount(ids: readonly string[]): number {
+  let n = 0
+  for (const id of ids) n += moves.get(id) ?? 0
+  return n
 }
 
 /** Whether any of `ids` moved since the last `takeMoved`, clearing them. */

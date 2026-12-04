@@ -31,7 +31,19 @@ import wikiPagesJson from '../data/wikiPages.json'
 import { LOOT_MODULE } from '../../shared/lootFrame'
 import { KEPT_SHOWN, type DropObsKeptItem, type DropObsMode, type DropObsReply, type DropObsStatus } from '../../shared/dropObs'
 import { createObsClient, WikiRefusal, WikiUncertain } from './client'
-import { batchSpacingMs, drainOnce, newStatusCache, readyEvents, startDrainLoop, type DrainDeps, type DrainLoop, type DrainOutcome } from './drain'
+import {
+  batchSpacingMs,
+  drainOnce,
+  newStatusCache,
+  readyEvents,
+  startDrainLoop,
+  stillIdle,
+  type DrainDeps,
+  type DrainLoop,
+  type DrainOutcome,
+  type IdleMark
+} from './drain'
+import { moveCount } from '../gapSourceMoves'
 import { KILL_ID_PREFIX, LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
 import { killedMobKeys, killRows } from './killRows'
 import { createTitleResolver, type TitleResolver } from './titles'
@@ -178,20 +190,48 @@ const RUN_ENDS = new Set<DrainOutcome>(['idle', 'stopped', 'no-data', 'off'])
 
 const modeOf = (s: ObsState): DropObsMode => (!s.enabled ? 'off' : s.manual ? 'manual' : 'background')
 
+/** The modules a new event can come from without its cursor moving nothing else would (drain.ts
+ *  `IdleMark`): the loot rows, the kills list a credited kill is checked against, and the roster
+ *  whose members are never named. `progression` moves every second of play and is left out. */
+const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
+/** The last step that found nothing ready (drain.ts `stillIdle`). */
+let idleMark: IdleMark | null = null
+
+/** What an idle step read, as one string: the cursors, the character and what is booked. */
+function idleKey(s: ObsState): string {
+  const ch = getActiveCharacter()
+  return [moveCount(EVENT_CURSORS), ch === null ? '' : `${ch.name}\t${ch.server}`, s.delivered.length, Object.keys(s.kept).length].join('\n')
+}
+
 async function tick(): Promise<void> {
   const s = st()
   if (running || !s.enabled || (s.manual && !pushing) || s.stopped !== null || Date.now() < s.nextAttemptAt) return
+  // Taken BEFORE the read: a cursor that moves during it makes the next key differ, never hides.
+  const key = s.inFlight === null ? idleKey(s) : null
+  if (key !== null && stillIdle(idleMark, key, Date.now())) {
+    // The outcome the read would have had: 'idle', which ends a manual run (RUN_ENDS).
+    pushing = false
+    return
+  }
   running = true
   try {
-    const events = s.inFlight === null ? await currentEvents() : []
-    const deps: DrainDeps = { state: s, save, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
-    const before = { delivered: s.delivered.length, kept: Object.keys(s.kept).length }
-    const outcome = await drainOnce(deps)
-    noteOutcome(s, outcome, before)
-    if (RUN_ENDS.has(outcome)) pushing = false
+    await step(s, key)
   } finally {
     running = false
   }
+}
+
+/** One drain step: read the events (none while a batch is in flight), send, book. `key` is
+ *  `idleKey` when the events are read, null when they are not. */
+async function step(s: ObsState, key: string | null): Promise<void> {
+  const events = s.inFlight === null ? await currentEvents() : []
+  const nothingReady = key !== null && events !== null && readyEvents(s, events).length === 0
+  const deps: DrainDeps = { state: s, save, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
+  const before = { delivered: s.delivered.length, kept: Object.keys(s.kept).length }
+  const outcome = await drainOnce(deps)
+  idleMark = nothingReady && outcome === 'idle' ? { key, at: Date.now() } : null
+  noteOutcome(s, outcome, before)
+  if (RUN_ENDS.has(outcome)) pushing = false
 }
 
 /** Start the background drain. Called once at startup; it sends nothing while the switch is off. */
