@@ -78,8 +78,25 @@ export interface MergedModule {
  * progression counted the live side's `dropped` twice. Found and fixed with step 3.8.
  */
 export function mergeModule(moduleId: string, archived: readonly unknown[], live: unknown): MergedModule {
+  return joinArchived(moduleId, foldArchived(moduleId, archived, live), live)
+}
+
+/** The archived side of a merge, folded once: what `joinArchived` puts the live state on top of. */
+export interface FoldedArchive {
+  /** The archived states joined, oldest first; undefined when none was usable. */
+  acc: unknown
+  used: number
+}
+
+/**
+ * The archived half of `mergeModule`: each state checked against the live state's SHAPE (the
+ * template) and the usable ones joined. It reads nothing of `live` but what `shapeKey` states, so a
+ * caller that holds one fold per (archive set, module, `shapeKey(live)`) may join it to every later
+ * live state (history.ts, audit 2026-12-03 #3).
+ */
+export function foldArchived(moduleId: string, archived: readonly unknown[], live: unknown): FoldedArchive {
   const rule = hasMergeRule(moduleId) ? MERGE_RULES[moduleId] : undefined
-  if (rule === undefined || archived.length === 0) return { state: live, used: 0 }
+  if (rule === undefined || archived.length === 0) return { acc: undefined, used: 0 }
   const template = emptyLike(live)
   let acc: unknown = undefined
   let used = 0
@@ -90,9 +107,41 @@ export function mergeModule(moduleId: string, archived: readonly unknown[], live
     acc = next
     used++
   }
-  if (acc === undefined) return { state: live, used: 0 }
-  const merged = rule(acc, live)
-  return merged === null ? { state: live, used: 0 } : { state: merged, used }
+  return { acc, used }
+}
+
+/** The live state on top of an archived fold. Nothing usable, or a live state the rule refuses:
+ *  the live state back, the same object. Neither input is changed. */
+export function joinArchived(moduleId: string, folded: FoldedArchive, live: unknown): MergedModule {
+  const rule = hasMergeRule(moduleId) ? MERGE_RULES[moduleId] : undefined
+  if (rule === undefined || folded.acc === undefined) return { state: live, used: 0 }
+  const merged = rule(folded.acc, live)
+  return merged === null ? { state: live, used: 0 } : { state: merged, used: folded.used }
+}
+
+/** One top-level value's part of `shapeKey`. */
+function scalarKey(key: string, v: unknown): string {
+  if (Array.isArray(v)) return 'list'
+  if (v === null) return 'null'
+  if (typeof v === 'string' || typeof v === 'boolean' || (key === 'v' && typeof v === 'number')) return `${typeof v}=${String(v)}`
+  return typeof v
+}
+
+/**
+ * Everything of `live` that `foldArchived`'s shape test can read. The template `emptyLike` builds
+ * keeps the top-level keys, which of them are lists or maps, and the scalars, and every rule's own
+ * test (`isProgressionSnap`, `isKillsSnap`, ...) reads only those kinds and a `v` stamp. The key is
+ * the kinds plus `v` and every string and boolean (kept although no test reads one today); a
+ * number is its kind alone, so a clock such as `lastTs` moving does not change it.
+ */
+export function shapeKey(live: unknown): string {
+  if (Array.isArray(live)) return 'list'
+  if (live === null || typeof live !== 'object') return scalarKey('', live)
+  const values = Object.values(live)
+  if (values.every((v) => v !== null && typeof v === 'object' && !Array.isArray(v))) return 'map'
+  return Object.entries(live)
+    .map(([k, v]) => `${k}:${scalarKey(k, v)}`)
+    .join(',')
 }
 
 /**

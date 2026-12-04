@@ -267,6 +267,38 @@ test('read path: the same seq is merged once', () => {
   assert.notEqual(t.h.mergeHistory('loot', 5, [{ ts: 2, item: 'new' }]), first)
 })
 
+test('read path: the archived side is folded once per context, and each new seq joins the live state to it (efficiency review 2026-12-03 #3)', () => {
+  const older = segment({ id: 'seg-a', head: 'head-a', first: '2026-08-01 10:00:00', last: '2026-08-02 10:00:00', modules: { loot: { seq: 1, state: [{ ts: 1, item: 'a' }] } } })
+  const newer = segment({ id: 'seg-b', head: 'head-b', first: '2026-08-03 10:00:00', last: '2026-08-04 10:00:00', modules: { loot: { seq: 1, state: [{ ts: 2, item: 'b' }] } } })
+  const t = harness({ segments: [older, newer] })
+  assert.deepEqual(t.h.mergeHistory('loot', 4, [{ ts: 3, item: 'live' }]), [{ ts: 1, item: 'a' }, { ts: 2, item: 'b' }, { ts: 3, item: 'live' }])
+  // A row slipped into a held archived state after the first merge is not read again: the fold is
+  // the one built on the first merge, and only the live side is new.
+  ;(t.h.archived('loot')[0] as unknown[]).push({ ts: 0, item: 'unread' })
+  assert.deepEqual(t.h.mergeHistory('loot', 5, [{ ts: 3, item: 'live' }, { ts: 4, item: 'next' }]), [
+    { ts: 1, item: 'a' },
+    { ts: 2, item: 'b' },
+    { ts: 3, item: 'live' },
+    { ts: 4, item: 'next' }
+  ])
+})
+
+test("read path: combo's archived side is built per seq, so a correction made between two reads applies (efficiency review 2026-12-03 #3)", () => {
+  const slots = [
+    { candidates: ['WAR'], confidence: 1, provenance: 'inferred', because: [] },
+    { candidates: ['CLR'], confidence: 1, provenance: 'inferred', because: [] }
+  ]
+  const span = { startLo: 100, startHi: 100, endLo: 150, endHi: null, startReason: 'logStart', expectedSlots: 2, slots, levelLo: 10, levelHi: 12, evidenceCount: 1, userLocked: false }
+  const archived = { intervals: [{ id: 'ci1', startTs: 100, endTs: null, ...span }], current: null, ready: true }
+  const live = { intervals: [{ ...span, id: 'ci1', startTs: 300, endTs: null, startLo: 300, startHi: 300 }], current: null, ready: true }
+  let corrections: { startTs: number; endTs: number; classes: ['ROG', 'BER']; setAt: number }[] = []
+  const t = harness({ segments: [segment({ modules: { combo: { seq: 3, state: archived } } })], comboCorrections: () => corrections })
+  const locked = (state: unknown) => (state as { intervals: { userLocked: boolean }[] }).intervals.map((i) => i.userLocked)
+  assert.deepEqual(locked(t.h.mergeHistory('combo', 7, live)), [false, false])
+  corrections = [{ startTs: 90, endTs: 200, classes: ['ROG', 'BER'], setAt: 1 }]
+  assert.deepEqual(locked(t.h.mergeHistory('combo', 8, live)), [true, false])
+})
+
 test('read path: the decision is made once per character, so a log cleared mid-session changes nothing until relaunch', () => {
   let head = Buffer.from('head-of-log-A and more')
   const t = harness({ segments: [sealedLoot], readHead: (_p, n) => head.subarray(0, n) })
