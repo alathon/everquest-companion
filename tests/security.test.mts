@@ -27,6 +27,19 @@ import {
 
 const WIN = process.platform === 'win32'
 
+test('the Magician epic reference opens only within its HTTPS guide scope', () => {
+  const guide = 'https://www.eqprogression.com/magician-1-0-epic-quest/'
+  assert.equal(allowedExternalUrl(guide), guide)
+  for (const url of [
+    'https://www.eqprogression.com/',
+    'https://www.eqprogression.com/other-guide/',
+    'https://www.eqprogression.com/magician-1-0-epic-quest-evil/',
+    'https://www.eqprogression.com/magician-1-0-epic-quest/../other-guide/',
+    'https://www.eqprogression.com.evil.com/magician-1-0-epic-quest/',
+    'http://www.eqprogression.com/magician-1-0-epic-quest/'
+  ]) assert.equal(allowedExternalUrl(url), null, url)
+})
+
 // ---- allowedExternalUrl: what the OS may be asked to open -----------------------------
 
 test('allowedExternalUrl accepts exactly the links the app produces today', () => {

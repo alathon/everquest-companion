@@ -77,6 +77,8 @@ export const EXTERNAL_LINK_ALLOWLIST: readonly ExternalLinkRule[] = [
   { host: 'eqlwiki.com' },
   { host: 'www.eqlwiki.com' },
   { host: 'wiki.project1999.com' },
+  // The Epics page's reference guide; other EQProgression pages remain outside this scope.
+  { host: 'www.eqprogression.com', pathPrefix: '/magician-1-0-epic-quest' },
   { host: 'github.com', pathPrefix: '/jmoyers/everquest-companion' },
   // TEST build (this branch only, never a PR): the community fork's own repo, where its releases
   // live, scoped exactly like the original's.
