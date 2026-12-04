@@ -48,6 +48,8 @@ export interface QuestFactionMark {
   neededAt?: string
   /** hurts only: the player marked this faction don't care (plan D32): said, never loud */
   ignored?: true
+  /** a catalog hit the player's own logged hand-in tied to this step (questLogHits.ts) */
+  fromLog?: true
 }
 
 export interface QuestNodeMarks {
@@ -160,7 +162,14 @@ export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standi
   const mark = (f: NonNullable<MarkNode['factions']>[number]): QuestFactionMark => {
     const at = f.up ? undefined : needed.get(factionNameKey(f.faction))
     const quiet = !f.up && isIgnored(ignored, f.faction)
-    return { faction: f.faction, ...(f.amount === undefined ? {} : { amount: f.amount }), fromMob: f.from === 'mob', ...(at === undefined ? {} : { neededAt: at }), ...(quiet ? { ignored: true as const } : {}) }
+    return {
+      faction: f.faction,
+      ...(f.amount === undefined ? {} : { amount: f.amount }),
+      fromMob: f.from === 'mob',
+      ...(f.from === 'log' ? { fromLog: true as const } : {}),
+      ...(at === undefined ? {} : { neededAt: at }),
+      ...(quiet ? { ignored: true as const } : {})
+    }
   }
   const fs = n.factions ?? []
   return { needs, hurts: fs.filter((f) => !f.up).map(mark), helps: fs.filter((f) => f.up).map(mark), ...wordMarks(n) }
@@ -191,7 +200,7 @@ export function needWords(x: QuestNeedMark): string {
 /** "Lowers Knights of Truth (-15); Warmly with it is needed at another step". */
 export function factionWords(x: QuestFactionMark, up: boolean): string {
   const elsewhere = x.neededAt === undefined ? '' : `; ${x.neededAt} with it is needed at another step`
-  return `${up ? 'Raises' : 'Lowers'} ${x.faction}${amt(x.amount)}${x.fromMob ? " (the mob's faction)" : ''}${x.ignored === true ? ' (ignored)' : ''}${elsewhere}`
+  return `${up ? 'Raises' : 'Lowers'} ${x.faction}${amt(x.amount)}${x.fromMob ? " (the mob's faction)" : ''}${x.fromLog === true ? ' (seen in your log)' : ''}${x.ignored === true ? ' (ignored)' : ''}${elsewhere}`
 }
 
 /** Every mark in words, loud ones first: the node's hover, the list row, the overlay. */
@@ -223,6 +232,19 @@ export function questUnpinnedHits(q: Pick<QuestEntry, 'factions'>, steps: readon
   const carried = new Set((steps ?? []).flatMap((s) => (s.factions ?? []).map((f) => `${factionNameKey(f.faction)}|${String(f.up)}`)))
   const left = (q.factions ?? []).filter((f) => !carried.has(`${factionNameKey(f.name)}|${String(f.up)}`))
   return { lowers: left.filter((f) => !f.up), raises: left.filter((f) => f.up) }
+}
+
+/**
+ * The hits this player's log tied to a step of `page` (questLogHits.ts `pinLogHits`), shaped as steps:
+ * passed after the page's own steps to `questUnpinnedHits`, they leave the "At some step" list.
+ */
+export function questLoggedSteps(g: Pick<QuestGraph, 'nodes'>, page: string): { factions: QuestGraphNode['factions'] }[] {
+  return g.nodes.filter((n) => n.own.includes(page) && n.factions?.some((f) => f.from === 'log') === true).map((n) => ({ factions: n.factions?.filter((f) => f.from === 'log') }))
+}
+
+/** A quest's hits no step carries, the steps this player's log pinned counted as carrying theirs. */
+export function questUnpinnedFor(g: Pick<QuestGraph, 'nodes'>, q: Pick<QuestEntry, 'factions' | 'page'>, details: QuestDetailIndex): QuestUnpinnedHits {
+  return questUnpinnedHits(q, [...(details[q.page]?.steps ?? []), ...questLoggedSteps(g, q.page)])
 }
 
 /** "lowers Priests of Life (-25), Knights of Truth; raises Dismal Rage", or ''; an ignored loss says "(ignored)". */
@@ -259,7 +281,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
     if (!into.has(k)) into.set(k, shown)
   }
   for (const n of g.nodes) for (const f of n.factions ?? []) if (!f.up) add(f.faction, f.faction)
-  const unpinned = quests.map((q) => ({ page: q.page, hits: questUnpinnedHits(q, details[q.page]?.steps) })).filter((u) => u.hits.lowers.length + u.hits.raises.length > 0)
+  const unpinned = quests.map((q) => ({ page: q.page, hits: questUnpinnedFor(g, q, details) })).filter((u) => u.hits.lowers.length + u.hits.raises.length > 0)
   for (const u of unpinned) for (const f of u.hits.lowers) add(f.name, f.label ?? f.name)
   const needs = [...graphNeeds(g).entries()].map(([k, standing]) => {
     const faction = g.nodes.find((n) => n.kind === 'gate' && n.faction !== undefined && factionNameKey(n.faction) === k)?.faction ?? k

@@ -4,6 +4,7 @@
 
 import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTypes'
 import { nodeTickKeys, nodeTickOf } from './questProgressStore'
+import type { QuestLogFaction } from './types'
 
 export interface QuestNodeLogLine {
   /** ok = a mark stands on it; dim = nothing, or a note */
@@ -11,6 +12,8 @@ export interface QuestNodeLogLine {
   text: string
   /** when the log saw it (the renderer formats the date) */
   ts?: number
+  /** a hand-in: the faction lines its trade printed, said as "Faction: X +10, Y -10" (questLogHits.ts) */
+  factions?: readonly QuestLogFaction[]
 }
 
 /** Kinds no log line can prove: a kill with no loot, coin, talking, a free-text step. */
@@ -31,7 +34,12 @@ type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have
 
 const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
-  handIn: (n) => ({ tone: 'ok', text: 'Handed in to ' + (n.evidence?.npc ?? 'the NPC'), ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
+  handIn: (n) => ({
+    tone: 'ok',
+    text: 'Handed in to ' + (n.evidence?.npc ?? 'the NPC'),
+    ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}),
+    ...(n.evidence?.factions !== undefined && n.evidence.factions.length > 0 ? { factions: n.evidence.factions } : {})
+  }),
   held: heldLine,
   standing: (n) => ({ tone: 'ok', text: 'Your standing: ' + (n.evidence?.standing ?? '?') + ' (faction dump)' }),
   parent: (n) =>

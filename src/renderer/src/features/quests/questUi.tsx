@@ -1,6 +1,8 @@
 // quests/questUi.tsx — the small pieces every Quests screen draws: the mini label on a list row, an
-// item's source tags, an item button (name, tags, hover card, click opens the side panel), and a
-// name link (an NPC, a zone, a quest).
+// item's source tags, an item button (name, tags, hover card, click opens the side panel), a name
+// link (an NPC, a zone, a quest), and the quiet ↗ that opens a page on the wiki (owner, 2026-12-03:
+// "need optional wiki links"): a plain link the system browser opens (index.ts's window-open handler),
+// never a request of the app's own.
 
 import type { JSX, ReactNode } from 'react'
 import { Box, ButtonBase, Typography } from '@mui/material'
@@ -8,6 +10,7 @@ import type { QuestItemInfo } from '@shared/quests/types'
 import { questItemCardName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
+import { wikiPageUrl } from '@shared/wiki'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
 
@@ -52,15 +55,58 @@ const TAG_COLOR: Record<QuestItemTag, string> = {
   none: 'text.secondary'
 }
 
+const tagSx = (tag: QuestItemTag): object => {
+  const color = TAG_COLOR[tag]
+  return { fontSize: 11, lineHeight: '16px', px: 0.625, borderRadius: 1.75, border: 1, borderColor: tag === 'none' ? 'divider' : color, color, whiteSpace: 'nowrap' }
+}
+
 /** One source tag: "Dropped", "Crafted", "No source data". */
 export function ItemTag({ tag }: { tag: QuestItemTag }): JSX.Element {
-  const color = TAG_COLOR[tag]
+  return (
+    <Box component="span" sx={tagSx(tag)}>
+      {QUEST_ITEM_TAG_LABEL[tag]}
+    </Box>
+  )
+}
+
+/** The hover of a "No source data" chip that opens the item's wiki page. */
+export const QUEST_NO_SOURCE_HINT = 'No source on the wiki page: open it'
+
+/** "No source data" as a link to the item's wiki page, so the owner can add the source there. */
+function NoSourceLink({ href }: { href: string }): JSX.Element {
   return (
     <Box
-      component="span"
-      sx={{ fontSize: 11, lineHeight: '16px', px: 0.625, borderRadius: 1.75, border: 1, borderColor: tag === 'none' ? 'divider' : color, color, whiteSpace: 'nowrap' }}
+      component="a"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      title={QUEST_NO_SOURCE_HINT}
+      data-testid="quest-no-source-wiki"
+      onClick={(e) => e.stopPropagation()}
+      sx={{ ...tagSx('none'), textDecoration: 'none', mr: 0.75, verticalAlign: 'middle', '&:hover': { color: 'text.primary', borderColor: 'text.secondary' } }}
     >
-      {QUEST_ITEM_TAG_LABEL[tag]}
+      {QUEST_ITEM_TAG_LABEL.none} ↗
+    </Box>
+  )
+}
+
+/** A quiet ↗ that opens `page` on eqlwiki.com: dim until hovered; nothing when there is no page. */
+export function QuestWikiLink({ page, what }: { page: string | undefined; what?: string }): JSX.Element | null {
+  const href = wikiPageUrl(page)
+  if (href === undefined) return null
+  return (
+    <Box
+      component="a"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      title={`Open ${what ?? page ?? ''} on eqlwiki.com`}
+      aria-label={`Open ${what ?? page ?? ''} on eqlwiki.com`}
+      data-testid="quest-wiki-link"
+      onClick={(e) => e.stopPropagation()}
+      sx={{ color: 'text.secondary', opacity: 0.55, textDecoration: 'none', fontSize: 12, ml: 0.375, mr: 0.5, '&:hover, &:focus-visible': { opacity: 1, color: 'secondary.main' } }}
+    >
+      ↗
     </Box>
   )
 }
@@ -72,10 +118,27 @@ export interface QuestItemButtonProps {
   /** an earlier step of the quest on screen hands the player this item */
   fromThisQuest?: boolean
   onOpen: (name: string) => void
+  /** draw the item's wiki door beside the button: a quiet ↗, or the "No source data" chip as the link */
+  wiki?: boolean
 }
 
-/** An item name with its tags; hover shows the item card, click opens the side panel. */
-export function QuestItemButton({ name, count, info, fromThisQuest = false, onOpen }: QuestItemButtonProps): JSX.Element {
+/** An item name with its tags; hover shows the item card, click opens the side panel. With `wiki`, the
+ *  wiki door sits beside the button (a link inside a button would be nested interactive content). */
+export function QuestItemButton(p: QuestItemButtonProps): JSX.Element {
+  if (p.wiki !== true) return <ItemButton {...p} />
+  const page = questItemCardName(p.name, p.info)
+  const href = wikiPageUrl(page)
+  const none = questItemTags(p.info, p.fromThisQuest === true).includes('none')
+  if (href === undefined) return <ItemButton {...p} />
+  return (
+    <>
+      <ItemButton {...p} hide={none ? 'none' : undefined} />
+      {none ? <NoSourceLink href={href} /> : <QuestWikiLink page={page} />}
+    </>
+  )
+}
+
+function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: QuestItemButtonProps & { hide?: QuestItemTag }): JSX.Element {
   return (
     <ButtonBase
       onClick={() => onOpen(name)}
@@ -92,9 +155,11 @@ export function QuestItemButton({ name, count, info, fromThisQuest = false, onOp
           ×{count}
         </Typography>
       )}
-      {questItemTags(info, fromThisQuest).map((t) => (
-        <ItemTag key={t} tag={t} />
-      ))}
+      {questItemTags(info, fromThisQuest)
+        .filter((t) => t !== hide)
+        .map((t) => (
+          <ItemTag key={t} tag={t} />
+        ))}
     </ButtonBase>
   )
 }

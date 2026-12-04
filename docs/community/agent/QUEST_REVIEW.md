@@ -143,6 +143,11 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   in the judge file, a judge reading resting on it is stored `by: "log"`. Evidence may hold only NPC
   dialogue, the player's own says, trade, loot, task and faction lines; chat is refused.
 - Trust on screen and in the pack: log, then owner, then AI, then the rules.
+- What could feed the witness (2026-12-03, not wired): the engine's turn-in rows now carry each trade's
+  faction lines (`TurnInEvent.factions`, turnins.rs), and the Quests tab already ties them to a step
+  (`questLogHits.ts`: a catalog hit the page places at no step, moved by that step's logged hand-in). An
+  export would write, per page, the hand-in (NPC, items, time) and its faction lines as `evidence`, the
+  step it proves as the override's `factions`; trade and faction lines are already on the allowed list.
 
 ## Names our data spells otherwise (2026-12-02)
 

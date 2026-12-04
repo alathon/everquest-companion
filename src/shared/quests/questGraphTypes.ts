@@ -8,6 +8,7 @@ import type {
   QuestItemNeed,
   QuestItemIndex,
   QuestNpcIndex,
+  QuestLogFaction,
   QuestProgressState,
   QuestStepFaction
 } from './types'
@@ -21,6 +22,10 @@ export type QuestNodeState = 'done' | 'held' | 'met' | 'ready' | 'todo'
 /** Why a node is not todo: a tick, a logged hand-in, a held count, a standing, a done parent, or (ready) its kids. */
 export type QuestNodeWhy = 'tick' | 'handIn' | 'held' | 'standing' | 'parent' | 'kids'
 
+/** A step's standing change on a graph node: the data's (`QuestStepFaction`), or `from: 'log'` for a
+ *  catalog hit this player's logged hand-in tied to the step (questLogHits.ts). */
+export type QuestNodeFaction = Omit<QuestStepFaction, 'from'> & { from?: QuestStepFaction['from'] | 'log' }
+
 /** The "From your log" line behind a state. */
 export interface QuestNodeEvidence {
   ts?: number
@@ -32,6 +37,8 @@ export interface QuestNodeEvidence {
   standing?: string
   /** a held parent's item that covers this step (source 'held') */
   item?: string
+  /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
+  factions?: readonly QuestLogFaction[]
 }
 
 /** How a leaf item is got where the node's zone came from. */
@@ -77,8 +84,9 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
-  /** the standing changes the step causes (plan D20): marks via questMarks.ts */
-  factions?: QuestStepFaction[]
+  /** the standing changes the step causes (plan D20): marks via questMarks.ts; a catalog hit this
+   *  player's log tied to the step is added with `from: 'log'` (questLogHits.ts) */
+  factions?: QuestNodeFaction[]
   /** a danger the page states for the step, in the page's words (plan D20) */
   warn?: string
   /** a plain tip the page states for the step, no danger (`QuestStep.note`): said quietly, never marked */
