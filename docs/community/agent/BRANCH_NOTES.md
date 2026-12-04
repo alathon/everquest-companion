@@ -4296,6 +4296,13 @@ what a later change must know. Each fix has a unit test that failed before it.
   bindingPoll` mirrors `poll()` and must be kept in step with it.
 - A new preload module must be listed in `tsconfig.web.json` or typecheck fails with TS6307;
   `preload/index.ts` has room under the 440 ceiling for small additions.
+- 2026-12-03 (`eff-mainrt-1203`): the settings store writes BEHIND (`storeCache.ts writeBehindMs`,
+  400 ms quiet, 2 s cap). Reads see a set at once; the FILE lags. Trap: anything that reads
+  `everquest-companion-progress.json` from disk while the app runs (a script, an e2e step) may see
+  the value from up to 2 s ago; read it after quit. The flushes: `flushSettingsStore` LAST in
+  index.ts `flushStoreForQuit` (before-quit and the updater's pre-install call), and store.ts's own
+  `will-quit`, `exit` (`app.exit()` emits no quit event: Put back's restart) and `uncaughtException`
+  listeners. A new way out of the process must flush too.
 
 ### Updates
 
@@ -4434,6 +4441,7 @@ what a later change must know. Each fix has a unit test that failed before it.
   post-read check (capture.ts, after historyIfStill) is never exercised.
 - 2026-11-23: an archive that cannot be finished is undone at launch: the moved log is joined back in front of the live one (journal step `returning`), never archived half-joined; a sealed archive is never undone; a leftover `.moving` file refuses a new archive.
 - 2026-11-23: Put back and the recovery share `joinLive.ts`: a hard link, else a copy created exclusively at the log's name (`COPYFILE_EXCL`). Nothing writes onto the log's name with an operation that can replace a file. A file id of 0 is never trusted as the same file.
+- 2026-12-03: `joinAndName` is async: the piece append streams, the prefix check reads 1 MB at a time, the copy is `fs.promises.copyFile`. The metadata steps stay synchronous and every step is awaited in the old order. The `RestoreIo.append` seam is now `(to, fromPath)`, not `(path, bytes)`, and may return a Promise. The launch recovery must stay awaited before `startTailing` (index.ts).
 
 ### Engine: combat crediting
 
@@ -4617,6 +4625,7 @@ what a later change must know. Each fix has a unit test that failed before it.
   `questGaps` (`mergeGaps.ts mergeRow` spreads the older row's field); main's re-check runs only on
   other characters.
 - 2026-11-23: `mergeGaps(..., join)`: `oneCharacter` (archives) adds `turnedInTo` per NPC; `acrossCharacters` never sums. Open: in All characters a row the attached character never turned in shows another character's count.
+- 2026-12-03: All characters reads segments through `segmentStore` (`prewarmSegments` then `listSegments`), the parse cache the history merge shares; its cache key leaves out the attached character's own `<id>.json` because `othersGaps` never answers for it. If All characters ever shows the attached character, put that file back in the key. Dump discovery (`outputs/rootListing.ts`) keeps the install root's NAMES 2 s; the shared root watcher's `add` drops them, so a new dump is re-found at once. A new name nobody watches for waits up to 2 s.
 
 ### Bazaar
 

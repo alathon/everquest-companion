@@ -13,7 +13,7 @@
 // shared/outputs/kinds.ts, where they are pure and unit-testable. This module is only the part
 // that needs a disk: list, stat, sort newest-first, hand the names to the rule.
 
-import { existsSync, readdirSync, statSync } from 'fs'
+import { existsSync, statSync } from 'fs'
 import { join } from 'path'
 import {
   isOutputFileName,
@@ -22,6 +22,7 @@ import {
   type OutputKindId
 } from '../../shared/outputs/kinds'
 import { effectiveEqRoot } from '../log/config'
+import { rootListing } from './rootListing'
 
 /** A candidate dump file with the mtime used to break ties. */
 interface Candidate {
@@ -34,7 +35,9 @@ function candidates(id: OutputKindId): Candidate[] {
   const def = outputKind(id)
   const eqRoot = effectiveEqRoot()
   if (!existsSync(eqRoot)) return []
-  return readdirSync(eqRoot)
+  // The names come from a short-lived listing the root watcher drops (rootListing.ts); the stat
+  // below still runs on every ask.
+  return rootListing(eqRoot)
     .filter((f) => isOutputFileName(def, f))
     .flatMap((f) => {
       const full = join(eqRoot, f)

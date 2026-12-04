@@ -23,18 +23,29 @@
 //      of the joined file. Lines the game wrote onto a half copy are kept with it, never dropped.
 //
 // The caller removes the joined file once its own bookkeeping says the log holds it.
+//
+// THE BYTES MOVE OFF THE MAIN THREAD (efficiency review, 2026-12-03). Adding a piece, comparing a
+// half copy and copying the joined file read and wrote whole logs (hundreds of MB) synchronously,
+// and every window froze for seconds. They stream now (a 1 MB chunk at a time, the copy in libuv's
+// pool), each step awaited before the next, so the order of the steps, which is what makes a stopped
+// try finishable, is the order it was. The name steps (rename, link, remove, truncate) stay
+// synchronous: each is one metadata call. The callers hold the archive's lock (actions.ts
+// `exclusive`), and the launch recovery is awaited before the session tails the log (index.ts).
 
-import { appendFileSync, closeSync, constants, copyFileSync, existsSync, linkSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statfsSync, statSync, truncateSync } from 'node:fs'
+import { constants, createReadStream, createWriteStream, existsSync, linkSync, readdirSync, renameSync, rmSync, statfsSync, statSync, truncateSync } from 'node:fs'
+import { copyFile, open } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+import { pipeline } from 'node:stream/promises'
 import { readLogPrefix } from './logPrefix'
 
 export const PART = '.part'
 
 /** Test seams: the steps the disk can refuse. */
 export interface RestoreIo {
-  append?: (path: string, bytes: Buffer) => void
+  /** Add the bytes of the file `from` to the end of `to`. */
+  append?: (to: string, from: string) => void | Promise<void>
   link?: (from: string, to: string) => void
-  copy?: (from: string, to: string, mode: number) => void
+  copy?: (from: string, to: string, mode: number) => void | Promise<void>
   /** Free bytes on the log's drive, for the copy. */
   freeBytes?: (dir: string) => number | null
 }
@@ -105,31 +116,47 @@ export async function alreadyJoined(joined: string, logPath: string): Promise<bo
   return a.sha256 === b.sha256
 }
 
+type Handle = Awaited<ReturnType<typeof open>>
+
+/** The first `n` bytes of two open files are the same. 1 MB at a time. */
+async function sameStart(fa: Handle, fb: Handle, n: number): Promise<boolean> {
+  const a = Buffer.alloc(Math.min(1 << 20, Math.max(1, n)))
+  const b = Buffer.alloc(a.length)
+  for (let pos = 0; pos < n; pos += a.length) {
+    const len = Math.min(a.length, n - pos)
+    const [ra, rb] = await Promise.all([fa.read(a, 0, len, pos), fb.read(b, 0, len, pos)])
+    if (ra.bytesRead !== len || rb.bytesRead !== len) return false
+    if (!a.subarray(0, len).equals(b.subarray(0, len))) return false
+  }
+  return true
+}
+
 /** `small` holds nothing but the first bytes of `big`. Read in chunks; no whole-file buffer. */
-function isPrefixOf(small: string, big: string): boolean {
+export async function isPrefixOf(small: string, big: string): Promise<boolean> {
   const n = statSync(small).size
   if (n > statSync(big).size) return false
-  const fa = openSync(small, 'r')
-  const fb = openSync(big, 'r')
+  const fa = await open(small, 'r')
   try {
-    const a = Buffer.alloc(1 << 20)
-    const b = Buffer.alloc(1 << 20)
-    for (let pos = 0; pos < n; pos += a.length) {
-      const len = Math.min(a.length, n - pos)
-      if (readSync(fa, a, 0, len, pos) !== len || readSync(fb, b, 0, len, pos) !== len) return false
-      if (!a.subarray(0, len).equals(b.subarray(0, len))) return false
+    const fb = await open(big, 'r')
+    try {
+      return await sameStart(fa, fb, n)
+    } finally {
+      await fb.close()
     }
-    return true
   } finally {
-    closeSync(fa)
-    closeSync(fb)
+    await fa.close()
   }
 }
 
+/** The bytes of `from` added to the end of `to`, streamed. */
+async function appendFile(to: string, from: string): Promise<void> {
+  await pipeline(createReadStream(from), createWriteStream(to, { flags: 'a' }))
+}
+
 /** Add a piece to the end of `joined`, first cutting off any half-added copy of it. */
-function addPiece(joined: string, p: Piece, io: RestoreIo): void {
+async function addPiece(joined: string, p: Piece, io: RestoreIo): Promise<void> {
   truncateSync(joined, Math.min(p.at, statSync(joined).size))
-  ;(io.append ?? appendFileSync)(joined, readFileSync(p.path))
+  await (io.append ?? appendFile)(joined, p.path)
   rmSync(p.path)
 }
 
@@ -149,19 +176,19 @@ function linkIfFree(from: string, to: string, link: (from: string, to: string) =
  * A live log that holds nothing but the start of `joined` is a half copy a stopped try left under
  * the log's name (or an empty log): it is dropped, since `joined` holds all of it.
  */
-function absorbLive(logPath: string, joined: string, stem: string, io: RestoreIo): void {
+async function absorbLive(logPath: string, joined: string, stem: string, io: RestoreIo): Promise<void> {
   if (!existsSync(logPath)) return
   const at = statSync(joined).size
   const piece: Piece = { path: `${stem}.${at}${PART}`, at }
   // A rename replaces what is at the new name, and a piece there would be the only copy of its lines.
   if (existsSync(piece.path)) throw new Error(`an earlier try left ${piece.path}`)
   renameSync(logPath, piece.path)
-  if (isPrefixOf(piece.path, joined)) {
+  if (await isPrefixOf(piece.path, joined)) {
     rmSync(piece.path)
     return
   }
   try {
-    addPiece(joined, piece, io)
+    await addPiece(joined, piece, io)
   } catch (err) {
     // Undo the round: cut the half-added copy off and give the log its name back. When either
     // fails the piece keeps its name, which says where it belongs, and the next try adds it.
@@ -185,19 +212,19 @@ function freeOn(dir: string): number | null {
 }
 
 /** Copy `joined` to the log's name, created exclusively; false when the game took the name first. */
-function copyIfFree(joined: string, logPath: string, stem: string, io: RestoreIo): boolean {
+async function copyIfFree(joined: string, logPath: string, stem: string, io: RestoreIo): Promise<boolean> {
   const size = statSync(joined).size
   const free = (io.freeBytes ?? freeOn)(dirname(logPath))
   if (free !== null && free < size) throw new Error('there is not enough free space beside the log to copy it into place')
   try {
-    ;(io.copy ?? copyFileSync)(joined, logPath, constants.COPYFILE_EXCL)
+    await (io.copy ?? copyFile)(joined, logPath, constants.COPYFILE_EXCL)
     if (statSync(logPath).size < size) throw new Error('the copy of the log came out short')
     return true
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false
     // A half copy may be under the log's name: move it aside now, before the game writes onto it.
     try {
-      absorbLive(logPath, joined, stem, io)
+      await absorbLive(logPath, joined, stem, io)
     } catch {
       // Left for the next try, which moves it aside the same way.
     }
@@ -206,26 +233,26 @@ function copyIfFree(joined: string, logPath: string, stem: string, io: RestoreIo
 }
 
 /** Give `joined` the log's name; null when the game took the name first. */
-function giveName(joined: string, logPath: string, stem: string, io: RestoreIo): Named | null {
+async function giveName(joined: string, logPath: string, stem: string, io: RestoreIo): Promise<Named | null> {
   try {
     return linkIfFree(joined, logPath, io.link) ? 'link' : null
   } catch {
     // No hard links here: a copy.
   }
-  return copyIfFree(joined, logPath, stem, io) ? 'copy' : null
+  return (await copyIfFree(joined, logPath, stem, io)) ? 'copy' : null
 }
 
 /** Add what is waiting, then the live log, and give the result the live name. `joined` is left for
  *  the caller to remove. */
-export function joinAndName(logPath: string, joined: string, stem: string, io: RestoreIo): Named {
+export async function joinAndName(logPath: string, joined: string, stem: string, io: RestoreIo): Promise<Named> {
   for (const p of piecesOf(stem)) {
     // A piece that is the live log's second name (the undo's link held, its delete did not) is in the log.
     if (sameFile(p.path, logPath)) rmSync(p.path)
-    else addPiece(joined, p, io)
+    else await addPiece(joined, p, io)
   }
   for (let round = 0; round < 50; round++) {
-    absorbLive(logPath, joined, stem, io)
-    const named = giveName(joined, logPath, stem, io)
+    await absorbLive(logPath, joined, stem, io)
+    const named = await giveName(joined, logPath, stem, io)
     if (named !== null) return named
   }
   throw new Error('the game kept recreating the log; try again in a quiet moment')

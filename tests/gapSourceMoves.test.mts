@@ -1,7 +1,7 @@
 // The Gaps save asks the engine only for what moved (gapSourceMoves.ts; perf audit, 2026-10-20).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { noteModuleMoved, restoreMoved, takeMoved } from '../src/main/gapSourceMoves'
+import { moveCount, noteModuleMoved, restoreMoved, takeMoved } from '../src/main/gapSourceMoves'
 
 test('a save that did not land puts its sources back, and only those', () => {
   const ids = ['gaps', 'loot', 'kills']
@@ -23,4 +23,16 @@ test('a moved source is taken once; other modules moving do not count', () => {
   noteModuleMoved('kills')
   assert.equal(takeMoved(ids), true)
   assert.equal(takeMoved(ids), false, 'taking clears')
+})
+
+test('the move count is a second reader: it counts only its own ids and takes nothing from the save', () => {
+  const ids = ['loot', 'kills', 'roster']
+  takeMoved(['loot'])
+  const before = moveCount(ids)
+  noteModuleMoved('progression')
+  assert.equal(moveCount(ids), before, 'a module the reader does not name is not a move')
+  noteModuleMoved('loot')
+  noteModuleMoved('loot')
+  assert.equal(moveCount(ids), before + 2)
+  assert.equal(takeMoved(['loot']), true, 'the save still sees the move the count saw')
 })

@@ -62,7 +62,7 @@ import { removedPackIds } from './storeSoundPacks'
 // Item icons from the wiki's GitHub data pack, before the wiki (imageCache.ts asks it on a miss).
 import { scheduleResistWarm } from './resist/warm'
 import { startTailing, stopSession } from './session'
-import { STORE_OPEN_START_MS, STORE_READY_MS, getOverlayConfig, getPerfHudPrefs } from './store'
+import { STORE_OPEN_START_MS, STORE_READY_MS, flushSettingsStore, getOverlayConfig, getPerfHudPrefs } from './store'
 // The z-order guard's tally, read once at quit (JOS-368; see `logTopmostSavings`).
 import { topmostStats } from './topmost'
 // The notification-area icon and the close interceptor (JOS-139). Its own module beside windows.ts
@@ -504,6 +504,8 @@ function flushStoreForQuit(): void {
   // OS logoff — is not a close. Without this the launch right after an update is the one that comes
   // up at a stale size, which is the launch a user is most likely to be watching.
   teardownStep('main:saveWindowState', flushMainWindowState)
+  // LAST: every settings write still waiting out the store's write-behind, the bounds above included.
+  teardownStep('main:flushStore', flushSettingsStore)
 }
 
 /**

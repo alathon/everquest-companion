@@ -9,7 +9,7 @@
 import { test, mock, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createObsClient, type FetchLike } from '../src/main/dropObs/client'
-import { batchSpacingMs, drainOnce, newStatusCache, startDrainLoop, type DrainDeps } from '../src/main/dropObs/drain'
+import { IDLE_RECHECK_MS, batchSpacingMs, drainOnce, newStatusCache, startDrainLoop, stillIdle, type DrainDeps } from '../src/main/dropObs/drain'
 import { obsEvents } from '../src/main/dropObs/events'
 import { defaultState } from '../src/main/dropObs/state'
 import { resetWikiUsage } from '../src/main/wikiUsage'
@@ -121,4 +121,13 @@ test('a rate-limit still backs off a minute, then the 30 s pace resumes', async 
   assert.ok(g[0] >= 30_000 && g[0] < 31_000, `before: ${String(g[0])}`)
   assert.ok(g[1] >= 60_000 && g[1] < 65_000, `the backoff: ${String(g[1])}`)
   for (const gap of g.slice(2)) assert.ok(gap >= 30_000 && gap < 31_000, `after: ${String(gap)}`)
+})
+
+test('an idle step is skipped only while its key holds, and never past the re-read', () => {
+  assert.equal(stillIdle(null, 'k', T0), false, 'no idle step yet: read')
+  const mark = { key: 'k', at: T0 }
+  assert.equal(stillIdle(mark, 'k', T0 + 30_000), true, 'nothing moved: skip')
+  assert.equal(stillIdle(mark, 'k2', T0 + 30_000), false, 'a cursor moved or something was booked: read')
+  assert.equal(stillIdle(mark, 'k', T0 + IDLE_RECHECK_MS - 1), true)
+  assert.equal(stillIdle(mark, 'k', T0 + IDLE_RECHECK_MS), false, 'due a re-read however still the cursors are')
 })

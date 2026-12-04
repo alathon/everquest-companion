@@ -279,7 +279,7 @@ async function putMovedBack(dir: string, j: Journal, why: string | null, deps: R
     writeJournal(dir, { ...j, step: 'returning' })
     if (!(await alreadyJoined(j.movedPath, j.logPath))) {
       waitingPieces(j.movedPath, 0)
-      joinAndName(j.logPath, j.movedPath, j.movedPath, deps.joinIo ?? {})
+      await joinAndName(j.logPath, j.movedPath, j.movedPath, deps.joinIo ?? {})
     }
     demoteRecord(dir, j, deps)
     // The journal goes first: a moved file that is gone in step `returning` was not joined.
@@ -413,7 +413,7 @@ export async function restoreLog(logPath: string, dir: string, seg: Segment, io:
     waitingPieces(stem, source.bytes)
     await archiveBase(resolveArchivePath(dir, seg), joined, source, logPath)
     based = true
-    const how = joinAndName(logPath, joined, stem, io)
+    const how = await joinAndName(logPath, joined, stem, io)
     // The log is whole under its own name from here, so nothing after it is a failure.
     try {
       rmSync(joined)

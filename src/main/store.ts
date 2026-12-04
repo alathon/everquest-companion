@@ -1,4 +1,5 @@
 import Store from 'electron-store'
+import { app } from 'electron'
 import { cachedStore } from './storeCache'
 import { join } from 'path'
 import { STORE_NAME, USER_DATA } from './channel'
@@ -104,8 +105,33 @@ const backing = new Store<StoreShape>({
   defaults: { byCharacter: {}, activeLogPath: undefined, windowBounds: undefined }
 })
 
-// Read once, written through: `electron-store` re-reads the file on every `get` (storeCache.ts).
-const store = cachedStore<StoreShape>(backing)
+// Read once, written behind: `electron-store` re-reads the file on every `get`, and a slider drag
+// wrote the whole file per input event (storeCache.ts). Reads see a set at once; the file follows
+// after 400 ms of quiet (2 s at most), and every way out flushes it by hand.
+const store = cachedStore<StoreShape>(backing, {
+  writeBehindMs: 400,
+  onFlushError: (err) => logError('main:storeFlush', err)
+})
+
+/** Every pending settings write, on disk now. index.ts `flushStoreForQuit` (quit and update). */
+export function flushSettingsStore(): void {
+  store.flush()
+}
+
+// The other ways out, belt and braces: `will-quit` (after every `before-quit` listener has set
+// what it sets), `exit` (`app.exit()` emits neither quit event: the log archive's put-back
+// restart and the dev restart take it) and the crash guard's last coherent instant. A throw here
+// must not stop the quit, so it is logged and swallowed.
+const flushQuietly = (): void => {
+  try {
+    store.flush()
+  } catch (err) {
+    logError('main:storeFlush', err)
+  }
+}
+app.on('will-quit', flushQuietly)
+process.on('exit', flushQuietly)
+process.on('uncaughtException', flushQuietly)
 
 // Stamp a store that the migrator could not stamp itself: a fresh install (no file existed,
 // so electron-store just created one from `defaults`) or a quarantined corrupt file. Gated on

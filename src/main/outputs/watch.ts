@@ -14,6 +14,7 @@
 import { watch, type FSWatcher } from 'chokidar'
 import { basename } from 'path'
 import { isOutputFileName, type OutputKindDef } from '../../shared/outputs/kinds'
+import { forgetRootListing } from './rootListing'
 
 /** Hold a change until the file has been the same size for this long (ms). */
 const STABILITY_THRESHOLD_MS = 400
@@ -107,6 +108,8 @@ export function watchForOutputFile(
     }
   })
   watcher.on('add', (path: string) => {
+    // A new name in the root: discovery lists it again before anyone re-finds (rootListing.ts).
+    forgetRootListing()
     if (isOutputFileName(def, basename(path))) handlers.onChange()
   })
   watcher.on('error', handlers.onError)
@@ -145,6 +148,8 @@ export function subscribeOutputDir(
       }
     })
     watcher.on('add', (path: string) => {
+      // A new name in the root: discovery lists it again before any kind re-finds (rootListing.ts).
+      forgetRootListing()
       const name = basename(path)
       for (const sub of subs) if (isOutputFileName(sub.def, name)) sub.handlers.onChange()
     })
