@@ -2013,6 +2013,22 @@ Laws
   `quest-gate-from` line ("Where a line names no faction, the page names X for these turn-ins" / "... it is
   inferred from <NPC> (the NPC's primary faction)"); an NPC-inferred need says "; faction inferred from
   <NPC>" in its mark words. A tick stored on an old `g:@<page>:<standing>` node key is an Old step now.
+- THE STEP PANEL OPENS ON ITS FOCUS BLOCK (owner 2026-12-03, Blessing of Nobility: "TURN IN and REWARD. so much
+  here it's hard to focus on what i need to do"). `shared/quests/questFocus.ts` (`questFocus(n, ctx)`) gives the
+  verbs per kind (Turn in -> Reward, Kill -> Loot, Loot / Buy ... from X, Say 'x' to X, Go to (a travel step: the
+  node is `other`, `questNodeStepKind` reads the step's own kind from details), Reach, Bring, Combine -> Makes, Do
+  quest -> Reward), the inputs (questBringSplit's bring; a combine with no `gives` takes its item kids), each with
+  tally / `from` (a sub-quest: `questSourceName`, its "(<item>)" dropped; a maker: `questMakerWords`, "Give … to
+  <NPC>" past 40 characters; a plain item: its mob / vendor), the To line, and ONE status from `questKidLack`
+  (questReady.ts, so it agrees with Ready): standing first, "+N more", every lack in `all`; unknowns (coin, no
+  dump) are "Ready if:". `QuestFocusBlock.tsx` draws it with the Done switch at its top right and `n.warn` (the
+  danger, dashed edge) inside; `questFocusBefore` is what "Before that" lists (never an input twice). Below a
+  divider: the old sections, "Hand over" gone (the Turn in list), "Before that" / "The page says" as dense
+  `QuestFoldCard`s (`questViewPrefs` panels `stepBefore` / `stepPage`). The overlay row carries `focus`
+  (`questOverlayFocus`: inputs already in words) in place of `hands` / `yields`, drawn as the hover card's first
+  line (`quest-overlay-card-focus`). Tests: `tests/questsFocus.test.mts` (every kind, SoulFire from the sub-quest),
+  e2e `questFocusSteps.mts` (first block reads Turn in / Reward, Before that's fold remembered) and the overlay's
+  hover check.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
@@ -2232,9 +2248,9 @@ Laws
 - An intermediate item's node IS the step that makes it (`i:book of scale` is Rysva's hand-in), so a
   consumer's `lacks` already says "Book of Scale 0 / 1" while that maker is todo OR ready, and clears
   once the item is held (`held`) or the maker is done (owner 2026-12-03 on Oracle of K`Arnon; pinned in
-  tests/questsTakes.test.mts). The hover card's "Hands over" / "Gives" are the row's `hands`
-  (`questHandsOver`: questBringSplit's coin + gives, have/need, "from: <maker verb>" for an unmet input a
-  hand/kill/combine/talk node makes) and `yields` (`questStepGives`); optional payload fields, no bump.
+  tests/questsTakes.test.mts). The hover card's first line is the row's `focus` (2026-12-03, was `hands` / `yields`: "Hands over" /
+  "Gives"): the step panel's focus block in one line (questFocus.ts `questOverlayFocus`), each input with
+  have / need and, unmet, "from: <maker>"; optional payload field, no bump.
 
 Traps
 - The overlay re-reads its storage key after attaching the `storage` listener: a write between the

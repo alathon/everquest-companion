@@ -11,7 +11,8 @@
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
  * after a wait, an untick within it keeps the step), a log line reaches a graph node, a logged hand-in's
  * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), The Fiery Avenger
- * draws one Deepwater Knights gate whose hover and panel say the page named it (questGateNameSteps.mts), the Plan page's
+ * draws one Deepwater Knights gate whose hover and panel say the page named it (questGateNameSteps.mts), its Blessing of
+ * Nobility panel opens on the Turn in -> Reward focus block (questFocusSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
  * next-in-chain names (questNextHoverSteps.mts), the list's Level header sorting and the Monk Epic
  * Quest row naming its final reward (questSortSteps.mts). What
@@ -36,6 +37,7 @@ import { stepFinalReward, stepLevelSort } from './questSortSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 import { stepHandInFactions } from './questLogHitsSteps.mjs'
 import { stepGateName } from './questGateNameSteps.mjs'
+import { stepFocusBlock } from './questFocusSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -410,6 +412,7 @@ async function main(): Promise<void> {
       await stepLog(page, log)
       await stepHandInFactions(page, log)
       await stepGateName(page)
+      await stepFocusBlock(page)
       await stepNote(page)
       await stepFold(page)
       await shootNarrow(first.app, page)

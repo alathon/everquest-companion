@@ -1,19 +1,21 @@
-// quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card): the quests it
-// serves in a plan, its zone, a faction gate with your standing, the NPC, what to bring, the item (a
-// crafted one with "Open in Tradeskills", QuestRecipeDoor.tsx), the
-// sub-quest or recipe expand, the page's line and what to say, "From your log" with its source (a
-// hand-in also says the faction lines its trade printed, questLogHits.ts), and the Done switch (a tick
-// by hand; switching off a mark the log made takes it back). The quests served, the NPC and each item
+// quests/QuestNodePanel.tsx — the side panel on one graph step (the mockup's node card). FIRST the focus
+// block (QuestFocusBlock.tsx, owner 2026-12-03: "TURN IN and REWARD. so much here it's hard to focus on
+// what i need to do"): what the step takes and gives, where, one status line, its danger, and the Done
+// switch at its top right (a tick by hand; switching off a mark the log made takes it back). Then the
+// details, calmer: the quests it serves in a plan, its zone, a faction gate with your standing, faction
+// and danger, the NPC, the item (a crafted one with "Open in Tradeskills", QuestRecipeDoor.tsx), the
+// sub-quest or recipe expand, what to say, "Before that" and "The page says" (folds, one remembered choice
+// each, questViewPrefs.ts), and "From your log" with its source (a hand-in also says the faction lines its
+// trade printed, questLogHits.ts). The quests served, the NPC and each item
 // carry a quiet ↗ to their wiki page (`QuestWikiLink`); an item with no source data has its chip as
 // that link instead.
 
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots, questBringSplit, questGateNameWords } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questGateNameWords } from '@shared/quests/questGraphView'
+import { questFocusBefore } from '@shared/quests/questFocus'
 import { questNodeHave } from '@shared/quests/questHeld'
-import { questNodeFinished } from '@shared/quests/questLegend'
-import { questInHand } from '@shared/quests/questTakes'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
@@ -28,6 +30,8 @@ import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
+import { QuestFocusBlock } from './QuestFocusBlock'
+import { QuestFoldCard } from './QuestFoldCard'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
@@ -198,35 +202,44 @@ function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: n
   )
 }
 
-/** One input of a step that takes several: a tick once its step is finished, a ring until then. */
-function InHandRow({ done, children }: { done: boolean; children: ReactNode }): JSX.Element {
+/** What comes first (the step's other kids; its inputs are the focus block's): a fold, folded by default. */
+function Before({ n, ctx, data, links }: BodyProps): JSX.Element | null {
+  const first = questFocusBefore(n, ctx.graph.byKey)
+  if (first.length === 0) return null
   return (
-    <Box data-testid="quest-panel-input" data-done={done ? 'true' : undefined} sx={{ display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
-      <Box component="span" aria-label={done ? 'in hand' : 'not yet'} sx={{ width: 12, flex: 'none', color: done ? 'success.main' : 'text.disabled' }}>
-        {done ? '✓' : '○'}
-      </Box>
-      {children}
+    <Box sx={{ mt: 1.5 }}>
+      <QuestFoldCard panel="stepBefore" title="Before that" summary={String(first.length)} dense testId="quest-node-before">
+        <Box sx={{ fontSize: 13 }}>
+          {first.map(([k, count]) => (
+            <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />
+          ))}
+        </Box>
+      </QuestFoldCard>
     </Box>
   )
 }
 
-function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
-  if (n.kids.length === 0 || n.kind === 'quest') return null
-  const { bring, first } = questBringSplit(n, ctx.graph.byKey)
-  const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />)
-  // a step taking several things: how many are in hand, each one ticked once its step is finished
-  const inHand = questInHand(n)
-  const ticked = (rows: [QuestGraphNode, number][]): JSX.Element[] =>
-    rows.map(([k, count]) => (
-      <InHandRow key={k.key} done={questNodeFinished(k.state)}>
-        <Kid k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />
-      </InHandRow>
-    ))
+/** The page's own words for the step and the lines folded into it: a fold, folded by default. */
+function PageSays({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  const notes = n.notes ?? []
+  const text = n.step !== undefined ? n.text : undefined
+  if (notes.length === 0 && text === undefined) return null
   return (
-    <>
-      {bring.length > 0 && <Section title={inHand === '' ? 'Hand over' : `Hand over · ${inHand}`}>{inHand === '' ? list(bring) : ticked(bring)}</Section>}
-      {first.length > 0 && <Section title={bring.length > 0 ? 'Before that' : 'First'}>{list(first)}</Section>}
-    </>
+    <Box sx={{ mt: 1 }}>
+      <QuestFoldCard panel="stepPage" title="The page says" dense testId="quest-node-page">
+        <Box sx={{ fontSize: 13 }}>
+          {notes.length > 0 && (
+            <Box sx={{ mb: text === undefined ? 0 : 0.75 }}>
+              <Box component="span" sx={{ ...dim, fontSize: 12 }}>Before this:</Box>
+              {notes.map((t, i) => (
+                <Box key={`${String(i)}:${t}`} data-testid="quest-node-note">{t}</Box>
+              ))}
+            </Box>
+          )}
+          {text !== undefined && <Box data-testid="quest-node-text">{text}</Box>}
+        </Box>
+      </QuestFoldCard>
+    </Box>
   )
 }
 
@@ -322,30 +335,35 @@ function FromLog({ n, ctx }: BodyProps): JSX.Element {
   )
 }
 
+/** The Done switch, at the focus block's top right. */
 function Done({ n, ctx }: BodyProps): JSX.Element {
   const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
   const full = sw.next === true && ticksFull(ctx.progress)
   return (
-    <Box sx={{ mt: 1.25 }}>
-      <FormControlLabel
-        control={<Switch checked={sw.checked} disabled={full || ctx.loading === true} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
-        label="Done"
-        sx={{ '& .MuiFormControlLabel-label': { fontWeight: 600 } }}
-      />
-      {full && <Box sx={{ ...dim, fontSize: 12 }} data-testid="quest-ticks-full">Too many ticks are stored. Clear some old steps to tick more.</Box>}
-    </Box>
+    <FormControlLabel
+      control={<Switch size="small" checked={sw.checked} disabled={full || ctx.loading === true} onChange={() => ctx.setTick(nodeTickKeys(n), sw.next)} slotProps={{ input: { 'data-testid': 'quest-node-done' } as object }} />}
+      label="Done"
+      labelPlacement="start"
+      sx={{ m: 0, '& .MuiFormControlLabel-label': { fontWeight: 600, fontSize: 13 } }}
+    />
   )
 }
 
-export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; ctx: QuestNodePanelCtx; data: QuestTabData; links: QuestLinks }): JSX.Element {
-  const n = ctx.graph.byKey.get(nodeKey)
-  if (n === undefined) return <Typography variant="body2" sx={dim}>This step is folded away. Expand its quest to see it.</Typography>
-  const b: BodyProps = { n, ctx, data, links }
-  const sub = [n.lines[0], n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · ')
+/** "Too many ticks are stored": under the focus block, only when a tick could not be stored. */
+function TicksFull({ n, ctx }: BodyProps): JSX.Element | null {
+  const sw = questDoneSwitch(n, nodeTickOf(n, ctx.progress.ticks))
+  if (!(sw.next === true && ticksFull(ctx.progress))) return null
+  return <Box sx={{ ...dim, fontSize: 12, mt: 0.5 }} data-testid="quest-ticks-full">Too many ticks are stored. Clear some old steps to tick more.</Box>
+}
+
+/** The details under the focus block: everything else about the step, smaller and calmer. */
+function Details(b: BodyProps): JSX.Element {
+  const { n, data, links } = b
   const zone = n.zone
+  const more = nodeMoreText(n.more)
   return (
-    <Box data-testid="quest-node-panel" data-key={n.key} data-state={n.state}>
-      <Typography variant="body2" sx={{ ...dim, fontSize: 12 }}>{sub}</Typography>
+    <Box data-testid="quest-node-details" sx={{ mt: 1.75, pt: 0.25, borderTop: 1, borderColor: 'divider' }}>
+      {more !== '' && <Typography variant="body2" sx={{ ...dim, fontSize: 12, mt: 1 }}>{more}</Typography>}
       <Serves {...b} />
       {zone !== undefined && (
         <Section title="Zone">
@@ -355,27 +373,32 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         </Section>
       )}
       <Gate {...b} />
-      <QuestPanelMarks n={n} graph={ctx.graph} evidence={ctx.evidence} data={data} />
+      <QuestPanelMarks n={n} graph={b.ctx.graph} evidence={b.ctx.evidence} data={data} />
       <PanelNote note={n.note} />
       <Npc {...b} />
-      <Bring {...b} />
       <ItemSection {...b} />
       <Expand {...b} />
-      {n.notes !== undefined && n.notes.length > 0 && (
-        <Section title="Before this, the page says">
-          {n.notes.map((t, i) => (
-            <Box key={`${String(i)}:${t}`} data-testid="quest-node-note">{t}</Box>
-          ))}
-        </Section>
-      )}
-      {n.step !== undefined && n.text !== undefined && <Section title="The page says">{n.text}</Section>}
       {n.say !== undefined && (
         <Section title="Say">
           <SayChip line={{ say: n.say, ...(n.npc === undefined ? {} : { npc: n.npc }) }} />
         </Section>
       )}
+      <Before {...b} />
+      <PageSays n={n} />
       <FromLog {...b} />
-      <Done {...b} />
+    </Box>
+  )
+}
+
+export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; ctx: QuestNodePanelCtx; data: QuestTabData; links: QuestLinks }): JSX.Element {
+  const n = ctx.graph.byKey.get(nodeKey)
+  if (n === undefined) return <Typography variant="body2" sx={dim}>This step is folded away. Expand its quest to see it.</Typography>
+  const b: BodyProps = { n, ctx, data, links }
+  return (
+    <Box data-testid="quest-node-panel" data-key={n.key} data-state={n.state}>
+      <QuestFocusBlock n={n} graph={ctx.graph} standings={ctx.evidence.standings} data={data} links={links} done={<Done {...b} />} />
+      <TicksFull {...b} />
+      <Details {...b} />
     </Box>
   )
 }

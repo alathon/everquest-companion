@@ -25,7 +25,9 @@ export interface QuestLack {
 
 const SATISFIED = new Set(['done', 'held', 'met'])
 
-function lackOf(kid: QuestGraphNode, standings: Readonly<Record<string, string>>): QuestLack | null {
+/** What one kid of an open step still lacks; null when it is done, held or met (the step panel's
+ *  focus block words each one, questFocus.ts). */
+export function questKidLack(kid: QuestGraphNode, standings: Readonly<Record<string, string>>): QuestLack | null {
   if (SATISFIED.has(kid.state)) return null
   if (kid.kind === 'gate') {
     const mine = standingFor(standings, kid.faction)
@@ -46,7 +48,7 @@ export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids'>, g: Pic
   const out: QuestLack[] = []
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
-    const lack = kid === undefined ? null : lackOf(kid, standings)
+    const lack = kid === undefined ? null : questKidLack(kid, standings)
     if (lack !== null) out.push(lack)
   }
   return out

@@ -1,0 +1,154 @@
+// The step panel's focus block and the overlay hover's first line (owner, 2026-12-03, on The Fiery Avenger's
+// "Blessing of Nobility / Give to Inte Akera" panel: "i need also a quick way to know what's the INPUT and
+// OUTPUT here. TURN IN and REWARD. so much here it's hard to focus on what i need to do"). The words per
+// step kind, the input that names the ITEM a sub-quest gives (SoulFire, from: Zimel's Blades), the one
+// status line, and the line the overlay carries. Fixtures only: the real files change at every refresh.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
+import {
+  questFocus,
+  questFocusBefore,
+  questFocusInWords,
+  questFocusLine,
+  questFocusToWords,
+  questMakerWords,
+  questNodeStepKind,
+  questSourceName,
+  type QuestFocusCtx
+} from '../src/shared/quests/questFocus'
+import { buildQuestOverlayPayload, parseQuestOverlay, questOverlayFocus, questOverlayRows } from '../src/shared/quests/questOverlay'
+import { EMPTY_QUEST_EVIDENCE, type QuestDetailIndex } from '../src/shared/quests/types'
+import { detailWith, details, entry, input, step } from './questsGraphFixtures.mts'
+
+const Q = 'Avenger F'
+const steps = [
+  step({ id: 'keys', part: 'Sky', kind: 'travel', text: 'Travel to the Plane of Sky island 4', zone: 'The Plane of Sky' }),
+  step({ id: 'dason', part: 'Sky', kind: 'give', text: 'Give Dason 500pp to spawn Inte Akera', npc: 'Dason Goldblade', zone: 'The Plane of Sky', coin: '500 platinum' }),
+  step({ id: 'noble', part: 'Sky', kind: 'give', text: 'Give Inte Akera the Soulfire ALONE', npc: 'Inte Akera', zone: 'The Plane of Sky', gives: [{ item: 'SoulFire' }], receives: ['Blessing of Nobility'], gate: { faction: 'Deepwater Knights', standing: 'Warmly', text: 'Warmly' } }),
+  step({ id: 'ghoul', part: 'Guk', kind: 'loot', text: 'Loot Ghoulbane', npc: 'The froglok shin lord', zone: 'The City of Guk', receives: ['Ghoulbane'] }),
+  step({ id: 'sac', part: 'Guk', kind: 'give', text: 'Give Ghoulbane to Inte Akera', npc: 'Inte Akera', gives: [{ item: 'Ghoulbane' }], receives: ['Blessing of Sacrifice'] }),
+  step({ id: 'miragul', part: 'Miragul', kind: 'kill', text: 'Kill Miragul', npc: 'Miragul', zone: 'Everfrost Peaks', receives: ["Miragul's Robe", "Miragul's Head"] }),
+  step({ id: 'hail', part: 'Talk', kind: 'talk', text: 'Say blades to Kalatrina', npc: 'Kalatrina Plossen', say: 'blades' }),
+  step({ id: 'brew', part: 'Brew', kind: 'craft', text: 'Combine the flask in a Brew Barrel', container: 'Brew Barrel', gives: [{ item: 'Water Flask' }, { item: 'Bog Muck', count: 2 }], receives: ['Swamp Tea'] }),
+  step({ id: 'final', part: 'Final', kind: 'give', text: 'Final', npc: 'Inte Akera', gives: [{ item: 'Blessing of Nobility' }, { item: 'Blessing of Sacrifice' }, { item: "Miragul's Robe" }, { item: 'Swamp Tea' }], receives: ['Fiery Avenger'] })
+]
+const allDetails: QuestDetailIndex = { ...details, [Q]: detailWith(steps) }
+const quest = entry(Q, { rewards: [{ name: 'Fiery Avenger' }] })
+const build = (held: Record<string, number> = {}, ticks: Record<string, boolean> = {}, standings: Record<string, string> = {}) =>
+  buildQuestGraph(input([quest], { details: allDetails, progress: { ticks, plan: [], pins: [] }, evidence: { ...EMPTY_QUEST_EVIDENCE, held, standings } }))
+const KINDLY = { 'Deepwater Knights': 'Kindly' }
+const ctxOf = (g: ReturnType<typeof build>, standings: Record<string, string> = KINDLY): QuestFocusCtx => ({ byKey: g.byKey, standings, details: allDetails })
+const focusOf = (key: string, g = build(), standings: Record<string, string> = KINDLY) => questFocus(must(g.byKey, key), ctxOf(g, standings))
+
+const NOBILITY = 'i:blessing of nobility'
+
+test('Blessing of Nobility: Turn in names SoulFire (from: Zimel\'s Blades), not the sub-quest node; Reward the blessing', () => {
+  const f = focusOf(NOBILITY)
+  assert.equal(f.inVerb, 'Turn in')
+  assert.deepEqual(f.inputs, [{ name: 'SoulFire', item: 'SoulFire', tally: '0 of 1', from: "Zimel's Blades", done: false }])
+  assert.equal(f.outVerb, 'Reward')
+  assert.deepEqual(f.outputs, ['Blessing of Nobility'])
+  assert.equal(questFocusLine(f), "Turn in: SoulFire (0 of 1; from: Zimel's Blades) → Reward: Blessing of Nobility")
+  assert.equal(questFocusToWords(f), 'To: Inte Akera · The Plane of Sky')
+  // one blocker line: the standing first, the rest counted, every one in `all`
+  assert.equal(f.status.tone, 'blocked')
+  assert.equal(f.status.text, "Can't yet: needs Deepwater Knights Warmly (you: Kindly) · +2 more")
+  assert.deepEqual(f.status.all, ['needs Deepwater Knights Warmly (you: Kindly)', "needs SoulFire from: Zimel's Blades", 'do first: Give 500 platinum to Dason Goldblade'])
+  // the sub-quest and the Dason step are what comes first; SoulFire is not listed twice
+  assert.deepEqual(questFocusBefore(must(build().byKey, NOBILITY), build().byKey).map(([k]) => k.key), ['g:Deepwater Knights:Warmly', 's:Avenger F:dason'])
+})
+
+test('Blessing of Nobility, SoulFire held and the standing met: ticked input, one of one, Ready', () => {
+  const warm = { 'Deepwater Knights': 'Warmly' }
+  const f = focusOf(NOBILITY, build({ soulfire: 1 }, { [`${Q}|s:${Q}:dason`]: true }, warm), warm)
+  assert.deepEqual(f.inputs, [{ name: 'SoulFire', item: 'SoulFire', tally: '1 of 1', done: true }])
+  assert.deepEqual(f.status, { tone: 'ready', text: 'Ready', all: [] })
+  // no faction dump: what cannot be checked is a condition, never "Can't yet"
+  const unknown = focusOf(NOBILITY, build({ soulfire: 1 }, { [`${Q}|s:${Q}:dason`]: true }), {})
+  assert.equal(unknown.status.tone, 'unknown')
+  assert.equal(unknown.status.text, 'Ready if: you have Deepwater Knights Warmly (no faction dump to check)')
+})
+
+test('a step taking several things: "1 of 4 in hand", each input ticked, the unmet ones say where they come from', () => {
+  const g = build({ 'blessing of sacrifice': 1 })
+  const f = focusOf(`r:${Q}`, g)
+  assert.equal(f.inHand, '1 of 4 in hand')
+  assert.equal(
+    questFocusInWords(f),
+    'Turn in, 1 of 4 in hand: ○ Blessing of Nobility (0 of 1; from: Give SoulFire to Inte Akera), ✓ Blessing of Sacrifice (1 of 1), ○ Miragul\'s Robe (0 of 1; from: Kill Miragul), ○ Swamp Tea (0 of 1; from: Combine in Brew Barrel)'
+  )
+  assert.deepEqual(f.outputs, ['Fiery Avenger'])
+})
+
+test('a coin hand-in: Turn in the coin, nothing to name as the reward; the coin node itself says Bring, for whom', () => {
+  const f = focusOf(`s:${Q}:dason`)
+  assert.equal(questFocusLine(f), 'Turn in: 500 platinum')
+  assert.equal(f.status.text, "Can't yet: do first: Travel to the Plane of Sky island 4")
+  const coin = focusOf(`c:${Q}:500 platinum`)
+  assert.equal(questFocusLine(coin), 'Bring: 500 platinum')
+  assert.equal(questFocusToWords(coin), 'For: Dason Goldblade · The Plane of Sky')
+  // ticked: "ticked", never a count (the app cannot see coin)
+  const ticked = focusOf(`s:${Q}:dason`, build({}, { [`${Q}|c:${Q}:500 platinum`]: true }))
+  assert.deepEqual(ticked.inputs, [{ name: '500 platinum', done: true, tally: 'ticked' }])
+})
+
+test('kill: "Kill: X" -> "Loot: Y"; loot: "Loot: Y from X"', () => {
+  const kill = focusOf("i:miragul's robe")
+  assert.equal(questFocusLine(kill), "Kill: Miragul → Loot: Miragul's Robe + Miragul's Head")
+  assert.equal(questFocusToWords(kill), 'At: Everfrost Peaks')
+  assert.equal(kill.status.text, 'Ready')
+  const loot = focusOf('i:ghoulbane')
+  assert.equal(questFocusLine(loot), 'Loot: Ghoulbane (0 of 1) from The froglok shin lord')
+  assert.equal(questFocusToWords(loot), 'At: The froglok shin lord · The City of Guk')
+  assert.equal(focusOf('i:ghoulbane', build({ ghoulbane: 1 })).status.text, 'In hand')
+})
+
+test("talk / say: \"Say: 'phrase' to X\"; travel: \"Go to: Z\"; a combine: \"Combine: ... in X\" -> \"Makes: Y\"", () => {
+  const say = focusOf(`s:${Q}:hail`)
+  assert.equal(questFocusLine(say), "Say: 'blades' to Kalatrina Plossen")
+  const go = focusOf(`s:${Q}:keys`)
+  assert.equal(questNodeStepKind(must(build().byKey, `s:${Q}:keys`), allDetails), 'travel')
+  assert.equal(questFocusLine(go), 'Go to: The Plane of Sky')
+  const brew = focusOf('i:swamp tea')
+  assert.equal(questFocusLine(brew), 'Combine, 0 of 2 in hand: ○ Water Flask (0 of 1), ○ Bog Muck ×2 (0 of 2) in Brew Barrel → Makes: Swamp Tea')
+  assert.equal(brew.inputs[1]?.count, 2)
+})
+
+test('faction gate: "Reach: Deepwater Knights Warmly (you: Kindly)", short of it, met, or no dump', () => {
+  const gate = 'g:Deepwater Knights:Warmly'
+  const f = focusOf(gate)
+  assert.equal(questFocusLine(f), 'Reach: Deepwater Knights Warmly (you: Kindly)')
+  assert.equal(f.status.text, "Can't yet: you are Kindly, it needs Warmly")
+  assert.equal(focusOf(gate, build(), { 'Deepwater Knights': 'Ally' }).status.text, 'Met')
+  assert.equal(focusOf(gate, build(), {}).status.text, "Can't check: load a faction dump (/outputfile faction)")
+})
+
+test('a sub-quest node: "Do quest: Zimel\'s Blades" -> "Reward: SoulFire"', () => {
+  assert.equal(questFocusLine(focusOf("q:Zimel's Blades (SoulFire)")), "Do quest: Zimel's Blades → Reward: SoulFire")
+})
+
+test('a quest name drops a trailing bracket only when it repeats the item; a maker step is said shortly', () => {
+  assert.equal(questSourceName("Zimel's Blades (SoulFire)", 'SoulFire'), "Zimel's Blades")
+  assert.equal(questSourceName("Zimel's Blades (SoulFire)", 'soulfire', "Zimel's Blades (SoulFire)"), "Zimel's Blades")
+  assert.equal(questSourceName('Bard Lambent Gems (Ruby)', 'Lambent Stone'), 'Bard Lambent Gems (Ruby)')
+  assert.equal(questSourceName('Ruby Quest', undefined), 'Ruby Quest')
+  assert.equal(questMakerWords({ kind: 'hand', npc: 'Rysva To`Biath', verb: 'Give 1000 platinum + Torn, burnt book + Torn, Frost covered book to Rysva To`Biath' }), 'Give … to Rysva To`Biath')
+  assert.equal(questMakerWords({ kind: 'hand', npc: 'Oracle of K`Arnon', verb: 'Give Book of Scale to Oracle of K`Arnon' }), 'Give Book of Scale to Oracle of K`Arnon')
+  assert.equal(questMakerWords({ kind: 'kill', npc: 'Lady Vox', verb: 'Kill Lady Vox for Torn, Frost covered book' }), 'Kill Lady Vox')
+})
+
+test('a done step says so; the overlay carries the same words as its hover line, through the payload', () => {
+  const g = build({}, { [`${Q}|${NOBILITY}`]: true })
+  assert.deepEqual(focusOf(NOBILITY, g).status, { tone: 'done', text: 'Done', all: [] })
+  const rows = questOverlayRows({ graph: build(), standings: KINDLY, ticks: {}, full: false, loading: false, npcs: {}, recent: [], details: allDetails })
+  const row = rows.find((r) => r.key === NOBILITY)
+  assert.deepEqual(row?.focus, { inVerb: 'Turn in', inputs: [{ label: "SoulFire (0 of 1; from: Zimel's Blades)", done: false }], outVerb: 'Reward', outputs: ['Blessing of Nobility'] })
+  assert.deepEqual(row?.focus, questOverlayFocus(focusOf(NOBILITY)))
+  const loot = rows.find((r) => r.key === 'i:ghoulbane')
+  assert.deepEqual(loot?.focus, { inVerb: 'Loot', inputs: [{ label: 'Ghoulbane (0 of 1)', done: false }], tail: 'from The froglok shin lord' })
+  const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows })))
+  assert.deepEqual(back.rows.find((r) => r.key === NOBILITY)?.focus, row?.focus)
+  assert.deepEqual(back.rows.find((r) => r.key === 'i:ghoulbane')?.focus, loot?.focus)
+})

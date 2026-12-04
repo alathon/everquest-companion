@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import { questHideable, questHideGraph } from '../src/shared/quests/questHide'
 import { buildQuestOverlayPayload, parseQuestOverlay, questOverlayRows } from '../src/shared/quests/questOverlay'
-import { questHandsOver, questInHand, questStepGives, questTakesLines } from '../src/shared/quests/questTakes'
+import { questInHand, questStepGives, questTakesLines } from '../src/shared/quests/questTakes'
 import { questOpenSteps, questStepReady } from '../src/shared/quests/questReady'
 import { questOverlayRowReady } from '../src/shared/quests/questOverlayView'
 import { EMPTY_QUEST_EVIDENCE } from '../src/shared/quests/types'
@@ -93,35 +93,37 @@ test('the intermediate item held: the step is ready though the step that makes i
   assert.ok(row !== undefined && questOverlayRowReady(row))
 })
 
-test('the hover card: what the step hands over (have / need, the maker of an unmet one) and what it gives', () => {
+test('the hover card: what the step takes (have / need, the maker of an unmet one) and what it gives, in one focus line', () => {
   const open = rowsOf(build({ 'torn, burnt book': 1 })).find((r) => r.key === FINAL)
-  assert.deepEqual(open?.hands, [{ label: 'Book of Scale (0 of 1; from: Give 1000 platinum + Torn, burnt book + Torn, Frost covered book to Rysva To`Biath)', done: false }])
-  assert.deepEqual(open?.yields, ['Avenger'])
+  assert.deepEqual(open?.focus, { inVerb: 'Turn in', inputs: [{ label: 'Book of Scale (0 of 1; from: Give … to Rysva To`Biath)', done: false }], outVerb: 'Reward', outputs: ['Avenger'] })
   const held = rowsOf(build({ 'book of scale': 1 })).find((r) => r.key === FINAL)
-  assert.deepEqual(held?.hands, [{ label: 'Book of Scale (1 of 1)', done: true }])
+  assert.deepEqual(held?.focus?.inputs, [{ label: 'Book of Scale (1 of 1)', done: true }])
   // Rysva's own row: the coin (no count; "ticked" once ticked), each book with its count (the unmet one
   // names the kill that drops it), then the book it gives
   const rysva = rowsOf(build({ 'torn, burnt book': 1 }, { 'Avenger Q|c:Avenger Q:1000 platinum': true })).find((r) => r.key === RYSVA)
-  assert.deepEqual(rysva?.hands, [
+  assert.deepEqual(rysva?.focus?.inputs, [
     { label: '1000 platinum (ticked)', done: true },
     { label: 'Torn, burnt book (1 of 1)', done: true },
-    { label: 'Torn, Frost covered book (0 of 1; from: Kill Lady Vox for Torn, Frost covered book)', done: false }
+    { label: 'Torn, Frost covered book (0 of 1; from: Kill Lady Vox)', done: false }
   ])
+  assert.equal(rysva?.focus?.inHand, '2 of 3 in hand')
   assert.equal(rysva?.inHand, '2 of 3 in hand')
-  assert.deepEqual(rysva?.yields, ['Book of Scale'])
+  assert.deepEqual(rysva?.focus?.outputs, ['Book of Scale'])
+})
+
+test('the focus line: a step done by the log reads done, and the line crosses the payload whole or not at all', () => {
+  const rysva = rowsOf(build({ 'torn, burnt book': 1 }, { 'Avenger Q|c:Avenger Q:1000 platinum': true })).find((r) => r.key === RYSVA)
   // a step done by the log (a hand-in) whose item no export counts yet says done, not 0 of 1
   const viaLog = build({}, { 'Avenger Q|i:book of scale': true })
-  assert.deepEqual(questHandsOver(must(viaLog.byKey, FINAL), viaLog.byKey), [{ label: 'Book of Scale (done)', done: true }])
-  // a plain item row hands over and gives nothing
+  assert.deepEqual(rowsOf(viaLog).find((r) => r.key === FINAL)?.focus?.inputs, [{ label: 'Book of Scale (done)', done: true }])
+  // a plain item row gives nothing
   const loot = must(viaLog.byKey, 'i:torn, burnt book')
-  assert.deepEqual(questHandsOver(loot, viaLog.byKey), [])
   assert.deepEqual(questStepGives(loot), [])
-  // both cross the payload
+  // the line crosses the payload
   const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows: rysva === undefined ? [] : [rysva] })))
-  assert.deepEqual(back.rows[0]?.hands, rysva?.hands)
-  assert.deepEqual(back.rows[0]?.yields, ['Book of Scale'])
+  assert.deepEqual(back.rows[0]?.focus, rysva?.focus)
   // a broken entry is dropped, not trusted
-  const bad = parseQuestOverlay(JSON.stringify({ loaded: true, plan: 1, rows: [{ key: 'k', verb: 'v', hands: [{ label: 1, done: true }, { label: 'X (1 of 1)' }], yields: [3, ''] }] }))
-  assert.equal(bad.rows[0]?.hands, undefined)
-  assert.equal(bad.rows[0]?.yields, undefined)
+  const bad = parseQuestOverlay(JSON.stringify({ loaded: true, plan: 1, rows: [{ key: 'k', verb: 'v', focus: { inVerb: 'Turn in', inputs: [{ label: 1, done: true }, { label: 'X (1 of 1)' }], outVerb: 'Reward', outputs: [3, ''] } }] }))
+  assert.deepEqual(bad.rows[0]?.focus, { inVerb: 'Turn in', inputs: [] })
+  assert.equal(parseQuestOverlay(JSON.stringify({ loaded: true, plan: 1, rows: [{ key: 'k', verb: 'v', focus: { inputs: [] } }] })).rows[0]?.focus, undefined)
 })
