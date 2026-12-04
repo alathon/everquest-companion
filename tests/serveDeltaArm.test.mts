@@ -131,7 +131,7 @@ test('a cursor that raced the hydrate is remembered, not dropped', () => {
   assert.match(store, /pendingSeq/)
   assert.match(
     store,
-    /if \(entry\.pendingSeq > entry\.seq\) markDirty\(/,
+    /if \(entry\.pendingSeq > entry\.seq\) want\(id, entry\)/,
     'the store stopped re-asking after a reply that landed behind the cursor'
   )
 })
@@ -150,7 +150,10 @@ test('a world change re-hydrates unconditionally — it is the one frame with no
   const store = code(APP_STORE)
   const branch = /if \(c\.moduleId === MODULE_WORLD_CHANGED\) \{([\s\S]*?)\n {4}\}/.exec(store)
   assert.ok(branch, `${APP_STORE}: a world change is filtered by moduleId like an ordinary cursor`)
-  assert.match(branch[1], /markDirty\(id\)/, 'a world change stopped re-asking for what is watched')
+  assert.match(branch[1], /rereadWatched\(entries, markDirty\)/, 'a world change stopped re-asking for what is watched')
+  const reread = /function rereadWatched\([\s\S]*?\n\}/.exec(store)
+  assert.ok(reread, `${APP_STORE}: rereadWatched not found`)
+  assert.match(reread[0], /if \(entry\.subs\.size > 0\) read\(id\)/, 'a world change stopped re-asking for what is watched')
   assert.doesNotMatch(branch[1], /c\.seq/, 'a world change started comparing a cursor it has not got')
 })
 

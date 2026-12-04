@@ -77,6 +77,16 @@
 // is what also covers the window that becomes hidden AFTER the flush was armed, which no
 // check-at-schedule-time can. The floor is two frames so that a window which IS compositing
 // always flushes on its own frame boundary and the timer stays the fallback it is named as.
+//
+// ── A HELD READER (efficiency review 2026-12-03, "Wiki Gaps overlay feed") ────────────────────
+//
+// A subscriber may say how often it wants a moved module re-read (`holdMs`). The overlay's
+// background Gaps copy held its DERIVATION to once per 15 s, but its four reads still went out on
+// every cursor (gaps alone is ~1.9 MB merged). A cursor now re-reads at once only when some reader
+// of that module takes every push (hold 0, every `useModule`); while only held readers are left
+// the re-read waits until the shortest hold has passed since the last read, and one re-read
+// answers every cursor heard meanwhile. A hold-0 reader arriving over a held cursor re-reads at
+// once, as a new reader over a stale entry always has.
 
 import { MODULE_WORLD_CHANGED } from '../../../shared/types'
 import type { CharacterRef, ModuleChanged, ModuleSnapshot } from '../../../shared/types'
@@ -106,8 +116,9 @@ export interface ModuleBridge {
  */
 export interface ModuleStore {
   /** Register `onChange` for one module. Hydrates if nothing trustworthy is held. Returns the
-   *  unsubscribe, which is idempotent. */
-  subscribe: (moduleId: string, onChange: () => void) => () => void
+   *  unsubscribe, which is idempotent. `holdMs` (default 0, every push) is how often a moved
+   *  module is re-read for this reader at most (the header, "A held reader"). */
+  subscribe: (moduleId: string, onChange: () => void, holdMs?: number) => () => void
   /** The held snapshot, or `null` — contract 1. Stable by identity between notifications. */
   getSnapshot: (moduleId: string) => unknown
 }
@@ -124,7 +135,12 @@ interface Entry {
   /** The cursor moved while nobody was watching, or the reply was no snapshot: the next reader
    *  is served what is held, and asks again. */
   stale: boolean
-  subs: Set<() => void>
+  /** Each subscriber, and the hold it asked for (0 takes every push: the header, "A held reader"). */
+  subs: Map<() => void, number>
+  /** When the last read of this module was started; -Infinity before the first. */
+  readAt: number
+  /** The held re-read's cancel, while one is armed. */
+  heldTimer: (() => void) | null
 }
 
 /**
@@ -170,6 +186,22 @@ export function scheduleFrame(run: () => void): void {
   raf = frames.requestAnimationFrame?.(fire) ?? null
 }
 
+/** What a held reader's re-read waits on: a clock, and a one-shot timer that returns its cancel. */
+export interface HeldClock {
+  now: () => number
+  after: (ms: number, run: () => void) => () => void
+}
+
+const realClock: HeldClock = {
+  now: () => Date.now(),
+  after: (ms, run) => {
+    const t = setTimeout(run, ms)
+    return () => {
+      clearTimeout(t)
+    }
+  }
+}
+
 /** The entry bookkeeping, at module scope so `createModuleStore` stays inside the measured
  *  `max-lines-per-function` ceiling — these five touch one entry and nothing else. */
 function entryFor(entries: Map<string, Entry>, id: string): Entry {
@@ -182,7 +214,9 @@ function entryFor(entries: Map<string, Entry>, id: string): Entry {
     hydrated: false,
     fetching: false,
     stale: false,
-    subs: new Set()
+    subs: new Map(),
+    readAt: Number.NEGATIVE_INFINITY,
+    heldTimer: null
   }
   entries.set(id, fresh)
   return fresh
@@ -190,7 +224,20 @@ function entryFor(entries: Map<string, Entry>, id: string): Entry {
 
 /** Copied before iterating: a subscriber may unsubscribe from inside its own notification. */
 function notify(entry: Entry): void {
-  for (const cb of [...entry.subs]) cb()
+  for (const cb of [...entry.subs.keys()]) cb()
+}
+
+/** The shortest hold among this module's readers: 0 when any takes every push. */
+function holdOf(entry: Entry): number {
+  let hold = Number.POSITIVE_INFINITY
+  for (const ms of entry.subs.values()) hold = Math.min(hold, ms)
+  return hold === Number.POSITIVE_INFINITY ? 0 : hold
+}
+
+/** Drop the held re-read, if one is armed. */
+function cancelHeld(entry: Entry): void {
+  entry.heldTimer?.()
+  entry.heldTimer = null
 }
 
 /** Take a reply. NO SNAPSHOT IS AN ANSWER, and it is the engine-absent one (contract 1): nothing
@@ -215,9 +262,52 @@ function abandon(entry: Entry): void {
   entry.stale = true
 }
 
+/** A read of this entry goes out at `now`: whatever was pending or held is answered by it. */
+function startRead(entry: Entry, now: number): void {
+  cancelHeld(entry)
+  entry.fetching = true
+  entry.stale = false
+  entry.pendingSeq = -1
+  entry.readAt = now
+}
+
 /** Buffer the newest cursor heard while a fetch was in flight — contract 2. */
 function noteCursor(entry: Entry, seq: number): void {
   if (seq > entry.pendingSeq) entry.pendingSeq = seq
+}
+
+/** A moved cursor wants a re-read: `read` now, or once the readers' shortest hold has passed
+ *  since the last read (the header, "A held reader"). One armed re-read answers every cursor. */
+function wantRead(entry: Entry, clock: HeldClock, read: () => void): void {
+  const hold = holdOf(entry)
+  const wait = entry.readAt + hold - clock.now()
+  if (hold <= 0 || wait <= 0) {
+    cancelHeld(entry)
+    read()
+    return
+  }
+  entry.stale = true
+  entry.heldTimer ??= clock.after(wait, () => {
+    entry.heldTimer = null
+    if (entry.stale && !entry.fetching && entry.subs.size > 0) read()
+  })
+}
+
+/** Does a new reader of this entry read it now? Not while a read is out (one fetch for N readers),
+ *  and not a held reader joining a held re-read already armed (the header, "A held reader"). */
+function readsOnJoin(entry: Entry, holdMs: number): boolean {
+  if (entry.fetching || (entry.heldTimer !== null && holdMs > 0)) return false
+  return !entry.hydrated || entry.stale
+}
+
+/** The world-changed frame: every watched module is read again, every unwatched one goes stale. */
+function rereadWatched(entries: Map<string, Entry>, read: (id: string) => void): void {
+  for (const [id, entry] of entries) {
+    entry.fetching = false
+    cancelHeld(entry)
+    if (entry.subs.size > 0) read(id)
+    else entry.stale = true
+  }
 }
 
 /**
@@ -237,6 +327,7 @@ function watched(entries: Map<string, Entry>): boolean {
 
 /** Everything held stops describing the world (a character switch). */
 function resetEntry(entry: Entry): void {
+  cancelHeld(entry)
   entry.snapshot = null
   entry.seq = -1
   entry.pendingSeq = -1
@@ -255,8 +346,12 @@ function resetEntry(entry: Entry): void {
 export function createModuleStore(deps: {
   bridge: ModuleBridge
   schedule: (run: () => void) => void
+  /** The clock and the one-shot timer a held reader's re-read waits on (the header); real ones
+   *  when absent, fakes in the unit. */
+  clock?: HeldClock
 }): ModuleStore {
   const { bridge, schedule } = deps
+  const clock = deps.clock ?? realClock
   const entries = new Map<string, Entry>()
   const dirty = new Set<string>()
   let armed = false
@@ -269,6 +364,12 @@ export function createModuleStore(deps: {
 
   function readModule(id: string): Promise<ModuleSnapshot | null> {
     return id === LOOT_MODULE && lootFrames ? lootFrames.read() : bridge.getModuleSnapshot(id)
+  }
+
+  function want(id: string, entry: Entry): void {
+    wantRead(entry, clock, () => {
+      markDirty(id)
+    })
   }
 
   function markDirty(id: string): void {
@@ -287,9 +388,7 @@ export function createModuleStore(deps: {
 
   function hydrate(id: string): void {
     const entry = entryFor(entries, id)
-    entry.fetching = true
-    entry.stale = false
-    entry.pendingSeq = -1
+    startRead(entry, clock.now())
     const born = generation
     void readModule(id).then((snap) => {
       // A reply taken from a world that has since been rebuilt describes a character nobody is
@@ -299,12 +398,12 @@ export function createModuleStore(deps: {
       notify(entry)
       // …AND THE CURSOR THAT LANDED DURING THE FETCH. It cannot simply be dropped: the reply it
       // raced may have been taken from the engine BEFORE that cursor moved, and no later frame
-      // restates a cursor already reported.
-      if (entry.pendingSeq > entry.seq) markDirty(id)
+      // restates a cursor already reported. A held reader's re-read waits out its hold (`want`).
+      if (entry.pendingSeq > entry.seq) want(id, entry)
     }, () => {
       if (born !== generation) return
       abandon(entry)
-      if (entry.pendingSeq > entry.seq) markDirty(id)
+      if (entry.pendingSeq > entry.seq) want(id, entry)
     })
   }
 
@@ -315,11 +414,7 @@ export function createModuleStore(deps: {
       // A reply already out was asked of the old world: drop it, or a baseline seeds from it.
       generation += 1
       lootFrames?.forget()
-      for (const [id, entry] of entries) {
-        entry.fetching = false
-        if (entry.subs.size > 0) markDirty(id)
-        else entry.stale = true
-      }
+      rereadWatched(entries, markDirty)
       return
     }
     const entry = entries.get(c.moduleId)
@@ -333,7 +428,7 @@ export function createModuleStore(deps: {
     // NOBODY IS READING THIS MODULE. Record that the cache went stale and spend no IPC on it;
     // the next subscriber pays for the refresh, and gets the cached snapshot meanwhile.
     if (entry.subs.size === 0) entry.stale = true
-    else markDirty(c.moduleId)
+    else want(c.moduleId, entry)
   }
 
   function onCharacterSwitch(): void {
@@ -363,6 +458,7 @@ export function createModuleStore(deps: {
   function release(): void {
     detach?.()
     detach = null
+    for (const entry of entries.values()) cancelHeld(entry)
     entries.clear()
     dirty.clear()
     generation += 1
@@ -370,14 +466,14 @@ export function createModuleStore(deps: {
   }
 
   return {
-    subscribe(moduleId, onChange) {
+    subscribe(moduleId, onChange, holdMs = 0) {
       const idle = !watched(entries)
       const entry = entryFor(entries, moduleId)
       // CONTRACT 2 — the callback is registered before anything is fetched.
-      entry.subs.add(onChange)
+      entry.subs.set(onChange, Math.max(0, holdMs))
       if (idle) attach()
       // One fetch for N subscribers: the second through Nth arrive while `fetching` is true.
-      if ((!entry.hydrated || entry.stale) && !entry.fetching) hydrate(moduleId)
+      if (readsOnJoin(entry, holdMs)) hydrate(moduleId)
       return () => {
         // Idempotent: a second call finds nothing to remove and must not close a live store.
         if (!entry.subs.delete(onChange)) return
