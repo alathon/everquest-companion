@@ -11,6 +11,7 @@ import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
+import { questInHand } from '@shared/quests/questTakes'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, noteWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import type { QuestColors } from './questColors'
@@ -73,7 +74,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
 function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element | null {
   const n = p.graph.byKey.get(item.key)
   if (n === undefined) return null
-  const sub = [n.lines[0], n.lines[2]].filter((s) => s !== '').join(' · ')
+  const sub = [n.lines[0], n.lines[2], questInHand(n)].filter((s) => s !== '').join(' · ')
   return (
     <Box component="li" sx={{ my: 0.5 }}>
       {item.repeat ? (
@@ -109,6 +110,17 @@ function TreeList({ items, p }: { items: readonly QuestTreeItem[]; p: ListCtx })
   )
 }
 
+/** "· 1 of 3 in hand" after a travel-plan row's verb, on a step that takes several things. */
+function InHand({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  const words = questInHand(n)
+  if (words === '') return null
+  return (
+    <Box component="span" className="ql-s" data-testid="quest-list-in-hand" sx={{ color: 'text.secondary', fontSize: 12 }}>
+      {` · ${words}`}
+    </Box>
+  )
+}
+
 function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Element {
   const c = p.colors
   const band = bandText(zoneBandFor(group.zone))
@@ -131,6 +143,7 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Ele
               <span className="ql-t">
                 <QuestItemText text={n.verb} items={questNodeItems(n)} />
               </span>
+              <InHand n={n} />
               <PlanDotRow qs={n.qs} plan={p.plan} colors={c} />
             </span>
           </Row>

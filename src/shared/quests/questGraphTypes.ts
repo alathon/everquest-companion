@@ -44,6 +44,14 @@ export interface QuestNodeMore {
   hidden: number
 }
 
+/** One thing a step takes (its coin, or an item it hands over), done when that thing's step is finished. */
+export interface QuestNodeInput {
+  key: string
+  /** "1000 platinum", "Torn Papers ×2" */
+  label: string
+  done: boolean
+}
+
 export interface QuestGraphNode {
   key: string
   kind: QuestNodeKind
@@ -120,6 +128,9 @@ export interface QuestGraphNode {
   lines: [string, string, string]
   /** the list view's verb line ("Give Note + Testimony to Brother Hayle") */
   verb: string
+  /** a step taking two or more things: each of them, from the FULL graph (questTakes.ts); Hide complete
+   *  hides a finished input, never this list */
+  takes?: QuestNodeInput[]
 }
 
 export interface QuestGraph {

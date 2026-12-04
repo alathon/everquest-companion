@@ -23,6 +23,7 @@ import { NO_MARKS, type QuestNodeMarks } from './questMarks'
 import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
+import { questInHand } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
@@ -49,6 +50,8 @@ export interface QuestOverlayRow {
   count?: string
   /** the count is short of the need */
   short?: true
+  /** "1 of 3 in hand": a step that takes several things (its verb names them) */
+  inHand?: string
   /** "Altunic Jartin (120, -340)": the NPC, with its spot when the data has one */
   npc?: string
   box: QuestDoneBox | null
@@ -130,6 +133,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
+  const inHand = questInHand(n)
   return {
     key: n.key,
     verb: n.verb,
@@ -138,6 +142,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...base,
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
+    ...(inHand === '' ? {} : { inHand }),
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
@@ -227,7 +232,7 @@ function readRow(v: unknown): QuestOverlayRow | null {
 
 /** The row's optional fields, each kept only as a value it can hold. */
 function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
-  for (const k of ['zone', 'count', 'npc', 'set', 'for'] as const) {
+  for (const k of ['zone', 'count', 'inHand', 'npc', 'set', 'for'] as const) {
     const t = str(v[k])
     if (t !== undefined) row[k] = t
   }
