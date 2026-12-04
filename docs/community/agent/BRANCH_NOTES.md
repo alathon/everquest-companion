@@ -1928,6 +1928,25 @@ Laws
 - Next-in-chain names (the "is used by" line, the graph's used-by boxes) carry the item card of the
   quest's FIRST reward (`questRewardItem`, `QuestItemCardOn`); no reward item, no card. The used-by
   box's "Open <quest>" title sits on the box, the name carries `title=""` (one hover at a time).
+- Coin (owner 2026-12-03, branch `quest-coin-1203`): a hand-in's verb names its coin kids first
+  ("Give 1000 platinum + <items> to <NPC>", `questText.ts giveVerb`); a coin's verb names the NPC (else
+  item) of the steps it feeds ("Bring 1000 platinum for Rysva To`Biath", "+N more"; `nodeVerb` takes
+  the parents); grouped by zone a coin sits in its first parent's zone (`questGroupZone`), while the
+  node's own `zone` stays empty so the graph's bubbles are unchanged. The panel's "Hand over" lists the
+  coin first (`questBringSplit`). A coin node is keyed per quest and text (`c:<page>:<text>`), so one
+  coin can feed several steps of its quest.
+- "1 of 3 in hand" (owner 2026-12-03): a step taking two or more things (coin + its own `gives`, never a
+  prerequisite) carries `takes` (`questTakes.ts`), worked out on the FULL graph at build time, because
+  Hide complete's graph drops the edges to hidden inputs. `questInHand` is the words (node count, List
+  row, overlay row `inHand`), `questTakesLines` the hover. The owner turned down keeping finished
+  inputs visible under Hide complete (it would keep every finished input of each open final hand-in).
+- ITEM JOIN KEY (owner 2026-12-03): the tab's evidence (held, heldFrom, looted, inventory counts) is
+  filed under `questCountKey` (questEvidence.ts: the app's count key with quotes dropped and `-` `,`
+  `.` read as spaces), so the game's "Torn, Frost-Covered Book" counts for the wiki's "Torn, Frost
+  covered book". Trap: every Quests-tab reader of the evidence (graph `countKey`, `graphEvidenceRead`,
+  the item warning, `questHeldUi`) must use `questCountKey`, never `itemCountKey`; the reconcile rows'
+  own hand-in and sale netting stays on `itemCountKey` (`heldFromRows` `itemKey`) and only the result
+  is folded (`fold`). Nothing stored uses it.
 - Filter and sort logic lives in `src/shared/quests/` (`eqc/no-domain-munging`).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
