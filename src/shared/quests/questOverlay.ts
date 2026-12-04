@@ -24,7 +24,7 @@ import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
 import type { QuestWay } from './questWay'
-import { questInHand } from './questTakes'
+import { questHandsOver, questInHand, questStepGives, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
@@ -53,6 +53,11 @@ export interface QuestOverlayRow {
   short?: true
   /** "1 of 3 in hand": a step that takes several things (its verb names them) */
   inHand?: string
+  /** the hover card's "Hands over:": the step's coin and items, each with have / need, an unmet one an
+   *  earlier step makes naming that step (questHandsOver); absent when it hands over nothing */
+  hands?: QuestHandOver[]
+  /** the hover card's "Gives:": what the step yields (questStepGives); absent when nothing */
+  yields?: string[]
   /** "Altunic Jartin (120, -340)": the NPC, with its spot when the data has one */
   npc?: string
   box: QuestDoneBox | null
@@ -138,6 +143,8 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
+  const hands = questHandsOver(n, x.graph.byKey)
+  const yields = questStepGives(n)
   return {
     key: n.key,
     verb: n.verb,
@@ -147,6 +154,8 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
     ...(count === '' ? {} : { count }),
     ...(count !== '' && n.have < n.need ? { short: true as const } : {}),
     ...(inHand === '' ? {} : { inHand }),
+    ...(hands.length === 0 ? {} : { hands }),
+    ...(yields.length === 0 ? {} : { yields }),
     ...(npc === undefined ? {} : { npc }),
     ...(set === undefined ? {} : { set }),
     ...forOf(n, x.graph),
@@ -241,6 +250,10 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
     if (t !== undefined) row[k] = t
   }
   if (v.short === true) row.short = true
+  const hands = arr(v.hands).filter((h): h is QuestHandOver => isObj(h) && str(h.label) !== undefined && typeof h.done === 'boolean')
+  if (hands.length > 0) row.hands = hands.map((h) => ({ label: h.label, done: h.done }))
+  const yields = strs(v.yields).filter((y) => y !== '')
+  if (yields.length > 0) row.yields = yields
   if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
   const way = readWay(v.way)

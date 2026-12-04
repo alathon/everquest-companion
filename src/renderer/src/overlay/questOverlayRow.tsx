@@ -3,7 +3,8 @@
 // ICONS in the player's legend colours (QuestMarkIcon, the same shapes as the tab). A step that lowers
 // a faction or carries a danger wears the tab's loud stripe down its left (solid lowers, dashed
 // danger). Hovering a row, while the overlay takes the mouse, opens a card with the words behind the
-// icons, what is missing, the quest it serves and the NPC's spot. No `title` anywhere (the overlay
+// icons, what is missing, what the step hands over (have / need each) and gives, the quest it serves
+// and the NPC's spot. No `title` anywhere (the overlay
 // tooltip rule, tests/overlayTooltipPolicy.test.mts): the card is the hover, aria-labels the names.
 // A step whose spot the quest data states ends in the Zone & loot overlay's map-marker button, which
 // copies a `/waypoint` to it (questWayCopy.ts), drawn only while the overlay takes clicks.
@@ -40,7 +41,26 @@ function MarkIcons({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JS
   )
 }
 
-/** The hover card: the marks in words (loud first), what is missing, the quest, the NPC's spot. */
+/** The card's "Hands over": one input on its line; several under "Hands over, 1 of 3 in hand:", each
+ *  ticked when in hand (the tab's Takes wording). Each says its have / need, an unmet one the step that
+ *  makes it (questHandsOver). */
+function HandsOver({ row, line }: { row: QuestOverlayViewRow; line: React.CSSProperties }): JSX.Element | null {
+  const hands = row.hands ?? []
+  const [one] = hands
+  if (one === undefined) return null
+  if (hands.length === 1) return <div data-testid="quest-overlay-card-hands" style={{ ...line, color: one.done ? DIM : SHORT }}>{`Hands over: ${one.label}`}</div>
+  return (
+    <div data-testid="quest-overlay-card-hands">
+      <div style={{ ...line, color: DIM }}>{row.inHand === undefined ? 'Hands over:' : `Hands over, ${row.inHand}:`}</div>
+      {hands.map((h, i) => (
+        <div key={`h${String(i)}`} style={{ ...line, paddingLeft: 8, color: h.done ? DIM : SHORT }}>{`${h.done ? '✓' : '○'} ${h.label}`}</div>
+      ))}
+    </div>
+  )
+}
+
+/** The hover card: the marks in words (loud first), what is missing, what it hands over and gives, the
+ *  quest, the NPC's spot. */
 function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): JSX.Element {
   const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
   return (
@@ -57,6 +77,8 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
           {l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
         </div>
       ))}
+      <HandsOver row={row} line={line} />
+      {row.yields !== undefined && <div data-testid="quest-overlay-card-gives" style={{ ...line, color: DIM }}>{`Gives: ${row.yields.join(' + ')}`}</div>}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
       {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
