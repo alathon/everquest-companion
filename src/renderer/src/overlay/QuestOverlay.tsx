@@ -11,7 +11,8 @@
 // to that storage; the main window sends it through the tab's write door, so the two never disagree.
 // The sort, Ready, Focus and Status picks live in this window's own saved config (`questOverlay`), like
 // the Sky quest overlay's Icons chip. The legend colours are the tab's (`eq.questMarkColors`). The
-// Status section at the foot shows the newest quest item events (questOverlayStatus.tsx).
+// Status section at the foot shows the newest quest item events (questOverlayStatus.tsx). A step whose
+// spot the quest data states carries a map-marker button that copies a `/waypoint` to it (questWayCopy.ts).
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
@@ -49,6 +50,8 @@ import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeVie
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useSharedStorage } from './useSharedStorage'
+import { CopyNote } from './CopyNote'
+import { useQuestWayCopy } from './questWayCopy'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 
 /** A quest gold, apart from the meters' darker gold and the other windows' accents. */
@@ -169,6 +172,11 @@ function QuestFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; t
   )
 }
 
+/** The note a waypoint copy leaves (CopyNote.tsx, the Zone & loot overlay's), while it lasts. */
+function WayNote({ note }: { note: string | null }): JSX.Element | null {
+  return note === null ? null : <CopyNote text={note} testId="quest-overlay-note" />
+}
+
 function FootLine({ text, testId }: { text: string; testId: string }): JSX.Element | null {
   if (text === '') return null
   return (
@@ -190,6 +198,8 @@ interface ListProps {
   interactive: boolean
   onToggleQuest: (page: string) => void
   onRevealQuest: (page: string) => void
+  /** a row's map-marker button: copy a waypoint to its spot */
+  onWay: (row: QuestOverlayRow) => void
 }
 
 function emptyLine(p: ListProps): string {
@@ -210,7 +220,7 @@ function QuestList(p: ListProps): JSX.Element {
         </div>
       )}
       {tree !== null ? (
-        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} />
+        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
       ) : (
         view.groups.map((g) => (
           <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
@@ -220,7 +230,7 @@ function QuestList(p: ListProps): JSX.Element {
               </div>
             )}
             {g.rows.map((r, i) => (
-              <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} sub={p.sort === 'next' ? 'zone' : 'for'} interactive={interactive} onTick={requestTick} focus={p.focus} />
+              <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} sub={p.sort === 'next' ? 'zone' : 'for'} interactive={interactive} onTick={requestTick} focus={p.focus} onWay={p.onWay} />
             ))}
           </div>
         ))
@@ -279,6 +289,7 @@ export default function QuestOverlay(): JSX.Element {
     set({ revealed: toggledCollapsed(k.revealed, page) })
   }
   usePrunePlanPages(payload, k, set)
+  const way = useQuestWayCopy()
 
   return (
     <div
@@ -315,8 +326,9 @@ export default function QuestOverlay(): JSX.Element {
       {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} />
+        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} />
       </OverlayContent>
+      <WayNote note={way.note} />
       {k.status && <QuestOverlayStatus />}
 
       {!locked && <QuestFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}

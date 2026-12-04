@@ -1,7 +1,8 @@
 // quests/QuestOverlayPublisher.tsx — the quest overlay's feed (plan D30). It renders nothing: it
 // builds the plan's graph exactly as the Quests tab's plan page does (the tab's data, the progress
 // seam, the evidence, `useRouteGraph`), turns its open steps into rows (shared/quests/questOverlay.ts)
-// with how many zones away each is (questOverlayZones.ts, over the Maps tab's zone graph), and writes
+// with how many zones away each is (questOverlayZones.ts, over the Maps tab's zone graph) and where each
+// happens when the data states a spot (questWay.ts, the row's copy-a-waypoint icon), and writes
 // them to the storage the overlay window shares with this one, only when they change.
 //
 // It also hears the overlay's tick requests (QUEST_OVERLAY_TICK_KEY) and sends each through the
@@ -27,6 +28,7 @@ import {
 } from '@shared/quests/questOverlay'
 import { questOverlayHere, withQuestOverlayHops } from '@shared/quests/questOverlayZones'
 import { questOverlayTree } from '@shared/quests/questOverlayTree'
+import { withQuestOverlayWays } from '@shared/quests/questWay'
 import { useModule } from '../../lib/useModule'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
@@ -80,8 +82,10 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     if (rg === null) return []
     const gone = questWikiDeletedPages(progress.plan, data.details)
     const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone })
-    return withQuestOverlayHops(built, here, graph)
-  }, [rg, evidence.standings, progress, loading, data.npcs, data.details, recent, here, graph, ignored])
+    // each row's spot for the copy-a-waypoint icon (questWay.ts): only what the quest data states
+    const ways = { details: data.details, items: data.items, npcs: data.npcs, byPage: data.byPage }
+    return withQuestOverlayWays(withQuestOverlayHops(built, here, graph), rg.graph, ways)
+  }, [rg, evidence.standings, progress, loading, data.npcs, data.details, data.items, data.byPage, recent, here, graph, ignored])
   // the "Next" sort's tree (questOverlayTree.ts): the List view's tree, open work only
   const tree = useMemo(() => (rg === null ? [] : questOverlayTree({ graph: rg.graph, quests: rg.quests.map((q) => ({ page: q.page, name: q.name })), rows })), [rg, rows])
   useTickRequests(rows, (keys, next, key) => {

@@ -31,6 +31,7 @@ import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
 import { mapFromLoc } from '../features/maps/mapGeometry'
 import { useSecondsClock } from '../lib/useSecondsClock'
 import { BgFooter } from './BgFooter'
+import { CopyNote } from './CopyNote'
 import { OverlayHeader } from './OverlayHeader'
 import { OverlayContent } from './overlayScale'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
@@ -268,14 +269,6 @@ function InteractBanner(): JSX.Element {
   )
 }
 
-function Note({ text }: { text: string }): JSX.Element {
-  return (
-    <div role="status" data-testid="zone-loot-note" style={{ flexShrink: 0, fontSize: 10.5, padding: '4px 8px', background: 'rgba(20,60,40,0.95)', borderTop: '1px solid rgba(127,209,139,0.6)', color: '#dff5e3' }}>
-      {text}
-    </div>
-  )
-}
-
 /** The row context: the list's state and handlers every row reads. */
 function rowCtx({
   filter,
@@ -353,7 +346,7 @@ export default function ZoneLootOverlay(): JSX.Element {
       <OverlayContent textScale={textScale} testId="zone-loot-list" locked={locked && !interact.interact} capture={capture}>
         <ListBody view={view} env={env} ctx={ctx} pack={pack} />
       </OverlayContent>
-      {list.note !== null && <Note text={list.note} />}
+      {list.note !== null && <CopyNote text={list.note} testId="zone-loot-note" />}
       {!locked && <BgFooter accent={ACCENT} bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>
   )

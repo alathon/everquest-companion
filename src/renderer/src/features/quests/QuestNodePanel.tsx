@@ -15,6 +15,10 @@ import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
+import { questNodeWay } from '@shared/quests/questWay'
+import { zoneShortName } from '@shared/zones'
+import { useWaypointCopy, WaypointNotice } from '../maps/MapWaypointCopy'
+import { spotAtLoc } from '../maps/waypoint'
 import type { QuestTabData } from './questData'
 import { planColor, useQuestColors } from './questColors'
 import { questHeldWords } from './questHeldUi'
@@ -132,6 +136,29 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
       {info?.level !== undefined && <Box component="span" sx={dim}>{` · L${info.level}`}</Box>}
       {loc !== undefined && <Box component="span" sx={dim}>{` · loc ${loc}`}</Box>}
     </Section>
+  )
+}
+
+/** "Copy waypoint": the step's spot as the overlay's map-marker button copies it (questWay.ts: only a spot
+ *  the quest data states), through the Maps tab's own copy and notice. None without a stated spot. */
+function WayCopy({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.Element | null {
+  const way = questNodeWay(n, data)
+  const w = useWaypointCopy(zoneShortName(n.zone))
+  if (way === undefined) return null
+  return (
+    <>
+      {' · '}
+      <Button
+        size="small"
+        data-testid="quest-node-way"
+        aria-label={`Copy a waypoint to ${way.who}`}
+        onClick={() => w.copy(spotAtLoc({ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }, way.who), way.who)}
+        sx={{ minWidth: 0, p: 0, px: 0.5, fontSize: 12, textTransform: 'none', verticalAlign: 'baseline' }}
+      >
+        Copy waypoint
+      </Button>
+      <WaypointNotice notice={w.notice} onClose={w.dismiss} />
+    </>
   )
 }
 
@@ -287,6 +314,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         <Section title="Zone">
           <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
           {n.how !== undefined && ` · ${n.how}${n.from === undefined ? '' : ` from ${n.from}`}`}
+          <WayCopy n={n} data={data} />
         </Section>
       )}
       <Gate {...b} />
