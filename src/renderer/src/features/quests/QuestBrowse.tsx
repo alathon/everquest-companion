@@ -14,6 +14,9 @@ import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, typ
 import { SearchField } from '../../lib/SearchField'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestBrowseList } from './QuestBrowseList'
+import { QUEST_SORT_KEYS, questSortNatural, sortQuestRows, type QuestSortKey } from '@shared/quests/questBrowseSort'
+import { TABLE_SORT_KEYS } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { QuestFilterRow, QuestFlagChips } from './QuestFilterControls'
 import type { QuestTabData } from './questData'
 
@@ -21,6 +24,9 @@ import type { QuestTabData } from './questData'
 export const EPICS_ARRIVE = 'Epic quests arrive with Rulers of Kunark as information becomes available.'
 
 export const PAGE_ROWS = 40
+
+/** The list starts in `browseQuests`' order (pins, search rank, name); a third click returns to it. */
+const QUEST_SORT: ColumnSortSpec<QuestSortKey> = { keys: QUEST_SORT_KEYS, initial: null, natural: questSortNatural }
 
 export interface QuestBrowseProps {
   data: QuestTabData
@@ -119,6 +125,9 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
     void met
     return browseQuests(quests, deferred, { details, pins, myClasses, ...(hereQuests === undefined ? {} : { hereQuests }) })
   }, [quests, details, deferred, pins, myClasses, met, hereQuests])
+  const sort = useColumnSort(TABLE_SORT_KEYS.quests, QUEST_SORT)
+  // the whole filtered list is sorted, then paged by the list's limit
+  const rows = useMemo(() => sortQuestRows(result.rows, sort.sort, planSet), [result.rows, sort.sort, planSet])
   const set = useCallback(
     (patch: Partial<QuestFilters>) => {
       onFilters({ ...filters, ...patch })
@@ -155,7 +164,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} />
       ) : (
-        <QuestBrowseList rows={result.rows} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
+        <QuestBrowseList rows={rows} sort={sort} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
         Quests from eqlwiki.com quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.
