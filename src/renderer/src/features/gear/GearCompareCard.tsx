@@ -41,16 +41,18 @@
 // THE ANCHORING LAW THAT REPLACES IT (JOS-344) — three guarantees, all structural
 // ---------------------------------------------------------------------------
 //
-//   1. IT CANNOT OPEN UPWARD, AND IT IS ANCHORED TO AN EDGE THAT IS ALWAYS ON SCREEN.
+//   1. IT OPENS BELOW ITS ROW WHEN IT FITS, ABOVE WHEN IT DOES NOT, AND NEVER LEAVES THE WINDOW.
 //      `bottom-start` — which is JOS-181's own click-through placement, arrived at there for this
 //      same shape of defect — puts the pair's TOP-LEFT corner at the anchor's BOTTOM-LEFT corner.
 //      For a bottom-placed popper `mainAxis` is the HORIZONTAL axis and `altAxis` the vertical, so
-//      `{ mainAxis: true, altAxis: false }` now reads the way the words sound: the pair is CLAMPED
-//      sideways to stay inside the window, and may never be moved vertically at all. With `flip`
-//      off as well, the pair's top edge is ALWAYS its anchor's bottom edge — always below the row,
-//      therefore always below the toolbar above the list. That is the JOS-127/JOS-143 guarantee,
-//      and it is now a fact about the geometry rather than a hope about the axis names.
-//
+//      the pair is CLAMPED sideways to stay inside the window. Until 2026-12-03 `flip` was off and
+//      `altAxis` too, so the pair could never move up and a pair on the last rows ran off the
+//      window's bottom. The owner's standing rule of that day ("popup's should not be allowed to go
+//      off the screen, they should go up or at least be bound by the screen") replaced that: the
+//      mode now takes the app's popup modifiers (lib/popupBounds.ts), so the pair flips above its
+//      row when it does not fit below, slides on both axes, and scrolls when taller than the window.
+//      The JOS-127/JOS-143 guarantee (a toolbar above the list stays usable) is now carried by
+//      guarantees 2 and 3 alone: a pair over a toolbar takes no click and is gone on the press.
 //      THE BRIEF ASKED FOR THE NAME CELL OR THE POINTER AS THE ANCHOR; this is neither, and the
 //      reason is worth writing down. What made the card invisible was the row's RIGHT edge, and
 //      `bottom-start` does not read it — it reads the row's LEFT edge, which is the name cell's
@@ -58,11 +60,10 @@
 //      cell structure and no virtual-anchor plumbing to keep in step with two host surfaces. The
 //      donor rows get the identical treatment for free: their anchor is the NAME itself.
 //
-//      THE PRICE, unchanged from JOS-181 and stated honestly: a pair anchored on a row near the
-//      window's BOTTOM is clipped by the bottom edge rather than flipping above its row. That is
-//      the trade this app has already made twice, and it is why every list on these cards is
-//      capped (`MAX_STATS`, `MAX_DELTAS`) — the pair is short enough that the clipping costs a
-//      line or two, where a flip would cost the toolbar.
+//      THE PRICE JOS-181 PAID, retired 2026-12-03: a pair anchored on a row near the window's
+//      BOTTOM used to be clipped by the bottom edge rather than flipping above its row. It flips
+//      now (the owner's popup rule above). The lists on these cards stay capped (`MAX_STATS`,
+//      `MAX_DELTAS`) so the pair stays short enough to fit on either side of a row.
 //
 //   2. IT HOLDS NO POINTER EVENTS. `disableInteractive` already leaves MUI's popper at
 //      `pointer-events: none`; it is written out as well, because a library default is somebody

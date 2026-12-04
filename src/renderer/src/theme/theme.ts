@@ -1,4 +1,5 @@
 import { createTheme, alpha } from '@mui/material/styles'
+import { POPUP_MODIFIERS } from '../lib/popupBounds'
 
 // Dark theme with an EQ-ish parchment/gold accent.
 //
@@ -119,10 +120,27 @@ const tooltipAnchors = {
   }
 }
 
+/**
+ * POPUPS STAY INSIDE THE WINDOW (owner rule, 2026-12-03, standing: "popup's should not be allowed
+ * to go off the screen, they should go up or at least be bound by the screen").
+ *
+ * Every MUI Popper takes lib/popupBounds.ts's modifiers by default, and every Tooltip draws its card
+ * through a Popper, so the item, spell and mob cards, the gear compare pair, the BiS slot card and
+ * the plain word tooltips all open on the asked side when they fit, flip to the other side when they
+ * do not, slide to stay inside the window and scroll when taller than it. A call site that passes
+ * its own `modifiers` replaces this default and spreads POPUP_MODIFIERS first (clickThroughHover.ts,
+ * FightPicker.tsx); tests/popupBounds.test.mts pins both. Popover and Menu are not Poppers: MUI
+ * already keeps them 16 px inside the window (`marginThreshold`) and caps their paper's height.
+ */
+const popupBounds = {
+  MuiPopper: { defaultProps: { modifiers: POPUP_MODIFIERS } }
+}
+
 export const theme = createTheme(base, {
   components: {
     MuiCssBaseline: {
       styleOverrides: { ...scrollbars, ...tooltipAnchors }
-    }
+    },
+    ...popupBounds
   }
 })

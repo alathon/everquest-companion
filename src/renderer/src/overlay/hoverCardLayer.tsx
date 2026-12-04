@@ -2,6 +2,7 @@
 // window. Plain React + inline styles; the overlay bundle stays MUI-free.
 
 import { type JSX, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { placeInside } from '../lib/popupBounds'
 import { overlayCssZoom } from './overlayScale'
 import { onOverlayPointerExit } from './pointerExit'
 
@@ -27,7 +28,10 @@ interface Placement {
  *
  * Placement: above the anchor by preference (the feed reads newest-first, so a card below would
  * cover the rows you're scanning), flipped below when there's no room, then clamped on both
- * axes so it can never hang off any edge. Re-runs whenever the card's own size changes — the
+ * axes so it can never hang off any edge. The arithmetic is lib/popupBounds.ts's `placeInside`,
+ * the main window's popup rule written for a hand-placed card (owner rule, 2026-12-03: "popup's
+ * should not be allowed to go off the screen, they should go up or at least be bound by the
+ * screen"); tests/popupBounds.test.mts pins it. Re-runs whenever the card's own size changes — the
  * MUI ItemWindow arrives lazily and its icon later still, so the first measurement is never the
  * last one. Hidden until placed, so it never flashes at 0,0.
  *
@@ -65,15 +69,12 @@ export function HoverCardLayer({
     const place = (): void => {
       const a = anchor.getBoundingClientRect()
       const c = el.getBoundingClientRect()
-      const vw = window.innerWidth
-      const vh = window.innerHeight
-      const m = CARD_MARGIN
-      let top = a.top - c.height - m
-      if (top < m) top = a.bottom + m
-      if (top + c.height > vh - m) top = Math.max(m, vh - m - c.height)
-      let left = a.left
-      if (left + c.width > vw - m) left = vw - m - c.width
-      if (left < m) left = m
+      const at = placeInside(
+        a,
+        c,
+        { width: window.innerWidth, height: window.innerHeight },
+        { prefer: 'above', gap: CARD_MARGIN, edge: CARD_MARGIN }
+      )
       // Everything above is in VISUAL pixels — rects and innerWidth/Height all carry the text
       // scale of the content pane this card is rendered inside. The numbers below are written
       // back INSIDE that zoomed pane, where they get multiplied by the same scale again, so each
@@ -83,7 +84,7 @@ export function HoverCardLayer({
       // This is the ONLY layer that converts: the selector popup hangs off the header, which is
       // unscaled chrome, so it measures and places in one space (overlayScale.tsx).
       const z = overlayCssZoom(el)
-      const next: Placement = { left: left / z, top: top / z, maxW: (vw - 2 * m) / z, maxH: (vh - 2 * m) / z }
+      const next: Placement = { left: at.left / z, top: at.top / z, maxW: at.maxWidth / z, maxH: at.maxHeight / z }
       setPos((p) =>
         p &&
         Math.abs(p.left - next.left) < 0.5 &&

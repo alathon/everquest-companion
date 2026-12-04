@@ -1,15 +1,18 @@
-// THE CLICK-THROUGH ITEM CARD'S POPPER AXES (2026-11-27 audit, dup-ui-a-1).
+// THE CLICK-THROUGH ITEM CARD'S POPPER (2026-11-27 audit, dup-ui-a-1; reworked 2026-12-03).
 //
 // A click-through item card (lib/KnownItemTooltip.tsx, `clickThrough`) opens `bottom-start`. For a
 // top/bottom placement Popper's `mainAxis` is the HORIZONTAL one (`getMainAxisFromPlacement` gives
-// 'x'), so the card must clamp sideways and never move vertically: `{ mainAxis: true, altAxis: false,
-// padding: 8 }`, the pair the gear compare card measured (JOS-344). The item card had the pair
-// inverted, so a card near the window's right edge hung off screen and one near the bottom slid up
-// over its own row. The two cards stay separate; since the same day the mode is one file,
-// lib/clickThroughHover.ts, and this pins that file's pair and that neither card writes its own.
+// 'x'): the gear compare card measured that (JOS-344), and the item card once had the pair inverted.
+//
+// Until 2026-12-03 the mode switched `flip` off and `altAxis` off, so a card could never move up and a
+// card on the last rows of a list was cut off by the window's bottom. The owner's standing rule of that
+// day ("popup's should not be allowed to go off the screen, they should go up or at least be bound by
+// the screen") replaced that: the mode now takes the app's shared popup modifiers (lib/popupBounds.ts),
+// which flip above and slide on both axes. tests/popupBounds.test.mts pins those modifiers' options;
+// this file pins that the click-through mode IS that list and that neither card writes its own.
 //
 // The card modules import through the renderer's `@shared` alias, which the test runner does not
-// resolve, so the options are read from the source the way other renderer pins in this folder are.
+// resolve, so the wiring is read from the source the way other renderer pins in this folder are.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,25 +21,25 @@ import { join } from 'node:path'
 
 const src = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src', rel), 'utf8')
 
-/** Every `preventOverflow` options object written in a file, whitespace squeezed. */
+/** Every `preventOverflow` options object written in a file. */
 function preventOverflowOptions(text: string): string[] {
-  const found = [...text.matchAll(/name:\s*'preventOverflow',\s*options:\s*(\{[^}]*\})/g)]
-  return found.map((m) => m[1].replace(/\s+/g, ' '))
+  return [...text.matchAll(/name:\s*'preventOverflow'[^}]*\}/g)].map((m) => m[0])
 }
 
-const MEASURED = '{ mainAxis: true, altAxis: false, padding: 8 }'
-
-// The mode lives in one file, lib/clickThroughHover.ts (audit 2026-11-27), and both cards import it.
-test('the shared click-through mode keeps the measured pair and never flips', () => {
+test('the click-through mode takes the shared popup modifiers and switches nothing off', () => {
   const mode = src('lib/clickThroughHover.ts')
-  assert.deepEqual(preventOverflowOptions(mode), [MEASURED])
-  assert.match(mode, /\{ name: 'flip', enabled: false \}/)
+  assert.match(mode, /import \{ POPUP_MODIFIERS \} from '\.\/popupBounds'/)
+  assert.match(mode, /export const CLICK_THROUGH_MODIFIERS = POPUP_MODIFIERS\b/)
+  assert.match(mode, /modifiers: CLICK_THROUGH_MODIFIERS/)
+  assert.deepEqual(preventOverflowOptions(mode), [], 'the mode writes no preventOverflow options of its own')
+  assert.doesNotMatch(mode, /name: 'flip'/, 'the mode writes no flip of its own')
 })
 
 test('both click-through cards take the shared mode and write no modifiers of their own', () => {
   for (const rel of ['features/gear/GearCompareCard.tsx', 'lib/KnownItemTooltip.tsx']) {
     const text = src(rel)
     assert.deepEqual(preventOverflowOptions(text), [], rel)
+    assert.doesNotMatch(text, /name: 'flip'/, rel)
     assert.match(text, /import \{ CLICK_THROUGH_POPPER, useCloseOnPointerDown \} from '[./]+(lib\/)?clickThroughHover'/, rel)
   }
 })

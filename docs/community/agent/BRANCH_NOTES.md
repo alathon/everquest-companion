@@ -2250,6 +2250,49 @@ Traps
   silent seed are steps of `tests/e2e/quest-overlay.e2e.mts`.
 - A main window reload clears the quest item lines while the engine's Event log rows stay (dev only).
 
+## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
+
+Owner, 2026-12-03: "popup's should not be allowed to go off the screen, they should go up or at least
+be bound by the screen". The case: on the Quests list, the item name "Jagged Blade of War" on the
+Warrior Epic Quest row near the window's bottom opened its item card below the row, half cut off.
+Applies to every hover card, popup, popover and menu in the main window and the overlay windows.
+
+- The rule: open on the asked side when the card fits; otherwise the other side (a `bottom` card goes
+  above, a `top` card below, a `right` card left); otherwise slide it inside the window across its
+  anchor. 8 px from every edge (4 px in an overlay). A card taller than the window is capped at the
+  window's height less the gaps and scrolls inside. A card is placed again when its own size changes.
+- One file: `src/renderer/src/lib/popupBounds.ts` (MUI-free, alias-free; the overlay bundle imports it).
+  `POPUP_MODIFIERS` for MUI Poppers; `placeInside` for a card placed by hand.
+- MUI half: `theme/theme.ts` sets `MuiPopper.defaultProps.modifiers = POPUP_MODIFIERS`, so every
+  Tooltip card (item, spell, mob, gear compare pair, BiS slot card, plain word tooltips), the Autocomplete
+  list and every bare Popper take it with nothing at the call site. TRAP: a call site that passes its
+  own `modifiers` REPLACES the default (MUI's resolveProps), so it must spread `POPUP_MODIFIERS` first
+  (`FightPicker.tsx` `PICKER_MODIFIERS`, `clickThroughHover.ts`). `tests/popupBounds.test.mts` derives
+  every such site from the tree and fails one without the shared list, or any `flip` switched off.
+- The two custom modifiers: `eqFitViewportHeight` (phase `beforeRead`: Popper.js measures the popper
+  once before any modifier runs, so the cap must correct that measurement before `popperOffsets`,
+  `flip`, `preventOverflow` read it; it caps only a card taller than the window, because
+  `overflow: auto` would clip a card's shadow and the tooltip arrow; `scrollHeight` keeps a capped card
+  capped instead of flickering; it marks its own cap `data-eq-popup-fit` and never clears a caller's
+  inline style) and `eqObservePopperSize` (a ResizeObserver on the popper: MUI re-places a popper only
+  when the POPPER re-renders, so a card that opens on a spinner and grows when its lookup lands kept the
+  spinner's place).
+- The click-through mode (item card on the Quests and Sky tabs, gear compare pair; JOS-181, JOS-344)
+  used to switch `flip` and `altAxis` off so a card could never go up (the toolbar guarantee of JOS-127
+  and JOS-143). Replaced by this rule: it opens below first and above when it must. The toolbar stays
+  usable through the mode's other two facts: no pointer events, closes on the first pointerdown.
+- Popover and Menu are not Poppers: MUI already keeps them 16 px inside the window (`marginThreshold`)
+  and caps their paper's height (scrolls). `lib/ChartTooltip.tsx` flips by measure (`chartTooltipPlace.ts`).
+  The overlay feed's hover card (`overlay/hoverCardLayer.tsx`) uses `placeInside` (prefers above,
+  clipped not scrolled: it takes no pointer). The overlay selector popup (`OverlaySelect.tsx`) caps
+  its height at the room below the header.
+- Not covered: width. A card wider than the window keeps its left edge on screen; nothing in the app
+  is that wide today.
+- Proven: `tests/popupBounds.test.mts` (the arithmetic, the options, the wiring) and
+  `tests/e2e/popup-bounds.e2e.mts` (a Quests row's item card near the window's bottom opens above it,
+  at the default window and at 900 x 600, and a mid-window card at 150% text stays inside; red on the
+  code before the rule, green after).
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

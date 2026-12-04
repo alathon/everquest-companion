@@ -32,12 +32,14 @@
 // card, and on the Sky tab the owner has now ruled the trade the other way — the card comes back,
 // the defect does not. So the mode fixes the three things that made the card a click-eater, and
 // each of them is stated here rather than inherited:
-//   1. it opens DOWNWARD (`bottom-start`) and CANNOT go up — `flip` is disabled, and so is
-//      `preventOverflow`'s vertical axis (`altAxis` for a bottom placement), which is the other
-//      modifier that can slide a card back across the row it belongs to; it still slides sideways
-//      to stay on screen. A card whose top edge is always below its anchor's top edge
-//      can never be on a toolbar its anchor is below. (The price is honest: a card anchored on
-//      the very last visible row is clipped by the window bottom rather than flipping above it.)
+//   1. it opens DOWNWARD (`bottom-start`) when it fits below its row. Until 2026-12-03 it could
+//      never go up, and a card on the last visible rows was cut off by the window's bottom (the
+//      owner's report: the Warrior Epic row's "Jagged Blade of War" on the Quests list). The owner's
+//      standing rule of that day, "popup's should not be allowed to go off the screen, they should
+//      go up or at least be bound by the screen", turned that round: it now flips above when it
+//      does not fit below, slides to stay inside the window and scrolls when taller than it
+//      (lib/popupBounds.ts). Points 2 and 3 are what keep a toolbar above the list usable when it
+//      does open upward over one.
 //   2. it holds NO pointer events. `disableInteractive` already gets MUI's popper there, but the
 //      guarantee is written out as `pointerEvents: 'none'` as well — a default is someone else's
 //      decision, and this one is the whole defect.
@@ -403,7 +405,7 @@ function KnownItemCard({
   )
 }
 
-// The click-through mode's popper (opens below, slides sideways only, no pointer events) and its
+// The click-through mode's popper (opens below, else above, kept inside the window, no pointer events) and its
 // close-on-pointerdown state are lib/clickThroughHover.ts (audit 2026-11-27, dup-ui-b-3): one copy,
 // shared with the gear compare pair (features/gear/GearCompareCard.tsx). This card owns only its chrome.
 
@@ -454,7 +456,7 @@ export interface KnownItemTooltipProps {
    */
   extra?: ReactNode
   /**
-   * Open DOWNWARD, never flip up, take no pointer events, and close on any pointerdown — the mode
+   * Open DOWNWARD (above only when it does not fit below), take no pointer events, and close on any pointerdown — the mode
    * that makes this card safe above a dropdown toolbar (JOS-181; the header states all three and
    * why). Costs the interactive outer card, so an outcome name inside is plain text here.
    */
@@ -493,7 +495,7 @@ export function KnownItemTooltip({
       arrow
       // The nested card opens to the SIDE and is NON-interactive: you read it in place, so the
       // outer card never has to surrender the pointer to keep it on screen. A click-through card
-      // opens DOWNWARD, which is the placement that cannot land on the toolbar above its anchor.
+      // opens DOWNWARD, away from the toolbar above its anchor, and goes up only when it must.
       placement={nested ? 'right' : clickThrough ? 'bottom-start' : 'top'}
       disableInteractive={nested || clickThrough}
       // `enterNextDelay` MATCHES `enterDelay`, and it is the one that governs a scroll (JOS-511
