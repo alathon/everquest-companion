@@ -210,6 +210,11 @@ pub struct ResistBucket {
     newest: Option<String>,
     /// Rows minted or seeded, ever; it never falls, so an equal reading is an unchanged row set.
     minted: u64,
+    /// Rows handed out for writing, ever. With `minted` it is [`ResistBucket::revision`]: every
+    /// change to a row goes through [`ResistBucket::row_at`], so an equal reading is an unchanged
+    /// bucket. It may move with nothing counted (a row is handed out and left alone); that costs
+    /// one write declined by the fingerprint, never a write missed.
+    edits: u64,
 }
 
 impl ResistBucket {
@@ -271,6 +276,12 @@ impl ResistBucket {
         self.minted
     }
 
+    /// Moves whenever a row may have changed or arrived; see the `edits` field. Never falls.
+    #[must_use]
+    pub fn revision(&self) -> u64 {
+        self.minted + self.edits
+    }
+
     /// Get or mint the row this spec pools into, widening its span.
     ///
     /// A minted row is a row even if nothing is then counted on it, and that is not a quirk to
@@ -308,6 +319,7 @@ impl ResistBucket {
 
     /// The row at a slot `slot_of` handed out, its span widened to `ts`.
     pub fn row_at(&mut self, slot: usize, ts: i64) -> &mut ResistRow {
+        self.edits += 1;
         let row = self.by_key.value_at_mut(slot);
         if ts < row.first_ts {
             row.first_ts = ts;
@@ -401,6 +413,17 @@ impl ResistLedgerStore {
             best = later_week(best.as_deref(), bucket.newest_week());
         }
         best
+    }
+
+    /// Moves whenever the ledger's content may have: a bucket replaced, or a row in any bucket
+    /// minted, seeded or handed out for writing. An equal reading is an unchanged ledger, which is
+    /// what lets the state writer skip building and serializing the whole file once a minute when
+    /// nothing was filed (efficiency review 2026-12-03, #8). A pair, because a replaced bucket
+    /// restarts its own count: the generation keeps two readings across a replace apart.
+    #[must_use]
+    pub fn revision(&self) -> (u64, u64) {
+        let rows: u64 = self.buckets.values().map(ResistBucket::revision).sum();
+        (self.generation, rows)
     }
 
     /// The module's whole published surface: how many pooled rows the ledger holds, and how many

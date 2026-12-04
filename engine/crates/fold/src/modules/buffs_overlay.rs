@@ -92,4 +92,39 @@ mod tests {
         // Served again at the same cursor: the same overlay, with the clock still the log's.
         assert_eq!(overlay.snapshot()["state"], snap["state"]);
     }
+
+    /// The persistence signal the state writer skips on: it moves on a fed line, a seed and a
+    /// discarded bucket, stays on a line the miner never saw, and survives the serving module's
+    /// reset (which zeroes the announce cursor) without repeating a reading.
+    #[test]
+    fn the_overlay_revision_moves_with_the_miner_and_never_repeats() {
+        let facts = SpellFacts::default();
+        let core = super::super::buffs::shared_core(facts.clone());
+        let mut buffs = super::super::buffs::BuffsModule::new(facts, core);
+        let mut overlay = super::MessageOverlayModule::new(buffs.shared_mining());
+        let start = buffs.overlay_revision();
+
+        let cast = r#"{"kind":"castBegin","spell":"Bramblecoat","ts":1000,"seq":7,"raw":"[Mon Oct 26 12:00:00 2026] You begin casting Bramblecoat."}"#;
+        feed(&mut buffs, cast);
+        let fed = buffs.overlay_revision();
+        assert!(fed > start, "a fed line");
+
+        let death = r#"{"kind":"death","name":"a bat","ts":1100,"seq":8,"raw":"[Mon Oct 26 12:00:00 2026] You have slain a bat!"}"#;
+        feed(&mut buffs, death);
+        assert_eq!(buffs.overlay_revision(), fed, "a line the miner never saw");
+
+        buffs.seed_overlay("someone_else", &[]);
+        let seeded = buffs.overlay_revision();
+        assert!(seeded > fed, "a seed");
+        buffs.begin_overlay_source("me");
+        let begun = buffs.overlay_revision();
+        assert!(begun > seeded, "a discarded bucket");
+
+        overlay.reset();
+        assert_eq!(
+            buffs.overlay_revision(),
+            begun,
+            "a reset repeats no reading"
+        );
+    }
 }

@@ -493,9 +493,11 @@ impl Registry {
     /// and that asymmetry is what the per-source register is for.
     ///
     /// The one caller is `engined::foldsink`, and only when the attach carried a `stateDir`.
-    pub fn seed_persisted(&mut self, key: &str, state: &PersistedState) {
+    ///
+    /// The state is taken by value so the ledger's rows move into the store rather than being copied.
+    pub fn seed_persisted(&mut self, key: &str, state: PersistedState) {
         if let Some(resist) = self.mods.iter_mut().find_map(|m| m.as_resist_mut()) {
-            resist.seed(&state.resist);
+            resist.seed(state.resist);
             resist.begin_source(key);
         }
         if let Some(buffs) = self.mods.iter_mut().find_map(|m| m.as_buffs_mut()) {

@@ -499,6 +499,13 @@ impl BuffsModule {
         self.mining.borrow().register()
     }
 
+    /// The mined overlay's change signal, for the state writer: equal readings mean
+    /// [`BuffsModule::overlay_register`] would give the same register.
+    #[must_use]
+    pub fn overlay_revision(&self) -> u64 {
+        self.mining.borrow().revision()
+    }
+
     /// The miner, for the module that serves it (`buffs_overlay.rs`).
     #[must_use]
     pub fn shared_mining(&self) -> SharedMining {
