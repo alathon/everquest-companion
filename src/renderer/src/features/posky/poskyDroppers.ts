@@ -54,7 +54,9 @@
 
 import type { MobEntry } from '@shared/types'
 import { itemCountKey } from '../../lib/itemName'
-import { MOB_CATALOG } from '../mobs/mobSearch'
+// The catalog behind a dynamic import (mobCatalog.ts): this module is on the main window's boot
+// path through `useProgress`, and the Plane of Sky tab is the one surface that draws a dropper.
+import { loadedMobCatalog } from '../mobs/mobCatalog'
 // The one place a mob's island is NOT its items' island (JOS-415) — read its header before
 // touching the island fold below; it is the whole argument for why the join alone is not enough.
 import { mobIslands } from './skyMobIslands'
@@ -405,25 +407,24 @@ export function killTargetFacts(t: KillTarget): string {
 let SKY_INDEX: DropperIndex | null = null
 let SKY_NAMES: MobNameIndex | null = null
 
-function skyMobs(): MobEntry[] {
+function skyMobs(catalog: readonly MobEntry[]): MobEntry[] {
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 8: MobEntry comes from a corpus still bundled in the renderer (mobs/posky/bosses JSON). Moves behind knowledge queries when that surface cuts over.
-  return MOB_CATALOG.filter(isSkyMob)
-}
-
-function skyIndex(): DropperIndex {
-  SKY_INDEX ??= buildDropperIndex(skyMobs())
-  return SKY_INDEX
-}
-
-function skyNames(): MobNameIndex {
-  SKY_NAMES ??= buildMobNameIndex(skyMobs())
-  return SKY_NAMES
+  return catalog.filter(isSkyMob)
 }
 
 /**
  * THE entry point the tracker calls: every Plane of Sky mob the committed data says drops this
  * item, layer 1 first. Empty means nobody known — render nothing.
+ *
+ * Also empty before the catalog is loaded (mobCatalog.ts), and nothing is cached from such an
+ * ask. The one surface that draws a dropper, the Plane of Sky tab, opens only once the catalog is
+ * in (App.tsx loads both together). The other folds of `useProgress` (the Sky overlay's feed, the
+ * Planner) read no dropper, so they neither wait for the catalog nor load it.
  */
 export function skyDroppersFor(itemName: string, who?: readonly string[]): DropperMob[] {
-  return mergeDroppers(statedDroppers(who, skyNames()), droppersFor(itemName, skyIndex()))
+  const catalog = loadedMobCatalog()
+  if (catalog === null) return []
+  SKY_NAMES ??= buildMobNameIndex(skyMobs(catalog))
+  SKY_INDEX ??= buildDropperIndex(skyMobs(catalog))
+  return mergeDroppers(statedDroppers(who, SKY_NAMES), droppersFor(itemName, SKY_INDEX))
 }

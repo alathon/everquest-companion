@@ -53,6 +53,11 @@ import {
 import type { MobEntry, PoskyQuest } from '../src/shared/types'
 import poskyRaw from '../src/renderer/src/data/eqlegends/posky.json' with { type: 'json' }
 import mobsRaw from '../src/renderer/src/data/eqlegends/mobs.json' with { type: 'json' }
+import { loadMobCatalog } from '../src/renderer/src/features/mobs/mobCatalog'
+
+// The droppers read the mob catalog only once it is loaded (mobCatalog.ts); the app loads it
+// with the Sky tab.
+await loadMobCatalog()
 
 const QUESTS: PoskyQuest[] = (poskyRaw as { quests: PoskyQuest[] }).quests
 const MOBS: MobEntry[] = (mobsRaw as { mobs: MobEntry[] }).mobs

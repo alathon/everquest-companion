@@ -31,7 +31,10 @@ import { useBackFallback } from './appBack'
 // Suspense boundary for all of them, around the content column (see App). The self-gating tabs go
 // through `lazyTab`, which keeps their view check ahead of the fetch.
 import { lazyTab } from './lazyTab'
-const PoskyView = lazy(() => import('./features/posky/PoskyView'))
+import { loadMobCatalog } from './features/mobs/mobCatalog'
+// The Sky tab names each item's droppers from the mob catalog, which is off the boot path
+// (features/mobs/mobCatalog.ts): the tab opens once both are in, so it never draws without them.
+const PoskyView = lazy(async () => (await Promise.all([import('./features/posky/PoskyView'), loadMobCatalog()]))[0])
 const LootView = lazy(() => import('./features/loot/LootView'))
 const LevelingTabs = lazy(() => import('./features/leveling/LevelingTabs'))
 const SkillsTab = lazyTab('skills', async () => (await import('./features/skills/SkillsView')).SkillsTab)
@@ -73,7 +76,7 @@ import UnreleasedFactionsView from './unreleasedFactions'
 import UnreleasedBazaarView from './unreleasedBazaar'
 // The GAPS tab; its view check lives in its own file.
 import UnreleasedGapsView from './unreleasedGaps'
-import { SpellDrill } from './features/spells/SpellPage'
+const SpellDrill = lazyTab('spell', async () => (await import('./features/spells/SpellPage')).SpellDrill)
 // THE SPELLS AREA (docs/plans/spell-upgrades-and-loadout.md). One import and one branch for three
 // views - `unreleasedSpells.tsx` holds the `lazy(…)` trio and the view test, so this file gains a
 // line rather than nine.

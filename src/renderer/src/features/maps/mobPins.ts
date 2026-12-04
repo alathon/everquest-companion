@@ -38,7 +38,10 @@ import type { MobEntry } from '@shared/types'
 // RELATIVE value imports, the repo-wide rule for node-tested pure modules (mobSearch.ts:33):
 // the `@shared/*` alias exists only inside the vite build, and tests/mapMobPane.test.mts drives
 // this module — against the REAL catalog — under plain `node --import tsx --test`.
-import { sourceItemKey } from '../../lib/itemSources'
+// The key from shared/, not lib/itemSources: that module bundles the whole mob catalog, which the
+// main window's boot (appRouting -> mapFocus -> here) and the map pins overlay never need
+// (efficiency review 2026-12-03).
+import { sourceItemKey } from '../../../../shared/itemSources'
 // The article rule is SHARED with the Recommended tab (shared/mobNames.ts): one fold, so the two
 // surfaces cannot disagree about what a common is.
 import { isCommonMob } from '../../../../shared/mobNames'
