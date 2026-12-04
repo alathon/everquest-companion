@@ -2154,6 +2154,27 @@ Traps
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
 
+Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
+- The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
+  the step's own `loc`, else `giverLoc` when the node's NPC is the first giver (`questGivers`) of a page in
+  `n.own`, else `questNpcs[npc].loc` only when the row's zone is unknown or is the NPC's `zones[0]`
+  (zoneDisplay-unified), else for an item the `from` NPC's loc, the `from` source row's loc, or the ONE
+  stated source in the node's zone. Gate, coin, quest nodes: never. `QuestWay` is in /loc order (`y` =
+  N/S first); an optional payload field, so no version bump; `readWay` drops a broken one.
+- The overlay only converts: `overlay/questWayCopy.ts` -> `waypoint.ts spotAtLoc` -> `resolveWaypoint`
+  (log height through `getModuleSnapshot('gaps')`, keyed by the NPC name and the row's zone) ->
+  `eqOverlay.writeClipboard`; the note is `CopyNote.tsx`, shared with Zone & loot (3.5 s).
+- The button is Zone & loot's `RowIcon act="way"` + `ICONS.loc` (`zoneLootIcons.tsx`), drawn only while
+  `interactive` (unlocked; a locked window is click-through, so it would be a dead button). Its click
+  stops at the button. testids `quest-overlay-way` (data-key) and `quest-overlay-note`.
+- The tab's node panel: `QuestNodePanel.tsx WayCopy` beside the Zone, the Maps tab's `useWaypointCopy` +
+  `WaypointNotice` (testid `quest-node-way`); same `questNodeWay`.
+- Coverage is the data's: questNpcs has a loc for 1,971 of 2,489 NPCs (99 with a height), 13 steps state
+  one, 347 pages a giver loc. Plane of Sky's quest NPCs (Inte Akera, Dason Goldblade) have none.
+- e2e: `tests/e2e/questOverlayWaySteps.mts` clicks the first icon and reads the REAL clipboard from main
+  (copy.e2e's pattern: the user's text read first and put back; a clipboard that will not hold the spec's
+  own write is a note).
+
 ## Quest item warning (plan D31; requirements/quests.md) — built 2026-12-02, proven in e2e only
 
 Laws
