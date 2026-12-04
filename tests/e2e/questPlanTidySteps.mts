@@ -3,13 +3,15 @@
 // somehow?"; then "These buttons need to be DIRECTLY ABOVE the graph/list, not above all that noise.").
 // With SoulFire, The Fiery Avenger and The Torrid Corruptor planned, at the app's default window size:
 // the Next / Then cards start within the first screen; the order and faction folds start folded, an
-// unmet need still shows while folded, each opens to its full text, and each choice survives a reload;
+// unmet need still shows while folded, each opens to its full text (the faction fold: unmet needs one per
+// line first, the lowered factions a short list with "Show all N"), and each choice survives a reload;
 // the Graph / List row sits directly on the graph (Plan page and quest page). The pixel numbers are
 // printed for the owner's report; what the folds count is unit-tested (questsPlanFold.test.mts).
 
 import type { Page } from 'playwright-core'
 import { check, note, settle } from './appHarness.mjs'
 import { NODE, QUEST, openQuest, shoot } from './questsSteps.mjs'
+import { QUEST_LOWERS_TOP } from '../../src/shared/quests/questPlanFold'
 
 const EXTRA = ['The Fiery Avenger', 'The Torrid Corruptor']
 /** The app's first-launch window (src/main/windowState.ts DEFAULT_MAIN_WINDOW_SIZE; frameless, so it is the content). */
@@ -93,9 +95,52 @@ async function checkFolds(page: Page): Promise<void> {
   const said = await page.evaluate((t) => Number(document.querySelector(`[data-testid="${t}"]`)?.getAttribute('data-count') ?? '-1'), ORDER)
   check('"Order matters" opens to every note, as many as its line says', notes > 0 && notes === said, `${String(notes)} notes, line says ${String(said)}`)
   await page.click(`[data-testid="${FACTIONS}-toggle"]`)
-  const full = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-faction-sum"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 5_000 })
-  check('the faction fold opens to the full list', full.includes('lowers these factions') && full.includes('Needs:'), full.slice(0, 120))
+  await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-faction-line"]') !== null), (v) => v, { timeoutMs: 5_000 })
+  await checkFactionBody(page, unmet)
   await shoot(page, 'plan-tidy-open')
+}
+
+interface FactionBody {
+  /** needs drawn, one per line */
+  needs: number
+  /** the needs block sits above the lowered factions */
+  needsFirst: boolean
+  /** lowered factions named now, and how many the block says it holds */
+  names: number
+  count: number
+  toggle: string
+}
+
+function factionBody(page: Page): Promise<FactionBody> {
+  return page.evaluate(() => {
+    // no named inner functions here: the test bundler wraps them in a helper the page does not have
+    const IN = '[data-testid="quest-faction-line"] '
+    const needs = document.querySelector(IN + '[data-testid="quest-faction-needs"]')
+    const lowers = document.querySelector(IN + '[data-testid="quest-faction-lowers"]')
+    const needTop = needs === null ? -1 : needs.getBoundingClientRect().top
+    const lowerTop = lowers === null ? Infinity : lowers.getBoundingClientRect().top
+    return {
+      needs: document.querySelectorAll(IN + '[data-testid="quest-faction-unmet"]').length,
+      needsFirst: needTop < lowerTop,
+      names: document.querySelectorAll(IN + '[data-testid="quest-faction-lowers"] [data-testid="quest-faction-care"][data-ignored="false"]').length,
+      count: Number(lowers?.getAttribute('data-count') ?? '0'),
+      toggle: document.querySelector(IN + '[data-testid="quest-faction-lowers-all"]')?.textContent ?? ''
+    }
+  })
+}
+
+/** Opened (owner, 2026-12-03: "Needs should be on a new bullet point or line, and don't show things we need that we already meet"): the unmet needs one per line, first; the lowered factions a short list with "Show all N". */
+async function checkFactionBody(page: Page, unmet: number): Promise<void> {
+  const b = await factionBody(page)
+  check('the opened faction fold lists the unmet needs one per line, above what it lowers', b.needs === unmet && b.needsFirst, JSON.stringify(b))
+  if (b.count <= QUEST_LOWERS_TOP) {
+    check('a short lowered list names every faction, no toggle', b.names === b.count && b.toggle === '', JSON.stringify(b))
+    return
+  }
+  check(`a long lowered list names the first ${String(QUEST_LOWERS_TOP)}, then "Show all N"`, b.names === QUEST_LOWERS_TOP && b.toggle === `Show all ${String(b.count)}`, JSON.stringify(b))
+  await page.click('[data-testid="quest-faction-lowers-all"]')
+  const all = await settle(() => factionBody(page), (x) => x.names === x.count, { timeoutMs: 5_000 })
+  check('"Show all" names every lowered faction', all.names === all.count && all.toggle === 'Show fewer', JSON.stringify(all))
 }
 
 async function checkKept(page: Page): Promise<void> {
