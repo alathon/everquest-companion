@@ -12,6 +12,7 @@ import { questLogWay, questNodeWay, questRowWantsLog, withQuestOverlayLogWays, w
 import { NO_MARKS } from '../src/shared/quests/questMarks'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS, type QuestDetailIndex, type QuestItemIndex, type QuestNpcIndex } from '../src/shared/quests/types'
 import { spotAtLoc, waypointFor } from '../src/renderer/src/features/maps/waypoint'
+import { questLocNumbers } from '../src/shared/quests/questPageView'
 import { questWayNote, questWaySpot } from '../src/renderer/src/overlay/questWayCopy'
 import { catalog, details as baseDetails, input, items as baseItems, npcs as baseNpcs, torrid, zimel, ZIMEL } from './questsGraphFixtures.mts'
 
@@ -225,4 +226,12 @@ test('the log fills only rows the data gives no spot, whose NPC it placed in the
   // a log spot and a spawner spot cross the payload whole
   const back = parseQuestOverlay(JSON.stringify(buildQuestOverlayPayload({ loaded: true, plan: 1, rows: [row({ key: 'a', way: { who: 'Miragul', y: 1, x: 2, from: 'spawner', via: 'Lich of Miragul' } }), out[0] ?? row({ key: 'x' })] })))
   assert.deepEqual(back.rows.map((r) => r.way), [{ who: 'Miragul', y: 1, x: 2, from: 'spawner', via: 'Lich of Miragul' }, { who: 'Inte Akera', y: -1250, x: 640, z: -170, from: 'log' }])
+})
+
+test("every loc the Quests tab prints copies the line its overlay button copies (components/CopyLoc.tsx)", () => {
+  // the tab's loc is /loc order y, x[, z]; CopyLoc takes /loc's numbers and goes through the same spot and line
+  const loc = { y: 11, x: -848 }
+  assert.deepEqual(questLocNumbers(loc), { ns: 11, ew: -848 })
+  assert.equal(waypointFor(spotAtLoc(questLocNumbers(loc))).line, waypointFor(questWaySpot({ who: 'Rysva To`Biath', ...loc, from: 'npc' })).line)
+  assert.equal(waypointFor(spotAtLoc(questLocNumbers({ y: 726, x: 856, z: -54 }))).line, '/waypoint 726, 856, -54')
 })

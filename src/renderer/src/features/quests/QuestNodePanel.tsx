@@ -13,12 +13,10 @@ import { questNodeFinished } from '@shared/quests/questLegend'
 import { questInHand } from '@shared/quests/questTakes'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
-import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
+import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/questPageView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
-import { zoneShortName } from '@shared/zones'
-import { useWaypointCopy, WaypointNotice } from '../maps/MapWaypointCopy'
-import { spotAtLoc } from '../maps/waypoint'
+import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
 import { planColor, useQuestColors } from './questColors'
 import { questHeldWords } from './questHeldUi'
@@ -134,31 +132,35 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
         </>
       )}
       {info?.level !== undefined && <Box component="span" sx={dim}>{` · L${info.level}`}</Box>}
-      {loc !== undefined && <Box component="span" sx={dim}>{` · loc ${loc}`}</Box>}
+      {loc !== undefined && info?.loc !== undefined && (
+        <Box component="span" sx={dim}>
+          {' · loc '}
+          <CopyLoc loc={questLocNumbers(info.loc)} mob={npc} {...(zone === undefined ? {} : { zone })} testId="quest-node-npc-loc">
+            {loc}
+          </CopyLoc>
+        </Box>
+      )}
     </Section>
   )
 }
 
-/** "Copy waypoint": the step's spot as the overlay's map-marker button copies it (questWay.ts: only a spot
- *  the quest data states), through the Maps tab's own copy and notice. None without a stated spot. */
-function WayCopy({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.Element | null {
+/**
+ * The step's spot, where it is not the NPC line's own loc (that one is a click on the NPC line): a page's
+ * position for the step, the giver's stated one, the NPC a step says spawns the mob, an item's mob or
+ * vendor or stated source (questWay.ts). A click copies its /waypoint (components/CopyLoc.tsx).
+ */
+function StepSpot({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.Element | null {
   const way = questNodeWay(n, data)
-  const w = useWaypointCopy(zoneShortName(n.zone))
-  if (way === undefined) return null
+  if (way === undefined || (way.from === 'npc' && way.who === n.npc)) return null
+  const whose = way.via === undefined ? way.who : `${way.who}: where ${way.via} stands, which spawns it`
   return (
-    <>
-      {' · '}
-      <Button
-        size="small"
-        data-testid="quest-node-way"
-        aria-label={`Copy a waypoint to ${way.who}`}
-        onClick={() => w.copy(spotAtLoc({ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }, way.who), way.via === undefined ? way.who : `${way.who}: where ${way.via} stands, which spawns it`)}
-        sx={{ minWidth: 0, p: 0, px: 0.5, fontSize: 12, textTransform: 'none', verticalAlign: 'baseline' }}
-      >
-        Copy waypoint
-      </Button>
-      <WaypointNotice notice={w.notice} onClose={w.dismiss} />
-    </>
+    <Box component="span" sx={dim}>
+      {' · loc '}
+      <CopyLoc loc={{ ns: way.y, ew: way.x, ...(way.z === undefined ? {} : { z: way.z }) }} mob={way.who} {...(n.zone === undefined ? {} : { zone: n.zone })} what={whose} testId="quest-node-way">
+        {formatQuestLoc(way)}
+      </CopyLoc>
+      {way.who === n.npc ? '' : ` (${whose})`}
+    </Box>
   )
 }
 
@@ -314,7 +316,7 @@ export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; 
         <Section title="Zone">
           <NameLink text={zone} onOpen={() => links.onOpenZone(zone)} />
           {n.how !== undefined && ` · ${n.how}${n.from === undefined ? '' : ` from ${n.from}`}`}
-          <WayCopy n={n} data={data} />
+          <StepSpot n={n} data={data} />
         </Section>
       )}
       <Gate {...b} />

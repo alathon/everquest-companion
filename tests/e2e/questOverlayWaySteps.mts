@@ -16,7 +16,7 @@ const WAY = '[data-testid="quest-overlay-way"]'
 const NOTE = '[data-testid="quest-overlay-note"]'
 
 /** Read, and first write when asked, the OS clipboard from main (retried: copy.e2e.mts's reason). */
-async function mainClipboard(app: ElectronApplication, write?: string): Promise<string> {
+export async function mainClipboard(app: ElectronApplication, write?: string): Promise<string> {
   let last: unknown
   for (let i = 0; i < 4; i++) {
     try {
