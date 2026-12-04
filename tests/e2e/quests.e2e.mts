@@ -9,7 +9,8 @@
  * tab (one list, plan D32) and unticking it there brings the mark back, an item name opens the app's
  * item card and a node naming no item opens none, a crafted item's "Open in Tradeskills" opens its
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
- * after a wait, an untick within it keeps the step), a log line reaches a graph node, the Plan page's
+ * after a wait, an untick within it keeps the step), a log line reaches a graph node, a logged hand-in's
+ * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
  * next-in-chain names (questNextHoverSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
@@ -30,6 +31,7 @@ import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
+import { stepHandInFactions } from './questLogHitsSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -400,6 +402,7 @@ async function main(): Promise<void> {
       await stepCraftLink(page)
       await stepHide(page)
       await stepLog(page, log)
+      await stepHandInFactions(page, log)
       await stepNote(page)
       await stepFold(page)
       await shootNarrow(first.app, page)
