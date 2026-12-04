@@ -14,12 +14,13 @@
 // alertBanner.ts) is the one table, because the alert EDITOR draws the same six swatches and two
 // tables of six colours is two answers to one question.
 //
-// THE COUNTDOWN IS A RENDER, NOT A TIMER (slice 2). An early-warning firing carries `dueAt` — the
-// deadline main counted back from — and this line prints the seconds remaining, recomputed on
-// every render. It needs no clock of its own: the queue already ticks 10×/sec while any line is on
-// screen, which is exactly the cadence a seconds counter wants. A line with no `dueAt` (nearly all
-// of them) prints its text and nothing else, because there is no deadline to state and inventing
-// one would be the invented "remaining" world-model law 1 forbids.
+// THE COUNTDOWN IS A RENDER (slice 2). An early-warning firing carries `dueAt` — the deadline main
+// counted back from — and this line prints the seconds remaining, recomputed on every render. The
+// queue used to tick 10×/sec and redraw it; since the efficiency review (2026-12-03) the queue
+// wakes only at its deadlines, so a counting line keeps one timeout of its own, set for the moment
+// the shown number next changes (`useSecondTurns`). A line with no `dueAt` (nearly all of them)
+// prints its text and nothing else and keeps no timer, because there is no deadline to state and
+// inventing one would be the invented "remaining" world-model law 1 forbids.
 //
 // Enter/exit are CSS transitions on transform/opacity — compositor-only, so the animation costs
 // the game nothing. Same motion the celebration card uses, deliberately: two notifiers that move
@@ -62,6 +63,22 @@ function secondsLeft(dueAt: number | undefined, now: number): number | null {
   return Math.max(0, Math.ceil((dueAt - now) / 1000))
 }
 
+/**
+ * Redraw this line each time its whole-second count changes: `ceil((dueAt - now) / 1000)` drops
+ * when `dueAt - now` crosses a multiple of a second, so the timeout is set for that crossing. A
+ * timeout that fires a hair early finds the same number and simply sets the next one.
+ */
+function useSecondTurns(dueAt: number | undefined): void {
+  const [turn, setTurn] = useState(0)
+  useEffect(() => {
+    if (dueAt === undefined) return
+    const left = dueAt - Date.now()
+    if (left <= 0) return
+    const id = setTimeout(() => setTurn((t) => t + 1), left % 1000 || 1000)
+    return () => clearTimeout(id)
+  }, [dueAt, turn])
+}
+
 export function BannerLine({
   payload,
   exiting,
@@ -81,6 +98,7 @@ export function BannerLine({
     return () => cancelAnimationFrame(id)
   }, [])
 
+  useSecondTurns(payload.dueAt)
   const color = ALERT_BANNER_COLOR_HEX[payload.color ?? 'default']
   const left = secondsLeft(payload.dueAt, Date.now())
 
@@ -99,7 +117,6 @@ export function BannerLine({
         borderRadius: 8,
         border: `1px solid ${color}55`,
         background: `rgba(15,17,21,${String(bgAlpha)})`,
-        backdropFilter: 'blur(6px)',
         boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
         ...motionStyle(entering, exiting)
       }}

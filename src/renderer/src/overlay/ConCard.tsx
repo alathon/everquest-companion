@@ -419,7 +419,6 @@ export function ConCard({
         borderRadius: 8,
         border: `1px solid ${GOLD}55`,
         background: `rgba(15,17,21,${String(bgAlpha)})`,
-        backdropFilter: 'blur(6px)',
         boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
         cursor: linked ? 'pointer' : 'default',
         ...motionStyle(entering, exiting)
